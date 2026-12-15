@@ -1,0 +1,141 @@
+/* Muhasabah — generated from tokens.json */
+:root, [data-theme="light"] {
+  --canvas: #f8f6f1;
+  --surface: #f1eee7;
+  --surface-raised: #fdfcf9;
+  --surface-sunken: #e9e5dc;
+  --scrim: rgba(35, 33, 29, 0.40);
+  --line: #e2ddd2;
+  --line-strong: #8a8275;
+  --ink: #24221e;
+  --ink-muted: #5e594f;
+  --ink-disabled: #a39b8e;
+  --accent: #2c5d5b;
+  --accent-pressed: #214846;
+  --on-accent: #f8f6f1;
+  --accent-soft: #dcebe6;
+  --accent-ink: #244f4d;
+  --presence-0: #e9e5dc;
+  --presence-1: #cfe5df;
+  --presence-2: #93c4bb;
+  --presence-3: #47847c;
+  --presence-4: #2c5d5b;
+  --dawn: #8a5f1c;
+  --dawn-soft: #f4e8d2;
+  --danger: #a3402c;
+  --on-danger: #fdfcf9;
+  --danger-soft: #f6e2db;
+  --focus-ring: #2c5d5b;
+  --shadow-raised: 0 1px 2px rgba(35, 33, 29, 0.06);
+  --shadow-overlay: 0 16px 40px rgba(35, 33, 29, 0.12), 0 2px 6px rgba(35, 33, 29, 0.06);
+}
+[data-theme="dark"] {
+  --canvas: #1a1917;
+  --surface: #23211e;
+  --surface-raised: #2c2a26;
+  --surface-sunken: #151412;
+  --scrim: rgba(0, 0, 0, 0.56);
+  --line: #37342f;
+  --line-strong: #7b7468;
+  --ink: #f2eee6;
+  --ink-muted: #b5ad9f;
+  --ink-disabled: #6b655b;
+  --accent: #8fcdc3;
+  --accent-pressed: #acdcd4;
+  --on-accent: #122524;
+  --accent-soft: #213b38;
+  --accent-ink: #b4e0d8;
+  --presence-0: #2a2825;
+  --presence-1: #20403c;
+  --presence-2: #2d6760;
+  --presence-3: #4f9a90;
+  --presence-4: #8fcdc3;
+  --dawn: #e0b66e;
+  --dawn-soft: #3a301f;
+  --danger: #f0a08a;
+  --on-danger: #2a120c;
+  --danger-soft: #3e2520;
+  --focus-ring: #a9dcd3;
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-overlay: 0 16px 40px rgba(0, 0, 0, 0.50), 0 2px 6px rgba(0, 0, 0, 0.30);
+}
+[data-theme="contrast"] {
+  --canvas: #fbfaf7;
+  --surface: #f3f1ec;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e8e4da;
+  --scrim: rgba(20, 19, 17, 0.56);
+  --line: #cfc9bd;
+  --line-strong: #5f584d;
+  --ink: #100f0d;
+  --ink-muted: #3a362f;
+  --ink-disabled: #7a7368;
+  --accent: #1d4442;
+  --accent-pressed: #133230;
+  --on-accent: #ffffff;
+  --accent-soft: #d3e6e0;
+  --accent-ink: #123634;
+  --presence-0: #e3ded3;
+  --presence-1: #bcdcd4;
+  --presence-2: #7fb6ab;
+  --presence-3: #3c7a72;
+  --presence-4: #1d4442;
+  --dawn: #5a3c0a;
+  --dawn-soft: #f2e3c6;
+  --danger: #7e2a1a;
+  --on-danger: #ffffff;
+  --danger-soft: #f4dcd3;
+  --focus-ring: #000000;
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.10);
+  --shadow-overlay: 0 16px 40px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.10);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+  --control-sm: 36px;
+  --control-md: 44px;
+  --control-lg: 52px;
+  --target-min: 48px;
+  --icon-md: 24px;
+  --icon-sm: 20px;
+  --bp-medium: 600px;
+  --bp-expanded: 1024px;
+  --sidebar-width: 264px;
+  --reading-max: 680px;
+  --content-max: 1120px;
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --duration-ambient: 6000ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Figtree", "Avenir Next", system-ui, sans-serif;
+  --font-arabic: "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
+}
+.display { font-family: var(--font-serif); font-size: 40px; line-height: 46px; font-weight: 400; letter-spacing: -0.01em; }
+.title-1 { font-family: var(--font-serif); font-size: 30px; line-height: 36px; font-weight: 400; letter-spacing: -0.005em; }
+.title-2 { font-family: var(--font-serif); font-size: 24px; line-height: 30px; font-weight: 500; }
+.quote { font-family: var(--font-serif); font-size: 19px; line-height: 29px; font-weight: 400; font-style: italic; }
+.headline { font-family: var(--font-sans); font-size: 18px; line-height: 24px; font-weight: 600; }
+.body-lg { font-family: var(--font-sans); font-size: 18px; line-height: 28px; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
+.label { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 500; }
+.caption { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+.overline { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; }
+.figure { font-family: var(--font-sans); font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -0.02em; }
+.arabic-verse { font-family: var(--font-arabic); font-size: 28px; line-height: 52px; font-weight: 400; }
+.arabic-inline { font-family: var(--font-arabic); font-size: 20px; line-height: 34px; font-weight: 400; }

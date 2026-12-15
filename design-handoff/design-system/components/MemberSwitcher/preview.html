@@ -1,0 +1,18 @@
+<!-- @dsCard group="Family" height=170 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MemberSwitcher — preview</title></head>
+<body>
+<div id="root" class="mh-preview"></div>
+<script>
+  var M = window.Muhasabah, h = React.createElement;
+  function L(text, child) { return h('div', null, h('p', { className: 'mh-preview__label' }, text), child); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(M.MemberSwitcher, { members: [
+      { id: 'me', name: 'Aisha', role: 'You' },
+      { id: 'y', name: 'Yusuf', role: 'Age 9', tone: 'dawn' },
+      { id: 'm', name: 'Maryam', role: 'Age 6', tone: 'neutral' } ] })
+  ));
+</script>
+</body>
+</html>

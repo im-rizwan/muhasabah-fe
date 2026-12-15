@@ -1,0 +1,15 @@
+<!-- @dsCard group="Insight" height=170 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BarList — preview</title></head>
+<body>
+<div id="root" class="mh-preview"></div>
+<script>
+  var M = window.Muhasabah, h = React.createElement;
+  function L(text, child) { return h('div', null, h('p', { className: 'mh-preview__label' }, text), child); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { style: { width: 358 } }, h(M.BarList, { label: 'Time by topic', items: [{ label: 'Arabic', value: 150, display: '2 h 30 min' }, { label: 'Fiqh', value: 90, display: '1 h 30 min' }, { label: 'Seerah', value: 45, display: '45 min' }] }))
+  ));
+</script>
+</body>
+</html>

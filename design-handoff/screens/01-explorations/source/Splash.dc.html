@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opening screen</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 var(--space-6); gap: var(--space-8);">
+    <div class="mh-enter" style="--i: 0; width: 100%;"><x-import component-from-global-scope="Muhasabah.Motif" variant="dawn" align="center" height="{{motifH}}"></x-import></div>
+    <div class="mh-enter" style="--i: 2; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center;">
+      <h1 class="display" style="margin: 0;">Muhasabah</h1>
+      <p class="body" style="margin: 0; color: var(--ink-muted);">A merciful place for honest reflection.</p>
+    </div>
+  </div>
+  <p lang="ar" dir="rtl" class="mh-enter arabic-inline" style="--i: 4; position: absolute; left: 0; right: 0; bottom: 56px; margin: 0; text-align: center; color: var(--ink-muted);">مُحَاسَبَة</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { motifH: 240 };
+  }
+}
+</script>
+</body>
+</html>

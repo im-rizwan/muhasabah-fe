@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rhythm › Health</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 1450px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+
+  <div style="padding: 54px var(--space-5) 48px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <nav aria-label="Rhythm" style="margin: 0 calc(var(--space-2) * -1);">
+      <a href="RH-Month.dc.html" style="display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-1); text-decoration: none; color: var(--accent);">
+        <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import><span class="label">Rhythm</span>
+      </a>
+    </nav>
+    <h1 class="title-1" style="margin: 0;">Health</h1>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);"><p class="label" style="margin: 0; color: var(--ink-muted);">1 to 14 December</p><x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="sm">Change</x-import></div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3);"><x-import component-from-global-scope="Muhasabah.StatCard" value="14" label="Nights logged"></x-import><x-import component-from-global-scope="Muhasabah.StatCard" value="12 hr" label="Moved"></x-import></div>
+    <x-import component-from-global-scope="Muhasabah.Card" title="How you slept" overline="Usually about 6 hours"><x-import component-from-global-scope="Muhasabah.BarList" items="{{bars1}}" style="width: 100%;"></x-import></x-import>
+    <x-import component-from-global-scope="Muhasabah.Card" title="How you moved"><x-import component-from-global-scope="Muhasabah.BarList" items="{{bars2}}" style="width: 100%;"></x-import></x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Sunnah foods">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="health" title="Dates" value="9 days"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="health" title="Honey" value="5 days"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Fitrah" footer="No calories, weight or targets, by design.">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="check" title="Miswak" value="12 days"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="check" title="Trimming nails" value="2 times"></x-import>
+    </x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1450}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { bars1: [{ label: 'Rested', value: 6, display: '6 nights' }, { label: 'Okay', value: 6, display: '6 nights' }, { label: 'Tired', value: 2, display: '2 nights' }], bars2: [{ label: 'Walking', value: 7, display: '7 hr' }, { label: 'Football', value: 4, display: '4 hr' }, { label: 'Swimming', value: 1, display: '1 hr' }], yes: true, s16: 16, s20: 20, periods: [{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'quarter', label: 'Quarter' }, { value: 'custom', label: 'Custom' }], tabs: [{ id: 'today', label: 'Today', icon: 'today' }, { id: 'worship', label: 'Worship', icon: 'salah' }, { id: 'growth', label: 'Growth', icon: 'intention' }, { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }] };
+  }
+}
+</script>
+</body>
+</html>

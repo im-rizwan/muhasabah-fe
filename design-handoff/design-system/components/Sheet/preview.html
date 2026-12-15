@@ -1,0 +1,21 @@
+<!-- @dsCard group="Containers" height=470 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sheet — preview</title></head>
+<body>
+<div id="root" class="mh-preview"></div>
+<script>
+  var M = window.Muhasabah, h = React.createElement;
+  function L(text, child) { return h('div', null, h('p', { className: 'mh-preview__label' }, text), child); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { style: { display: 'flex', gap: 24, flexWrap: 'wrap', width: '100%', alignItems: 'flex-end' } },
+      h('div', { style: { flex: '1 1 300px', maxWidth: 380 } }, L('iOS', h(M.Sheet, { inline: true, title: 'Log Asr', onClose: function () {},
+        actions: [h(M.Button, { key: 'a', variant: 'primary', size: 'lg', block: true }, 'Prayed'), h(M.Button, { key: 'b', size: 'lg', block: true }, 'Prayed later')] },
+        h('p', { style: { margin: 0, color: 'var(--ink-muted)' } }, 'Asr began at 15:34.')))),
+      h('div', { style: { flex: '1 1 300px', maxWidth: 380 } }, L('Android', h(M.Sheet, { inline: true, platform: 'android', title: 'Delete this reflection?',
+        actions: [h(M.Button, { key: 'a', variant: 'danger', size: 'lg', block: true }, 'Delete'), h(M.Button, { key: 'b', variant: 'quiet', size: 'lg', block: true }, 'Keep it')] },
+        h('p', { style: { margin: 0, color: 'var(--ink-muted)' } }, 'It will be removed from all your devices. This can\u2019t be undone.')))))
+  ));
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!-- @dsCard group="Inputs" height=120 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DayStrip — preview</title></head>
+<body>
+<div id="root" class="mh-preview"></div>
+<script>
+  var M = window.Muhasabah, h = React.createElement;
+  function L(text, child) { return h('div', null, h('p', { className: 'mh-preview__label' }, text), child); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { style: { width: 358 } }, h(M.DayStrip, { label: 'Day', defaultValue: 12, days: [6,7,8,9,10,11,12].map(function (d, i) { return { value: d, weekday: ['W','T','F','S','S','M','T'][i], date: d, label: 'December ' + d, today: d === 12 }; }) }))
+  ));
+</script>
+</body>
+</html>

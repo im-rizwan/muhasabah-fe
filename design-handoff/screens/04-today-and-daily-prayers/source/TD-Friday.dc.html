@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today on a Friday, Jumu’ah</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 1500px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="padding: 54px var(--space-5) 128px; display: flex; flex-direction: column; gap: var(--space-8);">
+    <div class="mh-enter" style="--i: 0;"><x-import component-from-global-scope="Muhasabah.Motif" variant="day" height="{{motifH}}"></x-import></div>
+    <header class="mh-enter" style="--i: 1; display: flex; flex-direction: column; gap: var(--space-1); margin-top: calc(var(--space-4) * -1);">
+      <p class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Friday 18 December · 8 Rajab</p>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);">
+        <h1 class="title-1" style="margin: 0;">Good morning, Aisha</h1>
+        <x-import component-from-global-scope="Muhasabah.IconButton" icon="family" label="Profile, family and settings" variant="soft"></x-import>
+      </div>
+    </header>
+
+    <div class="mh-enter" style="--i: 2;">
+      <x-import component-from-global-scope="Muhasabah.ReturnBanner" tone="sacred" icon="moon" title="It’s Jumu’ah">Surah Al-Kahf, salawat on the Prophet ﷺ, and an early start for the masjid, if you’d like.</x-import>
+    </div>
+
+    <div class="mh-enter" style="--i: 2;">
+      <x-import component-from-global-scope="Muhasabah.Card" overline="Your day">
+        <x-import component-from-global-scope="Muhasabah.DayArc" caption="Next" title="Jumu’ah at 13:30" now="{{now}}" prayers="{{arc}}"></x-import>
+      </x-import>
+    </div>
+
+    <section class="mh-enter" style="--i: 3; display: flex; flex-direction: column; gap: var(--space-3);">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3);">
+        <h2 class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Salah today</h2>
+        <span class="caption" style="color: var(--ink-muted);">Tap a circle to log</span>
+      </div>
+      <x-import component-from-global-scope="Muhasabah.PrayerLog" prayers="{{prayers}}" style="width: 100%;"></x-import>
+    </section>
+
+    <section class="mh-enter" style="--i: 4; display: flex; flex-direction: column; gap: var(--space-3);">
+      <h2 class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Also today</h2>
+      <x-import component-from-global-scope="Muhasabah.ListGroup">
+        <x-import component-from-global-scope="Muhasabah.ListRow" icon="quran" title="Quran" subtitle="Al-Kahf · 110 verses read" chevron="{{yes}}"></x-import>
+      </x-import>
+      <x-import component-from-global-scope="Muhasabah.QuickLog" label="Log something" items="{{quick}}" style="width: 100%;"></x-import>
+    </section>
+
+    <section class="mh-enter" style="--i: 5; display: flex; flex-direction: column; gap: var(--space-3);">
+      <h2 class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Holding this week</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+        <x-import component-from-global-scope="Muhasabah.Chip" icon="intention">Seek knowledge for the sake of Allah</x-import>
+        <x-import component-from-global-scope="Muhasabah.Chip" icon="intention">Be gentle at home</x-import>
+        <x-import component-from-global-scope="Muhasabah.Chip" icon="plus">Add</x-import>
+      </div>
+    </section>
+  </div>
+  <div style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: 28px;">
+    <x-import component-from-global-scope="Muhasabah.TabBar" items="{{tabs}}" default-value="today" style="width: 100%;"></x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, motifH: 120, s22: 22, now: 0.3, arc: [{ name: 'Fajr', at: 0, status: 'prayed' }, { name: 'Jumu’ah', at: 0.57, status: 'upcoming' }, { name: 'Asr', at: 0.72, status: 'upcoming' }, { name: 'Maghrib', at: 0.89, status: 'upcoming' }, { name: 'Isha', at: 1, status: 'upcoming' }], prayers: [{ name: 'Fajr', arabic: 'الفجر', time: '5:40', status: 'prayed' }, { name: 'Jumu’ah', arabic: 'الجمعة', time: '13:30', status: 'upcoming' }, { name: 'Asr', arabic: 'العصر', time: '15:42', status: 'upcoming' }, { name: 'Maghrib', arabic: 'المغرب', time: '18:04', status: 'upcoming' }, { name: 'Isha', arabic: 'العشاء', time: '19:32', status: 'upcoming' }], quick: [{ icon: 'quran', label: 'Quran' }, { icon: 'dhikr', label: 'Dhikr' }, { icon: 'fasting', label: 'Fast' }, { icon: 'charity', label: 'Charity' }, { icon: 'learn', label: 'Study' }, { icon: 'fitness', label: 'Move' }, { icon: 'sleep', label: 'Sleep' }, { icon: 'more', label: 'More' }], tabs: [{ id: 'today', label: 'Today', icon: 'today' }, { id: 'worship', label: 'Worship', icon: 'salah' }, { id: 'growth', label: 'Growth', icon: 'intention' }, { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }] };
+  }
+}
+</script>
+</body>
+</html>
