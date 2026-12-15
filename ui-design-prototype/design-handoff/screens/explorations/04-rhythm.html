@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rhythm on Android</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../design-system/web-reference/tokens.css">
+<link rel="stylesheet" href="../../design-system/web-reference/components/bundle.css">
+<script src="../../design-system/web-reference/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 1180px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="padding: 48px var(--space-4) 120px; display: flex; flex-direction: column; gap: var(--space-5);">
+    <header style="display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-4);">
+      <h1 class="title-1" style="margin: 0;">Your rhythm</h1>
+      <x-import component-from-global-scope="Muhasabah.SegmentedControl" block="{{yes}}" label="Period" default-value="season" options="{{periods}}" style="width: 100%;"></x-import>
+    </header>
+
+    <x-import component-from-global-scope="Muhasabah.RhythmCalendar" overline="This season" title="Autumn" summary="You showed up 41 days." levels="{{levels}}" style="width: 100%;"></x-import>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3);">
+      <div style="display: flex;"><x-import component-from-global-scope="Muhasabah.StatCard" value="41" label="Days present" style="width: 100%;"></x-import></div>
+      <div style="display: flex;"><x-import component-from-global-scope="Muhasabah.StatCard" value="58" label="Reflections" style="width: 100%;"></x-import></div>
+    </div>
+
+    <x-import component-from-global-scope="Muhasabah.Card" overline="A goal you set" title="Khatm before Ramadan">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: var(--space-3);">
+        <x-import component-from-global-scope="Muhasabah.ProgressArc" value="{{juz}}" max="{{total}}" caption="Juz" center="12 of 30"></x-import>
+        <p class="body" style="margin: 0; text-align: center; color: var(--ink-muted);">At your own pace. Change or pause it any time.</p>
+      </div>
+    </x-import>
+  </div>
+  <div style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: 24px;">
+    <x-import component-from-global-scope="Muhasabah.TabBar" platform="android" items="{{tabs}}" default-value="rhythm" style="width: 100%;"></x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, juz: 12, total: 30, periods: [{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'season', label: 'Season' }], levels: [2,3,1,2,3,2,1, 0,1,2,3,2,1,2, 3,4,2,2,1,0,1, 0,0,0,0,0,0,0, 1,2,2,3,2,1,2, 2,3,4,3,2,2,1, 1,2,3,2,2,3,2, 2,3,3,4,2,1,2, 3,2,null,null,null,null,null], tabs: [
+      { id: 'today', label: 'Today', icon: 'today' },
+      { id: 'worship', label: 'Worship', icon: 'salah' },
+      { id: 'reflect', label: 'Reflect', icon: 'journal' },
+      { id: 'growth', label: 'Growth', icon: 'intention' },
+      { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verify email, too many codes on iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../design-system/web-reference/tokens.css">
+<link rel="stylesheet" href="../../design-system/web-reference/components/bundle.css">
+<script src="../../design-system/web-reference/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="height: 100%; box-sizing: border-box; display: flex; flex-direction: column;">
+    <nav aria-label="Create account" style="padding: 54px var(--space-3) 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;">
+      <a href="Auth-Register-empty.dc.html" style="justify-self: start; display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-2); text-decoration: none; color: var(--accent);">
+        <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import><span class="label">Back</span>
+      </a>
+      <div role="img" aria-label="Step 2 of 3" style="justify-self: center; display: flex; align-items: center; gap: 6px;"><span style="width: 18px; height: 6px; border-radius: var(--radius-full); background: var(--accent);"></span><span style="width: 18px; height: 6px; border-radius: var(--radius-full); background: var(--accent);"></span><span style="width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--surface-sunken);"></span></div>
+      <span></span>
+    </nav>
+
+    <main style="flex: 1; padding: var(--space-6) var(--space-5) 0; display: flex; flex-direction: column; gap: var(--space-6);">
+      <header style="display: flex; flex-direction: column; gap: var(--space-2);">
+        <p class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Step 2 of 3 · Confirm your email</p>
+        <h1 class="title-1" style="margin: 0;">Check your email</h1>
+        <p class="body" style="margin: 0; color: var(--ink-muted);">We sent a 6‑digit code to <strong style="color: var(--ink); font-weight: 600;">aisha.rahman@gmail.com</strong>. <a href="Auth-Register-empty.dc.html">Change email</a></p>
+      </header>
+      <div style="display: flex; flex-direction: column; gap: var(--space-5);">
+        <x-import component-from-global-scope="Muhasabah.OTPInput" show-focus="{{yes}}" style="width: 100%;"></x-import>
+        <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg" block="{{yes}}">Confirm email</x-import>
+        <x-import component-from-global-scope="Muhasabah.Notice" icon="clock" title="That’s a few codes in a row">To keep your account safe, you can ask for another in 12 minutes. The last code we sent still works for a little while, so check your inbox first.</x-import>
+      </div>
+    </main>
+    <footer style="padding: var(--space-4) var(--space-5) 40px; text-align: center;">
+      <p class="caption" style="margin: 0; color: var(--ink-muted);">Can’t find it? Check spam or promotions. The email comes from Muhasabah.</p>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true };
+  }
+}
+</script>
+</body>
+</html>

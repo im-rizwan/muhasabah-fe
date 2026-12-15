@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today loading on iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../design-system/web-reference/tokens.css">
+<link rel="stylesheet" href="../../design-system/web-reference/components/bundle.css">
+<script src="../../design-system/web-reference/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="padding: 54px var(--space-5) 128px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <div style="display: flex; justify-content: center; padding: var(--space-6) 0 var(--space-2);">
+      <x-import component-from-global-scope="Muhasabah.Loader" label="Preparing today"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: var(--space-2);"><x-import component-from-global-scope="Muhasabah.Skeleton" width="180px" height="{{n12}}" radius="{{n8}}" delay="{{d0}}"></x-import><x-import component-from-global-scope="Muhasabah.Skeleton" width="240px" height="{{n30}}" radius="{{n8}}" delay="{{d1}}"></x-import></div>
+    <x-import component-from-global-scope="Muhasabah.Skeleton" width="100%" height="{{n180}}" radius="{{n16}}" delay="{{d2}}"></x-import>
+    <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+      <x-import component-from-global-scope="Muhasabah.Skeleton" width="110px" height="{{n12}}" radius="{{n8}}" delay="{{d3}}"></x-import>
+      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden;">
+        <div style="display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); min-height: 64px; box-sizing: border-box;">
+          <x-import component-from-global-scope="Muhasabah.Skeleton" width="36px" height="{{n36}}" radius="{{n36}}" delay="{{d0}}"></x-import>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;"><x-import component-from-global-scope="Muhasabah.Skeleton" width="40%" height="{{n12}}" radius="{{n8}}" delay="{{d0}}"></x-import><x-import component-from-global-scope="Muhasabah.Skeleton" width="28%" height="{{n10}}" radius="{{n8}}" delay="{{d1}}"></x-import></div>
+          <x-import component-from-global-scope="Muhasabah.Skeleton" width="40px" height="{{n12}}" radius="{{n8}}" delay="{{d0}}"></x-import>
+        </div>
+        <div style="display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); min-height: 64px; box-sizing: border-box; border-top: 1px solid var(--line);">
+          <x-import component-from-global-scope="Muhasabah.Skeleton" width="36px" height="{{n36}}" radius="{{n36}}" delay="{{d1}}"></x-import>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;"><x-import component-from-global-scope="Muhasabah.Skeleton" width="40%" height="{{n12}}" radius="{{n8}}" delay="{{d1}}"></x-import><x-import component-from-global-scope="Muhasabah.Skeleton" width="28%" height="{{n10}}" radius="{{n8}}" delay="{{d2}}"></x-import></div>
+          <x-import component-from-global-scope="Muhasabah.Skeleton" width="40px" height="{{n12}}" radius="{{n8}}" delay="{{d1}}"></x-import>
+        </div>
+        <div style="display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); min-height: 64px; box-sizing: border-box; border-top: 1px solid var(--line);">
+          <x-import component-from-global-scope="Muhasabah.Skeleton" width="36px" height="{{n36}}" radius="{{n36}}" delay="{{d2}}"></x-import>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;"><x-import component-from-global-scope="Muhasabah.Skeleton" width="40%" height="{{n12}}" radius="{{n8}}" delay="{{d2}}"></x-import><x-import component-from-global-scope="Muhasabah.Skeleton" width="28%" height="{{n10}}" radius="{{n8}}" delay="{{d3}}"></x-import></div>
+          <x-import component-from-global-scope="Muhasabah.Skeleton" width="40px" height="{{n12}}" radius="{{n8}}" delay="{{d2}}"></x-import>
+        </div>
+        <div style="display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); min-height: 64px; box-sizing: border-box; border-top: 1px solid var(--line);">
+          <x-import component-from-global-scope="Muhasabah.Skeleton" width="36px" height="{{n36}}" radius="{{n36}}" delay="{{d3}}"></x-import>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;"><x-import component-from-global-scope="Muhasabah.Skeleton" width="40%" height="{{n12}}" radius="{{n8}}" delay="{{d3}}"></x-import><x-import component-from-global-scope="Muhasabah.Skeleton" width="28%" height="{{n10}}" radius="{{n8}}" delay="{{d4}}"></x-import></div>
+          <x-import component-from-global-scope="Muhasabah.Skeleton" width="40px" height="{{n12}}" radius="{{n8}}" delay="{{d3}}"></x-import>
+        </div>
+        <div style="display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); min-height: 64px; box-sizing: border-box; border-top: 1px solid var(--line);">
+          <x-import component-from-global-scope="Muhasabah.Skeleton" width="36px" height="{{n36}}" radius="{{n36}}" delay="{{d4}}"></x-import>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;"><x-import component-from-global-scope="Muhasabah.Skeleton" width="40%" height="{{n12}}" radius="{{n8}}" delay="{{d4}}"></x-import><x-import component-from-global-scope="Muhasabah.Skeleton" width="28%" height="{{n10}}" radius="{{n8}}" delay="{{d5}}"></x-import></div>
+          <x-import component-from-global-scope="Muhasabah.Skeleton" width="40px" height="{{n12}}" radius="{{n8}}" delay="{{d4}}"></x-import>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: 28px;">
+    <x-import component-from-global-scope="Muhasabah.TabBar" items="{{tabs}}" default-value="today" style="width: 100%;"></x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { n8: 8, n10: 10, n12: 12, n16: 16, n24: 24, n30: 30, n36: 36, n64: 64, n180: 180, d0: 0.0, d1: 0.1, d2: 0.2, d3: 0.3, d4: 0.4, d5: 0.5, d6: 0.6, d7: 0.7, tabs: [{ id: 'today', label: 'Today', icon: 'today' }, { id: 'worship', label: 'Worship', icon: 'salah' }, { id: 'reflect', label: 'Reflect', icon: 'journal' }, { id: 'growth', label: 'Growth', icon: 'intention' }, { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }] };
+  }
+}
+</script>
+</body>
+</html>

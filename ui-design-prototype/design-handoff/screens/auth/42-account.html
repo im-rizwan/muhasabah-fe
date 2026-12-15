@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Account settings on iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../design-system/web-reference/tokens.css">
+<link rel="stylesheet" href="../../design-system/web-reference/components/bundle.css">
+<script src="../../design-system/web-reference/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="padding: 54px var(--space-5) 40px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <nav aria-label="Settings" style="margin: 0 calc(var(--space-2) * -1);">
+      <a href="#" style="display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-1); text-decoration: none; color: var(--accent);">
+        <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import><span class="label">Settings</span>
+      </a>
+    </nav>
+    <h1 class="title-1" style="margin: 0;">Account</h1>
+    <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <span aria-hidden="true" style="width: 56px; height: 56px; flex: none; border-radius: var(--radius-full); background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; font-weight: 600; font-size: 18px;">ĀR</span>
+      <div style="display: flex; flex-direction: column;">
+        <span class="headline">Āʼishah Rahman</span>
+        <span class="caption" style="color: var(--ink-muted);">aisha.rahman@gmail.com</span>
+      </div>
+    </div>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Sign-in and security">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="mail" title="Change email" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="lock" title="Change password" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="phone" title="Signed-in devices" value="3" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" footer="Signing out never deletes anything. Your logs and reflections stay with your account.">
+      <x-import component-from-global-scope="Muhasabah.ListRow" title="Sign out of this iPhone" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" footer="Immediately and permanently removes your account and everything you’ve logged.">
+      <x-import component-from-global-scope="Muhasabah.ListRow" title="Delete account" tone="danger" chevron="{{yes}}"></x-import>
+    </x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome on Android</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../design-system/web-reference/tokens.css">
+<link rel="stylesheet" href="../../design-system/web-reference/components/bundle.css">
+<script src="../../design-system/web-reference/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="height: 100%; box-sizing: border-box; padding: 56px var(--space-5) 32px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <div class="mh-enter" style="--i: 0;"><x-import component-from-global-scope="Muhasabah.Motif" variant="day" align="center" height="{{motifH}}"></x-import></div>
+    <div class="mh-enter" style="--i: 1; display: flex; flex-direction: column; gap: var(--space-2);">
+      <h1 class="title-1" style="margin: 0;">A quiet place to return to yourself</h1>
+      <p class="body" style="margin: 0; color: var(--ink-muted);">Log your worship, learning and intentions, and look back with mercy.</p>
+    </div>
+    <ul class="mh-enter" style="--i: 2; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4);">
+      <li style="display: flex; align-items: flex-start; gap: var(--space-4);">
+        <span style="width: 40px; height: 40px; flex: none; border-radius: var(--radius-full); background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center;"><x-import component-from-global-scope="Muhasabah.Icon" name="lock" size="{{iconS}}"></x-import></span>
+        <span style="display: flex; flex-direction: column; gap: 2px;"><span class="headline" style="font-size: 16px; line-height: 22px;">Private by default</span><span class="caption" style="font-size: 14px; line-height: 20px; color: var(--ink-muted);">Your reflections are yours. Nothing is shared unless you choose.</span></span>
+      </li>
+      <li style="display: flex; align-items: flex-start; gap: var(--space-4);">
+        <span style="width: 40px; height: 40px; flex: none; border-radius: var(--radius-full); background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center;"><x-import component-from-global-scope="Muhasabah.Icon" name="intention" size="{{iconS}}"></x-import></span>
+        <span style="display: flex; flex-direction: column; gap: 2px;"><span class="headline" style="font-size: 16px; line-height: 22px;">No streaks, no scores</span><span class="caption" style="font-size: 14px; line-height: 20px; color: var(--ink-muted);">Every return counts. A quiet week is never a failure.</span></span>
+      </li>
+      <li style="display: flex; align-items: flex-start; gap: var(--space-4);">
+        <span style="width: 40px; height: 40px; flex: none; border-radius: var(--radius-full); background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center;"><x-import component-from-global-scope="Muhasabah.Icon" name="family" size="{{iconS}}"></x-import></span>
+        <span style="display: flex; flex-direction: column; gap: 2px;"><span class="headline" style="font-size: 16px; line-height: 22px;">Made for families</span><span class="caption" style="font-size: 14px; line-height: 20px; color: var(--ink-muted);">Each person has their own space, from children to grandparents.</span></span>
+      </li>
+    </ul>
+    <div style="flex: 1;"></div>
+    <div class="mh-enter" style="--i: 3; display: flex; flex-direction: column; gap: var(--space-3); align-items: stretch;">
+      <div role="img" aria-label="Step 1 of 3" style="display: flex; justify-content: center; gap: 6px; padding-bottom: var(--space-2);">
+        <span style="width: 18px; height: 6px; border-radius: var(--radius-full); background: var(--accent);"></span>
+        <span style="width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--surface-sunken);"></span>
+        <span style="width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--surface-sunken);"></span>
+      </div>
+      <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg" block="{{yes}}">Begin</x-import>
+      <x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="lg" block="{{yes}}">I already have an account</x-import>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, motifH: 150, iconS: 20 };
+  }
+}
+</script>
+</body>
+</html>

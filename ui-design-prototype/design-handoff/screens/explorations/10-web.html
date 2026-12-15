@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today on the web</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../design-system/web-reference/tokens.css">
+<link rel="stylesheet" href="../../design-system/web-reference/components/bundle.css">
+<script src="../../design-system/web-reference/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+.grid12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--space-6);align-items:start}
+.span4{grid-column:span 4}.span5{grid-column:span 5}.span7{grid-column:span 7}.span8{grid-column:span 8}
+.eq>.mh-card,.eq>*>.mh-card{height:100%}
+@media (max-width: 1100px){.span4,.span5,.span7,.span8{grid-column:1/-1}}
+</style>
+</helmet>
+<div data-theme="light" style="min-height: 1600px; box-sizing: border-box; background: var(--canvas); color: var(--ink); font-family: var(--font-sans); display: flex; flex-wrap: wrap; align-items: stretch;">
+  <div style="flex: 0 0 264px; display: flex; border-right: 1px solid var(--line);">
+    <x-import component-from-global-scope="Muhasabah.SideNav" items="{{nav}}" default-value="today" footer="Private to you · Synced"></x-import>
+  </div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: var(--space-12) var(--space-16) var(--space-16); box-sizing: border-box;">
+    <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-10);">
+      <header class="mh-enter" style="--i: 0; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-6);">
+        <div style="display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-2);">
+          <p class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Monday 14 December · 13 Jumada al-Akhirah 1448</p>
+          <h1 class="display" style="margin: 0;">Good evening, Aisha</h1>
+          <div style="padding-top: var(--space-4);"><x-import component-from-global-scope="Muhasabah.Button" variant="primary" icon="edit">Write tonight’s reflection</x-import></div>
+        </div>
+        <div style="flex: 0 1 420px; min-width: 260px;"><x-import component-from-global-scope="Muhasabah.Motif" variant="dusk" height="{{motifH}}"></x-import></div>
+      </header>
+
+      <div class="grid12 mh-enter" style="--i: 1; align-items: stretch;">
+        <div class="span5 eq" style="display: flex;">
+          <x-import component-from-global-scope="Muhasabah.Card" overline="Your day" style="width: 100%;">
+            <x-import component-from-global-scope="Muhasabah.DayArc" caption="Next" title="Maghrib in 12 min" now="{{now}}" prayers="{{arc}}"></x-import>
+          </x-import>
+        </div>
+        <div class="span7 eq" style="display: flex;">
+          <x-import component-from-global-scope="Muhasabah.Card" overline="Today I intend to" title="Small, sincere things" style="width: 100%;">
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+              <x-import component-from-global-scope="Muhasabah.Chip" default-selected="{{yes}}">Pray on time</x-import>
+              <x-import component-from-global-scope="Muhasabah.Chip" icon="quran">Read a page</x-import>
+              <x-import component-from-global-scope="Muhasabah.Chip" icon="health" default-selected="{{yes}}">Walk after Asr</x-import>
+              <x-import component-from-global-scope="Muhasabah.Chip" icon="family">Call my mother</x-import>
+              <x-import component-from-global-scope="Muhasabah.Chip" icon="plus">Add</x-import>
+            </div>
+          </x-import>
+        </div>
+      </div>
+
+      <div class="grid12 mh-enter" style="--i: 2;">
+        <section class="span5" style="display: flex; flex-direction: column; gap: var(--space-3);">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3);">
+            <h2 class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Salah today</h2>
+            <span class="caption" style="color: var(--ink-muted);">Tap a circle to log</span>
+          </div>
+          <x-import component-from-global-scope="Muhasabah.PrayerLog" prayers="{{prayers}}" style="width: 100%;"></x-import>
+        </section>
+        <div class="span7" style="padding-top: 28px;">
+          <x-import component-from-global-scope="Muhasabah.AyahCard" arabic="لَا تَقْنَطُوا مِن رَّحْمَةِ ٱللَّهِ" translation="Do not despair of the mercy of Allah." reference="Az-Zumar 39:53" translator="Translation: Sahih International" style="width: 100%;"></x-import>
+        </div>
+      </div>
+
+      <div class="grid12 mh-enter" style="--i: 3; align-items: stretch;">
+        <div class="span4" style="display: flex;"><x-import component-from-global-scope="Muhasabah.StatCard" value="41" label="Days you showed up this season" note="6 this week" detail="Most often after Fajr and Maghrib." style="width: 100%;"></x-import></div>
+        <div class="span4" style="display: flex;"><x-import component-from-global-scope="Muhasabah.StatCard" value="2½" label="Juz read since Rajab" detail="At your own pace." style="width: 100%;"></x-import></div>
+        <div class="span4" style="display: flex;"><x-import component-from-global-scope="Muhasabah.StatCard" value="58" label="Reflections written" detail="Last one: yesterday after Isha." style="width: 100%;"></x-import></div>
+      </div>
+
+      <div class="grid12 mh-enter" style="--i: 4; align-items: stretch;">
+        <div class="span8" style="display: flex;">
+          <x-import component-from-global-scope="Muhasabah.RhythmCalendar" overline="Last 20 weeks" title="Since August" summary="You showed up 96 days. Quiet weeks are part of the rhythm too." levels="{{levels}}" style="width: 100%;"></x-import>
+        </div>
+        <div class="span4 eq" style="display: flex;">
+          <x-import component-from-global-scope="Muhasabah.Card" overline="A goal you set" title="Khatm before Ramadan" style="width: 100%;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding-top: var(--space-4);">
+              <x-import component-from-global-scope="Muhasabah.ProgressArc" value="{{juz}}" max="{{total}}" caption="Juz" center="12 of 30"></x-import>
+              <p class="body" style="margin: 0; text-align: center; color: var(--ink-muted);">At your own pace. Change or pause it any time.</p>
+            </div>
+          </x-import>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      yes: true,
+      motifH: 150,
+      now: 0.88,
+      arc: [{ name: 'Fajr', at: 0.0, status: 'prayed' }, { name: 'Dhuhr', at: 0.5, status: 'later' }, { name: 'Asr', at: 0.74, status: 'prayed' }, { name: 'Maghrib', at: 0.9, status: 'upcoming' }, { name: 'Isha', at: 1.0, status: 'upcoming' }],
+      juz: 12,
+      total: 30,
+      nav: [
+        { id: 'today', label: 'Today', icon: 'today' }, { id: 'worship', label: 'Worship', icon: 'salah' },
+        { id: 'reflect', label: 'Reflect', icon: 'journal' }, { id: 'growth', label: 'Growth', icon: 'intention' },
+        { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }, { id: 'family', label: 'Family', icon: 'family' },
+        { id: 'settings', label: 'Settings', icon: 'settings' }
+      ],
+      prayers: [
+        { name: 'Fajr', arabic: 'الفجر', time: '5:21', status: 'prayed' },
+        { name: 'Dhuhr', arabic: 'الظهر', time: '12:18', status: 'later' },
+        { name: 'Asr', arabic: 'العصر', time: '15:34', status: 'prayed' },
+        { name: 'Maghrib', arabic: 'المغرب', time: '17:52', status: 'upcoming' },
+        { name: 'Isha', arabic: 'العشاء', time: '19:10', status: 'upcoming' }
+      ],
+      levels: [2,1,3,0,1,4,1,2,0,4,2,0,1,3,3,1,2,1,4,3,0,1,2,0,3,0,2,0,4,1,2,3,1,4,1,2,4,1,1,2,2,1,4,1,0,2,3,4,3,2,3,3,2,2,2,1,2,1,2,4,3,2,3,0,0,0,0,0,0,0,2,1,1,4,3,1,2,1,3,3,0,1,4,2,2,2,3,3,1,1,2,3,1,0,2,3,2,3,2,0,3,2,1,1,3,0,2,2,1,2,3,3,3,1,1,3,3,4,2,1,3,4,2,3,2,3,2,1,1,1,1,2,2,0,3,1,null,null,null,null]
+    };
+  }
+}
+</script>
+</body>
+</html>

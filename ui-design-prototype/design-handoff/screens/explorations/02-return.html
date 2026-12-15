@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome back on Android</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../design-system/web-reference/tokens.css">
+<link rel="stylesheet" href="../../design-system/web-reference/components/bundle.css">
+<script src="../../design-system/web-reference/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="dark" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="padding: 48px var(--space-4) 120px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <header class="mh-enter" style="--i: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-4);">
+      <h1 class="title-1" style="margin: 0;">Today</h1>
+      <x-import component-from-global-scope="Muhasabah.IconButton" icon="family" label="Profile and family" variant="soft"></x-import>
+    </header>
+    <div class="mh-enter" style="--i: 1;"><x-import component-from-global-scope="Muhasabah.Motif" variant="return" align="center" height="{{motifH}}"></x-import></div>
+    <div class="mh-enter" style="--i: 2;"><x-import component-from-global-scope="Muhasabah.ReturnBanner" title="Welcome back." action-label="Start with Maghrib" style="width: 100%;">There is nothing to catch up on. Begin wherever you are.</x-import></div>
+    <div class="mh-enter" style="--i: 3;">
+      <x-import component-from-global-scope="Muhasabah.Card" overline="Your day">
+        <x-import component-from-global-scope="Muhasabah.DayArc" caption="Next" title="Maghrib in 12 min" now="{{now}}" prayers="{{arc}}"></x-import>
+      </x-import>
+    </div>
+  </div>
+  <div style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: 24px;">
+    <x-import component-from-global-scope="Muhasabah.TabBar" platform="android" items="{{tabs}}" default-value="today" style="width: 100%;"></x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { motifH: 140, now: 0.88, arc: [{ name: 'Fajr', at: 0.0, status: 'open' }, { name: 'Dhuhr', at: 0.5, status: 'open' }, { name: 'Asr', at: 0.74, status: 'open' }, { name: 'Maghrib', at: 0.9, status: 'upcoming' }, { name: 'Isha', at: 1.0, status: 'upcoming' }], tabs: [{ id: 'today', label: 'Today', icon: 'today' }, { id: 'worship', label: 'Worship', icon: 'salah' }, { id: 'reflect', label: 'Reflect', icon: 'journal' }, { id: 'growth', label: 'Growth', icon: 'intention' }, { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }] };
+  }
+}
+</script>
+</body>
+</html>

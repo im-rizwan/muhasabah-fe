@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today on iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../design-system/web-reference/tokens.css">
+<link rel="stylesheet" href="../../design-system/web-reference/components/bundle.css">
+<script src="../../design-system/web-reference/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 1440px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="padding: 54px var(--space-5) 128px; display: flex; flex-direction: column; gap: var(--space-8);">
+    <div class="mh-enter" style="--i: 0;"><x-import component-from-global-scope="Muhasabah.Motif" variant="dusk" height="{{motifH}}"></x-import></div>
+    <header class="mh-enter" style="--i: 1; display: flex; flex-direction: column; gap: var(--space-1); margin-top: calc(var(--space-4) * -1);">
+      <p class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Monday · 13 Jumada al-Akhirah</p>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);">
+        <h1 class="title-1" style="margin: 0;">Good evening, Aisha</h1>
+        <x-import component-from-global-scope="Muhasabah.IconButton" icon="family" label="Profile and family" variant="soft"></x-import>
+      </div>
+    </header>
+
+    <div class="mh-enter" style="--i: 2;">
+      <x-import component-from-global-scope="Muhasabah.Card" overline="Your day">
+        <x-import component-from-global-scope="Muhasabah.DayArc" caption="Next" title="Maghrib in 12 min" now="{{now}}" prayers="{{arc}}"></x-import>
+      </x-import>
+    </div>
+
+    <section class="mh-enter" style="--i: 3; display: flex; flex-direction: column; gap: var(--space-3);">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3);">
+        <h2 class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Salah today</h2>
+        <span class="caption" style="color: var(--ink-muted);">Tap a circle to log</span>
+      </div>
+      <x-import component-from-global-scope="Muhasabah.PrayerLog" prayers="{{prayers}}" style="width: 100%;"></x-import>
+    </section>
+
+    <section class="mh-enter" style="--i: 4; display: flex; flex-direction: column; gap: var(--space-3);">
+      <h2 class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Today I intend to</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+        <x-import component-from-global-scope="Muhasabah.Chip" default-selected="{{yes}}">Pray on time</x-import>
+        <x-import component-from-global-scope="Muhasabah.Chip" icon="quran">Read a page</x-import>
+        <x-import component-from-global-scope="Muhasabah.Chip" icon="health" default-selected="{{yes}}">Walk after Asr</x-import>
+        <x-import component-from-global-scope="Muhasabah.Chip" icon="plus">Add</x-import>
+      </div>
+    </section>
+
+    <div class="mh-enter" style="--i: 5;">
+      <x-import component-from-global-scope="Muhasabah.Card" overline="After Isha" title="Evening reflection">
+        <p class="body" style="margin: 0; color: var(--ink-muted);">Three quiet questions to close the day. About two minutes, and you can skip any of them.</p>
+        <div><x-import component-from-global-scope="Muhasabah.Button" variant="primary">Begin</x-import></div>
+      </x-import>
+    </div>
+  </div>
+  <div style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: 28px;">
+    <x-import component-from-global-scope="Muhasabah.TabBar" items="{{tabs}}" default-value="today" style="width: 100%;"></x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1440}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, motifH: 120, now: 0.88, arc: [{ name: 'Fajr', at: 0.0, status: 'prayed' }, { name: 'Dhuhr', at: 0.5, status: 'later' }, { name: 'Asr', at: 0.74, status: 'prayed' }, { name: 'Maghrib', at: 0.9, status: 'upcoming' }, { name: 'Isha', at: 1.0, status: 'upcoming' }], prayers: [{ name: 'Fajr', arabic: 'الفجر', time: '5:21', status: 'prayed' }, { name: 'Dhuhr', arabic: 'الظهر', time: '12:18', status: 'later' }, { name: 'Asr', arabic: 'العصر', time: '15:34', status: 'prayed' }, { name: 'Maghrib', arabic: 'المغرب', time: '17:52', status: 'upcoming' }, { name: 'Isha', arabic: 'العشاء', time: '19:10', status: 'upcoming' }], tabs: [{ id: 'today', label: 'Today', icon: 'today' }, { id: 'worship', label: 'Worship', icon: 'salah' }, { id: 'reflect', label: 'Reflect', icon: 'journal' }, { id: 'growth', label: 'Growth', icon: 'intention' }, { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }] };
+  }
+}
+</script>
+</body>
+</html>
