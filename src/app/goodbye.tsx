@@ -1,0 +1,29 @@
+import { router } from 'expo-router';
+import { useEffect } from 'react';
+import { DoneScreen } from '@/components/layout/DoneScreen';
+import { Button } from '@/components/ui/Button';
+import { Motif } from '@/components/ui/Motif';
+import { useAuthStore } from '@/store/auth';
+
+// Screen 64: the returning motif is 180 tall
+const MOTIF_HEIGHT = 180;
+
+/** Screen 64: Your account has been deleted. Forgets everything kept on this device. */
+export default function Goodbye() {
+  useEffect(() => {
+    void useAuthStore.getState().forgetAccount();
+  }, []);
+
+  return (
+    <DoneScreen
+      art={<Motif variant="return" align="center" height={MOTIF_HEIGHT} />}
+      title="Your account has been deleted"
+      body="Everything has been removed. Thank you for the time you spent here. May your path be blessed, and the door is always open if you return."
+      footer={
+        <Button size="lg" block onPress={() => router.replace('/welcome')}>
+          Close
+        </Button>
+      }
+    />
+  );
+}

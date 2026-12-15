@@ -1,0 +1,28 @@
+import { calculateTimes, formatPreviewTime, manualFromCalculated, methodOptions, suggestedMethod } from '../prayer-methods';
+
+it('suggests the method whose region the country is in', () => {
+  expect(suggestedMethod('IN')).toBe('KARACHI');
+  expect(suggestedMethod('us')).toBe('ISNA');
+  expect(suggestedMethod('NG')).toBe('EGYPT');
+  expect(suggestedMethod('MY')).toBe('EGYPT');
+  expect(suggestedMethod('SA')).toBe('MAKKAH');
+  expect(suggestedMethod('IR')).toBe('TEHRAN');
+  expect(suggestedMethod('GB')).toBe('MWL');
+  expect(suggestedMethod(undefined)).toBe('MWL');
+});
+
+it('lists the suggestion first, marked "Suggested", with all six methods', () => {
+  const options = methodOptions('ISNA');
+  expect(options.map((o) => o.value)).toEqual(['ISNA', 'KARACHI', 'MWL', 'EGYPT', 'MAKKAH', 'TEHRAN']);
+  expect(options[0]?.meta).toBe('Suggested');
+  expect(options.filter((o) => o.meta)).toHaveLength(1);
+});
+
+it('calculates five ordered times for Pune and formats them as designed', () => {
+  const times = calculateTimes(18.52, 73.86, 'KARACHI', new Date('2026-03-01T12:00:00+05:30'));
+  const order = [times.fajr, times.zuhr, times.asr, times.maghrib, times.isha].map((d) => d.getTime());
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  expect(formatPreviewTime(new Date(2026, 0, 1, 5, 6))).toBe('5:06');
+  expect(formatPreviewTime(new Date(2026, 0, 1, 15, 42))).toBe('15:42');
+  expect(Object.values(manualFromCalculated(times)).every((v) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v))).toBe(true);
+});

@@ -1,0 +1,139 @@
+import { create } from 'zustand';
+import { authApi } from '@/api/auth';
+import { setSessionExpiredHandler } from '@/api/client';
+import { ApiError, isApiError } from '@/api/errors';
+import type { AuthResponse, User } from '@/api/types';
+import { queryClient } from '@/api/query-client';
+import { lastActiveStore, lastEmailStore, SESSION_LIFETIME_MS, tokenStore } from '@/services/tokens';
+
+export type AuthStatus = 'booting' | 'signedOut' | 'signedIn';
+
+/**
+ * Why the person is looking at Sign in, which picks its notice:
+ * - ended: away more than 7 days (screen 30)
+ * - everywhere: they chose "Sign out everywhere" (screen 54)
+ */
+export type SignedOutReason = 'ended' | 'everywhere' | null;
+
+interface Reauth {
+  email: string;
+  resolve: () => void;
+  reject: (error: Error) => void;
+}
+
+interface AuthState {
+  status: AuthStatus;
+  user: User | null;
+  signedOutReason: SignedOutReason;
+  /** The email to prefill on Sign in. */
+  lastEmail: string | null;
+  /** Set while "Please sign in again" (screen 55) is showing. */
+  reauth: Reauth | null;
+  /** Set when launch couldn't reach the server (offline or waking). */
+  bootError: ApiError | null;
+
+  boot: () => Promise<void>;
+  /** Stores a new session from login, verify-email, reset or change password. */
+  startSession: (response: AuthResponse) => Promise<void>;
+  setUser: (user: User) => void;
+  /** Signs this device out. `everywhere` after logout-all; `local` skips the server call. */
+  signOut: (options?: { reason?: SignedOutReason; local?: boolean }) => Promise<void>;
+  /** After the account is deleted: forget everything, including the last email. */
+  forgetAccount: () => Promise<void>;
+  /** The sheet signed in again: release the requests that were waiting. */
+  completeReauth: (response: AuthResponse) => Promise<void>;
+  /** The person left the sheet ("Forgot password?"): fail the waiting requests and sign out. */
+  abandonReauth: () => Promise<void>;
+  clearSignedOutReason: () => void;
+}
+
+export const useAuthStore = create<AuthState>((set, get) => ({
+  status: 'booting',
+  user: null,
+  signedOutReason: null,
+  lastEmail: null,
+  reauth: null,
+  bootError: null,
+
+  boot: async () => {
+    set({ bootError: null });
+    const [tokens, lastEmail] = await Promise.all([tokenStore.load(), lastEmailStore.get()]);
+    set({ lastEmail });
+    if (!tokens) {
+      set({ status: 'signedOut', user: null });
+      return;
+    }
+    try {
+      const user = await authApi.session();
+      set({ status: 'signedIn', user });
+    } catch (error) {
+      if (isApiError(error) && (error.code === 'SESSION_EXPIRED' || error.status === 401)) {
+        // At launch there is nothing on screen to lose, so go to Sign in rather than the sheet
+        const lastActive = await lastActiveStore.get();
+        const away = lastActive !== null && Date.now() - lastActive > SESSION_LIFETIME_MS;
+        await tokenStore.clear();
+        set({ status: 'signedOut', user: null, signedOutReason: away ? 'ended' : null });
+        return;
+      }
+      set({ bootError: isApiError(error) ? error : new ApiError(0, 'NETWORK_ERROR', String(error)) });
+    }
+  },
+
+  startSession: async (response) => {
+    await tokenStore.set(response.tokens);
+    await Promise.all([lastEmailStore.set(response.user.email), lastActiveStore.set()]);
+    set({ status: 'signedIn', user: response.user, signedOutReason: null, lastEmail: response.user.email });
+  },
+
+  setUser: (user) => set({ user }),
+
+  signOut: async ({ reason = null, local = false } = {}) => {
+    const tokens = tokenStore.get();
+    if (tokens && !local) {
+      // Best effort: the device is signed out locally whatever the server says
+      await authApi.logout(tokens.refreshToken).catch(() => undefined);
+    }
+    await tokenStore.clear();
+    queryClient.clear();
+    set({ status: 'signedOut', user: null, signedOutReason: reason, reauth: null });
+  },
+
+  forgetAccount: async () => {
+    await Promise.all([tokenStore.clear(), lastEmailStore.clear(), lastActiveStore.clear()]);
+    queryClient.clear();
+    set({ status: 'signedOut', user: null, signedOutReason: null, lastEmail: null, reauth: null });
+  },
+
+  completeReauth: async (response) => {
+    await get().startSession(response);
+    const pending = get().reauth;
+    set({ reauth: null });
+    pending?.resolve();
+  },
+
+  abandonReauth: async () => {
+    const pending = get().reauth;
+    set({ reauth: null });
+    pending?.reject(new ApiError(401, 'SESSION_EXPIRED', 'Signed out'));
+    await get().signOut({ local: true });
+  },
+
+  clearSignedOutReason: () => set({ signedOutReason: null }),
+}));
+
+/**
+ * The client calls this when a refresh is refused mid-use: show screen 55
+ * over whatever is open and wait. During launch there's no screen to keep, so
+ * it fails straight away and `boot` routes to Sign in.
+ */
+setSessionExpiredHandler(() => {
+  const state = useAuthStore.getState();
+  if (state.status !== 'signedIn') {
+    return Promise.reject(new ApiError(401, 'SESSION_EXPIRED', 'Session expired'));
+  }
+  return new Promise<void>((resolve, reject) => {
+    useAuthStore.setState({
+      reauth: { email: state.user?.email ?? state.lastEmail ?? '', resolve, reject },
+    });
+  });
+});

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Muhasabah — Wireframes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Kalam:wght@300;400;700&family=Patrick+Hand&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #ece6d6; font-family: 'Patrick Hand', cursive; }
+  /* SVG rough filter reused everywhere */
+  .rough { filter: url(#rough-sm); }
+  .rough-lg { filter: url(#rough-lg); }
+
+  /* Tweaks panel */
+  #tweaks-panel {
+    position: fixed; bottom: 16px; right: 16px; z-index: 9999;
+    background: #fffdf6; border: 2px solid #2a2420; border-radius: 4px;
+    padding: 14px 16px; font-family: 'Kalam', cursive; font-size: 13px;
+    box-shadow: 4px 4px 0 #2a2420;
+    min-width: 220px;
+    display: none;
+  }
+  #tweaks-panel.on { display: block; }
+  #tweaks-panel h4 { margin: 0 0 10px; font-family: 'Caveat', cursive; font-size: 22px; font-weight: 700; }
+  #tweaks-panel .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+  #tweaks-panel label { display: block; font-size: 12px; color: #5a4f42; margin-bottom: 4px; letter-spacing: 0.02em; }
+  #tweaks-panel button {
+    font-family: 'Kalam', cursive; border: 1.5px solid #2a2420; background: #fffdf6;
+    padding: 4px 10px; border-radius: 3px; cursor: pointer; font-size: 12px;
+  }
+  #tweaks-panel button.active { background: #1d6b4f; color: #fffdf6; }
+  #tweaks-panel .swatch { width: 22px; height: 22px; border: 1.5px solid #2a2420; border-radius: 50%; padding: 0; }
+  #tweaks-panel .swatch.active { outline: 2px solid #2a2420; outline-offset: 2px; }
+</style>
+  <template id="__bundler_thumbnail" data-bg-color="#ece6d6">
+    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <!-- phone frame -->
+      <rect x="150" y="20" width="100" height="170" rx="12" fill="#f5f1e8" stroke="#2a2420" stroke-width="2.5"/>
+      <!-- screen content -->
+      <circle cx="200" cy="80" r="28" fill="none" stroke="#1d6b4f" stroke-width="4"/>
+      <circle cx="200" cy="80" r="28" fill="none" stroke="#e0d8c0" stroke-width="4"
+        stroke-dasharray="60 120" stroke-linecap="round" transform="rotate(-90 200 80)"/>
+      <text x="200" y="86" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#2a2420">2/5</text>
+      <rect x="163" y="120" width="74" height="6" rx="3" fill="#1d6b4f" opacity="0.3"/>
+      <rect x="163" y="130" width="50" height="6" rx="3" fill="#1d6b4f" opacity="0.15"/>
+      <rect x="163" y="145" width="74" height="18" rx="4" fill="#1d6b4f"/>
+      <!-- tab bar -->
+      <rect x="150" y="168" width="100" height="22" rx="0" fill="#f5f1e8" stroke="#2a2420" stroke-width="1.5"/>
+      <circle cx="165" cy="179" r="4" fill="#1d6b4f"/>
+      <circle cx="183" cy="179" r="4" fill="#bcb2a0"/>
+      <circle cx="200" cy="174" r="7" fill="#1d6b4f" stroke="#2a2420" stroke-width="1.5"/>
+      <text x="200" y="178" text-anchor="middle" font-size="9" fill="#f5f1e8" font-weight="700">+</text>
+      <circle cx="217" cy="179" r="4" fill="#bcb2a0"/>
+      <circle cx="235" cy="179" r="4" fill="#bcb2a0"/>
+      <!-- title -->
+      <text x="200" y="220" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#2a2420">Muhasabah</text>
+      <text x="200" y="240" text-anchor="middle" font-family="serif" font-size="14" fill="#8a8070">محاسبة</text>
+      <text x="200" y="260" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#8a8070">45 screens · wireframes</text>
+    </svg>
+  </template>
+</head>
+<body>
+  <!-- SVG rough filter defs -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <filter id="rough-sm" x="-2%" y="-2%" width="104%" height="104%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" />
+        <feDisplacementMap in="SourceGraphic" scale="1.2" />
+      </filter>
+      <filter id="rough-lg" x="-3%" y="-3%" width="106%" height="106%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="2" seed="7" />
+        <feDisplacementMap in="SourceGraphic" scale="2.2" />
+      </filter>
+      <filter id="rough-md" x="-2%" y="-2%" width="104%" height="104%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="11" />
+        <feDisplacementMap in="SourceGraphic" scale="1.6" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Tweaks panel -->
+  <div id="tweaks-panel">
+    <h4>Tweaks</h4>
+    <div>
+      <label>Accent</label>
+      <div class="row" id="tw-accent"></div>
+    </div>
+    <div>
+      <label>Sketch intensity</label>
+      <div class="row" id="tw-rough"></div>
+    </div>
+    <div>
+      <label>Arabic headings</label>
+      <div class="row" id="tw-arabic"></div>
+    </div>
+    <div>
+      <label>Density</label>
+      <div class="row" id="tw-density"></div>
+    </div>
+  </div>
+
+  <div id="root"></div>
+
+  <!-- React -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <!-- Canvas + all our primitives -->
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="wf-primitives.jsx"></script>
+  <script type="text/babel" src="wf-screens-auth.jsx"></script>
+  <script type="text/babel" src="wf-screens-home.jsx"></script>
+  <script type="text/babel" src="wf-screens-ibadah.jsx"></script>
+  <script type="text/babel" src="wf-screens-knowledge-health.jsx"></script>
+  <script type="text/babel" src="wf-screens-time-misc.jsx"></script>
+  <script type="text/babel" src="wf-screens-settings.jsx"></script>
+  <script type="text/babel" src="wf-screens-gap.jsx"></script>
+  <script type="text/babel" src="wf-app.jsx"></script>
+
+  <!-- Tweaks protocol -->
+  <script>
+    const TWEAKS = /*EDITMODE-BEGIN*/{
+      "accent": "#1d6b4f",
+      "rough": "off",
+      "arabic": "on",
+      "density": "compact"
+    }/*EDITMODE-END*/;
+
+    const ACCENTS = [
+      { name: 'Emerald',  val: '#1d6b4f' },
+      { name: 'Moss',     val: '#4a7a3a' },
+      { name: 'Ink',      val: '#2a2420' },
+      { name: 'Saffron',  val: '#c37a2a' },
+      { name: 'Plum',     val: '#6b3a5a' },
+    ];
+
+    function applyTweaks() {
+      document.documentElement.style.setProperty('--accent', TWEAKS.accent);
+      document.documentElement.setAttribute('data-rough', TWEAKS.rough);
+      document.documentElement.setAttribute('data-arabic', TWEAKS.arabic);
+      document.documentElement.setAttribute('data-density', TWEAKS.density);
+    }
+    applyTweaks();
+
+    function mkBtn(active, onClick, label, styleExtra) {
+      const b = document.createElement('button');
+      b.textContent = label;
+      if (active) b.classList.add('active');
+      b.onclick = onClick;
+      if (styleExtra) Object.assign(b.style, styleExtra);
+      return b;
+    }
+
+    function renderTweaks() {
+      const acc = document.getElementById('tw-accent'); acc.innerHTML = '';
+      ACCENTS.forEach(a => {
+        const b = document.createElement('button');
+        b.className = 'swatch' + (TWEAKS.accent === a.val ? ' active' : '');
+        b.style.background = a.val;
+        b.title = a.name;
+        b.onclick = () => setTweak('accent', a.val);
+        acc.appendChild(b);
+      });
+      const r = document.getElementById('tw-rough'); r.innerHTML = '';
+      ['on','off'].forEach(v => r.appendChild(mkBtn(TWEAKS.rough===v, ()=>setTweak('rough',v), v)));
+      const ar = document.getElementById('tw-arabic'); ar.innerHTML = '';
+      ['on','off'].forEach(v => ar.appendChild(mkBtn(TWEAKS.arabic===v, ()=>setTweak('arabic',v), v)));
+      const d = document.getElementById('tw-density'); d.innerHTML = '';
+      ['compact','cozy','airy'].forEach(v => d.appendChild(mkBtn(TWEAKS.density===v, ()=>setTweak('density',v), v)));
+    }
+    function setTweak(k, v) {
+      TWEAKS[k] = v;
+      applyTweaks();
+      renderTweaks();
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [k]: v } }, '*');
+    }
+
+    window.addEventListener('message', (e) => {
+      const d = e.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === '__activate_edit_mode') { document.getElementById('tweaks-panel').classList.add('on'); renderTweaks(); }
+      if (d.type === '__deactivate_edit_mode') { document.getElementById('tweaks-panel').classList.remove('on'); }
+    });
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+  </script>
+</body>
+</html>

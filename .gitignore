@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# env files (may hold API URLs and keys)
+.env
+.env.*
+!.env.example
+*.env

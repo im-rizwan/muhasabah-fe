@@ -1,0 +1,126 @@
+import { Children, isValidElement, cloneElement, type ReactElement, type ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+import { makeStyles, size as sizes, useTheme } from '@/theme';
+import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { Icon, type IconName } from './Icon';
+import { Text } from './Text';
+
+// .mh-row: at least 52px (target-min plus breathing room). .mh-row__value is 15/20.
+const ROW_MIN_HEIGHT = 52;
+const VALUE_TEXT = 15;
+const VALUE_LINE = 20;
+
+export interface ListGroupProps {
+  children: ReactNode;
+  /** Small ink-muted heading above the group. */
+  title?: string;
+  /** Explains consequences in plain words. */
+  footer?: string;
+}
+
+/** A titled group of ListRows on a surface card (inset grouped list). */
+export function ListGroup({ children, title, footer }: ListGroupProps) {
+  const styles = useStyles();
+  const rows = Children.toArray(children).filter(isValidElement) as ReactElement<ListRowProps>[];
+  return (
+    <View style={styles.group}>
+      {title ? (
+        <Text variant="caption" weight={600} color="inkMuted" style={styles.groupTitle} accessibilityRole="header">
+          {title}
+        </Text>
+      ) : null}
+      <View style={styles.rows}>
+        {rows.map((row, i) => cloneElement(row, { key: row.key ?? i, divider: i > 0 }))}
+      </View>
+      {footer ? (
+        <Text variant="caption" color="inkMuted" style={styles.footer}>
+          {footer}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+export interface ListRowProps {
+  title: string;
+  subtitle?: string;
+  icon?: IconName;
+  /** Trailing value, e.g. a count. */
+  value?: string;
+  /** A trailing control such as a Switch. */
+  trailing?: ReactNode;
+  chevron?: boolean;
+  onPress?: () => void;
+  /** danger: an irreversible action such as Delete account; keep it alone, last. */
+  tone?: 'default' | 'danger';
+  accessibilityHint?: string;
+  /** Set by ListGroup: draws the hairline above every row but the first. */
+  divider?: boolean;
+}
+
+/** One row in a ListGroup. Titles wrap rather than truncate at large text sizes. */
+export function ListRow({ title, subtitle, icon, value, trailing, chevron, onPress, tone = 'default', accessibilityHint, divider }: ListRowProps) {
+  const theme = useTheme();
+  const styles = useStyles();
+  const danger = tone === 'danger';
+  const content = (
+    <>
+      {icon ? <Icon name={icon} size={sizes.iconSm} color={danger ? 'danger' : 'accent'} /> : null}
+      <View style={styles.text}>
+        <Text color={danger ? 'danger' : 'ink'}>{title}</Text>
+        {subtitle ? (
+          <Text variant="caption" color="inkMuted">
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {value ? <Text style={styles.value}>{value}</Text> : null}
+      {trailing}
+      {onPress || chevron ? (
+        <Icon name="chevron-right" size={sizes.iconSm} color="inkMuted" />
+      ) : null}
+    </>
+  );
+
+  if (!onPress) {
+    return <View style={[styles.row, divider && styles.divider]}>{content}</View>;
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={value ? `${title}, ${value}` : title}
+      accessibilityHint={accessibilityHint}
+      onPress={onPress}
+      android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
+      style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}
+    >
+      {content}
+    </Pressable>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  group: { alignSelf: 'stretch' },
+  // .mh-list__title: caption in 600, inset space-4
+  groupTitle: { paddingHorizontal: t.space[4], marginBottom: t.space[2] },
+  rows: {
+    backgroundColor: t.colors.surface,
+    borderWidth: 1,
+    borderColor: t.colors.line,
+    borderRadius: t.radius.md,
+    overflow: 'hidden',
+  },
+  footer: { marginTop: t.space[2], paddingHorizontal: t.space[4] },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.space[3],
+    minHeight: ROW_MIN_HEIGHT,
+    paddingVertical: t.space[3],
+    paddingHorizontal: t.space[4],
+  },
+  divider: { borderTopWidth: 1, borderTopColor: t.colors.line },
+  pressed: { backgroundColor: t.colors.surfaceSunken },
+  text: { flex: 1, minWidth: 0 },
+  value: { fontSize: VALUE_TEXT, lineHeight: VALUE_LINE, color: t.colors.inkMuted },
+}));
