@@ -77,29 +77,43 @@ let refreshing: Promise<AuthTokens> | null = null;
  * Rejects with SESSION_EXPIRED when the server refuses the token (expired
  * after 7 days, or signed out elsewhere), or with a network error, in which
  * case the session is kept and nothing is signed out.
+ *
+ * The answer only counts for the session it was asked for: if the stored
+ * refresh token changed meanwhile (signed out, or signed in again), the new
+ * pair is not stored, nothing is cleared, and it rejects with SESSION_EXPIRED.
+ * So a slow refresh can never write an ended session's tokens back.
  */
 export function refreshTokens(): Promise<AuthTokens> {
   if (!refreshing) {
     refreshing = (async () => {
       const tokens = tokenStore.get();
       if (!tokens) throw new ApiError(401, 'SESSION_EXPIRED', 'No session');
+      const stillCurrent = () => tokenStore.get()?.refreshToken === tokens.refreshToken;
+      let fresh: AuthTokens;
       try {
         const res = await refreshHttp.post<Envelope<AuthTokens>>('/auth/refresh', { refreshToken: tokens.refreshToken });
-        await tokenStore.set(res.data.data);
-        return res.data.data;
+        fresh = res.data.data;
       } catch (error) {
         const apiError = toApiError(error);
         if (apiError.status === 401) {
-          await tokenStore.clear();
+          if (stillCurrent()) await tokenStore.clear();
           throw new ApiError(401, 'SESSION_EXPIRED', apiError.message);
         }
         throw apiError;
       }
+      if (!stillCurrent()) throw new ApiError(401, 'SESSION_EXPIRED', 'The session ended during the refresh');
+      await tokenStore.set(fresh);
+      return fresh;
     })().finally(() => {
       refreshing = null;
     });
   }
   return refreshing;
+}
+
+/** Resolves once no refresh is running, whatever its outcome (sign-out waits for it before logging out). */
+export async function refreshSettled(): Promise<void> {
+  while (refreshing) await refreshing.catch(() => undefined);
 }
 
 // ---------------------------------------------------------------------------
@@ -145,12 +159,16 @@ http.interceptors.response.use(
     // Another request already refreshed while this one was in flight: just retry
     if (latest && latest !== sentWith) return http.request(authorize(config, latest));
 
+    const session = tokenStore.get()?.refreshToken;
     try {
       const tokens = await refreshTokens();
       return http.request(authorize(config, tokens.accessToken));
     } catch (refreshError) {
       const apiError = toApiError(refreshError);
       if (apiError.code !== 'SESSION_EXPIRED') throw apiError;
+      // Someone else's session started meanwhile: this request's session is over, never replay it under theirs
+      const now = tokenStore.get()?.refreshToken;
+      if (now && now !== session) throw apiError;
       // Hold the request until the person signs in again over this screen, then retry it
       await waitForSignIn();
       return http.request(authorize(config, tokenStore.get()?.accessToken));

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { authApi } from '@/api/auth';
-import { setSessionExpiredHandler } from '@/api/client';
+import { refreshSettled, setSessionExpiredHandler } from '@/api/client';
 import { ApiError, isApiError } from '@/api/errors';
 import type { AuthResponse, User } from '@/api/types';
 import { queryClient } from '@/api/query-client';
@@ -110,8 +110,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // them while it is still valid, then they are cleared (docs/ARCHITECTURE.md)
       await discardQueueOnSignOut({ tryFirst: !!tokens && !local });
       if (tokens && !local) {
+        // That last try may have started a refresh, which rotates the refresh token: wait for it, so
+        // the logout ends the session's newest token (a refresh refused meanwhile leaves none to end)
+        await refreshSettled();
+        const current = tokenStore.get();
         // Best effort: the device is signed out locally whatever the server says
-        await authApi.logout(tokens.refreshToken).catch(() => undefined);
+        if (current) await authApi.logout(current.refreshToken).catch(() => undefined);
       }
       await tokenStore.clear();
       queryClient.clear();

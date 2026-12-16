@@ -1,5 +1,5 @@
 import { AxiosError, AxiosHeaders, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios';
-import { __setAdapterForTests, api, PUBLIC, setSessionExpiredHandler } from '../client';
+import { __setAdapterForTests, api, PUBLIC, refreshTokens, setSessionExpiredHandler } from '../client';
 import { ApiError } from '../errors';
 import { tokenStore } from '@/services/tokens';
 
@@ -146,4 +146,64 @@ it('only accepts paths that exist in the API contract', () => {
   // @ts-expect-error not an endpoint
   void (() => api.get('/auth/whoami'));
   void (() => api.delete('/auth/sessions/abc'));
+});
+
+// R5
+describe('a refresh answer only counts for the session it was asked for', () => {
+  /** /auth/refresh waits until `answer` is called. */
+  function heldRefresh(reply: Reply) {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const calls = fakeServer(async (c) => {
+      if (c.url !== '/auth/refresh') return fail(401);
+      await gate;
+      return reply;
+    });
+    return { calls, answer: release };
+  }
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it('does not write the rotated pair back when the tokens were cleared meanwhile (signed out)', async () => {
+    const refresh = heldRefresh(ok({ accessToken: 'access-2', refreshToken: 'refresh-2' }));
+    const pending = refreshTokens();
+    await tick();
+    await tokenStore.clear();
+    refresh.answer();
+    await expect(pending).rejects.toMatchObject({ status: 401, code: 'SESSION_EXPIRED' });
+    expect(tokenStore.get()).toBeNull();
+  });
+
+  it('neither overwrites nor clears a session that started meanwhile', async () => {
+    const rotated = heldRefresh(ok({ accessToken: 'access-2', refreshToken: 'refresh-2' }));
+    const first = refreshTokens();
+    await tick();
+    await tokenStore.set({ accessToken: 'access-9', refreshToken: 'refresh-9' });
+    rotated.answer();
+    await expect(first).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+    expect(tokenStore.get()).toEqual({ accessToken: 'access-9', refreshToken: 'refresh-9' });
+
+    await tokenStore.set({ accessToken: 'access-1', refreshToken: 'refresh-1' });
+    const refused = heldRefresh(fail(401));
+    const second = refreshTokens();
+    await tick();
+    await tokenStore.set({ accessToken: 'access-9', refreshToken: 'refresh-9' });
+    refused.answer();
+    await expect(second).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+    expect(tokenStore.get()).toEqual({ accessToken: 'access-9', refreshToken: 'refresh-9' });
+  });
+
+  it('does not open "sign in again" for, or replay under, a session that started meanwhile', async () => {
+    const handler = jest.fn(async () => undefined);
+    setSessionExpiredHandler(handler);
+    const refresh = heldRefresh(ok({ accessToken: 'access-2', refreshToken: 'refresh-2' }));
+    const request = api.get('/auth/session');
+    await tick();
+    await tokenStore.set({ accessToken: 'access-9', refreshToken: 'refresh-9' });
+    refresh.answer();
+    await expect(request).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+    expect(handler).not.toHaveBeenCalled();
+    expect(refresh.calls.filter((c) => c.auth === 'Bearer access-9')).toEqual([]);
+  });
 });
