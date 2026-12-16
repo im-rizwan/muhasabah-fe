@@ -17,21 +17,55 @@ export interface ToastOptions {
   icon?: IconName | false;
 }
 
+interface ToastAnchor {
+  id: number;
+  /** Distance of the toast's bottom edge from the screen's bottom edge. */
+  bottom: number;
+}
+
 interface ToastState {
   current: (ToastOptions & { id: number }) | null;
+  /** Placements registered by what's on screen; the latest wins. */
+  anchors: ToastAnchor[];
   show: (options: ToastOptions) => void;
   hide: (id?: number) => void;
+  addAnchor: (bottom: number) => number;
+  removeAnchor: (id: number) => void;
 }
 
 let nextId = 1;
+let nextAnchorId = 1;
 
 export const useToastStore = create<ToastState>((set, get) => ({
   current: null,
+  anchors: [],
   show: (options) => set({ current: { ...options, id: nextId++ } }),
   hide: (id) => {
     if (id === undefined || get().current?.id === id) set({ current: null });
   },
+  addAnchor: (bottom) => {
+    const id = nextAnchorId++;
+    set((s) => ({ anchors: [...s.anchors, { id, bottom }] }));
+    return id;
+  },
+  removeAnchor: (id) => set((s) => ({ anchors: s.anchors.filter((a) => a.id !== id) })),
 }));
+
+/**
+ * Where toasts sit (CLAUDE.md, Toast README): 112 from the bottom on a screen
+ * with the tab bar (useTabBarInset().toastBottom), 16 above a bottom action
+ * (Save, Continue), otherwise 40 (the default). A screen or layout registers
+ * its placement while it is shown; pass null to register nothing. Inside a
+ * navigator use `useToastAnchorOnFocus` (components/layout) so a screen
+ * underneath doesn't keep its placement.
+ */
+export function useToastAnchor(bottom: number | null): void {
+  useEffect(() => {
+    if (bottom === null) return undefined;
+    const id = useToastStore.getState().addAnchor(bottom);
+    return () => useToastStore.getState().removeAnchor(id);
+  }, [bottom]);
+}
 
 /** Show a brief confirmation from anywhere: `toast.show({ message: 'Asr logged' })`. */
 export const toast = {
@@ -51,13 +85,14 @@ const ACTION_MIN_HEIGHT = 40;
 const ACTION_RADIUS = 8;
 const RISE = 8;
 
-/** Mount once near the root. Renders the current toast at the bottom, above the home indicator. */
+/** Mount once near the root. Renders the current toast at the registered placement (default: 40 from the bottom). */
 export function ToastHost() {
   const current = useToastStore((s) => s.current);
   const hide = useToastStore((s) => s.hide);
   const theme = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const anchor = useToastStore((s) => s.anchors[s.anchors.length - 1]);
   const progress = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -92,7 +127,7 @@ export function ToastHost() {
   const fg = danger ? theme.colors.danger : theme.colors.canvas;
 
   return (
-    <View pointerEvents="box-none" style={[styles.host, { bottom: insets.bottom + theme.space[2] }]}>
+    <View pointerEvents="box-none" style={[styles.host, { bottom: anchor?.bottom ?? insets.bottom + theme.space[2] }]}>
       <Animated.View
         style={[styles.toast, danger && styles.danger, animated]}
         accessibilityRole={danger ? 'alert' : undefined}
@@ -119,7 +154,8 @@ export function ToastHost() {
 }
 
 const useStyles = makeStyles((t) => ({
-  host: { position: 'absolute', left: t.space[5], right: t.space[5], alignItems: 'center' },
+  // Centred, space-4 from the screen sides
+  host: { position: 'absolute', left: t.space[4], right: t.space[4], alignItems: 'center' },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',

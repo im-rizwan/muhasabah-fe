@@ -1,11 +1,25 @@
 import { Redirect, Stack } from 'expo-router';
 import { useAuthStore } from '@/store/auth';
+import { useSyncEngine } from '@/sync';
 import { useTheme } from '@/theme';
 
-/** Everything behind sign-in. Signing out (or the session ending at launch) lands on Sign in. */
+/**
+ * Under a deep link (e.g. /account) the tabs sit beneath, so Back has
+ * somewhere to go.
+ */
+export const unstable_settings = { initialRouteName: '(tabs)' };
+
+/**
+ * Everything behind sign-in: the tabs, and focused flows (account, logging
+ * and writing screens) pushed over them without the tab bar. Signing out (or
+ * the session ending at launch) lands on Sign in.
+ */
 export default function SignedInLayout() {
   const theme = useTheme();
   const status = useAuthStore((s) => s.status);
+  const userId = useAuthStore((s) => (s.status === 'signedIn' ? s.user?.id : null));
+  // Sends writes saved on this device, in order, while this person is signed in
+  useSyncEngine(userId);
   if (status === 'booting') return <Redirect href="/" />;
   if (status === 'signedOut') return <Redirect href="/sign-in" />;
   return (

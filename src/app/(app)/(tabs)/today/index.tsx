@@ -1,34 +1,21 @@
 import { router } from 'expo-router';
-import { ScrollView, View } from 'react-native';
-import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { useScreenInsets } from '@/components/layout/screen-insets';
+import { TabScreen } from '@/components/layout/TabScreen';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { PROFILE_HREF } from '@/features/navigation';
 import { useAuthStore } from '@/store/auth';
-import { makeStyles } from '@/theme';
 
 /**
- * Placeholder for Today, which is outside the auth module. It only greets
- * and links to Account so the signed-in screens can be reached.
+ * Placeholder for Today (module 04 replaces it). It only greets and links to
+ * Account so the signed-in screens can be reached.
  * PROPOSED copy throughout.
  */
 export default function Today() {
-  const styles = useStyles();
-  const insets = useScreenInsets();
   const name = useAuthStore((s) => s.user?.displayName);
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <View style={styles.header}>
-        <ScreenHeader overline="Today" title={name ? `Assalamu alaikum, ${name}` : 'Assalamu alaikum'} />
-      </View>
+    <TabScreen overline="Today" title={name ? `Assalamu alaikum, ${name}` : 'Assalamu alaikum'}>
       <ListGroup>
-        <ListRow icon="settings" title="Account" chevron onPress={() => router.push('/account')} />
+        <ListRow icon="settings" title="Account" chevron onPress={() => router.push(PROFILE_HREF)} />
       </ListGroup>
-    </ScrollView>
+    </TabScreen>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  scroll: { flex: 1, backgroundColor: t.colors.canvas },
-  content: { paddingHorizontal: t.space[5], gap: t.space[6] },
-  header: { paddingTop: t.space[6] },
-}));
