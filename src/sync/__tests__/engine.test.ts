@@ -22,10 +22,13 @@ jest.mock('../definitions', () => {
 
 let serverUp = true;
 let sends = 0;
+/** Paths the server always fails (a bug one payload triggers), even while it is up. */
+const poison = new Set<string>();
 const adapter: AxiosAdapter = async (config) => {
   if (config.method?.toUpperCase() === 'DELETE') sends += 1;
-  const response = { status: serverUp ? 200 : 500, statusText: '', data: { success: serverUp, data: {} }, headers: {}, config };
-  if (!serverUp) throw new AxiosError('fail', undefined, config, undefined, response);
+  const ok = serverUp && !poison.has(config.url ?? '');
+  const response = { status: ok ? 200 : 500, statusText: '', data: { success: ok, data: {} }, headers: {}, config };
+  if (!ok) throw new AxiosError('fail', undefined, config, undefined, response);
   return response;
 };
 
@@ -39,6 +42,7 @@ beforeEach(() => {
   __setAdapterForTests(adapter);
   serverUp = true;
   sends = 0;
+  poison.clear();
 });
 afterEach(() => {
   outbox.clear();
@@ -162,6 +166,28 @@ describe('parked writes are sent again without the person doing anything', () =>
     expect(outbox.parkedCount).toBe(1);
     expect(syncErrors()).toBe(2);
     expect(outbox.pendingCount).toBe(1);
+    await unmount();
+  });
+
+  // Second re-review N1: other writes now go while one backs off; their success doesn't mean it's fixed
+  it('stays calm while a write keeps failing and other writes get through', async () => {
+    const { unmount } = await renderHook(() => useSyncEngine('user-1'));
+    poison.add('/tracking/prayers/daily/bad');
+    outbox.enqueue(remove, { id: 'bad' });
+    await jest.advanceTimersByTimeAsync(0);
+    expect(syncErrors()).toBe(1);
+
+    for (let i = 0; i < 5; i++) {
+      outbox.enqueue(remove, { id: `ok-${i}` });
+      await jest.advanceTimersByTimeAsync(10_000);
+    }
+    expect(outbox.pendingCount).toBe(1);
+    expect(syncErrors()).toBe(1);
+
+    // Fixed on the server: Retry sends it
+    poison.clear();
+    await retrySync();
+    expect(outbox.pendingCount).toBe(0);
     await unmount();
   });
 });

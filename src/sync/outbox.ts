@@ -106,10 +106,12 @@ function mayHaveReachedServer(entry: QueuedMutation): boolean {
  * replays a POST instead of saving it twice; PUT and PATCH repeat safely, and
  * a DELETE replayed after a lost answer (404/410) counts as done. Network
  * errors wait for the connection; 5xx, 408, 429 and 401 retry with backoff
- * and, after PARK_AFTER_ATTEMPTS, the entry is parked: kept, skipped with
- * what depends on it, and tried again with fresh attempts on `attach`, on
- * `retry({ parked: true })` (reconnect, foreground, the toast's Retry) and
- * every PARKED_RETRY_MS while attached. Any other 4xx goes to the
+ * and, after PARK_AFTER_ATTEMPTS, the entry is parked: kept and tried again
+ * with fresh attempts on `attach`, on `retry({ parked: true })` (reconnect,
+ * foreground, the toast's Retry) and every PARKED_RETRY_MS while attached.
+ * While an entry backs off or is parked, only the writes that depend on it
+ * (same path or under it, either way, or using what it creates) wait; the
+ * rest of the queue goes on. Any other 4xx goes to the
  * definition's conflict handler, else the entry is dropped and its queries
  * refreshed (rolled back).
  *
@@ -358,15 +360,15 @@ export class Outbox {
   }
 
   /**
-   * Try the next entry now, skipping its backoff. With `parked: true`
+   * Try every entry now, skipping any backoff. With `parked: true`
    * (reconnect, foreground, the toast's Retry, the slow retry) parked entries
    * also get a fresh set of attempts.
    */
   retry(options: { parked?: boolean } = {}): Promise<void> {
     let changed = options.parked ? this.unpark() : false;
-    const next = this.nextEntry();
-    if (next && next.nextAttemptAt > 0) {
-      next.nextAttemptAt = 0;
+    for (const e of this.state.entries) {
+      if (e.parked || e.nextAttemptAt <= 0) continue;
+      e.nextAttemptAt = 0;
       changed = true;
     }
     if (changed) {
@@ -400,11 +402,13 @@ export class Outbox {
   }
 
   /**
-   * The first entry that may be sent: not parked, made by the attached
-   * account, its definition registered, and not waiting on an earlier entry
-   * that is held for one of these reasons.
+   * The first entry that may be sent: not parked, not waiting out a backoff,
+   * made by the attached account, its definition registered, and not waiting
+   * on an earlier entry that is held for one of these reasons. So a write that
+   * keeps failing holds back only what depends on it, never the whole queue.
    */
   private nextEntry(): QueuedMutation | undefined {
+    const now = this.deps.now();
     const held: QueuedMutation[] = [];
     for (const e of this.state.entries) {
       const registered = !!getDefinition(e.kind);
@@ -412,13 +416,33 @@ export class Outbox {
         this.warnedKinds.add(e.kind);
         console.warn(`[sync] "${e.kind}" isn't registered; its writes wait (add its module to src/sync/definitions.ts)`);
       }
-      if (e.parked || e.ownerId !== this.ownerId || !registered || held.some((h) => dependsOn(e, h))) {
+      const backingOff = e.nextAttemptAt > now;
+      if (e.parked || backingOff || e.ownerId !== this.ownerId || !registered || held.some((h) => dependsOn(e, h))) {
         held.push(e);
         continue;
       }
       return e;
     }
     return undefined;
+  }
+
+  /** When the first of this account's entries waiting out a backoff is due, or null when none is. */
+  private earliestRetry(): number | null {
+    const now = this.deps.now();
+    let earliest: number | null = null;
+    for (const e of this.state.entries) {
+      if (e.parked || e.ownerId !== this.ownerId || e.nextAttemptAt <= now) continue;
+      if (earliest === null || e.nextAttemptAt < earliest) earliest = e.nextAttemptAt;
+    }
+    return earliest;
+  }
+
+  /** Wakes the queue when the first backoff ends. True when one is scheduled. */
+  private scheduleEarliestRetry(): boolean {
+    const at = this.earliestRetry();
+    if (at === null) return false;
+    this.schedule(at - this.deps.now());
+    return true;
   }
 
   private async run(generation: number): Promise<void> {
@@ -431,12 +455,8 @@ export class Outbox {
       while (this.ownerId && current()) {
         const entry = this.nextEntry();
         if (!entry) {
-          this.finishDrain();
-          return;
-        }
-        const wait = entry.nextAttemptAt - this.deps.now();
-        if (wait > 0) {
-          this.schedule(wait);
+          // Nothing can go now: wake for the first backoff, or the queue has drained (parked writes aside)
+          if (!this.scheduleEarliestRetry()) this.finishDrain();
           return;
         }
         if (!announced) {
@@ -490,13 +510,12 @@ export class Outbox {
         // Still pending: a refetch while it was out already laid it back, in order with the writes after it
 
         if (kind === 'offline') {
-          this.persist();
-          this.emit({ type: 'offline' });
+          this.goOffline();
           return;
         }
 
         if (kind === 'later') {
-          if (this.retryLater(entry, error)) return;
+          this.retryLater(entry, error);
           continue;
         }
 
@@ -523,11 +542,10 @@ export class Outbox {
             // The handler couldn't decide (e.g. its own request failed): keep the write and try again
             const retryKind = classifyFailure(outcome.error);
             if (retryKind === 'offline') {
-              this.persist();
-              this.emit({ type: 'offline' });
+              this.goOffline();
               return;
             }
-            if (this.retryLater(entry, outcome.error)) return;
+            this.retryLater(entry, outcome.error);
             continue;
           }
           case 'drop':
@@ -540,12 +558,23 @@ export class Outbox {
   }
 
   /**
-   * A try that got an answer but no success: back off, or park the entry once
-   * it has failed PARK_AFTER_ATTEMPTS times. True when the pass should stop
-   * (a backoff is scheduled); false to go on with the entries that don't
-   * depend on a parked one.
+   * No answer: the connection is down. The pass stops and the reconnect
+   * retries; a backoff already running still wakes the queue, in case the
+   * connection comes back without a reconnect being noticed.
    */
-  private retryLater(entry: QueuedMutation, error: ApiError): boolean {
+  private goOffline(): void {
+    this.persist();
+    this.scheduleEarliestRetry();
+    this.emit({ type: 'offline' });
+  }
+
+  /**
+   * A try that got an answer but no success: back off, or park the entry once
+   * it has failed PARK_AFTER_ATTEMPTS times. Either way the pass goes on with
+   * the entries that don't depend on it (nextEntry holds them), and wakes
+   * again when the first backoff ends.
+   */
+  private retryLater(entry: QueuedMutation, error: ApiError): void {
     entry.attempts += 1;
     if (entry.attempts >= PARK_AFTER_ATTEMPTS) {
       entry.parked = true;
@@ -555,14 +584,12 @@ export class Outbox {
       this.scheduleParkedRetry();
       this.emit({ type: 'parked', entry, error });
       this.emitChanged();
-      return false;
+      return;
     }
     const delay = backoffDelay(entry.attempts, error, this.deps.random);
     entry.nextAttemptAt = this.deps.now() + delay;
     this.persist();
     this.emit({ type: 'failed', entry, error, retryAt: entry.nextAttemptAt });
-    this.schedule(delay);
-    return true;
   }
 
   private async resolveConflict(entry: QueuedMutation, error: ApiError): Promise<ConflictOutcome> {

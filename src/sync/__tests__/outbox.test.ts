@@ -85,6 +85,21 @@ function setup(
       }
       await flushPromises();
     },
+    /** Let `ms` pass as it would: each timer runs at its own time, timers set meanwhile included. */
+    runFor: async (ms: number) => {
+      const end = now + ms;
+      for (;;) {
+        const due = timers.filter((x) => x.at <= end).sort((a, b) => a.at - b.at)[0];
+        if (!due) break;
+        now = due.at;
+        timers.splice(timers.indexOf(due), 1);
+        due.fn();
+        await flushPromises();
+      }
+      now = end;
+      await flushPromises();
+    },
+    now: () => now,
   };
 }
 
@@ -410,7 +425,10 @@ describe('Outbox', () => {
     t.outbox.enqueue(deletePrayer, { id: 'b' });
     await flushPromises();
 
-    t.reply({}, {});
+    // The independent write went on while the first one backs off
+    expect(t.sent.map((s) => s.path)).toEqual(['/tracking/prayers/daily/a', '/tracking/prayers/daily/b']);
+    expect(t.outbox.pendingCount).toBe(1);
+    t.reply({});
     await t.outbox.retry();
     expect(t.outbox.pendingCount).toBe(0);
 
@@ -730,8 +748,10 @@ describe('Outbox fixes', () => {
   // N3
   it('parks a write that keeps failing, sends what doesn’t depend on it, and retries it on request', async () => {
     const t = setup();
-    const fail = () => new ApiError(500, 'INTERNAL_SERVER_ERROR', 'bug');
-    t.reply(...Array.from({ length: PARK_AFTER_ATTEMPTS }, fail));
+    let broken = true;
+    // The server fails every PUT to "bad" (a bug triggered by one payload) and accepts the rest
+    const fail = (req: Sent) => (broken && req.method === 'PUT' ? new ApiError(500, 'INTERNAL_SERVER_ERROR', 'bug') : {});
+    t.reply(...Array.from({ length: 50 }, () => fail));
     t.outbox.attach('user-1');
     t.outbox.enqueue(updatePrayer, { id: 'bad', status: 'MISSED' });
     t.outbox.enqueue(deletePrayer, { id: 'bad' }); // same item: must wait
@@ -751,6 +771,7 @@ describe('Outbox fixes', () => {
     const before = t.sent.length;
     await t.outbox.retry();
     expect(t.sent.length).toBe(before);
+    broken = false;
     await t.outbox.retry({ parked: true });
     await flushPromises();
     expect(t.sent.slice(before).map((s) => `${s.method} ${s.path}`)).toEqual([
@@ -1153,6 +1174,136 @@ describe('Re-review fixes', () => {
       await flushPromises();
       expect(rows(t)).toEqual([{ id: 'srv-1', prayerName: 'ASR', status: 'edited' }]);
       expect(t.sent.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/prayers/daily/srv-1' });
+    });
+  });
+});
+
+describe('Second re-review fixes', () => {
+  const s500 = () => new ApiError(500, 'INTERNAL_SERVER_ERROR', 'bug');
+
+  /** POST /tracking/fasting is "poison": the server fails it every time (a bug one payload triggers). */
+  const logFast = defineOfflineMutation<{ day: string }>({
+    key: 'test.rr2.fast',
+    request: (vars, ctx) => ({ method: 'POST', path: '/tracking/fasting', body: vars, clientId: ctx.clientId }),
+  });
+  const editFast = defineOfflineMutation<{ id: string; day: string }>({
+    key: 'test.rr2.editFast',
+    request: ({ id, day }) => ({ method: 'PUT', path: `/tracking/fasting/${id}`, body: { day } }),
+  });
+  const logSalah = defineOfflineMutation<{ prayerName: string }>({
+    key: 'test.rr2.prayer',
+    request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+  });
+
+  /** Fails the poison write forever, accepts everything else. */
+  function poisonServer(t: ReturnType<typeof setup>) {
+    let n = 0;
+    t.reply(
+      ...Array.from({ length: 200 }, () => (req: Sent) => {
+        if (req.method === 'POST' && req.path === '/tracking/fasting') return s500();
+        n += 1;
+        return { id: `srv-${n}` };
+      })
+    );
+  }
+  const prayerSends = (t: ReturnType<typeof setup>) => t.sent.filter((x) => x.path === '/tracking/prayers/daily').length;
+
+  // N1
+  describe('a write in backoff holds back only what depends on it', () => {
+    it('after a foreground unparks a poison write, a new unrelated write is sent at once', async () => {
+      const t = setup();
+      poisonServer(t);
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(logFast, { day: '2026-12-16' });
+      await flushPromises();
+      await t.runFor(10 * 60_000); // parks after PARK_AFTER_ATTEMPTS tries
+      expect(t.outbox.parkedCount).toBe(1);
+
+      // The app comes to the foreground (the engine calls retry({ parked: true })): the poison is tried and backs off
+      void t.outbox.retry({ parked: true });
+      await flushPromises();
+      expect(t.outbox.parkedCount).toBe(0);
+
+      t.outbox.enqueue(logSalah, { prayerName: 'ASR' });
+      await flushPromises();
+      expect(prayerSends(t)).toBe(1);
+      expect(t.outbox.pendingCount).toBe(1);
+
+      // A short session later, only the poison is left and it is still kept
+      await t.runFor(30_000);
+      expect(prayerSends(t)).toBe(1);
+      expect(t.outbox.entries.map((e) => e.path)).toEqual(['/tracking/fasting']);
+    });
+
+    it('the sign-out drain sends independent writes even when one keeps failing', async () => {
+      let online = false;
+      const t = setup({ canSend: () => online });
+      poisonServer(t);
+      t.outbox.attach('user-1');
+      // Made offline, so none has been tried yet
+      t.outbox.enqueue(logFast, { day: '2026-12-16' });
+      t.outbox.enqueue(editFast, { id: 'srv-9', day: '2026-12-17' }); // under the poison's path: must wait for it
+      t.outbox.enqueue(logSalah, { prayerName: 'ASR' }); // independent
+      t.outbox.enqueue(logSalah, { prayerName: 'MAGHRIB' }); // independent, after the Asr log on the same path
+      await flushPromises();
+      expect(t.sent).toHaveLength(0);
+
+      online = true;
+      const left = await t.outbox.drainForSignOut(4_000);
+      expect(t.sent.map((x) => `${x.method} ${x.path} ${JSON.stringify(x.body)}`)).toEqual([
+        'POST /tracking/fasting {"day":"2026-12-16"}',
+        'POST /tracking/prayers/daily {"prayerName":"ASR"}',
+        'POST /tracking/prayers/daily {"prayerName":"MAGHRIB"}',
+      ]);
+      expect(left).toBe(2); // the poison and the edit that depends on it
+    });
+
+    it('never lets a write to the same path overtake one in backoff, and wakes at the earliest backoff', async () => {
+      const t = setup();
+      let edits = 0;
+      // The first edit of item 1 fails once; everything else goes
+      t.reply(
+        ...Array.from({ length: 20 }, () => (req: Sent) => (req.path.endsWith('/1') && edits++ === 0 ? s500() : {}))
+      );
+      t.outbox.attach('user-1');
+      await flushPromises();
+      t.events.length = 0;
+      t.outbox.enqueue(updatePrayer, { id: '1', status: 'first' });
+      t.outbox.enqueue(updatePrayer, { id: '1', status: 'second' });
+      t.outbox.enqueue(deletePrayer, { id: '2' });
+      await flushPromises();
+
+      // Item 2 went; the second edit of item 1 waits behind the first
+      expect(t.sent.map((x) => `${x.method} ${x.path}`)).toEqual([
+        'PUT /tracking/prayers/daily/1',
+        'DELETE /tracking/prayers/daily/2',
+      ]);
+      expect(t.timers.map((x) => x.at)).toEqual([t.now() + 2_000]);
+      expect(t.events.some((e) => e.type === 'drained')).toBe(false);
+
+      await t.runFor(2_000);
+      expect(t.sent.slice(2).map((x) => (x.body as { status: string }).status)).toEqual(['first', 'second']);
+      expect(t.outbox.pendingCount).toBe(0);
+      expect(t.events.at(-1)).toEqual({ type: 'drained' });
+    });
+
+    it('schedules the next pass for the earliest of several backoffs', async () => {
+      const t = setup();
+      t.reply(s500(), s500(), s500());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' }); // fails twice: 2 s, then 4 s
+      await flushPromises();
+      await t.runFor(2_000); // second failure at 3 000, due again at 7 000
+      t.outbox.enqueue(deletePrayer, { id: 'b' }); // fails once at 3 000, due again at 5 000
+      await flushPromises();
+      expect(t.outbox.entries.map((e) => e.nextAttemptAt)).toEqual([7_000, 5_000]);
+      expect(t.timers.map((x) => x.at)).toEqual([5_000]);
+
+      await t.runFor(2_000);
+      expect(t.sent.map((x) => x.path.split('/').pop())).toEqual(['a', 'a', 'b', 'b']);
+      expect(t.timers.map((x) => x.at)).toEqual([7_000]);
+      await t.runFor(2_000);
+      expect(t.outbox.pendingCount).toBe(0);
     });
   });
 });

@@ -62,6 +62,8 @@ useSyncStatus.setState({
 // The calm sync error shows once per run of failures, not on every retry, and
 // once more when a write parks. A write parked again by the slow automatic
 // retry doesn't show it again until something gets through or Retry is pressed.
+// Writes that don't depend on a failing one go on meanwhile; one of those
+// getting through ends the run only once nothing left has failed.
 let errorShown = false;
 let parkShown = false;
 
@@ -84,7 +86,7 @@ outbox.subscribe((event) => {
       if (isReachable()) useSyncStatus.setState({ state: 'syncing' });
       break;
     case 'sent':
-      resetSyncErrorToast();
+      if (!outbox.entries.some((e) => e.parked || e.attempts > 0)) resetSyncErrorToast();
       useSyncStatus.setState({ lastSyncedAt: outbox.lastSyncedAt });
       break;
     case 'offline':
