@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
+import { I18nManager } from 'react-native';
 import { colors, radius, ThemeProvider } from '@/theme';
 import { AyahCard } from '../AyahCard';
 
@@ -46,4 +47,16 @@ describe('AyahCard', () => {
     const card = screen.getByText(props.arabic).parent!;
     expect(card).toHaveStyle({ backgroundColor: colors.dark.surfaceRaised, borderRadius: radius.lg });
   });
+
+  it('stays visually right-aligned in an RTL layout, where React Native swaps left and right', async () => {
+    const rtl = jest.replaceProperty(I18nManager, 'isRTL', true);
+    try {
+      await render(<AyahCard {...props} />);
+      // In RTL, textAlign 'left' is drawn on the right (RN 0.81 swaps it on both platforms).
+      expect(screen.getByText(props.arabic)).toHaveStyle({ writingDirection: 'rtl', textAlign: 'left' });
+    } finally {
+      rtl.restore();
+    }
+  });
 });
+

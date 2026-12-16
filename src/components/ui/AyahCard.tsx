@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { I18nManager, View } from 'react-native';
 import { makeStyles } from '@/theme';
 import { Text } from './Text';
 
@@ -27,8 +27,9 @@ export function AyahCard({ arabic, translation, reference, translator }: AyahCar
   const styles = useStyles();
   return (
     <View style={styles.card}>
-      {/* arabicVerse sets Amiri, 28/52 and writingDirection rtl; Text marks it as Arabic for screen readers. */}
-      <Text variant="arabicVerse" align="right" selectable>
+      {/* arabicVerse sets Amiri, 28/52 and writingDirection rtl; Text marks it as Arabic for screen readers.
+          React Native swaps textAlign left and right in an RTL layout, so "right" on screen is "left" there. */}
+      <Text variant="arabicVerse" align={I18nManager.isRTL ? 'left' : 'right'} selectable>
         {arabic}
       </Text>
       <Text variant="quote" selectable>
