@@ -41,6 +41,14 @@ export interface QueuedMutation extends OutboxRequest {
    * attach, reconnect, foreground, `retrySync()` and every `PARKED_RETRY_MS`.
    */
   parked?: boolean;
+  /**
+   * The definition's `touchesIds(vars)` at enqueue: other resources' ids this
+   * write uses or changes. Ordering only (see `dependsOn` in outbox.ts); local
+   * ids in it are swapped for the server's like the path and body.
+   */
+  touches?: string[];
+  /** The definition's `orderGroup`: writes in one group are never reordered among themselves. */
+  group?: string;
   /** Query keys to refresh from the server once the queue has drained (success or rollback). */
   invalidate: QueryKey[];
   createdAt: number;
@@ -120,6 +128,26 @@ export interface OfflineMutationDefinition<TVars, TData = unknown> {
   optimistic?: OptimisticUpdate<TVars>[];
   /** Queries to refresh from the server after the write is sent or rolled back. */
   invalidate?: (vars: TVars) => QueryKey[];
+  /**
+   * Ordering. The queue keeps a later write behind an earlier one that is held
+   * (backing off or parked) when they share a path (one is the other or under
+   * it), when the later one uses what the earlier one creates, when an id in
+   * one's path appears in the other's path or body (any path segment with a
+   * digit in it counts as an id), when they declare a shared id here, or when
+   * they share an `orderGroup`. Writes to different, unrelated paths are
+   * otherwise **not** ordered: one that fails doesn't hold back the others.
+   *
+   * `touchesIds` names other resources this write uses or changes that its
+   * path and body don't already show, e.g. the id of a parent whose totals it
+   * changes, or a key both writes agree on. Must be a pure function of `vars`.
+   */
+  touchesIds?: (vars: TVars) => readonly string[];
+  /**
+   * Definitions that write the same data through different endpoints (e.g.
+   * `PUT /users/onboarding` and `PUT /users/profile`) share a group name, so
+   * their writes stay in the order they were made. Persisted with each entry.
+   */
+  orderGroup?: string;
   /**
    * Called when the server refuses the write with a 4xx (other than 408/429,
    * and other than 404/410 on a DELETE, which counts as done). May call the API.

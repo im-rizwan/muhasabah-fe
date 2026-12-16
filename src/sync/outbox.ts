@@ -71,7 +71,11 @@ function rewrite<T>(value: T, from: string, to: string): T {
 }
 
 function mentions(entry: QueuedMutation, id: string): boolean {
-  return entry.path.includes(id) || (entry.body !== undefined && JSON.stringify(entry.body).includes(id));
+  return (
+    entry.path.includes(id) ||
+    (entry.body !== undefined && JSON.stringify(entry.body).includes(id)) ||
+    !!entry.touches?.some((t) => t.includes(id))
+  );
 }
 
 function pathOnly(path: string): string {
@@ -85,18 +89,72 @@ function within(path: string, base: string): boolean {
 }
 
 /**
- * `entry` must wait for `before` (which is held): it uses what `before`
- * creates, or one path is the other or under it, whatever either method. So
- * a later log to a collection never overtakes an earlier one held for that
- * collection, nothing under it goes first either, and a write to a collection
- * (which may conflict with an item and turn into a write to it) waits for a
- * held write to one of its items.
+ * Path segments that name a resource. The API's fixed words have no digits;
+ * server ids and `local-…` ids do (a segment without one is never taken for
+ * an id, so a definition whose ids might have none declares them with
+ * `touchesIds`).
  */
-function dependsOn(entry: QueuedMutation, before: QueuedMutation): boolean {
+function pathIds(path: string): string[] {
+  return pathOnly(path)
+    .split('/')
+    .filter((segment) => /\d/.test(segment));
+}
+
+/** Every string (and integer) value in a JSON-able body, so an id field matches exactly, not inside prose. */
+function collectValues(value: unknown, out: Set<string>): void {
+  if (typeof value === 'string') out.add(value);
+  else if (typeof value === 'number' && Number.isInteger(value)) out.add(String(value));
+  else if (Array.isArray(value)) for (const item of value) collectValues(item, out);
+  else if (value && typeof value === 'object') for (const item of Object.values(value)) collectValues(item, out);
+}
+
+/**
+ * What a write is about, for ordering: `ids` are the resources it addresses
+ * (ids in its path, the ids its definition declares, what it creates); `refs`
+ * adds every value in its body, i.e. the resources it refers to.
+ */
+interface Footprint {
+  ids: Set<string>;
+  refs: Set<string>;
+}
+
+function footprint(entry: QueuedMutation): Footprint {
+  const ids = new Set([...pathIds(entry.path), ...(entry.touches ?? [])]);
+  if (entry.creates) ids.add(entry.clientId);
+  const refs = new Set(ids);
+  collectValues(entry.body, refs);
+  return { ids, refs };
+}
+
+function overlaps(a: Set<string>, b: Set<string>): boolean {
+  for (const value of a) if (b.has(value)) return true;
+  return false;
+}
+
+/**
+ * `entry` must wait for `before` (which is held). It does when:
+ * - it uses what `before` creates;
+ * - one path is the other or under it, whatever either method. So a later
+ *   log to a collection never overtakes an earlier one held for that
+ *   collection, nothing under it goes first either, and a write to a
+ *   collection (which may conflict with an item and turn into a write to it)
+ *   waits for a held write to one of its items;
+ * - both definitions share an `orderGroup` (different endpoints, same data);
+ * - an id one addresses (in its path, or declared with `touchesIds`) is one
+ *   the other addresses or refers to in its body. So a log whose body has
+ *   `fastingTypeId: srv-5` holds a later DELETE of
+ *   `/customization/fasting-types/srv-5`, and the other way round.
+ * Writes to different, unrelated paths are not ordered.
+ */
+function dependsOn(entry: QueuedMutation, before: QueuedMutation, fp: (e: QueuedMutation) => Footprint = footprint): boolean {
   if (before.creates && mentions(entry, before.clientId)) return true;
+  if (entry.group !== undefined && entry.group === before.group) return true;
   const path = pathOnly(entry.path);
   const base = pathOnly(before.path);
-  return within(path, base) || within(base, path);
+  if (within(path, base) || within(base, path)) return true;
+  const a = fp(before);
+  const b = fp(entry);
+  return overlaps(a.ids, b.refs) || overlaps(b.ids, a.refs);
 }
 
 /** The server may already have this write (it was handed to `send`, even if no answer came back). */
@@ -117,8 +175,8 @@ function mayHaveReachedServer(entry: QueuedMutation): boolean {
  * with fresh attempts on `attach`, on `retry({ parked: true })` (reconnect,
  * foreground, the toast's Retry) and every PARKED_RETRY_MS while attached.
  * While an entry backs off or is parked, only the writes that depend on it
- * (one path is the other or under it, or it uses what the entry creates) wait; the
- * rest of the queue goes on. Any other 4xx goes to the
+ * (see `dependsOn`: the same path or one under it, what it creates, a shared
+ * id or `orderGroup`) wait; the rest of the queue goes on. Any other 4xx goes to the
  * definition's conflict handler, else the entry is dropped and its queries
  * refreshed (rolled back).
  *
@@ -313,6 +371,7 @@ export class Outbox {
     const mapped = this.mapIds(vars);
     const { clientId: createdId, ...request } = definition.request(mapped, ctx);
     const req = this.mapIds(request);
+    const touches = (definition.touchesIds?.(mapped) ?? []).map(String);
 
     this.applyOptimistic(definition, mapped, ctx);
     const invalidate = definition.invalidate?.(mapped) ?? [];
@@ -353,6 +412,8 @@ export class Outbox {
       vars: mapped,
       clientId,
       creates: createdId ? true : undefined,
+      touches: touches.length ? touches : undefined,
+      group: definition.orderGroup,
       invalidate,
       createdAt: this.deps.now(),
       attempts: 0,
@@ -417,6 +478,12 @@ export class Outbox {
   private nextEntry(): QueuedMutation | undefined {
     const now = this.deps.now();
     const held: QueuedMutation[] = [];
+    const footprints = new Map<QueuedMutation, Footprint>();
+    const fp = (e: QueuedMutation): Footprint => {
+      let found = footprints.get(e);
+      if (!found) footprints.set(e, (found = footprint(e)));
+      return found;
+    };
     for (const e of this.state.entries) {
       const registered = !!getDefinition(e.kind);
       if (!registered && __DEV__ && !this.warnedKinds.has(e.kind)) {
@@ -424,7 +491,7 @@ export class Outbox {
         console.warn(`[sync] "${e.kind}" isn't registered; its writes wait (add its module to src/sync/definitions.ts)`);
       }
       const backingOff = e.nextAttemptAt > now;
-      if (e.parked || backingOff || e.ownerId !== this.ownerId || !registered || held.some((h) => dependsOn(e, h))) {
+      if (e.parked || backingOff || e.ownerId !== this.ownerId || !registered || held.some((h) => dependsOn(e, h, fp))) {
         held.push(e);
         continue;
       }
@@ -692,6 +759,7 @@ export class Outbox {
       e.path = replaceAll(e.path, clientId, real);
       e.body = rewrite(e.body, clientId, real);
       e.vars = rewrite(e.vars, clientId, real);
+      if (e.touches) e.touches = e.touches.map((t) => replaceAll(t, clientId, real));
     }
     for (const update of getDefinition(entry.kind)?.optimistic ?? []) {
       try {

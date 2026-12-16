@@ -1437,3 +1437,130 @@ describe('Second re-review fixes', () => {
     });
   });
 });
+
+describe('Third re-review fixes', () => {
+  const s500 = () => new ApiError(500, 'INTERNAL_SERVER_ERROR', 'bug');
+  const line = (x: Sent) => `${x.method} ${x.path}`;
+
+  const logFasting = defineOfflineMutation<{ fastingTypeId: string; date: string }>({
+    key: 'test.rr3.logFasting',
+    request: (vars, ctx) => ({ method: 'POST', path: '/tracking/fasting', body: vars, clientId: ctx.clientId }),
+  });
+  const deleteFastingType = defineOfflineMutation<{ id: string }>({
+    key: 'test.rr3.deleteFastingType',
+    request: ({ id }) => ({ method: 'DELETE', path: `/customization/fasting-types/${id}` }),
+  });
+  const createFastingType = defineOfflineMutation<{ name: string }>({
+    key: 'test.rr3.createFastingType',
+    request: (vars, ctx) => ({ method: 'POST', path: '/customization/fasting-types', body: vars, clientId: ctx.clientId }),
+  });
+
+  // Note 1
+  describe('a held write holds a later write to another path that refers to the same resource', () => {
+    it('server-id reference: a delete of a fasting type waits for a held log that uses it', async () => {
+      const t = setup();
+      t.reply(s500()); // the log fails once
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(logFasting, { fastingTypeId: 'srv-5', date: '2026-12-16' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-5' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-6' }); // unrelated: goes on
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['POST /tracking/fasting', 'DELETE /customization/fasting-types/srv-6']);
+
+      await t.runFor(2_000);
+      expect(t.sent.slice(2).map(line)).toEqual(['POST /tracking/fasting', 'DELETE /customization/fasting-types/srv-5']);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+
+    it('and the other way round: a log waits for a held edit of the type it uses', async () => {
+      const t = setup();
+      const renameType = defineOfflineMutation<{ id: string; name: string }>({
+        key: 'test.rr3.renameType',
+        request: ({ id, name }) => ({ method: 'PUT', path: `/customization/fasting-types/${id}`, body: { name } }),
+      });
+      t.reply(s500());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(renameType, { id: 'srv-5', name: 'Monday' });
+      t.outbox.enqueue(logFasting, { fastingTypeId: 'srv-5', date: '2026-12-16' });
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['PUT /customization/fasting-types/srv-5']);
+      await t.runFor(2_000);
+      expect(t.sent.slice(1).map(line)).toEqual(['PUT /customization/fasting-types/srv-5', 'POST /tracking/fasting']);
+    });
+
+    it('a log of a type created offline waits for the create, then goes to its server id', async () => {
+      const t = setup();
+      t.reply(s500(), { id: 'srv-7' });
+      t.outbox.attach('user-1');
+      const { clientId } = t.outbox.enqueue(createFastingType, { name: 'Ayyam al-Bid' });
+      t.outbox.enqueue(logFasting, { fastingTypeId: clientId, date: '2026-12-16' });
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['POST /customization/fasting-types']);
+      await t.runFor(2_000);
+      expect(t.sent.at(-1)).toMatchObject({ path: '/tracking/fasting', body: { fastingTypeId: 'srv-7' } });
+    });
+
+    it('does not hold a write whose body only shares a word with the held one', async () => {
+      const t = setup();
+      const note = defineOfflineMutation<{ text: string }>({
+        key: 'test.rr3.note',
+        request: (vars) => ({ method: 'PUT', path: '/notes/today', body: vars }),
+      });
+      t.reply(s500());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(logFasting, { fastingTypeId: 'srv-5', date: '2026-12-16' });
+      t.outbox.enqueue(note, { text: 'srv-5 is fasting' }); // mentions it in prose, not as an id
+      t.outbox.enqueue(note, { text: '2026-12-16' }); // dates in bodies aren't ids
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['POST /tracking/fasting', 'PUT /notes/today', 'PUT /notes/today']);
+    });
+
+    it('keeps writes of one orderGroup in order across endpoints (onboarding, then profile)', async () => {
+      const t = setup();
+      const onboarding = defineOfflineMutation<{ name: string }>({
+        key: 'test.rr3.onboarding',
+        orderGroup: 'user',
+        request: (vars) => ({ method: 'PUT', path: '/users/onboarding', body: vars }),
+      });
+      const profile = defineOfflineMutation<{ name: string }>({
+        key: 'test.rr3.profile',
+        orderGroup: 'user',
+        request: (vars) => ({ method: 'PUT', path: '/users/profile', body: vars }),
+      });
+      t.reply(s500());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(onboarding, { name: 'Amina' });
+      t.outbox.enqueue(profile, { name: 'Amina K.' });
+      t.outbox.enqueue(deletePrayer, { id: 'x' }); // another group: goes on
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['PUT /users/onboarding', 'DELETE /tracking/prayers/daily/x']);
+      expect(t.outbox.entries.map((e) => e.group)).toEqual(['user', 'user']);
+      await t.runFor(2_000);
+      expect(t.sent.slice(2).map((x) => (x.body as { name: string }).name)).toEqual(['Amina', 'Amina K.']);
+    });
+
+    it('holds by the ids a definition declares with touchesIds, swapping a local id for the server’s', async () => {
+      const t = setup();
+      const recount = defineOfflineMutation<{ typeId: string }>({
+        key: 'test.rr3.recount',
+        touchesIds: (vars) => [vars.typeId],
+        request: () => ({ method: 'POST', path: '/tracking/fasting/recount', body: {} }),
+      });
+      t.reply(s500(), { id: 'srv-8' });
+      t.outbox.attach('user-1');
+      const { clientId } = t.outbox.enqueue(createFastingType, { name: 'Shawwal' });
+      t.outbox.enqueue(recount, { typeId: clientId });
+      t.outbox.enqueue(deletePrayer, { id: 'y' });
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['POST /customization/fasting-types', 'DELETE /tracking/prayers/daily/y']);
+      expect(t.outbox.entries[1]?.touches).toEqual([clientId]);
+
+      t.holdSends();
+      await t.runFor(2_000);
+      t.pending.shift()?.resolve({ id: 'srv-8' });
+      await flushPromises();
+      expect(t.outbox.entries[0]?.touches).toEqual(['srv-8']);
+      expect(t.sent.at(-1)).toMatchObject({ path: '/tracking/fasting/recount' });
+    });
+  });
+});
