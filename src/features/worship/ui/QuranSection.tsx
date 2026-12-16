@@ -1,0 +1,344 @@
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { useQueries } from '@tanstack/react-query';
+import { router, useFocusEffect } from 'expo-router';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { StatCard } from '@/components/ui/StatCard';
+import { Text } from '@/components/ui/Text';
+import { quranKeys, readAll, worshipApi, type QuranLog } from '@/api/worship';
+import { isReachable, useOfflineMutation } from '@/sync';
+import { makeStyles } from '@/theme';
+import { haptics } from '@/utils/haptics';
+import { monthName, monthOf, monthRange, oldestMonth, shiftMonth, today, type Day, type Month } from '../dates';
+import { hijriMonthName, hijriMonthSoFar } from '../hijri';
+import { clearQuran, logQuran, updateQuran, type QuranVars } from '../mutations';
+import { useQuranActivityTypes, useQuranRange, useSurahs } from '../queries';
+import { figure, groupByDay, juzFor, orderedActivities, quranRowSubtitle, quranStats, quranToast, suggestedJuz } from '../quran';
+import { emptyQuranDraft, useQuranDraft, type QuranDraft } from '../quranDraft';
+import { showingCaption } from '../acts';
+import { DayPickerSheet } from './DayPickerSheet';
+import { LoadError } from './LoadError';
+import { JuzSheet, QuranLogSheet, VersesSheet } from './QuranSheets';
+import { SectionSkeleton } from './SectionSkeleton';
+import { useDelayed } from './useDelayed';
+import { useSheetFlow } from './useSheetFlow';
+
+type Sheets = 'log' | 'juz' | 'day' | 'verses';
+
+/** The months the history shows, newest first, from the current one back. */
+export function shownMonths(count: number, now: Date = new Date()): Month[] {
+  const current = monthOf(today(now));
+  return Array.from({ length: count }, (_, i) => shiftMonth(current, -i));
+}
+
+/** Worship › Quran (06-quran): what was read this Hijri month, and every reading by day. */
+export function QuranSection() {
+  const styles = useStyles();
+  const flow = useSheetFlow<Sheets>();
+  const [monthCount, setMonthCount] = useState(1);
+  const [draft, setDraft] = useState<QuranDraft>(() => emptyQuranDraft(today()));
+  const navAfterClose = useRef(false);
+  const showSheet = flow.show;
+
+  const surahs = useSurahs();
+  const activities = useQuranActivityTypes();
+  const hijri = hijriMonthSoFar(today());
+  const stats = useQuranRange(hijri.startDate, hijri.endDate);
+
+  const months = shownMonths(monthCount);
+  const ranges = useQueries({
+    queries: months.map((m) => {
+      const r = monthRange(m);
+      return { queryKey: quranKeys.range(r.startDate, r.endDate), queryFn: () => readAll(worshipApi.quranLogs, r) };
+    }),
+  });
+  const current = ranges[0];
+  const logs = useMemo(() => ranges.flatMap((q) => (q.data as QuranLog[] | undefined) ?? []), [ranges]);
+  const groups = useMemo(() => groupByDay(logs), [logs]);
+
+  const create = useOfflineMutation(logQuran);
+  const update = useOfflineMutation(updateQuran);
+  const clear = useOfflineMutation(clearQuran);
+
+  const ordered = useMemo(() => orderedActivities(activities.data), [activities.data]);
+  const surahOf = useCallback((n: number | null) => (n ? surahs.data?.find((s) => s.number === n) : undefined), [surahs.data]);
+
+  // Back from "Choose a surah": the form opens again with the surah chosen
+  useFocusEffect(
+    useCallback(() => {
+      const back = useQuranDraft.getState().take();
+      if (!back) return;
+      const s = surahOf(back.draft.surahNumber);
+      setDraft({ ...back.draft, juz: back.surahChanged ? suggestedJuz(s) : juzFor(s, back.draft.juz) });
+      showSheet('log');
+    }, [surahOf, showSheet])
+  );
+
+  const pending = (current?.isPending && !current.data) || (activities.isPending && !activities.data);
+  const showSkeleton = useDelayed(!!pending);
+  const loadError = (current?.isError && !current.data && current.error) || (activities.isError && !activities.data && activities.error);
+
+  function openNew() {
+    const first = ordered[0];
+    setDraft({ ...emptyQuranDraft(today()), activityId: first?.id ?? null });
+    flow.show('log');
+  }
+
+  function openEdit(l: QuranLog) {
+    const day = l.date.slice(0, 10);
+    setDraft({ id: l.id, prevDate: day, activityId: l.quranActivityTypeId, surahNumber: l.surahNumber, verses: l.versesCount, juz: l.juzzNumber, date: day });
+    flow.show('log');
+  }
+
+  function chooseSurah() {
+    useQuranDraft.getState().park(draft);
+    navAfterClose.current = true;
+    flow.close();
+  }
+
+  function onClosed() {
+    if (navAfterClose.current) {
+      navAfterClose.current = false;
+      router.push({ pathname: '/quran/surah', params: draft.surahNumber ? { current: String(draft.surahNumber) } : {} });
+      return;
+    }
+    flow.onClosed();
+  }
+
+  function varsOf(d: QuranDraft): QuranVars | null {
+    const s = surahOf(d.surahNumber);
+    const activity = ordered.find((a) => a.id === d.activityId);
+    if (!s || !activity) return null;
+    return {
+      date: d.date,
+      ...(d.prevDate ? { prevDate: d.prevDate } : {}),
+      surahNumber: s.number,
+      surahName: s.name,
+      quranActivityTypeId: activity.id,
+      activity,
+      versesCount: d.verses,
+      juzzNumber: d.juz,
+    };
+  }
+
+  function save() {
+    const vars = varsOf(draft);
+    if (!vars) return;
+    flow.close();
+    haptics.light();
+    if (draft.id) {
+      const before = logs.find((l) => l.id === draft.id);
+      const id = draft.id;
+      update.mutate(
+        { ...vars, id },
+        before
+          ? {
+              toast: {
+                // PROPOSED: the design shows no toast after an edit; Undo puts the reading back as it was
+                message: 'Changes saved',
+                action: 'Undo',
+                onAction: () =>
+                  update.mutate(
+                    {
+                      id,
+                      date: before.date.slice(0, 10),
+                      prevDate: vars.date,
+                      surahNumber: before.surahNumber,
+                      surahName: before.surahName,
+                      quranActivityTypeId: before.quranActivityTypeId,
+                      activity: ordered.find((a) => a.id === before.quranActivityTypeId),
+                      versesCount: before.versesCount,
+                      juzzNumber: before.juzzNumber,
+                    },
+                    { toast: null }
+                  ),
+              },
+            }
+          : { toast: null }
+      );
+      return;
+    }
+    const { clientId } = create.mutate(vars, {
+      toast: {
+        message: isReachable() ? quranToast(vars.versesCount, vars.surahName) : `${vars.surahName} logged`,
+        action: 'Undo',
+        onAction: () => clear.mutate({ id: clientId, date: vars.date }, { toast: null }),
+      },
+    });
+  }
+
+  function clearLog() {
+    const before = logs.find((l) => l.id === draft.id);
+    flow.close();
+    if (!before) return;
+    const date = before.date.slice(0, 10);
+    clear.mutate(
+      { id: before.id, date },
+      {
+        toast: {
+          // PROPOSED
+          message: `${before.surahName} cleared`,
+          action: 'Undo',
+          onAction: () =>
+            create.mutate(
+              {
+                date,
+                surahNumber: before.surahNumber,
+                surahName: before.surahName,
+                quranActivityTypeId: before.quranActivityTypeId,
+                activity: ordered.find((a) => a.id === before.quranActivityTypeId),
+                versesCount: before.versesCount,
+                juzzNumber: before.juzzNumber,
+                notes: before.notes ?? null,
+              },
+              { toast: null }
+            ),
+        },
+      }
+    );
+  }
+
+  const prev = shiftMonth(months[months.length - 1], -1);
+  const canShowMore = prev >= oldestMonth();
+  const loadingMore = ranges.length > 1 && ranges[ranges.length - 1].isPending;
+  const s = surahOf(draft.surahNumber);
+  const figures = quranStats(stats.data ?? []);
+  const hijriName = hijriMonthName(hijri.month);
+  const empty = !pending && logs.length === 0 && figures.verses === 0;
+
+  const sheets = (
+    <>
+      <QuranLogSheet
+        visible={flow.is('log')}
+        draft={draft}
+        onDraft={setDraft}
+        activities={ordered}
+        surah={s}
+        onChooseSurah={chooseSurah}
+        onChooseJuz={() => flow.swap('juz')}
+        onChooseDay={() => flow.swap('day')}
+        onTypeVerses={() => flow.swap('verses')}
+        onSave={save}
+        onClear={clearLog}
+        onClose={flow.close}
+        onClosed={onClosed}
+      />
+      <JuzSheet
+        visible={flow.is('juz')}
+        surah={s}
+        value={draft.juz}
+        onDone={(juz) => {
+          setDraft((d) => ({ ...d, juz }));
+          flow.swap('log');
+        }}
+        onClose={() => flow.swap('log')}
+        onClosed={flow.onClosed}
+      />
+      <DayPickerSheet
+        visible={flow.is('day')}
+        value={draft.date}
+        onChoose={(date: Day) => {
+          setDraft((d) => ({ ...d, date }));
+          flow.swap('log');
+        }}
+        onClose={() => flow.swap('log')}
+        onClosed={flow.onClosed}
+      />
+      <VersesSheet
+        visible={flow.is('verses')}
+        surah={s}
+        value={draft.verses}
+        onDone={(verses) => {
+          setDraft((d) => ({ ...d, verses }));
+          flow.swap('log');
+        }}
+        onClose={() => flow.swap('log')}
+        onClosed={flow.onClosed}
+      />
+    </>
+  );
+
+  if (loadError) {
+    return (
+      <LoadError
+        error={loadError}
+        onRetry={() => {
+          void current?.refetch();
+          void activities.refetch();
+        }}
+      />
+    );
+  }
+  if (pending) return showSkeleton ? <SectionSkeleton stats rows={4} /> : null;
+
+  if (empty) {
+    return (
+      <>
+        <View style={styles.empty}>
+          <EmptyState
+            icon="quran"
+            title="Your time with the Quran gathers here"
+            action={
+              <Button variant="primary" size="lg" icon="plus" onPress={openNew}>
+                Log reading
+              </Button>
+            }
+          >
+            Reading, memorising, revising or listening. Log a few verses or a whole surah, whenever you like.
+          </EmptyState>
+        </View>
+        {sheets}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <View style={styles.stats}>
+        <StatCard value={figure(figures.verses)} label={`Verses this ${hijriName}`} style={styles.flex} />
+        <StatCard value={figure(figures.surahs)} label={`Surahs this ${hijriName}`} style={styles.flex} />
+      </View>
+      <Button variant="primary" size="lg" icon="plus" block onPress={openNew}>
+        Log reading
+      </Button>
+      {groups.map((g) => (
+        <ListGroup key={g.day} title={g.title}>
+          {g.items.map((l) => (
+            <ListRow
+              key={l.id}
+              icon="quran"
+              title={l.surahName}
+              subtitle={quranRowSubtitle(l, ordered.find((a) => a.id === l.quranActivityTypeId))}
+              chevron
+              onPress={() => openEdit(l)}
+            />
+          ))}
+        </ListGroup>
+      ))}
+      {canShowMore || months.length > 1 ? (
+        <View style={styles.history}>
+          {canShowMore ? (
+            <Button variant="secondary" size="lg" block loading={loadingMore} onPress={() => setMonthCount((c) => c + 1)}>
+              {`Show ${monthName(prev)}`}
+            </Button>
+          ) : null}
+          {months.length > 1 ? (
+            <Text variant="caption" color="inkMuted" align="center">
+              {showingCaption(months)}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+      {sheets}
+    </>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  stats: { flexDirection: 'row', gap: t.space[3] },
+  flex: { flex: 1 },
+  empty: { paddingTop: t.space[12], alignItems: 'center' },
+  history: { gap: t.space[6] },
+}));

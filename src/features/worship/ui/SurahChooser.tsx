@@ -1,0 +1,114 @@
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { BackLink } from '@/components/layout/BackLink';
+import { useScreenInsets } from '@/components/layout/screen-insets';
+import { Text } from '@/components/ui/Text';
+import { TextField } from '@/components/ui/TextField';
+import type { Surah } from '@/api/worship';
+import { makeStyles } from '@/theme';
+import { haptics } from '@/utils/haptics';
+import { useSurahs } from '../queries';
+import { searchSurahs, surahMeta } from '../quran';
+import { LoadError } from './LoadError';
+import { SectionSkeleton } from './SectionSkeleton';
+import { useDelayed } from './useDelayed';
+
+export interface SurahChooserProps {
+  current: number | null;
+  onChoose: (surah: Surah) => void;
+  onBack: () => void;
+}
+
+/** QR-Surah: search the 114 surahs by name or number. Names, meanings and Arabic come from /reference/surahs. */
+export function SurahChooser({ current, onChoose, onBack }: SurahChooserProps) {
+  const styles = useStyles();
+  const insets = useScreenInsets();
+  const surahs = useSurahs();
+  const [query, setQuery] = useState('');
+  const shown = useMemo(() => searchSurahs(surahs.data ?? [], query), [surahs.data, query]);
+  const showSkeleton = useDelayed(surahs.isPending);
+
+  return (
+    <KeyboardAwareScrollView
+      keyboardShouldPersistTaps="handled"
+      style={styles.scroll}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+    >
+      <View style={styles.nav}>
+        <BackLink label="Log reading" onPress={onBack} inset="settings" />
+      </View>
+      <Text variant="title1" accessibilityRole="header">
+        Choose a surah
+      </Text>
+      <TextField label="Search" placeholder="Name or number" value={query} onChangeText={setQuery} autoCorrect={false} autoCapitalize="none" returnKeyType="search" />
+      {surahs.isError && !surahs.data ? (
+        <LoadError error={surahs.error} onRetry={() => void surahs.refetch()} />
+      ) : surahs.isPending ? (
+        showSkeleton ? <SectionSkeleton rows={5} /> : null
+      ) : shown.length === 0 ? (
+        // PROPOSED: no surah matches the search
+        <Text color="inkMuted" accessibilityLiveRegion="polite">{`No surah matches “${query.trim()}”. Try a name or a number from 1 to 114.`}</Text>
+      ) : (
+        <View style={styles.list} accessibilityLabel="Surahs">
+          {shown.map((s, i) => (
+            <SurahRow key={s.number} surah={s} selected={s.number === current} divider={i < shown.length - 1} onPress={() => onChoose(s)} />
+          ))}
+        </View>
+      )}
+    </KeyboardAwareScrollView>
+  );
+}
+
+function SurahRow({ surah, selected, divider, onPress }: { surah: Surah; selected: boolean; divider: boolean; onPress: () => void }) {
+  const styles = useStyles();
+  return (
+    <Pressable
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${surah.number}, ${surah.name}. ${surahMeta(surah)}`}
+      style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}
+    >
+      <View style={[styles.number, selected && styles.numberSelected]}>
+        <Text variant="caption" color={selected ? 'onAccent' : 'inkMuted'} tabular>
+          {String(surah.number)}
+        </Text>
+      </View>
+      <View style={styles.text}>
+        <Text variant="label">{surah.name}</Text>
+        <Text variant="caption" color="inkMuted">
+          {surahMeta(surah)}
+        </Text>
+      </View>
+      {surah.arabicName ? (
+        <Text variant="arabicInline" color="inkMuted" importantForAccessibility="no" accessibilityElementsHidden>
+          {surah.arabicName}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  scroll: { flex: 1, backgroundColor: t.colors.canvas },
+  content: { flexGrow: 1, paddingHorizontal: t.space[5], gap: t.space[5] },
+  nav: { marginHorizontal: -t.space[2] },
+  list: { backgroundColor: t.colors.surface, borderRadius: t.radius.md, paddingHorizontal: t.space[4] },
+  row: { flexDirection: 'row', alignItems: 'center', gap: t.space[3], minHeight: 64, paddingVertical: t.space[2] },
+  divider: { borderBottomWidth: 1, borderBottomColor: t.colors.line },
+  pressed: { opacity: 0.7 },
+  number: {
+    width: 32,
+    height: 32,
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.surfaceRaised,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  numberSelected: { backgroundColor: t.colors.accent },
+  text: { flex: 1 },
+}));
