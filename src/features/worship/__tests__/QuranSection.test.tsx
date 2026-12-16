@@ -1,0 +1,148 @@
+import 'react-native-gesture-handler/jestSetup';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import { worshipApi, type QuranLog, type Surah } from '@/api/worship';
+import { useToastStore } from '@/components/ui/Toast';
+import { outbox } from '@/sync';
+import { markReachable, markUnreachable } from '@/sync/connection';
+import { today } from '../dates';
+import { hijriMonthName, hijriOf } from '../hijri';
+import { useQuranDraft } from '../quranDraft';
+import { QuranSection } from '../ui/QuranSection';
+import { QuranLogSheet } from '../ui/QuranSheets';
+import { SurahChooser } from '../ui/SurahChooser';
+import { emptyQuranDraft } from '../quranDraft';
+import { clearCache, page, renderSection, wrap } from '../__testutils__/render';
+
+jest.mock('@/services/kv-storage', () => {
+  const actual = jest.requireActual('@/services/kv-storage');
+  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
+});
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
+  return { router: { push: jest.fn(), back: jest.fn() }, useFocusEffect: (cb: () => void) => useEffect(cb, [cb]) };
+});
+
+// Names and meanings stand in for /reference/surahs; Arabic is left out on purpose.
+const surahs: Surah[] = [
+  { number: 18, name: 'Al-Kahf', arabicName: '', meaning: 'The Cave', verseCount: 110, juzStart: 15, juzEnd: 16 },
+  { number: 67, name: 'Al-Mulk', arabicName: '', meaning: 'The Sovereignty', verseCount: 30, juzStart: 29, juzEnd: 29 },
+];
+const activities = [
+  { id: 'r', name: 'RECITATION', label: 'Recitation', sortOrder: 1 },
+  { id: 'm', name: 'MEMORIZATION', label: 'Memorization', sortOrder: 2 },
+];
+const t = today();
+const hijriMonth = hijriMonthName(hijriOf(t).month);
+
+function serve(logs: QuranLog[]) {
+  jest.spyOn(worshipApi, 'quranLogs').mockImplementation(async (p) => page(logs.filter((l) => l.date >= (p.startDate ?? '') && l.date <= (p.endDate ?? '9'))));
+}
+
+beforeEach(() => {
+  jest.spyOn(worshipApi, 'surahs').mockResolvedValue(surahs);
+  jest.spyOn(worshipApi, 'quranActivityTypes').mockResolvedValue(activities);
+});
+afterEach(() => {
+  clearCache();
+  outbox.clear();
+  markReachable();
+  useToastStore.setState({ current: null });
+  useQuranDraft.setState({ parked: null, surahChanged: false });
+  jest.restoreAllMocks();
+  jest.clearAllMocks();
+});
+
+it('shows the empty state with one action (QR-Empty)', async () => {
+  serve([]);
+  await renderSection(<QuranSection />);
+  expect(await screen.findByText('Your time with the Quran gathers here')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Log reading' })).toBeTruthy();
+});
+
+it('shows cumulative figures for the Hijri month and the readings by day (QR-Home)', async () => {
+  serve([
+    { id: 'a', surahNumber: 18, surahName: 'Al-Kahf', quranActivityTypeId: 'r', versesCount: 10, juzzNumber: null, date: t },
+    { id: 'b', surahNumber: 67, surahName: 'Al-Mulk', quranActivityTypeId: 'm', versesCount: 30, juzzNumber: 29, date: t },
+  ]);
+  await renderSection(<QuranSection />);
+  expect(await screen.findByText(`Verses this ${hijriMonth}`)).toBeTruthy();
+  expect(screen.getByText('40')).toBeTruthy();
+  expect(screen.getByText(`Surahs this ${hijriMonth}`)).toBeTruthy();
+  expect(screen.getByText('Today')).toBeTruthy();
+  expect(screen.getByText('Memorising · 30 verses · Juz 29')).toBeTruthy();
+});
+
+it('goes to Choose a surah with the form kept, and saves the reading with Undo (QR-Log, QR-Logged)', async () => {
+  serve([]);
+  const view = await renderSection(<QuranSection />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Log reading' }));
+  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await fireEvent.press(screen.getByLabelText('Surah'));
+  // The sheet closes, then the chooser opens; the form waits on the device
+  expect(useQuranDraft.getState().parked).toMatchObject({ activityId: 'r', verses: 10 });
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith({ pathname: '/quran/surah', params: {} }));
+  useQuranDraft.getState().chooseSurah(18);
+  // Back from the chooser: the section takes the form again (a fresh mount stands in for regaining focus)
+  await view.rerender(wrap(<QuranSection key="back" />));
+  expect(await screen.findByText('18 · Al-Kahf')).toBeTruthy();
+  expect(screen.getByText('15')).toBeTruthy(); // the juz suggested from the surah
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(outbox.entries[0]).toMatchObject({
+    method: 'POST',
+    path: '/tracking/quran',
+    body: { surahNumber: 18, quranActivityTypeId: 'r', versesCount: 10, juzzNumber: 15, date: t },
+  });
+  expect(useToastStore.getState().current).toMatchObject({ message: '10 verses of Al-Kahf logged', action: 'Undo' });
+});
+
+it('edits and clears a reading (QR-Edit)', async () => {
+  serve([{ id: 'b', surahNumber: 67, surahName: 'Al-Mulk', quranActivityTypeId: 'm', versesCount: 30, juzzNumber: 29, date: t }]);
+  await renderSection(<QuranSection />);
+  await fireEvent.press(await screen.findByRole('button', { name: /Al-Mulk/ }));
+  expect(screen.getByText('A reading, today')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Verses, one verse fewer' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+  expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/quran/b', body: expect.objectContaining({ versesCount: 29 }) });
+  markUnreachable();
+  await fireEvent.press(await screen.findByRole('button', { name: /Al-Mulk/ }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear this log' }));
+  expect(outbox.entries[1]).toMatchObject({ method: 'DELETE', path: '/tracking/quran/b' });
+});
+
+it('searches the surahs by name or number (QR-Surah)', async () => {
+  const onChoose = jest.fn();
+  await renderSection(<SurahChooser current={18} onChoose={onChoose} onBack={jest.fn()} />);
+  expect(await screen.findByText('The Cave · 110 verses · Juz 15–16')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Search'), '67');
+  expect(screen.queryByText('Al-Kahf')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: /^67, Al-Mulk/ }));
+  expect(onChoose).toHaveBeenCalledWith(surahs[1]);
+  await fireEvent.changeText(screen.getByLabelText('Search'), 'zzz');
+  expect(screen.getByText('No surah matches “zzz”. Try a name or a number from 1 to 114.')).toBeTruthy();
+  expect(router.push).not.toHaveBeenCalled();
+});
+
+it('won’t save more verses than the surah has (QR-Log-error)', async () => {
+  const noop = jest.fn();
+  await renderSection(
+    <QuranLogSheet
+      visible
+      draft={{ ...emptyQuranDraft(t), activityId: 'r', surahNumber: 67, verses: 40 }}
+      onDraft={noop}
+      activities={activities}
+      surah={surahs[1]}
+      onChooseSurah={noop}
+      onChooseJuz={noop}
+      onChooseDay={noop}
+      onTypeVerses={noop}
+      onSave={noop}
+      onClear={noop}
+      onClose={noop}
+    />
+  );
+  expect(screen.getByText('Al-Mulk has 30 verses')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+});

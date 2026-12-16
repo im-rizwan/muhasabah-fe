@@ -99,26 +99,29 @@ export function useCharityRange(startDate: Day, endDate: Day, enabled = true) {
   });
 }
 
-/** How many logs a range holds: one tiny page and its total. */
-export function useFastingCount(startDate: Day, endDate: Day) {
-  return useQuery({
-    queryKey: fastingKeys.count(startDate, endDate),
-    queryFn: async () => (await worshipApi.fastingLogs({ startDate, endDate, page: 1, limit: 1 })).total,
-  });
-}
-
-export function useCharityCount(startDate: Day, endDate: Day) {
-  return useQuery({
-    queryKey: charityKeys.count(startDate, endDate),
-    queryFn: async () => (await worshipApi.charityLogs({ startDate, endDate, page: 1, limit: 1 })).total,
-  });
-}
-
 /** The fasts already logged on a day, for the soft same-day notice (FC-Fast-same-day). */
 export function useFastingDay(date: Day, enabled: boolean) {
   return useQuery<FastingLog[]>({
     queryKey: fastingKeys.day(date),
     queryFn: () => readAll(worshipApi.fastingLogs, { startDate: date, endDate: date }),
     enabled,
+  });
+}
+
+/** The person's fasting or charity types, for the section that shows that kind. */
+export function useActTypes(kind: 'fasting' | 'charity') {
+  return useQuery({
+    queryKey: listKeys.list(kind === 'fasting' ? 'fasting-types' : 'charity-types'),
+    queryFn: () => (kind === 'fasting' ? worshipApi.fastingTypes() : worshipApi.charityTypes()),
+  });
+}
+
+/** How many fasts or acts of giving a range holds. */
+export function useActCount(kind: 'fasting' | 'charity', startDate: Day, endDate: Day) {
+  const keys = kind === 'fasting' ? fastingKeys : charityKeys;
+  const read = kind === 'fasting' ? worshipApi.fastingLogs : worshipApi.charityLogs;
+  return useQuery({
+    queryKey: keys.count(startDate, endDate),
+    queryFn: async () => (await read({ startDate, endDate, page: 1, limit: 1 })).total,
   });
 }

@@ -13,7 +13,7 @@ import { haptics } from '@/utils/haptics';
 import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, showingCaption, type ActLog } from '../acts';
 import { dayWithToday, monthName, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate, type Day } from '../dates';
 import { charityMutations, fastingMutations, type ActKind, type ActVars } from '../mutations';
-import { useCharityCount, useCharityTypes, useFastingCount, useFastingDay, useFastingTypes } from '../queries';
+import { useActCount, useActTypes, useFastingDay } from '../queries';
 import { pickerTypes } from '../salah';
 import { ActSheet, emptyActDraft, type ActDraft } from './ActSheet';
 import { AddTypeSheet } from './AddTypeSheet';
@@ -28,18 +28,6 @@ type Sheets = 'log' | 'day' | 'add';
 
 const COPY = { fasting: FAST_COPY, charity: GIVING_COPY } as const;
 const LIST = { fasting: 'fasting-types', charity: 'charity-types' } as const;
-
-function useTypes(kind: ActKind) {
-  const fasting = useFastingTypes();
-  const charity = useCharityTypes();
-  return kind === 'fasting' ? fasting : charity;
-}
-
-function useCount(kind: ActKind, startDate: Day, endDate: Day) {
-  const fasting = useFastingCount(startDate, endDate);
-  const charity = useCharityCount(startDate, endDate);
-  return kind === 'fasting' ? fasting : charity;
-}
 
 export interface ActsSectionProps {
   kind: ActKind;
@@ -61,10 +49,10 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
   const flow = useSheetFlow<Sheets>();
   const now = today();
 
-  const types = useTypes(kind);
+  const types = useActTypes(kind);
   const year = yearToDate();
-  const yearCount = useCount(kind, year.startDate, year.endDate);
-  const pastYear = useCount(kind, oldestLogDay(), now);
+  const yearCount = useActCount(kind, year.startDate, year.endDate);
+  const pastYear = useActCount(kind, oldestLogDay(), now);
 
   const [monthCount, setMonthCount] = useState(1);
   const months = shownMonths(monthCount);

@@ -62,12 +62,14 @@ export function QuranSection() {
   // Back from "Choose a surah": the form opens again with the surah chosen
   useFocusEffect(
     useCallback(() => {
+      // Wait for the surahs, so the juz can be suggested from the one chosen
+      if (!surahs.data) return;
       const back = useQuranDraft.getState().take();
       if (!back) return;
       const s = surahOf(back.draft.surahNumber);
       setDraft({ ...back.draft, juz: back.surahChanged ? suggestedJuz(s) : juzFor(s, back.draft.juz) });
       showSheet('log');
-    }, [surahOf, showSheet])
+    }, [surahs.data, surahOf, showSheet])
   );
 
   const pending = (current?.isPending && !current.data) || (activities.isPending && !activities.data);

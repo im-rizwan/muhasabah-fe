@@ -10,7 +10,12 @@ const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top:
 /** Renders a Worship section with the app's own query cache (the one the outbox writes to), emptied first. */
 export async function renderSection(ui: ReactElement) {
   queryClient.clear();
-  return render(
+  return render(wrap(ui));
+}
+
+/** The providers a section needs, for `rerender`. */
+export function wrap(ui: ReactElement) {
+  return (
     <SafeAreaProvider initialMetrics={metrics}>
       <ThemeProvider override="light">
         <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>

@@ -27,7 +27,8 @@ type OptimisticRow = { id: string };
 const ctx = { clientId: 'local-1' };
 
 /** Runs every optimistic update of a definition against a cache, keyed by JSON of the query key. */
-function applyAll<V>(def: OfflineMutationDefinition<V>, vars: V, cache: Record<string, unknown>): Record<string, unknown> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function applyAll<V>(def: OfflineMutationDefinition<V, any>, vars: V, cache: Record<string, unknown>): Record<string, unknown> {
   const next = { ...cache };
   for (const u of (def.optimistic ?? []) as OptimisticUpdate<V>[]) {
     const key = JSON.stringify(u.queryKey(vars));

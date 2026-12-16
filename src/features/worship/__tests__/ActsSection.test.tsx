@@ -1,0 +1,125 @@
+import 'react-native-gesture-handler/jestSetup';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { worshipApi, type FastingLog, type ListParams } from '@/api/worship';
+import { useToastStore } from '@/components/ui/Toast';
+import { outbox } from '@/sync';
+import { markReachable } from '@/sync/connection';
+import { today } from '../dates';
+import { ActsSection } from '../ui/ActsSection';
+import { clearCache, page, renderSection } from '../__testutils__/render';
+
+jest.mock('@/services/kv-storage', () => {
+  const actual = jest.requireActual('@/services/kv-storage');
+  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
+});
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
+
+const fastTypes = [
+  { id: 'mt', name: 'Monday or Thursday', isDefault: true },
+  { id: 'mu', name: 'Making up a Ramadan fast', isDefault: true },
+];
+const givingTypes = [
+  { id: 'sd', name: 'Sadaqah', isDefault: true },
+  { id: 'tg', name: 'Time given', isDefault: true },
+];
+const t = today();
+
+/** Answers GET /tracking/fasting from a list of logs, filtered by the asked range. */
+function serve(logs: FastingLog[]) {
+  return async (p: ListParams) => {
+    const inRange = logs.filter((l) => (!p.startDate || l.date >= p.startDate) && (!p.endDate || l.date <= p.endDate));
+    return { ...page(p.limit === 1 ? inRange.slice(0, 1) : inRange), total: inRange.length };
+  };
+}
+
+beforeEach(() => {
+  jest.spyOn(worshipApi, 'fastingTypes').mockResolvedValue(fastTypes);
+  jest.spyOn(worshipApi, 'charityTypes').mockResolvedValue(givingTypes);
+  jest.spyOn(worshipApi, 'charityLogs').mockResolvedValue(page([]));
+});
+afterEach(() => {
+  clearCache();
+  outbox.clear();
+  markReachable();
+  useToastStore.setState({ current: null });
+  jest.restoreAllMocks();
+});
+
+it('shows the empty state with one action, and logs a fast for today with Undo', async () => {
+  jest.spyOn(worshipApi, 'fastingLogs').mockImplementation(serve([]));
+  await renderSection(<ActsSection kind="fasting" />);
+  expect(await screen.findByText('No fasts here yet')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Log a fast' }));
+  expect(screen.getByRole('togglebutton', { name: 'Monday or Thursday' }).props.accessibilityState).toMatchObject({ checked: true });
+  await fireEvent.press(screen.getByRole('button', { name: 'Save fast' }));
+  expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/fasting', body: { fastingTypeId: 'mt', date: t } });
+  expect(useToastStore.getState().current).toMatchObject({ message: 'Fast logged for today', action: 'Undo' });
+  expect(await screen.findByText('Fasts in December'.replace('December', new Date().toLocaleString('en-GB', { month: 'long' })))).toBeTruthy();
+  expect(screen.getByText('This week')).toBeTruthy();
+});
+
+it('counts this month and this year, and lists by week and month', async () => {
+  jest.spyOn(worshipApi, 'fastingLogs').mockImplementation(
+    serve([{ id: 'a', fastingTypeId: 'mt', fastingType: fastTypes[0], date: t }])
+  );
+  await renderSection(<ActsSection kind="fasting" />);
+  expect(await screen.findByText(`Today, ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}`)).toBeTruthy();
+  expect(screen.getByText('Fasts this year')).toBeTruthy();
+  expect(screen.getAllByText('1').length).toBe(2);
+});
+
+it('warns gently about a fast already on that day, opens it, and clears it with Undo', async () => {
+  jest.spyOn(worshipApi, 'fastingLogs').mockImplementation(
+    serve([{ id: 'a', fastingTypeId: 'mt', fastingType: fastTypes[0], date: t }])
+  );
+  await renderSection(<ActsSection kind="fasting" />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Log a fast' }));
+  expect(await screen.findByText('There’s already a fast on this day')).toBeTruthy();
+  expect(screen.getByText('You logged Monday or Thursday for today. Open it to change it, or log a second fast if you meant to.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Open that one' }));
+  expect(screen.getByRole('button', { name: 'Save changes' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear this log' }));
+  expect(outbox.entries[0]).toMatchObject({ method: 'DELETE', path: '/tracking/fasting/a' });
+  expect(useToastStore.getState().current).toMatchObject({ message: 'Fast cleared', action: 'Undo' });
+});
+
+it('lets a second fast be logged on the same day', async () => {
+  jest.spyOn(worshipApi, 'fastingLogs').mockImplementation(
+    serve([{ id: 'a', fastingTypeId: 'mt', fastingType: fastTypes[0], date: t }])
+  );
+  await renderSection(<ActsSection kind="fasting" />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Log a fast' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Log another' }));
+  expect(screen.getByLabelText('Note')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Making up a Ramadan fast' }));
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'Long day');
+  await fireEvent.press(screen.getByRole('button', { name: 'Save fast' }));
+  expect(outbox.entries[0]).toMatchObject({ body: { fastingTypeId: 'mu', date: t, notes: 'Long day' } });
+});
+
+it('shows giving with its privacy line and no amount', async () => {
+  jest.spyOn(worshipApi, 'charityLogs').mockResolvedValue(page([{ id: 'g', charityTypeId: 'sd', charityType: givingTypes[0], date: t }]));
+  await renderSection(<ActsSection kind="charity" />);
+  expect(await screen.findByText('Only you can see this. There’s no amount to enter. What you gave stays between you and Allah.')).toBeTruthy();
+  expect(screen.getByText('Acts of giving')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: /Sadaqah/ }));
+  expect(screen.getByText(/^Sadaqah, /)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Time given' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+  expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/charity/g', body: { charityTypeId: 'tg', date: t, notes: null } });
+});
+
+it('shows the giving empty state', async () => {
+  await renderSection(<ActsSection kind="charity" />);
+  expect(await screen.findByText('Nothing logged yet')).toBeTruthy();
+  expect(screen.getByText('Sadaqah, zakat, time or a kind word. Log what you gave, without amounts. Only you can see it.')).toBeTruthy();
+});
+
+it('opens the log sheet straight away when asked (Today’s Fast tile)', async () => {
+  jest.spyOn(worshipApi, 'fastingLogs').mockImplementation(serve([]));
+  const onStarted = jest.fn();
+  await renderSection(<ActsSection kind="fasting" startLogging onStarted={onStarted} />);
+  expect(await screen.findByRole('button', { name: 'Save fast' })).toBeTruthy();
+  await waitFor(() => expect(onStarted).toHaveBeenCalled());
+});
