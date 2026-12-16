@@ -27,6 +27,15 @@ export interface Envelope<T> {
   message?: string;
 }
 
+/** Every tracking list (track-your-life tracking.repository.ts, `paginate`): one page of rows. */
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  totalPages: number;
+  limit: number;
+}
+
 /** Error envelope: `{ success: false, error: { code, message } }`. */
 export interface ErrorEnvelope {
   success: false;

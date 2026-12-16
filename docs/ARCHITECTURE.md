@@ -83,12 +83,29 @@ Query key convention: an array starting with the area, then the resource, then p
 ```ts
 // src/api/prayers.ts
 import { api } from './client';
+import type { Paginated } from './types';
 
-export interface PrayerLog { id: string; prayerName: PrayerName; prayerStatusId: string; date: string; note?: string | null }
-export type PrayerName = 'FAJR' | 'DHUHR' | 'JUMMAH' | 'ASR' | 'MAGHRIB' | 'ISHA';
+/** The backend's names, as its tracking DTOs spell them. */
+export type PrayerName = 'FAJR' | 'ZUHR' | 'ASR' | 'MAGHRIB' | 'ISHA' | 'JUMMAH';
+
+/** A row as the server sends it (Prisma DailyPrayerLog; the list also includes prayerStatus and prayerLocation). */
+export interface PrayerLog {
+  id: string;
+  prayerName: PrayerName;
+  prayerStatusId: string;
+  prayerLocationId: string | null;
+  khushuRating: number | null;
+  date: string; // UTC midnight of the day, e.g. '2026-12-18T00:00:00.000Z'
+  notes: string | null;
+}
+
+/** The daily slot a prayer fills: Zuhr and Jumu'ah share one (on a Friday it is one or the other), as the backend counts it. */
+export const prayerSlot = (name: PrayerName) => (name === 'JUMMAH' ? 'ZUHR' : name);
 
 export const prayersApi = {
-  daily: (date: string) => api.get<PrayerLog[]>('/tracking/prayers/daily', { params: { startDate: date, endDate: date } }),
+  // Every tracking list is paginated: { items, total, page, totalPages, limit }. A day holds at most
+  // five logs (one per slot), so one page (default limit 20) is the whole day.
+  daily: (date: string) => api.get<Paginated<PrayerLog>>('/tracking/prayers/daily', { params: { startDate: date, endDate: date } }),
 };
 
 export const prayerKeys = {
@@ -113,50 +130,89 @@ export function useDailyPrayers(date: string) {
 
 **Every** create, update and delete goes through `useOfflineMutation`. It applies the change to the cache straight away, saves it on the device (MMKV), and sends it in the order it was made, with an `Idempotency-Key` that stays the same on every retry. The key protects **POSTs** only (`track-your-life/src/core/middleware/idempotency.ts`: a POST with a key replays its first answer for 24 hours), so a create retried after a lost answer isn't saved twice. A PUT or PATCH sends the same body again, which is harmless. A DELETE retried after a lost answer gets a 404 (or 410), which the outbox counts as done. Logging never waits for the network.
 
+**The 24-hour window.** The server keeps a key for 24 hours from the first try (`KEEP_HOURS` in `idempotency.ts`; older keys are deleted on the person's next keyed POST). A create whose first try reached the server but whose answer was lost, and which is then retried more than 24 hours later (the phone stayed offline, or the write sat parked or unsent across a long outage), is saved as new, so it may be saved twice. (The server also reruns a keyed POST whose first try stopped mid-request more than 2 minutes earlier.) Some creates are protected by the server's own uniqueness, so a second copy is refused with a 409 instead: daily prayer logs (one per prayer slot and day, `PRAYER_ALREADY_LOGGED`; the example below turns it into an update), and the person's own list items, whose names are unique per person (prayer locations, other-prayer types, dhikr, fasting and charity types, study subjects and modes, fitness activities, foods, fitrah practices, skills, skill topics within a skill, intentions). Every other log (other prayers, Quran, dhikr, fasting, charity, study, fitness, nutrition, sleep, skill progress, intention and fitrah logs, tasks) has no such guard: a duplicate is possible in that case and would show after the next refetch, for the person to delete.
+
 1. Define the write once, at module level, in `src/features/<area>/mutations.ts`, with a stable `key`:
 
 ```ts
 // src/features/prayers/mutations.ts
-import { ApiError } from '@/api/errors';
-import { prayerKeys, prayersApi, type PrayerLog } from '@/api/prayers';
+import { prayerKeys, prayersApi, prayerSlot, type PrayerLog, type PrayerName } from '@/api/prayers';
+import type { Paginated } from '@/api/types';
 import { defineOfflineMutation } from '@/sync';
 
-type LogVars = { date: string; prayerName: PrayerLog['prayerName']; prayerStatusId: string };
+type LogVars = { date: string; prayerName: PrayerName; prayerStatusId: string };
+type Day = Paginated<PrayerLog>;
+
+const logBody = (v: LogVars) => ({ prayerName: v.prayerName, prayerStatusId: v.prayerStatusId, date: v.date });
+
+/**
+ * Puts `log` in its slot, replacing whatever fills it (the server's copy, or this write laid on
+ * an earlier refetch). Pure and idempotent: it is laid again after every refetch until the
+ * write is sent, and the refetch may already hold the server's copy.
+ */
+function putInSlot(old: unknown, log: PrayerLog): Day {
+  const day = (old as Day | undefined) ?? { items: [], total: 0, page: 1, totalPages: 1, limit: 20 };
+  const others = day.items.filter((l) => prayerSlot(l.prayerName) !== prayerSlot(log.prayerName));
+  return { ...day, items: [...others, log], total: day.total - (day.items.length - others.length) + 1 };
+}
 
 export const logPrayer = defineOfflineMutation<LogVars, PrayerLog>({
   key: 'prayers.log',                                   // persisted with queued entries: never rename
   request: (v, ctx) => ({
     method: 'POST',
     path: '/tracking/prayers/daily',
-    body: { prayerName: v.prayerName, prayerStatusId: v.prayerStatusId, date: v.date },
+    body: logBody(v),
     clientId: ctx.clientId,                             // this write creates something
   }),
   optimistic: [
     {
       queryKey: (v) => prayerKeys.daily(v.date),
-      // Pure and idempotent: it is re-applied after every refetch until the write is sent, and the
-      // refetch may already hold the server's copy. One log per prayer per day, so replace, don't append.
-      update: (old, v, ctx) => [
-        ...((old as PrayerLog[] | undefined) ?? []).filter((l) => l.prayerName !== v.prayerName),
-        { id: ctx.clientId, ...v },
-      ],
+      update: (old, v, ctx) =>
+        putInSlot(old, {
+          id: ctx.clientId,
+          prayerName: v.prayerName,
+          prayerStatusId: v.prayerStatusId,
+          prayerLocationId: null,
+          khushuRating: null,
+          date: `${v.date}T00:00:00.000Z`,
+          notes: null,
+        }),
     },
   ],
   invalidate: (v) => [prayerKeys.daily(v.date)],        // refreshed from the server once the queue has sent what it can
-  // 409 PRAYER_ALREADY_LOGGED: one log per prayer per day, so update that one instead.
-  // If the GET below fails (offline, timeout, 5xx, 401) it throws, and the outbox keeps the
-  // write and tries again later: a failed lookup never throws the person's log away.
+  // 409 PRAYER_ALREADY_LOGGED: the slot is already filled that day (from another device, or Zuhr
+  // when this is Jumu'ah), so update that log instead. If the GET below fails (offline, timeout,
+  // 5xx, 401) it throws, and the outbox keeps the write and tries again later: a failed lookup
+  // never throws the person's log away.
   onConflict: async (error, { vars }) => {
     if (error.code !== 'PRAYER_ALREADY_LOGGED') return null;          // null: drop and roll back
-    const existing = (await prayersApi.daily(vars.date)).find((l) => l.prayerName === vars.prayerName);
-    return existing ? { method: 'PUT', path: `/tracking/prayers/daily/${existing.id}`, body: { prayerStatusId: vars.prayerStatusId } } : null;
+    const day = await prayersApi.daily(vars.date);
+    const existing = day.items.find((l) => prayerSlot(l.prayerName) === prayerSlot(vars.prayerName));
+    // Deleted again since the 409 (e.g. on another device): send the log once more (a second refusal drops it)
+    if (!existing) return { method: 'POST', path: '/tracking/prayers/daily', body: logBody(vars) };
+    // Its answer is the server's row, whose id then replaces the local one everywhere
+    return {
+      method: 'PUT',
+      path: `/tracking/prayers/daily/${existing.id}`,
+      body: { prayerName: vars.prayerName, prayerStatusId: vars.prayerStatusId },
+    };
   },
 });
 
 export const clearPrayer = defineOfflineMutation<{ date: string; id: string }>({
   key: 'prayers.clear',
   request: ({ id }) => ({ method: 'DELETE', path: `/tracking/prayers/daily/${id}` }),
-  optimistic: [{ queryKey: (v) => prayerKeys.daily(v.date), update: (old, v) => ((old as PrayerLog[]) ?? []).filter((l) => l.id !== v.id) }],
+  optimistic: [
+    {
+      queryKey: (v) => prayerKeys.daily(v.date),
+      update: (old, v) => {
+        const day = old as Day | undefined;
+        if (!day) return old;
+        const items = day.items.filter((l) => l.id !== v.id);
+        return { ...day, items, total: day.total - (day.items.length - items.length) };
+      },
+    },
+  ],
   invalidate: (v) => [prayerKeys.daily(v.date)],
 });
 ```
@@ -184,7 +240,9 @@ function onLog(prayerName: PrayerName) {
 }
 ```
 
-While offline the toast reads "Dhuhr logged · saved on this device, will sync" (TD-Offline) without you doing anything.
+While offline the toast reads "Zuhr logged · saved on this device, will sync" (TD-Offline) without you doing anything.
+
+`src/sync/__tests__/architecture-example.test.ts` runs the two blocks above, as written here, against a fake of the backend's prayer endpoints (paginated list, one log per slot, 409 `PRAYER_ALREADY_LOGGED`). Change the example and that test together.
 
 What happens to a queued write:
 
