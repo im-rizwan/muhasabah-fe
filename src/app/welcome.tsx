@@ -1,0 +1,193 @@
+import { router } from 'expo-router';
+import { useRef, useState, type ReactNode } from 'react';
+import { ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Enter } from '@/components/motion/Enter';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Dots } from '@/components/ui/Dots';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { Motif } from '@/components/ui/Motif';
+import { RhythmCalendar, type PresenceLevel } from '@/components/ui/RhythmCalendar';
+import { Text } from '@/components/ui/Text';
+import { useScreenInsets } from '@/components/layout/screen-insets';
+import { welcomeFlag } from '@/services/flags';
+import { makeStyles, useTheme } from '@/theme';
+
+// Screens 03–05: hero area 340 tall; the day motif 220 tall; the calendar at most 300 wide.
+const HERO_HEIGHT = 340;
+const MOTIF_HEIGHT = 220;
+const CALENDAR_MAX = 300;
+// Screen 04: 48pt soft circles, labels 6 below.
+const TILE_ICON = 48;
+const TILE_GAP = 6;
+
+const TRACKING: { icon: IconName; label: string }[] = [
+  { icon: 'salah', label: 'Salah' },
+  { icon: 'quran', label: 'Quran' },
+  { icon: 'dhikr', label: 'Dhikr' },
+  { icon: 'fasting', label: 'Fasting' },
+  { icon: 'charity', label: 'Charity' },
+  { icon: 'learn', label: 'Study' },
+  { icon: 'fitness', label: 'Fitness' },
+  { icon: 'sleep', label: 'Sleep' },
+];
+
+// Screen 05's sample season: nine weeks, the last few days still ahead.
+const SAMPLE_SEASON: (PresenceLevel | null)[] = [
+  2, 3, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 2, 3, 4, 2, 2, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 3, 2, 1, 2, 2, 3, 4, 3, 2, 2, 1, 1,
+  2, 3, 2, 2, 3, 2, 2, 3, 3, 4, 2, 1, 2, 3, 2, null, null, null, null, null,
+];
+
+interface Page {
+  hero: ReactNode;
+  title: string;
+  body: string;
+}
+
+/** Screens 03, 04 and 05: three welcome pages, then create an account or sign in. */
+export default function Welcome() {
+  const styles = useStyles();
+  const theme = useTheme();
+  const insets = useScreenInsets();
+  const { width } = useWindowDimensions();
+  const scroller = useRef<ScrollView>(null);
+  const [page, setPage] = useState(0);
+
+  const pages: Page[] = [
+    {
+      hero: <Motif variant="day" align="center" height={MOTIF_HEIGHT} />,
+      title: 'A quiet place to return to yourself',
+      body: 'Muhasabah means holding yourself to account, gently. Log your day, reflect on it, and begin again whenever you need to.',
+    },
+    {
+      hero: (
+        <Card overline="What you can keep track of">
+          <View style={styles.grid}>
+            {TRACKING.map((t) => (
+              <View key={t.label} style={styles.tile}>
+                <View style={styles.tileIcon}>
+                  <Icon name={t.icon} color="accentInk" />
+                </View>
+                <Text variant="caption">{t.label}</Text>
+              </View>
+            ))}
+          </View>
+          <Text variant="caption" color="inkMuted" align="center">
+            Plus skills, nutrition, fitrah, tasks and your intentions
+          </Text>
+        </Card>
+      ),
+      title: 'Your worship, learning and health, together',
+      body: 'Choose what matters to you and log it in a tap. Add your own types, places and skills as you go.',
+    },
+    {
+      hero: (
+        <View style={styles.calendar}>
+          <RhythmCalendar overline="Your rhythm" title="This season" summary="You showed up 41 days." levels={SAMPLE_SEASON} />
+        </View>
+      ),
+      title: 'Mercy, not streaks',
+      body: 'Miss a day? Simply return. Nothing resets, nothing is ranked, and nothing is shared unless you choose.',
+    },
+  ];
+  const last = pages.length - 1;
+
+  const goTo = (index: number) => {
+    scroller.current?.scrollTo({ x: index * width, animated: !theme.reduceMotion });
+    setPage(index);
+  };
+
+  const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    setPage(Math.round(e.nativeEvent.contentOffset.x / width));
+  };
+
+  const leave = (to: '/register' | '/sign-in') => {
+    welcomeFlag.markSeen().catch(() => undefined);
+    router.replace(to);
+  };
+
+  return (
+    <View style={styles.screen}>
+      <View style={[styles.nav, { paddingTop: insets.top }]}>
+        {page < last ? (
+          <Button variant="quiet" onPress={() => goTo(last)}>
+            Skip
+          </Button>
+        ) : null}
+      </View>
+
+      <ScrollView
+        ref={scroller}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={onScrollEnd}
+        style={styles.pager}
+        accessibilityRole="adjustable"
+      >
+        {pages.map((p, i) => (
+          <View key={p.title} style={[styles.page, { width }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'}>
+            <Enter index={0} style={styles.hero}>
+              <View style={styles.heroInner}>{p.hero}</View>
+            </Enter>
+            <Enter index={1} style={styles.words}>
+              <Text variant="title1" accessibilityRole="header">
+                {p.title}
+              </Text>
+              <Text color="inkMuted">{p.body}</Text>
+            </Enter>
+          </View>
+        ))}
+      </ScrollView>
+
+      <View style={[styles.footer, { paddingBottom: insets.bottom }]}>
+        <View style={styles.dots}>
+          <Dots count={pages.length} current={page} label={`Page ${page + 1} of ${pages.length}`} />
+        </View>
+        {page < last ? (
+          <>
+            <Button variant="primary" size="lg" block onPress={() => goTo(page + 1)}>
+              Continue
+            </Button>
+            <Button variant="quiet" size="lg" block onPress={() => leave('/sign-in')}>
+              I already have an account
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button variant="primary" size="lg" block onPress={() => leave('/register')}>
+              Create account
+            </Button>
+            <Button size="lg" block onPress={() => leave('/sign-in')}>
+              Sign in
+            </Button>
+          </>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.canvas },
+  // Nav reserves 102pt in the pictures (54 + a 48pt row), Skip at the end
+  nav: { minHeight: t.size.targetMin, paddingHorizontal: t.space[3], flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
+  pager: { flex: 1 },
+  page: { paddingTop: t.space[2], paddingHorizontal: t.space[5], gap: t.space[8] },
+  hero: { height: HERO_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  heroInner: { width: '100%', alignItems: 'center' },
+  calendar: { width: '100%', maxWidth: CALENDAR_MAX },
+  words: { gap: t.space[2] },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: t.space[5] },
+  tile: { width: '25%', alignItems: 'center', gap: TILE_GAP, paddingHorizontal: t.space[1] },
+  tileIcon: {
+    width: TILE_ICON,
+    height: TILE_ICON,
+    borderRadius: t.radius.full,
+    backgroundColor: t.colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footer: { paddingTop: t.space[4], paddingHorizontal: t.space[5], gap: t.space[3] },
+  dots: { paddingBottom: t.space[2] },
+}));

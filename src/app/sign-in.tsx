@@ -1,0 +1,216 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { View } from 'react-native';
+import { authApi } from '@/api/auth';
+import { AuthScreen } from '@/components/layout/AuthScreen';
+import { Button } from '@/components/ui/Button';
+import { Notice } from '@/components/ui/Notice';
+import { PasswordField } from '@/components/ui/PasswordField';
+import { Text } from '@/components/ui/Text';
+import { InlineLink, LinkButton } from '@/components/ui/TextLink';
+import { TextField } from '@/components/ui/TextField';
+import { fallbackNotice } from '@/features/auth/fallback-errors';
+import { SignInNotice, signInOutcome, type SignInOutcome } from '@/features/auth/sign-in-outcome';
+import { goBackOr } from '@/features/navigation';
+import { useAuthStore } from '@/store/auth';
+import { makeStyles } from '@/theme';
+import { signInSchema } from '@/utils/validators';
+
+interface Form {
+  email: string;
+  password: string;
+}
+
+// Screen 26: "Forgot password?" is a 32pt-tall link, right-aligned under the field.
+const FORGOT_LINK_HEIGHT = 32;
+
+/** Screens 26–32 and 54: Sign in (POST /auth/login). */
+export default function SignIn() {
+  const styles = useStyles();
+  const params = useLocalSearchParams<{ email?: string; note?: string }>();
+  const lastEmail = useAuthStore((s) => s.lastEmail);
+  const reason = useAuthStore((s) => s.signedOutReason);
+  const [outcome, setOutcome] = useState<SignInOutcome | null>(null);
+  const [sendingCode, setSendingCode] = useState(false);
+  const [codeError, setCodeError] = useState<unknown>(null);
+
+  const { control, handleSubmit, watch, setValue, formState } = useForm<Form>({
+    resolver: zodResolver(signInSchema),
+    defaultValues: { email: params.email ?? lastEmail ?? '', password: '' },
+    reValidateMode: 'onSubmit',
+  });
+  const email = watch('email');
+
+  // A changed email or password makes the last answer stale
+  useEffect(() => {
+    const sub = watch((_v, { name }) => {
+      if (name) setOutcome((o) => (o?.kind === 'limited' ? o : null));
+    });
+    return () => sub.unsubscribe();
+  }, [watch]);
+
+  const onSubmit = handleSubmit(async (values) => {
+    setOutcome(null);
+    try {
+      const res = await authApi.login(values.email, values.password);
+      await useAuthStore.getState().startSession(res);
+      router.replace(res.user.isOnboarded ? '/today' : '/onboarding/about');
+    } catch (error) {
+      setOutcome(signInOutcome(error));
+    }
+  });
+
+  const toForgot = () => router.push({ pathname: '/forgot', params: { email: email.trim() } });
+
+  // Screen 29: the main button sends a verification code instead
+  const sendCode = async () => {
+    setSendingCode(true);
+    setCodeError(null);
+    try {
+      await authApi.resendVerification(email.trim().toLowerCase());
+      router.push({ pathname: '/verify', params: { email: email.trim().toLowerCase() } });
+    } catch (error) {
+      setCodeError(error);
+    } finally {
+      setSendingCode(false);
+    }
+  };
+
+  const ended = reason === 'ended' || reason === 'everywhere';
+  const limited = outcome?.kind === 'limited';
+
+  const topNotice =
+    reason === 'ended' ? (
+      <Notice icon="lock" title="You’ve been signed out">
+        It’s been more than 7 days since you last used Muhasabah, so we signed you out to keep your account safe. Nothing you logged has been lost.
+      </Notice>
+    ) : reason === 'everywhere' ? (
+      <Notice tone="success" icon="lock" title="Signed out on all devices">
+        Every device is now signed out. Sign in here to continue.
+      </Notice>
+    ) : params.note === 'verified' ? (
+      // PROPOSED copy: arriving from Verify with an already-confirmed email (flows.md: "Sign in with a note")
+      <Notice tone="success" icon="check" title="Your email is already confirmed">
+        Sign in to continue.
+      </Notice>
+    ) : null;
+
+  return (
+    <AuthScreen
+      navLabel="Sign in"
+      onBack={() => {
+        useAuthStore.getState().clearSignedOutReason();
+        goBackOr('/welcome');
+      }}
+      title="Welcome back"
+      body={ended ? 'Pick up where you left off.' : 'Sign in to return to your day.'}
+      footer={
+        <Text color="inkMuted" align="center">
+          New to Muhasabah?{' '}
+          <InlineLink strong onPress={() => router.push({ pathname: '/register', params: { email } })}>
+            Create an account
+          </InlineLink>
+        </Text>
+      }
+    >
+      {limited ? null : topNotice}
+      <Controller
+        control={control}
+        name="email"
+        render={({ field, fieldState }) => (
+          <TextField
+            ref={field.ref}
+            label="Email"
+            placeholder="you@example.com"
+            keyboardType="email-address"
+            inputMode="email"
+            autoComplete="username"
+            textContentType="username"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="next"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+            readOnly={formState.isSubmitting || limited}
+          />
+        )}
+      />
+
+      {limited ? (
+        // Screen 31: password sign-in is refused until the emailed code is used
+        <>
+          <SignInNotice outcome={{ kind: 'limited' }} email={email} onResetPassword={toForgot} />
+          <Button
+            variant="primary"
+            size="lg"
+            block
+            onPress={() => router.push({ pathname: '/reset-code', params: { email: email.trim().toLowerCase(), from: 'limited' } })}
+          >
+            Enter the code
+          </Button>
+          <View style={styles.center}>
+            <Button
+              variant="quiet"
+              onPress={() => {
+                setOutcome(null);
+                setValue('email', '');
+                setValue('password', '');
+              }}
+            >
+              Use a different email
+            </Button>
+          </View>
+        </>
+      ) : (
+        <>
+          <View style={styles.passwordGroup}>
+            <Controller
+              control={control}
+              name="password"
+              render={({ field, fieldState }) => (
+                <PasswordField
+                  ref={field.ref}
+                  label="Password"
+                  autoComplete="current-password"
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                  readOnly={formState.isSubmitting}
+                  returnKeyType="go"
+                  onSubmitEditing={onSubmit}
+                />
+              )}
+            />
+            <View style={styles.forgot}>
+              <LinkButton underline minHeight={FORGOT_LINK_HEIGHT} onPress={toForgot}>
+                Forgot password?
+              </LinkButton>
+            </View>
+          </View>
+          {outcome ? <SignInNotice outcome={outcome} email={email.trim().toLowerCase()} onResetPassword={toForgot} /> : null}
+          {codeError ? <Notice {...fallbackNotice(codeError)} /> : null}
+          {outcome?.kind === 'unverified' ? (
+            <Button variant="primary" size="lg" block loading={sendingCode} onPress={sendCode}>
+              {sendingCode ? 'Sending code' : 'Send me a code'}
+            </Button>
+          ) : (
+            <Button variant="primary" size="lg" block loading={formState.isSubmitting} onPress={onSubmit}>
+              {formState.isSubmitting ? 'Signing in' : 'Sign in'}
+            </Button>
+          )}
+        </>
+      )}
+    </AuthScreen>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  passwordGroup: { gap: t.space[2] },
+  forgot: { flexDirection: 'row', justifyContent: 'flex-end' },
+  center: { alignItems: 'center' },
+}));
