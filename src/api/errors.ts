@@ -1,9 +1,9 @@
-import { AxiosError, AxiosHeaders, type RawAxiosResponseHeaders } from 'axios';
+import { AxiosError, AxiosHeaders, isCancel, type RawAxiosResponseHeaders } from 'axios';
 import type { ErrorEnvelope } from './types';
 
 /**
  * `error.code` values the backend sends (muhasabah-backend/src). Codes the
- * client adds itself: NETWORK_ERROR, TIMEOUT, SESSION_EXPIRED.
+ * client adds itself: NETWORK_ERROR, TIMEOUT, SESSION_EXPIRED, CANCELED.
  */
 export type ApiErrorCode =
   | 'INVALID_CREDENTIALS' // 401 sign-in: wrong email or password (never says which)
@@ -22,7 +22,8 @@ export type ApiErrorCode =
   | 'INTERNAL_SERVER_ERROR'
   | 'NETWORK_ERROR'
   | 'TIMEOUT'
-  | 'SESSION_EXPIRED';
+  | 'SESSION_EXPIRED'
+  | 'CANCELED'; // the caller aborted the request (e.g. a query was cancelled); says nothing about the connection
 
 export class ApiError extends Error {
   readonly status: number;
@@ -85,6 +86,7 @@ export function readRetryAfter(headers: RawAxiosResponseHeaders | AxiosHeaders |
 /** Turns anything axios throws into an ApiError. */
 export function toApiError(error: unknown): ApiError {
   if (isApiError(error)) return error;
+  if (isCancel(error)) return new ApiError(0, 'CANCELED', 'Request cancelled');
   if (error instanceof AxiosError) {
     if (!error.response) {
       const timedOut = error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT';

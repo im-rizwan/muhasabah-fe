@@ -1,0 +1,19 @@
+/**
+ * Offline-first saving and sync. See docs/ARCHITECTURE.md, "Saving".
+ */
+export { classifyFailure, backoffDelay } from './classify';
+export { checkConnection, isReachable, useSyncStatus, type SyncStatus } from './connection';
+export { discardQueueOnSignOut, outbox, retrySync, showSyncError, SYNC_MESSAGES, useSyncEngine } from './engine';
+export type { EnqueueResult } from './outbox';
+export { defineOfflineMutation } from './registry';
+export type {
+  ConflictResolution,
+  ConnectionState,
+  MutationContext,
+  OfflineMutationDefinition,
+  OptimisticUpdate,
+  OutboxRequest,
+  QueuedMutation,
+  WriteMethod,
+} from './types';
+export { useOfflineMutation, type MutateOptions, type OfflineMutation } from './useOfflineMutation';

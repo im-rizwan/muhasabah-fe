@@ -5,6 +5,7 @@ import { ApiError, isApiError } from '@/api/errors';
 import type { AuthResponse, User } from '@/api/types';
 import { queryClient } from '@/api/query-client';
 import { lastActiveStore, lastEmailStore, SESSION_LIFETIME_MS, tokenStore } from '@/services/tokens';
+import { discardQueueOnSignOut } from '@/sync';
 
 export type AuthStatus = 'booting' | 'signedOut' | 'signedIn';
 
@@ -89,6 +90,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signOut: async ({ reason = null, local = false } = {}) => {
     const tokens = tokenStore.get();
+    // Writes saved offline belong to this session: one short last try to send
+    // them while it is still valid, then they are cleared (docs/ARCHITECTURE.md)
+    await discardQueueOnSignOut({ tryFirst: !!tokens && !local });
     if (tokens && !local) {
       // Best effort: the device is signed out locally whatever the server says
       await authApi.logout(tokens.refreshToken).catch(() => undefined);
@@ -99,6 +103,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   forgetAccount: async () => {
+    await discardQueueOnSignOut({ tryFirst: false });
     await Promise.all([tokenStore.clear(), lastEmailStore.clear(), lastActiveStore.clear()]);
     queryClient.clear();
     set({ status: 'signedOut', user: null, signedOutReason: null, lastEmail: null, reauth: null });

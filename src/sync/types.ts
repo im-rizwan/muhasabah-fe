@@ -1,0 +1,96 @@
+import type { QueryClient, QueryKey } from '@tanstack/react-query';
+import type { ApiError } from '@/api/errors';
+
+export type WriteMethod = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+/** One HTTP write, as sent to the API (path without the /v1 prefix). */
+export interface OutboxRequest {
+  method: WriteMethod;
+  path: string;
+  body?: unknown;
+}
+
+/** A write waiting on the device to be sent. Persisted as JSON. */
+export interface QueuedMutation extends OutboxRequest {
+  /** Local id of the entry. */
+  id: string;
+  /** The definition's `key`, which finds its optimistic updater and conflict handler. */
+  kind: string;
+  /** Sent as the Idempotency-Key header, the same on every retry of this entry. */
+  idempotencyKey: string;
+  /** The variables the write was made from, so its optimistic change can be re-applied after a refetch or restart. */
+  vars: unknown;
+  /** The local id handed to the definition (MutationContext.clientId). */
+  clientId: string;
+  /** This write creates something: `clientId` stands in for the server's id until it answers. */
+  creates?: boolean;
+  /** Already replaced once by the conflict handler; a second refusal drops it. */
+  replaced?: boolean;
+  /** Query keys to refresh from the server once the queue has drained (success or rollback). */
+  invalidate: QueryKey[];
+  createdAt: number;
+  attempts: number;
+  /** When the next try may run (ms epoch); 0 for now. */
+  nextAttemptAt: number;
+  lastError: { status: number; code: string; message: string } | null;
+}
+
+/**
+ * online: the server answered lately and nothing is stuck.
+ * offline: the last request couldn't reach the server; a light /health ping runs until it can.
+ * syncing: queued writes are being sent.
+ * error: the server refused or failed the last try; entries are kept and retried with backoff.
+ */
+export type ConnectionState = 'online' | 'offline' | 'syncing' | 'error';
+
+/** What to do with a failed write. */
+export type FailureClass =
+  /** Couldn't reach the server: wait for the connection to come back. */
+  | 'offline'
+  /** Server trouble or a limit (5xx, 408, 429, a retry still running): try again later with backoff. */
+  | 'later'
+  /** The server refused this write (other 4xx): give the conflict handler a chance, else drop and roll back. */
+  | 'rejected';
+
+export interface MutationContext {
+  /** A local id for anything this write creates, e.g. `local-3f…`. Use it as the row's id in the cache. */
+  clientId: string;
+}
+
+/** Updates one cached query optimistically. Must be pure: it is re-applied after every refetch until the write is sent. */
+export interface OptimisticUpdate<TVars> {
+  queryKey: (vars: TVars) => QueryKey;
+  update: (old: unknown, vars: TVars, ctx: MutationContext) => unknown;
+}
+
+/**
+ * Result of a conflict handler: a request to send instead (e.g. a PUT for a
+ * 409 PRAYER_ALREADY_LOGGED), `'resolved'` when the server already has what
+ * we wanted, or nothing to drop the write and roll back.
+ */
+export type ConflictResolution = OutboxRequest | 'resolved' | null | undefined | void;
+
+export interface OfflineMutationDefinition<TVars, TData = unknown> {
+  /** Stable, unique name, e.g. `prayers.log`. Persisted with each entry: don't rename once shipped. */
+  key: string;
+  /** The HTTP write for these variables. Return `clientId: ctx.clientId` when it creates something. */
+  request: (vars: TVars, ctx: MutationContext) => OutboxRequest & { clientId?: string };
+  /** Cache changes to make straight away (and to keep while the write is pending). */
+  optimistic?: OptimisticUpdate<TVars>[];
+  /** Queries to refresh from the server after the write is sent or rolled back. */
+  invalidate?: (vars: TVars) => QueryKey[];
+  /** Called when the server refuses the write with a 4xx (other than 408/429). */
+  onConflict?: (error: ApiError, ctx: { request: OutboxRequest; vars: TVars }) => ConflictResolution | Promise<ConflictResolution>;
+  /** Called with the server's answer once the write is sent. */
+  onSuccess?: (data: TData, vars: TVars, ctx: MutationContext & { queryClient: QueryClient }) => void;
+}
+
+/** Events the outbox reports, for toasts and the sync status. */
+export type OutboxEvent =
+  | { type: 'sent'; entry: QueuedMutation; data: unknown }
+  | { type: 'rejected'; entry: QueuedMutation; error: ApiError }
+  | { type: 'failed'; entry: QueuedMutation; error: ApiError; retryAt: number }
+  | { type: 'syncing' }
+  | { type: 'offline' }
+  | { type: 'drained' }
+  | { type: 'changed'; pending: number };
