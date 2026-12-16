@@ -38,4 +38,19 @@ describe('StatCard', () => {
     expect(screen.getByText('At your own pace.')).toBeTruthy();
     expect(screen.queryByText('undefined')).toBeNull();
   });
+
+  it('shows a detail of 0 and drops an empty one', async () => {
+    const { rerender } = await render(
+      <ThemeProvider override="light">
+        <StatCard value="3" label="Fasts" detail={0} />
+      </ThemeProvider>
+    );
+    expect(screen.getByText('0')).toBeTruthy();
+    await rerender(
+      <ThemeProvider override="light">
+        <StatCard value="3" label="Fasts" detail="" />
+      </ThemeProvider>
+    );
+    expect(screen.queryByText('0')).toBeNull();
+  });
 });

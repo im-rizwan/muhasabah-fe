@@ -47,7 +47,7 @@ export function StatCard({ value, label, note, detail, style }: StatCardProps) {
           {label}
         </Text>
       </View>
-      {detail ? (
+      {detail != null && detail !== false && detail !== '' ? (
         <View style={styles.detail}>
           {typeof detail === 'string' || typeof detail === 'number' ? <Text style={styles.detailText}>{detail}</Text> : detail}
         </View>
