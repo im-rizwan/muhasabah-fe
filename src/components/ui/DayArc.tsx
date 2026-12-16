@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { View, useWindowDimensions } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -53,11 +53,13 @@ const PULSE_MS = 2800;
 const PULSE_SCALE = 2.2;
 const PULSE_OPACITY = 0.6;
 const EASE_OUT = Easing.bezier(0, 0, 0.58, 1);
-// .mh-dayarc__labels: 18px tall row; labels at least 15% apart, the last at most 96%.
+// .mh-dayarc__labels: 18px tall row (at least; it grows with the text size);
+// labels at least 15% apart, the last at most 96%.
 const LABELS_HEIGHT = 18;
 const LABEL_GAP = 15;
 const LABEL_MAX = 96;
-// Labels are centred on their spot in a box this wide (RN has no translateX(-50%)).
+// Labels are centred on their spot in a box this wide at the default text size,
+// scaled with it (RN has no translateX(-50%)).
 const LABEL_BOX = 72;
 // .mh-dayarc__center sits 14% up from the bottom of the stage.
 const CENTER_BOTTOM = '14%';
@@ -113,6 +115,16 @@ export function DayArc({ prayers, now, caption, title, ariaLabel }: DayArcProps)
   const t = clamp01(now);
   const [nx, ny] = arcPoint(t);
   const spots = labelSpots(prayers.map((p) => p.at));
+  // Large text: the label boxes widen with the font scale and the row takes the
+  // tallest label's height, so names are neither cut off nor spill below.
+  const { fontScale } = useWindowDimensions();
+  const box = LABEL_BOX * Math.max(1, fontScale);
+  const heights = useRef<number[]>([]);
+  const [labelsHeight, setLabelsHeight] = useState(LABELS_HEIGHT);
+  const measured = (i: number, h: number) => {
+    heights.current[i] = Math.ceil(h);
+    setLabelsHeight(Math.max(LABELS_HEIGHT, ...heights.current.slice(0, prayers.length).filter(Number.isFinite)));
+  };
   const label =
     ariaLabel ??
     [
@@ -169,9 +181,13 @@ export function DayArc({ prayers, now, caption, title, ariaLabel }: DayArcProps)
           </View>
         ) : null}
       </View>
-      <View style={styles.labels}>
+      <View style={[styles.labels, { height: labelsHeight }]}>
         {prayers.map((p, i) => (
-          <View key={i} style={[styles.labelBox, { left: `${spots[i]}%` }]}>
+          <View
+            key={i}
+            style={[styles.labelBox, { left: `${spots[i]}%`, width: box, marginLeft: -box / 2 }]}
+            onLayout={(e) => measured(i, e.nativeEvent.layout.height)}
+          >
             <Text
               variant="overline"
               weight={p.status === 'upcoming' ? 400 : 500}
@@ -215,7 +231,10 @@ function Pulse({ cx, cy, color }: { cx: number; cy: number; color: string }) {
 }
 
 const useStyles = makeStyles((t) => ({
-  arc: { alignSelf: 'stretch', gap: t.space[2] },
+  // The sun's path runs left to right in every layout: in RTL, React Native would
+  // swap the labels' `left` while the SVG marks stay put, so names would sit under
+  // the wrong marks. Text inside keeps its own direction.
+  arc: { alignSelf: 'stretch', gap: t.space[2], direction: 'ltr' },
   stage: { width: '100%', aspectRatio: VIEW_W / VIEW_H },
   center: {
     position: 'absolute',
@@ -225,8 +244,8 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     gap: 2,
   },
-  labels: { height: LABELS_HEIGHT },
-  labelBox: { position: 'absolute', top: 0, width: LABEL_BOX, marginLeft: -LABEL_BOX / 2 },
+  labels: { minHeight: LABELS_HEIGHT },
+  labelBox: { position: 'absolute', top: 0 },
   // .mh-dayarc__label: 12/16, not uppercase, no tracking.
   label: { textTransform: 'none', letterSpacing: 0 },
 }));

@@ -1,5 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import * as ReactNative from 'react-native';
+import { AccessibilityInfo, I18nManager } from 'react-native';
 import { ThemeProvider } from '@/theme';
 import { arcPoint, DayArc, labelSpots, type DayArcPrayer } from '../DayArc';
 
@@ -80,4 +81,31 @@ describe('DayArc', () => {
     );
     await waitFor(() => expect(screen.queryByTestId('dayarc-pulse', { includeHiddenElements: true })).toBeNull());
   });
+
+  it('keeps the arc and its labels left to right in an RTL layout, so names sit under their marks', async () => {
+    const rtl = jest.replaceProperty(I18nManager, 'isRTL', true);
+    try {
+      await render(<DayArc prayers={arc} now={0.5} />);
+      // React Native swaps `left` in RTL but not the SVG's geometry: the whole arc is held LTR.
+      expect(screen.getByRole('image')).toHaveStyle({ direction: 'ltr' });
+      const fajr = screen.getByText('Fajr', { includeHiddenElements: true }).parent!;
+      expect(fajr).toHaveStyle({ left: `${labelSpots(arc.map((p) => p.at))[0]}%` });
+    } finally {
+      rtl.restore();
+    }
+  });
+
+  it('lets the labels grow with the text size instead of clipping them', async () => {
+    jest.spyOn(ReactNative, 'useWindowDimensions').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 2 });
+    await render(<DayArc prayers={arc} now={0.5} />);
+    const maghrib = screen.getByText('Maghrib', { includeHiddenElements: true });
+    const box = maghrib.parent!;
+    // The 72pt box doubles at twice the text size, still centred on its spot.
+    expect(box).toHaveStyle({ width: 144, marginLeft: -72 });
+    const row = box.parent!;
+    expect(row).toHaveStyle({ height: 18 });
+    await fireEvent(box, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 144, height: 34 } } });
+    expect(row).toHaveStyle({ height: 34 });
+  });
 });
+
