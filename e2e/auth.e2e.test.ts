@@ -1,10 +1,10 @@
-import { execFileSync } from 'node:child_process';
 import { authApi } from '@/api/auth';
 import { __setAdapterForTests, setSessionExpiredHandler } from '@/api/client';
 import type { ApiError } from '@/api/errors';
 import { prayerTimesApi, referenceApi, usersApi } from '@/api/users';
 import { tokenStore } from '@/services/tokens';
 import { nodeHttpAdapter } from './node-adapter';
+import { latestOtp } from './db';
 
 jest.mock('@/constants/config', () => ({
   Config: { apiUrl: process.env.E2E_API_URL ?? 'http://localhost:3001/api/v1', appEnv: 'test', sentryDsn: '' },
@@ -20,17 +20,6 @@ jest.mock('@/services/secure-storage', () => {
     },
   };
 });
-
-/** Latest unused code from the test database (the backend stores codes in plain text in test mode). */
-function latestOtp(email: string, purpose: string): string {
-  const sql = `SELECT ot.token FROM "OtpToken" ot JOIN "User" u ON ot."userId" = u.id
-    WHERE u.email = '${email}' AND ot.purpose = '${purpose}' AND ot."isUsed" = false AND ot."expiresAt" > NOW()
-    ORDER BY ot."createdAt" DESC LIMIT 1`;
-  const out = execFileSync('docker', ['exec', 'muhasabah-test-db', 'psql', '-U', 'test_user', '-d', 'muhasabah_test', '-tAc', sql]);
-  const code = out.toString().trim();
-  if (!/^\d{6}$/.test(code)) throw new Error(`No ${purpose} code for ${email}`);
-  return code;
-}
 
 const fails = (p: Promise<unknown>) => p.then(() => { throw new Error('expected a failure'); }, (e: ApiError) => e);
 
