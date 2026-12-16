@@ -1,0 +1,126 @@
+import { ApiError } from '@/api/errors';
+import { trackingPrayersApi, type DailyPrayerLog, type Paginated } from '@/api/tracking-prayers';
+import type { DaySummary } from '@/api/tracking-summary';
+import { addPrayerLocation, clearDailyPrayer, logDailyPrayer, updateDailyPrayer, type LogPrayerVars } from '../mutations';
+
+jest.mock('@/services/kv-storage', () => {
+  const actual = jest.requireActual('@/services/kv-storage');
+  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
+});
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+
+const ctx = { clientId: 'local-1' };
+const vars: LogPrayerVars = { date: '2026-12-14', prayerName: 'ZUHR', prayerStatusId: 's-on', statusName: 'PRAYED_ON_TIME' };
+const summary = (rows: DailyPrayerLog[]) => ({ date: '2026-12-14', dailyPrayers: rows }) as unknown as DaySummary;
+const page = (rows: DailyPrayerLog[]): Paginated<DailyPrayerLog> => ({ items: rows, total: rows.length, page: 1, totalPages: 1, limit: 100 });
+const row = (id: string, prayerName: DailyPrayerLog['prayerName'], extra: Partial<DailyPrayerLog> = {}): DailyPrayerLog => ({
+  id,
+  prayerName,
+  prayerStatusId: 's-late',
+  date: '2026-12-14T00:00:00.000Z',
+  ...extra,
+});
+
+describe('logDailyPrayer', () => {
+  it('one tap sends the status only: POST {prayerName, prayerStatusId, date}', () => {
+    expect(logDailyPrayer.request(vars, ctx)).toEqual({
+      method: 'POST',
+      path: '/tracking/prayers/daily',
+      body: { prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14' },
+      clientId: 'local-1',
+    });
+  });
+
+  it('the details sheet adds place, presence and note when given', () => {
+    const req = logDailyPrayer.request({ ...vars, prayerLocationId: 'home', khushuRating: 4, notes: 'Calm' }, ctx);
+    expect(req.body).toEqual({ prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14', prayerLocationId: 'home', khushuRating: 4, notes: 'Calm' });
+  });
+
+  it('replaces the slot in both caches, idempotently (Jumu’ah replaces Zuhr)', () => {
+    const [onSummary, onList] = logDailyPrayer.optimistic!;
+    const before = [row('a', 'FAJR'), row('b', 'ZUHR')];
+    const jummah = { ...vars, prayerName: 'JUMMAH' as const };
+    const once = onSummary!.update(summary(before), jummah, ctx) as DaySummary;
+    const twice = onSummary!.update(once, jummah, ctx) as DaySummary;
+    expect(twice.dailyPrayers.map((r) => [r.id, r.prayerName])).toEqual([
+      ['a', 'FAJR'],
+      ['local-1', 'JUMMAH'],
+    ]);
+    expect(twice.dailyPrayers[1]!.prayerStatus).toEqual({ id: 's-on', name: 'PRAYED_ON_TIME' });
+    const list = onList!.update(page(before), jummah, ctx) as Paginated<DailyPrayerLog>;
+    expect(list.items.map((r) => r.id)).toEqual(['a', 'local-1']);
+    // Neither cache is created by an optimistic update
+    expect(onSummary!.update(undefined, vars, ctx)).toBeUndefined();
+  });
+
+  it('409 PRAYER_ALREADY_LOGGED becomes a PUT to the log already there', async () => {
+    jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([row('srv-1', 'JUMMAH')]));
+    const error = new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'Already logged');
+    const res = await logDailyPrayer.onConflict!(error, { request: logDailyPrayer.request(vars, ctx), vars: { ...vars, notes: 'x' } });
+    expect(res).toEqual({ method: 'PUT', path: '/tracking/prayers/daily/srv-1', body: { prayerStatusId: 's-on', notes: 'x' } });
+  });
+
+  it('any other refusal drops the write', async () => {
+    const res = await logDailyPrayer.onConflict!(new ApiError(422, 'VALIDATION_ERROR', 'Too old'), { request: logDailyPrayer.request(vars, ctx), vars });
+    expect(res).toBeNull();
+  });
+
+  it('a failed lookup throws, so the outbox keeps the log', async () => {
+    jest.spyOn(trackingPrayersApi, 'daily').mockRejectedValue(new ApiError(0, 'NETWORK_ERROR', 'offline'));
+    await expect(
+      logDailyPrayer.onConflict!(new ApiError(409, 'PRAYER_ALREADY_LOGGED', ''), { request: logDailyPrayer.request(vars, ctx), vars })
+    ).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe('updateDailyPrayer and clearDailyPrayer', () => {
+  it('PUT changes only the fields sent; clearing a place sets it to null', () => {
+    const [onSummary] = updateDailyPrayer.optimistic!;
+    const before = [row('a', 'ASR', { prayerLocationId: 'home', prayerLocation: { id: 'home', name: 'Home' }, khushuRating: 3, notes: 'n' })];
+    const next = onSummary!.update(
+      summary(before),
+      { date: '2026-12-14', id: 'a', body: { prayerStatusId: 's-missed', prayerLocationId: null, khushuRating: null }, statusName: 'MISSED' },
+      ctx
+    ) as DaySummary;
+    expect(next.dailyPrayers[0]).toMatchObject({
+      prayerStatusId: 's-missed',
+      prayerStatus: { id: 's-missed', name: 'MISSED' },
+      prayerLocationId: null,
+      prayerLocation: null,
+      khushuRating: null,
+      notes: 'n',
+    });
+    expect(updateDailyPrayer.request({ date: '2026-12-14', id: 'a', body: { notes: null } }, ctx)).toEqual({
+      method: 'PUT',
+      path: '/tracking/prayers/daily/a',
+      body: { notes: null },
+    });
+  });
+
+  it('DELETE removes the row from both caches', () => {
+    const [onSummary, onList] = clearDailyPrayer.optimistic!;
+    const v = { date: '2026-12-14', id: 'a' };
+    expect((onSummary!.update(summary([row('a', 'ASR')]), v, ctx) as DaySummary).dailyPrayers).toEqual([]);
+    expect((onList!.update(page([row('a', 'ASR'), row('b', 'ISHA')]), v, ctx) as Paginated<DailyPrayerLog>).items.map((r) => r.id)).toEqual(['b']);
+    expect(clearDailyPrayer.request(v, ctx)).toEqual({ method: 'DELETE', path: '/tracking/prayers/daily/a' });
+  });
+
+  it('every write refreshes the day summaries and that day’s list', () => {
+    expect(logDailyPrayer.invalidate!(vars)).toEqual([
+      ['tracking', 'summary'],
+      ['tracking', 'prayers', 'daily', '2026-12-14'],
+    ]);
+  });
+});
+
+describe('addPrayerLocation (TD-Add-place)', () => {
+  it('POSTs the name and adds it to the list once', () => {
+    expect(addPrayerLocation.request({ name: 'Office' }, ctx)).toMatchObject({ method: 'POST', path: '/customization/prayer-locations', body: { name: 'Office' } });
+    const [list] = addPrayerLocation.optimistic!;
+    const once = list!.update([{ id: 'h', name: 'Home' }], { name: 'Office' }, ctx);
+    expect(list!.update(once, { name: 'Office' }, ctx)).toEqual([
+      { id: 'h', name: 'Home' },
+      { id: 'local-1', name: 'Office', isDefault: false },
+    ]);
+  });
+});
