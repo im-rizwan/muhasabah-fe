@@ -21,8 +21,10 @@ export interface StepperProps {
   /** 0 by default. */
   min?: number;
   max?: number;
-  /** Spoken unit: "minute", "minutes". */
+  /** Spoken unit for one: "minute". */
   unit?: string;
+  /** Spoken unit for any other amount: "minutes". Defaults to `unit` with an "s". */
+  unitPlural?: string;
   /** Shown after the value: "min". */
   suffix?: string;
   /** Button names, "fewer" (or "less" for steps over one) and "more" by default; "earlier" / "later" for times. */
@@ -68,6 +70,7 @@ export function Stepper({
   min = 0,
   max = Infinity,
   unit,
+  unitPlural,
   suffix,
   lessWord,
   moreWord = 'more',
@@ -78,11 +81,13 @@ export function Stepper({
   const theme = useTheme();
   const styles = useStyles();
   const [v, setV] = useControllable(value, defaultValue ?? min, onChange);
-  const amount = `${step === 1 ? 'one' : String(step)}${unit ? ` ${unit}` : ''}`;
+  // "1 minute", "+10 minutes", "0 minutes": singular only for one.
+  const unitFor = (n: number) => (unit ? ` ${Math.abs(n) === 1 ? unit : (unitPlural ?? `${unit}s`)}` : '');
+  const amount = `${step === 1 ? 'one' : String(step)}${unitFor(step)}`;
   const less = lessWord ?? (step === 1 ? 'fewer' : 'less');
   const shown = formatStepperValue(v, signed, suffix);
   // Read out with the spoken unit ("15 minutes"), falling back to the suffix.
-  const spoken = (n: number) => `${signed && n > 0 ? '+' : ''}${n}${unit ? ` ${unit}` : suffix ? ` ${suffix}` : ''}`;
+  const spoken = (n: number) => `${signed && n > 0 ? '+' : ''}${n}${unit ? unitFor(n) : suffix ? ` ${suffix}` : ''}`;
   const changed = signed && v !== 0;
 
   const go = (next: number) => {

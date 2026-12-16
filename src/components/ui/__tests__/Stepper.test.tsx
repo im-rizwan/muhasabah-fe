@@ -29,7 +29,7 @@ describe('Stepper', () => {
     const onChange = jest.fn();
     await render(
       <ThemeProvider override="dark">
-        <Stepper label="Study" defaultValue={15} step={15} min={0} max={30} unit="minutes" suffix="min" onChange={onChange} />
+        <Stepper label="Study" defaultValue={15} step={15} min={0} max={30} unit="minute" suffix="min" onChange={onChange} />
       </ThemeProvider>
     );
     expect(screen.getByText('15 min')).toBeTruthy();
@@ -61,6 +61,36 @@ describe('Stepper', () => {
     expect(screen.getByText('0 min')).toBeTruthy();
     expect(formatStepperValue(5, true, 'min')).toBe('+5 min');
     expect(formatStepperValue(-5, true, 'min')).toBe('−5 min');
+  });
+
+  it('speaks the unit in the plural for anything but one', async () => {
+    await render(
+      <ThemeProvider override="light">
+        <Stepper label="Fajr adjustment" defaultValue={9} min={-15} max={15} unit="minute" suffix="min" signed />
+      </ThemeProvider>
+    );
+    expect(screen.getByLabelText('Fajr adjustment: +9 minutes')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Fajr adjustment, one minute more' }));
+    expect(announce).toHaveBeenLastCalledWith('+10 minutes');
+    await render(
+      <ThemeProvider override="light">
+        <Stepper label="Offset" defaultValue={1} min={-15} max={15} unit="minute" signed />
+      </ThemeProvider>
+    );
+    expect(screen.getByLabelText('Offset: +1 minute')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Offset, one minute fewer' }));
+    expect(announce).toHaveBeenLastCalledWith('0 minutes');
+    await fireEvent.press(screen.getByRole('button', { name: 'Offset, one minute fewer' }));
+    expect(announce).toHaveBeenLastCalledWith('-1 minute');
+  });
+
+  it('takes an irregular plural', async () => {
+    await render(
+      <ThemeProvider override="light">
+        <Stepper label="Charity" defaultValue={2} unit="penny" unitPlural="pence" />
+      </ThemeProvider>
+    );
+    expect(screen.getByLabelText('Charity: 2 pence')).toBeTruthy();
   });
 
   it('turns both buttons off when disabled', async () => {
