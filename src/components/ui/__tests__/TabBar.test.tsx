@@ -12,8 +12,19 @@ const items: TabBarItem[] = [
   { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' },
 ];
 
-it('renders every tab as a labelled tab in a tablist, the first selected by default', async () => {
-  await render(<TabBar items={items} />);
+it('on iOS is a tab bar of buttons with a selected state, with the large content viewer', async () => {
+  await render(<TabBar items={items} platform="ios" />);
+  expect(screen.getByLabelText('Main')).toHaveProp('accessibilityRole', 'tabbar');
+  const tabs = screen.getAllByRole('button');
+  expect(tabs).toHaveLength(4);
+  expect(screen.getByRole('button', { name: 'Today' })).toHaveProp('accessibilityState', { selected: true });
+  expect(screen.getByRole('button', { name: 'Worship' })).toHaveProp('accessibilityState', { selected: false });
+  for (const tab of tabs) expect(tab).toHaveProp('accessibilityShowsLargeContentViewer', true);
+  expect(screen.getByRole('button', { name: 'Rhythm' })).toHaveProp('accessibilityLargeContentTitle', 'Rhythm');
+});
+
+it('on Android renders every tab as a labelled tab in a tablist, the first selected by default', async () => {
+  await render(<TabBar items={items} platform="android" />);
   expect(screen.getByLabelText('Main')).toHaveProp('accessibilityRole', 'tablist');
   const tabs = screen.getAllByRole('tab');
   expect(tabs).toHaveLength(4);
@@ -22,13 +33,13 @@ it('renders every tab as a labelled tab in a tablist, the first selected by defa
 });
 
 it('keeps every label visible (no icon-only tabs)', async () => {
-  await render(<TabBar items={items} />);
+  await render(<TabBar items={items} platform="android" />);
   for (const item of items) expect(screen.getByText(item.label)).toBeTruthy();
 });
 
 it('is controlled by value and reports presses through onChange', async () => {
   const onChange = jest.fn();
-  const { rerender } = await render(<TabBar items={items} value="growth" onChange={onChange} />);
+  const { rerender } = await render(<TabBar items={items} platform="android" value="growth" onChange={onChange} />);
   expect(screen.getByRole('tab', { name: 'Growth' })).toHaveProp('accessibilityState', { selected: true });
 
   await fireEvent.press(screen.getByRole('tab', { name: 'Rhythm' }));
@@ -36,12 +47,12 @@ it('is controlled by value and reports presses through onChange', async () => {
   // Still controlled: nothing changes until the parent passes the new value
   expect(screen.getByRole('tab', { name: 'Growth' })).toHaveProp('accessibilityState', { selected: true });
 
-  await rerender(<TabBar items={items} value="rhythm" onChange={onChange} />);
+  await rerender(<TabBar items={items} platform="android" value="rhythm" onChange={onChange} />);
   expect(screen.getByRole('tab', { name: 'Rhythm' })).toHaveProp('accessibilityState', { selected: true });
 });
 
 it('selects on press when uncontrolled, starting from defaultValue', async () => {
-  await render(<TabBar items={items} defaultValue="worship" />);
+  await render(<TabBar items={items} platform="android" defaultValue="worship" />);
   expect(screen.getByRole('tab', { name: 'Worship' })).toHaveProp('accessibilityState', { selected: true });
   await fireEvent.press(screen.getByRole('tab', { name: 'Today' }));
   expect(screen.getByRole('tab', { name: 'Today' })).toHaveProp('accessibilityState', { selected: true });
@@ -49,7 +60,7 @@ it('selects on press when uncontrolled, starting from defaultValue', async () =>
 });
 
 it('gives every tab at least a 48dp target', async () => {
-  await render(<TabBar items={items} />);
+  await render(<TabBar items={items} platform="android" />);
   for (const tab of screen.getAllByRole('tab')) {
     const style = [tab.props.style].flat(Infinity).reduce((acc, s) => ({ ...acc, ...(s ?? {}) }), {});
     expect(style.minHeight).toBeGreaterThanOrEqual(48);
@@ -58,7 +69,7 @@ it('gives every tab at least a 48dp target', async () => {
 });
 
 it('shows no badges: a tab holds only its icon and label', async () => {
-  await render(<TabBar items={items} />);
+  await render(<TabBar items={items} platform="android" />);
   const tab = screen.getByRole('tab', { name: 'Today' });
   expect(tab.children.length).toBeLessThanOrEqual(2);
 });

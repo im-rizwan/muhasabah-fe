@@ -42,6 +42,12 @@ export const TAB_BAR_HEIGHT = TAB_MIN_HEIGHT + BAR_PADDING * 2 + 2;
  * Top-level navigation on phones: a floating capsule of equal slots, the
  * selected tab in an accent-soft pill. No badges, ever. The consumer places it
  * (see the (tabs) layout and useTabBarInset).
+ *
+ * Roles: iOS (RN 0.81) gives `tablist` and `tab` no VoiceOver trait, so there
+ * the capsule is a `tabbar` (VoiceOver says "tab, 2 of 4") and each tab a
+ * `button` with its selected state, as React Navigation does. Android keeps
+ * `tablist` / `tab`. At the largest text sizes a long press shows the label in
+ * the iOS large content viewer.
  */
 export function TabBar({ items, value, defaultValue, onChange, platform, style, onLayout }: TabBarProps) {
   const theme = useTheme();
@@ -51,16 +57,23 @@ export function TabBar({ items, value, defaultValue, onChange, platform, style, 
   const android = (platform ?? (Platform.OS === 'android' ? 'android' : 'ios')) === 'android';
 
   return (
-    <View accessibilityRole="tablist" accessibilityLabel="Main" style={[styles.bar, style]} onLayout={onLayout}>
+    <View
+      accessibilityRole={android ? 'tablist' : 'tabbar'}
+      accessibilityLabel="Main"
+      style={[styles.bar, style]}
+      onLayout={onLayout}
+    >
       {items.map((item) => {
         const on = item.id === selected;
         const fg = on ? 'accentInk' : 'inkMuted';
         return (
           <Pressable
             key={item.id}
-            accessibilityRole="tab"
+            accessibilityRole={android ? 'tab' : 'button'}
             accessibilityLabel={item.label}
             accessibilityState={{ selected: on }}
+            accessibilityShowsLargeContentViewer
+            accessibilityLargeContentTitle={item.label}
             android_ripple={android ? { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE), borderless: false } : undefined}
             onPress={() => {
               if (!on) haptics.selection();
