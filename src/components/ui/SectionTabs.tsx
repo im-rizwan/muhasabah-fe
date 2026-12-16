@@ -36,13 +36,23 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
   const theme = useTheme();
   const styles = useStyles();
   const [current, setCurrent] = useControllable(value, defaultValue ?? items[0]?.id ?? '', onChange);
+  const tabSlop = { left: theme.space[5] / 2, right: theme.space[5] / 2 };
   const scroller = useRef<ScrollView>(null);
   const offsets = useRef<Record<string, number>>({});
+  // The tab still to bring into view once its layout is known (on mount, or a
+  // value that changes before the row has laid out).
+  const pending = useRef<string | null>(null);
+  const scrollTo = (x: number, animated: boolean) =>
+    scroller.current?.scrollTo({ x: Math.max(0, x - theme.space[4]), animated });
 
-  // Bring the current tab into view when it changes from outside the row.
+  // Bring the current tab into view when it changes, including from outside the row.
   useEffect(() => {
     const x = offsets.current[current];
-    if (x === undefined) return;
+    if (x === undefined) {
+      pending.current = current;
+      return;
+    }
+    pending.current = null;
     scroller.current?.scrollTo({ x: Math.max(0, x - theme.space[4]), animated: !theme.reduceMotion });
   }, [current, theme]);
 
@@ -66,13 +76,21 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
               accessibilityLabel={it.label}
               accessibilityState={{ selected: on }}
               onLayout={(e) => {
-                offsets.current[it.id] = e.nativeEvent.layout.x;
+                const x = e.nativeEvent.layout.x;
+                offsets.current[it.id] = x;
+                // First layout of a current tab that is off screen: jump to it without animation.
+                if (pending.current === it.id) {
+                  pending.current = null;
+                  scrollTo(x, false);
+                }
               }}
               onPress={() => {
                 if (on) return;
                 haptics.selection();
                 setCurrent(it.id);
               }}
+              // The label alone can be narrower than 44pt / 48dp: half the gap on each side widens the target.
+              hitSlop={tabSlop}
               style={[styles.tab, on && styles.tabOn]}
             >
               <Text variant="label" weight={on ? 600 : undefined} color={on ? 'ink' : 'inkMuted'} numberOfLines={1}>
