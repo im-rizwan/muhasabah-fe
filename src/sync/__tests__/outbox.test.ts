@@ -1,12 +1,12 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { ApiError } from '@/api/errors';
 import { memoryStorage, type KeyValueStorage } from '@/services/kv-storage';
-import { backoffDelay, BACKOFF_MAX_MS, classifyFailure } from '../classify';
-import { Outbox } from '../outbox';
+import { backoffDelay, BACKOFF_MAX_MS, classifyFailure, PARK_AFTER_ATTEMPTS } from '../classify';
+import { Outbox, type OutboxDeps } from '../outbox';
 import { __clearDefinitionsForTests, defineOfflineMutation } from '../registry';
 import type { OutboxEvent, OutboxRequest } from '../types';
 
-type Sent = OutboxRequest & { idempotencyKey: string };
+type Sent = OutboxRequest & { idempotencyKey: string; signal?: AbortSignal };
 type Reply = unknown | ApiError | ((req: Sent) => unknown);
 
 interface Log {
@@ -18,7 +18,9 @@ interface Log {
 const LOGS = ['prayers', 'list'] as const;
 
 /** A queue wired to a fake server and a hand-cranked clock. */
-function setup(options: { storage?: KeyValueStorage; queryClient?: QueryClient } = {}) {
+function setup(
+  options: { storage?: KeyValueStorage; queryClient?: QueryClient; currentOwner?: OutboxDeps['currentOwner'] } = {}
+) {
   const storage = options.storage ?? memoryStorage();
   const queryClient = options.queryClient ?? new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   const sent: Sent[] = [];
@@ -32,6 +34,7 @@ function setup(options: { storage?: KeyValueStorage; queryClient?: QueryClient }
   const outbox = new Outbox({
     storage,
     queryClient,
+    currentOwner: options.currentOwner,
     now: () => now,
     random: () => 0.5,
     setTimer: (fn, ms) => {
@@ -125,6 +128,7 @@ describe('classifyFailure', () => {
   it.each([
     [0, 'NETWORK_ERROR', 'offline'],
     [0, 'TIMEOUT', 'offline'],
+    [0, 'CANCELED', 'later'],
     [500, 'INTERNAL_SERVER_ERROR', 'later'],
     [503, 'OPERATIONAL_ERROR', 'later'],
     [408, 'OPERATIONAL_ERROR', 'later'],
@@ -137,6 +141,13 @@ describe('classifyFailure', () => {
     [422, 'IDEMPOTENCY_KEY_REUSED', 'rejected'],
   ])('%i %s → %s', (status, code, expected) => {
     expect(classifyFailure(new ApiError(status, code, ''))).toBe(expected);
+  });
+
+  it('counts a DELETE answered 404 or 410 as done, and only a DELETE', () => {
+    expect(classifyFailure(new ApiError(404, 'NOT_FOUND', ''), 'DELETE')).toBe('done');
+    expect(classifyFailure(new ApiError(410, 'GONE', ''), 'DELETE')).toBe('done');
+    expect(classifyFailure(new ApiError(404, 'NOT_FOUND', ''), 'PUT')).toBe('rejected');
+    expect(classifyFailure(new ApiError(403, 'FORBIDDEN', ''), 'DELETE')).toBe('rejected');
   });
 
   it('backs off exponentially, capped, and waits at least as long as a 429 asks', () => {
@@ -316,6 +327,7 @@ describe('Outbox', () => {
     t.holdSends();
     t.outbox.attach('user-1');
     t.outbox.enqueue(updatePrayer, { id: 'srv-fajr', status: 'MISSED' }); // will be refused
+    t.outbox.enqueue(deletePrayer, { id: 'srv-other' }); // in flight during the refetch
     const { clientId } = t.outbox.enqueue(logPrayer, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' }); // still queued
     expect(t.queryClient.getQueryData<Log[]>(LOGS)).toEqual([
       { id: 'srv-fajr', prayerName: 'FAJR', status: 'MISSED' },
@@ -323,7 +335,7 @@ describe('Outbox', () => {
     ]);
 
     await flushPromises();
-    t.pending.shift()?.reject(new ApiError(404, 'NOT_FOUND', 'gone'));
+    t.pending.shift()?.reject(new ApiError(422, 'OPERATIONAL_ERROR', 'refused'));
     await flushPromises();
     await flushPromises();
 
@@ -427,5 +439,394 @@ describe('Outbox', () => {
     await outbox.retry();
     expect(sends).toHaveBeenCalledTimes(1);
     outbox.dispose();
+  });
+});
+
+describe('Outbox fixes', () => {
+  /** Like logPrayer, but replaces by prayerName (one log per prayer), as docs/ARCHITECTURE.md recommends. */
+  const logOnce = defineOfflineMutation<{ prayerName: string; status: string }, Log>({
+    key: 'test.prayers.logOnce',
+    request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+    optimistic: [
+      {
+        queryKey: () => LOGS,
+        update: (old, vars, ctx) => [
+          ...((old as Log[] | undefined) ?? []).filter((l) => l.prayerName !== vars.prayerName),
+          { id: ctx.clientId, ...vars },
+        ],
+      },
+    ],
+    invalidate: () => [LOGS],
+  });
+
+  const ids = (t: ReturnType<typeof setup>) => t.queryClient.getQueryData<Log[]>(LOGS)?.map((l) => l.id);
+
+  // B1
+  it('sends the Undo of a create that may already be on the server, with the server’s id', async () => {
+    const t = setup();
+    t.queryClient.setQueryData(LOGS, []);
+    t.reply(new ApiError(0, 'TIMEOUT', 'timeout')); // the POST may have landed; the answer was lost
+    t.outbox.attach('user-1');
+    const { clientId } = t.outbox.enqueue(logPrayer, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+    await flushPromises();
+
+    t.holdSends();
+    const undo = t.outbox.enqueue(deletePrayer, { id: clientId });
+    expect(undo.entryId).not.toBeNull();
+    expect(t.outbox.pendingCount).toBe(2);
+    expect(t.queryClient.getQueryData(LOGS)).toEqual([]);
+
+    await flushPromises();
+    t.pending.shift()?.resolve({ id: 'srv-asr' }); // the replayed POST: the server had it
+    await flushPromises();
+    t.pending.shift()?.resolve({});
+    await flushPromises();
+    expect(t.sent.map((s) => `${s.method} ${s.path}`)).toEqual([
+      'POST /tracking/prayers/daily',
+      'POST /tracking/prayers/daily',
+      'DELETE /tracking/prayers/daily/srv-asr',
+    ]);
+    expect(t.sent[0]?.idempotencyKey).toBe(t.sent[1]?.idempotencyKey);
+    expect(t.outbox.pendingCount).toBe(0);
+  });
+
+  it('does not cancel a create that is waiting on a 5xx backoff', async () => {
+    const t = setup();
+    t.reply(new ApiError(503, 'OPERATIONAL_ERROR', 'waking'));
+    t.outbox.attach('user-1');
+    const { clientId } = t.outbox.enqueue(logPrayer, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+    await flushPromises();
+    expect(t.outbox.enqueue(deletePrayer, { id: clientId }).entryId).not.toBeNull();
+    expect(t.outbox.pendingCount).toBe(2);
+  });
+
+  // B2 (queue half)
+  it('abandons a pass stuck on a request when cleared, so the next sign-in sends again', async () => {
+    const t = setup();
+    t.holdSends();
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(deletePrayer, { id: 'a' });
+    await flushPromises();
+    expect(t.sent).toHaveLength(1);
+    const stuck = t.sent[0];
+
+    t.outbox.clear(); // sign-out while the request waits (e.g. on "sign in again")
+    expect(stuck?.signal?.aborted).toBe(true);
+
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(deletePrayer, { id: 'b' });
+    await flushPromises();
+    expect(t.sent.map((s) => s.path)).toEqual(['/tracking/prayers/daily/a', '/tracking/prayers/daily/b']);
+    t.pending[1]?.resolve({});
+    await flushPromises();
+    expect(t.outbox.pendingCount).toBe(0);
+
+    // The abandoned request's late answer changes nothing
+    t.pending[0]?.resolve({});
+    await flushPromises();
+    expect(t.events.filter((e) => e.type === 'sent')).toHaveLength(1);
+  });
+
+  // B3
+  it('keeps the write when the conflict handler’s own request fails', async () => {
+    let handlerOnline = false;
+    const logChecked = defineOfflineMutation<{ prayerName: string }>({
+      key: 'test.prayers.logChecked',
+      request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+      onConflict: async (error, { vars }) => {
+        if (!handlerOnline) throw new ApiError(0, 'NETWORK_ERROR', 'Network Error'); // its GET failed
+        return { method: 'PUT', path: `/tracking/prayers/daily/existing-${vars.prayerName}`, body: vars };
+      },
+    });
+    const t = setup();
+    t.reply(new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'already'));
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(logChecked, { prayerName: 'ASR' });
+    await flushPromises();
+
+    expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
+    expect(t.events.some((e) => e.type === 'offline')).toBe(true);
+    expect(t.outbox.pendingCount).toBe(1);
+    expect(t.outbox.entries[0]?.replaced).toBeFalsy();
+
+    handlerOnline = true;
+    t.reply(new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'already'), {});
+    await t.outbox.retry();
+    await flushPromises();
+    expect(t.sent.map((s) => `${s.method} ${s.path}`).at(-1)).toBe('PUT /tracking/prayers/daily/existing-ASR');
+    expect(t.outbox.pendingCount).toBe(0);
+  });
+
+  it('retries later, rather than dropping, when a conflict handler throws something else', async () => {
+    const broken = defineOfflineMutation<{ id: string }>({
+      key: 'test.prayers.brokenHandler',
+      request: ({ id }) => ({ method: 'PUT', path: `/tracking/prayers/daily/${id}`, body: {} }),
+      onConflict: () => {
+        throw new TypeError('bug');
+      },
+    });
+    const t = setup();
+    t.reply(new ApiError(409, 'SOMETHING', 'conflict'));
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(broken, { id: 'a' });
+    await flushPromises();
+    expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
+    expect(t.events.find((e) => e.type === 'failed')).toBeTruthy();
+    expect(t.outbox.pendingCount).toBe(1);
+  });
+
+  it('still drops the write when the conflict handler’s request is itself refused', async () => {
+    const refused = defineOfflineMutation<{ id: string }>({
+      key: 'test.prayers.refusedHandler',
+      request: ({ id }) => ({ method: 'PUT', path: `/tracking/prayers/daily/${id}`, body: {} }),
+      onConflict: () => {
+        throw new ApiError(403, 'FORBIDDEN', 'no');
+      },
+    });
+    const t = setup();
+    t.reply(new ApiError(409, 'SOMETHING', 'conflict'));
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(refused, { id: 'a' });
+    await flushPromises();
+    expect(t.events.some((e) => e.type === 'rejected')).toBe(true);
+    expect(t.outbox.pendingCount).toBe(0);
+  });
+
+  // B4
+  it('holds a restored write until its definition is registered, then uses its conflict handler', async () => {
+    const storage = memoryStorage();
+    storage.set(
+      'outbox.v1',
+      JSON.stringify({
+        ownerId: 'user-1',
+        idMap: {},
+        lastSyncedAt: null,
+        entries: [
+          {
+            id: 'e1',
+            ownerId: 'user-1',
+            kind: 'test.late.log',
+            method: 'POST',
+            path: '/tracking/prayers/daily',
+            body: { prayerName: 'ASR' },
+            idempotencyKey: '00000000-0000-4000-8000-000000000001',
+            vars: { prayerName: 'ASR' },
+            clientId: 'local-1',
+            creates: true,
+            invalidate: [],
+            createdAt: 1,
+            attempts: 0,
+            nextAttemptAt: 0,
+            lastError: null,
+          },
+        ],
+      })
+    );
+    const t = setup({ storage });
+    t.outbox.attach('user-1'); // the area's mutations module hasn't run yet
+    t.outbox.enqueue(deletePrayer, { id: 'unrelated' });
+    await flushPromises();
+    expect(t.sent.map((s) => s.path)).toEqual(['/tracking/prayers/daily/unrelated']);
+    expect(t.outbox.pendingCount).toBe(1);
+
+    t.reply(new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'already'), { id: 'existing-ASR' });
+    defineOfflineMutation<{ prayerName: string }>({
+      key: 'test.late.log',
+      request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+      onConflict: (_error, { vars }) => ({ method: 'PUT', path: `/tracking/prayers/daily/existing-${vars.prayerName}`, body: vars }),
+    });
+    await flushPromises();
+    expect(t.sent.slice(1).map((s) => `${s.method} ${s.path}`)).toEqual([
+      'POST /tracking/prayers/daily',
+      'PUT /tracking/prayers/daily/existing-ASR',
+    ]);
+    expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
+    expect(t.outbox.pendingCount).toBe(0);
+  });
+
+  // B5
+  it('removes the row at once when a sent create is undone', async () => {
+    const t = setup();
+    t.queryClient.setQueryData(LOGS, []);
+    t.reply({ id: 'srv-1' });
+    t.outbox.attach('user-1');
+    const { clientId } = t.outbox.enqueue(logPrayer, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+    await flushPromises();
+    expect(ids(t)).toEqual(['srv-1']);
+
+    t.holdSends();
+    t.outbox.enqueue(deletePrayer, { id: clientId }); // the toast's Undo still holds the local id
+    expect(t.queryClient.getQueryData(LOGS)).toEqual([]);
+    await flushPromises();
+    expect(t.sent.at(-1)).toMatchObject({ method: 'DELETE', path: '/tracking/prayers/daily/srv-1' });
+  });
+
+  // N1
+  it('lets a conflict handler resolve a create with the server’s row, so later writes use its id', async () => {
+    const logResolved = defineOfflineMutation<{ prayerName: string }>({
+      key: 'test.prayers.logResolved',
+      request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+      onConflict: (_error, { vars }) => ({ resolved: true, data: { id: `existing-${vars.prayerName}` } }),
+    });
+    const t = setup();
+    t.reply(new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'already'), {});
+    t.outbox.attach('user-1');
+    t.outbox.detach();
+    const { clientId } = t.outbox.enqueue(logResolved, { prayerName: 'ASR' });
+    t.outbox.enqueue(updatePrayer, { id: clientId, status: 'PRAYED_LATE' });
+    t.outbox.attach('user-1');
+    await flushPromises();
+    expect(t.sent.map((s) => `${s.method} ${s.path}`)).toEqual([
+      'POST /tracking/prayers/daily',
+      'PUT /tracking/prayers/daily/existing-ASR',
+    ]);
+    expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
+  });
+
+  it('drops, rather than sends to a local id, what depends on a create resolved without data', async () => {
+    const logBare = defineOfflineMutation<{ prayerName: string }>({
+      key: 'test.prayers.logBare',
+      request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+      onConflict: () => 'resolved',
+    });
+    const t = setup();
+    t.reply(new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'already'));
+    t.outbox.attach('user-1');
+    t.outbox.detach();
+    const { clientId } = t.outbox.enqueue(logBare, { prayerName: 'ASR' });
+    t.outbox.enqueue(updatePrayer, { id: clientId, status: 'PRAYED_LATE' });
+    t.outbox.attach('user-1');
+    await flushPromises();
+    expect(t.sent.map((s) => s.path)).toEqual(['/tracking/prayers/daily']);
+    expect(t.outbox.pendingCount).toBe(0);
+  });
+
+  // N2
+  it('counts a DELETE replayed after a lost answer as sent', async () => {
+    const t = setup();
+    t.reply(new ApiError(0, 'TIMEOUT', 'timeout'));
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(deletePrayer, { id: 'srv-5' });
+    await flushPromises();
+    t.reply(new ApiError(404, 'NOT_FOUND', 'gone'));
+    await t.outbox.retry();
+    await flushPromises();
+    expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
+    expect(t.events.some((e) => e.type === 'sent')).toBe(true);
+    expect(t.outbox.pendingCount).toBe(0);
+  });
+
+  // N3
+  it('parks a write that keeps failing, sends what doesn’t depend on it, and retries it on request', async () => {
+    const t = setup();
+    const fail = () => new ApiError(500, 'INTERNAL_SERVER_ERROR', 'bug');
+    t.reply(...Array.from({ length: PARK_AFTER_ATTEMPTS }, fail));
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(updatePrayer, { id: 'bad', status: 'MISSED' });
+    t.outbox.enqueue(deletePrayer, { id: 'bad' }); // same item: must wait
+    t.outbox.enqueue(deletePrayer, { id: 'other' }); // independent: goes
+    await flushPromises();
+    for (let i = 0; i < PARK_AFTER_ATTEMPTS; i++) await t.advance(BACKOFF_MAX_MS);
+
+    expect(t.sent.filter((s) => s.method === 'PUT')).toHaveLength(PARK_AFTER_ATTEMPTS);
+    expect(t.sent.filter((s) => s.method === 'DELETE').map((s) => s.path)).toEqual(['/tracking/prayers/daily/other']);
+    expect(t.outbox.pendingCount).toBe(2);
+    expect(t.outbox.parkedCount).toBe(1);
+    expect(t.events.find((e) => e.type === 'parked')).toMatchObject({ error: { status: 500 } });
+    expect(t.events.filter((e) => e.type === 'changed').at(-1)).toEqual({ type: 'changed', pending: 2, parked: 1 });
+    expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
+
+    // A foreground retry leaves it parked; the manual Retry tries it again
+    const before = t.sent.length;
+    await t.outbox.retry();
+    expect(t.sent.length).toBe(before);
+    await t.outbox.retry({ parked: true });
+    await flushPromises();
+    expect(t.sent.slice(before).map((s) => `${s.method} ${s.path}`)).toEqual([
+      'PUT /tracking/prayers/daily/bad',
+      'DELETE /tracking/prayers/daily/bad',
+    ]);
+    expect(t.outbox.pendingCount).toBe(0);
+    expect(t.outbox.parkedCount).toBe(0);
+  });
+
+  // N4
+  it('shows a create once when a refetch lands while it is in flight', async () => {
+    const t = setup();
+    t.queryClient.setQueryData(LOGS, []);
+    t.holdSends();
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(logPrayer, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+    await flushPromises();
+
+    // The server saved it already; the refetch has its copy
+    await t.queryClient.fetchQuery({ queryKey: LOGS, queryFn: async () => [{ id: 'srv-1', prayerName: 'ASR', status: 'PRAYED_ON_TIME' }] });
+    expect(ids(t)).toEqual(['srv-1']);
+  });
+
+  it('lays an in-flight write back over a refetch if it then fails', async () => {
+    const t = setup();
+    t.queryClient.setQueryData(LOGS, []);
+    t.holdSends();
+    t.outbox.attach('user-1');
+    const { clientId } = t.outbox.enqueue(logPrayer, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+    await flushPromises();
+    await t.queryClient.fetchQuery({ queryKey: LOGS, queryFn: async () => [] });
+    t.pending.shift()?.reject(net());
+    await flushPromises();
+    expect(ids(t)).toEqual([clientId]);
+  });
+
+  it('a replace-by-key updater never shows a pending create twice', async () => {
+    const t = setup();
+    t.reply(net());
+    t.outbox.attach('user-1');
+    const { clientId } = t.outbox.enqueue(logOnce, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+    await flushPromises();
+    // The lost POST did land: the refetch holds the server's copy, and the pending write is laid over it
+    await t.queryClient.fetchQuery({ queryKey: LOGS, queryFn: async () => [{ id: 'srv-1', prayerName: 'ASR', status: 'PRAYED_ON_TIME' }] });
+    expect(ids(t)).toEqual([clientId]);
+  });
+
+  // N5
+  it('reports a reset when cleared, so status doesn’t carry over to the next account', async () => {
+    const t = setup();
+    t.outbox.attach('user-1');
+    t.outbox.clear();
+    expect(t.events.some((e) => e.type === 'reset')).toBe(true);
+  });
+
+  // N6
+  it('stamps each write with the account that made it', async () => {
+    const storage = memoryStorage();
+    let who: string | null = 'user-a';
+    const first = setup({ storage, currentOwner: () => who });
+    first.reply(net());
+    first.outbox.attach('user-a');
+    first.outbox.enqueue(deletePrayer, { id: 'a-1' });
+    await flushPromises();
+    first.outbox.dispose();
+
+    // Next launch: A's session ended; B signs in and saves something before the queue attaches
+    who = 'user-b';
+    const second = setup({ storage, currentOwner: () => who });
+    second.outbox.enqueue(deletePrayer, { id: 'b-1' });
+    expect(second.outbox.entries.map((e) => e.ownerId)).toEqual(['user-a', 'user-b']);
+    second.outbox.attach('user-b');
+    await flushPromises();
+    expect(second.sent.map((s) => s.path)).toEqual(['/tracking/prayers/daily/b-1']);
+    expect(second.outbox.pendingCount).toBe(0);
+  });
+
+  // N9
+  it('does not report a cancelled request as offline', async () => {
+    const t = setup();
+    t.reply(new ApiError(0, 'CANCELED', 'Request cancelled'));
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(deletePrayer, { id: 'a' });
+    await flushPromises();
+    expect(t.events.some((e) => e.type === 'offline')).toBe(false);
+    expect(t.events.some((e) => e.type === 'failed')).toBe(true);
+    expect(t.outbox.pendingCount).toBe(1);
   });
 });

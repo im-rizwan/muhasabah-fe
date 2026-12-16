@@ -10,10 +10,27 @@ export interface SyncStatus {
   pendingCount: number;
   /** When a write last reached the server (ms epoch), or null. */
   lastSyncedAt: number | null;
+  /**
+   * Writes that failed again and again and are parked: kept on the device,
+   * not sent until `retrySync()`. Settings › Connection shows them.
+   */
+  needsAttention: number;
+  /**
+   * False when the device storage (MMKV) couldn't open, so writes waiting to
+   * sync are kept in memory only and lost if the app is closed. Expected in
+   * Expo Go and Jest; in a store build it is a fault Settings should show.
+   */
+  storedOnDevice: boolean;
 }
 
 /** Connection and sync status, for screens: `useSyncStatus((s) => s.state)`. */
-export const useSyncStatus = create<SyncStatus>(() => ({ state: 'online', pendingCount: 0, lastSyncedAt: null }));
+export const useSyncStatus = create<SyncStatus>(() => ({
+  state: 'online',
+  pendingCount: 0,
+  lastSyncedAt: null,
+  needsAttention: 0,
+  storedOnDevice: true,
+}));
 
 // ---------------------------------------------------------------------------
 // Reachability: from what requests do, plus a light /health ping while down
@@ -134,5 +151,5 @@ export function __resetConnectionForTests(): void {
   probe = null;
   probeRound = 0;
   regainedListeners.clear();
-  useSyncStatus.setState({ state: 'online', pendingCount: 0, lastSyncedAt: null });
+  useSyncStatus.setState({ state: 'online', pendingCount: 0, lastSyncedAt: null, needsAttention: 0 });
 }

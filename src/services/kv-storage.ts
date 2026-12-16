@@ -8,9 +8,13 @@ import type { MMKV } from 'react-native-mmkv';
  * MMKV needs its native module (a development or store build). It is loaded
  * lazily because importing it throws where that module is missing (Expo Go,
  * Jest); there we fall back to memory, so the app still runs, and the queue
- * doesn't survive a restart.
+ * doesn't survive a restart. `persistent` says which one you got: the sync
+ * engine reports it in `useSyncStatus().storedOnDevice`, so a store build
+ * that somehow lacks MMKV shows it in Settings instead of losing writes silently.
  */
 export interface KeyValueStorage {
+  /** False when the data lives in memory only (MMKV unavailable) and is lost when the app closes. */
+  readonly persistent: boolean;
   getString(key: string): string | undefined;
   set(key: string, value: string): void;
   remove(key: string): void;
@@ -19,6 +23,7 @@ export interface KeyValueStorage {
 export function memoryStorage(): KeyValueStorage {
   const map = new Map<string, string>();
   return {
+    persistent: false,
     getString: (key) => map.get(key),
     set: (key, value) => void map.set(key, value),
     remove: (key) => void map.delete(key),
@@ -36,6 +41,7 @@ export function createKeyValueStorage(id: string): KeyValueStorage {
     return memoryStorage();
   }
   return {
+    persistent: true,
     getString: (key) => mmkv.getString(key),
     set: (key, value) => mmkv.set(key, value),
     remove: (key) => void mmkv.remove(key),

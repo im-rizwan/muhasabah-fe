@@ -19,7 +19,8 @@ export interface OfflineMutation<TVars> {
    * Applies the change to the cache, saves it on the device and queues it to
    * send. Returns at once; the write is sent in order, with retries.
    * `clientId` is the local id of anything this write creates: use it for an
-   * Undo (a DELETE on a not-yet-sent create simply cancels it).
+   * Undo (a DELETE of a create that was never sent cancels it; otherwise the
+   * DELETE is queued and goes to the server's id).
    */
   mutate: (vars: TVars, options?: MutateOptions) => EnqueueResult;
   /** Like mutate, but resolves with the server's answer once sent (rejects if refused). */

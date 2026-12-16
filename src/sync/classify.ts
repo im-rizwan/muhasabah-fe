@@ -1,10 +1,16 @@
 import type { ApiError } from '@/api/errors';
-import type { FailureClass } from './types';
+import type { FailureClass, WriteMethod } from './types';
+
+/** A write that fails this many times with an answer (5xx, 429, 401 …) is parked. */
+export const PARK_AFTER_ATTEMPTS = 8;
 
 /**
  * Sorts a failed write (see types.ts, FailureClass).
  *
- * - No answer (network error, timeout): offline.
+ * - A DELETE answered 404 or 410: done. The backend's Idempotency-Key covers
+ *   POST only, so a DELETE retried after a lost answer finds nothing to delete.
+ * - No answer (network error, timeout): offline. A cancelled request
+ *   (CANCELED) says nothing about the connection, so it is retried later.
  * - 5xx, 408, 429: later, with backoff. The backend never stores a 5xx
  *   against an Idempotency-Key, so the retry runs again cleanly.
  * - 409 IDEMPOTENCY_REQUEST_IN_PROGRESS: the first try is still running on
@@ -13,9 +19,11 @@ import type { FailureClass } from './types';
  *   sheet; if it still fails the session is ending, so keep the entry.
  * - Any other 4xx: rejected.
  */
-export function classifyFailure(error: ApiError): FailureClass {
+export function classifyFailure(error: ApiError, method?: WriteMethod): FailureClass {
   const { status } = error;
-  if (status === 0 || error.isNetwork) return 'offline';
+  if (method === 'DELETE' && (status === 404 || status === 410)) return 'done';
+  if (error.isNetwork) return 'offline';
+  if (status === 0) return 'later';
   if (status >= 500 || status === 408 || status === 429) return 'later';
   if (status === 401) return 'later';
   if (status === 409 && error.code === 'IDEMPOTENCY_REQUEST_IN_PROGRESS') return 'later';

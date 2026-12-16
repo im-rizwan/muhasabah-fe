@@ -14,6 +14,8 @@ export interface OutboxRequest {
 export interface QueuedMutation extends OutboxRequest {
   /** Local id of the entry. */
   id: string;
+  /** Who made it (the signed-in user's id at enqueue, or null when no one was). Only that account ever sends it. */
+  ownerId: string | null;
   /** The definition's `key`, which finds its optimistic updater and conflict handler. */
   kind: string;
   /** Sent as the Idempotency-Key header, the same on every retry of this entry. */
@@ -26,9 +28,22 @@ export interface QueuedMutation extends OutboxRequest {
   creates?: boolean;
   /** Already replaced once by the conflict handler; a second refusal drops it. */
   replaced?: boolean;
+  /**
+   * Handed to `send` at least once, so the server may have it even if no
+   * answer came back. Set (and saved) before the first send. An Undo can only
+   * cancel a create that was never sent.
+   */
+  sentOnce?: boolean;
+  /**
+   * Failed `PARK_AFTER_ATTEMPTS` times without a network error. Kept (never
+   * deleted), skipped with everything that depends on it, counted in
+   * `useSyncStatus().needsAttention`, and tried again by `retrySync()`.
+   */
+  parked?: boolean;
   /** Query keys to refresh from the server once the queue has drained (success or rollback). */
   invalidate: QueryKey[];
   createdAt: number;
+  /** Tries that got an answer other than success (5xx, 429 …); reaching PARK_AFTER_ATTEMPTS parks the entry. */
   attempts: number;
   /** When the next try may run (ms epoch); 0 for now. */
   nextAttemptAt: number;
@@ -45,6 +60,8 @@ export type ConnectionState = 'online' | 'offline' | 'syncing' | 'error';
 
 /** What to do with a failed write. */
 export type FailureClass =
+  /** The failure means the write already took effect (a DELETE answered 404 or 410): count it as sent. */
+  | 'done'
   /** Couldn't reach the server: wait for the connection to come back. */
   | 'offline'
   /** Server trouble or a limit (5xx, 408, 429, a retry still running): try again later with backoff. */
@@ -57,18 +74,38 @@ export interface MutationContext {
   clientId: string;
 }
 
-/** Updates one cached query optimistically. Must be pure: it is re-applied after every refetch until the write is sent. */
+/**
+ * Updates one cached query optimistically. Must be pure and idempotent
+ * (applying it twice gives the same result as once: replace by a natural key
+ * rather than append), because it is re-applied after every refetch until the
+ * write is sent, and a refetch may already hold the server's copy.
+ */
 export interface OptimisticUpdate<TVars> {
   queryKey: (vars: TVars) => QueryKey;
   update: (old: unknown, vars: TVars, ctx: MutationContext) => unknown;
 }
 
 /**
- * Result of a conflict handler: a request to send instead (e.g. a PUT for a
- * 409 PRAYER_ALREADY_LOGGED), `'resolved'` when the server already has what
- * we wanted, or nothing to drop the write and roll back.
+ * Result of a conflict handler:
+ * - a request to send instead (e.g. a PUT for a 409 PRAYER_ALREADY_LOGGED);
+ * - `{ resolved: true, data }` when the server already has what we wanted.
+ *   For a create, `data` must be the server's row (with its `id`), so later
+ *   writes that use the local id are sent to the real one;
+ * - `'resolved'`: the same without data. Writes queued after a create that
+ *   refer to its local id can't be sent then, so they are dropped and rolled back;
+ * - nothing, to drop the write and roll back.
+ *
+ * A handler that throws keeps the write: a network error waits for the
+ * connection, anything else retries with backoff (and is parked after
+ * repeated failures); only an ApiError that is itself a refusal (4xx) drops it.
  */
-export type ConflictResolution = OutboxRequest | 'resolved' | null | undefined | void;
+export type ConflictResolution =
+  | OutboxRequest
+  | 'resolved'
+  | { resolved: true; data?: unknown }
+  | null
+  | undefined
+  | void;
 
 export interface OfflineMutationDefinition<TVars, TData = unknown> {
   /** Stable, unique name, e.g. `prayers.log`. Persisted with each entry: don't rename once shipped. */
@@ -79,7 +116,10 @@ export interface OfflineMutationDefinition<TVars, TData = unknown> {
   optimistic?: OptimisticUpdate<TVars>[];
   /** Queries to refresh from the server after the write is sent or rolled back. */
   invalidate?: (vars: TVars) => QueryKey[];
-  /** Called when the server refuses the write with a 4xx (other than 408/429). */
+  /**
+   * Called when the server refuses the write with a 4xx (other than 408/429,
+   * and other than 404/410 on a DELETE, which counts as done). May call the API.
+   */
   onConflict?: (error: ApiError, ctx: { request: OutboxRequest; vars: TVars }) => ConflictResolution | Promise<ConflictResolution>;
   /** Called with the server's answer once the write is sent. */
   onSuccess?: (data: TData, vars: TVars, ctx: MutationContext & { queryClient: QueryClient }) => void;
@@ -90,7 +130,13 @@ export type OutboxEvent =
   | { type: 'sent'; entry: QueuedMutation; data: unknown }
   | { type: 'rejected'; entry: QueuedMutation; error: ApiError }
   | { type: 'failed'; entry: QueuedMutation; error: ApiError; retryAt: number }
+  /** Failed too often: kept but skipped until a manual retry. */
+  | { type: 'parked'; entry: QueuedMutation; error: ApiError }
   | { type: 'syncing' }
   | { type: 'offline' }
+  /** Nothing left that can be sent now (parked or waiting entries may remain). */
   | { type: 'drained' }
-  | { type: 'changed'; pending: number };
+  /** The queue was cleared (sign-out) or handed to another account: forget its status. */
+  | { type: 'reset' }
+  /** `pending` counts every entry, `parked` those that need attention. */
+  | { type: 'changed'; pending: number; parked: number };

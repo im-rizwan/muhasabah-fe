@@ -21,23 +21,43 @@ export const SYNC_MESSAGES = {
 
 installConnectionObserver(http);
 
+let ownerResolver: (() => string | null) | null = null;
+
+/**
+ * Tells the queue who is signed in, so each write is stamped with the account
+ * that made it (the auth store registers this). Only that account sends it.
+ */
+export function setSyncOwnerResolver(resolver: (() => string | null) | null): void {
+  ownerResolver = resolver;
+}
+
+const storage = createKeyValueStorage('muhasabah.sync');
+
 /** The app's one write queue. Screens use `useOfflineMutation`, not this directly. */
 export const outbox = new Outbox({
-  storage: createKeyValueStorage('muhasabah.sync'),
+  storage,
   queryClient,
   canSend: isReachable,
-  send: async ({ method, path, body, idempotencyKey }) => {
+  currentOwner: () => (ownerResolver ? ownerResolver() : undefined),
+  send: async ({ method, path, body, idempotencyKey, signal }) => {
     const res = await http.request<Envelope<unknown>>({
       method,
       url: path,
       data: body,
       headers: { 'Idempotency-Key': idempotencyKey },
+      signal,
     });
     return res.data?.data;
   },
 });
 
-useSyncStatus.setState({ pendingCount: outbox.pendingCount, lastSyncedAt: outbox.lastSyncedAt });
+useSyncStatus.setState({
+  pendingCount: outbox.pendingCount,
+  needsAttention: outbox.parkedCount,
+  lastSyncedAt: outbox.lastSyncedAt,
+  // Reported once, so Settings can say that unsent writes won't survive closing the app
+  storedOnDevice: storage.persistent,
+});
 
 // The calm sync error shows once per run of failures, not on every retry
 let errorShown = false;
@@ -45,7 +65,12 @@ let errorShown = false;
 outbox.subscribe((event) => {
   switch (event.type) {
     case 'changed':
-      useSyncStatus.setState({ pendingCount: event.pending });
+      useSyncStatus.setState({ pendingCount: event.pending, needsAttention: event.parked });
+      break;
+    case 'reset':
+      // Nothing of the last account's status carries over
+      errorShown = false;
+      useSyncStatus.setState({ state: isReachable() ? 'online' : 'offline', lastSyncedAt: null, needsAttention: 0 });
       break;
     case 'syncing':
       if (isReachable()) useSyncStatus.setState({ state: 'syncing' });
@@ -58,6 +83,7 @@ outbox.subscribe((event) => {
       markUnreachable();
       break;
     case 'failed':
+    case 'parked':
       useSyncStatus.setState({ state: 'error' });
       // A 401 is already handled by the "sign in again" sheet
       if (!errorShown && event.error.status !== 401) {
@@ -70,7 +96,8 @@ outbox.subscribe((event) => {
       break;
     case 'drained':
       errorShown = false;
-      if (isReachable()) useSyncStatus.setState({ state: 'online' });
+      // Parked writes still need attention (Settings › Connection, Retry)
+      if (isReachable()) useSyncStatus.setState({ state: outbox.parkedCount ? 'error' : 'online' });
       break;
   }
 });
@@ -80,10 +107,10 @@ export function showSyncError(): void {
   toast.show({ message: SYNC_MESSAGES.syncError, icon: 'alert', action: SYNC_MESSAGES.retry, onAction: () => void retrySync() });
 }
 
-/** Retry now: checks the connection first if it was down. */
+/** Retry now (the toast's Retry, Settings): checks the connection first if it was down, and tries parked writes again. */
 export async function retrySync(): Promise<void> {
   if (!isReachable() && !(await checkConnection())) return;
-  await outbox.retry();
+  await outbox.retry({ parked: true });
 }
 
 /**
@@ -101,6 +128,16 @@ export function discardQueueOnSignOut(options: { tryFirst: boolean }): Promise<n
 }
 
 /**
+ * Registers every offline mutation (src/sync/definitions.ts) before the queue
+ * restored from the device is sent. Required here rather than imported at the
+ * top: mutation modules import `@/sync`, which imports this file.
+ */
+function loadDefinitions(): void {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('./definitions');
+}
+
+/**
  * Runs the queue while someone is signed in: sends for this person, retries
  * when the app comes to the foreground and when the connection returns.
  * Mounted once, in the signed-in layout.
@@ -108,6 +145,7 @@ export function discardQueueOnSignOut(options: { tryFirst: boolean }): Promise<n
 export function useSyncEngine(userId: string | null | undefined): void {
   useEffect(() => {
     if (!userId) return undefined;
+    loadDefinitions();
     outbox.attach(userId);
     const stopReconnect = onReconnect(() => void outbox.retry());
     const appState = AppState.addEventListener('change', (next) => {
