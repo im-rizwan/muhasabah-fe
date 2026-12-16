@@ -1,7 +1,7 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { ApiError } from '@/api/errors';
 import { memoryStorage, type KeyValueStorage } from '@/services/kv-storage';
-import { backoffDelay, BACKOFF_MAX_MS, classifyFailure, PARK_AFTER_ATTEMPTS } from '../classify';
+import { backoffDelay, BACKOFF_MAX_MS, classifyFailure, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from '../classify';
 import { Outbox, type OutboxDeps } from '../outbox';
 import { __clearDefinitionsForTests, defineOfflineMutation } from '../registry';
 import type { OutboxEvent, OutboxRequest } from '../types';
@@ -19,7 +19,12 @@ const LOGS = ['prayers', 'list'] as const;
 
 /** A queue wired to a fake server and a hand-cranked clock. */
 function setup(
-  options: { storage?: KeyValueStorage; queryClient?: QueryClient; currentOwner?: OutboxDeps['currentOwner'] } = {}
+  options: {
+    storage?: KeyValueStorage;
+    queryClient?: QueryClient;
+    currentOwner?: OutboxDeps['currentOwner'];
+    canSend?: OutboxDeps['canSend'];
+  } = {}
 ) {
   const storage = options.storage ?? memoryStorage();
   const queryClient = options.queryClient ?? new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
@@ -35,6 +40,7 @@ function setup(
     storage,
     queryClient,
     currentOwner: options.currentOwner,
+    ...(options.canSend ? { canSend: options.canSend } : {}),
     now: () => now,
     random: () => 0.5,
     setTimer: (fn, ms) => {
@@ -461,6 +467,11 @@ describe('Outbox fixes', () => {
 
   const ids = (t: ReturnType<typeof setup>) => t.queryClient.getQueryData<Log[]>(LOGS)?.map((l) => l.id);
 
+  const deleteReading = defineOfflineMutation<{ id: string }>({
+    key: 'test.quran.delete',
+    request: ({ id }) => ({ method: 'DELETE', path: `/tracking/quran/${id}` }),
+  });
+
   // B1
   it('sends the Undo of a create that may already be on the server, with the server’s id', async () => {
     const t = setup();
@@ -624,9 +635,9 @@ describe('Outbox fixes', () => {
     );
     const t = setup({ storage });
     t.outbox.attach('user-1'); // the area's mutations module hasn't run yet
-    t.outbox.enqueue(deletePrayer, { id: 'unrelated' });
+    t.outbox.enqueue(deleteReading, { id: 'unrelated' }); // another area: doesn't wait for it
     await flushPromises();
-    expect(t.sent.map((s) => s.path)).toEqual(['/tracking/prayers/daily/unrelated']);
+    expect(t.sent.map((s) => s.path)).toEqual(['/tracking/quran/unrelated']);
     expect(t.outbox.pendingCount).toBe(1);
 
     t.reply(new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'already'), { id: 'existing-ASR' });
@@ -736,7 +747,7 @@ describe('Outbox fixes', () => {
     expect(t.events.filter((e) => e.type === 'changed').at(-1)).toEqual({ type: 'changed', pending: 2, parked: 1 });
     expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
 
-    // A foreground retry leaves it parked; the manual Retry tries it again
+    // retry() without `parked` leaves it parked; with it (reconnect, foreground, Retry) it is tried again
     const before = t.sent.length;
     await t.outbox.retry();
     expect(t.sent.length).toBe(before);
@@ -750,17 +761,20 @@ describe('Outbox fixes', () => {
     expect(t.outbox.parkedCount).toBe(0);
   });
 
-  // N4
+  // N4 (with an idempotent updater, as types.ts requires)
   it('shows a create once when a refetch lands while it is in flight', async () => {
     const t = setup();
     t.queryClient.setQueryData(LOGS, []);
     t.holdSends();
     t.outbox.attach('user-1');
-    t.outbox.enqueue(logPrayer, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+    const { clientId } = t.outbox.enqueue(logOnce, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
     await flushPromises();
 
     // The server saved it already; the refetch has its copy
     await t.queryClient.fetchQuery({ queryKey: LOGS, queryFn: async () => [{ id: 'srv-1', prayerName: 'ASR', status: 'PRAYED_ON_TIME' }] });
+    expect(ids(t)).toEqual([clientId]);
+    t.pending.shift()?.resolve({ id: 'srv-1', prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+    await flushPromises();
     expect(ids(t)).toEqual(['srv-1']);
   });
 
@@ -828,5 +842,317 @@ describe('Outbox fixes', () => {
     expect(t.events.some((e) => e.type === 'offline')).toBe(false);
     expect(t.events.some((e) => e.type === 'failed')).toBe(true);
     expect(t.outbox.pendingCount).toBe(1);
+  });
+});
+
+describe('Re-review fixes', () => {
+  const s500 = () => new ApiError(500, 'INTERNAL_SERVER_ERROR', 'down');
+  const failures = (n: number) => Array.from({ length: n }, s500);
+
+  /** Replace-by-prayer, as docs/ARCHITECTURE.md requires. */
+  const logOnce = defineOfflineMutation<{ prayerName: string; status: string }, Log>({
+    key: 'test.rr.logOnce',
+    request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+    optimistic: [
+      {
+        queryKey: () => LOGS,
+        update: (old, vars, ctx) => [
+          ...((old as Log[] | undefined) ?? []).filter((l) => l.prayerName !== vars.prayerName),
+          { id: ctx.clientId, ...vars },
+        ],
+      },
+    ],
+    invalidate: () => [LOGS],
+  });
+
+  /** A create with no natural key: replaced by id. */
+  const addNote = defineOfflineMutation<{ text: string }, { id: string; text: string }>({
+    key: 'test.rr.addNote',
+    request: (vars, ctx) => ({ method: 'POST', path: '/notes', body: vars, clientId: ctx.clientId }),
+    optimistic: [
+      {
+        queryKey: () => ['notes'],
+        update: (old, vars, ctx) => [
+          ...((old as { id: string }[] | undefined) ?? []).filter((n) => n.id !== ctx.clientId),
+          { id: ctx.clientId, ...vars },
+        ],
+      },
+    ],
+    invalidate: () => [['notes']],
+  });
+
+  const rows = (t: ReturnType<typeof setup>) => t.queryClient.getQueryData<Log[]>(LOGS);
+
+  /** Fails with 500 until it parks. */
+  async function parkHead(t: ReturnType<typeof setup>): Promise<void> {
+    for (let i = 0; i < PARK_AFTER_ATTEMPTS && !t.outbox.parkedCount; i++) await t.advance(BACKOFF_MAX_MS);
+    expect(t.outbox.parkedCount).toBe(1);
+  }
+
+  // R1
+  describe('parked writes are never stranded', () => {
+    it('server 500s until the write parks, then recovers: the write is sent without the person doing anything', async () => {
+      const t = setup();
+      t.reply(...failures(PARK_AFTER_ATTEMPTS));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(updatePrayer, { id: 'a', status: 'MISSED' });
+      await flushPromises();
+      await parkHead(t);
+      expect(t.sent).toHaveLength(PARK_AFTER_ATTEMPTS);
+
+      // The server is back; nobody presses anything
+      await t.advance(PARKED_RETRY_MS);
+      expect(t.sent).toHaveLength(PARK_AFTER_ATTEMPTS + 1);
+      expect(t.outbox.pendingCount).toBe(0);
+      expect(t.outbox.parkedCount).toBe(0);
+    });
+
+    it('keeps retrying a long outage slowly, parking again in between, and never deletes the write', async () => {
+      const t = setup();
+      t.reply(...failures(PARK_AFTER_ATTEMPTS * 3));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(updatePrayer, { id: 'a', status: 'MISSED' });
+      await flushPromises();
+      await parkHead(t);
+      for (let round = 0; round < 2; round++) {
+        await t.advance(PARKED_RETRY_MS); // unparked with fresh attempts
+        expect(t.outbox.parkedCount).toBe(0);
+        await parkHead(t);
+      }
+      expect(t.sent).toHaveLength(PARK_AFTER_ATTEMPTS * 3);
+      expect(t.outbox.pendingCount).toBe(1);
+      expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
+
+      await t.advance(PARKED_RETRY_MS);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+
+    it('gives parked writes fresh attempts when the queue attaches (app start, sign-in)', async () => {
+      const storage = memoryStorage();
+      const first = setup({ storage });
+      first.reply(...failures(PARK_AFTER_ATTEMPTS));
+      first.outbox.attach('user-1');
+      first.outbox.enqueue(updatePrayer, { id: 'a', status: 'MISSED' });
+      await flushPromises();
+      await parkHead(first);
+      first.outbox.dispose();
+
+      // Next launch: the parked write was saved on the device
+      const second = setup({ storage });
+      expect(second.outbox.parkedCount).toBe(1);
+      second.outbox.attach('user-1');
+      await flushPromises();
+      expect(second.sent.map((s) => `${s.method} ${s.path}`)).toEqual(['PUT /tracking/prayers/daily/a']);
+      expect(second.outbox.pendingCount).toBe(0);
+    });
+
+    it('gives parked writes fresh attempts on retry({ parked: true }) (reconnect, foreground)', async () => {
+      const t = setup();
+      t.reply(...failures(PARK_AFTER_ATTEMPTS));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(updatePrayer, { id: 'a', status: 'MISSED' });
+      await flushPromises();
+      await parkHead(t);
+      await t.outbox.retry({ parked: true });
+      await flushPromises();
+      expect(t.outbox.pendingCount).toBe(0);
+      // The slow retry has nothing left to do
+      expect(t.timers).toHaveLength(0);
+    });
+
+    it('while offline, the slow retry leaves the write to the reconnect', async () => {
+      let online = true;
+      const t = setup({ canSend: () => online });
+      t.reply(...failures(PARK_AFTER_ATTEMPTS));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(updatePrayer, { id: 'a', status: 'MISSED' });
+      await flushPromises();
+      await parkHead(t);
+      online = false;
+      await t.advance(PARKED_RETRY_MS);
+      expect(t.sent).toHaveLength(PARK_AFTER_ATTEMPTS);
+      expect(t.outbox.parkedCount).toBe(1);
+      online = true;
+      await t.advance(PARKED_RETRY_MS);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+
+    it('stops the slow retry when the queue is detached or cleared', async () => {
+      const t = setup();
+      t.reply(...failures(PARK_AFTER_ATTEMPTS));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(updatePrayer, { id: 'a', status: 'MISSED' });
+      await flushPromises();
+      await parkHead(t);
+      expect(t.timers).toHaveLength(1);
+      t.outbox.detach();
+      expect(t.timers).toHaveLength(0);
+      await t.advance(PARKED_RETRY_MS);
+      expect(t.sent).toHaveLength(PARK_AFTER_ATTEMPTS);
+    });
+
+    it('gives parked writes one last try at sign-out', async () => {
+      const t = setup();
+      t.reply(...failures(PARK_AFTER_ATTEMPTS));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(updatePrayer, { id: 'a', status: 'MISSED' });
+      await flushPromises();
+      await parkHead(t);
+      await expect(t.outbox.drainForSignOut(4_000)).resolves.toBe(0);
+      expect(t.sent).toHaveLength(PARK_AFTER_ATTEMPTS + 1);
+    });
+  });
+
+  // R2
+  describe('a held write holds every later write to its path or under it', () => {
+    /** The backend's one-log-per-prayer-per-day rule, as a tiny stateful server. */
+    function prayerServer() {
+      const logs = new Map<string, Log>();
+      let next = 1;
+      return {
+        logs,
+        handle(req: Sent): unknown {
+          const id = req.path.split('/')[4];
+          if (req.method === 'POST') {
+            const body = req.body as { prayerName: string; status: string };
+            if ([...logs.values()].some((l) => l.prayerName === body.prayerName)) {
+              return new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'already');
+            }
+            const log = { id: `srv-${next++}`, ...body };
+            logs.set(log.id, log);
+            return log;
+          }
+          const log = id ? logs.get(id) : undefined;
+          if (!log || !id) return new ApiError(404, 'NOT_FOUND', 'gone');
+          if (req.method === 'DELETE') {
+            logs.delete(id);
+            return {};
+          }
+          Object.assign(log, req.body);
+          return log;
+        },
+      };
+    }
+
+    const logChecked = defineOfflineMutation<{ prayerName: string; status: string }, Log>({
+      key: 'test.rr.logChecked',
+      request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+      invalidate: () => [LOGS],
+      // Not used when the order is kept; here so the reviewer's path (409 then PUT) is the same as in the app
+      onConflict: (error, { vars }) =>
+        error.code === 'PRAYER_ALREADY_LOGGED' ? { method: 'PUT', path: '/tracking/prayers/daily/srv-2', body: vars } : null,
+    });
+
+    it('parked Asr log, Undo, then a new Asr log: the newest log survives on the server', async () => {
+      const server = prayerServer();
+      const t = setup();
+      let down = true;
+      t.reply(...Array.from({ length: 50 }, () => (req: Sent) => (down ? s500() : server.handle(req))));
+      t.outbox.attach('user-1');
+      const first = t.outbox.enqueue(logChecked, { prayerName: 'ASR', status: 'first' });
+      await flushPromises();
+      await parkHead(t);
+
+      down = false;
+      t.outbox.enqueue(deletePrayer, { id: first.clientId }); // Undo: may be on the server, so queued
+      t.outbox.enqueue(logChecked, { prayerName: 'ASR', status: 'second' }); // logged again
+      await flushPromises();
+      // Neither overtakes the parked log
+      expect(t.sent).toHaveLength(PARK_AFTER_ATTEMPTS);
+      expect(t.outbox.pendingCount).toBe(3);
+
+      await t.outbox.retry({ parked: true }); // reconnect, foreground, Retry or the slow retry
+      await flushPromises();
+      expect(t.sent.slice(PARK_AFTER_ATTEMPTS).map((s) => `${s.method} ${s.path}`)).toEqual([
+        'POST /tracking/prayers/daily',
+        'DELETE /tracking/prayers/daily/srv-1',
+        'POST /tracking/prayers/daily',
+      ]);
+      expect([...server.logs.values()]).toEqual([{ id: 'srv-2', prayerName: 'ASR', status: 'second' }]);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+
+    it('holds a later edit or delete under a held create’s collection, whatever the method', async () => {
+      const t = setup();
+      t.reply(...failures(PARK_AFTER_ATTEMPTS));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(logOnce, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+      await flushPromises();
+      await parkHead(t);
+      t.outbox.enqueue(updatePrayer, { id: 'srv-9', status: 'MISSED' });
+      t.outbox.enqueue(deleteNote, { id: 'n1' }); // another path: goes
+      await flushPromises();
+      expect(t.sent.slice(PARK_AFTER_ATTEMPTS).map((s) => `${s.method} ${s.path}`)).toEqual(['DELETE /notes/n1']);
+      expect(t.outbox.pendingCount).toBe(2);
+    });
+
+    const deleteNote = defineOfflineMutation<{ id: string }>({
+      key: 'test.rr.deleteNote',
+      request: ({ id }) => ({ method: 'DELETE', path: `/notes/${id}` }),
+    });
+  });
+
+  // R3
+  describe('the write in flight stays on screen through a refetch', () => {
+    it('(a) a just-logged row stays while a refetch lands mid-send, and takes the server’s id when it lands', async () => {
+      const t = setup();
+      t.queryClient.setQueryData(LOGS, []);
+      t.holdSends();
+      t.outbox.attach('user-1');
+      const { clientId } = t.outbox.enqueue(logOnce, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+      await flushPromises();
+
+      // The server hasn't committed it yet when the refetch is read
+      await t.queryClient.fetchQuery({ queryKey: LOGS, queryFn: async () => [] });
+      expect(rows(t)).toEqual([{ id: clientId, prayerName: 'ASR', status: 'PRAYED_ON_TIME' }]);
+
+      t.pending.shift()?.resolve({ id: 'srv-1', prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+      await flushPromises();
+      expect(rows(t)).toEqual([{ id: 'srv-1', prayerName: 'ASR', status: 'PRAYED_ON_TIME' }]);
+    });
+
+    it('(a) a create replaced by id shows once when the refetch already had the server’s copy', async () => {
+      const t = setup();
+      const notes = () => t.queryClient.getQueryData<{ id: string }[]>(['notes'])?.map((n) => n.id);
+      t.queryClient.setQueryData(['notes'], []);
+      t.holdSends();
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(addNote, { text: 'hi' });
+      await flushPromises();
+      await t.queryClient.fetchQuery({ queryKey: ['notes'], queryFn: async () => [{ id: 'srv-1', text: 'hi' }] });
+      t.pending.shift()?.resolve({ id: 'srv-1', text: 'hi' });
+      await flushPromises();
+      expect(notes()).toEqual(['srv-1']);
+    });
+
+    it('(b) if the create in flight fails after a refetch, it and every later write show again, in order', async () => {
+      const t = setup();
+      t.queryClient.setQueryData(LOGS, []);
+      t.holdSends();
+      t.outbox.attach('user-1');
+      const { clientId } = t.outbox.enqueue(logOnce, { prayerName: 'ASR', status: 'orig' });
+      await flushPromises();
+      t.outbox.enqueue(updatePrayer, { id: clientId, status: 'edited' });
+      await t.queryClient.fetchQuery({ queryKey: LOGS, queryFn: async () => [] });
+      t.pending.shift()?.reject(net());
+      await flushPromises();
+      expect(t.outbox.pendingCount).toBe(2);
+      expect(rows(t)).toEqual([{ id: clientId, prayerName: 'ASR', status: 'edited' }]);
+    });
+
+    it('(b) a create that lands after a refetch keeps the later edit on screen', async () => {
+      const t = setup();
+      t.queryClient.setQueryData(LOGS, []);
+      t.holdSends();
+      t.outbox.attach('user-1');
+      const { clientId } = t.outbox.enqueue(logOnce, { prayerName: 'ASR', status: 'orig' });
+      await flushPromises();
+      t.outbox.enqueue(updatePrayer, { id: clientId, status: 'edited' });
+      await t.queryClient.fetchQuery({ queryKey: LOGS, queryFn: async () => [] });
+      t.pending.shift()?.resolve({ id: 'srv-1', prayerName: 'ASR', status: 'orig' });
+      await flushPromises();
+      expect(rows(t)).toEqual([{ id: 'srv-1', prayerName: 'ASR', status: 'edited' }]);
+      expect(t.sent.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/prayers/daily/srv-1' });
+    });
   });
 });

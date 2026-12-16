@@ -12,7 +12,8 @@ export interface SyncStatus {
   lastSyncedAt: number | null;
   /**
    * Writes that failed again and again and are parked: kept on the device,
-   * not sent until `retrySync()`. Settings › Connection shows them.
+   * tried again on reconnect, foreground, app start, `retrySync()` and every
+   * 15 minutes while the app is open. Settings › Connection shows them.
    */
   needsAttention: number;
   /**

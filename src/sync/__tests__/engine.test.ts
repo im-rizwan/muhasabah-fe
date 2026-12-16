@@ -1,9 +1,11 @@
 import { renderHook } from '@testing-library/react-native';
 import { AxiosError, type AxiosAdapter } from 'axios';
+import { AppState, type AppStateStatus } from 'react-native';
 import { __setAdapterForTests } from '@/api/client';
-import { BACKOFF_MAX_MS, PARK_AFTER_ATTEMPTS } from '../classify';
-import { markReachable, useSyncStatus } from '../connection';
-import { outbox, retrySync, useSyncEngine } from '../engine';
+import { toast } from '@/components/ui/Toast';
+import { PARKED_RETRY_MS } from '../classify';
+import { markReachable, markUnreachable, useSyncStatus } from '../connection';
+import { outbox, retrySync, SYNC_MESSAGES, useSyncEngine } from '../engine';
 import { defineOfflineMutation } from '../registry';
 
 const mockOrder: string[] = [];
@@ -19,7 +21,9 @@ jest.mock('../definitions', () => {
 });
 
 let serverUp = true;
+let sends = 0;
 const adapter: AxiosAdapter = async (config) => {
+  if (config.method?.toUpperCase() === 'DELETE') sends += 1;
   const response = { status: serverUp ? 200 : 500, statusText: '', data: { success: serverUp, data: {} }, headers: {}, config };
   if (!serverUp) throw new AxiosError('fail', undefined, config, undefined, response);
   return response;
@@ -34,6 +38,7 @@ beforeAll(() => jest.spyOn(console, 'warn').mockImplementation(() => undefined))
 beforeEach(() => {
   __setAdapterForTests(adapter);
   serverUp = true;
+  sends = 0;
 });
 afterEach(() => {
   outbox.clear();
@@ -64,16 +69,99 @@ it('resets the sync status on sign-out, so it doesn’t carry over to the next a
   expect(useSyncStatus.getState()).toMatchObject({ state: 'online', lastSyncedAt: null, needsAttention: 0, pendingCount: 0 });
 });
 
+/** Server down until the queued write parks: about 4 minutes of backoff (±20%). */
+async function parkWhileDown(): Promise<void> {
+  serverUp = false;
+  outbox.enqueue(remove, { id: 'a' });
+  for (let i = 0; i < 14 && !outbox.parkedCount; i++) await jest.advanceTimersByTimeAsync(30_000);
+  expect(outbox.parkedCount).toBe(1);
+}
+
 // N3
 it('counts parked writes as needing attention, and Retry sends them', async () => {
   jest.useFakeTimers();
-  serverUp = false;
   outbox.attach('user-1');
-  outbox.enqueue(remove, { id: 'a' });
-  for (let i = 0; i < PARK_AFTER_ATTEMPTS + 1; i++) await jest.advanceTimersByTimeAsync(BACKOFF_MAX_MS * 1.5);
+  await parkWhileDown();
   expect(useSyncStatus.getState()).toMatchObject({ pendingCount: 1, needsAttention: 1, state: 'error' });
 
   serverUp = true;
   await retrySync();
   expect(useSyncStatus.getState()).toMatchObject({ pendingCount: 0, needsAttention: 0, state: 'online' });
+});
+
+// R1
+describe('parked writes are sent again without the person doing anything', () => {
+  let show: jest.SpyInstance;
+  beforeEach(() => {
+    jest.useFakeTimers();
+    show = jest.spyOn(toast, 'show').mockImplementation(() => undefined as never);
+  });
+  afterEach(() => show.mockRestore());
+
+  const syncErrors = () => show.mock.calls.filter(([options]) => options.message === SYNC_MESSAGES.syncError).length;
+
+  it('server 500s until the write parks, then recovers: the write is sent without the person doing anything', async () => {
+    const { unmount } = await renderHook(() => useSyncEngine('user-1'));
+    await parkWhileDown();
+    const tried = sends;
+
+    serverUp = true;
+    await jest.advanceTimersByTimeAsync(PARKED_RETRY_MS);
+    expect(sends).toBe(tried + 1);
+    expect(useSyncStatus.getState()).toMatchObject({ pendingCount: 0, needsAttention: 0, state: 'online' });
+    await unmount();
+  });
+
+  it('sends parked writes when the app starts (attach)', async () => {
+    outbox.attach('user-1');
+    await parkWhileDown();
+    outbox.detach();
+
+    serverUp = true;
+    const { unmount } = await renderHook(() => useSyncEngine('user-1'));
+    await jest.advanceTimersByTimeAsync(0);
+    expect(outbox.pendingCount).toBe(0);
+    await unmount();
+  });
+
+  it('sends parked writes when the connection returns', async () => {
+    const { unmount } = await renderHook(() => useSyncEngine('user-1'));
+    await parkWhileDown();
+
+    markUnreachable();
+    serverUp = true;
+    markReachable(); // what a /health answer does
+    await jest.advanceTimersByTimeAsync(0);
+    expect(outbox.pendingCount).toBe(0);
+    await unmount();
+  });
+
+  it('sends parked writes when the app comes to the foreground', async () => {
+    const listen = jest.spyOn(AppState, 'addEventListener');
+    const { unmount } = await renderHook(() => useSyncEngine('user-1'));
+    const onChange = listen.mock.calls.at(-1)?.[1] as ((state: AppStateStatus) => void) | undefined;
+    expect(onChange).toBeDefined();
+    await parkWhileDown();
+
+    serverUp = true;
+    onChange?.('background');
+    onChange?.('active');
+    await jest.advanceTimersByTimeAsync(0);
+    expect(outbox.pendingCount).toBe(0);
+    await unmount();
+  });
+
+  it('shows the sync error when a write parks, not only at the first failure, and stays calm after', async () => {
+    const { unmount } = await renderHook(() => useSyncEngine('user-1'));
+    await parkWhileDown();
+    expect(syncErrors()).toBe(2); // the first failure, then the park
+
+    // Still down: the slow retry fails and parks it again, quietly
+    await jest.advanceTimersByTimeAsync(PARKED_RETRY_MS);
+    for (let i = 0; i < 14 && !outbox.parkedCount; i++) await jest.advanceTimersByTimeAsync(30_000);
+    expect(outbox.parkedCount).toBe(1);
+    expect(syncErrors()).toBe(2);
+    expect(outbox.pendingCount).toBe(1);
+    await unmount();
+  });
 });

@@ -59,8 +59,16 @@ useSyncStatus.setState({
   storedOnDevice: storage.persistent,
 });
 
-// The calm sync error shows once per run of failures, not on every retry
+// The calm sync error shows once per run of failures, not on every retry, and
+// once more when a write parks. A write parked again by the slow automatic
+// retry doesn't show it again until something gets through or Retry is pressed.
 let errorShown = false;
+let parkShown = false;
+
+function resetSyncErrorToast(): void {
+  errorShown = false;
+  parkShown = false;
+}
 
 outbox.subscribe((event) => {
   switch (event.type) {
@@ -69,21 +77,20 @@ outbox.subscribe((event) => {
       break;
     case 'reset':
       // Nothing of the last account's status carries over
-      errorShown = false;
+      resetSyncErrorToast();
       useSyncStatus.setState({ state: isReachable() ? 'online' : 'offline', lastSyncedAt: null, needsAttention: 0 });
       break;
     case 'syncing':
       if (isReachable()) useSyncStatus.setState({ state: 'syncing' });
       break;
     case 'sent':
-      errorShown = false;
+      resetSyncErrorToast();
       useSyncStatus.setState({ lastSyncedAt: outbox.lastSyncedAt });
       break;
     case 'offline':
       markUnreachable();
       break;
     case 'failed':
-    case 'parked':
       useSyncStatus.setState({ state: 'error' });
       // A 401 is already handled by the "sign in again" sheet
       if (!errorShown && event.error.status !== 401) {
@@ -91,12 +98,20 @@ outbox.subscribe((event) => {
         showSyncError();
       }
       break;
+    case 'parked':
+      useSyncStatus.setState({ state: 'error' });
+      if (!parkShown && event.error.status !== 401) {
+        errorShown = true;
+        parkShown = true;
+        showSyncError();
+      }
+      break;
     case 'rejected':
       toast.show({ message: SYNC_MESSAGES.rejected, icon: 'alert' });
       break;
     case 'drained':
-      errorShown = false;
-      // Parked writes still need attention (Settings › Connection, Retry)
+      // Parked writes still need attention (Settings › Connection, Retry): the run of failures goes on
+      if (!outbox.parkedCount) resetSyncErrorToast();
       if (isReachable()) useSyncStatus.setState({ state: outbox.parkedCount ? 'error' : 'online' });
       break;
   }
@@ -109,6 +124,8 @@ export function showSyncError(): void {
 
 /** Retry now (the toast's Retry, Settings): checks the connection first if it was down, and tries parked writes again. */
 export async function retrySync(): Promise<void> {
+  // The person asked: if it fails again, say so again
+  resetSyncErrorToast();
   if (!isReachable() && !(await checkConnection())) return;
   await outbox.retry({ parked: true });
 }
@@ -138,19 +155,22 @@ function loadDefinitions(): void {
 }
 
 /**
- * Runs the queue while someone is signed in: sends for this person, retries
- * when the app comes to the foreground and when the connection returns.
- * Mounted once, in the signed-in layout.
+ * Runs the queue while someone is signed in: sends for this person (parked
+ * writes get fresh attempts on attach), and retries everything, parked writes
+ * included, when the app comes to the foreground and when the connection
+ * returns. While open, parked writes are also retried every PARKED_RETRY_MS
+ * (the outbox does that). Mounted once, in the signed-in layout.
  */
 export function useSyncEngine(userId: string | null | undefined): void {
   useEffect(() => {
     if (!userId) return undefined;
     loadDefinitions();
     outbox.attach(userId);
-    const stopReconnect = onReconnect(() => void outbox.retry());
+    const stopReconnect = onReconnect(() => void outbox.retry({ parked: true }));
     const appState = AppState.addEventListener('change', (next) => {
       if (next !== 'active') return;
-      if (isReachable()) void outbox.retry();
+      // When the server is back, checkConnection's reconnect retries
+      if (isReachable()) void outbox.retry({ parked: true });
       else void checkConnection();
     });
     return () => {

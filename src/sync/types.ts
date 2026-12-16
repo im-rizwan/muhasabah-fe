@@ -37,7 +37,8 @@ export interface QueuedMutation extends OutboxRequest {
   /**
    * Failed `PARK_AFTER_ATTEMPTS` times without a network error. Kept (never
    * deleted), skipped with everything that depends on it, counted in
-   * `useSyncStatus().needsAttention`, and tried again by `retrySync()`.
+   * `useSyncStatus().needsAttention`, and tried again with fresh attempts on
+   * attach, reconnect, foreground, `retrySync()` and every `PARKED_RETRY_MS`.
    */
   parked?: boolean;
   /** Query keys to refresh from the server once the queue has drained (success or rollback). */
@@ -77,8 +78,11 @@ export interface MutationContext {
 /**
  * Updates one cached query optimistically. Must be pure and idempotent
  * (applying it twice gives the same result as once: replace by a natural key
- * rather than append), because it is re-applied after every refetch until the
- * write is sent, and a refetch may already hold the server's copy.
+ * or by id rather than append), because it is re-applied after every refetch
+ * until the write is sent, the write in flight included, and a refetch may
+ * already hold the server's copy. When a create lands after such a refetch,
+ * it is laid over the server's data once more with `ctx.clientId` set to the
+ * server's id, so an updater that replaces by id shows it once.
  */
 export interface OptimisticUpdate<TVars> {
   queryKey: (vars: TVars) => QueryKey;
@@ -130,7 +134,7 @@ export type OutboxEvent =
   | { type: 'sent'; entry: QueuedMutation; data: unknown }
   | { type: 'rejected'; entry: QueuedMutation; error: ApiError }
   | { type: 'failed'; entry: QueuedMutation; error: ApiError; retryAt: number }
-  /** Failed too often: kept but skipped until a manual retry. */
+  /** Failed too often: kept, skipped until the next unpark (reconnect, foreground, Retry, the slow retry). */
   | { type: 'parked'; entry: QueuedMutation; error: ApiError }
   | { type: 'syncing' }
   | { type: 'offline' }

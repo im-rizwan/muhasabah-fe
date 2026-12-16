@@ -5,6 +5,12 @@ import type { FailureClass, WriteMethod } from './types';
 export const PARK_AFTER_ATTEMPTS = 8;
 
 /**
+ * While a write is parked and the app is open, it is tried again this often
+ * (with a fresh set of attempts), so a long outage never strands it.
+ */
+export const PARKED_RETRY_MS = 15 * 60_000;
+
+/**
  * Sorts a failed write (see types.ts, FailureClass).
  *
  * - A DELETE answered 404 or 410: done. The backend's Idempotency-Key covers

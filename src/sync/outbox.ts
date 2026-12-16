@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios';
 import { ApiError, isApiError, toApiError } from '@/api/errors';
 import type { KeyValueStorage } from '@/services/kv-storage';
 import { uuid } from '@/utils/uuid';
-import { backoffDelay, classifyFailure, PARK_AFTER_ATTEMPTS } from './classify';
+import { backoffDelay, classifyFailure, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from './classify';
 import { getDefinition, onDefinitionAdded } from './registry';
 import type { OfflineMutationDefinition, OutboxEvent, OutboxRequest, QueuedMutation } from './types';
 
@@ -74,10 +74,22 @@ function mentions(entry: QueuedMutation, id: string): boolean {
   return entry.path.includes(id) || (entry.body !== undefined && JSON.stringify(entry.body).includes(id));
 }
 
-/** `entry` must wait for `before`: it uses what `before` creates, or writes the same resource after it. */
+function pathOnly(path: string): string {
+  const query = path.indexOf('?');
+  return (query >= 0 ? path.slice(0, query) : path).replace(/\/+$/, '');
+}
+
+/**
+ * `entry` must wait for `before` (which is held): it uses what `before`
+ * creates, or it writes to the same path or to a path under it, whatever
+ * either method. So a later log to a collection never overtakes an earlier
+ * one held for that collection, and nothing under it goes first either.
+ */
 function dependsOn(entry: QueuedMutation, before: QueuedMutation): boolean {
   if (before.creates && mentions(entry, before.clientId)) return true;
-  return before.method !== 'POST' && entry.path === before.path;
+  const path = pathOnly(entry.path);
+  const base = pathOnly(before.path);
+  return path === base || path.startsWith(`${base}/`);
 }
 
 /** The server may already have this write (it was handed to `send`, even if no answer came back). */
@@ -94,8 +106,10 @@ function mayHaveReachedServer(entry: QueuedMutation): boolean {
  * replays a POST instead of saving it twice; PUT and PATCH repeat safely, and
  * a DELETE replayed after a lost answer (404/410) counts as done. Network
  * errors wait for the connection; 5xx, 408, 429 and 401 retry with backoff
- * and, after PARK_AFTER_ATTEMPTS, the entry is parked (kept, skipped with
- * what depends on it, until a manual retry); any other 4xx goes to the
+ * and, after PARK_AFTER_ATTEMPTS, the entry is parked: kept, skipped with
+ * what depends on it, and tried again with fresh attempts on `attach`, on
+ * `retry({ parked: true })` (reconnect, foreground, the toast's Retry) and
+ * every PARKED_RETRY_MS while attached. Any other 4xx goes to the
  * definition's conflict handler, else the entry is dropped and its queries
  * refreshed (rolled back).
  *
@@ -117,9 +131,16 @@ export class Outbox {
   private generation = 0;
   private inFlightId: string | null = null;
   private inFlightAbort: AbortController | null = null;
-  /** Queries refetched while the in-flight write was out; it is laid back over them if it fails. */
-  private skippedWhileInFlight = new Map<string, QueryKey>();
+  /**
+   * Queries refetched while the write in flight was out, with the server's
+   * data as it came back. A create that then succeeds is laid over them again
+   * under the server's id, so an updater keyed by id replaces the server's
+   * copy rather than showing it twice.
+   */
+  private refetchedWhileInFlight = new Map<string, { queryKey: QueryKey; base: unknown }>();
   private timer: unknown = null;
+  /** The slow retry of parked entries (PARKED_RETRY_MS). */
+  private parkedTimer: unknown = null;
   private pendingInvalidate = new Map<string, QueryKey>();
   private listeners = new Set<(event: OutboxEvent) => void>();
   private waiters = new Map<string, Waiter[]>();
@@ -160,7 +181,7 @@ export class Outbox {
     return this.state.entries.length;
   }
 
-  /** Entries parked after repeated failures: kept, but not sent until `retry({ parked: true })`. */
+  /** Entries parked after repeated failures: kept, and tried again on attach, `retry({ parked: true })` or the slow retry. */
   get parkedCount(): number {
     return this.state.entries.filter((e) => e.parked).length;
   }
@@ -193,6 +214,7 @@ export class Outbox {
    * that ended at launch, then a different sign-in), or while no one was
    * signed in, are discarded: they must never be sent under another account.
    * Entries this person made before attaching (e.g. during onboarding) stay.
+   * Parked entries get a fresh set of attempts (app start, sign-in).
    */
   attach(ownerId: string): void {
     if (this.state.ownerId !== null && this.state.ownerId !== ownerId) {
@@ -209,6 +231,7 @@ export class Outbox {
     }
     this.ownerId = ownerId;
     this.state.ownerId = ownerId;
+    this.unpark();
     this.persist();
     this.emitChanged();
     void this.flush();
@@ -218,6 +241,7 @@ export class Outbox {
   detach(): void {
     this.ownerId = null;
     this.cancelTimer();
+    this.cancelParkedRetry();
   }
 
   /**
@@ -229,7 +253,7 @@ export class Outbox {
     if (this.ownerId && this.state.entries.length && this.deps.canSend()) {
       let timeout: unknown = null;
       await Promise.race([
-        this.retry(),
+        this.retry({ parked: true }),
         new Promise<void>((resolve) => {
           timeout = this.deps.setTimer(resolve, timeoutMs);
         }),
@@ -254,7 +278,7 @@ export class Outbox {
     this.inFlightId = null;
     this.running = false;
     this.flushing = null;
-    this.skippedWhileInFlight.clear();
+    this.refetchedWhileInFlight.clear();
     this.detach();
     this.reset();
     this.state.ownerId = null;
@@ -334,21 +358,12 @@ export class Outbox {
   }
 
   /**
-   * Foreground / reconnect: try the next entry now, skipping its backoff.
-   * Manual Retry also passes `parked: true`, which gives parked entries a
-   * fresh set of attempts.
+   * Try the next entry now, skipping its backoff. With `parked: true`
+   * (reconnect, foreground, the toast's Retry, the slow retry) parked entries
+   * also get a fresh set of attempts.
    */
   retry(options: { parked?: boolean } = {}): Promise<void> {
-    let changed = false;
-    if (options.parked) {
-      for (const e of this.state.entries) {
-        if (!e.parked) continue;
-        e.parked = false;
-        e.attempts = 0;
-        e.nextAttemptAt = 0;
-        changed = true;
-      }
-    }
+    let changed = options.parked ? this.unpark() : false;
     const next = this.nextEntry();
     if (next && next.nextAttemptAt > 0) {
       next.nextAttemptAt = 0;
@@ -359,6 +374,20 @@ export class Outbox {
       this.emitChanged();
     }
     return this.flush();
+  }
+
+  /** Gives every parked entry a fresh set of attempts. True when one was parked. */
+  private unpark(): boolean {
+    let changed = false;
+    for (const e of this.state.entries) {
+      if (!e.parked) continue;
+      e.parked = false;
+      e.attempts = 0;
+      e.nextAttemptAt = 0;
+      changed = true;
+    }
+    if (changed) this.cancelParkedRetry();
+    return changed;
   }
 
   /** Sends what's due, in order. Single-flight: concurrent calls share one pass. */
@@ -440,13 +469,13 @@ export class Outbox {
         if (!current()) return;
         this.inFlightId = null;
         this.inFlightAbort = null;
-        const skipped = [...this.skippedWhileInFlight.values()];
-        this.skippedWhileInFlight.clear();
+        const refetched = [...this.refetchedWhileInFlight.values()];
+        this.refetchedWhileInFlight.clear();
 
         if (!this.state.entries.includes(entry)) continue;
 
         if (!error) {
-          this.complete(entry, data);
+          this.complete(entry, data, refetched);
           continue;
         }
 
@@ -458,8 +487,7 @@ export class Outbox {
           continue;
         }
 
-        // Still pending: put it back over anything refetched while it was out
-        this.reapplyEntry(entry, skipped);
+        // Still pending: a refetch while it was out already laid it back, in order with the writes after it
 
         if (kind === 'offline') {
           this.persist();
@@ -524,6 +552,7 @@ export class Outbox {
       entry.nextAttemptAt = 0;
       this.persist();
       if (__DEV__) console.warn(`[sync] parked "${entry.kind}" after ${entry.attempts} failed tries`, error);
+      this.scheduleParkedRetry();
       this.emit({ type: 'parked', entry, error });
       this.emitChanged();
       return false;
@@ -559,11 +588,20 @@ export class Outbox {
     }
   }
 
-  private complete(entry: QueuedMutation, data: unknown): void {
+  /**
+   * `refetched`: queries the server refreshed while this write was in flight
+   * (see refetchedWhileInFlight).
+   */
+  private complete(entry: QueuedMutation, data: unknown, refetched: { queryKey: QueryKey; base: unknown }[] = []): void {
+    const index = this.state.entries.indexOf(entry);
     this.state.entries = this.state.entries.filter((e) => e !== entry);
     this.state.lastSyncedAt = this.deps.now();
-    // A create with no server id to swap in: what refers to its local id can't be sent
-    if (entry.creates && !this.resolveId(entry, data)) this.dropDependents(entry);
+    if (entry.creates) {
+      const real = this.resolveId(entry, data);
+      // A create with no server id to swap in: what refers to its local id can't be sent
+      if (real === null) this.dropDependents(entry);
+      else if (refetched.length) this.relay(refetched, { entry, index, clientId: real });
+    }
     this.addInvalidations(entry.invalidate);
     this.persist();
     const definition = getDefinition(entry.kind);
@@ -609,11 +647,11 @@ export class Outbox {
   /**
    * The server's id for something created offline: swap it into every later
    * entry and into the cached rows the create added, so an Undo (a DELETE
-   * mapped to the real id) finds the row. False when the answer has no id.
+   * mapped to the real id) finds the row. Null when the answer has no id.
    */
-  private resolveId(entry: QueuedMutation, data: unknown): boolean {
+  private resolveId(entry: QueuedMutation, data: unknown): string | null {
     const id = data && typeof data === 'object' ? (data as { id?: unknown }).id : undefined;
-    if (typeof id !== 'string' && typeof id !== 'number') return false;
+    if (typeof id !== 'string' && typeof id !== 'number') return null;
     const { clientId } = entry;
     const real = String(id);
     for (const e of this.state.entries) {
@@ -630,7 +668,7 @@ export class Outbox {
     this.state.idMap[clientId] = real;
     const keys = Object.keys(this.state.idMap);
     for (const key of keys.slice(0, Math.max(0, keys.length - ID_MAP_LIMIT))) delete this.state.idMap[key];
-    return true;
+    return real;
   }
 
   /** Swaps local ids that already have a server id (e.g. Undo after the create was sent). */
@@ -669,38 +707,57 @@ export class Outbox {
 
   /**
    * A query came back from the server: lay the pending writes over it again,
-   * in order. The write in flight is left out (the server may already have
-   * it, and an updater that appends would show it twice); if it then fails
-   * it is laid back over these queries (reapplyEntry).
+   * in order, the write in flight included (until it answers, the server may
+   * or may not have it). Updaters are idempotent (types.ts), so a refetch
+   * that already holds the server's copy still shows the write once.
    */
   private reapply(queryKey: QueryKey, queryHash: string): void {
     if (!this.state.entries.length) return;
-    let data = this.deps.queryClient.getQueryData(queryKey);
-    let changed = false;
-    for (const entry of this.state.entries) {
-      const definition = getDefinition(entry.kind);
-      for (const update of definition?.optimistic ?? []) {
-        if (hashKey(update.queryKey(entry.vars)) !== queryHash) continue;
-        if (entry.id === this.inFlightId) {
-          this.skippedWhileInFlight.set(queryHash, queryKey);
-          continue;
-        }
-        data = update.update(data, entry.vars, { clientId: entry.clientId });
-        changed = true;
-      }
-    }
-    if (changed) this.deps.queryClient.setQueryData(queryKey, data);
+    const base = this.deps.queryClient.getQueryData(queryKey);
+    const inFlight = this.state.entries.find((e) => e.id === this.inFlightId);
+    if (inFlight?.creates && this.touches(inFlight, queryHash)) this.refetchedWhileInFlight.set(queryHash, { queryKey, base });
+    const data = this.layOver(base, queryHash, this.state.entries);
+    if (data !== base) this.deps.queryClient.setQueryData(queryKey, data);
   }
 
-  /** Lays one still-pending write over the given queries. */
-  private reapplyEntry(entry: QueuedMutation, queryKeys: QueryKey[]): void {
-    if (!queryKeys.length) return;
-    const hashes = new Set(queryKeys.map((k) => hashKey(k)));
-    for (const update of getDefinition(entry.kind)?.optimistic ?? []) {
-      const queryKey = update.queryKey(entry.vars);
-      if (!hashes.has(hashKey(queryKey))) continue;
-      this.deps.queryClient.setQueryData(queryKey, (old: unknown) => update.update(old, entry.vars, { clientId: entry.clientId }));
+  /**
+   * A create that was in flight while these queries were refetched has
+   * landed: rebuild them from the server's data, with the create laid in its
+   * place under the server's id and every write after it laid again in order.
+   */
+  private relay(
+    refetched: { queryKey: QueryKey; base: unknown }[],
+    done: { entry: QueuedMutation; index: number; clientId: string }
+  ): void {
+    const { entries } = this.state;
+    const index = done.index < 0 ? entries.length : done.index;
+    const order = [...entries.slice(0, index), done.entry, ...entries.slice(index)];
+    for (const { queryKey, base } of refetched) {
+      const data = this.layOver(base, hashKey(queryKey), order, done);
+      if (data !== base) this.deps.queryClient.setQueryData(queryKey, data);
     }
+  }
+
+  private touches(entry: QueuedMutation, queryHash: string): boolean {
+    return (getDefinition(entry.kind)?.optimistic ?? []).some((u) => hashKey(u.queryKey(entry.vars)) === queryHash);
+  }
+
+  /** Applies each entry's updater for this query to `data`, in order. */
+  private layOver(
+    data: unknown,
+    queryHash: string,
+    entries: readonly QueuedMutation[],
+    override?: { entry: QueuedMutation; clientId: string }
+  ): unknown {
+    let out = data;
+    for (const entry of entries) {
+      const clientId = entry === override?.entry ? override.clientId : entry.clientId;
+      for (const update of getDefinition(entry.kind)?.optimistic ?? []) {
+        if (hashKey(update.queryKey(entry.vars)) !== queryHash) continue;
+        out = update.update(out, entry.vars, { clientId });
+      }
+    }
+    return out;
   }
 
   private addInvalidations(keys: QueryKey[]): void {
@@ -722,6 +779,23 @@ export class Outbox {
   private cancelTimer(): void {
     if (this.timer !== null) this.deps.clearTimer(this.timer);
     this.timer = null;
+  }
+
+  /** While attached and something is parked, try parked entries again every PARKED_RETRY_MS. */
+  private scheduleParkedRetry(): void {
+    if (this.parkedTimer !== null || !this.ownerId) return;
+    this.parkedTimer = this.deps.setTimer(() => {
+      this.parkedTimer = null;
+      if (!this.ownerId || !this.parkedCount) return;
+      // Offline: the reconnect retries them; check again later meanwhile
+      if (!this.deps.canSend()) this.scheduleParkedRetry();
+      else void this.retry({ parked: true });
+    }, PARKED_RETRY_MS);
+  }
+
+  private cancelParkedRetry(): void {
+    if (this.parkedTimer !== null) this.deps.clearTimer(this.parkedTimer);
+    this.parkedTimer = null;
   }
 
   private settle(entryId: string, error: unknown, data?: unknown): void {
@@ -776,6 +850,7 @@ export class Outbox {
   /** Tests only. */
   dispose(): void {
     this.cancelTimer();
+    this.cancelParkedRetry();
     this.unsubscribeCache?.();
     this.unsubscribeRegistry?.();
     this.listeners.clear();
