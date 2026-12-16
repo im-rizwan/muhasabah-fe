@@ -1,0 +1,155 @@
+import type { QueryKey } from '@tanstack/react-query';
+import {
+  trackingPrayerKeys,
+  trackingPrayersApi,
+  type DailyPrayerBody,
+  type DailyPrayerLog,
+  type DailyPrayerName,
+  type Paginated,
+  type PrayerLocation,
+  type PrayerStatusName,
+} from '@/api/tracking-prayers';
+import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
+import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
+import { dayOf } from './date';
+import { slotOf } from './prayers';
+
+/**
+ * Daily prayer writes (flows/04). Every write updates both places a day's
+ * logs are cached: Today's day summary and the day's list (Worship › Salah),
+ * whichever is loaded; neither is created by an optimistic update.
+ */
+
+type Rows = (rows: DailyPrayerLog[]) => DailyPrayerLog[];
+
+function onBothCaches<V extends { date: string }>(change: (vars: V, clientId: string) => Rows): OptimisticUpdate<V>[] {
+  return [
+    {
+      queryKey: (v) => trackingSummaryKeys.day(v.date),
+      update: (old, v, ctx) => {
+        const day = old as DaySummary | undefined;
+        return day ? { ...day, dailyPrayers: change(v, ctx.clientId)(day.dailyPrayers ?? []) } : old;
+      },
+    },
+    {
+      queryKey: (v) => trackingPrayerKeys.daily(v.date),
+      update: (old, v, ctx) => {
+        const page = old as Paginated<DailyPrayerLog> | undefined;
+        return page ? { ...page, items: change(v, ctx.clientId)(page.items ?? []) } : old;
+      },
+    },
+  ];
+}
+
+const refresh = (v: { date: string }): QueryKey[] => [trackingSummaryKeys.all, trackingPrayerKeys.daily(v.date)];
+
+export interface LogPrayerVars {
+  date: string;
+  prayerName: DailyPrayerName;
+  prayerStatusId: string;
+  /** For the optimistic row only (not sent). */
+  statusName: PrayerStatusName;
+  prayerLocationId?: string;
+  /** For the optimistic row only. */
+  location?: Pick<PrayerLocation, 'id' | 'name'>;
+  khushuRating?: number;
+  notes?: string;
+}
+
+function logBody(v: LogPrayerVars): DailyPrayerBody {
+  const body: DailyPrayerBody = { prayerName: v.prayerName, prayerStatusId: v.prayerStatusId, date: v.date };
+  if (v.prayerLocationId) body.prayerLocationId = v.prayerLocationId;
+  if (v.khushuRating) body.khushuRating = v.khushuRating;
+  if (v.notes) body.notes = v.notes;
+  return body;
+}
+
+/** One tap on a circle (or Done in the details sheet for a prayer not yet logged): POST. */
+export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLog>({
+  key: 'today.prayers.log',
+  request: (v, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: logBody(v), clientId: ctx.clientId }),
+  // One log per prayer per day: replace the slot's row, never append a second
+  optimistic: onBothCaches<LogPrayerVars>((v, clientId) => (rows) => [
+    ...rows.filter((r) => r.id !== clientId && slotOf(r.prayerName) !== slotOf(v.prayerName)),
+    {
+      id: clientId,
+      prayerName: v.prayerName,
+      prayerStatusId: v.prayerStatusId,
+      prayerStatus: { id: v.prayerStatusId, name: v.statusName },
+      prayerLocationId: v.prayerLocationId ?? null,
+      prayerLocation: v.location ?? null,
+      khushuRating: v.khushuRating ?? null,
+      notes: v.notes ?? null,
+      date: `${v.date}T00:00:00.000Z`,
+    },
+  ]),
+  invalidate: refresh,
+  // 409 PRAYER_ALREADY_LOGGED (logged on another device, or a create whose answer was
+  // lost): update that log instead. A failed lookup throws, and the outbox keeps the write.
+  onConflict: async (error, { vars }) => {
+    if (error.code !== 'PRAYER_ALREADY_LOGGED') return null;
+    const { items } = await trackingPrayersApi.daily(vars.date);
+    const existing = items.find((l) => dayOf(l.date) === vars.date && slotOf(l.prayerName) === slotOf(vars.prayerName));
+    if (!existing) return null;
+    const { date: _date, prayerName: _name, ...rest } = logBody(vars);
+    return { method: 'PUT', path: `/tracking/prayers/daily/${existing.id}`, body: rest };
+  },
+});
+
+export interface UpdatePrayerVars {
+  date: string;
+  id: string;
+  body: Omit<DailyPrayerBody, 'date' | 'prayerName'>;
+  /** For the optimistic row only. */
+  statusName?: PrayerStatusName;
+  location?: Pick<PrayerLocation, 'id' | 'name'> | null;
+}
+
+/** A tap on a logged prayer's circle, or Done in the details sheet: PUT. */
+export const updateDailyPrayer = defineOfflineMutation<UpdatePrayerVars, DailyPrayerLog>({
+  key: 'today.prayers.update',
+  request: (v) => ({ method: 'PUT', path: `/tracking/prayers/daily/${v.id}`, body: v.body }),
+  optimistic: onBothCaches<UpdatePrayerVars>((v) => (rows) =>
+    rows.map((r) => {
+      if (r.id !== v.id) return r;
+      const next: DailyPrayerLog = { ...r };
+      if (v.body.prayerStatusId) {
+        next.prayerStatusId = v.body.prayerStatusId;
+        next.prayerStatus = v.statusName ? { id: v.body.prayerStatusId, name: v.statusName } : null;
+      }
+      if ('prayerLocationId' in v.body) {
+        next.prayerLocationId = v.body.prayerLocationId ?? null;
+        next.prayerLocation = v.location ?? null;
+      }
+      if ('khushuRating' in v.body) next.khushuRating = v.body.khushuRating ?? null;
+      if ('notes' in v.body) next.notes = v.body.notes ?? null;
+      return next;
+    })
+  ),
+  invalidate: refresh,
+});
+
+/** Undo of a first log, or "Clear this log": DELETE, back to Log when ready. */
+export const clearDailyPrayer = defineOfflineMutation<{ date: string; id: string }>({
+  key: 'today.prayers.clear',
+  request: (v) => ({ method: 'DELETE', path: `/tracking/prayers/daily/${v.id}` }),
+  optimistic: onBothCaches<{ date: string; id: string }>((v) => (rows) => rows.filter((r) => r.id !== v.id)),
+  invalidate: refresh,
+});
+
+/** TD-Add-place: POST /customization/prayer-locations. The new place is chosen straight away. */
+export const addPrayerLocation = defineOfflineMutation<{ name: string }, PrayerLocation>({
+  key: 'today.prayerLocations.add',
+  request: (v, ctx) => ({ method: 'POST', path: '/customization/prayer-locations', body: { name: v.name }, clientId: ctx.clientId }),
+  optimistic: [
+    {
+      queryKey: () => trackingPrayerKeys.locations,
+      update: (old, v, ctx) => {
+        const list = old as PrayerLocation[] | undefined;
+        if (!list) return old;
+        return [...list.filter((l) => l.id !== ctx.clientId), { id: ctx.clientId, name: v.name, isDefault: false }];
+      },
+    },
+  ],
+  invalidate: () => [trackingPrayerKeys.locations],
+});
