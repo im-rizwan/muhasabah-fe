@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { fontFace, makeStyles, size as sizes, typeStyles, useTheme, type Theme } from '@/theme';
@@ -113,30 +112,19 @@ function markStyle(theme: Theme, status: PrayerStatus) {
  * and to cycle through honest states; tap the row for details. Never red,
  * never crosses: a missed prayer points to a way back.
  *
- * Statuses come from `prayers`; a tap shows the next one at once and reports
- * it through onChange. New `prayers` from the parent always win.
+ * Controlled: each row shows `prayers[i].status` and nothing else. A tap on a
+ * circle calls onChange with the next status; the screen updates its data at
+ * once (optimistic) and puts the old status back if saving fails. Without
+ * onChange the circles show the status but can't be pressed.
  */
 export function PrayerLog({ prayers, onChange, onRowPress, label }: PrayerLogProps) {
   const styles = useStyles();
-  const fromProps = prayers.map((p) => p.status);
-  const key = fromProps.join('|');
-  const [local, setLocal] = useState({ key, statuses: fromProps });
-  let statuses = local.statuses;
-  if (local.key !== key) {
-    // The parent sent new statuses (a saved log, an undo, another day): they replace ours.
-    statuses = fromProps;
-    setLocal({ key, statuses: fromProps });
-  }
 
   const cycle = (i: number) => {
-    const cur = statuses[i];
-    if (!cur || cur === 'upcoming') return;
-    const next = nextPrayerStatus(cur);
-    const copy = statuses.slice();
-    copy[i] = next;
-    setLocal({ key, statuses: copy });
+    const cur = prayers[i]?.status;
+    if (!cur || cur === 'upcoming' || !onChange) return;
     if (Platform.OS === 'ios') haptics.light();
-    onChange?.(i, next);
+    onChange(i, nextPrayerStatus(cur));
   };
 
   return (
@@ -145,9 +133,8 @@ export function PrayerLog({ prayers, onChange, onRowPress, label }: PrayerLogPro
         <PrayerRow
           key={`${p.name}-${i}`}
           prayer={p}
-          status={statuses[i] ?? p.status}
           divider={i > 0}
-          onMark={() => cycle(i)}
+          onMark={onChange ? () => cycle(i) : undefined}
           onRowPress={onRowPress ? () => onRowPress(i) : undefined}
         />
       ))}
@@ -157,15 +144,16 @@ export function PrayerLog({ prayers, onChange, onRowPress, label }: PrayerLogPro
 
 interface PrayerRowProps {
   prayer: PrayerLogItem;
-  status: PrayerStatus;
   divider: boolean;
-  onMark: () => void;
+  /** Missing when the log is read-only (no onChange). */
+  onMark?: () => void;
   onRowPress?: () => void;
 }
 
-function PrayerRow({ prayer, status, divider, onMark, onRowPress }: PrayerRowProps) {
+function PrayerRow({ prayer, divider, onMark, onRowPress }: PrayerRowProps) {
   const theme = useTheme();
   const styles = useStyles();
+  const status = prayer.status;
   const upcoming = status === 'upcoming';
   const logged = status === 'prayed' || status === 'later' || status === 'madeUp';
   const mark = markStyle(theme, status);
@@ -184,10 +172,19 @@ function PrayerRow({ prayer, status, divider, onMark, onRowPress }: PrayerRowPro
         withTiming(1, { duration: d * (1 - POP_PEAK_AT), easing: theme.easing.standard })
       );
     }
-    onMark();
+    onMark?.();
   };
 
   const spoken = PRAYER_STATUS_SPOKEN[status];
+  const circle = (
+    <View style={[styles.mark, { backgroundColor: mark.backgroundColor, borderColor: mark.borderColor }, status === 'prayed' && styles.markFilled]}>
+      {icon ? (
+        <Animated.View style={pop}>
+          <Icon name={icon} size={sizes.iconSm} rawColor={mark.icon} />
+        </Animated.View>
+      ) : null}
+    </View>
+  );
   const text = (
     <>
       <View style={styles.text}>
@@ -211,23 +208,26 @@ function PrayerRow({ prayer, status, divider, onMark, onRowPress }: PrayerRowPro
 
   return (
     <View style={[styles.row, divider && styles.divider]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${prayer.name}: ${spoken}${upcoming ? '' : '. Change'}`}
-        accessibilityState={{ disabled: upcoming }}
-        disabled={upcoming}
-        onPress={pressMark}
-        android_ripple={upcoming ? undefined : { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE), borderless: true, radius: sizes.targetMin / 2 }}
-        style={styles.markTarget}
-      >
-        <View style={[styles.mark, { backgroundColor: mark.backgroundColor, borderColor: mark.borderColor }, status === 'prayed' && styles.markFilled]}>
-          {icon ? (
-            <Animated.View style={pop}>
-              <Icon name={icon} size={sizes.iconSm} rawColor={mark.icon} />
-            </Animated.View>
-          ) : null}
+      {onMark ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${prayer.name}: ${spoken}${upcoming ? '' : '. Change'}`}
+          accessibilityState={{ disabled: upcoming }}
+          disabled={upcoming}
+          onPress={pressMark}
+          android_ripple={
+            upcoming ? undefined : { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE), borderless: true, radius: sizes.targetMin / 2 }
+          }
+          style={styles.markTarget}
+        >
+          {circle}
+        </Pressable>
+      ) : (
+        // Read-only: the state is still spoken, with no action to offer.
+        <View accessible accessibilityLabel={`${prayer.name}: ${spoken}`} style={styles.markTarget}>
+          {circle}
         </View>
-      </Pressable>
+      )}
       {onRowPress ? (
         <Pressable
           accessibilityRole="button"

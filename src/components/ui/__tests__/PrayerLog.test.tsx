@@ -1,6 +1,8 @@
+import { useState } from 'react';
+import { Pressable, Text } from 'react-native';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { colors, ThemeProvider } from '@/theme';
-import { nextPrayerStatus, PrayerLog, type PrayerLogItem } from '../PrayerLog';
+import { nextPrayerStatus, PrayerLog, type PrayerLogItem, type PrayerStatus } from '../PrayerLog';
 
 jest.mock('@expo-google-fonts/amiri', () => ({ Amiri_400Regular: 1 }));
 jest.mock('@expo-google-fonts/figtree', () => ({ Figtree_400Regular: 1, Figtree_500Medium: 1, Figtree_600SemiBold: 1 }));
@@ -14,6 +16,30 @@ const day: PrayerLogItem[] = [
   { name: 'Maghrib', time: '18:01', status: 'open' },
   { name: 'Isha', time: '19:30', status: 'upcoming' },
 ];
+
+const noop = () => undefined;
+
+/** A screen as flows/04 has it: an optimistic update on tap, rolled back when the save fails. */
+function Screen({ save }: { save: (i: number, status: PrayerStatus) => void }) {
+  const [prayers, setPrayers] = useState(day);
+  const [before, setBefore] = useState<PrayerLogItem[] | null>(null);
+  return (
+    <>
+      <PrayerLog
+        prayers={prayers}
+        onChange={(i, status) => {
+          setBefore(prayers);
+          setPrayers(prayers.map((p, j) => (j === i ? { ...p, status } : p)));
+          save(i, status);
+        }}
+      />
+      {/* Stands in for the mutation's onError. */}
+      <Pressable accessibilityRole="button" onPress={() => before && setPrayers(before)}>
+        <Text>Save failed</Text>
+      </Pressable>
+    </>
+  );
+}
 
 describe('nextPrayerStatus', () => {
   it('cycles Log when ready → Prayed → Prayed later → Not prayed, then the logged three', () => {
@@ -42,7 +68,7 @@ describe('PrayerLog', () => {
   });
 
   it('announces prayer, state and action on each circle', async () => {
-    await render(<PrayerLog prayers={day} />);
+    await render(<PrayerLog prayers={day} onChange={noop} />);
     expect(screen.getByRole('button', { name: 'Fajr: Prayed. Change' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Asr: Not prayed, make up when you can. Change' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Isha: Upcoming' })).toBeDisabled();
@@ -55,18 +81,49 @@ describe('PrayerLog', () => {
     expect(ar).toHaveStyle({ fontFamily: 'Amiri_400Regular', writingDirection: 'rtl' });
   });
 
-  it('cycles a circle on tap and reports each status', async () => {
+  it('reports the next status on tap and shows only what the parent passes', async () => {
     const onChange = jest.fn();
     await render(<PrayerLog prayers={day} onChange={onChange} />);
     await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' }));
     expect(onChange).toHaveBeenLastCalledWith(3, 'prayed');
-    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Prayed. Change' }));
-    expect(onChange).toHaveBeenLastCalledWith(3, 'later');
-    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Prayed later. Change' }));
-    expect(onChange).toHaveBeenLastCalledWith(3, 'missed');
-    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Not prayed, make up when you can. Change' }));
-    expect(onChange).toHaveBeenLastCalledWith(3, 'prayed');
+    // The parent hasn't taken the tap, so the circle still shows its status.
+    expect(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' })).toBeOnTheScreen();
+    await userEvent.press(screen.getByRole('button', { name: 'Dhuhr: Prayed later. Change' }));
+    expect(onChange).toHaveBeenLastCalledWith(1, 'missed');
+    await userEvent.press(screen.getByRole('button', { name: 'Asr: Not prayed, make up when you can. Change' }));
+    expect(onChange).toHaveBeenLastCalledWith(2, 'prayed');
+    await userEvent.press(screen.getByRole('button', { name: 'Fajr: Prayed. Change' }));
+    expect(onChange).toHaveBeenLastCalledWith(0, 'later');
     expect(onChange).toHaveBeenCalledTimes(4);
+  });
+
+  it('cycles as the parent applies each tap', async () => {
+    const save = jest.fn();
+    await render(<Screen save={save} />);
+    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' }));
+    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Prayed. Change' }));
+    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Prayed later. Change' }));
+    expect(screen.getByRole('button', { name: 'Maghrib: Not prayed, make up when you can. Change' })).toBeOnTheScreen();
+    expect(save.mock.calls).toEqual([
+      [3, 'prayed'],
+      [3, 'later'],
+      [3, 'missed'],
+    ]);
+  });
+
+  it('shows the old status again when the parent rolls back a failed save', async () => {
+    await render(<Screen save={noop} />);
+    await userEvent.press(screen.getByRole('button', { name: 'Asr: Not prayed, make up when you can. Change' }));
+    expect(screen.getByRole('button', { name: 'Asr: Prayed. Change' })).toBeOnTheScreen();
+    await userEvent.press(screen.getByRole('button', { name: 'Save failed' }));
+    expect(screen.getByRole('button', { name: 'Asr: Not prayed, make up when you can. Change' })).toBeOnTheScreen();
+  });
+
+  it('is read-only without onChange: no button on the circle and no "Change"', async () => {
+    await render(<PrayerLog prayers={day} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByLabelText('Fajr: Prayed')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Fajr: Prayed. Change')).toBeNull();
   });
 
   it('never logs an upcoming prayer', async () => {
@@ -91,7 +148,7 @@ describe('PrayerLog', () => {
   });
 
   it('has no row button without onRowPress', async () => {
-    await render(<PrayerLog prayers={day} />);
+    await render(<PrayerLog prayers={day} onChange={noop} />);
     expect(screen.queryByRole('button', { name: 'Dhuhr, 12:33, Prayed later' })).toBeNull();
     expect(screen.getAllByRole('button')).toHaveLength(5);
   });
@@ -99,22 +156,28 @@ describe('PrayerLog', () => {
   it('shows Made up with the Prayed later look', async () => {
     await render(
       <ThemeProvider override="dark">
-        <PrayerLog prayers={[{ name: 'Asr', time: '15:42', status: 'madeUp' }]} />
+        <PrayerLog prayers={[{ name: 'Asr', time: '15:42', status: 'madeUp' }]} onChange={noop} />
       </ThemeProvider>
     );
     expect(screen.getByText('Made up')).toHaveStyle({ color: colors.dark.accentInk });
     expect(screen.getByRole('button', { name: 'Asr: Made up. Change' })).toBeOnTheScreen();
   });
 
-  it('follows new statuses from the parent', async () => {
-    const { rerender } = await render(<PrayerLog prayers={day} />);
+  it('shows the parent’s statuses, even when they equal the ones before a tap', async () => {
+    const onChange = jest.fn();
+    const { rerender } = await render(<PrayerLog prayers={day} onChange={onChange} />);
     await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' }));
+    expect(onChange).toHaveBeenLastCalledWith(3, 'prayed');
+    // The save failed and the cache is unchanged: the same statuses come back.
+    await rerender(<PrayerLog prayers={day.map((p) => ({ ...p }))} onChange={onChange} />);
+    expect(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Maghrib: Prayed. Change' })).toBeNull();
+    // The parent applies the tap, then reverts it.
+    const tapped = day.map((p, i) => (i === 3 ? { ...p, status: 'prayed' as const } : p));
+    await rerender(<PrayerLog prayers={tapped} onChange={onChange} />);
     expect(screen.getByRole('button', { name: 'Maghrib: Prayed. Change' })).toBeOnTheScreen();
-    // The parent undoes the log
-    await rerender(<PrayerLog prayers={day.map((p) => ({ ...p }))} />);
-    expect(screen.getByRole('button', { name: 'Maghrib: Prayed. Change' })).toBeOnTheScreen();
-    await rerender(<PrayerLog prayers={day.map((p, i) => (i === 3 ? { ...p, status: 'later' } : p))} />);
-    expect(screen.getByRole('button', { name: 'Maghrib: Prayed later. Change' })).toBeOnTheScreen();
+    await rerender(<PrayerLog prayers={day} onChange={onChange} />);
+    expect(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' })).toBeOnTheScreen();
   });
 
   it('renders an empty list', async () => {
