@@ -1,0 +1,81 @@
+import { AccessibilityInfo } from 'react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { ThemeProvider } from '@/theme';
+import { Stepper, formatStepperValue } from '../Stepper';
+
+// expo-font reaches for expo-asset, which jest can't resolve here; fonts don't matter to these tests.
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+
+describe('Stepper', () => {
+  let announce: jest.SpyInstance;
+  beforeEach(() => {
+    announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
+  });
+  afterEach(() => announce.mockRestore());
+
+  it('renders the value between named fewer and more buttons, starting at min', async () => {
+    await render(
+      <ThemeProvider override="light">
+        <Stepper label="Verses" />
+      </ThemeProvider>
+    );
+    expect(screen.getByText('0')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Verses, one fewer' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Verses, one more' })).toBeEnabled();
+    expect(screen.getByLabelText('Verses: 0')).toBeTruthy();
+  });
+
+  it('steps up and down within min and max, and reads the new value out', async () => {
+    const onChange = jest.fn();
+    await render(
+      <ThemeProvider override="dark">
+        <Stepper label="Study" defaultValue={15} step={15} min={0} max={30} unit="minutes" suffix="min" onChange={onChange} />
+      </ThemeProvider>
+    );
+    expect(screen.getByText('15 min')).toBeTruthy();
+    const more = screen.getByRole('button', { name: 'Study, 15 minutes more' });
+    const less = screen.getByRole('button', { name: 'Study, 15 minutes less' });
+
+    await fireEvent.press(more);
+    expect(onChange).toHaveBeenLastCalledWith(30);
+    expect(screen.getByText('30 min')).toBeTruthy();
+    expect(announce).toHaveBeenLastCalledWith('30 minutes');
+    expect(more).toBeDisabled();
+
+    await fireEvent.press(less);
+    await fireEvent.press(less);
+    expect(onChange).toHaveBeenLastCalledWith(0);
+    expect(less).toBeDisabled();
+  });
+
+  it('shows a signed offset with custom words', async () => {
+    const onChange = jest.fn();
+    await render(
+      <ThemeProvider override="light">
+        <Stepper label="Fajr adjustment" value={0} min={-15} max={15} unit="minute" suffix="min" lessWord="earlier" moreWord="later" signed onChange={onChange} />
+      </ThemeProvider>
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Fajr adjustment, one minute earlier' }));
+    expect(onChange).toHaveBeenCalledWith(-1);
+    // Controlled: the value stays until the parent changes it.
+    expect(screen.getByText('0 min')).toBeTruthy();
+    expect(formatStepperValue(5, true, 'min')).toBe('+5 min');
+    expect(formatStepperValue(-5, true, 'min')).toBe('−5 min');
+  });
+
+  it('turns both buttons off when disabled', async () => {
+    const onChange = jest.fn();
+    await render(
+      <ThemeProvider override="light">
+        <Stepper label="Rakahs" defaultValue={2} disabled onChange={onChange} />
+      </ThemeProvider>
+    );
+    const less = screen.getByRole('button', { name: 'Rakahs, one fewer' });
+    const more = screen.getByRole('button', { name: 'Rakahs, one more' });
+    expect(less).toBeDisabled();
+    expect(more).toBeDisabled();
+    await fireEvent.press(more);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByText('2')).toBeTruthy();
+  });
+});
