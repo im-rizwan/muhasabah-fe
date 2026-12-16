@@ -1,0 +1,402 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import { prayerTimesApi, prayerTimesKeys } from '@/api/prayer-times';
+import type { CalculationMode, PrayerName } from '@/api/types';
+import { BackLink } from '@/components/layout/BackLink';
+import { useScreenInsets } from '@/components/layout/screen-insets';
+import { Enter } from '@/components/motion/Enter';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { Loader } from '@/components/ui/Loader';
+import { Notice } from '@/components/ui/Notice';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Text } from '@/components/ui/Text';
+import { goBackOr, PROFILE_HREF } from '@/features/navigation';
+import { methodOptions } from '@/features/onboarding/prayer-methods';
+import { localDay } from '@/features/today/date';
+import { useAfterDelay } from '@/features/today/useAfterDelay';
+import { useOfflineMutation } from '@/sync';
+import { useAuthStore } from '@/store/auth';
+import { useOnboardingStore } from '@/store/onboarding';
+import { makeStyles } from '@/theme';
+import { timesCache } from './device-cache';
+import { ManualTimeField } from './ManualTimeField';
+import { adjustmentsOf, manualTimesOf, savePrayerConfig } from './mutations';
+import { usePrayerTimesConfig, useTodayTimes } from './queries';
+import {
+  adjustedCount,
+  cardColumns,
+  footnote,
+  methodForSwitch,
+  missingManual,
+  pageKind,
+  serviceDownBody,
+} from './state';
+import { clockOf, FIVE } from './time';
+import { useSuggestedMethod } from './useSuggestedMethod';
+
+const MODES = [
+  { value: 'AUTOMATIC' as const, label: 'Calculate for me' },
+  { value: 'MANUAL' as const, label: 'I’ll enter them' },
+];
+
+/** Where "Location" and "Add your city" go: Profile › Where you are (Settings module 13) isn't built yet, so the profile. */
+const WHERE_YOU_ARE = PROFILE_HREF;
+
+type Manual = Record<PrayerName, string | null>;
+const EMPTY_MANUAL: Manual = { fajr: null, zuhr: null, asr: null, maghrib: null, isha: null };
+
+/**
+ * Settings › Prayer times: PT-Settings, PT-Manual, PT-Manual-time,
+ * PT-Manual-incomplete, PT-Loading, PT-Refreshing, PT-Service-down,
+ * PT-Not-set, PT-No-location and PT-Adjust-saved (the toast).
+ */
+export function PrayerTimesScreen() {
+  const styles = useStyles();
+  const insets = useScreenInsets();
+  const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const config = usePrayerTimesConfig();
+  const times = useTodayTimes();
+  const save = useOfflineMutation(savePrayerConfig);
+  const suggested = useSuggestedMethod();
+
+  const [localMode, setLocalMode] = useState<CalculationMode | null>(null);
+  const [manual, setManual] = useState<Manual>(EMPTY_MANUAL);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+
+  // The hand-entered times start from the saved ones
+  const savedManual = useMemo(() => manualTimesOf(config.data), [config.data]);
+  useEffect(() => {
+    if (config.data?.calculationMode === 'MANUAL' && localMode === null) setManual(savedManual);
+  }, [config.data?.calculationMode, savedManual, localMode]);
+
+  const hasLocation = user?.latitude != null && user?.longitude != null;
+  const kind = pageKind({
+    localMode,
+    config: config.data,
+    configError: config.error,
+    timesError: times.error,
+    hasTimes: !!times.data,
+    hasLocation,
+  });
+  const showLoading = useAfterDelay(kind === 'loading');
+  const timesLoading = !times.data && times.isPending;
+  const showTimesSkeleton = useAfterDelay(timesLoading);
+
+  const sendManual = (next: Manual) => {
+    if (!missingManual(next).complete) return;
+    save.mutate({ calculationMode: 'MANUAL', manualTimes: next as Record<PrayerName, string> }, { toast: null });
+    setLocalMode(null);
+  };
+
+  const setMode = (mode: CalculationMode) => {
+    if (mode === (localMode ?? config.data?.calculationMode)) return;
+    if (mode === 'AUTOMATIC') {
+      setManual(EMPTY_MANUAL);
+      if (!hasLocation) {
+        // PT-No-location: nothing to calculate from, so nothing is sent
+        setLocalMode('AUTOMATIC');
+        return;
+      }
+      save.mutate({ calculationMode: 'AUTOMATIC', apiMethod: methodForSwitch(config.data?.apiMethod, suggested) }, { toast: null });
+      setLocalMode(null);
+      return;
+    }
+    // By hand: start from today's times, so the switch changes nothing until they edit one
+    const start: Manual = times.data
+      ? (Object.fromEntries(FIVE.map(({ key }) => [key, times.data![key]])) as Manual)
+      : EMPTY_MANUAL;
+    setManual(start);
+    if (missingManual(start).complete && config.data) {
+      sendManual(start);
+    } else {
+      setLocalMode('MANUAL');
+    }
+  };
+
+  const editTime = (key: PrayerName, hhmm: string) => {
+    const next = { ...manual, [key]: hhmm };
+    setManual(next);
+    if (!localMode && config.data?.calculationMode === 'MANUAL') {
+      sendManual(next);
+    } else if (missingManual(next).complete) {
+      sendManual(next);
+    }
+  };
+
+  const refresh = async () => {
+    setRefreshing(true);
+    try {
+      const fresh = await prayerTimesApi.refresh();
+      timesCache.set(fresh);
+      queryClient.setQueryData(prayerTimesKeys.today, fresh);
+      setRefreshFailed(false);
+      void queryClient.invalidateQueries({ queryKey: prayerTimesKeys.config });
+    } catch {
+      setRefreshFailed(true);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const tryAgain = () => {
+    setRefreshFailed(false);
+    void times.refetch();
+    void config.refetch();
+  };
+
+  const setUp = () => {
+    if (user) useOnboardingStore.getState().fromUser(user);
+    router.push('/onboarding/prayer');
+  };
+
+  const back = <BackLink label="Settings" onPress={() => goBackOr(PROFILE_HREF)} inset="settings" />;
+  const title = (
+    <Text variant="title1" accessibilityRole="header">
+      Prayer times
+    </Text>
+  );
+
+  // ── Empty states ──────────────────────────────────────────────────────────
+  if (kind === 'notSet' || kind === 'noLocation') {
+    return (
+      <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+        <View style={styles.nav}>{back}</View>
+        {title}
+        <View style={styles.empty}>
+          {kind === 'notSet' ? (
+            <EmptyState
+              icon="salah"
+              title="Your prayer times aren’t set up yet"
+              action={
+                <Button variant="primary" size="lg" onPress={setUp}>
+                  Set up prayer times
+                </Button>
+              }
+            >
+              Choose whether we calculate them for where you live, or you enter your masjid’s times. It takes a minute.
+            </EmptyState>
+          ) : (
+            <EmptyState
+              icon="location"
+              title="Add your city to calculate times"
+              action={
+                <View style={styles.actions}>
+                  <Button variant="primary" size="lg" icon="location" onPress={() => router.push(WHERE_YOU_ARE)}>
+                    Add your city
+                  </Button>
+                  <Button variant="quiet" size="lg" onPress={() => setMode('MANUAL')}>
+                    Enter times by hand instead
+                  </Button>
+                </View>
+              }
+            >
+              Calculated times depend on where you are. Your city is used for prayer times and nothing else.
+            </EmptyState>
+          )}
+        </View>
+      </ScrollView>
+    );
+  }
+
+  const mode: CalculationMode = kind === 'manual' ? 'MANUAL' : 'AUTOMATIC';
+  const adjustments = adjustmentsOf(config.data);
+  const data = times.data;
+  const stale = !!data?.stale || !!data?.local || refreshFailed;
+  const workedOutAt = clockOf(config.data?.lastFetchedAt) || (data?.local ? clockOf(new Date(data.local.savedAt).toISOString()) : '');
+  const fromEarlierDay = !!data?.date && data.date < localDay();
+  const serviceDown = mode === 'AUTOMATIC' && (stale || (!data && times.isError && !times.isFetching));
+  const method = config.data?.apiMethod ? methodOptions(config.data.apiMethod)[0]!.label : '';
+  const place = [user?.city, user?.country].filter(Boolean).join(', ');
+  const manualState = missingManual(manual);
+
+  return (
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+      refreshControl={
+        mode === 'AUTOMATIC' && kind !== 'loading' ? (
+          // The system gesture, with the brand Loader in place of the spinner
+          <RefreshControl refreshing={false} onRefresh={() => void refresh()} tintColor="transparent" colors={['transparent']} progressBackgroundColor="transparent" />
+        ) : undefined
+      }
+    >
+      <View style={styles.nav}>{back}</View>
+      {refreshing ? (
+        <View style={styles.titleBlock}>
+          <View style={styles.refreshing}>
+            <Loader size={28} label="Updating times" />
+          </View>
+          {title}
+        </View>
+      ) : (
+        title
+      )}
+
+      {kind === 'loading' ? (
+        showLoading ? <TimesCardSkeleton city={user?.city} /> : null
+      ) : (
+        <>
+          {serviceDown ? (
+            <Notice icon="alert" title="Couldn’t update prayer times" actionLabel="Try again" onAction={tryAgain}>
+              {serviceDownBody(workedOutAt, fromEarlierDay)}
+            </Notice>
+          ) : kind === 'error' ? (
+            // PROPOSED: the 00-start-here pattern when the settings themselves can't load
+            <Notice icon="alert" title="Couldn’t load prayer times" actionLabel="Try again" onAction={tryAgain}>
+              Your entries are safe. This is only about showing them here.
+            </Notice>
+          ) : null}
+
+          {mode === 'AUTOMATIC' ? (
+            data ? (
+              <Card tone="raised" overline={user?.city ? `Today in ${user.city}` : 'Today'}>
+                <Enter key={FIVE.map(({ key }) => data[key]).join()} style={styles.cardBody}>
+                  <View style={styles.columns} accessibilityRole="summary">
+                    {cardColumns(data, adjustments).map((c) => (
+                      <View
+                        key={c.key}
+                        style={styles.column}
+                        accessible
+                        accessibilityLabel={`${c.label} ${c.at}${c.adj ? `, adjusted ${c.adj} minutes` : ''}`}
+                      >
+                        <Text variant="caption" color="inkMuted">
+                          {c.label}
+                        </Text>
+                        <Text variant="label" tabular>
+                          {c.at}
+                        </Text>
+                        {c.adj ? (
+                          <Text variant="caption" color="accentInk" tabular>
+                            {c.adj}
+                          </Text>
+                        ) : null}
+                      </View>
+                    ))}
+                  </View>
+                  <Text variant="caption" color="inkMuted" style={styles.footnote}>
+                    {footnote(config.data?.lastFetchedAt, stale)}
+                  </Text>
+                </Enter>
+              </Card>
+            ) : showTimesSkeleton ? (
+              <TimesCardSkeleton city={user?.city} />
+            ) : null
+          ) : null}
+
+          <SegmentedControl block label="How to set prayer times" options={MODES} value={mode} onChange={setMode} />
+
+          {mode === 'AUTOMATIC' ? (
+            <>
+              <ListGroup title="Calculated for you">
+                <ListRow
+                  icon="globe"
+                  title="Calculation method"
+                  subtitle={method || undefined}
+                  chevron
+                  onPress={() => router.push('/prayer-times/method')}
+                />
+                <ListRow icon="location" title="Location" value={place || undefined} chevron onPress={() => router.push(WHERE_YOU_ARE)} />
+              </ListGroup>
+              <ListGroup footer="Nudge any prayer by up to 15 minutes, for example to match your masjid’s jamaat.">
+                <ListRow
+                  icon="clock"
+                  title="Adjust each prayer"
+                  value={adjustedCount(adjustments) || undefined}
+                  chevron
+                  onPress={() => router.push('/prayer-times/adjust')}
+                />
+              </ListGroup>
+            </>
+          ) : (
+            <>
+              <View style={styles.manual}>
+                <View style={styles.manualHead}>
+                  <Text variant="overline" color="inkMuted" accessibilityRole="header">
+                    Your masjid’s times
+                  </Text>
+                  <Text color="inkMuted">These repeat every day until you change them. Tap a time to edit it.</Text>
+                </View>
+                <View style={styles.grid}>
+                  {[FIVE.slice(0, 2), FIVE.slice(2, 4), FIVE.slice(4)].map((row) => (
+                    <View key={row[0]!.key} style={styles.gridRow}>
+                      {row.map(({ key, label }) => (
+                        <View key={key} style={styles.cell}>
+                          <ManualTimeField
+                            label={label}
+                            value={manual[key]}
+                            onChange={(hhmm) => editTime(key, hhmm)}
+                            error={manualState.complete || manual[key] ? undefined : `Add ${label} to finish`}
+                          />
+                        </View>
+                      ))}
+                      {row.length === 1 ? <View style={styles.cell} /> : null}
+                    </View>
+                  ))}
+                </View>
+              </View>
+              {manualState.complete ? (
+                <Notice icon="clock" title="Adjusting isn’t needed here">
+                  Adjustments are for calculated times. To move a time, edit it above.
+                </Notice>
+              ) : (
+                <Notice icon="clock" title={manualState.title}>
+                  Today will show your prayer times once all five are in.
+                </Notice>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+/** PT-Loading: the card's five columns as Skeletons. */
+function TimesCardSkeleton({ city }: { city: string | null | undefined }) {
+  const styles = useStyles();
+  return (
+    <Card tone="raised" overline={city ? `Today in ${city}` : 'Today'}>
+      <View style={styles.cardBody} accessible accessibilityRole="progressbar" accessibilityLabel="Loading today’s prayer times">
+        <View style={styles.columns}>
+          {FIVE.map(({ key }, i) => (
+            <View key={key} style={styles.skeletonColumn}>
+              <Skeleton width={36} height={12} delay={i * 80} />
+              <Skeleton width={44} height={16} delay={i * 80} />
+            </View>
+          ))}
+        </View>
+        <View style={styles.footnote}>
+          <Skeleton width="60%" height={12} />
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  scroll: { flex: 1, backgroundColor: t.colors.canvas },
+  content: { flexGrow: 1, paddingHorizontal: t.space[5], gap: t.space[6] },
+  nav: { marginHorizontal: -t.space[2] },
+  titleBlock: { gap: t.space[4] },
+  refreshing: { alignItems: 'center', marginBottom: -t.space[2] },
+  empty: { gap: t.space[5] },
+  actions: { gap: t.space[2], alignSelf: 'stretch' },
+  cardBody: { gap: t.space[3] },
+  columns: { flexDirection: 'row', gap: t.space[1] },
+  column: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2 },
+  skeletonColumn: { flex: 1, alignItems: 'center', gap: 6 },
+  footnote: { borderTopWidth: 1, borderTopColor: t.colors.line, paddingTop: t.space[3] },
+  manual: { gap: t.space[4] },
+  manualHead: { gap: t.space[1] },
+  grid: { gap: t.space[4] },
+  gridRow: { flexDirection: 'row', gap: t.space[3] },
+  cell: { flex: 1, minWidth: 0 },
+}));
