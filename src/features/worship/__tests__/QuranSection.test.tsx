@@ -7,11 +7,10 @@ import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
 import { today } from '../dates';
 import { hijriMonthName, hijriOf } from '../hijri';
-import { useQuranDraft } from '../quranDraft';
+import { emptyQuranDraft, useQuranDraft } from '../quranDraft';
 import { QuranSection } from '../ui/QuranSection';
 import { QuranLogSheet } from '../ui/QuranSheets';
 import { SurahChooser } from '../ui/SurahChooser';
-import { emptyQuranDraft } from '../quranDraft';
 import { clearCache, page, renderSection, wrap } from '../__testutils__/render';
 
 jest.mock('@/services/kv-storage', () => {
@@ -19,7 +18,7 @@ jest.mock('@/services/kv-storage', () => {
   return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
 });
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
-jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
+jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual('react');
   return { router: { push: jest.fn(), back: jest.fn() }, useFocusEffect: (cb: () => void) => useEffect(cb, [cb]) };

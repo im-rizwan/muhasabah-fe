@@ -13,7 +13,7 @@ jest.mock('@/services/kv-storage', () => {
   return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
 });
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
-jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
+jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 
 const fastTypes = [
   { id: 'mt', name: 'Monday or Thursday', isDefault: true },

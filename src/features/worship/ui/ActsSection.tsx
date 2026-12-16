@@ -11,7 +11,7 @@ import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, showingCaption, type ActLog } from '../acts';
-import { dayWithToday, monthName, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate, type Day } from '../dates';
+import { dayWithToday, monthName, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '../dates';
 import { charityMutations, fastingMutations, type ActKind, type ActVars } from '../mutations';
 import { useActCount, useActTypes, useFastingDay } from '../queries';
 import { pickerTypes } from '../salah';

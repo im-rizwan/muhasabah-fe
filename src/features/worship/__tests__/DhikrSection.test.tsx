@@ -14,7 +14,7 @@ jest.mock('@/services/kv-storage', () => {
   return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
 });
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
-jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
+jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 
 // The Arabic below stands in for the API's arabicText; the tests only check it is shown as given.
 const types: DhikrType[] = [

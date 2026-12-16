@@ -1,9 +1,3 @@
-jest.mock('@/services/kv-storage', () => {
-  const actual = jest.requireActual('@/services/kv-storage');
-  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
-});
-jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
-
 import { ApiError } from '@/api/errors';
 import { worshipApi } from '@/api/worship';
 import {
@@ -22,12 +16,17 @@ import {
 import { today } from '../dates';
 import type { OfflineMutationDefinition, OptimisticUpdate } from '@/sync';
 
+jest.mock('@/services/kv-storage', () => {
+  const actual = jest.requireActual('@/services/kv-storage');
+  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
+});
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+
 type OptimisticRow = { id: string };
 
 const ctx = { clientId: 'local-1' };
 
 /** Runs every optimistic update of a definition against a cache, keyed by JSON of the query key. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function applyAll<V>(def: OfflineMutationDefinition<V, any>, vars: V, cache: Record<string, unknown>): Record<string, unknown> {
   const next = { ...cache };
   for (const u of (def.optimistic ?? []) as OptimisticUpdate<V>[]) {

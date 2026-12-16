@@ -1,7 +1,3 @@
-// expo-font reaches for expo-asset, which jest can't resolve here; fonts don't matter to these tests.
-jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
-jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
-
 import type { DailyPrayerLog, QuranLog, ReferenceRow, Surah } from '@/api/worship';
 import { memoryStorage } from '@/services/kv-storage';
 import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, showingCaption } from '../acts';
@@ -60,6 +56,10 @@ import { dayWord, typedSaveLabel } from '../ui/DhikrCountSheet';
 import { sameDayText } from '../ui/ActSheet';
 import { chooseType, EMPTY_OTHER_PRAYER } from '../ui/OtherPrayerSheet';
 import { editTitle } from '../ui/QuranSheets';
+
+// expo-font reaches for expo-asset, which jest can't resolve here; fonts don't matter to these tests.
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 
 // Monday 14 December 2026, 10:00 local
 const NOW = new Date(2026, 11, 14, 10, 0);
