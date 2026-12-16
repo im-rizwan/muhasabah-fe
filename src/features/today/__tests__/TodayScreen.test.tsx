@@ -1,0 +1,211 @@
+import 'react-native-gesture-handler/jestSetup';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { ApiError } from '@/api/errors';
+import { prayerTimesApi } from '@/api/prayer-times';
+import { trackingPrayersApi } from '@/api/tracking-prayers';
+import { trackingSummaryApi } from '@/api/tracking-summary';
+import { timesCache } from '@/features/prayer-times/device-cache';
+import { outbox } from '@/sync';
+import { markReachable, markUnreachable } from '@/sync/connection';
+import { TodayScreen } from '../TodayScreen';
+import { currentToast, dayLog, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
+
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush, back: jest.fn() }),
+  router: { push: (...a: unknown[]) => mockPush(...a), back: jest.fn(), canGoBack: () => false, replace: jest.fn() },
+  useFocusEffect: (cb: () => void) => {
+    const { useEffect } = jest.requireActual('react');
+    useEffect(cb, [cb]);
+  },
+}));
+jest.mock('@/services/kv-storage', () => {
+  const actual = jest.requireActual('@/services/kv-storage');
+  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
+});
+jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+jest.mock('@expo-google-fonts/amiri', () => ({ Amiri_400Regular: 1 }));
+jest.mock('@expo-google-fonts/figtree', () => ({ Figtree_400Regular: 1, Figtree_500Medium: 1, Figtree_600SemiBold: 1 }));
+jest.mock('@expo-google-fonts/newsreader', () => ({ Newsreader_400Regular: 1, Newsreader_400Regular_Italic: 1, Newsreader_500Medium: 1 }));
+// The Loader's endless trace never settles under Jest: a still stand-in with the same words
+jest.mock('@/components/ui/Loader', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { Loader: ({ label }: { label?: string }) => <Text accessibilityRole="progressbar">{label}</Text> };
+});
+jest.mock('@/utils/haptics', () => ({ haptics: { light: jest.fn(), selection: jest.fn(), success: jest.fn() } }));
+
+/** Monday 14 December, 14:00 in the afternoon (TD-Today). Only Date is faked. */
+function at(date: Date) {
+  jest.useFakeTimers({ now: date, advanceTimers: true, doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'hrtime'] });
+}
+
+function mockApi({ summary = summaryOf('2026-12-14'), times = TIMES as unknown } = {}) {
+  jest.spyOn(trackingSummaryApi, 'day').mockResolvedValue(summary);
+  // Something logged yesterday: not a return
+  jest.spyOn(trackingSummaryApi, 'days').mockResolvedValue({ startDate: '2026-12-12', endDate: '2026-12-13', days: [{ date: '2026-12-13', total: 3, counts: { dailyPrayers: 3 } }] });
+  jest.spyOn(trackingPrayersApi, 'statuses').mockResolvedValue(STATUSES);
+  jest.spyOn(trackingPrayersApi, 'locations').mockResolvedValue(PLACES);
+  jest.spyOn(prayerTimesApi, 'config').mockResolvedValue(CONFIG);
+  const today = jest.spyOn(prayerTimesApi, 'today');
+  if (times instanceof Error) today.mockRejectedValue(times);
+  else today.mockResolvedValue(times as typeof TIMES);
+}
+
+beforeEach(() => {
+  at(new Date(2026, 11, 14, 14, 0));
+  signIn();
+  markReachable();
+});
+afterEach(() => {
+  resetScreenState();
+  timesCache.clear();
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+  mockPush.mockReset();
+});
+
+describe('TD-Today', () => {
+  it('greets, shows the day, the arc and the five prayers with their statuses', async () => {
+    mockApi({
+      summary: summaryOf('2026-12-14', {
+        dailyPrayers: [dayLog('FAJR', 's-on')],
+        quran: [{ id: 'q', surahName: 'Al-Kahf', surahNumber: 18, versesCount: 10 }],
+        intentions: [{ id: 'h', intentionId: 'i', intention: { id: 'i', name: 'Be gentle at home' } }],
+      }),
+    });
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Good afternoon, Aisha')).toBeTruthy();
+    expect(screen.getByText(/^Monday 14 December · \d+ Rajab$/)).toBeTruthy();
+    expect(await screen.findByText('Asr at 15:42')).toBeTruthy();
+    expect(screen.getByText('Salah today')).toBeTruthy();
+    expect(screen.getByText('Tap a circle to log')).toBeTruthy();
+    expect(screen.getByText('Prayed')).toBeTruthy();
+    expect(screen.getByText('Log when ready')).toBeTruthy();
+    expect(screen.getAllByText('Upcoming')).toHaveLength(3);
+    expect(screen.getByText('Al-Kahf · 10 verses read')).toBeTruthy();
+    expect(screen.getByText('Holding this week')).toBeTruthy();
+    expect(screen.getByText('Be gentle at home')).toBeTruthy();
+  });
+
+  it('TD-Logged: one tap logs Dhuhr as prayed with Undo; Undo clears it', async () => {
+    mockApi();
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 15:42');
+    await waitFor(() => expect(trackingPrayersApi.statuses).toHaveBeenCalled());
+    const circle = await screen.findByRole('button', { name: /^Dhuhr: / });
+    await act(async () => fireEvent.press(circle));
+    expect(currentToast()).toMatchObject({ message: 'Dhuhr logged as prayed', action: 'Undo' });
+    expect(outbox.entries.at(-1)).toMatchObject({
+      method: 'POST',
+      path: '/tracking/prayers/daily',
+      body: { prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14' },
+    });
+    expect(await screen.findAllByText('Prayed')).toHaveLength(1);
+    await act(async () => currentToast()!.onAction!());
+    // The create was never sent, so the two cancel out
+    expect(outbox.pendingCount).toBe(0);
+    await waitFor(() => expect(screen.queryByText('Prayed')).toBeNull());
+    expect(screen.getAllByText('Log when ready')).toHaveLength(2);
+  });
+
+  it('TD-Offline: the toast says it is saved on this device', async () => {
+    mockApi();
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 15:42');
+    await waitFor(() => expect(trackingPrayersApi.statuses).toHaveBeenCalled());
+    markUnreachable();
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: /^Dhuhr: / })));
+    expect(currentToast()?.message).toBe('Dhuhr logged · saved on this device, will sync');
+  });
+
+  it('TD-Prayer-detail: the row opens the details sheet; Not prayed hides place and presence', async () => {
+    mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 15:42');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+    expect(await screen.findByText('Today at 5:38 · everything here is optional')).toBeTruthy();
+    expect(screen.getByText('Where')).toBeTruthy();
+    expect(await screen.findByText('Masjid')).toBeTruthy();
+    expect(screen.getByText('Clear this log')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByText('Not prayed')));
+    expect(screen.queryByText('Where')).toBeNull();
+    expect(screen.getByText('When you make it up, change this to Made up. There’s no time limit.')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByText('Done')));
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/prayers/daily/log-FAJR', body: { prayerStatusId: 's-missed' } });
+  });
+
+  it('TD-First-day: Also today explains itself and intentions offer one chip', async () => {
+    signIn({ createdAt: '2026-12-14T08:00:00.000Z' });
+    mockApi();
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.')).toBeTruthy();
+    expect(screen.getByText('Your intentions')).toBeTruthy();
+    expect(screen.getByText('Set an intention')).toBeTruthy();
+  });
+
+  it('TD-Return: after two quiet days, Welcome back offers the open prayer and no count of days', async () => {
+    mockApi();
+    jest.spyOn(trackingSummaryApi, 'days').mockResolvedValue({
+      startDate: '2026-12-12',
+      endDate: '2026-12-13',
+      days: [],
+    });
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Welcome back')).toBeTruthy();
+    expect(screen.getByText('There is nothing to catch up on. Begin wherever you are.')).toBeTruthy();
+    expect(screen.getByText('Log Dhuhr')).toBeTruthy();
+    expect(screen.queryByText('Also today')).toBeNull();
+  });
+
+  it('TD-Friday: the Jumu’ah banner and Jumu’ah in place of Dhuhr', async () => {
+    at(new Date(2026, 11, 18, 11, 0));
+    mockApi({ summary: summaryOf('2026-12-18'), times: { ...TIMES, date: '2026-12-18', jumuah: '12:33' } });
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('It’s Jumu’ah')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Jumu’ah: / })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Dhuhr/ })).toBeNull();
+  });
+
+  it('prayer times not set up: a Notice that leads to Prayer times', async () => {
+    mockApi({ times: new ApiError(404, 'NOT_FOUND', 'Not configured') });
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Your prayer times aren’t set up yet')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByText('Set up prayer times')));
+    expect(mockPush).toHaveBeenCalledWith('/prayer-times');
+    // The prayers can still be logged, without times
+    expect(screen.getAllByText('Log when ready')).toHaveLength(5);
+  });
+
+  it('a day that can’t load keeps a calm Notice with Try again', async () => {
+    mockApi();
+    jest.spyOn(trackingSummaryApi, 'day').mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'x'));
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Couldn’t load today', {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.getByText('Your entries are safe. This is only about showing them here.')).toBeTruthy();
+  });
+
+  it('TD-Loading: Preparing today, only after 400 ms; then the day enters', async () => {
+    mockApi();
+    let release = () => undefined as void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    jest.spyOn(trackingSummaryApi, 'day').mockImplementation(() => gate.then(() => summaryOf('2026-12-14')));
+    jest.spyOn(prayerTimesApi, 'today').mockImplementation(() => gate.then(() => TIMES));
+    await renderScreen(<TodayScreen />);
+    expect(screen.queryByText('Preparing today')).toBeNull();
+    expect(await screen.findByText('Preparing today')).toBeTruthy();
+    await act(async () => release());
+    expect(await screen.findByText('Asr at 15:42')).toBeTruthy();
+    expect(screen.queryByText('Preparing today')).toBeNull();
+  });
+
+  it('TD-More: Log something else, and a row goes to its section', async () => {
+    mockApi();
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 15:42');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'More' })));
+    expect(await screen.findByText('Log something else')).toBeTruthy();
+    expect(screen.getByText('Witr, Duha, Tahajjud and more')).toBeTruthy();
+    expect(screen.getByText('Hold an intention')).toBeTruthy();
+  });
+});
