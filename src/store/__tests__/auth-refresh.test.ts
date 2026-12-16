@@ -56,7 +56,10 @@ beforeEach(async () => {
   await tokenStore.set({ accessToken: 'access-1', refreshToken: 'refresh-1' });
   useAuthStore.setState({ status: 'signedIn', user, reauth: null });
 });
-afterEach(() => outbox.clear());
+afterEach(() => {
+  outbox.clear();
+  jest.useRealTimers();
+});
 
 // R5
 it('sign-out waits for a refresh still out, then logs out with the rotated refresh token', async () => {
@@ -79,6 +82,30 @@ it('a refresh that answers after sign-out cleared the session writes nothing bac
   const refresh = refreshTokens();
   await tick();
   await useAuthStore.getState().signOut({ local: true }); // e.g. leaving "sign in again": no server call to wait for
+  expect(tokenStore.get()).toBeNull();
+
+  releaseRefresh();
+  await expect(refresh).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+  expect(tokenStore.get()).toBeNull();
+  expect(await secureStorage.get('muhasabah.refreshToken')).toBeNull();
+  expect(await tokenStore.load()).toBeNull();
+});
+
+// Second re-review N3
+it('sign-out waits only a few seconds for a refresh that hangs, and its late answer writes nothing back', async () => {
+  jest.useFakeTimers();
+  const refresh = refreshTokens(); // the server is waking: no answer for up to 30 s
+  refresh.catch(() => undefined);
+  await jest.advanceTimersByTimeAsync(0);
+  let signedOut = false;
+  void useAuthStore
+    .getState()
+    .signOut()
+    .then(() => (signedOut = true));
+
+  await jest.advanceTimersByTimeAsync(5_000);
+  expect(signedOut).toBe(true);
+  expect(loggedOut).toEqual(['refresh-1']); // best effort with the token it has
   expect(tokenStore.get()).toBeNull();
 
   releaseRefresh();

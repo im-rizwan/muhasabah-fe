@@ -54,6 +54,12 @@ interface AuthState {
  */
 let signingOut = false;
 
+/**
+ * How long sign-out waits for a refresh still out (refreshHttp allows 30 s
+ * against a waking server). After that it logs out with the token it has.
+ */
+const SIGN_OUT_REFRESH_WAIT_MS = 3_000;
+
 /** Releases requests waiting on the "sign in again" sheet with a failure, and closes it. */
 function rejectPendingReauth(pending: Reauth | null): void {
   pending?.reject(new ApiError(401, 'SESSION_EXPIRED', 'Signed out'));
@@ -111,8 +117,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await discardQueueOnSignOut({ tryFirst: !!tokens && !local });
       if (tokens && !local) {
         // That last try may have started a refresh, which rotates the refresh token: wait for it, so
-        // the logout ends the session's newest token (a refresh refused meanwhile leaves none to end)
-        await refreshSettled();
+        // the logout ends the session's newest token (a refresh refused meanwhile leaves none to end).
+        // Only briefly: past that the logout is best effort with the token stored now, and a refresh
+        // that answers after the clear below stores nothing (refreshTokens checks its session).
+        await refreshSettled(SIGN_OUT_REFRESH_WAIT_MS);
         const current = tokenStore.get();
         // Best effort: the device is signed out locally whatever the server says
         if (current) await authApi.logout(current.refreshToken).catch(() => undefined);

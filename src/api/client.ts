@@ -111,9 +111,27 @@ export function refreshTokens(): Promise<AuthTokens> {
   return refreshing;
 }
 
-/** Resolves once no refresh is running, whatever its outcome (sign-out waits for it before logging out). */
-export async function refreshSettled(): Promise<void> {
-  while (refreshing) await refreshing.catch(() => undefined);
+/**
+ * Resolves once no refresh is running, whatever its outcome (sign-out waits
+ * for it before logging out). With `timeoutMs`, gives up after that long and
+ * resolves false; a refresh that answers later still stores nothing once its
+ * session has been cleared (see refreshTokens).
+ */
+export async function refreshSettled(timeoutMs?: number): Promise<boolean> {
+  const settled = (async () => {
+    while (refreshing) await refreshing.catch(() => undefined);
+    return true;
+  })();
+  if (timeoutMs === undefined) return settled;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => resolve(false), timeoutMs);
+  });
+  try {
+    return await Promise.race([settled, timedOut]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ---------------------------------------------------------------------------
