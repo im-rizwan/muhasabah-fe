@@ -135,6 +135,38 @@ describe('TD-Today', () => {
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/prayers/daily/log-FAJR', body: { prayerStatusId: 's-missed' } });
   });
 
+  it('TD-Add-place: a new place joins the list, is chosen, and Done sends it with the log', async () => {
+    mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 15:42');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+    await screen.findByText('Masjid');
+    await act(async () => fireEvent.press(screen.getByText('Add a place')));
+    expect(await screen.findByText('It joins Home, Masjid and Work in your list of places to pray.')).toBeTruthy();
+    expect(screen.getByText('2 to 100 characters')).toBeTruthy();
+    await act(async () => fireEvent.changeText(screen.getByLabelText('Name'), 'University prayer room'));
+    await act(async () => fireEvent.press(screen.getByText('Add place')));
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', path: '/customization/prayer-locations', body: { name: 'University prayer room' } });
+    // Back on the details, with the new place chosen
+    expect(await screen.findByText('Today at 5:38 · everything here is optional')).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('togglebutton', { name: 'University prayer room' }).props.accessibilityState).toMatchObject({ checked: true }));
+    await act(async () => fireEvent.press(screen.getByText('Done')));
+    const placeId = outbox.entries.find((e) => e.path === '/customization/prayer-locations')!.clientId;
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/prayers/daily/log-FAJR', body: { prayerLocationId: placeId } });
+    expect(currentToast()?.message).toBe('Fajr saved');
+  });
+
+  it('Clear this log: DELETE, back to Log when ready, with Undo', async () => {
+    mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 15:42');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+    await act(async () => fireEvent.press(await screen.findByText('Clear this log')));
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'DELETE', path: '/tracking/prayers/daily/log-FAJR' });
+    expect(currentToast()).toMatchObject({ message: 'Fajr cleared', action: 'Undo' });
+    await waitFor(() => expect(screen.getAllByText('Log when ready')).toHaveLength(2));
+  });
+
   it('TD-First-day: Also today explains itself and intentions offer one chip', async () => {
     signIn({ createdAt: '2026-12-14T08:00:00.000Z' });
     mockApi();
@@ -207,5 +239,17 @@ describe('TD-Today', () => {
     expect(await screen.findByText('Log something else')).toBeTruthy();
     expect(screen.getByText('Witr, Duha, Tahajjud and more')).toBeTruthy();
     expect(screen.getByText('Hold an intention')).toBeTruthy();
+  });
+
+  it('the tiles open their Worship section; Fast and Charity also open the log sheet', async () => {
+    mockApi();
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 15:42');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Fast' })));
+    expect(mockPush).toHaveBeenLastCalledWith('/worship?section=fasting&log=1');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Charity' })));
+    expect(mockPush).toHaveBeenLastCalledWith('/worship?section=giving&log=1');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Quran' })));
+    expect(mockPush).toHaveBeenLastCalledWith('/worship?section=quran');
   });
 });

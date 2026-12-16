@@ -3,19 +3,13 @@ import type { IconName } from '@/components/ui/Icon';
 
 /**
  * Where Today's quick-log tiles, "Also today" rows and the More sheet go.
- * The log flows belong to the Worship (05–08) and Growth (09–12) modules; by
- * docs/ARCHITECTURE.md they will live at:
+ * The log flows belong to the Worship (05–08) and Growth (09–12) modules.
  *
- *   Quran       /worship/quran   (log: sheet there)        module 06
- *   Dhikr       /worship/dhikr                             module 07
- *   Fast, Giving /worship/fasting, /worship/giving         module 08
- *   Another prayer /worship/salah ("Log another prayer")   module 05
- *   Study, skill /growth/study, /growth/skills             module 09
- *   Move, Sleep, Food, Fitrah /growth/health               module 10
- *   Task, intention /growth/intentions                     module 11
- *
- * None of those routes exists yet, so each goes to its owning tab for now.
- * When a module adds its route, change its line here (and only here).
+ * Worship (module M3) is one screen with section tabs: `/worship?section=…`
+ * opens a part, and `&log=1` also opens the log sheet of Fasts and Giving.
+ * Growth (09–12) has no routes yet, so its targets go to the Growth tab for
+ * now. When a module adds or changes a route, change its line here (and only
+ * here).
  */
 export type LogTarget =
   | 'quran'
@@ -32,15 +26,16 @@ export type LogTarget =
   | 'task'
   | 'intention';
 
-const WORSHIP: Href = '/worship';
+const worship = (section: 'salah' | 'quran' | 'dhikr' | 'fasting' | 'giving', log = false): Href =>
+  `/worship?section=${section}${log ? '&log=1' : ''}` as Href;
 const GROWTH: Href = '/growth';
 
 export const LOG_ROUTES: Record<LogTarget, Href> = {
-  quran: WORSHIP,
-  dhikr: WORSHIP,
-  fasting: WORSHIP,
-  charity: WORSHIP,
-  otherPrayer: WORSHIP,
+  quran: worship('quran'),
+  dhikr: worship('dhikr'),
+  fasting: worship('fasting', true),
+  charity: worship('giving', true),
+  otherPrayer: worship('salah'),
   study: GROWTH,
   fitness: GROWTH,
   sleep: GROWTH,
