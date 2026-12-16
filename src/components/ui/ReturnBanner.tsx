@@ -5,6 +5,7 @@ import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { hasChildren, hasTextChildren } from './textChildren';
 
 export type ReturnBannerTone = 'return' | 'sacred' | 'neutral';
 
@@ -34,16 +35,17 @@ const ICON_NUDGE = 2;
 // .mh-banner .mh-iconbtn pulls the 48px dismiss target 12px into the padding.
 const DISMISS_PULL = -12;
 
-function tones(theme: Theme, tone: ReturnBannerTone) {
+export function bannerTones(theme: Theme, tone: ReturnBannerTone) {
   const c = theme.colors;
   switch (tone) {
     case 'sacred':
-      return { bg: c.dawnSoft, fg: c.ink, icon: c.dawn, border: 'transparent' };
+      return { bg: c.dawnSoft, fg: c.ink, icon: c.dawn, border: 'transparent', pressed: c.surface };
     case 'neutral':
-      return { bg: c.surface, fg: c.ink, icon: c.ink, border: c.line };
+      // The neutral banner already sits on surface, so a press goes one step darker.
+      return { bg: c.surface, fg: c.ink, icon: c.ink, border: c.line, pressed: c.surfaceSunken };
     case 'return':
     default:
-      return { bg: c.accentSoft, fg: c.accentInk, icon: c.accentInk, border: 'transparent' };
+      return { bg: c.accentSoft, fg: c.accentInk, icon: c.accentInk, border: 'transparent', pressed: c.surface };
   }
 }
 
@@ -64,7 +66,7 @@ export function ReturnBanner({
 }: ReturnBannerProps) {
   const theme = useTheme();
   const styles = useStyles();
-  const p = tones(theme, tone);
+  const p = bannerTones(theme, tone);
 
   return (
     <View
@@ -79,8 +81,8 @@ export function ReturnBanner({
         <Text accessibilityRole="header" style={[styles.title, { color: p.fg }]}>
           {title}
         </Text>
-        {children ? (
-          typeof children === 'string' ? <Text style={{ color: p.fg }}>{children}</Text> : children
+        {hasChildren(children) ? (
+          hasTextChildren(children) ? <Text style={{ color: p.fg }}>{children}</Text> : children
         ) : null}
         {action ? (
           <View style={styles.action}>{action}</View>
@@ -98,7 +100,7 @@ export function ReturnBanner({
           accessibilityLabel="Dismiss"
           onPress={onDismiss}
           android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE), borderless: true }}
-          style={({ pressed }) => [styles.dismiss, pressed && { backgroundColor: theme.colors.surface }]}
+          style={({ pressed }) => [styles.dismiss, pressed && { backgroundColor: p.pressed }]}
         >
           <Icon name="close" rawColor={p.fg} />
         </Pressable>

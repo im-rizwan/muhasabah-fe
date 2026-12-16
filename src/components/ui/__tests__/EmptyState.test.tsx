@@ -48,4 +48,22 @@ describe('EmptyState', () => {
     await render(<EmptyState title="Nothing to look back on yet" icon="rhythm" />);
     expect(screen.queryByRole('image')).toBeNull();
   });
+
+  it('renders text with numbers and nested text in it without crashing', async () => {
+    const n = 3;
+    await render(
+      <EmptyState title="Notes">
+        You have {n} notes
+      </EmptyState>
+    );
+    expect(screen.getByText('You have 3 notes')).toBeOnTheScreen();
+    await render(
+      <EmptyState title="Notes">
+        Write <Text>one line</Text> a day.
+      </EmptyState>
+    );
+    expect(screen.getByText('Write one line a day.')).toBeOnTheScreen();
+    await render(<EmptyState title="Notes">{0}</EmptyState>);
+    expect(screen.getByText('0')).toBeOnTheScreen();
+  });
 });

@@ -1,7 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { Text } from 'react-native';
-import { colors, ThemeProvider } from '@/theme';
-import { ReturnBanner } from '../ReturnBanner';
+import { buildTheme, colors, ThemeProvider } from '@/theme';
+import { bannerTones, ReturnBanner } from '../ReturnBanner';
 
 jest.mock('@expo-google-fonts/amiri', () => ({ Amiri_400Regular: 1 }));
 jest.mock('@expo-google-fonts/figtree', () => ({ Figtree_400Regular: 1, Figtree_500Medium: 1, Figtree_600SemiBold: 1 }));
@@ -69,5 +69,26 @@ describe('ReturnBanner', () => {
       </ThemeProvider>
     );
     expect(banner()).toHaveStyle({ backgroundColor: colors.dark.accentSoft });
+  });
+
+  it('renders text with numbers and names in it without crashing', async () => {
+    const name = 'Yusuf';
+    const days = 2;
+    await render(
+      <ReturnBanner title="Welcome back">
+        Hi {name}, it has been {days} days.
+      </ReturnBanner>
+    );
+    expect(screen.getByText('Hi Yusuf, it has been 2 days.')).toBeOnTheScreen();
+  });
+
+  it('gives Dismiss a pressed look that differs from every tone’s background', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const theme = buildTheme(scheme);
+      for (const tone of ['return', 'sacred', 'neutral'] as const) {
+        const t = bannerTones(theme, tone);
+        expect(t.pressed).not.toBe(t.bg);
+      }
+    }
   });
 });

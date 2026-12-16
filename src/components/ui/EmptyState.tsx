@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { makeStyles } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { hasChildren, hasTextChildren } from './textChildren';
 
 export interface EmptyStateProps {
   /** An invitation, in the serif: "Your first reflection". */
@@ -31,8 +32,8 @@ export function EmptyState({ title, children, icon = 'journal', action }: EmptyS
       <Text variant="title2" align="center" accessibilityRole="header">
         {title}
       </Text>
-      {children ? (
-        typeof children === 'string' ? (
+      {hasChildren(children) ? (
+        hasTextChildren(children) ? (
           <Text color="inkMuted" align="center" style={styles.body}>
             {children}
           </Text>
