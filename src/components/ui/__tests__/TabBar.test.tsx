@@ -1,0 +1,64 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { TabBar, TAB_BAR_HEIGHT, type TabBarItem } from '../TabBar';
+
+// expo-font needs expo-asset, which isn't installed for tests; the theme only needs the font names
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+jest.mock('@/utils/haptics', () => ({ haptics: { selection: jest.fn(), light: jest.fn() } }));
+
+const items: TabBarItem[] = [
+  { id: 'today', label: 'Today', icon: 'today' },
+  { id: 'worship', label: 'Worship', icon: 'salah' },
+  { id: 'growth', label: 'Growth', icon: 'intention' },
+  { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' },
+];
+
+it('renders every tab as a labelled tab in a tablist, the first selected by default', async () => {
+  await render(<TabBar items={items} />);
+  expect(screen.getByLabelText('Main')).toHaveProp('accessibilityRole', 'tablist');
+  const tabs = screen.getAllByRole('tab');
+  expect(tabs).toHaveLength(4);
+  expect(screen.getByRole('tab', { name: 'Today' })).toHaveProp('accessibilityState', { selected: true });
+  expect(screen.getByRole('tab', { name: 'Worship' })).toHaveProp('accessibilityState', { selected: false });
+});
+
+it('keeps every label visible (no icon-only tabs)', async () => {
+  await render(<TabBar items={items} />);
+  for (const item of items) expect(screen.getByText(item.label)).toBeTruthy();
+});
+
+it('is controlled by value and reports presses through onChange', async () => {
+  const onChange = jest.fn();
+  const { rerender } = await render(<TabBar items={items} value="growth" onChange={onChange} />);
+  expect(screen.getByRole('tab', { name: 'Growth' })).toHaveProp('accessibilityState', { selected: true });
+
+  await fireEvent.press(screen.getByRole('tab', { name: 'Rhythm' }));
+  expect(onChange).toHaveBeenCalledWith('rhythm');
+  // Still controlled: nothing changes until the parent passes the new value
+  expect(screen.getByRole('tab', { name: 'Growth' })).toHaveProp('accessibilityState', { selected: true });
+
+  await rerender(<TabBar items={items} value="rhythm" onChange={onChange} />);
+  expect(screen.getByRole('tab', { name: 'Rhythm' })).toHaveProp('accessibilityState', { selected: true });
+});
+
+it('selects on press when uncontrolled, starting from defaultValue', async () => {
+  await render(<TabBar items={items} defaultValue="worship" />);
+  expect(screen.getByRole('tab', { name: 'Worship' })).toHaveProp('accessibilityState', { selected: true });
+  await fireEvent.press(screen.getByRole('tab', { name: 'Today' }));
+  expect(screen.getByRole('tab', { name: 'Today' })).toHaveProp('accessibilityState', { selected: true });
+  expect(screen.getByRole('tab', { name: 'Worship' })).toHaveProp('accessibilityState', { selected: false });
+});
+
+it('gives every tab at least a 48dp target', async () => {
+  await render(<TabBar items={items} />);
+  for (const tab of screen.getAllByRole('tab')) {
+    const style = [tab.props.style].flat(Infinity).reduce((acc, s) => ({ ...acc, ...(s ?? {}) }), {});
+    expect(style.minHeight).toBeGreaterThanOrEqual(48);
+  }
+  expect(TAB_BAR_HEIGHT).toBe(70);
+});
+
+it('shows no badges: a tab holds only its icon and label', async () => {
+  await render(<TabBar items={items} />);
+  const tab = screen.getByRole('tab', { name: 'Today' });
+  expect(tab.children.length).toBeLessThanOrEqual(2);
+});
