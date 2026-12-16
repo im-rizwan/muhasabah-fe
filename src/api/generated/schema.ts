@@ -32,11 +32,7 @@ export interface paths {
                          * @example user@example.com
                          */
                         email: string;
-                        /**
-                         * Format: password
-                         * @example SecurePass123
-                         */
-                        password: string;
+                        password: components["schemas"]["Password"];
                     };
                 };
             };
@@ -507,11 +503,7 @@ export interface paths {
                         email?: string;
                         /** @example 123456 */
                         otp?: string;
-                        /**
-                         * Format: password
-                         * @example NewSecurePass123
-                         */
-                        newPassword: string;
+                        newPassword: components["schemas"]["Password"];
                     };
                 };
             };
@@ -730,10 +722,12 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** Format: password */
+                        /**
+                         * Format: password
+                         * @description Checked against the stored password only (no format rules)
+                         */
                         currentPassword: string;
-                        /** Format: password */
-                        newPassword: string;
+                        newPassword: components["schemas"]["Password"];
                     };
                 };
             };
@@ -796,7 +790,7 @@ export interface paths {
         };
         /**
          * List active sessions (devices)
-         * @description Returns the signed-in user's active sessions, most recently used first. `current` marks the session making this request.
+         * @description Returns the signed-in user's active sessions, most recently used first. `current` marks the session making this request. Device names come from the User-Agent header the client sends. **Muhasabah apps must send** `Muhasabah/<appVersion> (<device>; <OS name> <OS version>)`, for example `Muhasabah/1.0 (iPhone; iOS 18)` or `Muhasabah/1.2 (Pixel 8; Android 15)`. Browsers are recognised automatically (e.g. `Chrome on Windows`). Anything else (such as a default `okhttp/4.12`) shows as `Unknown device`.
          */
         get: {
             parameters: {
@@ -818,6 +812,17 @@ export interface paths {
                             success?: boolean;
                             data?: {
                                 id?: string;
+                                /**
+                                 * @description Readable device name, e.g. `iPhone · iOS 18` or `Chrome on Windows`; `Unknown device` if the client did not identify itself properly
+                                 * @example iPhone · iOS 18
+                                 */
+                                deviceName?: string;
+                                /**
+                                 * @description App version, when the client sends the Muhasabah User-Agent
+                                 * @example 1.0
+                                 */
+                                appVersion?: string | null;
+                                /** @description Raw User-Agent as sent by the client */
                                 userAgent?: string | null;
                                 ipAddress?: string | null;
                                 /** Format: date-time */
@@ -982,7 +987,8 @@ export interface paths {
                     "application/json": {
                         /**
                          * Format: password
-                         * @example CurrentPassword123
+                         * @description The account's current password (checked against the stored password only)
+                         * @example Current#Pass123
                          */
                         password: string;
                         /**
@@ -1125,11 +1131,14 @@ export interface paths {
         };
         /**
          * List prayer locations
-         * @description Returns system defaults (isDefault=true) merged with user's custom items
+         * @description Returns system defaults (isDefault=true) merged with user's custom items. Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -1185,6 +1194,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1262,6 +1278,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -1308,7 +1331,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Item referenced in tracking logs */
+                /** @description Item is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -1317,6 +1340,138 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/prayer-locations/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a custom prayer location
+         * @description Hides the prayer location from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived prayer location changes nothing. Only your own items can be archived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/prayer-locations/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a custom prayer location
+         * @description Puts an archived prayer location back in lists and pickers so new logs can use it again. Unarchiving a prayer location that is not archived changes nothing. Only your own items can be unarchived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1331,11 +1486,14 @@ export interface paths {
         };
         /**
          * List other prayer types
-         * @description Returns system defaults (Tahajjud, Duha, Witr, etc.) merged with user's custom types
+         * @description Returns system defaults (Tahajjud, Duha, Witr, etc.) merged with user's custom types. Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -1400,6 +1558,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1475,6 +1640,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -1518,7 +1690,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Item referenced in tracking logs */
+                /** @description Item is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -1527,6 +1699,138 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/other-prayer-types/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a custom other prayer type
+         * @description Hides the other prayer type from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived other prayer type changes nothing. Only your own items can be archived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/other-prayer-types/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a custom other prayer type
+         * @description Puts an archived other prayer type back in lists and pickers so new logs can use it again. Unarchiving a other prayer type that is not archived changes nothing. Only your own items can be unarchived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1541,11 +1845,14 @@ export interface paths {
         };
         /**
          * List dhikr types
-         * @description Returns system defaults merged with user's custom dhikr types
+         * @description Returns system defaults merged with user's custom dhikr types. Built-in dhikr types carry arabicText, the Arabic shown on the counter; items people add have arabicText null. Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -1557,7 +1864,16 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: (components["schemas"]["CustomizationItem"] & {
+                                /** @example سُبْحَانَ اللَّهِ */
+                                arabicText?: string | null;
+                            })[];
+                        };
+                    };
                 };
                 /** @description Unauthorized */
                 401: {
@@ -1595,6 +1911,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1669,6 +1992,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -1712,7 +2042,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Item referenced in tracking logs */
+                /** @description Item is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -1721,6 +2051,138 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/dhikr-types/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a custom dhikr type
+         * @description Hides the dhikr type from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived dhikr type changes nothing. Only your own items can be archived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/dhikr-types/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a custom dhikr type
+         * @description Puts an archived dhikr type back in lists and pickers so new logs can use it again. Unarchiving a dhikr type that is not archived changes nothing. Only your own items can be unarchived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1735,11 +2197,14 @@ export interface paths {
         };
         /**
          * List fasting types
-         * @description Returns system defaults merged with user's custom fasting types
+         * @description Returns system defaults merged with user's custom fasting types. Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -1789,6 +2254,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1863,6 +2335,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -1906,7 +2385,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Item referenced in tracking logs */
+                /** @description Item is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -1915,6 +2394,138 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/fasting-types/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a custom fasting type
+         * @description Hides the fasting type from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived fasting type changes nothing. Only your own items can be archived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/fasting-types/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a custom fasting type
+         * @description Puts an archived fasting type back in lists and pickers so new logs can use it again. Unarchiving a fasting type that is not archived changes nothing. Only your own items can be unarchived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1929,11 +2540,14 @@ export interface paths {
         };
         /**
          * List charity types
-         * @description Returns system defaults merged with user's custom charity types
+         * @description Returns system defaults merged with user's custom charity types. Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -1983,6 +2597,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -2057,6 +2678,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -2100,7 +2728,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Item referenced in tracking logs */
+                /** @description Item is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -2109,6 +2737,138 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/charity-types/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a custom charity type
+         * @description Hides the charity type from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived charity type changes nothing. Only your own items can be archived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/charity-types/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a custom charity type
+         * @description Puts an archived charity type back in lists and pickers so new logs can use it again. Unarchiving a charity type that is not archived changes nothing. Only your own items can be unarchived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2123,11 +2883,14 @@ export interface paths {
         };
         /**
          * List Islamic study subjects
-         * @description Returns system defaults merged with user's custom subjects
+         * @description Returns system defaults merged with user's custom subjects. Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2177,6 +2940,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -2251,6 +3021,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -2294,7 +3071,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Item referenced in tracking logs */
+                /** @description Item is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -2303,6 +3080,138 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/islamic-study-subjects/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a custom Islamic study subject
+         * @description Hides the Islamic study subject from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived Islamic study subject changes nothing. Only your own items can be archived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/islamic-study-subjects/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a custom Islamic study subject
+         * @description Puts an archived Islamic study subject back in lists and pickers so new logs can use it again. Unarchiving a Islamic study subject that is not archived changes nothing. Only your own items can be unarchived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2317,11 +3226,14 @@ export interface paths {
         };
         /**
          * List study modes
-         * @description Returns system defaults merged with user's custom study modes
+         * @description Returns system defaults merged with user's custom study modes. Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2371,6 +3283,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -2445,6 +3364,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -2488,7 +3414,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Item referenced in tracking logs */
+                /** @description Item is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -2497,6 +3423,138 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/study-modes/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a custom study mode
+         * @description Hides the study mode from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived study mode changes nothing. Only your own items can be archived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/study-modes/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a custom study mode
+         * @description Puts an archived study mode back in lists and pickers so new logs can use it again. Unarchiving a study mode that is not archived changes nothing. Only your own items can be unarchived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2511,11 +3569,14 @@ export interface paths {
         };
         /**
          * List fitness activities
-         * @description Returns system defaults merged with user's custom fitness activities
+         * @description Returns system defaults merged with user's custom fitness activities. Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2565,6 +3626,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -2639,6 +3707,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -2682,7 +3757,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Item referenced in tracking logs */
+                /** @description Item is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -2691,6 +3766,138 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/fitness-activities/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a custom fitness activity
+         * @description Hides the fitness activity from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived fitness activity changes nothing. Only your own items can be archived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/fitness-activities/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a custom fitness activity
+         * @description Puts an archived fitness activity back in lists and pickers so new logs can use it again. Unarchiving a fitness activity that is not archived changes nothing. Only your own items can be unarchived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2705,11 +3912,14 @@ export interface paths {
         };
         /**
          * List nutrition foods
-         * @description Returns system defaults merged with user's custom nutrition foods
+         * @description Returns system defaults merged with user's custom nutrition foods. Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2759,6 +3969,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -2833,6 +4050,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -2876,7 +4100,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Item referenced in tracking logs */
+                /** @description Item is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -2885,6 +4109,138 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/nutrition-foods/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a custom nutrition food
+         * @description Hides the nutrition food from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived nutrition food changes nothing. Only your own items can be archived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/nutrition-foods/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a custom nutrition food
+         * @description Puts an archived nutrition food back in lists and pickers so new logs can use it again. Unarchiving a nutrition food that is not archived changes nothing. Only your own items can be unarchived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2899,11 +4255,14 @@ export interface paths {
         };
         /**
          * List fitrah practices
-         * @description Returns system defaults merged with user's custom fitrah practices
+         * @description Returns system defaults merged with user's custom fitrah practices. Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2953,6 +4312,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3027,6 +4393,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by one of your items or a built-in item. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -3070,7 +4443,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Item referenced in tracking logs */
+                /** @description Item is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -3079,6 +4452,138 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/fitrah-practices/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a custom fitrah practice
+         * @description Hides the fitrah practice from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived fitrah practice changes nothing. Only your own items can be archived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/fitrah-practices/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a custom fitrah practice
+         * @description Puts an archived fitrah practice back in lists and pickers so new logs can use it again. Unarchiving a fitrah practice that is not archived changes nothing. Only your own items can be unarchived; built-in items return 403.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["CustomizationItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Cannot modify system defaults */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3093,11 +4598,14 @@ export interface paths {
         };
         /**
          * List user's skills
-         * @description Returns all user-owned skills (no system defaults)
+         * @description Returns all user-owned skills (no system defaults). Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -3147,6 +4655,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by another of your items. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3214,6 +4729,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by another of your items. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -3260,7 +4782,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Skill referenced in tracking logs */
+                /** @description Skill is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -3274,6 +4796,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customization/skills/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a skill
+         * @description Hides the skill from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived skill changes nothing.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                id?: string;
+                                name?: string;
+                                /** Format: date-time */
+                                archivedAt?: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Skill not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/skills/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a skill
+         * @description Puts an archived skill back in lists and pickers so new logs can use it again. Unarchiving a skill that is not archived changes nothing.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                id?: string;
+                                name?: string;
+                                /** Format: date-time */
+                                archivedAt?: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Skill not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customization/skills/{skillId}/topics": {
         parameters: {
             query?: never;
@@ -3281,10 +4931,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List topics for a skill */
+        /**
+         * List topics for a skill
+         * @description Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
+         */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path: {
                     /** @description Parent skill ID */
@@ -3370,6 +5026,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by another topic in this skill. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -3432,7 +5095,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Topic referenced in tracking logs */
+                /** @description Topic is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -3484,8 +5147,152 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by another topic in this skill. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error (name must be 2 to 100 characters) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
             };
         };
+        trace?: never;
+    };
+    "/v1/customization/skills/{skillId}/topics/{topicId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a skill topic
+         * @description Hides the skill topic from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived skill topic changes nothing.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    skillId: string;
+                    topicId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                id?: string;
+                                name?: string;
+                                /** Format: date-time */
+                                archivedAt?: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Skill or topic not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/skills/{skillId}/topics/{topicId}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a skill topic
+         * @description Puts an archived skill topic back in lists and pickers so new logs can use it again. Unarchiving a skill topic that is not archived changes nothing.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    skillId: string;
+                    topicId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                id?: string;
+                                name?: string;
+                                /** Format: date-time */
+                                archivedAt?: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Skill or topic not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/customization/intentions": {
@@ -3497,11 +5304,14 @@ export interface paths {
         };
         /**
          * List user's intentions
-         * @description Returns all user-owned intentions (no system defaults)
+         * @description Returns all user-owned intentions (no system defaults). Each item has usageCount, the number of your logs that use it. Archived items are left out unless includeArchived=true.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+                    includeArchived?: components["parameters"]["IncludeArchived"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -3551,6 +5361,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The name is already used, ignoring case, by another of your items. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3618,6 +5435,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The name is already used, ignoring case, by another of your items. If one of your archived items holds the name, details.archived is true and details.id is that item, so unarchive it instead */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Validation error */
                 422: {
                     headers: {
@@ -3664,7 +5488,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Intention referenced in tracking logs */
+                /** @description Intention is used in your logs: code ITEM_IN_USE, details.usageCount says how many and details.canArchive is true unless the item is already archived, so archive it instead */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -3673,6 +5497,134 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/intentions/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a intention
+         * @description Hides the intention from lists and pickers but keeps it on your logs, which stay readable and editable; new logs can't use it (422 ITEM_ARCHIVED). Archiving an archived intention changes nothing.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt set */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                id?: string;
+                                name?: string;
+                                /** Format: date-time */
+                                archivedAt?: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Intention not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customization/intentions/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unarchive a intention
+         * @description Puts an archived intention back in lists and pickers so new logs can use it again. Unarchiving a intention that is not archived changes nothing.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The item with archivedAt null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                id?: string;
+                                name?: string;
+                                /** Format: date-time */
+                                archivedAt?: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Intention not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3711,8 +5663,6 @@ export interface paths {
                             timestamp?: string;
                             /** @example 123.456 */
                             uptime?: number;
-                            /** @example development */
-                            environment?: string;
                         };
                     };
                 };
@@ -3893,7 +5843,7 @@ export interface paths {
                          * @enum {string}
                          */
                         apiMethod?: "MWL" | "ISNA" | "EGYPT" | "MAKKAH" | "KARACHI" | "TEHRAN";
-                        /** @description Required for MANUAL mode */
+                        /** @description Required for MANUAL mode. Fajr, Zuhr, Asr and Maghrib must be in that order; Isha must be after Maghrib, or after midnight and before Fajr (422 otherwise). */
                         manualTimes?: {
                             /** @example 05:30 */
                             fajr?: string;
@@ -4036,7 +5986,7 @@ export interface paths {
         };
         /**
          * Get today's prayer times
-         * @description Retrieve today's prayer times based on user's configuration. Returns cached times if available and fresh (<24h), otherwise fetches from API.
+         * @description Retrieve today's prayer times based on user's configuration. Returns cached times if available and fresh (<24h), otherwise fetches from API. If the API is down and older times for today are cached, returns those with stale true instead of 503.
          */
         get: {
             parameters: {
@@ -4073,6 +6023,31 @@ export interface paths {
                                 /** @example 19:55 */
                                 isha?: string;
                                 /**
+                                 * @description Not a prayer. Null in manual mode and on times cached before it was stored.
+                                 * @example 06:58
+                                 */
+                                sunrise?: string | null;
+                                /**
+                                 * @description Tomorrow's Fajr, for the next-prayer line after Isha. In manual mode it is the manual Fajr. Null if it couldn't be fetched.
+                                 * @example 05:33
+                                 */
+                                tomorrowFajr?: string | null;
+                                /**
+                                 * @description On Fridays, the Jumu'ah time, which is the Dhuhr time. Null on other days.
+                                 * @example null
+                                 */
+                                jumuah?: string | null;
+                                /**
+                                 * @description IANA time zone the times are in. Null when no location is set.
+                                 * @example Asia/Kolkata
+                                 */
+                                timezone?: string | null;
+                                /**
+                                 * @description True when the calculation service was down and these are today's older cached times. Always false from refresh.
+                                 * @example false
+                                 */
+                                stale?: boolean;
+                                /**
                                  * @example API
                                  * @enum {string}
                                  */
@@ -4102,7 +6077,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description External prayer time service unavailable */
+                /** @description External prayer time service unavailable and no times for today cached */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -4166,6 +6141,31 @@ export interface paths {
                                 maghrib?: string;
                                 /** @example 19:55 */
                                 isha?: string;
+                                /**
+                                 * @description Not a prayer. Null in manual mode and on times cached before it was stored.
+                                 * @example 06:58
+                                 */
+                                sunrise?: string | null;
+                                /**
+                                 * @description Tomorrow's Fajr, for the next-prayer line after Isha. In manual mode it is the manual Fajr. Null if it couldn't be fetched.
+                                 * @example 05:33
+                                 */
+                                tomorrowFajr?: string | null;
+                                /**
+                                 * @description On Fridays, the Jumu'ah time, which is the Dhuhr time. Null on other days.
+                                 * @example null
+                                 */
+                                jumuah?: string | null;
+                                /**
+                                 * @description IANA time zone the times are in. Null when no location is set.
+                                 * @example Asia/Kolkata
+                                 */
+                                timezone?: string | null;
+                                /**
+                                 * @description True when the calculation service was down and these are today's older cached times. Always false from refresh.
+                                 * @example false
+                                 */
+                                stale?: boolean;
                                 /** @example API */
                                 source?: string;
                             };
@@ -4420,7 +6420,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get all 114 Quran surahs */
+        /**
+         * Get all 114 Quran surahs
+         * @description Each surah comes with its English meaning, its verse count (Hafs count, 6236 in all) and the juz where it starts and ends.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -4435,7 +6438,28 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                /** @example 67 */
+                                number?: number;
+                                /** @example Al-Mulk */
+                                name?: string;
+                                /** @example الملك */
+                                arabicName?: string;
+                                /** @example The Sovereignty */
+                                meaning?: string;
+                                /** @example 30 */
+                                verseCount?: number;
+                                /** @example 29 */
+                                juzStart?: number;
+                                /** @example 29 */
+                                juzEnd?: number;
+                            }[];
+                        };
+                    };
                 };
                 /** @description Unauthorized */
                 401: {
@@ -4502,7 +6526,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get list of countries */
+        /**
+         * Get list of countries
+         * @description Every country and territory in ISO 3166-1 (250 entries including Kosovo, XK), as { name, code }, sorted by name. Onboarding and profile updates still accept any country text.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -4521,6 +6548,157 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tracking/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Everything logged on one day
+         * @description Returns every log for the given day from all 14 tracking lists in one call, each list in the same shape as its own GET item, oldest first. intentions holds every intention hold whose range covers the day, as the intentions list filter does. Lists are not paginated.
+         */
+        get: {
+            parameters: {
+                query: {
+                    date: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Day summary retrieved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                /** Format: date */
+                                date?: string;
+                                dailyPrayers?: Record<string, never>[];
+                                otherPrayers?: Record<string, never>[];
+                                quran?: Record<string, never>[];
+                                dhikr?: Record<string, never>[];
+                                fasting?: Record<string, never>[];
+                                charity?: Record<string, never>[];
+                                islamicStudy?: Record<string, never>[];
+                                skills?: Record<string, never>[];
+                                fitness?: Record<string, never>[];
+                                nutrition?: Record<string, never>[];
+                                sleep?: Record<string, never>[];
+                                fitrahPractices?: Record<string, never>[];
+                                tasks?: Record<string, never>[];
+                                intentions?: Record<string, never>[];
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing or invalid date */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tracking/summary/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Entry counts per day over a range
+         * @description For the Rhythm week, month and year views. Returns, for each day in the range that has at least one entry, how many entries each area has. Days with no entries are left out. The range can be at most 366 days.
+         */
+        get: {
+            parameters: {
+                query: {
+                    startDate: string;
+                    endDate: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Days summary retrieved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                /** Format: date */
+                                startDate?: string;
+                                /** Format: date */
+                                endDate?: string;
+                                days?: {
+                                    /** Format: date */
+                                    date?: string;
+                                    /** @example 7 */
+                                    total?: number;
+                                    /** @description Entries per area that day. Keys are dailyPrayers, otherPrayers, quran, dhikr, fasting, charity, islamicStudy, skills, fitness, nutrition, sleep, fitrahPractices and tasks; areas with none are left out. */
+                                    counts?: {
+                                        [key: string]: number;
+                                    };
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing or invalid dates */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -4579,7 +6757,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -4605,7 +6789,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Invalid FK IDs */
+                /** @description Invalid FK IDs, or Jumu'ah on a day that isn't a Friday (code JUMMAH_NOT_FRIDAY) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4619,7 +6803,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description This prayer is already logged for this date (code PRAYER_ALREADY_LOGGED); update the existing log instead. Zuhr and Jumu'ah count as one prayer on a Friday */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -4694,11 +6885,11 @@ export interface paths {
                         /** @enum {string} */
                         prayerName?: "FAJR" | "ZUHR" | "ASR" | "MAGHRIB" | "ISHA" | "JUMMAH";
                         prayerStatusId?: string;
-                        prayerLocationId?: string;
-                        khushuRating?: number;
+                        prayerLocationId?: string | null;
+                        khushuRating?: number | null;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -4710,7 +6901,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Invalid FK IDs */
+                /** @description Invalid FK IDs, or Jumu'ah on a day that isn't a Friday (code JUMMAH_NOT_FRIDAY) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4731,7 +6922,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Another log already has this prayer on this date (code PRAYER_ALREADY_LOGGED). Zuhr and Jumu'ah count as one prayer on a Friday */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -4825,7 +7023,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -4833,6 +7037,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         otherPrayerTypeId: string;
+                        /** @description Required when the prayer type has requiresRakahCount */
                         rakahs?: number;
                         /** Format: date */
                         date: string;
@@ -4848,7 +7053,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Invalid FK IDs */
+                /** @description Invalid FK IDs, or the prayer type requires a rakah count and none was sent (code RAKAHS_REQUIRED) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4862,7 +7067,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -4935,10 +7140,11 @@ export interface paths {
                 content: {
                     "application/json": {
                         otherPrayerTypeId?: string;
-                        rakahs?: number;
+                        /** @description Required when the prayer type has requiresRakahCount */
+                        rakahs?: number | null;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -4950,7 +7156,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Invalid FK IDs */
+                /** @description Invalid FK IDs, or the result would have no rakah count for a type that requires one (code RAKAHS_REQUIRED) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4971,7 +7177,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -5065,16 +7271,27 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
             requestBody: {
                 content: {
                     "application/json": {
-                        surahName: string;
+                        /**
+                         * @deprecated
+                         * @description Ignored. The server sets the name from surahNumber.
+                         */
+                        surahName?: string;
                         surahNumber: number;
                         quranActivityTypeId: string;
+                        /** @description At most the surah's verse count (verseCount in /reference/surahs) */
                         versesCount: number;
                         juzzNumber?: number;
                         /** Format: date */
@@ -5105,7 +7322,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, VERSES_EXCEED_SURAH when versesCount is more than the surah has (details.verseCount), or JUZ_NOT_IN_SURAH when juzzNumber is outside the surah (details.juzStart, details.juzEnd) */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -5177,14 +7394,19 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /**
+                         * @deprecated
+                         * @description Ignored. The name follows surahNumber.
+                         */
                         surahName?: string;
                         surahNumber?: number;
                         quranActivityTypeId?: string;
+                        /** @description At most the surah's verse count (verseCount in /reference/surahs) */
                         versesCount?: number;
-                        juzzNumber?: number;
+                        juzzNumber?: number | null;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -5217,7 +7439,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, VERSES_EXCEED_SURAH when versesCount is more than the surah has (details.verseCount), or JUZ_NOT_IN_SURAH when juzzNumber is outside the surah (details.juzStart, details.juzEnd) */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -5311,7 +7533,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -5348,7 +7576,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -5424,7 +7652,7 @@ export interface paths {
                         count?: number;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -5457,7 +7685,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -5551,7 +7779,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -5587,7 +7821,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -5662,7 +7896,7 @@ export interface paths {
                         fastingTypeId?: string;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -5695,7 +7929,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -5789,7 +8023,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -5825,7 +8065,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -5900,7 +8140,7 @@ export interface paths {
                         charityTypeId?: string;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -5933,7 +8173,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -6027,7 +8267,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -6065,7 +8311,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -6142,7 +8388,7 @@ export interface paths {
                         durationMins?: number;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -6175,7 +8421,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -6269,7 +8515,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -6307,7 +8559,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -6380,11 +8632,11 @@ export interface paths {
                 content: {
                     "application/json": {
                         skillId?: string;
-                        skillTopicId?: string;
+                        skillTopicId?: string | null;
                         progress?: number;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -6417,7 +8669,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -6511,7 +8763,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -6521,7 +8779,8 @@ export interface paths {
                         fitnessActivityId: string;
                         fitnessIntensityId?: string;
                         quantity: number;
-                        quantityUnit?: string;
+                        /** @enum {string} */
+                        quantityUnit?: "minutes" | "km" | "laps" | "steps" | "reps";
                         /** Format: date */
                         date: string;
                         notes?: string;
@@ -6550,7 +8809,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -6623,12 +8882,13 @@ export interface paths {
                 content: {
                     "application/json": {
                         fitnessActivityId?: string;
-                        fitnessIntensityId?: string;
+                        fitnessIntensityId?: string | null;
                         quantity?: number;
-                        quantityUnit?: string;
+                        /** @enum {string|null} */
+                        quantityUnit?: "minutes" | "km" | "laps" | "steps" | "reps" | null;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -6661,7 +8921,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -6755,7 +9015,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -6792,7 +9058,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -6865,10 +9131,10 @@ export interface paths {
                 content: {
                     "application/json": {
                         nutritionFoodId?: string;
-                        quantity?: string;
+                        quantity?: string | null;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -6901,7 +9167,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -6995,7 +9261,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -7004,7 +9276,10 @@ export interface paths {
                     "application/json": {
                         /** Format: date-time */
                         bedtime: string;
-                        /** Format: date-time */
+                        /**
+                         * Format: date-time
+                         * @description After bedtime, and at most 24 hours later (400)
+                         */
                         wakeupTime: string;
                         sleepQuality?: number;
                         /** Format: date */
@@ -7030,6 +9305,13 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The night overlaps another of your sleep logs (code SLEEP_OVERLAP, details.conflictingLogId) */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -7109,12 +9391,15 @@ export interface paths {
                     "application/json": {
                         /** Format: date-time */
                         bedtime?: string;
-                        /** Format: date-time */
+                        /**
+                         * Format: date-time
+                         * @description After bedtime, and at most 24 hours later (400)
+                         */
                         wakeupTime?: string;
-                        sleepQuality?: number;
+                        sleepQuality?: number | null;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -7142,6 +9427,13 @@ export interface paths {
                 };
                 /** @description Not found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The new times overlap another of your sleep logs (code SLEEP_OVERLAP, details.conflictingLogId) */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -7241,7 +9533,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -7277,7 +9575,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -7352,7 +9650,7 @@ export interface paths {
                         practices?: string[];
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -7385,7 +9683,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -7479,7 +9777,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -7518,7 +9822,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the task uses an intention you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -7591,12 +9895,12 @@ export interface paths {
                 content: {
                     "application/json": {
                         title?: string;
-                        intentionId?: string;
-                        taskPriorityId?: string;
-                        taskStatusId?: string;
+                        intentionId?: string | null;
+                        taskPriorityId?: string | null;
+                        taskStatusId?: string | null;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -7629,7 +9933,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the task is switched to an intention you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping the intention the task already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -7687,7 +9991,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List intention logs */
+        /**
+         * List intention logs
+         * @description startDate and endDate keep every hold whose range overlaps them, so startDate=endDate=today lists what is held now. A hold runs from its startDate (or its log date) to its endDate; with a startDate and no endDate it is still going, and with neither it covers its log date.
+         */
         get: {
             parameters: {
                 query?: {
@@ -7723,7 +10030,13 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -7763,7 +10076,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log uses an item you archived (code ITEM_ARCHIVED, details.field and details.id); unarchive it first */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -7835,14 +10148,14 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        intentionId?: string;
+                        intentionId?: string | null;
                         /** Format: date */
-                        startDate?: string;
+                        startDate?: string | null;
                         /** Format: date */
-                        endDate?: string;
+                        endDate?: string | null;
                         /** Format: date */
                         date?: string;
-                        notes?: string;
+                        notes?: string | null;
                     };
                 };
             };
@@ -7875,7 +10188,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Validation error */
+                /** @description Validation error, or the log is switched to an item you archived (code ITEM_ARCHIVED, details.field and details.id). Keeping an item the log already has still saves after it is archived */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -7972,7 +10285,7 @@ export interface paths {
         };
         /**
          * Update user profile
-         * @description Update the authenticated user's profile information
+         * @description Update the authenticated user's profile information. Sending new latitude and longitude clears today's cached prayer times so they follow the new place at once. Changing city or country without coordinates clears the stored coordinates and timezone (the app looks up coordinates for a typed city and sends them with it); calculated prayer times then need coordinates again.
          */
         put: {
             parameters: {
@@ -8215,7 +10528,7 @@ export interface paths {
         put?: never;
         /**
          * Request email change
-         * @description Initiate email change by sending OTP to new email address
+         * @description Initiate an email change by sending a code to the NEW address. Requires the account's current password. When the change is confirmed, a notice is emailed to the OLD address. Wrong passwords count against the same 5-per-15-minutes budget as change password and delete account.
          */
         post: {
             parameters: {
@@ -8232,6 +10545,11 @@ export interface paths {
                          * @example newemail@example.com
                          */
                         newEmail: string;
+                        /**
+                         * Format: password
+                         * @description The account's current password
+                         */
+                        password: string;
                     };
                 };
             };
@@ -8256,6 +10574,15 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Wrong password (`error.code` is `INVALID_PASSWORD`) */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -8374,6 +10701,21 @@ export interface components {
                 code?: string;
                 /** @example Validation failed */
                 message?: string;
+                /** @description Only on request validation errors (code VALIDATION_ERROR, HTTP 422): one entry per invalid field, so each message can be shown under its field. */
+                details?: {
+                    /**
+                     * @example body
+                     * @enum {string}
+                     */
+                    location?: "body" | "query" | "params";
+                    /**
+                     * @description Dot path of the field inside location; empty for the whole object
+                     * @example manualTimes.fajr
+                     */
+                    path?: string;
+                    /** @example Time must be in HH:mm format */
+                    message?: string;
+                }[];
             };
         };
         SuccessResponse: {
@@ -8382,6 +10724,13 @@ export interface components {
             data?: Record<string, never>;
             message?: string;
         };
+        /**
+         * Format: password
+         * @description 8 to 72 bytes (the server counts bytes, so non-Latin characters count as 2-4 each), containing at least one lowercase letter, one uppercase letter, one digit and one special character (any character that is not a letter or digit; spaces and Unicode are allowed).
+         * @example Secur3Pass!
+         */
+        Password: string;
+        /** @description The signed-in user as returned by the API (never includes the password). */
         User: {
             /** @example clxxx123456789 */
             id?: string;
@@ -8390,21 +10739,38 @@ export interface components {
              * @example user@example.com
              */
             email?: string;
-            /** @example John */
-            firstName?: string | null;
-            /** @example Doe */
-            lastName?: string | null;
+            /** @example true */
+            isEmailVerified?: boolean;
+            /**
+             * @description True once onboarding has been completed
+             * @example false
+             */
+            isOnboarded?: boolean;
+            /** @example Ā'ishah */
+            displayName?: string | null;
+            /** @example 25 */
+            age?: number | null;
+            /** @example London */
+            city?: string | null;
+            /** @example United Kingdom */
+            country?: string | null;
+            /** @example 51.5074 */
+            latitude?: number | null;
+            /** @example -0.1278 */
+            longitude?: number | null;
+            /**
+             * @description IANA timezone, derived from the coordinates
+             * @example Europe/London
+             */
+            timezone?: string | null;
             /** @example true */
             isActive?: boolean;
-            /** @example false */
-            emailVerified?: boolean;
-            /** Format: date-time */
-            emailVerifiedAt?: string | null;
             /** Format: date-time */
             lastLoginAt?: string | null;
-            /** Format: date-time */
-            passwordChangedAt?: string | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When the account was created. Use it as the account start date, for example to mark days before the person joined.
+             */
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
@@ -8429,6 +10795,16 @@ export interface components {
             /** @example true */
             isActive?: boolean;
             userId?: string | null;
+            /**
+             * Format: date-time
+             * @description When you archived the item; null if it is not archived. Archived items keep their logs but new logs cannot use them
+             */
+            archivedAt?: string | null;
+            /**
+             * @description How many of your logs use this item (list responses only)
+             * @example 14
+             */
+            usageCount?: number;
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -8452,7 +10828,15 @@ export interface components {
         };
     };
     responses: never;
-    parameters: never;
+    parameters: {
+        /**
+         * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+         * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+         */
+        IdempotencyKey: string;
+        /** @description Set to true to list your archived items too (archivedAt is set on them). Archived items are left out by default. */
+        IncludeArchived: "true" | "false";
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;
