@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    name: Typecheck, lint, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npx jest --ci
+
+  e2e:
+    name: End-to-end against the backend
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: muhasabah_test
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U test_user -d muhasabah_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: im-rizwan/track-your-life
+          ref: ${{ vars.BACKEND_REF || 'main' }}
+          path: backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install app
+        run: npm ci
+      - name: Start the backend in test mode
+        working-directory: backend
+        run: |
+          npm ci
+          set -a && . tests/.env.test && set +a
+          npx prisma generate
+          npx prisma migrate deploy
+          npx prisma db seed
+          nohup npx tsx src/server.ts > ../backend.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3001/api/v1/health && exit 0; sleep 1; done
+          cat ../backend.log; exit 1
+      - name: End-to-end tests
+        run: npm run test:e2e
+      - name: Backend log
+        if: failure()
+        run: cat backend.log

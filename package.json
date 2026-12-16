@@ -10,7 +10,8 @@
     "test": "jest",
     "typecheck": "tsc --noEmit -p .",
     "tokens": "node scripts/generate-design-tokens.mjs",
-    "test:e2e": "jest -c e2e/jest.config.js --runInBand"
+    "test:e2e": "jest -c e2e/jest.config.js --runInBand",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@expo-google-fonts/amiri": "^0.4.1",
@@ -63,6 +64,8 @@
     "@types/react-native": "^0.72.8",
     "babel-plugin-module-resolver": "^5.0.3",
     "babel-preset-expo": "~54.0.10",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~10.0.0",
     "openapi-typescript": "^7.13.0",
     "typescript": "~5.9.2"
   },
