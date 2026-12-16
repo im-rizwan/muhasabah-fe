@@ -111,9 +111,9 @@ export function useDailyPrayers(date: string) {
 
 ## Saving (create, update, delete)
 
-**Every** create, update and delete goes through `useOfflineMutation`. It applies the change to the cache straight away, saves it on the device (MMKV), and sends it in the order it was made, with an `Idempotency-Key` that stays the same on every retry, so the server never saves it twice (`track-your-life/src/core/middleware/idempotency.ts`: POSTs with a key replay their first answer for 24 hours). Logging never waits for the network.
+**Every** create, update and delete goes through `useOfflineMutation`. It applies the change to the cache straight away, saves it on the device (MMKV), and sends it in the order it was made, with an `Idempotency-Key` that stays the same on every retry. The key protects **POSTs** only (`track-your-life/src/core/middleware/idempotency.ts`: a POST with a key replays its first answer for 24 hours), so a create retried after a lost answer isn't saved twice. A PUT or PATCH sends the same body again, which is harmless. A DELETE retried after a lost answer gets a 404 (or 410), which the outbox counts as done. Logging never waits for the network.
 
-1. Define the write once, at module level, with a stable `key`:
+1. Define the write once, at module level, in `src/features/<area>/mutations.ts`, with a stable `key`:
 
 ```ts
 // src/features/prayers/mutations.ts
@@ -134,12 +134,18 @@ export const logPrayer = defineOfflineMutation<LogVars, PrayerLog>({
   optimistic: [
     {
       queryKey: (v) => prayerKeys.daily(v.date),
-      // Pure: it is re-applied after every refetch until the write is sent
-      update: (old, v, ctx) => [...((old as PrayerLog[] | undefined) ?? []), { id: ctx.clientId, ...v }],
+      // Pure and idempotent: it is re-applied after every refetch until the write is sent, and the
+      // refetch may already hold the server's copy. One log per prayer per day, so replace, don't append.
+      update: (old, v, ctx) => [
+        ...((old as PrayerLog[] | undefined) ?? []).filter((l) => l.prayerName !== v.prayerName),
+        { id: ctx.clientId, ...v },
+      ],
     },
   ],
-  invalidate: (v) => [prayerKeys.daily(v.date)],        // refreshed from the server once the queue drains
-  // 409 PRAYER_ALREADY_LOGGED: one log per prayer per day, so update that one instead
+  invalidate: (v) => [prayerKeys.daily(v.date)],        // refreshed from the server once the queue has sent what it can
+  // 409 PRAYER_ALREADY_LOGGED: one log per prayer per day, so update that one instead.
+  // If the GET below fails (offline, timeout, 5xx, 401) it throws, and the outbox keeps the
+  // write and tries again later: a failed lookup never throws the person's log away.
   onConflict: async (error, { vars }) => {
     if (error.code !== 'PRAYER_ALREADY_LOGGED') return null;          // null: drop and roll back
     const existing = (await prayersApi.daily(vars.date)).find((l) => l.prayerName === vars.prayerName);
@@ -155,7 +161,9 @@ export const clearPrayer = defineOfflineMutation<{ date: string; id: string }>({
 });
 ```
 
-2. Use it in a screen, with the confirmation toast and Undo:
+2. Register the module: add `import '@/features/prayers/mutations';` to `src/sync/definitions.ts`. The sync engine imports that file before it starts sending the queue it restored from the device. Tabs load lazily, so without it a write queued before a restart could go out before its area's module has run, with no conflict handler, `onSuccess` or optimistic updater. (An entry whose `key` still isn't registered waits, unsent, until it is.) Never remove a definition while a shipped build may still have its writes queued.
+
+3. Use it in a screen, with the confirmation toast and Undo:
 
 ```tsx
 const log = useOfflineMutation(logPrayer);
@@ -167,8 +175,9 @@ function onLog(prayerName: PrayerName) {
     toast: {
       message: `${label(prayerName)} logged`,
       action: 'Undo',
-      // Undo = DELETE of what was just made. The local id works: if the create hasn't been
-      // sent yet the two cancel out; if it has, the outbox swaps in the server's id.
+      // Undo = DELETE of what was just made. The local id works: if the create was never
+      // sent the two cancel out; if it was sent (even with no answer yet) the DELETE is queued
+      // behind it and goes to the server's id. Either way the row leaves the screen at once.
       onAction: () => clear.mutate({ date, id: clientId }, { toast: null }),
     },
   });
@@ -181,18 +190,21 @@ What happens to a queued write:
 
 | Server answer | What the outbox does |
 | --- | --- |
-| 2xx | Removes it; for a create (`clientId`), swaps the server's `id` into later queued writes; calls `onSuccess`; refreshes `invalidate` keys once the queue is empty. |
-| No answer (offline, timeout) | Keeps it, marks the app offline, pings `GET /health` (3 s up to every 30 s) and sends again when it answers. |
-| 5xx, 408, 429, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`, 401 | Keeps it, retries with backoff (2 s, 4 s, 8 s … 5 min, at least the 429's wait); shows the sync error toast once. |
-| Other 4xx | Calls `onConflict`. A returned request is sent in its place (with a new key); `'resolved'` counts as sent; `null` (or no handler) drops it, together with anything queued that depended on what it would have created, refreshes their queries straight away (rollback; writes still queued are laid back over the fresh data) and shows a calm toast. |
+| 2xx | Removes it; for a create (`clientId`), swaps the server's `id` into later queued writes and into the cached rows it added; calls `onSuccess`; refreshes `invalidate` keys once nothing more can be sent. |
+| 404 or 410 to a DELETE | Counts it as sent (it is already gone, e.g. a retry after a lost answer). |
+| No answer (network error, timeout) | Keeps it, marks the app offline, pings `GET /health` (3 s up to every 30 s) and sends again when it answers. |
+| 5xx, 408, 429, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`, 401, a cancelled request | Keeps it, retries with backoff (2 s, 4 s, 8 s … 5 min, at least the 429's wait); shows the sync error toast once per run of failures (not for a 401: the "sign in again" sheet covers it). After `PARK_AFTER_ATTEMPTS` (8) such failures the write is **parked**: kept on the device and laid over the cache, but skipped, together with every queued write that depends on it (one that uses what it creates, or writes the same path after it), so the rest of the queue keeps going. Parked writes count in `useSyncStatus().needsAttention` and are tried again by `retrySync()` (the toast's Retry, Settings). |
+| Other 4xx | Calls `onConflict`. A returned request is sent in its place (with a new key); `{ resolved: true, data }` counts as sent with `data` as the server's answer (for a create, pass the server's row so later writes swap in its `id`); a bare `'resolved'` also counts as sent, but writes that use a create's local id are then dropped, since they can't reach it; `null` (or no handler) drops it, together with anything queued that depended on what it would have created, refreshes their queries straight away (rollback; writes still queued are laid back over the fresh data) and shows a calm toast. If `onConflict` **throws**, the write is kept: a network error waits for the connection, a 4xx refusal drops it as `null` would, anything else retries with backoff (and can be parked). |
 
-Retries also run when the app comes to the foreground, when the connection returns, and on Retry in the sync error toast. Writes are sent one at a time, in order, so an edit never overtakes the create it edits.
+Retries also run when the app comes to the foreground and when the connection returns (these skip the backoff but leave parked writes alone), and on Retry in the sync error toast (which also retries parked writes). Writes are sent one at a time, in order, so an edit never overtakes the create it edits.
 
 Rules:
 
-- Keep `request`, `optimistic` and `onConflict` pure functions of their arguments: queued entries are persisted as JSON and may be sent after a restart, when only `key`, `vars`, method, path and body survive.
+- Keep `request` and `optimistic` pure functions of their arguments: queued entries are persisted as JSON and may be sent after a restart, when only `key`, `vars`, method, path and body survive. `onConflict` may call the API (as above); let its errors throw.
+- Make every optimistic `update` idempotent: replace by a natural key or id rather than append. It is re-applied after every refetch while the write is pending, and the refetch may already contain the server's copy (e.g. a create whose answer was lost).
+- Register every mutations module in `src/sync/definitions.ts`.
 - Give every write an `invalidate` that covers what it changed (lists, the day summary `['tracking','summary',date]`, totals).
-- Need the server's answer before going on (rare: e.g. a create whose id you must navigate to)? Use `mutateAndWait`, and show progress; it waits for the connection.
+- Need the server's answer before going on (rare: e.g. a create whose id you must navigate to)? Use `mutateAndWait`, and show progress; it waits for the connection (and, if the write is parked, until Retry sends it or sign-out clears it).
 - Don't use TanStack `useMutation` for API writes. Auth and account calls that must be online (sign-in, password, delete account) are the exception and call the API directly, as the auth module does.
 
 ### Sync status
@@ -203,18 +215,22 @@ import { useSyncStatus, retrySync } from '@/sync';
 const state = useSyncStatus((s) => s.state);           // 'online' | 'offline' | 'syncing' | 'error'
 const pending = useSyncStatus((s) => s.pendingCount);  // writes saved on the device, not yet sent
 const lastSyncedAt = useSyncStatus((s) => s.lastSyncedAt);
+const needsAttention = useSyncStatus((s) => s.needsAttention); // parked writes: failed again and again, kept, not sent
+const storedOnDevice = useSyncStatus((s) => s.storedOnDevice); // false: MMKV didn't open, unsent writes are lost if the app closes
 ```
 
-Everyday screens show nothing extra: the offline note in the confirmation toast and the sync error toast are the whole pattern (`flows/14-connection.md`). Settings › Connection (module 13/14) uses the status above, `checkConnection()` and `retrySync()`.
+Everyday screens show nothing extra: the offline note in the confirmation toast and the sync error toast are the whole pattern (`flows/14-connection.md`). Settings › Connection (module 13/14) uses the status above, `checkConnection()` and `retrySync()`. `state` stays `'error'` while writes are parked. `storedOnDevice` is false in Expo Go and Jest (no MMKV native module); in a store build it is a fault, and Settings should say so (copy to come from design).
 
 ### Sign-out and the queue
 
-The queue belongs to the account that made it (`attach(userId)` in `useSyncEngine`).
+Each write is stamped, as it is made, with the account signed in at that moment (the auth store tells the sync engine who that is). Writes are only sent while `(app)/_layout.tsx` is mounted (`useSyncEngine` calls `attach(userId)` there), and only that account's. A write made elsewhere while signed in (e.g. during onboarding) waits on the device and goes once `(app)` mounts.
 
-- Signing out (Account, or "sign in again" abandoned) makes one bounded last try (4 s) to send what's pending while the session is still valid, then clears the queue. **Writes still unsent after that are lost**; the auth flow is unchanged (no extra confirmation yet). `pendingCount` is available if the design later wants Sign out to say "N entries haven't synced yet".
+- Signing out from Account makes one bounded last try (4 s) to send what's pending, then clears the queue. If the session has already expired, that try fails at once: the "sign in again" sheet doesn't open during sign-out. **Writes still unsent after that are lost** (parked ones too); the auth flow is unchanged (no extra confirmation yet). `pendingCount` is available if the design later wants Sign out to say "N entries haven't synced yet".
+- Leaving "sign in again" ("Forgot password?") signs out locally: the session has already ended, so the queue is cleared **without** a last try.
 - Deleting the account clears the queue without sending.
-- A session that ends at launch keeps the queue: if the same person signs back in, it is sent; if someone else signs in on this device, it is discarded unsent so it can never be saved under their account.
-- On a build without MMKV's native module (Expo Go, Jest) the queue lives in memory and doesn't survive a restart.
+- A session that ends at launch keeps the queue: if the same person signs back in, it is sent; when someone else attaches on this device, every write not stamped with their account is discarded unsent, so it can never be saved under theirs (a write made with no one signed in is discarded too).
+- Sign-out (and another account attaching) resets the sync status: `state`, `lastSyncedAt` and `needsAttention` don't carry over.
+- On a build without MMKV's native module (Expo Go, Jest) the queue lives in memory and doesn't survive a restart (`storedOnDevice` is false).
 
 ## Toasts
 
@@ -229,7 +245,7 @@ Placement is registered by what's on screen, the latest registration winning:
 
 - Tab screens: 112 from the bottom, just above the capsule. The tabs layout registers this; nothing to do.
 - A screen with a bottom action (Save, Continue): `useToastAnchorOnFocus(distanceFromBottomToTheActionTop + space[4])` from `src/components/layout/toast-anchor.ts`.
-- Anything else: 40 from the bottom (the default).
+- Anything else: the bottom safe-area inset plus `space-2` (the default; 42 on an iPhone with a home indicator).
 
 Sheets are platform modals and cover toasts: close the sheet, then show the toast.
 
