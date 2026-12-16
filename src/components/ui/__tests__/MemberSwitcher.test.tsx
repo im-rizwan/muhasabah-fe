@@ -60,4 +60,28 @@ describe('MemberSwitcher', () => {
     await render(<MemberSwitcher members={[]} />);
     expect(screen.queryByRole('radio')).toBeNull();
   });
+
+  it('shows no one chosen when a controlled parent clears the value', async () => {
+    const onChange = jest.fn();
+    const { rerender } = await render(<MemberSwitcher members={family} value="y" onChange={onChange} />);
+    await userEvent.press(screen.getByRole('radio', { name: 'Maryam' }));
+    expect(onChange).toHaveBeenCalledWith('m');
+    await rerender(<MemberSwitcher members={family} value={undefined} onChange={onChange} />);
+    screen.getAllByRole('radio').forEach((r) => expect(r).not.toBeChecked());
+  });
+
+  it('chooses the first member once members arrive after the first render', async () => {
+    const { rerender } = await render(<MemberSwitcher members={[]} />);
+    await rerender(<MemberSwitcher members={family} />);
+    expect(screen.getByRole('radio', { name: 'Āishah Rahman, You' })).toBeChecked();
+  });
+
+  it('keeps a chosen member when the list is refreshed, and falls back if they leave it', async () => {
+    const { rerender } = await render(<MemberSwitcher members={family} />);
+    await userEvent.press(screen.getByRole('radio', { name: 'Maryam' }));
+    await rerender(<MemberSwitcher members={family.map((m) => ({ ...m }))} />);
+    expect(screen.getByRole('radio', { name: 'Maryam' })).toBeChecked();
+    await rerender(<MemberSwitcher members={family.slice(0, 2)} />);
+    expect(screen.getByRole('radio', { name: 'Āishah Rahman, You' })).toBeChecked();
+  });
 });

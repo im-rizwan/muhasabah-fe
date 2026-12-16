@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { makeStyles, useTheme } from '@/theme';
 import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { Avatar, type AvatarTone } from './Avatar';
 import { Text } from './Text';
+import { useControllable } from './useControllable';
 
 export interface Member {
   id: string;
@@ -17,7 +17,7 @@ export interface Member {
 
 export interface MemberSwitcherProps {
   members: Member[];
-  /** The open space (controlled). */
+  /** The open space (controlled); `undefined` means no one chosen. Leave the prop out to let the switcher keep its own. */
   value?: string;
   /** The first open space when uncontrolled. Defaults to the first member. */
   defaultValue?: string;
@@ -36,18 +36,29 @@ const RING_GAP = 2;
  * space is separate: no combined scores, no comparisons. The active person
  * has a ring and a raised surface; repeat their name in the screen title.
  */
-export function MemberSwitcher({ members, value, defaultValue, onChange, label }: MemberSwitcherProps) {
+export function MemberSwitcher(props: MemberSwitcherProps) {
+  const { members, value, defaultValue, onChange, label } = props;
   const theme = useTheme();
   const styles = useStyles();
-  const [inner, setInner] = useState(defaultValue ?? members[0]?.id);
-  const controlled = value !== undefined;
-  const current = controlled ? value : inner;
+  // Passing `value` at all makes it controlled, so `value={undefined}` shows no one chosen.
+  const controlled = 'value' in props;
+  const has = (id: string | undefined) => id !== undefined && members.some((m) => m.id === id);
+  const [chosen, setChosen] = useControllable<string | undefined>(
+    value,
+    defaultValue ?? members[0]?.id,
+    (id) => {
+      if (id !== undefined) onChange?.(id);
+    },
+    controlled
+  );
+  // Uncontrolled, the members may arrive after the first render (still loading), or the
+  // kept person may leave the list: fall back to the default, then the first member.
+  const current = controlled || has(chosen) ? chosen : has(defaultValue) ? defaultValue : members[0]?.id;
 
   const choose = (id: string) => {
     if (id === current) return;
-    if (!controlled) setInner(id);
     if (Platform.OS === 'ios') haptics.selection();
-    onChange?.(id);
+    setChosen(id);
   };
 
   return (
