@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 import { authApi } from '@/api/auth';
-import { setSessionExpiredHandler } from '@/api/client';
+import { refreshSettled, setSessionExpiredHandler } from '@/api/client';
 import { ApiError, isApiError } from '@/api/errors';
 import type { AuthResponse, User } from '@/api/types';
 import { queryClient } from '@/api/query-client';
 import { lastActiveStore, lastEmailStore, SESSION_LIFETIME_MS, tokenStore } from '@/services/tokens';
+import { discardQueueOnSignOut, setSyncOwnerResolver } from '@/sync';
 
 export type AuthStatus = 'booting' | 'signedOut' | 'signedIn';
 
@@ -45,6 +46,23 @@ interface AuthState {
   /** The person left the sheet ("Forgot password?"): fail the waiting requests and sign out. */
   abandonReauth: () => Promise<void>;
   clearSignedOutReason: () => void;
+}
+
+/**
+ * True while signing out. A refresh refused meanwhile (the last try to send
+ * queued writes) fails at once instead of opening "Please sign in again".
+ */
+let signingOut = false;
+
+/**
+ * How long sign-out waits for a refresh still out (refreshHttp allows 30 s
+ * against a waking server). After that it logs out with the token it has.
+ */
+const SIGN_OUT_REFRESH_WAIT_MS = 3_000;
+
+/** Releases requests waiting on the "sign in again" sheet with a failure, and closes it. */
+function rejectPendingReauth(pending: Reauth | null): void {
+  pending?.reject(new ApiError(401, 'SESSION_EXPIRED', 'Signed out'));
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -88,20 +106,43 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setUser: (user) => set({ user }),
 
   signOut: async ({ reason = null, local = false } = {}) => {
-    const tokens = tokenStore.get();
-    if (tokens && !local) {
-      // Best effort: the device is signed out locally whatever the server says
-      await authApi.logout(tokens.refreshToken).catch(() => undefined);
+    signingOut = true;
+    try {
+      // Requests held by the sheet fail now; they would otherwise wait for good
+      rejectPendingReauth(get().reauth);
+      set({ reauth: null });
+      const tokens = tokenStore.get();
+      // Writes saved offline belong to this session: one short last try to send
+      // them while it is still valid, then they are cleared (docs/ARCHITECTURE.md)
+      await discardQueueOnSignOut({ tryFirst: !!tokens && !local });
+      if (tokens && !local) {
+        // That last try may have started a refresh, which rotates the refresh token: wait for it, so
+        // the logout ends the session's newest token (a refresh refused meanwhile leaves none to end).
+        // Only briefly: past that the logout is best effort with the token stored now, and a refresh
+        // that answers after the clear below stores nothing (refreshTokens checks its session).
+        await refreshSettled(SIGN_OUT_REFRESH_WAIT_MS);
+        const current = tokenStore.get();
+        // Best effort: the device is signed out locally whatever the server says
+        if (current) await authApi.logout(current.refreshToken).catch(() => undefined);
+      }
+      await tokenStore.clear();
+      queryClient.clear();
+      const pending = get().reauth;
+      set({ status: 'signedOut', user: null, signedOutReason: reason, reauth: null });
+      rejectPendingReauth(pending);
+    } finally {
+      signingOut = false;
     }
-    await tokenStore.clear();
-    queryClient.clear();
-    set({ status: 'signedOut', user: null, signedOutReason: reason, reauth: null });
   },
 
   forgetAccount: async () => {
+    rejectPendingReauth(get().reauth);
+    await discardQueueOnSignOut({ tryFirst: false });
     await Promise.all([tokenStore.clear(), lastEmailStore.clear(), lastActiveStore.clear()]);
     queryClient.clear();
+    const pending = get().reauth;
     set({ status: 'signedOut', user: null, signedOutReason: null, lastEmail: null, reauth: null });
+    rejectPendingReauth(pending);
   },
 
   completeReauth: async (response) => {
@@ -128,7 +169,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
  */
 setSessionExpiredHandler(() => {
   const state = useAuthStore.getState();
-  if (state.status !== 'signedIn') {
+  if (state.status !== 'signedIn' || signingOut) {
     return Promise.reject(new ApiError(401, 'SESSION_EXPIRED', 'Session expired'));
   }
   return new Promise<void>((resolve, reject) => {
@@ -136,4 +177,10 @@ setSessionExpiredHandler(() => {
       reauth: { email: state.user?.email ?? state.lastEmail ?? '', resolve, reject },
     });
   });
+});
+
+// Each queued write is stamped with who made it, so it is only ever sent under that account
+setSyncOwnerResolver(() => {
+  const state = useAuthStore.getState();
+  return state.status === 'signedIn' ? (state.user?.id ?? null) : null;
 });

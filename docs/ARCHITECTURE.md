@@ -1,0 +1,312 @@
+# App architecture
+
+How the app is put together, and where a section module (Salah, Quran, Health, Rhythm …) puts its screens, reads and writes. Read this before adding screens. The design handoff (`CLAUDE.md`, `design-system/`, `flows/`) says what to build; this says where it goes.
+
+## Stack
+
+Expo 54 · React Native 0.81 · expo-router (file routes in `src/app`) · TanStack Query (server state) · zustand (client state) · MMKV (device storage) · axios with a typed path check (`src/api/client.ts`).
+
+```
+src/
+  app/              routes only: a screen file renders components, nothing else
+  api/              one file per API area: calls + query keys (`<area>.ts`)
+  features/<area>/  hooks, mutations and pieces used by that area's screens
+  components/ui/    design-system components (one per design-system/components/*)
+  components/layout screen layouts (TabScreen, SettingsScreen, AuthScreen …)
+  sync/             offline-first saving: queue, connection status, useOfflineMutation
+  store/            app-wide client state (auth, onboarding)
+  services/         device services (keychain, MMKV, location, tokens)
+  theme/            tokens (generated), ThemeProvider, makeStyles
+```
+
+## Routes
+
+```
+src/app/
+  _layout.tsx                 fonts, providers, root Stack, ToastHost, session-expired sheet
+  index.tsx                   Opening: checks the session, then /today, /onboarding/about, /sign-in or /welcome
+  sign-in.tsx, register.tsx … signed-out screens (auth module)
+  onboarding/                 after the email is confirmed
+  (app)/                      everything behind sign-in
+    _layout.tsx               guard (redirects when signed out) + Stack + useSyncEngine
+    (tabs)/                   the four top-level destinations, with the floating TabBar
+      _layout.tsx             expo-router Tabs + the custom capsule
+      today/    _layout.tsx (Stack) + index.tsx            → /today
+      worship/  _layout.tsx (Stack) + index.tsx            → /worship
+      growth/   _layout.tsx (Stack) + index.tsx            → /growth
+      rhythm/   _layout.tsx (Stack) + index.tsx            → /rhythm
+    account/                  focused flow: no tab bar     → /account, /account/devices …
+```
+
+Groups in parentheses don't appear in URLs, so `/today` is `(app)/(tabs)/today/index.tsx`. `(app)/_layout.tsx` sets `initialRouteName: '(tabs)'`, so a deep link to a focused flow (e.g. `/account`) still has the tabs underneath for Back.
+
+### Where a section module puts its screens
+
+The tab bar stays on every top-level screen and hides in focused flows (TabBar README). So:
+
+| Kind of screen | Where | URL | Tab bar |
+| --- | --- | --- | --- |
+| A section's main screen and anything you browse to from it (lists, details, history) | `src/app/(app)/(tabs)/<tab>/<section>/…` | `/worship/salah`, `/worship/salah/2026-12-14` | shown |
+| Focused flows: writing, multi-step logging, editing a long form, settings | `src/app/(app)/<section>/…` | `/quran/log`, `/settings/notifications` | hidden |
+| A single decision or a short form | a `Sheet` over the current screen (no route) | – | covered |
+
+Tabs: **today** (Today), **worship** (Salah, Quran, dhikr, fasting, giving), **growth** (learning, health, intentions, lists), **rhythm** (insights). Each tab's `index.tsx` is its landing screen; section modules replace the placeholders. A tab's `_layout.tsx` is a `TabStack`, so screens you push inside it keep the bar and pressing the open tab pops back to its top.
+
+Example for Salah (module 05): `(tabs)/worship/salah/index.tsx` (the day view), `(tabs)/worship/salah/[date].tsx` (a past day). A focused "add other prayer" flow with several steps would be `(app)/salah/add.tsx` … `/salah/add`.
+
+Rules for screens:
+
+- A tab screen uses `TabScreen` (`src/components/layout/TabScreen.tsx`): overline, title-1, the profile button, sections `space-8` apart, scroll padding that clears the tab bar.
+- A screen inside a tab that doesn't use `TabScreen` must pad its scroll content with `useTabBarInset().bottom` (below).
+- Navigate with `router.push('/worship/salah')`; go back with `router.back()` or `goBackOr(fallback)` from `src/features/navigation.ts`.
+- The profile button (family icon, "Profile, family and settings") opens `PROFILE_HREF` (Account today; the Settings module points it at its own screen).
+
+### Tab bar inset
+
+The capsule floats over the content (28 above the bottom on iPhone, `space-4` above the gesture area on Android), so content scrolls beneath it.
+
+```ts
+import { useTabBarInset } from '@/components/layout/tab-bar-inset';
+
+const { bottom, toastBottom, barBottom, barHeight } = useTabBarInset();
+<ScrollView contentContainerStyle={{ paddingBottom: bottom }} />   // 128 on an iPhone with a home indicator
+```
+
+`barHeight` is measured, so it grows with large text and everything above follows.
+
+## Reading (fetch)
+
+Every API area has one file, `src/api/<area>.ts`, with its calls and its query keys. Calls go through the typed client (`api.get/post/put/delete` from `src/api/client.ts`), which checks the path against the OpenAPI contract, adds the token, refreshes it, and unwraps `{ success, data }`.
+
+Query key convention: an array starting with the area, then the resource, then parameters, built by a `<area>Keys` object next to the calls. Invalidating a prefix refreshes everything under it (`prayerKeys.all` refreshes every prayer query).
+
+```ts
+// src/api/prayers.ts
+import { api } from './client';
+import type { Paginated } from './types';
+
+/** The backend's names, as its tracking DTOs spell them. */
+export type PrayerName = 'FAJR' | 'ZUHR' | 'ASR' | 'MAGHRIB' | 'ISHA' | 'JUMMAH';
+
+/** A row as the server sends it (Prisma DailyPrayerLog; the list also includes prayerStatus and prayerLocation). */
+export interface PrayerLog {
+  id: string;
+  prayerName: PrayerName;
+  prayerStatusId: string;
+  prayerLocationId: string | null;
+  khushuRating: number | null;
+  date: string; // UTC midnight of the day, e.g. '2026-12-18T00:00:00.000Z'
+  notes: string | null;
+}
+
+/** The daily slot a prayer fills: Zuhr and Jumu'ah share one (on a Friday it is one or the other), as the backend counts it. */
+export const prayerSlot = (name: PrayerName) => (name === 'JUMMAH' ? 'ZUHR' : name);
+
+export const prayersApi = {
+  // Every tracking list is paginated: { items, total, page, totalPages, limit }. A day holds at most
+  // five logs (one per slot), so one page (default limit 20) is the whole day.
+  daily: (date: string) => api.get<Paginated<PrayerLog>>('/tracking/prayers/daily', { params: { startDate: date, endDate: date } }),
+};
+
+export const prayerKeys = {
+  all: ['prayers'] as const,
+  daily: (date: string) => ['prayers', 'daily', date] as const,
+};
+```
+
+```ts
+// src/features/prayers/queries.ts
+export function useDailyPrayers(date: string) {
+  return useQuery({ queryKey: prayerKeys.daily(date), queryFn: () => prayersApi.daily(date) });
+}
+```
+
+- Use `useQuery` in hooks under `src/features/<area>/`, not inline in route files, so several screens share them.
+- Loading: Skeleton or Loader only after 400 ms (`2-patterns.md`). Errors: the query keeps its last data; show an EmptyState or Notice, never a blank screen.
+- Queries pause while the app is offline (the sync module drives TanStack's `onlineManager`) and refetch when the connection returns.
+- Never write to the cache from a screen for a server write; that's what `useOfflineMutation` is for.
+
+## Saving (create, update, delete)
+
+**Every** create, update and delete goes through `useOfflineMutation`. It applies the change to the cache straight away, saves it on the device (MMKV), and sends it in the order it was made, with an `Idempotency-Key` that stays the same on every retry. The key protects **POSTs** only (`track-your-life/src/core/middleware/idempotency.ts`: a POST with a key replays its first answer for 24 hours), so a create retried after a lost answer isn't saved twice. A PUT or PATCH sends the same body again, which is harmless. A DELETE retried after a lost answer gets a 404 (or 410), which the outbox counts as done. Logging never waits for the network.
+
+**The 24-hour window.** The server keeps a key for 24 hours from the first try (`KEEP_HOURS` in `idempotency.ts`; older keys are deleted on the person's next keyed POST). A create whose first try reached the server but whose answer was lost, and which is then retried more than 24 hours later (the phone stayed offline, or the write sat parked or unsent across a long outage), is saved as new, so it may be saved twice. (The server also reruns a keyed POST whose first try stopped mid-request more than 2 minutes earlier.) Some creates are protected by the server's own uniqueness, so a second copy is refused with a 409 instead: daily prayer logs (one per prayer slot and day, `PRAYER_ALREADY_LOGGED`; the example below turns it into an update), and the person's own list items, whose names are unique per person (prayer locations, other-prayer types, dhikr, fasting and charity types, study subjects and modes, fitness activities, foods, fitrah practices, skills, skill topics within a skill, intentions). Every other log (other prayers, Quran, dhikr, fasting, charity, study, fitness, nutrition, sleep, skill progress, intention and fitrah logs, tasks) has no such guard: a duplicate is possible in that case and would show after the next refetch, for the person to delete.
+
+1. Define the write once, at module level, in `src/features/<area>/mutations.ts`, with a stable `key`:
+
+```ts
+// src/features/prayers/mutations.ts
+import { prayerKeys, prayersApi, prayerSlot, type PrayerLog, type PrayerName } from '@/api/prayers';
+import type { Paginated } from '@/api/types';
+import { defineOfflineMutation } from '@/sync';
+
+type LogVars = { date: string; prayerName: PrayerName; prayerStatusId: string };
+type Day = Paginated<PrayerLog>;
+
+const logBody = (v: LogVars) => ({ prayerName: v.prayerName, prayerStatusId: v.prayerStatusId, date: v.date });
+
+/**
+ * Puts `log` in its slot, replacing whatever fills it (the server's copy, or this write laid on
+ * an earlier refetch). Pure and idempotent: it is laid again after every refetch until the
+ * write is sent, and the refetch may already hold the server's copy.
+ */
+function putInSlot(old: unknown, log: PrayerLog): Day {
+  const day = (old as Day | undefined) ?? { items: [], total: 0, page: 1, totalPages: 1, limit: 20 };
+  const others = day.items.filter((l) => prayerSlot(l.prayerName) !== prayerSlot(log.prayerName));
+  return { ...day, items: [...others, log], total: day.total - (day.items.length - others.length) + 1 };
+}
+
+export const logPrayer = defineOfflineMutation<LogVars, PrayerLog>({
+  key: 'prayers.log',                                   // persisted with queued entries: never rename
+  request: (v, ctx) => ({
+    method: 'POST',
+    path: '/tracking/prayers/daily',
+    body: logBody(v),
+    clientId: ctx.clientId,                             // this write creates something
+  }),
+  optimistic: [
+    {
+      queryKey: (v) => prayerKeys.daily(v.date),
+      update: (old, v, ctx) =>
+        putInSlot(old, {
+          id: ctx.clientId,
+          prayerName: v.prayerName,
+          prayerStatusId: v.prayerStatusId,
+          prayerLocationId: null,
+          khushuRating: null,
+          date: `${v.date}T00:00:00.000Z`,
+          notes: null,
+        }),
+    },
+  ],
+  invalidate: (v) => [prayerKeys.daily(v.date)],        // refreshed from the server once the queue has sent what it can
+  // 409 PRAYER_ALREADY_LOGGED: the slot is already filled that day (from another device, or Zuhr
+  // when this is Jumu'ah), so update that log instead. If the GET below fails (offline, timeout,
+  // 5xx, 401) it throws, and the outbox keeps the write and tries again later: a failed lookup
+  // never throws the person's log away.
+  onConflict: async (error, { vars }) => {
+    if (error.code !== 'PRAYER_ALREADY_LOGGED') return null;          // null: drop and roll back
+    const day = await prayersApi.daily(vars.date);
+    const existing = day.items.find((l) => prayerSlot(l.prayerName) === prayerSlot(vars.prayerName));
+    // Deleted again since the 409 (e.g. on another device): send the log once more (a second refusal drops it)
+    if (!existing) return { method: 'POST', path: '/tracking/prayers/daily', body: logBody(vars) };
+    // Its answer is the server's row, whose id then replaces the local one everywhere
+    return {
+      method: 'PUT',
+      path: `/tracking/prayers/daily/${existing.id}`,
+      body: { prayerName: vars.prayerName, prayerStatusId: vars.prayerStatusId },
+    };
+  },
+});
+
+export const clearPrayer = defineOfflineMutation<{ date: string; id: string }>({
+  key: 'prayers.clear',
+  request: ({ id }) => ({ method: 'DELETE', path: `/tracking/prayers/daily/${id}` }),
+  optimistic: [
+    {
+      queryKey: (v) => prayerKeys.daily(v.date),
+      update: (old, v) => {
+        const day = old as Day | undefined;
+        if (!day) return old;
+        const items = day.items.filter((l) => l.id !== v.id);
+        return { ...day, items, total: day.total - (day.items.length - items.length) };
+      },
+    },
+  ],
+  invalidate: (v) => [prayerKeys.daily(v.date)],
+});
+```
+
+2. Register the module: add `import '@/features/prayers/mutations';` to `src/sync/definitions.ts`. The sync engine imports that file before it starts sending the queue it restored from the device. Tabs load lazily, so without it a write queued before a restart could go out before its area's module has run, with no conflict handler, `onSuccess` or optimistic updater. (An entry whose `key` still isn't registered waits, unsent, until it is.) Never remove a definition while a shipped build may still have its writes queued.
+
+3. Use it in a screen, with the confirmation toast and Undo:
+
+```tsx
+const log = useOfflineMutation(logPrayer);
+const clear = useOfflineMutation(clearPrayer);
+
+function onLog(prayerName: PrayerName) {
+  const vars = { date, prayerName, prayerStatusId: prayed };
+  const { clientId } = log.mutate(vars, {
+    toast: {
+      message: `${label(prayerName)} logged`,
+      action: 'Undo',
+      // Undo = DELETE of what was just made. The local id works: if the create was never
+      // sent the two cancel out; if it was sent (even with no answer yet) the DELETE is queued
+      // behind it and goes to the server's id. Either way the row leaves the screen at once.
+      onAction: () => clear.mutate({ date, id: clientId }, { toast: null }),
+    },
+  });
+}
+```
+
+While offline the toast reads "Zuhr logged · saved on this device, will sync" (TD-Offline) without you doing anything.
+
+`src/sync/__tests__/architecture-example.test.ts` runs the two blocks above, as written here, against a fake of the backend's prayer endpoints (paginated list, one log per slot, 409 `PRAYER_ALREADY_LOGGED`). Change the example and that test together.
+
+What happens to a queued write:
+
+| Server answer | What the outbox does |
+| --- | --- |
+| 2xx | Removes it; for a create (`clientId`), swaps the server's `id` into later queued writes and into the cached rows it added; calls `onSuccess`; refreshes `invalidate` keys once nothing more can be sent. |
+| 404 or 410 to a DELETE | Counts it as sent (it is already gone, e.g. a retry after a lost answer). |
+| No answer (network error, timeout) | Keeps it, marks the app offline, pings `GET /health` (3 s up to every 30 s) and sends again when it answers. |
+| 5xx, 408, 429, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`, 401, a cancelled request | Keeps it, retries with backoff (2 s, 4 s, 8 s … 5 min, at least the 429's wait). While it waits out its backoff it is **held**: skipped, together with every later queued write that depends on it, so the rest of the queue keeps going and the queue wakes when the first backoff ends. A later write depends on it when it uses what the held write creates, or when it writes to the **same path, a path under it, or a path it is under, whatever either method** (so a second Asr log, or an edit of any prayer log, waits behind a held Asr log to `/tracking/prayers/daily`; and a new log to `/tracking/prayers/daily` waits behind a held edit or delete of `/tracking/prayers/daily/srv-1`, since a 409 could turn it into a write to that log). Shows the sync error toast once per run of failures (not for a 401: the "sign in again" sheet covers it); another write getting through meanwhile doesn't end the run while one is still failing. After `PARK_AFTER_ATTEMPTS` (8) such failures (about 4 minutes of a server that is down) the write is **parked**: kept on the device and laid over the cache, and held, with what depends on it, until it is tried again. The sync error toast shows again when a write parks. A parked write gets a fresh set of attempts when the app starts or someone signs in, when the connection returns, when the app comes to the foreground, on `retrySync()` (the toast's Retry, Settings), and every 15 minutes (`PARKED_RETRY_MS`) while the app is open; a write that parks again then does so quietly. Parked writes count in `useSyncStatus().needsAttention`. Failing never deletes a write: only sign-out, an Undo of a create that was never sent, and a 4xx refusal (next row) do. |
+| Other 4xx | Calls `onConflict`. A returned request is sent in its place (with a new key); `{ resolved: true, data }` counts as sent with `data` as the server's answer (for a create, pass the server's row so later writes swap in its `id`); a bare `'resolved'` also counts as sent, but writes that use a create's local id are then dropped, since they can't reach it; `null` (or no handler) drops it, together with anything queued that depended on what it would have created, refreshes their queries straight away (rollback; writes still queued are laid back over the fresh data) and shows a calm toast. If `onConflict` **throws**, the write is kept: a network error waits for the connection, a 4xx refusal drops it as `null` would, anything else retries with backoff (and can be parked). |
+
+Retries also run when the app comes to the foreground, when the connection returns and on Retry in the sync error toast: each skips every backoff and gives parked writes fresh attempts. Writes are sent one at a time, in the order they were made; one that is held (backing off or parked) holds back only the later writes that depend on it, so an edit never overtakes the create it edits and no write overtakes an earlier one to the same path, while a write the server keeps failing never holds back the unrelated ones.
+
+Rules:
+
+- Keep `request` and `optimistic` pure functions of their arguments: queued entries are persisted as JSON and may be sent after a restart, when only `key`, `vars`, method, path and body survive. `onConflict` may call the API (as above); let its errors throw.
+- Make every optimistic `update` idempotent: replace by a natural key or id rather than append. It is re-applied after every refetch while the write is pending, including while it is being sent, and the refetch may already contain the server's copy (e.g. a create whose answer was lost, or one the server saved just before the refetch was read). When a create lands after such a refetch, its update is applied once more with `ctx.clientId` set to the server's id, so an update that replaces by id shows it once; one that replaces by a natural key (as below) needs nothing more. An `update` (or `queryKey`) that throws is skipped there, with a warning in development, and the queue goes on; that write then doesn't show in that query until it is sent and refetched, so treat the warning as a bug.
+- Register every mutations module in `src/sync/definitions.ts`.
+- Give every write an `invalidate` that covers what it changed (lists, the day summary `['tracking','summary',date]`, totals).
+- Need the server's answer before going on (rare: e.g. a create whose id you must navigate to)? Use `mutateAndWait`, and show progress; it waits for the connection (and, if the write is parked, until a later try sends it or sign-out clears it).
+- Don't use TanStack `useMutation` for API writes. Auth and account calls that must be online (sign-in, password, delete account) are the exception and call the API directly, as the auth module does.
+
+### Sync status
+
+```ts
+import { useSyncStatus, retrySync } from '@/sync';
+
+const state = useSyncStatus((s) => s.state);           // 'online' | 'offline' | 'syncing' | 'error'
+const pending = useSyncStatus((s) => s.pendingCount);  // writes saved on the device, not yet sent
+const lastSyncedAt = useSyncStatus((s) => s.lastSyncedAt);
+const needsAttention = useSyncStatus((s) => s.needsAttention); // parked writes: failed again and again, kept, retried every 15 min and on reconnect/foreground
+const storedOnDevice = useSyncStatus((s) => s.storedOnDevice); // false: MMKV didn't open, unsent writes are lost if the app closes
+```
+
+Everyday screens show nothing extra: the offline note in the confirmation toast and the sync error toast are the whole pattern (`flows/14-connection.md`). Settings › Connection (module 13/14) uses the status above, `checkConnection()` and `retrySync()`. `state` stays `'error'` while writes are parked. `storedOnDevice` is false in Expo Go and Jest (no MMKV native module); in a store build it is a fault, and Settings should say so (copy to come from design).
+
+### Sign-out and the queue
+
+Each write is stamped, as it is made, with the account signed in at that moment (the auth store tells the sync engine who that is). Writes are only sent while `(app)/_layout.tsx` is mounted (`useSyncEngine` calls `attach(userId)` there), and only that account's. A write made elsewhere while signed in (e.g. during onboarding) waits on the device and goes once `(app)` mounts.
+
+- Signing out from Account makes one bounded last try (4 s) to send what's pending (parked writes included; each is tried once, and one that fails again holds back only what depends on it, so unrelated writes still go), then clears the queue. If the session has already expired, that try fails at once: the "sign in again" sheet doesn't open during sign-out. That try may start a token refresh, which rotates the refresh token: sign-out waits up to 3 s for it, so the server logout ends the newest token, then logs out (best effort) with the token it has; a refresh that answers after sign-out cleared the session stores nothing. **Writes still unsent after that are lost** (parked ones too); the auth flow is unchanged (no extra confirmation yet). `pendingCount` is available if the design later wants Sign out to say "N entries haven't synced yet".
+- Leaving "sign in again" ("Forgot password?") signs out locally: the session has already ended, so the queue is cleared **without** a last try.
+- Deleting the account clears the queue without sending.
+- A session that ends at launch keeps the queue: if the same person signs back in, it is sent; when someone else attaches on this device, every write not stamped with their account is discarded unsent, so it can never be saved under theirs (a write made with no one signed in is discarded too).
+- Sign-out (and another account attaching) resets the sync status: `state`, `lastSyncedAt` and `needsAttention` don't carry over.
+- On a build without MMKV's native module (Expo Go, Jest) the queue lives in memory and doesn't survive a restart (`storedOnDevice` is false).
+
+## Toasts
+
+```ts
+import { toast } from '@/components/ui/Toast';
+toast.show({ message: 'Reflection saved', action: 'Undo', onAction: undo });
+```
+
+One at a time, centred, `space-4` from the sides, at least 6 s (10 s with a screen reader). Short factual words, no celebration, Undo for every log and deletion; `tone: 'danger'` only for a failure the person must act on now, never about worship. A failed sync uses the default tone.
+
+Placement is registered by what's on screen, the latest registration winning:
+
+- Tab screens: 112 from the bottom, just above the capsule. The tabs layout registers this; nothing to do.
+- A screen with a bottom action (Save, Continue): `useToastAnchorOnFocus(distanceFromBottomToTheActionTop + space[4])` from `src/components/layout/toast-anchor.ts`.
+- Anything else: the bottom safe-area inset plus `space-2` (the default; 42 on an iPhone with a home indicator).
+
+Sheets are platform modals and cover toasts: close the sheet, then show the toast.
+
+## Sheets
+
+Use `Sheet` (`src/components/ui/Sheet.tsx`) for one decision or a short form over the current screen: logging details, confirming a delete, choosing a time. Own its `visible` state in the screen, pass `onClose` unless it must be answered, actions primary first. Save in a sheet = `mutate(...)`, close the sheet, then the toast. Never open a sheet unprompted.
