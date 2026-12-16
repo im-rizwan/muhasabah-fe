@@ -1,0 +1,113 @@
+import 'react-native-gesture-handler/jestSetup';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { worshipApi, type DhikrType } from '@/api/worship';
+import { useToastStore } from '@/components/ui/Toast';
+import { outbox } from '@/sync';
+import { markReachable, markUnreachable } from '@/sync/connection';
+import { memoryStorage } from '@/services/kv-storage';
+import { __setDhikrStorageForTests, readUnsavedCount } from '../dhikr';
+import { DhikrSection } from '../ui/DhikrSection';
+import { clearCache, page, renderSection } from '../__testutils__/render';
+
+jest.mock('@/services/kv-storage', () => {
+  const actual = jest.requireActual('@/services/kv-storage');
+  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
+});
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
+
+// The Arabic below stands in for the API's arabicText; the tests only check it is shown as given.
+const types: DhikrType[] = [
+  { id: 's', name: 'Subhanallah', isDefault: true, arabicText: 'ARABIC-S' },
+  { id: 'i', name: 'Istighfar', isDefault: true, arabicText: 'ARABIC-I' },
+  { id: 'o', name: 'Old one', isDefault: false, archivedAt: '2026-01-01' },
+];
+
+beforeEach(() => {
+  __setDhikrStorageForTests(memoryStorage());
+  jest.spyOn(worshipApi, 'dhikrTypes').mockResolvedValue(types);
+  jest.spyOn(worshipApi, 'dhikrLogs').mockResolvedValue(page([]));
+});
+afterEach(() => {
+  clearCache();
+  outbox.clear();
+  markReachable();
+  useToastStore.setState({ current: null } as never);
+  jest.restoreAllMocks();
+});
+
+it('counts on the circle and saves the count as a log, back to 0, with Undo', async () => {
+  await renderSection(<DhikrSection />);
+  expect(await screen.findByText('ARABIC-S', { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.queryByText('Old one')).toBeNull();
+  expect(screen.getByText('Counting by hand or on a tasbih? Choose “Type a number”.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+
+  await fireEvent.press(screen.getByText('Istighfar'));
+  const circle = screen.getByRole('button', { name: 'Count one more. Istighfar, 0 so far' });
+  for (let i = 0; i < 21; i += 1) await fireEvent.press(circle);
+  expect(screen.getByRole('button', { name: 'Count one more. Istighfar, 21 so far' })).toBeTruthy();
+  expect(readUnsavedCount()).toEqual({ typeId: 'i', count: 21 });
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Save 21 Istighfar' }));
+  expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/dhikr', body: expect.objectContaining({ dhikrTypeId: 'i', count: 21 }) });
+  expect(screen.getByRole('button', { name: 'Count one more. Istighfar, 0 so far' })).toBeTruthy();
+  expect(useToastStore.getState().current).toMatchObject({ message: '21 Istighfar logged', action: 'Undo' });
+  // The day's list shows it straight away
+  expect(await screen.findByText('21')).toBeTruthy();
+});
+
+it('says rounds in words and starts again without saving', async () => {
+  await renderSection(<DhikrSection />);
+  const circle = await screen.findByRole('button', { name: /Count one more/ });
+  for (let i = 0; i < 34; i += 1) await fireEvent.press(circle);
+  expect(screen.getByText('One round of 33', { includeHiddenElements: true })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Start again' }));
+  expect(screen.getByRole('button', { name: 'Count one more. Subhanallah, 0 so far' })).toBeTruthy();
+  expect(outbox.pendingCount).toBe(0);
+});
+
+it('keeps a count left unsaved', async () => {
+  __setDhikrStorageForTests(memoryStorage());
+  const { writeUnsavedCount } = jest.requireActual('../dhikr');
+  writeUnsavedCount({ typeId: 'i', count: 12 });
+  await renderSection(<DhikrSection />);
+  expect(await screen.findByRole('button', { name: 'Save 12 Istighfar' })).toBeTruthy();
+});
+
+it('types a number, refuses 0, and saves it for the day', async () => {
+  await renderSection(<DhikrSection />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Type a number' }));
+  markUnreachable();
+  expect(screen.getByText('Subhanallah · today')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('How many'), '0');
+  expect(screen.getByText('Count at least 1')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Save Subhanallah' })).toBeDisabled();
+  await fireEvent.press(screen.getByText('1000'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save 1,000 Subhanallah' }));
+  expect(outbox.entries[0]).toMatchObject({ body: expect.objectContaining({ dhikrTypeId: 's', count: 1000 }) });
+  expect(useToastStore.getState().current?.message).toBe('1,000 Subhanallah logged · saved on this device, will sync');
+});
+
+it('opens a logged count to change or clear it', async () => {
+  const today = new Date();
+  const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  jest.spyOn(worshipApi, 'dhikrLogs').mockResolvedValue(page([{ id: 'l1', dhikrTypeId: 'i', dhikrType: types[1], count: 100, date: `${day}T00:00:00.000Z` }]));
+  await renderSection(<DhikrSection />);
+  await fireEvent.press(await screen.findByText('100'));
+  expect(screen.getByText('Istighfar, today')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear this log' }));
+  expect(outbox.entries[0]).toMatchObject({ method: 'DELETE', path: '/tracking/dhikr/l1' });
+  expect(useToastStore.getState().current).toMatchObject({ message: 'Istighfar cleared', action: 'Undo' });
+  await waitFor(() => expect(screen.queryByText('100')).toBeNull());
+});
+
+it('adds a dhikr and chooses it', async () => {
+  await renderSection(<DhikrSection />);
+  await fireEvent.press(await screen.findByText('Add'));
+  expect(screen.getByText('A phrase you return to often. It joins your list for counting.')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Name'), 'La hawla wa la quwwata illa billah');
+  await fireEvent.press(screen.getByRole('button', { name: 'Add dhikr' }));
+  expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/customization/dhikr-types', body: { name: 'La hawla wa la quwwata illa billah' } });
+  expect(await screen.findByRole('button', { name: /Count one more. La hawla/ })).toBeTruthy();
+});
