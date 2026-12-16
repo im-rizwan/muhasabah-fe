@@ -7,13 +7,15 @@ import { TextField } from '@/components/ui/TextField';
 import { makeStyles } from '@/theme';
 
 /** An overline heading over a wrap of chips: "Which prayer", "What you did". */
-export function ChipGroup({ heading, children }: { heading: string; children: ReactNode }) {
+export function ChipGroup({ heading, hideHeading, children }: { heading: string; hideHeading?: boolean; children: ReactNode }) {
   const styles = useStyles();
   return (
     <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel={heading}>
-      <Text variant="overline" color="inkMuted" accessibilityRole="header">
-        {heading}
-      </Text>
+      {hideHeading ? null : (
+        <Text variant="overline" color="inkMuted" accessibilityRole="header">
+          {heading}
+        </Text>
+      )}
       <View style={styles.chips}>{children}</View>
     </View>
   );
@@ -21,6 +23,8 @@ export function ChipGroup({ heading, children }: { heading: string; children: Re
 
 export interface TypeChipsProps<T extends { id: string; name: string }> {
   heading: string;
+  /** No visible heading (DK-Counter's chips); the screen reader still hears it. */
+  hideHeading?: boolean;
   types: T[];
   value: string | null;
   onChange: (type: T) => void;
@@ -30,9 +34,9 @@ export interface TypeChipsProps<T extends { id: string; name: string }> {
 }
 
 /** One chip per type, single choice, then the add chip. */
-export function TypeChips<T extends { id: string; name: string }>({ heading, types, value, onChange, addLabel, onAdd }: TypeChipsProps<T>) {
+export function TypeChips<T extends { id: string; name: string }>({ heading, hideHeading, types, value, onChange, addLabel, onAdd }: TypeChipsProps<T>) {
   return (
-    <ChipGroup heading={heading}>
+    <ChipGroup heading={heading} hideHeading={hideHeading}>
       {types.map((t) => (
         <Chip key={t.id} selected={t.id === value} onChange={() => onChange(t)}>
           {t.name}

@@ -113,3 +113,13 @@ export const GIVING_COPY: ActCopy = {
   clearedToast: 'Giving cleared',
   editTitle: (name, dayText) => `${name}, ${dayText}`,
 };
+
+/** A fast or a giving log as the list shows it: the type's name from the log, else from the list. */
+export function actLogOf(
+  log: { id: string; date: string; notes?: string | null; fastingTypeId?: string; charityTypeId?: string; fastingType?: { name: string }; charityType?: { name: string } },
+  types: { id: string; name: string }[] | undefined
+): ActLog {
+  const typeId = log.fastingTypeId ?? log.charityTypeId ?? '';
+  const typeName = log.fastingType?.name ?? log.charityType?.name ?? types?.find((t) => t.id === typeId)?.name ?? '';
+  return { id: log.id, typeId, typeName, date: log.date.slice(0, 10), notes: log.notes ?? null };
+}

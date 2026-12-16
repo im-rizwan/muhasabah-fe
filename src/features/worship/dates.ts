@@ -118,3 +118,9 @@ export function weekStart(day: Day): Day {
 export function oldestMonth(now: Date = new Date()): Month {
   return monthOf(oldestLogDay(now));
 }
+
+/** The months a history shows, newest first, from the current one back. */
+export function shownMonths(count: number, now: Date = new Date()): Month[] {
+  const current = monthOf(today(now));
+  return Array.from({ length: count }, (_, i) => shiftMonth(current, -i));
+}

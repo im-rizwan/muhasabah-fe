@@ -1,0 +1,251 @@
+import { useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { Button } from '@/components/ui/Button';
+import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { Text } from '@/components/ui/Text';
+import type { DhikrLog, DhikrType } from '@/api/worship';
+import { useOfflineMutation } from '@/sync';
+import { makeStyles } from '@/theme';
+import { haptics } from '@/utils/haptics';
+import { today, type Day } from '../dates';
+import { chipTypes, countText, MAX_DHIKR_COUNT, readUnsavedCount, saveLabel, writeUnsavedCount } from '../dhikr';
+import { clearDhikr, logDhikr, updateDhikr, type DhikrVars } from '../mutations';
+import { useDhikrDay, useDhikrTypes } from '../queries';
+import { AddTypeSheet } from './AddTypeSheet';
+import { DayPickerSheet } from './DayPickerSheet';
+import { DhikrCountSheet, type DhikrCountDraft } from './DhikrCountSheet';
+import { countHaptic, DhikrCounter } from './DhikrCounter';
+import { TypeChips } from './FormParts';
+import { LoadError } from './LoadError';
+import { SectionSkeleton } from './SectionSkeleton';
+import { useDelayed } from './useDelayed';
+import { useSheetFlow } from './useSheetFlow';
+
+type Sheets = 'count' | 'day' | 'add';
+
+/** "100 Istighfar logged" (DK-Saved). */
+export function dhikrToast(count: number, name: string): string {
+  return `${countText(count)} ${name} logged`;
+}
+
+/** Oldest first, so the newest save lands at the bottom of "Today" (DK-Saved). The API sends newest first. */
+function inSavedOrder(logs: DhikrLog[]): DhikrLog[] {
+  return [...logs].reverse();
+}
+
+/**
+ * Worship › Dhikr (07-dhikr): a counter that saves as a log, and today's counts.
+ * A count left unsaved is kept on the device if the app closes.
+ */
+export function DhikrSection() {
+  const styles = useStyles();
+  const flow = useSheetFlow<Sheets>();
+  const day: Day = today();
+  const types = useDhikrTypes();
+  const logs = useDhikrDay(day);
+
+  const [unsaved] = useState(readUnsavedCount);
+  const [count, setCount] = useState(unsaved.count);
+  const [typeId, setTypeId] = useState<string | null>(unsaved.typeId);
+  const [draft, setDraft] = useState<DhikrCountDraft | null>(null);
+  // The name too: a dhikr just added has a local id until the server answers, then its own
+  const [typeName, setTypeName] = useState<string | null>(null);
+
+  const create = useOfflineMutation(logDhikr);
+  const update = useOfflineMutation(updateDhikr);
+  const clear = useOfflineMutation(clearDhikr);
+
+  const chips = useMemo(() => chipTypes(types.data), [types.data]);
+  // The chosen dhikr: the one kept with the count, else the first
+  const chosen: DhikrType | undefined =
+    chips.find((t) => t.id === typeId) ?? (typeName ? chips.find((t) => t.name === typeName) : undefined) ?? chips[0];
+
+  useEffect(() => {
+    writeUnsavedCount({ typeId: chosen?.id ?? typeId, count });
+  }, [chosen?.id, typeId, count]);
+
+  const pending = types.isPending && !types.data;
+  const showSkeleton = useDelayed(pending || (logs.isPending && !logs.data));
+  const loadError = types.isError && !types.data ? types.error : null;
+
+  function onCount() {
+    const next = Math.min(count + 1, MAX_DHIKR_COUNT);
+    countHaptic(next);
+    setCount(next);
+  }
+
+  function saveCounter() {
+    if (!chosen || count <= 0) return;
+    haptics.light();
+    log({ date: day, dhikrTypeId: chosen.id, typeName: chosen.name, count });
+    setCount(0);
+  }
+
+  function log(vars: DhikrVars) {
+    const { clientId } = create.mutate(vars, {
+      toast: {
+        message: dhikrToast(vars.count, vars.typeName),
+        action: 'Undo',
+        onAction: () => clear.mutate({ id: clientId, date: vars.date }, { toast: null }),
+      },
+    });
+  }
+
+  function openTyped() {
+    if (!chosen) return;
+    setDraft({ id: null, prevDate: null, typeId: chosen.id, typeName: chosen.name, text: '', date: day });
+    flow.show('count');
+  }
+
+  function openEdit(l: DhikrLog) {
+    const name = l.dhikrType?.name ?? types.data?.find((t) => t.id === l.dhikrTypeId)?.name ?? 'Dhikr';
+    const date = l.date.slice(0, 10);
+    setDraft({ id: l.id, prevDate: date, typeId: l.dhikrTypeId, typeName: name, text: String(l.count), date });
+    flow.show('count');
+  }
+
+  function saveTyped(n: number) {
+    if (!draft) return;
+    flow.close();
+    haptics.light();
+    const vars: DhikrVars = { date: draft.date, dhikrTypeId: draft.typeId, typeName: draft.typeName, count: n };
+    if (!draft.id) {
+      log(vars);
+      return;
+    }
+    const before = logs.data?.find((l) => l.id === draft.id);
+    const id = draft.id;
+    const prevDate = draft.prevDate ?? draft.date;
+    update.mutate(
+      { ...vars, id, prevDate },
+      before
+        ? {
+            toast: {
+              // PROPOSED: the design shows no toast after an edit; Undo puts the count back
+              message: 'Changes saved',
+              action: 'Undo',
+              onAction: () =>
+                update.mutate({ ...vars, id, date: prevDate, prevDate: vars.date, count: before.count }, { toast: null }),
+            },
+          }
+        : { toast: null }
+    );
+  }
+
+  function clearLog() {
+    if (!draft?.id) return;
+    const before = logs.data?.find((l) => l.id === draft.id);
+    const d = draft;
+    flow.close();
+    clear.mutate(
+      { id: d.id!, date: d.prevDate ?? d.date },
+      {
+        toast: {
+          // PROPOSED: the design shows no toast for a cleared count; Undo is required for every deletion
+          message: `${d.typeName} cleared`,
+          action: 'Undo',
+          onAction: () =>
+            create.mutate(
+              { date: d.prevDate ?? d.date, dhikrTypeId: d.typeId, typeName: d.typeName, count: before?.count ?? Number(d.text) },
+              { toast: null }
+            ),
+        },
+      }
+    );
+  }
+
+  if (loadError) return <LoadError error={loadError} onRetry={() => void types.refetch()} />;
+  if (pending) return showSkeleton ? <SectionSkeleton rows={3} /> : null;
+
+  const today_ = inSavedOrder(logs.data ?? []);
+
+  return (
+    <>
+      <TypeChips
+        heading="Which dhikr"
+        hideHeading
+        types={chips}
+        value={chosen?.id ?? null}
+        onChange={(t) => {
+          setTypeId(t.id);
+          setTypeName(t.name);
+        }}
+        addLabel="Add"
+        onAdd={() => flow.show('add')}
+      />
+      {chosen ? <DhikrCounter count={count} name={chosen.name} arabicText={chosen.arabicText} onCount={onCount} /> : null}
+      <View style={styles.tools}>
+        <Button variant="quiet" size="sm" disabled={count === 0} onPress={() => setCount(0)}>
+          Start again
+        </Button>
+        <Button variant="quiet" size="sm" disabled={!chosen} onPress={openTyped}>
+          Type a number
+        </Button>
+      </View>
+      <Button variant="primary" size="lg" block disabled={!chosen || count <= 0} onPress={saveCounter}>
+        {saveLabel(count, chosen?.name)}
+      </Button>
+      {today_.length > 0 ? (
+        <ListGroup title="Today">
+          {today_.map((l) => (
+            <ListRow
+              key={l.id}
+              icon="dhikr"
+              title={l.dhikrType?.name ?? types.data?.find((t) => t.id === l.dhikrTypeId)?.name ?? 'Dhikr'}
+              value={countText(l.count)}
+              chevron
+              onPress={() => openEdit(l)}
+            />
+          ))}
+        </ListGroup>
+      ) : logs.isError && !logs.data ? (
+        <LoadError error={logs.error} onRetry={() => void logs.refetch()} />
+      ) : (
+        <Text variant="caption" color="inkMuted" align="center">
+          Counting by hand or on a tasbih? Choose “Type a number”.
+        </Text>
+      )}
+      {draft ? (
+        <>
+          <DhikrCountSheet
+            visible={flow.is('count')}
+            draft={draft}
+            onDraft={setDraft}
+            onChooseDay={() => flow.swap('day')}
+            onSave={saveTyped}
+            onClear={clearLog}
+            onClose={flow.close}
+            onClosed={flow.onClosed}
+          />
+          <DayPickerSheet
+            visible={flow.is('day')}
+            value={draft.date}
+            onChoose={(date) => {
+              setDraft((d) => (d ? { ...d, date } : d));
+              flow.swap('count');
+            }}
+            onClose={() => flow.swap('count')}
+            onClosed={flow.onClosed}
+          />
+        </>
+      ) : null}
+      <AddTypeSheet
+        visible={flow.is('add')}
+        list="dhikr-types"
+        existing={types.data}
+        onAdded={(t) => {
+          setTypeId(t.id);
+          setTypeName(t.name);
+          flow.close();
+        }}
+        onClose={flow.close}
+        onClosed={flow.onClosed}
+      />
+    </>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  // Tucked up under the circle (margin -space-2 in DK-Counter)
+  tools: { flexDirection: 'row', justifyContent: 'center', gap: t.space[2], marginTop: -t.space[2] },
+}));

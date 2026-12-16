@@ -11,7 +11,7 @@ import { quranKeys, readAll, worshipApi, type QuranLog } from '@/api/worship';
 import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
-import { monthName, monthOf, monthRange, oldestMonth, shiftMonth, today, type Day, type Month } from '../dates';
+import { monthName, monthRange, oldestMonth, shiftMonth, shownMonths, today, type Day } from '../dates';
 import { hijriMonthName, hijriMonthSoFar } from '../hijri';
 import { clearQuran, logQuran, updateQuran, type QuranVars } from '../mutations';
 import { useQuranActivityTypes, useQuranRange, useSurahs } from '../queries';
@@ -26,12 +26,6 @@ import { useDelayed } from './useDelayed';
 import { useSheetFlow } from './useSheetFlow';
 
 type Sheets = 'log' | 'juz' | 'day' | 'verses';
-
-/** The months the history shows, newest first, from the current one back. */
-export function shownMonths(count: number, now: Date = new Date()): Month[] {
-  const current = monthOf(today(now));
-  return Array.from({ length: count }, (_, i) => shiftMonth(current, -i));
-}
 
 /** Worship › Quran (06-quran): what was read this Hijri month, and every reading by day. */
 export function QuranSection() {

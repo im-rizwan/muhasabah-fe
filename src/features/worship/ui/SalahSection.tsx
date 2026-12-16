@@ -5,7 +5,7 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { PrayerLog, PRAYER_STATUS_TEXT, nextPrayerStatus, type PrayerStatus } from '@/components/ui/PrayerLog';
 import { Text } from '@/components/ui/Text';
 import type { OtherPrayerLog } from '@/api/worship';
-import { useOfflineMutation } from '@/sync';
+import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { lastSevenDays, longDay, today, type Day } from '../dates';
@@ -173,7 +173,8 @@ function OtherPrayers({ day, logs, types }: { day: Day; logs: OtherPrayerLog[] |
     }
     const { clientId } = create.mutate(vars, {
       toast: {
-        message: otherPrayerToast(draft.typeName, draft.rakahs),
+        // Offline the toast names the prayer alone (OP-Offline)
+        message: isReachable() ? otherPrayerToast(draft.typeName, draft.rakahs) : `${draft.typeName} logged`,
         action: 'Undo',
         onAction: () => clear.mutate({ id: clientId, date: day }, { toast: null }),
       },
