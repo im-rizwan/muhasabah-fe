@@ -61,4 +61,25 @@ describe('Rating', () => {
     await fireEvent.press(screen.getByRole('radio', { name: '5' }));
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it('shows nothing chosen when a controlled parent clears the score', async () => {
+    const onChange = jest.fn();
+    const ui = (value: number | undefined) => (
+      <ThemeProvider override="light">
+        <Rating label="Khushu" value={value} onChange={onChange} />
+      </ThemeProvider>
+    );
+    const { rerender } = await render(ui(undefined));
+    screen.getAllByRole('radio').forEach((r) => expect(r).not.toBeChecked());
+    // The tap is reported, but only the parent's value is shown.
+    await fireEvent.press(screen.getByRole('radio', { name: '3' }));
+    expect(onChange).toHaveBeenCalledWith(3);
+    expect(screen.getByRole('radio', { name: '3' })).not.toBeChecked();
+    await rerender(ui(3));
+    expect(screen.getByRole('radio', { name: '3' })).toBeChecked();
+    // "Clear this log": back to nothing, not the last tapped score.
+    await rerender(ui(undefined));
+    screen.getAllByRole('radio').forEach((r) => expect(r).not.toBeChecked());
+  });
 });
+

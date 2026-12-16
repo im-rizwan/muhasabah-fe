@@ -21,7 +21,10 @@ export interface DayStripDay {
 export interface DayStripProps {
   /** The last seven days, oldest first, today last. */
   days: DayStripDay[];
-  /** Controlled day. Leave out and use `defaultValue` to let the strip keep its own. */
+  /**
+   * Controlled day; `undefined` means no day chosen. Leave the prop out entirely
+   * and use `defaultValue` to let the strip keep its own.
+   */
   value?: DayValue;
   /** Defaults to the day marked `today`. */
   defaultValue?: DayValue;
@@ -41,13 +44,25 @@ const WEEKDAY_OPACITY = 0.8;
  * weekday over date. The chosen day fills with `accent`; today, when not
  * chosen, sits on `accent-soft`. No day is ever marked missed or empty.
  */
-export function DayStrip({ days, value, defaultValue, onChange, label = 'Day', style }: DayStripProps) {
+export function DayStrip(props: DayStripProps) {
+  const { days, value, defaultValue, onChange, label = 'Day', style } = props;
   const theme = useTheme();
   const styles = useStyles();
-  const fallback = defaultValue ?? days.find((d) => d.today)?.value;
-  const [current, setCurrent] = useControllable<DayValue | undefined>(value, fallback, (v) => {
-    if (v !== undefined) onChange?.(v);
-  });
+  const controlled = 'value' in props;
+  const has = (v: DayValue | undefined) => v !== undefined && days.some((d) => d.value === v);
+  const today = days.find((d) => d.today)?.value;
+  const fallback = has(defaultValue) ? defaultValue : today;
+  const [chosen, setCurrent] = useControllable<DayValue | undefined>(
+    value,
+    defaultValue ?? today,
+    (v) => {
+      if (v !== undefined) onChange?.(v);
+    },
+    controlled
+  );
+  // Uncontrolled, the days may arrive after the first render (still loading), or
+  // the kept day may drop out of the list: fall back to the default, then today.
+  const current = controlled || has(chosen) ? chosen : fallback;
 
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.row, style]}>

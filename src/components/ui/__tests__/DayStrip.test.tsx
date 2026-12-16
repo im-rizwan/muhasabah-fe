@@ -64,4 +64,42 @@ describe('DayStrip', () => {
     );
     expect(screen.getByRole('radio', { name: 'Sun 13' })).not.toBeChecked();
   });
+
+  it('shows no day chosen when a controlled parent clears it', async () => {
+    const ui = (value: number | undefined) => (
+      <ThemeProvider override="light">
+        <DayStrip days={days} value={value} onChange={jest.fn()} />
+      </ThemeProvider>
+    );
+    const { rerender } = await render(ui(10));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Friday 11 December' }));
+    await rerender(ui(undefined));
+    screen.getAllByRole('radio').forEach((r) => expect(r).not.toBeChecked());
+  });
+
+  it('chooses today once the days arrive after the first render', async () => {
+    const ui = (list: DayStripDay[]) => (
+      <ThemeProvider override="light">
+        <DayStrip days={list} />
+      </ThemeProvider>
+    );
+    const { rerender } = await render(ui([]));
+    await rerender(ui(days));
+    expect(screen.getByRole('radio', { name: 'Monday 14 December' })).toBeChecked();
+  });
+
+  it('falls back to defaultValue when it arrives late, and keeps a chosen day', async () => {
+    const ui = (list: DayStripDay[]) => (
+      <ThemeProvider override="light">
+        <DayStrip days={list} defaultValue={12} />
+      </ThemeProvider>
+    );
+    const { rerender } = await render(ui([]));
+    await rerender(ui(days));
+    expect(screen.getByRole('radio', { name: 'Saturday 12 December' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Tuesday 8 December' }));
+    await rerender(ui(days.map((d) => ({ ...d }))));
+    expect(screen.getByRole('radio', { name: 'Tuesday 8 December' })).toBeChecked();
+  });
 });
+

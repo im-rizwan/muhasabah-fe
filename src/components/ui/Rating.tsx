@@ -8,7 +8,10 @@ import { useControllable } from './useControllable';
 export interface RatingProps {
   /** The question; also the accessible name of the group. */
   label: string;
-  /** Controlled score. Leave out and use `defaultValue`; nothing is chosen until the person chooses. */
+  /**
+   * Controlled score; `undefined` means nothing chosen (a cleared or new log).
+   * Leave the prop out entirely and use `defaultValue` to let the rating keep its own.
+   */
   value?: number;
   defaultValue?: number;
   onChange?: (value: number) => void;
@@ -29,12 +32,19 @@ const RING_ON = 2;
  * numbered choices (a radio group) with the end words beneath. No stars, faces
  * or red-to-green; a low score is information, not a failure.
  */
-export function Rating({ label, value, defaultValue, onChange, max = 5, lowLabel, highLabel, style }: RatingProps) {
+export function Rating(props: RatingProps) {
+  const { label, value, defaultValue, onChange, max = 5, lowLabel, highLabel, style } = props;
   const theme = useTheme();
   const styles = useStyles();
-  const [current, setCurrent] = useControllable<number | undefined>(value, defaultValue, (v) => {
-    if (v !== undefined) onChange?.(v);
-  });
+  // Passing `value` at all makes the score controlled, so `value={undefined}` shows nothing chosen.
+  const [current, setCurrent] = useControllable<number | undefined>(
+    value,
+    defaultValue,
+    (v) => {
+      if (v !== undefined) onChange?.(v);
+    },
+    'value' in props
+  );
   const choices = Array.from({ length: Math.max(1, Math.floor(max)) }, (_, i) => i + 1);
 
   return (
