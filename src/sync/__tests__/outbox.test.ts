@@ -1107,6 +1107,59 @@ describe('Re-review fixes', () => {
       expect(t.outbox.pendingCount).toBe(2);
     });
 
+    // Second re-review N2: the check runs both ways
+    it('holds a later write to a collection behind a held write to one of its items', async () => {
+      const server = prayerServer();
+      server.handle({ method: 'POST', path: '/tracking/prayers/daily', body: { prayerName: 'ASR', status: 'first' }, idempotencyKey: 'k' });
+      const t = setup();
+      let down = true;
+      t.reply(...Array.from({ length: 50 }, () => (req: Sent) => (down ? s500() : server.handle(req))));
+      // The app's handler: a second log of the same prayer updates the one the server has
+      const relog = defineOfflineMutation<{ prayerName: string; status: string }>({
+        key: 'test.rr2.relog',
+        request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+        onConflict: (error, { vars }) => {
+          const existing = [...server.logs.values()].find((l) => l.prayerName === vars.prayerName);
+          return error.code === 'PRAYER_ALREADY_LOGGED' && existing
+            ? { method: 'PUT', path: `/tracking/prayers/daily/${existing.id}`, body: vars }
+            : null;
+        },
+      });
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(updatePrayer, { id: 'srv-1', status: 'edited' });
+      await flushPromises();
+      await parkHead(t);
+
+      down = false;
+      t.outbox.enqueue(deletePrayer, { id: 'srv-1' }); // held: same path
+      t.outbox.enqueue(relog, { prayerName: 'ASR', status: 'second' }); // held: its collection holds srv-1
+      await flushPromises();
+      expect(t.sent).toHaveLength(PARK_AFTER_ATTEMPTS);
+      expect(t.outbox.pendingCount).toBe(3);
+
+      await t.outbox.retry({ parked: true });
+      await flushPromises();
+      expect(t.sent.slice(PARK_AFTER_ATTEMPTS).map((x) => `${x.method} ${x.path}`)).toEqual([
+        'PUT /tracking/prayers/daily/srv-1',
+        'DELETE /tracking/prayers/daily/srv-1',
+        'POST /tracking/prayers/daily',
+      ]);
+      expect([...server.logs.values()]).toEqual([{ id: 'srv-2', prayerName: 'ASR', status: 'second' }]);
+      expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+
+    it('lets a write to a sibling path go while one item is held', async () => {
+      const t = setup();
+      t.reply(...Array.from({ length: 20 }, () => (req: Sent) => (req.path.endsWith('/1') ? s500() : {})));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(updatePrayer, { id: '1', status: 'edited' });
+      t.outbox.enqueue(updatePrayer, { id: '12', status: 'edited' }); // a prefix of the string, not of the path
+      t.outbox.enqueue(deleteNote, { id: 'n1' });
+      await flushPromises();
+      expect(t.sent.map((x) => x.path)).toEqual(['/tracking/prayers/daily/1', '/tracking/prayers/daily/12', '/notes/n1']);
+    });
+
     const deleteNote = defineOfflineMutation<{ id: string }>({
       key: 'test.rr.deleteNote',
       request: ({ id }) => ({ method: 'DELETE', path: `/notes/${id}` }),

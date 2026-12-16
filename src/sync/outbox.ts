@@ -79,17 +79,24 @@ function pathOnly(path: string): string {
   return (query >= 0 ? path.slice(0, query) : path).replace(/\/+$/, '');
 }
 
+/** `path` is `base` or a path under it. */
+function within(path: string, base: string): boolean {
+  return path === base || path.startsWith(`${base}/`);
+}
+
 /**
  * `entry` must wait for `before` (which is held): it uses what `before`
- * creates, or it writes to the same path or to a path under it, whatever
- * either method. So a later log to a collection never overtakes an earlier
- * one held for that collection, and nothing under it goes first either.
+ * creates, or one path is the other or under it, whatever either method. So
+ * a later log to a collection never overtakes an earlier one held for that
+ * collection, nothing under it goes first either, and a write to a collection
+ * (which may conflict with an item and turn into a write to it) waits for a
+ * held write to one of its items.
  */
 function dependsOn(entry: QueuedMutation, before: QueuedMutation): boolean {
   if (before.creates && mentions(entry, before.clientId)) return true;
   const path = pathOnly(entry.path);
   const base = pathOnly(before.path);
-  return path === base || path.startsWith(`${base}/`);
+  return within(path, base) || within(base, path);
 }
 
 /** The server may already have this write (it was handed to `send`, even if no answer came back). */
@@ -110,7 +117,7 @@ function mayHaveReachedServer(entry: QueuedMutation): boolean {
  * with fresh attempts on `attach`, on `retry({ parked: true })` (reconnect,
  * foreground, the toast's Retry) and every PARKED_RETRY_MS while attached.
  * While an entry backs off or is parked, only the writes that depend on it
- * (same path or under it, either way, or using what it creates) wait; the
+ * (one path is the other or under it, or it uses what the entry creates) wait; the
  * rest of the queue goes on. Any other 4xx goes to the
  * definition's conflict handler, else the entry is dropped and its queries
  * refreshed (rolled back).
