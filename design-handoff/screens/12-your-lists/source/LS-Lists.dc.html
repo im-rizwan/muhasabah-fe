@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your lists</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 1100px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+
+  <div style="padding: 54px var(--space-5) 40px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <nav aria-label="Settings" style="margin: 0 calc(var(--space-2) * -1);">
+      <a href="ST-Settings.dc.html" style="display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-1); text-decoration: none; color: var(--accent);">
+        <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import><span class="label">Settings</span>
+      </a>
+    </nav>
+    <h1 class="title-1" style="margin: 0;">Your lists</h1>
+    <p class="body" style="margin: 0; color: var(--ink-muted);">The choices you see when you log something. Add your own wording; built-in items stay as they are.</p>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" footer="Each list has built-in items and any you add. Skills and intentions are yours alone and live under Growth.">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="location" title="Places you pray" value="6" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="salah" title="Other prayers" value="8" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="dhikr" title="Dhikr" value="7" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="fasting" title="Fasts" value="7" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="charity" title="Giving" value="6" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="learn" title="Study subjects" value="6" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="learn" title="Ways of studying" value="5" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="fitness" title="Movement" value="6" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="health" title="Food" value="6" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="check" title="Fitrah practices" value="5" chevron="{{yes}}"></x-import>
+    </x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, s16: 16, s20: 20 };
+  }
+}
+</script>
+</body>
+</html>

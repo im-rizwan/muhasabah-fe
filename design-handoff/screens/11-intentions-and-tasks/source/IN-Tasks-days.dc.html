@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks on other days</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 1000px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+
+  <div style="padding: 54px var(--space-5) 40px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <nav aria-label="Intentions" style="margin: 0 calc(var(--space-2) * -1);">
+      <a href="IN-Intentions.dc.html" style="display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-1); text-decoration: none; color: var(--accent);">
+        <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import><span class="label">Intentions</span>
+      </a>
+    </nav>
+    <h1 class="title-1" style="margin: 0;">Tasks</h1>
+    <x-import component-from-global-scope="Muhasabah.SegmentedControl" block="{{yes}}" label="Which tasks" default-value="ahead" options="{{range}}" style="width: 100%;"></x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Tomorrow, Tuesday 15 December">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="clock" title="Send Zainab the reading list" subtitle="Seek knowledge for the sake of Allah" value="To do" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Wednesday 16 December">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="clock" title="Visit Khala in hospital" subtitle="Be gentle at home" value="To do" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="clock" title="Pay the electricity bill" value="To do" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Friday 18 December">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="clock" title="Bring dates for the masjid iftar" value="To do" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="md" icon="plus">Add a task</x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, s16: 16, s20: 20, range: [{ value: 'ahead', label: 'Coming up' }, { value: 'past', label: 'Earlier' }] };
+  }
+}
+</script>
+</body>
+</html>

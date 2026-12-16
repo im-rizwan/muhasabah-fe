@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rhythm · loading</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 1000px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+
+  <div style="padding: 54px var(--space-5) 128px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px;"><h1 class="title-1" style="margin: 0;">Rhythm</h1><x-import component-from-global-scope="Muhasabah.IconButton" icon="family" label="Profile, family and settings" variant="soft"></x-import></header>
+    <x-import component-from-global-scope="Muhasabah.SegmentedControl" block="{{yes}}" label="Period" default-value="month" options="{{periods}}" style="width: 100%;"></x-import>
+    <div role="group" aria-label="Show one area" style="display: flex; gap: var(--space-2); overflow-x: auto; margin: 0 calc(var(--space-5) * -1); padding: 0 var(--space-5); white-space: nowrap;"><x-import component-from-global-scope="Muhasabah.Chip" default-selected="{{yes}}">Everything</x-import><x-import component-from-global-scope="Muhasabah.Chip">Prayer</x-import><x-import component-from-global-scope="Muhasabah.Chip">Quran</x-import><x-import component-from-global-scope="Muhasabah.Chip">Dhikr</x-import><x-import component-from-global-scope="Muhasabah.Chip">Fasts</x-import><x-import component-from-global-scope="Muhasabah.Chip">Giving</x-import><x-import component-from-global-scope="Muhasabah.Chip">Study</x-import><x-import component-from-global-scope="Muhasabah.Chip">Skills</x-import><x-import component-from-global-scope="Muhasabah.Chip">Health</x-import><x-import component-from-global-scope="Muhasabah.Chip">Tasks</x-import></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);"><x-import component-from-global-scope="Muhasabah.IconButton" icon="chevron-left" label="Earlier"></x-import><p class="headline" style="margin: 0; text-align: center;" aria-live="polite">December 2026</p><x-import component-from-global-scope="Muhasabah.IconButton" icon="chevron-right" label="Later" disabled="{{yes}}"></x-import></div>
+    <div role="status" aria-label="Loading your rhythm" style="display: flex; flex-direction: column; gap: var(--space-3);"><x-import component-from-global-scope="Muhasabah.Skeleton" width="100%" height="300px" radius="var(--radius-lg)" delay="0"></x-import><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3);"><x-import component-from-global-scope="Muhasabah.Skeleton" width="100%" height="96px" radius="var(--radius-md)" delay="0.1"></x-import><x-import component-from-global-scope="Muhasabah.Skeleton" width="100%" height="96px" radius="var(--radius-md)" delay="0.15"></x-import></div><x-import component-from-global-scope="Muhasabah.Skeleton" width="100%" height="60px" radius="var(--radius-md)" delay="0.2"></x-import><x-import component-from-global-scope="Muhasabah.Skeleton" width="100%" height="60px" radius="var(--radius-md)" delay="0.25"></x-import><x-import component-from-global-scope="Muhasabah.Skeleton" width="100%" height="60px" radius="var(--radius-md)" delay="0.3"></x-import></div>
+  </div>
+  <div style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: 28px;">
+    <x-import component-from-global-scope="Muhasabah.TabBar" items="{{tabs}}" default-value="rhythm" style="width: 100%;"></x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, s16: 16, s20: 20, periods: [{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'quarter', label: 'Quarter' }, { value: 'custom', label: 'Custom' }], tabs: [{ id: 'today', label: 'Today', icon: 'today' }, { id: 'worship', label: 'Worship', icon: 'salah' }, { id: 'growth', label: 'Growth', icon: 'intention' }, { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }] };
+  }
+}
+</script>
+</body>
+</html>

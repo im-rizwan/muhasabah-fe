@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 1000px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+
+  <div style="padding: 54px var(--space-5) 40px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <div style="display: flex; align-items: center; justify-content: space-between; min-height: 48px;"><h1 class="title-1" style="margin: 0;">Settings</h1><x-import component-from-global-scope="Muhasabah.IconButton" icon="close" label="Close settings"></x-import></div>
+    <a href="PR-Profile.dc.html" style="display: flex; align-items: center; gap: var(--space-4); min-height: 72px; color: inherit; text-decoration: none;">
+      <x-import component-from-global-scope="Muhasabah.Avatar" name="Āishah Rahman" size="lg"></x-import>
+      <span style="display: flex; flex-direction: column; flex: 1;"><span class="headline">Āʼishah Rahman</span><span class="caption" style="color: var(--ink-muted);">Pune, India · Edit your profile</span></span>
+      <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-right"></x-import>
+    </a>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="You">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="family" title="Profile" subtitle="Name, age and where you live" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="lock" title="Account" subtitle="Email, password and devices" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Prayer">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="clock" title="Prayer times" subtitle="Calculated for Pune" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="location" title="Places you pray" value="6" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Your lists" footer="Skills and intentions are kept under Growth.">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="tasks" title="Lists you log from" subtitle="Dhikr, fasts, food and more" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="This app">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="globe" title="Connection" subtitle="Everything synced" chevron="{{yes}}"></x-import>
+    </x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, s16: 16, s20: 20 };
+  }
+}
+</script>
+</body>
+</html>

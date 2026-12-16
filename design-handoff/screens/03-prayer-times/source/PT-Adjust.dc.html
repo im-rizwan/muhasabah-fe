@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adjust each prayer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="height: 100%; box-sizing: border-box; display: flex; flex-direction: column;">
+    <div style="flex: 1; padding: 54px var(--space-5) 0; display: flex; flex-direction: column; gap: var(--space-6);">
+      <nav aria-label="Prayer times" style="margin: 0 calc(var(--space-2) * -1);">
+        <a href="PT-Settings.dc.html" style="display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-1); text-decoration: none; color: var(--accent);">
+          <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import><span class="label">Prayer times</span>
+        </a>
+      </nav>
+      <header style="display: flex; flex-direction: column; gap: var(--space-2);">
+        <h1 class="title-1" style="margin: 0;">Adjust each prayer</h1>
+        <p class="body" style="margin: 0; color: var(--ink-muted);">Move a time earlier or later by up to 15 minutes. It applies every day until you change it.</p>
+      </header>
+      <section aria-label="Adjustments" style="background: var(--surface); border-radius: var(--radius-md); padding: 0 var(--space-4);">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: var(--space-3); min-height: 72px; border-bottom: {{r.border}};">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+              <span class="label">{{r.name}}</span>
+              <span class="caption" style="color: var(--ink-muted); font-variant-numeric: tabular-nums;">{{r.detail}}</span>
+            </div>
+            <x-import component-from-global-scope="Muhasabah.Stepper" label="{{r.name}}" default-value="{{r.n}}" min="-15" max="15" unit="minute" suffix="min" less-word="earlier" more-word="later" signed="{{yes}}"></x-import>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+    <footer style="padding: var(--space-4) var(--space-5) 40px; display: flex; flex-direction: column; gap: var(--space-2);">
+      <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg" block="{{yes}}">Save adjustments</x-import>
+      <x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="lg" block="{{yes}}">Reset all to calculated times</x-import>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, s20: 20, rows: [{ name: 'Fajr', detail: 'Calculated 5:36 · now 5:38', n: 2, border: '1px solid var(--line)' }, { name: 'Dhuhr', detail: '12:33', n: 0, border: '1px solid var(--line)' }, { name: 'Asr', detail: '15:42', n: 0, border: '1px solid var(--line)' }, { name: 'Maghrib', detail: 'Calculated 18:04 · now 18:07', n: 3, border: '1px solid var(--line)' }, { name: 'Isha', detail: 'Calculated 19:22 · now 19:32', n: 10, border: '0' }] };
+  }
+}
+</script>
+</body>
+</html>

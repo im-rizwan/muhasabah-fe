@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A list · Places you pray</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 900px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+
+  <div style="padding: 54px var(--space-5) 40px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <nav aria-label="Settings" style="margin: 0 calc(var(--space-2) * -1);">
+      <a href="ST-Settings.dc.html" style="display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-1); text-decoration: none; color: var(--accent);">
+        <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import><span class="label">Settings</span>
+      </a>
+    </nav>
+    <h1 class="title-1" style="margin: 0;">Places you pray</h1>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Built in">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="lock" title="Home"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="lock" title="Masjid"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="lock" title="Work"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="lock" title="Travelling"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Yours" footer="Tap one of yours to rename or remove it.">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="location" title="University prayer room" subtitle="In 22 logs" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="location" title="Nani’s house" subtitle="In 3 logs" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.Button" variant="secondary" size="lg" icon="plus" block="{{yes}}">Add a place</x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, s16: 16, s20: 20 };
+  }
+}
+</script>
+</body>
+</html>

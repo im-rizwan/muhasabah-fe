@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prayer times, not set up yet</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="height: 100%; box-sizing: border-box; padding: 54px var(--space-5) 40px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <nav aria-label="Settings" style="margin: 0 calc(var(--space-2) * -1);">
+      <a href="#" style="display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-1); text-decoration: none; color: var(--accent);">
+        <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import><span class="label">Settings</span>
+      </a>
+    </nav>
+    <h1 class="title-1" style="margin: 0;">Prayer times</h1>
+    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 96px;">
+      <x-import component-from-global-scope="Muhasabah.EmptyState" icon="salah" title="Your prayer times aren’t set up yet">Choose whether we calculate them for where you live, or you enter your masjid’s times. It takes a minute.</x-import>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: var(--space-2); margin-top: var(--space-4);">
+        <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg">Set up prayer times</x-import>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true };
+  }
+}
+</script>
+</body>
+</html>

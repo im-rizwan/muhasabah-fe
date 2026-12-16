@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Forgot password on iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="height: 100%; box-sizing: border-box; display: flex; flex-direction: column;">
+    <nav aria-label="Reset password" style="padding: 54px var(--space-3) 0;">
+      <a href="Auth-SignIn-wrong.dc.html" style="display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-2); text-decoration: none; color: var(--accent);">
+        <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import><span class="label">Back</span>
+      </a>
+    </nav>
+    <main style="flex: 1; padding: var(--space-6) var(--space-5) 0; display: flex; flex-direction: column; gap: var(--space-6);">
+      <header style="display: flex; flex-direction: column; gap: var(--space-2);">
+        <p class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Reset password · 1 of 2</p>
+        <h1 class="title-1" style="margin: 0;">Reset your password</h1>
+        <p class="body" style="margin: 0; color: var(--ink-muted);">Enter the email you use for Muhasabah. If there’s an account, we’ll send a 6‑digit code.</p>
+      </header>
+      <form style="display: flex; flex-direction: column; gap: var(--space-5);" novalidate="">
+        <x-import component-from-global-scope="Muhasabah.TextField" label="Email" type="email" input-mode="email" auto-complete="username" default-value="aisha.rahman@gmail.com" helper="We’ve filled in the email from the sign-in screen." style="width: 100%;"></x-import>
+        <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg" block="{{yes}}">Send reset code</x-import>
+      </form>
+    </main>
+    <footer style="padding: var(--space-4) var(--space-5) 40px; text-align: center;">
+      <p class="body" style="margin: 0; color: var(--ink-muted);">Remembered it? <a href="Auth-SignIn-empty.dc.html" style="font-weight: 600;">Sign in</a></p>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true };
+  }
+}
+</script>
+</body>
+</html>
