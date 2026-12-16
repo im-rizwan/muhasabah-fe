@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add a type of prayer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div aria-hidden="true" style="padding: 54px var(--space-5) 128px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px;">
+      <h1 class="title-1" style="margin: 0;">Worship</h1>
+      <x-import component-from-global-scope="Muhasabah.IconButton" icon="family" label="Profile, family and settings" variant="soft"></x-import>
+    </header>
+    <x-import component-from-global-scope="Muhasabah.SectionTabs" label="Worship" default-value="salah" items="{{parts}}" style="width: 100%;"></x-import>
+    <x-import component-from-global-scope="Muhasabah.DayStrip" label="Day" days="{{days}}" default-value="12" style="width: 100%;"></x-import>
+    <section style="display: flex; flex-direction: column; gap: var(--space-3);">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3);">
+        <h2 class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Saturday 12 December</h2>
+        <span class="caption" style="color: var(--ink-muted);">Tap a circle to change</span>
+      </div>
+      <x-import component-from-global-scope="Muhasabah.PrayerLog" label="Salah on Saturday 12 December" prayers="{{prayers}}" style="width: 100%;"></x-import>
+    </section>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Other prayers that day">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="moon" title="Witr" value="3 rakahs" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="salah" title="Duha" value="4 rakahs" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="plus" title="Log another prayer" chevron="{{yes}}"></x-import>
+    </x-import>
+  </div>
+  <div style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: 28px;">
+    <x-import component-from-global-scope="Muhasabah.TabBar" items="{{tabs}}" default-value="worship" style="width: 100%;"></x-import>
+  </div>
+  <x-import component-from-global-scope="Muhasabah.Sheet" title="Add a type of prayer">
+    <p class="body" style="margin: calc(var(--space-2) * -1) 0 0; color: var(--ink-muted);">For a prayer you pray often that isn’t on the list.</p>
+    <x-import component-from-global-scope="Muhasabah.TextField" label="Name" default-value="Salat al-Tasbih" helper="2 to 100 characters" style="width: 100%;"></x-import>
+    <x-import component-from-global-scope="Muhasabah.Switch" label="Ask how many rakahs" description="Turn off for a prayer you don’t count in rakahs." checked="{{yes}}"></x-import>
+    <div style="display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-6);">
+      <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg" block="{{yes}}">Add type</x-import>
+      <x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="lg" block="{{yes}}">Cancel</x-import>
+    </div>
+  </x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { s16: 16, s20: 20, yes: true, parts: [{ id: 'salah', label: 'Salah' }, { id: 'quran', label: 'Quran' }, { id: 'dhikr', label: 'Dhikr' }, { id: 'fasting', label: 'Fasts' }, { id: 'giving', label: 'Giving' }], days: [['Tue', '8'], ['Wed', '9'], ['Thu', '10'], ['Fri', '11'], ['Sat', '12'], ['Sun', '13'], ['Mon', '14']].map(([weekday, date]) => ({ value: date, weekday, date, label: weekday + ' ' + date + ' December' + (date === '14' ? ', today' : ''), today: date === '14' })), prayers: [{ name: 'Fajr', arabic: 'الفجر', time: '5:37', status: 'later' }, { name: 'Dhuhr', arabic: 'الظهر', time: '12:32', status: 'prayed' }, { name: 'Asr', arabic: 'العصر', time: '15:41', status: 'prayed' }, { name: 'Maghrib', arabic: 'المغرب', time: '18:03', status: 'prayed' }, { name: 'Isha', arabic: 'العشاء', time: '19:31', status: 'open' }], tabs: [{ id: 'today', label: 'Today', icon: 'today' }, { id: 'worship', label: 'Worship', icon: 'salah' }, { id: 'growth', label: 'Growth', icon: 'intention' }, { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }] };
+  }
+}
+</script>
+</body>
+</html>

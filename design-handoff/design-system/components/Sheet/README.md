@@ -1,0 +1,15 @@
+# Sheet
+
+A focused task that rises over the current screen: logging a prayer, confirming a deletion, choosing a time. Bottom sheet on phones, centred dialog on web (`platform="web"`).
+
+**Provide:** `title`, `children`, optional `actions` (buttons, primary first), `onClose`, `platform` (`ios` · `android` · `web`), `inline` (render in place, for previews).
+
+**Do**
+- Keep one decision per sheet; stack phone actions full width, primary on top.
+- Let tall content scroll. The sheet stops 44px below the top of the screen, its body scrolls, and the grabber and title stay pinned, so nothing is cut off on small phones or at large text sizes.
+- Trap focus while open, return it on close, close on Escape and on scrim tap (except destructive confirmations).
+
+**Don't**
+- Don't open a sheet unprompted (no "Rate us", no upsell on launch).
+
+**Platforms:** iOS: `radius-lg`+ top corners, grabber, medium and large detents, swipe down to dismiss. Android: M3 modal bottom sheet with drag handle and predictive back. Web: `radius-lg` dialog, max 560px, actions right-aligned.

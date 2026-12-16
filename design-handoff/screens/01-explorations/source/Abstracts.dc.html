@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Abstracts and motion</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 1200px; height: 1000px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="padding: var(--space-12) var(--space-12); display: flex; flex-direction: column; gap: var(--space-8);">
+    <header style="display: flex; flex-direction: column; gap: var(--space-2);">
+      <p class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Muhasabah · abstracts and motion</p>
+      <h1 class="title-1" style="margin: 0;">One vocabulary of shapes, moving slowly</h1>
+      <p class="body" style="margin: 0; color: var(--ink-muted); max-width: 680px;">The arch, the sun or crescent, the rhythm squares and a dotted orbit, chosen by the hour. Everything breathes on a six-second cycle and stops under reduced motion.</p>
+    </header>
+    <div data-theme="light" style="background: var(--canvas); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-6); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-6);">
+        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+          <x-import component-from-global-scope="Muhasabah.Motif" variant="dawn" height="{{mh}}"></x-import>
+          <p class="caption" style="margin: 0; color: var(--ink-muted);"><strong style="color: var(--ink); font-weight: 600;">Dawn</strong> · Fajr to sunrise</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+          <x-import component-from-global-scope="Muhasabah.Motif" variant="day" height="{{mh}}"></x-import>
+          <p class="caption" style="margin: 0; color: var(--ink-muted);"><strong style="color: var(--ink); font-weight: 600;">Day</strong> · Sunrise to Asr</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+          <x-import component-from-global-scope="Muhasabah.Motif" variant="dusk" height="{{mh}}"></x-import>
+          <p class="caption" style="margin: 0; color: var(--ink-muted);"><strong style="color: var(--ink); font-weight: 600;">Dusk</strong> · Asr to Maghrib</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+          <x-import component-from-global-scope="Muhasabah.Motif" variant="night" height="{{mh}}"></x-import>
+          <p class="caption" style="margin: 0; color: var(--ink-muted);"><strong style="color: var(--ink); font-weight: 600;">Night</strong> · After Isha</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+          <x-import component-from-global-scope="Muhasabah.Motif" variant="return" height="{{mh}}"></x-import>
+          <p class="caption" style="margin: 0; color: var(--ink-muted);"><strong style="color: var(--ink); font-weight: 600;">Return</strong> · After a quiet gap</p>
+        </div>
+    </div>
+    <div data-theme="dark" style="background: var(--canvas); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-6); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-6);">
+        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+          <x-import component-from-global-scope="Muhasabah.Motif" variant="dawn" height="{{mh}}"></x-import>
+          <p class="caption" style="margin: 0; color: var(--ink-muted);"><strong style="color: var(--ink); font-weight: 600;">Dawn</strong> · Fajr to sunrise</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+          <x-import component-from-global-scope="Muhasabah.Motif" variant="day" height="{{mh}}"></x-import>
+          <p class="caption" style="margin: 0; color: var(--ink-muted);"><strong style="color: var(--ink); font-weight: 600;">Day</strong> · Sunrise to Asr</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+          <x-import component-from-global-scope="Muhasabah.Motif" variant="dusk" height="{{mh}}"></x-import>
+          <p class="caption" style="margin: 0; color: var(--ink-muted);"><strong style="color: var(--ink); font-weight: 600;">Dusk</strong> · Asr to Maghrib</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+          <x-import component-from-global-scope="Muhasabah.Motif" variant="night" height="{{mh}}"></x-import>
+          <p class="caption" style="margin: 0; color: var(--ink-muted);"><strong style="color: var(--ink); font-weight: 600;">Night</strong> · After Isha</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+          <x-import component-from-global-scope="Muhasabah.Motif" variant="return" height="{{mh}}"></x-import>
+          <p class="caption" style="margin: 0; color: var(--ink-muted);"><strong style="color: var(--ink); font-weight: 600;">Return</strong> · After a quiet gap</p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-6); align-items: stretch;">
+      <div style="grid-column: span 5; display: flex;">
+        <x-import component-from-global-scope="Muhasabah.Card" overline="Day arc" title="The day as a path" style="width: 100%;">
+          <x-import component-from-global-scope="Muhasabah.DayArc" caption="Next" title="Maghrib in 12 min" now="{{now}}" prayers="{{arc}}"></x-import>
+        </x-import>
+      </div>
+      <div style="grid-column: span 3; display: flex;">
+        <x-import component-from-global-scope="Muhasabah.Card" overline="Waiting" title="Loader and skeleton" style="width: 100%;">
+          <div style="display: flex; justify-content: center; padding: var(--space-2) 0;"><x-import component-from-global-scope="Muhasabah.Loader" label="Preparing today"></x-import></div>
+          <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+            <x-import component-from-global-scope="Muhasabah.Skeleton" width="60%" height="{{n12}}"></x-import>
+            <x-import component-from-global-scope="Muhasabah.Skeleton" height="{{n36}}" radius="{{n12}}" delay="{{d1}}"></x-import>
+          </div>
+        </x-import>
+      </div>
+      <div style="grid-column: span 4; display: flex;">
+        <x-import component-from-global-scope="Muhasabah.Card" overline="Motion" title="Three layers" style="width: 100%;">
+          <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: var(--space-3) var(--space-4);">
+            <dt class="label">Response</dt><dd class="body" style="margin: 0; color: var(--ink-muted);">120ms · presses, toggles, a logged mark settling</dd>
+            <dt class="label">Transition</dt><dd class="body" style="margin: 0; color: var(--ink-muted);">220–360ms · sheets, tabs, cards fading up 8px</dd>
+            <dt class="label">Ambient</dt><dd class="body" style="margin: 0; color: var(--ink-muted);">6s, alternating · motifs and the day arc only</dd>
+          </dl>
+        </x-import>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { mh: 130, now: 0.88, n12: 12, n36: 36, d1: 0.1, arc: [{ name: 'Fajr', at: 0.0, status: 'prayed' }, { name: 'Dhuhr', at: 0.5, status: 'later' }, { name: 'Asr', at: 0.74, status: 'prayed' }, { name: 'Maghrib', at: 0.9, status: 'upcoming' }, { name: 'Isha', at: 1.0, status: 'upcoming' }] };
+  }
+}
+</script>
+</body>
+</html>

@@ -5,8 +5,8 @@
  *   node scripts/generate-design-tokens.mjs
  *
  * Inputs (the design source of truth, never edited by hand):
- *   ../ui-design-prototype/design-handoff/design-system/tokens.json
- *   ../ui-design-prototype/design-handoff/design-system/icons/icons.json
+ *   ui-design-prototype/design-handoff/design-system/tokens.json
+ *   ui-design-prototype/design-handoff/design-system/icons/icons.json
  *
  * Outputs (committed, never edited by hand):
  *   src/theme/tokens.generated.ts
@@ -19,7 +19,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const handoff = resolve(root, '../ui-design-prototype/design-handoff/design-system');
+const handoff = resolve(root, 'ui-design-prototype/design-handoff/design-system');
 
 const tokens = JSON.parse(readFileSync(resolve(handoff, 'tokens.json'), 'utf8'));
 const icons = JSON.parse(readFileSync(resolve(handoff, 'icons/icons.json'), 'utf8'));

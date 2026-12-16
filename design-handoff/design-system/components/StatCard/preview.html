@@ -1,0 +1,16 @@
+<!-- @dsCard group="Insight" height=220 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>StatCard — preview</title></head>
+<body>
+<div id="root" class="mh-preview"></div>
+<script>
+  var M = window.Muhasabah, h = React.createElement;
+  function L(text, child) { return h('div', null, h('p', { className: 'mh-preview__label' }, text), child); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { style: { display: 'flex', gap: 16, width: '100%', maxWidth: 640 } }, h(M.StatCard, { value: '41', label: 'Days this season', note: '6 this week', detail: 'Most often after Fajr and Maghrib.' }),
+    h(M.StatCard, { value: '2½', label: 'Juz since Ramadan', detail: 'At your own pace.' }))
+  ));
+</script>
+</body>
+</html>

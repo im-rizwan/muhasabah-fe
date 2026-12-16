@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session ended on iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div aria-hidden="true" style="padding: 54px var(--space-5) 0; display: flex; flex-direction: column; gap: var(--space-6);">
+    <x-import component-from-global-scope="Muhasabah.Motif" variant="dusk" height="{{motifH}}" animated="{{no}}"></x-import>
+    <div style="display: flex; flex-direction: column; gap: var(--space-1);">
+      <p class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Monday · 13 Jumada al-Akhirah</p>
+      <h1 class="title-1" style="margin: 0;">Good evening, Aisha</h1>
+    </div>
+    <x-import component-from-global-scope="Muhasabah.Card" overline="Your day">
+      <x-import component-from-global-scope="Muhasabah.DayArc" caption="Next" title="Maghrib in 12 min" now="{{now}}" prayers="{{arc}}"></x-import>
+    </x-import>
+  </div>
+  <x-import component-from-global-scope="Muhasabah.Sheet" title="Please sign in again">
+    <p class="body" style="margin: 0; color: var(--ink-muted);">This iPhone was signed out, maybe from another device or after a password change. Sign in and you’ll come straight back here. Nothing has been lost.</p>
+    <x-import component-from-global-scope="Muhasabah.TextField" label="Email" default-value="aisha.rahman@gmail.com" read-only="{{yes}}" auto-complete="username" style="width: 100%;"></x-import>
+    <x-import component-from-global-scope="Muhasabah.PasswordField" label="Password" auto-complete="current-password" style="width: 100%;"></x-import>
+    <div style="display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-6);">
+      <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg" block="{{yes}}">Sign in</x-import>
+      <x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="lg" block="{{yes}}">Forgot password?</x-import>
+    </div>
+  </x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true, no: false, motifH: 110, now: 0.88, arc: [{ name: 'Fajr', at: 0.0, status: 'prayed' }, { name: 'Dhuhr', at: 0.5, status: 'later' }, { name: 'Asr', at: 0.74, status: 'prayed' }, { name: 'Maghrib', at: 0.9, status: 'upcoming' }, { name: 'Isha', at: 1.0, status: 'upcoming' }] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dhikr counter, before starting</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 1000px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="padding: 54px var(--space-5) 128px; display: flex; flex-direction: column; gap: var(--space-5);">
+    <header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px;">
+      <h1 class="title-1" style="margin: 0;">Worship</h1>
+      <x-import component-from-global-scope="Muhasabah.IconButton" icon="family" label="Profile, family and settings" variant="soft"></x-import>
+    </header>
+    <x-import component-from-global-scope="Muhasabah.SectionTabs" label="Worship" default-value="dhikr" items="{{parts}}" style="width: 100%;"></x-import>
+    <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);"><x-import component-from-global-scope="Muhasabah.Chip">Subhanallah</x-import><x-import component-from-global-scope="Muhasabah.Chip">Alhamdulillah</x-import><x-import component-from-global-scope="Muhasabah.Chip">Allahu akbar</x-import><x-import component-from-global-scope="Muhasabah.Chip" default-selected="{{yes}}">Istighfar</x-import><x-import component-from-global-scope="Muhasabah.Chip">Salawat</x-import><x-import component-from-global-scope="Muhasabah.Chip" icon="plus">Add</x-import></div>
+    <button type="button" aria-label="Count one more. {{label}}" style="align-self: center; position: relative; width: 272px; height: 272px; border: 0; padding: 0; border-radius: var(--radius-full); background: var(--surface-raised); box-shadow: var(--shadow-raised), inset 0 0 0 1px var(--line); color: var(--ink); cursor: pointer; font: inherit;">
+      <sc-for list="{{beads}}" as="b" hint-placeholder-count="33"><span aria-hidden="true" style="position: absolute; left: {{b.x}}px; top: {{b.y}}px; width: 8px; height: 8px; border-radius: var(--radius-full); background: {{b.c}};"></span></sc-for>
+      <span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);">
+        <span lang="ar" dir="rtl" class="arabic-inline" style="color: var(--ink-muted);">أستغفر الله</span>
+        <span class="display" style="font-variant-numeric: tabular-nums;">0</span>
+        <span class="caption" style="color: var(--ink-muted);">Tap the circle to count</span>
+      </span>
+    </button>
+    <div style="display: flex; justify-content: center; gap: var(--space-2); margin-top: calc(var(--space-2) * -1);">
+      <x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="sm">Start again</x-import>
+      <x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="sm">Type a number</x-import>
+    </div>
+    <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg" block="{{yes}}">Save</x-import>
+ <p class="caption" style="margin: 0; color: var(--ink-muted); text-align: center;">Counting by hand or on a tasbih? Choose “Type a number”.</p>
+  </div>
+  <div style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: 28px;">
+    <x-import component-from-global-scope="Muhasabah.TabBar" items="{{tabs}}" default-value="worship" style="width: 100%;"></x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { s16: 16, s20: 20, label: 'Istighfar, 0 so far', beads: [{ x: 132.0, y: 10.0, c: 'var(--line)' }, { x: 155.1, y: 12.2, c: 'var(--line)' }, { x: 177.3, y: 18.7, c: 'var(--line)' }, { x: 198.0, y: 29.4, c: 'var(--line)' }, { x: 216.2, y: 43.7, c: 'var(--line)' }, { x: 231.4, y: 61.2, c: 'var(--line)' }, { x: 243.0, y: 81.3, c: 'var(--line)' }, { x: 250.6, y: 103.2, c: 'var(--line)' }, { x: 253.9, y: 126.2, c: 'var(--line)' }, { x: 252.8, y: 149.4, c: 'var(--line)' }, { x: 247.3, y: 171.9, c: 'var(--line)' }, { x: 237.7, y: 193.0, c: 'var(--line)' }, { x: 224.2, y: 211.9, c: 'var(--line)' }, { x: 207.4, y: 227.9, c: 'var(--line)' }, { x: 187.9, y: 240.4, c: 'var(--line)' }, { x: 166.4, y: 249.1, c: 'var(--line)' }, { x: 143.6, y: 253.4, c: 'var(--line)' }, { x: 120.4, y: 253.4, c: 'var(--line)' }, { x: 97.6, y: 249.1, c: 'var(--line)' }, { x: 76.1, y: 240.4, c: 'var(--line)' }, { x: 56.6, y: 227.9, c: 'var(--line)' }, { x: 39.8, y: 211.9, c: 'var(--line)' }, { x: 26.3, y: 193.0, c: 'var(--line)' }, { x: 16.7, y: 171.9, c: 'var(--line)' }, { x: 11.2, y: 149.4, c: 'var(--line)' }, { x: 10.1, y: 126.2, c: 'var(--line)' }, { x: 13.4, y: 103.2, c: 'var(--line)' }, { x: 21.0, y: 81.3, c: 'var(--line)' }, { x: 32.6, y: 61.2, c: 'var(--line)' }, { x: 47.8, y: 43.7, c: 'var(--line)' }, { x: 66.0, y: 29.4, c: 'var(--line)' }, { x: 86.7, y: 18.7, c: 'var(--line)' }, { x: 108.9, y: 12.2, c: 'var(--line)' }], yes: true, parts: [{ id: 'salah', label: 'Salah' }, { id: 'quran', label: 'Quran' }, { id: 'dhikr', label: 'Dhikr' }, { id: 'fasting', label: 'Fasts' }, { id: 'giving', label: 'Giving' }], prayers: [{ name: 'Fajr', arabic: 'الفجر', time: '5:37', status: 'later' }, { name: 'Dhuhr', arabic: 'الظهر', time: '12:32', status: 'prayed' }, { name: 'Asr', arabic: 'العصر', time: '15:41', status: 'prayed' }, { name: 'Maghrib', arabic: 'المغرب', time: '18:03', status: 'prayed' }, { name: 'Isha', arabic: 'العشاء', time: '19:31', status: 'open' }], tabs: [{ id: 'today', label: 'Today', icon: 'today' }, { id: 'worship', label: 'Worship', icon: 'salah' }, { id: 'growth', label: 'Growth', icon: 'intention' }, { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }] };
+  }
+}
+</script>
+</body>
+</html>

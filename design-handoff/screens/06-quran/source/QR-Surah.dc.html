@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose a surah</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div style="padding: 54px var(--space-5) 40px; display: flex; flex-direction: column; gap: var(--space-5);">
+    <nav aria-label="Log reading" style="margin: 0 calc(var(--space-2) * -1); display: flex; align-items: center; justify-content: space-between;">
+      <a href="QR-Log.dc.html" style="display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-1); text-decoration: none; color: var(--accent);">
+        <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import><span class="label">Log reading</span>
+      </a>
+    </nav>
+    <h1 class="title-1" style="margin: 0;">Choose a surah</h1>
+    <x-import component-from-global-scope="Muhasabah.TextField" label="Search" placeholder="Name or number" default-value="al-k" style="width: 100%;"></x-import>
+    <ul aria-label="Surahs" style="list-style: none; margin: 0; padding: 0 var(--space-4); background: var(--surface); border-radius: var(--radius-md);">
+      <sc-for list="{{surahs}}" as="s" hint-placeholder-count="5">
+        <li style="display: flex; align-items: center; gap: var(--space-3); min-height: 64px; border-bottom: {{s.border}};">
+          <span class="caption" style="width: 32px; height: 32px; flex: none; border-radius: var(--radius-full); background: {{s.numBg}}; color: {{s.numFg}}; display: grid; place-items: center; font-variant-numeric: tabular-nums;">{{s.n}}</span>
+          <span style="flex: 1; display: flex; flex-direction: column;"><span class="label">{{s.name}}</span><span class="caption" style="color: var(--ink-muted);">{{s.meta}}</span></span>
+          <span lang="ar" dir="rtl" class="arabic-inline" style="color: var(--ink-muted);">{{s.ar}}</span>
+        </li>
+      </sc-for>
+    </ul>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { surahs: [[18,'Al-Kahf','The Cave · 110 verses · Juz 15–16','الكهف'],[108,'Al-Kawthar','Abundance · 3 verses · Juz 30','الكوثر'],[109,'Al-Kafirun','The Disbelievers · 6 verses · Juz 30','الكافرون']].map(([n, name, meta, ar], i) => ({ n: String(n), name, meta, ar, border: i === 2 ? '0' : '1px solid var(--line)', numBg: i === 0 ? 'var(--accent)' : 'var(--surface-raised)', numFg: i === 0 ? 'var(--on-accent)' : 'var(--ink-muted)' })) };
+  }
+}
+</script>
+</body>
+</html>

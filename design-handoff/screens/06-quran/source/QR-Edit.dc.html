@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit a Quran log</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans);">
+  <div aria-hidden="true" style="padding: 54px var(--space-5) 128px; display: flex; flex-direction: column; gap: var(--space-6);">
+    <header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px;">
+      <h1 class="title-1" style="margin: 0;">Worship</h1>
+      <x-import component-from-global-scope="Muhasabah.IconButton" icon="family" label="Profile, family and settings" variant="soft"></x-import>
+    </header>
+    <x-import component-from-global-scope="Muhasabah.SectionTabs" label="Worship" default-value="quran" items="{{parts}}" style="width: 100%;"></x-import>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3);">
+      <x-import component-from-global-scope="Muhasabah.StatCard" value="486" label="Verses this Rajab"></x-import>
+      <x-import component-from-global-scope="Muhasabah.StatCard" value="12" label="Surahs this Rajab"></x-import>
+    </div>
+    <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg" icon="plus" block="{{yes}}">Log reading</x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Today">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="quran" title="Al-Kahf" subtitle="Reading · 10 verses" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Sunday 13 December">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="quran" title="Al-Mulk" subtitle="Memorising · 30 verses · Juz 29" chevron="{{yes}}"></x-import>
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="quran" title="Yasin" subtitle="Listening · 83 verses" chevron="{{yes}}"></x-import>
+    </x-import>
+    <x-import component-from-global-scope="Muhasabah.ListGroup" title="Friday 11 December">
+      <x-import component-from-global-scope="Muhasabah.ListRow" icon="quran" title="Al-Kahf" subtitle="Reading · 110 verses" chevron="{{yes}}"></x-import>
+    </x-import>
+  </div>
+  <div style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: 28px;">
+    <x-import component-from-global-scope="Muhasabah.TabBar" items="{{tabs}}" default-value="worship" style="width: 100%;"></x-import>
+  </div>
+  <x-import component-from-global-scope="Muhasabah.Sheet" title="A reading, today">
+    <div style="display: flex; flex-direction: column; gap: var(--space-2);"><h3 class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">What you did</h3><div style="display: flex; flex-wrap: wrap; gap: var(--space-2);"><x-import component-from-global-scope="Muhasabah.Chip" default-selected="{{yes}}">Reading</x-import><x-import component-from-global-scope="Muhasabah.Chip">Memorising</x-import><x-import component-from-global-scope="Muhasabah.Chip">Revising</x-import><x-import component-from-global-scope="Muhasabah.Chip">Listening</x-import><x-import component-from-global-scope="Muhasabah.Chip">Tafsir</x-import><x-import component-from-global-scope="Muhasabah.Chip">Translation</x-import></div></div>
+    <x-import component-from-global-scope="Muhasabah.SelectField" label="Surah" icon="quran" value="18 · Al-Kahf" style="width: 100%;"></x-import>
+    <div style="background: var(--surface); border-radius: var(--radius-md); padding: 0 var(--space-4);"><div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 56px;"><div style="display: flex; flex-direction: column;"><span class="label">Verses</span><span class="caption" style="color: var(--ink-muted);">Type a number, or use − and +</span></div><x-import component-from-global-scope="Muhasabah.Stepper" label="Verses" default-value="10" min="1"></x-import></div></div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3);"><x-import component-from-global-scope="Muhasabah.SelectField" label="Juz (optional)" value="15" placeholder="Choose" style="width: 100%;"></x-import><x-import component-from-global-scope="Muhasabah.SelectField" label="Day" icon="today" value="Today" style="width: 100%;"></x-import></div>
+    <div style="display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-6);">
+      <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg" block="{{yes}}">Save changes</x-import>
+      <x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="lg" block="{{yes}}">Clear this log</x-import>
+      <x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="lg" block="{{yes}}">Cancel</x-import>
+    </div>
+  </x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { s16: 16, s20: 20, yes: true, parts: [{ id: 'salah', label: 'Salah' }, { id: 'quran', label: 'Quran' }, { id: 'dhikr', label: 'Dhikr' }, { id: 'fasting', label: 'Fasts' }, { id: 'giving', label: 'Giving' }], prayers: [{ name: 'Fajr', arabic: 'الفجر', time: '5:37', status: 'later' }, { name: 'Dhuhr', arabic: 'الظهر', time: '12:32', status: 'prayed' }, { name: 'Asr', arabic: 'العصر', time: '15:41', status: 'prayed' }, { name: 'Maghrib', arabic: 'المغرب', time: '18:03', status: 'prayed' }, { name: 'Isha', arabic: 'العشاء', time: '19:31', status: 'open' }], tabs: [{ id: 'today', label: 'Today', icon: 'today' }, { id: 'worship', label: 'Worship', icon: 'salah' }, { id: 'growth', label: 'Growth', icon: 'intention' }, { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' }] };
+  }
+}
+</script>
+</body>
+</html>

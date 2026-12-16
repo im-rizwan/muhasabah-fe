@@ -1,0 +1,15 @@
+<!-- @dsCard group="Inputs" height=200 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>QuickLog — preview</title></head>
+<body>
+<div id="root" class="mh-preview"></div>
+<script>
+  var M = window.Muhasabah, h = React.createElement;
+  function L(text, child) { return h('div', null, h('p', { className: 'mh-preview__label' }, text), child); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { style: { width: 358 } }, h(M.QuickLog, { label: 'Log', items: [{ id: 'quran', icon: 'quran', label: 'Quran' }, { id: 'dhikr', icon: 'dhikr', label: 'Dhikr' }, { id: 'fast', icon: 'fasting', label: 'Fast' }, { id: 'give', icon: 'charity', label: 'Giving' }, { id: 'learn', icon: 'learn', label: 'Study' }, { id: 'sleep', icon: 'sleep', label: 'Sleep' }, { id: 'move', icon: 'fitness', label: 'Move' }, { id: 'tasks', icon: 'tasks', label: 'Lists' }] }))
+  ));
+</script>
+</body>
+</html>

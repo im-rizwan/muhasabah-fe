@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evening reflection on iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/muhasabah/tokens.css">
+<link rel="stylesheet" href="ds/muhasabah/components/bundle.css">
+<script src="ds/muhasabah/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{color:var(--accent-pressed)}
+</style>
+</helmet>
+<div data-theme="light" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font-sans); display: flex; flex-direction: column;">
+  <nav aria-label="Reflection" style="padding: 54px var(--space-3) 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;">
+    <a href="Main.dc.html" style="justify-self: start; display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 var(--space-2); text-decoration: none; color: var(--accent);">
+      <x-import component-from-global-scope="Muhasabah.Icon" name="chevron-left"></x-import>
+      <span class="label">Today</span>
+    </a>
+    <div style="justify-self: center; display: flex; align-items: center; gap: 6px;" role="img" aria-label="Question 2 of 3">
+      <span style="width: 18px; height: 6px; border-radius: var(--radius-full); background: var(--accent);"></span>
+      <span style="width: 18px; height: 6px; border-radius: var(--radius-full); background: var(--accent);"></span>
+      <span style="width: 18px; height: 6px; border-radius: var(--radius-full); background: var(--surface-sunken);"></span>
+    </div>
+    <div style="justify-self: end;"><x-import component-from-global-scope="Muhasabah.Button" variant="quiet">Skip</x-import></div>
+  </nav>
+
+  <main style="flex: 1; padding: var(--space-8) var(--space-5) 0; display: flex; flex-direction: column; gap: var(--space-3);">
+    <p class="overline" style="margin: 0; color: var(--ink-muted); text-transform: uppercase;">Question 2 of 3 · Closeness</p>
+    <x-import component-from-global-scope="Muhasabah.ReflectionField" prompt="Where did you feel close to Allah today?" hint="A sentence is enough." status="Saved just now" default-value="Standing for Asr in the quiet of the office stairwell. I almost skipped it, and then it was the calmest five minutes of my day." style="width: 100%;"></x-import>
+  </main>
+
+  <footer style="padding: var(--space-4) var(--space-5) 42px; display: flex; flex-direction: column; gap: var(--space-2);">
+    <x-import component-from-global-scope="Muhasabah.Button" variant="primary" size="lg" block="{{yes}}">Next question</x-import>
+    <x-import component-from-global-scope="Muhasabah.Button" variant="quiet" size="lg" block="{{yes}}">Finish for tonight</x-import>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { yes: true };
+  }
+}
+</script>
+</body>
+</html>

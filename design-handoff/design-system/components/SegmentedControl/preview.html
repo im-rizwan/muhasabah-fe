@@ -1,0 +1,16 @@
+<!-- @dsCard group="Inputs" height=110 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SegmentedControl — preview</title></head>
+<body>
+<div id="root" class="mh-preview"></div>
+<script>
+  var M = window.Muhasabah, h = React.createElement;
+  function L(text, child) { return h('div', null, h('p', { className: 'mh-preview__label' }, text), child); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h('div', { style: { width: 358 } }, h(M.SegmentedControl, { block: true, label: 'Period', options: [{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'season', label: 'Season' }] })),
+    h(M.SegmentedControl, { label: 'Reading view', defaultValue: 'both', options: [{ value: 'ar', label: 'Arabic' }, { value: 'both', label: 'Both' }, { value: 'tr', label: 'Translation' }] })
+  ));
+</script>
+</body>
+</html>
