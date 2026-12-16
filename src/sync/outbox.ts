@@ -694,10 +694,14 @@ export class Outbox {
       e.vars = rewrite(e.vars, clientId, real);
     }
     for (const update of getDefinition(entry.kind)?.optimistic ?? []) {
-      const queryKey = update.queryKey(entry.vars);
-      const old = this.deps.queryClient.getQueryData(queryKey);
-      const next = rewrite(old, clientId, real);
-      if (next !== old) this.deps.queryClient.setQueryData(queryKey, next);
+      try {
+        const queryKey = update.queryKey(entry.vars);
+        const old = this.deps.queryClient.getQueryData(queryKey);
+        const next = rewrite(old, clientId, real);
+        if (next !== old) this.deps.queryClient.setQueryData(queryKey, next);
+      } catch (e) {
+        if (__DEV__) console.warn(`[sync] query key for "${entry.kind}" failed`, e);
+      }
     }
     this.state.idMap[clientId] = real;
     const keys = Object.keys(this.state.idMap);
@@ -773,10 +777,22 @@ export class Outbox {
   }
 
   private touches(entry: QueuedMutation, queryHash: string): boolean {
-    return (getDefinition(entry.kind)?.optimistic ?? []).some((u) => hashKey(u.queryKey(entry.vars)) === queryHash);
+    return (getDefinition(entry.kind)?.optimistic ?? []).some((u) => {
+      try {
+        return hashKey(u.queryKey(entry.vars)) === queryHash;
+      } catch {
+        return false;
+      }
+    });
   }
 
-  /** Applies each entry's updater for this query to `data`, in order. */
+  /**
+   * Applies each entry's updater for this query to `data`, in order. An
+   * updater that throws (they must be pure, but a section module may have a
+   * bug) is skipped and the others still apply: this runs inside a cache
+   * listener and while a create lands, where a throw would leave the queue's
+   * work half done.
+   */
   private layOver(
     data: unknown,
     queryHash: string,
@@ -787,8 +803,12 @@ export class Outbox {
     for (const entry of entries) {
       const clientId = entry === override?.entry ? override.clientId : entry.clientId;
       for (const update of getDefinition(entry.kind)?.optimistic ?? []) {
-        if (hashKey(update.queryKey(entry.vars)) !== queryHash) continue;
-        out = update.update(out, entry.vars, { clientId });
+        try {
+          if (hashKey(update.queryKey(entry.vars)) !== queryHash) continue;
+          out = update.update(out, entry.vars, { clientId });
+        } catch (e) {
+          if (__DEV__) console.warn(`[sync] optimistic update for "${entry.kind}" failed`, e);
+        }
       }
     }
     return out;

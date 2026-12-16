@@ -1261,6 +1261,83 @@ describe('Second re-review fixes', () => {
   }
   const prayerSends = (t: ReturnType<typeof setup>) => t.sent.filter((x) => x.path === '/tracking/prayers/daily').length;
 
+  // N4
+  describe('an optimistic updater that throws', () => {
+    /** A bad section module: its updater fails on a server id. */
+    const fragile = defineOfflineMutation<{ text: string }, { id: string; text: string }>({
+      key: 'test.rr2.fragile',
+      request: (vars, ctx) => ({ method: 'POST', path: '/notes', body: vars, clientId: ctx.clientId }),
+      optimistic: [
+        {
+          queryKey: () => ['notes'],
+          update: (old, vars, ctx) => {
+            if (!ctx.clientId.startsWith('local-')) throw new Error('bad updater');
+            return [...((old as { id: string }[] | undefined) ?? []).filter((n) => n.id !== ctx.clientId), { id: ctx.clientId, ...vars }];
+          },
+        },
+      ],
+    });
+    const deleteNote = defineOfflineMutation<{ id: string }>({
+      key: 'test.rr2.deleteNote',
+      request: ({ id }) => ({ method: 'DELETE', path: `/notes/${id}` }),
+    });
+
+    it('can’t leave a create that lands after a refetch half done', async () => {
+      const t = setup();
+      const rejections: unknown[] = [];
+      const onRejection = (reason: unknown) => rejections.push(reason);
+      process.on('unhandledRejection', onRejection);
+      try {
+        t.queryClient.setQueryData(['notes'], []);
+        t.holdSends();
+        t.outbox.attach('user-1');
+        const { entryId, clientId } = t.outbox.enqueue(fragile, { text: 'hi' });
+        let answer: unknown = 'waiting';
+        void t.outbox.waitFor(entryId as string).then((data) => (answer = data));
+        t.outbox.enqueue(deleteNote, { id: 'other' });
+        await flushPromises();
+        await t.queryClient.fetchQuery({ queryKey: ['notes'], queryFn: async () => [] });
+
+        t.pending.shift()?.resolve({ id: 'srv-1', text: 'hi' });
+        await flushPromises();
+        await new Promise((resolve) => setImmediate(resolve));
+
+        expect(answer).toEqual({ id: 'srv-1', text: 'hi' });
+        expect(t.events.some((e) => e.type === 'sent' && e.entry.clientId === clientId)).toBe(true);
+        expect(JSON.parse(t.storage.getString('outbox.v1') ?? '{}').entries).toHaveLength(1);
+        // The pass went on to the next write
+        expect(t.sent.at(-1)).toMatchObject({ method: 'DELETE', path: '/notes/other' });
+        expect(rejections).toEqual([]);
+      } finally {
+        process.off('unhandledRejection', onRejection);
+      }
+    });
+
+    it('skips that updater when a refetch lands, and lays the others', async () => {
+      const t = setup();
+      t.queryClient.setQueryData(['notes'], []);
+      let fail = false;
+      const flaky = defineOfflineMutation<{ text: string }>({
+        key: 'test.rr2.flaky',
+        request: (vars, ctx) => ({ method: 'POST', path: '/notes/flaky', body: vars, clientId: ctx.clientId }),
+        optimistic: [
+          {
+            queryKey: () => ['notes'],
+            update: (old, vars, ctx) => {
+              if (fail) throw new Error('bad updater');
+              return [...((old as { id: string }[] | undefined) ?? []), { id: ctx.clientId, ...vars }];
+            },
+          },
+        ],
+      });
+      t.outbox.enqueue(flaky, { text: 'one' }); // not attached: both stay queued
+      const second = t.outbox.enqueue(fragile, { text: 'two' });
+      fail = true;
+      await t.queryClient.fetchQuery({ queryKey: ['notes'], queryFn: async () => [] });
+      expect(t.queryClient.getQueryData(['notes'])).toEqual([{ id: second.clientId, text: 'two' }]);
+    });
+  });
+
   // N1
   describe('a write in backoff holds back only what depends on it', () => {
     it('after a foreground unparks a poison write, a new unrelated write is sent at once', async () => {
