@@ -67,9 +67,9 @@ const progressRow = (v: ProgressVars, id: string): SkillProgressLog => ({
 
 /**
  * GR-Skill-log, GR-Skill-log-edit. The skill's usageCount (entries) changes
- * with every create and clear, so the skills list is refreshed too.
- * TODO(sync-hardening): declare `touchesIds: (v) => [v.skillId, v.skillTopicId]` once
- * defineOfflineMutation has it (the skill and topic are referred to in the body only).
+ * with every create and clear, so the skills list is refreshed too. The skill
+ * and topic ids are in the body, so the outbox keeps an entry behind a held
+ * write to either (ARCHITECTURE, Ordering).
  */
 export const progressMutations = defineLogMutations<ProgressVars, SkillProgressLog>({
   key: 'growth.skillProgress',

@@ -1,9 +1,8 @@
 import { healthKeys, type FitnessLog, type FitnessUnit, type FitrahLog, type NutritionLog, type ReferenceRow, type SleepLog } from '@/api/growth';
 import { defineLogMutations, type LogVarsBase } from '../shared/logMutations';
 
-// TODO(sync-hardening): the activity, food, intensity and practice ids below are
-// referred to in the body only; declare `touchesIds` for them once
-// defineOfflineMutation has it, so a log waits for an item added offline.
+// The activity, food and practice ids are in each log's body, so the outbox keeps a
+// log behind a held write to its item (an add made offline, an unarchive): ARCHITECTURE, Ordering.
 
 // ── Sleep ──────────────────────────────────────────────────────────────────────
 
