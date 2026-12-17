@@ -132,6 +132,20 @@ it('reads the wait from RateLimit-Reset on a 429', async () => {
   expect(error.retryAfterMinutes).toBe(12);
 });
 
+it('reads Retry-After on a 503, but never a 5xx’s RateLimit-Reset (sent on every answer)', async () => {
+  fakeServer(() => fail(503, 'OPERATIONAL_ERROR', { 'retry-after': '30' }));
+  expect(await api.get('/health').catch((e) => e)).toMatchObject({ status: 503, retryAfterSeconds: 30 });
+
+  fakeServer(() => fail(500, 'INTERNAL_SERVER_ERROR', { 'ratelimit-reset': '600' }));
+  expect(await api.get('/health').catch((e) => e)).toMatchObject({ status: 500, retryAfterSeconds: null });
+
+  const at = new Date(Date.now() + 90_000).toUTCString();
+  fakeServer(() => fail(503, 'OPERATIONAL_ERROR', { 'retry-after': at }));
+  const error = (await api.get('/health').catch((e) => e)) as ApiError;
+  expect(error.retryAfterSeconds).toBeGreaterThanOrEqual(88);
+  expect(error.retryAfterSeconds).toBeLessThanOrEqual(90);
+});
+
 it('gives errors without a code the server default, OPERATIONAL_ERROR', async () => {
   fakeServer(() => ({ status: 422, data: { success: false, error: { message: 'Invalid or expired OTP' } } }));
   await expect(api.post('/auth/verify-email', { email: 'a@b.co', otp: '000000' }, PUBLIC)).rejects.toMatchObject({

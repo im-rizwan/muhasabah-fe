@@ -419,7 +419,7 @@ describe('Outbox', () => {
 
   it('on sign-out sends what it can, then clears what is left', async () => {
     const t = setup();
-    t.reply(new ApiError(503, 'OPERATIONAL_ERROR', ''));
+    t.reply(new ApiError(500, 'INTERNAL_SERVER_ERROR', ''));
     t.outbox.attach('user-1');
     t.outbox.enqueue(deletePrayer, { id: 'a' });
     t.outbox.enqueue(deletePrayer, { id: 'b' });
@@ -1561,6 +1561,148 @@ describe('Third re-review fixes', () => {
       await flushPromises();
       expect(t.outbox.entries[0]?.touches).toEqual(['srv-8']);
       expect(t.sent.at(-1)).toMatchObject({ path: '/tracking/fasting/recount' });
+    });
+  });
+
+  // Notes 2 and 6
+  describe('a 429, a 503 or a Retry-After holds the whole queue', () => {
+    const s429 = (seconds: number | null = 60) => new ApiError(429, 'RATE_LIMITED', 'slow down', seconds);
+    const s503 = (seconds: number | null = null) => new ApiError(503, 'OPERATIONAL_ERROR', 'down', seconds);
+
+    it('a 429 holds every write until its Retry-After, and a foreground or reconnect doesn’t skip it', async () => {
+      const t = setup();
+      t.reply(s429(60));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-6' }); // unrelated
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['DELETE /tracking/prayers/daily/a']);
+      expect(t.timers.map((x) => x.at)).toEqual([t.now() + 60_000]);
+
+      await t.outbox.retry({ parked: true }); // foreground, reconnect
+      t.outbox.enqueue(deletePrayer, { id: 'b' }); // a new write waits too
+      await t.runFor(59_000);
+      expect(t.sent).toHaveLength(1);
+
+      await t.runFor(1_000);
+      expect(t.sent.slice(1).map(line)).toEqual([
+        'DELETE /tracking/prayers/daily/a',
+        'DELETE /customization/fasting-types/srv-6',
+        'DELETE /tracking/prayers/daily/b',
+      ]);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+
+    it('a 503 without Retry-After holds every write for the backoff', async () => {
+      const t = setup();
+      t.reply(s503());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      t.outbox.enqueue(deletePrayer, { id: 'b' });
+      await flushPromises();
+      expect(t.sent).toHaveLength(1);
+      await t.runFor(2_000);
+      expect(t.sent.slice(1).map((x) => x.path.split('/').pop())).toEqual(['a', 'b']);
+    });
+
+    it('any answer with a Retry-After holds every write, and a plain 500 or 408 only its own', async () => {
+      const t = setup();
+      t.reply(new ApiError(500, 'INTERNAL_SERVER_ERROR', '', 10));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-6' });
+      await flushPromises();
+      expect(t.sent).toHaveLength(1);
+      await t.runFor(10_000);
+      expect(t.outbox.pendingCount).toBe(0);
+
+      t.reply(s500(), new ApiError(408, 'OPERATIONAL_ERROR', ''));
+      t.outbox.enqueue(deletePrayer, { id: 'c' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-7' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-8' });
+      await flushPromises();
+      expect(t.sent.slice(3).map((x) => x.path.split('/').pop())).toEqual(['c', 'srv-7', 'srv-8']);
+    });
+
+    it('keeps the number of requests flat during a long 503 outage, however long the queue', async () => {
+      const t = setup();
+      t.reply(...Array.from({ length: 500 }, () => s503()));
+      t.outbox.attach('user-1');
+      for (let i = 0; i < 10; i++) t.outbox.enqueue(deleteFastingType, { id: `srv-${i}` });
+      await flushPromises();
+      await t.runFor(5 * 60_000);
+      expect(t.sent.length).toBeLessThanOrEqual(PARK_AFTER_ATTEMPTS + 1);
+      expect(t.events.filter((e) => e.type === 'failed').length).toBeLessThanOrEqual(PARK_AFTER_ATTEMPTS);
+      await t.runFor(5 * 60_000);
+      expect(t.sent.length).toBeLessThanOrEqual(2 * PARK_AFTER_ATTEMPTS);
+
+      // The foreground ends a 503's backoff (no wait was named) but tries one write, not all ten
+      const before = t.sent.length;
+      await t.outbox.retry({ parked: true });
+      expect(t.sent.length - before).toBe(1);
+      expect(t.outbox.pendingCount).toBe(10);
+    });
+
+    it('a retry skips a 503’s backoff, but not a wait the server named', async () => {
+      const t = setup();
+      t.reply(s503(), s503(30));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-6' });
+      await flushPromises();
+      expect(t.sent).toHaveLength(1);
+
+      await t.outbox.retry(); // e.g. reconnect: the 503 named no wait, so try again now
+      expect(t.sent).toHaveLength(2);
+      await t.outbox.retry({ parked: true }); // the second 503 asked for 30 s
+      await t.runFor(29_000);
+      expect(t.sent).toHaveLength(2);
+      await t.runFor(1_000);
+      expect(t.sent.slice(2).map(line)).toEqual(['DELETE /tracking/prayers/daily/a', 'DELETE /customization/fasting-types/srv-6']);
+    });
+
+    it('keeps the hold across a restart', async () => {
+      const storage = memoryStorage();
+      const t = setup({ storage });
+      t.reply(s429(120));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      await flushPromises();
+      t.outbox.dispose();
+
+      const sent: string[] = [];
+      let now = t.now() + 30_000;
+      const timers: { fn: () => void; at: number }[] = [];
+      const again = new Outbox({
+        storage,
+        queryClient: t.queryClient,
+        now: () => now,
+        setTimer: (fn, ms) => timers.push({ fn, at: now + ms }),
+        clearTimer: () => undefined,
+        send: async (req) => void sent.push(req.path),
+      });
+      again.attach('user-1');
+      await flushPromises();
+      expect(sent).toEqual([]);
+      expect(timers.map((x) => x.at)).toEqual([t.now() + 120_000]);
+      now = t.now() + 120_000;
+      timers[0]?.fn();
+      await flushPromises();
+      expect(sent).toEqual(['/tracking/prayers/daily/a']);
+      again.dispose();
+    });
+
+    it('sign-out still makes its one last try during a hold', async () => {
+      const t = setup();
+      t.reply(s429(600));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      t.outbox.enqueue(deletePrayer, { id: 'b' });
+      await flushPromises();
+      expect(t.sent).toHaveLength(1);
+      const left = await t.outbox.drainForSignOut(4_000);
+      expect(t.sent).toHaveLength(3);
+      expect(left).toBe(0);
     });
   });
 });

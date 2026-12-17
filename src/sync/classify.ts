@@ -41,12 +41,28 @@ export const BACKOFF_MAX_MS = 5 * 60_000;
 
 /**
  * Delay before try number `attempts + 1`: 2 s, 4 s, 8 s … up to 5 minutes,
- * with ±20% jitter so many phones don't retry in step. A 429 waits at least
- * as long as the server asked.
+ * with ±20% jitter so many phones don't retry in step. An answer with a
+ * wait (a 429's RateLimit-Reset, a Retry-After) waits at least that long.
  */
 export function backoffDelay(attempts: number, error?: ApiError, random: () => number = Math.random): number {
   const exp = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** Math.max(0, attempts - 1));
   const jittered = Math.round(exp * (0.8 + random() * 0.4));
   const asked = error?.retryAfterSeconds != null ? error.retryAfterSeconds * 1000 : 0;
   return Math.max(jittered, asked);
+}
+
+/**
+ * Whether a failure holds the whole queue rather than just its write, and how
+ * firmly. The failure is about the server or this client, not the write:
+ * - `'asked'`: a 429 (rate limited) or any answer with a wait (Retry-After,
+ *   a 429's RateLimit-Reset). No retry skips it: the server said how long.
+ * - `'outage'`: a 503 without one. Waited out with the usual backoff, which a
+ *   retry (foreground, reconnect, Retry) may end.
+ * - `null`: other 5xx, 408 and the rest may be one payload's trouble, so only
+ *   that write (and what depends on it) waits.
+ */
+export function holdsWholeQueue(error: ApiError): 'asked' | 'outage' | null {
+  if (error.status === 429 || error.retryAfterSeconds != null) return 'asked';
+  if (error.status === 503) return 'outage';
+  return null;
 }

@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios';
 import { ApiError, isApiError, toApiError } from '@/api/errors';
 import type { KeyValueStorage } from '@/services/kv-storage';
 import { uuid } from '@/utils/uuid';
-import { backoffDelay, classifyFailure, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from './classify';
+import { backoffDelay, classifyFailure, holdsWholeQueue, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from './classify';
 import { getDefinition, onDefinitionAdded } from './registry';
 import type { OfflineMutationDefinition, OutboxEvent, OutboxRequest, QueuedMutation } from './types';
 
@@ -17,6 +17,20 @@ interface Persisted {
   entries: QueuedMutation[];
   idMap: Record<string, string>;
   lastSyncedAt: number | null;
+  /**
+   * Nothing is sent before this time (ms epoch; 0 for no hold): the server
+   * asked the client to wait, with a 429 or a Retry-After (see
+   * classify.ts). A retry (foreground, reconnect, the toast's Retry) doesn't
+   * skip it. Saved, so a restart keeps the wait too.
+   */
+  heldUntil: number;
+  /**
+   * Nothing is sent before this time either (0 for none): a 503 without a
+   * Retry-After, waited out with the usual backoff. The server named no time,
+   * so a retry (foreground, reconnect, Retry, app start) ends it and tries
+   * the first write again.
+   */
+  outageUntil: number;
 }
 
 export interface OutboxDeps {
@@ -288,6 +302,8 @@ export class Outbox {
       // The last account's id map and sync time aren't this one's
       this.state.idMap = {};
       this.state.lastSyncedAt = null;
+      this.state.heldUntil = 0;
+      this.state.outageUntil = 0;
       this.emit({ type: 'reset' });
     }
     const foreign = this.state.entries.filter((e) => e.ownerId !== ownerId);
@@ -298,6 +314,7 @@ export class Outbox {
     }
     this.ownerId = ownerId;
     this.state.ownerId = ownerId;
+    this.state.outageUntil = 0;
     this.unpark();
     this.persist();
     this.emitChanged();
@@ -318,6 +335,10 @@ export class Outbox {
    */
   async drainForSignOut(timeoutMs: number): Promise<number> {
     if (this.ownerId && this.state.entries.length && this.deps.canSend()) {
+      // The writes are lost otherwise: one try even while the server asked to wait (an answer
+      // that asks again holds the rest, so this costs one request)
+      this.state.heldUntil = 0;
+      this.state.outageUntil = 0;
       let timeout: unknown = null;
       await Promise.race([
         this.retry({ parked: true }),
@@ -354,7 +375,7 @@ export class Outbox {
 
   private reset(): void {
     const dropped = this.state.entries;
-    this.state = { ownerId: this.state.ownerId, entries: [], idMap: {}, lastSyncedAt: null };
+    this.state = { ownerId: this.state.ownerId, entries: [], idMap: {}, lastSyncedAt: null, heldUntil: 0, outageUntil: 0 };
     this.pendingInvalidate.clear();
     for (const entry of dropped) this.settle(entry.id, new Error('Cleared'));
     this.emit({ type: 'reset' });
@@ -428,12 +449,18 @@ export class Outbox {
   }
 
   /**
-   * Try every entry now, skipping any backoff. With `parked: true`
-   * (reconnect, foreground, the toast's Retry, the slow retry) parked entries
-   * also get a fresh set of attempts.
+   * Try every entry now, skipping each write's own backoff. With `parked:
+   * true` (reconnect, foreground, the toast's Retry, the slow retry) parked
+   * entries also get a fresh set of attempts. A 503's backoff
+   * (`outageUntil`) ends too, but a wait the server asked for (429,
+   * Retry-After: `heldUntil`) still holds the whole queue.
    */
   retry(options: { parked?: boolean } = {}): Promise<void> {
     let changed = options.parked ? this.unpark() : false;
+    if (this.state.outageUntil > 0) {
+      this.state.outageUntil = 0;
+      changed = true;
+    }
     for (const e of this.state.entries) {
       if (e.parked || e.nextAttemptAt <= 0) continue;
       e.nextAttemptAt = 0;
@@ -477,6 +504,7 @@ export class Outbox {
    */
   private nextEntry(): QueuedMutation | undefined {
     const now = this.deps.now();
+    if (this.holdEnds() > now) return undefined;
     const held: QueuedMutation[] = [];
     const footprints = new Map<QueuedMutation, Footprint>();
     const fp = (e: QueuedMutation): Footprint => {
@@ -500,15 +528,25 @@ export class Outbox {
     return undefined;
   }
 
-  /** When the first of this account's entries waiting out a backoff is due, or null when none is. */
+  /**
+   * When the first of this account's entries waiting out a backoff (its own,
+   * or the whole queue's hold) is due, or null when none is.
+   */
   private earliestRetry(): number | null {
     const now = this.deps.now();
     let earliest: number | null = null;
     for (const e of this.state.entries) {
-      if (e.parked || e.ownerId !== this.ownerId || e.nextAttemptAt <= now) continue;
-      if (earliest === null || e.nextAttemptAt < earliest) earliest = e.nextAttemptAt;
+      if (e.parked || e.ownerId !== this.ownerId) continue;
+      const at = Math.max(e.nextAttemptAt, this.holdEnds());
+      if (at <= now) continue;
+      if (earliest === null || at < earliest) earliest = at;
     }
     return earliest;
+  }
+
+  /** When the whole queue's hold ends (see `heldUntil`, `outageUntil`); in the past when there is none. */
+  private holdEnds(): number {
+    return Math.max(this.state.heldUntil, this.state.outageUntil);
   }
 
   /** Wakes the queue when the first backoff ends. True when one is scheduled. */
@@ -646,10 +684,18 @@ export class Outbox {
    * A try that got an answer but no success: back off, or park the entry once
    * it has failed PARK_AFTER_ATTEMPTS times. Either way the pass goes on with
    * the entries that don't depend on it (nextEntry holds them), and wakes
-   * again when the first backoff ends.
+   * again when the first backoff ends. A 429, a 503 or an answer with a
+   * Retry-After holds the whole queue for that backoff instead, parked or
+   * not: the trouble is the server's (or this client's), not the write's, so
+   * an outage costs the same few requests however long the queue is.
    */
   private retryLater(entry: QueuedMutation, error: ApiError): void {
     entry.attempts += 1;
+    const delay = backoffDelay(entry.attempts, error, this.deps.random);
+    const hold = holdsWholeQueue(error);
+    const until = this.deps.now() + delay;
+    if (hold === 'asked') this.state.heldUntil = Math.max(this.state.heldUntil, until);
+    else if (hold === 'outage') this.state.outageUntil = Math.max(this.state.outageUntil, until);
     if (entry.attempts >= PARK_AFTER_ATTEMPTS) {
       entry.parked = true;
       entry.nextAttemptAt = 0;
@@ -660,7 +706,6 @@ export class Outbox {
       this.emitChanged();
       return;
     }
-    const delay = backoffDelay(entry.attempts, error, this.deps.random);
     entry.nextAttemptAt = this.deps.now() + delay;
     this.persist();
     this.emit({ type: 'failed', entry, error, retryAt: entry.nextAttemptAt });
@@ -945,7 +990,7 @@ export class Outbox {
   }
 
   private load(): Persisted {
-    const empty: Persisted = { ownerId: null, entries: [], idMap: {}, lastSyncedAt: null };
+    const empty: Persisted = { ownerId: null, entries: [], idMap: {}, lastSyncedAt: null, heldUntil: 0, outageUntil: 0 };
     const raw = this.deps.storage.getString(STORAGE_KEY);
     if (!raw) return empty;
     try {
@@ -959,6 +1004,8 @@ export class Outbox {
         entries,
         idMap: parsed.idMap ?? {},
         lastSyncedAt: parsed.lastSyncedAt ?? null,
+        heldUntil: typeof parsed.heldUntil === 'number' ? parsed.heldUntil : 0,
+        outageUntil: typeof parsed.outageUntil === 'number' ? parsed.outageUntil : 0,
       };
     } catch {
       return empty;
