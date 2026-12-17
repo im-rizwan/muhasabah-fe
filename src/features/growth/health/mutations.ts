@@ -1,5 +1,5 @@
 import { healthKeys, type FitnessLog, type FitnessUnit, type FitrahLog, type NutritionLog, type ReferenceRow, type SleepLog } from '@/api/growth';
-import { defineLogMutations, type LogVarsBase } from '../shared/logMutations';
+import { defineLogMutations, listItemRef, type LogVarsBase } from '../shared/logMutations';
 
 // The activity, food and practice ids are in each log's body, so the outbox keeps a
 // log behind a held write to its item (an add made offline, an unarchive): ARCHITECTURE, Ordering.
@@ -72,6 +72,7 @@ export const moveMutations = defineLogMutations<MoveVars, FitnessLog>({
     date: `${v.date}T00:00:00.000Z`,
     notes: v.notes,
   }),
+  items: (v) => [listItemRef('fitness-activities', v.fitnessActivityId)],
 });
 
 // ── Food ───────────────────────────────────────────────────────────────────────
@@ -97,6 +98,7 @@ export const foodMutations = defineLogMutations<FoodVars, NutritionLog>({
     date: `${v.date}T00:00:00.000Z`,
     notes: v.notes,
   }),
+  items: (v) => [listItemRef('nutrition-foods', v.nutritionFoodId)],
 });
 
 // ── Fitrah ─────────────────────────────────────────────────────────────────────
@@ -118,4 +120,6 @@ export const fitrahMutations = defineLogMutations<FitrahVars, FitrahLog>({
     date: `${v.date}T00:00:00.000Z`,
     notes: v.notes,
   }),
+  // Several at once: every archived one comes back, so a second refusal can't drop the log
+  items: (v) => v.practices.map((p) => listItemRef('fitrah-practices', p.id)),
 });

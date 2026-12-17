@@ -36,10 +36,10 @@ export interface Paginated<T> {
   limit: number;
 }
 
-/** Error envelope: `{ success: false, error: { code, message } }`. */
+/** Error envelope: `{ success: false, error: { code, message, details? } }`. */
 export interface ErrorEnvelope {
   success: false;
-  error: { code?: string; message?: string };
+  error: { code?: string; message?: string; details?: unknown };
 }
 
 export interface User {

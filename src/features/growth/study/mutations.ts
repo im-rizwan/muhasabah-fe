@@ -10,7 +10,7 @@ import {
   type StudyLog,
 } from '@/api/growth';
 import { defineOfflineMutation } from '@/sync';
-import { defineLogMutations, onArray, type LogVarsBase } from '../shared/logMutations';
+import { defineLogMutations, listItemRef, onArray, type ItemRef, type LogVarsBase } from '../shared/logMutations';
 import { sameName } from '../shared/mutations';
 
 // ── Study ──────────────────────────────────────────────────────────────────────
@@ -42,6 +42,7 @@ export const studyMutations = defineLogMutations<StudyVars, StudyLog>({
   createBody: (v) => ({ subjectId: v.subjectId, studyModeId: v.studyModeId, durationMins: v.durationMins }),
   updateBody: (v) => ({ subjectId: v.subjectId, studyModeId: v.studyModeId, durationMins: v.durationMins }),
   row: studyRow,
+  items: (v) => [listItemRef('islamic-study-subjects', v.subjectId), listItemRef('study-modes', v.studyModeId)],
 });
 
 // ── Skill progress ("How it's gone") ────────────────────────────────────────────
@@ -79,6 +80,18 @@ export const progressMutations = defineLogMutations<ProgressVars, SkillProgressL
   updateBody: (v) => ({ skillId: v.skillId, skillTopicId: v.skillTopicId, progress: v.progress }),
   row: progressRow,
   alsoInvalidate: [skillKeys.list],
+  items: (v) => {
+    const refs: ItemRef[] = [{ id: v.skillId, unarchivePath: `${skillPath(v.skillId)}/unarchive`, listKey: skillKeys.list, read: () => growthApi.skills(true) }];
+    if (v.skillTopicId) {
+      refs.push({
+        id: v.skillTopicId,
+        unarchivePath: `${topicPath(v.skillId, v.skillTopicId)}/unarchive`,
+        listKey: skillKeys.topics(v.skillId),
+        read: () => growthApi.topics(v.skillId, true),
+      });
+    }
+    return refs;
+  },
 });
 
 // ── Skills ─────────────────────────────────────────────────────────────────────

@@ -30,13 +30,20 @@ export class ApiError extends Error {
   readonly code: ApiErrorCode | (string & {});
   /** Seconds to wait before trying again: a 429's RateLimit-Reset, or a Retry-After on any answer (e.g. a 503). */
   readonly retryAfterSeconds: number | null;
+  /**
+   * The error's `details`, when the server sends them: e.g. 409 ITEM_IN_USE
+   * `{ usageCount, canArchive }`, 422 ITEM_ARCHIVED `{ field, id }`, a 409 for
+   * a taken name `{ archived, id }`.
+   */
+  readonly details: Record<string, unknown> | null;
 
-  constructor(status: number, code: string, message: string, retryAfterSeconds: number | null = null) {
+  constructor(status: number, code: string, message: string, retryAfterSeconds: number | null = null, details: Record<string, unknown> | null = null) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.retryAfterSeconds = retryAfterSeconds;
+    this.details = details;
   }
 
   get isRateLimited(): boolean {
@@ -106,7 +113,14 @@ export function toApiError(error: unknown): ApiError {
     const body = (data ?? {}) as Partial<ErrorEnvelope>;
     const code = body.error?.code || 'OPERATIONAL_ERROR';
     const message = body.error?.message || error.message;
-    return new ApiError(status, code, message, readRetryAfter(headers, { retryAfterOnly: status !== 429 }));
+    const details = body.error?.details;
+    return new ApiError(
+      status,
+      code,
+      message,
+      readRetryAfter(headers, { retryAfterOnly: status !== 429 }),
+      details && typeof details === 'object' && !Array.isArray(details) ? (details as Record<string, unknown>) : null
+    );
   }
   return new ApiError(0, 'NETWORK_ERROR', error instanceof Error ? error.message : String(error));
 }

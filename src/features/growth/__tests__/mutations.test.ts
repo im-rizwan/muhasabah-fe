@@ -1,3 +1,4 @@
+import { api } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { growthApi, healthKeys, skillKeys, studyKeys } from '@/api/growth';
 import type { OfflineMutationDefinition, OptimisticUpdate } from '@/sync';
@@ -149,5 +150,49 @@ describe('health', () => {
     expect(fitrahMutations.create.request(vars, ctx)).toMatchObject({ body: { practices: ['p1', 'p2'] } });
     const cache = applyAll(fitrahMutations.create, vars, { [k(healthKeys.fitrah)]: [] });
     expect((cache[k(healthKeys.fitrah)] as { practices: { practice: { name: string } }[] }[])[0]!.practices.map((p) => p.practice.name)).toEqual(['Miswak', 'Clipping nails']);
+  });
+});
+
+describe('a log using an item archived elsewhere (422 ITEM_ARCHIVED, should-fix 6)', () => {
+  const archivedError = (id: string, field: string) => new ApiError(422, 'ITEM_ARCHIVED', 'archived', null, { field, id });
+
+  it('unarchives the item and sends the log again', async () => {
+    const post = jest.spyOn(api, 'post').mockResolvedValue({});
+    jest.spyOn(growthApi, 'studyModes').mockResolvedValue([{ id: 'm1', name: 'Book', isDefault: true }]);
+    const request = studyMutations.create.request(study, ctx);
+    const out = await studyMutations.create.onConflict!(archivedError('s1', 'subjectId'), { request, vars: study });
+    expect(post.mock.calls).toEqual([['/customization/islamic-study-subjects/s1/unarchive']]);
+    expect(out).toEqual({ method: 'POST', path: '/tracking/islamic-study', body: request.body });
+  });
+
+  it('brings back every archived practice of a fitrah log, so a second refusal can’t drop it', async () => {
+    const post = jest.spyOn(api, 'post').mockResolvedValue({});
+    jest.spyOn(growthApi, 'fitrahPractices').mockResolvedValue([
+      { id: 'p1', name: 'Miswak', isDefault: true },
+      { id: 'p8', name: 'Kohl', isDefault: false, archivedAt: '2026-12-15T10:00:00.000Z' },
+      { id: 'p9', name: 'Oud', isDefault: false, archivedAt: '2026-12-15T10:00:00.000Z' },
+    ]);
+    const vars = { practices: [{ id: 'p1', name: 'Miswak' }, { id: 'p8', name: 'Kohl' }, { id: 'p9', name: 'Oud' }], date: '2026-12-14', notes: null };
+    const request = fitrahMutations.create.request(vars, ctx);
+    await expect(fitrahMutations.create.onConflict!(archivedError('p8', 'practices'), { request, vars })).resolves.toMatchObject({ method: 'POST' });
+    expect(post.mock.calls.map((c) => c[0])).toEqual(['/customization/fitrah-practices/p8/unarchive', '/customization/fitrah-practices/p9/unarchive']);
+  });
+
+  it('unarchives a skill’s topic under its skill, also on an edit', async () => {
+    const post = jest.spyOn(api, 'post').mockResolvedValue({});
+    jest.spyOn(growthApi, 'skills').mockResolvedValue([{ id: 'k', name: 'Arabic' }]);
+    const vars = { skillId: 'k', skillName: 'Arabic', skillTopicId: 't', skillTopicName: 'Nahw', progress: 50, date: '2026-12-14', notes: null, id: 'e', prevDate: '2026-12-14' };
+    const request = progressMutations.update.request(vars, ctx);
+    await expect(progressMutations.update.onConflict!(archivedError('t', 'skillTopicId'), { request, vars })).resolves.toMatchObject({ method: 'PUT', path: '/tracking/skills/e' });
+    expect(post.mock.calls.map((c) => c[0])).toEqual(['/customization/skills/k/topics/t/unarchive']);
+  });
+
+  it('drops anything else, and lets a failed unarchive decide (thrown: kept or dropped by the outbox)', async () => {
+    const vars = { fitnessActivityId: 'w', activityName: 'Walking', intensity: null, quantity: 30, quantityUnit: 'minutes' as const, date: '2026-12-14', notes: null };
+    const request = moveMutations.create.request(vars, ctx);
+    await expect(moveMutations.create.onConflict!(new ApiError(422, 'VALIDATION_ERROR', 'bad'), { request, vars })).resolves.toBeNull();
+    const refused = new ApiError(404, 'NOT_FOUND', 'gone');
+    jest.spyOn(api, 'post').mockRejectedValue(refused);
+    await expect(moveMutations.create.onConflict!(archivedError('w', 'fitnessActivityId'), { request, vars })).rejects.toBe(refused);
   });
 });
