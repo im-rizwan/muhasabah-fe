@@ -17,5 +17,8 @@
  */
 import '@/features/prayer-times/mutations';
 import '@/features/today/mutations';
+import '@/features/growth/shared/mutations';
+import '@/features/growth/study/mutations';
+import '@/features/growth/health/mutations';
 
 export {};

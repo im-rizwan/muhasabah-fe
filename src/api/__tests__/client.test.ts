@@ -155,6 +155,13 @@ it('gives errors without a code the server default, OPERATIONAL_ERROR', async ()
   });
 });
 
+it('keeps the error’s details (ITEM_IN_USE, ITEM_ARCHIVED, a taken name)', async () => {
+  fakeServer(() => ({ status: 409, data: { success: false, error: { code: 'ITEM_IN_USE', message: 'In use', details: { usageCount: 3, canArchive: true } } } }));
+  expect(await api.delete('/customization/skills/{id}' as never).catch((e) => e)).toMatchObject({ status: 409, code: 'ITEM_IN_USE', details: { usageCount: 3, canArchive: true } });
+  fakeServer(() => ({ status: 422, data: { success: false, error: { code: 'VALIDATION_ERROR', message: 'Bad', details: [{ field: 'name' }] } } }));
+  expect(await api.get('/health').catch((e) => e)).toMatchObject({ status: 422, details: null });
+});
+
 it('only accepts paths that exist in the API contract', () => {
   // Compile-time check: tsc fails if these stop being errors
   // @ts-expect-error not an endpoint

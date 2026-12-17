@@ -306,6 +306,17 @@ export class Outbox {
     return this.touches(entry, hashKey(queryKey));
   }
 
+  /**
+   * The server's id for a local id whose create was sent (any other id comes
+   * back as it is). For ids a screen holds in its own state, which the outbox
+   * can't swap the way it swaps the cache and queued writes: a form opened
+   * with an item just added, or a route param. Remembers the latest
+   * ID_MAP_LIMIT creates.
+   */
+  serverIdOf(id: string): string {
+    return this.state.idMap[id] ?? id;
+  }
+
   subscribe(listener: (event: OutboxEvent) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);

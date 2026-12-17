@@ -413,6 +413,19 @@ describe('Outbox', () => {
     expect(t.sent[2]).toMatchObject({ method: 'DELETE', path: '/tracking/prayers/daily/srv-42' });
   });
 
+  it('tells a screen the server’s id for a local id once the create is sent', async () => {
+    const t = setup();
+    t.holdSends();
+    t.outbox.attach('user-1');
+    const { clientId } = t.outbox.enqueue(logPrayer, { prayerName: 'FAJR', status: 'PRAYED_ON_TIME' });
+    expect(t.outbox.serverIdOf(clientId)).toBe(clientId);
+    await flushPromises();
+    t.pending.shift()?.resolve({ id: 'srv-7' });
+    await flushPromises();
+    expect(t.outbox.serverIdOf(clientId)).toBe('srv-7');
+    expect(t.outbox.serverIdOf('srv-3')).toBe('srv-3');
+  });
+
   it('turns an Undo of an unsent create into nothing at all', async () => {
     const t = setup();
     t.queryClient.setQueryData(LOGS, []);
