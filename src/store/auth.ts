@@ -118,11 +118,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (tokens && !local) {
         // That last try may have started a refresh, which rotates the refresh token: wait for it, so
         // the logout ends the session's newest token (a refresh refused meanwhile leaves none to end).
-        // Only briefly: past that the logout is best effort with the token stored now, and a refresh
-        // that answers after the clear below stores nothing (refreshTokens checks its session).
+        // Only briefly: past that the logout is best effort with the token stored now.
         await refreshSettled(SIGN_OUT_REFRESH_WAIT_MS);
         const current = tokenStore.get();
-        // Best effort: the device is signed out locally whatever the server says
+        // End the session on this device before asking the server to: a refresh that answers from
+        // here on finds its session gone and stores nothing (refreshTokens checks), and the keychain
+        // writes run in order (tokenStore), so its tokens can never land after the clear
+        await tokenStore.clear();
+        // Best effort, and public (the refresh token is in the body): signed out locally whatever the server says
         if (current) await authApi.logout(current.refreshToken).catch(() => undefined);
       }
       await tokenStore.clear();
