@@ -58,7 +58,6 @@ const fails = (p: Promise<unknown>) =>
   );
 
 /** Sends a write exactly as the outbox would: the definition's own request, through the same axios instance (PATCH included). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function send<V, T = unknown>(def: OfflineMutationDefinition<V, any>, vars: V): Promise<T> {
   return sendRequest<T>(def.request(vars, { clientId: 'e2e' }));
 }
@@ -73,7 +72,6 @@ async function sendRequest<T>(req: OutboxRequest): Promise<T> {
 }
 
 /** What the outbox does on a conflict: asks the definition, then sends its fix (or takes its answer). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function resolveConflict<V, T>(def: OfflineMutationDefinition<V, any>, vars: V, error: ApiError): Promise<T> {
   const fix = await def.onConflict!(error, { request: def.request(vars, { clientId: 'e2e' }), vars });
   if (!fix) throw new Error('no fix for the conflict');
