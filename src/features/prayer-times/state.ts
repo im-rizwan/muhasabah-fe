@@ -1,7 +1,7 @@
 import type { PrayerTimesConfig } from '@/api/prayer-times';
 import type { CalculationMethod, CalculationMode, PrayerName } from '@/api/types';
 import { timesProblem } from './queries';
-import { adjustmentLabel, clockOf, displayTime, FIVE } from './time';
+import { adjustmentLabel, clockOf, displayTime, FIVE, toMinutes } from './time';
 
 /** Which of PT-Settings' states to draw. */
 export type PageKind = 'loading' | 'notSet' | 'noLocation' | 'calculated' | 'manual' | 'error';
@@ -83,4 +83,28 @@ export function methodForSwitch(
   suggested: CalculationMethod
 ): CalculationMethod {
   return last ?? suggested;
+}
+
+const LABEL = Object.fromEntries(FIVE.map(({ key, label }) => [key, label])) as Record<PrayerName, string>;
+
+/**
+ * Hand-entered times out of order, by field, as the server refuses them (422,
+ * update-config.dto.ts): Fajr, Dhuhr, Asr and Maghrib in that order within the
+ * day, and Isha after Maghrib or after midnight and before Fajr (high
+ * latitudes in summer). Checked before saving, so the field can say why
+ * instead of the write being refused and rolled back. Empty while a time is
+ * missing. Words PROPOSED: the design has no copy for this.
+ */
+export function manualOrderErrors(times: Record<PrayerName, string | null>): Partial<Record<PrayerName, string>> {
+  const out: Partial<Record<PrayerName, string>> = {};
+  const m = Object.fromEntries(FIVE.map(({ key }) => [key, toMinutes(times[key])])) as Record<PrayerName, number>;
+  if (FIVE.some(({ key }) => Number.isNaN(m[key]))) return out;
+  const order: PrayerName[] = ['fajr', 'zuhr', 'asr', 'maghrib'];
+  for (let i = 1; i < order.length; i++) {
+    const key = order[i]!;
+    const before = order[i - 1]!;
+    if (m[key] <= m[before]) out[key] = `${LABEL[key]} needs to be after ${LABEL[before]}`;
+  }
+  if (m.isha <= m.maghrib && m.isha >= m.fajr) out.isha = 'Isha needs to be after Maghrib';
+  return out;
 }

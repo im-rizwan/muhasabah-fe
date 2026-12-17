@@ -145,6 +145,26 @@ describe('Prayer times settings', () => {
     });
   });
 
+  it('PT-Manual: a time out of order says so on its field and nothing is sent (review note 4)', async () => {
+    mockApi({ config: MANUAL, times: { ...TIMES, fajr: '05:12', zuhr: '12:40', asr: '16:05', maghrib: '18:20', isha: '19:45', source: 'MANUAL' } });
+    await renderScreen(<PrayerTimesScreen />);
+    await screen.findByText('Your masjid’s times');
+    // "8:00" meant as 8 pm
+    await act(async () => fireEvent.press(screen.getByText('19:45')));
+    await act(async () => fireEvent(screen.getAllByLabelText('Isha time').at(-1)!, 'onChange', { nativeEvent: { timestamp: new Date(2026, 11, 14, 8, 0).getTime() } }));
+    await act(async () => fireEvent.press(screen.getByText('Save Isha time')));
+    expect(await screen.findByText('Isha needs to be after Maghrib')).toBeTruthy();
+    expect(screen.getByText('08:00')).toBeTruthy();
+    expect(outbox.pendingCount).toBe(0);
+    // Fixed: all five go
+    await act(async () => fireEvent.press(screen.getByText('08:00')));
+    await act(async () => fireEvent(screen.getAllByLabelText('Isha time').at(-1)!, 'onChange', { nativeEvent: { timestamp: new Date(2026, 11, 14, 20, 0).getTime() } }));
+    await act(async () => fireEvent.press(screen.getByText('Save Isha time')));
+    await waitFor(() => expect(outbox.pendingCount).toBe(1));
+    expect(outbox.entries.at(-1)).toMatchObject({ body: { manualTimes: { isha: '20:00' } } });
+    expect(screen.queryByText('Isha needs to be after Maghrib')).toBeNull();
+  });
+
   it('PT-Manual-incomplete: the missing field says so and nothing is sent', async () => {
     mockApi({ config: { ...MANUAL, manualIsha: null }, times: new ApiError(400, 'VALIDATION_ERROR', 'Incomplete') });
     await renderScreen(<PrayerTimesScreen />);

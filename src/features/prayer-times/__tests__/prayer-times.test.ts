@@ -4,7 +4,7 @@ import { adjustDetail } from '../AdjustScreen';
 import { timesCache } from '../device-cache';
 import { adjustmentsOf, calculatedTimes, manualTimesOf, savePrayerAdjustments, savePrayerConfig } from '../mutations';
 import { fetchTodayTimes, timesProblem } from '../queries';
-import { adjustedCount, cardColumns, footnote, methodForSwitch, missingManual, pageKind, serviceDownBody } from '../state';
+import { adjustedCount, cardColumns, footnote, manualOrderErrors, methodForSwitch, missingManual, pageKind, serviceDownBody } from '../state';
 import { adjustmentLabel, clockOf, displayTime, fromMinutes, shiftTime, toMinutes } from '../time';
 import { timesForDay } from '@/features/today/SalahDay';
 
@@ -122,6 +122,21 @@ describe('PT-Settings state', () => {
     expect(one).toMatchObject({ complete: false, title: 'One time to go' });
     expect(one.missing.map((m) => m.label)).toEqual(['Isha']);
     expect(missingManual({ fajr: null, zuhr: null, asr: '16:05', maghrib: '18:20', isha: '19:45' }).title).toBe('Two times to go');
+  });
+
+  it('hand-entered times must be in order, as the server checks them (review note 4)', () => {
+    const ok = { fajr: '05:12', zuhr: '12:40', asr: '16:05', maghrib: '18:20', isha: '19:45' };
+    expect(manualOrderErrors(ok)).toEqual({});
+    // Isha after midnight, before Fajr, is allowed (high latitudes in summer)
+    expect(manualOrderErrors({ ...ok, isha: '00:30' })).toEqual({});
+    // "08:00" typed for 8 pm: between Fajr and Maghrib
+    expect(manualOrderErrors({ ...ok, isha: '08:00' })).toEqual({ isha: 'Isha needs to be after Maghrib' });
+    expect(manualOrderErrors({ ...ok, isha: '18:20' })).toEqual({ isha: 'Isha needs to be after Maghrib' });
+    expect(manualOrderErrors({ ...ok, zuhr: '05:00' })).toEqual({ zuhr: 'Dhuhr needs to be after Fajr' });
+    expect(manualOrderErrors({ ...ok, asr: '12:40' })).toEqual({ asr: 'Asr needs to be after Dhuhr' });
+    expect(manualOrderErrors({ ...ok, maghrib: '04:00' })).toEqual({ maghrib: 'Maghrib needs to be after Asr' });
+    // Nothing to compare while a time is missing
+    expect(manualOrderErrors({ ...ok, zuhr: null, asr: '04:00' })).toEqual({});
   });
 
   it('switching to calculated keeps the last method, else the suggested one', () => {

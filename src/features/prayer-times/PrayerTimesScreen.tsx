@@ -32,6 +32,7 @@ import {
   adjustedCount,
   cardColumns,
   footnote,
+  manualOrderErrors,
   methodForSwitch,
   missingManual,
   pageKind,
@@ -100,7 +101,8 @@ export function PrayerTimesScreen() {
   const showTimesSkeleton = useAfterDelay(timesLoading);
 
   const sendManual = (next: Manual) => {
-    if (!missingManual(next).complete) return;
+    // Out of order: the field says why (manualOrderErrors), and nothing is sent until it's fixed
+    if (!missingManual(next).complete || Object.keys(manualOrderErrors(next)).length) return;
     save.mutate({ calculationMode: 'MANUAL', manualTimes: next as Record<PrayerName, string> }, { toast: null });
     setLocalMode(null);
   };
@@ -123,7 +125,7 @@ export function PrayerTimesScreen() {
       ? (Object.fromEntries(FIVE.map(({ key }) => [key, times.data![key]])) as Manual)
       : EMPTY_MANUAL;
     setManual(start);
-    if (missingManual(start).complete && config.data) {
+    if (missingManual(start).complete && !Object.keys(manualOrderErrors(start)).length && config.data) {
       sendManual(start);
     } else {
       setLocalMode('MANUAL');
@@ -225,6 +227,7 @@ export function PrayerTimesScreen() {
   const method = config.data?.apiMethod ? methodOptions(config.data.apiMethod)[0]!.label : '';
   const place = [user?.city, user?.country].filter(Boolean).join(', ');
   const manualState = missingManual(manual);
+  const orderErrors = manualOrderErrors(manual);
 
   return (
     <ScrollView
@@ -342,7 +345,7 @@ export function PrayerTimesScreen() {
                             label={label}
                             value={manual[key]}
                             onChange={(hhmm) => editTime(key, hhmm)}
-                            error={manualState.complete || manual[key] ? undefined : `Add ${label} to finish`}
+                            error={manualState.complete || manual[key] ? orderErrors[key] : `Add ${label} to finish`}
                           />
                         </View>
                       ))}
