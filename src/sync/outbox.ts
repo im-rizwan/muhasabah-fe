@@ -393,9 +393,11 @@ export class Outbox {
     const { clientId: createdId, ...request } = definition.request(mapped, ctx);
     const req = this.mapIds(request);
     const touches = (definition.touchesIds?.(mapped) ?? []).map(String);
-
-    this.applyOptimistic(definition, mapped, ctx);
+    // Everything that may throw (a definition's bug) runs before the cache changes, so a throw leaves nothing applied
     const invalidate = definition.invalidate?.(mapped) ?? [];
+
+    // Never throws: an updater that does is skipped (see applyOptimistic)
+    this.applyOptimistic(definition, mapped, ctx);
 
     // Undo of something never sent: cancel it (and anything that refers to it) rather than create then delete.
     // A create that was handed to `send` may be on the server already (lost answer, 5xx, retry in progress),
@@ -844,15 +846,29 @@ export class Outbox {
   // Optimistic cache
   // -------------------------------------------------------------------------
 
+  /**
+   * Lays a new write over the cache. An updater (or `queryKey`) that throws
+   * is skipped, with a warning in development, and the others still apply,
+   * exactly as `layOver` does after a refetch: so `mutate` never throws for
+   * it, the write is still queued (the cache never shows a change that won't
+   * be sent), and what shows now is what every refetch will show until the
+   * write is sent. Each query's new value is worked out before the cache is
+   * touched, so a throw leaves that query as it was.
+   */
   private applyOptimistic<TVars, TData>(
     definition: OfflineMutationDefinition<TVars, TData>,
     vars: TVars,
     ctx: { clientId: string }
   ): void {
     for (const update of definition.optimistic ?? []) {
-      const queryKey = update.queryKey(vars);
-      void this.deps.queryClient.cancelQueries({ queryKey });
-      this.deps.queryClient.setQueryData(queryKey, (old: unknown) => update.update(old, vars, ctx));
+      try {
+        const queryKey = update.queryKey(vars);
+        const next = update.update(this.deps.queryClient.getQueryData(queryKey), vars, ctx);
+        void this.deps.queryClient.cancelQueries({ queryKey });
+        this.deps.queryClient.setQueryData(queryKey, next);
+      } catch (e) {
+        if (__DEV__) console.warn(`[sync] optimistic update for "${definition.key}" failed`, e);
+      }
     }
   }
 

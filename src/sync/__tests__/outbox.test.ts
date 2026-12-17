@@ -1705,4 +1705,69 @@ describe('Third re-review fixes', () => {
       expect(left).toBe(0);
     });
   });
+
+  // Note 7
+  describe('an optimistic updater that throws', () => {
+    const SUMMARY = ['summary'] as const;
+    const OTHER = ['other'] as const;
+    const buggy = defineOfflineMutation<{ prayerName: string; status: string }>({
+      key: 'test.rr3.buggy',
+      request: (vars) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars }),
+      optimistic: [
+        { queryKey: () => LOGS, update: (old, vars) => [...((old as Log[] | undefined) ?? []), { id: 'x', ...vars }] },
+        {
+          queryKey: () => OTHER,
+          update: () => {
+            throw new Error('bug');
+          },
+        },
+        {
+          queryKey: () => {
+            throw new Error('bug in the key');
+          },
+          update: (old) => old,
+        },
+        { queryKey: () => SUMMARY, update: (old) => ((old as number | undefined) ?? 0) + 1 },
+      ],
+      invalidate: () => [LOGS],
+    });
+
+    it('is skipped: mutate doesn’t throw, the others apply, the write is queued and a refetch shows the same', async () => {
+      const t = setup();
+      t.queryClient.setQueryData(LOGS, []);
+      t.queryClient.setQueryData(SUMMARY, 0);
+      t.queryClient.setQueryData(OTHER, 'as it was');
+      t.outbox.attach('user-1');
+      t.outbox.detach();
+
+      expect(() => t.outbox.enqueue(buggy, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' })).not.toThrow();
+      expect(t.outbox.pendingCount).toBe(1);
+      expect(t.queryClient.getQueryData(LOGS)).toEqual([{ id: 'x', prayerName: 'ASR', status: 'PRAYED_ON_TIME' }]);
+      expect(t.queryClient.getQueryData(SUMMARY)).toBe(1);
+      expect(t.queryClient.getQueryData(OTHER)).toBe('as it was');
+
+      await t.queryClient.fetchQuery({ queryKey: LOGS, queryFn: async () => [] });
+      expect(t.queryClient.getQueryData(LOGS)).toEqual([{ id: 'x', prayerName: 'ASR', status: 'PRAYED_ON_TIME' }]);
+
+      t.outbox.attach('user-1');
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['POST /tracking/prayers/daily']);
+    });
+
+    it('a definition that throws before the cache changes leaves nothing applied and nothing queued', () => {
+      const t = setup();
+      t.queryClient.setQueryData(LOGS, []);
+      const badInvalidate = defineOfflineMutation<{ prayerName: string; status: string }>({
+        key: 'test.rr3.badInvalidate',
+        request: (vars) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars }),
+        optimistic: [{ queryKey: () => LOGS, update: (old, vars) => [...((old as Log[] | undefined) ?? []), { id: 'x', ...vars }] }],
+        invalidate: () => {
+          throw new Error('bug');
+        },
+      });
+      expect(() => t.outbox.enqueue(badInvalidate, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' })).toThrow('bug');
+      expect(t.queryClient.getQueryData(LOGS)).toEqual([]);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+  });
 });
