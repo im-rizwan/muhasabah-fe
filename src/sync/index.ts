@@ -14,6 +14,8 @@ export type {
   OptimisticUpdate,
   OutboxRequest,
   QueuedMutation,
+  SentWrite,
   WriteMethod,
 } from './types';
 export { useOfflineMutation, type MutateOptions, type OfflineMutation } from './useOfflineMutation';
+export { usePendingWrites } from './usePendingWrites';

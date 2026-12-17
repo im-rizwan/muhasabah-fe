@@ -15,4 +15,7 @@
  * Never remove a module (or a definition from it) while a shipped build may
  * still have its writes queued: they would wait for it forever.
  */
+import '@/features/prayer-times/mutations';
+import '@/features/today/mutations';
+
 export {};

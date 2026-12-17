@@ -9,6 +9,10 @@ import { AxiosError, AxiosHeaders, type AxiosAdapter } from 'axios';
 export const nodeHttpAdapter: AxiosAdapter = (config) =>
   new Promise((resolve, reject) => {
     const url = new URL((config.baseURL ?? '') + (config.url ?? ''));
+    // Query parameters (axios's `params`), which the browser build would have serialised
+    for (const [k, v] of Object.entries((config.params ?? {}) as Record<string, unknown>)) {
+      if (v !== undefined && v !== null) url.searchParams.append(k, String(v));
+    }
     const headers = AxiosHeaders.from(config.headers).toJSON() as Record<string, string>;
     const body = typeof config.data === 'string' ? config.data : config.data ? JSON.stringify(config.data) : undefined;
     const req = request(
