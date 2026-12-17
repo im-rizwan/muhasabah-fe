@@ -153,6 +153,16 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
     );
   }
 
+  /**
+   * Brings a removed topic back (Undo). The API creates every topic as To
+   * learn (its POST takes only the name), so a Covered one gets a PATCH
+   * queued straight behind the create, under the create's local id.
+   */
+  function restoreTopic(skillId: string, t: { name: string; isPending: boolean }) {
+    const { clientId } = addTopic.mutate({ skillId, name: t.name, isPending: t.isPending }, { toast: null });
+    if (!t.isPending) changeTopic.mutate({ skillId, id: clientId, isPending: false }, { toast: null });
+  }
+
   function removeThisSkill() {
     if (!skill) return;
     flow.close();
@@ -166,7 +176,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
           action: 'Undo',
           onAction: () => {
             const { clientId } = readd.mutate({ name }, { toast: null });
-            for (const t of kept) addTopic.mutate({ skillId: clientId, ...t }, { toast: null });
+            for (const t of kept) restoreTopic(clientId, t);
           },
         },
       }
@@ -236,7 +246,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
           const t = topic;
           dropTopic.mutate(
             { skillId: id, id: t.id },
-            { toast: { message: `${t.name} removed`, action: 'Undo', onAction: () => addTopic.mutate({ skillId: id, name: t.name, isPending: t.isPending }, { toast: null }) } }
+            { toast: { message: `${t.name} removed`, action: 'Undo', onAction: () => restoreTopic(id, t) } }
           );
         }}
         onClose={flow.close}

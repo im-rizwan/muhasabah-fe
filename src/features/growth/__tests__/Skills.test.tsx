@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler/jestSetup';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { growthApi, type Skill, type SkillProgressLog, type SkillTopic } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
@@ -139,6 +139,42 @@ describe('A skill', () => {
     await fireEvent.changeText(screen.getByLabelText('Name'), 'Arabic');
     await fireEvent.press(screen.getByRole('button', { name: 'Save name' }));
     expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/customization/skills/k1', body: { name: 'Arabic' } });
+  });
+
+  it('Undo of removing a covered topic brings it back covered (should-fix 3)', async () => {
+    const covered: SkillTopic = { id: 't3', skillId: 'k2', name: 'Pacing', isPending: false, usageCount: 0 };
+    serve([speaking], []);
+    jest.spyOn(growthApi, 'topics').mockResolvedValue([covered]);
+    await renderSection(<SkillDetailScreen id="k2" />);
+    await fireEvent.press(await screen.findByRole('button', { name: /Pacing/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove topic' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'DELETE', path: '/customization/skills/k2/topics/t3' });
+    await act(async () => useToastStore.getState().current!.onAction!());
+    const [, create, patch] = outbox.entries;
+    expect(create).toMatchObject({ method: 'POST', path: '/customization/skills/k2/topics', body: { name: 'Pacing' } });
+    // The POST takes only the name (the server makes it To learn), so Covered follows as a PATCH
+    expect(patch).toMatchObject({ method: 'PATCH', path: `/customization/skills/k2/topics/${create!.clientId}`, body: { isPending: false } });
+    expect(await screen.findByText('Covered')).toBeTruthy();
+  });
+
+  it('Undo of removing a skill brings its covered topics back covered (should-fix 3)', async () => {
+    const covered: SkillTopic = { id: 't3', skillId: 'k2', name: 'Pacing', isPending: false, usageCount: 0 };
+    const toLearn: SkillTopic = { id: 't4', skillId: 'k2', name: 'Openings', isPending: true, usageCount: 0 };
+    serve([speaking], []);
+    jest.spyOn(growthApi, 'topics').mockResolvedValue([covered, toLearn]);
+    await renderSection(<SkillDetailScreen id="k2" />);
+    expect(await screen.findByText('Pacing')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Rename or remove' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove skill' }));
+    await act(async () => useToastStore.getState().current!.onAction!());
+    const [, skill, ...rest] = outbox.entries;
+    expect(skill).toMatchObject({ method: 'POST', path: '/customization/skills', body: { name: 'Public speaking' } });
+    const topicsPath = `/customization/skills/${skill!.clientId}/topics`;
+    expect(rest.map((e) => [e.method, e.path, e.body])).toEqual([
+      ['POST', topicsPath, { name: 'Pacing' }],
+      ['PATCH', `${topicsPath}/${rest[0]!.clientId}`, { isPending: false }],
+      ['POST', topicsPath, { name: 'Openings' }],
+    ]);
   });
 
   it('removes a skill with no entries, with Undo', async () => {
