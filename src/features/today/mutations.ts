@@ -85,13 +85,16 @@ export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLo
   ]),
   invalidate: refresh,
   // 409 PRAYER_ALREADY_LOGGED (logged on another device, or a create whose answer was
-  // lost): update that log instead. A failed lookup throws, and the outbox keeps the write.
+  // lost): update that log instead, with this prayer's name, so Jumu'ah logged here
+  // over Zuhr logged elsewhere reads Jumu'ah. If that log is gone again (deleted on
+  // another device since the 409), send the log once more; a second refusal drops it
+  // (ARCHITECTURE.md). A failed lookup throws, and the outbox keeps the write.
   onConflict: async (error, { vars }) => {
     if (error.code !== 'PRAYER_ALREADY_LOGGED') return null;
     const { items } = await trackingPrayersApi.daily(vars.date);
     const existing = items.find((l) => dayOf(l.date) === vars.date && slotOf(l.prayerName) === slotOf(vars.prayerName));
-    if (!existing) return null;
-    const { date: _date, prayerName: _name, ...rest } = logBody(vars);
+    if (!existing) return { method: 'POST', path: '/tracking/prayers/daily', body: logBody(vars) };
+    const { date: _date, ...rest } = logBody(vars);
     return { method: 'PUT', path: `/tracking/prayers/daily/${existing.id}`, body: rest };
   },
 });

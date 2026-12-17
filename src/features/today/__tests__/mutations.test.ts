@@ -58,7 +58,27 @@ describe('logDailyPrayer', () => {
     jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([row('srv-1', 'JUMMAH')]));
     const error = new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'Already logged');
     const res = await logDailyPrayer.onConflict!(error, { request: logDailyPrayer.request(vars, ctx), vars: { ...vars, notes: 'x' } });
-    expect(res).toEqual({ method: 'PUT', path: '/tracking/prayers/daily/srv-1', body: { prayerStatusId: 's-on', notes: 'x' } });
+    expect(res).toEqual({ method: 'PUT', path: '/tracking/prayers/daily/srv-1', body: { prayerName: 'ZUHR', prayerStatusId: 's-on', notes: 'x' } });
+  });
+
+  it('Friday: Jumu’ah logged here over Zuhr logged elsewhere renames that log to Jumu’ah', async () => {
+    jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([row('srv-1', 'ZUHR', { date: '2026-12-18T00:00:00.000Z' })]));
+    const jummah = { ...vars, date: '2026-12-18', prayerName: 'JUMMAH' as const };
+    const error = new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'Already logged');
+    const res = await logDailyPrayer.onConflict!(error, { request: logDailyPrayer.request(jummah, ctx), vars: jummah });
+    expect(res).toEqual({ method: 'PUT', path: '/tracking/prayers/daily/srv-1', body: { prayerName: 'JUMMAH', prayerStatusId: 's-on' } });
+  });
+
+  it('409 but the log is gone again (deleted elsewhere): sends the log once more, never drops it', async () => {
+    jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([row('srv-2', 'FAJR')]));
+    const error = new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'Already logged');
+    const v = { ...vars, khushuRating: 4 };
+    const res = await logDailyPrayer.onConflict!(error, { request: logDailyPrayer.request(v, ctx), vars: v });
+    expect(res).toEqual({
+      method: 'POST',
+      path: '/tracking/prayers/daily',
+      body: { prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14', khushuRating: 4 },
+    });
   });
 
   it('any other refusal drops the write', async () => {
