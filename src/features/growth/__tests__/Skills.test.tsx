@@ -210,8 +210,8 @@ describe('A skill', () => {
     expect(screen.getByText('Saturday 12 December · Nahw (grammar)')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Say how it’s going' }));
     await fireEvent.press(screen.getByRole('combobox', { name: 'Topic, if it’s about one' }));
+    expect(await screen.findByRole('radio', { name: 'Reading without vowels' })).toBeTruthy();
     expect(screen.queryByRole('radio', { name: 'Nahw (grammar)' })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'Reading without vowels' })).toBeTruthy();
   });
 
   it('removes a skill with no entries, with Undo', async () => {
