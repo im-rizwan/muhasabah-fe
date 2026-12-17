@@ -6,7 +6,20 @@ import type { Envelope } from '@/api/types';
 import { usersApi } from '@/api/users';
 import { shiftDay, today } from '@/features/growth/shared/dates';
 import { addGrowthListItem } from '@/features/growth/shared/mutations';
-import { createSkill, createTopic, progressMutations, removeSkill, removeTopic, renameSkill, studyMutations, unarchiveSkill, updateTopic } from '@/features/growth/study/mutations';
+import {
+  archiveSkill,
+  archiveTopic,
+  createSkill,
+  createTopic,
+  progressMutations,
+  removeSkill,
+  removeTopic,
+  renameSkill,
+  studyMutations,
+  unarchiveSkill,
+  unarchiveTopic,
+  updateTopic,
+} from '@/features/growth/study/mutations';
 import { fitrahMutations, foodMutations, moveMutations, sleepMutations } from '@/features/growth/health/mutations';
 import { tokenStore } from '@/services/tokens';
 import type { OfflineMutationDefinition, OutboxRequest } from '@/sync';
@@ -131,13 +144,20 @@ describe('Growth › Lists: in use is archived, and the name brings it back', ()
     const log = await send<typeof move, FitnessLog>(moveMutations.create, move);
 
     const inUse = await fails(api.delete(`/customization/fitness-activities/${added.id}` as never));
-    expect(inUse).toMatchObject({ status: 409, code: 'ITEM_IN_USE' });
+    expect(inUse).toMatchObject({ status: 409, code: 'ITEM_IN_USE', details: { usageCount: 1, canArchive: true } });
     await api.post(`/customization/fitness-activities/${added.id}/archive` as never);
     expect((await growthApi.fitnessActivities()).some((a) => a.id === added.id)).toBe(false);
     expect(byName(await growthApi.fitnessActivities(true), name)).toMatchObject({ archivedAt: expect.any(String) });
 
-    // An archived item can't be logged with
-    expect(await fails(send(moveMutations.create, move))).toMatchObject({ status: 422, code: 'ITEM_ARCHIVED' });
+    // An archived item can't be logged with (archived on another device, say)
+    const archivedError = await fails(send(moveMutations.create, move));
+    expect(archivedError).toMatchObject({ status: 422, code: 'ITEM_ARCHIVED', details: { field: 'fitnessActivityId', id: added.id } });
+    // The log's conflict handler brings the activity back and sends the log again
+    const resent = await resolveConflict<typeof move, FitnessLog>(moveMutations.create, move, archivedError);
+    expect(resent).toMatchObject({ fitnessActivityId: added.id, quantity: 20 });
+    expect(byName(await growthApi.fitnessActivities(), name)).toMatchObject({ archivedAt: null });
+    await send(moveMutations.clear, { id: resent.id, date: day });
+    await api.post(`/customization/fitness-activities/${added.id}/archive` as never);
 
     // Adding the same name (other case): 409, and the handler unarchives theirs
     const again = { list: 'fitness-activities' as const, name: name.toUpperCase() };
@@ -204,6 +224,51 @@ describe('Growth › Skills against the real API', () => {
     await send(progressMutations.clear, { id: log.id, date: day });
     await send(removeSkill, { id: skill.id });
     expect((await growthApi.skills(true)).some((s) => s.id === skill.id)).toBe(false);
+  });
+
+  it('a skill or topic with entries is archived, not removed, and its entries keep its name', async () => {
+    const name = `Tajweed ${stamp}`;
+    const skill = await send<{ name: string }, { id: string; name: string }>(createSkill, { name });
+    const topic = await send<{ skillId: string; name: string; isPending: boolean }, SkillTopic>(createTopic, { skillId: skill.id, name: 'Madd', isPending: true });
+    const entry = { date: day, notes: null, skillId: skill.id, skillName: name, skillTopicId: topic.id, skillTopicName: 'Madd', progress: 25 };
+    const log = await send<typeof entry, SkillProgressLog>(progressMutations.create, entry);
+
+    // Remove a topic in use (logged on another device): the handler archives it instead
+    const topicInUse = await fails(send(removeTopic, { skillId: skill.id, id: topic.id }));
+    expect(topicInUse).toMatchObject({ status: 409, code: 'ITEM_IN_USE', details: { usageCount: 1, canArchive: true } });
+    await resolveConflict(removeTopic, { skillId: skill.id, id: topic.id }, topicInUse);
+    expect(await growthApi.topics(skill.id)).toEqual([]);
+    expect(await growthApi.topics(skill.id, true)).toEqual([expect.objectContaining({ id: topic.id, archivedAt: expect.any(String) })]);
+    const [kept] = (await readAll(growthApi.skillLogs)).filter((l) => l.id === log.id);
+    expect(kept!.skillTopic).toMatchObject({ name: 'Madd' });
+    // Undo
+    await send(unarchiveTopic, { skillId: skill.id, id: topic.id });
+    expect(await growthApi.topics(skill.id)).toEqual([expect.objectContaining({ id: topic.id, archivedAt: null })]);
+    await send(archiveTopic, { skillId: skill.id, id: topic.id, at: new Date().toISOString() });
+    expect(await growthApi.topics(skill.id)).toEqual([]);
+
+    // The skill: Archive from the sheet, or a remove the server refuses
+    await send(archiveSkill, { id: skill.id, at: new Date().toISOString() });
+    expect((await growthApi.skills()).some((s) => s.id === skill.id)).toBe(false);
+    await send(unarchiveSkill, { id: skill.id });
+    const skillInUse = await fails(send(removeSkill, { id: skill.id }));
+    expect(skillInUse).toMatchObject({ status: 409, code: 'ITEM_IN_USE', details: { canArchive: true } });
+    await resolveConflict(removeSkill, { id: skill.id }, skillInUse);
+    expect((await growthApi.skills()).some((s) => s.id === skill.id)).toBe(false);
+    expect((await growthApi.skills(true)).find((s) => s.id === skill.id)).toMatchObject({ archivedAt: expect.any(String) });
+    expect((await readAll(growthApi.skillLogs)).find((l) => l.id === log.id)!.skill).toMatchObject({ name });
+    // Removed again while archived: nothing more to do
+    const again = await fails(send(removeSkill, { id: skill.id }));
+    expect(again).toMatchObject({ status: 409, details: { canArchive: false } });
+    expect(await removeSkill.onConflict!(again, { request: removeSkill.request({ id: skill.id }, { clientId: 'e2e' }), vars: { id: skill.id } })).toBe('resolved');
+
+    // A new entry on the archived skill (made offline before it was archived): the handler brings it back
+    const late = { ...entry, skillTopicId: null, skillTopicName: null, progress: 50 };
+    const lateError = await fails(send(progressMutations.create, late));
+    expect(lateError).toMatchObject({ status: 422, code: 'ITEM_ARCHIVED', details: { field: 'skillId', id: skill.id } });
+    const lateLog = await resolveConflict<typeof late, SkillProgressLog>(progressMutations.create, late, lateError);
+    expect(lateLog).toMatchObject({ skillId: skill.id, progress: 50 });
+    expect((await growthApi.skills()).find((s) => s.id === skill.id)).toMatchObject({ archivedAt: null });
   });
 
   it('adding the name of an archived skill brings it back', async () => {
