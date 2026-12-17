@@ -202,6 +202,35 @@ describe('Today and daily prayers (flows/04)', () => {
     expect(places.some((p) => p.id === place.id)).toBe(true);
   });
 
+  it('B1: a taken place name resolves to the existing place (onConflict), never a dropped log', async () => {
+    // Taken by one of theirs: that place
+    const name = `Masjid ${stamp}`;
+    const again = addPrayerLocation.request({ name: name.toLowerCase() }, ctx);
+    const dup = await fails(send(again));
+    expect(await addPrayerLocation.onConflict!(dup, { request: again, vars: { name: name.toLowerCase() } })).toEqual({
+      resolved: true,
+      data: expect.objectContaining({ id: place.id }),
+    });
+
+    // Taken by a built-in place
+    const builtIn = addPrayerLocation.request({ name: 'masjid' }, ctx);
+    const res = await addPrayerLocation.onConflict!(await fails(send(builtIn)), { request: builtIn, vars: { name: 'masjid' } });
+    expect(res).toEqual({ resolved: true, data: expect.objectContaining({ name: 'Masjid', isDefault: true }) });
+
+    // Taken by one they archived: the handler unarchives it, and its answer is that place
+    const old = await send<PrayerLocation>(addPrayerLocation.request({ name: `Garden ${stamp}` }, ctx));
+    await send({ method: 'POST', path: `/customization/prayer-locations/${old.id}/archive` });
+    expect((await trackingPrayersApi.locations()).some((p) => p.id === old.id)).toBe(false);
+    const archived = addPrayerLocation.request({ name: `garden ${stamp}` }, ctx);
+    const conflict = await fails(send(archived));
+    expect(conflict.status).toBe(409);
+    const unarchive = await addPrayerLocation.onConflict!(conflict, { request: archived, vars: { name: `garden ${stamp}` } });
+    expect(unarchive).toEqual({ method: 'POST', path: `/customization/prayer-locations/${old.id}/unarchive` });
+    const back = await send<PrayerLocation>(unarchive as OutboxRequest);
+    expect(back).toMatchObject({ id: old.id, archivedAt: null });
+    expect((await trackingPrayersApi.locations()).some((p) => p.id === old.id)).toBe(true);
+  });
+
   it('TD-Prayer-detail: PUT the status, place, presence and note', async () => {
     const req = updateDailyPrayer.request(
       {
