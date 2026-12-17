@@ -1,5 +1,6 @@
 import 'react-native-gesture-handler/jestSetup';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { ApiError } from '@/api/errors';
 import { growthApi, type FitnessLog, type SleepLog } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
@@ -142,6 +143,19 @@ it('logs movement with how hard it felt and what it is counted in', async () => 
     body: { fitnessActivityId: 'f', fitnessIntensityId: 'i3', quantity: 30, quantityUnit: 'laps', date: t },
   });
   expect(useToastStore.getState().current).toMatchObject({ message: 'Football logged', action: 'Undo' });
+});
+
+it('editing movement while the intensities aren’t loaded keeps the saved intensity (should-fix 5)', async () => {
+  serve({ fitness: [walk] });
+  // The reference list couldn't be read (a refusal is never retried)
+  jest.spyOn(growthApi, 'fitnessIntensities').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'Not found'));
+  await renderSection(<HealthSection />);
+  await fireEvent.press(await screen.findByText('Walking'));
+  await fireEvent.press(screen.getByRole('combobox', { name: 'Counted in' }));
+  await fireEvent.press(await screen.findByRole('radio', { name: 'Laps' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Save changes' }));
+  expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/fitness/m', body: { fitnessIntensityId: 'i2', quantityUnit: 'laps' } });
 });
 
 it('logs food with an amount in their own words', async () => {

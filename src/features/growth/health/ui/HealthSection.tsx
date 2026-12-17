@@ -273,10 +273,22 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     }
   }
 
+  /**
+   * The intensity row for a name. The reference list is read once; until it is
+   * (offline on a cold start) a logged row carries the same ids. A log being
+   * edited keeps its own when neither knows the name, so Save never clears the
+   * intensity it was saved with (a create then goes without one).
+   */
+  const intensityFor = (name: MoveDraft['intensity'], own: ReferenceRow | null | undefined): ReferenceRow | null =>
+    intensities.data?.find((r) => r.name === name) ??
+    fitness.data?.find((l) => l.fitnessIntensity?.name === name)?.fitnessIntensity ??
+    own ??
+    null;
+
   const moveVarsOf = (d: MoveDraft): MoveVars => ({
     fitnessActivityId: d.activityId!,
     activityName: d.activityName,
-    intensity: intensities.data?.find((r) => r.name === d.intensity) ?? null,
+    intensity: intensityFor(d.intensity, d.id ? fitness.data?.find((l) => l.id === d.id)?.fitnessIntensity : null),
     quantity: d.quantity,
     quantityUnit: d.unit,
     date: d.date,
