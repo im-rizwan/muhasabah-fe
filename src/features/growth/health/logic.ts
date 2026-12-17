@@ -1,0 +1,177 @@
+import { format } from 'date-fns';
+import { dayOf, type FitnessLog, type FitnessUnit, type FitrahLog, type NutritionLog, type ReferenceRow, type SleepLog } from '@/api/growth';
+import { fromDay, longDay, monthOf, shiftDay, today, type Day } from '../shared/dates';
+import { formatDuration, groupByDay, type DayGroup } from '../shared/format';
+
+// ── Sleep ──────────────────────────────────────────────────────────────────────
+
+/** The longest night the API takes (400 above it). */
+export const MAX_NIGHT_MINS = 24 * 60;
+
+/**
+ * Words for the five sleep ratings. The Rating's ends say Restless and Deeply;
+ * HL-Health's rows show Okay and Rested. PROPOSED: the words between.
+ */
+export const SLEEP_WORDS = ['Restless', 'Unsettled', 'Okay', 'Rested', 'Deeply'] as const;
+
+export function sleepWord(quality: number | null | undefined): string | null {
+  if (!quality || quality < 1 || quality > 5) return null;
+  return SLEEP_WORDS[quality - 1] ?? null;
+}
+
+/** A time as the sleep sheet holds it: a local day and "HH:MM". */
+export interface LocalTime {
+  day: Day;
+  time: string;
+}
+
+/** Local day and time to the UTC date-time the API takes ("2026-12-13T23:10:00.000Z" in London). */
+export function toIso(t: LocalTime): string {
+  return localDate(t).toISOString();
+}
+
+export function localDate(t: LocalTime): Date {
+  return new Date(`${t.day}T${t.time}:00`);
+}
+
+/** A UTC date-time from the API, as a local day and "HH:MM". */
+export function fromIso(iso: string): LocalTime {
+  const d = new Date(iso);
+  return { day: format(d, 'yyyy-MM-dd'), time: format(d, 'HH:mm') };
+}
+
+/** "23:10", "5:20": 24 hour, like the prayer times, no leading zero on the hour. */
+export function clock(time: string): string {
+  const [h, m] = time.split(':');
+  return `${Number(h)}:${m}`;
+}
+
+/** "23:10, Sunday 13 December" (the Went to bed and Woke up fields). */
+export function timeValue(t: LocalTime): string {
+  return `${clock(t.time)}, ${longDay(t.day)}`;
+}
+
+export function minutesBetween(bed: LocalTime, wake: LocalTime): number {
+  return Math.round((localDate(wake).getTime() - localDate(bed).getTime()) / 60000);
+}
+
+/** The night's error, if any (HL-Sleep-error and the API's limits). */
+export function sleepError(bed: LocalTime, wake: LocalTime, others: SleepLog[] = [], editingId: string | null = null): string | undefined {
+  const mins = minutesBetween(bed, wake);
+  if (mins <= 0) return 'Waking up has to come after going to bed';
+  if (mins > MAX_NIGHT_MINS) return 'A night can be at most 24 hours'; // PROPOSED
+  const a = localDate(bed).getTime();
+  const b = localDate(wake).getTime();
+  const clash = others.some((o) => o.id !== editingId && new Date(o.bedtime).getTime() < b && new Date(o.wakeupTime).getTime() > a);
+  if (clash) return 'This overlaps a night you’ve already logged'; // PROPOSED: the API refuses it (409 SLEEP_OVERLAP)
+  return undefined;
+}
+
+/** "6 hr 10 min of sleep" */
+export function sleepHeadline(mins: number): string {
+  return `${formatDuration(mins)} of sleep`;
+}
+
+/** A night goes to bed on the evening before: noon or later counts as the day before waking. */
+export function bedDayFor(wakeDay: Day, bedTime: string): Day {
+  return Number(bedTime.slice(0, 2)) >= 12 ? shiftDay(wakeDay, -1) : wakeDay;
+}
+
+/** "Sunday night": the evening before the day they woke up (HL-Sleep-edit's title "Sleep, Sunday night"). */
+export function nightName(wakeDay: Day): string {
+  return `${format(fromDay(shiftDay(wakeDay, -1)), 'EEEE')} night`;
+}
+
+/** HL-Logged: "Sleep logged for last night", or "… for Sunday night". */
+export function sleepLoggedToast(wakeDay: Day, now: Date = new Date()): string {
+  return wakeDay === today(now) ? 'Sleep logged for last night' : `Sleep logged for ${nightName(wakeDay)}`;
+}
+
+// ── Movement ───────────────────────────────────────────────────────────────────
+
+/** LOW = Light, MEDIUM = Moderate, HIGH = Hard (flows/10). */
+export const INTENSITY_LABELS: Record<string, string> = { LOW: 'Light', MEDIUM: 'Moderate', HIGH: 'Hard' };
+export const INTENSITY_ORDER = ['LOW', 'MEDIUM', 'HIGH'] as const;
+
+export function intensityLabel(row: Pick<ReferenceRow, 'name'> | null | undefined): string | null {
+  return row ? (INTENSITY_LABELS[row.name] ?? null) : null;
+}
+
+const UNIT_ONE: Record<FitnessUnit, string> = { minutes: 'minute', km: 'km', laps: 'lap', steps: 'step', reps: 'rep' };
+
+/** "30 minutes", "1 lap", "5 km", or the bare number when no unit was given. */
+export function amountText(quantity: number, unit: FitnessUnit | null | undefined): string {
+  if (!unit) return String(quantity);
+  return `${quantity} ${quantity === 1 ? UNIT_ONE[unit] : unit}`;
+}
+
+/** The Counted in choices: "Minutes, km, laps, steps or reps". */
+export const UNIT_LABELS: Record<FitnessUnit, string> = { minutes: 'Minutes', km: 'km', laps: 'Laps', steps: 'Steps', reps: 'Reps' };
+
+/** Minutes moved in the month that holds `now` (only logs counted in minutes can be added up). */
+export function minutesMovedThisMonth(logs: FitnessLog[], now: Date = new Date()): number {
+  const month = monthOf(today(now));
+  return logs.filter((l) => l.quantityUnit === 'minutes' && monthOf(dayOf(l.date)) === month).reduce((sum, l) => sum + l.quantity, 0);
+}
+
+// ── Fitrah ─────────────────────────────────────────────────────────────────────
+
+export function fitrahNames(log: FitrahLog): string[] {
+  return log.practices.map((p) => p.practice?.name).filter((n): n is string => !!n);
+}
+
+/** HL-Log-fitrah's button: "Save 2 practices". */
+export function fitrahSaveLabel(count: number): string {
+  if (count === 0) return 'Save';
+  return count === 1 ? 'Save 1 practice' : `Save ${count} practices`;
+}
+
+// ── The day list ───────────────────────────────────────────────────────────────
+
+export type HealthRow =
+  | { kind: 'sleep'; id: string; day: Day; log: SleepLog }
+  | { kind: 'move'; id: string; day: Day; log: FitnessLog }
+  | { kind: 'food'; id: string; day: Day; log: NutritionLog }
+  | { kind: 'fitrah'; id: string; day: Day; log: FitrahLog };
+
+/** One row per thing logged, newest day first; within a day sleep, movement, food, then fitrah (HL-Health). */
+export function healthGroups(
+  data: { sleep?: SleepLog[]; fitness?: FitnessLog[]; nutrition?: NutritionLog[]; fitrah?: FitrahLog[] },
+  now: Date = new Date()
+): DayGroup<HealthRow>[] {
+  const rows: HealthRow[] = [
+    ...(data.sleep ?? []).map((log) => ({ kind: 'sleep' as const, id: log.id, day: dayOf(log.date), log })),
+    ...(data.fitness ?? []).map((log) => ({ kind: 'move' as const, id: log.id, day: dayOf(log.date), log })),
+    ...(data.nutrition ?? []).map((log) => ({ kind: 'food' as const, id: log.id, day: dayOf(log.date), log })),
+    ...(data.fitrah ?? []).map((log) => ({ kind: 'fitrah' as const, id: log.id, day: dayOf(log.date), log })),
+  ];
+  return groupByDay(rows, (r) => r.day, now);
+}
+
+/** A row's words: title, subtitle and the value at the end. */
+export function rowText(r: HealthRow): { title: string; subtitle?: string; value?: string } {
+  switch (r.kind) {
+    case 'sleep': {
+      const bed = fromIso(r.log.bedtime);
+      const wake = fromIso(r.log.wakeupTime);
+      const word = sleepWord(r.log.sleepQuality);
+      return {
+        title: 'Sleep',
+        subtitle: `${clock(bed.time)} to ${clock(wake.time)}${word ? ` · ${word}` : ''}`,
+        value: formatDuration(minutesBetween(bed, wake)),
+      };
+    }
+    case 'move':
+      return {
+        title: r.log.fitnessActivity?.name ?? '',
+        subtitle: intensityLabel(r.log.fitnessIntensity) ?? undefined,
+        value: amountText(r.log.quantity, r.log.quantityUnit),
+      };
+    case 'food':
+      return { title: r.log.nutritionFood?.name ?? '', value: r.log.quantity ?? undefined };
+    case 'fitrah':
+      return { title: 'Fitrah', subtitle: fitrahNames(r.log).join(', ') };
+  }
+}
+
+export const ROW_ICON = { sleep: 'sleep', move: 'fitness', food: 'health', fitrah: 'check' } as const;
