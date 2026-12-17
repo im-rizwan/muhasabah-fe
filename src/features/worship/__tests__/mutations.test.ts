@@ -158,4 +158,12 @@ describe('adding to a list', () => {
       data: expect.objectContaining({ id: 'cur' }),
     });
   });
+
+  it('sends the item once more when the 409 names nothing on the list (the outbox tries a replaced write only once)', async () => {
+    const vars = { list: 'fasting-types' as const, name: 'Dawud' };
+    const error = new ApiError(409, 'DUPLICATE', 'x');
+    jest.spyOn(worshipApi, 'fastingTypes').mockResolvedValue([{ id: 'other', name: 'Ayyam al-Bid', isDefault: false, archivedAt: null }]);
+    const request = addListItem.request(vars, ctx);
+    await expect(addListItem.onConflict!(error, { request, vars })).resolves.toEqual({ method: 'POST', path: request.path, body: request.body });
+  });
 });

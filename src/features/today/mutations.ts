@@ -10,9 +10,10 @@ import {
   type PrayerStatusName,
 } from '@/api/tracking-prayers';
 import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
-import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
+import { toast } from '@/components/ui/Toast';
+import { defineOfflineMutation, outbox, type OptimisticUpdate } from '@/sync';
 import { dayOf } from './date';
-import { slotOf } from './prayers';
+import { PRAYER_LABEL, slotOf } from './prayers';
 
 /**
  * Daily prayer writes (flows/04). Every write updates both places a day's
@@ -90,6 +91,24 @@ function logBody(v: LogPrayerVars): DailyPrayerBody {
   return body;
 }
 
+/**
+ * Local ids of blind taps changed on this device (status or details) while
+ * they were still unsent. If the prayer turns out to be logged already, those
+ * changes are dropped with the tap (`dropEdits`), and the person is told.
+ * In memory only: after a restart the tap's own details still tell.
+ */
+const changedWhileUnsent = new Set<string>();
+
+/** Call before changing a log by its id: notes the change if the log is a create still waiting to be sent. */
+export function noteChangeOf(id: string): void {
+  if (outbox.entries.some((e) => e.creates && e.clientId === id)) changedWhileUnsent.add(id);
+}
+
+/** PROPOSED (no drawn state): a blind tap kept the log already there, and what was entered here went with it. */
+export function keptMessage(prayerName: DailyPrayerName): string {
+  return `${PRAYER_LABEL[prayerName]} was already logged, so that log was kept.`;
+}
+
 /** One tap on a circle (or Done in the details sheet for a prayer not yet logged): POST. */
 export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLog>({
   key: 'today.prayers.log',
@@ -136,11 +155,18 @@ export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLo
     const body = prayerName === existing.prayerName ? rest : { prayerName, ...rest };
     return { method: 'PUT', path: `/tracking/prayers/daily/${existing.id}`, body };
   },
-  // The log already there, kept by a blind tap: show it as the server has it
-  onSuccess: (data, vars, { existing, queryClient }) => {
+  // The log already there, kept by a blind tap: show it as the server has it. If that drops
+  // something the person entered here (another status, details typed with the tap or onto it
+  // before it was sent), say so once, calmly (rereview3-m12 note 3), never silently
+  onSuccess: (data, vars, { existing, queryClient, clientId }) => {
+    const changed = changedWhileUnsent.delete(clientId);
     if (!existing || !data?.id) return;
     queryClient.setQueryData(trackingSummaryKeys.day(vars.date), (old: unknown) => inSummary(old, putLog(data)));
     queryClient.setQueryData(trackingPrayerKeys.daily(vars.date), (old: unknown) => inPage(old, putLog(data)));
+    const details = !!(vars.notes || vars.prayerLocationId || vars.khushuRating);
+    if (changed || details || data.prayerStatusId !== vars.prayerStatusId) {
+      toast.show({ message: keptMessage(data.prayerName ?? vars.prayerName) });
+    }
   },
 });
 
