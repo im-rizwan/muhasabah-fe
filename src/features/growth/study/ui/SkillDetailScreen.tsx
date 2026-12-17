@@ -15,6 +15,7 @@ import { today } from '../../shared/dates';
 import { DayPickerSheet } from '../../shared/DayPickerSheet';
 import { LoadError } from '../../shared/LoadError';
 import { SectionSkeleton } from '../../shared/SectionSkeleton';
+import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { useDelayed } from '../../shared/useDelayed';
 import { useSheetFlow } from '../../shared/useSheetFlow';
 import { createSkill, createTopic, progressMutations, removeSkill, removeTopic, renameSkill, updateTopic, type ProgressVars } from '../mutations';
@@ -89,9 +90,9 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
   const [draft, setDraft] = useState<ProgressDraft>(() => ({ id: null, prevDate: null, level: 'l0', topicId: null, topicName: null, date: today(), notes: '' }));
   const [topic, setTopic] = useState<SkillTopic | null>(null);
 
-  const pending = (skills.isPending && !skills.data) || (progress.isPending && !progress.data);
+  const loads = [skills, progress];
+  const { pending, error: loadError } = sectionLoad(loads);
   const showSkeleton = useDelayed(pending);
-  const loadError = (skills.isError && !skills.data && skills.error) || (progress.isError && !progress.data && progress.error);
   const back = () => goBackOr(GROWTH_SKILLS);
 
   function openNew() {
@@ -270,13 +271,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
   if (loadError) {
     return (
       <SettingsScreen backLabel="Skills" onBack={back}>
-        <LoadError
-          error={loadError}
-          onRetry={() => {
-            void skills.refetch();
-            void progress.refetch();
-          }}
-        />
+        <LoadError error={loadError} onRetry={() => retryLoad(loads)} />
       </SettingsScreen>
     );
   }

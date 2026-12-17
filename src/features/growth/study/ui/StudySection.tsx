@@ -15,6 +15,7 @@ import { DayPickerSheet } from '../../shared/DayPickerSheet';
 import { formatTotal, groupByDay, pickerItems } from '../../shared/format';
 import { LoadError } from '../../shared/LoadError';
 import { SectionSkeleton } from '../../shared/SectionSkeleton';
+import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { ShowEarlier, useShownGroups } from '../../shared/ShowEarlier';
 import { useDelayed } from '../../shared/useDelayed';
 import { useSheetFlow } from '../../shared/useSheetFlow';
@@ -88,16 +89,18 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
 
   const [draft, setDraft] = useState<StudyDraft>(() => newStudyDraft(today(), undefined, [], []));
   const editing = draft.id ? logs.data?.find((l) => l.id === draft.id) : undefined;
-  const subjectChips = pickerItems(subjects.data, editing ? { id: editing.subjectId, name: editing.subject?.name ?? '' } : null);
-  const modeChips = pickerItems(modes.data, editing ? { id: editing.studyModeId, name: editing.studyMode?.name ?? '' } : null);
+  // The chosen chips stay on show when their list doesn't hold them: an item archived since
+  // (a log being edited) or one just added while the list isn't on the device (offline)
+  const subjectChips = pickerItems(subjects.data, draft.subjectId ? { id: draft.subjectId, name: draft.subjectName } : null);
+  const modeChips = pickerItems(modes.data, draft.studyModeId ? { id: draft.studyModeId, name: draft.studyModeName } : null);
 
   const groups = useMemo(() => groupByDay(logs.data ?? [], (l) => dayOf(l.date)), [logs.data]);
   const { shown, more, showMore } = useShownGroups(groups);
   const stats = useMemo(() => studyStats(logs.data ?? []), [logs.data]);
 
-  const pending = (logs.isPending && !logs.data) || (subjects.isPending && !subjects.data) || (modes.isPending && !modes.data);
+  const loads = [logs, subjects, modes];
+  const { pending, error: loadError } = sectionLoad(loads);
   const showSkeleton = useDelayed(pending);
-  const loadError = (logs.isError && !logs.data && logs.error) || (subjects.isError && !subjects.data && subjects.error) || (modes.isError && !modes.data && modes.error);
 
   function openNew() {
     setDraft(newStudyDraft(today(), logs.data, pickerItems(subjects.data), pickerItems(modes.data)));
@@ -229,15 +232,14 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
   );
 
   if (loadError) {
+    // Offline on a cold start (or a failed load): logging still works. Without the lists the
+    // sheet offers only their + chips; a name that is already on a list resolves to it (409).
     return (
-      <LoadError
-        error={loadError}
-        onRetry={() => {
-          void logs.refetch();
-          void subjects.refetch();
-          void modes.refetch();
-        }}
-      />
+      <>
+        <LoadError error={loadError} onRetry={() => retryLoad(loads)} />
+        {logButton}
+        {sheets}
+      </>
     );
   }
   if (pending) return showSkeleton ? <SectionSkeleton stats button rows={4} /> : null;

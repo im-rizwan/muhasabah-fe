@@ -17,6 +17,7 @@ import { DayPickerSheet } from '../../shared/DayPickerSheet';
 import { formatTotal, pickerItems } from '../../shared/format';
 import { LoadError } from '../../shared/LoadError';
 import { SectionSkeleton } from '../../shared/SectionSkeleton';
+import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { ShowEarlier, useShownGroups } from '../../shared/ShowEarlier';
 import { useDelayed } from '../../shared/useDelayed';
 import { useSheetFlow } from '../../shared/useSheetFlow';
@@ -182,14 +183,15 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
   const nightError = sleepError(sleepDraft.bed, sleepDraft.wake, sleep.data, sleepDraft.id);
 
   const lists = [sleep, fitness, nutrition, fitrah];
-  const pending = lists.some((q) => q.isPending && !q.data);
+  const { pending, error: loadError } = sectionLoad(lists);
   const showSkeleton = useDelayed(pending);
-  const loadError = lists.find((q) => q.isError && !q.data)?.error;
 
   const editingMove = moveDraft.id ? fitness.data?.find((l) => l.id === moveDraft.id) : undefined;
   const editingFood = foodDraft.id ? nutrition.data?.find((l) => l.id === foodDraft.id) : undefined;
-  const activityChips = pickerItems(activities.data, editingMove ? { id: editingMove.fitnessActivityId, name: editingMove.fitnessActivity?.name ?? '' } : null);
-  const foodChips = pickerItems(foods.data, editingFood ? { id: editingFood.nutritionFoodId, name: editingFood.nutritionFood?.name ?? '' } : null);
+  // The chosen chip stays on show when its list doesn't hold it: an item archived since
+  // (a log being edited) or one just added while the list isn't on the device (offline)
+  const activityChips = pickerItems(activities.data, moveDraft.activityId ? { id: moveDraft.activityId, name: moveDraft.activityName } : null);
+  const foodChips = pickerItems(foods.data, foodDraft.foodId ? { id: foodDraft.foodId, name: foodDraft.foodName } : null);
   const practiceChips = useMemo(() => {
     const shownList = pickerItems(practices.data);
     // Practices archived since stay on the log being edited
@@ -471,7 +473,17 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
 
   const tiles = <QuickLog label="Log for your health" items={[...HEALTH_TILES]} onSelect={(id) => isTile(id) && open(id)} />;
 
-  if (loadError) return <LoadError error={loadError} onRetry={() => lists.forEach((q) => void q.refetch())} />;
+  if (loadError) {
+    // Offline on a cold start (or a failed load): the four tiles still log (flows/09, HL-Offline).
+    // Sleep needs no list; the others offer their + chips when their lists aren't on the device.
+    return (
+      <>
+        <LoadError error={loadError} onRetry={() => retryLoad(lists)} />
+        {tiles}
+        {sheets}
+      </>
+    );
+  }
   if (pending) return showSkeleton ? <SectionSkeleton stats rows={4} /> : null;
 
   if (groups.length === 0) {

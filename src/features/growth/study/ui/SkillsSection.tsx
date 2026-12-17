@@ -10,6 +10,7 @@ import type { GrowthSectionProps } from '../../sections';
 import { today } from '../../shared/dates';
 import { LoadError } from '../../shared/LoadError';
 import { SectionSkeleton } from '../../shared/SectionSkeleton';
+import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { useDelayed } from '../../shared/useDelayed';
 import { createSkill, createTopic, progressMutations, unarchiveSkill } from '../mutations';
 import { useAllTopics, useSkillProgress, useSkills } from '../queries';
@@ -58,9 +59,9 @@ export function SkillsSection(_props: GrowthSectionProps) {
   const add = useAddSkill();
   const [adding, setAdding] = useState(false);
 
-  const pending = (skills.isPending && !skills.data) || (progress.isPending && !progress.data);
+  const loads = [skills, progress];
+  const { pending, error: loadError } = sectionLoad(loads);
   const showSkeleton = useDelayed(pending);
-  const loadError = (skills.isError && !skills.data && skills.error) || (progress.isError && !progress.data && progress.error);
 
   const sheet = (
     <AddSkillSheet
@@ -76,14 +77,16 @@ export function SkillsSection(_props: GrowthSectionProps) {
   );
 
   if (loadError) {
+    // Offline on a cold start (or a failed load): a skill can still be added; a name
+    // already taken resolves to that skill when it syncs (409)
     return (
-      <LoadError
-        error={loadError}
-        onRetry={() => {
-          void skills.refetch();
-          void progress.refetch();
-        }}
-      />
+      <>
+        <LoadError error={loadError} onRetry={() => retryLoad(loads)} />
+        <Button variant="secondary" size="lg" icon="plus" block onPress={() => setAdding(true)}>
+          Add a skill
+        </Button>
+        {sheet}
+      </>
     );
   }
   if (pending) return showSkeleton ? <SectionSkeleton rows={3} /> : null;
