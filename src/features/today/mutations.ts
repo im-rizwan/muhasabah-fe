@@ -58,8 +58,8 @@ export interface LogPrayerVars {
    * Tapped while the day's logs weren't known (offline on a cold start, a day
    * summary that failed, a new day past midnight offline), so the prayer may
    * already be logged, here earlier or on another device. Not sent. On a 409
-   * the log already there is kept as it is, never overwritten, and an Undo
-   * leaves it alone.
+   * the log already there is kept as it is, never overwritten: an Undo leaves
+   * it alone, and so do changes of the tap made before it was sent.
    */
   blind?: boolean;
 }
@@ -98,7 +98,8 @@ export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLo
   // another device since the 409), send the log once more; a second refusal drops it
   // (ARCHITECTURE.md). A failed lookup throws, and the outbox keeps the write.
   // A blind tap (made without seeing the day) never overwrites: the log already there is
-  // kept, the cache shows it, and the tap's Undo leaves it alone (an `existing` resolution).
+  // kept, the cache shows it, and the tap's Undo leaves it alone (an `existing` resolution);
+  // so do changes of the tap made before it was sent, and their Undos (`dropEdits`).
   onConflict: async (error, { vars }) => {
     if (error.code !== 'PRAYER_ALREADY_LOGGED') return null;
     const { items } = await trackingPrayersApi.daily(vars.date);
@@ -106,7 +107,8 @@ export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLo
     // A Friday saved before the slot check can hold both a Zuhr and a Jumu'ah: take the same prayer's
     const existing = inSlot.find((l) => l.prayerName === vars.prayerName) ?? inSlot[0];
     if (!existing) return { method: 'POST', path: '/tracking/prayers/daily', body: logBody(vars) };
-    if (vars.blind) return { resolved: true, data: existing, existing: true };
+    // Changes of the tap made before it was sent go nowhere either: they were made over the tap, not that log
+    if (vars.blind) return { resolved: true, data: existing, existing: true, dropEdits: true };
     const { date: _date, prayerName, ...rest } = logBody(vars);
     // Only a rename goes through the server's slot and Friday checks
     const body = prayerName === existing.prayerName ? rest : { prayerName, ...rest };

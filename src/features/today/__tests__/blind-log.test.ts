@@ -14,7 +14,7 @@ import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import { memoryStorage } from '@/services/kv-storage';
 import { Outbox } from '@/sync/outbox';
 import type { OutboxRequest } from '@/sync/types';
-import { clearDailyPrayer, logDailyPrayer, type LogPrayerVars } from '../mutations';
+import { clearDailyPrayer, logDailyPrayer, updateDailyPrayer, type LogPrayerVars } from '../mutations';
 import { slotOf } from '../prayers';
 
 jest.mock('@/services/kv-storage', () => {
@@ -183,4 +183,48 @@ it('a tap made while the day was known keeps the current behaviour: the 409 beco
   await t.goOnline();
   expect(t.sent).toEqual(['POST /tracking/prayers/daily', 'PUT /tracking/prayers/daily/srv-1']);
   expect(t.server.logs.map((l) => [l.prayerName, l.prayerStatusId])).toEqual([['FAJR', 's-on']]);
+});
+
+// rereview2-m12 note 1: a change of a blind log, made before it synced, never overwrites the log already there
+it('blind tap, then a change of status and its Undo, all offline: the log already there is kept', async () => {
+  const t = setup();
+  t.server.seed('FAJR', 's-qada'); // logged on another device as Made up
+  const summary = { date: DAY, dailyPrayers: [] } as unknown as DaySummary;
+  t.queryClient.setQueryData(trackingSummaryKeys.day(DAY), summary);
+  const { clientId } = t.outbox.enqueue(logDailyPrayer, tap('FAJR', true)); // blind "Prayed"
+  t.outbox.enqueue(updateDailyPrayer, { date: DAY, id: clientId, body: { prayerStatusId: 's-late' }, statusName: 'PRAYED_LATE' });
+  t.outbox.enqueue(updateDailyPrayer, { date: DAY, id: clientId, body: { prayerStatusId: 's-on' }, statusName: 'PRAYED_ON_TIME' }); // Undo of the change
+  await t.goOnline();
+  expect(t.sent).toEqual(['POST /tracking/prayers/daily']);
+  expect(t.server.logs.map((l) => [l.id, l.prayerName, l.prayerStatusId])).toEqual([['srv-1', 'FAJR', 's-qada']]);
+  expect(t.outbox.pendingCount).toBe(0);
+  // The screen shows the server's log
+  expect(t.queryClient.getQueryData<DaySummary>(trackingSummaryKeys.day(DAY))!.dailyPrayers.map((l) => [l.id, l.prayerStatusId])).toEqual([['srv-1', 's-qada']]);
+});
+
+it('blind tap kept as the log already there: an Undo of a change made before it synced, pressed afterwards, changes nothing', async () => {
+  const t = setup();
+  t.server.seed('FAJR', 's-qada');
+  const { clientId } = t.outbox.enqueue(logDailyPrayer, tap('FAJR', true));
+  t.outbox.enqueue(updateDailyPrayer, { date: DAY, id: clientId, body: { prayerStatusId: 's-late' }, statusName: 'PRAYED_LATE' });
+  await t.goOnline();
+  // The change's toast is still up: its Undo goes to the local id
+  t.outbox.enqueue(updateDailyPrayer, { date: DAY, id: clientId, body: { prayerStatusId: 's-on' }, statusName: 'PRAYED_ON_TIME' });
+  await t.settle();
+  expect(t.sent).toEqual(['POST /tracking/prayers/daily']);
+  expect(t.server.logs.map((l) => [l.prayerName, l.prayerStatusId])).toEqual([['FAJR', 's-qada']]);
+  // A change made on the server's log, as the screen shows it, goes
+  t.outbox.enqueue(updateDailyPrayer, { date: DAY, id: 'srv-1', body: { prayerStatusId: 's-late' }, statusName: 'PRAYED_LATE' });
+  await t.settle();
+  expect(t.sent.at(-1)).toBe('PUT /tracking/prayers/daily/srv-1');
+  expect(t.server.logs.map((l) => [l.prayerName, l.prayerStatusId])).toEqual([['FAJR', 's-late']]);
+});
+
+it('a blind tap on a prayer not logged yet keeps its changes: they go to the log it made', async () => {
+  const t = setup();
+  const { clientId } = t.outbox.enqueue(logDailyPrayer, tap('FAJR', true));
+  t.outbox.enqueue(updateDailyPrayer, { date: DAY, id: clientId, body: { prayerStatusId: 's-late' }, statusName: 'PRAYED_LATE' });
+  await t.goOnline();
+  expect(t.sent).toEqual(['POST /tracking/prayers/daily', 'PUT /tracking/prayers/daily/srv-1']);
+  expect(t.server.logs.map((l) => [l.prayerName, l.prayerStatusId])).toEqual([['FAJR', 's-late']]);
 });

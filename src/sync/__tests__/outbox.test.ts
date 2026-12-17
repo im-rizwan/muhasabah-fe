@@ -776,6 +776,81 @@ describe('Outbox fixes', () => {
       expect(t.outbox.pendingCount).toBe(0);
     });
 
+    // rereview2-m12 note 1: edits made over a guess of what the item held never overwrite it
+    describe('with dropEdits', () => {
+      const logKeptAsIs = defineOfflineMutation<{ prayerName: string; status: string }>({
+        key: 'test.prayers.logKeptAsIs',
+        request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+        optimistic: [{ queryKey: () => LOGS, update: (old, vars, ctx) => [...((old as Log[] | undefined) ?? []).filter((l) => l.prayerName !== vars.prayerName), { id: ctx.clientId, ...vars }] }],
+        invalidate: () => [LOGS],
+        onConflict: (_error, { vars }) => ({
+          resolved: true,
+          data: { id: `existing-${vars.prayerName}`, prayerName: vars.prayerName, status: 'QADA' },
+          existing: true,
+          dropEdits: true,
+        }),
+      });
+      const tagPrayer = defineOfflineMutation<{ logId: string }>({
+        key: 'test.prayers.tag',
+        request: (vars) => ({ method: 'POST', path: '/tracking/tags', body: vars }),
+      });
+
+      it('every write queued to its local id is dropped, edits included; one that only refers to it still goes to its id', async () => {
+        const t = setup();
+        t.reply(conflict());
+        t.outbox.attach('user-1');
+        t.outbox.detach();
+        const { clientId } = t.outbox.enqueue(logKeptAsIs, { prayerName: 'FAJR', status: 'PRAYED_ON_TIME' });
+        const edit = t.outbox.enqueue(updatePrayer, { id: clientId, status: 'PRAYED_LATE' });
+        t.outbox.enqueue(updatePrayer, { id: clientId, status: 'PRAYED_ON_TIME' }); // the edit's Undo
+        t.outbox.enqueue(tagPrayer, { logId: clientId });
+        const settled = t.outbox.waitFor(edit.entryId!);
+        t.outbox.attach('user-1');
+        await flushPromises();
+        await expect(settled).resolves.toBeUndefined();
+        expect(t.sent.map((s) => `${s.method} ${s.path}`)).toEqual(['POST /tracking/prayers/daily', 'POST /tracking/tags']);
+        expect(t.sent.at(-1)!.body).toEqual({ logId: 'existing-FAJR' });
+        expect(t.outbox.pendingCount).toBe(0);
+        expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
+        expect(t.events.find((e) => e.type === 'sent')).toMatchObject({ existing: true });
+      });
+
+      it('an edit made later by its local id (an Undo of an edit made before it was sent) is never sent, after a restart too', async () => {
+        const storage = memoryStorage();
+        const first = setup({ storage });
+        first.holdSends();
+        first.outbox.attach('user-1');
+        const { clientId } = first.outbox.enqueue(logKeptAsIs, { prayerName: 'FAJR', status: 'PRAYED_ON_TIME' });
+        await flushPromises();
+        first.outbox.enqueue(updatePrayer, { id: clientId, status: 'PRAYED_LATE' });
+        first.pending.shift()!.reject(conflict());
+        await flushPromises();
+        expect(first.sent.map((s) => `${s.method} ${s.path}`)).toEqual(['POST /tracking/prayers/daily']);
+        expect(first.outbox.enqueue(updatePrayer, { id: clientId, status: 'PRAYED_ON_TIME' }).entryId).toBeNull();
+        await flushPromises();
+        expect(first.sent).toHaveLength(1);
+        first.outbox.dispose();
+
+        const second = setup({ storage });
+        second.outbox.attach('user-1');
+        expect(second.outbox.enqueue(updatePrayer, { id: clientId, status: 'PRAYED_ON_TIME' }).entryId).toBeNull();
+        // Seen on screen and changed by its own id: that goes
+        second.outbox.enqueue(updatePrayer, { id: 'existing-FAJR', status: 'PRAYED_LATE' });
+        await flushPromises();
+        expect(second.sent.map((s) => `${s.method} ${s.path}`)).toEqual(['PUT /tracking/prayers/daily/existing-FAJR']);
+      });
+
+      it('is forgotten when another account attaches', async () => {
+        const t = setup();
+        t.reply(conflict());
+        t.outbox.attach('user-1');
+        const { clientId } = t.outbox.enqueue(logKeptAsIs, { prayerName: 'FAJR', status: 'PRAYED_ON_TIME' });
+        await flushPromises();
+        t.outbox.attach('user-2');
+        expect(t.outbox.enqueue(updatePrayer, { id: clientId, status: 'PRAYED_LATE' }).entryId).not.toBeNull();
+      });
+    });
+
     it('is remembered across a restart', async () => {
       const storage = memoryStorage();
       const first = setup({ storage });

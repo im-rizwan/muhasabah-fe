@@ -110,7 +110,7 @@ describe('logDailyPrayer', () => {
       expect(logDailyPrayer.request(blind, ctx).body).toEqual({ prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14' });
     });
 
-    it('409: keeps the log already there (no PUT over it), resolved as that existing log', async () => {
+    it('409: keeps the log already there (no PUT over it), resolved as that existing log; its changes made before it was sent go nowhere', async () => {
       const there = row('srv-1', 'ZUHR', { prayerStatus: { id: 's-late', name: 'PRAYED_LATE' } });
       jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([row('srv-0', 'FAJR'), there]));
       const error = new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'Already logged');
@@ -118,6 +118,7 @@ describe('logDailyPrayer', () => {
         resolved: true,
         data: there,
         existing: true,
+        dropEdits: true,
       });
     });
 

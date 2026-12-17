@@ -108,7 +108,17 @@ export interface OptimisticUpdate<TVars> {
  *   a prayer logged elsewhere, tapped here before the day's logs were known).
  *   Later writes still go to its id, but a DELETE of the create's local id
  *   (its Undo) is dropped, queued or made later: the write changed nothing,
- *   so there is nothing of its own to undo, and that item isn't its to delete;
+ *   so there is nothing of its own to undo, and that item isn't its to delete.
+ *   Any DELETE whose path contains the local id is dropped, not only a DELETE
+ *   of the item itself (a path under it too, e.g. a child of it);
+ * - `{ resolved: true, data, existing: true, dropEdits: true }`: the same, and
+ *   every other write whose path contains the create's local id is dropped
+ *   too, queued or made later (edits and status changes made before it was
+ *   sent, and their Undos): they were made over what this device guessed the
+ *   item held, and would overwrite the item kept on the server. Writes that
+ *   only refer to it (in a body or `touchesIds`) still go to its id, and a
+ *   write to its server id (made once the screen shows the server's item)
+ *   goes as usual;
  * - `'resolved'`: the same without data. Writes queued after a create that
  *   refer to its local id can't be sent then, so they are dropped and rolled back;
  * - nothing, to drop the write and roll back.
@@ -120,7 +130,7 @@ export interface OptimisticUpdate<TVars> {
 export type ConflictResolution =
   | OutboxRequest
   | 'resolved'
-  | { resolved: true; data?: unknown; existing?: boolean }
+  | { resolved: true; data?: unknown; existing?: boolean; dropEdits?: boolean }
   | null
   | undefined
   | void;
@@ -169,7 +179,8 @@ export interface OfflineMutationDefinition<TVars, TData = unknown> {
 
 /** Events the outbox reports, for toasts and the sync status. */
 export type OutboxEvent =
-  | { type: 'sent'; entry: QueuedMutation; data: unknown }
+  /** `existing`: a create resolved to an item already on the server (ConflictResolution); `data` is that item. */
+  | { type: 'sent'; entry: QueuedMutation; data: unknown; existing: boolean }
   | { type: 'rejected'; entry: QueuedMutation; error: ApiError }
   | { type: 'failed'; entry: QueuedMutation; error: ApiError; retryAt: number }
   /** Failed too often: kept, skipped until the next unpark (reconnect, foreground, Retry, the slow retry). */

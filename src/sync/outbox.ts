@@ -22,6 +22,11 @@ interface Persisted {
    * (an Undo of a create that made nothing) is dropped.
    */
   existingIds: Record<string, string>;
+  /**
+   * Of `existingIds`, the local ids resolved with `dropEdits`: every write to
+   * such a local id (its path holds it), not only a DELETE, is dropped.
+   */
+  existingEditsDropped: Record<string, true>;
   lastSyncedAt: number | null;
   /**
    * Nothing is sent before this time (ms epoch; 0 for no hold): the server
@@ -74,7 +79,7 @@ interface Waiter {
 /** What a conflict handler's answer means for the entry. */
 type ConflictOutcome =
   | { type: 'replace'; request: OutboxRequest }
-  | { type: 'resolved'; data: unknown; existing: boolean }
+  | { type: 'resolved'; data: unknown; existing: boolean; dropEdits: boolean }
   | { type: 'drop' }
   | { type: 'retry'; error: ApiError };
 
@@ -320,6 +325,7 @@ export class Outbox {
       // The last account's id map and sync time aren't this one's
       this.state.idMap = {};
       this.state.existingIds = {};
+      this.state.existingEditsDropped = {};
       this.state.lastSyncedAt = null;
       this.state.heldUntil = 0;
       this.state.outageUntil = 0;
@@ -408,7 +414,16 @@ export class Outbox {
 
   private reset(): void {
     const dropped = this.state.entries;
-    this.state = { ownerId: this.state.ownerId, entries: [], idMap: {}, existingIds: {}, lastSyncedAt: null, heldUntil: 0, outageUntil: 0 };
+    this.state = {
+      ownerId: this.state.ownerId,
+      entries: [],
+      idMap: {},
+      existingIds: {},
+      existingEditsDropped: {},
+      lastSyncedAt: null,
+      heldUntil: 0,
+      outageUntil: 0,
+    };
     this.pendingInvalidate.clear();
     for (const entry of dropped) this.settle(entry.id, new Error('Cleared'));
     this.emit({ type: 'reset' });
@@ -430,9 +445,10 @@ export class Outbox {
     const invalidate = definition.invalidate?.(mapped) ?? [];
 
     // Undo of a create that turned out to be an item already on the server: it made nothing,
-    // so there is nothing to undo, and that item isn't this write's to delete. Nothing is
-    // queued or changed in the cache; its queries are refreshed so they show the server's item.
-    if (req.method === 'DELETE' && this.undoesExisting(definition.request(vars, ctx).path)) {
+    // so there is nothing to undo, and that item isn't this write's to delete (with `dropEdits`,
+    // any write to that create's local id: an edit made over a guess of what the item held).
+    // Nothing is queued or changed in the cache; its queries are refreshed so they show the server's item.
+    if (this.writesToExisting(req.method, definition.request(vars, ctx).path)) {
       this.addInvalidations(invalidate);
       if (!this.state.entries.length) this.finishDrain();
       return { entryId: null, clientId };
@@ -686,7 +702,7 @@ export class Outbox {
         if (!this.state.entries.includes(entry)) continue;
         switch (outcome.type) {
           case 'resolved':
-            this.complete(entry, outcome.data, [], outcome.existing);
+            this.complete(entry, outcome.data, [], outcome.existing, outcome.dropEdits);
             continue;
           case 'replace':
             entry.method = outcome.request.method;
@@ -770,8 +786,11 @@ export class Outbox {
         vars: entry.vars,
       });
       if (!result) return { type: 'drop' };
-      if (result === 'resolved') return { type: 'resolved', data: undefined, existing: false };
-      if ('resolved' in result) return { type: 'resolved', data: result.data, existing: !!result.existing };
+      if (result === 'resolved') return { type: 'resolved', data: undefined, existing: false, dropEdits: false };
+      if ('resolved' in result) {
+        const existing = !!result.existing;
+        return { type: 'resolved', data: result.data, existing, dropEdits: existing && !!result.dropEdits };
+      }
       return { type: 'replace', request: result };
     } catch (e) {
       if (__DEV__) console.warn(`[sync] conflict handler for "${entry.kind}" failed`, e);
@@ -787,25 +806,28 @@ export class Outbox {
   /**
    * `refetched`: queries the server refreshed while this write was in flight
    * (see refetchedWhileInFlight). `existing`: a create resolved to an item
-   * already on the server, which it didn't make (ConflictResolution).
+   * already on the server, which it didn't make; `dropEdits`: writes to its
+   * local id go nowhere, not only DELETEs (ConflictResolution).
    */
   private complete(
     entry: QueuedMutation,
     data: unknown,
     refetched: { queryKey: QueryKey; base: unknown }[] = [],
-    existing = false
+    existing = false,
+    dropEdits = false
   ): void {
     const index = this.state.entries.indexOf(entry);
     this.state.entries = this.state.entries.filter((e) => e !== entry);
     this.state.lastSyncedAt = this.deps.now();
     if (entry.creates) {
       // Its Undo, queued behind it, would now delete an item this write never made: drop it
-      if (existing) this.dropUndos(entry);
+      // (with dropEdits, every write queued to it: edits made over a guess of what it held)
+      if (existing) this.dropWritesTo(entry, dropEdits);
       const real = this.resolveId(entry, data);
       // A create with no server id to swap in: what refers to its local id can't be sent
       if (real === null) this.dropDependents(entry);
       else {
-        if (existing) this.rememberExisting(entry.clientId, real);
+        if (existing) this.rememberExisting(entry.clientId, real, dropEdits);
         if (refetched.length) this.relay(refetched, { entry, index, clientId: real });
       }
     }
@@ -817,36 +839,50 @@ export class Outbox {
     } catch (e) {
       if (__DEV__) console.warn(`[sync] onSuccess for "${entry.kind}" failed`, e);
     }
-    this.emit({ type: 'sent', entry, data });
+    this.emit({ type: 'sent', entry, data, existing });
     this.emitChanged();
     this.settle(entry.id, null, data);
   }
 
   /**
    * A create resolved to an item already on the server: DELETEs queued by its
-   * local id (its Undo, or Clear before it was sent) go nowhere. They count as
-   * done, and their queries are refreshed so the server's item shows again.
+   * local id (its Undo, or Clear before it was sent) go nowhere; with
+   * `dropEdits`, nor does any other write whose path holds it (edits, status
+   * changes and their Undos). Any path that holds the local id counts, a path
+   * under the item's included. Writes that only refer to it (in a body or
+   * `touchesIds`) are kept and go to its id. Dropped writes count as done, and
+   * their queries are refreshed so the server's item shows again.
    */
-  private dropUndos(entry: QueuedMutation): void {
-    const undos = this.state.entries.filter((e) => e.method === 'DELETE' && e.path.includes(entry.clientId));
-    if (!undos.length) return;
-    this.state.entries = this.state.entries.filter((e) => !undos.includes(e));
-    for (const e of undos) {
+  private dropWritesTo(entry: QueuedMutation, all: boolean): void {
+    const dropped = this.state.entries.filter((e) => (all || e.method === 'DELETE') && e.path.includes(entry.clientId));
+    if (!dropped.length) return;
+    this.state.entries = this.state.entries.filter((e) => !dropped.includes(e));
+    for (const e of dropped) {
       this.addInvalidations(e.invalidate);
       this.settle(e.id, null);
     }
   }
 
-  private rememberExisting(clientId: string, real: string): void {
+  private rememberExisting(clientId: string, real: string, dropEdits: boolean): void {
     this.state.existingIds[clientId] = real;
+    if (dropEdits) this.state.existingEditsDropped[clientId] = true;
     const keys = Object.keys(this.state.existingIds);
-    for (const key of keys.slice(0, Math.max(0, keys.length - ID_MAP_LIMIT))) delete this.state.existingIds[key];
+    for (const key of keys.slice(0, Math.max(0, keys.length - ID_MAP_LIMIT))) {
+      delete this.state.existingIds[key];
+      delete this.state.existingEditsDropped[key];
+    }
   }
 
-  /** `path` (before local ids are swapped) deletes a create that resolved to an item it didn't make. */
-  private undoesExisting(path: string): boolean {
+  /**
+   * `path` (before local ids are swapped) holds the local id of a create that
+   * resolved to an item it didn't make, and the write goes nowhere: a DELETE
+   * (its Undo), or with `dropEdits` any write (see dropWritesTo).
+   */
+  private writesToExisting(method: OutboxRequest['method'], path: string): boolean {
     if (!path.includes(LOCAL_ID_PREFIX)) return false;
-    return Object.keys(this.state.existingIds).some((local) => path.includes(local));
+    return Object.keys(this.state.existingIds).some(
+      (local) => path.includes(local) && (method === 'DELETE' || !!this.state.existingEditsDropped[local])
+    );
   }
 
   /** Drops a refused write and everything that depends on what it would have created. */
@@ -1124,7 +1160,16 @@ export class Outbox {
   }
 
   private load(): Persisted {
-    const empty: Persisted = { ownerId: null, entries: [], idMap: {}, existingIds: {}, lastSyncedAt: null, heldUntil: 0, outageUntil: 0 };
+    const empty: Persisted = {
+      ownerId: null,
+      entries: [],
+      idMap: {},
+      existingIds: {},
+      existingEditsDropped: {},
+      lastSyncedAt: null,
+      heldUntil: 0,
+      outageUntil: 0,
+    };
     const raw = this.deps.storage.getString(STORAGE_KEY);
     if (!raw) return empty;
     try {
@@ -1138,6 +1183,7 @@ export class Outbox {
         entries,
         idMap: parsed.idMap ?? {},
         existingIds: parsed.existingIds ?? {},
+        existingEditsDropped: parsed.existingEditsDropped ?? {},
         lastSyncedAt: parsed.lastSyncedAt ?? null,
         heldUntil: typeof parsed.heldUntil === 'number' ? parsed.heldUntil : 0,
         outageUntil: typeof parsed.outageUntil === 'number' ? parsed.outageUntil : 0,
