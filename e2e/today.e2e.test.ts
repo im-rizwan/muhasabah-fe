@@ -201,6 +201,8 @@ describe('Today and daily prayers (flows/04)', () => {
     expect(resolution).toEqual({
       resolved: true,
       existing: true,
+      // Changes of the tap made before it was sent go nowhere either (rereview2-m12 note 1)
+      dropEdits: true,
       data: expect.objectContaining({ id: fajr.id, prayerName: 'FAJR', prayerStatusId: statusId.PRAYED_LATE }),
     });
     const list = await trackingPrayersApi.daily(today);
