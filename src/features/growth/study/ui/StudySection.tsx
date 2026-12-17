@@ -18,6 +18,7 @@ import { SectionSkeleton } from '../../shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { ShowEarlier, useShownGroups } from '../../shared/ShowEarlier';
 import { useDelayed } from '../../shared/useDelayed';
+import { resolveId, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '../../shared/useSheetFlow';
 import { STUDY_DEFAULT_MINS, studyLoggedToast, studyStats, studySubtitle } from '../logic';
 import { studyMutations, type StudyVars } from '../mutations';
@@ -87,8 +88,18 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
   const update = useOfflineMutation(studyMutations.update);
   const clear = useOfflineMutation(studyMutations.clear);
 
-  const [draft, setDraft] = useState<StudyDraft>(() => newStudyDraft(today(), undefined, [], []));
-  const editing = draft.id ? logs.data?.find((l) => l.id === draft.id) : undefined;
+  const [draftState, setDraft] = useState<StudyDraft>(() => newStudyDraft(today(), undefined, [], []));
+  // A subject or way just added (or a log made offline) holds its local id until it syncs
+  const resolve = useServerIds();
+  const draft = useMemo(
+    () => ({
+      ...draftState,
+      id: resolveId(resolve, draftState.id),
+      subjectId: resolveId(resolve, draftState.subjectId),
+      studyModeId: resolveId(resolve, draftState.studyModeId),
+    }),
+    [draftState, resolve]
+  );
   // The chosen chips stay on show when their list doesn't hold them: an item archived since
   // (a log being edited) or one just added while the list isn't on the device (offline)
   const subjectChips = pickerItems(subjects.data, draft.subjectId ? { id: draft.subjectId, name: draft.subjectName } : null);

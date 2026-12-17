@@ -20,6 +20,7 @@ import { SectionSkeleton } from '../../shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { ShowEarlier, useShownGroups } from '../../shared/ShowEarlier';
 import { useDelayed } from '../../shared/useDelayed';
+import { resolveId, resolveItems, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '../../shared/useSheetFlow';
 import { useGrowthList } from '../../study/queries';
 import {
@@ -167,10 +168,23 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
   const fitrahM = { create: useOfflineMutation(fitrahMutations.create), update: useOfflineMutation(fitrahMutations.update), clear: useOfflineMutation(fitrahMutations.clear) };
 
   const t = today();
-  const [sleepDraft, setSleepDraft] = useState<SleepDraft>(() => newSleepDraft(undefined));
-  const [moveDraft, setMoveDraft] = useState<MoveDraft>(() => ({ id: null, prevDate: null, activityId: null, activityName: '', intensity: 'MEDIUM', quantity: 30, unit: 'minutes', date: t, notes: '' }));
-  const [foodDraft, setFoodDraft] = useState<FoodDraft>(() => ({ id: null, prevDate: null, foodId: null, foodName: '', quantity: '', date: t, notes: '' }));
-  const [fitrahDraft, setFitrahDraft] = useState<FitrahDraft>(() => ({ id: null, prevDate: null, practices: [], date: t, notes: '' }));
+  const [sleepState, setSleepDraft] = useState<SleepDraft>(() => newSleepDraft(undefined));
+  const [moveState, setMoveDraft] = useState<MoveDraft>(() => ({ id: null, prevDate: null, activityId: null, activityName: '', intensity: 'MEDIUM', quantity: 30, unit: 'minutes', date: t, notes: '' }));
+  const [foodState, setFoodDraft] = useState<FoodDraft>(() => ({ id: null, prevDate: null, foodId: null, foodName: '', quantity: '', date: t, notes: '' }));
+  const [fitrahState, setFitrahDraft] = useState<FitrahDraft>(() => ({ id: null, prevDate: null, practices: [], date: t, notes: '' }));
+  // An item just added with + (or a log made offline) holds its local id until it syncs: the
+  // forms show and send the server's id from then on, and a practice is never listed twice
+  const resolve = useServerIds();
+  const sleepDraft = useMemo(() => ({ ...sleepState, id: resolveId(resolve, sleepState.id) }), [sleepState, resolve]);
+  const moveDraft = useMemo(
+    () => ({ ...moveState, id: resolveId(resolve, moveState.id), activityId: resolveId(resolve, moveState.activityId) }),
+    [moveState, resolve]
+  );
+  const foodDraft = useMemo(() => ({ ...foodState, id: resolveId(resolve, foodState.id), foodId: resolveId(resolve, foodState.foodId) }), [foodState, resolve]);
+  const fitrahDraft = useMemo(
+    () => ({ ...fitrahState, id: resolveId(resolve, fitrahState.id), practices: resolveItems(resolve, fitrahState.practices) }),
+    [fitrahState, resolve]
+  );
   // The sheet the day picker goes back to
   const [dayFor, setDayFor] = useState<LogSheet>('move');
 
@@ -462,7 +476,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
         list="fitrah-practices"
         existing={practices.data}
         onAdded={(p) => {
-          setFitrahDraft((d) => (d.practices.some((x) => x.id === p.id) ? d : { ...d, practices: [...d.practices, { id: p.id, name: p.name }] }));
+          setFitrahDraft((d) => (d.practices.some((x) => resolve(x.id) === resolve(p.id)) ? d : { ...d, practices: [...d.practices, { id: p.id, name: p.name }] }));
           flow.swap('fitrah');
         }}
         onClose={() => flow.swap('fitrah')}

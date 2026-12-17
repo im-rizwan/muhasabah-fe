@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { dayOf, type SkillProgressLog, type SkillTopic } from '@/api/growth';
 import { goBackOr } from '@/features/navigation';
-import { outbox, useOfflineMutation } from '@/sync';
+import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
@@ -17,6 +17,7 @@ import { LoadError } from '../../shared/LoadError';
 import { SectionSkeleton } from '../../shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { useDelayed } from '../../shared/useDelayed';
+import { resolveId, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '../../shared/useSheetFlow';
 import { createSkill, createTopic, progressMutations, removeSkill, removeTopic, renameSkill, updateTopic, type ProgressVars } from '../mutations';
 import { useSkillProgress, useSkills, useTopics } from '../queries';
@@ -29,23 +30,16 @@ const GROWTH_SKILLS = '/growth?section=skills' as const;
 
 /**
  * Follows a skill made on this device to its server id once the create is
- * sent: the outbox swaps the id everywhere in the cache, so the screen does too.
+ * sent: the outbox swaps the id everywhere in the cache, so the screen does
+ * too. Also when the create landed before the screen opened (a row tapped
+ * while it still had its local id), through the outbox's id map.
  */
 function useLiveId(param: string): string {
-  const [id, setId] = useState(param);
-  useEffect(() => setId(param), [param]);
-  useEffect(
-    () =>
-      outbox.subscribe((e) => {
-        if (e.type !== 'sent' || e.entry.clientId !== id || !e.data || typeof e.data !== 'object') return;
-        const real = (e.data as { id?: unknown }).id;
-        if (typeof real === 'string' && real !== id) {
-          setId(real);
-          router.setParams({ id: real });
-        }
-      }),
-    [id]
-  );
+  const resolve = useServerIds();
+  const id = resolve(param);
+  useEffect(() => {
+    if (id !== param) router.setParams({ id });
+  }, [id, param]);
   return id;
 }
 
@@ -87,7 +81,13 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
   const remove = useOfflineMutation(removeSkill);
   const readd = useOfflineMutation(createSkill);
 
-  const [draft, setDraft] = useState<ProgressDraft>(() => ({ id: null, prevDate: null, level: 'l0', topicId: null, topicName: null, date: today(), notes: '' }));
+  const [draftState, setDraft] = useState<ProgressDraft>(() => ({ id: null, prevDate: null, level: 'l0', topicId: null, topicName: null, date: today(), notes: '' }));
+  // An entry made offline, or a topic just added, holds its local id until it syncs
+  const resolve = useServerIds();
+  const draft = useMemo(
+    () => ({ ...draftState, id: resolveId(resolve, draftState.id), topicId: resolveId(resolve, draftState.topicId) }),
+    [draftState, resolve]
+  );
   const [topic, setTopic] = useState<SkillTopic | null>(null);
 
   const loads = [skills, progress];
