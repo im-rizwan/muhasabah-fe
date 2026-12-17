@@ -1,9 +1,9 @@
-import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { hashKey, partialMatchKey, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { ApiError, isApiError, toApiError } from '@/api/errors';
 import type { KeyValueStorage } from '@/services/kv-storage';
 import { uuid } from '@/utils/uuid';
-import { backoffDelay, classifyFailure, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from './classify';
+import { ASKED_WAIT_MAX_MS, backoffDelay, classifyFailure, holdsWholeQueue, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from './classify';
 import { getDefinition, onDefinitionAdded } from './registry';
 import type { OfflineMutationDefinition, OutboxEvent, OutboxRequest, QueuedMutation } from './types';
 
@@ -17,6 +17,20 @@ interface Persisted {
   entries: QueuedMutation[];
   idMap: Record<string, string>;
   lastSyncedAt: number | null;
+  /**
+   * Nothing is sent before this time (ms epoch; 0 for no hold): the server
+   * asked the client to wait, with a 429 or a Retry-After (see
+   * classify.ts). A retry (foreground, reconnect, the toast's Retry) doesn't
+   * skip it. Saved, so a restart keeps the wait too.
+   */
+  heldUntil: number;
+  /**
+   * Nothing is sent before this time either (0 for none): a 503 without a
+   * Retry-After, waited out with the usual backoff. The server named no time,
+   * so a retry (foreground, reconnect, Retry, app start) ends it and tries
+   * the first write again.
+   */
+  outageUntil: number;
 }
 
 export interface OutboxDeps {
@@ -71,7 +85,11 @@ function rewrite<T>(value: T, from: string, to: string): T {
 }
 
 function mentions(entry: QueuedMutation, id: string): boolean {
-  return entry.path.includes(id) || (entry.body !== undefined && JSON.stringify(entry.body).includes(id));
+  return (
+    entry.path.includes(id) ||
+    (entry.body !== undefined && JSON.stringify(entry.body).includes(id)) ||
+    !!entry.touches?.some((t) => t.includes(id))
+  );
 }
 
 function pathOnly(path: string): string {
@@ -85,18 +103,72 @@ function within(path: string, base: string): boolean {
 }
 
 /**
- * `entry` must wait for `before` (which is held): it uses what `before`
- * creates, or one path is the other or under it, whatever either method. So
- * a later log to a collection never overtakes an earlier one held for that
- * collection, nothing under it goes first either, and a write to a collection
- * (which may conflict with an item and turn into a write to it) waits for a
- * held write to one of its items.
+ * Path segments that name a resource. The API's fixed words have no digits;
+ * server ids and `local-…` ids do (a segment without one is never taken for
+ * an id, so a definition whose ids might have none declares them with
+ * `touchesIds`).
  */
-function dependsOn(entry: QueuedMutation, before: QueuedMutation): boolean {
+function pathIds(path: string): string[] {
+  return pathOnly(path)
+    .split('/')
+    .filter((segment) => /\d/.test(segment));
+}
+
+/** Every string (and integer) value in a JSON-able body, so an id field matches exactly, not inside prose. */
+function collectValues(value: unknown, out: Set<string>): void {
+  if (typeof value === 'string') out.add(value);
+  else if (typeof value === 'number' && Number.isInteger(value)) out.add(String(value));
+  else if (Array.isArray(value)) for (const item of value) collectValues(item, out);
+  else if (value && typeof value === 'object') for (const item of Object.values(value)) collectValues(item, out);
+}
+
+/**
+ * What a write is about, for ordering: `ids` are the resources it addresses
+ * (ids in its path, the ids its definition declares, what it creates); `refs`
+ * adds every value in its body, i.e. the resources it refers to.
+ */
+interface Footprint {
+  ids: Set<string>;
+  refs: Set<string>;
+}
+
+function footprint(entry: QueuedMutation): Footprint {
+  const ids = new Set([...pathIds(entry.path), ...(entry.touches ?? [])]);
+  if (entry.creates) ids.add(entry.clientId);
+  const refs = new Set(ids);
+  collectValues(entry.body, refs);
+  return { ids, refs };
+}
+
+function overlaps(a: Set<string>, b: Set<string>): boolean {
+  for (const value of a) if (b.has(value)) return true;
+  return false;
+}
+
+/**
+ * `entry` must wait for `before` (which is held). It does when:
+ * - it uses what `before` creates;
+ * - one path is the other or under it, whatever either method. So a later
+ *   log to a collection never overtakes an earlier one held for that
+ *   collection, nothing under it goes first either, and a write to a
+ *   collection (which may conflict with an item and turn into a write to it)
+ *   waits for a held write to one of its items;
+ * - both definitions share an `orderGroup` (different endpoints, same data);
+ * - an id one addresses (in its path, or declared with `touchesIds`) is one
+ *   the other addresses or refers to in its body. So a log whose body has
+ *   `fastingTypeId: srv-5` holds a later DELETE of
+ *   `/customization/fasting-types/srv-5`, and the other way round.
+ * Writes to different, unrelated paths are not ordered.
+ */
+function dependsOn(entry: QueuedMutation, before: QueuedMutation, fp: (e: QueuedMutation) => Footprint = footprint): boolean {
   if (before.creates && mentions(entry, before.clientId)) return true;
+  if (entry.group !== undefined && entry.group === before.group) return true;
   const path = pathOnly(entry.path);
   const base = pathOnly(before.path);
-  return within(path, base) || within(base, path);
+  if (within(path, base) || within(base, path)) return true;
+  const a = fp(before);
+  const b = fp(entry);
+  return overlaps(a.ids, b.refs) || overlaps(b.ids, a.refs);
 }
 
 /** The server may already have this write (it was handed to `send`, even if no answer came back). */
@@ -116,9 +188,10 @@ function mayHaveReachedServer(entry: QueuedMutation): boolean {
  * and, after PARK_AFTER_ATTEMPTS, the entry is parked: kept and tried again
  * with fresh attempts on `attach`, on `retry({ parked: true })` (reconnect,
  * foreground, the toast's Retry) and every PARKED_RETRY_MS while attached.
- * While an entry backs off or is parked, only the writes that depend on it
- * (one path is the other or under it, or it uses what the entry creates) wait; the
- * rest of the queue goes on. Any other 4xx goes to the
+ * A 429, a 503 or a Retry-After holds the whole queue (`heldUntil`,
+ * `outageUntil`). Otherwise, while an entry backs off or is parked, only the writes that depend on it
+ * (see `dependsOn`: the same path or one under it, what it creates, a shared
+ * id or `orderGroup`) wait; the rest of the queue goes on. Any other 4xx goes to the
  * definition's conflict handler, else the entry is dropped and its queries
  * refreshed (rolled back).
  *
@@ -127,7 +200,8 @@ function mayHaveReachedServer(entry: QueuedMutation): boolean {
  *
  * While entries are pending, their optimistic changes are re-applied to any
  * query the server refreshes, so a refetch never hides a write that hasn't
- * been sent yet. Queries are invalidated once the queue drains.
+ * been sent yet. Queries are invalidated once the queue drains, or, while
+ * other writes back off, as soon as no pending write touches them.
  */
 export class Outbox {
   private readonly deps: Required<OutboxDeps>;
@@ -230,6 +304,8 @@ export class Outbox {
       // The last account's id map and sync time aren't this one's
       this.state.idMap = {};
       this.state.lastSyncedAt = null;
+      this.state.heldUntil = 0;
+      this.state.outageUntil = 0;
       this.emit({ type: 'reset' });
     }
     const foreign = this.state.entries.filter((e) => e.ownerId !== ownerId);
@@ -240,10 +316,25 @@ export class Outbox {
     }
     this.ownerId = ownerId;
     this.state.ownerId = ownerId;
+    this.state.outageUntil = 0;
+    this.clampWaits();
     this.unpark();
     this.persist();
     this.emitChanged();
     void this.flush();
+  }
+
+  /**
+   * Saved waits are device clock times. If the clock moved back since they
+   * were set (a phone that ran fast, a time zone fix), a short wait would
+   * read as days; no wait is ever longer than ASKED_WAIT_MAX_MS from now.
+   */
+  private clampWaits(): void {
+    const latest = this.deps.now() + ASKED_WAIT_MAX_MS;
+    this.state.heldUntil = Math.min(this.state.heldUntil, latest);
+    for (const e of this.state.entries) {
+      if (e.nextAttemptAt > latest) e.nextAttemptAt = latest;
+    }
   }
 
   /** Stops sending (entries stay on the device). */
@@ -260,6 +351,10 @@ export class Outbox {
    */
   async drainForSignOut(timeoutMs: number): Promise<number> {
     if (this.ownerId && this.state.entries.length && this.deps.canSend()) {
+      // The writes are lost otherwise: one try even while the server asked to wait (an answer
+      // that asks again holds the rest, so this costs one request)
+      this.state.heldUntil = 0;
+      this.state.outageUntil = 0;
       let timeout: unknown = null;
       await Promise.race([
         this.retry({ parked: true }),
@@ -296,7 +391,7 @@ export class Outbox {
 
   private reset(): void {
     const dropped = this.state.entries;
-    this.state = { ownerId: this.state.ownerId, entries: [], idMap: {}, lastSyncedAt: null };
+    this.state = { ownerId: this.state.ownerId, entries: [], idMap: {}, lastSyncedAt: null, heldUntil: 0, outageUntil: 0 };
     this.pendingInvalidate.clear();
     for (const entry of dropped) this.settle(entry.id, new Error('Cleared'));
     this.emit({ type: 'reset' });
@@ -313,9 +408,12 @@ export class Outbox {
     const mapped = this.mapIds(vars);
     const { clientId: createdId, ...request } = definition.request(mapped, ctx);
     const req = this.mapIds(request);
-
-    this.applyOptimistic(definition, mapped, ctx);
+    const touches = (definition.touchesIds?.(mapped) ?? []).map(String);
+    // Everything that may throw (a definition's bug) runs before the cache changes, so a throw leaves nothing applied
     const invalidate = definition.invalidate?.(mapped) ?? [];
+
+    // Never throws: an updater that does is skipped (see applyOptimistic)
+    this.applyOptimistic(definition, mapped, ctx);
 
     // Undo of something never sent: cancel it (and anything that refers to it) rather than create then delete.
     // A create that was handed to `send` may be on the server already (lost answer, 5xx, retry in progress),
@@ -353,6 +451,8 @@ export class Outbox {
       vars: mapped,
       clientId,
       creates: createdId ? true : undefined,
+      touches: touches.length ? touches : undefined,
+      group: definition.orderGroup,
       invalidate,
       createdAt: this.deps.now(),
       attempts: 0,
@@ -367,12 +467,18 @@ export class Outbox {
   }
 
   /**
-   * Try every entry now, skipping any backoff. With `parked: true`
-   * (reconnect, foreground, the toast's Retry, the slow retry) parked entries
-   * also get a fresh set of attempts.
+   * Try every entry now, skipping each write's own backoff. With `parked:
+   * true` (reconnect, foreground, the toast's Retry, the slow retry) parked
+   * entries also get a fresh set of attempts. A 503's backoff
+   * (`outageUntil`) ends too, but a wait the server asked for (429,
+   * Retry-After: `heldUntil`) still holds the whole queue.
    */
   retry(options: { parked?: boolean } = {}): Promise<void> {
     let changed = options.parked ? this.unpark() : false;
+    if (this.state.outageUntil > 0) {
+      this.state.outageUntil = 0;
+      changed = true;
+    }
     for (const e of this.state.entries) {
       if (e.parked || e.nextAttemptAt <= 0) continue;
       e.nextAttemptAt = 0;
@@ -416,7 +522,14 @@ export class Outbox {
    */
   private nextEntry(): QueuedMutation | undefined {
     const now = this.deps.now();
+    if (this.holdEnds() > now) return undefined;
     const held: QueuedMutation[] = [];
+    const footprints = new Map<QueuedMutation, Footprint>();
+    const fp = (e: QueuedMutation): Footprint => {
+      let found = footprints.get(e);
+      if (!found) footprints.set(e, (found = footprint(e)));
+      return found;
+    };
     for (const e of this.state.entries) {
       const registered = !!getDefinition(e.kind);
       if (!registered && __DEV__ && !this.warnedKinds.has(e.kind)) {
@@ -424,7 +537,7 @@ export class Outbox {
         console.warn(`[sync] "${e.kind}" isn't registered; its writes wait (add its module to src/sync/definitions.ts)`);
       }
       const backingOff = e.nextAttemptAt > now;
-      if (e.parked || backingOff || e.ownerId !== this.ownerId || !registered || held.some((h) => dependsOn(e, h))) {
+      if (e.parked || backingOff || e.ownerId !== this.ownerId || !registered || held.some((h) => dependsOn(e, h, fp))) {
         held.push(e);
         continue;
       }
@@ -433,15 +546,28 @@ export class Outbox {
     return undefined;
   }
 
-  /** When the first of this account's entries waiting out a backoff is due, or null when none is. */
+  /**
+   * When the first of this account's entries waiting out a backoff (its own,
+   * or the whole queue's hold) is due, or null when none is.
+   */
   private earliestRetry(): number | null {
     const now = this.deps.now();
     let earliest: number | null = null;
     for (const e of this.state.entries) {
-      if (e.parked || e.ownerId !== this.ownerId || e.nextAttemptAt <= now) continue;
-      if (earliest === null || e.nextAttemptAt < earliest) earliest = e.nextAttemptAt;
+      if (e.parked || e.ownerId !== this.ownerId) continue;
+      const at = Math.max(e.nextAttemptAt, this.holdEnds());
+      if (at <= now) continue;
+      if (earliest === null || at < earliest) earliest = at;
     }
     return earliest;
+  }
+
+  /** When the whole queue's hold ends (see `heldUntil`, `outageUntil`); in the past when there is none. */
+  private holdEnds(): number {
+    const ends = Math.max(this.state.heldUntil, this.state.outageUntil);
+    // Times are device clock times: if the clock moved back since the hold was
+    // set, never wait longer than the longest hold could have been.
+    return Math.min(ends, this.deps.now() + ASKED_WAIT_MAX_MS);
   }
 
   /** Wakes the queue when the first backoff ends. True when one is scheduled. */
@@ -462,8 +588,10 @@ export class Outbox {
       while (this.ownerId && current()) {
         const entry = this.nextEntry();
         if (!entry) {
-          // Nothing can go now: wake for the first backoff, or the queue has drained (parked writes aside)
-          if (!this.scheduleEarliestRetry()) this.finishDrain();
+          // Nothing can go now: wake for the first backoff, or the queue has drained (parked writes aside).
+          // While something backs off, refresh what the writes that got through changed, unless a pending write touches it too
+          if (this.scheduleEarliestRetry()) this.invalidateUntouched();
+          else this.finishDrain();
           return;
         }
         if (!announced) {
@@ -579,10 +707,18 @@ export class Outbox {
    * A try that got an answer but no success: back off, or park the entry once
    * it has failed PARK_AFTER_ATTEMPTS times. Either way the pass goes on with
    * the entries that don't depend on it (nextEntry holds them), and wakes
-   * again when the first backoff ends.
+   * again when the first backoff ends. A 429, a 503 or an answer with a
+   * Retry-After holds the whole queue for that backoff instead, parked or
+   * not: the trouble is the server's (or this client's), not the write's, so
+   * an outage costs the same few requests however long the queue is.
    */
   private retryLater(entry: QueuedMutation, error: ApiError): void {
     entry.attempts += 1;
+    const delay = backoffDelay(entry.attempts, error, this.deps.random);
+    const hold = holdsWholeQueue(error);
+    const until = this.deps.now() + delay;
+    if (hold === 'asked') this.state.heldUntil = Math.max(this.state.heldUntil, until);
+    else if (hold === 'outage') this.state.outageUntil = Math.max(this.state.outageUntil, until);
     if (entry.attempts >= PARK_AFTER_ATTEMPTS) {
       entry.parked = true;
       entry.nextAttemptAt = 0;
@@ -593,8 +729,8 @@ export class Outbox {
       this.emitChanged();
       return;
     }
-    const delay = backoffDelay(entry.attempts, error, this.deps.random);
-    entry.nextAttemptAt = this.deps.now() + delay;
+    // The same instant as the hold, so this write goes first when it ends.
+    entry.nextAttemptAt = until;
     this.persist();
     this.emit({ type: 'failed', entry, error, retryAt: entry.nextAttemptAt });
   }
@@ -692,6 +828,7 @@ export class Outbox {
       e.path = replaceAll(e.path, clientId, real);
       e.body = rewrite(e.body, clientId, real);
       e.vars = rewrite(e.vars, clientId, real);
+      if (e.touches) e.touches = e.touches.map((t) => replaceAll(t, clientId, real));
     }
     for (const update of getDefinition(entry.kind)?.optimistic ?? []) {
       try {
@@ -718,6 +855,35 @@ export class Outbox {
     return out;
   }
 
+  /**
+   * Refreshes the queries of writes that got through while others still back
+   * off, so server-computed fields don't wait minutes for a write that keeps
+   * failing (it may take ~4 minutes to park). A query that a pending write
+   * still touches (its optimistic keys or its `invalidate` keys, either one a
+   * prefix of the other) waits for the drain as before, so it is refreshed
+   * once, with every write in it settled.
+   */
+  private invalidateUntouched(): void {
+    if (!this.pendingInvalidate.size) return;
+    const pendingKeys: QueryKey[] = [];
+    for (const e of this.state.entries) {
+      pendingKeys.push(...e.invalidate);
+      for (const update of getDefinition(e.kind)?.optimistic ?? []) {
+        try {
+          pendingKeys.push(update.queryKey(e.vars));
+        } catch {
+          // A key that can't be worked out is skipped, as in layOver
+        }
+      }
+    }
+    const touched = (key: QueryKey) => pendingKeys.some((k) => partialMatchKey(k, key) || partialMatchKey(key, k));
+    for (const [hash, queryKey] of [...this.pendingInvalidate]) {
+      if (touched(queryKey)) continue;
+      this.pendingInvalidate.delete(hash);
+      void this.deps.queryClient.invalidateQueries({ queryKey });
+    }
+  }
+
   private finishDrain(): void {
     if (this.pendingInvalidate.size) {
       const keys = [...this.pendingInvalidate.values()];
@@ -731,15 +897,29 @@ export class Outbox {
   // Optimistic cache
   // -------------------------------------------------------------------------
 
+  /**
+   * Lays a new write over the cache. An updater (or `queryKey`) that throws
+   * is skipped, with a warning in development, and the others still apply,
+   * exactly as `layOver` does after a refetch: so `mutate` never throws for
+   * it, the write is still queued (the cache never shows a change that won't
+   * be sent), and what shows now is what every refetch will show until the
+   * write is sent. Each query's new value is worked out before the cache is
+   * touched, so a throw leaves that query as it was.
+   */
   private applyOptimistic<TVars, TData>(
     definition: OfflineMutationDefinition<TVars, TData>,
     vars: TVars,
     ctx: { clientId: string }
   ): void {
     for (const update of definition.optimistic ?? []) {
-      const queryKey = update.queryKey(vars);
-      void this.deps.queryClient.cancelQueries({ queryKey });
-      this.deps.queryClient.setQueryData(queryKey, (old: unknown) => update.update(old, vars, ctx));
+      try {
+        const queryKey = update.queryKey(vars);
+        const next = update.update(this.deps.queryClient.getQueryData(queryKey), vars, ctx);
+        void this.deps.queryClient.cancelQueries({ queryKey });
+        this.deps.queryClient.setQueryData(queryKey, next);
+      } catch (e) {
+        if (__DEV__) console.warn(`[sync] optimistic update for "${definition.key}" failed`, e);
+      }
     }
   }
 
@@ -877,7 +1057,7 @@ export class Outbox {
   }
 
   private load(): Persisted {
-    const empty: Persisted = { ownerId: null, entries: [], idMap: {}, lastSyncedAt: null };
+    const empty: Persisted = { ownerId: null, entries: [], idMap: {}, lastSyncedAt: null, heldUntil: 0, outageUntil: 0 };
     const raw = this.deps.storage.getString(STORAGE_KEY);
     if (!raw) return empty;
     try {
@@ -891,6 +1071,8 @@ export class Outbox {
         entries,
         idMap: parsed.idMap ?? {},
         lastSyncedAt: parsed.lastSyncedAt ?? null,
+        heldUntil: typeof parsed.heldUntil === 'number' ? parsed.heldUntil : 0,
+        outageUntil: typeof parsed.outageUntil === 'number' ? parsed.outageUntil : 0,
       };
     } catch {
       return empty;

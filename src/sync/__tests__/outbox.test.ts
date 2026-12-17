@@ -1,7 +1,7 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { ApiError } from '@/api/errors';
 import { memoryStorage, type KeyValueStorage } from '@/services/kv-storage';
-import { backoffDelay, BACKOFF_MAX_MS, classifyFailure, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from '../classify';
+import { ASKED_WAIT_MAX_MS, backoffDelay, BACKOFF_MAX_MS, classifyFailure, holdsWholeQueue, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from '../classify';
 import { Outbox, type OutboxDeps } from '../outbox';
 import { __clearDefinitionsForTests, defineOfflineMutation } from '../registry';
 import type { OutboxEvent, OutboxRequest } from '../types';
@@ -178,6 +178,19 @@ describe('classifyFailure', () => {
     expect(backoffDelay(3, undefined, mid)).toBe(8_000);
     expect(backoffDelay(30, undefined, mid)).toBe(BACKOFF_MAX_MS);
     expect(backoffDelay(1, new ApiError(429, 'RATE_LIMITED', '', 120), mid)).toBe(120_000);
+  });
+
+  it('never waits longer than the longest wait a server may ask for', () => {
+    const mid = () => 0.5;
+    // An epoch sent as seconds by mistake would otherwise mean 20,000 days.
+    expect(backoffDelay(1, new ApiError(429, 'RATE_LIMITED', '', 1_766_000_000), mid)).toBe(ASKED_WAIT_MAX_MS);
+    expect(backoffDelay(1, new ApiError(503, 'UNAVAILABLE', '', -5), mid)).toBe(2_000);
+  });
+
+  it('treats a 502 or 504 from a proxy like a 503: the server is down', () => {
+    expect(holdsWholeQueue(new ApiError(502, 'BAD_GATEWAY', ''))).toBe('outage');
+    expect(holdsWholeQueue(new ApiError(504, 'GATEWAY_TIMEOUT', ''))).toBe('outage');
+    expect(holdsWholeQueue(new ApiError(500, 'INTERNAL', ''))).toBeNull();
   });
 });
 
@@ -419,7 +432,7 @@ describe('Outbox', () => {
 
   it('on sign-out sends what it can, then clears what is left', async () => {
     const t = setup();
-    t.reply(new ApiError(503, 'OPERATIONAL_ERROR', ''));
+    t.reply(new ApiError(500, 'INTERNAL_SERVER_ERROR', ''));
     t.outbox.attach('user-1');
     t.outbox.enqueue(deletePrayer, { id: 'a' });
     t.outbox.enqueue(deletePrayer, { id: 'b' });
@@ -1434,6 +1447,413 @@ describe('Second re-review fixes', () => {
       expect(t.timers.map((x) => x.at)).toEqual([7_000]);
       await t.runFor(2_000);
       expect(t.outbox.pendingCount).toBe(0);
+    });
+  });
+});
+
+describe('Third re-review fixes', () => {
+  const s500 = () => new ApiError(500, 'INTERNAL_SERVER_ERROR', 'bug');
+  const line = (x: Sent) => `${x.method} ${x.path}`;
+
+  const logFasting = defineOfflineMutation<{ fastingTypeId: string; date: string }>({
+    key: 'test.rr3.logFasting',
+    request: (vars, ctx) => ({ method: 'POST', path: '/tracking/fasting', body: vars, clientId: ctx.clientId }),
+  });
+  const deleteFastingType = defineOfflineMutation<{ id: string }>({
+    key: 'test.rr3.deleteFastingType',
+    request: ({ id }) => ({ method: 'DELETE', path: `/customization/fasting-types/${id}` }),
+  });
+  const createFastingType = defineOfflineMutation<{ name: string }>({
+    key: 'test.rr3.createFastingType',
+    request: (vars, ctx) => ({ method: 'POST', path: '/customization/fasting-types', body: vars, clientId: ctx.clientId }),
+  });
+
+  // Note 1
+  describe('a held write holds a later write to another path that refers to the same resource', () => {
+    it('server-id reference: a delete of a fasting type waits for a held log that uses it', async () => {
+      const t = setup();
+      t.reply(s500()); // the log fails once
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(logFasting, { fastingTypeId: 'srv-5', date: '2026-12-16' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-5' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-6' }); // unrelated: goes on
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['POST /tracking/fasting', 'DELETE /customization/fasting-types/srv-6']);
+
+      await t.runFor(2_000);
+      expect(t.sent.slice(2).map(line)).toEqual(['POST /tracking/fasting', 'DELETE /customization/fasting-types/srv-5']);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+
+    it('and the other way round: a log waits for a held edit of the type it uses', async () => {
+      const t = setup();
+      const renameType = defineOfflineMutation<{ id: string; name: string }>({
+        key: 'test.rr3.renameType',
+        request: ({ id, name }) => ({ method: 'PUT', path: `/customization/fasting-types/${id}`, body: { name } }),
+      });
+      t.reply(s500());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(renameType, { id: 'srv-5', name: 'Monday' });
+      t.outbox.enqueue(logFasting, { fastingTypeId: 'srv-5', date: '2026-12-16' });
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['PUT /customization/fasting-types/srv-5']);
+      await t.runFor(2_000);
+      expect(t.sent.slice(1).map(line)).toEqual(['PUT /customization/fasting-types/srv-5', 'POST /tracking/fasting']);
+    });
+
+    it('a log of a type created offline waits for the create, then goes to its server id', async () => {
+      const t = setup();
+      t.reply(s500(), { id: 'srv-7' });
+      t.outbox.attach('user-1');
+      const { clientId } = t.outbox.enqueue(createFastingType, { name: 'Ayyam al-Bid' });
+      t.outbox.enqueue(logFasting, { fastingTypeId: clientId, date: '2026-12-16' });
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['POST /customization/fasting-types']);
+      await t.runFor(2_000);
+      expect(t.sent.at(-1)).toMatchObject({ path: '/tracking/fasting', body: { fastingTypeId: 'srv-7' } });
+    });
+
+    it('does not hold a write whose body only shares a word with the held one', async () => {
+      const t = setup();
+      const note = defineOfflineMutation<{ text: string }>({
+        key: 'test.rr3.note',
+        request: (vars) => ({ method: 'PUT', path: '/notes/today', body: vars }),
+      });
+      t.reply(s500());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(logFasting, { fastingTypeId: 'srv-5', date: '2026-12-16' });
+      t.outbox.enqueue(note, { text: 'srv-5 is fasting' }); // mentions it in prose, not as an id
+      t.outbox.enqueue(note, { text: '2026-12-16' }); // dates in bodies aren't ids
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['POST /tracking/fasting', 'PUT /notes/today', 'PUT /notes/today']);
+    });
+
+    it('keeps writes of one orderGroup in order across endpoints (onboarding, then profile)', async () => {
+      const t = setup();
+      const onboarding = defineOfflineMutation<{ name: string }>({
+        key: 'test.rr3.onboarding',
+        orderGroup: 'user',
+        request: (vars) => ({ method: 'PUT', path: '/users/onboarding', body: vars }),
+      });
+      const profile = defineOfflineMutation<{ name: string }>({
+        key: 'test.rr3.profile',
+        orderGroup: 'user',
+        request: (vars) => ({ method: 'PUT', path: '/users/profile', body: vars }),
+      });
+      t.reply(s500());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(onboarding, { name: 'Amina' });
+      t.outbox.enqueue(profile, { name: 'Amina K.' });
+      t.outbox.enqueue(deletePrayer, { id: 'x' }); // another group: goes on
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['PUT /users/onboarding', 'DELETE /tracking/prayers/daily/x']);
+      expect(t.outbox.entries.map((e) => e.group)).toEqual(['user', 'user']);
+      await t.runFor(2_000);
+      expect(t.sent.slice(2).map((x) => (x.body as { name: string }).name)).toEqual(['Amina', 'Amina K.']);
+    });
+
+    it('holds by the ids a definition declares with touchesIds, swapping a local id for the server’s', async () => {
+      const t = setup();
+      const recount = defineOfflineMutation<{ typeId: string }>({
+        key: 'test.rr3.recount',
+        touchesIds: (vars) => [vars.typeId],
+        request: () => ({ method: 'POST', path: '/tracking/fasting/recount', body: {} }),
+      });
+      t.reply(s500(), { id: 'srv-8' });
+      t.outbox.attach('user-1');
+      const { clientId } = t.outbox.enqueue(createFastingType, { name: 'Shawwal' });
+      t.outbox.enqueue(recount, { typeId: clientId });
+      t.outbox.enqueue(deletePrayer, { id: 'y' });
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['POST /customization/fasting-types', 'DELETE /tracking/prayers/daily/y']);
+      expect(t.outbox.entries[1]?.touches).toEqual([clientId]);
+
+      t.holdSends();
+      await t.runFor(2_000);
+      t.pending.shift()?.resolve({ id: 'srv-8' });
+      await flushPromises();
+      expect(t.outbox.entries[0]?.touches).toEqual(['srv-8']);
+      expect(t.sent.at(-1)).toMatchObject({ path: '/tracking/fasting/recount' });
+    });
+  });
+
+  // Notes 2 and 6
+  describe('a 429, a 503 or a Retry-After holds the whole queue', () => {
+    const s429 = (seconds: number | null = 60) => new ApiError(429, 'RATE_LIMITED', 'slow down', seconds);
+    const s503 = (seconds: number | null = null) => new ApiError(503, 'OPERATIONAL_ERROR', 'down', seconds);
+
+    it('a 429 holds every write until its Retry-After, and a foreground or reconnect doesn’t skip it', async () => {
+      const t = setup();
+      t.reply(s429(60));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-6' }); // unrelated
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['DELETE /tracking/prayers/daily/a']);
+      expect(t.timers.map((x) => x.at)).toEqual([t.now() + 60_000]);
+
+      await t.outbox.retry({ parked: true }); // foreground, reconnect
+      t.outbox.enqueue(deletePrayer, { id: 'b' }); // a new write waits too
+      await t.runFor(59_000);
+      expect(t.sent).toHaveLength(1);
+
+      await t.runFor(1_000);
+      expect(t.sent.slice(1).map(line)).toEqual([
+        'DELETE /tracking/prayers/daily/a',
+        'DELETE /customization/fasting-types/srv-6',
+        'DELETE /tracking/prayers/daily/b',
+      ]);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+
+    it('a 503 without Retry-After holds every write for the backoff', async () => {
+      const t = setup();
+      t.reply(s503());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      t.outbox.enqueue(deletePrayer, { id: 'b' });
+      await flushPromises();
+      expect(t.sent).toHaveLength(1);
+      await t.runFor(2_000);
+      expect(t.sent.slice(1).map((x) => x.path.split('/').pop())).toEqual(['a', 'b']);
+    });
+
+    it('any answer with a Retry-After holds every write, and a plain 500 or 408 only its own', async () => {
+      const t = setup();
+      t.reply(new ApiError(500, 'INTERNAL_SERVER_ERROR', '', 10));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-6' });
+      await flushPromises();
+      expect(t.sent).toHaveLength(1);
+      await t.runFor(10_000);
+      expect(t.outbox.pendingCount).toBe(0);
+
+      t.reply(s500(), new ApiError(408, 'OPERATIONAL_ERROR', ''));
+      t.outbox.enqueue(deletePrayer, { id: 'c' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-7' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-8' });
+      await flushPromises();
+      expect(t.sent.slice(3).map((x) => x.path.split('/').pop())).toEqual(['c', 'srv-7', 'srv-8']);
+    });
+
+    it('keeps the number of requests flat during a long 503 outage, however long the queue', async () => {
+      const t = setup();
+      t.reply(...Array.from({ length: 500 }, () => s503()));
+      t.outbox.attach('user-1');
+      for (let i = 0; i < 10; i++) t.outbox.enqueue(deleteFastingType, { id: `srv-${i}` });
+      await flushPromises();
+      await t.runFor(5 * 60_000);
+      expect(t.sent.length).toBeLessThanOrEqual(PARK_AFTER_ATTEMPTS + 1);
+      expect(t.events.filter((e) => e.type === 'failed').length).toBeLessThanOrEqual(PARK_AFTER_ATTEMPTS);
+      await t.runFor(5 * 60_000);
+      expect(t.sent.length).toBeLessThanOrEqual(2 * PARK_AFTER_ATTEMPTS);
+
+      // The foreground ends a 503's backoff (no wait was named) but tries one write, not all ten
+      const before = t.sent.length;
+      await t.outbox.retry({ parked: true });
+      expect(t.sent.length - before).toBe(1);
+      expect(t.outbox.pendingCount).toBe(10);
+    });
+
+    it('a retry skips a 503’s backoff, but not a wait the server named', async () => {
+      const t = setup();
+      t.reply(s503(), s503(30));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      t.outbox.enqueue(deleteFastingType, { id: 'srv-6' });
+      await flushPromises();
+      expect(t.sent).toHaveLength(1);
+
+      await t.outbox.retry(); // e.g. reconnect: the 503 named no wait, so try again now
+      expect(t.sent).toHaveLength(2);
+      await t.outbox.retry({ parked: true }); // the second 503 asked for 30 s
+      await t.runFor(29_000);
+      expect(t.sent).toHaveLength(2);
+      await t.runFor(1_000);
+      expect(t.sent.slice(2).map(line)).toEqual(['DELETE /tracking/prayers/daily/a', 'DELETE /customization/fasting-types/srv-6']);
+    });
+
+    it('keeps the hold across a restart', async () => {
+      const storage = memoryStorage();
+      const t = setup({ storage });
+      t.reply(s429(120));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      await flushPromises();
+      t.outbox.dispose();
+
+      const sent: string[] = [];
+      let now = t.now() + 30_000;
+      const timers: { fn: () => void; at: number }[] = [];
+      const again = new Outbox({
+        storage,
+        queryClient: t.queryClient,
+        now: () => now,
+        setTimer: (fn, ms) => timers.push({ fn, at: now + ms }),
+        clearTimer: () => undefined,
+        send: async (req) => void sent.push(req.path),
+      });
+      again.attach('user-1');
+      await flushPromises();
+      expect(sent).toEqual([]);
+      expect(timers.map((x) => x.at)).toEqual([t.now() + 120_000]);
+      now = t.now() + 120_000;
+      timers[0]?.fn();
+      await flushPromises();
+      expect(sent).toEqual(['/tracking/prayers/daily/a']);
+      again.dispose();
+    });
+
+    it('never waits past the longest hold when the clock moved back since the hold was set', async () => {
+      const storage = memoryStorage();
+      const t = setup({ storage });
+      t.reply(s429(120));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      await flushPromises();
+      t.outbox.dispose();
+
+      // The phone's clock was a day fast and has been corrected.
+      const now = t.now() - 86_400_000;
+      const timers: number[] = [];
+      const again = new Outbox({
+        storage,
+        queryClient: t.queryClient,
+        now: () => now,
+        setTimer: (_fn, ms) => void timers.push(ms),
+        clearTimer: () => undefined,
+        send: async () => undefined,
+      });
+      again.attach('user-1');
+      await flushPromises();
+      expect(timers.length).toBeGreaterThan(0);
+      expect(Math.max(...timers)).toBeLessThanOrEqual(ASKED_WAIT_MAX_MS);
+      again.dispose();
+    });
+
+    it('sign-out still makes its one last try during a hold', async () => {
+      const t = setup();
+      t.reply(s429(600));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      t.outbox.enqueue(deletePrayer, { id: 'b' });
+      await flushPromises();
+      expect(t.sent).toHaveLength(1);
+      const left = await t.outbox.drainForSignOut(4_000);
+      expect(t.sent).toHaveLength(3);
+      expect(left).toBe(0);
+    });
+  });
+
+  // Note 7
+  describe('an optimistic updater that throws', () => {
+    const SUMMARY = ['summary'] as const;
+    const OTHER = ['other'] as const;
+    const buggy = defineOfflineMutation<{ prayerName: string; status: string }>({
+      key: 'test.rr3.buggy',
+      request: (vars) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars }),
+      optimistic: [
+        { queryKey: () => LOGS, update: (old, vars) => [...((old as Log[] | undefined) ?? []), { id: 'x', ...vars }] },
+        {
+          queryKey: () => OTHER,
+          update: () => {
+            throw new Error('bug');
+          },
+        },
+        {
+          queryKey: () => {
+            throw new Error('bug in the key');
+          },
+          update: (old) => old,
+        },
+        { queryKey: () => SUMMARY, update: (old) => ((old as number | undefined) ?? 0) + 1 },
+      ],
+      invalidate: () => [LOGS],
+    });
+
+    it('is skipped: mutate doesn’t throw, the others apply, the write is queued and a refetch shows the same', async () => {
+      const t = setup();
+      t.queryClient.setQueryData(LOGS, []);
+      t.queryClient.setQueryData(SUMMARY, 0);
+      t.queryClient.setQueryData(OTHER, 'as it was');
+      t.outbox.attach('user-1');
+      t.outbox.detach();
+
+      expect(() => t.outbox.enqueue(buggy, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' })).not.toThrow();
+      expect(t.outbox.pendingCount).toBe(1);
+      expect(t.queryClient.getQueryData(LOGS)).toEqual([{ id: 'x', prayerName: 'ASR', status: 'PRAYED_ON_TIME' }]);
+      expect(t.queryClient.getQueryData(SUMMARY)).toBe(1);
+      expect(t.queryClient.getQueryData(OTHER)).toBe('as it was');
+
+      await t.queryClient.fetchQuery({ queryKey: LOGS, queryFn: async () => [] });
+      expect(t.queryClient.getQueryData(LOGS)).toEqual([{ id: 'x', prayerName: 'ASR', status: 'PRAYED_ON_TIME' }]);
+
+      t.outbox.attach('user-1');
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['POST /tracking/prayers/daily']);
+    });
+
+    it('a definition that throws before the cache changes leaves nothing applied and nothing queued', () => {
+      const t = setup();
+      t.queryClient.setQueryData(LOGS, []);
+      const badInvalidate = defineOfflineMutation<{ prayerName: string; status: string }>({
+        key: 'test.rr3.badInvalidate',
+        request: (vars) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars }),
+        optimistic: [{ queryKey: () => LOGS, update: (old, vars) => [...((old as Log[] | undefined) ?? []), { id: 'x', ...vars }] }],
+        invalidate: () => {
+          throw new Error('bug');
+        },
+      });
+      expect(() => t.outbox.enqueue(badInvalidate, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' })).toThrow('bug');
+      expect(t.queryClient.getQueryData(LOGS)).toEqual([]);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+  });
+
+  // Note 3
+  describe('refreshing what got through while another write backs off', () => {
+    const OTHER = ['other'] as const;
+    const editType = defineOfflineMutation<{ id: string; name: string }>({
+      key: 'test.rr3.editType',
+      request: ({ id, name }) => ({ method: 'PUT', path: `/customization/fasting-types/${id}`, body: { name } }),
+      invalidate: () => [OTHER],
+    });
+    const invalidated = (spy: jest.SpyInstance) => spy.mock.calls.map(([filters]) => (filters as { queryKey: unknown }).queryKey);
+
+    it('refreshes a sent write’s queries at once when no pending write touches them', async () => {
+      const t = setup();
+      const spy = jest.spyOn(t.queryClient, 'invalidateQueries');
+      t.reply(s500()); // the edit of the type fails, and backs off for 2 s
+      t.outbox.attach('user-1');
+      await flushPromises();
+      t.events.length = 0;
+      t.outbox.enqueue(editType, { id: 'srv-6', name: 'Monday' });
+      t.outbox.enqueue(deletePrayer, { id: 'srv-1' }); // unrelated, goes
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['PUT /customization/fasting-types/srv-6', 'DELETE /tracking/prayers/daily/srv-1']);
+      expect(invalidated(spy)).toEqual([LOGS]);
+      expect(t.events.some((e) => e.type === 'drained')).toBe(false);
+
+      await t.runFor(2_000);
+      expect(t.outbox.pendingCount).toBe(0);
+      expect(invalidated(spy)).toEqual([LOGS, OTHER]); // LOGS isn't refreshed twice
+      expect(t.events.at(-1)).toEqual({ type: 'drained' });
+    });
+
+    it('keeps waiting for the drain when a pending write touches the same query', async () => {
+      const t = setup();
+      const spy = jest.spyOn(t.queryClient, 'invalidateQueries');
+      t.reply(s500());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(updatePrayer, { id: 'srv-1', status: 'PRAYED_LATE' }); // fails, backs off; its updater is on LOGS
+      t.outbox.enqueue(deletePrayer, { id: 'srv-2' }); // unrelated path, goes
+      await flushPromises();
+      expect(t.sent).toHaveLength(2);
+      expect(invalidated(spy)).toEqual([]);
+
+      await t.runFor(2_000);
+      expect(invalidated(spy)).toEqual([LOGS]);
     });
   });
 });

@@ -10,16 +10,32 @@ const LAST_ACTIVE_KEY = 'muhasabah.lastActiveAt';
  * The session's tokens: held in memory for requests, persisted in the
  * keychain so the app stays signed in between launches. The refresh token
  * rotates on every refresh, so it is written back each time.
+ *
+ * Memory changes at once; keychain writes run one after another, in the
+ * order `set` and `clear` were called. expo-secure-store doesn't promise to
+ * run its calls in order, so without this a `set` from a late refresh could
+ * land after the `clear` of sign-out and sign the ended session back in at
+ * the next launch.
  */
 let current: AuthTokens | null = null;
 let loaded = false;
+/** The keychain writes queued so far; each runs once the one before has settled. */
+let writes: Promise<void> = Promise.resolve();
+
+function persist(write: () => Promise<unknown>): Promise<void> {
+  const next = writes.then(write).then(() => undefined);
+  // A failed write doesn't stop the ones after it; the caller still sees its own failure
+  writes = next.catch(() => undefined);
+  return next;
+}
 
 export const tokenStore = {
   /** Reads persisted tokens once at launch. */
   async load(): Promise<AuthTokens | null> {
     if (!loaded) {
       const [accessToken, refreshToken] = await Promise.all([secureStorage.get(ACCESS_KEY), secureStorage.get(REFRESH_KEY)]);
-      current = accessToken && refreshToken ? { accessToken, refreshToken } : null;
+      // A set or clear made while reading wins over what was read
+      if (!loaded) current = accessToken && refreshToken ? { accessToken, refreshToken } : null;
       loaded = true;
     }
     return current;
@@ -29,16 +45,16 @@ export const tokenStore = {
     return current;
   },
 
-  async set(tokens: AuthTokens): Promise<void> {
+  set(tokens: AuthTokens): Promise<void> {
     current = tokens;
     loaded = true;
-    await Promise.all([secureStorage.set(ACCESS_KEY, tokens.accessToken), secureStorage.set(REFRESH_KEY, tokens.refreshToken)]);
+    return persist(() => Promise.all([secureStorage.set(ACCESS_KEY, tokens.accessToken), secureStorage.set(REFRESH_KEY, tokens.refreshToken)]));
   },
 
-  async clear(): Promise<void> {
+  clear(): Promise<void> {
     current = null;
     loaded = true;
-    await Promise.all([secureStorage.remove(ACCESS_KEY), secureStorage.remove(REFRESH_KEY)]);
+    return persist(() => Promise.all([secureStorage.remove(ACCESS_KEY), secureStorage.remove(REFRESH_KEY)]));
   },
 };
 

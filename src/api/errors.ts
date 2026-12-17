@@ -28,7 +28,7 @@ export type ApiErrorCode =
 export class ApiError extends Error {
   readonly status: number;
   readonly code: ApiErrorCode | (string & {});
-  /** Seconds until a 429 window resets (from RateLimit-Reset). */
+  /** Seconds to wait before trying again: a 429's RateLimit-Reset, or a Retry-After on any answer (e.g. a 503). */
   readonly retryAfterSeconds: number | null;
 
   constructor(status: number, code: string, message: string, retryAfterSeconds: number | null = null) {
@@ -68,17 +68,27 @@ export function hasCode(error: unknown, code: ApiErrorCode): boolean {
 }
 
 /**
- * Seconds from a `RateLimit-Reset` header (express-rate-limit standard
- * headers send delta-seconds). Falls back to Retry-After.
+ * Seconds to wait, from a `RateLimit-Reset` header (express-rate-limit
+ * standard headers send delta-seconds), falling back to Retry-After (seconds
+ * or an HTTP date). With `retryAfterOnly`, Retry-After alone: express-rate-limit
+ * sends RateLimit-Reset on every answer, so outside a 429 it says nothing.
  */
-export function readRetryAfter(headers: RawAxiosResponseHeaders | AxiosHeaders | undefined): number | null {
+export function readRetryAfter(
+  headers: RawAxiosResponseHeaders | AxiosHeaders | undefined,
+  options: { retryAfterOnly?: boolean; now?: number } = {}
+): number | null {
   if (!headers) return null;
   const get = (name: string): unknown =>
     headers instanceof AxiosHeaders ? headers.get(name) : (headers as Record<string, unknown>)[name] ?? (headers as Record<string, unknown>)[name.toLowerCase()];
-  for (const name of ['RateLimit-Reset', 'ratelimit-reset', 'Retry-After', 'retry-after']) {
+  const names = options.retryAfterOnly ? ['Retry-After', 'retry-after'] : ['RateLimit-Reset', 'ratelimit-reset', 'Retry-After', 'retry-after'];
+  for (const name of names) {
     const raw = get(name);
     const seconds = typeof raw === 'string' || typeof raw === 'number' ? Number(raw) : NaN;
     if (Number.isFinite(seconds) && seconds >= 0) return Math.ceil(seconds);
+    if (typeof raw === 'string' && /retry-after/i.test(name)) {
+      const at = Date.parse(raw);
+      if (Number.isFinite(at)) return Math.max(0, Math.ceil((at - (options.now ?? Date.now())) / 1000));
+    }
   }
   return null;
 }
@@ -96,7 +106,7 @@ export function toApiError(error: unknown): ApiError {
     const body = (data ?? {}) as Partial<ErrorEnvelope>;
     const code = body.error?.code || 'OPERATIONAL_ERROR';
     const message = body.error?.message || error.message;
-    return new ApiError(status, code, message, status === 429 ? readRetryAfter(headers) : null);
+    return new ApiError(status, code, message, readRetryAfter(headers, { retryAfterOnly: status !== 429 }));
   }
   return new ApiError(0, 'NETWORK_ERROR', error instanceof Error ? error.message : String(error));
 }

@@ -7,12 +7,17 @@ import { outbox } from '@/sync';
 import { markReachable } from '@/sync/connection';
 import { useAuthStore } from '../auth';
 
+/** Keychain writes (`set`) take this long, while removes are instant: expo-secure-store doesn't order its calls. */
+let mockSetDelayMs = 0;
 jest.mock('@/services/secure-storage', () => {
   const store = new Map<string, string>();
   return {
     secureStorage: {
       get: async (k: string) => store.get(k) ?? null,
-      set: async (k: string, v: string) => void store.set(k, v),
+      set: async (k: string, v: string) => {
+        if (mockSetDelayMs) await new Promise((resolve) => setTimeout(resolve, mockSetDelayMs));
+        store.set(k, v);
+      },
       remove: async (k: string) => void store.delete(k),
     },
   };
@@ -27,6 +32,8 @@ jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => tr
 /** A slow /auth/refresh (the server waking up), answered by hand; /auth/logout records the token it ends. */
 let releaseRefresh: () => void = () => undefined;
 let loggedOut: string[] = [];
+/** When set, /auth/logout waits for this before answering. */
+let logoutGate: Promise<void> | null = null;
 const adapter: AxiosAdapter = async (config) => {
   const answer = (status: number, body: unknown) => {
     const response = { status, statusText: '', data: body, headers: {}, config };
@@ -35,6 +42,7 @@ const adapter: AxiosAdapter = async (config) => {
   };
   if (config.url === '/auth/logout') {
     loggedOut.push((JSON.parse(config.data as string) as { refreshToken: string }).refreshToken);
+    if (logoutGate) await logoutGate;
     return answer(200, { success: true, data: null });
   }
   if (config.url === '/auth/refresh') {
@@ -57,6 +65,8 @@ beforeEach(async () => {
   useAuthStore.setState({ status: 'signedIn', user, reauth: null });
 });
 afterEach(() => {
+  mockSetDelayMs = 0;
+  logoutGate = null;
   outbox.clear();
   jest.useRealTimers();
 });
@@ -113,4 +123,48 @@ it('sign-out waits only a few seconds for a refresh that hangs, and its late ans
   expect(tokenStore.get()).toBeNull();
   expect(await secureStorage.get('muhasabah.refreshToken')).toBeNull();
   expect(await tokenStore.load()).toBeNull();
+});
+
+// Third re-review, note 4
+it('keeps keychain writes in the order they were made, so a clear is never undone by an earlier set', async () => {
+  await tokenStore.clear();
+  mockSetDelayMs = 50;
+  const setting = tokenStore.set({ accessToken: 'access-9', refreshToken: 'refresh-9' });
+  await tokenStore.clear();
+  await setting;
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  expect(tokenStore.get()).toBeNull();
+  expect(await secureStorage.get('muhasabah.refreshToken')).toBeNull();
+  expect(await secureStorage.get('muhasabah.accessToken')).toBeNull();
+});
+
+it('a refresh that answers while the server logout is out stores nothing, even with a slow keychain', async () => {
+  jest.useFakeTimers();
+  mockSetDelayMs = 50;
+  let releaseLogout: () => void = () => undefined;
+  logoutGate = new Promise<void>((resolve) => {
+    releaseLogout = resolve;
+  });
+  const refresh = refreshTokens();
+  refresh.catch(() => undefined);
+  await jest.advanceTimersByTimeAsync(0);
+  let signedOut = false;
+  void useAuthStore
+    .getState()
+    .signOut()
+    .then(() => (signedOut = true));
+
+  await jest.advanceTimersByTimeAsync(3_500); // past the wait for the refresh: the logout is out
+  expect(loggedOut).toEqual(['refresh-1']);
+  expect(signedOut).toBe(false);
+
+  releaseRefresh(); // the rotated pair comes back now
+  await jest.advanceTimersByTimeAsync(0);
+  releaseLogout();
+  await jest.advanceTimersByTimeAsync(1_000); // every keychain write has landed
+  expect(signedOut).toBe(true);
+  await expect(refresh).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+  expect(tokenStore.get()).toBeNull();
+  expect(await secureStorage.get('muhasabah.refreshToken')).toBeNull();
+  expect(await secureStorage.get('muhasabah.accessToken')).toBeNull();
 });
