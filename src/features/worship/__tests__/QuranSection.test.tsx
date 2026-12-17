@@ -5,7 +5,8 @@ import { worshipApi, type QuranLog, type Surah } from '@/api/worship';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import { today } from '../dates';
+import { monthName, monthOf, shiftDay, shiftMonth, today } from '../dates';
+import { readAndKeep } from '../deviceCopy';
 import { hijriFor, hijriMonthName } from '@/features/shared/hijri';
 import { emptyQuranDraft, useQuranDraft } from '../quranDraft';
 import { QuranSection } from '../ui/QuranSection';
@@ -59,6 +60,27 @@ it('shows the empty state with one action (QR-Empty)', async () => {
   await renderSection(<QuranSection />);
   expect(await screen.findByText('Your time with the Quran gathers here')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Log reading' })).toBeTruthy();
+});
+
+it('keeps older readings in reach: no empty state for someone who read six weeks ago (review-m3 note 3)', async () => {
+  const old = shiftDay(t, -42);
+  serve([{ id: 'o', surahNumber: 18, surahName: 'Al-Kahf', quranActivityTypeId: 'r', versesCount: 10, juzzNumber: null, date: old }]);
+  await renderSection(<QuranSection />);
+  expect(await screen.findByRole('button', { name: `Show ${monthName(shiftMonth(monthOf(t), -1))}` })).toBeTruthy();
+  expect(screen.queryByText('Your time with the Quran gathers here')).toBeNull();
+});
+
+it('offline on a cold start: says so, and still logs with the surahs and activities kept on the device (review-m3 note 1)', async () => {
+  serve([]);
+  await readAndKeep('surahs', 'everyone', async () => surahs);
+  await readAndKeep('quran-activity-types', 'everyone', async () => activities);
+  markUnreachable();
+  await renderSection(<QuranSection />);
+  expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+  expect(screen.queryByText('Loading')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Log reading' }));
+  expect(screen.getByRole('togglebutton', { name: 'Reading' }).props.accessibilityState).toMatchObject({ checked: true });
+  expect(worshipApi.quranLogs).not.toHaveBeenCalled();
 });
 
 it('shows cumulative figures for the Hijri month and the readings by day (QR-Home)', async () => {

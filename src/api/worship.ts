@@ -196,6 +196,8 @@ export const quranKeys = {
   all: ['quran'] as const,
   /** Logs between two days (a month of history, or a Hijri month for the stats). */
   range: (startDate: string, endDate: string) => ['quran', 'range', startDate, endDate] as const,
+  /** How many readings a range holds (the list's total). */
+  count: (startDate: string, endDate: string) => ['quran', 'count', startDate, endDate] as const,
   surahs: ['reference', 'surahs'] as const,
   activityTypes: ['reference', 'quran-activity-types'] as const,
 };

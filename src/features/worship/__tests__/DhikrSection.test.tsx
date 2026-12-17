@@ -1,11 +1,15 @@
 import 'react-native-gesture-handler/jestSetup';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 import { worshipApi, type DhikrType } from '@/api/worship';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
 import { memoryStorage } from '@/services/kv-storage';
-import { __setDhikrStorageForTests, readUnsavedCount } from '../dhikr';
+import { useAuthStore } from '@/store/auth';
+import type { User } from '@/api/types';
+import { __setDhikrStorageForTests, readUnsavedCount, writeUnsavedCount } from '../dhikr';
+import { readAndKeep } from '../deviceCopy';
 import { DhikrSection } from '../ui/DhikrSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 
@@ -23,6 +27,13 @@ const types: DhikrType[] = [
   { id: 'o', name: 'Old one', isDefault: false, archivedAt: '2026-01-01' },
 ];
 
+/** The counter for a dhikr; with `count`, checks the value a screen reader hears. */
+function counter(name: string, count?: string) {
+  const el = screen.getByRole('button', { name: `Count one more. ${name}` });
+  if (count !== undefined) expect(el.props.accessibilityValue).toEqual({ text: `${count} so far` });
+  return el;
+}
+
 beforeEach(() => {
   __setDhikrStorageForTests(memoryStorage());
   jest.spyOn(worshipApi, 'dhikrTypes').mockResolvedValue(types);
@@ -33,6 +44,7 @@ afterEach(() => {
   outbox.clear();
   markReachable();
   useToastStore.setState({ current: null } as never);
+  useAuthStore.setState({ user: null });
   jest.restoreAllMocks();
 });
 
@@ -44,14 +56,14 @@ it('counts on the circle and saves the count as a log, back to 0, with Undo', as
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 
   await fireEvent.press(screen.getByText('Istighfar'));
-  const circle = screen.getByRole('button', { name: 'Count one more. Istighfar, 0 so far' });
+  const circle = counter('Istighfar', '0');
   for (let i = 0; i < 21; i += 1) await fireEvent.press(circle);
-  expect(screen.getByRole('button', { name: 'Count one more. Istighfar, 21 so far' })).toBeTruthy();
+  expect(counter('Istighfar', '21')).toBeTruthy();
   expect(readUnsavedCount()).toEqual({ typeId: 'i', count: 21 });
 
   await fireEvent.press(screen.getByRole('button', { name: 'Save 21 Istighfar' }));
   expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/dhikr', body: expect.objectContaining({ dhikrTypeId: 'i', count: 21 }) });
-  expect(screen.getByRole('button', { name: 'Count one more. Istighfar, 0 so far' })).toBeTruthy();
+  expect(counter('Istighfar', '0')).toBeTruthy();
   expect(useToastStore.getState().current).toMatchObject({ message: '21 Istighfar logged', action: 'Undo' });
   // The day's list shows it straight away
   expect(await screen.findByText('21')).toBeTruthy();
@@ -63,7 +75,7 @@ it('says rounds in words and starts again without saving', async () => {
   for (let i = 0; i < 34; i += 1) await fireEvent.press(circle);
   expect(screen.getByText('One round of 33', { includeHiddenElements: true })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Start again' }));
-  expect(screen.getByRole('button', { name: 'Count one more. Subhanallah, 0 so far' })).toBeTruthy();
+  expect(counter('Subhanallah', '0')).toBeTruthy();
   expect(outbox.pendingCount).toBe(0);
 });
 
@@ -110,4 +122,49 @@ it('adds a dhikr and chooses it', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Add dhikr' }));
   expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/customization/dhikr-types', body: { name: 'La hawla wa la quwwata illa billah' } });
   expect(await screen.findByRole('button', { name: /Count one more. La hawla/ })).toBeTruthy();
+});
+
+it('hears each round as it completes, and its count as the circle’s value (review-m3 note 11)', async () => {
+  // jest's react-native mock makes this a jest.fn already, whose calls earlier tests left
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
+  announce.mockClear();
+  await renderSection(<DhikrSection />);
+  const circle = await screen.findByRole('button', { name: 'Count one more. Subhanallah' });
+  for (let i = 0; i < 33; i += 1) await fireEvent.press(circle);
+  expect(counter('Subhanallah', '33')).toBeTruthy();
+  expect(announce).toHaveBeenCalledTimes(1);
+  expect(announce).toHaveBeenLastCalledWith('One round of 33');
+});
+
+describe('offline on a cold start (review-m3 note 1)', () => {
+  it('says it couldn’t reach Muhasabah, and still counts and saves with the dhikr kept on the device', async () => {
+    useAuthStore.setState({ user: { id: 'u1' } as User });
+    await readAndKeep('dhikr-types', 'account', async () => types);
+    writeUnsavedCount({ typeId: 'i', count: 5 });
+    markUnreachable();
+    await renderSection(<DhikrSection />);
+    expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+    expect(screen.queryByText('Loading')).toBeNull();
+    const circle = counter('Istighfar', '5');
+    await fireEvent.press(circle);
+    await fireEvent.press(screen.getByRole('button', { name: 'Save 6 Istighfar' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/dhikr', body: expect.objectContaining({ dhikrTypeId: 'i', count: 6 }) });
+    expect(useToastStore.getState().current?.message).toBe('6 Istighfar logged · saved on this device, will sync');
+  });
+
+  it('shows another account’s dhikr list and unsaved count to no one else (review-m3 note 4)', async () => {
+    useAuthStore.setState({ user: { id: 'u1' } as User });
+    await readAndKeep('dhikr-types', 'account', async () => types);
+    writeUnsavedCount({ typeId: 'i', count: 47 });
+    useAuthStore.setState({ user: { id: 'u2' } as User });
+    expect(readUnsavedCount()).toEqual({ typeId: null, count: 0 });
+    markUnreachable();
+    await renderSection(<DhikrSection />);
+    expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+    expect(screen.queryByText('Istighfar')).toBeNull();
+    // Their own dhikr can still be added and counted
+    expect(screen.getByText('Add')).toBeTruthy();
+    await act(async () => markReachable());
+    expect(await screen.findByRole('button', { name: 'Count one more. Subhanallah' })).toBeTruthy();
+  });
 });

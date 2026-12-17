@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { Platform, Pressable, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { AccessibilityInfo, Pressable, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
+import { haptics } from '@/utils/haptics';
 import { BEADS, beadPositions, countText, litBeads, roundsCaption } from '../dhikr';
 
 /** DK-Counter: a 272pt circle, 8pt beads 10pt in from the edge. */
@@ -12,12 +12,21 @@ const BEAD_INSET = 10 + BEAD / 2;
 /** Absolute children sit inside the 1pt line. */
 const BORDER = 1;
 
-/** A light tap each count, a slightly stronger one at every 33 (flows/07). */
+/**
+ * A light tap each count, a slightly stronger one at every 33 (flows/07). A
+ * screen reader also hears each round as it completes ("Two rounds of 33"):
+ * VoiceOver doesn't reliably read a changed value on the focused element.
+ */
 export function countHaptic(next: number): void {
-  if (Platform.OS === 'web') return;
-  const style = next > 0 && next % BEADS === 0 ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light;
-  Haptics.impactAsync(style).catch(() => undefined);
+  const round = next > 0 && next % BEADS === 0;
+  if (round) {
+    haptics.medium();
+    AccessibilityInfo.announceForAccessibility(roundsCaption(next));
+  } else haptics.light();
 }
+
+/** The circle's text is sized for the 272pt circle: large text grows it this far at most (the count is in the button's value). */
+const MAX_TEXT_SCALE = 1.5;
 
 export interface DhikrCounterProps {
   count: number;
@@ -40,7 +49,8 @@ export function DhikrCounter({ count, name, arabicText, onCount }: DhikrCounterP
     <Pressable
       onPress={onCount}
       accessibilityRole="button"
-      accessibilityLabel={`Count one more. ${name}, ${countText(count)} so far`}
+      accessibilityLabel={`Count one more. ${name}`}
+      accessibilityValue={{ text: `${countText(count)} so far` }}
       style={({ pressed }) => [styles.circle, pressed && styles.pressed]}
     >
       {beads.map((b, i) => (
@@ -53,14 +63,14 @@ export function DhikrCounter({ count, name, arabicText, onCount }: DhikrCounterP
       ))}
       <View style={styles.centre} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {arabicText ? (
-          <Text variant="arabicInline" color="inkMuted" align="center">
+          <Text variant="arabicInline" color="inkMuted" align="center" maxFontSizeMultiplier={MAX_TEXT_SCALE}>
             {arabicText}
           </Text>
         ) : null}
-        <Text variant="display" tabular align="center" testID="dhikr-count">
+        <Text variant="display" tabular align="center" testID="dhikr-count" maxFontSizeMultiplier={MAX_TEXT_SCALE}>
           {countText(count)}
         </Text>
-        <Text variant="caption" color="inkMuted" align="center">
+        <Text variant="caption" color="inkMuted" align="center" maxFontSizeMultiplier={MAX_TEXT_SCALE}>
           {roundsCaption(count)}
         </Text>
       </View>

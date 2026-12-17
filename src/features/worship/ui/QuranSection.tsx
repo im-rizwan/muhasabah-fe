@@ -12,15 +12,16 @@ import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { hijriMonthName } from '@/features/shared/hijri';
-import { hijriMonthSoFar, monthName, monthRange, oldestMonth, shiftMonth, shownMonths, today, type Day } from '../dates';
+import { hijriMonthSoFar, monthName, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '../dates';
 import { clearQuran, logQuran, updateQuran, type QuranVars } from '../mutations';
-import { useQuranActivityTypes, useQuranRange, useSurahs } from '../queries';
+import { useQuranActivityTypes, useQuranCount, useQuranRange, useSurahs } from '../queries';
 import { figure, groupByDay, juzFor, orderedActivities, quranRowSubtitle, quranStats, quranToast, suggestedJuz } from '../quran';
 import { emptyQuranDraft, useQuranDraft, type QuranDraft } from '../quranDraft';
 import { showingCaption } from '../acts';
 import { DayPickerSheet } from './DayPickerSheet';
 import { LoadError } from './LoadError';
 import { JuzSheet, QuranLogSheet, VersesSheet } from './QuranSheets';
+import { retryLoad, useSectionLoad } from './sectionLoad';
 import { SectionSkeleton } from './SectionSkeleton';
 import { useDelayed } from './useDelayed';
 import { useSheetFlow } from './useSheetFlow';
@@ -40,6 +41,8 @@ export function QuranSection() {
   const activities = useQuranActivityTypes();
   const hijri = hijriMonthSoFar(today());
   const stats = useQuranRange(hijri.startDate, hijri.endDate);
+  // Readings in the past year: the empty state is only for someone who has none (review-m3 note 3)
+  const pastYear = useQuranCount(oldestLogDay(), today());
 
   const months = shownMonths(monthCount);
   const ranges = useQueries({
@@ -72,9 +75,9 @@ export function QuranSection() {
     }, [surahs.data, surahOf, showSheet])
   );
 
-  const pending = (current?.isPending && !current.data) || (activities.isPending && !activities.data);
-  const showSkeleton = useDelayed(!!pending);
-  const loadError = (current?.isError && !current.data && current.error) || (activities.isError && !activities.data && activities.error);
+  const loads = [current, activities];
+  const { pending, error: loadError } = useSectionLoad(loads);
+  const showSkeleton = useDelayed(pending);
 
   function openNew() {
     const first = ordered[0];
@@ -202,7 +205,7 @@ export function QuranSection() {
   const s = surahOf(draft.surahNumber);
   const figures = quranStats(stats.data ?? []);
   const hijriName = hijriMonthName(hijri.month);
-  const empty = !pending && logs.length === 0 && figures.verses === 0;
+  const empty = !pending && logs.length === 0 && figures.verses === 0 && pastYear.data === 0;
 
   const sheets = (
     <>
@@ -256,15 +259,21 @@ export function QuranSection() {
     </>
   );
 
+  const logButton = (
+    <Button variant="primary" size="lg" icon="plus" block onPress={openNew}>
+      Log reading
+    </Button>
+  );
+
   if (loadError) {
+    // Offline on a cold start (or a failed load): it still logs, with the surahs and
+    // activities kept on the device (flows/00 "Offline: logging still works")
     return (
-      <LoadError
-        error={loadError}
-        onRetry={() => {
-          void current?.refetch();
-          void activities.refetch();
-        }}
-      />
+      <>
+        <LoadError error={loadError} onRetry={() => retryLoad([...loads, surahs, stats, pastYear])} />
+        {logButton}
+        {sheets}
+      </>
     );
   }
   if (pending) return showSkeleton ? <SectionSkeleton stats rows={4} /> : null;
@@ -296,9 +305,7 @@ export function QuranSection() {
         <StatCard value={figure(figures.verses)} label={`Verses this ${hijriName}`} style={styles.flex} />
         <StatCard value={figure(figures.surahs)} label={`Surahs this ${hijriName}`} style={styles.flex} />
       </View>
-      <Button variant="primary" size="lg" icon="plus" block onPress={openNew}>
-        Log reading
-      </Button>
+      {logButton}
       {groups.map((g) => (
         <ListGroup key={g.day} title={g.title}>
           {g.items.map((l) => (

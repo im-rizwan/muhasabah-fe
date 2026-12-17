@@ -10,12 +10,14 @@ import {
   worshipApi,
   type CharityLog,
   type FastingLog,
+  type ListItem,
   type QuranLog,
 } from '@/api/worship';
 import type { Day } from './dates';
+import { deviceCopied } from './deviceCopy';
 
-// Reference data changes only with a release.
-const REFERENCE = { staleTime: Infinity, gcTime: Infinity } as const;
+// Reference data changes only with a release: read once a day, kept for the session and on the device.
+const REFERENCE = { staleTime: 24 * 60 * 60_000, gcTime: Infinity } as const;
 
 // ── Salah ─────────────────────────────────────────────────────────────────────
 
@@ -29,17 +31,24 @@ export function useOtherPrayers(date: Day) {
 }
 
 export function useOtherPrayerTypes() {
-  return useQuery({ queryKey: listKeys.list('other-prayer-types'), queryFn: () => worshipApi.otherPrayerTypes() });
+  return useQuery({
+    queryKey: listKeys.list('other-prayer-types'),
+    ...deviceCopied('other-prayer-types', 'account', () => worshipApi.otherPrayerTypes()),
+  });
 }
 
 // ── Quran ─────────────────────────────────────────────────────────────────────
 
 export function useSurahs() {
-  return useQuery({ queryKey: quranKeys.surahs, queryFn: worshipApi.surahs, ...REFERENCE });
+  return useQuery({ queryKey: quranKeys.surahs, ...deviceCopied('surahs', 'everyone', worshipApi.surahs), ...REFERENCE });
 }
 
 export function useQuranActivityTypes() {
-  return useQuery({ queryKey: quranKeys.activityTypes, queryFn: worshipApi.quranActivityTypes, ...REFERENCE });
+  return useQuery({
+    queryKey: quranKeys.activityTypes,
+    ...deviceCopied('quran-activity-types', 'everyone', worshipApi.quranActivityTypes),
+    ...REFERENCE,
+  });
 }
 
 export function useQuranRange(startDate: Day, endDate: Day, enabled = true) {
@@ -50,10 +59,18 @@ export function useQuranRange(startDate: Day, endDate: Day, enabled = true) {
   });
 }
 
+/** How many readings a range holds: the empty state looks back a whole year, not only this month. */
+export function useQuranCount(startDate: Day, endDate: Day) {
+  return useQuery({
+    queryKey: quranKeys.count(startDate, endDate),
+    queryFn: async () => (await worshipApi.quranLogs({ startDate, endDate, page: 1, limit: 1 })).total,
+  });
+}
+
 // ── Dhikr ─────────────────────────────────────────────────────────────────────
 
 export function useDhikrTypes() {
-  return useQuery({ queryKey: listKeys.list('dhikr-types'), queryFn: () => worshipApi.dhikrTypes() });
+  return useQuery({ queryKey: listKeys.list('dhikr-types'), ...deviceCopied('dhikr-types', 'account', () => worshipApi.dhikrTypes()) });
 }
 
 export function useDhikrDay(date: Day) {
@@ -66,11 +83,11 @@ export function useDhikrDay(date: Day) {
 // ── Fasts and giving ─────────────────────────────────────────────────────────
 
 export function useFastingTypes() {
-  return useQuery({ queryKey: listKeys.list('fasting-types'), queryFn: () => worshipApi.fastingTypes() });
+  return useQuery({ queryKey: listKeys.list('fasting-types'), ...deviceCopied('fasting-types', 'account', () => worshipApi.fastingTypes()) });
 }
 
 export function useCharityTypes() {
-  return useQuery({ queryKey: listKeys.list('charity-types'), queryFn: () => worshipApi.charityTypes() });
+  return useQuery({ queryKey: listKeys.list('charity-types'), ...deviceCopied('charity-types', 'account', () => worshipApi.charityTypes()) });
 }
 
 export function useFastingRange(startDate: Day, endDate: Day, enabled = true) {
@@ -100,9 +117,10 @@ export function useFastingDay(date: Day, enabled: boolean) {
 
 /** The person's fasting or charity types, for the section that shows that kind. */
 export function useActTypes(kind: 'fasting' | 'charity') {
+  const list = kind === 'fasting' ? 'fasting-types' : 'charity-types';
   return useQuery({
-    queryKey: listKeys.list(kind === 'fasting' ? 'fasting-types' : 'charity-types'),
-    queryFn: () => (kind === 'fasting' ? worshipApi.fastingTypes() : worshipApi.charityTypes()),
+    queryKey: listKeys.list(list),
+    ...deviceCopied<ListItem[]>(list, 'account', () => (kind === 'fasting' ? worshipApi.fastingTypes() : worshipApi.charityTypes())),
   });
 }
 

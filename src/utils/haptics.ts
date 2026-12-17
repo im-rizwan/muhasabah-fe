@@ -10,6 +10,11 @@ export const haptics = {
     if (Platform.OS === 'web') return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
   },
+  /** A slightly stronger impact: the dhikr counter at every 33 (flows/07). */
+  medium(): void {
+    if (Platform.OS === 'web') return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+  },
   selection(): void {
     if (Platform.OS === 'web') return;
     Haptics.selectionAsync().catch(() => undefined);

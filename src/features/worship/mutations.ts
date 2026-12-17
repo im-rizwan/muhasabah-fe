@@ -146,11 +146,14 @@ export const addListItem = defineOfflineMutation<AddListItemVars, ListItem>({
   ],
   invalidate: (v) => [listKeys.list(v.list)],
   // 409: the name is taken. If it's one of theirs that they archived, bring it back;
-  // if it's already in the list (added on another device), use that one.
-  onConflict: async (error, { vars }) => {
+  // if it's already in the list (added on another device), use that one. Gone again
+  // since the 409 (deleted on another device): send the create once more (a second
+  // refusal drops it), so the logs queued with this item's local id aren't dropped
+  // with it. A failed lookup throws, and the outbox keeps the write.
+  onConflict: async (error, { vars, request }) => {
     if (error.status !== 409) return null;
     const found = (await readList(vars.list, true)).find((t) => sameName(t.name, vars.name));
-    if (!found) return null;
+    if (!found) return { method: 'POST', path: request.path, body: request.body };
     if (found.archivedAt) return { method: 'POST', path: `${customizationPath(vars.list, found.id)}/unarchive` };
     return { resolved: true, data: found };
   },

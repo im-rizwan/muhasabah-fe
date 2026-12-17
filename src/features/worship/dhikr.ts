@@ -1,4 +1,5 @@
 import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
+import { useAuthStore } from '@/store/auth';
 import type { DhikrType } from '@/api/worship';
 
 /** 33 beads fill around the edge, then start again (flows/07). */
@@ -82,11 +83,20 @@ function store(): KeyValueStorage {
   return storage;
 }
 
+/**
+ * The count is kept with the account it was made under, and read back only for
+ * that account: on a shared phone the next person to sign in never sees (or
+ * saves) the last one's count (review-m3 note 4). Built-in dhikr ids are the
+ * same for everyone, so the id alone wouldn't tell.
+ */
+const ownerNow = () => useAuthStore.getState().user?.id ?? null;
+
 export function readUnsavedCount(): UnsavedCount {
   try {
     const raw = store().getString(KEY);
     if (!raw) return { typeId: null, count: 0 };
-    const v = JSON.parse(raw) as Partial<UnsavedCount>;
+    const v = JSON.parse(raw) as Partial<UnsavedCount> & { owner?: string | null };
+    if ((v.owner ?? null) !== ownerNow()) return { typeId: null, count: 0 };
     const count = typeof v.count === 'number' && v.count >= 0 ? Math.min(v.count, MAX_DHIKR_COUNT) : 0;
     return { typeId: typeof v.typeId === 'string' ? v.typeId : null, count };
   } catch {
@@ -96,7 +106,7 @@ export function readUnsavedCount(): UnsavedCount {
 
 export function writeUnsavedCount(value: UnsavedCount): void {
   if (value.count <= 0 && !value.typeId) store().remove(KEY);
-  else store().set(KEY, JSON.stringify(value));
+  else store().set(KEY, JSON.stringify({ ...value, owner: ownerNow() }));
 }
 
 /** Tests only. */

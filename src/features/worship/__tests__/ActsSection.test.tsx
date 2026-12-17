@@ -3,7 +3,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { worshipApi, type FastingLog, type ListParams } from '@/api/worship';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
-import { markReachable } from '@/sync/connection';
+import { markReachable, markUnreachable } from '@/sync/connection';
+import { readAndKeep } from '../deviceCopy';
 import { today } from '../dates';
 import { ActsSection } from '../ui/ActsSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
@@ -122,4 +123,18 @@ it('opens the log sheet straight away when asked (Today’s Fast tile)', async (
   await renderSection(<ActsSection kind="fasting" startLogging onStarted={onStarted} />);
   expect(await screen.findByRole('button', { name: 'Save fast' })).toBeTruthy();
   await waitFor(() => expect(onStarted).toHaveBeenCalled());
+});
+
+it('offline on a cold start: says so, and still logs with the types kept on the device (review-m3 note 1)', async () => {
+  jest.spyOn(worshipApi, 'fastingLogs').mockImplementation(serve([]));
+  await readAndKeep('fasting-types', 'account', async () => fastTypes);
+  markUnreachable();
+  await renderSection(<ActsSection kind="fasting" />);
+  expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+  expect(screen.queryByText('Loading')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Log a fast' }));
+  expect(screen.getByRole('togglebutton', { name: 'Monday or Thursday' }).props.accessibilityState).toMatchObject({ checked: true });
+  await fireEvent.press(screen.getByRole('button', { name: 'Save fast' }));
+  expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/fasting', body: { fastingTypeId: 'mt', date: t } });
+  expect(worshipApi.fastingLogs).not.toHaveBeenCalled();
 });

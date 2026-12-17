@@ -20,6 +20,7 @@ import { AddTypeSheet } from './AddTypeSheet';
 import { DayPickerSheet } from './DayPickerSheet';
 import { PrivateLine } from './FormParts';
 import { LoadError } from './LoadError';
+import { retryLoad, useSectionLoad } from './sectionLoad';
 import { SectionSkeleton } from './SectionSkeleton';
 import { useDelayed } from './useDelayed';
 import { useSheetFlow } from './useSheetFlow';
@@ -79,9 +80,9 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
   const update = useOfflineMutation(mutations.update);
   const clear = useOfflineMutation(mutations.clear);
 
-  const pending = (current?.isPending && !current.data) || (types.isPending && !types.data);
-  const showSkeleton = useDelayed(!!pending);
-  const loadError = (current?.isError && !current.data && current.error) || (types.isError && !types.data && types.error);
+  const loads = [current, types];
+  const { pending, error: loadError } = useSectionLoad(loads);
+  const showSkeleton = useDelayed(pending);
 
   function openNew() {
     const first = pickerTypes(types.data)[0];
@@ -89,14 +90,15 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
     flow.show('log');
   }
 
-  // Opened from elsewhere (Today's Fast tile): once the types are in
+  // Opened from elsewhere (Today's Fast tile): once the types are in, or known not to come (offline)
+  const typesSettled = !!types.data || types.isError || types.fetchStatus === 'paused';
   useEffect(() => {
-    if (startLogging && types.data) {
+    if (startLogging && typesSettled) {
       openNew();
       onStarted?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startLogging, types.data]);
+  }, [startLogging, typesSettled]);
 
   function openEdit(l: ActLog) {
     setDraft({ id: l.id, prevDate: l.date, typeId: l.typeId, typeName: l.typeName, date: l.date, notes: l.notes ?? '', anotherOnSameDay: false });
@@ -211,14 +213,14 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
   );
 
   if (loadError) {
+    // Offline on a cold start (or a failed load): it still logs, with the types kept on
+    // the device or one added here (flows/00 "Offline: logging still works")
     return (
-      <LoadError
-        error={loadError}
-        onRetry={() => {
-          void current?.refetch();
-          void types.refetch();
-        }}
-      />
+      <>
+        <LoadError error={loadError} onRetry={() => retryLoad([...loads, yearCount, pastYear])} />
+        {logButton}
+        {sheets}
+      </>
     );
   }
   if (pending) return showSkeleton ? <SectionSkeleton stats rows={4} /> : null;

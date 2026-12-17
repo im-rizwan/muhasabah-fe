@@ -1,3 +1,4 @@
+import { act, renderHook } from '@testing-library/react-native';
 import type { QuranLog, ReferenceRow, Surah } from '@/api/worship';
 import { memoryStorage } from '@/services/kv-storage';
 import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, showingCaption } from '../acts';
@@ -54,6 +55,7 @@ import { dayWord, typedSaveLabel } from '../ui/DhikrCountSheet';
 import { sameDayText } from '../ui/ActSheet';
 import { chooseType, EMPTY_OTHER_PRAYER } from '../ui/OtherPrayerSheet';
 import { editTitle } from '../ui/QuranSheets';
+import { useToday } from '../ui/useToday';
 
 // expo-font reaches for expo-asset, which jest can't resolve here; fonts don't matter to these tests.
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
@@ -302,5 +304,18 @@ describe('fasts and giving', () => {
     expect(sameDayText(act('a', '2026-12-14'), NOW)).toBe(
       'You logged Monday or Thursday for today. Open it to change it, or log a second fast if you meant to.'
     );
+  });
+});
+
+describe('useToday (review-m3 note 13)', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('moves on to the new day just after midnight', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 14, 23, 59, 50) });
+    const { result, unmount } = await renderHook(() => useToday());
+    expect(result.current).toBe('2026-12-14');
+    await act(async () => jest.advanceTimersByTime(15_000));
+    expect(result.current).toBe('2026-12-15');
+    await unmount();
   });
 });

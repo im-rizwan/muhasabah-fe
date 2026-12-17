@@ -17,6 +17,7 @@ import { DhikrCountSheet, type DhikrCountDraft } from './DhikrCountSheet';
 import { countHaptic, DhikrCounter } from './DhikrCounter';
 import { TypeChips } from './FormParts';
 import { LoadError } from './LoadError';
+import { retryLoad, useSectionLoad } from './sectionLoad';
 import { SectionSkeleton } from './SectionSkeleton';
 import { useDelayed } from './useDelayed';
 import { useSheetFlow } from './useSheetFlow';
@@ -64,9 +65,11 @@ export function DhikrSection() {
     writeUnsavedCount({ typeId: chosen?.id ?? typeId, count });
   }, [chosen?.id, typeId, count]);
 
-  const pending = types.isPending && !types.data;
-  const showSkeleton = useDelayed(pending || (logs.isPending && !logs.data));
-  const loadError = types.isError && !types.data ? types.error : null;
+  const loads = [types, logs];
+  const { error: loadError } = useSectionLoad(loads);
+  // Only the chips wait: today's counts fill in below the counter when they come
+  const pending = types.data === undefined && types.isPending && !loadError;
+  const showSkeleton = useDelayed(pending);
 
   function onCount() {
     const next = Math.min(count + 1, MAX_DHIKR_COUNT);
@@ -154,13 +157,15 @@ export function DhikrSection() {
     );
   }
 
-  if (loadError) return <LoadError error={loadError} onRetry={() => void types.refetch()} />;
+  // Offline on a cold start (or a failed load) the counter still counts and saves, with the
+  // dhikr kept on the device (flows/00 "Offline: logging still works"): the Notice goes above it
   if (pending) return showSkeleton ? <SectionSkeleton rows={3} /> : null;
 
   const today_ = inSavedOrder(logs.data ?? []);
 
   return (
     <>
+      {loadError ? <LoadError error={loadError} onRetry={() => retryLoad(loads)} /> : null}
       <TypeChips
         heading="Which dhikr"
         hideHeading
@@ -198,8 +203,6 @@ export function DhikrSection() {
             />
           ))}
         </ListGroup>
-      ) : logs.isError && !logs.data ? (
-        <LoadError error={logs.error} onRetry={() => void logs.refetch()} />
       ) : (
         <Text variant="caption" color="inkMuted" align="center">
           Counting by hand or on a tasbih? Choose “Type a number”.

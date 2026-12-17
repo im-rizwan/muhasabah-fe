@@ -47,7 +47,8 @@ export function QuranLogSheet(props: QuranLogSheetProps) {
   const styles = useStyles();
   const editing = !!draft.id;
   const error = versesError(draft.verses, surah);
-  const canSave = !!draft.activityId && !!draft.surahNumber && draft.verses >= 1 && !error;
+  // The surah and activity must be known here too (the surahs may not have loaded): Save never does nothing
+  const canSave = !!surah && activities.some((a) => a.id === draft.activityId) && draft.verses >= 1 && !error;
 
   return (
     <Sheet
