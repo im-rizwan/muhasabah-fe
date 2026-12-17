@@ -15,7 +15,6 @@ const ctx = { clientId: 'local-1' };
 const k = (key: readonly unknown[]) => JSON.stringify(key);
 
 /** Runs every optimistic update of a definition against a cache keyed by JSON of the query key. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function applyAll<V>(def: OfflineMutationDefinition<V, any>, vars: V, cache: Record<string, unknown>): Record<string, unknown> {
   const next = { ...cache };
   for (const u of (def.optimistic ?? []) as OptimisticUpdate<V>[]) {
