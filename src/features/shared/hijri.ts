@@ -1,10 +1,15 @@
-import { parseDay } from './date';
-
 /**
- * The Hijri date for the overline, worked out on the device (flows/04: no API
- * for it). Uses the platform's Umm al-Qura calendar where Intl has it, and the
- * tabular (arithmetic) calendar otherwise; local moon sighting may differ by a
- * day either way.
+ * Hijri dates, worked out on the device (flows/04: there is no API for them),
+ * shared by Today's overline and Worship's month labels, so the two never
+ * spell a month differently. Uses the platform's Umm al-Qura calendar where
+ * Intl has it, and the tabular (arithmetic, civil epoch) calendar otherwise,
+ * which can differ from it by a day at a month's end; local moon sighting may
+ * differ by a day either way.
+ *
+ * Month spellings: the common English transliteration (as Wikipedia's Islamic
+ * calendar lists them, without diacritics, ’ for the ayn), with "Dhul" for
+ * Dhu al- because the design writes "Dhul Hijjah" (design-system/guide/
+ * 2-patterns.md) and "Jumada al-Akhirah" (RH-Day, XX-Day-picker).
  */
 export const HIJRI_MONTHS = [
   'Muharram',
@@ -17,9 +22,14 @@ export const HIJRI_MONTHS = [
   'Sha’ban',
   'Ramadan',
   'Shawwal',
-  'Dhu al-Qi’dah',
-  'Dhu al-Hijjah',
-];
+  'Dhul Qa’dah',
+  'Dhul Hijjah',
+] as const;
+
+/** 1 = Muharram … 12 = Dhul Hijjah (wraps, so 0 is Dhul Hijjah and 13 Muharram). */
+export function hijriMonthName(month: number): string {
+  return HIJRI_MONTHS[(((month - 1) % 12) + 12) % 12]!;
+}
 
 export interface HijriDate {
   day: number;
@@ -41,7 +51,7 @@ function fromIntl(date: Date): HijriDate | null {
   }
 }
 
-/** The tabular Islamic calendar (civil epoch, 16 July 622 Julian). */
+/** The tabular Islamic calendar (civil epoch, 16 July 622 Julian), for the UTC calendar day of `date`. */
 export function tabularHijri(date: Date): HijriDate {
   const jd = Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86_400_000) + 2440588;
   const days = jd - 1948440 + 10632;
@@ -56,15 +66,16 @@ export function tabularHijri(date: Date): HijriDate {
   return { day, month, year };
 }
 
+/** The Hijri date of a calendar day ("YYYY-MM-DD", the person's own day). */
 export function hijriFor(day: string): HijriDate {
-  // Noon UTC of the local calendar day, so the conversion never slips a day
-  const d = parseDay(day);
-  const utc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12));
+  // Noon UTC of that calendar day, so the conversion never slips a day
+  const [y, m, d] = day.slice(0, 10).split('-').map(Number);
+  const utc = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1, 12));
   return fromIntl(utc) ?? tabularHijri(utc);
 }
 
 /** "4 Rajab" */
 export function hijriLabel(day: string): string {
   const h = hijriFor(day);
-  return `${h.day} ${HIJRI_MONTHS[h.month - 1]}`;
+  return `${h.day} ${hijriMonthName(h.month)}`;
 }

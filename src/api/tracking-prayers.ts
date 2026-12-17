@@ -70,9 +70,14 @@ export const trackingPrayersApi = {
     api.get<PrayerLocation[]>('/customization/prayer-locations', { params: includeArchived ? { includeArchived: true } : undefined }),
 };
 
+/**
+ * The day's list uses ARCHITECTURE.md's prayer key, shared with Worship ›
+ * Salah (`prayerKeys.daily` there): one cache for one day's logs, whichever
+ * screen loaded it. Its data is the page GET /tracking/prayers/daily returns.
+ */
 export const trackingPrayerKeys = {
-  all: ['tracking', 'prayers', 'daily'] as const,
-  daily: (date: string) => ['tracking', 'prayers', 'daily', date] as const,
+  all: ['prayers'] as const,
+  daily: (date: string) => ['prayers', 'daily', date] as const,
   statuses: ['reference', 'prayer-statuses'] as const,
   locations: ['customization', 'prayer-locations'] as const,
 };

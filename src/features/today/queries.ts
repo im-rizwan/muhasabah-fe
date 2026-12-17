@@ -1,69 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
-import {
-  trackingPrayerKeys,
-  trackingPrayersApi,
-  type DailyPrayerLog,
-  type PrayerStatusName,
-  type PrayerStatusRef,
-} from '@/api/tracking-prayers';
+import { trackingPrayerKeys, trackingPrayersApi, type DailyPrayerLog } from '@/api/tracking-prayers';
 import { trackingSummaryApi, trackingSummaryKeys } from '@/api/tracking-summary';
-import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
 import { addDays } from './date';
-
-// ── Prayer statuses ─────────────────────────────────────────────────────────
-// A tap logs with a status id, so the four ids are kept on the device: a
-// prayer can be logged offline, even on a cold start.
-
-let storage: KeyValueStorage | null = null;
-const STATUSES_KEY = 'prayer-statuses';
-function store(): KeyValueStorage {
-  storage ??= createKeyValueStorage('today');
-  return storage;
-}
-
-export function savedStatuses(): PrayerStatusRef[] | undefined {
-  try {
-    const raw = store().getString(STATUSES_KEY);
-    return raw ? (JSON.parse(raw) as PrayerStatusRef[]) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-async function fetchStatuses(): Promise<PrayerStatusRef[]> {
-  const list = await trackingPrayersApi.statuses();
-  try {
-    store().set(STATUSES_KEY, JSON.stringify(list.map(({ id, name }) => ({ id, name }))));
-  } catch {
-    // Only a fallback
-  }
-  return list;
-}
-
-export interface StatusIds {
-  idOf: Partial<Record<PrayerStatusName, string>>;
-  nameOf: Record<string, PrayerStatusName>;
-}
-
-export function usePrayerStatuses(): StatusIds & { ready: boolean } {
-  const { data } = useQuery({
-    queryKey: trackingPrayerKeys.statuses,
-    queryFn: fetchStatuses,
-    initialData: savedStatuses,
-    initialDataUpdatedAt: 0,
-    staleTime: 24 * 60 * 60_000,
-  });
-  return useMemo(() => {
-    const idOf: StatusIds['idOf'] = {};
-    const nameOf: StatusIds['nameOf'] = {};
-    for (const s of data ?? []) {
-      idOf[s.name] = s.id;
-      nameOf[s.id] = s.name;
-    }
-    return { idOf, nameOf, ready: !!data?.length };
-  }, [data]);
-}
 
 // ── Days ────────────────────────────────────────────────────────────────────
 

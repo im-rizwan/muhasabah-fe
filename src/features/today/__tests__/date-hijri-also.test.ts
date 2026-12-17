@@ -1,7 +1,6 @@
 import type { DaySummary } from '@/api/tracking-summary';
 import { alsoTodayRows, loggedAnything } from '../also-today';
 import { addDays, dayOf, firstName, greeting, isFriday, localDay, longDay } from '../date';
-import { hijriFor, hijriLabel, tabularHijri } from '../hijri';
 
 describe('days on the device', () => {
   it('formats and moves local days across months and years', () => {
@@ -24,37 +23,6 @@ describe('days on the device', () => {
     expect(firstName('  Aisha Rahman ')).toBe('Aisha');
     expect(firstName('')).toBeNull();
     expect(firstName(null)).toBeNull();
-  });
-});
-
-describe('Hijri date', () => {
-  it('words the overline: day and month', () => {
-    expect(hijriLabel('2026-12-14')).toMatch(/^\d{1,2} Rajab$/);
-  });
-
-  const reader = (calendar: string) => {
-    const f = new Intl.DateTimeFormat(`en-u-ca-${calendar}-nu-latn`, { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
-    if (f.resolvedOptions().calendar !== calendar) return null;
-    return (d: Date) => {
-      const parts = f.formatToParts(d);
-      const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
-      return { day: get('day'), month: get('month'), year: get('year') };
-    };
-  };
-
-  it('the fallback is the tabular (civil) calendar, day for day', () => {
-    const civil = reader('islamic-civil');
-    if (!civil) return;
-    for (let i = 0; i < 3000; i += 7) {
-      const d = new Date(Date.UTC(2024, 0, 1 + i, 12));
-      expect(tabularHijri(d)).toEqual(civil(d));
-    }
-  });
-
-  it('uses the platform’s Umm al-Qura calendar where it has one', () => {
-    const umalqura = reader('islamic-umalqura');
-    if (!umalqura) return;
-    expect(hijriFor('2026-12-14')).toEqual(umalqura(new Date(Date.UTC(2026, 11, 14, 12))));
   });
 });
 

@@ -26,11 +26,12 @@ import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { alsoTodayRows, loggedAnything } from './also-today';
 import { firstName, greeting, isFriday, localDay, longDay } from './date';
-import { hijriLabel } from './hijri';
+import { hijriLabel } from '@/features/shared/hijri';
 import { MoreSheet } from './MoreSheet';
 import { usePrayerLogging } from './PrayerSheets';
 import { buildArc, buildDay, nextOpen, type DayPrayer } from './prayers';
-import { useDaySummary, usePrayerStatuses, useQuietDays } from './queries';
+import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
+import { useDaySummary, useQuietDays } from './queries';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, QUICK_TILES, type LogTarget } from './routes';
 import { useAfterDelay } from './useAfterDelay';
 

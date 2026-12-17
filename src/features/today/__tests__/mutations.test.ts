@@ -129,7 +129,7 @@ describe('updateDailyPrayer and clearDailyPrayer', () => {
   it('every write refreshes the day summaries and that day’s list', () => {
     expect(logDailyPrayer.invalidate!(vars)).toEqual([
       ['tracking', 'summary'],
-      ['tracking', 'prayers', 'daily', '2026-12-14'],
+      ['prayers', 'daily', '2026-12-14'],
     ]);
   });
 });

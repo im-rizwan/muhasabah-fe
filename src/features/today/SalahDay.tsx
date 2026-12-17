@@ -13,7 +13,8 @@ import { makeStyles } from '@/theme';
 import { isFriday, localDay, longDay, parseDay } from './date';
 import { usePrayerLogging } from './PrayerSheets';
 import { buildDay } from './prayers';
-import { useDailyPrayers, usePrayerStatuses } from './queries';
+import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
+import { useDailyPrayers } from './queries';
 
 type Times = Record<PrayerName, string>;
 

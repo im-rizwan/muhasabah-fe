@@ -16,7 +16,8 @@ import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { addPrayerLocation, clearDailyPrayer, logDailyPrayer, updateDailyPrayer, type LogPrayerVars, type UpdatePrayerVars } from './mutations';
 import { isLogged, STATUS_TO_API, type DayPrayer, type LoggedStatus } from './prayers';
-import { usePrayerLocations, usePrayerStatuses } from './queries';
+import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
+import { usePrayerLocations } from './queries';
 
 /** TD-Prayer-detail: the four statuses, worded as the design has them. */
 const STATUS_OPTIONS: RadioOption<LoggedStatus>[] = [
