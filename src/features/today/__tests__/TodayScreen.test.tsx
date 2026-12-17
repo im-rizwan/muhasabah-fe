@@ -1,14 +1,17 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { http } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { prayerTimesApi } from '@/api/prayer-times';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
-import { trackingSummaryApi } from '@/api/tracking-summary';
+import { trackingSummaryApi, trackingSummaryKeys } from '@/api/tracking-summary';
+import { queryClient } from '@/api/query-client';
 import { timesCache } from '@/features/prayer-times/device-cache';
 import { fetchPrayerStatuses } from '@/features/shared/prayer-statuses';
+import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import { LOGS_WAIT_MS } from '../DayPrayers';
+import { LOGS_WAIT_MS, logsState } from '../DayPrayers';
 import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
 import { currentToast, dayLog, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
@@ -55,17 +58,61 @@ function mockApi({ summary = summaryOf('2026-12-14'), times = TIMES as unknown }
   else today.mockResolvedValue(times as typeof TIMES);
 }
 
+/**
+ * Sends the queue to a fake server, as the app does once signed in: `answer`
+ * gets each write and returns the server's `data`, or throws an ApiError.
+ * Returns the writes sent, as "METHOD path".
+ */
+function serve(answer: (method: string, path: string, body: unknown) => unknown) {
+  const sent: string[] = [];
+  jest.spyOn(http, 'request').mockImplementation(async (config) => {
+    sent.push(`${String(config.method).toUpperCase()} ${config.url}`);
+    return { data: { success: true, data: answer(String(config.method).toUpperCase(), String(config.url), config.data) } } as never;
+  });
+  // Writes are stamped with, and sent for, the account signed in
+  const status = useAuthStore.getState().status;
+  useAuthStore.setState({ status: 'signedIn' } as never);
+  cleanups.push(() => useAuthStore.setState({ status } as never));
+  outbox.attach('u1');
+  return sent;
+}
+
+const cleanups: (() => void)[] = [];
+
+const fail500 = () => Promise.reject(new ApiError(500, 'INTERNAL_ERROR', 'x'));
+
+/** The variables of the last write made (sent at once while online). */
+const lastWrite = (spy: jest.SpyInstance) => spy.mock.calls.at(-1)?.[1] as Record<string, unknown>;
+
+/** A load that stays under way until `end()` (then fails as a 5xx). */
+function hanging() {
+  let end = () => undefined as void;
+  const promise = new Promise<never>((_, reject) => (end = () => reject(new ApiError(500, 'INTERNAL_ERROR', 'x'))));
+  return { load: () => promise, end: () => end() };
+}
+
 beforeEach(() => {
   at(new Date(2026, 11, 14, 14, 0));
   signIn();
   markReachable();
 });
 afterEach(() => {
+  for (const cleanup of cleanups.splice(0)) cleanup();
   resetScreenState();
   timesCache.clear();
   jest.restoreAllMocks();
   jest.useRealTimers();
   mockPush.mockReset();
+});
+
+describe('logsState', () => {
+  it('a first load is loading; a load again after a failure, with nothing to show, is unknown (the circles stay)', () => {
+    expect(logsState({ data: undefined, fetchStatus: 'fetching', errorUpdateCount: 0 })).toBe('loading');
+    expect(logsState({ data: undefined, fetchStatus: 'fetching', errorUpdateCount: 1 })).toBe('unknown');
+    expect(logsState({ data: undefined, fetchStatus: 'idle', errorUpdateCount: 1 })).toBe('unknown');
+    expect(logsState({ data: undefined, fetchStatus: 'paused', errorUpdateCount: 0 })).toBe('unknown');
+    expect(logsState({ data: { items: [] }, fetchStatus: 'fetching', errorUpdateCount: 1 })).toBe('known');
+  });
 });
 
 describe('TD-Today', () => {
@@ -216,17 +263,88 @@ describe('TD-Today', () => {
 
   it('a day that can’t load (5xx) keeps a calm Notice with Try again, and the prayers still log', async () => {
     mockApi();
-    jest.spyOn(trackingSummaryApi, 'day').mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'x'));
+    const day = jest.spyOn(trackingSummaryApi, 'day').mockImplementation(fail500);
+    const sent = serve((method, path) =>
+      method === 'POST' ? { id: 'srv-z', prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14T00:00:00.000Z' } : { id: path.split('/').pop(), prayerName: 'ZUHR', prayerStatusId: 's-late', date: '2026-12-14T00:00:00.000Z' }
+    );
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Couldn’t load today', {}, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByText('Your entries are safe. This is only about showing them here.')).toBeTruthy();
     // B2: logging never waits for the day's logs; the tap is blind (it never overwrites a log already there)
     expect(screen.getByText('Tap a circle to log')).toBeTruthy();
+    // The day's refresh once the tap is sent stays under way, to look at the screen meanwhile
+    const refetch = hanging();
+    day.mockImplementation(refetch.load);
+    const calls = day.mock.calls.length;
+    const enqueue = jest.spyOn(outbox, 'enqueue');
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr: / })));
-    expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', body: { prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14' } });
-    expect(outbox.entries.at(-1)!.vars).toMatchObject({ blind: true });
+    expect(lastWrite(enqueue)).toMatchObject({ prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14', blind: true });
     expect(await screen.findByRole('button', { name: /^Dhuhr: Prayed/ })).toBeTruthy();
-  });
+
+    // B3 (rereview2-m12): sent, it still shows, and the day's refresh keeps the circles (no Skeletons)
+    await waitFor(() => expect(outbox.pendingCount).toBe(0));
+    expect(sent).toEqual(['POST /tracking/prayers/daily']);
+    await waitFor(() => expect(day.mock.calls.length).toBeGreaterThan(calls));
+    expect(screen.queryByTestId('day-prayers-loading')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Dhuhr: Prayed/ })).toBeTruthy();
+    expect(screen.getByText('Couldn’t load today')).toBeTruthy();
+    day.mockImplementation(fail500);
+    await act(async () => refetch.end());
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 1_500)); // the query's one quiet retry
+    });
+    expect(screen.getByRole('button', { name: /^Dhuhr: Prayed/ })).toBeTruthy();
+    expect(screen.getByText('Couldn’t load today')).toBeTruthy();
+
+    // A correction goes to the log the tap made, by its server id: never a second blind create
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr: / })));
+    expect(lastWrite(enqueue)).toMatchObject({ id: 'srv-z', body: { prayerStatusId: 's-late' } });
+    await waitFor(() => expect(outbox.pendingCount).toBe(0));
+    expect(sent).toEqual(['POST /tracking/prayers/daily', 'PUT /tracking/prayers/daily/srv-z']);
+    expect(await screen.findByRole('button', { name: /^Dhuhr: Prayed later/ })).toBeTruthy();
+  }, 20_000);
+
+  it('a day that can’t load: a blind tap on a prayer logged elsewhere shows the log already there once sent', async () => {
+    timesCache.set(TIMES);
+    mockApi();
+    jest.spyOn(trackingSummaryApi, 'day').mockImplementation(fail500);
+    // Logged on another device as Made up
+    jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue({ items: [dayLog('ZUHR', 's-qada', { id: 'srv-there' })], total: 1, page: 1, totalPages: 1, limit: 100 });
+    const sent = serve((method) => {
+      if (method === 'POST') throw new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'Already logged');
+      throw new Error('unexpected');
+    });
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Couldn’t load today', {}, { timeout: 4000 })).toBeTruthy();
+    await waitFor(() => expect(trackingPrayersApi.statuses).toHaveBeenCalled());
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr: / })));
+    await waitFor(() => expect(outbox.pendingCount).toBe(0));
+    expect(sent).toEqual(['POST /tracking/prayers/daily']);
+    expect(await screen.findByRole('button', { name: /^Dhuhr: Made up/ })).toBeTruthy();
+    // A change now goes to that log, as seen
+    const enqueue = jest.spyOn(outbox, 'enqueue');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr: / })));
+    expect(lastWrite(enqueue)).toMatchObject({ id: 'srv-there' });
+  }, 20_000);
+
+  it('a day that can’t load, with no times: trying again never swaps the screen for Preparing today, and an open sheet stays', async () => {
+    mockApi({ times: new ApiError(404, 'NOT_FOUND', 'Not configured') });
+    const day = jest.spyOn(trackingSummaryApi, 'day').mockImplementation(fail500);
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Couldn’t load today', {}, { timeout: 4000 })).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr, / })));
+    expect(await screen.findByText('Done')).toBeTruthy();
+    const refetch = hanging();
+    day.mockImplementation(refetch.load);
+    await act(async () => {
+      void queryClient.refetchQueries({ queryKey: trackingSummaryKeys.all });
+      await new Promise((r) => setTimeout(r, 600));
+    });
+    expect(screen.queryByText('Preparing today')).toBeNull();
+    expect(screen.getByText('Salah today')).toBeTruthy();
+    expect(screen.getByText('Done')).toBeTruthy();
+    await act(async () => refetch.end());
+  }, 20_000);
 
   it('TD-Loading: Preparing today, only after 400 ms; then the day enters', async () => {
     mockApi();
@@ -356,6 +474,23 @@ describe('TD-Today', () => {
 
 describe('SalahDay (Worship › Salah, any day)', () => {
   const page = (items: ReturnType<typeof dayLog>[]) => ({ items, total: items.length, page: 1, totalPages: 1, limit: 100 });
+
+  it('a day whose logs can’t load (5xx): a tap stays shown once sent', async () => {
+    mockApi();
+    jest.spyOn(trackingPrayersApi, 'daily').mockImplementation(fail500);
+    const sent = serve(() => ({ id: 'srv-i', prayerName: 'ISHA', prayerStatusId: 's-on', date: '2026-12-12T00:00:00.000Z' }));
+    await fetchPrayerStatuses();
+    await renderScreen(<SalahDay day="2026-12-12" />);
+    await waitFor(() => expect(trackingPrayersApi.daily).toHaveBeenCalledTimes(2), { timeout: 4000 });
+    const enqueue = jest.spyOn(outbox, 'enqueue');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Isha: / })));
+    expect(lastWrite(enqueue)).toMatchObject({ prayerName: 'ISHA', blind: true });
+    await waitFor(() => expect(outbox.pendingCount).toBe(0));
+    expect(sent).toEqual(['POST /tracking/prayers/daily']);
+    await waitFor(() => expect(trackingPrayersApi.daily).toHaveBeenCalledTimes(3));
+    expect(screen.queryByTestId('day-prayers-loading')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Isha: Prayed/ })).toBeTruthy();
+  }, 20_000);
 
   it('offline with the day’s logs unknown: the circles show and log (blind); once loaded, the logged prayer', async () => {
     mockApi();

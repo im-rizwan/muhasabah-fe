@@ -915,6 +915,58 @@ describe('Outbox fixes', () => {
     expect(t.outbox.pendingOver<Log[]>(['other'], [])).toEqual([]);
   });
 
+  // B3 (rereview2-m12): a query that can't load still shows what was sent while it couldn't
+  it('pendingOver lays the answers of writes already sent first, under the server’s id, then the pending writes', async () => {
+    const logAnswered = defineOfflineMutation<{ prayerName: string; status: string }>({
+      key: 'test.prayers.logAnswered',
+      request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+      optimistic: [
+        {
+          queryKey: () => LOGS,
+          update: (old, vars, ctx) => [...((old as Log[] | undefined) ?? []).filter((l) => l.prayerName !== vars.prayerName), { id: ctx.clientId, ...vars }],
+          settled: (old, data, vars, ctx) =>
+            ctx.existing ? [...((old as Log[] | undefined) ?? []).filter((l) => l.prayerName !== vars.prayerName), data as Log] : [...((old as Log[] | undefined) ?? []), { id: ctx.clientId, ...vars }],
+        },
+      ],
+      onConflict: (_error, { vars }) => ({ resolved: true, data: { id: `existing-${vars.prayerName}`, prayerName: vars.prayerName, status: 'QADA' }, existing: true }),
+    });
+    const t = setup();
+    t.reply({ id: 'srv-1' }, new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'already'), { id: 'srv-1' }, net());
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(logPrayer, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' }); // no settled: its update, under the server's id
+    t.outbox.enqueue(logAnswered, { prayerName: 'FAJR', status: 'PRAYED_ON_TIME' }); // existing: the server's item
+    t.outbox.enqueue(updatePrayer, { id: 'srv-1', status: 'PRAYED_LATE' }); // sent: laid in order
+    t.outbox.enqueue(updatePrayer, { id: 'srv-1', status: 'MISSED' }); // still pending
+    await flushPromises();
+    const sent = t.events.flatMap((e) => (e.type === 'sent' ? [{ entry: e.entry, data: e.data, existing: e.existing }] : []));
+    expect(sent.map((w) => w.existing)).toEqual([false, true, false]);
+    expect(t.outbox.pendingCount).toBe(1);
+    expect(t.outbox.pendingOver<Log[]>(LOGS, [], sent)).toEqual([
+      { id: 'srv-1', prayerName: 'ASR', status: 'MISSED' },
+      { id: 'existing-FAJR', prayerName: 'FAJR', status: 'QADA' },
+    ]);
+    expect(t.outbox.pendingOver<Log[]>(LOGS, [], sent.slice(0, 1))).toEqual([{ id: 'srv-1', prayerName: 'ASR', status: 'MISSED' }]);
+    expect(t.outbox.shows(sent[0]!.entry, LOGS)).toBe(true);
+    expect(t.outbox.shows(sent[0]!.entry, ['other'])).toBe(false);
+  });
+
+  it('pendingOver shows nothing for an existing answer without settled: the write’s own values aren’t the item’s', async () => {
+    const t = setup();
+    t.reply(new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'already'));
+    const logKeptBare = defineOfflineMutation<{ prayerName: string; status: string }>({
+      key: 'test.prayers.logKeptBare',
+      request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+      optimistic: [{ queryKey: () => LOGS, update: (old, vars, ctx) => [...((old as Log[] | undefined) ?? []), { id: ctx.clientId, ...vars }] }],
+      onConflict: () => ({ resolved: true, data: { id: 'existing-ASR' }, existing: true }),
+    });
+    t.outbox.attach('user-1');
+    t.outbox.enqueue(logKeptBare, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+    await flushPromises();
+    const sent = t.events.flatMap((e) => (e.type === 'sent' ? [{ entry: e.entry, data: e.data, existing: e.existing }] : []));
+    expect(sent).toHaveLength(1);
+    expect(t.outbox.pendingOver<Log[]>(LOGS, [], sent)).toEqual([]);
+  });
+
   it('drops, rather than sends to a local id, what depends on a create resolved without data', async () => {
     const logBare = defineOfflineMutation<{ prayerName: string }>({
       key: 'test.prayers.logBare',

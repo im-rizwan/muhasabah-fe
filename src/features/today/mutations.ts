@@ -22,24 +22,42 @@ import { slotOf } from './prayers';
 
 type Rows = (rows: DailyPrayerLog[]) => DailyPrayerLog[];
 
-function onBothCaches<V extends { date: string }>(change: (vars: V, clientId: string) => Rows): OptimisticUpdate<V>[] {
-  return [
-    {
-      queryKey: (v) => trackingSummaryKeys.day(v.date),
-      update: (old, v, ctx) => {
-        const day = old as DaySummary | undefined;
-        return day ? { ...day, dailyPrayers: change(v, ctx.clientId)(day.dailyPrayers ?? []) } : old;
-      },
-    },
-    {
-      queryKey: (v) => trackingPrayerKeys.daily(v.date),
-      update: (old, v, ctx) => {
-        const page = old as Paginated<DailyPrayerLog> | undefined;
-        return page ? { ...page, items: change(v, ctx.clientId)(page.items ?? []) } : old;
-      },
-    },
-  ];
+function inSummary(old: unknown, rows: Rows): unknown {
+  const day = old as DaySummary | undefined;
+  return day ? { ...day, dailyPrayers: rows(day.dailyPrayers ?? []) } : old;
 }
+
+function inPage(old: unknown, rows: Rows): unknown {
+  const page = old as Paginated<DailyPrayerLog> | undefined;
+  return page ? { ...page, items: rows(page.items ?? []) } : old;
+}
+
+/**
+ * `answer`: how the server's answer shows where the day has no data yet
+ * (OptimisticUpdate.settled), or null to show `change` under the server's id.
+ */
+function onBothCaches<V extends { date: string }>(
+  change: (vars: V, clientId: string) => Rows,
+  answer?: (data: DailyPrayerLog, vars: V, ctx: { existing: boolean }) => Rows | null
+): OptimisticUpdate<V>[] {
+  const caches: [(v: V) => QueryKey, typeof inPage][] = [
+    [(v) => trackingSummaryKeys.day(v.date), inSummary],
+    [(v) => trackingPrayerKeys.daily(v.date), inPage],
+  ];
+  return caches.map(([queryKey, at]) => ({
+    queryKey,
+    update: (old: unknown, v: V, ctx: { clientId: string }) => at(old, change(v, ctx.clientId)),
+    settled: answer
+      ? (old: unknown, data: unknown, v: V, ctx: { clientId: string; existing: boolean }) =>
+          at(old, answer(data as DailyPrayerLog, v, ctx) ?? change(v, ctx.clientId))
+      : undefined,
+  }));
+}
+
+/** Puts the server's log in its slot, in place of whatever fills it. */
+const putLog =
+  (log: DailyPrayerLog): Rows =>
+  (rows) => [...rows.filter((r) => r.id !== log.id && slotOf(r.prayerName) !== slotOf(log.prayerName)), log];
 
 const refresh = (v: { date: string }): QueryKey[] => [trackingSummaryKeys.all, trackingPrayerKeys.daily(v.date)];
 
@@ -76,21 +94,25 @@ function logBody(v: LogPrayerVars): DailyPrayerBody {
 export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLog>({
   key: 'today.prayers.log',
   request: (v, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: logBody(v), clientId: ctx.clientId }),
-  // One log per prayer per day: replace the slot's row, never append a second
-  optimistic: onBothCaches<LogPrayerVars>((v, clientId) => (rows) => [
-    ...rows.filter((r) => r.id !== clientId && slotOf(r.prayerName) !== slotOf(v.prayerName)),
-    {
-      id: clientId,
-      prayerName: v.prayerName,
-      prayerStatusId: v.prayerStatusId,
-      prayerStatus: { id: v.prayerStatusId, name: v.statusName },
-      prayerLocationId: v.prayerLocationId ?? null,
-      prayerLocation: v.location ?? null,
-      khushuRating: v.khushuRating ?? null,
-      notes: v.notes ?? null,
-      date: `${v.date}T00:00:00.000Z`,
-    },
-  ]),
+  // One log per prayer per day: replace the slot's row, never append a second. Sent while the
+  // day can't load, a blind tap that kept the log already there shows that log (as onSuccess does)
+  optimistic: onBothCaches<LogPrayerVars>(
+    (v, clientId) => (rows) => [
+      ...rows.filter((r) => r.id !== clientId && slotOf(r.prayerName) !== slotOf(v.prayerName)),
+      {
+        id: clientId,
+        prayerName: v.prayerName,
+        prayerStatusId: v.prayerStatusId,
+        prayerStatus: { id: v.prayerStatusId, name: v.statusName },
+        prayerLocationId: v.prayerLocationId ?? null,
+        prayerLocation: v.location ?? null,
+        khushuRating: v.khushuRating ?? null,
+        notes: v.notes ?? null,
+        date: `${v.date}T00:00:00.000Z`,
+      },
+    ],
+    (data, _v, { existing }) => (existing && data?.id ? putLog(data) : null)
+  ),
   invalidate: refresh,
   // 409 PRAYER_ALREADY_LOGGED (logged on another device, or a create whose answer was
   // lost): update that log instead, with this prayer's name, so Jumu'ah logged here
@@ -117,13 +139,8 @@ export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLo
   // The log already there, kept by a blind tap: show it as the server has it
   onSuccess: (data, vars, { existing, queryClient }) => {
     if (!existing || !data?.id) return;
-    const put: Rows = (rows) => [...rows.filter((r) => r.id !== data.id && slotOf(r.prayerName) !== slotOf(data.prayerName)), data];
-    queryClient.setQueryData(trackingSummaryKeys.day(vars.date), (old: DaySummary | undefined) =>
-      old ? { ...old, dailyPrayers: put(old.dailyPrayers ?? []) } : old
-    );
-    queryClient.setQueryData(trackingPrayerKeys.daily(vars.date), (old: Paginated<DailyPrayerLog> | undefined) =>
-      old ? { ...old, items: put(old.items ?? []) } : old
-    );
+    queryClient.setQueryData(trackingSummaryKeys.day(vars.date), (old: unknown) => inSummary(old, putLog(data)));
+    queryClient.setQueryData(trackingPrayerKeys.daily(vars.date), (old: unknown) => inPage(old, putLog(data)));
   },
 });
 

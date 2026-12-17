@@ -16,21 +16,31 @@ import { useAfterDelay } from './useAfterDelay';
  *
  * - known: the logs are in the cache (loaded, or laid there by a write)
  * - loading: the first fetch is under way, for at most LOGS_WAIT_MS
- * - unknown: offline (the query is paused), it failed with nothing to keep,
- *   or it is taking longer than LOGS_WAIT_MS
+ * - unknown: offline (the query is paused), it failed with nothing to keep
+ *   (a fetch after that failure included, e.g. the refresh once a write is
+ *   sent or Try again: what's on screen stays, open sheets too), or it is
+ *   taking longer than LOGS_WAIT_MS
  */
 export type LogsState = 'known' | 'loading' | 'unknown';
+
+/** What logsState reads of a query (its useQuery result). */
+export interface LogsQuery {
+  data: unknown;
+  fetchStatus: 'fetching' | 'paused' | 'idle';
+  /** Times its fetch has failed. A new fetch of a query with no data resets its status and error, not this. */
+  errorUpdateCount: number;
+}
 
 /** How long the Skeletons may stand in for the circles while the day's logs load. */
 export const LOGS_WAIT_MS = 2_000;
 
-export function logsState(query: { data: unknown; fetchStatus: 'fetching' | 'paused' | 'idle' }): LogsState {
+export function logsState(query: LogsQuery): LogsState {
   if (query.data !== undefined) return 'known';
-  return query.fetchStatus === 'fetching' ? 'loading' : 'unknown';
+  return query.fetchStatus === 'fetching' && query.errorUpdateCount === 0 ? 'loading' : 'unknown';
 }
 
 /** logsState, with a load that takes longer than LOGS_WAIT_MS counted as unknown, so the circles show. */
-export function useLogsState(query: { data: unknown; fetchStatus: 'fetching' | 'paused' | 'idle' }): LogsState {
+export function useLogsState(query: LogsQuery): LogsState {
   const state = logsState(query);
   const waitedEnough = useAfterDelay(state === 'loading', LOGS_WAIT_MS);
   return state === 'loading' && waitedEnough ? 'unknown' : state;
@@ -41,8 +51,9 @@ export const NO_LOGS: Paginated<DailyPrayerLog> = { items: [], total: 0, page: 1
 
 /**
  * The day's logs to show: the query's when known; otherwise what this device
- * has logged for that day and not yet sent (its optimistic updates never
- * create the query's data, so they'd show nowhere else).
+ * has logged for that day, still queued or sent while the logs weren't known
+ * (its optimistic updates never create the query's data, so they'd show
+ * nowhere else; a blind tap that kept a log already there shows that log).
  */
 export function usePendingLogs(day: string, known: boolean): DailyPrayerLog[] {
   return usePendingWrites(trackingPrayerKeys.daily(day), NO_LOGS, !known).items;

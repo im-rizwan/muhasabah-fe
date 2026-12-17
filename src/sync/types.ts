@@ -95,6 +95,15 @@ export interface MutationContext {
 export interface OptimisticUpdate<TVars> {
   queryKey: (vars: TVars) => QueryKey;
   update: (old: unknown, vars: TVars, ctx: MutationContext) => unknown;
+  /**
+   * How the write shows once the server has answered with `data`, for a
+   * query with no data of its own yet that a screen lays this device's writes
+   * over (`usePendingWrites`, until the query loads). Pure, like `update`.
+   * `ctx.clientId` is the server's id for a create. Without it, `update` is
+   * laid with that id, except for an `existing` answer (ConflictResolution),
+   * which then doesn't show: the write's own values aren't the item's.
+   */
+  settled?: (old: unknown, data: unknown, vars: TVars, ctx: MutationContext & { existing: boolean }) => unknown;
 }
 
 /**
@@ -175,6 +184,13 @@ export interface OfflineMutationDefinition<TVars, TData = unknown> {
    * server (`{ resolved: true, data, existing: true }`): `data` is that item.
    */
   onSuccess?: (data: TData, vars: TVars, ctx: MutationContext & { queryClient: QueryClient; existing: boolean }) => void;
+}
+
+/** A write the server has answered: `data` is its answer, `existing` as in ConflictResolution. */
+export interface SentWrite {
+  entry: QueuedMutation;
+  data: unknown;
+  existing: boolean;
 }
 
 /** Events the outbox reports, for toasts and the sync status. */

@@ -5,7 +5,7 @@ import type { KeyValueStorage } from '@/services/kv-storage';
 import { uuid } from '@/utils/uuid';
 import { ASKED_WAIT_MAX_MS, backoffDelay, classifyFailure, holdsWholeQueue, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from './classify';
 import { getDefinition, onDefinitionAdded } from './registry';
-import type { OfflineMutationDefinition, OutboxEvent, OutboxRequest, QueuedMutation } from './types';
+import type { OfflineMutationDefinition, OutboxEvent, OutboxRequest, QueuedMutation, SentWrite } from './types';
 
 const STORAGE_KEY = 'outbox.v1';
 /** Local ids already swapped for server ids; kept so a late Undo can still find the real id. */
@@ -287,11 +287,23 @@ export class Outbox {
   /**
    * `base` with every pending write laid over it, in order, as a refetch of
    * `queryKey` would show it. For a query with no data yet (offline on a cold
-   * start), so a screen can still show what was saved on this device.
+   * start, a load that failed), so a screen can still show what was saved on
+   * this device. `sent`: writes already answered (the `sent` events the
+   * caller kept, in order), laid first, as the server answered them
+   * (OptimisticUpdate.settled), since a query with no data has nowhere else
+   * to show them until it loads.
    */
-  pendingOver<T>(queryKey: QueryKey, base: T): T {
-    if (!this.state.entries.length) return base;
-    return this.layOver(base, hashKey(queryKey), this.state.entries) as T;
+  pendingOver<T>(queryKey: QueryKey, base: T, sent: readonly SentWrite[] = []): T {
+    const hash = hashKey(queryKey);
+    let out: unknown = base;
+    for (const write of sent) out = this.layAnswer(out, hash, write);
+    if (this.state.entries.length) out = this.layOver(out, hash, this.state.entries);
+    return out as T;
+  }
+
+  /** The write shows in `queryKey` (one of its optimistic updates is for it). */
+  shows(entry: QueuedMutation, queryKey: QueryKey): boolean {
+    return this.touches(entry, hashKey(queryKey));
   }
 
   subscribe(listener: (event: OutboxEvent) => void): () => void {
@@ -1092,6 +1104,23 @@ export class Outbox {
         } catch (e) {
           if (__DEV__) console.warn(`[sync] optimistic update for "${entry.kind}" failed`, e);
         }
+      }
+    }
+    return out;
+  }
+
+  /** Lays one answered write over `data`, as the server answered it (see pendingOver). */
+  private layAnswer(data: unknown, queryHash: string, { entry, data: answer, existing }: SentWrite): unknown {
+    const id = entry.creates && answer && typeof answer === 'object' ? (answer as { id?: unknown }).id : undefined;
+    const clientId = typeof id === 'string' || typeof id === 'number' ? String(id) : entry.clientId;
+    let out = data;
+    for (const update of getDefinition(entry.kind)?.optimistic ?? []) {
+      try {
+        if (hashKey(update.queryKey(entry.vars)) !== queryHash) continue;
+        if (update.settled) out = update.settled(out, answer, entry.vars, { clientId, existing });
+        else if (!existing) out = update.update(out, entry.vars, { clientId });
+      } catch (e) {
+        if (__DEV__) console.warn(`[sync] optimistic update for "${entry.kind}" failed`, e);
       }
     }
     return out;

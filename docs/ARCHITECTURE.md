@@ -125,7 +125,8 @@ export function useDailyPrayers(date: string) {
 - Loading: Skeleton or Loader only after 400 ms (`2-patterns.md`). Errors: the query keeps its last data; show an EmptyState or Notice, never a blank screen.
 - Queries pause while the app is offline (the sync module drives TanStack's `onlineManager`) and refetch when the connection returns.
 - Never write to the cache from a screen for a server write; that's what `useOfflineMutation` is for.
-- A query with no data yet (offline on a cold start, a load that failed) shows no optimistic update, since an update never creates a query's data. Where the screen must still show what was saved on the device (Today's prayers), lay the pending writes over an empty value with `usePendingWrites(queryKey, empty, enabled)`. The outbox never cancels a query that is still on its first load; its answer gets the pending writes laid over it.
+- A query with no data yet (offline on a cold start, a load that failed) shows no optimistic update, since an update never creates a query's data. Where the screen must still show what was saved on the device (Today's prayers), lay this device's writes over an empty value with `usePendingWrites(queryKey, empty, enabled)`, with `enabled` false once the query has data. It lays the writes still queued and, since a sent write leaves the queue, the server's answers to the writes sent while it was enabled (as each optimistic update's `settled` shows an answer; without one, its `update` under the server's id), until the query has data, which includes them. The outbox never cancels a query that is still on its first load; its answer gets the pending writes laid over it.
+- A query that has no data and has failed is not "loading" when it fetches again (the refresh once a write is sent, Try again): keep what is on screen, open sheets included, rather than swapping it for a Skeleton or a Loader each time (Today's `logsState`).
 
 ## Saving (create, update, delete)
 

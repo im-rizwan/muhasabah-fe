@@ -160,7 +160,7 @@ export function TodayScreen() {
         overline={`${longDay(today)} · ${hijriLabel(today)}`}
         title={name ? `${greeting(now)}, ${name}` : greeting(now)}
       >
-        {logs === 'unknown' && summary.fetchStatus !== 'fetching' ? (
+        {logs === 'unknown' && (summary.fetchStatus !== 'fetching' || summary.errorUpdateCount > 0) ? (
           // 00-start-here: keep what's on screen, one neutral Notice with Try again
           <Notice icon="alert" title="Couldn’t load today" actionLabel="Try again" onAction={() => void summary.refetch()}>
             Your entries are safe. This is only about showing them here.
