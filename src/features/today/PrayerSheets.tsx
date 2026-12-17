@@ -14,7 +14,15 @@ import { TextField } from '@/components/ui/TextField';
 import { toast } from '@/components/ui/Toast';
 import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { addPrayerLocation, clearDailyPrayer, logDailyPrayer, updateDailyPrayer, type LogPrayerVars, type UpdatePrayerVars } from './mutations';
+import {
+  addPrayerLocation,
+  clearDailyPrayer,
+  logDailyPrayer,
+  sameName,
+  updateDailyPrayer,
+  type LogPrayerVars,
+  type UpdatePrayerVars,
+} from './mutations';
 import { isLogged, STATUS_TO_API, type DayPrayer, type LoggedStatus } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { usePrayerLocations } from './queries';
@@ -422,7 +430,7 @@ export function AddPlaceSheet({ visible, onAdded, onCancel, onClosed }: AddPlace
       setError('Use 2 to 100 characters'); // PROPOSED
       return;
     }
-    const taken = locations?.find((l) => l.name.toLocaleLowerCase() === trimmed.toLocaleLowerCase());
+    const taken = locations?.find((l) => sameName(l.name, trimmed));
     if (taken) {
       // The API refuses a name already used, ignoring case (api note 58); choose that one instead
       setName('');

@@ -92,10 +92,14 @@ export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLo
   onConflict: async (error, { vars }) => {
     if (error.code !== 'PRAYER_ALREADY_LOGGED') return null;
     const { items } = await trackingPrayersApi.daily(vars.date);
-    const existing = items.find((l) => dayOf(l.date) === vars.date && slotOf(l.prayerName) === slotOf(vars.prayerName));
+    const inSlot = items.filter((l) => dayOf(l.date) === vars.date && slotOf(l.prayerName) === slotOf(vars.prayerName));
+    // A Friday saved before the slot check can hold both a Zuhr and a Jumu'ah: take the same prayer's
+    const existing = inSlot.find((l) => l.prayerName === vars.prayerName) ?? inSlot[0];
     if (!existing) return { method: 'POST', path: '/tracking/prayers/daily', body: logBody(vars) };
-    const { date: _date, ...rest } = logBody(vars);
-    return { method: 'PUT', path: `/tracking/prayers/daily/${existing.id}`, body: rest };
+    const { date: _date, prayerName, ...rest } = logBody(vars);
+    // Only a rename goes through the server's slot and Friday checks
+    const body = prayerName === existing.prayerName ? rest : { prayerName, ...rest };
+    return { method: 'PUT', path: `/tracking/prayers/daily/${existing.id}`, body };
   },
 });
 
@@ -140,7 +144,14 @@ export const clearDailyPrayer = defineOfflineMutation<{ date: string; id: string
   invalidate: refresh,
 });
 
-const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+/**
+ * A place name as the backend compares it: trimmed, runs of spaces collapsed,
+ * and lower-cased without the device's locale (on a Turkish device
+ * toLocaleLowerCase turns "I" into "ı", while the server treats "Iqra" and
+ * "iqra" as the same name).
+ */
+export const placeNameKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+export const sameName = (a: string, b: string) => placeNameKey(a) === placeNameKey(b);
 const PLACES_PATH = '/customization/prayer-locations';
 
 /** TD-Add-place: POST /customization/prayer-locations. The new place is chosen straight away. */

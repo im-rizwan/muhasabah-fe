@@ -1,7 +1,7 @@
 import { ApiError } from '@/api/errors';
 import { trackingPrayersApi, type DailyPrayerLog, type Paginated } from '@/api/tracking-prayers';
 import type { DaySummary } from '@/api/tracking-summary';
-import { addPrayerLocation, clearDailyPrayer, logDailyPrayer, updateDailyPrayer, type LogPrayerVars } from '../mutations';
+import { addPrayerLocation, clearDailyPrayer, logDailyPrayer, placeNameKey, sameName, updateDailyPrayer, type LogPrayerVars } from '../mutations';
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');
@@ -78,6 +78,26 @@ describe('logDailyPrayer', () => {
       method: 'POST',
       path: '/tracking/prayers/daily',
       body: { prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14', khushuRating: 4 },
+    });
+  });
+
+  // Note 2 (rereview-m12): a Friday saved before the slot check, with both a Zuhr and a Jumu'ah
+  it('old Friday with both Zuhr and Jumu’ah: updates the same prayer’s log, and sends no prayerName when it is unchanged', async () => {
+    const friday = '2026-12-18';
+    const fri = { date: `${friday}T00:00:00.000Z` };
+    jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([row('srv-z', 'ZUHR', fri), row('srv-j', 'JUMMAH', fri)]));
+    const jummah = { ...vars, date: friday, prayerName: 'JUMMAH' as const };
+    const error = new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'Already logged');
+    expect(await logDailyPrayer.onConflict!(error, { request: logDailyPrayer.request(jummah, ctx), vars: jummah })).toEqual({
+      method: 'PUT',
+      path: '/tracking/prayers/daily/srv-j',
+      body: { prayerStatusId: 's-on' },
+    });
+    const zuhr = { ...vars, date: friday };
+    expect(await logDailyPrayer.onConflict!(error, { request: logDailyPrayer.request(zuhr, ctx), vars: zuhr })).toEqual({
+      method: 'PUT',
+      path: '/tracking/prayers/daily/srv-z',
+      body: { prayerStatusId: 's-on' },
     });
   });
 
@@ -176,6 +196,28 @@ describe('addPrayerLocation (TD-Add-place)', () => {
   it('a failed lookup throws, so the outbox keeps the place and its logs', async () => {
     jest.spyOn(trackingPrayersApi, 'locations').mockRejectedValue(new ApiError(0, 'NETWORK_ERROR', 'offline'));
     await expect(addPrayerLocation.onConflict!(conflict, add('Work'))).rejects.toBeInstanceOf(ApiError);
+  });
+
+  // Note 1 (rereview-m12): names match as the backend matches them, whatever the device's locale
+  describe('on a Turkish-locale device', () => {
+    beforeEach(() => {
+      const turkish = String.prototype.toLocaleLowerCase;
+      jest.spyOn(String.prototype, 'toLocaleLowerCase').mockImplementation(function (this: string) {
+        return turkish.call(this, 'tr-TR');
+      });
+    });
+
+    it('"Iqra" and "iqra" are the same name, as on the server; spaces are trimmed and collapsed', () => {
+      expect(sameName('Iqra', 'iqra')).toBe(true);
+      expect(sameName('  Iqra   centre ', 'iqra centre')).toBe(true);
+      expect(placeNameKey(' Masjid  Al  Noor ')).toBe('masjid al noor');
+    });
+
+    it('409: finds the place named "Iqra" for "iqra" (no resend that would drop the place and its log)', async () => {
+      const iqra = { id: 'srv-iqra', name: 'Iqra', isDefault: false };
+      jest.spyOn(trackingPrayersApi, 'locations').mockResolvedValue([iqra]);
+      expect(await addPrayerLocation.onConflict!(conflict, add('iqra'))).toEqual({ resolved: true, data: iqra });
+    });
   });
 
   it('other refusals (422) drop it', async () => {
