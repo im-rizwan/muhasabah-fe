@@ -40,6 +40,13 @@ export const BACKOFF_BASE_MS = 2_000;
 export const BACKOFF_MAX_MS = 5 * 60_000;
 
 /**
+ * The longest wait a server's answer can impose (Retry-After, RateLimit-Reset).
+ * Our API asks for 900 s at most; anything longer is a mistake (a proxy, an
+ * epoch sent as seconds) and would otherwise freeze the queue for days.
+ */
+export const ASKED_WAIT_MAX_MS = 15 * 60_000;
+
+/**
  * Delay before try number `attempts + 1`: 2 s, 4 s, 8 s … up to 5 minutes,
  * with ±20% jitter so many phones don't retry in step. An answer with a
  * wait (a 429's RateLimit-Reset, a Retry-After) waits at least that long.
@@ -47,7 +54,7 @@ export const BACKOFF_MAX_MS = 5 * 60_000;
 export function backoffDelay(attempts: number, error?: ApiError, random: () => number = Math.random): number {
   const exp = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** Math.max(0, attempts - 1));
   const jittered = Math.round(exp * (0.8 + random() * 0.4));
-  const asked = error?.retryAfterSeconds != null ? error.retryAfterSeconds * 1000 : 0;
+  const asked = error?.retryAfterSeconds != null ? Math.min(ASKED_WAIT_MAX_MS, Math.max(0, error.retryAfterSeconds * 1000)) : 0;
   return Math.max(jittered, asked);
 }
 
@@ -56,13 +63,14 @@ export function backoffDelay(attempts: number, error?: ApiError, random: () => n
  * firmly. The failure is about the server or this client, not the write:
  * - `'asked'`: a 429 (rate limited) or any answer with a wait (Retry-After,
  *   a 429's RateLimit-Reset). No retry skips it: the server said how long.
- * - `'outage'`: a 503 without one. Waited out with the usual backoff, which a
+ * - `'outage'`: a 502, 503 or 504 without one (the server or the proxy in
+ *   front of it is down). Waited out with the usual backoff, which a
  *   retry (foreground, reconnect, Retry) may end.
  * - `null`: other 5xx, 408 and the rest may be one payload's trouble, so only
  *   that write (and what depends on it) waits.
  */
 export function holdsWholeQueue(error: ApiError): 'asked' | 'outage' | null {
   if (error.status === 429 || error.retryAfterSeconds != null) return 'asked';
-  if (error.status === 503) return 'outage';
+  if (error.status === 502 || error.status === 503 || error.status === 504) return 'outage';
   return null;
 }

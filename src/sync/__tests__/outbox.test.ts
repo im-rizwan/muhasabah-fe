@@ -1,7 +1,7 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { ApiError } from '@/api/errors';
 import { memoryStorage, type KeyValueStorage } from '@/services/kv-storage';
-import { backoffDelay, BACKOFF_MAX_MS, classifyFailure, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from '../classify';
+import { ASKED_WAIT_MAX_MS, backoffDelay, BACKOFF_MAX_MS, classifyFailure, holdsWholeQueue, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from '../classify';
 import { Outbox, type OutboxDeps } from '../outbox';
 import { __clearDefinitionsForTests, defineOfflineMutation } from '../registry';
 import type { OutboxEvent, OutboxRequest } from '../types';
@@ -178,6 +178,19 @@ describe('classifyFailure', () => {
     expect(backoffDelay(3, undefined, mid)).toBe(8_000);
     expect(backoffDelay(30, undefined, mid)).toBe(BACKOFF_MAX_MS);
     expect(backoffDelay(1, new ApiError(429, 'RATE_LIMITED', '', 120), mid)).toBe(120_000);
+  });
+
+  it('never waits longer than the longest wait a server may ask for', () => {
+    const mid = () => 0.5;
+    // An epoch sent as seconds by mistake would otherwise mean 20,000 days.
+    expect(backoffDelay(1, new ApiError(429, 'RATE_LIMITED', '', 1_766_000_000), mid)).toBe(ASKED_WAIT_MAX_MS);
+    expect(backoffDelay(1, new ApiError(503, 'UNAVAILABLE', '', -5), mid)).toBe(2_000);
+  });
+
+  it('treats a 502 or 504 from a proxy like a 503: the server is down', () => {
+    expect(holdsWholeQueue(new ApiError(502, 'BAD_GATEWAY', ''))).toBe('outage');
+    expect(holdsWholeQueue(new ApiError(504, 'GATEWAY_TIMEOUT', ''))).toBe('outage');
+    expect(holdsWholeQueue(new ApiError(500, 'INTERNAL', ''))).toBeNull();
   });
 });
 
@@ -1689,6 +1702,33 @@ describe('Third re-review fixes', () => {
       timers[0]?.fn();
       await flushPromises();
       expect(sent).toEqual(['/tracking/prayers/daily/a']);
+      again.dispose();
+    });
+
+    it('never waits past the longest hold when the clock moved back since the hold was set', async () => {
+      const storage = memoryStorage();
+      const t = setup({ storage });
+      t.reply(s429(120));
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(deletePrayer, { id: 'a' });
+      await flushPromises();
+      t.outbox.dispose();
+
+      // The phone's clock was a day fast and has been corrected.
+      const now = t.now() - 86_400_000;
+      const timers: number[] = [];
+      const again = new Outbox({
+        storage,
+        queryClient: t.queryClient,
+        now: () => now,
+        setTimer: (_fn, ms) => void timers.push(ms),
+        clearTimer: () => undefined,
+        send: async () => undefined,
+      });
+      again.attach('user-1');
+      await flushPromises();
+      expect(timers.length).toBeGreaterThan(0);
+      expect(Math.max(...timers)).toBeLessThanOrEqual(ASKED_WAIT_MAX_MS);
       again.dispose();
     });
 

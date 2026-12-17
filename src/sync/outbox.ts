@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios';
 import { ApiError, isApiError, toApiError } from '@/api/errors';
 import type { KeyValueStorage } from '@/services/kv-storage';
 import { uuid } from '@/utils/uuid';
-import { backoffDelay, classifyFailure, holdsWholeQueue, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from './classify';
+import { ASKED_WAIT_MAX_MS, backoffDelay, classifyFailure, holdsWholeQueue, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } from './classify';
 import { getDefinition, onDefinitionAdded } from './registry';
 import type { OfflineMutationDefinition, OutboxEvent, OutboxRequest, QueuedMutation } from './types';
 
@@ -317,10 +317,24 @@ export class Outbox {
     this.ownerId = ownerId;
     this.state.ownerId = ownerId;
     this.state.outageUntil = 0;
+    this.clampWaits();
     this.unpark();
     this.persist();
     this.emitChanged();
     void this.flush();
+  }
+
+  /**
+   * Saved waits are device clock times. If the clock moved back since they
+   * were set (a phone that ran fast, a time zone fix), a short wait would
+   * read as days; no wait is ever longer than ASKED_WAIT_MAX_MS from now.
+   */
+  private clampWaits(): void {
+    const latest = this.deps.now() + ASKED_WAIT_MAX_MS;
+    this.state.heldUntil = Math.min(this.state.heldUntil, latest);
+    for (const e of this.state.entries) {
+      if (e.nextAttemptAt > latest) e.nextAttemptAt = latest;
+    }
   }
 
   /** Stops sending (entries stay on the device). */
@@ -550,7 +564,10 @@ export class Outbox {
 
   /** When the whole queue's hold ends (see `heldUntil`, `outageUntil`); in the past when there is none. */
   private holdEnds(): number {
-    return Math.max(this.state.heldUntil, this.state.outageUntil);
+    const ends = Math.max(this.state.heldUntil, this.state.outageUntil);
+    // Times are device clock times: if the clock moved back since the hold was
+    // set, never wait longer than the longest hold could have been.
+    return Math.min(ends, this.deps.now() + ASKED_WAIT_MAX_MS);
   }
 
   /** Wakes the queue when the first backoff ends. True when one is scheduled. */
@@ -712,7 +729,8 @@ export class Outbox {
       this.emitChanged();
       return;
     }
-    entry.nextAttemptAt = this.deps.now() + delay;
+    // The same instant as the hold, so this write goes first when it ends.
+    entry.nextAttemptAt = until;
     this.persist();
     this.emit({ type: 'failed', entry, error, retryAt: entry.nextAttemptAt });
   }
