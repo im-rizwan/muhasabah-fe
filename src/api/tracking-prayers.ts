@@ -26,6 +26,8 @@ export interface PrayerLocation {
   isDefault?: boolean;
   userId?: string | null;
   usageCount?: number;
+  /** Set when the person archived it (left out of the list unless includeArchived). */
+  archivedAt?: string | null;
 }
 
 export interface DailyPrayerLog {
@@ -63,7 +65,9 @@ export const trackingPrayersApi = {
   daily: (date: string) =>
     api.get<Paginated<DailyPrayerLog>>('/tracking/prayers/daily', { params: { startDate: date, endDate: date, limit: 100 } }),
   statuses: () => api.get<PrayerStatusRef[]>('/reference/prayer-statuses'),
-  locations: () => api.get<PrayerLocation[]>('/customization/prayer-locations'),
+  /** Built-in places and the person's own; archived ones only with includeArchived. */
+  locations: (includeArchived = false) =>
+    api.get<PrayerLocation[]>('/customization/prayer-locations', { params: includeArchived ? { includeArchived: true } : undefined }),
 };
 
 export const trackingPrayerKeys = {

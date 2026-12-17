@@ -10,6 +10,7 @@ jest.mock('@/services/kv-storage', () => {
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 
 const ctx = { clientId: 'local-1' };
+afterEach(() => jest.restoreAllMocks());
 const vars: LogPrayerVars = { date: '2026-12-14', prayerName: 'ZUHR', prayerStatusId: 's-on', statusName: 'PRAYED_ON_TIME' };
 const summary = (rows: DailyPrayerLog[]) => ({ date: '2026-12-14', dailyPrayers: rows }) as unknown as DaySummary;
 const page = (rows: DailyPrayerLog[]): Paginated<DailyPrayerLog> => ({ items: rows, total: rows.length, page: 1, totalPages: 1, limit: 100 });
@@ -122,5 +123,42 @@ describe('addPrayerLocation (TD-Add-place)', () => {
       { id: 'h', name: 'Home' },
       { id: 'local-1', name: 'Office', isDefault: false },
     ]);
+  });
+
+  // B1: a 409 on the name must never drop the logs queued with the new place's local id
+  const conflict = new ApiError(409, 'OPERATIONAL_ERROR', 'An item with this name already exists');
+  const add = (name: string) => ({ request: addPrayerLocation.request({ name }, ctx), vars: { name } });
+
+  it('409 for a place they archived: unarchives it (its answer is the row whose id the logs take)', async () => {
+    const lookup = jest
+      .spyOn(trackingPrayersApi, 'locations')
+      .mockResolvedValue([{ id: 'p-home', name: 'Home', isDefault: true }, { id: 'srv-work', name: 'Work', isDefault: false, archivedAt: '2026-11-01T00:00:00.000Z' }]);
+    const res = await addPrayerLocation.onConflict!(conflict, add('work'));
+    expect(lookup).toHaveBeenCalledWith(true);
+    expect(res).toEqual({ method: 'POST', path: '/customization/prayer-locations/srv-work/unarchive' });
+  });
+
+  it('409 for a built-in place (or one added on another device): resolves to that place', async () => {
+    const masjid = { id: 'p-masjid', name: 'Masjid', isDefault: true };
+    jest.spyOn(trackingPrayersApi, 'locations').mockResolvedValue([{ id: 'p-home', name: 'Home', isDefault: true }, masjid]);
+    expect(await addPrayerLocation.onConflict!(conflict, add(' MASJID '))).toEqual({ resolved: true, data: masjid });
+  });
+
+  it('409 with no place of that name any more: sends the create again (a second refusal drops it)', async () => {
+    jest.spyOn(trackingPrayersApi, 'locations').mockResolvedValue([]);
+    expect(await addPrayerLocation.onConflict!(conflict, add('Garden'))).toEqual({
+      method: 'POST',
+      path: '/customization/prayer-locations',
+      body: { name: 'Garden' },
+    });
+  });
+
+  it('a failed lookup throws, so the outbox keeps the place and its logs', async () => {
+    jest.spyOn(trackingPrayersApi, 'locations').mockRejectedValue(new ApiError(0, 'NETWORK_ERROR', 'offline'));
+    await expect(addPrayerLocation.onConflict!(conflict, add('Work'))).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('other refusals (422) drop it', async () => {
+    expect(await addPrayerLocation.onConflict!(new ApiError(422, 'VALIDATION_ERROR', 'x'), add('W'))).toBeNull();
   });
 });

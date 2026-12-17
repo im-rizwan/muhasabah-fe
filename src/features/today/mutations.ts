@@ -137,19 +137,38 @@ export const clearDailyPrayer = defineOfflineMutation<{ date: string; id: string
   invalidate: refresh,
 });
 
+const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+const PLACES_PATH = '/customization/prayer-locations';
+
 /** TD-Add-place: POST /customization/prayer-locations. The new place is chosen straight away. */
 export const addPrayerLocation = defineOfflineMutation<{ name: string }, PrayerLocation>({
   key: 'today.prayerLocations.add',
-  request: (v, ctx) => ({ method: 'POST', path: '/customization/prayer-locations', body: { name: v.name }, clientId: ctx.clientId }),
+  request: (v, ctx) => ({ method: 'POST', path: PLACES_PATH, body: { name: v.name }, clientId: ctx.clientId }),
   optimistic: [
     {
       queryKey: () => trackingPrayerKeys.locations,
       update: (old, v, ctx) => {
         const list = old as PrayerLocation[] | undefined;
         if (!list) return old;
-        return [...list.filter((l) => l.id !== ctx.clientId), { id: ctx.clientId, name: v.name, isDefault: false }];
+        // A refetch may already hold the server's copy (an answer that was lost)
+        return [...list.filter((l) => l.id !== ctx.clientId && !sameName(l.name, v.name)), { id: ctx.clientId, name: v.name, isDefault: false }];
       },
     },
   ],
   invalidate: () => [trackingPrayerKeys.locations],
+  // 409: the name is already used, ignoring case, by a built-in place or one of
+  // theirs, archived ones included (the sheet only checks the list it loaded).
+  // Never drop it: a log queued with this place's local id would be dropped too.
+  // - one of theirs they archived: unarchive it (archived, never deleted, once in
+  //   use); its answer is that place, whose id then replaces the local one
+  // - a built-in place, or one added on another device: use that place
+  // - gone again since the 409: send the create once more (a second refusal drops it)
+  // A failed lookup throws, and the outbox keeps the place and the logs that use it.
+  onConflict: async (error, { vars }) => {
+    if (error.status !== 409) return null;
+    const found = (await trackingPrayersApi.locations(true)).find((l) => sameName(l.name, vars.name));
+    if (!found) return { method: 'POST', path: PLACES_PATH, body: { name: vars.name } };
+    if (found.archivedAt) return { method: 'POST', path: `${PLACES_PATH}/${found.id}/unarchive` };
+    return { resolved: true, data: found };
+  },
 });

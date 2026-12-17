@@ -82,7 +82,7 @@ export function useDailyPrayers(day: string) {
 }
 
 export function usePrayerLocations() {
-  return useQuery({ queryKey: trackingPrayerKeys.locations, queryFn: trackingPrayersApi.locations, staleTime: 10 * 60_000 });
+  return useQuery({ queryKey: trackingPrayerKeys.locations, queryFn: () => trackingPrayersApi.locations(), staleTime: 10 * 60_000 });
 }
 
 /**
