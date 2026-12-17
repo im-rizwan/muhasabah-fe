@@ -5,7 +5,6 @@ import {
   charityMutations,
   clearDhikr,
   fastingMutations,
-  logDailyPrayer,
   logDhikr,
   logOtherPrayer,
   logQuran,
@@ -37,43 +36,6 @@ function applyAll<V>(def: OfflineMutationDefinition<V, any>, vars: V, cache: Rec
 }
 
 const k = (...parts: unknown[]) => JSON.stringify(parts);
-
-describe('daily prayers', () => {
-  it('posts the log and replaces the day’s row for that prayer', () => {
-    const vars = { date: '2026-12-14', prayerName: 'ZUHR' as const, prayerStatusId: 's1' };
-    expect(logDailyPrayer.request(vars, ctx)).toEqual({
-      method: 'POST',
-      path: '/tracking/prayers/daily',
-      body: { prayerName: 'ZUHR', prayerStatusId: 's1', date: '2026-12-14' },
-      clientId: 'local-1',
-    });
-    const page = { items: [{ id: 'j', prayerName: 'JUMMAH', prayerStatusId: 's2', date: '2026-12-14' }], total: 1, page: 1, totalPages: 1, limit: 20 };
-    const cache = applyAll(logDailyPrayer, vars, { [k('prayers', 'daily', '2026-12-14')]: page });
-    const items = (cache[k('prayers', 'daily', '2026-12-14')] as { items: OptimisticRow[] }).items;
-    expect(items.map((i) => i.id)).toEqual(['local-1']);
-    // Idempotent: applying it again changes nothing
-    expect(applyAll(logDailyPrayer, vars, cache)).toEqual(cache);
-  });
-
-  it('updates the prayer already logged on a 409', async () => {
-    jest.spyOn(worshipApi, 'dailyPrayers').mockResolvedValue({
-      items: [{ id: 'srv', prayerName: 'ZUHR', prayerStatusId: 's2', date: '2026-12-14' }],
-      total: 1,
-      page: 1,
-      totalPages: 1,
-      limit: 20,
-    });
-    const vars = { date: '2026-12-14', prayerName: 'ZUHR' as const, prayerStatusId: 's1' };
-    const error = new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'x');
-    await expect(logDailyPrayer.onConflict!(error, { request: logDailyPrayer.request(vars, ctx), vars })).resolves.toEqual({
-      method: 'PUT',
-      path: '/tracking/prayers/daily/srv',
-      body: { prayerStatusId: 's1' },
-    });
-    const other = new ApiError(422, 'VALIDATION_ERROR', 'x');
-    await expect(logDailyPrayer.onConflict!(other, { request: logDailyPrayer.request(vars, ctx), vars })).resolves.toBeNull();
-  });
-});
 
 describe('other prayers', () => {
   const vars = { date: '2026-12-12', otherPrayerTypeId: 'w', rakahs: 3, notes: '  ', typeName: 'Witr', requiresRakahCount: true };

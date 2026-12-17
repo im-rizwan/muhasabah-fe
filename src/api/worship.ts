@@ -1,5 +1,6 @@
 /**
- * Worship tab: Salah (daily and other prayers), Quran, dhikr, fasts and giving.
+ * Worship tab: other prayers, Quran, dhikr, fasts and giving. The five daily
+ * prayers are Today's (`tracking-prayers.ts`): Worship › Salah shows its SalahDay.
  *
  * Shapes are taken from the backend source (track-your-life/src/modules), since
  * the generated schema has no response models for these lists. Log dates come
@@ -7,8 +8,6 @@
  * the first 10 characters (see `dayOf`).
  */
 import { api } from './client';
-
-export type PrayerName = 'FAJR' | 'ZUHR' | 'JUMMAH' | 'ASR' | 'MAGHRIB' | 'ISHA';
 
 /** Every /tracking list: `{ items, total, page, totalPages, limit }`, newest first, 100 a page at most. */
 export interface Paginated<T> {
@@ -26,7 +25,7 @@ export interface ListParams {
   limit?: number;
 }
 
-/** A fixed reference row: prayer statuses, Quran activity types. */
+/** A fixed reference row: Quran activity types. */
 export interface ReferenceRow {
   id: string;
   /** API value, e.g. PRAYED_ON_TIME, RECITATION. */
@@ -58,17 +57,6 @@ export interface DhikrType extends ListItem {
 
 export type FastingType = ListItem;
 export type CharityType = ListItem;
-
-export interface DailyPrayerLog {
-  id: string;
-  prayerName: PrayerName;
-  prayerStatusId: string;
-  prayerStatus?: ReferenceRow;
-  prayerLocationId?: string | null;
-  khushuRating?: number | null;
-  date: string;
-  notes?: string | null;
-}
 
 export interface OtherPrayerLog {
   id: string;
@@ -127,19 +115,6 @@ export interface Surah {
   juzEnd: number;
 }
 
-/** GET /prayer-times/today: "HH:mm" times in the person's zone. */
-export interface PrayerTimesToday {
-  date: string;
-  fajr: string;
-  zuhr: string;
-  asr: string;
-  maghrib: string;
-  isha: string;
-  sunrise?: string | null;
-  jumuah?: string | null;
-  timezone?: string | null;
-}
-
 /** The day a log belongs to (YYYY-MM-DD). */
 export function dayOf(date: string): string {
   return date.slice(0, 10);
@@ -170,12 +145,6 @@ export async function readAll<T>(read: (p: ListParams) => Promise<Paginated<T>>,
 }
 
 export const worshipApi = {
-  // Daily prayers (shared with Today: same endpoint and key)
-  dailyPrayers: (date: string) =>
-    api.get<Paginated<DailyPrayerLog>>('/tracking/prayers/daily', { params: { startDate: date, endDate: date, limit: 20 } }),
-  prayerStatuses: () => api.get<ReferenceRow[]>('/reference/prayer-statuses'),
-  prayerTimesToday: () => api.get<PrayerTimesToday>('/prayer-times/today'),
-
   // Other prayers
   otherPrayers: (p: ListParams) => api.get<Paginated<OtherPrayerLog>>('/tracking/prayers/other', { params: p }),
 
@@ -219,11 +188,8 @@ export function readList(list: ListName, includeArchived = false): Promise<ListI
 /** Query keys. Invalidating a prefix refreshes everything under it. */
 export const prayerKeys = {
   all: ['prayers'] as const,
-  /** Shared with Today: the day's page of GET /tracking/prayers/daily. */
-  daily: (date: string) => ['prayers', 'daily', date] as const,
+  /** A day's other prayers. (Its five daily prayers: `trackingPrayerKeys.daily`, under the same prefix.) */
   other: (date: string) => ['prayers', 'other', date] as const,
-  statuses: ['reference', 'prayer-statuses'] as const,
-  timesToday: ['prayer-times', 'today'] as const,
 };
 
 export const quranKeys = {

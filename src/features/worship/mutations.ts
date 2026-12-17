@@ -13,22 +13,17 @@ import {
   quranKeys,
   readList,
   summaryKey,
-  worshipApi,
   type CharityLog,
-  type DailyPrayerLog,
   type DhikrLog,
   type FastingLog,
   type ListItem,
   type ListName,
   type OtherPrayerLog,
-  type Paginated,
-  type PrayerName,
   type QuranLog,
   type ReferenceRow,
 } from '@/api/worship';
 import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
-import { monthOf, monthRange, today, type Day } from './dates';
-import { hijriMonthSoFar } from './hijri';
+import { hijriMonthSoFar, monthOf, monthRange, today, type Day } from './dates';
 
 // ── Cache helpers (pure and idempotent: replace by id, never append twice) ──
 
@@ -47,14 +42,6 @@ function remove<T extends { id: string }>(list: T[], id: string): T[] {
 /** Applies a change to a cached array, leaving a query that hasn't loaded alone. */
 function onArray<T>(old: unknown, change: (list: T[]) => T[]): unknown {
   return Array.isArray(old) ? change(old as T[]) : old;
-}
-
-/** Applies a change to the items of a cached page ({ items, total … }). */
-function onPage<T>(old: unknown, change: (items: T[]) => T[]): unknown {
-  const page = old as Paginated<T> | undefined;
-  if (!page || !Array.isArray(page.items)) return old;
-  const items = change(page.items);
-  return items === page.items ? page : { ...page, items, total: page.total + (items.length - page.items.length) };
 }
 
 /**
@@ -118,77 +105,6 @@ function note(text: string | null | undefined): string | undefined {
   const t = text?.trim();
   return t ? t : undefined;
 }
-
-// ── Daily prayers (the Salah day; same data as Today) ────────────────────────
-
-/** Zuhr and Jumu'ah count as one prayer on a Friday. */
-function samePrayer(a: PrayerName, b: PrayerName): boolean {
-  const noon = (n: PrayerName) => (n === 'JUMMAH' ? 'ZUHR' : n);
-  return noon(a) === noon(b);
-}
-
-export interface LogPrayerVars {
-  date: Day;
-  prayerName: PrayerName;
-  prayerStatusId: string;
-}
-
-export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLog>({
-  key: 'worship.dailyPrayer.log',
-  request: (v, ctx) => ({
-    method: 'POST',
-    path: '/tracking/prayers/daily',
-    body: { prayerName: v.prayerName, prayerStatusId: v.prayerStatusId, date: v.date },
-    clientId: ctx.clientId,
-  }),
-  optimistic: [
-    {
-      queryKey: (v) => prayerKeys.daily(v.date),
-      update: (old, v, ctx) =>
-        onPage<DailyPrayerLog>(old, (items) => [
-          { id: ctx.clientId, prayerName: v.prayerName, prayerStatusId: v.prayerStatusId, date: v.date },
-          ...items.filter((l) => l.id !== ctx.clientId && !samePrayer(l.prayerName, v.prayerName)),
-        ]),
-    },
-  ],
-  invalidate: (v) => [prayerKeys.daily(v.date), summaryKey(v.date)],
-  // One log per prayer per day: update the one already there instead.
-  onConflict: async (error, { vars }) => {
-    if (error.code !== 'PRAYER_ALREADY_LOGGED') return null;
-    const existing = (await worshipApi.dailyPrayers(vars.date)).items.find((l) => samePrayer(l.prayerName, vars.prayerName));
-    return existing
-      ? { method: 'PUT', path: `/tracking/prayers/daily/${existing.id}`, body: { prayerStatusId: vars.prayerStatusId } }
-      : null;
-  },
-});
-
-export interface SetPrayerStatusVars {
-  id: string;
-  date: Day;
-  prayerStatusId: string;
-}
-
-export const setDailyPrayerStatus = defineOfflineMutation<SetPrayerStatusVars, DailyPrayerLog>({
-  key: 'worship.dailyPrayer.status',
-  request: (v) => ({ method: 'PUT', path: `/tracking/prayers/daily/${v.id}`, body: { prayerStatusId: v.prayerStatusId } }),
-  optimistic: [
-    {
-      queryKey: (v) => prayerKeys.daily(v.date),
-      update: (old, v) =>
-        onPage<DailyPrayerLog>(old, (items) =>
-          items.map((l) => (l.id === v.id ? { ...l, prayerStatusId: v.prayerStatusId, prayerStatus: undefined } : l))
-        ),
-    },
-  ],
-  invalidate: (v) => [prayerKeys.daily(v.date), summaryKey(v.date)],
-});
-
-export const clearDailyPrayer = defineOfflineMutation<{ id: string; date: Day }>({
-  key: 'worship.dailyPrayer.clear',
-  request: (v) => ({ method: 'DELETE', path: `/tracking/prayers/daily/${v.id}` }),
-  optimistic: [{ queryKey: (v) => prayerKeys.daily(v.date), update: (old, v) => onPage<DailyPrayerLog>(old, (items) => remove(items, v.id)) }],
-  invalidate: (v) => [prayerKeys.daily(v.date), summaryKey(v.date)],
-});
 
 // ── The person's lists: "Add a type" ─────────────────────────────────────────
 

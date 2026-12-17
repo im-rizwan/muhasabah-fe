@@ -6,23 +6,21 @@ import { readAll, readList, worshipApi, type ListItem, type OtherPrayerLog, type
 import {
   addListItem,
   charityMutations,
-  clearDailyPrayer,
   clearDhikr,
   clearOtherPrayer,
   clearQuran,
   fastingMutations,
-  logDailyPrayer,
   logDhikr,
   logOtherPrayer,
   logQuran,
-  setDailyPrayerStatus,
   updateDhikr,
   updateOtherPrayer,
   updateQuran,
 } from '@/features/worship/mutations';
 import { orderedActivities } from '@/features/worship/quran';
-import { statusIdFor } from '@/features/worship/salah';
 import { shiftDay, today } from '@/features/worship/dates';
+import { trackingPrayersApi } from '@/api/tracking-prayers';
+import { clearDailyPrayer, logDailyPrayer } from '@/features/today/mutations';
 import { tokenStore } from '@/services/tokens';
 import type { OfflineMutationDefinition, OutboxRequest } from '@/sync';
 import type { AxiosAdapter } from 'axios';
@@ -50,17 +48,12 @@ jest.mock('@/services/kv-storage', () => {
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 
 /**
- * The shared node adapter drops `params` and turns an empty (204) body into null,
- * where axios in the app gives ''. Both matter here: lists are read by date range
- * and with includeArchived, and clears answer 204.
+ * The shared node adapter (which sends `params`, as main's does) turns an empty
+ * (204) body into null, where axios in the app gives ''. Clears answer 204 and
+ * go through `api.delete`, which reads `res.data.data`, so give '' as the app does.
  */
 const adapter: AxiosAdapter = async (config) => {
-  const query = new URLSearchParams(
-    Object.entries((config.params ?? {}) as Record<string, unknown>)
-      .filter(([, v]) => v !== undefined && v !== null)
-      .map(([k, v]) => [k, String(v)])
-  ).toString();
-  const res = await nodeHttpAdapter({ ...config, params: undefined, url: query ? `${config.url}?${query}` : config.url });
+  const res = await nodeHttpAdapter(config);
   return res.data === null ? { ...res, data: '' } : res;
 };
 
@@ -108,30 +101,20 @@ beforeAll(async () => {
 });
 
 describe('Worship › Salah against the real API', () => {
-  it('logs a daily prayer, changes its status, and a second log of it becomes an update', async () => {
-    const statuses = await worshipApi.prayerStatuses();
-    const prayed = statusIdFor('prayed', statuses)!;
-    const later = statusIdFor('later', statuses)!;
-    expect(prayed && later).toBeTruthy();
+  it('reads a past day’s five prayers as SalahDay does, written with Today’s mutations', async () => {
+    // Logging itself is Today's (e2e/today.e2e.test.ts); Worship › Salah only shows another day
+    const statuses = await trackingPrayersApi.statuses();
+    const prayed = statuses.find((st) => st.name === 'PRAYED_ON_TIME')!.id;
     const log = await send<Parameters<typeof logDailyPrayer.request>[0], { id: string }>(logDailyPrayer, {
-      date: day,
-      prayerName: 'FAJR',
+      date: yesterday,
+      prayerName: 'ASR',
       prayerStatusId: prayed,
+      statusName: 'PRAYED_ON_TIME',
     });
-    await send(setDailyPrayerStatus, { id: log.id, date: day, prayerStatusId: later });
-    const daily = await worshipApi.dailyPrayers(day);
-    expect(daily.items).toEqual([expect.objectContaining({ id: log.id, prayerName: 'FAJR', prayerStatusId: later })]);
-
-    // The same prayer again: 409, and the conflict handler turns it into a PUT
-    const vars = { date: day, prayerName: 'FAJR' as const, prayerStatusId: prayed };
-    const error = await fails(send(logDailyPrayer, vars));
-    expect(error).toMatchObject({ status: 409, code: 'PRAYER_ALREADY_LOGGED' });
-    const fix = await logDailyPrayer.onConflict!(error, { request: logDailyPrayer.request(vars, { clientId: 'e2e' }), vars });
-    await sendRequest(fix as OutboxRequest);
-    expect((await worshipApi.dailyPrayers(day)).items[0]).toMatchObject({ prayerStatusId: prayed });
-    await send(clearDailyPrayer, { id: log.id, date: day });
-    expect((await worshipApi.dailyPrayers(day)).items).toEqual([]);
-    await expect(worshipApi.prayerTimesToday()).resolves.toMatchObject({ fajr: expect.stringMatching(/^0?5:12/), isha: expect.stringMatching(/^19:45/) });
+    expect((await trackingPrayersApi.daily(yesterday)).items).toEqual([expect.objectContaining({ id: log.id, prayerName: 'ASR', prayerStatusId: prayed })]);
+    expect((await trackingPrayersApi.daily(day)).items).toEqual([]);
+    await send(clearDailyPrayer, { id: log.id, date: yesterday });
+    expect((await trackingPrayersApi.daily(yesterday)).items).toEqual([]);
   });
 
   it('logs, edits and clears other prayers; a counted type needs rakahs', async () => {

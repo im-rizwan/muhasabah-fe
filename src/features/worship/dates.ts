@@ -1,4 +1,5 @@
 import { addDays, addMonths, endOfMonth, format, isSameDay, parseISO, startOfMonth, startOfWeek, subYears } from 'date-fns';
+import { hijriFor, hijriMonthName } from '@/features/shared/hijri';
 
 /** A day as the API takes it: YYYY-MM-DD, in the person's own calendar. */
 export type Day = string;
@@ -123,4 +124,24 @@ export function oldestMonth(now: Date = new Date()): Month {
 export function shownMonths(count: number, now: Date = new Date()): Month[] {
   const current = monthOf(today(now));
   return Array.from({ length: count }, (_, i) => shiftMonth(current, -i));
+}
+
+// ── Hijri months (the calendar itself: src/features/shared/hijri.ts, as Today's overline uses it) ──
+
+/** The Gregorian days of the Hijri month that holds `day`, from its first day up to `day`. */
+export function hijriMonthSoFar(day: Day): { startDate: Day; endDate: Day; month: number; year: number } {
+  const h = hijriFor(day);
+  return { startDate: shiftDay(day, -(h.day - 1)), endDate: day, month: h.month, year: h.year };
+}
+
+/**
+ * The Hijri months a Gregorian month spans, for the day picker's caption:
+ * "Jumada al-Akhirah to Rajab 1448", or "Dhul Hijjah 1447 to Muharram 1448" across a year.
+ */
+export function hijriSpan(firstDay: Date, lastDay: Date): string {
+  const a = hijriFor(toDay(firstDay));
+  const b = hijriFor(toDay(lastDay));
+  if (a.year === b.year && a.month === b.month) return `${hijriMonthName(a.month)} ${a.year}`;
+  if (a.year === b.year) return `${hijriMonthName(a.month)} to ${hijriMonthName(b.month)} ${b.year}`;
+  return `${hijriMonthName(a.month)} ${a.year} to ${hijriMonthName(b.month)} ${b.year}`;
 }

@@ -8,8 +8,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
-import { canLogOn, longDay, monthOf, oldestMonth, shiftDay, shiftMonth, today, toDay, type Day, type Month } from '../dates';
-import { hijriSpan } from '../hijri';
+import { canLogOn, hijriSpan, longDay, monthOf, oldestMonth, shiftDay, shiftMonth, today, toDay, type Day, type Month } from '../dates';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 

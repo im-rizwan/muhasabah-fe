@@ -19,17 +19,7 @@ const REFERENCE = { staleTime: Infinity, gcTime: Infinity } as const;
 
 // ── Salah ─────────────────────────────────────────────────────────────────────
 
-export function useDailyPrayers(date: Day) {
-  return useQuery({ queryKey: prayerKeys.daily(date), queryFn: () => worshipApi.dailyPrayers(date) });
-}
-
-export function usePrayerStatuses() {
-  return useQuery({ queryKey: prayerKeys.statuses, queryFn: worshipApi.prayerStatuses, ...REFERENCE });
-}
-
-export function usePrayerTimesToday() {
-  return useQuery({ queryKey: prayerKeys.timesToday, queryFn: worshipApi.prayerTimesToday, staleTime: 5 * 60_000 });
-}
+// The five daily prayers are Today's (SalahDay, src/features/today/queries.ts).
 
 export function useOtherPrayers(date: Day) {
   return useQuery({

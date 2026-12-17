@@ -1,10 +1,15 @@
 import 'react-native-gesture-handler/jestSetup';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { prayerTimesApi } from '@/api/prayer-times';
+import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { worshipApi, type OtherPrayerType } from '@/api/worship';
 import { useToastStore } from '@/components/ui/Toast';
+import { fetchPrayerStatuses } from '@/features/shared/prayer-statuses';
+import { CONFIG, dayLog, PLACES, signIn, STATUSES, TIMES } from '@/features/today/test-utils';
+import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import { today } from '../dates';
+import { lastSevenDays, longDay, today } from '../dates';
 import { SalahSection } from '../ui/SalahSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 
@@ -15,12 +20,6 @@ jest.mock('@/services/kv-storage', () => {
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 
-const statuses = [
-  { id: 's1', name: 'PRAYED_ON_TIME', label: 'Prayed on time', sortOrder: 1 },
-  { id: 's2', name: 'PRAYED_LATE', label: 'Prayed late', sortOrder: 2 },
-  { id: 's3', name: 'QADA', label: 'Made up', sortOrder: 3 },
-  { id: 's4', name: 'MISSED', label: 'Missed', sortOrder: 4 },
-];
 const types: OtherPrayerType[] = [
   { id: 'su', name: 'Sunnah', isDefault: true, requiresRakahCount: true },
   { id: 'wi', name: 'Witr', isDefault: true, requiresRakahCount: true },
@@ -29,12 +28,19 @@ const types: OtherPrayerType[] = [
   { id: 'is', name: 'Istikhara', isDefault: true, requiresRakahCount: false },
 ];
 const t = today();
+const strip = lastSevenDays();
+const yesterday = strip[5].value;
 
 beforeEach(() => {
-  jest.spyOn(worshipApi, 'prayerStatuses').mockResolvedValue(statuses);
+  signIn();
+  jest.spyOn(trackingPrayersApi, 'statuses').mockResolvedValue(STATUSES);
+  jest.spyOn(trackingPrayersApi, 'locations').mockResolvedValue(PLACES);
+  jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([]));
+  jest.spyOn(prayerTimesApi, 'config').mockResolvedValue(CONFIG);
   // Every prayer still ahead today would read "Upcoming"; all times in the past keeps them open
-  jest.spyOn(worshipApi, 'prayerTimesToday').mockResolvedValue({ date: t, fajr: '00:01', zuhr: '00:02', asr: '00:03', maghrib: '00:04', isha: '00:05' });
-  jest.spyOn(worshipApi, 'dailyPrayers').mockResolvedValue(page([]));
+  jest
+    .spyOn(prayerTimesApi, 'today')
+    .mockResolvedValue({ ...TIMES, date: t, fajr: '00:01', zuhr: '00:02', asr: '00:03', maghrib: '00:04', isha: '00:05', jumuah: null });
   jest.spyOn(worshipApi, 'otherPrayerTypes').mockResolvedValue(types);
   jest.spyOn(worshipApi, 'otherPrayers').mockResolvedValue(page([]));
 });
@@ -43,15 +49,84 @@ afterEach(() => {
   outbox.clear();
   markReachable();
   useToastStore.setState({ current: null });
+  useAuthStore.setState({ user: null });
   jest.restoreAllMocks();
 });
 
-it('logs a daily prayer from its circle, with Undo', async () => {
+describe('the five prayers: Today’s SalahDay under the day strip', () => {
+  it('logs a prayer from its circle with Today’s write, toast and Undo', async () => {
+    await renderSection(<SalahSection />);
+    const fajr = await screen.findByRole('button', { name: /^Fajr: / });
+    await act(async () => fireEvent.press(fajr));
+    expect(outbox.entries[0]).toMatchObject({
+      kind: 'today.prayers.log',
+      method: 'POST',
+      path: '/tracking/prayers/daily',
+      body: { prayerName: 'FAJR', prayerStatusId: 's-on', date: t },
+    });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Fajr logged as prayed', action: 'Undo' });
+    expect(await screen.findByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();
+  });
+
+  it('shows the chosen past day, opens its details sheet and clears its log (flows/04: like today)', async () => {
+    jest.spyOn(trackingPrayersApi, 'daily').mockImplementation(async (date: string) =>
+      page(date === yesterday ? [dayLog('ASR', 's-late', { id: 'srv-asr', date: `${yesterday}T00:00:00.000Z` })] : [])
+    );
+    await renderSection(<SalahSection />);
+    await act(async () => fireEvent.press(await screen.findByRole('radio', { name: strip[5].label })));
+    expect(await screen.findByText(longDay(yesterday))).toBeTruthy();
+    const asr = await screen.findByRole('button', { name: /^Asr: Prayed later/ });
+    expect(asr).toBeTruthy();
+    // The row opens the details sheet; Clear this log is a DELETE of that day's log
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Asr, / })));
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Clear this log' })));
+    expect(outbox.entries.at(-1)).toMatchObject({ kind: 'today.prayers.clear', method: 'DELETE', path: '/tracking/prayers/daily/srv-asr' });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Asr cleared', action: 'Undo' });
+  });
+});
+
+describe('offline on a cold start (review-m3 note 1)', () => {
+  it('says it couldn’t reach Muhasabah, and the prayers and other prayers still log', async () => {
+    await fetchPrayerStatuses();
+    markUnreachable();
+    await renderSection(<SalahSection />);
+    expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+    expect(screen.queryByText('Loading')).toBeNull();
+    // The circles log (blind: the day's logs aren't known)
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Isha: / })).toBeTruthy(), { timeout: 4000 });
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Isha: / })));
+    expect(outbox.entries.at(-1)).toMatchObject({ body: { prayerName: 'ISHA', date: t } });
+    expect(outbox.entries.at(-1)!.vars).toMatchObject({ blind: true });
+    // No defaults footer: the day's other prayers aren't known, so it mustn't read as "none"
+    expect(screen.queryByText(/or any prayer you add yourself/)).toBeNull();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /Log another prayer/ })));
+    expect(screen.getByRole('togglebutton', { name: 'Add a type' })).toBeTruthy();
+  }, 10_000);
+
+  it('Try again loads the day once the connection is back', async () => {
+    markUnreachable();
+    await renderSection(<SalahSection />);
+    expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+    await act(async () => markReachable());
+    await waitFor(() => expect(screen.queryByText('Couldn’t reach Muhasabah')).toBeNull());
+    expect(await screen.findByText('Sunnah, Witr, Duha, Tahajjud, or any prayer you add yourself.')).toBeTruthy();
+  });
+});
+
+it('a failed load of the other prayers shows the error, not "none logged" (review-m3 note 8)', async () => {
+  jest.spyOn(worshipApi, 'otherPrayers').mockRejectedValue(new (jest.requireActual('@/api/errors').ApiError)(500, 'INTERNAL_ERROR', 'x'));
   await renderSection(<SalahSection />);
-  const fajr = await screen.findByRole('button', { name: /^Fajr: .*Change$/ });
-  await fireEvent.press(fajr);
-  expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/prayers/daily', body: { prayerName: 'FAJR', prayerStatusId: 's1', date: t } });
-  expect(useToastStore.getState().current).toMatchObject({ message: 'Fajr logged as prayed', action: 'Undo' });
+  expect(await screen.findByText('Something went wrong on our side', {}, { timeout: 4000 })).toBeTruthy();
+  expect(screen.queryByText(/or any prayer you add yourself/)).toBeNull();
+  expect(screen.getByRole('button', { name: /Log another prayer/ })).toBeTruthy();
+}, 10_000);
+
+it('edits a log whose counted type has no rakahs with the default count, never null (review-m3 note 5)', async () => {
+  jest.spyOn(worshipApi, 'otherPrayers').mockResolvedValue(page([{ id: 'op', otherPrayerTypeId: 'wi', otherPrayerType: types[1], rakahs: null, date: t }]));
+  await renderSection(<SalahSection />);
+  await act(async () => fireEvent.press(await screen.findByRole('button', { name: /Witr/ })));
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
+  expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/prayers/other/op', body: { rakahs: 2 } });
 });
 
 it('shows only "Log another prayer" with the defaults named when none are logged (OP-Empty)', async () => {

@@ -1,10 +1,12 @@
-import type { DailyPrayerLog, QuranLog, ReferenceRow, Surah } from '@/api/worship';
+import type { QuranLog, ReferenceRow, Surah } from '@/api/worship';
 import { memoryStorage } from '@/services/kv-storage';
 import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, showingCaption } from '../acts';
 import {
   canLogOn,
   dayHeading,
   dayWithToday,
+  hijriMonthSoFar,
+  hijriSpan,
   lastSevenDays,
   monthRange,
   oldestLogDay,
@@ -25,7 +27,6 @@ import {
   saveLabel,
   writeUnsavedCount,
 } from '../dhikr';
-import { __resetHijriForTests, hijriMonthName, hijriMonthSoFar, hijriSpan, tabularHijri, toHijri } from '../hijri';
 import {
   activityWord,
   groupByDay,
@@ -48,9 +49,6 @@ import {
   otherPrayerToast,
   pickerTypes,
   rakahsText,
-  salahRows,
-  shortTime,
-  statusIdFor,
 } from '../salah';
 import { dayWord, typedSaveLabel } from '../ui/DhikrCountSheet';
 import { sameDayText } from '../ui/ActSheet';
@@ -105,56 +103,18 @@ describe('dates', () => {
   });
 });
 
-describe('hijri', () => {
-  afterEach(() => __resetHijriForTests());
-
-  it('reads Umm al-Qura from the platform, with the tabular calendar as a fallback', () => {
-    expect(toHijri(new Date(2026, 1, 18))).toEqual({ year: 1447, month: 9, day: 1 });
-    expect(tabularHijri(new Date(2026, 1, 18))).toEqual({ year: 1447, month: 9, day: 1 });
-    expect(hijriMonthName(7)).toBe('Rajab');
-  });
-
+describe('hijri months (the calendar is src/features/shared/hijri.ts)', () => {
   it('finds the Hijri month so far, and the months a Gregorian month spans', () => {
     expect(hijriMonthSoFar('2026-12-16')).toEqual({ startDate: '2026-12-10', endDate: '2026-12-16', month: 7, year: 1448 });
+    expect(hijriMonthSoFar('2026-12-10')).toEqual({ startDate: '2026-12-10', endDate: '2026-12-10', month: 7, year: 1448 });
     expect(hijriSpan(new Date(2026, 11, 1), new Date(2026, 11, 31))).toBe('Jumada al-Akhirah to Rajab 1448');
+    // Across a Hijri year, spelled as Today spells it
+    expect(hijriSpan(new Date(2026, 5, 1), new Date(2026, 5, 30))).toBe('Dhul Hijjah 1447 to Muharram 1448');
   });
 });
 
-describe('salah', () => {
-  const statuses: ReferenceRow[] = [
-    { id: 's1', name: 'PRAYED_ON_TIME', label: 'Prayed on time', sortOrder: 1 },
-    { id: 's2', name: 'PRAYED_LATE', label: 'Prayed late', sortOrder: 2 },
-    { id: 's3', name: 'QADA', label: 'Made up', sortOrder: 3 },
-    { id: 's4', name: 'MISSED', label: 'Missed', sortOrder: 4 },
-  ];
-  const times = { date: '2026-12-14', fajr: '05:37', zuhr: '12:32', asr: '15:41', maghrib: '18:03', isha: '19:31' };
-
-  it('maps statuses both ways', () => {
-    expect(statusIdFor('later', statuses)).toBe('s2');
-    expect(statusIdFor('upcoming', statuses)).toBeUndefined();
-  });
-
-  it('shows logged prayers, upcoming ones today and open ones otherwise', () => {
-    const logs: DailyPrayerLog[] = [{ id: 'a', prayerName: 'FAJR', prayerStatusId: 's2', date: '2026-12-14' }];
-    const rows = salahRows('2026-12-14', logs, statuses, times, NOW);
-    expect(rows.map((r) => [r.name, r.time, r.status])).toEqual([
-      ['Fajr', '5:37', 'later'],
-      ['Dhuhr', '12:32', 'upcoming'],
-      ['Asr', '15:41', 'upcoming'],
-      ['Maghrib', '18:03', 'upcoming'],
-      ['Isha', '19:31', 'upcoming'],
-    ]);
-    expect(salahRows('2026-12-13', [], statuses, times, NOW).every((r) => r.status === 'open')).toBe(true);
-  });
-
-  it('shows Jumu’ah on a Friday unless Dhuhr was logged', () => {
-    expect(salahRows('2026-12-11', [], statuses, times, NOW)[1].name).toBe('Jumu’ah');
-    const zuhr: DailyPrayerLog[] = [{ id: 'z', prayerName: 'ZUHR', prayerStatusId: 's1', date: '2026-12-11' }];
-    expect(salahRows('2026-12-11', zuhr, statuses, times, NOW)[1]).toMatchObject({ name: 'Dhuhr', status: 'prayed' });
-  });
-
+describe('other prayers', () => {
   it('words other prayers', () => {
-    expect(shortTime('05:07:00')).toBe('5:07');
     expect(otherPrayerIcon('Witr')).toBe('moon');
     expect(otherPrayerIcon('Duha')).toBe('salah');
     expect(rakahsText(1)).toBe('1 rakah');

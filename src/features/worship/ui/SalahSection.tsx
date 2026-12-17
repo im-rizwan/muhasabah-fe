@@ -1,118 +1,58 @@
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
 import { DayStrip } from '@/components/ui/DayStrip';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
-import { PrayerLog, PRAYER_STATUS_TEXT, nextPrayerStatus, type PrayerStatus } from '@/components/ui/PrayerLog';
-import { Text } from '@/components/ui/Text';
 import type { OtherPrayerLog } from '@/api/worship';
+import { SalahDay } from '@/features/today/SalahDay';
+import { useDailyPrayers } from '@/features/today/queries';
 import { isReachable, useOfflineMutation } from '@/sync';
-import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
-import { lastSevenDays, longDay, today, type Day } from '../dates';
-import { clearDailyPrayer, clearOtherPrayer, logDailyPrayer, logOtherPrayer, setDailyPrayerStatus, updateOtherPrayer, type OtherPrayerVars } from '../mutations';
-import { useDailyPrayers, useOtherPrayers, useOtherPrayerTypes, usePrayerStatuses, usePrayerTimesToday } from '../queries';
-import {
-  inLoggedOrder,
-  otherPrayerIcon,
-  otherPrayersFooter,
-  otherPrayerToast,
-  pickerTypes,
-  PRAYER_LABEL,
-  rakahsText,
-  salahRows,
-  statusIdFor,
-} from '../salah';
+import { fromDay, lastSevenDays, type Day } from '../dates';
+import { clearOtherPrayer, logOtherPrayer, updateOtherPrayer, type OtherPrayerVars } from '../mutations';
+import { useOtherPrayers, useOtherPrayerTypes } from '../queries';
+import { inLoggedOrder, otherPrayerIcon, otherPrayersFooter, otherPrayerToast, pickerTypes, rakahsText } from '../salah';
 import { AddTypeSheet } from './AddTypeSheet';
 import { LoadError } from './LoadError';
-import { chooseType, EMPTY_OTHER_PRAYER, OtherPrayerSheet, type OtherPrayerDraft } from './OtherPrayerSheet';
+import { chooseType, EMPTY_OTHER_PRAYER, OtherPrayerSheet, RAKAHS_DEFAULT, type OtherPrayerDraft } from './OtherPrayerSheet';
+import { retryLoad, useSectionLoad } from './sectionLoad';
 import { SectionSkeleton } from './SectionSkeleton';
 import { useDelayed } from './useDelayed';
 import { useSheetFlow } from './useSheetFlow';
-
-/** "Dhuhr logged as prayed" (TD-Logged); the toast says what the circle now means. */
-export function dailyPrayerToast(label: string, status: PrayerStatus): string {
-  const words = status === 'missed' ? 'not prayed' : PRAYER_STATUS_TEXT[status].toLowerCase();
-  return `${label} logged as ${words}`;
-}
+import { useToday } from './useToday';
 
 /**
- * Worship › Salah (TD-Worship-day, OP-*): the five prayers of a chosen day,
- * with the same data as Today, and the other prayers prayed that day.
+ * Worship › Salah (TD-Worship-day, OP-*): the day strip, Today's SalahDay for
+ * the chosen day (the same logging, sheets and cache as Today: flows/04
+ * "Editing a past day works exactly like today"), and the other prayers
+ * prayed that day, which are Worship's own.
+ *
+ * Offline or when a load fails, a Notice says so and everything still logs:
+ * SalahDay's taps are blind until the day's logs are known, and "Log another
+ * prayer" works with whatever types are on the device (or one added there).
  */
 export function SalahSection() {
-  const styles = useStyles();
-  const days = useMemo(() => lastSevenDays(), []);
-  const [day, setDay] = useState<Day>(today());
+  const t = useToday();
+  const days = useMemo(() => lastSevenDays(fromDay(t)), [t]);
+  // null follows today, past midnight too; a day that has left the strip falls back to today
+  const [chosen, setChosen] = useState<Day | null>(null);
+  const day = chosen && chosen !== t && days.some((d) => d.value === chosen) ? chosen : t;
 
-  const prayers = useDailyPrayers(day);
-  const statuses = usePrayerStatuses();
-  const times = usePrayerTimesToday();
+  const daily = useDailyPrayers(day);
   const others = useOtherPrayers(day);
   const types = useOtherPrayerTypes();
-
-  const log = useOfflineMutation(logDailyPrayer);
-  const setStatus = useOfflineMutation(setDailyPrayerStatus);
-  const clear = useOfflineMutation(clearDailyPrayer);
-
-  const pending = (prayers.isPending && !prayers.data) || (statuses.isPending && !statuses.data);
-  const showSkeleton = useDelayed(pending);
-  const loadError = (prayers.isError && !prayers.data && prayers.error) || (statuses.isError && !statuses.data && statuses.error);
-
-  const rows = useMemo(
-    () => salahRows(day, prayers.data?.items ?? [], statuses.data, times.data),
-    [day, prayers.data, statuses.data, times.data]
-  );
-
-  function onCircle(index: number) {
-    const row = rows[index];
-    const next = nextPrayerStatus(row.status);
-    const statusId = statusIdFor(next, statuses.data);
-    if (!statusId || next === row.status) return;
-    haptics.light();
-    const label = PRAYER_LABEL[row.prayerName];
-    if (row.log) {
-      const before = row.log.prayerStatusId;
-      const id = row.log.id;
-      setStatus.mutate(
-        { id, date: day, prayerStatusId: statusId },
-        { toast: { message: dailyPrayerToast(label, next), action: 'Undo', onAction: () => setStatus.mutate({ id, date: day, prayerStatusId: before }, { toast: null }) } }
-      );
-    } else {
-      const { clientId } = log.mutate(
-        { date: day, prayerName: row.prayerName, prayerStatusId: statusId },
-        { toast: { message: dailyPrayerToast(label, next), action: 'Undo', onAction: () => clear.mutate({ id: clientId, date: day }, { toast: null }) } }
-      );
-    }
-  }
+  const loads = [daily, others, types];
+  const { error: loadError } = useSectionLoad(loads);
+  const othersPending = others.data === undefined && others.isPending && others.fetchStatus === 'fetching';
+  const showSkeleton = useDelayed(othersPending && !loadError);
 
   return (
     <>
-      {loadError ? (
-        <LoadError
-          error={loadError}
-          onRetry={() => {
-            void prayers.refetch();
-            void statuses.refetch();
-          }}
-        />
-      ) : pending ? (
-        showSkeleton ? <SectionSkeleton rows={5} /> : null
+      {loadError ? <LoadError error={loadError} onRetry={() => retryLoad(loads)} /> : null}
+      <DayStrip label="Day" days={days} value={day} onChange={(v) => setChosen(String(v) === t ? null : String(v))} />
+      <SalahDay day={day} />
+      {othersPending && !loadError ? (
+        showSkeleton ? <SectionSkeleton rows={1} /> : null
       ) : (
-        <>
-          <DayStrip label="Day" days={days} value={day} onChange={(v) => setDay(String(v))} />
-          <View style={styles.daySection}>
-            <View style={styles.dayHeader}>
-              <Text variant="overline" color="inkMuted" accessibilityRole="header" style={styles.dayTitle}>
-                {longDay(day)}
-              </Text>
-              <Text variant="caption" color="inkMuted">
-                Tap a circle to change
-              </Text>
-            </View>
-            <PrayerLog label={`Salah on ${longDay(day)}`} prayers={rows} onChange={onCircle} />
-          </View>
-          <OtherPrayers day={day} logs={others.data} types={types.data} />
-        </>
+        <OtherPrayers day={day} logs={others.data} types={types.data} />
       )}
     </>
   );
@@ -145,7 +85,9 @@ function OtherPrayers({ day, logs, types }: { day: Day; logs: OtherPrayerLog[] |
       typeId: l.otherPrayerTypeId,
       typeName: type?.name ?? '',
       requiresRakahCount: type?.requiresRakahCount !== false,
-      rakahs: l.rakahs,
+      // A log made before a count was required may have none: start the Stepper's own default,
+      // so Save never sends null for a type that needs a count (the server refuses it)
+      rakahs: l.rakahs ?? (type?.requiresRakahCount !== false ? RAKAHS_DEFAULT : null),
       notes: l.notes ?? '',
     });
     flow.show('log');
@@ -212,7 +154,8 @@ function OtherPrayers({ day, logs, types }: { day: Day; logs: OtherPrayerLog[] |
 
   return (
     <>
-      <ListGroup title="Other prayers that day" footer={ordered.length === 0 ? otherPrayersFooter(types) : undefined}>
+      {/* The defaults footer reads as "nothing logged": only when the day's list is known */}
+      <ListGroup title="Other prayers that day" footer={logs && ordered.length === 0 ? otherPrayersFooter(types) : undefined}>
         {[
           ...ordered.map((l) => {
             const name = l.otherPrayerType?.name ?? types?.find((t) => t.id === l.otherPrayerTypeId)?.name ?? 'Prayer';
@@ -249,9 +192,3 @@ function OtherPrayers({ day, logs, types }: { day: Day; logs: OtherPrayerLog[] |
     </>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  daySection: { gap: t.space[3] },
-  dayHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: t.space[3] },
-  dayTitle: { flexShrink: 1 },
-}));

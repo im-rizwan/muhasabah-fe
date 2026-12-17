@@ -6,7 +6,7 @@ import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
 import { today } from '../dates';
-import { hijriMonthName, hijriOf } from '../hijri';
+import { hijriFor, hijriMonthName } from '@/features/shared/hijri';
 import { emptyQuranDraft, useQuranDraft } from '../quranDraft';
 import { QuranSection } from '../ui/QuranSection';
 import { QuranLogSheet } from '../ui/QuranSheets';
@@ -34,7 +34,7 @@ const activities = [
   { id: 'm', name: 'MEMORIZATION', label: 'Memorization', sortOrder: 2 },
 ];
 const t = today();
-const hijriMonth = hijriMonthName(hijriOf(t).month);
+const hijriMonth = hijriMonthName(hijriFor(t).month);
 
 function serve(logs: QuranLog[]) {
   jest.spyOn(worshipApi, 'quranLogs').mockImplementation(async (p) => page(logs.filter((l) => l.date >= (p.startDate ?? '') && l.date <= (p.endDate ?? '9'))));
