@@ -1,6 +1,7 @@
 import { ApiError } from '@/api/errors';
-import { trackingPrayersApi, type DailyPrayerLog, type Paginated } from '@/api/tracking-prayers';
-import type { DaySummary } from '@/api/tracking-summary';
+import { QueryClient } from '@tanstack/react-query';
+import { trackingPrayerKeys, trackingPrayersApi, type DailyPrayerLog, type Paginated } from '@/api/tracking-prayers';
+import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import { addPrayerLocation, clearDailyPrayer, logDailyPrayer, placeNameKey, sameName, updateDailyPrayer, type LogPrayerVars } from '../mutations';
 
 jest.mock('@/services/kv-storage', () => {
@@ -98,6 +99,47 @@ describe('logDailyPrayer', () => {
       method: 'PUT',
       path: '/tracking/prayers/daily/srv-z',
       body: { prayerStatusId: 's-on' },
+    });
+  });
+
+  // B2 (rereview-m12): a tap made while the day's logs weren't known
+  describe('a blind tap (the day’s logs weren’t known)', () => {
+    const blind: LogPrayerVars = { ...vars, blind: true };
+
+    it('sends the same POST: blind is never in the body', () => {
+      expect(logDailyPrayer.request(blind, ctx).body).toEqual({ prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14' });
+    });
+
+    it('409: keeps the log already there (no PUT over it), resolved as that existing log', async () => {
+      const there = row('srv-1', 'ZUHR', { prayerStatus: { id: 's-late', name: 'PRAYED_LATE' } });
+      jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([row('srv-0', 'FAJR'), there]));
+      const error = new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'Already logged');
+      expect(await logDailyPrayer.onConflict!(error, { request: logDailyPrayer.request(blind, ctx), vars: blind })).toEqual({
+        resolved: true,
+        data: there,
+        existing: true,
+      });
+    });
+
+    it('409 but the log is gone again: sends the log once more', async () => {
+      jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([]));
+      const res = await logDailyPrayer.onConflict!(new ApiError(409, 'PRAYER_ALREADY_LOGGED', ''), { request: logDailyPrayer.request(blind, ctx), vars: blind });
+      expect(res).toEqual({ method: 'POST', path: '/tracking/prayers/daily', body: { prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14' } });
+    });
+
+    it('the kept log replaces the tap in both caches, as the server has it', () => {
+      const qc = new QueryClient();
+      const tapped = row('srv-1', 'ZUHR', { prayerStatusId: 's-on' });
+      qc.setQueryData(trackingSummaryKeys.day('2026-12-14'), summary([row('a', 'FAJR'), tapped]));
+      qc.setQueryData(trackingPrayerKeys.daily('2026-12-14'), page([tapped]));
+      const there = row('srv-1', 'ZUHR', { prayerStatusId: 's-late' });
+      logDailyPrayer.onSuccess!(there, blind, { clientId: 'local-1', queryClient: qc, existing: true });
+      expect(qc.getQueryData<DaySummary>(trackingSummaryKeys.day('2026-12-14'))!.dailyPrayers).toEqual([row('a', 'FAJR'), there]);
+      expect(qc.getQueryData<Paginated<DailyPrayerLog>>(trackingPrayerKeys.daily('2026-12-14'))!.items).toEqual([there]);
+      // A log this tap made is already in the cache as it was sent
+      const made = row('srv-2', 'ASR');
+      logDailyPrayer.onSuccess!(made, blind, { clientId: 'local-2', queryClient: qc, existing: false });
+      expect(qc.getQueryData<Paginated<DailyPrayerLog>>(trackingPrayerKeys.daily('2026-12-14'))!.items).toEqual([there]);
     });
   });
 

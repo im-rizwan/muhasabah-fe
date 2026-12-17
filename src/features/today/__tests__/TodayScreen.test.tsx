@@ -5,8 +5,10 @@ import { prayerTimesApi } from '@/api/prayer-times';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { trackingSummaryApi } from '@/api/tracking-summary';
 import { timesCache } from '@/features/prayer-times/device-cache';
+import { fetchPrayerStatuses } from '@/features/shared/prayer-statuses';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
+import { LOGS_WAIT_MS } from '../DayPrayers';
 import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
 import { currentToast, dayLog, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
@@ -102,6 +104,8 @@ describe('TD-Today', () => {
       path: '/tracking/prayers/daily',
       body: { prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14' },
     });
+    // The day was known: a 409 would update the log already there (not a blind tap)
+    expect((outbox.entries.at(-1)!.vars as { blind?: boolean }).blind).toBeUndefined();
     expect(await screen.findAllByText('Prayed')).toHaveLength(1);
     await act(async () => currentToast()!.onAction!());
     // The create was never sent, so the two cancel out
@@ -210,12 +214,18 @@ describe('TD-Today', () => {
     expect(screen.getAllByText('Log when ready')).toHaveLength(5);
   });
 
-  it('a day that can’t load keeps a calm Notice with Try again', async () => {
+  it('a day that can’t load (5xx) keeps a calm Notice with Try again, and the prayers still log', async () => {
     mockApi();
     jest.spyOn(trackingSummaryApi, 'day').mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'x'));
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Couldn’t load today', {}, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByText('Your entries are safe. This is only about showing them here.')).toBeTruthy();
+    // B2: logging never waits for the day's logs; the tap is blind (it never overwrites a log already there)
+    expect(screen.getByText('Tap a circle to log')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr: / })));
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', body: { prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14' } });
+    expect(outbox.entries.at(-1)!.vars).toMatchObject({ blind: true });
+    expect(await screen.findByRole('button', { name: /^Dhuhr: Prayed/ })).toBeTruthy();
   });
 
   it('TD-Loading: Preparing today, only after 400 ms; then the day enters', async () => {
@@ -246,23 +256,35 @@ describe('TD-Today', () => {
     expect(trackingSummaryApi.day).not.toHaveBeenCalled();
   });
 
-  it('offline with times saved but the day’s logs unknown: shows the times, never logs over a prayer it can’t see', async () => {
+  it('offline on a cold start with times saved: the circles show and log (blind), Undo takes it back; once online, the day', async () => {
     timesCache.set(TIMES);
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
+    await fetchPrayerStatuses(); // saved on the device on an earlier day
     markUnreachable();
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Asr at 15:42')).toBeTruthy();
     expect(screen.getByText('Couldn’t load today')).toBeTruthy();
-    // Fajr was logged earlier: it must not read as "Log when ready", nor take a tap
-    expect(screen.queryByText('Log when ready')).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Fajr/ })).toBeNull();
-    expect(screen.queryByText('Tap a circle to log')).toBeNull();
-    expect(screen.getByText('The prayers you’ve logged will show here once they load. You can log again then.')).toBeTruthy();
+    expect(screen.getByText('Tap a circle to log')).toBeTruthy();
+    expect(screen.queryByText('The prayers you’ve logged will show here once they load. You can log again then.')).toBeNull();
 
-    // Back online: the day loads, Fajr shows as Prayed and the circles log again
+    // flows/00: "Offline: logging still works"
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr: / })));
+    expect(currentToast()).toMatchObject({ message: 'Dhuhr logged · saved on this device, will sync', action: 'Undo' });
+    const entry = outbox.entries.at(-1)!;
+    expect(entry).toMatchObject({ method: 'POST', path: '/tracking/prayers/daily', body: { prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14' } });
+    // Made without seeing the day: marked, and the mark is never sent
+    expect(entry.vars).toMatchObject({ blind: true });
+    expect(entry.body).not.toHaveProperty('blind');
+    // The circle shows the tap, though the day's logs never loaded
+    expect(await screen.findByRole('button', { name: /^Dhuhr: Prayed/ })).toBeTruthy();
+
+    await act(async () => currentToast()!.onAction!());
+    expect(outbox.pendingCount).toBe(0);
+    expect(await screen.findByRole('button', { name: /^Dhuhr: Log when ready/ })).toBeTruthy();
+
+    // Back online: the day loads, and Fajr shows as logged earlier
     await act(async () => markReachable());
-    expect(await screen.findByText('Prayed')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();
     expect(screen.queryByText('Couldn’t load today')).toBeNull();
   });
 
@@ -282,6 +304,31 @@ describe('TD-Today', () => {
     await act(async () => release());
     expect(await screen.findByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();
     expect(screen.queryByTestId('day-prayers-loading')).toBeNull();
+  });
+
+  it('a day’s logs that take too long to load: the Skeletons give way to the circles, which log (blind)', async () => {
+    timesCache.set(TIMES);
+    mockApi();
+    let release = () => undefined as void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    jest
+      .spyOn(trackingSummaryApi, 'day')
+      .mockImplementation(() => gate.then(() => summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] })));
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByLabelText('Loading the prayers')).toBeTruthy();
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, LOGS_WAIT_MS));
+    });
+    expect(screen.queryByTestId('day-prayers-loading')).toBeNull();
+    expect(screen.getByText('Tap a circle to log')).toBeTruthy();
+    // Still loading: no "Couldn't load" yet
+    expect(screen.queryByText('Couldn’t load today')).toBeNull();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr: / })));
+    expect(outbox.entries.at(-1)!.vars).toMatchObject({ prayerName: 'ZUHR', blind: true });
+    await act(async () => release());
+    expect(await screen.findByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();
+    // The tap, still unsent, is laid over the day that loaded
+    expect(screen.getByRole('button', { name: /^Dhuhr: Prayed/ })).toBeTruthy();
   });
 
   it('TD-More: Log something else, and a row goes to its section', async () => {
@@ -310,15 +357,22 @@ describe('TD-Today', () => {
 describe('SalahDay (Worship › Salah, any day)', () => {
   const page = (items: ReturnType<typeof dayLog>[]) => ({ items, total: items.length, page: 1, totalPages: 1, limit: 100 });
 
-  it('offline with the day’s logs unknown: no circles to tap; once loaded, the logged prayer', async () => {
+  it('offline with the day’s logs unknown: the circles show and log (blind); once loaded, the logged prayer', async () => {
     mockApi();
     jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([dayLog('FAJR', 's-on', { date: '2026-12-12T00:00:00.000Z' })]));
+    await fetchPrayerStatuses();
     markUnreachable();
     await renderScreen(<SalahDay day="2026-12-12" />);
-    expect(await screen.findByText('The prayers you’ve logged will show here once they load. You can log again then.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Fajr/ })).toBeNull();
+    expect(await screen.findByText('Tap a circle to change')).toBeTruthy();
+    expect(screen.queryByText('The prayers you’ve logged will show here once they load. You can log again then.')).toBeNull();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Isha: / })));
+    expect(outbox.entries.at(-1)).toMatchObject({ body: { prayerName: 'ISHA', prayerStatusId: 's-on', date: '2026-12-12' } });
+    expect(outbox.entries.at(-1)!.vars).toMatchObject({ blind: true });
+    expect(await screen.findByRole('button', { name: /^Isha: Prayed/ })).toBeTruthy();
+    await act(async () => currentToast()!.onAction!());
+    expect(outbox.pendingCount).toBe(0);
     await act(async () => markReachable());
     expect(await screen.findByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();
-    expect(screen.getByText('Tap a circle to change')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Isha: (?!Prayed)/ })).toBeTruthy();
   });
 });

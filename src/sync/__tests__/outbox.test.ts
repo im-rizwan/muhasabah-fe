@@ -725,6 +725,121 @@ describe('Outbox fixes', () => {
     expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
   });
 
+  // B2 (rereview-m12): a create that turned out to be an item already on the server, kept as it is
+  describe('a create resolved to an item already there (existing)', () => {
+    const logKept = defineOfflineMutation<{ prayerName: string; status: string }>({
+      key: 'test.prayers.logKept',
+      request: (vars, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: vars, clientId: ctx.clientId }),
+      optimistic: [{ queryKey: () => LOGS, update: (old, vars, ctx) => [...((old as Log[] | undefined) ?? []).filter((l) => l.prayerName !== vars.prayerName), { id: ctx.clientId, ...vars }] }],
+      invalidate: () => [LOGS],
+      onConflict: (_error, { vars }) => ({ resolved: true, data: { id: `existing-${vars.prayerName}`, prayerName: vars.prayerName, status: 'PRAYED_LATE' }, existing: true }),
+    });
+    const conflict = () => new ApiError(409, 'PRAYER_ALREADY_LOGGED', 'already');
+
+    it('its Undo afterwards (a DELETE of its local id) is never sent; a Clear of the item’s own id is', async () => {
+      const t = setup();
+      t.reply(conflict());
+      t.outbox.attach('user-1');
+      const { clientId } = t.outbox.enqueue(logKept, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+      await flushPromises();
+      expect(t.outbox.pendingCount).toBe(0);
+      expect(t.events.some((e) => e.type === 'rejected')).toBe(false);
+
+      const undo = t.outbox.enqueue(deletePrayer, { id: clientId });
+      expect(undo.entryId).toBeNull();
+      await flushPromises();
+      expect(t.sent.map((s) => `${s.method} ${s.path}`)).toEqual(['POST /tracking/prayers/daily']);
+
+      // Seen on screen and cleared by its own id: that is the person's to delete
+      t.outbox.enqueue(deletePrayer, { id: 'existing-ASR' });
+      await flushPromises();
+      expect(t.sent.map((s) => `${s.method} ${s.path}`).at(-1)).toBe('DELETE /tracking/prayers/daily/existing-ASR');
+    });
+
+    it('an Undo queued behind it is dropped, not sent to the item; an edit queued behind it goes to the item', async () => {
+      const t = setup();
+      t.holdSends();
+      t.outbox.attach('user-1');
+      const { clientId } = t.outbox.enqueue(logKept, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+      await flushPromises();
+      // In flight, so the Undo can't cancel it: both are queued behind it
+      t.outbox.enqueue(updatePrayer, { id: clientId, status: 'QADA' });
+      const undo = t.outbox.enqueue(deletePrayer, { id: clientId });
+      expect(undo.entryId).not.toBeNull();
+      const settled = t.outbox.waitFor(undo.entryId!);
+      t.pending.shift()!.reject(conflict());
+      await flushPromises();
+      await expect(settled).resolves.toBeUndefined();
+      t.pending.shift()!.resolve({ id: 'existing-ASR' });
+      await flushPromises();
+      expect(t.sent.map((s) => `${s.method} ${s.path}`)).toEqual(['POST /tracking/prayers/daily', 'PUT /tracking/prayers/daily/existing-ASR']);
+      expect(t.outbox.pendingCount).toBe(0);
+    });
+
+    it('is remembered across a restart', async () => {
+      const storage = memoryStorage();
+      const first = setup({ storage });
+      first.reply(conflict());
+      first.outbox.attach('user-1');
+      const { clientId } = first.outbox.enqueue(logKept, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+      await flushPromises();
+      first.outbox.dispose();
+
+      const second = setup({ storage });
+      second.outbox.attach('user-1');
+      expect(second.outbox.enqueue(deletePrayer, { id: clientId }).entryId).toBeNull();
+      await flushPromises();
+      expect(second.sent).toEqual([]);
+    });
+
+    it('a create the server made is undone as before', async () => {
+      const t = setup();
+      t.reply({ id: 'srv-1' });
+      t.outbox.attach('user-1');
+      const { clientId } = t.outbox.enqueue(logKept, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+      await flushPromises();
+      t.outbox.enqueue(deletePrayer, { id: clientId });
+      await flushPromises();
+      expect(t.sent.at(-1)).toMatchObject({ method: 'DELETE', path: '/tracking/prayers/daily/srv-1' });
+    });
+  });
+
+  it('never cancels a query on its first load: its answer comes with the pending write laid over it', async () => {
+    const t = setup();
+    t.reply(net());
+    t.outbox.attach('user-1');
+    let release: (rows: Log[]) => void = () => undefined;
+    const observer = new QueryObserver(t.queryClient, {
+      queryKey: LOGS,
+      queryFn: () => new Promise<Log[]>((resolve) => (release = resolve)),
+    });
+    const unsubscribe = observer.subscribe(() => undefined);
+    await flushPromises();
+    expect(t.queryClient.getQueryState(LOGS)?.fetchStatus).toBe('fetching');
+    t.outbox.enqueue(updatePrayer, { id: 'srv-fajr', status: 'QADA' });
+    await flushPromises();
+    expect(t.queryClient.getQueryState(LOGS)?.fetchStatus).toBe('fetching');
+    release([{ id: 'srv-fajr', prayerName: 'FAJR', status: 'PRAYED_ON_TIME' }]);
+    await flushPromises();
+    expect(t.queryClient.getQueryData(LOGS)).toEqual([{ id: 'srv-fajr', prayerName: 'FAJR', status: 'QADA' }]);
+    unsubscribe();
+  });
+
+  it('pendingOver lays the pending writes over a base, for a query with no data', async () => {
+    const t = setup();
+    t.reply(net());
+    t.outbox.attach('user-1');
+    const { clientId } = t.outbox.enqueue(logPrayer, { prayerName: 'ASR', status: 'PRAYED_ON_TIME' });
+    t.outbox.enqueue(logPrayer, { prayerName: 'ISHA', status: 'PRAYED_ON_TIME' });
+    t.outbox.enqueue(updatePrayer, { id: clientId, status: 'QADA' });
+    await flushPromises();
+    expect(t.outbox.pendingOver<Log[]>(LOGS, []).map((l) => [l.prayerName, l.status])).toEqual([
+      ['ASR', 'QADA'],
+      ['ISHA', 'PRAYED_ON_TIME'],
+    ]);
+    expect(t.outbox.pendingOver<Log[]>(['other'], [])).toEqual([]);
+  });
+
   it('drops, rather than sends to a local id, what depends on a create resolved without data', async () => {
     const logBare = defineOfflineMutation<{ prayerName: string }>({
       key: 'test.prayers.logBare',

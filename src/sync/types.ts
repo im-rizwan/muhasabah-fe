@@ -103,6 +103,12 @@ export interface OptimisticUpdate<TVars> {
  * - `{ resolved: true, data }` when the server already has what we wanted.
  *   For a create, `data` must be the server's row (with its `id`), so later
  *   writes that use the local id are sent to the real one;
+ * - `{ resolved: true, data, existing: true }` for a create when the server
+ *   already had an item this write didn't make, and it is kept as it is (e.g.
+ *   a prayer logged elsewhere, tapped here before the day's logs were known).
+ *   Later writes still go to its id, but a DELETE of the create's local id
+ *   (its Undo) is dropped, queued or made later: the write changed nothing,
+ *   so there is nothing of its own to undo, and that item isn't its to delete;
  * - `'resolved'`: the same without data. Writes queued after a create that
  *   refer to its local id can't be sent then, so they are dropped and rolled back;
  * - nothing, to drop the write and roll back.
@@ -114,7 +120,7 @@ export interface OptimisticUpdate<TVars> {
 export type ConflictResolution =
   | OutboxRequest
   | 'resolved'
-  | { resolved: true; data?: unknown }
+  | { resolved: true; data?: unknown; existing?: boolean }
   | null
   | undefined
   | void;
@@ -153,8 +159,12 @@ export interface OfflineMutationDefinition<TVars, TData = unknown> {
    * and other than 404/410 on a DELETE, which counts as done). May call the API.
    */
   onConflict?: (error: ApiError, ctx: { request: OutboxRequest; vars: TVars }) => ConflictResolution | Promise<ConflictResolution>;
-  /** Called with the server's answer once the write is sent. */
-  onSuccess?: (data: TData, vars: TVars, ctx: MutationContext & { queryClient: QueryClient }) => void;
+  /**
+   * Called with the server's answer once the write is sent. `existing` is true
+   * when the conflict handler resolved a create to an item already on the
+   * server (`{ resolved: true, data, existing: true }`): `data` is that item.
+   */
+  onSuccess?: (data: TData, vars: TVars, ctx: MutationContext & { queryClient: QueryClient; existing: boolean }) => void;
 }
 
 /** Events the outbox reports, for toasts and the sync status. */

@@ -10,7 +10,7 @@ import { FIVE, shiftTime } from '@/features/prayer-times/time';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { isFriday, localDay, longDay, parseDay } from './date';
-import { DayPrayers, logsState } from './DayPrayers';
+import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { usePrayerLogging } from './PrayerSheets';
 import { buildDay } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
@@ -58,6 +58,9 @@ export function SalahDay({ day }: SalahDayProps) {
   const today = localDay();
   const isToday = day === today;
   const logs = useDailyPrayers(day);
+  // Logging never waits for the day's logs: until they're known, taps are blind (DayPrayers)
+  const state = useLogsState(logs);
+  const pendingLogs = usePendingLogs(day, state === 'known');
   const statuses = usePrayerStatuses();
   const config = usePrayerTimesConfig();
   const todayTimes = useTodayTimes(isToday);
@@ -71,18 +74,16 @@ export function SalahDay({ day }: SalahDayProps) {
       buildDay({
         day,
         times,
-        logs: logs.data ?? [],
+        logs: logs.data ?? pendingLogs,
         friday: isFriday(day),
         // A past day has nothing upcoming: every prayer not logged is open
         now: isToday ? new Date() : null,
         statusNames: statuses.nameOf,
       }),
-    [day, times, logs.data, isToday, statuses.nameOf]
+    [day, times, logs.data, pendingLogs, isToday, statuses.nameOf]
   );
   const title = longDay(day);
-  const logging = usePrayerLogging(day, prayers, isToday ? 'Today' : title);
-  // Until the day's logs are known, a tap could overwrite a prayer already logged
-  const state = logsState(logs);
+  const logging = usePrayerLogging(day, prayers, isToday ? 'Today' : title, state === 'known');
 
   return (
     <View style={styles.section}>
@@ -90,7 +91,7 @@ export function SalahDay({ day }: SalahDayProps) {
         <Text variant="overline" color="inkMuted" accessibilityRole="header">
           {title}
         </Text>
-        {state === 'known' ? (
+        {state !== 'loading' ? (
           <Text variant="caption" color="inkMuted">
             Tap a circle to change
           </Text>

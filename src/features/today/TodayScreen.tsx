@@ -24,7 +24,7 @@ import { nowMinutes, toMinutes } from '@/features/prayer-times/time';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { alsoTodayRows, loggedAnything } from './also-today';
-import { DayPrayers, logsState } from './DayPrayers';
+import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { firstName, greeting, isFriday, localDay, longDay } from './date';
 import { hijriLabel } from '@/features/shared/hijri';
 import { MoreSheet } from './MoreSheet';
@@ -91,6 +91,11 @@ export function TodayScreen() {
   const friday = isFriday(today);
 
   const summary = useDaySummary(today);
+  // The day's logs. Logging never waits for them: until they're known (offline on a cold
+  // start, a summary that failed, a new day past midnight offline) the circles show what
+  // this device has logged and a tap is blind, so it never overwrites a log already there
+  const logs = useLogsState(summary);
+  const pendingLogs = usePendingLogs(today, logs === 'known');
   const times = useTodayTimes();
   const statuses = usePrayerStatuses();
   const accountStart = user?.createdAt ? localDay(new Date(user.createdAt)) : null;
@@ -116,22 +121,20 @@ export function TodayScreen() {
       buildDay({
         day: today,
         times: timesOk ?? null,
-        logs: summary.data?.dailyPrayers ?? [],
+        logs: summary.data ? (summary.data.dailyPrayers ?? []) : pendingLogs,
         friday,
         now,
         statusNames: statuses.nameOf,
       }),
-    [today, timesOk, summary.data, friday, now, statuses.nameOf]
+    [today, timesOk, summary.data, pendingLogs, friday, now, statuses.nameOf]
   );
   const arc = useMemo(() => (timesOk ? buildArc(prayers, now, timesOk.tomorrowFajr) : null), [prayers, now, timesOk]);
-  const logging = usePrayerLogging(today, prayers, 'Today');
+  const logging = usePrayerLogging(today, prayers, 'Today', logs === 'known');
 
   const [moreOpen, setMoreOpen] = useState(false);
   const pending = useRef<LogTarget | null>(null);
   const go = (target: LogTarget) => router.push(LOG_ROUTES[target]);
 
-  // The day's logs: until they're known the circles don't log (see DayPrayers)
-  const logs = logsState(summary);
   // Offline, queries pause rather than load: a paused query isn't "loading", so
   // Today never waits on the network (it opens with what the device has)
   const loadingFirst = logs === 'loading' && !times.data;
@@ -157,7 +160,7 @@ export function TodayScreen() {
         overline={`${longDay(today)} · ${hijriLabel(today)}`}
         title={name ? `${greeting(now)}, ${name}` : greeting(now)}
       >
-        {logs === 'unavailable' ? (
+        {logs === 'unknown' && summary.fetchStatus !== 'fetching' ? (
           // 00-start-here: keep what's on screen, one neutral Notice with Try again
           <Notice icon="alert" title="Couldn’t load today" actionLabel="Try again" onAction={() => void summary.refetch()}>
             Your entries are safe. This is only about showing them here.
@@ -189,7 +192,7 @@ export function TodayScreen() {
               {timesNotice.body}
             </Notice>
           </Enter>
-        ) : (problem && !times.isFetching) || (timesUnavailable && logs !== 'unavailable') ? (
+        ) : (problem && !times.isFetching) || (timesUnavailable && logs !== 'unknown') ? (
           <Enter index={i++}>
             {/* PROPOSED: the 00-start-here error pattern, for times that couldn't load */}
             <Notice icon="alert" title="Couldn’t load prayer times" actionLabel="Try again" onAction={() => void times.refetch()}>
@@ -209,7 +212,7 @@ export function TodayScreen() {
             <Text variant="overline" color="inkMuted" accessibilityRole="header">
               Salah today
             </Text>
-            {logs === 'known' ? (
+            {logs !== 'loading' ? (
               <Text variant="caption" color="inkMuted">
                 Tap a circle to log
               </Text>

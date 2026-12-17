@@ -97,8 +97,10 @@ export interface PrayerLogging {
  * changes the cached day the screen renders from.
  *
  * `when` words the sheet's subtitle: "Today" or "Saturday 12 December".
+ * `logsKnown`: false while the day's logs aren't known (DayPrayers): a first
+ * log is then made blind, so it never overwrites a log already there.
  */
-export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string): PrayerLogging {
+export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string, logsKnown = true): PrayerLogging {
   const statuses = usePrayerStatuses();
   const logM = useOfflineMutation(logDailyPrayer);
   const updateM = useOfflineMutation(updateDailyPrayer);
@@ -117,9 +119,12 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     // PROPOSED: the four statuses have never reached this device (first open, offline)
     toast.show({ message: 'Couldn’t log that yet. Try again once you’re online.' });
 
+  // Made without seeing the day: on a 409 the log already there is kept (LogPrayerVars.blind)
+  const blind = logsKnown ? {} : { blind: true };
+
   const create = (p: DayPrayer, fields: Omit<LogPrayerVars, 'date' | 'prayerName'>, message: string) => {
     const { clientId } = logM.mutate(
-      { date: day, prayerName: p.prayerName, ...fields },
+      { date: day, prayerName: p.prayerName, ...fields, ...blind },
       { toast: { message, action: 'Undo', onAction: () => clearM.mutate({ date: day, id: clientId }, { toast: null }) } }
     );
   };
@@ -268,6 +273,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
                   : {}),
                 ...(before.khushuRating ? { khushuRating: before.khushuRating } : {}),
                 ...(before.notes ? { notes: before.notes } : {}),
+                ...blind,
               },
               { toast: null }
             );

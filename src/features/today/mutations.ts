@@ -54,6 +54,14 @@ export interface LogPrayerVars {
   location?: Pick<PrayerLocation, 'id' | 'name'>;
   khushuRating?: number;
   notes?: string;
+  /**
+   * Tapped while the day's logs weren't known (offline on a cold start, a day
+   * summary that failed, a new day past midnight offline), so the prayer may
+   * already be logged, here earlier or on another device. Not sent. On a 409
+   * the log already there is kept as it is, never overwritten, and an Undo
+   * leaves it alone.
+   */
+  blind?: boolean;
 }
 
 function logBody(v: LogPrayerVars): DailyPrayerBody {
@@ -89,6 +97,8 @@ export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLo
   // over Zuhr logged elsewhere reads Jumu'ah. If that log is gone again (deleted on
   // another device since the 409), send the log once more; a second refusal drops it
   // (ARCHITECTURE.md). A failed lookup throws, and the outbox keeps the write.
+  // A blind tap (made without seeing the day) never overwrites: the log already there is
+  // kept, the cache shows it, and the tap's Undo leaves it alone (an `existing` resolution).
   onConflict: async (error, { vars }) => {
     if (error.code !== 'PRAYER_ALREADY_LOGGED') return null;
     const { items } = await trackingPrayersApi.daily(vars.date);
@@ -96,10 +106,22 @@ export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLo
     // A Friday saved before the slot check can hold both a Zuhr and a Jumu'ah: take the same prayer's
     const existing = inSlot.find((l) => l.prayerName === vars.prayerName) ?? inSlot[0];
     if (!existing) return { method: 'POST', path: '/tracking/prayers/daily', body: logBody(vars) };
+    if (vars.blind) return { resolved: true, data: existing, existing: true };
     const { date: _date, prayerName, ...rest } = logBody(vars);
     // Only a rename goes through the server's slot and Friday checks
     const body = prayerName === existing.prayerName ? rest : { prayerName, ...rest };
     return { method: 'PUT', path: `/tracking/prayers/daily/${existing.id}`, body };
+  },
+  // The log already there, kept by a blind tap: show it as the server has it
+  onSuccess: (data, vars, { existing, queryClient }) => {
+    if (!existing || !data?.id) return;
+    const put: Rows = (rows) => [...rows.filter((r) => r.id !== data.id && slotOf(r.prayerName) !== slotOf(data.prayerName)), data];
+    queryClient.setQueryData(trackingSummaryKeys.day(vars.date), (old: DaySummary | undefined) =>
+      old ? { ...old, dailyPrayers: put(old.dailyPrayers ?? []) } : old
+    );
+    queryClient.setQueryData(trackingPrayerKeys.daily(vars.date), (old: Paginated<DailyPrayerLog> | undefined) =>
+      old ? { ...old, items: put(old.items ?? []) } : old
+    );
   },
 });
 
