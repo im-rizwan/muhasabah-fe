@@ -190,6 +190,23 @@ describe('Today and daily prayers (flows/04)', () => {
     expect(list.items[0]!.prayerStatusId).toBe(statusId.PRAYED_LATE);
   });
 
+  it('B2: a blind tap (made before the day loaded) over that Fajr: the 409 keeps the log already there', async () => {
+    const vars = { date: today, prayerName: 'FAJR' as const, prayerStatusId: statusId.PRAYED_ON_TIME!, statusName: 'PRAYED_ON_TIME' as const, blind: true };
+    const req = logDailyPrayer.request(vars, ctx);
+    // The mark stays on the device: the server would refuse an unknown field
+    expect(req.body).toEqual({ prayerName: 'FAJR', prayerStatusId: statusId.PRAYED_ON_TIME, date: today });
+    const conflict = await fails(send(req));
+    expect(conflict).toMatchObject({ status: 409, code: 'PRAYER_ALREADY_LOGGED' });
+    const resolution = await logDailyPrayer.onConflict!(conflict, { request: req, vars });
+    expect(resolution).toEqual({
+      resolved: true,
+      existing: true,
+      data: expect.objectContaining({ id: fajr.id, prayerName: 'FAJR', prayerStatusId: statusId.PRAYED_LATE }),
+    });
+    const list = await trackingPrayersApi.daily(today);
+    expect(list.items.map((l) => [l.id, l.prayerStatusId])).toEqual([[fajr.id, statusId.PRAYED_LATE]]);
+  });
+
   let place: PrayerLocation;
 
   it('TD-Add-place: POST a place; the same name again (any case) is 409', async () => {
