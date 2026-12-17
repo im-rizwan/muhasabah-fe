@@ -1,4 +1,4 @@
-import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { hashKey, partialMatchKey, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { ApiError, isApiError, toApiError } from '@/api/errors';
 import type { KeyValueStorage } from '@/services/kv-storage';
@@ -188,7 +188,8 @@ function mayHaveReachedServer(entry: QueuedMutation): boolean {
  * and, after PARK_AFTER_ATTEMPTS, the entry is parked: kept and tried again
  * with fresh attempts on `attach`, on `retry({ parked: true })` (reconnect,
  * foreground, the toast's Retry) and every PARKED_RETRY_MS while attached.
- * While an entry backs off or is parked, only the writes that depend on it
+ * A 429, a 503 or a Retry-After holds the whole queue (`heldUntil`,
+ * `outageUntil`). Otherwise, while an entry backs off or is parked, only the writes that depend on it
  * (see `dependsOn`: the same path or one under it, what it creates, a shared
  * id or `orderGroup`) wait; the rest of the queue goes on. Any other 4xx goes to the
  * definition's conflict handler, else the entry is dropped and its queries
@@ -199,7 +200,8 @@ function mayHaveReachedServer(entry: QueuedMutation): boolean {
  *
  * While entries are pending, their optimistic changes are re-applied to any
  * query the server refreshes, so a refetch never hides a write that hasn't
- * been sent yet. Queries are invalidated once the queue drains.
+ * been sent yet. Queries are invalidated once the queue drains, or, while
+ * other writes back off, as soon as no pending write touches them.
  */
 export class Outbox {
   private readonly deps: Required<OutboxDeps>;
@@ -569,8 +571,10 @@ export class Outbox {
       while (this.ownerId && current()) {
         const entry = this.nextEntry();
         if (!entry) {
-          // Nothing can go now: wake for the first backoff, or the queue has drained (parked writes aside)
-          if (!this.scheduleEarliestRetry()) this.finishDrain();
+          // Nothing can go now: wake for the first backoff, or the queue has drained (parked writes aside).
+          // While something backs off, refresh what the writes that got through changed, unless a pending write touches it too
+          if (this.scheduleEarliestRetry()) this.invalidateUntouched();
+          else this.finishDrain();
           return;
         }
         if (!announced) {
@@ -831,6 +835,35 @@ export class Outbox {
     if (!json.includes(LOCAL_ID_PREFIX)) return value;
     for (const [local, real] of Object.entries(this.state.idMap)) out = rewrite(out, local, real);
     return out;
+  }
+
+  /**
+   * Refreshes the queries of writes that got through while others still back
+   * off, so server-computed fields don't wait minutes for a write that keeps
+   * failing (it may take ~4 minutes to park). A query that a pending write
+   * still touches (its optimistic keys or its `invalidate` keys, either one a
+   * prefix of the other) waits for the drain as before, so it is refreshed
+   * once, with every write in it settled.
+   */
+  private invalidateUntouched(): void {
+    if (!this.pendingInvalidate.size) return;
+    const pendingKeys: QueryKey[] = [];
+    for (const e of this.state.entries) {
+      pendingKeys.push(...e.invalidate);
+      for (const update of getDefinition(e.kind)?.optimistic ?? []) {
+        try {
+          pendingKeys.push(update.queryKey(e.vars));
+        } catch {
+          // A key that can't be worked out is skipped, as in layOver
+        }
+      }
+    }
+    const touched = (key: QueryKey) => pendingKeys.some((k) => partialMatchKey(k, key) || partialMatchKey(key, k));
+    for (const [hash, queryKey] of [...this.pendingInvalidate]) {
+      if (touched(queryKey)) continue;
+      this.pendingInvalidate.delete(hash);
+      void this.deps.queryClient.invalidateQueries({ queryKey });
+    }
   }
 
   private finishDrain(): void {

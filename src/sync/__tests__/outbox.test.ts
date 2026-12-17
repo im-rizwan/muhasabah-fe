@@ -1770,4 +1770,50 @@ describe('Third re-review fixes', () => {
       expect(t.outbox.pendingCount).toBe(0);
     });
   });
+
+  // Note 3
+  describe('refreshing what got through while another write backs off', () => {
+    const OTHER = ['other'] as const;
+    const editType = defineOfflineMutation<{ id: string; name: string }>({
+      key: 'test.rr3.editType',
+      request: ({ id, name }) => ({ method: 'PUT', path: `/customization/fasting-types/${id}`, body: { name } }),
+      invalidate: () => [OTHER],
+    });
+    const invalidated = (spy: jest.SpyInstance) => spy.mock.calls.map(([filters]) => (filters as { queryKey: unknown }).queryKey);
+
+    it('refreshes a sent write’s queries at once when no pending write touches them', async () => {
+      const t = setup();
+      const spy = jest.spyOn(t.queryClient, 'invalidateQueries');
+      t.reply(s500()); // the edit of the type fails, and backs off for 2 s
+      t.outbox.attach('user-1');
+      await flushPromises();
+      t.events.length = 0;
+      t.outbox.enqueue(editType, { id: 'srv-6', name: 'Monday' });
+      t.outbox.enqueue(deletePrayer, { id: 'srv-1' }); // unrelated, goes
+      await flushPromises();
+      expect(t.sent.map(line)).toEqual(['PUT /customization/fasting-types/srv-6', 'DELETE /tracking/prayers/daily/srv-1']);
+      expect(invalidated(spy)).toEqual([LOGS]);
+      expect(t.events.some((e) => e.type === 'drained')).toBe(false);
+
+      await t.runFor(2_000);
+      expect(t.outbox.pendingCount).toBe(0);
+      expect(invalidated(spy)).toEqual([LOGS, OTHER]); // LOGS isn't refreshed twice
+      expect(t.events.at(-1)).toEqual({ type: 'drained' });
+    });
+
+    it('keeps waiting for the drain when a pending write touches the same query', async () => {
+      const t = setup();
+      const spy = jest.spyOn(t.queryClient, 'invalidateQueries');
+      t.reply(s500());
+      t.outbox.attach('user-1');
+      t.outbox.enqueue(updatePrayer, { id: 'srv-1', status: 'PRAYED_LATE' }); // fails, backs off; its updater is on LOGS
+      t.outbox.enqueue(deletePrayer, { id: 'srv-2' }); // unrelated path, goes
+      await flushPromises();
+      expect(t.sent).toHaveLength(2);
+      expect(invalidated(spy)).toEqual([]);
+
+      await t.runFor(2_000);
+      expect(invalidated(spy)).toEqual([LOGS]);
+    });
+  });
 });
