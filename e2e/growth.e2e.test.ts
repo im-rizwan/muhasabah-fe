@@ -74,8 +74,8 @@ async function sendRequest<T>(req: OutboxRequest): Promise<T> {
 /** What the outbox does on a conflict: asks the definition, then sends its fix (or takes its answer). */
 async function resolveConflict<V, T>(def: OfflineMutationDefinition<V, any>, vars: V, error: ApiError): Promise<T> {
   const fix = await def.onConflict!(error, { request: def.request(vars, { clientId: 'e2e' }), vars });
-  if (!fix) throw new Error('no fix for the conflict');
-  if ('resolved' in fix) return (fix as { data: T }).data;
+  if (!fix || fix === 'resolved') throw new Error('no fix for the conflict');
+  if ('resolved' in fix) return fix.data as T;
   return sendRequest<T>(fix as OutboxRequest);
 }
 
