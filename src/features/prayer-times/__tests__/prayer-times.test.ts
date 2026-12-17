@@ -84,6 +84,15 @@ describe('PT-Settings state', () => {
     expect(pageKind({ ...base, localMode: 'MANUAL' })).toBe('manual');
   });
 
+  it('offline before the settings loaded: the mode the device’s times came from, else the error Notice', () => {
+    const offline = { ...base, config: undefined, configPaused: true };
+    expect(pageKind({ ...offline, timesSource: 'API' })).toBe('calculated');
+    expect(pageKind({ ...offline, timesSource: 'MANUAL' })).toBe('manual');
+    expect(pageKind({ ...offline, hasTimes: false })).toBe('error');
+    // Still loading online
+    expect(pageKind({ ...offline, configPaused: false })).toBe('loading');
+  });
+
   it('turns 404, 400 and 503 into states; a 400 by hand means a time is missing', () => {
     expect(timesProblem(null)).toBeNull();
     expect(timesProblem(new ApiError(404, 'NOT_FOUND', ''))).toBe('notSet');

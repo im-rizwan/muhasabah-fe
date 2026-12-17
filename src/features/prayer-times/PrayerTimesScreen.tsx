@@ -71,11 +71,16 @@ export function PrayerTimesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
 
-  // The hand-entered times start from the saved ones
-  const savedManual = useMemo(() => manualTimesOf(config.data), [config.data]);
+  // The hand-entered times start from the saved ones; offline before the settings
+  // ever loaded, from the hand-entered times this device has
+  const savedManual = useMemo((): Manual | null => {
+    if (config.data) return config.data.calculationMode === 'MANUAL' ? manualTimesOf(config.data) : null;
+    const t = times.data;
+    return t?.source === 'MANUAL' ? (Object.fromEntries(FIVE.map(({ key }) => [key, t[key] ?? null])) as Manual) : null;
+  }, [config.data, times.data]);
   useEffect(() => {
-    if (config.data?.calculationMode === 'MANUAL' && localMode === null) setManual(savedManual);
-  }, [config.data?.calculationMode, savedManual, localMode]);
+    if (savedManual && localMode === null) setManual(savedManual);
+  }, [savedManual, localMode]);
 
   const hasLocation = user?.latitude != null && user?.longitude != null;
   const kind = pageKind({
@@ -85,9 +90,13 @@ export function PrayerTimesScreen() {
     timesError: times.error,
     hasTimes: !!times.data,
     hasLocation,
+    configPaused: config.fetchStatus === 'paused',
+    timesSource: times.data?.source,
   });
   const showLoading = useAfterDelay(kind === 'loading');
-  const timesLoading = !times.data && times.isPending;
+  // Offline, queries pause rather than load: no skeleton that waits for the network
+  const timesOffline = !times.data && !times.error && times.fetchStatus === 'paused';
+  const timesLoading = !times.data && times.isPending && !timesOffline;
   const showTimesSkeleton = useAfterDelay(timesLoading);
 
   const sendManual = (next: Manual) => {
@@ -210,8 +219,8 @@ export function PrayerTimesScreen() {
   const adjustments = adjustmentsOf(config.data);
   const data = times.data;
   const stale = !!data?.stale || !!data?.local || refreshFailed;
-  const workedOutAt = clockOf(config.data?.lastFetchedAt) || (data?.local ? clockOf(new Date(data.local.savedAt).toISOString()) : '');
   const fromEarlierDay = !!data?.date && data.date < localDay();
+  const workedOutAt = clockOf(config.data?.lastFetchedAt) || (data?.local ? clockOf(new Date(data.local.savedAt).toISOString()) : '');
   const serviceDown = mode === 'AUTOMATIC' && (stale || (!data && times.isError && !times.isFetching));
   const method = config.data?.apiMethod ? methodOptions(config.data.apiMethod)[0]!.label : '';
   const place = [user?.city, user?.country].filter(Boolean).join(', ');
@@ -248,7 +257,7 @@ export function PrayerTimesScreen() {
             <Notice icon="alert" title="Couldn’t update prayer times" actionLabel="Try again" onAction={tryAgain}>
               {serviceDownBody(workedOutAt, fromEarlierDay)}
             </Notice>
-          ) : kind === 'error' ? (
+          ) : kind === 'error' || (mode === 'AUTOMATIC' && timesOffline) ? (
             // PROPOSED: the 00-start-here pattern when the settings themselves can't load
             <Notice icon="alert" title="Couldn’t load prayer times" actionLabel="Try again" onAction={tryAgain}>
               Your entries are safe. This is only about showing them here.
@@ -368,8 +377,8 @@ function TimesCardSkeleton({ city }: { city: string | null | undefined }) {
         <View style={styles.columns}>
           {FIVE.map(({ key }, i) => (
             <View key={key} style={styles.skeletonColumn}>
-              <Skeleton width={36} height={12} delay={i * 80} />
-              <Skeleton width={44} height={16} delay={i * 80} />
+              <Skeleton width={36} height={12} delay={i * 0.1} />
+              <Skeleton width={44} height={16} delay={i * 0.1} />
             </View>
           ))}
         </View>

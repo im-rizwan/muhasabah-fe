@@ -6,6 +6,7 @@ import { referenceApi } from '@/api/users';
 import { localDay } from '@/features/today/date';
 import { CONFIG, currentToast, renderScreen, resetScreenState, signIn, TIMES } from '@/features/today/test-utils';
 import { outbox } from '@/sync';
+import { markUnreachable } from '@/sync/connection';
 import { AdjustScreen } from '../AdjustScreen';
 import { timesCache } from '../device-cache';
 import { MethodScreen } from '../MethodScreen';
@@ -159,6 +160,43 @@ describe('Prayer times settings', () => {
     await screen.findByText('Your masjid’s times');
     await act(async () => fireEvent.press(screen.getByRole('radio', { name: 'Calculate for me' })));
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/prayer-times/config', body: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI' } });
+  });
+});
+
+describe('Prayer times offline (review note 2)', () => {
+  const skeleton = () => screen.queryByLabelText('Loading today’s prayer times');
+  const wait = (ms: number) => act(async () => await new Promise((r) => setTimeout(r, ms)));
+
+  it('calculated: shows the times this device has, never a skeleton that waits for the network', async () => {
+    timesCache.set({ ...TIMES, date: localDay() });
+    mockApi();
+    markUnreachable();
+    await renderScreen(<PrayerTimesScreen />);
+    expect(await screen.findByText('Today in Pune')).toBeTruthy();
+    expect(screen.getByLabelText('Fajr 5:38')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Calculate for me' }).props.accessibilityState).toMatchObject({ checked: true });
+    await wait(500);
+    expect(skeleton()).toBeNull();
+    expect(prayerTimesApi.config).not.toHaveBeenCalled();
+  });
+
+  it('by hand: shows the hand-entered times this device has', async () => {
+    timesCache.set({ ...TIMES, date: localDay(), fajr: '05:12', zuhr: '12:40', asr: '16:05', maghrib: '18:20', isha: '19:45', source: 'MANUAL' });
+    mockApi();
+    markUnreachable();
+    await renderScreen(<PrayerTimesScreen />);
+    expect(await screen.findByText('Your masjid’s times')).toBeTruthy();
+    expect(screen.getByText('19:45')).toBeTruthy();
+    expect(screen.getByText('Adjusting isn’t needed here')).toBeTruthy();
+  });
+
+  it('nothing on the device: the calm Notice with Try again, not an endless skeleton', async () => {
+    mockApi();
+    markUnreachable();
+    await renderScreen(<PrayerTimesScreen />);
+    await wait(500);
+    expect(screen.getByText('Couldn’t load prayer times')).toBeTruthy();
+    expect(skeleton()).toBeNull();
   });
 });
 

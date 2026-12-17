@@ -14,13 +14,23 @@ export interface PageInput {
   timesError: unknown;
   hasTimes: boolean;
   hasLocation: boolean;
+  /** The config query is paused: offline, so it waits for the connection rather than loading. */
+  configPaused?: boolean;
+  /** Where the times on hand came from (the device's copy works offline): API or MANUAL. */
+  timesSource?: 'API' | 'MANUAL';
 }
 
-export function pageKind({ localMode, config, configError, timesError, hasTimes, hasLocation }: PageInput): PageKind {
+export function pageKind({ localMode, config, configError, timesError, hasTimes, hasLocation, configPaused, timesSource }: PageInput): PageKind {
   if (localMode === 'MANUAL') return 'manual';
   if (localMode === 'AUTOMATIC') return hasLocation ? 'calculated' : 'noLocation';
   const configProblem = timesProblem(configError);
   if (configProblem === 'notSet') return 'notSet';
+  if (!config && !configError && configPaused) {
+    // Offline before the settings ever loaded: draw the times this device has, in
+    // the mode they came from, rather than a skeleton that waits for the network
+    if (hasTimes) return timesSource === 'MANUAL' ? 'manual' : 'calculated';
+    return 'error';
+  }
   if (!config) return configError ? 'error' : 'loading';
   if (config.calculationMode === 'MANUAL') return 'manual';
   const problem = timesProblem(timesError, config.calculationMode);
