@@ -4,7 +4,19 @@ import { growthApi, healthKeys, skillKeys, studyKeys } from '@/api/growth';
 import type { OfflineMutationDefinition, OptimisticUpdate } from '@/sync';
 import { fitrahMutations, moveMutations, sleepMutations } from '../health/mutations';
 import { addGrowthListItem } from '../shared/mutations';
-import { createSkill, createTopic, progressMutations, renameSkill, studyMutations, updateTopic } from '../study/mutations';
+import {
+  archiveSkill,
+  archiveTopic,
+  createSkill,
+  createTopic,
+  progressMutations,
+  removeSkill,
+  removeTopic,
+  renameSkill,
+  studyMutations,
+  unarchiveTopic,
+  updateTopic,
+} from '../study/mutations';
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');
@@ -194,5 +206,40 @@ describe('a log using an item archived elsewhere (422 ITEM_ARCHIVED, should-fix 
     const refused = new ApiError(404, 'NOT_FOUND', 'gone');
     jest.spyOn(api, 'post').mockRejectedValue(refused);
     await expect(moveMutations.create.onConflict!(archivedError('w', 'fitnessActivityId'), { request, vars })).rejects.toBe(refused);
+  });
+});
+
+describe('archive, not delete (PLAN)', () => {
+  it('a remove refused because entries use the skill or topic archives it instead', async () => {
+    const inUse = (canArchive: boolean) => new ApiError(409, 'ITEM_IN_USE', 'in use', null, { usageCount: 2, canArchive });
+    const skill = { id: 'k' };
+    expect(await removeSkill.onConflict!(inUse(true), { request: removeSkill.request(skill, ctx), vars: skill })).toEqual({
+      method: 'POST',
+      path: '/customization/skills/k/archive',
+    });
+    // Already archived: it has left the list as asked
+    expect(await removeSkill.onConflict!(inUse(false), { request: removeSkill.request(skill, ctx), vars: skill })).toBe('resolved');
+    expect(await removeSkill.onConflict!(new ApiError(403, 'FORBIDDEN', 'no'), { request: removeSkill.request(skill, ctx), vars: skill })).toBeNull();
+    const topic = { skillId: 'k', id: 't' };
+    expect(await removeTopic.onConflict!(inUse(true), { request: removeTopic.request(topic, ctx), vars: topic })).toEqual({
+      method: 'POST',
+      path: '/customization/skills/k/topics/t/archive',
+    });
+  });
+
+  it('archives and unarchives with the archive paths, hiding the item at once', () => {
+    const at = '2026-12-17T09:00:00.000Z';
+    expect(archiveSkill.request({ id: 'k', at }, ctx)).toEqual({ method: 'POST', path: '/customization/skills/k/archive' });
+    const skills = applyAll(archiveSkill, { id: 'k', at }, { [k(skillKeys.list)]: [{ id: 'k', name: 'Arabic', archivedAt: null }] });
+    expect(skills[k(skillKeys.list)]).toEqual([{ id: 'k', name: 'Arabic', archivedAt: at }]);
+    expect(applyAll(archiveSkill, { id: 'k', at }, skills)).toEqual(skills);
+
+    const vars = { skillId: 'k', id: 't', at };
+    expect(archiveTopic.request(vars, ctx)).toEqual({ method: 'POST', path: '/customization/skills/k/topics/t/archive' });
+    const topics = applyAll(archiveTopic, vars, { [k(skillKeys.topics('k'))]: [{ id: 't', skillId: 'k', name: 'Nahw', isPending: false }] });
+    expect((topics[k(skillKeys.topics('k'))] as { archivedAt: string }[])[0]!.archivedAt).toBe(at);
+    expect(unarchiveTopic.request({ skillId: 'k', id: 't' }, ctx)).toEqual({ method: 'POST', path: '/customization/skills/k/topics/t/unarchive' });
+    const back = applyAll(unarchiveTopic, { skillId: 'k', id: 't' }, topics);
+    expect((back[k(skillKeys.topics('k'))] as { archivedAt: string | null }[])[0]!.archivedAt).toBeNull();
   });
 });

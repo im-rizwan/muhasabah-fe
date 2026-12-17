@@ -9,7 +9,8 @@ import {
   type SkillTopic,
   type StudyLog,
 } from '@/api/growth';
-import { defineOfflineMutation } from '@/sync';
+import type { ApiError } from '@/api/errors';
+import { defineOfflineMutation, type ConflictResolution } from '@/sync';
 import { defineLogMutations, listItemRef, onArray, type ItemRef, type LogVarsBase } from '../shared/logMutations';
 import { sameName } from '../shared/mutations';
 
@@ -155,11 +156,49 @@ export const renameSkill = defineOfflineMutation<{ id: string; name: string }, S
   invalidate: () => [skillKeys.list, skillKeys.progress],
 });
 
-/** Only a skill with no entries can go (409 ITEM_IN_USE otherwise: rolled back, the sheet already says so). */
+/**
+ * 409 ITEM_IN_USE to a remove: entries use the item after all (logged on
+ * another device, or made here and not yet counted). An item in use is
+ * archived, not deleted (PLAN), so it is archived instead: it leaves the list
+ * either way, and its entries keep it. Already archived (canArchive false):
+ * nothing more to do.
+ */
+function archiveWhenInUse(archivePath: string) {
+  return (error: ApiError): ConflictResolution => {
+    if (error.code !== 'ITEM_IN_USE') return null;
+    if (error.details?.canArchive === false) return 'resolved';
+    return { method: 'POST', path: archivePath };
+  };
+}
+
+/** Only a skill with no entries is deleted; one with entries is archived (the sheet offers Archive; a 409 does it too). */
 export const removeSkill = defineOfflineMutation<{ id: string }>({
   key: 'growth.skill.remove',
   request: (v) => ({ method: 'DELETE', path: skillPath(v.id) }),
   optimistic: [{ queryKey: () => skillKeys.list, update: (old, v) => onArray<Skill>(old, (list) => list.filter((s) => s.id !== v.id)) }],
+  invalidate: () => [skillKeys.list],
+  onConflict: (error, { vars }) => archiveWhenInUse(`${skillPath(vars.id)}/archive`)(error),
+});
+
+export interface ArchiveVars {
+  id: string;
+  /** When it was archived (shown until the server's own time comes back). */
+  at: string;
+}
+
+/**
+ * Archives a skill: it leaves Skills and the pickers, and its entries keep it
+ * (PLAN: an item in use is archived, not deleted). Undo is unarchiveSkill.
+ */
+export const archiveSkill = defineOfflineMutation<ArchiveVars, Skill>({
+  key: 'growth.skill.archive',
+  request: (v) => ({ method: 'POST', path: `${skillPath(v.id)}/archive` }),
+  optimistic: [
+    {
+      queryKey: () => skillKeys.list,
+      update: (old, v) => onArray<Skill>(old, (list) => list.map((s) => (s.id === v.id ? { ...s, archivedAt: s.archivedAt ?? v.at } : s))),
+    },
+  ],
   invalidate: () => [skillKeys.list],
 });
 
@@ -221,6 +260,28 @@ export const removeTopic = defineOfflineMutation<{ skillId: string; id: string }
   optimistic: [
     { queryKey: (v) => skillKeys.topics(v.skillId), update: (old, v) => onArray<SkillTopic>(old, (list) => list.filter((t) => t.id !== v.id)) },
   ],
+  invalidate: (v) => [skillKeys.topics(v.skillId)],
+  onConflict: (error, { vars }) => archiveWhenInUse(`${topicPath(vars.skillId, vars.id)}/archive`)(error),
+});
+
+/** Sets a topic's archivedAt (or clears it) in its skill's cached topics. */
+function setTopicArchived(old: unknown, id: string, at: string | null): unknown {
+  return onArray<SkillTopic>(old, (list) => list.map((t) => (t.id === id ? { ...t, archivedAt: at === null ? null : (t.archivedAt ?? at) } : t)));
+}
+
+/** Archives a topic with entries: it leaves the skill's topics and the topic picker; its entries keep its name. */
+export const archiveTopic = defineOfflineMutation<ArchiveVars & { skillId: string }, SkillTopic>({
+  key: 'growth.topic.archive',
+  request: (v) => ({ method: 'POST', path: `${topicPath(v.skillId, v.id)}/archive` }),
+  optimistic: [{ queryKey: (v) => skillKeys.topics(v.skillId), update: (old, v) => setTopicArchived(old, v.id, v.at) }],
+  invalidate: (v) => [skillKeys.topics(v.skillId)],
+});
+
+/** Undo of archiveTopic. */
+export const unarchiveTopic = defineOfflineMutation<{ skillId: string; id: string }, SkillTopic>({
+  key: 'growth.topic.unarchive',
+  request: (v) => ({ method: 'POST', path: `${topicPath(v.skillId, v.id)}/unarchive` }),
+  optimistic: [{ queryKey: (v) => skillKeys.topics(v.skillId), update: (old, v) => setTopicArchived(old, v.id, null) }],
   invalidate: (v) => [skillKeys.topics(v.skillId)],
 });
 

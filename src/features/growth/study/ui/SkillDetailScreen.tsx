@@ -19,7 +19,20 @@ import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { useDelayed } from '../../shared/useDelayed';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '../../shared/useSheetFlow';
-import { createSkill, createTopic, progressMutations, removeSkill, removeTopic, renameSkill, updateTopic, type ProgressVars } from '../mutations';
+import {
+  archiveSkill,
+  archiveTopic,
+  createSkill,
+  createTopic,
+  progressMutations,
+  removeSkill,
+  removeTopic,
+  renameSkill,
+  unarchiveSkill,
+  unarchiveTopic,
+  updateTopic,
+  type ProgressVars,
+} from '../mutations';
 import { useSkillProgress, useSkills, useTopics } from '../queries';
 import { entriesOf, entrySubtitle, levelByValue, levelOf, orderTopics, saidLine } from '../skills';
 import { AddTopicSheet, NO_TOPIC, RenameSkillSheet, SkillLogSheet, TopicSheet, type ProgressDraft } from './SkillSheets';
@@ -80,6 +93,10 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
   const rename = useOfflineMutation(renameSkill);
   const remove = useOfflineMutation(removeSkill);
   const readd = useOfflineMutation(createSkill);
+  const archive = useOfflineMutation(archiveSkill);
+  const unarchive = useOfflineMutation(unarchiveSkill);
+  const shelveTopic = useOfflineMutation(archiveTopic);
+  const unshelveTopic = useOfflineMutation(unarchiveTopic);
 
   const [draftState, setDraft] = useState<ProgressDraft>(() => ({ id: null, prevDate: null, level: 'l0', topicId: null, topicName: null, date: today(), notes: '' }));
   // An entry made offline, or a topic just added, holds its local id until it syncs
@@ -184,6 +201,18 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
     back();
   }
 
+  /** A skill with entries leaves Skills; its entries keep it (PLAN: archive, not delete). */
+  function archiveThisSkill() {
+    if (!skill) return;
+    flow.close();
+    const name = skill.name;
+    archive.mutate(
+      { id, at: new Date().toISOString() },
+      { toast: { message: `${name} archived`, action: 'Undo', onAction: () => unarchive.mutate({ id }, { toast: null }) } }
+    );
+    back();
+  }
+
   const sheets = (
     <>
       <SkillLogSheet
@@ -249,6 +278,15 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
             { toast: { message: `${t.name} removed`, action: 'Undo', onAction: () => restoreTopic(id, t) } }
           );
         }}
+        onArchive={() => {
+          flow.close();
+          if (!topic) return;
+          const t = topic;
+          shelveTopic.mutate(
+            { skillId: id, id: t.id, at: new Date().toISOString() },
+            { toast: { message: `${t.name} archived`, action: 'Undo', onAction: () => unshelveTopic.mutate({ skillId: id, id: t.id }, { toast: null }) } }
+          );
+        }}
         onClose={flow.close}
       />
       <AddTopicSheet
@@ -272,6 +310,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
           rename.mutate({ id, name }, { toast: { message: 'Name saved', action: 'Undo', onAction: () => rename.mutate({ id, name: before }, { toast: null }) } });
         }}
         onRemove={removeThisSkill}
+        onArchive={archiveThisSkill}
         onShowEntries={flow.close}
         onClose={flow.close}
       />

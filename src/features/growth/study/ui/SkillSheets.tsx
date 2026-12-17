@@ -91,13 +91,18 @@ export interface TopicSheetProps {
   topics: SkillTopic[];
   onSave: (change: { name: string; isPending: boolean }) => void;
   onRemove: () => void;
+  /** A topic in entries is archived instead of removed (PLAN: archive, not delete). */
+  onArchive: () => void;
   onClose: () => void;
 }
 
+/** PROPOSED: GR-Topic for a topic in entries, which now offers Archive (the design shows only the caption). */
+export const topicInUseCaption = (used: number) => `In ${entriesCount(used)}, so it stays as a record. You can rename it, or archive it to take it off this skill.`;
+
 export const TOPIC_NAME_TAKEN = 'This skill already has a topic with this name';
 
-/** GR-Topic: where it stands, its name, and Remove while no entry uses it. */
-export function TopicSheet({ visible, topic, topics, onSave, onRemove, onClose }: TopicSheetProps) {
+/** GR-Topic: where it stands, its name, and Remove while no entry uses it (Archive once one does, PROPOSED). */
+export function TopicSheet({ visible, topic, topics, onSave, onRemove, onArchive, onClose }: TopicSheetProps) {
   const styles = useStyles();
   const [name, setName] = useState('');
   const [stands, setStands] = useState<Stands>('pending');
@@ -133,7 +138,12 @@ export function TopicSheet({ visible, topic, topics, onSave, onRemove, onClose }
             <Button variant="quiet" size="lg" block onPress={onRemove}>
               Remove topic
             </Button>
-          ) : null}
+          ) : (
+            // PROPOSED
+            <Button variant="quiet" size="lg" block onPress={onArchive}>
+              Archive topic
+            </Button>
+          )}
         </>
       }
     >
@@ -162,7 +172,7 @@ export function TopicSheet({ visible, topic, topics, onSave, onRemove, onClose }
         maxLength={100}
       />
       <Text variant="caption" color="inkMuted">
-        {used === 0 ? 'Not in any entry yet, so it can be removed.' : `In ${entriesCount(used)}, so it stays as a record. You can still rename it.`}
+        {used === 0 ? 'Not in any entry yet, so it can be removed.' : topicInUseCaption(used)}
       </Text>
     </Sheet>
   );
@@ -237,14 +247,20 @@ export interface RenameSkillSheetProps {
   otherNames: string[];
   onSave: (name: string) => void;
   onRemove: () => void;
+  /** A skill with entries is archived instead of removed (PLAN: archive, not delete). */
+  onArchive: () => void;
   onShowEntries: () => void;
   onClose: () => void;
 }
 
+/** PROPOSED: GR-Skill-cant-remove's words, now that a skill with entries can be archived. */
+export const skillInUseBody = (entries: number) =>
+  `It has ${entriesCount(entries)} in How it’s gone. Archive it to take it off your skills and keep those entries, or keep it here as a record.`;
+
 export const SKILL_NAME_TAKEN = 'You already have a skill with this name';
 
-/** GR-Skill-cant-remove, and the same sheet with Remove while it has no entries. */
-export function RenameSkillSheet({ visible, name: current, entries, otherNames, onSave, onRemove, onShowEntries, onClose }: RenameSkillSheetProps) {
+/** GR-Skill-cant-remove (with Archive, PROPOSED), and the same sheet with Remove while it has no entries. */
+export function RenameSkillSheet({ visible, name: current, entries, otherNames, onSave, onRemove, onArchive, onShowEntries, onClose }: RenameSkillSheetProps) {
   const [name, setName] = useState(current);
   const [error, setError] = useState<string | undefined>();
   useEffect(() => {
@@ -276,7 +292,12 @@ export function RenameSkillSheet({ visible, name: current, entries, otherNames, 
             <Button variant="quiet" size="lg" block onPress={onRemove}>
               Remove skill
             </Button>
-          ) : null}
+          ) : (
+            // PROPOSED
+            <Button variant="quiet" size="lg" block onPress={onArchive}>
+              Archive skill
+            </Button>
+          )}
         </>
       }
     >
@@ -293,7 +314,7 @@ export function RenameSkillSheet({ visible, name: current, entries, otherNames, 
       />
       {entries > 0 ? (
         <Notice title={`${current} can’t be removed yet`} actionLabel="Show its entries" onAction={onShowEntries}>
-          {`It has ${entriesCount(entries)} in How it’s gone. Clear those first if you want to remove it, or keep it here as a record.`}
+          {skillInUseBody(entries)}
         </Notice>
       ) : (
         <Text variant="caption" color="inkMuted">

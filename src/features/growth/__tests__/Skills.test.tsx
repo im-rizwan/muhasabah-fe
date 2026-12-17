@@ -131,8 +131,9 @@ describe('A skill', () => {
     await renderSection(<SkillDetailScreen id="k1" />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Rename or remove' }));
     expect(screen.getByText('Arabic language can’t be removed yet')).toBeTruthy();
-    expect(screen.getByText('It has 2 entries in How it’s gone. Clear those first if you want to remove it, or keep it here as a record.')).toBeTruthy();
+    expect(screen.getByText('It has 2 entries in How it’s gone. Archive it to take it off your skills and keep those entries, or keep it here as a record.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Remove skill' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Archive skill' })).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Name'), 'public Speaking');
     await fireEvent.press(screen.getByRole('button', { name: 'Save name' }));
     expect(screen.getByText('You already have a skill with this name')).toBeTruthy();
@@ -175,6 +176,42 @@ describe('A skill', () => {
       ['PATCH', `${topicsPath}/${rest[0]!.clientId}`, { isPending: false }],
       ['POST', topicsPath, { name: 'Openings' }],
     ]);
+  });
+
+  it('archives a skill with entries, with Undo (PLAN: archive, not delete)', async () => {
+    serve([arabic, speaking], entries);
+    await renderSection(<SkillDetailScreen id="k1" />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Rename or remove' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive skill' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/customization/skills/k1/archive' });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Arabic language archived', action: 'Undo' });
+    await act(async () => useToastStore.getState().current!.onAction!());
+    expect(outbox.entries[1]).toMatchObject({ method: 'POST', path: '/customization/skills/k1/unarchive' });
+  });
+
+  it('archived skills leave the list', async () => {
+    serve([{ ...arabic, archivedAt: '2026-12-15T10:00:00.000Z' }, speaking], entries);
+    await renderSection(<SkillsSection />);
+    expect(await screen.findByText('Public speaking')).toBeTruthy();
+    expect(screen.queryByText('Arabic language')).toBeNull();
+  });
+
+  it('archives a topic with entries: it leaves the topics and the picker, and its entries keep its name', async () => {
+    serve([arabic], entries);
+    await renderSection(<SkillDetailScreen id="k1" />);
+    await fireEvent.press(await screen.findByRole('button', { name: /Nahw \(grammar\)/ }));
+    expect(screen.getByText('In 1 entry, so it stays as a record. You can rename it, or archive it to take it off this skill.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remove topic' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive topic' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/customization/skills/k1/topics/t1/archive' });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Nahw (grammar) archived', action: 'Undo' });
+    // Gone from the topics; the entry that uses it still names it
+    expect(screen.queryByRole('button', { name: /^Nahw \(grammar\)/ })).toBeNull();
+    expect(screen.getByText('Saturday 12 December · Nahw (grammar)')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Say how it’s going' }));
+    await fireEvent.press(screen.getByRole('combobox', { name: 'Topic, if it’s about one' }));
+    expect(screen.queryByRole('radio', { name: 'Nahw (grammar)' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Reading without vowels' })).toBeTruthy();
   });
 
   it('removes a skill with no entries, with Undo', async () => {
