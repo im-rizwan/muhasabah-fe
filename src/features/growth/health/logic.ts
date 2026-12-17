@@ -30,8 +30,11 @@ export function toIso(t: LocalTime): string {
   return localDate(t).toISOString();
 }
 
+/** A local day and time as a Date, built from its parts (no reliance on how a string without a zone parses). */
 export function localDate(t: LocalTime): Date {
-  return new Date(`${t.day}T${t.time}:00`);
+  const [y, mo, d] = t.day.split('-').map(Number);
+  const [h, mi] = t.time.split(':').map(Number);
+  return new Date(y!, mo! - 1, d!, h!, mi!);
 }
 
 /** A UTC date-time from the API, as a local day and "HH:MM". */
@@ -53,6 +56,11 @@ export function timeValue(t: LocalTime): string {
 
 export function minutesBetween(bed: LocalTime, wake: LocalTime): number {
   return Math.round((localDate(wake).getTime() - localDate(bed).getTime()) / 60000);
+}
+
+/** A logged night's length from its UTC instants, so a night across a clock change counts the hours slept. */
+export function nightMinutes(log: Pick<SleepLog, 'bedtime' | 'wakeupTime'>): number {
+  return Math.round((new Date(log.wakeupTime).getTime() - new Date(log.bedtime).getTime()) / 60000);
 }
 
 /** The night's error, if any (HL-Sleep-error and the API's limits). */
@@ -80,6 +88,16 @@ export function bedDayFor(wakeDay: Day, bedTime: string): Day {
 /** "Sunday night": the evening before the day they woke up (HL-Sleep-edit's title "Sleep, Sunday night"). */
 export function nightName(wakeDay: Day): string {
   return `${format(fromDay(shiftDay(wakeDay, -1)), 'EEEE')} night`;
+}
+
+/**
+ * The sleep sheet's title: HL-Log-sleep's "Last night’s sleep" while they woke
+ * up today; once Woke up moves to an earlier day, PROPOSED "Sleep, Sunday
+ * night" (HL-Sleep-edit's words). An edit keeps the night it was saved under.
+ */
+export function sleepSheetTitle(draft: { id: string | null; prevDate: Day | null; wake: LocalTime }, now: Date = new Date()): string {
+  if (draft.id) return `Sleep, ${nightName(draft.prevDate ?? draft.wake.day)}`;
+  return draft.wake.day === today(now) ? 'Last night’s sleep' : `Sleep, ${nightName(draft.wake.day)}`;
 }
 
 /** HL-Logged: "Sleep logged for last night", or "… for Sunday night". */
@@ -158,7 +176,7 @@ export function rowText(r: HealthRow): { title: string; subtitle?: string; value
       return {
         title: 'Sleep',
         subtitle: `${clock(bed.time)} to ${clock(wake.time)}${word ? ` · ${word}` : ''}`,
-        value: formatDuration(minutesBetween(bed, wake)),
+        value: formatDuration(nightMinutes(r.log)),
       };
     }
     case 'move':

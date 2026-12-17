@@ -13,7 +13,7 @@ import { makeStyles } from '@/theme';
 import { dayWithToday, type Day } from '../../shared/dates';
 import { editTitle } from '../../shared/format';
 import { ChipGroup, NoteField, noteError, PrivateLine, TypeChips } from '../../shared/FormParts';
-import { fitrahSaveLabel, INTENSITY_LABELS, INTENSITY_ORDER, minutesBetween, nightName, sleepHeadline, timeValue, type LocalTime } from '../logic';
+import { fitrahSaveLabel, INTENSITY_LABELS, INTENSITY_ORDER, minutesBetween, sleepHeadline, sleepSheetTitle, timeValue, type LocalTime } from '../logic';
 
 /** Save and, when editing, Clear this log. */
 function Actions({ editing, canSave, saveLabel = 'Save', onSave, onClear }: { editing: boolean; canSave: boolean; saveLabel?: string; onSave: () => void; onClear: () => void }) {
@@ -67,7 +67,7 @@ export function SleepSheet({ visible, draft, onDraft, error, onChooseBed, onChoo
   return (
     <Sheet
       visible={visible}
-      title={editing ? `Sleep, ${nightName(draft.prevDate ?? draft.wake.day)}` : 'Last night’s sleep'}
+      title={sleepSheetTitle(draft)}
       onClose={onClose}
       onClosed={onClosed}
       actions={<Actions editing={editing} canSave={!error && !noteError(draft.notes)} onSave={onSave} onClear={onClear} />}
