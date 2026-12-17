@@ -7,6 +7,7 @@ import { trackingSummaryApi } from '@/api/tracking-summary';
 import { timesCache } from '@/features/prayer-times/device-cache';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
+import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
 import { currentToast, dayLog, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
 
@@ -231,6 +232,58 @@ describe('TD-Today', () => {
     expect(screen.queryByText('Preparing today')).toBeNull();
   });
 
+  it('offline on a cold start with no times on the device: never stuck on Preparing today', async () => {
+    mockApi();
+    markUnreachable();
+    await renderScreen(<TodayScreen />);
+    // Queries pause offline: the day can't load, so it says so instead of loading forever
+    expect(await screen.findByText('Couldn’t load today')).toBeTruthy();
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 600));
+    });
+    expect(screen.queryByText('Preparing today')).toBeNull();
+    expect(screen.getByText('Salah today')).toBeTruthy();
+    expect(trackingSummaryApi.day).not.toHaveBeenCalled();
+  });
+
+  it('offline with times saved but the day’s logs unknown: shows the times, never logs over a prayer it can’t see', async () => {
+    timesCache.set(TIMES);
+    mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
+    markUnreachable();
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Asr at 15:42')).toBeTruthy();
+    expect(screen.getByText('Couldn’t load today')).toBeTruthy();
+    // Fajr was logged earlier: it must not read as "Log when ready", nor take a tap
+    expect(screen.queryByText('Log when ready')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Fajr/ })).toBeNull();
+    expect(screen.queryByText('Tap a circle to log')).toBeNull();
+    expect(screen.getByText('The prayers you’ve logged will show here once they load. You can log again then.')).toBeTruthy();
+
+    // Back online: the day loads, Fajr shows as Prayed and the circles log again
+    await act(async () => markReachable());
+    expect(await screen.findByText('Prayed')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();
+    expect(screen.queryByText('Couldn’t load today')).toBeNull();
+  });
+
+  it('while the day’s logs load (times known): Skeletons, no circles to tap; then the logged prayer', async () => {
+    timesCache.set(TIMES);
+    mockApi();
+    let release = () => undefined as void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    jest
+      .spyOn(trackingSummaryApi, 'day')
+      .mockImplementation(() => gate.then(() => summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] })));
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Asr at 15:42')).toBeTruthy();
+    expect(screen.getByTestId('day-prayers-loading')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Fajr/ })).toBeNull();
+    expect(await screen.findByLabelText('Loading the prayers')).toBeTruthy();
+    await act(async () => release());
+    expect(await screen.findByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();
+    expect(screen.queryByTestId('day-prayers-loading')).toBeNull();
+  });
+
   it('TD-More: Log something else, and a row goes to its section', async () => {
     mockApi();
     await renderScreen(<TodayScreen />);
@@ -251,5 +304,21 @@ describe('TD-Today', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/worship?section=giving&log=1');
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Quran' })));
     expect(mockPush).toHaveBeenLastCalledWith('/worship?section=quran');
+  });
+});
+
+describe('SalahDay (Worship › Salah, any day)', () => {
+  const page = (items: ReturnType<typeof dayLog>[]) => ({ items, total: items.length, page: 1, totalPages: 1, limit: 100 });
+
+  it('offline with the day’s logs unknown: no circles to tap; once loaded, the logged prayer', async () => {
+    mockApi();
+    jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue(page([dayLog('FAJR', 's-on', { date: '2026-12-12T00:00:00.000Z' })]));
+    markUnreachable();
+    await renderScreen(<SalahDay day="2026-12-12" />);
+    expect(await screen.findByText('The prayers you’ve logged will show here once they load. You can log again then.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Fajr/ })).toBeNull();
+    await act(async () => markReachable());
+    expect(await screen.findByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();
+    expect(screen.getByText('Tap a circle to change')).toBeTruthy();
   });
 });

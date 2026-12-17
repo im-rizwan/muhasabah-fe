@@ -15,7 +15,6 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Loader } from '@/components/ui/Loader';
 import { Motif, type MotifVariant } from '@/components/ui/Motif';
 import { Notice } from '@/components/ui/Notice';
-import { PrayerLog } from '@/components/ui/PrayerLog';
 import { QuickLog } from '@/components/ui/QuickLog';
 import { ReturnBanner } from '@/components/ui/ReturnBanner';
 import { Text } from '@/components/ui/Text';
@@ -25,6 +24,7 @@ import { nowMinutes, toMinutes } from '@/features/prayer-times/time';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { alsoTodayRows, loggedAnything } from './also-today';
+import { DayPrayers, logsState } from './DayPrayers';
 import { firstName, greeting, isFriday, localDay, longDay } from './date';
 import { hijriLabel } from '@/features/shared/hijri';
 import { MoreSheet } from './MoreSheet';
@@ -106,6 +106,8 @@ export function TodayScreen() {
   );
 
   const timesOk = times.data;
+  // Offline with no times saved on the device: they can't load until the connection returns
+  const timesUnavailable = !timesOk && !times.error && times.fetchStatus === 'paused';
   // A 400 means "no location" or "manual times incomplete": the mode tells them apart
   const config = usePrayerTimesConfig(!timesOk && isApiError(times.error) && times.error.status === 400);
   const problem = timesOk ? null : timesProblem(times.error, config.data?.calculationMode);
@@ -128,11 +130,15 @@ export function TodayScreen() {
   const pending = useRef<LogTarget | null>(null);
   const go = (target: LogTarget) => router.push(LOG_ROUTES[target]);
 
-  const loadingFirst = summary.isPending && !summary.data && !times.data;
+  // The day's logs: until they're known the circles don't log (see DayPrayers)
+  const logs = logsState(summary);
+  // Offline, queries pause rather than load: a paused query isn't "loading", so
+  // Today never waits on the network (it opens with what the device has)
+  const loadingFirst = logs === 'loading' && !times.data;
   const showLoader = useAfterDelay(loadingFirst);
   if (loadingFirst) return showLoader ? <TodayLoading /> : <View style={styles.blank} />;
 
-  const returning = quiet && !loggedAnything(summary.data);
+  const returning = quiet && logs === 'known' && !loggedAnything(summary.data);
   const offer = returning ? nextOpen(prayers) : null;
   const rows = alsoTodayRows(summary.data);
   const holds = summary.data?.intentions ?? [];
@@ -151,7 +157,7 @@ export function TodayScreen() {
         overline={`${longDay(today)} · ${hijriLabel(today)}`}
         title={name ? `${greeting(now)}, ${name}` : greeting(now)}
       >
-        {summary.isError && !summary.data ? (
+        {logs === 'unavailable' ? (
           // 00-start-here: keep what's on screen, one neutral Notice with Try again
           <Notice icon="alert" title="Couldn’t load today" actionLabel="Try again" onAction={() => void summary.refetch()}>
             Your entries are safe. This is only about showing them here.
@@ -183,7 +189,7 @@ export function TodayScreen() {
               {timesNotice.body}
             </Notice>
           </Enter>
-        ) : problem && !times.isFetching ? (
+        ) : (problem && !times.isFetching) || (timesUnavailable && logs !== 'unavailable') ? (
           <Enter index={i++}>
             {/* PROPOSED: the 00-start-here error pattern, for times that couldn't load */}
             <Notice icon="alert" title="Couldn’t load prayer times" actionLabel="Try again" onAction={() => void times.refetch()}>
@@ -203,15 +209,13 @@ export function TodayScreen() {
             <Text variant="overline" color="inkMuted" accessibilityRole="header">
               Salah today
             </Text>
-            <Text variant="caption" color="inkMuted">
-              Tap a circle to log
-            </Text>
+            {logs === 'known' ? (
+              <Text variant="caption" color="inkMuted">
+                Tap a circle to log
+              </Text>
+            ) : null}
           </View>
-          <PrayerLog
-            prayers={prayers.map((p) => ({ name: p.label, arabic: p.arabic, time: p.time, status: p.status }))}
-            onChange={logging.onChange}
-            onRowPress={logging.onRowPress}
-          />
+          <DayPrayers state={logs} prayers={prayers} logging={logging} />
         </Enter>
 
         {returning ? null : (

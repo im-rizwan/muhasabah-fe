@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 import type { PrayerTimesConfig } from '@/api/prayer-times';
 import type { PrayerName } from '@/api/types';
-import { PrayerLog } from '@/components/ui/PrayerLog';
 import { Text } from '@/components/ui/Text';
 import { calculateTimes, toHHMM } from '@/features/onboarding/prayer-methods';
 import { adjustmentsOf, manualTimesOf } from '@/features/prayer-times/mutations';
@@ -11,6 +10,7 @@ import { FIVE, shiftTime } from '@/features/prayer-times/time';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { isFriday, localDay, longDay, parseDay } from './date';
+import { DayPrayers, logsState } from './DayPrayers';
 import { usePrayerLogging } from './PrayerSheets';
 import { buildDay } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
@@ -81,6 +81,8 @@ export function SalahDay({ day }: SalahDayProps) {
   );
   const title = longDay(day);
   const logging = usePrayerLogging(day, prayers, isToday ? 'Today' : title);
+  // Until the day's logs are known, a tap could overwrite a prayer already logged
+  const state = logsState(logs);
 
   return (
     <View style={styles.section}>
@@ -88,16 +90,13 @@ export function SalahDay({ day }: SalahDayProps) {
         <Text variant="overline" color="inkMuted" accessibilityRole="header">
           {title}
         </Text>
-        <Text variant="caption" color="inkMuted">
-          Tap a circle to change
-        </Text>
+        {state === 'known' ? (
+          <Text variant="caption" color="inkMuted">
+            Tap a circle to change
+          </Text>
+        ) : null}
       </View>
-      <PrayerLog
-        label={`Salah on ${title}`}
-        prayers={prayers.map((p) => ({ name: p.label, arabic: p.arabic, time: p.time, status: p.status }))}
-        onChange={logging.onChange}
-        onRowPress={logging.onRowPress}
-      />
+      <DayPrayers state={state} label={`Salah on ${title}`} prayers={prayers} logging={logging} />
       {logging.sheets}
     </View>
   );
