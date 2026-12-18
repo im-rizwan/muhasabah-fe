@@ -58,6 +58,8 @@ function customizationList<P extends string, T extends z.ZodType>(path: P, item:
 /** A single skill or topic, as a write answers it: lists alone count the logs that use it. */
 const skillAnswer = s.skill.omit({ usageCount: true });
 const topicAnswer = s.skillTopic.omit({ usageCount: true });
+/** An intention as archive and unarchive answer it: the list alone counts the tasks and holds that use it. */
+const intentionAnswer = s.intention.omit({ usageCount: true });
 
 export const responses = {
   'GET /health': raw(s.health),
@@ -102,6 +104,8 @@ export const responses = {
   'GET /reference/quran-activity-types': data(z.array(s.referenceRow)),
   'GET /reference/fitness-intensities': data(z.array(s.referenceRow)),
   'GET /reference/surahs': data(z.array(s.surah)),
+  'GET /reference/task-statuses': data(z.array(s.referenceRow)),
+  'GET /reference/task-priorities': data(z.array(s.referenceRow)),
 
   // Day summaries
   'GET /tracking/summary': data(s.daySummary),
@@ -120,6 +124,8 @@ export const responses = {
   ...trackingList('/tracking/fitness', s.fitnessLog),
   ...trackingList('/tracking/nutrition', s.nutritionLog),
   ...trackingList('/tracking/fitrah-practices', s.fitrahLog),
+  ...trackingList('/tracking/intentions', s.intentionHold),
+  ...trackingList('/tracking/tasks', s.task),
 
   // The person's lists
   ...customizationList('/customization/prayer-locations', s.prayerLocation),
@@ -146,6 +152,14 @@ export const responses = {
   'DELETE /customization/skills/{skillId}/topics/{topicId}': empty,
   'POST /customization/skills/{skillId}/topics/{topicId}/archive': data(topicAnswer),
   'POST /customization/skills/{skillId}/topics/{topicId}/unarchive': data(topicAnswer),
+
+  // Intentions (no built-ins)
+  'GET /customization/intentions': data(z.array(s.intention)),
+  'POST /customization/intentions': data(s.intention),
+  'PUT /customization/intentions/{id}': data(s.intention),
+  'DELETE /customization/intentions/{id}': empty,
+  'POST /customization/intentions/{id}/archive': data(intentionAnswer),
+  'POST /customization/intentions/{id}/unarchive': data(intentionAnswer),
 } satisfies { [R in Route]?: ResponseContract };
 
 /** Every route the app calls. */
@@ -190,6 +204,41 @@ type KnownSpecGaps =
   | 'POST /customization/skills/{skillId}/topics/{topicId}/unarchive data.isPending: not in the spec'
   // /refresh documents source as any string; /today (same answer) has the enum
   | 'POST /prayer-times/refresh data.source: type differs';
+
+/**
+ * The spec's routes the app doesn't call, each with why. Together with the
+ * response contract they must cover the spec exactly: a route the backend
+ * adds breaks the build (`EveryRouteAccountedFor`) until it is given a
+ * response contract above or listed here, and a route listed here that the
+ * app starts calling must leave the list (`NotCalledButCalled`).
+ */
+type NotCalledByTheApp = Listed<
+  // The backend's own monitoring: the app pings /health
+  | 'GET /health/db'
+  // Each surah carries its juz range (GET /reference/surahs)
+  | 'GET /reference/juzz'
+  // One log by id: the app reads logs by day and range, and every write answers the log it saved
+  | 'GET /tracking/prayers/daily/{id}'
+  | 'GET /tracking/prayers/other/{id}'
+  | 'GET /tracking/quran/{id}'
+  | 'GET /tracking/dhikr/{id}'
+  | 'GET /tracking/fasting/{id}'
+  | 'GET /tracking/charity/{id}'
+  | 'GET /tracking/islamic-study/{id}'
+  | 'GET /tracking/skills/{id}'
+  | 'GET /tracking/sleep/{id}'
+  | 'GET /tracking/fitness/{id}'
+  | 'GET /tracking/nutrition/{id}'
+  | 'GET /tracking/fitrah-practices/{id}'
+  | 'GET /tracking/intentions/{id}'
+  | 'GET /tracking/tasks/{id}'
+>;
+type Listed<T extends Route> = T;
+
+/** Breaks the build when the spec has a route that is neither in the response contract nor in `NotCalledByTheApp`. */
+export type EveryRouteAccountedFor = NoneOf<Exclude<Route, AppRoute | NotCalledByTheApp>>;
+/** Breaks the build when a route in `NotCalledByTheApp` has a response contract: take it off the list. */
+export type NotCalledButCalled = NoneOf<Extract<NotCalledByTheApp, AppRoute>>;
 
 /** Holds only when T is never; otherwise the build error spells out T. */
 type NoneOf<T extends never> = T;

@@ -1,9 +1,10 @@
 import { AxiosError, type AxiosAdapter } from 'axios';
-import { __setAdapterForTests, request } from '../client';
+import { __setAdapterForTests, request, warmUp } from '../client';
 import { routeUrl } from '../contract';
 import { write } from '../endpoint';
 import { ContractError } from '../errors';
 import { __setValidationModeForTests, __takeContractViolationsForTests, checkResponse, matchRoute } from '../validation';
+import { __resetWakeForTests } from '../wake';
 
 jest.mock('@/services/secure-storage', () => ({
   secureStorage: { get: async () => null, set: async () => undefined, remove: async () => undefined },
@@ -115,7 +116,7 @@ describe('checking answers (tests throw)', () => {
   });
 
   it('refuses a route the app calls that has no contract', () => {
-    expectMismatch(() => checkResponse('get', '/tracking/tasks', 200, { success: true, data: [] }), /^GET \/tracking\/tasks[\s\S]*no response contract/);
+    expectMismatch(() => checkResponse('get', '/tracking/tasks/t1', 200, { success: true, data: {} }), /^GET \/tracking\/tasks\/t1[\s\S]*no response contract/);
   });
 
   it('records each mismatch, so a test fails even if the code under test swallowed it', () => {
@@ -173,5 +174,52 @@ describe('through the client', () => {
       fieldErrors: fields,
       details: null,
     });
+  });
+});
+
+describe('while the server wakes (production: Render)', () => {
+  type Reply = { status: number; data: unknown; html?: boolean };
+  /** Answers each request with the next reply queued for its path. */
+  function replies(byPath: Record<string, Reply[]>): AxiosAdapter {
+    return async (config) => {
+      const next = byPath[config.url!]!.shift()!;
+      const response = { status: next.status, statusText: '', data: next.data, headers: { 'content-type': next.html ? 'text/html' : 'application/json' }, config };
+      if (next.status >= 400) throw new AxiosError('fail', undefined, config, undefined, response);
+      return response;
+    };
+  }
+  const page = '<!DOCTYPE html><html><body>Service waking up</body></html>';
+
+  afterEach(() => __resetWakeForTests({ answeredAt: Date.now() }));
+
+  it('the proxy’s answers (no envelope, or an HTML page) and the /health pings that wait them out are never contract failures', async () => {
+    __resetWakeForTests(); // asleep
+    __setAdapterForTests(
+      replies({
+        '/users/profile': [{ status: 502, data: { message: 'Bad gateway' } }, { status: 200, data: { success: true, data: user } }],
+        // Up, though its answer isn't /health's usual shape: a ping only asks whether it is up
+        '/health': [{ status: 200, data: { up: true } }],
+      })
+    );
+    await expect(request('GET /users/profile')).resolves.toMatchObject({ email: user.email });
+
+    // An HTML page with a 200, from a server that answered a moment ago: a failed call, not a broken contract
+    __setAdapterForTests(replies({ '/users/profile': [{ status: 200, data: page, html: true }] }));
+    await expect(request('GET /users/profile')).rejects.toMatchObject({ code: 'SERVER_WAKING' });
+    __setAdapterForTests(replies({ '/users/profile': [{ status: 503, data: '' }] }));
+    await expect(request('GET /users/profile')).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('a /health ping answered by a starting server (a bare 500) is not checked', async () => {
+    __resetWakeForTests(); // asleep
+    __setAdapterForTests(replies({ '/health': [{ status: 500, data: { message: 'starting' } }] }));
+    warmUp();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+  it('our own 503 (a provider down) is still checked: it carries the error envelope', async () => {
+    __setAdapterForTests(replies({ '/prayer-times/today': [{ status: 503, data: { success: false, error: { code: 'PRAYER_TIMES_UNAVAILABLE', message: 'Down' } } }] }));
+    await expect(request('GET /prayer-times/today')).rejects.toMatchObject({ status: 503, code: 'PRAYER_TIMES_UNAVAILABLE' });
   });
 });

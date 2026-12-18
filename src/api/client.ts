@@ -293,7 +293,8 @@ http.interceptors.response.use(
     }
     noteServerAnswered();
     if (!response.config.skipAuth) noteActive();
-    checkResponse(response.config.method, response.config.url, response.status, response.data);
+    // A /health ping while the server wakes only asks whether it is up: its answer is never the contract's to judge
+    if (!response.config._wakePing) checkResponse(response.config.method, response.config.url, response.status, response.data);
     return response;
   },
   async (error) => {
@@ -312,7 +313,7 @@ http.interceptors.response.use(
     }
     if (response) {
       noteServerAnswered();
-      checkResponse(config.method, config.url, response.status, response.data);
+      if (!config._wakePing) checkResponse(config.method, config.url, response.status, response.data);
     } else if (config.url && mayWaitOut(config) && isColdReadTimeout(config, toApiError(error)) && (await waitForWake(pingHealth))) {
       config._wakeRetried = true;
       return http.request(config);

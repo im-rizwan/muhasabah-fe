@@ -17,7 +17,9 @@ import { errorEnvelope } from './schemas';
  *
  * A route the app calls that has no contract fails the same way, so every
  * endpoint is covered. Answers from the host's proxy while the server wakes
- * (wake.ts) are not our API's and are never checked.
+ * (wake.ts: an HTML page, or a 502/503/504 without our error envelope) are
+ * not our API's and are never checked, and neither are the /health pings
+ * that wait for it (client.ts).
  */
 export type ValidationMode = 'off' | 'warn' | 'throw';
 

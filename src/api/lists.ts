@@ -1,5 +1,6 @@
-import { api } from './client';
-import type { ApiPath } from './types';
+import { request } from './client';
+import { write, type WriteRequest } from './endpoint';
+import type { PrayerLocation } from './schemas';
 
 /**
  * Settings › Your lists (page 12): the ten `/customization/*` lists that logs
@@ -28,24 +29,31 @@ export type ListName = (typeof LIST_NAMES)[number];
 
 export const isListName = (v: unknown): v is ListName => typeof v === 'string' && (LIST_NAMES as readonly string[]).includes(v);
 
-/** An item of any of the lists. Other prayers also have requiresRakahCount; dhikr built-ins have arabicText. */
-export interface CustomItem {
-  id: string;
-  name: string;
-  isDefault?: boolean;
-  userId?: string | null;
-  archivedAt?: string | null;
-  /** How many of the person's logs use it. */
-  usageCount?: number;
-  requiresRakahCount?: boolean;
-}
+/**
+ * An item of any of the lists, as the response contract has it (`schemas.ts`):
+ * other prayers also have requiresRakahCount, dhikr types arabicText.
+ */
+export type CustomItem = PrayerLocation & { isDefault?: boolean; requiresRakahCount?: boolean; arabicText?: string | null };
 
-export const itemPath = (list: ListName, id?: string) => (id ? `/customization/${list}/${id}` : `/customization/${list}`);
+/** A list's routes. Every list has the same ones, so each call is typed by all ten at once. */
+const base = <L extends ListName>(list: L) => `/customization/${list}` as const;
+
+const archived = (includeArchived: boolean) => (includeArchived ? { includeArchived: 'true' as const } : {});
 
 export const listsApi = {
   /** A whole list; archived items only when asked for. */
-  read: (list: ListName, includeArchived = false) =>
-    api.get<CustomItem[]>(itemPath(list) as ApiPath, includeArchived ? { params: { includeArchived: true } } : undefined),
+  read: (list: ListName, includeArchived = false): Promise<CustomItem[]> => request(`GET ${base(list)}`, { query: archived(includeArchived) }),
+};
+
+/** The writes of Your lists, typed by the spec: add, rename, remove, archive and bring back. */
+export const listWrites = {
+  /** `requiresRakahCount`: other prayers only (whether logging one asks how many rakahs). */
+  add: (list: ListName, body: { name: string; requiresRakahCount?: boolean }): WriteRequest => write(`POST ${base(list)}`, { body }),
+  rename: (list: ListName, id: string, body: { name: string; requiresRakahCount?: boolean }): WriteRequest =>
+    write(`PUT ${base(list)}/{id}`, { path: { id }, body }),
+  remove: (list: ListName, id: string): WriteRequest => write(`DELETE ${base(list)}/{id}`, { path: { id } }),
+  archive: (list: ListName, id: string): WriteRequest => write(`POST ${base(list)}/{id}/archive`, { path: { id } }),
+  unarchive: (list: ListName, id: string): WriteRequest => write(`POST ${base(list)}/{id}/unarchive`, { path: { id } }),
 };
 
 /**

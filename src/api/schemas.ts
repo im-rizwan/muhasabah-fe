@@ -267,6 +267,16 @@ export const skillTopic = z.object({
 });
 export type SkillTopic = z.infer<typeof skillTopic>;
 
+/** An intention (niyyah) in the person's own words: no built-ins. Lists count the tasks and holds that use it. */
+export const intention = z.object({
+  id,
+  name: z.string(),
+  /** Set when archived: left out of the pickers, kept on its tasks and holds. */
+  archivedAt: dateTime.nullable().optional(),
+  usageCount: z.number().int().nonnegative().optional(),
+});
+export type Intention = z.infer<typeof intention>;
+
 // ---------------------------------------------------------------------------
 // Tracking logs (each list's GET shape, also what its POST and PUT answer)
 // ---------------------------------------------------------------------------
@@ -403,6 +413,37 @@ export const fitrahLog = z.object({
   notes,
 });
 export type FitrahLog = z.infer<typeof fitrahLog>;
+
+/** Holding an intention for a range of days (an IntentionLog). */
+export const intentionHold = z.object({
+  id,
+  intentionId: id,
+  intention: intention.nullable().optional(),
+  /** The first day held; null: only its log date. */
+  startDate: logDay.nullable(),
+  /** The last day held; null with a startDate: until it's changed. */
+  endDate: logDay.nullable(),
+  /** The day the hold was made. */
+  date: logDay,
+  notes,
+});
+export type IntentionHold = z.infer<typeof intentionHold>;
+
+/** Something to do on a day (a year back to a year ahead), linked to an intention or not. */
+export const task = z.object({
+  id,
+  title: z.string(),
+  date: logDay,
+  intentionId: id.nullable(),
+  intention: intention.nullable().optional(),
+  /** Reference rows (GET /reference/task-priorities, /reference/task-statuses): LOW, MEDIUM, HIGH; NOT_STARTED, IN_PROGRESS, COMPLETED. */
+  taskPriorityId: id.nullable(),
+  taskPriority: referenceRow.nullable().optional(),
+  taskStatusId: id.nullable(),
+  taskStatus: referenceRow.nullable().optional(),
+  notes,
+});
+export type Task = z.infer<typeof task>;
 
 // ---------------------------------------------------------------------------
 // Day summaries (Today)
