@@ -22,5 +22,6 @@ import '@/features/growth/study/mutations';
 import '@/features/growth/health/mutations';
 import '@/features/worship/mutations';
 import '@/features/growth/intentions/mutations';
+import '@/features/lists/mutations';
 
 export {};
