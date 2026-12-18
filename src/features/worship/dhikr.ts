@@ -72,6 +72,12 @@ export function chipTypes(types: DhikrType[] | undefined): DhikrType[] {
 
 export interface UnsavedCount {
   typeId: string | null;
+  /**
+   * The dhikr's name too: one added offline is kept under its local id, and
+   * after a restart it may not be in the list yet, or be there under its server
+   * id (review-m3b note 3).
+   */
+  typeName: string | null;
   count: number;
 }
 
@@ -91,22 +97,24 @@ function store(): KeyValueStorage {
  */
 const ownerNow = () => useAuthStore.getState().user?.id ?? null;
 
+const NO_COUNT: UnsavedCount = { typeId: null, typeName: null, count: 0 };
+
 export function readUnsavedCount(): UnsavedCount {
   try {
     const raw = store().getString(KEY);
-    if (!raw) return { typeId: null, count: 0 };
+    if (!raw) return NO_COUNT;
     const v = JSON.parse(raw) as Partial<UnsavedCount> & { owner?: string | null };
-    if ((v.owner ?? null) !== ownerNow()) return { typeId: null, count: 0 };
+    if ((v.owner ?? null) !== ownerNow()) return NO_COUNT;
     const count = typeof v.count === 'number' && v.count >= 0 ? Math.min(v.count, MAX_DHIKR_COUNT) : 0;
-    return { typeId: typeof v.typeId === 'string' ? v.typeId : null, count };
+    return { typeId: typeof v.typeId === 'string' ? v.typeId : null, typeName: typeof v.typeName === 'string' ? v.typeName : null, count };
   } catch {
-    return { typeId: null, count: 0 };
+    return NO_COUNT;
   }
 }
 
-export function writeUnsavedCount(value: UnsavedCount): void {
+export function writeUnsavedCount(value: Omit<UnsavedCount, 'typeName'> & { typeName?: string | null }): void {
   if (value.count <= 0 && !value.typeId) store().remove(KEY);
-  else store().set(KEY, JSON.stringify({ ...value, owner: ownerNow() }));
+  else store().set(KEY, JSON.stringify({ typeName: null, ...value, owner: ownerNow() }));
 }
 
 /** Tests only. */

@@ -261,11 +261,11 @@ describe('dhikr', () => {
 
   it('keeps an unsaved count on the device', () => {
     __setDhikrStorageForTests(memoryStorage());
-    expect(readUnsavedCount()).toEqual({ typeId: null, count: 0 });
+    expect(readUnsavedCount()).toEqual({ typeId: null, typeName: null, count: 0 });
     writeUnsavedCount({ typeId: 't', count: 21 });
-    expect(readUnsavedCount()).toEqual({ typeId: 't', count: 21 });
+    expect(readUnsavedCount()).toEqual({ typeId: 't', typeName: null, count: 21 });
     writeUnsavedCount({ typeId: null, count: 0 });
-    expect(readUnsavedCount()).toEqual({ typeId: null, count: 0 });
+    expect(readUnsavedCount()).toEqual({ typeId: null, typeName: null, count: 0 });
     __setDhikrStorageForTests(null);
   });
 });

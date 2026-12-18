@@ -1,5 +1,6 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 import { prayerTimesApi } from '@/api/prayer-times';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { worshipApi, type OtherPrayerType } from '@/api/worship';
@@ -9,7 +10,8 @@ import { CONFIG, dayLog, PLACES, signIn, STATUSES, TIMES } from '@/features/toda
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import { lastSevenDays, longDay, today } from '../dates';
+import * as dates from '../dates';
+import { lastSevenDays, longDay, shiftDay, today } from '../dates';
 import { SalahSection } from '../ui/SalahSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 
@@ -185,4 +187,46 @@ it('adds a type of prayer and chooses it (OP-Add-type)', async () => {
   expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/customization/other-prayer-types', body: { name: 'Tarawih', requiresRakahCount: true } });
   const chip = await screen.findByRole('togglebutton', { name: 'Tarawih' });
   expect(chip.props.accessibilityState).toMatchObject({ checked: true });
+});
+
+describe('a sheet left open across midnight (review-m3b note 1)', () => {
+  const tomorrow = shiftDay(t, 1);
+  /** Midnight passes while the app is open: useToday checks again when the app comes back to the foreground. */
+  function captureForeground(): () => void {
+    const listeners: ((state: AppStateStatus) => void)[] = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((type, listener) => {
+      if (type === 'change') listeners.push(listener as (state: AppStateStatus) => void);
+      return { remove: () => undefined };
+    });
+    return () => {
+      jest.spyOn(dates, 'today').mockReturnValue(tomorrow);
+      for (const listener of listeners) listener('active');
+    };
+  }
+
+  it('logs the prayer to the day the details sheet opened on, then the strip moves to the new day', async () => {
+    const midnight = captureForeground();
+    await renderSection(<SalahSection />);
+    expect(await screen.findByText(longDay(t))).toBeTruthy();
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: /^Isha, / })));
+    await act(async () => fireEvent.press(await screen.findByRole('radio', { name: /^Prayed$/ })));
+    await act(async () => midnight());
+    // Still the day it opened on, behind the sheet
+    expect(screen.getByText(longDay(t))).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByText('Done')));
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', body: { prayerName: 'ISHA', date: t } });
+    // Once the sheet has gone, the strip follows today again
+    expect(await screen.findByText(longDay(tomorrow))).toBeTruthy();
+  });
+
+  it('logs another prayer to the day its sheet opened on', async () => {
+    const midnight = captureForeground();
+    await renderSection(<SalahSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: /Log another prayer/ }));
+    await fireEvent.press(screen.getByRole('togglebutton', { name: 'Witr' }));
+    await act(async () => midnight());
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', path: '/tracking/prayers/other', body: { otherPrayerTypeId: 'wi', date: t } });
+    expect(await screen.findByText(longDay(tomorrow))).toBeTruthy();
+  });
 });

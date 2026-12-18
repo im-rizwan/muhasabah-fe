@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DayStrip } from '@/components/ui/DayStrip';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import type { OtherPrayerLog } from '@/api/worship';
@@ -30,7 +30,12 @@ import { useToday } from './useToday';
  * prayer" works with whatever types are on the device (or one added there).
  */
 export function SalahSection() {
-  const t = useToday();
+  // While a sheet is open the day it opened on stays: past midnight, Done still logs to that day,
+  // never to the one the strip moved to (review-m3b note 1). The strip moves once the sheet has gone
+  const [sheetOpen, setSheetOpen] = useState({ day: false, others: false });
+  const onDaySheet = useCallback((open: boolean) => setSheetOpen((s) => (s.day === open ? s : { ...s, day: open })), []);
+  const onOthersSheet = useCallback((open: boolean) => setSheetOpen((s) => (s.others === open ? s : { ...s, others: open })), []);
+  const t = useHeldWhile(useToday(), sheetOpen.day || sheetOpen.others);
   const days = useMemo(() => lastSevenDays(fromDay(t)), [t]);
   // null follows today, past midnight too; a day that has left the strip falls back to today
   const [chosen, setChosen] = useState<Day | null>(null);
@@ -48,21 +53,41 @@ export function SalahSection() {
     <>
       {loadError ? <LoadError error={loadError} onRetry={() => retryLoad(loads)} /> : null}
       <DayStrip label="Day" days={days} value={day} onChange={(v) => setChosen(String(v) === t ? null : String(v))} />
-      <SalahDay day={day} />
+      <SalahDay day={day} onSheetOpenChange={onDaySheet} />
       {othersPending && !loadError ? (
         showSkeleton ? <SectionSkeleton rows={1} /> : null
       ) : (
-        <OtherPrayers day={day} logs={others.data} types={types.data} />
+        <OtherPrayers day={day} logs={others.data} types={types.data} onSheetOpenChange={onOthersSheet} />
       )}
     </>
   );
 }
 
+/** `value`, except that while `hold` is true it stays what it was when `hold` became true. */
+function useHeldWhile<T>(value: T, hold: boolean): T {
+  const [held, setHeld] = useState(value);
+  // Follows `value` while not holding (a state update during render, for this component only)
+  if (!hold && held !== value) setHeld(value);
+  return hold ? held : value;
+}
+
 type Sheets = 'log' | 'add';
 
+interface OtherPrayersProps {
+  day: Day;
+  logs: OtherPrayerLog[] | undefined;
+  types: ReturnType<typeof useOtherPrayerTypes>['data'];
+  onSheetOpenChange: (open: boolean) => void;
+}
+
 /** "Other prayers that day" and the sheets that log and edit them (05-other-prayers). */
-function OtherPrayers({ day, logs, types }: { day: Day; logs: OtherPrayerLog[] | undefined; types: ReturnType<typeof useOtherPrayerTypes>['data'] }) {
+function OtherPrayers({ day, logs, types, onSheetOpenChange }: OtherPrayersProps) {
   const flow = useSheetFlow<Sheets>();
+  // Open from show() until the last sheet of a swap has gone (between the two, `next` holds it)
+  const sheetOpen = flow.open !== null || flow.swapping;
+  useEffect(() => onSheetOpenChange(sheetOpen), [sheetOpen, onSheetOpenChange]);
+  // Unmounted (the skeleton): nothing is open
+  useEffect(() => () => onSheetOpenChange(false), [onSheetOpenChange]);
   const [draft, setDraft] = useState<OtherPrayerDraft>(EMPTY_OTHER_PRAYER);
   const [editing, setEditing] = useState<OtherPrayerLog | null>(null);
   const create = useOfflineMutation(logOtherPrayer);

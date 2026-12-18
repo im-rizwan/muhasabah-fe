@@ -89,6 +89,8 @@ export interface PrayerLogging {
   log: (prayer: DayPrayer, status: LoggedStatus) => void;
   /** The details and add-a-place sheets; render once, anywhere in the screen. */
   sheets: ReactNode;
+  /** True from the moment a sheet opens until the last one has gone: the day must not change under it. */
+  sheetOpen: boolean;
 }
 
 /**
@@ -326,7 +328,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     </>
   );
 
-  return { onChange, onRowPress, log, sheets };
+  return { onChange, onRowPress, log, sheets, sheetOpen: open !== null };
 }
 
 interface DetailsProps {
