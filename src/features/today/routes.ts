@@ -42,8 +42,9 @@ export const LOG_ROUTES: Record<LogTarget, Href> = {
   food: GROWTH,
   fitrah: GROWTH,
   skill: GROWTH,
-  task: GROWTH,
-  intention: GROWTH,
+  // Growth › Intentions (page 11), with the Add a task or Hold an intention sheet open
+  task: '/growth?section=intentions&log=task' as Href,
+  intention: '/growth?section=intentions&log=hold' as Href,
 };
 
 /** TD-Today's tiles, in the design's order. "more" opens the More sheet. */

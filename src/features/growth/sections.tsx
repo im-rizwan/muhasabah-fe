@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { HealthSection } from './health/ui/HealthSection';
+import { IntentionsSection } from './intentions/ui/IntentionsSection';
 import { SkillsSection } from './study/ui/SkillsSection';
 import { StudySection } from './study/ui/StudySection';
 
@@ -23,15 +23,6 @@ export interface GrowthSectionDef {
   Component: ComponentType<GrowthSectionProps>;
 }
 
-/** PROPOSED: stands in until the Intentions module (page 11) replaces this entry. */
-function IntentionsPlaceholder() {
-  return (
-    <EmptyState icon="intention" title="Intentions are coming">
-      Your intentions and tasks will live here.
-    </EmptyState>
-  );
-}
-
 /**
  * The parts of Growth, in tab order (flows/09: "Growth is the third tab, with
  * four parts: Study, Skills, Health, Intentions"). A module adds its part by
@@ -42,7 +33,7 @@ export const GROWTH_SECTIONS: GrowthSectionDef[] = [
   { id: 'study', label: 'Study', Component: StudySection },
   { id: 'skills', label: 'Skills', Component: SkillsSection },
   { id: 'health', label: 'Health', Component: HealthSection },
-  { id: 'intentions', label: 'Intentions', Component: IntentionsPlaceholder },
+  { id: 'intentions', label: 'Intentions', Component: IntentionsSection },
 ];
 
 export const DEFAULT_GROWTH_SECTION = 'study';

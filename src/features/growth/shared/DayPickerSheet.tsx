@@ -92,13 +92,15 @@ export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed, ti
         </Button>
       }
     >
-      <View style={styles.chips}>
-        {chips.map((c) => (
-          <Chip key={c.label} selected={day === c.day} onChange={() => pick(c.day)}>
-            {c.label}
-          </Chip>
-        ))}
-      </View>
+      {chips.length ? (
+        <View style={styles.chips}>
+          {chips.map((c) => (
+            <Chip key={c.label} selected={day === c.day} onChange={() => pick(c.day)}>
+              {c.label}
+            </Chip>
+          ))}
+        </View>
+      ) : null}
       <View style={styles.calendar}>
         <View style={styles.monthRow}>
           <IconButton
