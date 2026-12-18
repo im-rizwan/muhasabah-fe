@@ -134,13 +134,12 @@ export function TopicSheet({ visible, topic, topics, onSave, onRemove, onArchive
             Save
           </Button>
           {used === 0 ? (
-            // danger-quiet in the design; the Button has no such variant yet
-            <Button variant="quiet" size="lg" block onPress={onRemove}>
+            <Button variant="danger-quiet" size="lg" block onPress={onRemove}>
               Remove topic
             </Button>
           ) : (
             // PROPOSED
-            <Button variant="quiet" size="lg" block onPress={onArchive}>
+            <Button variant="danger-quiet" size="lg" block onPress={onArchive}>
               Archive topic
             </Button>
           )}
@@ -288,13 +287,12 @@ export function RenameSkillSheet({ visible, name: current, entries, otherNames, 
             Save name
           </Button>
           {entries === 0 ? (
-            // danger-quiet in the design; the Button has no such variant yet
-            <Button variant="quiet" size="lg" block onPress={onRemove}>
+            <Button variant="danger-quiet" size="lg" block onPress={onRemove}>
               Remove skill
             </Button>
           ) : (
             // PROPOSED
-            <Button variant="quiet" size="lg" block onPress={onArchive}>
+            <Button variant="danger-quiet" size="lg" block onPress={onArchive}>
               Archive skill
             </Button>
           )}

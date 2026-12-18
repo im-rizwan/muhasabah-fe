@@ -83,6 +83,7 @@ function Gallery({ themeId, onTheme }: { themeId: ThemeId; onTheme: (id: ThemeId
           <Button variant="primary" size="lg" block>Create account</Button>
           <Button size="lg" block icon="location">Use my current location</Button>
           <Button variant="quiet" size="lg" block>I already have an account</Button>
+          <Button variant="danger-quiet" size="lg" block>Remove</Button>
           <Button variant="danger" size="lg" block>Delete my account permanently</Button>
           <Button variant="primary" size="lg" block loading>Creating your account</Button>
           <Button variant="primary" size="lg" block disabled>Try again in 12 minutes</Button>
