@@ -1,10 +1,11 @@
-import type { AuthTokens } from '@/api/types';
+import type { AuthTokens, User } from '@/api/types';
 import { secureStorage } from './secure-storage';
 
 const ACCESS_KEY = 'muhasabah.accessToken';
 const REFRESH_KEY = 'muhasabah.refreshToken';
 const LAST_EMAIL_KEY = 'muhasabah.lastEmail';
 const LAST_ACTIVE_KEY = 'muhasabah.lastActiveAt';
+const SESSION_USER_KEY = 'muhasabah.sessionUser';
 
 /**
  * The session's tokens: held in memory for requests, persisted in the
@@ -51,10 +52,43 @@ export const tokenStore = {
     return persist(() => Promise.all([secureStorage.set(ACCESS_KEY, tokens.accessToken), secureStorage.set(REFRESH_KEY, tokens.refreshToken)]));
   },
 
+  /** Ends the session on this device: the tokens and the account kept with them (sessionUserStore). */
   clear(): Promise<void> {
     current = null;
     loaded = true;
-    return persist(() => Promise.all([secureStorage.remove(ACCESS_KEY), secureStorage.remove(REFRESH_KEY)]));
+    return persist(() =>
+      Promise.all([secureStorage.remove(ACCESS_KEY), secureStorage.remove(REFRESH_KEY), secureStorage.remove(SESSION_USER_KEY)])
+    );
+  },
+};
+
+/** A stored account that still has what the app relies on (an older or damaged copy is ignored). */
+function parseUser(raw: string | null): User | null {
+  if (!raw) return null;
+  try {
+    const user = JSON.parse(raw) as Partial<User> | null;
+    if (!user || typeof user.id !== 'string' || typeof user.email !== 'string' || typeof user.isOnboarded !== 'boolean') return null;
+    return user as User;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The account the stored tokens belong to, as the server last described it,
+ * so the app can open on the device's data when the session can't be checked
+ * at launch (offline, or the server still waking). Kept in the keychain with
+ * the tokens (it holds the person's email and place), written in the same
+ * order as their `set`s and `clear`s, and removed by `tokenStore.clear()`.
+ */
+export const sessionUserStore = {
+  async load(): Promise<User | null> {
+    // Wait for writes already queued, so a launch never reads a copy that is being replaced or removed
+    await writes;
+    return parseUser(await secureStorage.get(SESSION_USER_KEY));
+  },
+  set(user: User): Promise<void> {
+    return persist(() => secureStorage.set(SESSION_USER_KEY, JSON.stringify(user)));
   },
 };
 

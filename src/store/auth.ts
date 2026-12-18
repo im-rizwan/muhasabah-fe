@@ -1,11 +1,14 @@
+import { AppState } from 'react-native';
 import { create } from 'zustand';
 import { authApi } from '@/api/auth';
 import { refreshSettled, setSessionExpiredHandler } from '@/api/client';
 import { ApiError, isApiError } from '@/api/errors';
 import type { AuthResponse, User } from '@/api/types';
 import { queryClient } from '@/api/query-client';
-import { lastActiveStore, lastEmailStore, SESSION_LIFETIME_MS, tokenStore } from '@/services/tokens';
+import { onServerAwake } from '@/api/wake';
+import { lastActiveStore, lastEmailStore, SESSION_LIFETIME_MS, sessionUserStore, tokenStore } from '@/services/tokens';
 import { discardQueueOnSignOut, setSyncOwnerResolver } from '@/sync';
+import { onReconnect } from '@/sync/connection';
 
 export type AuthStatus = 'booting' | 'signedOut' | 'signedIn';
 
@@ -30,8 +33,17 @@ interface AuthState {
   lastEmail: string | null;
   /** Set while "Please sign in again" (screen 55) is showing. */
   reauth: Reauth | null;
-  /** Set when launch couldn't reach the server (offline or waking). */
+  /**
+   * Set when launch couldn't reach the server (offline or waking) and there
+   * was no copy of the account on the device to open with.
+   */
   bootError: ApiError | null;
+  /**
+   * True while signed in on the copy of the account kept on the device,
+   * because the session couldn't be checked at launch (offline, or the server
+   * still waking). The check keeps running in the background until it gets an answer.
+   */
+  sessionUnchecked: boolean;
 
   boot: () => Promise<void>;
   /** Stores a new session from login, verify-email, reset or change password. */
@@ -60,6 +72,137 @@ let signingOut = false;
  */
 const SIGN_OUT_REFRESH_WAIT_MS = 3_000;
 
+/**
+ * At launch, how long to wait for the session check before opening on the
+ * copy of the account kept on the device. Long enough for an awake server to
+ * answer (so a session ended elsewhere still lands on Sign in), short enough
+ * that an offline or waking launch opens at once.
+ */
+export const BOOT_GRACE_MS = 2_000;
+/** Gaps between background session checks while the server can't be reached; reconnecting, waking or foregrounding checks at once. */
+export const SESSION_RECHECK_DELAYS_MS = [5_000, 10_000, 20_000, 30_000, 60_000];
+
+/** The server refused the session: launch goes to Sign in; mid-use, the client has already shown "sign in again". */
+function isSessionRefused(error: unknown): boolean {
+  return isApiError(error) && (error.code === 'SESSION_EXPIRED' || error.status === 401);
+}
+
+/** Away longer than the refresh token lives: the session has surely ended (screen 30). */
+async function awayTooLong(): Promise<boolean> {
+  const lastActive = await lastActiveStore.get();
+  return lastActive !== null && Date.now() - lastActive > SESSION_LIFETIME_MS;
+}
+
+/** Bumped by every launch check, sign-in and sign-out, so a launch check that answers after one of them changes nothing. */
+let epoch = 0;
+
+/** Stops the background session check, if one is running. */
+let stopSessionCheck: (() => void) | null = null;
+
+function stopCheckingSession(): void {
+  stopSessionCheck?.();
+  stopSessionCheck = null;
+}
+
+/** Keeps the account on the device (with the tokens) while it is the one signed in. */
+function keepUser(user: User): void {
+  if (!tokenStore.get()) return;
+  sessionUserStore.set(user).catch(() => undefined);
+}
+
+/**
+ * Signed in on the device's copy of the account: keep asking the server for
+ * the session until it answers. `first` is the launch check, still out.
+ *
+ * - An answer replaces the copy with the server's account.
+ * - A refused session needs nothing here: the request already went through
+ *   the client's refresh, which shows "Please sign in again" over the open
+ *   screen (signing in there retries it; leaving signs out).
+ * - No answer (offline, timed out, still waking, a 5xx): asked again after a
+ *   growing gap, and at once when the connection returns, the server wakes or
+ *   the app comes to the foreground.
+ */
+function keepCheckingSession(userId: string, first: Promise<User> | null): void {
+  stopCheckingSession();
+  let stopped = false;
+  let inFlight = false;
+  let attempt = 0;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const stillOurs = () => {
+    const state = useAuthStore.getState();
+    return !stopped && state.status === 'signedIn' && state.user?.id === userId;
+  };
+  const watch = (check: Promise<User>) => {
+    inFlight = true;
+    check.then(
+      (user) => {
+        inFlight = false;
+        if (!stillOurs()) return;
+        stopCheckingSession();
+        useAuthStore.setState({ user, sessionUnchecked: false });
+        keepUser(user);
+      },
+      (error: unknown) => {
+        inFlight = false;
+        if (!stillOurs()) return;
+        if (isSessionRefused(error)) {
+          stopCheckingSession();
+          return;
+        }
+        const delay = SESSION_RECHECK_DELAYS_MS[Math.min(attempt, SESSION_RECHECK_DELAYS_MS.length - 1)];
+        attempt += 1;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(checkNow, delay);
+      }
+    );
+  };
+  const checkNow = () => {
+    if (inFlight || !stillOurs()) return;
+    if (timer) clearTimeout(timer);
+    timer = null;
+    watch(authApi.session());
+  };
+
+  const unsubscribers = [
+    onReconnect(checkNow),
+    onServerAwake(checkNow),
+    (() => {
+      const sub = AppState.addEventListener('change', (state) => {
+        if (state === 'active') checkNow();
+      });
+      return () => sub.remove();
+    })(),
+  ];
+  stopSessionCheck = () => {
+    stopped = true;
+    if (timer) clearTimeout(timer);
+    for (const unsubscribe of unsubscribers) unsubscribe();
+  };
+  if (first) watch(first);
+  else checkNow();
+}
+
+type Settled<T> = { ok: true; value: T } | { ok: false; error: unknown };
+
+/** The check's outcome, or null if it hasn't settled within `ms` (null: wait for it). */
+async function settledWithin<T>(check: Promise<T>, ms: number | null): Promise<Settled<T> | null> {
+  const settled = check.then(
+    (value): Settled<T> => ({ ok: true, value }),
+    (error: unknown): Settled<T> => ({ ok: false, error })
+  );
+  if (ms === null) return settled;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  try {
+    return await Promise.race([settled, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Releases requests waiting on the "sign in again" sheet with a failure, and closes it. */
 function rejectPendingReauth(pending: Reauth | null): void {
   pending?.reject(new ApiError(401, 'SESSION_EXPIRED', 'Signed out'));
@@ -72,41 +215,78 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   lastEmail: null,
   reauth: null,
   bootError: null,
+  sessionUnchecked: false,
 
   boot: async () => {
+    const run = ++epoch;
     set({ bootError: null });
     const [tokens, lastEmail] = await Promise.all([tokenStore.load(), lastEmailStore.get()]);
+    if (run !== epoch) return;
     set({ lastEmail });
     if (!tokens) {
       set({ status: 'signedOut', user: null });
       return;
     }
-    try {
-      const user = await authApi.session();
-      set({ status: 'signedIn', user });
-    } catch (error) {
-      if (isApiError(error) && (error.code === 'SESSION_EXPIRED' || error.status === 401)) {
-        // At launch there is nothing on screen to lose, so go to Sign in rather than the sheet
-        const lastActive = await lastActiveStore.get();
-        const away = lastActive !== null && Date.now() - lastActive > SESSION_LIFETIME_MS;
-        await tokenStore.clear();
-        set({ status: 'signedOut', user: null, signedOutReason: away ? 'ended' : null });
-        return;
-      }
-      set({ bootError: isApiError(error) ? error : new ApiError(0, 'NETWORK_ERROR', String(error)) });
+    const [kept, away] = await Promise.all([sessionUserStore.load(), awayTooLong()]);
+    const check = authApi.session();
+    // Settles the launch check's outcome, so an unanswered check never surfaces as an unhandled rejection
+    check.catch(() => undefined);
+
+    const signedIn = (user: User) => {
+      set({ status: 'signedIn', user, sessionUnchecked: false });
+      keepUser(user);
+    };
+    const sessionEnded = async () => {
+      // At launch there is nothing on screen to lose, so go to Sign in rather than the sheet
+      await tokenStore.clear();
+      set({ status: 'signedOut', user: null, signedOutReason: away ? 'ended' : null });
+    };
+    /** Opens on the device's copy and keeps checking in the background (flows/14: the app works offline). */
+    const openOnDevice = (user: User, pending: Promise<User> | null) => {
+      set({ status: 'signedIn', user, sessionUnchecked: true });
+      keepCheckingSession(user.id, pending);
+    };
+
+    // Recently active with a copy on the device: give the check a moment, then open without it.
+    // Away longer than a session lasts, wait for the answer, so an ended session lands on Sign in (screen 30).
+    const outcome = kept && !away ? await settledWithin(check, BOOT_GRACE_MS) : await settledWithin(check, null);
+    // Signed in, out or launched again meanwhile: that outcome wins
+    if (run !== epoch) return;
+    if (outcome?.ok) {
+      signedIn(outcome.value);
+      return;
     }
+    if (outcome && isSessionRefused(outcome.error)) {
+      await sessionEnded();
+      return;
+    }
+    if (kept) {
+      // No answer yet (offline, timed out, the server still waking): the person's data is on this device
+      openOnDevice(kept, outcome ? null : check);
+      return;
+    }
+    const error = outcome?.error;
+    set({ bootError: isApiError(error) ? error : new ApiError(0, 'NETWORK_ERROR', String(error)) });
   },
 
   startSession: async (response) => {
+    epoch += 1;
+    stopCheckingSession();
     await tokenStore.set(response.tokens);
+    keepUser(response.user);
     await Promise.all([lastEmailStore.set(response.user.email), lastActiveStore.set()]);
-    set({ status: 'signedIn', user: response.user, signedOutReason: null, lastEmail: response.user.email });
+    set({ status: 'signedIn', user: response.user, signedOutReason: null, lastEmail: response.user.email, sessionUnchecked: false });
   },
 
-  setUser: (user) => set({ user }),
+  setUser: (user) => {
+    set({ user });
+    if (get().status === 'signedIn') keepUser(user);
+  },
 
   signOut: async ({ reason = null, local = false } = {}) => {
     signingOut = true;
+    epoch += 1;
+    stopCheckingSession();
     try {
       // Requests held by the sheet fail now; they would otherwise wait for good
       rejectPendingReauth(get().reauth);
@@ -131,7 +311,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await tokenStore.clear();
       queryClient.clear();
       const pending = get().reauth;
-      set({ status: 'signedOut', user: null, signedOutReason: reason, reauth: null });
+      set({ status: 'signedOut', user: null, signedOutReason: reason, reauth: null, sessionUnchecked: false });
       rejectPendingReauth(pending);
     } finally {
       signingOut = false;
@@ -139,12 +319,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   forgetAccount: async () => {
+    epoch += 1;
+    stopCheckingSession();
     rejectPendingReauth(get().reauth);
     await discardQueueOnSignOut({ tryFirst: false });
     await Promise.all([tokenStore.clear(), lastEmailStore.clear(), lastActiveStore.clear()]);
     queryClient.clear();
     const pending = get().reauth;
-    set({ status: 'signedOut', user: null, signedOutReason: null, lastEmail: null, reauth: null });
+    set({ status: 'signedOut', user: null, signedOutReason: null, lastEmail: null, reauth: null, sessionUnchecked: false });
     rejectPendingReauth(pending);
   },
 

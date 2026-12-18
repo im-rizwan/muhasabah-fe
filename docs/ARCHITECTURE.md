@@ -329,6 +329,18 @@ The API runs on Render's free plan (`https://track-your-life.onrender.com/api/v1
 - The outbox treats `SERVER_WAKING` like any 503: the whole queue holds as an outage and nothing is lost; the queue is retried as soon as the server answers (`onServerAwake`).
 - A 503 from a server that answered within the last 10 minutes is an outage, not a wake, and goes the usual way.
 
+### Opening offline
+
+The Opening screen (`src/app/index.tsx`) runs `auth.boot`. With tokens on the device it asks `GET /auth/session`:
+
+- The account the tokens belong to is kept in the keychain with them (`sessionUserStore` in `services/tokens.ts`): saved on sign-in, after every session check and by `setUser`, removed with the tokens (`tokenStore.clear()`: sign-out, a refused refresh, deleting the account).
+- With that copy, and active within the last 7 days, boot waits `BOOT_GRACE_MS` (2 s) for the check. An answer signs in with the server's account; a refused session goes to Sign in as before. No answer yet, or no answer at all (offline, timed out, `SERVER_WAKING`, a 5xx): the app opens on the copy (`sessionUnchecked: true`) and shows what the device has: the outbox's writes, device copies (prayer times, worship lists, statuses), and the Notice where a section has nothing yet.
+- Meanwhile the check goes on in the background (`keepCheckingSession`): the launch check is kept, then asked again after 5, 10, 20, 30 and every 60 s, and at once on reconnect, when the server wakes and on foreground. Its answer replaces the copy. A refused session needs nothing more: the request went through the client's refresh, which shows "Please sign in again" over the open screen.
+- Away longer than 7 days, boot waits for the answer (so an ended session shows "You've been signed out"), and only opens on the copy if there is no answer at all.
+- Without a copy (a device signed in before this was added, or a damaged copy), it keeps the old way: "Waking things up" and a quiet retry every 4 s.
+
+The query cache itself isn't kept between launches (no persister package is installed), so a section without a device copy shows its offline Notice until it loads.
+
 ### Sign-out and the queue
 
 Each write is stamped, as it is made, with the account signed in at that moment (the auth store tells the sync engine who that is). Writes are only sent while `(app)/_layout.tsx` is mounted (`useSyncEngine` calls `attach(userId)` there), and only that account's. A write made elsewhere while signed in (e.g. during onboarding) waits on the device and goes once `(app)` mounts.
