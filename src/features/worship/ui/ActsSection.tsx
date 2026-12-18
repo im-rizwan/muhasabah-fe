@@ -11,7 +11,7 @@ import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, showingCaption, type ActLog } from '../acts';
-import { dayWithToday, monthName, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '../dates';
+import { canLogOn, dayWithToday, monthName, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '../dates';
 import { charityMutations, fastingMutations, type ActKind, type ActVars } from '../mutations';
 import { useActCount, useActTypes, useFastingDay } from '../queries';
 import { pickerTypes } from '../salah';
@@ -149,12 +149,16 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
     clear.mutate(
       { id: before.id, date: before.date },
       {
-        toast: {
-          message: copy.clearedToast,
-          action: 'Undo',
-          onAction: () =>
-            create.mutate({ date: before.date, typeId: before.typeId, typeName: before.typeName, notes: before.notes ?? null }, { toast: null }),
-        },
+        // More than a year back the API refuses to log it again, so Undo would lose it: no Undo,
+        // and the sheet said so before the clear (review-m3b note 2)
+        toast: !canLogOn(before.date)
+          ? { message: copy.clearedToast }
+          : {
+              message: copy.clearedToast,
+              action: 'Undo',
+              onAction: () =>
+                create.mutate({ date: before.date, typeId: before.typeId, typeName: before.typeName, notes: before.notes ?? null }, { toast: null }),
+            },
       }
     );
   }

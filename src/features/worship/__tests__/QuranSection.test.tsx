@@ -5,10 +5,12 @@ import { worshipApi, type QuranLog, type Surah } from '@/api/worship';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
+import * as dates from '../dates';
 import { monthName, monthOf, shiftDay, shiftMonth, today } from '../dates';
 import { __resetDeviceCopiesForTests, readAndKeep } from '../deviceCopy';
 import { hijriFor, hijriMonthName } from '@/features/shared/hijri';
 import { emptyQuranDraft, useQuranDraft } from '../quranDraft';
+import { OLD_LOG_CLEAR_NOTE } from '../ui/FormParts';
 import { QuranSection } from '../ui/QuranSection';
 import { QuranLogSheet } from '../ui/QuranSheets';
 import { SurahChooser } from '../ui/SurahChooser';
@@ -177,4 +179,43 @@ it('says it couldn’t reach Muhasabah when the surahs were never kept on the de
   markReachable();
   await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByText('The Cave · 110 verses · Juz 15–16')).toBeTruthy();
+});
+
+describe('a reading more than a year old (review-m3b note 2)', () => {
+  // The lists reach back to the start of the oldest month, which is partly older than the API logs
+  const tooOld = () => jest.spyOn(dates, 'canLogOn').mockReturnValue(false);
+
+  it('edits it without sending its day, which the API would refuse', async () => {
+    serve([{ id: 'b', surahNumber: 67, surahName: 'Al-Mulk', quranActivityTypeId: 'm', versesCount: 30, juzzNumber: 29, date: t }]);
+    await renderSection(<QuranSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: /Al-Mulk/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Verses, one verse fewer' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/quran/b' });
+    expect(outbox.entries[0].body).not.toHaveProperty('date');
+    // Undo of the edit keeps the day too
+    useToastStore.getState().current?.onAction?.();
+    expect(outbox.entries.at(-1)!.body).not.toHaveProperty('date');
+  });
+
+  it('says a clear is for good, and offers no Undo that would lose it', async () => {
+    tooOld();
+    serve([{ id: 'b', surahNumber: 67, surahName: 'Al-Mulk', quranActivityTypeId: 'm', versesCount: 30, juzzNumber: 29, date: t }]);
+    await renderSection(<QuranSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: /Al-Mulk/ }));
+    expect(screen.getByText(OLD_LOG_CLEAR_NOTE)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear this log' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'DELETE', path: '/tracking/quran/b' });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Al-Mulk cleared' });
+    expect(useToastStore.getState().current?.action).toBeUndefined();
+  });
+
+  it('a reading within the year keeps its Undo and no note', async () => {
+    serve([{ id: 'b', surahNumber: 67, surahName: 'Al-Mulk', quranActivityTypeId: 'm', versesCount: 30, juzzNumber: 29, date: t }]);
+    await renderSection(<QuranSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: /Al-Mulk/ }));
+    expect(screen.queryByText(OLD_LOG_CLEAR_NOTE)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear this log' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Al-Mulk cleared', action: 'Undo' });
+  });
 });

@@ -243,6 +243,15 @@ function quranRow(v: QuranVars, id: string): QuranLog {
   };
 }
 
+/**
+ * An edit's `date`, only when it moved the log. The API refuses a date more
+ * than a year back on PUT too, so an edit of an older log that keeps its day
+ * must not send it (review-m3b note 2). Without `prevDate` the day is always sent.
+ */
+function movedDate(v: { date: Day; prevDate?: Day }): { date?: Day } {
+  return v.prevDate !== undefined && v.prevDate === v.date ? {} : { date: v.date };
+}
+
 const quranInvalidate = (v: { date: Day; prevDate?: Day }) => [quranKeys.all, ...summaries(v)];
 
 export const logQuran = defineOfflineMutation<QuranVars, QuranLog>({
@@ -274,7 +283,7 @@ export const updateQuran = defineOfflineMutation<QuranVars & { id: string }, Qur
       quranActivityTypeId: v.quranActivityTypeId,
       versesCount: v.versesCount,
       juzzNumber: v.juzzNumber,
-      date: v.date,
+      ...movedDate(v),
     },
   }),
   optimistic: rangeUpdates<QuranVars & { id: string }, QuranLog>(quranKeys.range, quranRow, (v) => v.id, true),
@@ -322,7 +331,7 @@ export const logDhikr = defineOfflineMutation<DhikrVars, DhikrLog>({
 
 export const updateDhikr = defineOfflineMutation<DhikrVars & { id: string }, DhikrLog>({
   key: 'worship.dhikr.update',
-  request: (v) => ({ method: 'PUT', path: `/tracking/dhikr/${v.id}`, body: { dhikrTypeId: v.dhikrTypeId, count: v.count, date: v.date } }),
+  request: (v) => ({ method: 'PUT', path: `/tracking/dhikr/${v.id}`, body: { dhikrTypeId: v.dhikrTypeId, count: v.count, ...movedDate(v) } }),
   optimistic: dayUpdates<DhikrVars & { id: string }, DhikrLog>(dhikrKeys.day, dhikrRow, (v) => v.id),
   invalidate: dhikrInvalidate,
 });
@@ -391,7 +400,7 @@ function actMutations(kind: ActKind) {
     request: (v) => ({
       method: 'PUT',
       path: `${actPaths[kind]}/${v.id}`,
-      body: { [actField[kind]]: v.typeId, date: v.date, notes: note(v.notes) ?? null },
+      body: { [actField[kind]]: v.typeId, ...movedDate(v), notes: note(v.notes) ?? null },
     }),
     optimistic: actOptimistic<ActVars & { id: string }>(kind, (v, id) => actRow(kind, v, id), (v) => v.id),
     invalidate,

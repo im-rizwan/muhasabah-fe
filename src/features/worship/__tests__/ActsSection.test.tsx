@@ -6,6 +6,8 @@ import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
 import { readAndKeep } from '../deviceCopy';
 import { today } from '../dates';
+import * as dates from '../dates';
+import { OLD_LOG_CLEAR_NOTE } from '../ui/FormParts';
 import { ActsSection } from '../ui/ActsSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 
@@ -108,7 +110,9 @@ it('shows giving with its privacy line and no amount', async () => {
   expect(screen.getByText(/^Sadaqah, /)).toBeTruthy();
   await fireEvent.press(screen.getByRole('togglebutton', { name: 'Time given' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
-  expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/charity/g', body: { charityTypeId: 'tg', date: t, notes: null } });
+  // The day didn't change, so it isn't sent (an older log's day would be refused: review-m3b note 2)
+  expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/charity/g' });
+  expect(outbox.entries[0].body).toEqual({ charityTypeId: 'tg', notes: null });
 });
 
 it('shows the giving empty state', async () => {
@@ -137,4 +141,15 @@ it('offline on a cold start: says so, and still logs with the types kept on the 
   await fireEvent.press(screen.getByRole('button', { name: 'Save fast' }));
   expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/fasting', body: { fastingTypeId: 'mt', date: t } });
   expect(worshipApi.fastingLogs).not.toHaveBeenCalled();
+});
+
+it('clearing a log more than a year old says it is for good and offers no Undo (review-m3b note 2)', async () => {
+  jest.spyOn(dates, 'canLogOn').mockReturnValue(false);
+  jest.spyOn(worshipApi, 'charityLogs').mockResolvedValue(page([{ id: 'g', charityTypeId: 'sd', charityType: givingTypes[0], date: t }]));
+  await renderSection(<ActsSection kind="charity" />);
+  await fireEvent.press(await screen.findByRole('button', { name: /Sadaqah/ }));
+  expect(screen.getByText(OLD_LOG_CLEAR_NOTE)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear this log' }));
+  expect(outbox.entries[0]).toMatchObject({ method: 'DELETE', path: '/tracking/charity/g' });
+  expect(useToastStore.getState().current?.action).toBeUndefined();
 });

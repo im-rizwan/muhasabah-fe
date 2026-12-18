@@ -10,11 +10,11 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { ReferenceRow, Surah } from '@/api/worship';
 import { makeStyles } from '@/theme';
-import { shortDayValue } from '../dates';
+import { canLogOn, shortDayValue } from '../dates';
 import { parseCount } from '../dhikr';
 import { activityWord, juzCaption, juzOptions, suggestedJuz, surahValue, versesError, versesText } from '../quran';
 import type { QuranDraft } from '../quranDraft';
-import { ChipGroup } from './FormParts';
+import { ChipGroup, OldLogClearNote } from './FormParts';
 
 export const VERSES_CAPTION = 'Type a number, or use − and +';
 
@@ -66,6 +66,7 @@ export function QuranLogSheet(props: QuranLogSheetProps) {
               Clear this log
             </Button>
           ) : null}
+          {editing && !canLogOn(draft.prevDate ?? draft.date) ? <OldLogClearNote /> : null}
           <Button variant="quiet" size="lg" block onPress={onClose}>
             Cancel
           </Button>

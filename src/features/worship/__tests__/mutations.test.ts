@@ -167,3 +167,26 @@ describe('adding to a list', () => {
     await expect(addListItem.onConflict!(error, { request, vars })).resolves.toEqual({ method: 'POST', path: request.path, body: request.body });
   });
 });
+
+describe('edits send their day only when it changed (review-m3b note 2)', () => {
+  const quran = { surahNumber: 18, surahName: 'Al-Kahf', quranActivityTypeId: 'r', versesCount: 10, juzzNumber: 15, id: 'q' };
+
+  it('quran', () => {
+    expect(updateQuran.request({ ...quran, date: '2025-12-02', prevDate: '2025-12-02' }, ctx).body).not.toHaveProperty('date');
+    expect(updateQuran.request({ ...quran, date: '2026-12-02', prevDate: '2025-12-02' }, ctx).body).toMatchObject({ date: '2026-12-02' });
+    // Without the day it was on, the day is sent as before
+    expect(updateQuran.request({ ...quran, date: '2026-12-02' }, ctx).body).toMatchObject({ date: '2026-12-02' });
+  });
+
+  it('dhikr', () => {
+    const vars = { id: 'l', dhikrTypeId: 'i', typeName: 'Istighfar', count: 21 };
+    expect(updateDhikr.request({ ...vars, date: '2025-12-02', prevDate: '2025-12-02' }, ctx).body).toEqual({ dhikrTypeId: 'i', count: 21 });
+    expect(updateDhikr.request({ ...vars, date: '2026-12-03', prevDate: '2026-12-02' }, ctx).body).toEqual({ dhikrTypeId: 'i', count: 21, date: '2026-12-03' });
+  });
+
+  it('fasts and giving', () => {
+    const vars = { id: 'c', typeId: 't', typeName: 'Arafah', notes: null };
+    expect(fastingMutations.update.request({ ...vars, date: '2025-12-02', prevDate: '2025-12-02' }, ctx).body).toEqual({ fastingTypeId: 't', notes: null });
+    expect(charityMutations.update.request({ ...vars, date: '2026-12-03', prevDate: '2026-12-02' }, ctx).body).toEqual({ charityTypeId: 't', date: '2026-12-03', notes: null });
+  });
+});
