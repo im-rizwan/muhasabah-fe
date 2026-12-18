@@ -3,7 +3,7 @@ import type { ErrorEnvelope } from './types';
 
 /**
  * `error.code` values the backend sends (muhasabah-backend/src). Codes the
- * client adds itself: NETWORK_ERROR, TIMEOUT, SESSION_EXPIRED, CANCELED.
+ * client adds itself: NETWORK_ERROR, TIMEOUT, SESSION_EXPIRED, CANCELED, SERVER_WAKING.
  */
 export type ApiErrorCode =
   | 'INVALID_CREDENTIALS' // 401 sign-in: wrong email or password (never says which)
@@ -23,6 +23,7 @@ export type ApiErrorCode =
   | 'NETWORK_ERROR'
   | 'TIMEOUT'
   | 'SESSION_EXPIRED'
+  | 'SERVER_WAKING' // 503: the host answered with its own page while the server starts, and it didn't wake in time (api/wake.ts)
   | 'CANCELED'; // the caller aborted the request (e.g. a query was cancelled); says nothing about the connection
 
 export class ApiError extends Error {

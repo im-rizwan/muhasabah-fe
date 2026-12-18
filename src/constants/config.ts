@@ -1,6 +1,23 @@
+/**
+ * The live API on Render (track-your-life). A release build, made locally
+ * with Gradle or on EAS, talks to it unless EXPO_PUBLIC_API_URL says
+ * otherwise. Free plan: it sleeps when idle and takes up to a minute to wake
+ * (api/wake.ts).
+ */
+export const PRODUCTION_API_URL = 'https://track-your-life.onrender.com/api/v1';
+
+/**
+ * Expo inlines every `process.env.EXPO_PUBLIC_*` below into the JavaScript
+ * bundle when it is built, from the shell or the project's .env files (see
+ * .env.example). For a release bundle Expo reads `.env.production.local`,
+ * `.env.local`, `.env.production` and `.env`; for `expo start`,
+ * `.env.development.local`, `.env.local`, `.env.development` and `.env`. So a
+ * local backend for development belongs in `.env.development.local`, where a
+ * release build never picks it up.
+ */
 export const Config = {
-  apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'https://api.muhasabah.app/v1',
-  appEnv: process.env.EXPO_PUBLIC_APP_ENV ?? 'development',
+  apiUrl: process.env.EXPO_PUBLIC_API_URL || PRODUCTION_API_URL,
+  appEnv: process.env.EXPO_PUBLIC_APP_ENV || (__DEV__ ? 'development' : 'production'),
   sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
   /**
    * Links in "By continuing, you agree to the Terms and Privacy Policy"

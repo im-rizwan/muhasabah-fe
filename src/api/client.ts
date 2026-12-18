@@ -1,9 +1,10 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
+import axios, { type AxiosError, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { Config } from '@/constants/config';
 import { lastActiveStore, tokenStore } from '@/services/tokens';
 import { buildUserAgent } from '@/services/user-agent';
 import { ApiError, toApiError } from './errors';
 import type { ApiPath, AuthTokens, Envelope } from './types';
+import { isServerCold, noteServerAnswered, shouldWaitForWake, waitForWake, watchRequest, type PingResult } from './wake';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -11,13 +12,19 @@ declare module 'axios' {
     skipAuth?: boolean;
     /** Set on the one retry after a refresh, so a request is retried once at most. */
     _retried?: boolean;
+    /** A /health ping while the server wakes: never waited on or retried itself. */
+    _wakePing?: boolean;
+    /** Set on the one resend after the server woke. */
+    _wakeRetried?: boolean;
+    /** Ends this request's "Waking things up" watch (wake.ts). */
+    _wakeWatch?: () => void;
   }
 }
 
 /**
  * Most calls answer in well under a second; the first call after the server
  * has been idle can take up to a minute while it wakes (flows.md, Step 0), so
- * the launch check passes a longer timeout.
+ * every call to a server that may be asleep gets the longer timeout (wake.ts).
  */
 export const DEFAULT_TIMEOUT_MS = 30_000;
 export const WAKE_TIMEOUT_MS = 75_000;
@@ -154,19 +161,101 @@ function authorize(config: InternalAxiosRequestConfig, accessToken: string | und
   return config;
 }
 
+// ---------------------------------------------------------------------------
+// A sleeping server (wake.ts)
+// ---------------------------------------------------------------------------
+
+/** Render's own pages and proxy errors are HTML; our API always answers JSON. */
+function isHtml(response: AxiosResponse | undefined): boolean {
+  const type = response?.headers?.['content-type'];
+  return typeof type === 'string' && type.includes('text/html');
+}
+
+/**
+ * An answer from Render's proxy while the server starts, not from our API:
+ * a 502/503/504 without our error envelope, or an HTML page. Our API's own
+ * 503 (a prayer-times provider down) carries `{ error: { code } }` and is a
+ * real answer.
+ */
+export function isWakeAnswer(response: AxiosResponse | undefined): boolean {
+  if (!response) return false;
+  if (isHtml(response)) return true;
+  if (response.status !== 502 && response.status !== 503 && response.status !== 504) return false;
+  const data = response.data as { error?: unknown } | null | undefined;
+  return !(data && typeof data === 'object' && data.error && typeof data.error === 'object');
+}
+
+/** One GET /health (never rate limited), for waitForWake and warmUp. */
+async function pingHealth(timeoutMs: number): Promise<PingResult> {
+  try {
+    const res = await http.get('/health', { skipAuth: true, timeout: timeoutMs, _wakePing: true });
+    return isWakeAnswer(res) ? 'waking' : 'awake';
+  } catch (error) {
+    const apiError = toApiError(error);
+    if (apiError.code === 'NETWORK_ERROR') return 'unreachable';
+    // Timed out, or the proxy is still answering for it
+    if (apiError.status === 0 || apiError.status >= 500) return 'waking';
+    return 'awake';
+  }
+}
+
+let warming: Promise<PingResult> | null = null;
+
+/**
+ * Starts waking the server early, without waiting for it: at launch and when
+ * the app comes to the foreground, so it is up by the time the person signs
+ * in or a screen loads. Does nothing while the server is known to be awake.
+ */
+export function warmUp(): void {
+  if (warming || !isServerCold()) return;
+  warming = pingHealth(WAKE_TIMEOUT_MS).finally(() => {
+    warming = null;
+  });
+}
+
 http.interceptors.request.use((config) => {
+  if (!config._wakePing) {
+    // A server that may be asleep needs up to a minute for its first answer
+    if (config.timeout === DEFAULT_TIMEOUT_MS && isServerCold()) config.timeout = WAKE_TIMEOUT_MS;
+    config._wakeWatch?.();
+    config._wakeWatch = watchRequest();
+  }
   if (config.skipAuth) return config;
   return authorize(config, tokenStore.get()?.accessToken);
 });
 
 http.interceptors.response.use(
-  (response) => {
+  async (response) => {
+    response.config._wakeWatch?.();
+    if (isWakeAnswer(response)) {
+      // An HTML page with a 200: Render's own, not our API. Waited out like a 503.
+      const config = response.config;
+      if (!config._wakePing && !config._wakeRetried && shouldWaitForWake() && (await waitForWake(pingHealth))) {
+        config._wakeRetried = true;
+        return http.request(config);
+      }
+      if (!config._wakePing) throw new ApiError(503, 'SERVER_WAKING', 'The server is still starting');
+      return response;
+    }
+    noteServerAnswered();
     if (!response.config.skipAuth) noteActive();
     return response;
   },
   async (error) => {
     const config = (error?.config ?? {}) as InternalAxiosRequestConfig;
-    const status: number | undefined = error?.response?.status;
+    const response = (error as AxiosError | undefined)?.response;
+    const status: number | undefined = response?.status;
+    config._wakeWatch?.();
+
+    if (isWakeAnswer(response)) {
+      // Render's proxy while the server starts: wait until it is up, then send this once more
+      if (!config._wakePing && !config._wakeRetried && shouldWaitForWake() && (await waitForWake(pingHealth))) {
+        config._wakeRetried = true;
+        return http.request(config);
+      }
+      throw toApiError(error);
+    }
+    if (response) noteServerAnswered();
 
     if (status !== 401 || config.skipAuth || config._retried) throw toApiError(error);
 
