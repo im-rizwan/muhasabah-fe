@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import type { PrayerLocation, PrayerStatusName } from '@/api/tracking-prayers';
+import type { DailyPrayerLog, PrayerLocation, PrayerStatusName } from '@/api/tracking-prayers';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
@@ -18,6 +18,7 @@ import {
   addPrayerLocation,
   clearDailyPrayer,
   logDailyPrayer,
+  noteChangeOf,
   sameName,
   updateDailyPrayer,
   type LogPrayerVars,
@@ -109,6 +110,11 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
   const [draft, setDraft] = useState<Draft | null>(null);
   // Which sheet to show once the current one has closed (two platform modals can't swap at once)
   const next = useRef<'details' | 'place' | null>(null);
+  // The log as it was when the details sheet opened, which the draft was made from. Done sends
+  // only what the person changed from it: the log may have changed under the open sheet (a blind
+  // tap resolved to the log already there, a refetch with another device's change), and the
+  // draft's untouched fields must never overwrite that (rereview3-m12 note 1)
+  const openedWith = useRef<DailyPrayerLog | null>(null);
   const [visible, setVisible] = useState<'details' | 'place' | null>(null);
 
   const prayer = open ? (prayers.find((p) => p.slot === open.slot) ?? null) : null;
@@ -140,6 +146,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     }
     const before = p.log;
     const beforeStatus = isLogged(p.status) ? p.status : null;
+    noteChangeOf(before.id);
     updateM.mutate(
       { date: day, id: before.id, body: { prayerStatusId: id }, statusName },
       {
@@ -177,6 +184,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     const p = prayers[index];
     if (!p) return;
     setDraft(draftOf(p));
+    openedWith.current = p.log ?? null;
     setOpen({ slot: p.slot, sheet: 'details' });
     show('details');
   };
@@ -222,20 +230,29 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
       );
       return;
     }
+    // `before`: the log now, which the write goes to and Undo restores. `base`: the log the draft
+    // was made from (null: none then, so every field the person set is theirs to send)
     const before = prayer.log;
+    const base: Partial<DailyPrayerLog> = openedWith.current ?? {};
     const body: UpdatePrayerVars['body'] = {};
-    if (before.prayerStatusId !== id) body.prayerStatusId = id;
-    if ((before.prayerLocationId ?? null) !== (location?.id ?? null)) body.prayerLocationId = location?.id ?? null;
-    if ((before.khushuRating ?? null) !== rating) body.khushuRating = rating;
-    if ((before.notes ?? '') !== note) body.notes = note || null;
+    if (base.prayerStatusId !== id) body.prayerStatusId = id;
+    if ((base.prayerLocationId ?? null) !== (location?.id ?? null)) body.prayerLocationId = location?.id ?? null;
+    if ((base.khushuRating ?? null) !== rating) body.khushuRating = rating;
+    if ((base.notes ?? '') !== note) body.notes = note || null;
+    // Already so on the log now: nothing to send for that field
+    if (body.prayerStatusId === before.prayerStatusId) delete body.prayerStatusId;
+    if ('prayerLocationId' in body && body.prayerLocationId === (before.prayerLocationId ?? null)) delete body.prayerLocationId;
+    if ('khushuRating' in body && body.khushuRating === (before.khushuRating ?? null)) delete body.khushuRating;
+    if ('notes' in body && body.notes === (before.notes ?? null)) delete body.notes;
     if (!Object.keys(body).length) return;
+    noteChangeOf(before.id);
+    const beforeStatus = isLogged(prayer.status) ? STATUS_TO_API[prayer.status] : undefined;
+    const beforeLocation = before.prayerLocationId ? { id: before.prayerLocationId, name: before.prayerLocation?.name ?? '' } : null;
     const undo: UpdatePrayerVars['body'] = {};
     if ('prayerStatusId' in body) undo.prayerStatusId = before.prayerStatusId;
     if ('prayerLocationId' in body) undo.prayerLocationId = before.prayerLocationId ?? null;
     if ('khushuRating' in body) undo.khushuRating = before.khushuRating ?? null;
     if ('notes' in body) undo.notes = before.notes ?? null;
-    const beforeStatus = isLogged(prayer.status) ? STATUS_TO_API[prayer.status] : undefined;
-    const beforeLocation = before.prayerLocationId ? { id: before.prayerLocationId, name: before.prayerLocation?.name ?? '' } : null;
     updateM.mutate(
       { date: day, id: before.id, body, statusName, location },
       {
