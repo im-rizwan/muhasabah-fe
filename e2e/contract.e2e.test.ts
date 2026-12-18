@@ -3,7 +3,9 @@ import type { AxiosResponse } from 'axios';
 import { authApi } from '@/api/auth';
 import { __setAdapterForTests, http, refreshTokens, request, setSessionExpiredHandler } from '@/api/client';
 import { ApiError, toApiError } from '@/api/errors';
-import { growthApi, type ListItem } from '@/api/growth';
+import { growthApi, readAll, type ListItem } from '@/api/growth';
+import { intentionsApi, type Intention, type IntentionHold, type Task } from '@/api/intentions';
+import { listsApi, type ListName } from '@/api/lists';
 import { prayerTimesApi } from '@/api/prayer-times';
 import { responses } from '@/api/responses';
 import type { Envelope } from '@/api/types';
@@ -28,6 +30,23 @@ import {
   unarchiveTopic,
   updateTopic,
 } from '@/features/growth/study/mutations';
+import {
+  archiveIntention,
+  clearHold,
+  clearTask,
+  createHold,
+  createIntention,
+  createTask,
+  removeIntention,
+  renameIntention,
+  unarchiveIntention,
+  updateHold,
+  updateTask,
+  type HoldVars,
+  type TaskVars,
+} from '@/features/growth/intentions/mutations';
+import { priorityId, refRow, statusId, statusOf } from '@/features/growth/intentions/logic';
+import { addItem, archiveItem, removeItem, renameItem, unarchiveItem } from '@/features/lists/mutations';
 import { savePrayerAdjustments, savePrayerConfig } from '@/features/prayer-times/mutations';
 import { addPrayerLocation, clearDailyPrayer, logDailyPrayer, updateDailyPrayer } from '@/features/today/mutations';
 import {
@@ -198,12 +217,15 @@ describe('A fresh account: nulls and empty lists', () => {
       growthApi.fitnessLogs,
       growthApi.nutritionLogs,
       growthApi.fitrahLogs,
+      intentionsApi.holds,
+      intentionsApi.tasks,
     ]) {
       await expect(read(range)).resolves.toMatchObject(empty);
     }
     await expect(growthApi.skills()).resolves.toEqual([]);
+    await expect(intentionsApi.intentions(true)).resolves.toEqual([]);
     const summary = await trackingSummaryApi.day(before);
-    expect(summary).toMatchObject({ date: before, dailyPrayers: [], quran: [], sleep: [], fitrahPractices: [] });
+    expect(summary).toMatchObject({ date: before, dailyPrayers: [], quran: [], sleep: [], fitrahPractices: [], tasks: [], intentions: [] });
     const days = await trackingSummaryApi.days(shiftDay(before, -6), before);
     expect(days.days.every((d) => d.total === 0)).toBe(true);
   });
@@ -234,7 +256,7 @@ describe('Prayer times in a zone behind UTC', () => {
 });
 
 describe('Reference lists', () => {
-  it('countries, prayer statuses, Quran activities, fitness intensities, surahs', async () => {
+  it('countries, prayer statuses, Quran activities, fitness intensities, surahs, task statuses and priorities', async () => {
     expect((await referenceApi.countries()).length).toBeGreaterThan(100);
     expect((await trackingPrayersApi.statuses()).map((s) => s.name)).toContain('PRAYED_ON_TIME');
     expect((await worshipApi.quranActivityTypes()).length).toBeGreaterThan(0);
@@ -242,129 +264,83 @@ describe('Reference lists', () => {
     const surahs = await worshipApi.surahs();
     expect(surahs).toHaveLength(114);
     expect(surahs[0]).toMatchObject({ number: 1, verseCount: 7 });
+    expect((await intentionsApi.taskStatuses()).map((s) => s.name)).toEqual(expect.arrayContaining(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED']));
+    expect((await intentionsApi.taskPriorities()).map((s) => s.name)).toEqual(expect.arrayContaining(['LOW', 'MEDIUM', 'HIGH']));
   });
 });
 
 // ── The person's lists ─────────────────────────────────────────────────────────
 
-/** One list, through the app: its read, its add (and the add's conflict handler, which unarchives), and the rest by route. */
+/**
+ * One list, through the app: its log screens' read and add (and the add's
+ * conflict handler, which unarchives), and Your lists' own read and writes
+ * (src/features/lists), which every list shares.
+ */
 interface ListCase {
-  list: string;
+  list: ListName;
   read: (includeArchived?: boolean) => Promise<{ id: string; name: string; isDefault?: boolean; archivedAt?: string | null }[]>;
   add: (name: string) => [OfflineMutationDefinition<any, any>, unknown];
-  rename: (id: string, name: string) => Promise<unknown>;
-  archive: (id: string) => Promise<unknown>;
-  remove: (id: string) => Promise<unknown>;
 }
 
 const listCases: ListCase[] = [
-  {
-    list: 'prayer-locations',
-    read: trackingPrayersApi.locations,
-    add: (name) => [addPrayerLocation, { name }],
-    rename: (id, name) => request('PUT /customization/prayer-locations/{id}', { path: { id }, body: { name } }),
-    archive: (id) => request('POST /customization/prayer-locations/{id}/archive', { path: { id } }),
-    remove: (id) => request('DELETE /customization/prayer-locations/{id}', { path: { id } }),
-  },
-  {
-    list: 'other-prayer-types',
-    read: worshipApi.otherPrayerTypes,
-    add: (name) => [addListItem, { list: 'other-prayer-types', name, requiresRakahCount: true }],
-    rename: (id, name) => request('PUT /customization/other-prayer-types/{id}', { path: { id }, body: { name } }),
-    archive: (id) => request('POST /customization/other-prayer-types/{id}/archive', { path: { id } }),
-    remove: (id) => request('DELETE /customization/other-prayer-types/{id}', { path: { id } }),
-  },
-  {
-    list: 'dhikr-types',
-    read: worshipApi.dhikrTypes,
-    add: (name) => [addListItem, { list: 'dhikr-types', name }],
-    rename: (id, name) => request('PUT /customization/dhikr-types/{id}', { path: { id }, body: { name } }),
-    archive: (id) => request('POST /customization/dhikr-types/{id}/archive', { path: { id } }),
-    remove: (id) => request('DELETE /customization/dhikr-types/{id}', { path: { id } }),
-  },
-  {
-    list: 'fasting-types',
-    read: worshipApi.fastingTypes,
-    add: (name) => [addListItem, { list: 'fasting-types', name }],
-    rename: (id, name) => request('PUT /customization/fasting-types/{id}', { path: { id }, body: { name } }),
-    archive: (id) => request('POST /customization/fasting-types/{id}/archive', { path: { id } }),
-    remove: (id) => request('DELETE /customization/fasting-types/{id}', { path: { id } }),
-  },
-  {
-    list: 'charity-types',
-    read: worshipApi.charityTypes,
-    add: (name) => [addListItem, { list: 'charity-types', name }],
-    rename: (id, name) => request('PUT /customization/charity-types/{id}', { path: { id }, body: { name } }),
-    archive: (id) => request('POST /customization/charity-types/{id}/archive', { path: { id } }),
-    remove: (id) => request('DELETE /customization/charity-types/{id}', { path: { id } }),
-  },
-  {
-    list: 'islamic-study-subjects',
-    read: growthApi.studySubjects,
-    add: (name) => [addGrowthListItem, { list: 'islamic-study-subjects', name }],
-    rename: (id, name) => request('PUT /customization/islamic-study-subjects/{id}', { path: { id }, body: { name } }),
-    archive: (id) => request('POST /customization/islamic-study-subjects/{id}/archive', { path: { id } }),
-    remove: (id) => request('DELETE /customization/islamic-study-subjects/{id}', { path: { id } }),
-  },
-  {
-    list: 'study-modes',
-    read: growthApi.studyModes,
-    add: (name) => [addGrowthListItem, { list: 'study-modes', name }],
-    rename: (id, name) => request('PUT /customization/study-modes/{id}', { path: { id }, body: { name } }),
-    archive: (id) => request('POST /customization/study-modes/{id}/archive', { path: { id } }),
-    remove: (id) => request('DELETE /customization/study-modes/{id}', { path: { id } }),
-  },
-  {
-    list: 'fitness-activities',
-    read: growthApi.fitnessActivities,
-    add: (name) => [addGrowthListItem, { list: 'fitness-activities', name }],
-    rename: (id, name) => request('PUT /customization/fitness-activities/{id}', { path: { id }, body: { name } }),
-    archive: (id) => request('POST /customization/fitness-activities/{id}/archive', { path: { id } }),
-    remove: (id) => request('DELETE /customization/fitness-activities/{id}', { path: { id } }),
-  },
-  {
-    list: 'nutrition-foods',
-    read: growthApi.nutritionFoods,
-    add: (name) => [addGrowthListItem, { list: 'nutrition-foods', name }],
-    rename: (id, name) => request('PUT /customization/nutrition-foods/{id}', { path: { id }, body: { name } }),
-    archive: (id) => request('POST /customization/nutrition-foods/{id}/archive', { path: { id } }),
-    remove: (id) => request('DELETE /customization/nutrition-foods/{id}', { path: { id } }),
-  },
-  {
-    list: 'fitrah-practices',
-    read: growthApi.fitrahPractices,
-    add: (name) => [addGrowthListItem, { list: 'fitrah-practices', name }],
-    rename: (id, name) => request('PUT /customization/fitrah-practices/{id}', { path: { id }, body: { name } }),
-    archive: (id) => request('POST /customization/fitrah-practices/{id}/archive', { path: { id } }),
-    remove: (id) => request('DELETE /customization/fitrah-practices/{id}', { path: { id } }),
-  },
+  { list: 'prayer-locations', read: trackingPrayersApi.locations, add: (name) => [addPrayerLocation, { name }] },
+  { list: 'other-prayer-types', read: worshipApi.otherPrayerTypes, add: (name) => [addListItem, { list: 'other-prayer-types', name, requiresRakahCount: true }] },
+  { list: 'dhikr-types', read: worshipApi.dhikrTypes, add: (name) => [addListItem, { list: 'dhikr-types', name }] },
+  { list: 'fasting-types', read: worshipApi.fastingTypes, add: (name) => [addListItem, { list: 'fasting-types', name }] },
+  { list: 'charity-types', read: worshipApi.charityTypes, add: (name) => [addListItem, { list: 'charity-types', name }] },
+  { list: 'islamic-study-subjects', read: growthApi.studySubjects, add: (name) => [addGrowthListItem, { list: 'islamic-study-subjects', name }] },
+  { list: 'study-modes', read: growthApi.studyModes, add: (name) => [addGrowthListItem, { list: 'study-modes', name }] },
+  { list: 'fitness-activities', read: growthApi.fitnessActivities, add: (name) => [addGrowthListItem, { list: 'fitness-activities', name }] },
+  { list: 'nutrition-foods', read: growthApi.nutritionFoods, add: (name) => [addGrowthListItem, { list: 'nutrition-foods', name }] },
+  { list: 'fitrah-practices', read: growthApi.fitrahPractices, add: (name) => [addGrowthListItem, { list: 'fitrah-practices', name }] },
 ];
 
 describe('The person’s lists: add, rename, archive, unarchive (via 409), 403 on a built-in, delete', () => {
   it.each(listCases)('$list', async (c) => {
+    const { list } = c;
     const defaults = await c.read();
+    expect(await listsApi.read(list)).toEqual(defaults);
     const name = `Contract ${stamp}`;
     const [def, vars] = c.add(name);
     const added = await send<unknown, ListItem>(def, vars);
     expect(added).toMatchObject({ name, isDefault: false });
     const renamed = `${name} renamed`;
-    await expect(c.rename(added.id, renamed)).resolves.toMatchObject({ id: added.id, name: renamed });
+    await expect(send(renameItem, { list, id: added.id, name: renamed })).resolves.toMatchObject({ id: added.id, name: renamed });
 
-    await expect(c.archive(added.id)).resolves.toMatchObject({ id: added.id, archivedAt: expect.any(String) });
+    await expect(send(archiveItem, { list, id: added.id, at: new Date().toISOString() })).resolves.toMatchObject({ id: added.id, archivedAt: expect.any(String) });
     expect((await c.read()).some((i) => i.id === added.id)).toBe(false);
-    expect((await c.read(true)).find((i) => i.id === added.id)).toMatchObject({ archivedAt: expect.any(String) });
+    expect((await listsApi.read(list, true)).find((i) => i.id === added.id)).toMatchObject({ archivedAt: expect.any(String) });
 
     // Adding the archived name again: 409, and the app's conflict handler unarchives theirs
     const [, againVars] = c.add(renamed.toUpperCase());
     const taken = await fails(send(def, againVars));
     expect(taken).toMatchObject({ status: 409, code: expect.any(String) });
     await expect(resolveConflict(def, againVars, taken)).resolves.toMatchObject({ id: added.id, archivedAt: null });
+    // And from Your lists: archived, then brought back
+    await send(archiveItem, { list, id: added.id, at: new Date().toISOString() });
+    const back = await send(unarchiveItem, { list, item: added });
+    expect(back).toMatchObject({ id: added.id, archivedAt: null });
 
     const builtIn = defaults.find((i) => i.isDefault);
-    if (builtIn) expect(await fails(c.archive(builtIn.id))).toMatchObject({ status: 403, code: expect.any(String) });
+    if (builtIn) {
+      expect(await fails(send(archiveItem, { list, id: builtIn.id, at: new Date().toISOString() }))).toMatchObject({ status: 403, code: expect.any(String) });
+      expect(await fails(send(renameItem, { list, id: builtIn.id, name: 'Mine' }))).toMatchObject({ status: 403 });
+    }
 
-    await expect(c.remove(added.id)).resolves.toBeUndefined();
-    expect((await c.read(true)).some((i) => i.id === added.id)).toBe(false);
+    await expect(send(removeItem, { list, id: added.id })).resolves.toBeUndefined();
+    expect((await listsApi.read(list, true)).some((i) => i.id === added.id)).toBe(false);
+  });
+
+  it('Your lists’ own add: other prayers keep requiresRakahCount, a taken name is used as it is', async () => {
+    const item = await send(addItem, { list: 'other-prayer-types', name: `Tahajjud ${stamp}`, requiresRakahCount: false });
+    expect(item).toMatchObject({ requiresRakahCount: false, isDefault: false });
+    await expect(send(renameItem, { list: 'other-prayer-types', id: item.id, name: item.name, requiresRakahCount: true })).resolves.toMatchObject({
+      requiresRakahCount: true,
+    });
+    const again = { list: 'other-prayer-types' as const, name: item.name.toLowerCase() };
+    const taken = await fails(send(addItem, again));
+    await expect(resolveConflict(addItem, again, taken)).resolves.toMatchObject({ id: item.id });
+    await send(removeItem, { list: 'other-prayer-types', id: item.id });
   });
 });
 
@@ -575,6 +551,107 @@ describe('Every log: optional fields left out come back null, dates are the pers
     expect(summary).toMatchObject({ dailyPrayers: [], quran: [], skills: [], sleep: [] });
     // With its only entry gone, the skill can be deleted
     await expect(send(removeSkill, { id: ids.skillId! })).resolves.toBeUndefined();
+  });
+});
+
+// ── Intentions, holds and tasks ────────────────────────────────────────────────
+
+describe('Intentions, holds and tasks: dates are the person’s day at midnight UTC, a task up to a year ahead', () => {
+  it('an intention, held for days, and tasks on it: written, read back, edited to nulls, cleared', async () => {
+    const statuses = await intentionsApi.taskStatuses();
+    const priorities = await intentionsApi.taskPriorities();
+    const intention = await send<{ name: string }, Intention>(createIntention, { name: `Seek knowledge ${stamp}` });
+    expect(intention).toMatchObject({ archivedAt: null });
+    await expect(send(renameIntention, { id: intention.id, name: `Seek knowledge, always ${stamp}` })).resolves.toMatchObject({ id: intention.id });
+
+    // A hold from yesterday, open-ended, notes left out
+    const holdVars: HoldVars = { intentionId: intention.id, intentionName: intention.name, startDate: day, endDate: null, notes: null, day: today };
+    const hold = await send<HoldVars, IntentionHold>(createHold, holdVars);
+    expect(hold).toMatchObject({ intentionId: intention.id, startDate: midnight(day), endDate: null, date: midnight(today), notes: null });
+    const ended = await send(updateHold, { ...holdVars, id: hold.id, endDate: today, notes: 'Every morning' });
+    expect(ended).toMatchObject({ endDate: midnight(today), notes: 'Every morning' });
+    await expect(send(updateHold, { ...holdVars, id: hold.id, endDate: today, notes: null })).resolves.toMatchObject({ notes: null });
+    expect((await readAll(intentionsApi.holds, { startDate: today, endDate: today })).map((h) => h.id)).toEqual([hold.id]);
+    expect(await readAll(intentionsApi.holds, { startDate: dayBefore, endDate: dayBefore })).toEqual([]);
+
+    const todo = statusId(statuses, 'todo');
+    const high = priorityId(priorities, 'high');
+    const taskVars = (title: string, date: string, extra: Partial<TaskVars> = {}): TaskVars => ({
+      title,
+      date,
+      intentionId: intention.id,
+      intentionName: intention.name,
+      statusId: todo,
+      priorityId: high,
+      status: refRow(statuses, todo),
+      priority: refRow(priorities, high),
+      notes: null,
+      today,
+      ...extra,
+    });
+    // Yesterday, on the intention; one with nothing but a title; one most of a year ahead
+    const task = await send<TaskVars, Task>(createTask, taskVars('Read the chapter on wudu', day));
+    expect(task).toMatchObject({ date: midnight(day), intentionId: intention.id, taskStatusId: todo, taskPriorityId: high, notes: null });
+    const bare = await send<TaskVars, Task>(createTask, taskVars('Call Nani', day, { intentionId: null, intentionName: null, statusId: null, priorityId: null }));
+    expect(bare).toMatchObject({ intentionId: null, intention: null, taskStatusId: null, taskStatus: null, taskPriorityId: null, taskPriority: null });
+    expect(statusOf(bare, statuses)).toBe('todo');
+    const ahead = shiftDay(today, 300);
+    const later = await send<TaskVars, Task>(createTask, taskVars('Plan the next Ramadan', ahead));
+    expect(later).toMatchObject({ date: midnight(ahead) });
+
+    // Marked done, the intention, importance and note taken off
+    const done = await send(updateTask, {
+      ...taskVars(task.title, day, { statusId: statusId(statuses, 'done'), priorityId: null, intentionId: null, intentionName: null }),
+      id: task.id,
+      prevDate: day,
+    });
+    expect(done).toMatchObject({ intentionId: null, taskPriorityId: null, notes: null });
+    expect(statusOf(done, statuses)).toBe('done');
+    await expect(send(updateTask, { ...taskVars(task.title, day, { notes: 'After Fajr' }), id: task.id, prevDate: day })).resolves.toMatchObject({
+      notes: 'After Fajr',
+      intentionId: intention.id,
+    });
+
+    expect((await readAll(intentionsApi.tasks, { startDate: day, endDate: day })).map((t) => t.id).sort()).toEqual([task.id, bare.id].sort());
+    expect((await readAll(intentionsApi.tasks, { startDate: ahead, endDate: ahead })).map((t) => t.id)).toEqual([later.id]);
+    expect(await readAll(intentionsApi.tasks, { startDate: dayBefore, endDate: dayBefore })).toEqual([]);
+
+    // The day summary has the day's tasks and the holds that cover it
+    const summary = await trackingSummaryApi.day(day);
+    expect(summary.tasks.map((t) => t.id).sort()).toEqual([task.id, bare.id].sort());
+    expect(summary.intentions).toEqual([expect.objectContaining({ id: hold.id, intentionId: intention.id })]);
+    expect((await trackingSummaryApi.days(day, day)).days[0]?.counts).toMatchObject({ tasks: 2 });
+
+    // In use (the hold, the task and the one ahead): removing it archives it instead; then archived and brought back by hand
+    const inUse = await fails(send(removeIntention, { id: intention.id }));
+    expect(inUse).toMatchObject({ status: 409, code: 'ITEM_IN_USE', details: expect.objectContaining({ canArchive: true }) });
+    await expect(resolveConflict(removeIntention, { id: intention.id }, inUse)).resolves.toMatchObject({ id: intention.id, archivedAt: expect.any(String) });
+    expect((await intentionsApi.intentions(true)).find((i) => i.id === intention.id)).toMatchObject({ archivedAt: expect.any(String), usageCount: 3 });
+    expect((await intentionsApi.intentions()).some((i) => i.id === intention.id)).toBe(false);
+
+    // A task on the archived intention: 422 ITEM_ARCHIVED, and the app brings it back and sends the task again
+    const onArchived = taskVars('Revise the notes', today);
+    const refused = await fails(send(createTask, onArchived));
+    expect(refused).toMatchObject({ status: 422, code: 'ITEM_ARCHIVED', details: { field: 'intentionId', id: intention.id } });
+    const resent = await resolveConflict<TaskVars, Task>(createTask, onArchived, refused);
+    expect(resent).toMatchObject({ intentionId: intention.id, date: midnight(today) });
+
+    await expect(send(archiveIntention, { id: intention.id, at: new Date().toISOString() })).resolves.toMatchObject({ archivedAt: expect.any(String) });
+    await expect(send(unarchiveIntention, { id: intention.id })).resolves.toMatchObject({ archivedAt: null });
+    // Written again while archived: 409, and the handler unarchives it
+    await send(archiveIntention, { id: intention.id, at: new Date().toISOString() });
+    const words = { name: `seek knowledge, always ${stamp}` };
+    const taken = await fails(send(createIntention, words));
+    await expect(resolveConflict(createIntention, words, taken)).resolves.toMatchObject({ id: intention.id, archivedAt: null });
+
+    // Cleared (204): then nothing uses it, and it can be removed
+    for (const t of [task, bare, later, resent]) {
+      const res = await sendRaw(clearTask.request({ id: t.id, date: t.date.slice(0, 10) }, ctx));
+      expect(res.status).toBe(204);
+    }
+    expect((await sendRaw(clearHold.request({ id: hold.id, day: today }, ctx))).status).toBe(204);
+    await expect(send(removeIntention, { id: intention.id })).resolves.toBeUndefined();
+    await expect(intentionsApi.intentions(true)).resolves.toEqual([]);
   });
 });
 
