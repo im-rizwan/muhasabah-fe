@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react-native';
 import { AxiosError, type AxiosAdapter } from 'axios';
 import { AppState, type AppStateStatus } from 'react-native';
 import { __setAdapterForTests } from '@/api/client';
+import { __resetWakeForTests, COLD_AFTER_MS, noteServerAnswered } from '@/api/wake';
 import { toast } from '@/components/ui/Toast';
 import { PARKED_RETRY_MS } from '../classify';
 import { markReachable, markUnreachable, useSyncStatus } from '../connection';
@@ -59,6 +60,22 @@ it('registers every offline mutation before the queue starts sending', async () 
   expect(mockOrder).toEqual(['definitions', 'attach']);
   await unmount();
   attach.mockRestore();
+});
+
+it('retries the queue as soon as the server answers after sleeping, not on every answer', async () => {
+  __resetWakeForTests({ answeredAt: 1_000 });
+  const retry = jest.spyOn(outbox, 'retry').mockResolvedValue(undefined);
+  const { unmount } = await renderHook(() => useSyncEngine('user-1'));
+  retry.mockClear();
+  noteServerAnswered(2_000);
+  expect(retry).not.toHaveBeenCalled();
+  noteServerAnswered(2_000 + COLD_AFTER_MS + 1);
+  expect(retry).toHaveBeenCalledTimes(1);
+  await unmount();
+  noteServerAnswered(10 * COLD_AFTER_MS);
+  expect(retry).toHaveBeenCalledTimes(1);
+  retry.mockRestore();
+  __resetWakeForTests();
 });
 
 // N10
