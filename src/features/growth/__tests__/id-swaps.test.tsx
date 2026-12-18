@@ -3,10 +3,12 @@ import type { AxiosRequestConfig } from 'axios';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { http } from '@/api/client';
 import { growthApi } from '@/api/growth';
+import { intentionsApi, type Intention } from '@/api/intentions';
 import { useToastStore } from '@/components/ui/Toast';
-import { outbox } from '@/sync';
+import { outbox, setSyncOwnerResolver } from '@/sync';
 import { markReachable } from '@/sync/connection';
 import { HealthSection } from '../health/ui/HealthSection';
+import { IntentionsSection } from '../intentions/ui/IntentionsSection';
 import { createSkill } from '../study/mutations';
 import { SkillDetailScreen } from '../study/ui/SkillDetailScreen';
 import { StudySection } from '../study/ui/StudySection';
@@ -43,6 +45,8 @@ async function settle() {
 beforeEach(() => {
   sent = [];
   serveWrites();
+  // The signed-in person owns the queue (importing the Intentions section loads the auth store, which asks)
+  setSyncOwnerResolver(() => 'user-1');
   outbox.attach('user-1');
 });
 afterEach(() => {
@@ -107,6 +111,35 @@ describe('an item just added keeps its place in the open form once it syncs (sho
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     await settle();
     expect(sent.at(-1)).toMatchObject({ method: 'POST', url: '/tracking/islamic-study', data: { subjectId: 'srv-1', studyModeId: 'm1' } });
+  });
+});
+
+describe('an intention written from the Hold sheet (review m4b B1)', () => {
+  it('stays chosen under its server id once its create is sent, and the hold sends that id', async () => {
+    let list: Intention[] = [{ id: 'i1', name: 'Be gentle at home', archivedAt: null, usageCount: 0 }];
+    jest.spyOn(intentionsApi, 'intentions').mockImplementation(async () => list);
+    jest.spyOn(intentionsApi, 'holds').mockResolvedValue(page([]));
+    jest.spyOn(intentionsApi, 'tasks').mockResolvedValue(page([]));
+    jest.spyOn(intentionsApi, 'taskStatuses').mockResolvedValue([]);
+    jest.spyOn(intentionsApi, 'taskPriorities').mockResolvedValue([]);
+    await renderSection(<IntentionsSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hold an intention' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Write a new one' }));
+    await fireEvent.changeText(await screen.findByLabelText('Your intention'), 'Smile more');
+    // The server will list it once it has it
+    list = [...list, { id: 'srv-1', name: 'Smile more', archivedAt: null, usageCount: 0 }];
+    await fireEvent.press(screen.getByRole('button', { name: 'Save intention' }));
+    await settle();
+    await waitFor(() => expect(sent[0]).toMatchObject({ method: 'POST', url: '/customization/intentions', data: { name: 'Smile more' } }));
+    await settle();
+
+    const smile = await screen.findAllByRole('radio', { name: /Smile more/ });
+    expect(smile).toHaveLength(1);
+    expect(smile[0]!.props.accessibilityState).toMatchObject({ checked: true });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Hold this intention' }));
+    await settle();
+    await waitFor(() => expect(sent.at(-1)).toMatchObject({ method: 'POST', url: '/tracking/intentions', data: { intentionId: 'srv-1' } }));
   });
 });
 

@@ -9773,7 +9773,10 @@ export interface paths {
             };
         };
         put?: never;
-        /** Create a task */
+        /**
+         * Create a task
+         * @description A task is planned for one day, which can be in the past year or up to a year ahead.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -9794,7 +9797,10 @@ export interface paths {
                         intentionId?: string;
                         taskPriorityId?: string;
                         taskStatusId?: string;
-                        /** Format: date */
+                        /**
+                         * Format: date
+                         * @description The day the task is planned for, from 1 year ago up to 1 year ahead (tasks can be planned for days to come)
+                         */
                         date: string;
                         notes?: string;
                     };
@@ -9898,7 +9904,10 @@ export interface paths {
                         intentionId?: string | null;
                         taskPriorityId?: string | null;
                         taskStatusId?: string | null;
-                        /** Format: date */
+                        /**
+                         * Format: date
+                         * @description The day the task is planned for, from 1 year ago up to 1 year ahead (tasks can be planned for days to come)
+                         */
                         date?: string;
                         notes?: string | null;
                     };

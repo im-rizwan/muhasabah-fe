@@ -1,5 +1,6 @@
 import { growthListKeys, listPath, readGrowthList, type GrowthListName, type ListItem } from '@/api/growth';
-import { defineOfflineMutation } from '@/sync';
+import type { ApiError } from '@/api/errors';
+import { defineOfflineMutation, type ConflictResolution } from '@/sync';
 import { onArray } from './logMutations';
 
 export interface AddListItemVars {
@@ -43,3 +44,18 @@ export const addGrowthListItem = defineOfflineMutation<AddListItemVars, ListItem
     return { resolved: true, data: found };
   },
 });
+
+/**
+ * 409 ITEM_IN_USE to a remove: entries use the item after all (logged on
+ * another device, or made here and not yet counted). An item in use is
+ * archived, not deleted (PLAN), so it is archived instead: it leaves the list
+ * either way, and its entries keep it. Already archived (canArchive false):
+ * nothing more to do.
+ */
+export function archiveWhenInUse(archivePath: string) {
+  return (error: ApiError): ConflictResolution => {
+    if (error.code !== 'ITEM_IN_USE') return null;
+    if (error.details?.canArchive === false) return 'resolved';
+    return { method: 'POST', path: archivePath };
+  };
+}

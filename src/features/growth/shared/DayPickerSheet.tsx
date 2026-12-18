@@ -9,7 +9,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
-import { canLogOn, longDay, monthOf, oldestMonth, shiftDay, shiftMonth, today, toDay, type Day, type Month } from './dates';
+import { longDay, monthOf, newestLogDay, oldestLogDay, shiftDay, shiftMonth, today, toDay, type Day, type Month } from './dates';
 import { hijriSpan } from './hijri';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -21,17 +21,33 @@ export interface DayPickerSheetProps {
   onChoose: (day: Day) => void;
   onClose: () => void;
   onClosed?: () => void;
+  /** The sheet's title. Default "Which day". */
+  title?: string;
+  /** The first and last day that can be chosen. Default: the past year to today (a log's days). */
+  min?: Day;
+  max?: Day;
+  /** The chips above the grid. Default Today and Yesterday. */
+  shortcuts?: { label: string; day: Day }[];
+  /** The line under the grid. Default: a log's rule. */
+  note?: string;
 }
 
 /**
  * XX-Day-picker: which day a log is for. Today and Yesterday as chips, then a
  * month grid. Any day in the past year can be chosen (the API refuses older
- * ones); days ahead stay shut until they come.
+ * ones); days ahead stay shut until they come. A task's picker (page 11)
+ * passes its own range, chips and note.
  */
-export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed }: DayPickerSheetProps) {
+export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed, title = 'Which day', min, max, shortcuts, note }: DayPickerSheetProps) {
   const styles = useStyles();
   const now = today();
   const yesterday = shiftDay(now, -1);
+  const first_ = min ?? oldestLogDay();
+  const last_ = max ?? newestLogDay();
+  const chips = shortcuts ?? [
+    { label: 'Today', day: now },
+    { label: 'Yesterday', day: yesterday },
+  ];
   const [day, setDay] = useState<Day>(value);
   const [month, setMonth] = useState<Month>(monthOf(value));
 
@@ -54,8 +70,8 @@ export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed }: 
 
   const prev = shiftMonth(month, -1);
   const next = shiftMonth(month, 1);
-  const canPrev = prev >= oldestMonth();
-  const canNext = next <= monthOf(now);
+  const canPrev = prev >= monthOf(first_);
+  const canNext = next <= monthOf(last_);
   const monthLabel = format(first, 'MMMM yyyy');
 
   function pick(d: Day) {
@@ -67,7 +83,7 @@ export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed }: 
   return (
     <Sheet
       visible={visible}
-      title="Which day"
+      title={title}
       onClose={onClose}
       onClosed={onClosed}
       actions={
@@ -76,14 +92,15 @@ export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed }: 
         </Button>
       }
     >
-      <View style={styles.chips}>
-        <Chip selected={day === now} onChange={() => pick(now)}>
-          Today
-        </Chip>
-        <Chip selected={day === yesterday} onChange={() => pick(yesterday)}>
-          Yesterday
-        </Chip>
-      </View>
+      {chips.length ? (
+        <View style={styles.chips}>
+          {chips.map((c) => (
+            <Chip key={c.label} selected={day === c.day} onChange={() => pick(c.day)}>
+              {c.label}
+            </Chip>
+          ))}
+        </View>
+      ) : null}
       <View style={styles.calendar}>
         <View style={styles.monthRow}>
           <IconButton
@@ -121,20 +138,19 @@ export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed }: 
             <View key={`pad${i}`} style={styles.cell} />
           ))}
           {cells.map((d) => (
-            <DayCell key={d} day={d} selected={d === day} isToday={d === now} onPress={() => pick(d)} />
+            <DayCell key={d} day={d} selected={d === day} isToday={d === now} enabled={d >= first_ && d <= last_} onPress={() => pick(d)} />
           ))}
         </View>
       </View>
       <Text variant="caption" color="inkMuted">
-        Any day in the past year can be logged. Days ahead open when they come.
+        {note ?? 'Any day in the past year can be logged. Days ahead open when they come.'}
       </Text>
     </Sheet>
   );
 }
 
-function DayCell({ day, selected, isToday, onPress }: { day: Day; selected: boolean; isToday: boolean; onPress: () => void }) {
+function DayCell({ day, selected, isToday, enabled, onPress }: { day: Day; selected: boolean; isToday: boolean; enabled: boolean; onPress: () => void }) {
   const styles = useStyles();
-  const enabled = canLogOn(day);
   const date = parseISO(day);
   return (
     <View style={styles.cell}>

@@ -16,12 +16,16 @@ import { Icon, type IconName } from './Icon';
 import { Spinner } from './Spinner';
 import { Text } from './Text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'danger-quiet';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   children: ReactNode;
-  /** primary: once per view. danger: the final irreversible action only. Default secondary. */
+  /**
+   * primary: once per view. danger: the final irreversible action only.
+   * danger-quiet: red text, no fill, for a Remove or Delete at the bottom of an
+   * edit sheet (one that confirms, or offers Undo). Default secondary.
+   */
   variant?: ButtonVariant;
   /** lg for bottom-of-screen actions on phones. sm only where the design asks for it. */
   size?: ButtonSize;
@@ -61,6 +65,9 @@ function palette(theme: Theme, variant: ButtonVariant): Palette {
       return { bg: c.accent, bgPressed: c.accentPressed, fg: c.onAccent, fgPressed: c.onAccent, border: 'transparent', ripple: withAlpha(c.onAccent, RIPPLE_ON_ACCENT) };
     case 'danger':
       return { bg: c.danger, bgPressed: c.danger, fg: c.onDanger, fgPressed: c.onDanger, border: 'transparent', ripple: withAlpha(c.onDanger, RIPPLE_ON_ACCENT) };
+    case 'danger-quiet':
+      // .mh-btn--danger-quiet: danger text, danger-soft behind it while pressed
+      return { bg: 'transparent', bgPressed: c.dangerSoft, fg: c.danger, fgPressed: c.danger, border: 'transparent', ripple: withAlpha(c.danger, RIPPLE_ON_SURFACE) };
     case 'quiet':
       return { bg: 'transparent', bgPressed: c.accentSoft, fg: c.accent, fgPressed: c.accentInk, border: 'transparent', ripple: withAlpha(c.accent, RIPPLE_ON_SURFACE) };
     case 'secondary':

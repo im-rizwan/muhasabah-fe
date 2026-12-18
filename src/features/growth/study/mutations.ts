@@ -9,10 +9,9 @@ import {
   type SkillTopic,
   type StudyLog,
 } from '@/api/growth';
-import type { ApiError } from '@/api/errors';
-import { defineOfflineMutation, type ConflictResolution } from '@/sync';
+import { defineOfflineMutation } from '@/sync';
 import { defineLogMutations, listItemRef, onArray, type ItemRef, type LogVarsBase } from '../shared/logMutations';
-import { sameName } from '../shared/mutations';
+import { archiveWhenInUse, sameName } from '../shared/mutations';
 
 // ── Study ──────────────────────────────────────────────────────────────────────
 
@@ -155,21 +154,6 @@ export const renameSkill = defineOfflineMutation<{ id: string; name: string }, S
   ],
   invalidate: () => [skillKeys.list, skillKeys.progress],
 });
-
-/**
- * 409 ITEM_IN_USE to a remove: entries use the item after all (logged on
- * another device, or made here and not yet counted). An item in use is
- * archived, not deleted (PLAN), so it is archived instead: it leaves the list
- * either way, and its entries keep it. Already archived (canArchive false):
- * nothing more to do.
- */
-function archiveWhenInUse(archivePath: string) {
-  return (error: ApiError): ConflictResolution => {
-    if (error.code !== 'ITEM_IN_USE') return null;
-    if (error.details?.canArchive === false) return 'resolved';
-    return { method: 'POST', path: archivePath };
-  };
-}
 
 /** Only a skill with no entries is deleted; one with entries is archived (the sheet offers Archive; a 409 does it too). */
 export const removeSkill = defineOfflineMutation<{ id: string }>({
