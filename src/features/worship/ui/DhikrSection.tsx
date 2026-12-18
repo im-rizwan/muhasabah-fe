@@ -16,7 +16,7 @@ import { DayPickerSheet } from './DayPickerSheet';
 import { DhikrCountSheet, type DhikrCountDraft } from './DhikrCountSheet';
 import { countHaptic, DhikrCounter } from './DhikrCounter';
 import { TypeChips } from './FormParts';
-import { LoadError } from './LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { retryLoad, useSectionLoad } from './sectionLoad';
 import { SectionSkeleton } from './SectionSkeleton';
 import { useDelayed } from './useDelayed';

@@ -19,7 +19,7 @@ import { ActSheet, emptyActDraft, type ActDraft } from './ActSheet';
 import { AddTypeSheet } from './AddTypeSheet';
 import { DayPickerSheet } from './DayPickerSheet';
 import { PrivateLine } from './FormParts';
-import { LoadError } from './LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { retryLoad, useSectionLoad } from './sectionLoad';
 import { SectionSkeleton } from './SectionSkeleton';
 import { useDelayed } from './useDelayed';

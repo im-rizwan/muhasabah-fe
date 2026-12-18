@@ -1,4 +1,3 @@
-// Copied from feat/worship (src/features/worship) so Growth doesn't depend on an unmerged branch; fold the two together once both are in main.
 import { Notice } from '@/components/ui/Notice';
 import { isApiError } from '@/api/errors';
 import { isWakingError, WAKING_NOTICE } from '@/features/shared/server-waking';

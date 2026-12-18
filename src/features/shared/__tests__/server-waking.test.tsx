@@ -5,7 +5,7 @@ import { __resetWakeForTests, useServerWake } from '@/api/wake';
 import { Notice } from '@/components/ui/Notice';
 import { useToastStore } from '@/components/ui/Toast';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
-import { LoadError } from '@/features/growth/shared/LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { ThemeProvider } from '@/theme';
 import { isWakingError, ServerWakingHost, WAKING_COPY, WAKING_NOTICE } from '../server-waking';
 

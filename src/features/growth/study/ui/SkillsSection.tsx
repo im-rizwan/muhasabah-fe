@@ -8,7 +8,7 @@ import { useOfflineMutation } from '@/sync';
 import { haptics } from '@/utils/haptics';
 import type { GrowthSectionProps } from '../../sections';
 import { today } from '../../shared/dates';
-import { LoadError } from '../../shared/LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '../../shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { useDelayed } from '../../shared/useDelayed';

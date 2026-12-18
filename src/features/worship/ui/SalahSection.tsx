@@ -11,7 +11,7 @@ import { clearOtherPrayer, logOtherPrayer, updateOtherPrayer, type OtherPrayerVa
 import { useOtherPrayers, useOtherPrayerTypes } from '../queries';
 import { inLoggedOrder, otherPrayerIcon, otherPrayersFooter, otherPrayerToast, pickerTypes, rakahsText } from '../salah';
 import { AddTypeSheet } from './AddTypeSheet';
-import { LoadError } from './LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { chooseType, EMPTY_OTHER_PRAYER, OtherPrayerSheet, RAKAHS_DEFAULT, type OtherPrayerDraft } from './OtherPrayerSheet';
 import { retryLoad, useSectionLoad } from './sectionLoad';
 import { SectionSkeleton } from './SectionSkeleton';
