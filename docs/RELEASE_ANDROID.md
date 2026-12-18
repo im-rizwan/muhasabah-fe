@@ -14,7 +14,7 @@ How to build a release APK of Muhasabah on a Mac, install it on an Android phone
 
    ```sh
    brew install node@20
-   echo 'export PATH="/opt/homebrew/opt/node@20/bin:$PATH"' >> ~/.zshrc
+   echo "export PATH=\"$(brew --prefix node@20)/bin:\$PATH\"" >> ~/.zshrc
    source ~/.zshrc
    node -v
    ```
@@ -107,7 +107,15 @@ How to build a release APK of Muhasabah on a Mac, install it on an Android phone
 
 ## 4. Install it on the phone
 
-1. With the phone connected and listed by `adb devices`:
+1. If an earlier test build of Muhasabah is on the phone, remove it once. It used an older app id, so it would stay next to the new one and talk to an address that no longer works:
+
+   ```sh
+   adb uninstall com.anonymous.muhasabahmobile
+   ```
+
+   "Unknown package" means there was none; that's fine.
+
+2. With the phone connected and listed by `adb devices`:
 
    ```sh
    adb install -r android/app/build/outputs/apk/release/app-release.apk
@@ -115,9 +123,9 @@ How to build a release APK of Muhasabah on a Mac, install it on an Android phone
 
    `-r` replaces an installed copy and keeps its data (your sign-in and anything saved on the device).
 
-2. Open **Muhasabah** on the phone.
+3. Open **Muhasabah** on the phone.
 
-3. The first open after the server has been idle for about 15 minutes shows **Waking things up**: the free Render plan puts the API to sleep and it can take up to a minute to start. That is expected, not an error. The app pings the server as soon as it opens or comes back to the foreground so it starts waking early, and anything you log meanwhile is kept on the phone and sent once the server is up.
+4. The first open after the server has been idle for about 15 minutes shows **Waking things up**: the free Render plan puts the API to sleep and it can take up to a minute to start. That is expected, not an error. The app pings the server as soon as it opens or comes back to the foreground so it starts waking early, and anything you log meanwhile is kept on the phone and sent once the server is up.
 
 Shortcut: steps 3.5 and 4.1 in one command (builds the release variant and installs it on the connected phone):
 
@@ -193,7 +201,7 @@ adb uninstall com.muhasabah.app
 
 **`INSTALL_FAILED_VERSION_DOWNGRADE`.** The installed copy has a higher `versionCode`. Use `adb install -r -d …`, or raise `versionCode` in `app.json` and rebuild.
 
-**`SDK location not found`.** `ANDROID_HOME` isn't set in this shell (step 1.5). Or write it into `android/local.properties`: `sdk.dir=/Users/<you>/Library/Android/sdk`.
+**`SDK location not found`.** `ANDROID_HOME` isn't set in this shell (step 1.5). Set it in `~/.zshrc` rather than `android/local.properties`, which `prebuild --clean` deletes.
 
 **Gradle complains about the Java version.** `java -version` must say 17 and `JAVA_HOME` must point at JDK 17 (step 1.3). Then `cd android && ./gradlew --stop` and build again.
 

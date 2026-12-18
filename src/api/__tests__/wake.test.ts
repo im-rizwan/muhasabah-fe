@@ -179,6 +179,15 @@ describe('requests to a sleeping server', () => {
     expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['POST /auth/login', 'GET /health', 'POST /auth/login']);
   });
 
+  it('never resends a write without an Idempotency-Key after a 502 or 504 (the server may have handled it)', async () => {
+    for (const first of [proxy(502), proxy(504)]) {
+      __resetWakeForTests();
+      const calls = fakeRender((c) => (c.url === '/health' ? health : first));
+      await expect(api.post('/auth/login', { email: 'a@b.co', password: 'x' }, PUBLIC)).rejects.toMatchObject({ code: 'SERVER_WAKING' });
+      expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['POST /auth/login']);
+    }
+  });
+
   it('keeps pinging while the proxy still answers for the server', async () => {
     jest.useFakeTimers();
     let pings = 0;

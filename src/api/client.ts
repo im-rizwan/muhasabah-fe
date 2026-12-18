@@ -229,6 +229,19 @@ function mayWaitOut(config: InternalAxiosRequestConfig): boolean {
   return !config._wakePing && !config._wakeRetried && shouldWaitForWake();
 }
 
+/**
+ * A wake answer that is safe to send again. Reads and writes with an
+ * Idempotency-Key always are. Other writes (sign-in, password, register) only
+ * after a 503 or Render's page, which mean the server never got the request;
+ * a 502 or 504 can come after the server already handled it.
+ */
+function safeToResend(config: InternalAxiosRequestConfig, response: AxiosResponse | undefined): boolean {
+  const method = (config.method ?? 'get').toLowerCase();
+  if (method === 'get' || method === 'head') return true;
+  if (config.headers?.get?.('Idempotency-Key')) return true;
+  return !!response && (response.status === 503 || isHtml(response));
+}
+
 /** The error for a request that met the proxy while the server starts and couldn't wait it out. */
 function wakingError(error: ApiError): ApiError {
   // Only while the server may be asleep: a 503 from a server that answered a minute ago is an outage
@@ -253,7 +266,7 @@ http.interceptors.response.use(
     if (isWakeAnswer(response)) {
       // An HTML page with a 200: Render's own, not our API. Waited out like a 503.
       const config = response.config;
-      if (mayWaitOut(config) && (await waitForWake(pingHealth))) {
+      if (mayWaitOut(config) && safeToResend(config, response) && (await waitForWake(pingHealth))) {
         config._wakeRetried = true;
         return http.request(config);
       }
@@ -272,7 +285,7 @@ http.interceptors.response.use(
 
     if (isWakeAnswer(response)) {
       // Render's proxy while the server starts: wait until it is up, then send this once more
-      if (mayWaitOut(config) && (await waitForWake(pingHealth))) {
+      if (mayWaitOut(config) && safeToResend(config, response) && (await waitForWake(pingHealth))) {
         config._wakeRetried = true;
         return http.request(config);
       }
