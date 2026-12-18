@@ -13,7 +13,7 @@ import { haptics } from '@/utils/haptics';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
 import { today } from '../../shared/dates';
 import { DayPickerSheet } from '../../shared/DayPickerSheet';
-import { LoadError } from '../../shared/LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '../../shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { useDelayed } from '../../shared/useDelayed';

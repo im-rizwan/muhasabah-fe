@@ -318,6 +318,17 @@ const storedOnDevice = useSyncStatus((s) => s.storedOnDevice); // false: MMKV di
 
 Everyday screens show nothing extra: the offline note in the confirmation toast and the sync error toast are the whole pattern (`flows/14-connection.md`). Settings › Connection (module 13/14) uses the status above, `checkConnection()` and `retrySync()`. `state` stays `'error'` while writes are parked. `storedOnDevice` is false in Expo Go and Jest (no MMKV native module); in a store build it is a fault, and Settings should say so (copy to come from design).
 
+### The server waking up
+
+The API runs on Render's free plan (`https://track-your-life.onrender.com/api/v1`, `src/constants/config.ts`): it sleeps after ~15 minutes idle and the first request after that waits up to a minute. That is never shown as an error (`src/api/wake.ts`, wired into every request in `client.ts`):
+
+- The app pings `/health` at launch and whenever it comes to the foreground (`warmUp()` in the root layout), so the server starts waking before anything needs it.
+- While the server may be asleep (no answer this run, or none for 10 minutes), every request gets a 75 s timeout instead of 30 s.
+- Render's proxy answers while the server starts (502/503/504 without our error envelope, or its HTML page) are waited out: `/health` is pinged every 3 s for up to 90 s, then the request is sent once more. Writes keep their Idempotency-Key. A read that timed out against a cold server is retried the same way; a write that timed out is not (the outbox decides).
+- Screens: `ServerWakingHost` (root layout) shows "Waking things up · This can take up to a minute." over any screen, sign-in and codes included, once a request has waited 5 s. A request that still finds the server starting fails with `SERVER_WAKING` (`error.isWaking`, status kept), which `fallbackNotice` and `LoadError` show as a calm "Still waking things up" rather than an error. The Opening screen keeps its own words.
+- The outbox treats `SERVER_WAKING` like any 503: the whole queue holds as an outage and nothing is lost; the queue is retried as soon as the server answers (`onServerAwake`).
+- A 503 from a server that answered within the last 10 minutes is an outage, not a wake, and goes the usual way.
+
 ### Sign-out and the queue
 
 Each write is stamped, as it is made, with the account signed in at that moment (the auth store tells the sync engine who that is). Writes are only sent while `(app)/_layout.tsx` is mounted (`useSyncEngine` calls `attach(userId)` there), and only that account's. A write made elsewhere while signed in (e.g. during onboarding) waits on the device and goes once `(app)` mounts.

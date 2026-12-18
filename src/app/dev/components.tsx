@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +28,13 @@ import { passwordRequirements } from '@/utils/password-rules';
  * Development gallery: every component in every state, in a chosen theme.
  * Used to compare against the design pictures. Not linked from the app.
  */
-export default function ComponentGallery() {
+/** Developer gallery: never reachable in a release build (muhasabah://dev/components). */
+export default function ComponentGalleryRoute() {
+  if (!__DEV__) return <Redirect href="/" />;
+  return <ComponentGallery />;
+}
+
+function ComponentGallery() {
   const params = useLocalSearchParams<{ theme?: string }>();
   const initial = themeIds.find((id) => id === params.theme) ?? 'light';
   const [themeId, setThemeId] = useState<ThemeId>(initial);

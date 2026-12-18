@@ -2,6 +2,7 @@ import { onlineManager } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 import { create } from 'zustand';
 import { toApiError } from '@/api/errors';
+import { isServerCold } from '@/api/wake';
 import type { ConnectionState } from './types';
 
 export interface SyncStatus {
@@ -39,6 +40,8 @@ export const useSyncStatus = create<SyncStatus>(() => ({
 
 const PROBE_DELAYS_MS = [3_000, 5_000, 10_000, 20_000, 30_000];
 const PROBE_TIMEOUT_MS = 5_000;
+/** A server that may be asleep takes longer to answer its first ping (api/wake.ts). */
+const COLD_PROBE_TIMEOUT_MS = 20_000;
 
 type Probe = () => Promise<boolean>;
 
@@ -118,7 +121,8 @@ function stopProbe(): void {
 export function installConnectionObserver(http: AxiosInstance): () => void {
   probe = async () => {
     try {
-      await http.get('/health', { skipAuth: true, timeout: PROBE_TIMEOUT_MS });
+      // _wakePing: a proxy 503 while the server starts already proves the connection; don't wait it out here
+      await http.get('/health', { skipAuth: true, timeout: isServerCold() ? COLD_PROBE_TIMEOUT_MS : PROBE_TIMEOUT_MS, _wakePing: true });
       return true;
     } catch (error) {
       // Any HTTP answer (even 503) means we can reach the server

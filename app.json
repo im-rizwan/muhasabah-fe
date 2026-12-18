@@ -18,7 +18,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.muhasabahmobile",
+      "bundleIdentifier": "com.muhasabah.app",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "We use this only to work out your prayer times. It stays on your account and is never shown to anyone."
       }
@@ -30,7 +30,13 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.muhasabahmobile",
+      "package": "com.muhasabah.app",
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "softwareKeyboardLayoutMode": "resize"
     },
     "web": {

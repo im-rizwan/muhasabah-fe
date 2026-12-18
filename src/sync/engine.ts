@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { http } from '@/api/client';
 import type { Envelope } from '@/api/types';
+import { onServerAwake } from '@/api/wake';
 import { queryClient } from '@/api/query-client';
 import { toast } from '@/components/ui/Toast';
 import { createKeyValueStorage } from '@/services/kv-storage';
@@ -95,14 +96,15 @@ outbox.subscribe((event) => {
     case 'failed':
       useSyncStatus.setState({ state: 'error' });
       // A 401 is already handled by the "sign in again" sheet
-      if (!errorShown && event.error.status !== 401) {
+      // A failed wake already shows the waking note (features/shared/server-waking.tsx)
+      if (!errorShown && event.error.status !== 401 && !event.error.isWaking) {
         errorShown = true;
         showSyncError();
       }
       break;
     case 'parked':
       useSyncStatus.setState({ state: 'error' });
-      if (!parkShown && event.error.status !== 401) {
+      if (!parkShown && event.error.status !== 401 && !event.error.isWaking) {
         errorShown = true;
         parkShown = true;
         showSyncError();
@@ -169,6 +171,10 @@ export function useSyncEngine(userId: string | null | undefined): void {
     loadDefinitions();
     outbox.attach(userId);
     const stopReconnect = onReconnect(() => void outbox.retry({ parked: true }));
+    // The server answered after sleeping: writes held while it started (a 503 from Render's proxy) go now
+    const stopAwake = onServerAwake(() => {
+      if (isReachable()) void outbox.retry({ parked: true });
+    });
     const appState = AppState.addEventListener('change', (next) => {
       if (next !== 'active') return;
       // When the server is back, checkConnection's reconnect retries
@@ -177,6 +183,7 @@ export function useSyncEngine(userId: string | null | undefined): void {
     });
     return () => {
       stopReconnect();
+      stopAwake();
       appState.remove();
       outbox.detach();
     };

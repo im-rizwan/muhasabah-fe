@@ -15,7 +15,7 @@ import { ChoiceSheet } from '../../shared/ChoiceSheet';
 import { monthName, monthOf, shiftDay, today, type Day } from '../../shared/dates';
 import { DayPickerSheet } from '../../shared/DayPickerSheet';
 import { formatTotal, pickerItems } from '../../shared/format';
-import { LoadError } from '../../shared/LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '../../shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { ShowEarlier, useShownGroups } from '../../shared/ShowEarlier';

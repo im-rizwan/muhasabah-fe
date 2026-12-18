@@ -19,7 +19,7 @@ import { figure, groupByDay, juzFor, orderedActivities, quranRowSubtitle, quranS
 import { emptyQuranDraft, useQuranDraft, type QuranDraft } from '../quranDraft';
 import { showingCaption } from '../acts';
 import { DayPickerSheet } from './DayPickerSheet';
-import { LoadError } from './LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { JuzSheet, QuranLogSheet, VersesSheet } from './QuranSheets';
 import { retryLoad, useSectionLoad } from './sectionLoad';
 import { SectionSkeleton } from './SectionSkeleton';

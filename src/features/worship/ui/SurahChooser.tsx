@@ -10,7 +10,7 @@ import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { useSurahs } from '../queries';
 import { searchSurahs, surahMeta } from '../quran';
-import { LoadError } from './LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from './SectionSkeleton';
 import { useDelayed } from './useDelayed';
 
