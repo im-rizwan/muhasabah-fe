@@ -34,6 +34,8 @@ jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => tr
  */
 let mode: 'ok' | 'down' | 'expired' | 'hold' | 'outage' = 'ok';
 let sessionCalls = 0;
+/** Every /auth/session request, answered or not */
+let sessionTries = 0;
 let release: () => void = () => undefined;
 
 const kept: User = { id: 'user-1', email: 'amina@example.com', displayName: 'Amina', isOnboarded: true } as User;
@@ -46,6 +48,7 @@ const adapter: AxiosAdapter = async (config) => {
     return response;
   };
   if (config.url === '/auth/logout') return answer(200, { success: true, data: null });
+  if (config.url === '/auth/session') sessionTries += 1;
   if (mode === 'down') throw new AxiosError('Network Error', 'ERR_NETWORK', config);
   if (config.url === '/health') return answer(200, { status: 'ok' });
   if (mode === 'outage' && config.url === '/auth/session') {
@@ -79,6 +82,7 @@ beforeEach(async () => {
   markReachable();
   mode = 'ok';
   sessionCalls = 0;
+  sessionTries = 0;
   await useAuthStore.getState().signOut({ local: true });
   useAuthStore.setState({ status: 'booting', user: null, bootError: null, signedOutReason: null, sessionUnchecked: false });
 });
@@ -151,6 +155,17 @@ it('keeps checking in the background while the server cannot be reached', async 
   mode = 'ok';
   await jest.advanceTimersByTimeAsync(10_000);
   expect(useAuthStore.getState()).toMatchObject({ user: fresh, sessionUnchecked: false });
+});
+
+it('waits before checking again after the launch check fails offline (review-off note 2)', async () => {
+  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+  await signedInBefore();
+  mode = 'down';
+  await useAuthStore.getState().boot();
+  await jest.advanceTimersByTimeAsync(100);
+  expect(sessionTries).toBe(1);
+  await jest.advanceTimersByTimeAsync(5_000);
+  expect(sessionTries).toBe(2);
 });
 
 it('opens on the device copy when the server answers with an outage', async () => {

@@ -5,6 +5,7 @@ export { classifyFailure, backoffDelay, PARK_AFTER_ATTEMPTS, PARKED_RETRY_MS } f
 export { checkConnection, isReachable, useSyncStatus, type SyncStatus } from './connection';
 export { discardQueueOnSignOut, outbox, retrySync, setSyncOwnerResolver, showSyncError, SYNC_MESSAGES, useSyncEngine } from './engine';
 export type { EnqueueResult } from './outbox';
+export { LOCAL_ID_PREFIX } from './outbox';
 export { defineOfflineMutation } from './registry';
 export type {
   ConflictResolution,

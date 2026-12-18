@@ -180,7 +180,11 @@ function keepCheckingSession(userId: string, first: Promise<User> | null): void 
     for (const unsubscribe of unsubscribers) unsubscribe();
   };
   if (first) watch(first);
-  else checkNow();
+  else {
+    // Called right after a check failed: wait before the next one (reconnect, wake or foreground still check at once)
+    attempt = 1;
+    timer = setTimeout(checkNow, SESSION_RECHECK_DELAYS_MS[0]);
+  }
 }
 
 type Settled<T> = { ok: true; value: T } | { ok: false; error: unknown };

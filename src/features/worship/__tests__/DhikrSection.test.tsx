@@ -201,4 +201,12 @@ describe('a count kept on a dhikr added offline (review-m3b note 3)', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save 50 Salawat' }));
     expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/dhikr', body: expect.objectContaining({ dhikrTypeId: 'local-sal', count: 50 }) });
   });
+  it('moves a count to the first dhikr when its own was archived or deleted, so a save is not refused (review-off note 1)', async () => {
+    // Kept on Salawat, which has its server id now but is no longer in the list
+    writeUnsavedCount({ typeId: 'srv-sal', typeName: 'Salawat', count: 40 });
+    await renderSection(<DhikrSection />);
+    const save = await screen.findByRole('button', { name: 'Save 40 Subhanallah' });
+    await fireEvent.press(save);
+    expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/dhikr', body: expect.objectContaining({ dhikrTypeId: 's', count: 40 }) });
+  });
 });

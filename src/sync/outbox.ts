@@ -10,7 +10,7 @@ import type { OfflineMutationDefinition, OutboxEvent, OutboxRequest, QueuedMutat
 const STORAGE_KEY = 'outbox.v1';
 /** Local ids already swapped for server ids; kept so a late Undo can still find the real id. */
 const ID_MAP_LIMIT = 200;
-const LOCAL_ID_PREFIX = 'local-';
+export const LOCAL_ID_PREFIX = 'local-';
 
 interface Persisted {
   ownerId: string | null;

@@ -5,7 +5,7 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import type { DhikrLog, DhikrType } from '@/api/worship';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
-import { useOfflineMutation } from '@/sync';
+import { LOCAL_ID_PREFIX, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { today, type Day } from '../dates';
@@ -66,8 +66,9 @@ export function DhikrSection() {
     chips.find((t) => t.id === keptId) ??
     (typeName ? chips.find((t) => t.name === typeName) : undefined) ??
     // A count kept on a dhikr added offline that isn't in the list yet (its create is still on the
-    // device): it stays on that dhikr, and a save goes once the dhikr has been sent (review-m3b note 3)
-    (keptId && typeName && count > 0 && types.data && !types.data.some((t) => t.id === keptId) ? ({ id: keptId, name: typeName } as DhikrType) : undefined) ??
+    // device): it stays on that dhikr, and a save goes once the dhikr has been sent (review-m3b note 3).
+    // Only while its id is still local: an archived or deleted dhikr falls back to the first chip, so the count isn't lost.
+    (keptId?.startsWith(LOCAL_ID_PREFIX) && typeName && count > 0 && types.data && !types.data.some((t) => t.id === keptId) ? ({ id: keptId, name: typeName } as DhikrType) : undefined) ??
     chips[0];
 
   useEffect(() => {
