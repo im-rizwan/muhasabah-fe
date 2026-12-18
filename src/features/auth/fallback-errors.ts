@@ -1,6 +1,7 @@
 import { isApiError } from '@/api/errors';
 import { minutesPhrase } from '@/hooks/useCodeTimer';
 import type { NoticeProps } from '@/components/ui/Notice';
+import { isWakingError, WAKING_NOTICE } from '@/features/shared/server-waking';
 
 /**
  * Notices for failures the auth designs don't draw: no connection, a server
@@ -17,6 +18,15 @@ export function fallbackNotice(error: unknown): Pick<NoticeProps, 'tone' | 'icon
       icon: 'clock',
       title: 'That’s a few tries in a row',
       children: wait ? `To keep your account safe, you can try again in ${minutesPhrase(wait)}.` : 'To keep your account safe, please wait a little and try again.',
+    };
+  }
+  if (isWakingError(error)) {
+    // The server was asleep and is still starting (features/shared/server-waking.tsx): calm, never "went wrong"
+    return {
+      tone: 'neutral',
+      icon: 'clock',
+      title: WAKING_NOTICE.title,
+      children: `${WAKING_NOTICE.body} Nothing you entered has been lost.`,
     };
   }
   if (isApiError(error) && error.isNetwork) {

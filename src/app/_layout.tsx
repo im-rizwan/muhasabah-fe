@@ -5,13 +5,15 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { AppState, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { warmUp } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { ToastHost } from '@/components/ui/Toast';
 import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
+import { ServerWakingHost } from '@/features/shared/server-waking';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
 
 // Hold the splash (canvas-coloured, so there's no flash) until fonts load.
@@ -20,6 +22,16 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const ready = fontsLoaded || !!fontError;
+
+  // The API sleeps when idle (free Render plan) and takes up to a minute to wake:
+  // start waking it now, and whenever the app comes back, so it is up by the time it's needed
+  useEffect(() => {
+    warmUp();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') warmUp();
+    });
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => undefined);
@@ -61,6 +73,7 @@ function ThemedApp() {
         }}
       />
       <SessionExpiredSheet />
+      <ServerWakingHost />
       <ToastHost />
     </>
   );

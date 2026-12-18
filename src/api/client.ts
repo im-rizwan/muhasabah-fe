@@ -224,17 +224,40 @@ http.interceptors.request.use((config) => {
   return authorize(config, tokenStore.get()?.accessToken);
 });
 
+/** Whether this request, which met a server still starting, should wait for it and be sent once more. */
+function mayWaitOut(config: InternalAxiosRequestConfig): boolean {
+  return !config._wakePing && !config._wakeRetried && shouldWaitForWake();
+}
+
+/** The error for a request that met the proxy while the server starts and couldn't wait it out. */
+function wakingError(error: ApiError): ApiError {
+  // Only while the server may be asleep: a 503 from a server that answered a minute ago is an outage
+  if (!isServerCold()) return error;
+  return new ApiError(error.status, 'SERVER_WAKING', 'The server is still starting', error.retryAfterSeconds, error.details);
+}
+
+/**
+ * A read that timed out against a server that may be asleep: it was probably
+ * held while the server started. Reads only: a write that timed out may have
+ * landed, and the outbox (Idempotency-Key) or the person decides whether to
+ * send it again.
+ */
+function isColdReadTimeout(config: InternalAxiosRequestConfig, apiError: ApiError): boolean {
+  const method = (config.method ?? 'get').toLowerCase();
+  return apiError.code === 'TIMEOUT' && (method === 'get' || method === 'head');
+}
+
 http.interceptors.response.use(
   async (response) => {
     response.config._wakeWatch?.();
     if (isWakeAnswer(response)) {
       // An HTML page with a 200: Render's own, not our API. Waited out like a 503.
       const config = response.config;
-      if (!config._wakePing && !config._wakeRetried && shouldWaitForWake() && (await waitForWake(pingHealth))) {
+      if (mayWaitOut(config) && (await waitForWake(pingHealth))) {
         config._wakeRetried = true;
         return http.request(config);
       }
-      if (!config._wakePing) throw new ApiError(503, 'SERVER_WAKING', 'The server is still starting');
+      if (!config._wakePing) throw wakingError(new ApiError(503, 'SERVER_WAKING', 'The server is still starting'));
       return response;
     }
     noteServerAnswered();
@@ -249,13 +272,17 @@ http.interceptors.response.use(
 
     if (isWakeAnswer(response)) {
       // Render's proxy while the server starts: wait until it is up, then send this once more
-      if (!config._wakePing && !config._wakeRetried && shouldWaitForWake() && (await waitForWake(pingHealth))) {
+      if (mayWaitOut(config) && (await waitForWake(pingHealth))) {
         config._wakeRetried = true;
         return http.request(config);
       }
-      throw toApiError(error);
+      throw config._wakePing ? toApiError(error) : wakingError(toApiError(error));
     }
     if (response) noteServerAnswered();
+    else if (config.url && mayWaitOut(config) && isColdReadTimeout(config, toApiError(error)) && (await waitForWake(pingHealth))) {
+      config._wakeRetried = true;
+      return http.request(config);
+    }
 
     if (status !== 401 || config.skipAuth || config._retried) throw toApiError(error);
 

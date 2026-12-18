@@ -40,6 +40,7 @@ export type PingResult = 'awake' | 'waking' | 'unreachable';
 export type Ping = (timeoutMs: number) => Promise<PingResult>;
 
 let lastAnswerAt: number | null = null;
+const awakeListeners = new Set<() => void>();
 let wakeFailedAt: number | null = null;
 let wakeWait: Promise<boolean> | null = null;
 /** Requests to a cold server that have been out longer than SLOW_AFTER_MS. */
@@ -58,12 +59,26 @@ export function isServerCold(now: number = Date.now()): boolean {
 
 /** The API answered (any status of its own): it is awake. */
 export function noteServerAnswered(now: number = Date.now()): void {
+  const wasCold = isServerCold(now);
   lastAnswerAt = now;
   wakeFailedAt = null;
   for (const timer of slowTimers.values()) clearTimeout(timer);
   slowTimers.clear();
   slow.clear();
   update();
+  if (wasCold) for (const listener of awakeListeners) listener();
+}
+
+/**
+ * Called when the server answers after it may have been asleep (the first
+ * answer of a run, or the first after a long gap), so anything held back
+ * meanwhile, like writes waiting out a 503, can go now. Returns the unsubscribe.
+ */
+export function onServerAwake(listener: () => void): () => void {
+  awakeListeners.add(listener);
+  return () => {
+    awakeListeners.delete(listener);
+  };
 }
 
 /**

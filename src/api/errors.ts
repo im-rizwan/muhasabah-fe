@@ -23,7 +23,7 @@ export type ApiErrorCode =
   | 'NETWORK_ERROR'
   | 'TIMEOUT'
   | 'SESSION_EXPIRED'
-  | 'SERVER_WAKING' // 503: the host answered with its own page while the server starts, and it didn't wake in time (api/wake.ts)
+  | 'SERVER_WAKING' // 502/503/504 from the host's proxy (or its HTML page) while the server starts, and it didn't wake in time (api/wake.ts)
   | 'CANCELED'; // the caller aborted the request (e.g. a query was cancelled); says nothing about the connection
 
 export class ApiError extends Error {
@@ -56,6 +56,10 @@ export class ApiError extends Error {
   /** 422 without a code: the server rejected the input (wrong or expired code, validation). */
   get isUnprocessable(): boolean {
     return this.status === 422;
+  }
+  /** The server was asleep and didn't finish starting in time (api/wake.ts): say it is waking, not that something broke. */
+  get isWaking(): boolean {
+    return this.code === 'SERVER_WAKING';
   }
   get isNetwork(): boolean {
     return this.code === 'NETWORK_ERROR' || this.code === 'TIMEOUT';
