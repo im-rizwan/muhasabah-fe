@@ -139,7 +139,7 @@ export function TopicSheet({ visible, topic, topics, onSave, onRemove, onArchive
             </Button>
           ) : (
             // PROPOSED
-            <Button variant="danger-quiet" size="lg" block onPress={onArchive}>
+            <Button variant="quiet" size="lg" block onPress={onArchive}>
               Archive topic
             </Button>
           )}
@@ -292,7 +292,7 @@ export function RenameSkillSheet({ visible, name: current, entries, otherNames, 
             </Button>
           ) : (
             // PROPOSED
-            <Button variant="danger-quiet" size="lg" block onPress={onArchive}>
+            <Button variant="quiet" size="lg" block onPress={onArchive}>
               Archive skill
             </Button>
           )}

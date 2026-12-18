@@ -337,7 +337,7 @@ export function IntentionSheet({ visible, intention, use, all, onSave, onRestore
             {intention ? 'Save' : 'Save intention'}
           </Button>
           {intention ? (
-            <Button variant="danger-quiet" size="lg" block onPress={inUse ? onArchive : onRemove}>
+            <Button variant={inUse ? 'quiet' : 'danger-quiet'} size="lg" block onPress={inUse ? onArchive : onRemove}>
               {inUse ? 'Archive intention' : 'Remove intention'}
             </Button>
           ) : null}

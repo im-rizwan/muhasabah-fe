@@ -69,7 +69,7 @@ export function ItemSheet({ visible, config, item, items, onAdd, onSave, onResto
             {item ? 'Save' : 'Add'}
           </Button>
           {item ? (
-            <Button variant="danger-quiet" size="lg" block onPress={used ? onArchive : onRemove}>
+            <Button variant={used ? 'quiet' : 'danger-quiet'} size="lg" block onPress={used ? onArchive : onRemove}>
               {used ? 'Archive' : 'Remove'}
             </Button>
           ) : null}
