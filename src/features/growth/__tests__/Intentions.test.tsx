@@ -1,0 +1,283 @@
+import 'react-native-gesture-handler/jestSetup';
+import { fireEvent, screen, within } from '@testing-library/react-native';
+import { intentionsApi, type Intention, type IntentionHold, type Task, type TaskReference } from '@/api/intentions';
+import { useToastStore } from '@/components/ui/Toast';
+import { outbox } from '@/sync';
+import { markReachable } from '@/sync/connection';
+import { longDay, shiftDay, today } from '../shared/dates';
+import { weekOf } from '../intentions/logic';
+import { AllIntentionsScreen } from '../intentions/ui/AllIntentionsScreen';
+import { IntentionsSection } from '../intentions/ui/IntentionsSection';
+import { TasksScreen } from '../intentions/ui/TasksScreen';
+import { clearCache, page, renderSection } from '../__testutils__/render';
+
+jest.mock('@/services/kv-storage', () => {
+  const actual = jest.requireActual('@/services/kv-storage');
+  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
+});
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({
+  router: { push: (...a: unknown[]) => mockPush(...a), back: jest.fn(), replace: jest.fn(), canGoBack: () => true, setParams: jest.fn() },
+}));
+
+const t = today();
+const at = (day: string) => `${day}T00:00:00.000Z`;
+const week = weekOf(t);
+
+const statuses: TaskReference[] = [
+  { id: 's1', name: 'NOT_STARTED', label: 'Not started', sortOrder: 1 },
+  { id: 's2', name: 'IN_PROGRESS', label: 'In progress', sortOrder: 2 },
+  { id: 's3', name: 'COMPLETED', label: 'Completed', sortOrder: 3 },
+];
+const priorities: TaskReference[] = [
+  { id: 'p1', name: 'LOW', label: 'Low', sortOrder: 1 },
+  { id: 'p2', name: 'MEDIUM', label: 'Medium', sortOrder: 2 },
+  { id: 'p3', name: 'HIGH', label: 'High', sortOrder: 3 },
+];
+
+const gentle: Intention = { id: 'i1', name: 'Be gentle at home', archivedAt: null, usageCount: 3 };
+const knowledge: Intention = { id: 'i2', name: 'Seek knowledge for the sake of Allah', archivedAt: null, usageCount: 0 };
+const old: Intention = { id: 'i3', name: 'Walk after Fajr', archivedAt: '2026-11-01T00:00:00.000Z', usageCount: 2 };
+
+const holdWeek: IntentionHold = { id: 'h1', intentionId: 'i1', startDate: at(week.startDate), endDate: at(week.endDate), date: at(week.startDate), notes: null };
+
+const call: Task = { id: 'task1', title: 'Call Nani about Sunday', date: at(t), intentionId: 'i1', taskStatusId: 's1', taskPriorityId: 'p2', notes: null };
+const bill: Task = { id: 'task2', title: 'Pay the electricity bill', date: at(t), intentionId: null, taskStatusId: 's3', taskPriorityId: 'p2', notes: null };
+const tomorrowTask: Task = { id: 'task3', title: 'Send Zainab the reading list', date: at(shiftDay(t, 1)), intentionId: 'i1', taskStatusId: 's1', taskPriorityId: 'p3', notes: null };
+const lastWeek: Task = { id: 'task4', title: 'Renew the car insurance', date: at(shiftDay(t, -6)), intentionId: null, taskStatusId: 's3', taskPriorityId: 'p2', notes: null };
+
+interface Served {
+  intentions?: Intention[];
+  holdsNow?: IntentionHold[];
+  holds?: IntentionHold[];
+  tasks?: Task[];
+}
+
+/** Serves the API: holds and tasks are filtered by the range asked for, as the server does. */
+function serve({ intentions = [], holdsNow, holds = [], tasks = [] }: Served) {
+  jest.spyOn(intentionsApi, 'intentions').mockResolvedValue(intentions);
+  jest.spyOn(intentionsApi, 'holds').mockImplementation(async (p) => page(p.startDate ? (holdsNow ?? holds) : holds));
+  jest.spyOn(intentionsApi, 'tasks').mockImplementation(async (p) =>
+    page(tasks.filter((x) => (!p.startDate || x.date.slice(0, 10) >= p.startDate) && (!p.endDate || x.date.slice(0, 10) <= p.endDate)))
+  );
+  jest.spyOn(intentionsApi, 'taskStatuses').mockResolvedValue(statuses);
+  jest.spyOn(intentionsApi, 'taskPriorities').mockResolvedValue(priorities);
+}
+
+afterEach(() => {
+  clearCache();
+  outbox.clear();
+  markReachable();
+  mockPush.mockReset();
+  useToastStore.setState({ current: null });
+  jest.restoreAllMocks();
+});
+
+describe('Growth › Intentions', () => {
+  it('starts with an intention when there is nothing yet', async () => {
+    serve({});
+    await renderSection(<IntentionsSection />);
+    expect(await screen.findByText('Start with an intention')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Write an intention' }));
+    await fireEvent.changeText(screen.getByLabelText('Your intention'), 'a');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save intention' }));
+    expect(screen.getByText('Write at least 2 characters')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Your intention'), '  Pray  on time ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save intention' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/customization/intentions', body: { name: 'Pray on time' } });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Intention saved', action: 'Undo' });
+  });
+
+  it('shows what is held now, today’s tasks and the way to more', async () => {
+    serve({ intentions: [gentle, knowledge, old], holds: [holdWeek], tasks: [call, bill] });
+    await renderSection(<IntentionsSection />);
+    expect(await screen.findByText('Holding now')).toBeTruthy();
+    expect(await screen.findByText(/^This week, .* · 2 tasks$/)).toBeTruthy();
+    expect(screen.getByText('Call Nani about Sunday')).toBeTruthy();
+    expect(screen.getByText('To do')).toBeTruthy();
+    expect(screen.getByText('Done')).toBeTruthy();
+    expect(screen.getByText('Tap a task to change it or mark it done')).toBeTruthy();
+    // Archived ones aren't counted
+    expect(within(screen.getByRole('button', { name: /All your intentions/ })).getByText('2')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /Tasks on other days/ }));
+    expect(mockPush).toHaveBeenCalledWith('/growth/tasks');
+  });
+
+  it('adds a task for an intention, and asks for a name first', async () => {
+    serve({ intentions: [gentle, knowledge], tasks: [] });
+    await renderSection(<IntentionsSection />);
+    expect(await screen.findByText('Nothing planned for today.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add a task' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add task' }));
+    expect(screen.getByText('Give the task a name')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Task'), 'Help Zainab with her project');
+    await fireEvent.press(screen.getByLabelText('For which intention, if any'));
+    await fireEvent.press(await screen.findByRole('radio', { name: /Be gentle at home/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Choose' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'High' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add task' }));
+    expect(outbox.entries[0]).toMatchObject({
+      method: 'POST',
+      path: '/tracking/tasks',
+      body: { title: 'Help Zainab with her project', date: t, intentionId: 'i1', taskStatusId: 's1', taskPriorityId: 'p3' },
+    });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Task added', action: 'Undo' });
+    expect(await screen.findByText('Be gentle at home · High')).toBeTruthy();
+  });
+
+  it('marks a task done with Undo, and clears one', async () => {
+    serve({ intentions: [gentle], tasks: [call] });
+    await renderSection(<IntentionsSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: /Call Nani about Sunday/ }));
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Done' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/tasks/task1', body: { taskStatusId: 's3', intentionId: 'i1' } });
+    const toast = useToastStore.getState().current!;
+    expect(toast).toMatchObject({ message: 'Task marked done', action: 'Undo' });
+    toast.onAction!();
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/tasks/task1', body: { taskStatusId: 's1' } });
+
+    await fireEvent.press(await screen.findByRole('button', { name: /Call Nani about Sunday/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear this task' }));
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'DELETE', path: '/tracking/tasks/task1' });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Task cleared', action: 'Undo' });
+  });
+
+  it('holds an intention for this week', async () => {
+    serve({ intentions: [gentle, knowledge], holds: [] });
+    await renderSection(<IntentionsSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hold an intention' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Hold this intention' }));
+    expect(screen.getByText('Choose an intention to hold')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: /Seek knowledge/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Hold this intention' }));
+    expect(outbox.entries[0]).toMatchObject({
+      method: 'POST',
+      path: '/tracking/intentions',
+      body: { intentionId: 'i2', startDate: week.startDate, endDate: week.endDate, date: t },
+    });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Holding “Seek knowledge for the sake of Allah”', action: 'Undo' });
+  });
+
+  it('holds a new intention written from the hold sheet', async () => {
+    serve({ intentions: [gentle] });
+    await renderSection(<IntentionsSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hold an intention' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Write a new one' }));
+    await fireEvent.changeText(await screen.findByLabelText('Your intention'), 'Smile more');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save intention' }));
+    expect(await screen.findByRole('radio', { name: /Smile more/, checked: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('togglebutton', { name: 'Today' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Hold this intention' }));
+    const [create, hold] = outbox.entries;
+    expect(create).toMatchObject({ method: 'POST', path: '/customization/intentions', body: { name: 'Smile more' } });
+    expect(hold).toMatchObject({ method: 'POST', path: '/tracking/intentions', body: { intentionId: create!.clientId, startDate: t, endDate: t } });
+  });
+
+  it('ends a held intention today', async () => {
+    serve({ intentions: [gentle], holds: [holdWeek] });
+    await renderSection(<IntentionsSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: /^Be gentle at home/ }));
+    if (week.endDate === t) {
+      expect(screen.queryByRole('button', { name: 'End it today' })).toBeNull();
+      return;
+    }
+    await fireEvent.press(screen.getByRole('button', { name: 'End it today' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/intentions/h1', body: { intentionId: 'i1', startDate: week.startDate, endDate: t } });
+    expect(useToastStore.getState().current).toMatchObject({ message: '“Be gentle at home” ends today', action: 'Undo' });
+  });
+
+  it('opens the Hold sheet when reached from Today', async () => {
+    serve({ intentions: [gentle] });
+    const started = jest.fn();
+    await renderSection(<IntentionsSection startLogging="hold" onStarted={started} />);
+    expect(await screen.findByRole('button', { name: 'Hold this intention' })).toBeTruthy();
+    expect(started).toHaveBeenCalled();
+  });
+});
+
+describe('All your intentions', () => {
+  it('lists them with how they are used, and archives one in use', async () => {
+    serve({ intentions: [gentle, knowledge, old], holds: [holdWeek] });
+    await renderSection(<AllIntentionsScreen />);
+    expect(await screen.findByText('Holding this week · 2 tasks')).toBeTruthy();
+    expect(screen.getByText('Not held yet')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Be gentle at home/ }));
+    expect(screen.getByText('This one can’t be removed yet')).toBeTruthy();
+    expect(screen.getByText(/It’s linked to 2 tasks and was held once\./)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive intention' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/customization/intentions/i1/archive' });
+    expect(useToastStore.getState().current).toMatchObject({ message: '“Be gentle at home” archived', action: 'Undo' });
+  });
+
+  it('removes one nothing uses, and rewords another', async () => {
+    serve({ intentions: [gentle, knowledge] });
+    await renderSection(<AllIntentionsScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: /^Seek knowledge/ }));
+    expect(screen.getByText('Not linked to any task or hold yet, so it can be removed.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove intention' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'DELETE', path: '/customization/intentions/i2' });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Removed “Seek knowledge for the sake of Allah”', action: 'Undo' });
+
+    await fireEvent.press(await screen.findByRole('button', { name: /^Be gentle at home/ }));
+    await fireEvent.changeText(screen.getByLabelText('Your intention'), 'Be gentle and patient at home');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/customization/intentions/i1', body: { name: 'Be gentle and patient at home' } });
+  });
+
+  it('brings an archived one back, and offers it when its words are written again', async () => {
+    serve({ intentions: [gentle, old] });
+    await renderSection(<AllIntentionsScreen />);
+    expect(await screen.findByText('Archived')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Write a new one' }));
+    await fireEvent.changeText(screen.getByLabelText('Your intention'), 'walk after fajr');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save intention' }));
+    expect(screen.getByText('You archived this one earlier')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Bring it back' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/customization/intentions/i3/unarchive' });
+    expect(useToastStore.getState().current).toMatchObject({ message: '“Walk after Fajr” is back' });
+  });
+
+  it('refuses words already on the list', async () => {
+    serve({ intentions: [gentle] });
+    await renderSection(<AllIntentionsScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Write a new one' }));
+    await fireEvent.changeText(screen.getByLabelText('Your intention'), 'be gentle at HOME');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save intention' }));
+    expect(screen.getByText('You already have this intention')).toBeTruthy();
+    expect(outbox.entries).toHaveLength(0);
+  });
+});
+
+describe('Tasks on other days', () => {
+  it('shows what is coming up by day, and earlier ones', async () => {
+    serve({ intentions: [gentle], tasks: [call, tomorrowTask, lastWeek] });
+    await renderSection(<TasksScreen />);
+    expect(await screen.findByText(`Tomorrow, ${longDay(shiftDay(t, 1))}`)).toBeTruthy();
+    expect(screen.getByText('Send Zainab the reading list')).toBeTruthy();
+    expect(screen.getByText('Be gentle at home · High')).toBeTruthy();
+    // Today's are on the Intentions section
+    expect(screen.queryByText('Call Nani about Sunday')).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Earlier' }));
+    expect(await screen.findByText('Renew the car insurance')).toBeTruthy();
+    expect(screen.queryByText('Send Zainab the reading list')).toBeNull();
+  });
+
+  it('keeps one intention’s tasks, today’s included', async () => {
+    serve({ intentions: [gentle], tasks: [call, bill, tomorrowTask] });
+    await renderSection(<TasksScreen intentionId="i1" />);
+    expect(await screen.findByText('For “Be gentle at home”')).toBeTruthy();
+    expect(await screen.findByText('Call Nani about Sunday')).toBeTruthy();
+    expect(screen.getByText('Send Zainab the reading list')).toBeTruthy();
+    expect(screen.queryByText('Pay the electricity bill')).toBeNull();
+  });
+
+  it('says when nothing is planned ahead', async () => {
+    serve({ tasks: [] });
+    await renderSection(<TasksScreen />);
+    expect(await screen.findByText('Nothing planned ahead')).toBeTruthy();
+  });
+});
