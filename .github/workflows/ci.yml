@@ -24,6 +24,22 @@ jobs:
       - name: Unit tests
         run: npx jest --ci
 
+  contract:
+    name: API types match the backend's spec
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      # Regenerates src/api/generated/schema.ts from the backend's committed
+      # openapi.yaml on its main branch and fails if it differs from ours.
+      # Fix: npm run api:types, then npm run typecheck.
+      - name: Generated schema is current
+        run: npm run api:check
+
   e2e:
     name: End-to-end against the backend
     runs-on: ubuntu-latest
@@ -61,6 +77,13 @@ jobs:
           nohup npx tsx src/server.ts > ../backend.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://localhost:3001/api/v1/health && exit 0; sleep 1; done
           cat ../backend.log; exit 1
+      - name: The backend's openapi.yaml matches its code
+        working-directory: backend
+        run: |
+          set -a && . tests/.env.test && set +a
+          npx tsx ../scripts/backend-spec-check.mjs
+      - name: Generated schema matches this backend
+        run: npm run api:check -- backend/openapi.yaml
       - name: End-to-end tests
         env:
           E2E_DATABASE_URL: postgresql://test_user:test_password@localhost:5433/muhasabah_test
