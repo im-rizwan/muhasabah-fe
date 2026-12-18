@@ -4,7 +4,7 @@ How the app is put together, and where a section module (Salah, Quran, Health, R
 
 ## Stack
 
-Expo 54 · React Native 0.81 · expo-router (file routes in `src/app`) · TanStack Query (server state) · zustand (client state) · MMKV (device storage) · axios with a typed path check (`src/api/client.ts`).
+Expo 54 · React Native 0.81 · expo-router (file routes in `src/app`) · TanStack Query (server state) · zustand (client state) · MMKV (device storage) · axios with routes, bodies and answers typed and checked against the API contract (`src/api/client.ts`, `src/api/responses.ts`).
 
 ```
 src/
@@ -76,7 +76,16 @@ const { bottom, toastBottom, barBottom, barHeight } = useTabBarInset();
 
 ## Reading (fetch)
 
-Every API area has one file, `src/api/<area>.ts`, with its calls and its query keys. Calls go through the typed client (`api.get/post/put/delete` from `src/api/client.ts`), which checks the path against the OpenAPI contract, adds the token, refreshes it, and unwraps `{ success, data }`.
+Every API area has one file, `src/api/<area>.ts`, with its calls and its query keys. Calls go through the typed client (`request(route, { path, query, body })` from `src/api/client.ts`), which adds the token, refreshes it, and unwraps `{ success, data }`.
+
+The API contract (no hand-written API types):
+
+- `src/api/generated/schema.ts` is generated from the backend's `openapi.yaml` (`npm run api:types`); CI fails if it differs from the backend's main branch (`npm run api:check`), and the e2e job checks that the backend's `openapi.yaml` matches its code (`scripts/backend-spec-check.mjs`).
+- A route is `'METHOD /path'` as the spec has it (`src/api/contract.ts`). `request()` and, for offline writes, `write()` (`src/api/endpoint.ts`) take its path parameters, query and body typed from the spec: a field the spec doesn't have doesn't compile.
+- Answers: the spec doesn't model most of them, so each route's answer has a zod schema in `src/api/responses.ts` (built from `src/api/schemas.ts`), compared with the spec's answer at compile time (`DisagreesWithSpec`, with the spec's own gaps listed in `KnownSpecGaps`). The client checks every answer against it: in tests it throws (and `jest.setup.ts` fails the test), in development it logs `[api contract]`, in release builds it checks nothing. A route with no contract is itself a failure.
+- `e2e/contract.e2e.test.ts` calls every route in the contract through the app's own functions against the real backend and fails if any didn't answer.
+
+The example below shows the shape of an area file; the real ones call `request()` and take their types from `src/api/schemas.ts`.
 
 Query key convention: an array starting with the area, then the resource, then parameters, built by a `<area>Keys` object next to the calls. Invalidating a prefix refreshes everything under it (`prayerKeys.all` refreshes every prayer query).
 
