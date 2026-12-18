@@ -13,7 +13,9 @@ export const PRODUCTION_API_URL = 'https://track-your-life.onrender.com/api/v1';
  * `.env.local`, `.env.production` and `.env`; for `expo start`,
  * `.env.development.local`, `.env.local`, `.env.development` and `.env`. So a
  * local backend for development belongs in `.env.development.local`, where a
- * release build never picks it up.
+ * release build never picks it up. Metro caches the inlined values: after
+ * changing a .env file, clear its cache (`npx expo start -c`, or
+ * docs/RELEASE_ANDROID.md before a release build).
  */
 export const Config = {
   apiUrl: process.env.EXPO_PUBLIC_API_URL || PRODUCTION_API_URL,
