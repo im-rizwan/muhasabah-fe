@@ -7,7 +7,7 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { goBackOr } from '@/features/navigation';
 import { makeStyles } from '@/theme';
 import { PrivateLine } from '../../shared/FormParts';
-import { LoadError } from '../../shared/LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '../../shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { useDelayed } from '../../shared/useDelayed';

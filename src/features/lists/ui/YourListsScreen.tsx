@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
-import { LoadError } from '@/features/growth/shared/LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '@/features/growth/shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '@/features/growth/shared/sectionLoad';
 import { useDelayed } from '@/features/growth/shared/useDelayed';

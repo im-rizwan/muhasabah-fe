@@ -8,7 +8,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { goBackOr } from '@/features/navigation';
 import { makeStyles } from '@/theme';
 import { shiftDay, today } from '../../shared/dates';
-import { LoadError } from '../../shared/LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '../../shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
 import { ShowEarlier, useShownGroups } from '../../shared/ShowEarlier';

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import type { CustomItem, ListName } from '@/api/lists';
-import { LoadError } from '@/features/growth/shared/LoadError';
+import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '@/features/growth/shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '@/features/growth/shared/sectionLoad';
 import { useDelayed } from '@/features/growth/shared/useDelayed';
