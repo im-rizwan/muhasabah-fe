@@ -8,6 +8,7 @@ module.exports = {
   preset: 'jest-expo',
   rootDir: '..',
   testMatch: ['<rootDir>/e2e/**/*.e2e.test.ts'],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testTimeout: 30000,
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|zustand)',

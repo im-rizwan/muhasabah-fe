@@ -2,8 +2,12 @@ import axios, { type AxiosError, type AxiosInstance, type AxiosRequestConfig, ty
 import { Config } from '@/constants/config';
 import { lastActiveStore, tokenStore } from '@/services/tokens';
 import { buildUserAgent } from '@/services/user-agent';
+import { fillRoute } from './contract';
+import type { OptionsArg } from './endpoint';
 import { ApiError, toApiError } from './errors';
+import type { AppRoute, Data } from './responses';
 import type { ApiPath, AuthTokens, Envelope } from './types';
+import { checkResponse } from './validation';
 import { isServerCold, noteServerAnswered, shouldWaitForWake, waitForWake, watchRequest, type PingResult } from './wake';
 
 declare module 'axios' {
@@ -41,6 +45,20 @@ function createInstance(): AxiosInstance {
 export const http = createInstance();
 /** Used only for /auth/refresh, so a refresh never passes through the 401 handling below. */
 const refreshHttp = createInstance();
+
+// Development and tests: every answer from our API is checked against the
+// response contract (validation.ts); release builds skip it.
+refreshHttp.interceptors.response.use(
+  (response) => {
+    checkResponse(response.config.method, response.config.url, response.status, response.data);
+    return response;
+  },
+  (error) => {
+    const response = (error as AxiosError | undefined)?.response;
+    if (response && !isWakeAnswer(response)) checkResponse(response.config.method, response.config.url, response.status, response.data);
+    throw error;
+  }
+);
 
 // ---------------------------------------------------------------------------
 // Session expiry hand-off
@@ -275,6 +293,7 @@ http.interceptors.response.use(
     }
     noteServerAnswered();
     if (!response.config.skipAuth) noteActive();
+    checkResponse(response.config.method, response.config.url, response.status, response.data);
     return response;
   },
   async (error) => {
@@ -291,8 +310,10 @@ http.interceptors.response.use(
       }
       throw config._wakePing ? toApiError(error) : wakingError(toApiError(error));
     }
-    if (response) noteServerAnswered();
-    else if (config.url && mayWaitOut(config) && isColdReadTimeout(config, toApiError(error)) && (await waitForWake(pingHealth))) {
+    if (response) {
+      noteServerAnswered();
+      checkResponse(config.method, config.url, response.status, response.data);
+    } else if (config.url && mayWaitOut(config) && isColdReadTimeout(config, toApiError(error)) && (await waitForWake(pingHealth))) {
       config._wakeRetried = true;
       return http.request(config);
     }
@@ -346,6 +367,23 @@ export const api = {
   put: <T>(url: Path, data?: unknown, config?: AxiosRequestConfig) => call<T>({ ...config, method: 'PUT', url, data }),
   delete: <T>(url: Path, config?: AxiosRequestConfig) => call<T>({ ...config, method: 'DELETE', url }),
 };
+
+/**
+ * Calls one route of the contract, typed end to end: the path parameters,
+ * query and body from the spec, the answer from the response contract
+ * (`responses.ts`), which the client also checks at run time in development
+ * and tests. `request('GET /customization/skills/{skillId}/topics', { path: { skillId } })`.
+ */
+export function request<R extends AppRoute>(route: R, ...[options]: OptionsArg<R, { config?: AxiosRequestConfig }>): Promise<Data<R>> {
+  const { path, query, body, config } = (options ?? {}) as { path?: Record<string, string>; query?: Record<string, unknown>; body?: unknown; config?: AxiosRequestConfig };
+  return call<Data<R>>({
+    ...config,
+    method: route.slice(0, route.indexOf(' ')),
+    url: fillRoute(route, path) as Path,
+    ...(query !== undefined ? { params: query } : {}),
+    ...(body !== undefined ? { data: body } : {}),
+  });
+}
 
 /** For calls that need no session: register, sign-in, codes, resets. */
 export const PUBLIC: AxiosRequestConfig = { skipAuth: true };

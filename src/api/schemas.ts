@@ -1,0 +1,472 @@
+/**
+ * Every response the app reads, as zod schemas. They are the single source
+ * of the app's API types (`z.infer`), and they are held to the contract twice:
+ *
+ * - at compile time, against the backend's OpenAPI spec (`responses.ts`
+ *   compares each with the spec's schema for its route: a field the spec
+ *   renames, retypes or makes nullable breaks `npm run typecheck`);
+ * - at run time, against what the backend really sends: in development and
+ *   in every test (unit and e2e) the client checks each answer with these
+ *   schemas and fails loudly on a mismatch (`validation.ts`).
+ *
+ * A field is optional here only where the backend may leave it out; unknown
+ * extra fields are allowed (the backend may add some), so a schema lists what
+ * the app reads, not everything the server sends.
+ */
+import { z } from 'zod';
+
+// ---------------------------------------------------------------------------
+// Building blocks
+// ---------------------------------------------------------------------------
+
+/** An ISO date-time in UTC, as Prisma serialises it: "2026-12-18T09:51:32.047Z". */
+export const dateTime = z.iso.datetime();
+/** A calendar day: "2026-12-18". */
+export const day = z.iso.date();
+/**
+ * The day a log belongs to. Logs are stored as midnight UTC on their day, so
+ * the API sends "2026-12-18T00:00:00.000Z" and the app reads the first 10
+ * characters (`dayOf`). Anything else (a shifted time from a time-zone
+ * conversion) would put the log on the wrong day, so it fails the check.
+ */
+export const logDay = z.string().regex(/^\d{4}-\d{2}-\d{2}(T00:00:00(\.000)?Z)?$/, 'a day: YYYY-MM-DD or midnight UTC');
+/** A clock time, 24-hour: "05:32". */
+export const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'a time: HH:MM');
+const id = z.string().min(1);
+
+/** Every /tracking list: one page of rows, newest first, 100 a page at most. */
+export function paginated<T extends z.ZodType>(item: T) {
+  return z.object({
+    items: z.array(item),
+    total: z.number().int().nonnegative(),
+    page: z.number().int().positive(),
+    totalPages: z.number().int().nonnegative(),
+    limit: z.number().int().positive(),
+  });
+}
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  totalPages: number;
+  limit: number;
+}
+
+/** A write's answer with no body: 204, or `data: null` (sign-out). */
+export const noData = z.null();
+
+// ---------------------------------------------------------------------------
+// Auth and users
+// ---------------------------------------------------------------------------
+
+export const user = z.object({
+  id,
+  email: z.string(),
+  isEmailVerified: z.boolean(),
+  displayName: z.string().nullable(),
+  age: z.number().int().nullable(),
+  city: z.string().nullable(),
+  country: z.string().nullable(),
+  isOnboarded: z.boolean(),
+  latitude: z.number().nullable(),
+  longitude: z.number().nullable(),
+  /** IANA zone worked out from the coordinates, e.g. "Asia/Kolkata". */
+  timezone: z.string().nullable(),
+  lastLoginAt: dateTime.nullable(),
+  isActive: z.boolean(),
+  createdAt: dateTime,
+  updatedAt: dateTime,
+});
+export type User = z.infer<typeof user>;
+
+export const authTokens = z.object({ accessToken: z.string().min(1), refreshToken: z.string().min(1) });
+export type AuthTokens = z.infer<typeof authTokens>;
+
+/** Returned by sign-in, verify-email, reset-password and change password. */
+export const authResponse = z.object({ user, tokens: authTokens });
+export type AuthResponse = z.infer<typeof authResponse>;
+
+export const messageResponse = z.object({ message: z.string() });
+export type MessageResponse = z.infer<typeof messageResponse>;
+
+export const registerResponse = z.object({ email: z.string(), message: z.string() });
+export type RegisterResponse = z.infer<typeof registerResponse>;
+
+export const resetTokenResponse = z.object({
+  resetToken: z.string().min(1),
+  /** 600: a confirmed code is good for 10 minutes. */
+  expiresInSeconds: z.number().int().positive(),
+});
+export type ResetTokenResponse = z.infer<typeof resetTokenResponse>;
+
+export const session = z.object({
+  id,
+  /** e.g. "iPhone · iOS 18", "Chrome on Windows", "Unknown device". */
+  deviceName: z.string(),
+  appVersion: z.string().nullable(),
+  userAgent: z.string().nullable(),
+  /** Returned by the API but never shown: the design shows no location. */
+  ipAddress: z.string().nullable(),
+  createdAt: dateTime,
+  lastUsedAt: dateTime,
+  current: z.boolean(),
+});
+export type Session = z.infer<typeof session>;
+
+export const onboardingStatus = z.object({ isOnboarded: z.boolean() });
+export type OnboardingStatus = z.infer<typeof onboardingStatus>;
+
+export const country = z.object({ name: z.string(), code: z.string().length(2) });
+export type Country = z.infer<typeof country>;
+
+export const health = z.object({ status: z.string() });
+
+// ---------------------------------------------------------------------------
+// Prayer times
+// ---------------------------------------------------------------------------
+
+export const calculationMode = z.enum(['AUTOMATIC', 'MANUAL']);
+export type CalculationMode = z.infer<typeof calculationMode>;
+export const calculationMethod = z.enum(['MWL', 'ISNA', 'EGYPT', 'MAKKAH', 'KARACHI', 'TEHRAN']);
+export type CalculationMethod = z.infer<typeof calculationMethod>;
+
+export const prayerTimesConfig = z.object({
+  id,
+  calculationMode,
+  apiMethod: calculationMethod.nullable(),
+  manualFajr: clockTime.nullable(),
+  manualZuhr: clockTime.nullable(),
+  manualAsr: clockTime.nullable(),
+  manualMaghrib: clockTime.nullable(),
+  manualIsha: clockTime.nullable(),
+  fajrAdjustment: z.number().int(),
+  zuhrAdjustment: z.number().int(),
+  asrAdjustment: z.number().int(),
+  maghribAdjustment: z.number().int(),
+  ishaAdjustment: z.number().int(),
+  /** When times were last worked out by the calculation service. */
+  lastFetchedAt: dateTime.nullable(),
+});
+export type PrayerTimesConfig = z.infer<typeof prayerTimesConfig>;
+
+/**
+ * Times are "HH:MM", 24-hour, in the person's own time zone (api note 45),
+ * already adjusted (note 46). `stale: true` when the calculation service was
+ * down and these are the last cached times (note 48).
+ */
+export const todayPrayerTimes = z.object({
+  /** The person's own day. */
+  date: day,
+  fajr: clockTime,
+  zuhr: clockTime,
+  asr: clockTime,
+  maghrib: clockTime,
+  isha: clockTime,
+  sunrise: clockTime.nullable(),
+  tomorrowFajr: clockTime.nullable(),
+  /** The Dhuhr time on Fridays, null on other days. */
+  jumuah: clockTime.nullable(),
+  timezone: z.string().nullable(),
+  stale: z.boolean(),
+  source: z.enum(['API', 'MANUAL']),
+});
+export type TodayPrayerTimes = z.infer<typeof todayPrayerTimes>;
+
+// ---------------------------------------------------------------------------
+// Reference lists (fixed, seeded by the backend)
+// ---------------------------------------------------------------------------
+
+/** A fixed reference row: prayer statuses, Quran activity types, fitness intensities. */
+export const referenceRow = z.object({
+  id,
+  /** API value, e.g. PRAYED_ON_TIME, RECITATION, LOW. */
+  name: z.string(),
+  label: z.string(),
+  sortOrder: z.number().int(),
+});
+export type ReferenceRow = z.infer<typeof referenceRow>;
+
+/** Seeded by the backend; ids are cuids, so the app matches on `name`. */
+export const prayerStatusName = z.enum(['PRAYED_ON_TIME', 'PRAYED_LATE', 'QADA', 'MISSED']);
+export type PrayerStatusName = z.infer<typeof prayerStatusName>;
+
+export const prayerStatusRef = z.object({
+  id,
+  name: prayerStatusName,
+  label: z.string().optional(),
+  sortOrder: z.number().int().optional(),
+});
+export type PrayerStatusRef = z.infer<typeof prayerStatusRef>;
+
+export const surah = z.object({
+  number: z.number().int().min(1).max(114),
+  name: z.string(),
+  arabicName: z.string(),
+  meaning: z.string(),
+  verseCount: z.number().int().positive(),
+  juzStart: z.number().int().min(1).max(30),
+  juzEnd: z.number().int().min(1).max(30),
+});
+export type Surah = z.infer<typeof surah>;
+
+// ---------------------------------------------------------------------------
+// The person's lists (customization)
+// ---------------------------------------------------------------------------
+
+/** A row of one of the person's lists (built-ins and their own). */
+export const listItem = z.object({
+  id,
+  name: z.string(),
+  isDefault: z.boolean(),
+  userId: z.string().nullable().optional(),
+  isActive: z.boolean().optional(),
+  /** Set when archived: hidden from pickers, kept on old logs. */
+  archivedAt: dateTime.nullable().optional(),
+  /** How many of the person's logs use it (lists only). */
+  usageCount: z.number().int().nonnegative().optional(),
+});
+export type ListItem = z.infer<typeof listItem>;
+
+export const prayerLocation = z.object({
+  id,
+  name: z.string(),
+  isDefault: z.boolean().optional(),
+  userId: z.string().nullable().optional(),
+  usageCount: z.number().int().nonnegative().optional(),
+  /** Set when the person archived it (left out of the list unless includeArchived). */
+  archivedAt: dateTime.nullable().optional(),
+});
+export type PrayerLocation = z.infer<typeof prayerLocation>;
+
+export const otherPrayerType = listItem.extend({ requiresRakahCount: z.boolean() });
+export type OtherPrayerType = z.infer<typeof otherPrayerType>;
+
+export const dhikrType = listItem.extend({
+  /** Arabic shown on the counter, from the API; null for items people add. */
+  arabicText: z.string().nullable().optional(),
+});
+export type DhikrType = z.infer<typeof dhikrType>;
+
+/** A skill: no built-ins, only what the person adds. */
+export const skill = z.object({
+  id,
+  name: z.string(),
+  archivedAt: dateTime.nullable().optional(),
+  usageCount: z.number().int().nonnegative().optional(),
+});
+export type Skill = z.infer<typeof skill>;
+
+export const skillTopic = z.object({
+  id,
+  skillId: id,
+  name: z.string(),
+  /** true: To learn; false: Covered. */
+  isPending: z.boolean(),
+  archivedAt: dateTime.nullable().optional(),
+  usageCount: z.number().int().nonnegative().optional(),
+});
+export type SkillTopic = z.infer<typeof skillTopic>;
+
+// ---------------------------------------------------------------------------
+// Tracking logs (each list's GET shape, also what its POST and PUT answer)
+// ---------------------------------------------------------------------------
+
+const notes = z.string().nullable().optional();
+
+/** The API's names. Dhuhr is ZUHR; Jumu'ah (JUMMAH) and Zuhr share one slot on a Friday. */
+export const dailyPrayerName = z.enum(['FAJR', 'ZUHR', 'ASR', 'MAGHRIB', 'ISHA', 'JUMMAH']);
+export type DailyPrayerName = z.infer<typeof dailyPrayerName>;
+
+export const dailyPrayerLog = z.object({
+  id,
+  prayerName: dailyPrayerName,
+  prayerStatusId: id,
+  prayerStatus: prayerStatusRef.pick({ id: true, name: true }).nullable().optional(),
+  prayerLocationId: z.string().nullable().optional(),
+  prayerLocation: prayerLocation.pick({ id: true, name: true }).nullable().optional(),
+  khushuRating: z.number().int().min(1).max(5).nullable().optional(),
+  date: logDay,
+  notes,
+});
+export type DailyPrayerLog = z.infer<typeof dailyPrayerLog>;
+
+export const otherPrayerLog = z.object({
+  id,
+  otherPrayerTypeId: id,
+  otherPrayerType: otherPrayerType.optional(),
+  rakahs: z.number().int().nullable(),
+  date: logDay,
+  notes,
+});
+export type OtherPrayerLog = z.infer<typeof otherPrayerLog>;
+
+export const quranLog = z.object({
+  id,
+  surahNumber: z.number().int().min(1).max(114),
+  /** Filled by the server from surahNumber. */
+  surahName: z.string(),
+  quranActivityTypeId: id,
+  quranActivityType: referenceRow.optional(),
+  versesCount: z.number().int().positive(),
+  juzzNumber: z.number().int().nullable(),
+  date: logDay,
+  notes,
+});
+export type QuranLog = z.infer<typeof quranLog>;
+
+export const dhikrLog = z.object({
+  id,
+  dhikrTypeId: id,
+  dhikrType: dhikrType.optional(),
+  count: z.number().int().positive(),
+  date: logDay,
+  notes,
+});
+export type DhikrLog = z.infer<typeof dhikrLog>;
+
+export const fastingLog = z.object({ id, fastingTypeId: id, fastingType: listItem.optional(), date: logDay, notes });
+export type FastingLog = z.infer<typeof fastingLog>;
+
+export const charityLog = z.object({ id, charityTypeId: id, charityType: listItem.optional(), date: logDay, notes });
+export type CharityLog = z.infer<typeof charityLog>;
+
+export const studyLog = z.object({
+  id,
+  subjectId: id,
+  subject: listItem.optional(),
+  studyModeId: id,
+  studyMode: listItem.optional(),
+  durationMins: z.number().int().positive(),
+  date: logDay,
+  notes,
+});
+export type StudyLog = z.infer<typeof studyLog>;
+
+export const skillProgressLog = z.object({
+  id,
+  skillId: id,
+  skill: skill.optional(),
+  skillTopicId: z.string().nullable(),
+  skillTopic: skillTopic.nullable().optional(),
+  /** 0, 25, 50, 75 or 100 from the app; any 0 to 100 from the API. */
+  progress: z.number().int().min(0).max(100),
+  date: logDay,
+  notes,
+});
+export type SkillProgressLog = z.infer<typeof skillProgressLog>;
+
+export const sleepLog = z.object({
+  id,
+  /** UTC date-times ending in Z. */
+  bedtime: dateTime,
+  wakeupTime: dateTime,
+  sleepQuality: z.number().int().nullable(),
+  /** The day they woke up. */
+  date: logDay,
+  notes,
+});
+export type SleepLog = z.infer<typeof sleepLog>;
+
+/** Units the API accepts for an amount of movement. */
+export const FITNESS_UNITS = ['minutes', 'km', 'laps', 'steps', 'reps'] as const;
+export const fitnessUnit = z.enum(FITNESS_UNITS);
+export type FitnessUnit = z.infer<typeof fitnessUnit>;
+
+export const fitnessLog = z.object({
+  id,
+  fitnessActivityId: id,
+  fitnessActivity: listItem.optional(),
+  fitnessIntensityId: z.string().nullable(),
+  fitnessIntensity: referenceRow.nullable().optional(),
+  quantity: z.number().int().positive(),
+  quantityUnit: fitnessUnit.nullable(),
+  date: logDay,
+  notes,
+});
+export type FitnessLog = z.infer<typeof fitnessLog>;
+
+export const nutritionLog = z.object({
+  id,
+  nutritionFoodId: id,
+  nutritionFood: listItem.optional(),
+  /** Free text, up to 50 characters. */
+  quantity: z.string().nullable(),
+  date: logDay,
+  notes,
+});
+export type NutritionLog = z.infer<typeof nutritionLog>;
+
+export const fitrahLog = z.object({
+  id,
+  practices: z.array(z.object({ practiceId: z.string().optional(), practice: listItem })),
+  date: logDay,
+  notes,
+});
+export type FitrahLog = z.infer<typeof fitrahLog>;
+
+// ---------------------------------------------------------------------------
+// Day summaries (Today)
+// ---------------------------------------------------------------------------
+
+const named = z.object({ id, name: z.string() });
+
+/**
+ * GET /tracking/summary?date=: every log for one day from all 14 tracking
+ * lists in one call (api note 55), each item in its own list's GET shape.
+ * Only the fields Today reads are listed; the rest pass through.
+ */
+export const daySummary = z.object({
+  date: day,
+  dailyPrayers: z.array(dailyPrayerLog),
+  otherPrayers: z.array(z.object({ id, rakahs: z.number().int().nullable().optional(), otherPrayerType: named.nullable().optional() })),
+  quran: z.array(z.object({ id, surahName: z.string(), surahNumber: z.number().int(), versesCount: z.number().int() })),
+  dhikr: z.array(z.object({ id, count: z.number().int(), dhikrType: named.nullable().optional() })),
+  fasting: z.array(z.object({ id, fastingType: named.nullable().optional() })),
+  charity: z.array(z.object({ id, charityType: named.nullable().optional() })),
+  islamicStudy: z.array(z.object({ id, durationMins: z.number().int(), subject: named.nullable().optional() })),
+  skills: z.array(z.object({ id, skill: named.nullable().optional() })),
+  fitness: z.array(z.object({ id, quantity: z.number().int(), quantityUnit: z.string().nullable().optional(), fitnessActivity: named.nullable().optional() })),
+  nutrition: z.array(z.object({ id, nutritionFood: named.nullable().optional() })),
+  sleep: z.array(z.object({ id, bedtime: dateTime, wakeupTime: dateTime })),
+  fitrahPractices: z.array(z.object({ id, practices: z.array(z.object({ practice: named.nullable().optional() })).optional() })),
+  tasks: z.array(z.object({ id, title: z.string() })),
+  /** Holds whose range covers the day. */
+  intentions: z.array(z.object({ id, intentionId: id, intention: named.nullable().optional() })),
+});
+export type DaySummary = z.infer<typeof daySummary>;
+
+export const daysSummary = z.object({
+  startDate: day,
+  endDate: day,
+  days: z.array(z.object({ date: day, total: z.number().int().nonnegative(), counts: z.record(z.string(), z.number().int().nonnegative()) })),
+});
+export type DaysSummary = z.infer<typeof daysSummary>;
+
+// ---------------------------------------------------------------------------
+// Errors
+// ---------------------------------------------------------------------------
+
+/** One invalid field of a 422 VALIDATION_ERROR. */
+export const fieldError = z.object({ location: z.enum(['body', 'query', 'params']), path: z.string(), message: z.string() });
+export type FieldError = z.infer<typeof fieldError>;
+
+/**
+ * `{ success: false, error: { code, message, details? } }`. A 422
+ * VALIDATION_ERROR lists its fields in `details`; other errors may carry an
+ * object (409 ITEM_IN_USE `{ usageCount, canArchive }`, 422 ITEM_ARCHIVED
+ * `{ field, id }`, a taken name `{ archived, id }`).
+ */
+export const errorEnvelope = z.object({
+  success: z.literal(false),
+  error: z.union([
+    z.object({ code: z.literal('VALIDATION_ERROR'), message: z.string(), details: z.array(fieldError) }),
+    z.object({
+      code: z
+        .string()
+        .min(1)
+        .refine((code) => code !== 'VALIDATION_ERROR', 'a VALIDATION_ERROR lists its fields in details'),
+      message: z.string(),
+      details: z.record(z.string(), z.unknown()).optional(),
+    }),
+  ]),
+});
