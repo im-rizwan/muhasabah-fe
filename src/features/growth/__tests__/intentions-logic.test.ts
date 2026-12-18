@@ -121,6 +121,7 @@ describe('holding an intention', () => {
     expect(rangeCaption({ startDate: '2026-12-14', endDate: '2026-12-20' })).toBe('Monday 14 to Sunday 20 December');
     expect(rangeCaption({ startDate: '2026-12-28', endDate: '2027-01-03' })).toBe('Monday 28 December 2026 to Sunday 3 January 2027');
     expect(rangeCaption({ startDate: '2026-12-18', endDate: '2026-12-18' })).toBe('Friday 18 December');
+    expect(rangeCaption({ startDate: '2026-12-14', endDate: null })).toBe('From Monday 14 December');
   });
 
   it('says how long a hold runs', () => {

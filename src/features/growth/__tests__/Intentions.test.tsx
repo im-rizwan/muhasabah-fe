@@ -136,7 +136,8 @@ describe('Growth › Intentions', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
     expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/tasks/task1', body: { taskStatusId: 's3', intentionId: 'i1' } });
     const toast = useToastStore.getState().current!;
-    expect(toast).toMatchObject({ message: 'Task marked done', action: 'Undo' });
+    // IN-Task-done names the task
+    expect(toast).toMatchObject({ message: '“Call Nani about Sunday” marked done', action: 'Undo' });
     toast.onAction!();
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/tasks/task1', body: { taskStatusId: 's1' } });
 
@@ -188,6 +189,20 @@ describe('Growth › Intentions', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'End it today' }));
     expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/intentions/h1', body: { intentionId: 'i1', startDate: week.startDate, endDate: t } });
     expect(useToastStore.getState().current).toMatchObject({ message: '“Be gentle at home” ends today', action: 'Undo' });
+  });
+
+  it('keeps an open-ended hold open when it is edited (review m4b 3)', async () => {
+    const since = shiftDay(t, -3);
+    const open: IntentionHold = { id: 'h2', intentionId: 'i1', startDate: at(since), endDate: null, date: at(since), notes: null };
+    serve({ intentions: [gentle], holds: [open] });
+    await renderSection(<IntentionsSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: /^Be gentle at home/ }));
+    expect(screen.getByText(`From ${longDay(since)}`)).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText(/Note/), 'Every evening');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/tracking/intentions/h2', body: { startDate: since, endDate: null, notes: 'Every evening' } });
+    useToastStore.getState().current!.onAction!();
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/intentions/h2', body: { startDate: since, endDate: null, notes: null } });
   });
 
   it('opens the Hold sheet when reached from Today', async () => {

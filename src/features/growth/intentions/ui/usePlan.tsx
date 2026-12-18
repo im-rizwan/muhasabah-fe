@@ -7,7 +7,7 @@ import { haptics } from '@/utils/haptics';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
 import { DayPickerSheet } from '../../shared/DayPickerSheet';
 import { shiftDay, today, type Day } from '../../shared/dates';
-import { useServerIds } from '../../shared/useServerIds';
+import { resolveId, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '../../shared/useSheetFlow';
 import {
   holdCovers,
@@ -101,16 +101,21 @@ export function usePlan() {
 
   // ── Tasks ────────────────────────────────────────────────────────────────
 
-  const [task, setTask] = useState<TaskDraft>(() => emptyTask(today(), null));
+  const [taskState, setTask] = useState<TaskDraft>(() => emptyTask(today(), null));
+  // Ids as the server knows them: an intention written a moment ago stays chosen once its create is sent
+  const task = useMemo(
+    () => ({ ...taskState, id: resolveId(resolve, taskState.id), intentionId: resolveId(resolve, taskState.intentionId) }),
+    [taskState, resolve]
+  );
   const [openedTask, setOpenedTask] = useState<Task | null>(null);
 
   function taskDraftOf(t: Task): TaskDraft {
     return {
-      id: t.id,
+      id: resolve(t.id),
       prevDate: dayOf(t.date),
       title: t.title,
       date: dayOf(t.date),
-      intentionId: t.intentionId,
+      intentionId: resolveId(resolve, t.intentionId),
       intentionName: nameOf(t.intentionId) ?? t.intention?.name ?? null,
       status: statusOf(t, statuses.data),
       priority: priorityOf(t, priorities.data),
@@ -174,7 +179,7 @@ export function usePlan() {
       {
         toast: {
           // IN-Task-done: a toast with Undo, no confetti, no count of what's left
-          message: onlyDone ? 'Task marked done' : 'Changes saved',
+          message: onlyDone ? `“${vars.title}” marked done` : 'Changes saved',
           action: 'Undo',
           onAction: () => updateTaskM.mutate({ ...taskVars(beforeDraft), id, prevDate: vars.date }, { toast: null }),
         },
@@ -200,19 +205,33 @@ export function usePlan() {
 
   // ── Holds ────────────────────────────────────────────────────────────────
 
-  const [hold, setHold] = useState<HoldDraft>(() => ({ id: null, intentionId: null, span: 'week', picked: rangeOf('today', { startDate: today(), endDate: today() }), notes: '' }));
+  const [holdState, setHold] = useState<HoldDraft>(() => ({ id: null, intentionId: null, span: 'week', picked: rangeOf('today', { startDate: today(), endDate: today() }), notes: '' }));
+  // As for the task: a new intention written from this sheet stays chosen once its create is sent
+  const hold = useMemo(
+    () => ({ ...holdState, id: resolveId(resolve, holdState.id), intentionId: resolveId(resolve, holdState.intentionId) }),
+    [holdState, resolve]
+  );
   const [openedHold, setOpenedHold] = useState<IntentionHold | null>(null);
   const [firstDay, setFirstDay] = useState<Day>(today());
 
   function holdDraftOf(h: IntentionHold): HoldDraft {
     const r = holdRange(h);
-    const range: DayRange = { startDate: r.startDate, endDate: r.endDate ?? r.startDate };
-    return { id: h.id, intentionId: h.intentionId, span: r.endDate ? spanOf(range) : 'dates', picked: range, notes: h.notes ?? '' };
+    const base = { id: resolve(h.id), intentionId: resolve(h.intentionId), notes: h.notes ?? '' };
+    // No last day (made elsewhere): Pick dates, kept open until other dates are picked
+    if (r.endDate === null) return { ...base, span: 'dates', picked: { startDate: r.startDate, endDate: r.startDate }, openEnd: true };
+    const range: DayRange = { startDate: r.startDate, endDate: r.endDate };
+    return { ...base, span: spanOf(range), picked: range };
   }
 
-  const holdRangeNow = rangeOf(hold.span, hold.picked);
+  /** The days a draft stands for; endDate null while an open-ended hold is left open. */
+  function draftRange(d: HoldDraft): HoldRange {
+    if (d.span === 'dates' && d.openEnd) return { startDate: d.picked.startDate, endDate: null };
+    return rangeOf(d.span, d.picked);
+  }
 
-  function holdVars(d: HoldDraft, range: DayRange): HoldVars {
+  const holdRangeNow = draftRange(hold);
+
+  function holdVars(d: HoldDraft, range: HoldRange): HoldVars {
     const id = resolve(d.intentionId!);
     return {
       intentionId: id,
@@ -251,7 +270,7 @@ export function usePlan() {
     const id = resolve(hold.id);
     updateHoldM.mutate(
       { ...vars, id },
-      { toast: { message: 'Changes saved', action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, before.picked), id }, { toast: null }) } }
+      { toast: { message: 'Changes saved', action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, savedRange(before)), id }, { toast: null }) } }
     );
   }
 
@@ -266,7 +285,7 @@ export function usePlan() {
     const vars = holdVars(before, { startDate: before.picked.startDate, endDate: today() });
     updateHoldM.mutate(
       { ...vars, id },
-      { toast: { message: `“${vars.intentionName}” ends today`, action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, before.picked), id }, { toast: null }) } }
+      { toast: { message: `“${vars.intentionName}” ends today`, action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, savedRange(before)), id }, { toast: null }) } }
     );
   }
 
@@ -445,7 +464,7 @@ export function usePlan() {
         shortcuts={[]}
         note="Choose the same day to hold it for one day."
         onChoose={(d) => {
-          setHold((h) => ({ ...h, span: 'dates', picked: { startDate: firstDay, endDate: d } }));
+          setHold((h) => ({ ...h, span: 'dates', picked: { startDate: firstDay, endDate: d }, openEnd: false }));
           flow.swap('hold');
         }}
         onClose={() => flow.swap('hold')}
@@ -476,6 +495,13 @@ export function usePlan() {
   );
 
   return { addTask, openTask, startHold, openHold, newIntention: () => newIntention(null), openIntention, sheets, uses };
+}
+
+type HoldRange = { startDate: Day; endDate: Day | null };
+
+/** The days a hold had when it was opened: its own range, open-ended kept open. */
+function savedRange(d: HoldDraft): HoldRange {
+  return { startDate: d.picked.startDate, endDate: d.openEnd ? null : d.picked.endDate };
 }
 
 /** What a picker offers: the intentions not archived, and the one already chosen even if it is. */

@@ -198,8 +198,13 @@ export function spanOf(range: DayRange, now: Date = new Date()): HoldSpan {
   return 'dates';
 }
 
-/** "Monday 14 to Sunday 20 December", "Friday 11 December to Saturday 9 January", "Monday 14 December" (IN-Hold's caption). */
-export function rangeCaption({ startDate, endDate }: DayRange): string {
+/**
+ * "Monday 14 to Sunday 20 December", "Friday 11 December to Saturday 9 January",
+ * "Monday 14 December" (IN-Hold's caption); "From Monday 14 December" for a
+ * hold with no last day.
+ */
+export function rangeCaption({ startDate, endDate }: { startDate: Day; endDate: Day | null }): string {
+  if (endDate === null) return `From ${longDay(startDate)}`;
   if (startDate === endDate) return longDay(startDate);
   const a = fromDay(startDate);
   const b = fromDay(endDate);

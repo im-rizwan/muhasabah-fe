@@ -157,6 +157,8 @@ export interface HoldDraft {
   span: HoldSpan;
   /** The days chosen under Pick dates. */
   picked: DayRange;
+  /** An open-ended hold opened to edit: under Pick dates it stays open (no last day) until other dates are picked. */
+  openEnd?: boolean;
   notes: string;
 }
 
@@ -169,8 +171,8 @@ export interface HoldSheetProps {
   draft: HoldDraft;
   onDraft: (d: HoldDraft) => void;
   options: RadioOption<string>[];
-  /** The days the chosen chip stands for. */
-  range: DayRange;
+  /** The days the chosen chip stands for; endDate null: no last day. */
+  range: { startDate: Day; endDate: Day | null };
   /** End it today: shown while the hold runs past today. */
   canEnd: boolean;
   onWriteNew: () => void;

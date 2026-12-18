@@ -104,7 +104,8 @@ export interface HoldVars {
   intentionId: string;
   intentionName: string;
   startDate: Day;
-  endDate: Day;
+  /** null: no last day (an open-ended hold made elsewhere, kept open when edited). */
+  endDate: Day | null;
   notes: string | null;
   /** The day it was made (the API's `date`): today, and the day "Holding now" is read for. */
   day: Day;
@@ -115,7 +116,7 @@ const holdRow = (v: HoldVars, id: string): IntentionHold => ({
   intentionId: v.intentionId,
   intention: { id: v.intentionId, name: v.intentionName },
   startDate: at(v.startDate),
-  endDate: at(v.endDate),
+  endDate: v.endDate ? at(v.endDate) : null,
   date: at(v.day),
   notes: v.notes,
 });
@@ -133,7 +134,7 @@ export const createHold = defineOfflineMutation<HoldVars, IntentionHold>({
   request: (v, ctx) => ({
     method: 'POST',
     path: HOLDS_PATH,
-    body: { intentionId: v.intentionId, startDate: v.startDate, endDate: v.endDate, date: v.day, notes: noteForCreate(v.notes) },
+    body: { intentionId: v.intentionId, startDate: v.startDate, endDate: v.endDate ?? undefined, date: v.day, notes: noteForCreate(v.notes) },
     clientId: ctx.clientId,
   }),
   optimistic: [
