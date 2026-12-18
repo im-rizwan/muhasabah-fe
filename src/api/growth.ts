@@ -33,16 +33,8 @@ export function dayOf(date: string): string {
   return date.slice(0, 10);
 }
 
-/** The person's lists that Growth logs from, each with its path. */
+/** The person's lists that Growth logs from (each is /customization/{list}). */
 export type GrowthListName = 'islamic-study-subjects' | 'study-modes' | 'fitness-activities' | 'nutrition-foods' | 'fitrah-practices';
-
-export function listPath(list: GrowthListName, id?: string): string {
-  return id ? `/customization/${list}/${id}` : `/customization/${list}`;
-}
-
-export const skillPath = (id?: string) => (id ? `/customization/skills/${id}` : '/customization/skills');
-export const topicPath = (skillId: string, topicId?: string) =>
-  topicId ? `/customization/skills/${skillId}/topics/${topicId}` : `/customization/skills/${skillId}/topics`;
 
 /** Reads a whole date range (or everything, with no range), a page of 100 at a time (the API's largest). */
 export async function readAll<T>(read: (p: ListParams) => Promise<Paginated<T>>, range: { startDate?: string; endDate?: string } = {}): Promise<T[]> {

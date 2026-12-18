@@ -1,7 +1,9 @@
 import { hashKey, type QueryKey } from '@tanstack/react-query';
 import { api } from '@/api/client';
+import { fillRoute, type Body } from '@/api/contract';
+import { write, type WriteRequest } from '@/api/endpoint';
 import type { ApiError } from '@/api/errors';
-import { growthListKeys, listPath, readGrowthList, summaryKey, type GrowthListName } from '@/api/growth';
+import { growthListKeys, readGrowthList, summaryKey, type GrowthListName } from '@/api/growth';
 import { queryClient } from '@/api/query-client';
 import { defineOfflineMutation, type ConflictResolution, type OfflineMutationDefinition, type OutboxRequest } from '@/sync';
 import type { Day } from './dates';
@@ -52,17 +54,50 @@ export function noteForUpdate(text: string | null | undefined): string | null {
 /** An item of the person's (a subject, an activity, a skill …) that a log uses. */
 export interface ItemRef {
   id: string;
-  /** POST here brings it back from the archive. */
-  unarchivePath: string;
+  /** The write that brings it back from the archive. */
+  unarchive: WriteRequest;
   /** The list it shows in, refreshed once it is back. */
   listKey: QueryKey;
   /** Its list, archived items included: to see whether it is archived. */
   read: () => Promise<{ id: string; archivedAt?: string | null }[]>;
 }
 
+/** Adds an item to one of the person's Growth lists (POST /customization/{list}). */
+export function addGrowthListRequest(list: GrowthListName, name: string): WriteRequest {
+  const body = { name };
+  switch (list) {
+    case 'islamic-study-subjects':
+      return write('POST /customization/islamic-study-subjects', { body });
+    case 'study-modes':
+      return write('POST /customization/study-modes', { body });
+    case 'fitness-activities':
+      return write('POST /customization/fitness-activities', { body });
+    case 'nutrition-foods':
+      return write('POST /customization/nutrition-foods', { body });
+    case 'fitrah-practices':
+      return write('POST /customization/fitrah-practices', { body });
+  }
+}
+
+/** Brings an item of one of the person's Growth lists back from the archive. */
+export function unarchiveGrowthListRequest(list: GrowthListName, id: string): WriteRequest {
+  switch (list) {
+    case 'islamic-study-subjects':
+      return write('POST /customization/islamic-study-subjects/{id}/unarchive', { path: { id } });
+    case 'study-modes':
+      return write('POST /customization/study-modes/{id}/unarchive', { path: { id } });
+    case 'fitness-activities':
+      return write('POST /customization/fitness-activities/{id}/unarchive', { path: { id } });
+    case 'nutrition-foods':
+      return write('POST /customization/nutrition-foods/{id}/unarchive', { path: { id } });
+    case 'fitrah-practices':
+      return write('POST /customization/fitrah-practices/{id}/unarchive', { path: { id } });
+  }
+}
+
 /** An item of one of the person's Growth lists (study subjects and modes, activities, foods, fitrah practices). */
 export function listItemRef(list: GrowthListName, id: string): ItemRef {
-  return { id, unarchivePath: `${listPath(list, id)}/unarchive`, listKey: growthListKeys.list(list), read: () => readGrowthList(list, true) };
+  return { id, unarchive: unarchiveGrowthListRequest(list, id), listKey: growthListKeys.list(list), read: () => readGrowthList(list, true) };
 }
 
 /**
@@ -87,7 +122,7 @@ export async function unarchiveAndResend(error: ApiError, request: OutboxRequest
     if (!lists.has(key)) lists.set(key, r.read());
     if ((await lists.get(key)!).find((i) => i.id === r.id)?.archivedAt) archived.push(r);
   }
-  for (const r of archived) await api.post(r.unarchivePath as never);
+  for (const r of archived) await api.send(r.unarchive);
   for (const key of new Set(archived.map((r) => hashKey(r.listKey)))) {
     void queryClient.invalidateQueries({ queryKey: archived.find((r) => hashKey(r.listKey) === key)!.listKey });
   }
@@ -99,17 +134,30 @@ export interface LogVarsBase {
   notes: string | null;
 }
 
-export interface LogMutationsConfig<V extends LogVarsBase, Row extends LogRow> {
+/** The Growth logs' tracking lists, each with the bodies its create (POST) and edit (PUT /{id}) take, by the spec. */
+interface LogBodies {
+  '/tracking/islamic-study': { create: Body<'POST /tracking/islamic-study'>; update: Body<'PUT /tracking/islamic-study/{id}'> };
+  '/tracking/skills': { create: Body<'POST /tracking/skills'>; update: Body<'PUT /tracking/skills/{id}'> };
+  '/tracking/sleep': { create: Body<'POST /tracking/sleep'>; update: Body<'PUT /tracking/sleep/{id}'> };
+  '/tracking/fitness': { create: Body<'POST /tracking/fitness'>; update: Body<'PUT /tracking/fitness/{id}'> };
+  '/tracking/nutrition': { create: Body<'POST /tracking/nutrition'>; update: Body<'PUT /tracking/nutrition/{id}'> };
+  '/tracking/fitrah-practices': { create: Body<'POST /tracking/fitrah-practices'>; update: Body<'PUT /tracking/fitrah-practices/{id}'> };
+}
+export type LogListPath = keyof LogBodies;
+/** A log body without the date and notes, which every log has and defineLogMutations adds. */
+type LogFields<B> = Omit<NonNullable<B>, 'date' | 'notes'>;
+
+export interface LogMutationsConfig<V extends LogVarsBase, Row extends LogRow, P extends LogListPath> {
   /** Prefix of the stable keys: `${key}.create`, `.update`, `.clear`. Never rename once shipped. */
   key: string;
   /** e.g. /tracking/islamic-study */
-  path: string;
+  path: P;
   /** The cached list the rows live in. */
   listKey: QueryKey;
-  /** Body of the POST, without date and notes. */
-  createBody: (v: V) => Record<string, unknown>;
-  /** Body of the PUT, without date and notes (send null to clear an optional field). */
-  updateBody: (v: V) => Record<string, unknown>;
+  /** Body of the POST, without date and notes (typed by the spec). */
+  createBody: (v: V) => LogFields<LogBodies[P]['create']>;
+  /** Body of the PUT, without date and notes (send null to clear an optional field; typed by the spec). */
+  updateBody: (v: V) => LogFields<LogBodies[P]['update']>;
   /** The row shown before the server answers. */
   row: (v: V, id: string) => Row;
   /** More queries a write changes (totals). */
@@ -136,7 +184,7 @@ export interface LogMutations<V, Row> {
  * shows it once). Every write refreshes the list, its totals and Today's day
  * summary for the days it touched.
  */
-export function defineLogMutations<V extends LogVarsBase, Row extends LogRow>(c: LogMutationsConfig<V, Row>): LogMutations<V, Row> {
+export function defineLogMutations<V extends LogVarsBase, Row extends LogRow, P extends LogListPath>(c: LogMutationsConfig<V, Row, P>): LogMutations<V, Row> {
   const invalidate = (...days: Day[]) => [c.listKey, ...(c.alsoInvalidate ?? []), ...[...new Set(days)].map(summaryKey)];
 
   const create = defineOfflineMutation<V, Row>({
@@ -156,7 +204,7 @@ export function defineLogMutations<V extends LogVarsBase, Row extends LogRow>(c:
     key: `${c.key}.update`,
     request: (v) => ({
       method: 'PUT',
-      path: `${c.path}/${v.id}`,
+      path: fillRoute(`${c.path}/{id}`, { id: v.id }),
       body: { ...c.updateBody(v), date: v.date, notes: noteForUpdate(v.notes) },
     }),
     optimistic: [{ queryKey: () => c.listKey, update: (old, v) => onArray<Row>(old, (list) => upsertRow(list, c.row(v, v.id))) }],
@@ -167,7 +215,7 @@ export function defineLogMutations<V extends LogVarsBase, Row extends LogRow>(c:
 
   const clear = defineOfflineMutation<ClearVars>({
     key: `${c.key}.clear`,
-    request: (v) => ({ method: 'DELETE', path: `${c.path}/${v.id}` }),
+    request: (v) => ({ method: 'DELETE', path: fillRoute(`${c.path}/{id}`, { id: v.id }) }),
     optimistic: [{ queryKey: () => c.listKey, update: (old, v) => onArray<Row>(old, (list) => removeRow(list, v.id)) }],
     invalidate: (v) => invalidate(v.date),
   });

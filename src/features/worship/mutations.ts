@@ -5,7 +5,6 @@
 import type { QueryKey } from '@tanstack/react-query';
 import {
   charityKeys,
-  customizationPath,
   dhikrKeys,
   fastingKeys,
   listKeys,
@@ -22,6 +21,7 @@ import {
   type QuranLog,
   type ReferenceRow,
 } from '@/api/worship';
+import { write } from '@/api/endpoint';
 import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
 import { hijriMonthSoFar, monthOf, monthRange, today, type Day } from './dates';
 
@@ -117,14 +117,36 @@ export interface AddListItemVars {
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+function addListItemRequest(v: AddListItemVars) {
+  const body = { name: v.name };
+  switch (v.list) {
+    case 'other-prayer-types':
+      return write('POST /customization/other-prayer-types', { body: { ...body, requiresRakahCount: !!v.requiresRakahCount } });
+    case 'dhikr-types':
+      return write('POST /customization/dhikr-types', { body });
+    case 'fasting-types':
+      return write('POST /customization/fasting-types', { body });
+    case 'charity-types':
+      return write('POST /customization/charity-types', { body });
+  }
+}
+
+function unarchiveRequest(list: ListName, id: string) {
+  switch (list) {
+    case 'other-prayer-types':
+      return write('POST /customization/other-prayer-types/{id}/unarchive', { path: { id } });
+    case 'dhikr-types':
+      return write('POST /customization/dhikr-types/{id}/unarchive', { path: { id } });
+    case 'fasting-types':
+      return write('POST /customization/fasting-types/{id}/unarchive', { path: { id } });
+    case 'charity-types':
+      return write('POST /customization/charity-types/{id}/unarchive', { path: { id } });
+  }
+}
+
 export const addListItem = defineOfflineMutation<AddListItemVars, ListItem>({
   key: 'worship.list.add',
-  request: (v, ctx) => ({
-    method: 'POST',
-    path: customizationPath(v.list),
-    body: v.list === 'other-prayer-types' ? { name: v.name, requiresRakahCount: !!v.requiresRakahCount } : { name: v.name },
-    clientId: ctx.clientId,
-  }),
+  request: (v, ctx) => ({ ...addListItemRequest(v), clientId: ctx.clientId }),
   optimistic: [
     {
       queryKey: (v) => listKeys.list(v.list),
@@ -154,7 +176,7 @@ export const addListItem = defineOfflineMutation<AddListItemVars, ListItem>({
     if (error.status !== 409) return null;
     const found = (await readList(vars.list, true)).find((t) => sameName(t.name, vars.name));
     if (!found) return { method: 'POST', path: request.path, body: request.body };
-    if (found.archivedAt) return { method: 'POST', path: `${customizationPath(vars.list, found.id)}/unarchive` };
+    if (found.archivedAt) return unarchiveRequest(vars.list, found.id);
     return { resolved: true, data: found };
   },
 });
@@ -185,9 +207,9 @@ function otherPrayerRow(v: OtherPrayerVars, id: string): OtherPrayerLog {
 export const logOtherPrayer = defineOfflineMutation<OtherPrayerVars, OtherPrayerLog>({
   key: 'worship.otherPrayer.log',
   request: (v, ctx) => ({
-    method: 'POST',
-    path: '/tracking/prayers/other',
-    body: { otherPrayerTypeId: v.otherPrayerTypeId, date: v.date, rakahs: v.rakahs ?? undefined, notes: note(v.notes) },
+    ...write('POST /tracking/prayers/other', {
+      body: { otherPrayerTypeId: v.otherPrayerTypeId, date: v.date, rakahs: v.rakahs ?? undefined, notes: note(v.notes) },
+    }),
     clientId: ctx.clientId,
   }),
   optimistic: [
@@ -198,18 +220,18 @@ export const logOtherPrayer = defineOfflineMutation<OtherPrayerVars, OtherPrayer
 
 export const updateOtherPrayer = defineOfflineMutation<OtherPrayerVars & { id: string }, OtherPrayerLog>({
   key: 'worship.otherPrayer.update',
-  request: (v) => ({
-    method: 'PUT',
-    path: `/tracking/prayers/other/${v.id}`,
-    body: { otherPrayerTypeId: v.otherPrayerTypeId, rakahs: v.rakahs, notes: note(v.notes) ?? null },
-  }),
+  request: (v) =>
+    write('PUT /tracking/prayers/other/{id}', {
+      path: { id: v.id },
+      body: { otherPrayerTypeId: v.otherPrayerTypeId, rakahs: v.rakahs, notes: note(v.notes) ?? null },
+    }),
   optimistic: [{ queryKey: (v) => prayerKeys.other(v.date), update: (old, v) => onArray<OtherPrayerLog>(old, (l) => upsert(l, otherPrayerRow(v, v.id))) }],
   invalidate: (v) => [prayerKeys.other(v.date), summaryKey(v.date)],
 });
 
 export const clearOtherPrayer = defineOfflineMutation<{ id: string; date: Day }>({
   key: 'worship.otherPrayer.clear',
-  request: (v) => ({ method: 'DELETE', path: `/tracking/prayers/other/${v.id}` }),
+  request: (v) => write('DELETE /tracking/prayers/other/{id}', { path: { id: v.id } }),
   optimistic: [{ queryKey: (v) => prayerKeys.other(v.date), update: (old, v) => onArray<OtherPrayerLog>(old, (l) => remove(l, v.id)) }],
   invalidate: (v) => [prayerKeys.other(v.date), summaryKey(v.date)],
 });
@@ -257,16 +279,16 @@ const quranInvalidate = (v: { date: Day; prevDate?: Day }) => [quranKeys.all, ..
 export const logQuran = defineOfflineMutation<QuranVars, QuranLog>({
   key: 'worship.quran.log',
   request: (v, ctx) => ({
-    method: 'POST',
-    path: '/tracking/quran',
-    body: {
-      surahNumber: v.surahNumber,
-      quranActivityTypeId: v.quranActivityTypeId,
-      versesCount: v.versesCount,
-      juzzNumber: v.juzzNumber ?? undefined,
-      date: v.date,
-      notes: note(v.notes),
-    },
+    ...write('POST /tracking/quran', {
+      body: {
+        surahNumber: v.surahNumber,
+        quranActivityTypeId: v.quranActivityTypeId,
+        versesCount: v.versesCount,
+        juzzNumber: v.juzzNumber ?? undefined,
+        date: v.date,
+        notes: note(v.notes),
+      },
+    }),
     clientId: ctx.clientId,
   }),
   optimistic: rangeUpdates<QuranVars, QuranLog>(quranKeys.range, quranRow, (_v, clientId) => clientId, true),
@@ -275,24 +297,24 @@ export const logQuran = defineOfflineMutation<QuranVars, QuranLog>({
 
 export const updateQuran = defineOfflineMutation<QuranVars & { id: string }, QuranLog>({
   key: 'worship.quran.update',
-  request: (v) => ({
-    method: 'PUT',
-    path: `/tracking/quran/${v.id}`,
-    body: {
-      surahNumber: v.surahNumber,
-      quranActivityTypeId: v.quranActivityTypeId,
-      versesCount: v.versesCount,
-      juzzNumber: v.juzzNumber,
-      ...movedDate(v),
-    },
-  }),
+  request: (v) =>
+    write('PUT /tracking/quran/{id}', {
+      path: { id: v.id },
+      body: {
+        surahNumber: v.surahNumber,
+        quranActivityTypeId: v.quranActivityTypeId,
+        versesCount: v.versesCount,
+        juzzNumber: v.juzzNumber,
+        ...movedDate(v),
+      },
+    }),
   optimistic: rangeUpdates<QuranVars & { id: string }, QuranLog>(quranKeys.range, quranRow, (v) => v.id, true),
   invalidate: quranInvalidate,
 });
 
 export const clearQuran = defineOfflineMutation<{ id: string; date: Day }>({
   key: 'worship.quran.clear',
-  request: (v) => ({ method: 'DELETE', path: `/tracking/quran/${v.id}` }),
+  request: (v) => write('DELETE /tracking/quran/{id}', { path: { id: v.id } }),
   optimistic: rangeUpdates<{ id: string; date: Day }, QuranLog>(quranKeys.range, () => null, (v) => v.id, true),
   invalidate: quranInvalidate,
 });
@@ -319,26 +341,21 @@ const dhikrInvalidate = (v: { date: Day; prevDate?: Day }) => [
 
 export const logDhikr = defineOfflineMutation<DhikrVars, DhikrLog>({
   key: 'worship.dhikr.log',
-  request: (v, ctx) => ({
-    method: 'POST',
-    path: '/tracking/dhikr',
-    body: { dhikrTypeId: v.dhikrTypeId, count: v.count, date: v.date },
-    clientId: ctx.clientId,
-  }),
+  request: (v, ctx) => ({ ...write('POST /tracking/dhikr', { body: { dhikrTypeId: v.dhikrTypeId, count: v.count, date: v.date } }), clientId: ctx.clientId }),
   optimistic: dayUpdates<DhikrVars, DhikrLog>(dhikrKeys.day, dhikrRow, (_v, clientId) => clientId),
   invalidate: dhikrInvalidate,
 });
 
 export const updateDhikr = defineOfflineMutation<DhikrVars & { id: string }, DhikrLog>({
   key: 'worship.dhikr.update',
-  request: (v) => ({ method: 'PUT', path: `/tracking/dhikr/${v.id}`, body: { dhikrTypeId: v.dhikrTypeId, count: v.count, ...movedDate(v) } }),
+  request: (v) => write('PUT /tracking/dhikr/{id}', { path: { id: v.id }, body: { dhikrTypeId: v.dhikrTypeId, count: v.count, ...movedDate(v) } }),
   optimistic: dayUpdates<DhikrVars & { id: string }, DhikrLog>(dhikrKeys.day, dhikrRow, (v) => v.id),
   invalidate: dhikrInvalidate,
 });
 
 export const clearDhikr = defineOfflineMutation<{ id: string; date: Day }>({
   key: 'worship.dhikr.clear',
-  request: (v) => ({ method: 'DELETE', path: `/tracking/dhikr/${v.id}` }),
+  request: (v) => write('DELETE /tracking/dhikr/{id}', { path: { id: v.id } }),
   optimistic: dayUpdates<{ id: string; date: Day }, DhikrLog>(dhikrKeys.day, () => null, (v) => v.id),
   invalidate: dhikrInvalidate,
 });
@@ -355,8 +372,23 @@ export interface ActVars {
   notes: string | null;
 }
 
-const actPaths = { fasting: '/tracking/fasting', charity: '/tracking/charity' } as const;
 const actField = { fasting: 'fastingTypeId', charity: 'charityTypeId' } as const;
+
+/** Each kind's writes, typed by the spec. */
+const actWrites = {
+  fasting: {
+    create: (v: ActVars) => write('POST /tracking/fasting', { body: { fastingTypeId: v.typeId, date: v.date, notes: note(v.notes) } }),
+    update: (v: ActVars & { id: string }) =>
+      write('PUT /tracking/fasting/{id}', { path: { id: v.id }, body: { fastingTypeId: v.typeId, ...movedDate(v), notes: note(v.notes) ?? null } }),
+    clear: (id: string) => write('DELETE /tracking/fasting/{id}', { path: { id } }),
+  },
+  charity: {
+    create: (v: ActVars) => write('POST /tracking/charity', { body: { charityTypeId: v.typeId, date: v.date, notes: note(v.notes) } }),
+    update: (v: ActVars & { id: string }) =>
+      write('PUT /tracking/charity/{id}', { path: { id: v.id }, body: { charityTypeId: v.typeId, ...movedDate(v), notes: note(v.notes) ?? null } }),
+    clear: (id: string) => write('DELETE /tracking/charity/{id}', { path: { id } }),
+  },
+} as const;
 const actTypeField = { fasting: 'fastingType', charity: 'charityType' } as const;
 const actKeys = { fasting: fastingKeys, charity: charityKeys } as const;
 
@@ -386,28 +418,19 @@ function actMutations(kind: ActKind) {
   const invalidate = (v: { date: Day; prevDate?: Day }) => [actKeys[kind].all, ...summaries(v)];
   const create = defineOfflineMutation<ActVars, ActRow>({
     key: `worship.${kind}.log`,
-    request: (v, ctx) => ({
-      method: 'POST',
-      path: actPaths[kind],
-      body: { [actField[kind]]: v.typeId, date: v.date, notes: note(v.notes) },
-      clientId: ctx.clientId,
-    }),
+    request: (v, ctx) => ({ ...actWrites[kind].create(v), clientId: ctx.clientId }),
     optimistic: actOptimistic<ActVars>(kind, (v, id) => actRow(kind, v, id), (_v, clientId) => clientId),
     invalidate,
   });
   const update = defineOfflineMutation<ActVars & { id: string }, ActRow>({
     key: `worship.${kind}.update`,
-    request: (v) => ({
-      method: 'PUT',
-      path: `${actPaths[kind]}/${v.id}`,
-      body: { [actField[kind]]: v.typeId, ...movedDate(v), notes: note(v.notes) ?? null },
-    }),
+    request: (v) => actWrites[kind].update(v),
     optimistic: actOptimistic<ActVars & { id: string }>(kind, (v, id) => actRow(kind, v, id), (v) => v.id),
     invalidate,
   });
   const clear = defineOfflineMutation<{ id: string; date: Day }>({
     key: `worship.${kind}.clear`,
-    request: (v) => ({ method: 'DELETE', path: `${actPaths[kind]}/${v.id}` }),
+    request: (v) => actWrites[kind].clear(v.id),
     optimistic: actOptimistic<{ id: string; date: Day }>(kind, () => null, (v) => v.id),
     invalidate,
   });

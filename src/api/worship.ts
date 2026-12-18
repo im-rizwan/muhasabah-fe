@@ -34,19 +34,8 @@ export function dayOf(date: string): string {
   return date.slice(0, 10);
 }
 
-/** Lists of the person's items, each with its path. */
+/** Lists of the person's items (each is /customization/{list}). */
 export type ListName = 'other-prayer-types' | 'dhikr-types' | 'fasting-types' | 'charity-types';
-
-const listPath = {
-  'other-prayer-types': '/customization/other-prayer-types',
-  'dhikr-types': '/customization/dhikr-types',
-  'fasting-types': '/customization/fasting-types',
-  'charity-types': '/customization/charity-types',
-} as const;
-
-export function customizationPath(list: ListName, id?: string): string {
-  return id ? `${listPath[list]}/${id}` : listPath[list];
-}
 
 /** Reads a whole date range, a page of 100 at a time (the API's largest). */
 export async function readAll<T>(read: (p: ListParams) => Promise<Paginated<T>>, range: { startDate: string; endDate: string }): Promise<T[]> {

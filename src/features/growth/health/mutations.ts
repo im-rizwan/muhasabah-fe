@@ -18,7 +18,7 @@ export interface SleepVars extends LogVarsBase {
  * (`date`). A night that overlaps another is refused (409 SLEEP_OVERLAP): the
  * sheet checks first, and a clash from another device is rolled back.
  */
-export const sleepMutations = defineLogMutations<SleepVars, SleepLog>({
+export const sleepMutations = defineLogMutations<SleepVars, SleepLog, '/tracking/sleep'>({
   key: 'growth.sleep',
   path: '/tracking/sleep',
   listKey: healthKeys.sleep,
@@ -45,7 +45,7 @@ export interface MoveVars extends LogVarsBase {
   quantityUnit: FitnessUnit;
 }
 
-export const moveMutations = defineLogMutations<MoveVars, FitnessLog>({
+export const moveMutations = defineLogMutations<MoveVars, FitnessLog, '/tracking/fitness'>({
   key: 'growth.fitness',
   path: '/tracking/fitness',
   listKey: healthKeys.fitness,
@@ -84,7 +84,7 @@ export interface FoodVars extends LogVarsBase {
   quantity: string | null;
 }
 
-export const foodMutations = defineLogMutations<FoodVars, NutritionLog>({
+export const foodMutations = defineLogMutations<FoodVars, NutritionLog, '/tracking/nutrition'>({
   key: 'growth.nutrition',
   path: '/tracking/nutrition',
   listKey: healthKeys.nutrition,
@@ -108,7 +108,7 @@ export interface FitrahVars extends LogVarsBase {
   practices: { id: string; name: string }[];
 }
 
-export const fitrahMutations = defineLogMutations<FitrahVars, FitrahLog>({
+export const fitrahMutations = defineLogMutations<FitrahVars, FitrahLog, '/tracking/fitrah-practices'>({
   key: 'growth.fitrah',
   path: '/tracking/fitrah-practices',
   listKey: healthKeys.fitrah,

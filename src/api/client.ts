@@ -3,7 +3,7 @@ import { Config } from '@/constants/config';
 import { lastActiveStore, tokenStore } from '@/services/tokens';
 import { buildUserAgent } from '@/services/user-agent';
 import { fillRoute } from './contract';
-import type { OptionsArg } from './endpoint';
+import type { OptionsArg, WriteRequest } from './endpoint';
 import { ApiError, toApiError } from './errors';
 import type { AppRoute, Data } from './responses';
 import type { ApiPath, AuthTokens, Envelope } from './types';
@@ -366,6 +366,8 @@ export const api = {
   post: <T>(url: Path, data?: unknown, config?: AxiosRequestConfig) => call<T>({ ...config, method: 'POST', url, data }),
   put: <T>(url: Path, data?: unknown, config?: AxiosRequestConfig) => call<T>({ ...config, method: 'PUT', url, data }),
   delete: <T>(url: Path, config?: AxiosRequestConfig) => call<T>({ ...config, method: 'DELETE', url }),
+  /** Sends a write built by `write()` straight away (not through the outbox), e.g. an unarchive before a log is sent again. */
+  send: (req: WriteRequest) => call<unknown>({ method: req.method, url: req.path as Path, ...(req.body !== undefined ? { data: req.body } : {}) }),
 };
 
 /**

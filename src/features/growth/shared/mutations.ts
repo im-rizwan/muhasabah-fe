@@ -1,7 +1,8 @@
-import { growthListKeys, listPath, readGrowthList, type GrowthListName, type ListItem } from '@/api/growth';
+import { growthListKeys, readGrowthList, type GrowthListName, type ListItem } from '@/api/growth';
+import type { WriteRequest } from '@/api/endpoint';
 import type { ApiError } from '@/api/errors';
 import { defineOfflineMutation, type ConflictResolution } from '@/sync';
-import { onArray } from './logMutations';
+import { addGrowthListRequest, onArray, unarchiveGrowthListRequest } from './logMutations';
 
 export interface AddListItemVars {
   list: GrowthListName;
@@ -21,7 +22,7 @@ export function cleanName(name: string): string {
  */
 export const addGrowthListItem = defineOfflineMutation<AddListItemVars, ListItem>({
   key: 'growth.list.add',
-  request: (v, ctx) => ({ method: 'POST', path: listPath(v.list), body: { name: v.name }, clientId: ctx.clientId }),
+  request: (v, ctx) => ({ ...addGrowthListRequest(v.list, v.name), clientId: ctx.clientId }),
   optimistic: [
     {
       queryKey: (v) => growthListKeys.list(v.list),
@@ -40,7 +41,7 @@ export const addGrowthListItem = defineOfflineMutation<AddListItemVars, ListItem
     if (error.status !== 409) return null;
     const found = (await readGrowthList(vars.list, true)).find((t) => sameName(t.name, vars.name));
     if (!found) return null;
-    if (found.archivedAt) return { method: 'POST', path: `${listPath(vars.list, found.id)}/unarchive` };
+    if (found.archivedAt) return unarchiveGrowthListRequest(vars.list, found.id);
     return { resolved: true, data: found };
   },
 });
@@ -52,10 +53,10 @@ export const addGrowthListItem = defineOfflineMutation<AddListItemVars, ListItem
  * either way, and its entries keep it. Already archived (canArchive false):
  * nothing more to do.
  */
-export function archiveWhenInUse(archivePath: string) {
+export function archiveWhenInUse(archive: WriteRequest) {
   return (error: ApiError): ConflictResolution => {
     if (error.code !== 'ITEM_IN_USE') return null;
     if (error.details?.canArchive === false) return 'resolved';
-    return { method: 'POST', path: archivePath };
+    return archive;
   };
 }

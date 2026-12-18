@@ -131,7 +131,7 @@ export const removeItem = defineOfflineMutation<ItemIdVars>({
   request: (v) => ({ method: 'DELETE', path: itemPath(v.list, v.id) }),
   optimistic: bothLists<ItemIdVars>(without, without),
   invalidate: invalidateList,
-  onConflict: (error, { vars }) => archiveWhenInUse(`${itemPath(vars.list, vars.id)}/archive`)(error),
+  onConflict: (error, { vars }) => archiveWhenInUse({ method: 'POST', path: `${itemPath(vars.list, vars.id)}/archive` })(error),
 });
 
 export interface ArchiveItemVars extends ItemIdVars {

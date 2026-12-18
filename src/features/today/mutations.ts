@@ -9,6 +9,8 @@ import {
   type PrayerLocation,
   type PrayerStatusName,
 } from '@/api/tracking-prayers';
+import type { Body } from '@/api/contract';
+import { write } from '@/api/endpoint';
 import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import { toast } from '@/components/ui/Toast';
 import { defineOfflineMutation, outbox, type OptimisticUpdate } from '@/sync';
@@ -83,8 +85,8 @@ export interface LogPrayerVars {
   blind?: boolean;
 }
 
-function logBody(v: LogPrayerVars): DailyPrayerBody {
-  const body: DailyPrayerBody = { prayerName: v.prayerName, prayerStatusId: v.prayerStatusId, date: v.date };
+function logBody(v: LogPrayerVars): Body<'POST /tracking/prayers/daily'> {
+  const body: Body<'POST /tracking/prayers/daily'> = { prayerName: v.prayerName, prayerStatusId: v.prayerStatusId, date: v.date };
   if (v.prayerLocationId) body.prayerLocationId = v.prayerLocationId;
   if (v.khushuRating) body.khushuRating = v.khushuRating;
   if (v.notes) body.notes = v.notes;
@@ -112,7 +114,7 @@ export function keptMessage(prayerName: DailyPrayerName): string {
 /** One tap on a circle (or Done in the details sheet for a prayer not yet logged): POST. */
 export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLog>({
   key: 'today.prayers.log',
-  request: (v, ctx) => ({ method: 'POST', path: '/tracking/prayers/daily', body: logBody(v), clientId: ctx.clientId }),
+  request: (v, ctx) => ({ ...write('POST /tracking/prayers/daily', { body: logBody(v) }), clientId: ctx.clientId }),
   // One log per prayer per day: replace the slot's row, never append a second. Sent while the
   // day can't load, a blind tap that kept the log already there shows that log (as onSuccess does)
   optimistic: onBothCaches<LogPrayerVars>(
@@ -147,13 +149,13 @@ export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLo
     const inSlot = items.filter((l) => dayOf(l.date) === vars.date && slotOf(l.prayerName) === slotOf(vars.prayerName));
     // A Friday saved before the slot check can hold both a Zuhr and a Jumu'ah: take the same prayer's
     const existing = inSlot.find((l) => l.prayerName === vars.prayerName) ?? inSlot[0];
-    if (!existing) return { method: 'POST', path: '/tracking/prayers/daily', body: logBody(vars) };
+    if (!existing) return write('POST /tracking/prayers/daily', { body: logBody(vars) });
     // Changes of the tap made before it was sent go nowhere either: they were made over the tap, not that log
     if (vars.blind) return { resolved: true, data: existing, existing: true, dropEdits: true };
     const { date: _date, prayerName, ...rest } = logBody(vars);
     // Only a rename goes through the server's slot and Friday checks
     const body = prayerName === existing.prayerName ? rest : { prayerName, ...rest };
-    return { method: 'PUT', path: `/tracking/prayers/daily/${existing.id}`, body };
+    return write('PUT /tracking/prayers/daily/{id}', { path: { id: existing.id }, body });
   },
   // The log already there, kept by a blind tap: show it as the server has it. If that drops
   // something the person entered here (another status, details typed with the tap or onto it
@@ -182,7 +184,7 @@ export interface UpdatePrayerVars {
 /** A tap on a logged prayer's circle, or Done in the details sheet: PUT. */
 export const updateDailyPrayer = defineOfflineMutation<UpdatePrayerVars, DailyPrayerLog>({
   key: 'today.prayers.update',
-  request: (v) => ({ method: 'PUT', path: `/tracking/prayers/daily/${v.id}`, body: v.body }),
+  request: (v) => write('PUT /tracking/prayers/daily/{id}', { path: { id: v.id }, body: v.body }),
   optimistic: onBothCaches<UpdatePrayerVars>((v) => (rows) =>
     rows.map((r) => {
       if (r.id !== v.id) return r;
@@ -206,7 +208,7 @@ export const updateDailyPrayer = defineOfflineMutation<UpdatePrayerVars, DailyPr
 /** Undo of a first log, or "Clear this log": DELETE, back to Log when ready. */
 export const clearDailyPrayer = defineOfflineMutation<{ date: string; id: string }>({
   key: 'today.prayers.clear',
-  request: (v) => ({ method: 'DELETE', path: `/tracking/prayers/daily/${v.id}` }),
+  request: (v) => write('DELETE /tracking/prayers/daily/{id}', { path: { id: v.id } }),
   optimistic: onBothCaches<{ date: string; id: string }>((v) => (rows) => rows.filter((r) => r.id !== v.id)),
   invalidate: refresh,
 });
@@ -219,12 +221,11 @@ export const clearDailyPrayer = defineOfflineMutation<{ date: string; id: string
  */
 export const placeNameKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
 export const sameName = (a: string, b: string) => placeNameKey(a) === placeNameKey(b);
-const PLACES_PATH = '/customization/prayer-locations';
 
 /** TD-Add-place: POST /customization/prayer-locations. The new place is chosen straight away. */
 export const addPrayerLocation = defineOfflineMutation<{ name: string }, PrayerLocation>({
   key: 'today.prayerLocations.add',
-  request: (v, ctx) => ({ method: 'POST', path: PLACES_PATH, body: { name: v.name }, clientId: ctx.clientId }),
+  request: (v, ctx) => ({ ...write('POST /customization/prayer-locations', { body: { name: v.name } }), clientId: ctx.clientId }),
   optimistic: [
     {
       queryKey: () => trackingPrayerKeys.locations,
@@ -248,8 +249,8 @@ export const addPrayerLocation = defineOfflineMutation<{ name: string }, PrayerL
   onConflict: async (error, { vars }) => {
     if (error.status !== 409) return null;
     const found = (await trackingPrayersApi.locations(true)).find((l) => sameName(l.name, vars.name));
-    if (!found) return { method: 'POST', path: PLACES_PATH, body: { name: vars.name } };
-    if (found.archivedAt) return { method: 'POST', path: `${PLACES_PATH}/${found.id}/unarchive` };
+    if (!found) return write('POST /customization/prayer-locations', { body: { name: vars.name } });
+    if (found.archivedAt) return write('POST /customization/prayer-locations/{id}/unarchive', { path: { id: found.id } });
     return { resolved: true, data: found };
   },
 });

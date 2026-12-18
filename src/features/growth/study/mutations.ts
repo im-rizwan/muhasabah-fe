@@ -1,17 +1,27 @@
 import {
   growthApi,
   skillKeys,
-  skillPath,
   studyKeys,
-  topicPath,
   type Skill,
   type SkillProgressLog,
   type SkillTopic,
   type StudyLog,
 } from '@/api/growth';
+import { write } from '@/api/endpoint';
 import { defineOfflineMutation } from '@/sync';
 import { defineLogMutations, listItemRef, onArray, type ItemRef, type LogVarsBase } from '../shared/logMutations';
 import { archiveWhenInUse, sameName } from '../shared/mutations';
+
+/** The skill and topic writes used in more than one place, typed by the spec. */
+const skillWrites = {
+  archive: (id: string) => write('POST /customization/skills/{id}/archive', { path: { id } }),
+  unarchive: (id: string) => write('POST /customization/skills/{id}/unarchive', { path: { id } }),
+};
+const topicWrites = {
+  archive: (skillId: string, topicId: string) => write('POST /customization/skills/{skillId}/topics/{topicId}/archive', { path: { skillId, topicId } }),
+  unarchive: (skillId: string, topicId: string) =>
+    write('POST /customization/skills/{skillId}/topics/{topicId}/unarchive', { path: { skillId, topicId } }),
+};
 
 // ── Study ──────────────────────────────────────────────────────────────────────
 
@@ -35,7 +45,7 @@ const studyRow = (v: StudyVars, id: string): StudyLog => ({
 });
 
 /** GR-Log-study, GR-Study-edit: log, edit and clear a study log. */
-export const studyMutations = defineLogMutations<StudyVars, StudyLog>({
+export const studyMutations = defineLogMutations<StudyVars, StudyLog, '/tracking/islamic-study'>({
   key: 'growth.study',
   path: '/tracking/islamic-study',
   listKey: studyKeys.recent,
@@ -72,7 +82,7 @@ const progressRow = (v: ProgressVars, id: string): SkillProgressLog => ({
  * and topic ids are in the body, so the outbox keeps an entry behind a held
  * write to either (ARCHITECTURE, Ordering).
  */
-export const progressMutations = defineLogMutations<ProgressVars, SkillProgressLog>({
+export const progressMutations = defineLogMutations<ProgressVars, SkillProgressLog, '/tracking/skills'>({
   key: 'growth.skillProgress',
   path: '/tracking/skills',
   listKey: skillKeys.progress,
@@ -81,11 +91,11 @@ export const progressMutations = defineLogMutations<ProgressVars, SkillProgressL
   row: progressRow,
   alsoInvalidate: [skillKeys.list],
   items: (v) => {
-    const refs: ItemRef[] = [{ id: v.skillId, unarchivePath: `${skillPath(v.skillId)}/unarchive`, listKey: skillKeys.list, read: () => growthApi.skills(true) }];
+    const refs: ItemRef[] = [{ id: v.skillId, unarchive: skillWrites.unarchive(v.skillId), listKey: skillKeys.list, read: () => growthApi.skills(true) }];
     if (v.skillTopicId) {
       refs.push({
         id: v.skillTopicId,
-        unarchivePath: `${topicPath(v.skillId, v.skillTopicId)}/unarchive`,
+        unarchive: topicWrites.unarchive(v.skillId, v.skillTopicId),
         listKey: skillKeys.topics(v.skillId),
         read: () => growthApi.topics(v.skillId, true),
       });
@@ -103,7 +113,7 @@ export interface SkillVars {
 /** GR-Skill-add: the skill itself (its topics and first entry are written after it, under its local id). */
 export const createSkill = defineOfflineMutation<SkillVars, Skill>({
   key: 'growth.skill.create',
-  request: (v, ctx) => ({ method: 'POST', path: skillPath(), body: { name: v.name }, clientId: ctx.clientId }),
+  request: (v, ctx) => ({ ...write('POST /customization/skills', { body: { name: v.name } }), clientId: ctx.clientId }),
   optimistic: [
     {
       queryKey: () => skillKeys.list,
@@ -120,7 +130,7 @@ export const createSkill = defineOfflineMutation<SkillVars, Skill>({
     if (error.status !== 409) return null;
     const found = (await growthApi.skills(true)).find((s) => sameName(s.name, vars.name));
     if (!found) return null;
-    if (found.archivedAt) return { method: 'POST', path: `${skillPath(found.id)}/unarchive` };
+    if (found.archivedAt) return skillWrites.unarchive(found.id);
     return { resolved: true, data: found };
   },
 });
@@ -128,7 +138,7 @@ export const createSkill = defineOfflineMutation<SkillVars, Skill>({
 /** Brings back an archived skill (a skill added under the name of one they archived). */
 export const unarchiveSkill = defineOfflineMutation<{ id: string }, Skill>({
   key: 'growth.skill.unarchive',
-  request: (v) => ({ method: 'POST', path: `${skillPath(v.id)}/unarchive` }),
+  request: (v) => skillWrites.unarchive(v.id),
   optimistic: [
     {
       queryKey: () => skillKeys.list,
@@ -140,7 +150,7 @@ export const unarchiveSkill = defineOfflineMutation<{ id: string }, Skill>({
 
 export const renameSkill = defineOfflineMutation<{ id: string; name: string }, Skill>({
   key: 'growth.skill.rename',
-  request: (v) => ({ method: 'PUT', path: skillPath(v.id), body: { name: v.name } }),
+  request: (v) => write('PUT /customization/skills/{id}', { path: { id: v.id }, body: { name: v.name } }),
   optimistic: [
     {
       queryKey: () => skillKeys.list,
@@ -158,10 +168,10 @@ export const renameSkill = defineOfflineMutation<{ id: string; name: string }, S
 /** Only a skill with no entries is deleted; one with entries is archived (the sheet offers Archive; a 409 does it too). */
 export const removeSkill = defineOfflineMutation<{ id: string }>({
   key: 'growth.skill.remove',
-  request: (v) => ({ method: 'DELETE', path: skillPath(v.id) }),
+  request: (v) => write('DELETE /customization/skills/{id}', { path: { id: v.id } }),
   optimistic: [{ queryKey: () => skillKeys.list, update: (old, v) => onArray<Skill>(old, (list) => list.filter((s) => s.id !== v.id)) }],
   invalidate: () => [skillKeys.list],
-  onConflict: (error, { vars }) => archiveWhenInUse(`${skillPath(vars.id)}/archive`)(error),
+  onConflict: (error, { vars }) => archiveWhenInUse(skillWrites.archive(vars.id))(error),
 });
 
 export interface ArchiveVars {
@@ -176,7 +186,7 @@ export interface ArchiveVars {
  */
 export const archiveSkill = defineOfflineMutation<ArchiveVars, Skill>({
   key: 'growth.skill.archive',
-  request: (v) => ({ method: 'POST', path: `${skillPath(v.id)}/archive` }),
+  request: (v) => skillWrites.archive(v.id),
   optimistic: [
     {
       queryKey: () => skillKeys.list,
@@ -197,7 +207,7 @@ export interface TopicVars {
 /** A topic, added with the skill (GR-Skill-add) or on its own (Add a topic). */
 export const createTopic = defineOfflineMutation<TopicVars, SkillTopic>({
   key: 'growth.topic.create',
-  request: (v, ctx) => ({ method: 'POST', path: topicPath(v.skillId), body: { name: v.name }, clientId: ctx.clientId }),
+  request: (v, ctx) => ({ ...write('POST /customization/skills/{skillId}/topics', { path: { skillId: v.skillId }, body: { name: v.name } }), clientId: ctx.clientId }),
   optimistic: [
     {
       queryKey: (v) => skillKeys.topics(v.skillId),
@@ -213,7 +223,7 @@ export const createTopic = defineOfflineMutation<TopicVars, SkillTopic>({
     if (error.status !== 409) return null;
     const found = (await growthApi.topics(vars.skillId, true)).find((t) => sameName(t.name, vars.name));
     if (!found) return null;
-    if (found.archivedAt) return { method: 'POST', path: `${topicPath(vars.skillId, found.id)}/unarchive` };
+    if (found.archivedAt) return topicWrites.unarchive(vars.skillId, found.id);
     return { resolved: true, data: found };
   },
 });
@@ -221,11 +231,11 @@ export const createTopic = defineOfflineMutation<TopicVars, SkillTopic>({
 /** GR-Topic: where it stands (To learn, Covered) and its name. */
 export const updateTopic = defineOfflineMutation<{ skillId: string; id: string; name?: string; isPending?: boolean }, SkillTopic>({
   key: 'growth.topic.update',
-  request: (v) => ({
-    method: 'PATCH',
-    path: topicPath(v.skillId, v.id),
-    body: { ...(v.name !== undefined ? { name: v.name } : {}), ...(v.isPending !== undefined ? { isPending: v.isPending } : {}) },
-  }),
+  request: (v) =>
+    write('PATCH /customization/skills/{skillId}/topics/{topicId}', {
+      path: { skillId: v.skillId, topicId: v.id },
+      body: { ...(v.name !== undefined ? { name: v.name } : {}), ...(v.isPending !== undefined ? { isPending: v.isPending } : {}) },
+    }),
   optimistic: [
     {
       queryKey: (v) => skillKeys.topics(v.skillId),
@@ -240,12 +250,12 @@ export const updateTopic = defineOfflineMutation<{ skillId: string; id: string; 
 
 export const removeTopic = defineOfflineMutation<{ skillId: string; id: string }>({
   key: 'growth.topic.remove',
-  request: (v) => ({ method: 'DELETE', path: topicPath(v.skillId, v.id) }),
+  request: (v) => write('DELETE /customization/skills/{skillId}/topics/{topicId}', { path: { skillId: v.skillId, topicId: v.id } }),
   optimistic: [
     { queryKey: (v) => skillKeys.topics(v.skillId), update: (old, v) => onArray<SkillTopic>(old, (list) => list.filter((t) => t.id !== v.id)) },
   ],
   invalidate: (v) => [skillKeys.topics(v.skillId)],
-  onConflict: (error, { vars }) => archiveWhenInUse(`${topicPath(vars.skillId, vars.id)}/archive`)(error),
+  onConflict: (error, { vars }) => archiveWhenInUse(topicWrites.archive(vars.skillId, vars.id))(error),
 });
 
 /** Sets a topic's archivedAt (or clears it) in its skill's cached topics. */
@@ -256,7 +266,7 @@ function setTopicArchived(old: unknown, id: string, at: string | null): unknown 
 /** Archives a topic with entries: it leaves the skill's topics and the topic picker; its entries keep its name. */
 export const archiveTopic = defineOfflineMutation<ArchiveVars & { skillId: string }, SkillTopic>({
   key: 'growth.topic.archive',
-  request: (v) => ({ method: 'POST', path: `${topicPath(v.skillId, v.id)}/archive` }),
+  request: (v) => topicWrites.archive(v.skillId, v.id),
   optimistic: [{ queryKey: (v) => skillKeys.topics(v.skillId), update: (old, v) => setTopicArchived(old, v.id, v.at) }],
   invalidate: (v) => [skillKeys.topics(v.skillId)],
 });
@@ -264,7 +274,7 @@ export const archiveTopic = defineOfflineMutation<ArchiveVars & { skillId: strin
 /** Undo of archiveTopic. */
 export const unarchiveTopic = defineOfflineMutation<{ skillId: string; id: string }, SkillTopic>({
   key: 'growth.topic.unarchive',
-  request: (v) => ({ method: 'POST', path: `${topicPath(v.skillId, v.id)}/unarchive` }),
+  request: (v) => topicWrites.unarchive(v.skillId, v.id),
   optimistic: [{ queryKey: (v) => skillKeys.topics(v.skillId), update: (old, v) => setTopicArchived(old, v.id, null) }],
   invalidate: (v) => [skillKeys.topics(v.skillId)],
 });

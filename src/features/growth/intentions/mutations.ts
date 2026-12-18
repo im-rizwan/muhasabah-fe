@@ -25,7 +25,7 @@ const at = (day: Day) => `${day}T00:00:00.000Z`;
 
 /** The intention a task or hold uses, brought back if archived (422 ITEM_ARCHIVED). */
 function intentionRef(id: string): ItemRef {
-  return { id, unarchivePath: `${intentionPath(id)}/unarchive`, listKey: intentionKeys.list, read: () => intentionsApi.intentions(true) };
+  return { id, unarchive: { method: 'POST', path: `${intentionPath(id)}/unarchive` }, listKey: intentionKeys.list, read: () => intentionsApi.intentions(true) };
 }
 
 // ── Intentions ─────────────────────────────────────────────────────────────────
@@ -75,7 +75,7 @@ export const removeIntention = defineOfflineMutation<{ id: string }>({
   request: (v) => ({ method: 'DELETE', path: intentionPath(v.id) }),
   optimistic: [{ queryKey: () => intentionKeys.list, update: (old, v) => onArray<Intention>(old, (list) => list.filter((i) => i.id !== v.id)) }],
   invalidate: () => [intentionKeys.list],
-  onConflict: (error, { vars }) => archiveWhenInUse(`${intentionPath(vars.id)}/archive`)(error),
+  onConflict: (error, { vars }) => archiveWhenInUse({ method: 'POST', path: `${intentionPath(vars.id)}/archive` })(error),
 });
 
 function setArchived(old: unknown, id: string, at: string | null): unknown {
