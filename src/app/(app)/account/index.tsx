@@ -55,9 +55,9 @@ export default function Account() {
           </View>
         </View>
 
-        {/* PROPOSED: Your lists (page 12) lives in Settings, not built yet (module 13); until then it's reached from here */}
-        <ListGroup title="Logging" footer="Skills and intentions are kept under Growth.">
-          <ListRow icon="tasks" title="Your lists" subtitle="Dhikr, fasts, food and more" chevron onPress={() => router.push('/settings/lists')} />
+        {/* PROPOSED: Your lists (page 12) lives in Settings, not built yet (module 13); until then it's reached from here, in ST-Settings' words */}
+        <ListGroup title="Your lists" footer="Skills and intentions are kept under Growth.">
+          <ListRow icon="tasks" title="Lists you log from" subtitle="Dhikr, fasts, food and more" chevron onPress={() => router.push('/settings/lists')} />
         </ListGroup>
 
         <ListGroup title="Sign-in and security">
