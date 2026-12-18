@@ -88,7 +88,7 @@ export function IntentionsSection({ startLogging, onStarted }: GrowthSectionProp
           Write an intention
         </Button>
         <View style={styles.center}>
-          <Button variant="quiet" size="md" onPress={() => plan.addTask()}>
+          <Button variant="quiet" size="md" icon="plus" onPress={() => plan.addTask()}>
             Add a task without one
           </Button>
         </View>
@@ -110,7 +110,8 @@ export function IntentionsSection({ startLogging, onStarted }: GrowthSectionProp
                 key={h.id}
                 icon="intention"
                 title={name}
-                subtitle={use?.tasks ? `${span} · ${tasksCount(use.tasks)}` : span}
+                // The task count waits for every hold (it is usageCount less the holds), as on All your intentions
+                subtitle={plan.usesKnown && use?.tasks ? `${span} · ${tasksCount(use.tasks)}` : span}
                 chevron
                 onPress={() => plan.openHold(h)}
               />

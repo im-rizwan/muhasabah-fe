@@ -1,6 +1,7 @@
 import 'react-native-gesture-handler/jestSetup';
 import { fireEvent, screen, within } from '@testing-library/react-native';
-import { intentionsApi, type Intention, type IntentionHold, type Task, type TaskReference } from '@/api/intentions';
+import { intentionKeys, intentionsApi, type Intention, type IntentionHold, type Task, type TaskReference } from '@/api/intentions';
+import { queryClient } from '@/api/query-client';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable } from '@/sync/connection';
@@ -191,6 +192,30 @@ describe('Growth › Intentions', () => {
     expect(useToastStore.getState().current).toMatchObject({ message: '“Be gentle at home” ends today', action: 'Undo' });
   });
 
+  it('counts tasks on a held intention only once every hold is read (review m4b 2)', async () => {
+    serve({ intentions: [gentle], holds: [holdWeek] });
+    // Every hold comes back late; what's held today comes at once
+    let everyHold: (v: ReturnType<typeof page<IntentionHold>>) => void = () => undefined;
+    const late = new Promise<ReturnType<typeof page<IntentionHold>>>((r) => (everyHold = r));
+    jest.spyOn(intentionsApi, 'holds').mockImplementation((p) => (p.startDate ? Promise.resolve(page([holdWeek])) : late));
+    await renderSection(<IntentionsSection />);
+    expect(await screen.findByText(/^This week, \d/)).toBeTruthy();
+    // usageCount 3 less no holds read would say 3 tasks: nothing is said instead
+    expect(screen.queryByText(/ · \d+ tasks?$/)).toBeNull();
+    everyHold(page([holdWeek]));
+    expect(await screen.findByText(/^This week, .* · 2 tasks$/)).toBeTruthy();
+  });
+
+  it('counts a new hold on its intention at once, so its tasks don’t dip', async () => {
+    serve({ intentions: [gentle, knowledge], holds: [] });
+    await renderSection(<IntentionsSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hold an intention' }));
+    await fireEvent.press(screen.getByRole('radio', { name: /Be gentle at home/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Hold this intention' }));
+    expect(queryClient.getQueryData<Intention[]>(intentionKeys.list)?.find((i) => i.id === 'i1')?.usageCount).toBe(4);
+    expect(await screen.findByText(/^This week, .* · 3 tasks$/)).toBeTruthy();
+  });
+
   it('keeps an open-ended hold open when it is edited (review m4b 3)', async () => {
     const since = shiftDay(t, -3);
     const open: IntentionHold = { id: 'h2', intentionId: 'i1', startDate: at(since), endDate: null, date: at(since), notes: null };
@@ -288,6 +313,13 @@ describe('Tasks on other days', () => {
     expect(await screen.findByText('Call Nani about Sunday')).toBeTruthy();
     expect(screen.getByText('Send Zainab the reading list')).toBeTruthy();
     expect(screen.queryByText('Pay the electricity bill')).toBeNull();
+  });
+
+  it('reads today’s tasks only for one intention’s tasks (review m4b 9)', async () => {
+    serve({ intentions: [gentle], tasks: [call, tomorrowTask] });
+    await renderSection(<TasksScreen />);
+    expect(await screen.findByText('Send Zainab the reading list')).toBeTruthy();
+    expect(jest.mocked(intentionsApi.tasks).mock.calls.some(([p]) => p.startDate === t && p.endDate === t)).toBe(false);
   });
 
   it('says when nothing is planned ahead', async () => {

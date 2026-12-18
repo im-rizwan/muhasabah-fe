@@ -494,7 +494,8 @@ export function usePlan() {
     </>
   );
 
-  return { addTask, openTask, startHold, openHold, newIntention: () => newIntention(null), openIntention, sheets, uses };
+  // uses' task counts are usageCount less the holds: only right once every hold is read
+  return { addTask, openTask, startHold, openHold, newIntention: () => newIntention(null), openIntention, sheets, uses, usesKnown: !!holds.data };
 }
 
 type HoldRange = { startDate: Day; endDate: Day | null };

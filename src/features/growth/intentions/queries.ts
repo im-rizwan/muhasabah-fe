@@ -25,8 +25,8 @@ export function useEveryHold() {
 }
 
 /** One day's tasks, as the API sends them (newest first). */
-export function useTasksOn(day: Day) {
-  return useQuery({ queryKey: taskKeys.day(day), queryFn: () => readAll(intentionsApi.tasks, { startDate: day, endDate: day }) });
+export function useTasksOn(day: Day, enabled = true) {
+  return useQuery({ queryKey: taskKeys.day(day), queryFn: () => readAll(intentionsApi.tasks, { startDate: day, endDate: day }), enabled });
 }
 
 /** Tomorrow to a year ahead (Coming up). */

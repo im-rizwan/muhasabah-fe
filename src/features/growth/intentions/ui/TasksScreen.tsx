@@ -44,7 +44,8 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
   const filter = intentionId ? resolve(intentionId) : undefined;
   const ahead = useTasksAhead(which === 'ahead');
   const earlier = useTasksEarlier(which === 'past');
-  const todays = useTasksOn(today());
+  // Today's are on the Intentions section; read here only for one intention's tasks (under Coming up)
+  const todays = useTasksOn(today(), !!filter && which === 'ahead');
   const intentions = useIntentions();
   const statuses = useTaskStatuses();
   const priorities = useTaskPriorities();

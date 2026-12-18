@@ -90,6 +90,21 @@ export const archiveIntention = defineOfflineMutation<{ id: string; at: string }
   invalidate: () => [intentionKeys.list],
 });
 
+/**
+ * The intention's usageCount counts its holds and tasks together (note 99):
+ * a new one counts at once, so the tasks worked out from it (usesOf) don't
+ * dip by one until the list is read again.
+ */
+function countUse<V>(intentionId: (v: V) => string | null): OptimisticUpdate<V> {
+  return {
+    queryKey: () => intentionKeys.list,
+    update: (old, v) => {
+      const id = intentionId(v);
+      return id ? onArray<Intention>(old, (list) => list.map((i) => (i.id === id ? { ...i, usageCount: (i.usageCount ?? 0) + 1 } : i))) : old;
+    },
+  };
+}
+
 /** Brings an archived intention back into the pickers. */
 export const unarchiveIntention = defineOfflineMutation<{ id: string }, Intention>({
   key: 'intentions.unarchive',
@@ -140,6 +155,7 @@ export const createHold = defineOfflineMutation<HoldVars, IntentionHold>({
   optimistic: [
     { queryKey: (v) => holdKeys.day(v.day), update: (old, v, ctx) => placeHold(old ?? [], holdRow(v, ctx.clientId), v.day) },
     { queryKey: () => holdKeys.every, update: (old, v, ctx) => onArray<IntentionHold>(old, (list) => upsertRow(list, holdRow(v, ctx.clientId))) },
+    countUse<HoldVars>((v) => v.intentionId),
   ],
   invalidate: holdInvalidate,
   onConflict: (error, { request, vars }) => unarchiveAndResend(error, request, [intentionRef(vars.intentionId)]),
@@ -251,7 +267,7 @@ export const createTask = defineOfflineMutation<TaskVars, Task>({
       clientId: ctx.clientId,
     };
   },
-  optimistic: taskLists<TaskVars>(),
+  optimistic: [...taskLists<TaskVars>(), countUse<TaskVars>((v) => v.intentionId)],
   invalidate: taskInvalidate,
   onConflict: (error, { request, vars }) => unarchiveAndResend(error, request, vars.intentionId ? [intentionRef(vars.intentionId)] : []),
 });
