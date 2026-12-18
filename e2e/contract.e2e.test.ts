@@ -1,0 +1,703 @@
+import { randomUUID } from 'node:crypto';
+import type { AxiosResponse } from 'axios';
+import { authApi } from '@/api/auth';
+import { __setAdapterForTests, http, refreshTokens, request, setSessionExpiredHandler } from '@/api/client';
+import { ApiError, toApiError } from '@/api/errors';
+import { growthApi, type ListItem } from '@/api/growth';
+import { prayerTimesApi } from '@/api/prayer-times';
+import { responses } from '@/api/responses';
+import type { Envelope } from '@/api/types';
+import { trackingPrayersApi } from '@/api/tracking-prayers';
+import { trackingSummaryApi } from '@/api/tracking-summary';
+import { prayerTimesApi as prayerConfigApi, referenceApi, usersApi } from '@/api/users';
+import { __checkedRoutesForTests } from '@/api/validation';
+import { worshipApi } from '@/api/worship';
+import { addGrowthListItem } from '@/features/growth/shared/mutations';
+import { fitrahMutations, foodMutations, moveMutations, sleepMutations } from '@/features/growth/health/mutations';
+import {
+  archiveSkill,
+  archiveTopic,
+  createSkill,
+  createTopic,
+  progressMutations,
+  removeSkill,
+  removeTopic,
+  renameSkill,
+  studyMutations,
+  unarchiveSkill,
+  unarchiveTopic,
+  updateTopic,
+} from '@/features/growth/study/mutations';
+import { savePrayerAdjustments, savePrayerConfig } from '@/features/prayer-times/mutations';
+import { addPrayerLocation, clearDailyPrayer, logDailyPrayer, updateDailyPrayer } from '@/features/today/mutations';
+import {
+  addListItem,
+  charityMutations,
+  clearDhikr,
+  clearOtherPrayer,
+  clearQuran,
+  fastingMutations,
+  logDhikr,
+  logOtherPrayer,
+  logQuran,
+  updateDhikr,
+  updateOtherPrayer,
+  updateQuran,
+} from '@/features/worship/mutations';
+import { tokenStore } from '@/services/tokens';
+import type { OfflineMutationDefinition, OutboxRequest } from '@/sync';
+import { latestOtp } from './db';
+import { nodeHttpAdapter } from './node-adapter';
+
+/**
+ * The API contract, end to end: every route the app calls (and the few more
+ * the tests use), each called through the app's own functions (the `*Api`
+ * reads and the offline mutations' own requests, sent as the outbox sends
+ * them) against the real backend. The client checks every answer against the
+ * response contract (src/api/responses.ts) and, in tests, throws on any
+ * mismatch; the last test checks that every route in the contract answered
+ * here with a success that passed it.
+ *
+ * Edge cases: a fresh account's nulls and empty lists, optional fields left
+ * out, a profile in a time zone ten hours behind UTC, an Idempotency-Key
+ * replay, the 422 VALIDATION_ERROR shape, 409 / 403 / 404, and 401 → refresh
+ * → retry.
+ */
+
+jest.mock('@/constants/config', () => ({
+  Config: { apiUrl: process.env.E2E_API_URL ?? 'http://localhost:3001/api/v1', appEnv: 'test', sentryDsn: '' },
+}));
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+jest.mock('@/services/kv-storage', () => {
+  const actual = jest.requireActual('@/services/kv-storage');
+  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
+});
+jest.mock('@/services/user-agent', () => ({ buildUserAgent: () => 'Muhasabah/1.0 (iPhone; iOS 18)' }));
+jest.mock('@/services/secure-storage', () => {
+  const store = new Map<string, string>();
+  return {
+    secureStorage: {
+      get: async (k: string) => store.get(k) ?? null,
+      set: async (k: string, v: string) => void store.set(k, v),
+      remove: async (k: string) => void store.delete(k),
+    },
+  };
+});
+
+const fails = (p: Promise<unknown>): Promise<ApiError> =>
+  p.then(
+    () => {
+      throw new Error('expected a failure');
+    },
+    (e: unknown) => toApiError(e)
+  );
+
+/** Sends a write as the sync engine does (src/sync/engine.ts): the same instance, with an Idempotency-Key. */
+async function sendRaw<T>(req: OutboxRequest, idempotencyKey: string = randomUUID()): Promise<AxiosResponse<Envelope<T> | null>> {
+  try {
+    return await http.request<Envelope<T> | null>({ method: req.method, url: req.path, data: req.body, headers: { 'Idempotency-Key': idempotencyKey } });
+  } catch (error) {
+    throw toApiError(error);
+  }
+}
+async function sendRequest<T>(req: OutboxRequest): Promise<T> {
+  return (await sendRaw<T>(req)).data?.data as T;
+}
+/** Sends an offline mutation's own request for these variables. */
+function send<V, T = any>(def: OfflineMutationDefinition<V, any>, vars: V): Promise<T> {
+  return sendRequest<T>(def.request(vars, { clientId: 'contract' }));
+}
+/** What the outbox does on a refusal: asks the definition's conflict handler, then sends its fix (or takes its answer). */
+async function resolveConflict<V, T = any>(def: OfflineMutationDefinition<V, any>, vars: V, error: ApiError): Promise<T> {
+  const fix = await def.onConflict!(error, { request: def.request(vars, { clientId: 'contract' }), vars });
+  if (!fix || fix === 'resolved') throw new Error(`no fix for ${error.code}`);
+  if ('resolved' in fix) return fix.data as T;
+  return sendRequest<T>(fix as OutboxRequest);
+}
+
+/** YYYY-MM-DD in a time zone. */
+const localDay = (zone: string, at = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at);
+function shiftDay(day: string, by: number): string {
+  const d = new Date(`${day}T00:00:00.000Z`);
+  d.setUTCDate(d.getUTCDate() + by);
+  return d.toISOString().slice(0, 10);
+}
+/** A log's date as the API gives it: the day at midnight UTC, never shifted by the person's zone. */
+const midnight = (day: string) => `${day}T00:00:00.000Z`;
+
+const ZONE = 'Pacific/Honolulu'; // UTC−10, no daylight saving: its day differs from UTC's for ten hours of every day
+const stamp = Date.now();
+let email = `e2e.contract.${stamp}@example.com`;
+const newEmail = `e2e.contract.moved.${stamp}@example.com`;
+let password = 'Quiet-dawn24';
+const ctx = { clientId: 'contract' };
+
+/** The person's day (Honolulu), from the server: logs go on the day before, never in the future. */
+let today = '';
+let day = '';
+let dayBefore = '';
+
+beforeAll(() => {
+  __setAdapterForTests(nodeHttpAdapter);
+  setSessionExpiredHandler(null);
+});
+
+describe('Signing up', () => {
+  it('GET /health answers its raw shape (no envelope)', async () => {
+    await expect(request('GET /health')).resolves.toMatchObject({ status: 'ok' });
+  });
+
+  it('register → resend → 401 EMAIL_NOT_VERIFIED before verifying → verify', async () => {
+    const reg = await authApi.register(email, password);
+    expect(reg.email).toBe(email);
+    await expect(authApi.resendVerification(email)).resolves.toMatchObject({ message: expect.any(String) });
+    expect(await fails(authApi.login(email, password))).toMatchObject({ status: 401, code: 'EMAIL_NOT_VERIFIED', fieldErrors: [] });
+    const res = await authApi.verifyEmail(email, latestOtp(email, 'EMAIL_VERIFICATION'));
+    expect(res.user).toMatchObject({ email, isEmailVerified: true });
+    await tokenStore.set(res.tokens);
+  });
+});
+
+describe('A fresh account: nulls and empty lists', () => {
+  it('the profile holds nulls for what was never given', async () => {
+    const profile = await usersApi.profile();
+    expect(profile).toMatchObject({ email, displayName: null, age: null, city: null, latitude: null, longitude: null, isOnboarded: false });
+    await expect(usersApi.onboardingStatus()).resolves.toMatchObject({ isOnboarded: false });
+    await expect(authApi.session()).resolves.toMatchObject({ email, isOnboarded: false });
+    const sessions = await authApi.sessions();
+    expect(sessions).toEqual([expect.objectContaining({ current: true })]);
+  });
+
+  it('no prayer times yet: 404 with the error envelope', async () => {
+    expect(await fails(prayerTimesApi.config())).toMatchObject({ status: 404, code: expect.any(String), message: expect.any(String) });
+    expect(await fails(prayerTimesApi.today())).toMatchObject({ status: 404 });
+  });
+
+  it('onboards in Honolulu (UTC−10), leaving the optional age out; the zone comes from the coordinates', async () => {
+    const user = await usersApi.onboard({ displayName: 'Contract', city: 'Honolulu', country: 'United States', latitude: 21.31, longitude: -157.86 });
+    expect(user).toMatchObject({ isOnboarded: true, age: null, timezone: ZONE });
+    await expect(usersApi.onboardingStatus()).resolves.toMatchObject({ isOnboarded: true });
+    const updated = await usersApi.updateProfile({ age: 31, city: 'Honolulu' });
+    expect(updated).toMatchObject({ age: 31, timezone: ZONE });
+  });
+
+  it('every tracking list is empty: items [], total 0', async () => {
+    const before = localDay(ZONE);
+    const range = { startDate: shiftDay(before, -30), endDate: before, page: 1, limit: 20 };
+    const empty = { items: [], total: 0, page: 1 };
+    await expect(trackingPrayersApi.daily(before)).resolves.toMatchObject({ items: [], total: 0 });
+    for (const read of [
+      worshipApi.otherPrayers,
+      worshipApi.quranLogs,
+      worshipApi.dhikrLogs,
+      worshipApi.fastingLogs,
+      worshipApi.charityLogs,
+      growthApi.studyLogs,
+      growthApi.skillLogs,
+      growthApi.sleepLogs,
+      growthApi.fitnessLogs,
+      growthApi.nutritionLogs,
+      growthApi.fitrahLogs,
+    ]) {
+      await expect(read(range)).resolves.toMatchObject(empty);
+    }
+    await expect(growthApi.skills()).resolves.toEqual([]);
+    const summary = await trackingSummaryApi.day(before);
+    expect(summary).toMatchObject({ date: before, dailyPrayers: [], quran: [], sleep: [], fitrahPractices: [] });
+    const days = await trackingSummaryApi.days(shiftDay(before, -6), before);
+    expect(days.days.every((d) => d.total === 0)).toBe(true);
+  });
+});
+
+describe('Prayer times in a zone behind UTC', () => {
+  it('config (both writers), adjustments, today and refresh', async () => {
+    const zoneDay = localDay(ZONE);
+    const config = await send(savePrayerConfig, { calculationMode: 'AUTOMATIC', apiMethod: 'ISNA' });
+    expect(config).toMatchObject({ calculationMode: 'AUTOMATIC', apiMethod: 'ISNA', manualFajr: null, lastFetchedAt: null });
+    // Onboarding's own writer
+    await expect(prayerConfigApi.saveConfig({ calculationMode: 'AUTOMATIC', apiMethod: 'ISNA' })).resolves.toMatchObject({ apiMethod: 'ISNA' });
+    const adjustments = { fajrAdjustment: 1, zuhrAdjustment: 0, asrAdjustment: 0, maghribAdjustment: 0, ishaAdjustment: -1 };
+    await expect(send(savePrayerAdjustments, { adjustments, calculated: null })).resolves.toMatchObject(adjustments);
+    await expect(prayerTimesApi.config()).resolves.toMatchObject({ fajrAdjustment: 1, ishaAdjustment: -1 });
+
+    const times = await prayerTimesApi.today();
+    expect(times.timezone).toBe(ZONE);
+    // The person's day, not UTC's (allowing for midnight passing during the call)
+    expect([zoneDay, localDay(ZONE)]).toContain(times.date);
+    today = times.date;
+    day = shiftDay(today, -1);
+    dayBefore = shiftDay(today, -2);
+
+    const refreshed = await prayerTimesApi.refresh();
+    expect(refreshed).toMatchObject({ date: today, timezone: ZONE });
+  });
+});
+
+describe('Reference lists', () => {
+  it('countries, prayer statuses, Quran activities, fitness intensities, surahs', async () => {
+    expect((await referenceApi.countries()).length).toBeGreaterThan(100);
+    expect((await trackingPrayersApi.statuses()).map((s) => s.name)).toContain('PRAYED_ON_TIME');
+    expect((await worshipApi.quranActivityTypes()).length).toBeGreaterThan(0);
+    expect((await growthApi.fitnessIntensities()).length).toBeGreaterThan(0);
+    const surahs = await worshipApi.surahs();
+    expect(surahs).toHaveLength(114);
+    expect(surahs[0]).toMatchObject({ number: 1, verseCount: 7 });
+  });
+});
+
+// ── The person's lists ─────────────────────────────────────────────────────────
+
+/** One list, through the app: its read, its add (and the add's conflict handler, which unarchives), and the rest by route. */
+interface ListCase {
+  list: string;
+  read: (includeArchived?: boolean) => Promise<{ id: string; name: string; isDefault?: boolean; archivedAt?: string | null }[]>;
+  add: (name: string) => [OfflineMutationDefinition<any, any>, unknown];
+  rename: (id: string, name: string) => Promise<unknown>;
+  archive: (id: string) => Promise<unknown>;
+  remove: (id: string) => Promise<unknown>;
+}
+
+const listCases: ListCase[] = [
+  {
+    list: 'prayer-locations',
+    read: trackingPrayersApi.locations,
+    add: (name) => [addPrayerLocation, { name }],
+    rename: (id, name) => request('PUT /customization/prayer-locations/{id}', { path: { id }, body: { name } }),
+    archive: (id) => request('POST /customization/prayer-locations/{id}/archive', { path: { id } }),
+    remove: (id) => request('DELETE /customization/prayer-locations/{id}', { path: { id } }),
+  },
+  {
+    list: 'other-prayer-types',
+    read: worshipApi.otherPrayerTypes,
+    add: (name) => [addListItem, { list: 'other-prayer-types', name, requiresRakahCount: true }],
+    rename: (id, name) => request('PUT /customization/other-prayer-types/{id}', { path: { id }, body: { name } }),
+    archive: (id) => request('POST /customization/other-prayer-types/{id}/archive', { path: { id } }),
+    remove: (id) => request('DELETE /customization/other-prayer-types/{id}', { path: { id } }),
+  },
+  {
+    list: 'dhikr-types',
+    read: worshipApi.dhikrTypes,
+    add: (name) => [addListItem, { list: 'dhikr-types', name }],
+    rename: (id, name) => request('PUT /customization/dhikr-types/{id}', { path: { id }, body: { name } }),
+    archive: (id) => request('POST /customization/dhikr-types/{id}/archive', { path: { id } }),
+    remove: (id) => request('DELETE /customization/dhikr-types/{id}', { path: { id } }),
+  },
+  {
+    list: 'fasting-types',
+    read: worshipApi.fastingTypes,
+    add: (name) => [addListItem, { list: 'fasting-types', name }],
+    rename: (id, name) => request('PUT /customization/fasting-types/{id}', { path: { id }, body: { name } }),
+    archive: (id) => request('POST /customization/fasting-types/{id}/archive', { path: { id } }),
+    remove: (id) => request('DELETE /customization/fasting-types/{id}', { path: { id } }),
+  },
+  {
+    list: 'charity-types',
+    read: worshipApi.charityTypes,
+    add: (name) => [addListItem, { list: 'charity-types', name }],
+    rename: (id, name) => request('PUT /customization/charity-types/{id}', { path: { id }, body: { name } }),
+    archive: (id) => request('POST /customization/charity-types/{id}/archive', { path: { id } }),
+    remove: (id) => request('DELETE /customization/charity-types/{id}', { path: { id } }),
+  },
+  {
+    list: 'islamic-study-subjects',
+    read: growthApi.studySubjects,
+    add: (name) => [addGrowthListItem, { list: 'islamic-study-subjects', name }],
+    rename: (id, name) => request('PUT /customization/islamic-study-subjects/{id}', { path: { id }, body: { name } }),
+    archive: (id) => request('POST /customization/islamic-study-subjects/{id}/archive', { path: { id } }),
+    remove: (id) => request('DELETE /customization/islamic-study-subjects/{id}', { path: { id } }),
+  },
+  {
+    list: 'study-modes',
+    read: growthApi.studyModes,
+    add: (name) => [addGrowthListItem, { list: 'study-modes', name }],
+    rename: (id, name) => request('PUT /customization/study-modes/{id}', { path: { id }, body: { name } }),
+    archive: (id) => request('POST /customization/study-modes/{id}/archive', { path: { id } }),
+    remove: (id) => request('DELETE /customization/study-modes/{id}', { path: { id } }),
+  },
+  {
+    list: 'fitness-activities',
+    read: growthApi.fitnessActivities,
+    add: (name) => [addGrowthListItem, { list: 'fitness-activities', name }],
+    rename: (id, name) => request('PUT /customization/fitness-activities/{id}', { path: { id }, body: { name } }),
+    archive: (id) => request('POST /customization/fitness-activities/{id}/archive', { path: { id } }),
+    remove: (id) => request('DELETE /customization/fitness-activities/{id}', { path: { id } }),
+  },
+  {
+    list: 'nutrition-foods',
+    read: growthApi.nutritionFoods,
+    add: (name) => [addGrowthListItem, { list: 'nutrition-foods', name }],
+    rename: (id, name) => request('PUT /customization/nutrition-foods/{id}', { path: { id }, body: { name } }),
+    archive: (id) => request('POST /customization/nutrition-foods/{id}/archive', { path: { id } }),
+    remove: (id) => request('DELETE /customization/nutrition-foods/{id}', { path: { id } }),
+  },
+  {
+    list: 'fitrah-practices',
+    read: growthApi.fitrahPractices,
+    add: (name) => [addGrowthListItem, { list: 'fitrah-practices', name }],
+    rename: (id, name) => request('PUT /customization/fitrah-practices/{id}', { path: { id }, body: { name } }),
+    archive: (id) => request('POST /customization/fitrah-practices/{id}/archive', { path: { id } }),
+    remove: (id) => request('DELETE /customization/fitrah-practices/{id}', { path: { id } }),
+  },
+];
+
+describe('The person’s lists: add, rename, archive, unarchive (via 409), 403 on a built-in, delete', () => {
+  it.each(listCases)('$list', async (c) => {
+    const defaults = await c.read();
+    const name = `Contract ${stamp}`;
+    const [def, vars] = c.add(name);
+    const added = await send<unknown, ListItem>(def, vars);
+    expect(added).toMatchObject({ name, isDefault: false });
+    const renamed = `${name} renamed`;
+    await expect(c.rename(added.id, renamed)).resolves.toMatchObject({ id: added.id, name: renamed });
+
+    await expect(c.archive(added.id)).resolves.toMatchObject({ id: added.id, archivedAt: expect.any(String) });
+    expect((await c.read()).some((i) => i.id === added.id)).toBe(false);
+    expect((await c.read(true)).find((i) => i.id === added.id)).toMatchObject({ archivedAt: expect.any(String) });
+
+    // Adding the archived name again: 409, and the app's conflict handler unarchives theirs
+    const [, againVars] = c.add(renamed.toUpperCase());
+    const taken = await fails(send(def, againVars));
+    expect(taken).toMatchObject({ status: 409, code: expect.any(String) });
+    await expect(resolveConflict(def, againVars, taken)).resolves.toMatchObject({ id: added.id, archivedAt: null });
+
+    const builtIn = defaults.find((i) => i.isDefault);
+    if (builtIn) expect(await fails(c.archive(builtIn.id))).toMatchObject({ status: 403, code: expect.any(String) });
+
+    await expect(c.remove(added.id)).resolves.toBeUndefined();
+    expect((await c.read(true)).some((i) => i.id === added.id)).toBe(false);
+  });
+});
+
+// ── Logs ───────────────────────────────────────────────────────────────────────
+
+describe('Every log: optional fields left out come back null, dates are the person’s day at midnight UTC', () => {
+  const ids: Record<string, string> = {};
+  const pick = <T extends { isDefault?: boolean }>(items: T[]) => items.find((i) => i.isDefault) ?? items[0]!;
+
+  it('daily prayers: log, the same prayer again is 409 PRAYER_ALREADY_LOGGED, edit to nulls', async () => {
+    const prayed = (await trackingPrayersApi.statuses()).find((s) => s.name === 'PRAYED_ON_TIME')!;
+    const vars = { date: day, prayerName: 'FAJR' as const, prayerStatusId: prayed.id, statusName: 'PRAYED_ON_TIME' as const };
+    const log = await send(logDailyPrayer, vars);
+    expect(log).toMatchObject({ date: midnight(day), prayerLocationId: null, khushuRating: null, notes: null });
+    expect(await fails(sendRequest(logDailyPrayer.request(vars, ctx)))).toMatchObject({ status: 409, code: 'PRAYER_ALREADY_LOGGED' });
+    const edited = await send(updateDailyPrayer, { date: day, id: log.id, body: { prayerStatusId: prayed.id, khushuRating: 4, notes: 'Calm' } });
+    expect(edited).toMatchObject({ khushuRating: 4, notes: 'Calm' });
+    const cleared = await send(updateDailyPrayer, { date: day, id: log.id, body: { khushuRating: null, notes: null } });
+    expect(cleared).toMatchObject({ khushuRating: null, notes: null });
+    await expect(trackingPrayersApi.daily(day)).resolves.toMatchObject({ items: [expect.objectContaining({ id: log.id, date: midnight(day) })], total: 1 });
+    ids.dailyPrayers = log.id;
+  });
+
+  it('other prayers (rakahs null, on a type of theirs that needs no count)', async () => {
+    // Every built-in type needs a rakah count
+    const type = await send(addListItem, { list: 'other-prayer-types', name: `Shukr ${stamp}`, requiresRakahCount: false });
+    expect(type).toMatchObject({ requiresRakahCount: false });
+    const vars = { date: day, otherPrayerTypeId: type.id, rakahs: null, notes: null, typeName: type.name, requiresRakahCount: false };
+    const log = await send(logOtherPrayer, vars);
+    expect(log).toMatchObject({ date: midnight(day), rakahs: null, notes: null });
+    await expect(send(updateOtherPrayer, { ...vars, id: log.id, notes: 'Late' })).resolves.toMatchObject({ notes: 'Late' });
+    ids.otherPrayers = log.id;
+  });
+
+  it('Quran (juz null, notes left out)', async () => {
+    const activity = (await worshipApi.quranActivityTypes())[0]!;
+    const vars = { date: day, surahNumber: 1, surahName: 'Al-Fatihah', quranActivityTypeId: activity.id, versesCount: 7, juzzNumber: null };
+    const log = await send(logQuran, vars);
+    expect(log).toMatchObject({ date: midnight(day), juzzNumber: null, notes: null });
+    await expect(send(updateQuran, { ...vars, id: log.id, versesCount: 5, notes: null })).resolves.toMatchObject({ versesCount: 5 });
+    ids.quran = log.id;
+  });
+
+  it('dhikr', async () => {
+    const type = pick(await worshipApi.dhikrTypes());
+    const log = await send(logDhikr, { date: day, dhikrTypeId: type.id, typeName: type.name, count: 33 });
+    expect(log).toMatchObject({ date: midnight(day), count: 33 });
+    await expect(send(updateDhikr, { date: day, id: log.id, dhikrTypeId: type.id, typeName: type.name, count: 34 })).resolves.toMatchObject({ count: 34 });
+    ids.dhikr = log.id;
+  });
+
+  it('fasting and charity (notes null)', async () => {
+    const fast = pick(await worshipApi.fastingTypes());
+    const f = await send(fastingMutations.create, { date: day, typeId: fast.id, typeName: fast.name, notes: null });
+    expect(f).toMatchObject({ date: midnight(day), notes: null });
+    await expect(send(fastingMutations.update, { id: f.id, date: day, typeId: fast.id, typeName: fast.name, notes: 'Monday' })).resolves.toMatchObject({ notes: 'Monday' });
+    const gift = pick(await worshipApi.charityTypes());
+    const g = await send(charityMutations.create, { date: day, typeId: gift.id, typeName: gift.name, notes: null });
+    expect(g).toMatchObject({ date: midnight(day), notes: null });
+    await expect(send(charityMutations.update, { id: g.id, date: day, typeId: gift.id, typeName: gift.name, notes: null })).resolves.toMatchObject({ notes: null });
+    ids.fasting = f.id;
+    ids.charity = g.id;
+  });
+
+  it('study', async () => {
+    const subject = pick(await growthApi.studySubjects());
+    const mode = pick(await growthApi.studyModes());
+    const vars = { date: day, notes: null, subjectId: subject.id, subjectName: subject.name, studyModeId: mode.id, studyModeName: mode.name, durationMins: 30 };
+    const log = await send(studyMutations.create, vars);
+    expect(log).toMatchObject({ date: midnight(day), notes: null, durationMins: 30 });
+    await expect(send(studyMutations.update, { ...vars, id: log.id, prevDate: day, durationMins: 45 })).resolves.toMatchObject({ durationMins: 45 });
+    ids.islamicStudy = log.id;
+  });
+
+  it('sleep (quality null), with an overlapping night refused 409 SLEEP_OVERLAP', async () => {
+    // 22:30 the night before to 06:00 in Honolulu (08:30 to 16:00 UTC), filed under the day they woke
+    const vars = { date: day, notes: null, bedtime: `${day}T08:30:00.000Z`, wakeupTime: `${day}T16:00:00.000Z`, sleepQuality: null };
+    const log = await send(sleepMutations.create, vars);
+    expect(log).toMatchObject({ date: midnight(day), sleepQuality: null, bedtime: vars.bedtime, wakeupTime: vars.wakeupTime });
+    const overlap = await fails(send(sleepMutations.create, { ...vars, bedtime: `${day}T10:00:00.000Z` }));
+    expect(overlap).toMatchObject({ status: 409, code: 'SLEEP_OVERLAP' });
+    await expect(send(sleepMutations.update, { ...vars, id: log.id, prevDate: day, sleepQuality: 4 })).resolves.toMatchObject({ sleepQuality: 4 });
+    await expect(send(sleepMutations.update, { ...vars, id: log.id, prevDate: day, sleepQuality: null })).resolves.toMatchObject({ sleepQuality: null });
+    ids.sleep = log.id;
+  });
+
+  it('movement (intensity null), food (quantity null), fitrah', async () => {
+    const activity = pick(await growthApi.fitnessActivities());
+    const move = { date: day, notes: null, fitnessActivityId: activity.id, activityName: activity.name, intensity: null, quantity: 30, quantityUnit: 'minutes' as const };
+    const m = await send(moveMutations.create, move);
+    expect(m).toMatchObject({ date: midnight(day), fitnessIntensityId: null, quantity: 30, quantityUnit: 'minutes' });
+    const intensity = (await growthApi.fitnessIntensities())[0]!;
+    await expect(send(moveMutations.update, { ...move, id: m.id, prevDate: day, intensity })).resolves.toMatchObject({ fitnessIntensityId: intensity.id });
+
+    const food = pick(await growthApi.nutritionFoods());
+    const foodVars = { date: day, notes: null, nutritionFoodId: food.id, foodName: food.name, quantity: null };
+    const n = await send(foodMutations.create, foodVars);
+    expect(n).toMatchObject({ date: midnight(day), quantity: null });
+    await expect(send(foodMutations.update, { ...foodVars, id: n.id, prevDate: day, quantity: 'Two dates' })).resolves.toMatchObject({ quantity: 'Two dates' });
+
+    const practices = (await growthApi.fitrahPractices()).slice(0, 2);
+    const fitrahVars = { date: day, notes: null, practices: practices.map((p) => ({ id: p.id, name: p.name })) };
+    const r = await send(fitrahMutations.create, fitrahVars);
+    expect(r).toMatchObject({ date: midnight(day) });
+    await expect(send(fitrahMutations.update, { ...fitrahVars, id: r.id, prevDate: day, practices: fitrahVars.practices.slice(0, 1) })).resolves.toMatchObject({
+      practices: [expect.objectContaining({ practiceId: practices[0]!.id })],
+    });
+    ids.fitness = m.id;
+    ids.nutrition = n.id;
+    ids.fitrahPractices = r.id;
+  });
+
+  it('skills and topics: create, rename, topic edits (PATCH), a progress log, archive and unarchive, ITEM_IN_USE, remove', async () => {
+    const skill = await send(createSkill, { name: `Arabic ${stamp}` });
+    expect(skill).toMatchObject({ archivedAt: null });
+    await expect(send(renameSkill, { id: skill.id, name: `Arabic grammar ${stamp}` })).resolves.toMatchObject({ name: `Arabic grammar ${stamp}` });
+    await expect(growthApi.topics(skill.id)).resolves.toEqual([]);
+    const topic = await send(createTopic, { skillId: skill.id, name: 'Verbs', isPending: true });
+    expect(topic).toMatchObject({ skillId: skill.id, isPending: true });
+    await expect(send(updateTopic, { skillId: skill.id, id: topic.id, isPending: false })).resolves.toMatchObject({ isPending: false });
+
+    const entry = { date: day, notes: null, skillId: skill.id, skillName: skill.name, skillTopicId: topic.id, skillTopicName: 'Verbs', progress: 50 };
+    const log = await send(progressMutations.create, entry);
+    expect(log).toMatchObject({ date: midnight(day), skillTopicId: topic.id, notes: null });
+    await expect(send(progressMutations.update, { ...entry, id: log.id, prevDate: day, skillTopicId: null, skillTopicName: null })).resolves.toMatchObject({
+      skillTopicId: null,
+    });
+    ids.skills = log.id;
+
+    const other = await send(createTopic, { skillId: skill.id, name: 'Nouns', isPending: true });
+    const at = new Date().toISOString();
+    await expect(send(archiveTopic, { skillId: skill.id, id: other.id, at })).resolves.toMatchObject({ archivedAt: expect.any(String) });
+    expect((await growthApi.topics(skill.id, true)).find((t) => t.id === other.id)).toMatchObject({ archivedAt: expect.any(String) });
+    await expect(send(unarchiveTopic, { skillId: skill.id, id: other.id })).resolves.toMatchObject({ archivedAt: null });
+    await expect(send(removeTopic, { skillId: skill.id, id: other.id })).resolves.toBeUndefined();
+
+    // A skill with entries can't be deleted: 409 ITEM_IN_USE, whose details the handler reads
+    const inUse = await fails(send(removeSkill, { id: skill.id }));
+    expect(inUse).toMatchObject({ status: 409, code: 'ITEM_IN_USE', details: expect.objectContaining({ canArchive: true }) });
+    await expect(resolveConflict(removeSkill, { id: skill.id }, inUse)).resolves.toMatchObject({ id: skill.id, archivedAt: expect.any(String) });
+    await expect(send(unarchiveSkill, { id: skill.id })).resolves.toMatchObject({ archivedAt: null });
+    await expect(send(archiveSkill, { id: skill.id, at })).resolves.toMatchObject({ archivedAt: expect.any(String) });
+    await send(unarchiveSkill, { id: skill.id });
+    expect((await growthApi.skills()).find((s) => s.id === skill.id)).toMatchObject({ usageCount: 1 });
+    ids.skillId = skill.id;
+  });
+
+  it('every log reads back on its day: the lists for that one day and the day summary', async () => {
+    const range = { startDate: day, endDate: day, page: 1, limit: 20 };
+    const reads: [string, (p: typeof range) => Promise<{ items: { id: string; date: string }[] }>][] = [
+      ['otherPrayers', worshipApi.otherPrayers],
+      ['quran', worshipApi.quranLogs],
+      ['dhikr', worshipApi.dhikrLogs],
+      ['fasting', worshipApi.fastingLogs],
+      ['charity', worshipApi.charityLogs],
+      ['islamicStudy', growthApi.studyLogs],
+      ['skills', growthApi.skillLogs],
+      ['sleep', growthApi.sleepLogs],
+      ['fitness', growthApi.fitnessLogs],
+      ['nutrition', growthApi.nutritionLogs],
+      ['fitrahPractices', growthApi.fitrahLogs],
+    ];
+    for (const [key, read] of reads) {
+      const { items } = await read(range);
+      expect(items).toEqual([expect.objectContaining({ id: ids[key], date: midnight(day) })]);
+      // Nothing leaks onto the day before, as a zone-shifted date would
+      await expect(read({ ...range, startDate: dayBefore, endDate: dayBefore })).resolves.toMatchObject({ items: [] });
+    }
+    const summary = await trackingSummaryApi.day(day);
+    for (const key of ['dailyPrayers', ...reads.map(([k]) => k)] as const) {
+      expect((summary[key as keyof typeof summary] as { id: string }[]).map((e) => e.id)).toEqual([ids[key]]);
+    }
+    const days = await trackingSummaryApi.days(dayBefore, day);
+    expect(days.days.find((d) => d.date === day)?.total).toBeGreaterThanOrEqual(12);
+    expect(days.days.find((d) => d.date === dayBefore)?.total ?? 0).toBe(0);
+  });
+
+  it('a log using an archived item: 422 ITEM_ARCHIVED with { field, id }, which the app resolves', async () => {
+    const activity = await send<Parameters<typeof addGrowthListItem.request>[0], ListItem>(addGrowthListItem, { list: 'fitness-activities', name: `Swim ${stamp}` });
+    await request('POST /customization/fitness-activities/{id}/archive', { path: { id: activity.id } });
+    const move = { date: dayBefore, notes: null, fitnessActivityId: activity.id, activityName: activity.name, intensity: null, quantity: 1, quantityUnit: 'km' as const };
+    const refused = await fails(send(moveMutations.create, move));
+    expect(refused).toMatchObject({ status: 422, code: 'ITEM_ARCHIVED', details: { field: 'fitnessActivityId', id: activity.id }, fieldErrors: [] });
+    const log = await resolveConflict(moveMutations.create, move, refused);
+    expect(log).toMatchObject({ fitnessActivityId: activity.id, date: midnight(dayBefore) });
+    await send(moveMutations.clear, { id: log.id, date: dayBefore });
+  });
+
+  it('clears every log (204, no body)', async () => {
+    await send(clearDailyPrayer, { date: day, id: ids.dailyPrayers! });
+    await send(clearOtherPrayer, { date: day, id: ids.otherPrayers! });
+    await send(clearQuran, { date: day, id: ids.quran! });
+    await send(clearDhikr, { date: day, id: ids.dhikr! });
+    await send(fastingMutations.clear, { date: day, id: ids.fasting! });
+    await send(charityMutations.clear, { date: day, id: ids.charity! });
+    for (const [def, key] of [
+      [studyMutations.clear, 'islamicStudy'],
+      [progressMutations.clear, 'skills'],
+      [sleepMutations.clear, 'sleep'],
+      [moveMutations.clear, 'fitness'],
+      [foodMutations.clear, 'nutrition'],
+      [fitrahMutations.clear, 'fitrahPractices'],
+    ] as const) {
+      const res = await sendRaw(def.request({ id: ids[key]!, date: day }, ctx));
+      expect(res.status).toBe(204);
+    }
+    const summary = await trackingSummaryApi.day(day);
+    expect(summary).toMatchObject({ dailyPrayers: [], quran: [], skills: [], sleep: [] });
+    // With its only entry gone, the skill can be deleted
+    await expect(send(removeSkill, { id: ids.skillId! })).resolves.toBeUndefined();
+  });
+});
+
+// ── Error shapes and the transport ─────────────────────────────────────────────
+
+describe('Error shapes', () => {
+  it('422 VALIDATION_ERROR lists each field (body and query) in fieldErrors', async () => {
+    const activity = (await worshipApi.quranActivityTypes())[0]!;
+    const bad = await fails(send(logQuran, { date: day, surahNumber: 999, surahName: '', quranActivityTypeId: activity.id, versesCount: 0, juzzNumber: null }));
+    expect(bad).toMatchObject({ status: 422, code: 'VALIDATION_ERROR' });
+    expect(bad.fieldErrors).toEqual(
+      expect.arrayContaining([
+        { location: 'body', path: 'surahNumber', message: expect.any(String) },
+        { location: 'body', path: 'versesCount', message: expect.any(String) },
+      ])
+    );
+    const query = await fails(trackingSummaryApi.day('18-12-2026'));
+    expect(query).toMatchObject({ status: 422, code: 'VALIDATION_ERROR', fieldErrors: [{ location: 'query', path: 'date', message: expect.any(String) }] });
+  });
+
+  it('404 for a log that isn’t there, and for a session that isn’t', async () => {
+    const activity = (await worshipApi.quranActivityTypes())[0]!;
+    const missing = await fails(
+      send(updateQuran, { id: 'cmxsu455w00df6u3g4bdmt6pz', date: day, surahNumber: 1, surahName: '', quranActivityTypeId: activity.id, versesCount: 1, juzzNumber: null })
+    );
+    expect(missing).toMatchObject({ status: 404, code: expect.any(String), fieldErrors: [] });
+    expect(await fails(authApi.revokeSession('cmxsu455w00df6u3g4bdmt6pz'))).toMatchObject({ status: 404, code: 'SESSION_NOT_FOUND' });
+  });
+
+  it('403 INVALID_PASSWORD for a wrong password on a signed-in step', async () => {
+    expect(await fails(authApi.changePassword('Not-mine-1!', 'Other-pass-9!'))).toMatchObject({ status: 403, code: 'INVALID_PASSWORD' });
+  });
+});
+
+describe('Idempotency-Key', () => {
+  it('a replay answers the same status and data, marked replayed; the key with another body is 422', async () => {
+    const type = (await worshipApi.dhikrTypes())[0]!;
+    const req = logDhikr.request({ date: dayBefore, dhikrTypeId: type.id, typeName: type.name, count: 7 }, ctx);
+    const key = randomUUID();
+    const first = await sendRaw<{ id: string }>(req, key);
+    const again = await sendRaw<{ id: string }>(req, key);
+    expect(again.status).toBe(first.status);
+    expect(again.data).toEqual(first.data);
+    expect(String(again.headers['idempotent-replayed'])).toBe('true');
+    expect((await worshipApi.dhikrLogs({ startDate: dayBefore, endDate: dayBefore, page: 1, limit: 20 })).total).toBe(1);
+
+    const reused = await fails(sendRaw({ ...req, body: { ...(req.body as object), count: 8 } }, key));
+    expect(reused).toMatchObject({ status: 422, code: 'IDEMPOTENCY_KEY_REUSED' });
+
+    // The key covers POSTs (the spec's word): a DELETE sent again answers 404, which the outbox counts as done (src/sync/classify.ts)
+    const clear = clearDhikr.request({ id: first.data!.data.id, date: dayBefore }, ctx);
+    const clearKey = randomUUID();
+    expect((await sendRaw(clear, clearKey)).status).toBe(204);
+    expect(await fails(sendRaw(clear, clearKey))).toMatchObject({ status: 404 });
+  });
+});
+
+describe('401 → refresh → retry', () => {
+  it('an expired access token is refreshed once (rotating the refresh token) and the calls retried', async () => {
+    const before = tokenStore.get()!;
+    await tokenStore.set({ accessToken: 'expired', refreshToken: before.refreshToken });
+    const [profile, sessions] = await Promise.all([usersApi.profile(), authApi.sessions()]);
+    expect(profile.email).toBe(email);
+    expect(sessions.length).toBeGreaterThan(0);
+    const after = tokenStore.get()!;
+    expect(after.accessToken).not.toBe('expired');
+    expect(after.refreshToken).not.toBe(before.refreshToken);
+    // The refresh itself, as the app calls it
+    const next = await refreshTokens();
+    expect(next).toMatchObject({ accessToken: expect.any(String), refreshToken: expect.any(String) });
+  });
+
+  it('a refused refresh ends in 401 SESSION_EXPIRED, and the request is not replayed', async () => {
+    const mine = tokenStore.get()!;
+    await tokenStore.set({ accessToken: 'expired', refreshToken: 'not-a-refresh-token' });
+    expect(await fails(usersApi.profile())).toMatchObject({ status: 401, code: 'SESSION_EXPIRED' });
+    await tokenStore.set(mine);
+  });
+});
+
+// ── The account ────────────────────────────────────────────────────────────────
+
+describe('The account', () => {
+  it('password change, a second device, revoke, logout, logout everywhere', async () => {
+    const changed = 'Quiet-dusk25';
+    const res = await authApi.changePassword(password, changed);
+    // A fresh session for this device; the old one has ended
+    await tokenStore.set(res.tokens);
+    password = changed;
+    const other = await authApi.login(email, password);
+    expect(other.user.email).toBe(email);
+    const target = (await authApi.sessions()).find((s) => !s.current)!;
+    await expect(authApi.revokeSession(target.id)).resolves.toBeNull();
+    const third = await authApi.login(email, password);
+    await expect(authApi.logout(third.tokens.refreshToken)).resolves.toBeNull();
+    await expect(authApi.logoutAll()).resolves.toBeDefined();
+    expect(await fails(authApi.session())).toMatchObject({ code: 'SESSION_EXPIRED' });
+  });
+
+  it('forgot password: code, resend, reset token, new password', async () => {
+    await expect(authApi.forgotPassword(email)).resolves.toMatchObject({ message: expect.any(String) });
+    await expect(authApi.resendResetOtp(email)).resolves.toMatchObject({ message: expect.any(String) });
+    const { resetToken } = await authApi.verifyResetOtp(email, latestOtp(email, 'PASSWORD_RESET'));
+    password = 'Quiet-noon26';
+    const res = await authApi.resetPassword(resetToken, password);
+    expect(res.user.email).toBe(email);
+    await tokenStore.set((await authApi.login(email, password)).tokens);
+  });
+
+  it('change email, then delete the account', async () => {
+    await expect(usersApi.requestEmailChange(newEmail, password)).resolves.toBeDefined();
+    await expect(usersApi.confirmEmailChange(latestOtp(email, 'EMAIL_CHANGE'))).resolves.toMatchObject({ message: expect.any(String) });
+    await expect(usersApi.profile()).resolves.toMatchObject({ email: newEmail });
+    email = newEmail;
+    await expect(authApi.initiateDeletion(password)).resolves.toBeDefined();
+    await expect(authApi.confirmDeletion(latestOtp(newEmail, 'ACCOUNT_DELETION'))).resolves.toBeDefined();
+    await tokenStore.clear();
+  });
+});
+
+describe('Coverage', () => {
+  it('every route in the response contract answered here with a success that passed it', () => {
+    const missed = Object.keys(responses).filter((route) => !__checkedRoutesForTests().has(route));
+    expect(missed).toEqual([]);
+  });
+});

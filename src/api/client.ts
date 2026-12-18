@@ -5,7 +5,7 @@ import { buildUserAgent } from '@/services/user-agent';
 import { fillRoute } from './contract';
 import type { OptionsArg, WriteRequest } from './endpoint';
 import { ApiError, toApiError } from './errors';
-import type { AppRoute, Data } from './responses';
+import { responseContract, type AppRoute, type Data } from './responses';
 import type { ApiPath, AuthTokens, Envelope } from './types';
 import { checkResponse } from './validation';
 import { isServerCold, noteServerAnswered, shouldWaitForWake, waitForWake, watchRequest, type PingResult } from './wake';
@@ -352,13 +352,8 @@ http.interceptors.response.use(
 type Filled<P> = P extends `${infer Base}/{${string}}` ? `${Base}/${string}` : never;
 type Path = ApiPath | Filled<ApiPath>;
 
-async function call<T>(config: AxiosRequestConfig & { url: Path }): Promise<T> {
-  try {
-    const res = await http.request<Envelope<T>>(config);
-    return res.data.data;
-  } catch (error) {
-    throw toApiError(error);
-  }
+function call<T>(config: AxiosRequestConfig & { url: Path }): Promise<T> {
+  return send(config, (res: AxiosResponse<Envelope<T> | null>) => res.data?.data as T);
 }
 
 export const api = {
@@ -378,13 +373,26 @@ export const api = {
  */
 export function request<R extends AppRoute>(route: R, ...[options]: OptionsArg<R, { config?: AxiosRequestConfig }>): Promise<Data<R>> {
   const { path, query, body, config } = (options ?? {}) as { path?: Record<string, string>; query?: Record<string, unknown>; body?: unknown; config?: AxiosRequestConfig };
-  return call<Data<R>>({
-    ...config,
-    method: route.slice(0, route.indexOf(' ')),
-    url: fillRoute(route, path) as Path,
-    ...(query !== undefined ? { params: query } : {}),
-    ...(body !== undefined ? { data: body } : {}),
-  });
+  const kind = responseContract(route)?.kind;
+  return send<Data<R>>(
+    {
+      ...config,
+      method: route.slice(0, route.indexOf(' ')),
+      url: fillRoute(route, path) as Path,
+      ...(query !== undefined ? { params: query } : {}),
+      ...(body !== undefined ? { data: body } : {}),
+    },
+    // A 204 has no body, and a raw route (/health) has no envelope to unwrap
+    (res) => (kind === 'empty' ? undefined : kind === 'raw' ? res.data : res.data?.data) as Data<R>
+  );
+}
+
+async function send<T>(config: AxiosRequestConfig & { url: Path }, read: (res: AxiosResponse) => T): Promise<T> {
+  try {
+    return read(await http.request(config));
+  } catch (error) {
+    throw toApiError(error);
+  }
 }
 
 /** For calls that need no session: register, sign-in, codes, resets. */

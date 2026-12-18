@@ -29,6 +29,8 @@ function defaultMode(): ValidationMode {
 let mode: ValidationMode = defaultMode();
 /** Mismatches seen in 'throw' mode, so a test fails even when the code under test swallowed the error (jest.setup.ts). */
 let violations: ContractError[] = [];
+/** Routes whose success answer passed its contract (the contract tests check that every route was). */
+const checked = new Set<string>();
 
 export function validationMode(): ValidationMode {
   return mode;
@@ -83,10 +85,18 @@ export function checkResponse(method: string | undefined, url: string | undefine
   }
   const contract = responseContract(route)!;
   if (contract.kind === 'empty') {
-    if (status !== 204 || !noBody.safeParse(body).success) fail(route, status, `expected 204 with no body, got ${status}`);
+    if (status !== 204 || !noBody.safeParse(body).success) return fail(route, status, `expected 204 with no body, got ${status}`);
+    checked.add(route);
     return;
   }
   const schema = contract.kind === 'raw' ? contract.schema : envelope(contract.schema);
   const result = schema.safeParse(body);
-  if (!result.success) fail(route, status, z.prettifyError(result.error));
+  if (!result.success) return fail(route, status, z.prettifyError(result.error));
+  checked.add(route);
+}
+
+
+/** Tests only: the routes answered with a success that matched the contract, since the module loaded. */
+export function __checkedRoutesForTests(): ReadonlySet<string> {
+  return checked;
 }

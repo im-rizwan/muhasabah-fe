@@ -155,6 +155,15 @@ describe('through the client', () => {
     expect(__takeContractViolationsForTests()).toHaveLength(1);
   });
 
+  it('gives a 204 as undefined (whether the body reads as null or empty) and a raw route’s body as it is', async () => {
+    for (const empty of [null, '']) {
+      __setAdapterForTests(answer(204, empty));
+      await expect(request('DELETE /tracking/quran/{id}', { path: { id: 'q1' } })).resolves.toBeUndefined();
+    }
+    __setAdapterForTests(answer(200, { status: 'ok', timestamp: '2026-12-18T10:00:00.000Z', uptime: 12 }));
+    await expect(request('GET /health')).resolves.toMatchObject({ status: 'ok' });
+  });
+
   it('keeps a well-formed API error as the ApiError the screens handle, with its fields', async () => {
     const fields = [{ location: 'body', path: 'displayName', message: 'Too short' }];
     __setAdapterForTests(answer(422, { success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid', details: fields } }));
