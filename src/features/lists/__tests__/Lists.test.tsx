@@ -1,12 +1,14 @@
 import 'react-native-gesture-handler/jestSetup';
-import { fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { http } from '@/api/client';
 import { queryClient } from '@/api/query-client';
-import { listKeys, listsApi, type CustomItem, type ListName } from '@/api/lists';
+import { LIST_NAMES, listKeys, listsApi, type CustomItem, type ListName } from '@/api/lists';
 import { useToastStore } from '@/components/ui/Toast';
 import { clearCache, renderSection } from '@/features/growth/__testutils__/render';
-import { outbox } from '@/sync';
+import { outbox, setSyncOwnerResolver } from '@/sync';
 import { markReachable } from '@/sync/connection';
 import { inLogsLine, nameProblem, shownCount, splitList, usedLine } from '../logic';
+import { renameRefreshes } from '../mutations';
 import { ListScreen } from '../ui/ListScreen';
 import { YourListsScreen } from '../ui/YourListsScreen';
 
@@ -156,6 +158,45 @@ describe('A list', () => {
     serve({ 'fasting-types': [built('f1', 'Ramadan')] });
     await renderSection(<ListScreen list="fasting-types" />);
     expect(await screen.findByText('Nothing of yours yet. Add your own wording and it’s there to choose when you log.')).toBeTruthy();
+  });
+});
+
+describe('a rename reaches the log screens (review m4b B2)', () => {
+  it('refetches the logs that show the item once the rename is sent', async () => {
+    jest.spyOn(http, 'request').mockResolvedValue({ data: { success: true, data: {} } } as never);
+    setSyncOwnerResolver(() => 'user-1');
+    outbox.attach('user-1');
+    serve({ 'dhikr-types': dhikr });
+    await renderSection(<ListScreen list="dhikr-types" />);
+    // Worship › Dhikr's day, with the old name in its log, and a log screen of another list
+    queryClient.setQueryData(['dhikr', 'day', '2026-12-18'], [{ id: 'l1', dhikrTypeId: 'd3', dhikrType: { id: 'd3', name: 'La hawla wa la quwwata illa billah' } }]);
+    queryClient.setQueryData(['fasting', 'range', '2026-12-01', '2026-12-31'], []);
+    await fireEvent.press(await screen.findByRole('button', { name: /La hawla/ }));
+    await fireEvent.changeText(screen.getByLabelText('Name'), 'La hawla wa la quwwata illa billah al-aliyy al-azim');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    await act(async () => {
+      for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    });
+    await waitFor(() => expect(outbox.entries).toHaveLength(0));
+    expect(queryClient.getQueryState(['dhikr', 'day', '2026-12-18'])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(['fasting', 'range', '2026-12-01', '2026-12-31'])?.isInvalidated).toBe(false);
+  });
+
+  it('maps every list to the logs that name its items', () => {
+    const logs = Object.fromEntries(LIST_NAMES.map((l) => [l, renameRefreshes(l)[1]]));
+    expect(logs).toEqual({
+      'prayer-locations': ['prayers'],
+      'other-prayer-types': ['prayers'],
+      'dhikr-types': ['dhikr'],
+      'fasting-types': ['fasting'],
+      'charity-types': ['charity'],
+      'islamic-study-subjects': ['study'],
+      'study-modes': ['study'],
+      'fitness-activities': ['health'],
+      'nutrition-foods': ['health'],
+      'fitrah-practices': ['health'],
+    });
+    for (const l of LIST_NAMES) expect(renameRefreshes(l)).toEqual(expect.arrayContaining([listKeys.picker(l), ['tracking']]));
   });
 });
 

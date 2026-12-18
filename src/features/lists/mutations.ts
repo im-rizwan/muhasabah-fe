@@ -1,4 +1,7 @@
+import type { QueryKey } from '@tanstack/react-query';
+import { healthKeys, studyKeys } from '@/api/growth';
 import { itemPath, listKeys, listsApi, type CustomItem, type ListName } from '@/api/lists';
+import { charityKeys, dhikrKeys, fastingKeys, prayerKeys } from '@/api/worship';
 import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
 import { onArray } from '@/features/growth/shared/logMutations';
 import { archiveWhenInUse } from '@/features/growth/shared/mutations';
@@ -80,6 +83,27 @@ export interface RenameItemVars extends ListVars {
 const renamed = (list: CustomItem[], v: RenameItemVars) =>
   list.map((i) => (i.id === v.id ? { ...i, name: v.name, ...(v.requiresRakahCount !== undefined ? { requiresRakahCount: v.requiresRakahCount } : {}) } : i));
 
+/**
+ * The logs that show each list's items by name: each log carries the item it
+ * points to, so a rename must refetch them (`['prayers']` covers the daily
+ * prayers' locations and the other prayers; `['tracking']` the day summaries).
+ */
+const LOG_KEYS: Record<ListName, QueryKey> = {
+  'prayer-locations': prayerKeys.all,
+  'other-prayer-types': prayerKeys.all,
+  'dhikr-types': dhikrKeys.all,
+  'fasting-types': fastingKeys.all,
+  'charity-types': charityKeys.all,
+  'islamic-study-subjects': studyKeys.all,
+  'study-modes': studyKeys.all,
+  'fitness-activities': healthKeys.all,
+  'nutrition-foods': healthKeys.all,
+  'fitrah-practices': healthKeys.all,
+};
+
+/** The caches to refetch once a rename is sent: the list itself, its logs and the day summaries. */
+export const renameRefreshes = (list: ListName): QueryKey[] => [listKeys.picker(list), LOG_KEYS[list], ['tracking']];
+
 /** Logs point to the item by id, so old logs show the new name (note 106). */
 export const renameItem = defineOfflineMutation<RenameItemVars, CustomItem>({
   key: 'lists.rename',
@@ -89,8 +113,8 @@ export const renameItem = defineOfflineMutation<RenameItemVars, CustomItem>({
     body: { name: v.name, ...(v.list === 'other-prayer-types' && v.requiresRakahCount !== undefined ? { requiresRakahCount: v.requiresRakahCount } : {}) },
   }),
   optimistic: bothLists<RenameItemVars>(renamed, renamed),
-  // The logs on screen show the item's name
-  invalidate: (v) => [listKeys.picker(v.list), ['tracking']],
+  // The logs on screen show the item's name: refetch them, the tabs stay mounted under Settings
+  invalidate: (v) => renameRefreshes(v.list),
 });
 
 // ── Remove, archive, bring back ────────────────────────────────────────────────
