@@ -6,7 +6,7 @@ import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
 import { monthName, monthOf, shiftDay, shiftMonth, today } from '../dates';
-import { readAndKeep } from '../deviceCopy';
+import { __resetDeviceCopiesForTests, readAndKeep } from '../deviceCopy';
 import { hijriFor, hijriMonthName } from '@/features/shared/hijri';
 import { emptyQuranDraft, useQuranDraft } from '../quranDraft';
 import { QuranSection } from '../ui/QuranSection';
@@ -166,4 +166,15 @@ it('won’t save more verses than the surah has (QR-Log-error)', async () => {
   );
   expect(screen.getByText('Al-Mulk has 30 verses')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+});
+
+it('says it couldn’t reach Muhasabah when the surahs were never kept on the device and it is offline (review-m3b note 4)', async () => {
+  __resetDeviceCopiesForTests();
+  markUnreachable();
+  await renderSection(<SurahChooser current={null} onChoose={jest.fn()} onBack={jest.fn()} />);
+  expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+  // Try again once the connection is back lists them
+  markReachable();
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText('The Cave · 110 verses · Juz 15–16')).toBeTruthy();
 });
