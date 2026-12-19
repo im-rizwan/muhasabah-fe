@@ -42,6 +42,9 @@ describe('the profile form', () => {
     for (const name of ['عائشة', 'Zoë O’Neil-Ahmed', "Abd'Allah", 'می‌نا']) expect(profileErrors(form({ displayName: name }))).toEqual({});
     for (const age of ['', '6', '120']) expect(profileErrors(form({ age }))).toEqual({});
     for (const age of ['5', '121', '2.5', 'ten', '-7']) expect(profileErrors(form({ age })).age).toBe(PROFILE_MESSAGES.age);
+    // A new country clears the city: one has to be chosen there
+    expect(profileErrors(form({ country: 'Pakistan', city: '' }))).toEqual({ city: PROFILE_MESSAGES.city });
+    expect(PROFILE_MESSAGES.city).toBe('Choose your city.');
   });
 
   it('sees a new city or country as a move, not a name or age', () => {

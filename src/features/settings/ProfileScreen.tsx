@@ -135,8 +135,10 @@ export function ProfileScreen() {
   const chooseCountry = (c: Country) => {
     setSheet(null);
     if (c.name === form.country) return;
-    edit({ country: c.name });
+    // The old city isn't in the new country: they choose one there
+    edit({ country: c.name, city: '' });
     setFix(null);
+    setNotFound(null);
   };
 
   const chooseCity = (city: string) => {
@@ -170,6 +172,7 @@ export function ProfileScreen() {
     setErrors(found);
     if (found.displayName) return nameRef.current?.focus();
     if (found.age) return ageRef.current?.focus();
+    if (found.city) return setSheet('city');
     let coords = fix;
     let lost = false;
     // A typed place, or a saved city that has none: look up its coordinates, so prayer times
@@ -235,6 +238,7 @@ export function ProfileScreen() {
             value={form.city || undefined}
             placeholder="Choose your city"
             helper="Used for prayer times"
+            error={errors.city}
             onPress={() => setSheet('city')}
           />
           <Button variant="quiet" size="sm" icon="location" loading={locating} onPress={() => void locateMe()} style={styles.here}>

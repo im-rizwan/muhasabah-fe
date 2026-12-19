@@ -324,6 +324,7 @@ describe('Profile', () => {
   it('Prayer times “Add your city” → Profile → Save: the times can be worked out again', async () => {
     const NO_COORDS: User = { ...AISHA, latitude: null, longitude: null, timezone: null };
     useAuthStore.setState({ user: NO_COORDS, status: 'signedIn' });
+    setSyncOwnerResolver(() => 'u1');
     serve({ profile: NO_COORDS });
     jest.spyOn(prayerTimesApi, 'today').mockRejectedValue(new ApiError(400, 'VALIDATION_ERROR', 'No location'));
     const first = await renderScreen(<PrayerTimesScreen />);
@@ -341,13 +342,13 @@ describe('Profile', () => {
 
     // The save goes up; the server works the times out for the place
     jest.spyOn(prayerTimesApi, 'today').mockResolvedValue(TIMES);
-    jest.spyOn(http, 'request').mockResolvedValue({ data: { success: true, data: { ...AISHA, latitude: 19.08, longitude: 72.88 } } } as never);
-    setSyncOwnerResolver(() => 'u1');
+    const put = jest.spyOn(http, 'request').mockResolvedValue({ data: { success: true, data: { ...AISHA, latitude: 19.08, longitude: 72.88 } } } as never);
     await act(async () => {
       outbox.attach('u1');
       for (let i = 0; i < 20; i += 1) await Promise.resolve();
     });
     await waitFor(() => expect(outbox.entries).toHaveLength(0));
+    expect(put).toHaveBeenCalledWith(expect.objectContaining({ method: 'PUT', url: '/users/profile', data: { latitude: 19.08, longitude: 72.88 } }));
     await show(<PrayerTimesScreen />);
     expect(await screen.findByLabelText(/^Fajr /)).toBeTruthy();
     expect(screen.queryByText('Add your city to calculate times')).toBeNull();
@@ -423,14 +424,29 @@ describe('Profile', () => {
     expect(screen.queryByText(/Prayer times will move/)).toBeNull();
   });
 
-  it('the country chooser', async () => {
+  it('the country chooser: a new country clears the city, which is chosen there, then the move notice follows', async () => {
     await openProfile();
     await fireEvent.press(screen.getByRole('combobox', { name: 'Country' }));
     await fireEvent.changeText(screen.getByLabelText('Search'), 'pak');
     expect(screen.queryByRole('radio', { name: 'India' })).toBeNull();
     await fireEvent.press(screen.getByRole('radio', { name: 'Pakistan' }));
     expect(within(screen.getByRole('combobox', { name: 'Country' })).getByText('Pakistan')).toBeTruthy();
-    expect(screen.getByText('Prayer times will move to Pune')).toBeTruthy();
+    expect(within(screen.getByRole('combobox', { name: 'City' })).getByText('Choose your city')).toBeTruthy();
+    expect(screen.queryByText(/Prayer times will move/)).toBeNull();
+    // Save asks for the city first, and sends nothing
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.getByText('Choose your city.')).toBeTruthy();
+    expect(screen.getByLabelText('City or town')).toBeTruthy();
+    expect(outbox.entries).toHaveLength(0);
+    expect(mockGeocode).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByLabelText('City or town'), 'Lahore');
+    await fireEvent.press(screen.getByRole('button', { name: 'Use this city' }));
+    expect(screen.queryByText('Choose your city.')).toBeNull();
+    expect(screen.getByText('Prayer times will move to Lahore')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(outbox.entries).toHaveLength(1));
+    expect(mockGeocode).toHaveBeenCalledWith('Lahore', 'Pakistan');
+    expect(outbox.entries[0]!.body).toMatchObject({ city: 'Lahore', country: 'Pakistan' });
   });
 
   it('Use where I am now: the phone’s place and its own coordinates', async () => {

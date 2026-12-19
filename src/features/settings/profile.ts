@@ -22,7 +22,7 @@ export interface Coordinates {
   longitude: number;
 }
 
-export type ProfileField = 'displayName' | 'age';
+export type ProfileField = 'displayName' | 'age' | 'city';
 export type ProfileErrors = Partial<Record<ProfileField, string>>;
 
 /**
@@ -39,6 +39,8 @@ export const PROFILE_MESSAGES = {
   nameEmpty: messages.nameEmpty,
   nameLength: messages.nameLength,
   age: 'Age can be from 6 to 120',
+  // PROPOSED: a new country clears the city, which then has to be chosen again
+  city: 'Choose your city.',
 } as const;
 
 /** The backend's DISPLAY_NAME_PATTERN: letters and marks in any script, spaces, ' ’ -, ZWNJ. */
@@ -66,7 +68,10 @@ export function ageOf(value: string): number | null {
   return /^\d+$/.test(v) ? Number(v) : NaN;
 }
 
-/** The checks Save runs. City and country come from the sheets and the device, already checked. */
+/**
+ * The checks Save runs. City and country come from the sheets and the device, already checked;
+ * a new country clears the city, so a country with no city is the one place check.
+ */
 export function profileErrors(form: ProfileForm): ProfileErrors {
   const errors: ProfileErrors = {};
   const name = tidy(form.displayName);
@@ -75,6 +80,7 @@ export function profileErrors(form: ProfileForm): ProfileErrors {
   else if (name.length < 2 || name.length > NAME_MAX) errors.displayName = PROFILE_MESSAGES.nameLength;
   const age = ageOf(form.age);
   if (age !== null && (!Number.isInteger(age) || age < AGE_MIN || age > AGE_MAX)) errors.age = PROFILE_MESSAGES.age;
+  if (tidy(form.country) && !tidy(form.city)) errors.city = PROFILE_MESSAGES.city;
   return errors;
 }
 
