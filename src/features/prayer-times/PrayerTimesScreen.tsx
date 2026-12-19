@@ -16,7 +16,7 @@ import { Notice } from '@/components/ui/Notice';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
-import { goBackOr, PROFILE_HREF } from '@/features/navigation';
+import { EDIT_PROFILE_HREF, goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { methodOptions } from '@/features/onboarding/prayer-methods';
 import { localDay } from '@/features/today/date';
 import { useAfterDelay } from '@/features/today/useAfterDelay';
@@ -46,8 +46,8 @@ const MODES = [
   { value: 'MANUAL' as const, label: 'I’ll enter them' },
 ];
 
-/** Where "Location" and "Add your city" go: Profile › Where you are (Settings module 13) isn't built yet, so the profile. */
-const WHERE_YOU_ARE = PROFILE_HREF;
+/** Where "Location" and "Add your city" go: Settings › Profile, where the city is chosen. */
+const WHERE_YOU_ARE = EDIT_PROFILE_HREF;
 
 type Manual = Record<PrayerName, string | null>;
 const EMPTY_MANUAL: Manual = { fajr: null, zuhr: null, asr: null, maghrib: null, isha: null };
@@ -168,7 +168,7 @@ export function PrayerTimesScreen() {
     router.push('/onboarding/prayer');
   };
 
-  const back = <BackLink label="Settings" onPress={() => goBackOr(PROFILE_HREF)} inset="settings" />;
+  const back = <BackLink label="Settings" onPress={() => goBackOr(SETTINGS_HREF)} inset="settings" />;
   const title = (
     <Text variant="title1" accessibilityRole="header">
       Prayer times

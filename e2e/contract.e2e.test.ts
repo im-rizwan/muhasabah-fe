@@ -4,6 +4,7 @@ import { authApi } from '@/api/auth';
 import { __setAdapterForTests, http, refreshTokens, request, setSessionExpiredHandler } from '@/api/client';
 import { ApiError, toApiError } from '@/api/errors';
 import { growthApi, readAll, type ListItem } from '@/api/growth';
+import { healthApi } from '@/api/health';
 import { intentionsApi, type Intention, type IntentionHold, type Task } from '@/api/intentions';
 import { listsApi, type ListName } from '@/api/lists';
 import { prayerTimesApi } from '@/api/prayer-times';
@@ -164,6 +165,10 @@ beforeAll(() => {
 describe('Signing up', () => {
   it('GET /health answers its raw shape (no envelope)', async () => {
     await expect(request('GET /health')).resolves.toMatchObject({ status: 'ok' });
+  });
+
+  it('GET /health/db answers its raw shape too (Settings › Connection)', async () => {
+    await expect(healthApi.data()).resolves.toMatchObject({ status: 'ok', database: 'connected' });
   });
 
   it('register → resend → 401 EMAIL_NOT_VERIFIED before verifying → verify', async () => {

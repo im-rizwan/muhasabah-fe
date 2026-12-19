@@ -1,0 +1,276 @@
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useRef, useState } from 'react';
+import { View, type TextInput } from 'react-native';
+import { ApiError } from '@/api/errors';
+import type { Country, User } from '@/api/types';
+import { queryKeys, referenceApi } from '@/api/users';
+import { SettingsScreen } from '@/components/layout/SettingsScreen';
+import { useScreenInsets } from '@/components/layout/screen-insets';
+import { useToastAnchorOnFocus } from '@/components/layout/toast-anchor';
+import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
+import { Notice } from '@/components/ui/Notice';
+import { SelectField } from '@/components/ui/SelectField';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Text } from '@/components/ui/Text';
+import { TextField } from '@/components/ui/TextField';
+import { toast } from '@/components/ui/Toast';
+import { useDelayed } from '@/features/growth/shared/useDelayed';
+import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
+import { usePrayerTimesConfig } from '@/features/prayer-times/queries';
+import { LoadError } from '@/features/shared/LoadError';
+import { useServerWaking } from '@/features/shared/server-waking';
+import { geocode, locate } from '@/services/location';
+import { useAuthStore } from '@/store/auth';
+import { makeStyles, size as sizes, space, useTheme } from '@/theme';
+import { CitySheet, CountrySheet } from './PlaceSheets';
+import { formOf, placeChanged, profileBody, profileErrors, tidy, type Coordinates, type ProfileErrors, type ProfileForm } from './profile';
+import { useProfile, useSaveProfile } from './queries';
+
+/** How long Save waits for the phone to look up a new city's coordinates (offline it may never answer). */
+export const GEOCODE_WAIT_MS = 8_000;
+// PR-Profile: the lock before "Only you can see this." is 16
+const LOCK_ICON = 16;
+
+type LocationProblem = 'denied' | 'unavailable' | null;
+
+async function lookUp(city: string, country: string): Promise<Coordinates | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const gaveUp = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), GEOCODE_WAIT_MS);
+  });
+  try {
+    return await Promise.race([geocode(city, country), gaveUp]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Settings › Profile: PR-Profile, PR-Profile-errors, PR-Profile-moved,
+ * PR-Profile-saved, PR-Loading and PR-Offline. GET then PUT
+ * /users/profile, with the onboarding step's checks. A new city warns that
+ * prayer times will follow it from today, and is sent with its coordinates.
+ * Saving waits on the device like every write; offline the toast says so.
+ */
+export function ProfileScreen() {
+  const styles = useStyles();
+  const theme = useTheme();
+  const insets = useScreenInsets();
+  const query = useProfile();
+  const storeUser = useAuthStore((s) => s.user);
+  const config = usePrayerTimesConfig();
+  const countries = useQuery({ queryKey: queryKeys.countries, queryFn: referenceApi.countries, staleTime: Infinity });
+  const save = useSaveProfile();
+
+  // Offline, the server still waking from its rest, or the profile couldn't be read (even once,
+  // while it tries again): the account kept on this device, which has the same fields
+  const waking = useServerWaking();
+  const unreadable = !query.data && (query.isError || query.failureCount > 0 || query.fetchStatus === 'paused' || waking);
+  const saved: User | null = query.data ?? (unreadable ? storeUser : null);
+  const savedForm = useMemo(() => formOf(saved), [saved]);
+
+  const [edits, setEdits] = useState<Partial<ProfileForm>>({});
+  const form: ProfileForm = { ...savedForm, ...edits };
+  const [errors, setErrors] = useState<ProfileErrors>({});
+  const [fix, setFix] = useState<Coordinates | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [problem, setProblem] = useState<LocationProblem>(null);
+  const [saving, setSaving] = useState(false);
+  const [sheet, setSheet] = useState<'country' | 'city' | null>(null);
+  const nameRef = useRef<TextInput>(null);
+  const ageRef = useRef<TextInput>(null);
+
+  const showLoading = useDelayed(!saved && query.isPending);
+  // Toasts sit just above where Save is drawn (PR-Profile-saved)
+  useToastAnchorOnFocus(insets.bottom + space[6] + sizes.controlLg + space[4]);
+
+  const back = () => goBackOr(SETTINGS_HREF);
+
+  if (!saved) {
+    return (
+      <SettingsScreen backLabel="Settings" onBack={back} title="Profile">
+        {query.isError ? (
+          <LoadError error={query.error} onRetry={() => void query.refetch()} />
+        ) : showLoading ? (
+          <>
+            <View style={styles.skeleton}>
+              <Skeleton width="35%" height={12} radius={theme.radius.xs} delay={0.2} />
+              <Skeleton height={60} radius={theme.radius.md} delay={0.25} />
+              <Skeleton height={60} radius={theme.radius.md} delay={0.3} />
+              <Skeleton height={60} radius={theme.radius.md} delay={0.35} />
+              <Skeleton height={60} radius={theme.radius.md} delay={0.4} />
+            </View>
+            <Text variant="caption" color="inkMuted" align="center" accessibilityRole="progressbar" accessibilityLiveRegion="polite">
+              Loading
+            </Text>
+          </>
+        ) : null}
+      </SettingsScreen>
+    );
+  }
+
+  const edit = (patch: Partial<ProfileForm>) => {
+    setEdits((e) => ({ ...e, ...patch }));
+    setErrors((e) => {
+      const next = { ...e };
+      for (const k of Object.keys(patch)) delete next[k as keyof ProfileErrors];
+      return next;
+    });
+  };
+
+  const moved = placeChanged(savedForm, form) && !!tidy(form.city);
+  // Times they enter by hand don't follow a city
+  const timesFollowCity = config.data?.calculationMode !== 'MANUAL';
+
+  const chooseCountry = (c: Country) => {
+    setSheet(null);
+    if (c.name === form.country) return;
+    edit({ country: c.name });
+    setFix(null);
+  };
+
+  const chooseCity = (city: string) => {
+    setSheet(null);
+    if (city === form.city) return;
+    edit({ city });
+    setFix(null);
+  };
+
+  const locateMe = async () => {
+    setProblem(null);
+    setLocating(true);
+    const result = await locate();
+    setLocating(false);
+    if (!result.ok || !result.place.city) {
+      setProblem(result.ok ? 'unavailable' : result.reason);
+      return;
+    }
+    const { place } = result;
+    // The API's spelling of the country, matched by its code
+    const match = countries.data?.find((c) => c.code.toUpperCase() === place.countryCode?.toUpperCase());
+    edit({ city: place.city!, country: match?.name ?? place.country ?? form.country });
+    setFix({ latitude: place.latitude, longitude: place.longitude });
+  };
+
+  const onSave = async () => {
+    const found = profileErrors(form);
+    setErrors(found);
+    if (found.displayName) return nameRef.current?.focus();
+    if (found.age) return ageRef.current?.focus();
+    let coords = fix;
+    // A typed place: look up its coordinates, so prayer times follow it. Without them the
+    // server forgets the old place's, and Prayer times asks for the city again.
+    if (!coords && placeChanged(savedForm, form) && tidy(form.city) && tidy(form.country)) {
+      setSaving(true);
+      coords = await lookUp(tidy(form.city), tidy(form.country)).catch(() => null);
+      setSaving(false);
+    }
+    const body = profileBody(saved, form, coords);
+    if (body) save(saved, body);
+    else toast.show({ message: 'Profile saved' });
+    setEdits({});
+    setFix(null);
+    setProblem(null);
+  };
+
+  const countryOptions = countries.data ?? [];
+  const countriesError = countries.error ?? (countries.fetchStatus === 'paused' && !countries.data ? new ApiError(0, 'NETWORK_ERROR', 'Offline') : null);
+
+  return (
+    <>
+      <SettingsScreen backLabel="Settings" onBack={back} title="Profile">
+        <View style={styles.group}>
+          <TextField
+            ref={nameRef}
+            label="Your name"
+            autoComplete="name"
+            textContentType="name"
+            autoCapitalize="words"
+            returnKeyType="next"
+            onSubmitEditing={() => ageRef.current?.focus()}
+            value={form.displayName}
+            onChangeText={(displayName) => edit({ displayName })}
+            helper="How Muhasabah greets you"
+            error={errors.displayName}
+          />
+          <TextField
+            ref={ageRef}
+            label="Age (optional)"
+            keyboardType="number-pad"
+            inputMode="numeric"
+            maxLength={3}
+            returnKeyType="done"
+            value={form.age}
+            onChangeText={(age) => edit({ age })}
+            error={errors.age}
+          />
+        </View>
+
+        <View style={styles.group}>
+          <Text variant="overline" color="inkMuted" accessibilityRole="header">
+            Where you live
+          </Text>
+          <SelectField label="Country" icon="globe" value={form.country || undefined} placeholder="Choose your country" onPress={() => setSheet('country')} />
+          <SelectField
+            label="City"
+            icon="location"
+            value={form.city || undefined}
+            placeholder="Choose your city"
+            helper="Used for prayer times"
+            onPress={() => setSheet('city')}
+          />
+          <Button variant="quiet" size="sm" icon="location" loading={locating} onPress={() => void locateMe()} style={styles.here}>
+            Use where I am now
+          </Button>
+          {problem ? (
+            // PROPOSED, as on the onboarding step: the designs don't draw a refused or failed location
+            <Notice icon="location" title={problem === 'denied' ? 'Location is off for Muhasabah' : 'Couldn’t find your location'}>
+              {problem === 'denied' ? 'You can choose your city and country above instead, or allow location in Settings.' : 'You can choose your city and country above instead.'}
+            </Notice>
+          ) : null}
+        </View>
+
+        {moved && timesFollowCity ? (
+          <Notice title={`Prayer times will move to ${tidy(form.city)}`}>
+            {`Your times are worked out from your city. When you save, they’ll follow ${tidy(form.city)} from today. Days you’ve already logged stay as they are.`}
+          </Notice>
+        ) : null}
+
+        <View style={styles.privacy}>
+          <Icon name="lock" size={LOCK_ICON} color="inkMuted" />
+          <Text variant="caption" color="inkMuted" style={styles.privacyText}>
+            Only you can see this.
+          </Text>
+        </View>
+
+        <View style={styles.actions}>
+          <Button variant="primary" size="lg" block loading={saving} onPress={() => void onSave()}>
+            Save changes
+          </Button>
+        </View>
+      </SettingsScreen>
+
+      <CountrySheet
+        visible={sheet === 'country'}
+        countries={countryOptions}
+        loading={countries.isLoading}
+        error={countriesError}
+        selectedName={form.country}
+        onRetry={() => void countries.refetch()}
+        onChoose={chooseCountry}
+        onClose={() => setSheet(null)}
+      />
+      <CitySheet visible={sheet === 'city'} city={form.city} onChoose={chooseCity} onClose={() => setSheet(null)} />
+    </>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  group: { gap: t.space[4] },
+  skeleton: { gap: t.space[2] },
+  here: { alignSelf: 'center' },
+  privacy: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
+  privacyText: { flexShrink: 1 },
+  actions: { gap: t.space[2], paddingBottom: t.space[6] },
+}));
