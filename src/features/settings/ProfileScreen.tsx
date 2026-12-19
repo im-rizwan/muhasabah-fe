@@ -19,6 +19,7 @@ import { useDelayed } from '@/features/growth/shared/useDelayed';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { usePrayerTimesConfig } from '@/features/prayer-times/queries';
 import { LoadError } from '@/features/shared/LoadError';
+import { useServerWaking } from '@/features/shared/server-waking';
 import { geocode, locate } from '@/services/location';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles, size as sizes, space, useTheme } from '@/theme';
@@ -62,8 +63,10 @@ export function ProfileScreen() {
   const countries = useQuery({ queryKey: queryKeys.countries, queryFn: referenceApi.countries, staleTime: Infinity });
   const save = useSaveProfile();
 
-  // Offline, or the profile couldn't be read (even once, while it tries again): the account kept on this device (the same fields)
-  const unreadable = !query.data && (query.isError || query.failureCount > 0 || query.fetchStatus === 'paused');
+  // Offline, the server still waking from its rest, or the profile couldn't be read (even once,
+  // while it tries again): the account kept on this device, which has the same fields
+  const waking = useServerWaking();
+  const unreadable = !query.data && (query.isError || query.failureCount > 0 || query.fetchStatus === 'paused' || waking);
   const saved: User | null = query.data ?? (unreadable ? storeUser : null);
   const savedForm = useMemo(() => formOf(saved), [saved]);
 

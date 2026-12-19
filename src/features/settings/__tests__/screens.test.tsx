@@ -8,6 +8,7 @@ import { prayerTimesApi } from '@/api/prayer-times';
 import { queryClient } from '@/api/query-client';
 import type { User } from '@/api/types';
 import { referenceApi, usersApi } from '@/api/users';
+import { useServerWake } from '@/api/wake';
 import { CONFIG, currentToast, renderScreen, resetScreenState, TIMES } from '@/features/today/test-utils';
 import { geocode, locate } from '@/services/location';
 import { useAuthStore } from '@/store/auth';
@@ -354,7 +355,21 @@ describe('Profile', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(outbox.entries).toHaveLength(1));
     expect(currentToast()).toMatchObject({ message: 'Profile saved · saved on this device, will sync' });
-    markReachable();
+    // Back online: the paused reads go out
+    await act(async () => markReachable());
+    await settle();
+  });
+
+  it('a server waking from its rest: the form opens on the account kept on this phone meanwhile', async () => {
+    serve({ profile: 'never' });
+    useServerWake.setState({ waking: true });
+    try {
+      await show(<ProfileScreen />);
+      expect(screen.getByDisplayValue('Āʼishah Rahman')).toBeTruthy();
+      expect(screen.queryByText('Loading')).toBeNull();
+    } finally {
+      await act(async () => useServerWake.setState({ waking: false }));
+    }
   });
 
   it('a profile that couldn’t be read opens on the account kept on this phone', async () => {
