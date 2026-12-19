@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, type TextInput } from 'react-native';
+import { Linking, Platform, View, type TextInput } from 'react-native';
 import { ApiError } from '@/api/errors';
 import type { Country, User } from '@/api/types';
 import { queryKeys, referenceApi } from '@/api/users';
@@ -275,8 +275,15 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
           </Button>
           {problem ? (
             // PROPOSED, as on the onboarding step: the designs don't draw a refused or failed location
-            <Notice icon="location" title={problem === 'denied' ? 'Location is off for Muhasabah' : 'Couldn’t find your location'}>
-              {problem === 'denied' ? 'You can choose your city and country above instead, or allow location in Settings.' : 'You can choose your city and country above instead.'}
+            <Notice
+              icon="location"
+              title={problem === 'denied' ? 'Location is off for Muhasabah' : 'Couldn’t find your location'}
+              // The phone's own settings, where location is allowed (the web has no such page)
+              {...(problem === 'denied' && Platform.OS !== 'web' ? { actionLabel: 'Open phone Settings', onAction: () => void Linking.openSettings() } : {})}
+            >
+              {problem === 'denied'
+                ? 'You can choose your city and country above instead, or allow location in your phone’s Settings.'
+                : 'You can choose your city and country above instead.'}
             </Notice>
           ) : null}
         </View>

@@ -1,5 +1,6 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 import { http } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { healthApi } from '@/api/health';
@@ -468,6 +469,10 @@ describe('Profile', () => {
     await openProfile();
     await fireEvent.press(screen.getByRole('button', { name: 'Use where I am now' }));
     expect(await screen.findByText('Location is off for Muhasabah')).toBeTruthy();
+    expect(screen.getByText('You can choose your city and country above instead, or allow location in your phone’s Settings.')).toBeTruthy();
+    const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+    await fireEvent.press(screen.getByRole('button', { name: 'Open phone Settings' }));
+    expect(openSettings).toHaveBeenCalled();
     mockLocate.mockResolvedValue({ ok: true, place: { latitude: 1, longitude: 2, city: null, country: null, countryCode: null } });
     await fireEvent.press(screen.getByRole('button', { name: 'Use where I am now' }));
     expect(await screen.findByText('Couldn’t find your location')).toBeTruthy();
