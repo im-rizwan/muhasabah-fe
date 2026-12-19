@@ -9,6 +9,8 @@ import { queryClient } from '@/api/query-client';
 import type { User } from '@/api/types';
 import { referenceApi, usersApi } from '@/api/users';
 import { useServerWake } from '@/api/wake';
+import { useToastStore } from '@/components/ui/Toast';
+import { PrayerTimesScreen } from '@/features/prayer-times/PrayerTimesScreen';
 import { CONFIG, currentToast, renderScreen, resetScreenState, TIMES } from '@/features/today/test-utils';
 import { geocode, locate } from '@/services/location';
 import { useAuthStore } from '@/store/auth';
@@ -44,6 +46,8 @@ jest.mock('@/components/ui/Loader', () => {
 
 const mockLocate = locate as jest.Mock;
 const mockGeocode = geocode as jest.Mock;
+/** Where Prayer times' "Add your city" and Location go. */
+const ADD_CITY_HREF = '/settings/profile';
 
 const AISHA: User = {
   id: 'u1',
@@ -236,11 +240,117 @@ describe('Profile', () => {
     expect(mockGeocode).not.toHaveBeenCalled();
   });
 
-  it('Save with nothing changed sends nothing', async () => {
+  it('Save with nothing changed sends nothing, and never says it saved (twice over)', async () => {
     await openProfile();
+    for (let i = 0; i < 2; i += 1) {
+      await act(async () => useToastStore.setState({ current: null }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+      await settle();
+      expect(outbox.entries).toHaveLength(0);
+      expect(currentToast()).toMatchObject({ message: 'No changes to save' });
+    }
+    expect(mockGeocode).not.toHaveBeenCalled();
+  });
+
+  describe('a city saved without coordinates (B1)', () => {
+    const NO_COORDS: User = { ...AISHA, latitude: null, longitude: null, timezone: null };
+    async function openWithoutCoords() {
+      useAuthStore.setState({ user: NO_COORDS, status: 'signedIn' });
+      await openProfile({ profile: NO_COORDS });
+    }
+
+    it('says the city still has to be found; Save looks it up and sends only the coordinates', async () => {
+      await openWithoutCoords();
+      expect(await screen.findByText('We still need to find Pune on the map')).toBeTruthy();
+      expect(screen.getByText('Calculated prayer times depend on where your city is. Save to look it up, or use where you are now.')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() => expect(outbox.entries).toHaveLength(1));
+      expect(mockGeocode).toHaveBeenCalledWith('Pune', 'India');
+      expect(outbox.entries[0]!.body).toEqual({ latitude: 19.08, longitude: 72.88 });
+      expect(currentToast()).toMatchObject({ message: 'Profile saved' });
+      expect(useAuthStore.getState().user).toMatchObject({ city: 'Pune', latitude: 19.08, longitude: 72.88 });
+      expect(screen.queryByText(/on the map/)).toBeNull();
+    });
+
+    it('a lookup that fails sends nothing, says so calmly, and never says it saved', async () => {
+      mockGeocode.mockResolvedValue(null);
+      await openWithoutCoords();
+      await act(async () => useToastStore.setState({ current: null }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+      expect(await screen.findByText('We couldn’t find Pune on the map')).toBeTruthy();
+      expect(screen.getByText('Prayer times need it: try again when you’re online, or use where you are now.')).toBeTruthy();
+      expect(outbox.entries).toHaveLength(0);
+      expect(currentToast()).toBeNull();
+    });
+
+    it('choosing the same city again isn’t a dead end: the next Save tries again', async () => {
+      mockGeocode.mockResolvedValueOnce(null);
+      await openWithoutCoords();
+      await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+      expect(await screen.findByText('We couldn’t find Pune on the map')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('combobox', { name: 'City' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Use this city' }));
+      expect(screen.getByText('We still need to find Pune on the map')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() => expect(outbox.entries).toHaveLength(1));
+      expect(outbox.entries[0]!.body).toEqual({ latitude: 19.08, longitude: 72.88 });
+      expect(mockGeocode).toHaveBeenCalledTimes(2);
+    });
+
+    it('Use where I am now fills them in for the same city', async () => {
+      mockLocate.mockResolvedValue({ ok: true, place: { latitude: 18.5204, longitude: 73.8567, city: 'Pune', country: 'India', countryCode: 'IN' } });
+      await openWithoutCoords();
+      await fireEvent.press(screen.getByRole('button', { name: 'Use where I am now' }));
+      await waitFor(() => expect(screen.queryByText('We still need to find Pune on the map')).toBeNull());
+      await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() => expect(outbox.entries).toHaveLength(1));
+      expect(mockGeocode).not.toHaveBeenCalled();
+      expect(outbox.entries[0]!.body).toEqual({ latitude: 18.52, longitude: 73.86 });
+    });
+
+    it('times entered by hand don’t need it: no notice, and Save says nothing changed', async () => {
+      mockGeocode.mockResolvedValue(null);
+      useAuthStore.setState({ user: NO_COORDS, status: 'signedIn' });
+      await openProfile({ profile: NO_COORDS, config: { ...CONFIG, calculationMode: 'MANUAL', apiMethod: null } });
+      await waitFor(() => expect(prayerTimesApi.config).toHaveBeenCalled());
+      await settle();
+      expect(screen.queryByText(/on the map/)).toBeNull();
+      await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() => expect(currentToast()).toMatchObject({ message: 'No changes to save' }));
+      expect(outbox.entries).toHaveLength(0);
+    });
+  });
+
+  it('Prayer times “Add your city” → Profile → Save: the times can be worked out again', async () => {
+    const NO_COORDS: User = { ...AISHA, latitude: null, longitude: null, timezone: null };
+    useAuthStore.setState({ user: NO_COORDS, status: 'signedIn' });
+    serve({ profile: NO_COORDS });
+    jest.spyOn(prayerTimesApi, 'today').mockRejectedValue(new ApiError(400, 'VALIDATION_ERROR', 'No location'));
+    const first = await renderScreen(<PrayerTimesScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Add your city' }));
+    expect(mockRouter.push).toHaveBeenLastCalledWith(ADD_CITY_HREF);
+    await act(async () => first.unmount());
+
+    await show(<ProfileScreen />);
+    expect(await screen.findByText('We still need to find Pune on the map')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
-    expect(outbox.entries).toHaveLength(0);
-    expect(currentToast()).toMatchObject({ message: 'Profile saved' });
+    await waitFor(() => expect(outbox.entries).toHaveLength(1));
+    expect(outbox.entries[0]!.body).toEqual({ latitude: 19.08, longitude: 72.88 });
+    expect(useAuthStore.getState().user).toMatchObject({ latitude: 19.08, longitude: 72.88 });
+    await act(async () => screen.unmount());
+
+    // The save goes up; the server works the times out for the place
+    jest.spyOn(prayerTimesApi, 'today').mockResolvedValue(TIMES);
+    jest.spyOn(http, 'request').mockResolvedValue({ data: { success: true, data: { ...AISHA, latitude: 19.08, longitude: 72.88 } } } as never);
+    setSyncOwnerResolver(() => 'u1');
+    await act(async () => {
+      outbox.attach('u1');
+      for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    });
+    await waitFor(() => expect(outbox.entries).toHaveLength(0));
+    await show(<PrayerTimesScreen />);
+    expect(await screen.findByLabelText(/^Fajr /)).toBeTruthy();
+    expect(screen.queryByText('Add your city to calculate times')).toBeNull();
   });
 
   it('PR-Profile-moved: a new city warns that prayer times will follow it, and goes with its coordinates', async () => {
@@ -269,7 +379,7 @@ describe('Profile', () => {
     expect(within(screen.getByRole('combobox', { name: 'City' })).getByText('Pune')).toBeTruthy();
   });
 
-  it('a city that can’t be looked up still saves; the server forgets the old place’s coordinates', async () => {
+  it('a city that can’t be looked up still saves, and says prayer times need it found', async () => {
     mockGeocode.mockResolvedValue(null);
     await openProfile();
     await fireEvent.press(screen.getByRole('combobox', { name: 'City' }));
@@ -279,6 +389,8 @@ describe('Profile', () => {
     await waitFor(() => expect(outbox.entries).toHaveLength(1));
     expect(outbox.entries[0]!.body).toEqual({ city: 'Mumbai', country: 'India' });
     expect(useAuthStore.getState().user).toMatchObject({ city: 'Mumbai', latitude: null, longitude: null });
+    expect(currentToast()).toMatchObject({ message: 'Profile saved' });
+    expect(await screen.findByText('We couldn’t find Mumbai on the map')).toBeTruthy();
   });
 
   it('a lookup that never answers (offline) gives up, and the save still goes', async () => {

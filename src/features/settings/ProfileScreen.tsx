@@ -77,6 +77,8 @@ export function ProfileScreen() {
   const [locating, setLocating] = useState(false);
   const [problem, setProblem] = useState<LocationProblem>(null);
   const [saving, setSaving] = useState(false);
+  /** The city Save last couldn't find on the map (its coordinates), so prayer times can't follow it yet. */
+  const [notFound, setNotFound] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'country' | 'city' | null>(null);
   const nameRef = useRef<TextInput>(null);
   const ageRef = useRef<TextInput>(null);
@@ -122,6 +124,13 @@ export function ProfileScreen() {
   const moved = placeChanged(savedForm, form) && !!tidy(form.city);
   // Times they enter by hand don't follow a city
   const timesFollowCity = config.data?.calculationMode !== 'MANUAL';
+  // A city saved without coordinates (looked up offline, on web, or not found): Prayer times asks
+  // for the city and sends them here, so Save looks it up again
+  const coordsMissing = saved.latitude == null || saved.longitude == null;
+  const placeKnown = !!tidy(form.city) && !!tidy(form.country);
+  const lookUpOnSave = !fix && placeKnown && (placeChanged(savedForm, form) || coordsMissing);
+  const shownNotFound = notFound !== null && notFound === tidy(form.city) && coordsMissing && !fix && timesFollowCity ? notFound : null;
+  const needsFinding = !shownNotFound && !moved && !fix && coordsMissing && placeKnown && timesFollowCity;
 
   const chooseCountry = (c: Country) => {
     setSheet(null);
@@ -132,6 +141,8 @@ export function ProfileScreen() {
 
   const chooseCity = (city: string) => {
     setSheet(null);
+    // The same city again, still not found: back to "Save to look it up"
+    setNotFound(null);
     if (city === form.city) return;
     edit({ city });
     setFix(null);
@@ -151,6 +162,7 @@ export function ProfileScreen() {
     const match = countries.data?.find((c) => c.code.toUpperCase() === place.countryCode?.toUpperCase());
     edit({ city: place.city!, country: match?.name ?? place.country ?? form.country });
     setFix({ latitude: place.latitude, longitude: place.longitude });
+    setNotFound(null);
   };
 
   const onSave = async () => {
@@ -159,16 +171,21 @@ export function ProfileScreen() {
     if (found.displayName) return nameRef.current?.focus();
     if (found.age) return ageRef.current?.focus();
     let coords = fix;
-    // A typed place: look up its coordinates, so prayer times follow it. Without them the
-    // server forgets the old place's, and Prayer times asks for the city again.
-    if (!coords && placeChanged(savedForm, form) && tidy(form.city) && tidy(form.country)) {
+    let lost = false;
+    // A typed place, or a saved city that has none: look up its coordinates, so prayer times
+    // follow it. Without them the server forgets the old place's, and Prayer times asks for the
+    // city again.
+    if (lookUpOnSave) {
       setSaving(true);
       coords = await lookUp(tidy(form.city), tidy(form.country)).catch(() => null);
       setSaving(false);
+      lost = !coords;
     }
     const body = profileBody(saved, form, coords);
     if (body) save(saved, body);
-    else toast.show({ message: 'Profile saved' });
+    // PROPOSED: Save with nothing to send never says it saved
+    else if (!lost || !timesFollowCity) toast.show({ message: 'No changes to save' });
+    setNotFound(lost ? tidy(form.city) : null);
     setEdits({});
     setFix(null);
     setProblem(null);
@@ -230,6 +247,18 @@ export function ProfileScreen() {
             </Notice>
           ) : null}
         </View>
+
+        {shownNotFound ? (
+          // PROPOSED: the designs don't draw a city that couldn't be looked up
+          <Notice icon="location" title={`We couldn’t find ${shownNotFound} on the map`}>
+            Prayer times need it: try again when you’re online, or use where you are now.
+          </Notice>
+        ) : needsFinding ? (
+          // PROPOSED: a city saved without coordinates (Prayer times' "Add your city" leads here)
+          <Notice icon="location" title={`We still need to find ${tidy(form.city)} on the map`}>
+            Calculated prayer times depend on where your city is. Save to look it up, or use where you are now.
+          </Notice>
+        ) : null}
 
         {moved && timesFollowCity ? (
           <Notice title={`Prayer times will move to ${tidy(form.city)}`}>
