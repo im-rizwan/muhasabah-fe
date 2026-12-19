@@ -1,11 +1,4 @@
-import { TabScreen } from '@/components/layout/TabScreen';
-import { Text } from '@/components/ui/Text';
+import { RhythmScreen } from '@/features/rhythm/ui/RhythmScreen';
 
-/** Placeholder for the Rhythm tab; its section modules replace it. PROPOSED copy. */
-export default function Rhythm() {
-  return (
-    <TabScreen title="Rhythm">
-      <Text color="inkMuted">Your rhythm over the weeks will live here.</Text>
-    </TabScreen>
-  );
-}
+/** The Rhythm tab (module 15, flows/15-rhythm-and-insights). */
+export default RhythmScreen;
