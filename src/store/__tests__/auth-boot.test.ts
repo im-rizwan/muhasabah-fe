@@ -38,7 +38,24 @@ let sessionCalls = 0;
 let sessionTries = 0;
 let release: () => void = () => undefined;
 
-const kept: User = { id: 'user-1', email: 'amina@example.com', displayName: 'Amina', isOnboarded: true } as User;
+// A whole account as the server sends it: answers are checked against the API contract in tests
+const kept: User = {
+  id: 'user-1',
+  email: 'amina@example.com',
+  isEmailVerified: true,
+  displayName: 'Amina',
+  age: null,
+  city: 'Pune',
+  country: 'India',
+  isOnboarded: true,
+  latitude: 18.52,
+  longitude: 73.86,
+  timezone: 'Asia/Kolkata',
+  lastLoginAt: null,
+  isActive: true,
+  createdAt: '2026-12-18T09:51:31.990Z',
+  updatedAt: '2026-12-18T09:51:32.077Z',
+} as User;
 const fresh: User = { ...kept, displayName: 'Amina K.' };
 
 const adapter: AxiosAdapter = async (config) => {
