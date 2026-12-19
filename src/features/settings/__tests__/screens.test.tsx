@@ -47,7 +47,7 @@ jest.mock('@/components/ui/Loader', () => {
 const mockLocate = locate as jest.Mock;
 const mockGeocode = geocode as jest.Mock;
 /** Where Prayer times' "Add your city" and Location go. */
-const ADD_CITY_HREF = '/settings/profile';
+const ADD_CITY_HREF = '/settings/profile?from=prayer-times';
 
 const AISHA: User = {
   id: 'u1',
@@ -332,7 +332,8 @@ describe('Profile', () => {
     expect(mockRouter.push).toHaveBeenLastCalledWith(ADD_CITY_HREF);
     await act(async () => first.unmount());
 
-    await show(<ProfileScreen />);
+    await show(<ProfileScreen from="prayer-times" />);
+    expect(screen.getByRole('button', { name: 'Back to Prayer times' })).toBeTruthy();
     expect(await screen.findByText('We still need to find Pune on the map')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(outbox.entries).toHaveLength(1));

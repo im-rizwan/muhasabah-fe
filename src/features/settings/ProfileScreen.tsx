@@ -16,7 +16,7 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { toast } from '@/components/ui/Toast';
 import { useDelayed } from '@/features/growth/shared/useDelayed';
-import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
+import { goBackOr, SETTINGS_HREF, type ProfileFrom } from '@/features/navigation';
 import { usePrayerTimesConfig } from '@/features/prayer-times/queries';
 import { LoadError } from '@/features/shared/LoadError';
 import { useServerWaking } from '@/features/shared/server-waking';
@@ -67,7 +67,7 @@ async function locateWithin(): Promise<LocateResult> {
  * prayer times will follow it from today, and is sent with its coordinates.
  * Saving waits on the device like every write; offline the toast says so.
  */
-export function ProfileScreen() {
+export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
   const styles = useStyles();
   const theme = useTheme();
   const insets = useScreenInsets();
@@ -109,11 +109,13 @@ export function ProfileScreen() {
   // Toasts sit just above where Save is drawn (PR-Profile-saved)
   useToastAnchorOnFocus(insets.bottom + space[6] + sizes.controlLg + space[4]);
 
-  const back = () => goBackOr(SETTINGS_HREF);
+  // Back goes where it was opened from (Prayer times' Location and "Add your city", or Settings)
+  const backLabel = from === 'prayer-times' ? 'Prayer times' : 'Settings';
+  const back = () => goBackOr(from === 'prayer-times' ? '/prayer-times' : SETTINGS_HREF);
 
   if (!saved) {
     return (
-      <SettingsScreen backLabel="Settings" onBack={back} title="Profile">
+      <SettingsScreen backLabel={backLabel} onBack={back} title="Profile">
         {query.isError ? (
           <LoadError error={query.error} onRetry={() => void query.refetch()} />
         ) : showLoading ? (
@@ -226,7 +228,7 @@ export function ProfileScreen() {
 
   return (
     <>
-      <SettingsScreen backLabel="Settings" onBack={back} title="Profile">
+      <SettingsScreen backLabel={backLabel} onBack={back} title="Profile">
         <View style={styles.group}>
           <TextField
             ref={nameRef}

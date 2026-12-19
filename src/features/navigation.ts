@@ -18,6 +18,12 @@ export const SETTINGS_HREF = '/settings' as const;
 /** Settings › Profile (PR-Profile): name, age and where you live. */
 export const EDIT_PROFILE_HREF = '/settings/profile' as const;
 
+/** Where Profile was opened from, when not Settings: its back link says where Back goes. */
+export type ProfileFrom = 'prayer-times';
+
+/** Profile opened from Prayer times (Location, "Add your city"): its back link reads Prayer times. */
+export const PROFILE_FROM_PRAYER_TIMES_HREF = `${EDIT_PROFILE_HREF}?from=prayer-times` as const;
+
 /** Settings › Connection (SV-Status). */
 export const CONNECTION_HREF = '/settings/connection' as const;
 
