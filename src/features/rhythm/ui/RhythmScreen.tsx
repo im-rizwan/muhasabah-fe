@@ -68,8 +68,6 @@ export function RhythmScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [sheet, setSheet] = useState<'custom' | 'shades' | null>(null);
   const [openDay, setOpenDay] = useState<Day | null>(null);
-  // Custom was chosen with no dates yet: Cancel goes back to this
-  const [before, setBefore] = useState<RangeChoice | null>(null);
 
   const range = useMemo(() => resolveRange(choice, today), [choice, today]);
   const query = useRangeInsights(range.start, range.through);
@@ -93,15 +91,14 @@ export function RhythmScreen() {
 
   const choosePeriod = useCallback(
     (period: Period) => {
+      // Custom opens the sheet; the range on screen stays until dates are chosen (Cancel leaves it)
       if (period === 'custom') {
-        setBefore(choice.period === 'custom' ? null : choice);
-        setChoice({ period, offset: 0, custom: choice.custom ?? presetRange('m3', today) });
         setSheet('custom');
         return;
       }
       setChoice({ period, offset: 0, custom: choice.custom });
     },
-    [choice, today]
+    [choice.custom]
   );
 
   const step = (by: number) => setChoice((c) => ({ ...c, offset: Math.min(0, c.offset + by) }));
@@ -125,7 +122,7 @@ export function RhythmScreen() {
           </Text>
           <ProfileButton />
         </View>
-        <SegmentedControl block label="Period" options={PERIODS} value={choice.period} onChange={choosePeriod} />
+        <SegmentedControl block label="Period" options={PERIODS} value={sheet === 'custom' ? 'custom' : choice.period} onChange={choosePeriod} />
         {!isWeek && !newAccount ? <AreaChips value={filter} onChange={setFilter} /> : null}
         {range.period === 'custom' ? (
           <RangeLine words={range.heading} onChange={() => setSheet('custom')} />
@@ -227,15 +224,10 @@ export function RhythmScreen() {
         initial={customInitial}
         today={today}
         onApply={(custom) => {
-          setBefore(null);
           setChoice({ period: 'custom', offset: 0, custom });
           setSheet(null);
         }}
-        onClose={() => {
-          if (before) setChoice(before);
-          setBefore(null);
-          setSheet(null);
-        }}
+        onClose={() => setSheet(null)}
       />
       <DaySheet day={openDay} entry={openDay ? days.get(openDay) : undefined} today={today} onClose={() => setOpenDay(null)} />
     </>

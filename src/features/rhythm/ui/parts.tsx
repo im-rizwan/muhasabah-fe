@@ -20,7 +20,6 @@ export function AreaChips({ value, onChange }: { value: Filter; onChange: (f: Fi
       showsHorizontalScrollIndicator={false}
       style={styles.bleed}
       contentContainerStyle={styles.chips}
-      accessibilityRole="radiogroup"
       accessibilityLabel="Show one area"
     >
       {chips.map((c) => (
