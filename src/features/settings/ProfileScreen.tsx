@@ -33,8 +33,17 @@ const LOCK_ICON = 16;
 
 type LocationProblem = 'denied' | 'unavailable' | null;
 
-const lookUp = (city: string, country: string): Promise<Coordinates | null> =>
-  Promise.race([geocode(city, country), new Promise<null>((resolve) => setTimeout(() => resolve(null), GEOCODE_WAIT_MS))]);
+async function lookUp(city: string, country: string): Promise<Coordinates | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const gaveUp = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), GEOCODE_WAIT_MS);
+  });
+  try {
+    return await Promise.race([geocode(city, country), gaveUp]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * Settings › Profile: PR-Profile, PR-Profile-errors, PR-Profile-moved,
@@ -53,8 +62,8 @@ export function ProfileScreen() {
   const countries = useQuery({ queryKey: queryKeys.countries, queryFn: referenceApi.countries, staleTime: Infinity });
   const save = useSaveProfile();
 
-  // Offline, or the profile couldn't be read: the account kept on this device (the same fields)
-  const unreadable = !query.data && (query.isError || query.fetchStatus === 'paused');
+  // Offline, or the profile couldn't be read (even once, while it tries again): the account kept on this device (the same fields)
+  const unreadable = !query.data && (query.isError || query.failureCount > 0 || query.fetchStatus === 'paused');
   const saved: User | null = query.data ?? (unreadable ? storeUser : null);
   const savedForm = useMemo(() => formOf(saved), [saved]);
 
