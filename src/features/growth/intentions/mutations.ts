@@ -1,10 +1,8 @@
 import type { QueryKey } from '@tanstack/react-query';
+import { write } from '@/api/endpoint';
 import {
-  HOLDS_PATH,
-  TASKS_PATH,
   holdKeys,
   intentionKeys,
-  intentionPath,
   intentionsApi,
   taskKeys,
   type Intention,
@@ -23,9 +21,15 @@ const SUMMARIES: QueryKey = ['tracking', 'summary'];
 
 const at = (day: Day) => `${day}T00:00:00.000Z`;
 
+/** The intention writes used in more than one place, typed by the spec. */
+const intentionWrites = {
+  archive: (id: string) => write('POST /customization/intentions/{id}/archive', { path: { id } }),
+  unarchive: (id: string) => write('POST /customization/intentions/{id}/unarchive', { path: { id } }),
+};
+
 /** The intention a task or hold uses, brought back if archived (422 ITEM_ARCHIVED). */
 function intentionRef(id: string): ItemRef {
-  return { id, unarchivePath: `${intentionPath(id)}/unarchive`, listKey: intentionKeys.list, read: () => intentionsApi.intentions(true) };
+  return { id, unarchive: intentionWrites.unarchive(id), listKey: intentionKeys.list, read: () => intentionsApi.intentions(true) };
 }
 
 // ── Intentions ─────────────────────────────────────────────────────────────────
@@ -33,7 +37,7 @@ function intentionRef(id: string): ItemRef {
 /** IN-New-intention: a niyyah in their own words. It shows in the pickers at once, under its local id. */
 export const createIntention = defineOfflineMutation<{ name: string }, Intention>({
   key: 'intentions.create',
-  request: (v, ctx) => ({ method: 'POST', path: intentionPath(), body: { name: v.name }, clientId: ctx.clientId }),
+  request: (v, ctx) => ({ ...write('POST /customization/intentions', { body: { name: v.name } }), clientId: ctx.clientId }),
   optimistic: [
     {
       queryKey: () => intentionKeys.list,
@@ -51,7 +55,7 @@ export const createIntention = defineOfflineMutation<{ name: string }, Intention
     if (error.status !== 409) return null;
     const found = (await intentionsApi.intentions(true)).find((i) => sameText(i.name, vars.name));
     if (!found) return null;
-    if (found.archivedAt) return { method: 'POST', path: `${intentionPath(found.id)}/unarchive` };
+    if (found.archivedAt) return intentionWrites.unarchive(found.id);
     return { resolved: true, data: found };
   },
 });
@@ -59,7 +63,7 @@ export const createIntention = defineOfflineMutation<{ name: string }, Intention
 /** Rewording: tasks and holds point to it by id, so they show the new words. */
 export const renameIntention = defineOfflineMutation<{ id: string; name: string }, Intention>({
   key: 'intentions.rename',
-  request: (v) => ({ method: 'PUT', path: intentionPath(v.id), body: { name: v.name } }),
+  request: (v) => write('PUT /customization/intentions/{id}', { path: { id: v.id }, body: { name: v.name } }),
   optimistic: [
     {
       queryKey: () => intentionKeys.list,
@@ -72,10 +76,10 @@ export const renameIntention = defineOfflineMutation<{ id: string; name: string 
 /** Only an intention no task or hold uses is deleted; a 409 ITEM_IN_USE archives it instead. */
 export const removeIntention = defineOfflineMutation<{ id: string }>({
   key: 'intentions.remove',
-  request: (v) => ({ method: 'DELETE', path: intentionPath(v.id) }),
+  request: (v) => write('DELETE /customization/intentions/{id}', { path: { id: v.id } }),
   optimistic: [{ queryKey: () => intentionKeys.list, update: (old, v) => onArray<Intention>(old, (list) => list.filter((i) => i.id !== v.id)) }],
   invalidate: () => [intentionKeys.list],
-  onConflict: (error, { vars }) => archiveWhenInUse(`${intentionPath(vars.id)}/archive`)(error),
+  onConflict: (error, { vars }) => archiveWhenInUse(intentionWrites.archive(vars.id))(error),
 });
 
 function setArchived(old: unknown, id: string, at: string | null): unknown {
@@ -85,7 +89,7 @@ function setArchived(old: unknown, id: string, at: string | null): unknown {
 /** An intention in use leaves the pickers; its tasks and holds keep it (PLAN: archive, not delete). */
 export const archiveIntention = defineOfflineMutation<{ id: string; at: string }, Intention>({
   key: 'intentions.archive',
-  request: (v) => ({ method: 'POST', path: `${intentionPath(v.id)}/archive` }),
+  request: (v) => intentionWrites.archive(v.id),
   optimistic: [{ queryKey: () => intentionKeys.list, update: (old, v) => setArchived(old, v.id, v.at) }],
   invalidate: () => [intentionKeys.list],
 });
@@ -108,7 +112,7 @@ function countUse<V>(intentionId: (v: V) => string | null): OptimisticUpdate<V> 
 /** Brings an archived intention back into the pickers. */
 export const unarchiveIntention = defineOfflineMutation<{ id: string }, Intention>({
   key: 'intentions.unarchive',
-  request: (v) => ({ method: 'POST', path: `${intentionPath(v.id)}/unarchive` }),
+  request: (v) => intentionWrites.unarchive(v.id),
   optimistic: [{ queryKey: () => intentionKeys.list, update: (old, v) => setArchived(old, v.id, null) }],
   invalidate: () => [intentionKeys.list],
 });
@@ -147,9 +151,9 @@ const holdInvalidate = () => [holdKeys.all, intentionKeys.list, SUMMARIES];
 export const createHold = defineOfflineMutation<HoldVars, IntentionHold>({
   key: 'intentions.hold.create',
   request: (v, ctx) => ({
-    method: 'POST',
-    path: HOLDS_PATH,
-    body: { intentionId: v.intentionId, startDate: v.startDate, endDate: v.endDate ?? undefined, date: v.day, notes: noteForCreate(v.notes) },
+    ...write('POST /tracking/intentions', {
+      body: { intentionId: v.intentionId, startDate: v.startDate, endDate: v.endDate ?? undefined, date: v.day, notes: noteForCreate(v.notes) },
+    }),
     clientId: ctx.clientId,
   }),
   optimistic: [
@@ -166,11 +170,11 @@ export type HoldUpdateVars = HoldVars & { id: string };
 /** IN-Hold-edit: another intention, other days, the note; End it today sets the last day to today. */
 export const updateHold = defineOfflineMutation<HoldUpdateVars, IntentionHold>({
   key: 'intentions.hold.update',
-  request: (v) => ({
-    method: 'PUT',
-    path: `${HOLDS_PATH}/${v.id}`,
-    body: { intentionId: v.intentionId, startDate: v.startDate, endDate: v.endDate, notes: noteForUpdate(v.notes) },
-  }),
+  request: (v) =>
+    write('PUT /tracking/intentions/{id}', {
+      path: { id: v.id },
+      body: { intentionId: v.intentionId, startDate: v.startDate, endDate: v.endDate, notes: noteForUpdate(v.notes) },
+    }),
   optimistic: [
     { queryKey: (v) => holdKeys.day(v.day), update: (old, v) => placeHold(old, holdRow(v, v.id), v.day) },
     { queryKey: () => holdKeys.every, update: (old, v) => onArray<IntentionHold>(old, (list) => upsertRow(list, holdRow(v, v.id))) },
@@ -183,7 +187,7 @@ export const updateHold = defineOfflineMutation<HoldUpdateVars, IntentionHold>({
 /** A hold made by mistake (Undo of a new hold). */
 export const clearHold = defineOfflineMutation<{ id: string; day: Day }>({
   key: 'intentions.hold.clear',
-  request: (v) => ({ method: 'DELETE', path: `${HOLDS_PATH}/${v.id}` }),
+  request: (v) => write('DELETE /tracking/intentions/{id}', { path: { id: v.id } }),
   optimistic: [
     { queryKey: (v) => holdKeys.day(v.day), update: (old, v) => onArray<IntentionHold>(old, (list) => removeRow(list, v.id)) },
     { queryKey: () => holdKeys.every, update: (old, v) => onArray<IntentionHold>(old, (list) => removeRow(list, v.id)) },
@@ -244,7 +248,8 @@ function taskLists<V extends TaskVars>(): OptimisticUpdate<V>[] {
 
 const taskInvalidate = () => [taskKeys.all, intentionKeys.list, SUMMARIES];
 
-function taskBody(v: TaskVars): Record<string, unknown> {
+/** The fields an edit sends: undefined status or importance (the list isn't known yet) is left as it is. */
+function taskBody(v: TaskVars) {
   return {
     title: v.title,
     date: v.date,
@@ -256,17 +261,20 @@ function taskBody(v: TaskVars): Record<string, unknown> {
 /** IN-Task-add. A task saved with no status has none, so To do is sent (flows/11). */
 export const createTask = defineOfflineMutation<TaskVars, Task>({
   key: 'tasks.create',
-  request: (v, ctx) => {
-    const body = taskBody(v);
-    // A create leaves out what it doesn't set (null is for clearing on an edit)
-    for (const k of ['taskStatusId', 'taskPriorityId']) if (body[k] === null) delete body[k];
-    return {
-      method: 'POST',
-      path: TASKS_PATH,
-      body: { ...body, ...(v.intentionId ? { intentionId: v.intentionId } : {}), notes: noteForCreate(v.notes) },
-      clientId: ctx.clientId,
-    };
-  },
+  request: (v, ctx) => ({
+    ...write('POST /tracking/tasks', {
+      // A create leaves out what it doesn't set (null is for clearing on an edit)
+      body: {
+        title: v.title,
+        date: v.date,
+        ...(v.statusId ? { taskStatusId: v.statusId } : {}),
+        ...(v.priorityId ? { taskPriorityId: v.priorityId } : {}),
+        ...(v.intentionId ? { intentionId: v.intentionId } : {}),
+        notes: noteForCreate(v.notes),
+      },
+    }),
+    clientId: ctx.clientId,
+  }),
   optimistic: [...taskLists<TaskVars>(), countUse<TaskVars>((v) => v.intentionId)],
   invalidate: taskInvalidate,
   onConflict: (error, { request, vars }) => unarchiveAndResend(error, request, vars.intentionId ? [intentionRef(vars.intentionId)] : []),
@@ -275,11 +283,8 @@ export const createTask = defineOfflineMutation<TaskVars, Task>({
 /** IN-Task-detail: where it stands (marking it done), its words, day, intention, importance and note. */
 export const updateTask = defineOfflineMutation<TaskUpdateVars, Task>({
   key: 'tasks.update',
-  request: (v) => ({
-    method: 'PUT',
-    path: `${TASKS_PATH}/${v.id}`,
-    body: { ...taskBody(v), intentionId: v.intentionId, notes: noteForUpdate(v.notes) },
-  }),
+  request: (v) =>
+    write('PUT /tracking/tasks/{id}', { path: { id: v.id }, body: { ...taskBody(v), intentionId: v.intentionId, notes: noteForUpdate(v.notes) } }),
   optimistic: taskLists<TaskUpdateVars>(),
   invalidate: taskInvalidate,
   onConflict: (error, { request, vars }) => unarchiveAndResend(error, request, vars.intentionId ? [intentionRef(vars.intentionId)] : []),
@@ -288,7 +293,7 @@ export const updateTask = defineOfflineMutation<TaskUpdateVars, Task>({
 /** Clear this task. */
 export const clearTask = defineOfflineMutation<{ id: string; date: Day }>({
   key: 'tasks.clear',
-  request: (v) => ({ method: 'DELETE', path: `${TASKS_PATH}/${v.id}` }),
+  request: (v) => write('DELETE /tracking/tasks/{id}', { path: { id: v.id } }),
   optimistic: [
     { queryKey: (v) => taskKeys.day(v.date), update: (old, v) => onArray<Task>(old, (list) => removeRow(list, v.id)) },
     { queryKey: () => taskKeys.ahead, update: (old, v) => onArray<Task>(old, (list) => removeRow(list, v.id)) },

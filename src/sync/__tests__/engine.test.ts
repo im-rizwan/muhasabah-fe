@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react-native';
 import { AxiosError, type AxiosAdapter } from 'axios';
 import { AppState, type AppStateStatus } from 'react-native';
 import { __setAdapterForTests } from '@/api/client';
+import { __setValidationModeForTests } from '@/api/validation';
 import { __resetWakeForTests, COLD_AFTER_MS, noteServerAnswered } from '@/api/wake';
 import { toast } from '@/components/ui/Toast';
 import { PARKED_RETRY_MS } from '../classify';
@@ -39,6 +40,10 @@ const remove = defineOfflineMutation<{ id: string }>({
 });
 
 beforeAll(() => jest.spyOn(console, 'warn').mockImplementation(() => undefined));
+// The queue's mechanics, with stand-in answers (a DELETE answered 200, bare 500s):
+// the response contract is tested in api/__tests__/validation.test.ts and e2e/.
+beforeAll(() => __setValidationModeForTests('off'));
+afterAll(() => __setValidationModeForTests('default'));
 beforeEach(() => {
   __setAdapterForTests(adapter);
   serverUp = true;

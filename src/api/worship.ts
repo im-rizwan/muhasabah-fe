@@ -2,137 +2,40 @@
  * Worship tab: other prayers, Quran, dhikr, fasts and giving. The five daily
  * prayers are Today's (`tracking-prayers.ts`): Worship › Salah shows its SalahDay.
  *
- * Shapes are taken from the backend source (track-your-life/src/modules), since
- * the generated schema has no response models for these lists. Log dates come
- * back as date-times at midnight UTC ("2026-12-14T00:00:00.000Z"); the day is
- * the first 10 characters (see `dayOf`).
+ * The answers' shapes are the response contract's (`schemas.ts`), checked
+ * against the real backend. Log dates come back as date-times at midnight UTC
+ * ("2026-12-14T00:00:00.000Z"); the day is the first 10 characters (see `dayOf`).
  */
-import { api } from './client';
+import { request } from './client';
+import type { Query } from './contract';
+import type { ListItem, Paginated } from './schemas';
 
-/** Every /tracking list: `{ items, total, page, totalPages, limit }`, newest first, 100 a page at most. */
-export interface Paginated<T> {
-  items: T[];
-  total: number;
-  page: number;
-  totalPages: number;
-  limit: number;
-}
-
-export interface ListParams {
-  startDate?: string;
-  endDate?: string;
-  page?: number;
-  limit?: number;
-}
-
-/** A fixed reference row: Quran activity types. */
-export interface ReferenceRow {
-  id: string;
-  /** API value, e.g. PRAYED_ON_TIME, RECITATION. */
-  name: string;
-  label: string;
-  sortOrder: number;
-}
-
-/** A row of one of the person's lists (built-ins and their own). */
-export interface ListItem {
-  id: string;
-  name: string;
-  isDefault: boolean;
-  userId?: string | null;
-  isActive?: boolean;
-  /** Set when archived: hidden from pickers, kept on old logs. */
-  archivedAt?: string | null;
-  usageCount?: number;
-}
-
-export interface OtherPrayerType extends ListItem {
-  requiresRakahCount: boolean;
-}
-
-export interface DhikrType extends ListItem {
-  /** Arabic shown on the counter, from the API; null for items people add. */
-  arabicText?: string | null;
-}
-
+export type {
+  CharityLog,
+  DhikrLog,
+  DhikrType,
+  FastingLog,
+  ListItem,
+  OtherPrayerLog,
+  OtherPrayerType,
+  Paginated,
+  QuranLog,
+  ReferenceRow,
+  Surah,
+} from './schemas';
 export type FastingType = ListItem;
 export type CharityType = ListItem;
 
-export interface OtherPrayerLog {
-  id: string;
-  otherPrayerTypeId: string;
-  otherPrayerType?: OtherPrayerType;
-  rakahs: number | null;
-  date: string;
-  notes?: string | null;
-}
-
-export interface QuranLog {
-  id: string;
-  surahNumber: number;
-  /** Filled by the server from surahNumber. */
-  surahName: string;
-  quranActivityTypeId: string;
-  quranActivityType?: ReferenceRow;
-  versesCount: number;
-  juzzNumber: number | null;
-  date: string;
-  notes?: string | null;
-}
-
-export interface DhikrLog {
-  id: string;
-  dhikrTypeId: string;
-  dhikrType?: DhikrType;
-  count: number;
-  date: string;
-  notes?: string | null;
-}
-
-export interface FastingLog {
-  id: string;
-  fastingTypeId: string;
-  fastingType?: FastingType;
-  date: string;
-  notes?: string | null;
-}
-
-export interface CharityLog {
-  id: string;
-  charityTypeId: string;
-  charityType?: CharityType;
-  date: string;
-  notes?: string | null;
-}
-
-export interface Surah {
-  number: number;
-  name: string;
-  arabicName: string;
-  meaning: string;
-  verseCount: number;
-  juzStart: number;
-  juzEnd: number;
-}
+/** A tracking list's query: a date range and a page (the spec's, the same for every list). */
+export type ListParams = NonNullable<Query<'GET /tracking/quran'>>;
 
 /** The day a log belongs to (YYYY-MM-DD). */
 export function dayOf(date: string): string {
   return date.slice(0, 10);
 }
 
-/** Lists of the person's items, each with its path. */
+/** Lists of the person's items (each is /customization/{list}). */
 export type ListName = 'other-prayer-types' | 'dhikr-types' | 'fasting-types' | 'charity-types';
-
-const listPath = {
-  'other-prayer-types': '/customization/other-prayer-types',
-  'dhikr-types': '/customization/dhikr-types',
-  'fasting-types': '/customization/fasting-types',
-  'charity-types': '/customization/charity-types',
-} as const;
-
-export function customizationPath(list: ListName, id?: string): string {
-  return id ? `${listPath[list]}/${id}` : listPath[list];
-}
 
 /** Reads a whole date range, a page of 100 at a time (the API's largest). */
 export async function readAll<T>(read: (p: ListParams) => Promise<Paginated<T>>, range: { startDate: string; endDate: string }): Promise<T[]> {
@@ -144,31 +47,29 @@ export async function readAll<T>(read: (p: ListParams) => Promise<Paginated<T>>,
   }
 }
 
+const archived = (includeArchived: boolean) => (includeArchived ? { includeArchived: 'true' as const } : {});
+
 export const worshipApi = {
   // Other prayers
-  otherPrayers: (p: ListParams) => api.get<Paginated<OtherPrayerLog>>('/tracking/prayers/other', { params: p }),
+  otherPrayers: (p: ListParams) => request('GET /tracking/prayers/other', { query: p }),
 
   // Quran
-  quranLogs: (p: ListParams) => api.get<Paginated<QuranLog>>('/tracking/quran', { params: p }),
-  surahs: () => api.get<Surah[]>('/reference/surahs'),
-  quranActivityTypes: () => api.get<ReferenceRow[]>('/reference/quran-activity-types'),
+  quranLogs: (p: ListParams) => request('GET /tracking/quran', { query: p }),
+  surahs: () => request('GET /reference/surahs'),
+  quranActivityTypes: () => request('GET /reference/quran-activity-types'),
 
   // Dhikr
-  dhikrLogs: (p: ListParams) => api.get<Paginated<DhikrLog>>('/tracking/dhikr', { params: p }),
+  dhikrLogs: (p: ListParams) => request('GET /tracking/dhikr', { query: p }),
 
   // Fasts and giving
-  fastingLogs: (p: ListParams) => api.get<Paginated<FastingLog>>('/tracking/fasting', { params: p }),
-  charityLogs: (p: ListParams) => api.get<Paginated<CharityLog>>('/tracking/charity', { params: p }),
+  fastingLogs: (p: ListParams) => request('GET /tracking/fasting', { query: p }),
+  charityLogs: (p: ListParams) => request('GET /tracking/charity', { query: p }),
 
   // The person's lists; archived items are left out unless asked for
-  otherPrayerTypes: (includeArchived = false) =>
-    api.get<OtherPrayerType[]>('/customization/other-prayer-types', { params: includeArchived ? { includeArchived: true } : undefined }),
-  dhikrTypes: (includeArchived = false) =>
-    api.get<DhikrType[]>('/customization/dhikr-types', { params: includeArchived ? { includeArchived: true } : undefined }),
-  fastingTypes: (includeArchived = false) =>
-    api.get<FastingType[]>('/customization/fasting-types', { params: includeArchived ? { includeArchived: true } : undefined }),
-  charityTypes: (includeArchived = false) =>
-    api.get<CharityType[]>('/customization/charity-types', { params: includeArchived ? { includeArchived: true } : undefined }),
+  otherPrayerTypes: (includeArchived = false) => request('GET /customization/other-prayer-types', { query: archived(includeArchived) }),
+  dhikrTypes: (includeArchived = false) => request('GET /customization/dhikr-types', { query: archived(includeArchived) }),
+  fastingTypes: (includeArchived = false) => request('GET /customization/fasting-types', { query: archived(includeArchived) }),
+  charityTypes: (includeArchived = false) => request('GET /customization/charity-types', { query: archived(includeArchived) }),
 };
 
 /** Reads one of the lists by name (used by conflict handlers). */

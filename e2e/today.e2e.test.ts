@@ -106,7 +106,7 @@ describe('Prayer times (flows/03)', () => {
   });
 
   it('PT-Settings: switching to calculated clears the hand-entered times; /today has sunrise and tomorrow’s Fajr', async () => {
-    await usersApi.updateProfile({ latitude: 18.52, longitude: 73.86, timezone: 'Asia/Kolkata' });
+    await usersApi.updateProfile({ latitude: 18.52, longitude: 73.86 });
     const config = await send<PrayerTimesConfig>(savePrayerConfig.request({ calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI' }, ctx));
     expect(config).toMatchObject({ calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', manualFajr: null });
     const times = await prayerTimesApi.today();

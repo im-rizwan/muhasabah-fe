@@ -1,6 +1,6 @@
 import type { QueryKey } from '@tanstack/react-query';
 import { healthKeys, studyKeys } from '@/api/growth';
-import { itemPath, listKeys, listsApi, type CustomItem, type ListName } from '@/api/lists';
+import { listKeys, listsApi, listWrites, type CustomItem, type ListName } from '@/api/lists';
 import { charityKeys, dhikrKeys, fastingKeys, prayerKeys } from '@/api/worship';
 import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
 import { onArray } from '@/features/growth/shared/logMutations';
@@ -54,9 +54,7 @@ const placeNew = (list: CustomItem[], v: AddItemVars, id: string) => [...list.fi
 export const addItem = defineOfflineMutation<AddItemVars, CustomItem>({
   key: 'lists.add',
   request: (v, ctx) => ({
-    method: 'POST',
-    path: itemPath(v.list),
-    body: v.list === 'other-prayer-types' ? { name: v.name, requiresRakahCount: !!v.requiresRakahCount } : { name: v.name },
+    ...listWrites.add(v.list, v.list === 'other-prayer-types' ? { name: v.name, requiresRakahCount: !!v.requiresRakahCount } : { name: v.name }),
     clientId: ctx.clientId,
   }),
   optimistic: bothLists<AddItemVars>(placeNew, placeNew),
@@ -67,7 +65,7 @@ export const addItem = defineOfflineMutation<AddItemVars, CustomItem>({
     if (error.status !== 409) return null;
     const found = (await listsApi.read(vars.list, true)).find((i) => sameName(i.name, vars.name));
     if (!found) return null;
-    if (found.archivedAt) return { method: 'POST', path: `${itemPath(vars.list, found.id)}/unarchive` };
+    if (found.archivedAt) return listWrites.unarchive(vars.list, found.id);
     return { resolved: true, data: found };
   },
 });
@@ -107,11 +105,11 @@ export const renameRefreshes = (list: ListName): QueryKey[] => [listKeys.picker(
 /** Logs point to the item by id, so old logs show the new name (note 106). */
 export const renameItem = defineOfflineMutation<RenameItemVars, CustomItem>({
   key: 'lists.rename',
-  request: (v) => ({
-    method: 'PUT',
-    path: itemPath(v.list, v.id),
-    body: { name: v.name, ...(v.list === 'other-prayer-types' && v.requiresRakahCount !== undefined ? { requiresRakahCount: v.requiresRakahCount } : {}) },
-  }),
+  request: (v) =>
+    listWrites.rename(v.list, v.id, {
+      name: v.name,
+      ...(v.list === 'other-prayer-types' && v.requiresRakahCount !== undefined ? { requiresRakahCount: v.requiresRakahCount } : {}),
+    }),
   optimistic: bothLists<RenameItemVars>(renamed, renamed),
   // The logs on screen show the item's name: refetch them, the tabs stay mounted under Settings
   invalidate: (v) => renameRefreshes(v.list),
@@ -128,10 +126,10 @@ const without = (list: CustomItem[], v: ItemIdVars) => list.filter((i) => i.id !
 /** One no log uses (LS-Item-edit's Remove). If a log uses it after all (409), it is archived instead. */
 export const removeItem = defineOfflineMutation<ItemIdVars>({
   key: 'lists.remove',
-  request: (v) => ({ method: 'DELETE', path: itemPath(v.list, v.id) }),
+  request: (v) => listWrites.remove(v.list, v.id),
   optimistic: bothLists<ItemIdVars>(without, without),
   invalidate: invalidateList,
-  onConflict: (error, { vars }) => archiveWhenInUse(`${itemPath(vars.list, vars.id)}/archive`)(error),
+  onConflict: (error, { vars }) => archiveWhenInUse(listWrites.archive(vars.list, vars.id))(error),
 });
 
 export interface ArchiveItemVars extends ItemIdVars {
@@ -141,7 +139,7 @@ export interface ArchiveItemVars extends ItemIdVars {
 /** One in use: out of the choices, kept on its logs (PROPOSED: the product's archive, not delete). */
 export const archiveItem = defineOfflineMutation<ArchiveItemVars, CustomItem>({
   key: 'lists.archive',
-  request: (v) => ({ method: 'POST', path: `${itemPath(v.list, v.id)}/archive` }),
+  request: (v) => listWrites.archive(v.list, v.id),
   optimistic: bothLists<ArchiveItemVars>((l, v) => l.map((i) => (i.id === v.id ? { ...i, archivedAt: v.at } : i)), without),
   invalidate: invalidateList,
 });
@@ -154,7 +152,7 @@ export interface UnarchiveItemVars extends ListVars {
 /** Bring it back: among the choices again. */
 export const unarchiveItem = defineOfflineMutation<UnarchiveItemVars, CustomItem>({
   key: 'lists.unarchive',
-  request: (v) => ({ method: 'POST', path: `${itemPath(v.list, v.item.id)}/unarchive` }),
+  request: (v) => listWrites.unarchive(v.list, v.item.id),
   optimistic: bothLists<UnarchiveItemVars>(
     (l, v) => l.map((i) => (i.id === v.item.id ? { ...i, archivedAt: null } : i)),
     (l, v) => [...l.filter((i) => i.id !== v.item.id), { ...v.item, archivedAt: null }]

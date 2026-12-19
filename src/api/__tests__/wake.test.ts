@@ -3,6 +3,7 @@ import { holdsWholeQueue } from '@/sync/classify';
 import { tokenStore } from '@/services/tokens';
 import { __setAdapterForTests, api, DEFAULT_TIMEOUT_MS, PUBLIC, WAKE_TIMEOUT_MS, warmUp } from '../client';
 import { ApiError } from '../errors';
+import { __setValidationModeForTests } from '../validation';
 import {
   __resetWakeForTests,
   COLD_AFTER_MS,
@@ -29,6 +30,11 @@ jest.mock('@/services/secure-storage', () => {
   };
 });
 jest.mock('@/services/user-agent', () => ({ buildUserAgent: () => 'Muhasabah/1.0 (Pixel 8; Android 15)' }));
+
+// The client's own mechanics, with stand-in answers: the response contract
+// is tested in validation.test.ts and against the real API in e2e/.
+beforeAll(() => __setValidationModeForTests('off'));
+afterAll(() => __setValidationModeForTests('default'));
 
 type Reply =
   | { status: number; data?: unknown; headers?: Record<string, string> }

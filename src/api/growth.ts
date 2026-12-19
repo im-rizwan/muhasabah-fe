@@ -1,143 +1,40 @@
 /**
  * Growth tab: Study and skills (page 09) and Health (page 10).
  *
- * Shapes are taken from the backend source (track-your-life/src/modules),
- * since the generated schema has no response models for these lists. Log
- * dates come back as date-times at midnight UTC ("2026-12-14T00:00:00.000Z");
- * the day is the first 10 characters (`dayOf`).
+ * The answers' shapes are the response contract's (`schemas.ts`), checked
+ * against the real backend. Log dates come back as date-times at midnight UTC
+ * ("2026-12-14T00:00:00.000Z"); the day is the first 10 characters (`dayOf`).
  */
-import { api } from './client';
-import type { Paginated } from './types';
+import { request } from './client';
+import type { Query } from './contract';
+import type { ListItem, Paginated } from './schemas';
 
-export type { Paginated };
+export type {
+  FitnessLog,
+  FitnessUnit,
+  FitrahLog,
+  ListItem,
+  NutritionLog,
+  Paginated,
+  ReferenceRow,
+  Skill,
+  SkillProgressLog,
+  SkillTopic,
+  SleepLog,
+  StudyLog,
+} from './schemas';
+export { FITNESS_UNITS } from './schemas';
 
-export interface ListParams {
-  startDate?: string;
-  endDate?: string;
-  page?: number;
-  limit?: number;
-}
-
-/** A row of one of the person's lists (built-ins and their own). */
-export interface ListItem {
-  id: string;
-  name: string;
-  isDefault: boolean;
-  userId?: string | null;
-  /** Set when archived: hidden from pickers, kept on old logs. */
-  archivedAt?: string | null;
-  /** How many of the person's logs use it. */
-  usageCount?: number;
-}
-
-/** A fixed reference row (fitness intensities: LOW, MEDIUM, HIGH). */
-export interface ReferenceRow {
-  id: string;
-  name: string;
-  label: string;
-  sortOrder: number;
-}
-
-export interface StudyLog {
-  id: string;
-  subjectId: string;
-  subject?: ListItem;
-  studyModeId: string;
-  studyMode?: ListItem;
-  durationMins: number;
-  date: string;
-  notes?: string | null;
-}
-
-/** A skill: no built-ins, only what the person adds. */
-export interface Skill {
-  id: string;
-  name: string;
-  archivedAt?: string | null;
-  usageCount?: number;
-}
-
-export interface SkillTopic {
-  id: string;
-  skillId: string;
-  name: string;
-  /** true: To learn; false: Covered. */
-  isPending: boolean;
-  archivedAt?: string | null;
-  usageCount?: number;
-}
-
-export interface SkillProgressLog {
-  id: string;
-  skillId: string;
-  skill?: Skill;
-  skillTopicId: string | null;
-  skillTopic?: SkillTopic | null;
-  /** 0, 25, 50, 75 or 100 from the app; any 0 to 100 from the API. */
-  progress: number;
-  date: string;
-  notes?: string | null;
-}
-
-export interface SleepLog {
-  id: string;
-  /** UTC date-times ending in Z. */
-  bedtime: string;
-  wakeupTime: string;
-  sleepQuality: number | null;
-  /** The day they woke up. */
-  date: string;
-  notes?: string | null;
-}
-
-/** Units the API accepts for an amount of movement. */
-export const FITNESS_UNITS = ['minutes', 'km', 'laps', 'steps', 'reps'] as const;
-export type FitnessUnit = (typeof FITNESS_UNITS)[number];
-
-export interface FitnessLog {
-  id: string;
-  fitnessActivityId: string;
-  fitnessActivity?: ListItem;
-  fitnessIntensityId: string | null;
-  fitnessIntensity?: ReferenceRow | null;
-  quantity: number;
-  quantityUnit: FitnessUnit | null;
-  date: string;
-  notes?: string | null;
-}
-
-export interface NutritionLog {
-  id: string;
-  nutritionFoodId: string;
-  nutritionFood?: ListItem;
-  /** Free text, up to 50 characters. */
-  quantity: string | null;
-  date: string;
-  notes?: string | null;
-}
-
-export interface FitrahLog {
-  id: string;
-  practices: { practiceId?: string; practice: ListItem }[];
-  date: string;
-  notes?: string | null;
-}
+/** A tracking list's query: a date range and a page (the spec's, the same for every list). */
+export type ListParams = NonNullable<Query<'GET /tracking/islamic-study'>>;
 
 /** The day a log belongs to (YYYY-MM-DD). */
 export function dayOf(date: string): string {
   return date.slice(0, 10);
 }
 
-/** The person's lists that Growth logs from, each with its path. */
+/** The person's lists that Growth logs from (each is /customization/{list}). */
 export type GrowthListName = 'islamic-study-subjects' | 'study-modes' | 'fitness-activities' | 'nutrition-foods' | 'fitrah-practices';
-
-export function listPath(list: GrowthListName, id?: string): string {
-  return id ? `/customization/${list}/${id}` : `/customization/${list}`;
-}
-
-export const skillPath = (id?: string) => (id ? `/customization/skills/${id}` : '/customization/skills');
-export const topicPath = (skillId: string, topicId?: string) =>
-  topicId ? `/customization/skills/${skillId}/topics/${topicId}` : `/customization/skills/${skillId}/topics`;
 
 /** Reads a whole date range (or everything, with no range), a page of 100 at a time (the API's largest). */
 export async function readAll<T>(read: (p: ListParams) => Promise<Paginated<T>>, range: { startDate?: string; endDate?: string } = {}): Promise<T[]> {
@@ -149,29 +46,29 @@ export async function readAll<T>(read: (p: ListParams) => Promise<Paginated<T>>,
   }
 }
 
-const archived = (includeArchived: boolean) => (includeArchived ? { params: { includeArchived: true } } : undefined);
+const archived = (includeArchived: boolean) => (includeArchived ? { includeArchived: 'true' as const } : {});
 
 export const growthApi = {
   // Study
-  studyLogs: (p: ListParams) => api.get<Paginated<StudyLog>>('/tracking/islamic-study', { params: p }),
-  studySubjects: (includeArchived = false) => api.get<ListItem[]>('/customization/islamic-study-subjects', archived(includeArchived)),
-  studyModes: (includeArchived = false) => api.get<ListItem[]>('/customization/study-modes', archived(includeArchived)),
+  studyLogs: (p: ListParams) => request('GET /tracking/islamic-study', { query: p }),
+  studySubjects: (includeArchived = false) => request('GET /customization/islamic-study-subjects', { query: archived(includeArchived) }),
+  studyModes: (includeArchived = false) => request('GET /customization/study-modes', { query: archived(includeArchived) }),
 
   // Skills
-  skills: (includeArchived = false) => api.get<Skill[]>('/customization/skills', archived(includeArchived)),
-  // The contract's path has {skillId} in the middle, which the path check can't fill
-  topics: (skillId: string, includeArchived = false) => api.get<SkillTopic[]>(topicPath(skillId) as never, archived(includeArchived)),
-  skillLogs: (p: ListParams) => api.get<Paginated<SkillProgressLog>>('/tracking/skills', { params: p }),
+  skills: (includeArchived = false) => request('GET /customization/skills', { query: archived(includeArchived) }),
+  topics: (skillId: string, includeArchived = false) =>
+    request('GET /customization/skills/{skillId}/topics', { path: { skillId }, query: archived(includeArchived) }),
+  skillLogs: (p: ListParams) => request('GET /tracking/skills', { query: p }),
 
   // Health
-  sleepLogs: (p: ListParams) => api.get<Paginated<SleepLog>>('/tracking/sleep', { params: p }),
-  fitnessLogs: (p: ListParams) => api.get<Paginated<FitnessLog>>('/tracking/fitness', { params: p }),
-  nutritionLogs: (p: ListParams) => api.get<Paginated<NutritionLog>>('/tracking/nutrition', { params: p }),
-  fitrahLogs: (p: ListParams) => api.get<Paginated<FitrahLog>>('/tracking/fitrah-practices', { params: p }),
-  fitnessActivities: (includeArchived = false) => api.get<ListItem[]>('/customization/fitness-activities', archived(includeArchived)),
-  nutritionFoods: (includeArchived = false) => api.get<ListItem[]>('/customization/nutrition-foods', archived(includeArchived)),
-  fitrahPractices: (includeArchived = false) => api.get<ListItem[]>('/customization/fitrah-practices', archived(includeArchived)),
-  fitnessIntensities: () => api.get<ReferenceRow[]>('/reference/fitness-intensities'),
+  sleepLogs: (p: ListParams) => request('GET /tracking/sleep', { query: p }),
+  fitnessLogs: (p: ListParams) => request('GET /tracking/fitness', { query: p }),
+  nutritionLogs: (p: ListParams) => request('GET /tracking/nutrition', { query: p }),
+  fitrahLogs: (p: ListParams) => request('GET /tracking/fitrah-practices', { query: p }),
+  fitnessActivities: (includeArchived = false) => request('GET /customization/fitness-activities', { query: archived(includeArchived) }),
+  nutritionFoods: (includeArchived = false) => request('GET /customization/nutrition-foods', { query: archived(includeArchived) }),
+  fitrahPractices: (includeArchived = false) => request('GET /customization/fitrah-practices', { query: archived(includeArchived) }),
+  fitnessIntensities: () => request('GET /reference/fitness-intensities'),
 };
 
 /** Reads one of the lists by name (the add sheet's conflict handler). */

@@ -1,16 +1,16 @@
-import { api } from './client';
-import type { Country, MessageResponse, OnboardingInput, OnboardingStatus, PrayerConfigInput, ProfileInput, User } from './types';
+import { request } from './client';
+import type { OnboardingInput, PrayerConfigInput, ProfileInput } from './types';
 
 export const usersApi = {
-  profile: () => api.get<User>('/users/profile'),
+  profile: () => request('GET /users/profile'),
 
   /** Used when someone comes back and edits after onboarding was saved. */
-  updateProfile: (input: ProfileInput) => api.put<User>('/users/profile', input),
+  updateProfile: (input: ProfileInput) => request('PUT /users/profile', { body: input }),
 
   /** 409 when already onboarded: skip to Today. */
-  onboard: (input: OnboardingInput) => api.post<User>('/users/onboarding', input),
+  onboard: (input: OnboardingInput) => request('POST /users/onboarding', { body: input }),
 
-  onboardingStatus: () => api.get<OnboardingStatus>('/users/onboarding/status'),
+  onboardingStatus: () => request('GET /users/onboarding/status'),
 
   /**
    * Sends a code to the new address. 409 when it can't be used, 403
@@ -19,22 +19,22 @@ export const usersApi = {
    * required (the designs predate this, so screen 65 gains a password field).
    */
   requestEmailChange: (newEmail: string, password: string) =>
-    api.post<MessageResponse>('/users/email/request', { newEmail, password }),
+    request('POST /users/email/request', { body: { newEmail, password } }),
 
   /**
    * 422 wrong or expired code; 409 if the address was taken meanwhile. The
    * old address is told about the change (api-issue-38, resolved).
    */
-  confirmEmailChange: (otp: string) => api.post<MessageResponse>('/users/email/confirm', { otp }),
+  confirmEmailChange: (otp: string) => request('POST /users/email/confirm', { body: { otp } }),
 };
 
 export const prayerTimesApi = {
   /** AUTOMATIC needs the user's latitude and longitude saved first (400 otherwise). */
-  saveConfig: (input: PrayerConfigInput) => api.put<unknown>('/prayer-times/config', input),
+  saveConfig: (input: PrayerConfigInput) => request('PUT /prayer-times/config', { body: input }),
 };
 
 export const referenceApi = {
-  countries: () => api.get<Country[]>('/reference/countries'),
+  countries: () => request('GET /reference/countries'),
 };
 
 /** TanStack Query keys, kept next to the calls they cache. */

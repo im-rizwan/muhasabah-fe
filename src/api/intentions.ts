@@ -6,80 +6,29 @@
  * - a hold (`/tracking/intentions`): holding one for a range of days;
  * - a task (`/tracking/tasks`): something to do on a day, linked to an intention or not.
  *
- * Shapes are taken from the backend source (track-your-life/src/modules), since
- * the generated schema has no response models for these. Dates come back as
- * date-times at midnight UTC ("2026-12-14T00:00:00.000Z"); the day is the first
- * 10 characters (`dayOf`).
+ * The answers' shapes are the response contract's (`schemas.ts`), checked
+ * against the real backend. Dates come back as date-times at midnight UTC
+ * ("2026-12-14T00:00:00.000Z"); the day is the first 10 characters (`dayOf`).
  */
-import { api } from './client';
-import type { Paginated } from './types';
+import { request } from './client';
+import type { Query } from './contract';
 
-export interface Intention {
-  id: string;
-  name: string;
-  /** Set when archived: left out of the pickers, kept on its tasks and holds. */
-  archivedAt?: string | null;
-  /** Tasks and holds that use it, together. */
-  usageCount?: number;
-}
+export type { Intention, IntentionHold, Task } from './schemas';
+/** A fixed reference row: task statuses (NOT_STARTED, IN_PROGRESS, COMPLETED) and priorities (LOW, MEDIUM, HIGH). */
+export type { ReferenceRow as TaskReference } from './schemas';
 
-/** Holding an intention for a range of days (an IntentionLog). */
-export interface IntentionHold {
-  id: string;
-  intentionId: string;
-  intention?: Intention | null;
-  /** The first day held; null: only its log date. */
-  startDate: string | null;
-  /** The last day held; null with a startDate: until it's changed. */
-  endDate: string | null;
-  /** The day the hold was made. */
-  date: string;
-  notes?: string | null;
-}
+/** A range of days and a page (the spec's, the same for holds and tasks). */
+export type RangeParams = NonNullable<Query<'GET /tracking/tasks'>>;
 
-/** A fixed reference row: task statuses and priorities. */
-export interface TaskReference {
-  id: string;
-  /** NOT_STARTED, IN_PROGRESS, COMPLETED; LOW, MEDIUM, HIGH. */
-  name: string;
-  label: string;
-  sortOrder: number;
-}
-
-export interface Task {
-  id: string;
-  title: string;
-  /** The day it's planned for: a year back to a year ahead. */
-  date: string;
-  intentionId: string | null;
-  intention?: Intention | null;
-  taskPriorityId: string | null;
-  taskPriority?: TaskReference | null;
-  taskStatusId: string | null;
-  taskStatus?: TaskReference | null;
-  notes?: string | null;
-}
-
-export interface RangeParams {
-  startDate?: string;
-  endDate?: string;
-  page?: number;
-  limit?: number;
-}
-
-export const INTENTIONS_PATH = '/customization/intentions';
-export const HOLDS_PATH = '/tracking/intentions';
-export const TASKS_PATH = '/tracking/tasks';
-
-export const intentionPath = (id?: string) => (id ? `${INTENTIONS_PATH}/${id}` : INTENTIONS_PATH);
+const archived = (includeArchived: boolean) => (includeArchived ? { includeArchived: 'true' as const } : {});
 
 export const intentionsApi = {
-  intentions: (includeArchived = false) => api.get<Intention[]>(INTENTIONS_PATH, includeArchived ? { params: { includeArchived: true } } : undefined),
+  intentions: (includeArchived = false) => request('GET /customization/intentions', { query: archived(includeArchived) }),
   /** Holds whose range overlaps startDate to endDate (startDate = endDate = today: what's held now). */
-  holds: (p: RangeParams) => api.get<Paginated<IntentionHold>>(HOLDS_PATH, { params: p }),
-  tasks: (p: RangeParams) => api.get<Paginated<Task>>(TASKS_PATH, { params: p }),
-  taskStatuses: () => api.get<TaskReference[]>('/reference/task-statuses'),
-  taskPriorities: () => api.get<TaskReference[]>('/reference/task-priorities'),
+  holds: (p: RangeParams) => request('GET /tracking/intentions', { query: p }),
+  tasks: (p: RangeParams) => request('GET /tracking/tasks', { query: p }),
+  taskStatuses: () => request('GET /reference/task-statuses'),
+  taskPriorities: () => request('GET /reference/task-priorities'),
 };
 
 /**

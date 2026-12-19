@@ -10,6 +10,8 @@
     "test": "jest",
     "typecheck": "tsc --noEmit -p .",
     "tokens": "node scripts/generate-design-tokens.mjs",
+    "api:types": "node scripts/api-types.mjs",
+    "api:check": "node scripts/api-types.mjs --check",
     "test:e2e": "jest -c e2e/jest.config.js --runInBand",
     "lint": "eslint ."
   },
@@ -72,6 +74,9 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "setupFilesAfterEnv": [
+      "<rootDir>/jest.setup.ts"
+    ],
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/android/",

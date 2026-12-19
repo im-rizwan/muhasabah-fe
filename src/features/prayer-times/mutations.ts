@@ -1,3 +1,4 @@
+import { write } from '@/api/endpoint';
 import { prayerTimesKeys, type Adjustments, type PrayerConfigBody, type PrayerTimesConfig, type TodayPrayerTimes } from '@/api/prayer-times';
 import type { PrayerName } from '@/api/types';
 import { trackingSummaryKeys } from '@/api/tracking-summary';
@@ -20,7 +21,7 @@ const MANUAL_FIELD = {
  */
 export const savePrayerConfig = defineOfflineMutation<PrayerConfigBody, PrayerTimesConfig>({
   key: 'prayerTimes.config',
-  request: (v) => ({ method: 'PUT', path: '/prayer-times/config', body: v }),
+  request: (v) => write('PUT /prayer-times/config', { body: v }),
   optimistic: [
     {
       queryKey: () => prayerTimesKeys.config,
@@ -65,7 +66,7 @@ export interface AdjustVars {
 /** PATCH /prayer-times/adjustments: −15 to +15 minutes each, calculated times only. */
 export const savePrayerAdjustments = defineOfflineMutation<AdjustVars, PrayerTimesConfig>({
   key: 'prayerTimes.adjustments',
-  request: (v) => ({ method: 'PATCH', path: '/prayer-times/adjustments', body: v.adjustments }),
+  request: (v) => write('PATCH /prayer-times/adjustments', { body: v.adjustments }),
   optimistic: [
     {
       queryKey: () => prayerTimesKeys.config,
