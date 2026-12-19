@@ -6714,6 +6714,227 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tracking/summary/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendars and report totals over a range
+         * @description Everything the Rhythm calendars and reports show for a range, in one call. Only what was logged is counted. A daily prayer logged as MISSED is never counted, and Jumu'ah fills the Zuhr slot. A task counts only once it is done (COMPLETED), on its own date. Health is sleep, movement (fitness logged in minutes), food and fitrah. days lists only days with something counted, oldest first; lists are largest first. skills holds every skill not archived, and any archived one with entries in the range. intentions holds every hold whose range overlaps it, as the intentions list filter does. The range can be at most 366 days.
+         */
+        get: {
+            parameters: {
+                query: {
+                    startDate: string;
+                    endDate: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Range insights retrieved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                /** Format: date */
+                                startDate: string;
+                                /** Format: date */
+                                endDate: string;
+                                days: {
+                                    /** Format: date */
+                                    date: string;
+                                    /** @description The areas with something counted that day. */
+                                    areas: ("prayer" | "quran" | "dhikr" | "fasting" | "charity" | "study" | "skills" | "health" | "tasks")[];
+                                    /** @description How many of the five daily prayers were logged (0 to 5) */
+                                    prayers: number;
+                                    quranVerses: number;
+                                    tasksDone: number;
+                                }[];
+                                prayers: {
+                                    /** @description Daily prayers logged (not MISSED) */
+                                    logged: number;
+                                    /** @description Days with a daily prayer logged */
+                                    days: number;
+                                    /** @description Days each of the five was logged, Fajr to Isha. */
+                                    byPrayer: {
+                                        /** @enum {string} */
+                                        name: "FAJR" | "ZUHR" | "ASR" | "MAGHRIB" | "ISHA";
+                                        days: number;
+                                    }[];
+                                    byStatus: {
+                                        /** @example PRAYED_ON_TIME */
+                                        name: string;
+                                        label: string;
+                                        count: number;
+                                    }[];
+                                    byLocation: {
+                                        id: string;
+                                        name: string;
+                                        isDefault: boolean;
+                                        count: number;
+                                    }[];
+                                    /** @description Prayers by focus rating, 5 first; ratings with none are left out. */
+                                    byRating: {
+                                        rating: number;
+                                        count: number;
+                                    }[];
+                                    other: {
+                                        id: string;
+                                        name: string;
+                                        isDefault: boolean;
+                                        count: number;
+                                        days: number;
+                                    }[];
+                                };
+                                quran: {
+                                    verses: number;
+                                    days: number;
+                                    byActivity: {
+                                        /** @example RECITATION */
+                                        name: string;
+                                        label: string;
+                                        verses: number;
+                                    }[];
+                                    bySurah: {
+                                        surahNumber: number;
+                                        surahName: string;
+                                        verses: number;
+                                    }[];
+                                };
+                                dhikr: {
+                                    count: number;
+                                    days: number;
+                                    byType: {
+                                        id: string;
+                                        name: string;
+                                        count: number;
+                                    }[];
+                                };
+                                fasting: {
+                                    count: number;
+                                    byType: {
+                                        id: string;
+                                        name: string;
+                                        count: number;
+                                    }[];
+                                };
+                                charity: {
+                                    count: number;
+                                    byType: {
+                                        id: string;
+                                        name: string;
+                                        count: number;
+                                    }[];
+                                };
+                                study: {
+                                    minutes: number;
+                                    sessions: number;
+                                    days: number;
+                                    bySubject: {
+                                        id: string;
+                                        name: string;
+                                        minutes: number;
+                                    }[];
+                                };
+                                skills: {
+                                    id: string;
+                                    name: string;
+                                    /** @description The last entry before the range */
+                                    progressBefore: number | null;
+                                    firstProgress: number | null;
+                                    lastProgress: number | null;
+                                    entries: number;
+                                    topicsCovered: number;
+                                    topicsTotal: number;
+                                }[];
+                                health: {
+                                    days: number;
+                                    sleep: {
+                                        nights: number;
+                                        /** @description The median night */
+                                        typicalMinutes: number | null;
+                                        byQuality: {
+                                            quality: number;
+                                            nights: number;
+                                        }[];
+                                    };
+                                    movement: {
+                                        minutes: number;
+                                        days: number;
+                                        byActivity: {
+                                            id: string;
+                                            name: string;
+                                            minutes: number;
+                                        }[];
+                                    };
+                                    foods: {
+                                        id: string;
+                                        name: string;
+                                        isDefault: boolean;
+                                        days: number;
+                                    }[];
+                                    fitrah: {
+                                        id: string;
+                                        name: string;
+                                        isDefault: boolean;
+                                        days: number;
+                                    }[];
+                                };
+                                tasks: {
+                                    done: number;
+                                };
+                                intentions: {
+                                    id: string;
+                                    intentionId: string;
+                                    name: string;
+                                    /** Format: date */
+                                    startDate: string | null;
+                                    /** Format: date */
+                                    endDate: string | null;
+                                    /** Format: date */
+                                    date: string;
+                                    /** @description Tasks done in the range for this intention */
+                                    tasksDone: number;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing or invalid dates */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tracking/prayers/daily": {
         parameters: {
             query?: never;
