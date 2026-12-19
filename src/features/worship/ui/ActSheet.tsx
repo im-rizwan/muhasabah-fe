@@ -3,9 +3,9 @@ import { Notice } from '@/components/ui/Notice';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import type { ListItem } from '@/api/worship';
-import { dayWithToday, longDay, today, type Day } from '../dates';
+import { canLogOn, dayWithToday, longDay, today, type Day } from '../dates';
 import type { ActCopy, ActLog } from '../acts';
-import { NoteField, TypeChips } from './FormParts';
+import { NoteField, OldLogClearNote, TypeChips } from './FormParts';
 
 /** The Log a fast / Log giving form; kept by the section so it survives "Which day" and "Add". */
 export interface ActDraft {
@@ -69,6 +69,7 @@ export function ActSheet(props: ActSheetProps) {
               Clear this log
             </Button>
           ) : null}
+          {editing && !canLogOn(draft.prevDate ?? draft.date) ? <OldLogClearNote /> : null}
         </>
       }
     >

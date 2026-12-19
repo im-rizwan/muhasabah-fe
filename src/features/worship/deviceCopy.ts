@@ -45,11 +45,17 @@ export function savedCopy<T>(name: string, owner: Owner): T | undefined {
   }
 }
 
-/** Reads from the server and keeps the answer on the device. */
+/**
+ * Reads from the server and keeps the answer on the device, under the account
+ * that asked: a slow answer (a cold start can take a minute) that lands after
+ * a sign-out, or after someone else has signed in, isn't kept (review-m3b note 5).
+ */
 export async function readAndKeep<T>(name: string, owner: Owner, read: () => Promise<T>): Promise<T> {
+  const askedBy = ownerOf(owner);
   const data = await read();
+  if (ownerOf(owner) !== askedBy) return data;
   try {
-    const saved: Saved = { owner: ownerOf(owner), data };
+    const saved: Saved = { owner: askedBy, data };
     store().set(name, JSON.stringify(saved));
   } catch {
     // Only a fallback

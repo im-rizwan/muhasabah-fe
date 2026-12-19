@@ -32,7 +32,8 @@ export default function Opening() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Offline or still waking: keep trying while the slow message shows
+  // Offline or still waking with no copy of the account on this device (a signed-in device opens
+  // on its copy instead, store/auth boot): keep trying while the slow message shows
   useEffect(() => {
     if (!bootError) return undefined;
     setSlow(true);

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import type { PrayerTimesConfig } from '@/api/prayer-times';
 import type { PrayerName } from '@/api/types';
@@ -43,6 +43,8 @@ export function timesForDay(
 export interface SalahDayProps {
   /** YYYY-MM-DD; today or any past day. */
   day: string;
+  /** Told when the details or add-a-place sheet opens and once it has gone, so the parent can hold the day meanwhile. */
+  onSheetOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -52,7 +54,7 @@ export interface SalahDayProps {
  * circle cycle, details sheet, Add a place sheet, toasts and Undo), with no
  * "late" marker. The other prayers that day are module 05's.
  */
-export function SalahDay({ day }: SalahDayProps) {
+export function SalahDay({ day, onSheetOpenChange }: SalahDayProps) {
   const styles = useStyles();
   const user = useAuthStore((s) => s.user);
   const today = localDay();
@@ -84,6 +86,8 @@ export function SalahDay({ day }: SalahDayProps) {
   );
   const title = longDay(day);
   const logging = usePrayerLogging(day, prayers, isToday ? 'Today' : title, state === 'known');
+  const { sheetOpen } = logging;
+  useEffect(() => onSheetOpenChange?.(sheetOpen), [sheetOpen, onSheetOpenChange]);
 
   return (
     <View style={styles.section}>

@@ -92,6 +92,22 @@ export function NoteField({ value, onChangeText, placeholder }: { value: string;
 }
 
 /** A caption right under the sheet title ("Saturday 12 December"). */
+/**
+ * PROPOSED copy (no design): under "Clear this log" for a log older than the
+ * API lets anyone log (a year back). Clearing it is for good: logging it again,
+ * which Undo does, would be refused (review-m3b note 2).
+ */
+export const OLD_LOG_CLEAR_NOTE = 'This log is more than a year old. Once cleared, it can’t be added back.';
+
+/** The note under "Clear this log" when that clear can't be undone. */
+export function OldLogClearNote() {
+  return (
+    <Text variant="caption" color="inkMuted" align="center">
+      {OLD_LOG_CLEAR_NOTE}
+    </Text>
+  );
+}
+
 export function SheetCaption({ children }: { children: string }) {
   const styles = useStyles();
   return (

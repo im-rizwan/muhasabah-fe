@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/Button';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import type { DhikrLog, DhikrType } from '@/api/worship';
-import { useOfflineMutation } from '@/sync';
+import { useServerIds } from '@/features/growth/shared/useServerIds';
+import { LOCAL_ID_PREFIX, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { today, type Day } from '../dates';
@@ -50,20 +51,29 @@ export function DhikrSection() {
   const [typeId, setTypeId] = useState<string | null>(unsaved.typeId);
   const [draft, setDraft] = useState<DhikrCountDraft | null>(null);
   // The name too: a dhikr just added has a local id until the server answers, then its own
-  const [typeName, setTypeName] = useState<string | null>(null);
+  const [typeName, setTypeName] = useState<string | null>(unsaved.typeName);
+  const resolve = useServerIds();
 
   const create = useOfflineMutation(logDhikr);
   const update = useOfflineMutation(updateDhikr);
   const clear = useOfflineMutation(clearDhikr);
 
   const chips = useMemo(() => chipTypes(types.data), [types.data]);
-  // The chosen dhikr: the one kept with the count, else the first
+  // The id kept with the count, as the server knows it once a dhikr added offline has been sent
+  const keptId = typeId ? resolve(typeId) : null;
+  // The chosen dhikr: the one kept with the count (by id, else by name), else the first
   const chosen: DhikrType | undefined =
-    chips.find((t) => t.id === typeId) ?? (typeName ? chips.find((t) => t.name === typeName) : undefined) ?? chips[0];
+    chips.find((t) => t.id === keptId) ??
+    (typeName ? chips.find((t) => t.name === typeName) : undefined) ??
+    // A count kept on a dhikr added offline that isn't in the list yet (its create is still on the
+    // device): it stays on that dhikr, and a save goes once the dhikr has been sent (review-m3b note 3).
+    // Only while its id is still local: an archived or deleted dhikr falls back to the first chip, so the count isn't lost.
+    (keptId?.startsWith(LOCAL_ID_PREFIX) && typeName && count > 0 && types.data && !types.data.some((t) => t.id === keptId) ? ({ id: keptId, name: typeName } as DhikrType) : undefined) ??
+    chips[0];
 
   useEffect(() => {
-    writeUnsavedCount({ typeId: chosen?.id ?? typeId, count });
-  }, [chosen?.id, typeId, count]);
+    writeUnsavedCount({ typeId: chosen?.id ?? typeId, typeName: chosen?.name ?? typeName, count });
+  }, [chosen?.id, chosen?.name, typeId, typeName, count]);
 
   const loads = [types, logs];
   const { error: loadError } = useSectionLoad(loads);

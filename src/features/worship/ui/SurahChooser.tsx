@@ -11,6 +11,7 @@ import { haptics } from '@/utils/haptics';
 import { useSurahs } from '../queries';
 import { searchSurahs, surahMeta } from '../quran';
 import { LoadError } from '@/features/shared/LoadError';
+import { retryLoad, useSectionLoad } from './sectionLoad';
 import { SectionSkeleton } from './SectionSkeleton';
 import { useDelayed } from './useDelayed';
 
@@ -27,7 +28,10 @@ export function SurahChooser({ current, onChoose, onBack }: SurahChooserProps) {
   const surahs = useSurahs();
   const [query, setQuery] = useState('');
   const shown = useMemo(() => searchSurahs(surahs.data ?? [], query), [surahs.data, query]);
-  const showSkeleton = useDelayed(surahs.isPending);
+  // Offline with no copy of the surahs on the device the query is paused, not failed: say so
+  // rather than showing a skeleton until the connection returns (review-m3b note 4)
+  const load = useSectionLoad([surahs]);
+  const showSkeleton = useDelayed(load.pending);
 
   return (
     <KeyboardAwareScrollView
@@ -42,9 +46,9 @@ export function SurahChooser({ current, onChoose, onBack }: SurahChooserProps) {
         Choose a surah
       </Text>
       <TextField label="Search" placeholder="Name or number" value={query} onChangeText={setQuery} autoCorrect={false} autoCapitalize="none" returnKeyType="search" />
-      {surahs.isError && !surahs.data ? (
-        <LoadError error={surahs.error} onRetry={() => void surahs.refetch()} />
-      ) : surahs.isPending ? (
+      {load.error ? (
+        <LoadError error={load.error} onRetry={() => retryLoad([surahs])} />
+      ) : load.pending ? (
         showSkeleton ? <SectionSkeleton rows={5} /> : null
       ) : shown.length === 0 ? (
         // PROPOSED: no surah matches the search

@@ -12,7 +12,7 @@ import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { hijriMonthName } from '@/features/shared/hijri';
-import { hijriMonthSoFar, monthName, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '../dates';
+import { canLogOn, hijriMonthSoFar, monthName, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '../dates';
 import { clearQuran, logQuran, updateQuran, type QuranVars } from '../mutations';
 import { useQuranActivityTypes, useQuranCount, useQuranRange, useSurahs } from '../queries';
 import { figure, groupByDay, juzFor, orderedActivities, quranRowSubtitle, quranStats, quranToast, suggestedJuz } from '../quran';
@@ -173,31 +173,37 @@ export function QuranSection() {
     flow.close();
     if (!before) return;
     const date = before.date.slice(0, 10);
+    // PROPOSED
+    const message = `${before.surahName} cleared`;
     clear.mutate(
       { id: before.id, date },
       {
-        toast: {
-          // PROPOSED
-          message: `${before.surahName} cleared`,
-          action: 'Undo',
-          onAction: () =>
-            create.mutate(
-              {
-                date,
-                surahNumber: before.surahNumber,
-                surahName: before.surahName,
-                quranActivityTypeId: before.quranActivityTypeId,
-                activity: ordered.find((a) => a.id === before.quranActivityTypeId),
-                versesCount: before.versesCount,
-                juzzNumber: before.juzzNumber,
-                notes: before.notes ?? null,
-              },
-              { toast: null }
-            ),
-        },
+        // More than a year back the API refuses to log it again, so Undo would lose it: no Undo,
+        // and the sheet said so before the clear (review-m3b note 2)
+        toast: !canLogOn(date)
+          ? { message }
+          : {
+              message,
+              action: 'Undo',
+              onAction: () =>
+                create.mutate(
+                  {
+                    date,
+                    surahNumber: before.surahNumber,
+                    surahName: before.surahName,
+                    quranActivityTypeId: before.quranActivityTypeId,
+                    activity: ordered.find((a) => a.id === before.quranActivityTypeId),
+                    versesCount: before.versesCount,
+                    juzzNumber: before.juzzNumber,
+                    notes: before.notes ?? null,
+                  },
+                  { toast: null }
+                ),
+            },
       }
     );
   }
+
 
   const prev = shiftMonth(months[months.length - 1], -1);
   const canShowMore = prev >= oldestMonth();

@@ -59,7 +59,7 @@ it('counts on the circle and saves the count as a log, back to 0, with Undo', as
   const circle = counter('Istighfar', '0');
   for (let i = 0; i < 21; i += 1) await fireEvent.press(circle);
   expect(counter('Istighfar', '21')).toBeTruthy();
-  expect(readUnsavedCount()).toEqual({ typeId: 'i', count: 21 });
+  expect(readUnsavedCount()).toEqual({ typeId: 'i', typeName: 'Istighfar', count: 21 });
 
   await fireEvent.press(screen.getByRole('button', { name: 'Save 21 Istighfar' }));
   expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/dhikr', body: expect.objectContaining({ dhikrTypeId: 'i', count: 21 }) });
@@ -157,7 +157,7 @@ describe('offline on a cold start (review-m3 note 1)', () => {
     await readAndKeep('dhikr-types', 'account', async () => types);
     writeUnsavedCount({ typeId: 'i', count: 47 });
     useAuthStore.setState({ user: { id: 'u2' } as User });
-    expect(readUnsavedCount()).toEqual({ typeId: null, count: 0 });
+    expect(readUnsavedCount()).toEqual({ typeId: null, typeName: null, count: 0 });
     markUnreachable();
     await renderSection(<DhikrSection />);
     expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
@@ -166,5 +166,47 @@ describe('offline on a cold start (review-m3 note 1)', () => {
     expect(screen.getByText('Add')).toBeTruthy();
     await act(async () => markReachable());
     expect(await screen.findByRole('button', { name: 'Count one more. Subhanallah' })).toBeTruthy();
+  });
+});
+
+describe('a count kept on a dhikr added offline (review-m3b note 3)', () => {
+  const salawat: DhikrType = { id: 'srv-sal', name: 'Salawat', isDefault: false };
+
+  it('stays on that dhikr once it has its server id', async () => {
+    // Kept before the name was stored with the count: the outbox's id map finds it
+    writeUnsavedCount({ typeId: 'local-sal', count: 50 });
+    jest.spyOn(outbox, 'serverIdOf').mockImplementation((id) => (id === 'local-sal' ? 'srv-sal' : id));
+    jest.spyOn(worshipApi, 'dhikrTypes').mockResolvedValue([...types, salawat]);
+    await renderSection(<DhikrSection />);
+    expect(await screen.findByRole('button', { name: 'Save 50 Salawat' })).toBeTruthy();
+    expect(readUnsavedCount()).toMatchObject({ typeId: 'srv-sal', typeName: 'Salawat', count: 50 });
+  });
+
+  it('finds it by name after a restart', async () => {
+    writeUnsavedCount({ typeId: 'local-sal', typeName: 'Salawat', count: 50 });
+    jest.spyOn(worshipApi, 'dhikrTypes').mockResolvedValue([...types, salawat]);
+    await renderSection(<DhikrSection />);
+    expect(await screen.findByRole('button', { name: 'Save 50 Salawat' })).toBeTruthy();
+  });
+
+  it('keeps it on that dhikr while its create is still on the device, and saves it there', async () => {
+    useAuthStore.setState({ user: { id: 'u1' } as User });
+    await readAndKeep('dhikr-types', 'account', async () => types);
+    writeUnsavedCount({ typeId: 'local-sal', typeName: 'Salawat', count: 50 });
+    markUnreachable();
+    await renderSection(<DhikrSection />);
+    expect(await screen.findByRole('button', { name: 'Save 50 Salawat' })).toBeTruthy();
+    // Not moved to the first chip on the device either
+    expect(readUnsavedCount()).toMatchObject({ typeId: 'local-sal', typeName: 'Salawat', count: 50 });
+    await fireEvent.press(screen.getByRole('button', { name: 'Save 50 Salawat' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/dhikr', body: expect.objectContaining({ dhikrTypeId: 'local-sal', count: 50 }) });
+  });
+  it('moves a count to the first dhikr when its own was archived or deleted, so a save is not refused (review-off note 1)', async () => {
+    // Kept on Salawat, which has its server id now but is no longer in the list
+    writeUnsavedCount({ typeId: 'srv-sal', typeName: 'Salawat', count: 40 });
+    await renderSection(<DhikrSection />);
+    const save = await screen.findByRole('button', { name: 'Save 40 Subhanallah' });
+    await fireEvent.press(save);
+    expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/dhikr', body: expect.objectContaining({ dhikrTypeId: 's', count: 40 }) });
   });
 });
