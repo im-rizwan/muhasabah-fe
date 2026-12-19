@@ -19,7 +19,7 @@ import { markReachable, markUnreachable } from '@/sync/connection';
 import { __resetConnectionCheckForTests } from '../connection';
 import { ConnectionScreen } from '../ConnectionScreen';
 import { saveProfile, beforeOf } from '../mutations';
-import { GEOCODE_WAIT_MS, ProfileScreen } from '../ProfileScreen';
+import { GEOCODE_WAIT_MS, LOCATE_WAIT_MS, ProfileScreen } from '../ProfileScreen';
 import { SettingsHubScreen } from '../SettingsHubScreen';
 
 jest.mock('expo-router', () => {
@@ -471,6 +471,29 @@ describe('Profile', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Use where I am now' }));
     expect(await screen.findByText('Couldn’t find your location')).toBeTruthy();
     expect(within(screen.getByRole('combobox', { name: 'City' })).getByText('Pune')).toBeTruthy();
+  });
+
+  it('Use where I am now that takes too long gives up, Save waits while it looks, and a late fix is dropped', async () => {
+    let answer: (r: unknown) => void = () => undefined;
+    mockLocate.mockReturnValue(new Promise((r) => (answer = r)));
+    await openProfile();
+    jest.useFakeTimers();
+    try {
+      await fireEvent.press(screen.getByRole('button', { name: 'Use where I am now' }));
+      expect(screen.getByRole('button', { name: 'Use where I am now' })).toBeBusy();
+      expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+      await act(async () => {
+        jest.advanceTimersByTime(LOCATE_WAIT_MS);
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+    expect(await screen.findByText('Couldn’t find your location')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled();
+    await act(async () => answer({ ok: true, place: { latitude: 51.5, longitude: -0.12, city: 'London', country: 'UK', countryCode: 'GB' } }));
+    await settle();
+    expect(within(screen.getByRole('combobox', { name: 'City' })).getByText('Pune')).toBeTruthy();
+    expect(screen.queryByText(/Prayer times will move/)).toBeNull();
   });
 
   it('PR-Offline: opens on the account kept on this phone, and saving says it will sync', async () => {

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, type TextInput } from 'react-native';
 import { ApiError } from '@/api/errors';
 import type { Country, User } from '@/api/types';
@@ -20,7 +20,7 @@ import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { usePrayerTimesConfig } from '@/features/prayer-times/queries';
 import { LoadError } from '@/features/shared/LoadError';
 import { useServerWaking } from '@/features/shared/server-waking';
-import { geocode, locate } from '@/services/location';
+import { geocode, locate, type LocateResult } from '@/services/location';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles, size as sizes, space, useTheme } from '@/theme';
 import { CitySheet, CountrySheet } from './PlaceSheets';
@@ -29,6 +29,8 @@ import { useProfile, useSaveProfile } from './queries';
 
 /** How long Save waits for the phone to look up a new city's coordinates (offline it may never answer). */
 export const GEOCODE_WAIT_MS = 8_000;
+/** How long "Use where I am now" waits for a fix (indoors it can take a long while): then it can't find it. */
+export const LOCATE_WAIT_MS = 15_000;
 // PR-Profile: the lock before "Only you can see this." is 16
 const LOCK_ICON = 16;
 
@@ -41,6 +43,18 @@ async function lookUp(city: string, country: string): Promise<Coordinates | null
   });
   try {
     return await Promise.race([geocode(city, country), gaveUp]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function locateWithin(): Promise<LocateResult> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const gaveUp = new Promise<LocateResult>((resolve) => {
+    timer = setTimeout(() => resolve({ ok: false, reason: 'unavailable' }), LOCATE_WAIT_MS);
+  });
+  try {
+    return await Promise.race([locate(), gaveUp]);
   } finally {
     clearTimeout(timer);
   }
@@ -80,6 +94,14 @@ export function ProfileScreen() {
   /** The city Save last couldn't find on the map (its coordinates), so prayer times can't follow it yet. */
   const [notFound, setNotFound] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'country' | 'city' | null>(null);
+  /** Bumped by each "Use where I am now", and when the screen closes: a fix for an older ask is dropped. */
+  const locateAsk = useRef(0);
+  useEffect(
+    () => () => {
+      locateAsk.current += 1;
+    },
+    []
+  );
   const nameRef = useRef<TextInput>(null);
   const ageRef = useRef<TextInput>(null);
 
@@ -153,7 +175,10 @@ export function ProfileScreen() {
   const locateMe = async () => {
     setProblem(null);
     setLocating(true);
-    const result = await locate();
+    const ask = ++locateAsk.current;
+    const result = await locateWithin();
+    // Left meanwhile: nothing to fill in
+    if (ask !== locateAsk.current) return;
     setLocating(false);
     if (!result.ok || !result.place.city) {
       setProblem(result.ok ? 'unavailable' : result.reason);
@@ -168,6 +193,8 @@ export function ProfileScreen() {
   };
 
   const onSave = async () => {
+    // Save waits while the phone finds where it is (the button is disabled meanwhile)
+    if (locating) return;
     const found = profileErrors(form);
     setErrors(found);
     if (found.displayName) return nameRef.current?.focus();
@@ -278,7 +305,7 @@ export function ProfileScreen() {
         </View>
 
         <View style={styles.actions}>
-          <Button variant="primary" size="lg" block loading={saving} onPress={() => void onSave()}>
+          <Button variant="primary" size="lg" block loading={saving} disabled={locating} onPress={() => void onSave()}>
             Save changes
           </Button>
         </View>
