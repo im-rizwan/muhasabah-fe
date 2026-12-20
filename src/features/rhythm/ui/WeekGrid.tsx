@@ -11,6 +11,8 @@ import { weekRow, type DayMap, type DayState } from '../shades';
 // RH-Week: 72-wide names, seven 28 squares
 const NAME_WIDTH = 72;
 const CELL = 28;
+// 28 + 8 each side: the 44-point touch target around each square
+const REACH = 8;
 const HEAD_LINE = 16;
 
 export interface WeekGridProps {
@@ -51,7 +53,7 @@ export const WeekGrid = memo(function WeekGrid({ states, days, today, words, onD
                     <RhythmCell level={null} size={CELL} />
                   </View>
                 ) : (
-                  <Pressable accessibilityRole="button" accessibilityLabel={c.label} onPress={() => onDayPress(c.day)} hitSlop={4}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={c.label} onPress={() => onDayPress(c.day)} hitSlop={REACH}>
                     {({ pressed }) => <RhythmCell level={c.level} size={CELL} style={pressed && styles.pressed} />}
                   </Pressable>
                 )}

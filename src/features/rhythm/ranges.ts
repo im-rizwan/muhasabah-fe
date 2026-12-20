@@ -111,10 +111,14 @@ export function resolveRange(choice: RangeChoice, today: Day): Range {
   }
 }
 
-/** Earlier is off once the period before would end before the account began (RH-Empty: a new account has nowhere to go back to). */
-export function canGoEarlier(range: Range, joinDay: Day | null): boolean {
+/**
+ * Earlier stops at the period holding the day the account began; with no
+ * such day known, at the earliest day a log can have (a year back), so it
+ * never pages into ranges that can only be empty.
+ */
+export function canGoEarlier(range: Range, joinDay: Day | null, today: Day): boolean {
   if (range.period === 'custom') return false;
-  return !joinDay || range.start > joinDay;
+  return range.start > (joinDay ?? earliestPickable(today));
 }
 
 /** Later is off on the current period (flows/15). */

@@ -93,14 +93,19 @@ describe('ranges', () => {
     expect(before).toMatchObject({ start: '2026-06-15', end: '2026-09-14', heading: '15 June to 14 September' });
   });
 
-  it('Later is off on the current period; Earlier is off before the account began', () => {
+  it('Later is off on the current period; Earlier is off before the account began, or a year back', () => {
     const month = resolveRange({ period: 'month', offset: 0, custom: null }, today);
     expect(canGoLater({ period: 'month', offset: 0, custom: null })).toBe(false);
     expect(canGoLater({ period: 'month', offset: -1, custom: null })).toBe(true);
-    expect(canGoEarlier(month, '2026-12-03')).toBe(false);
-    expect(canGoEarlier(month, '2026-12-01')).toBe(false);
-    expect(canGoEarlier(month, '2026-11-30')).toBe(true);
-    expect(canGoEarlier(month, null)).toBe(true);
+    expect(canGoEarlier(month, '2026-12-03', '2026-12-14')).toBe(false);
+    expect(canGoEarlier(month, '2026-12-01', '2026-12-14')).toBe(false);
+    expect(canGoEarlier(month, '2026-11-30', '2026-12-14')).toBe(true);
+    expect(canGoEarlier(month, null, '2026-12-14')).toBe(true);
+    // With no first day known, Earlier stops at the earliest day a log can have (a year back)
+    const yearBack = resolveRange({ period: 'month', offset: -12, custom: null }, '2026-12-14');
+    expect(yearBack.start).toBe('2025-12-01');
+    expect(canGoEarlier(yearBack, null, '2026-12-14')).toBe(false);
+    expect(canGoEarlier(resolveRange({ period: 'month', offset: -11, custom: null }, '2026-12-14'), null, '2026-12-14')).toBe(true);
   });
 
   it('custom ranges: presets, the year so far drawn as a year, and long ranges scroll', () => {

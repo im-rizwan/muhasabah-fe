@@ -97,7 +97,8 @@ export function RhythmScreen() {
   const offlineNoCopy = !data && query.fetchStatus === 'paused';
   const failed = !data && query.isError;
   const isWeek = range.period === 'week';
-  const newAccount = !!data && !anyLogged && !canGoEarlier(range, joinDay) && range.period !== 'custom';
+  // Only an account whose first day is known and in view is new; a quiet range of an older account keeps its calendar
+  const newAccount = !!data && !anyLogged && joinDay !== null && !canGoEarlier(range, joinDay, today) && range.period !== 'custom';
 
   const choosePeriod = useCallback(
     (period: Period) => {
@@ -139,7 +140,7 @@ export function RhythmScreen() {
         ) : (
           <RangeNav
             heading={range.heading}
-            canEarlier={canGoEarlier(range, joinDay)}
+            canEarlier={canGoEarlier(range, joinDay, today)}
             canLater={canGoLater(choice)}
             onEarlier={() => step(-1)}
             onLater={() => step(1)}
