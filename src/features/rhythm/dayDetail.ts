@@ -4,7 +4,7 @@ import type { DaySummary } from '@/api/tracking-summary';
 import { formatDuration } from '@/features/growth/shared/format';
 import { hijriLabel } from '@/features/shared/hijri';
 import { AREAS } from './areas';
-import { PRAYER_WORDS, formatCount } from './reports';
+import { PRAYER_WORDS, formatCount, isMasjid } from './reports';
 import { andList, everythingLevel, orList, SHADE_WORDS, type InsightDay } from './shades';
 
 /**
@@ -49,7 +49,7 @@ function prayerLine(summary: DaySummary, isMissed: (statusId: string) => boolean
     const jumuah = logged.some((p) => p.prayerName === 'JUMMAH');
     parts.push(andList(FIVE.filter((s) => slots.has(s)).map((s) => (s === 'ZUHR' && jumuah ? PRAYER_WORDS.JUMMAH! : PRAYER_WORDS[s]!))));
   }
-  const masjid = logged.filter((p) => p.prayerLocation?.name.toLowerCase() === 'masjid').length;
+  const masjid = logged.filter((p) => isMasjid(p.prayerLocation)).length;
   if (masjid > 0) parts.push(`${masjid} at the masjid`);
   const others = names(summary.otherPrayers, (o) => o.otherPrayerType?.name);
   if (others) parts.push(others);

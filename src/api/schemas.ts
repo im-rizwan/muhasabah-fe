@@ -293,7 +293,7 @@ export const dailyPrayerLog = z.object({
   prayerStatusId: id,
   prayerStatus: prayerStatusRef.pick({ id: true, name: true }).nullable().optional(),
   prayerLocationId: z.string().nullable().optional(),
-  prayerLocation: prayerLocation.pick({ id: true, name: true }).nullable().optional(),
+  prayerLocation: prayerLocation.pick({ id: true, name: true, isDefault: true }).nullable().optional(),
   khushuRating: z.number().int().min(1).max(5).nullable().optional(),
   date: logDay,
   notes,

@@ -8,6 +8,7 @@ import {
   buildReport,
   filterReportRow,
   formatCount,
+  isMasjid,
   lookCloser,
   overviewStats,
   placeWords,
@@ -182,10 +183,20 @@ describe('reports', () => {
     expect(JSON.stringify(r)).not.toMatch(/missed|%/i);
   });
 
+  it('a status the app has no words for keeps the server’s label', () => {
+    const withNew = { ...data, prayers: { ...data.prayers, byStatus: [...data.prayers.byStatus, { name: 'IN_JAMAAH', label: 'In congregation', count: 3 }] } };
+    const how = buildReport('prayer', withNew, range, today).blocks[1]!;
+    expect(how.kind === 'bars' && how.items.map((i) => i.label)).toEqual(['Prayed', 'Prayed later', 'Made up', 'In congregation']);
+  });
+
   it('a place of the person’s own keeps its name', () => {
     expect(placeWords({ name: 'Masjid', isDefault: true })).toBe('At the masjid');
     expect(placeWords({ name: 'Grandma’s', isDefault: false })).toBe('Grandma’s');
     expect(placeWords({ name: 'Masjid', isDefault: false })).toBe('Masjid');
+    expect(isMasjid({ name: 'Masjid', isDefault: true })).toBe(true);
+    expect(isMasjid({ name: 'masjid', isDefault: false })).toBe(false);
+    expect(isMasjid({ name: 'Masjid' })).toBe(false);
+    expect(isMasjid(null)).toBe(false);
   });
 
   it('Quran: by week, cut at the range’s ends, by activity and surah', () => {
@@ -345,7 +356,8 @@ describe('the day sheet', () => {
       prayerName,
       prayerStatusId: 'st-ok',
       prayerStatus: { id: 'st-ok', name: 'PRAYED_ON_TIME' },
-      prayerLocation: i < 2 ? { id: 'm', name: 'Masjid' } : null,
+      // Two at the built-in Masjid, one at a place of the person's own named Masjid (not counted, as in the report)
+      prayerLocation: i < 2 ? { id: 'm', name: 'Masjid', isDefault: true } : i === 2 ? { id: 'own', name: 'Masjid', isDefault: false } : null,
       date: '2026-12-10T00:00:00.000Z',
       notes: null,
     })),

@@ -55,7 +55,7 @@ export function totalLabel(what: string, range: Pick<Range, 'start' | 'end'>): s
 
 export const PRAYER_WORDS: Record<string, string> = { FAJR: 'Fajr', ZUHR: 'Dhuhr', ASR: 'Asr', MAGHRIB: 'Maghrib', ISHA: 'Isha', JUMMAH: 'Jumu’ah' };
 
-/** The status words Today uses (decided 15 Dec): Prayed, Prayed later, Made up. MISSED never reaches here. */
+/** The status words Today uses (decided 15 Dec): Prayed, Prayed later, Made up. MISSED never reaches here; any other keeps its label. */
 const STATUS_WORDS: Record<string, string> = { PRAYED_ON_TIME: 'Prayed', PRAYED_LATE: 'Prayed later', QADA: 'Made up' };
 
 /** The built-in places, as RH-Report-prayer says them; a place of the person's own keeps its name. */
@@ -65,9 +65,18 @@ export function placeWords(location: { name: string; isDefault: boolean }): stri
   return (location.isDefault && PLACE_WORDS[location.name.toLowerCase()]) || location.name;
 }
 
+/**
+ * The one rule for "at the masjid", in the reports and the day sheet alike:
+ * the built-in Masjid place. A place of the person's own that they named
+ * "Masjid" keeps its own name and isn't counted here.
+ */
+export function isMasjid(location: { name: string; isDefault?: boolean | null } | null | undefined): boolean {
+  return !!location && location.isDefault === true && location.name.toLowerCase() === 'masjid';
+}
+
 /** Prayers logged at the built-in Masjid. */
 export function atMasjid(data: RangeInsights): number {
-  return data.prayers.byLocation.filter((l) => l.isDefault && l.name.toLowerCase() === 'masjid').reduce((n, l) => n + l.count, 0);
+  return data.prayers.byLocation.filter(isMasjid).reduce((n, l) => n + l.count, 0);
 }
 
 /** Night prayers are counted in nights, the rest in days ("Witr 9 nights", "Duha 3 days"). */
@@ -352,7 +361,8 @@ export function buildReport(id: ReportId, data: RangeInsights, range: Pick<Range
   switch (id) {
     case 'prayer': {
       const p = data.prayers;
-      const statusBars = p.byStatus.filter((s) => STATUS_WORDS[s.name]).map((s) => ({ label: STATUS_WORDS[s.name]!, value: s.count }));
+      // A status the app doesn't have words for yet keeps the server's label rather than vanishing
+      const statusBars = p.byStatus.filter((s) => s.name !== 'MISSED').map((s) => ({ label: STATUS_WORDS[s.name] ?? s.label, value: s.count }));
       return {
         empty: p.logged === 0 && p.other.length === 0,
         stats: [
