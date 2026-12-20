@@ -106,6 +106,20 @@ describe('Growth › Intentions', () => {
     expect(mockPush).toHaveBeenCalledWith('/growth/tasks');
   });
 
+  it('keeps Add task enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
+    const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+    serve({ intentions: [gentle], tasks: [] });
+    await renderSection(<IntentionsSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Add a task' }));
+    await fireEvent.changeText(screen.getByLabelText('Task'), 'Call Nani');
+    await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(501));
+    expect(screen.getByRole('button', { name: 'Add task' })).not.toBeDisabled();
+    nativeFocus.mockClear();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add task' }));
+    expect(outbox.pendingCount).toBe(0);
+    expect(nativeFocus).toHaveBeenCalled();
+  });
+
   it('adds a task for an intention, and asks for a name first', async () => {
     serve({ intentions: [gentle, knowledge], tasks: [] });
     await renderSection(<IntentionsSection />);

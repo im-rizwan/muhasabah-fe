@@ -30,6 +30,9 @@ const types: OtherPrayerType[] = [
   { id: 'ta', name: 'Tahajjud', isDefault: true, requiresRakahCount: true },
   { id: 'is', name: 'Istikhara', isDefault: true, requiresRakahCount: false },
 ];
+/** The mocked TextInput's focus(), shared by every input under Jest. */
+const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+
 const t = today();
 const strip = lastSevenDays();
 const yesterday = strip[5].value;
@@ -181,6 +184,19 @@ it('offline, clearing a Witr log that was never sent keeps its Undo (review-w4 i
   await act(async () => shown?.onAction?.());
   expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/prayers/other', body: { otherPrayerTypeId: 'wi' } });
   expect(await screen.findByRole('button', { name: /Witr/ })).toBeTruthy();
+});
+
+it('keeps Save enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
+  await renderSection(<SalahSection />);
+  await fireEvent.press(await screen.findByRole('button', { name: /Log another prayer/ }));
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Witr' }));
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(501));
+  expect(screen.getByText('Notes can be up to 500 characters. This one is 501.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
+  nativeFocus.mockClear();
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(outbox.pendingCount).toBe(0);
+  expect(nativeFocus).toHaveBeenCalled();
 });
 
 it('edits and clears a logged prayer (OP-Edit)', async () => {

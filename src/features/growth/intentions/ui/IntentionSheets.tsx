@@ -11,7 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { Intention } from '@/api/intentions';
 import { makeStyles } from '@/theme';
-import { NoteField, PrivateLine, noteError } from '@/features/shared/FormParts';
+import { NoteField, PrivateLine, useNoteGuard } from '@/features/shared/FormParts';
 import type { Day } from '@/features/shared/dates';
 import {
   INTENTION_MAX,
@@ -81,6 +81,7 @@ export interface TaskSheetProps {
 /** IN-Task-add, IN-Task-error and IN-Task-detail. */
 export function TaskSheet({ visible, savedTitle, draft, onDraft, onChooseDay, onChooseIntention, onSave, onClear, onClose, onClosed }: TaskSheetProps) {
   const [error, setError] = useState<string | undefined>();
+  const note = useNoteGuard();
   const editing = draft.id !== null;
   useEffect(() => {
     if (visible) setError(undefined);
@@ -90,7 +91,7 @@ export function TaskSheet({ visible, savedTitle, draft, onDraft, onChooseDay, on
     const title = cleanText(draft.title);
     if (!title) return setError(TASK_NAME_ERROR);
     if (title.length > TASK_MAX) return setError(TASK_TOO_LONG);
-    if (noteError(draft.notes)) return;
+    if (note.holds(draft.notes)) return;
     onSave();
   }
 
@@ -143,7 +144,7 @@ export function TaskSheet({ visible, savedTitle, draft, onDraft, onChooseDay, on
       <Labeled label="How important">
         <SegmentedControl block label="How important" options={PRIORITY_OPTIONS} value={draft.priority} onChange={(priority) => onDraft({ ...draft, priority })} />
       </Labeled>
-      <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Anything you want to remember" />
+      <NoteField ref={note.ref} value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Anything you want to remember" />
     </Sheet>
   );
 }
@@ -187,6 +188,7 @@ export interface HoldSheetProps {
 export function HoldSheet({ visible, savedName, draft, onDraft, options, range, canEnd, onWriteNew, onPickDates, onSave, onEnd, onClose, onClosed }: HoldSheetProps) {
   const styles = useStyles();
   const [error, setError] = useState<string | undefined>();
+  const note = useNoteGuard();
   const editing = draft.id !== null;
   useEffect(() => {
     if (visible) setError(undefined);
@@ -194,7 +196,7 @@ export function HoldSheet({ visible, savedName, draft, onDraft, options, range, 
 
   function save() {
     if (!draft.intentionId) return setError(CHOOSE_INTENTION);
-    if (noteError(draft.notes)) return;
+    if (note.holds(draft.notes)) return;
     onSave();
   }
 
@@ -261,7 +263,7 @@ export function HoldSheet({ visible, savedName, draft, onDraft, options, range, 
       <Text variant="caption" color="inkMuted" accessibilityLiveRegion="polite">
         {rangeCaption(range)}
       </Text>
-      <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Why this, why now, if you want to remember" privateLine />
+      <NoteField ref={note.ref} value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Why this, why now, if you want to remember" privateLine />
     </Sheet>
   );
 }

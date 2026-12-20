@@ -19,6 +19,9 @@ jest.mock('@/services/kv-storage', () => {
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 
+/** The mocked TextInput's focus(), shared by every input under Jest. */
+const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+
 const fastTypes = [
   { id: 'mt', name: 'Monday or Thursday', isDefault: true },
   { id: 'mu', name: 'Making up a Ramadan fast', isDefault: true },
@@ -102,15 +105,21 @@ it('lets a second fast be logged on the same day', async () => {
   expect(outbox.entries[0]).toMatchObject({ body: { fastingTypeId: 'mu', date: t, notes: 'Long day' } });
 });
 
-it('holds Save while the note is too long, and says why (GR-Study-note-error, every note)', async () => {
+it('keeps Save enabled with a note too long, but sends nothing until it’s cut (GR-Study-note-error, every note)', async () => {
   jest.spyOn(worshipApi, 'fastingLogs').mockImplementation(serve([]));
   await renderSection(<ActsSection kind="fasting" startLogging />);
-  await fireEvent.changeText(await screen.findByLabelText('Note'), 'x'.repeat(513));
+  await fireEvent.press(await screen.findByRole('togglebutton', { name: 'Making up a Ramadan fast' }));
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(513));
   expect(screen.getByText('Notes can be up to 500 characters. This one is 513.')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Save fast' }).props.accessibilityState).toMatchObject({ disabled: true });
+  expect(screen.getByRole('button', { name: 'Save fast' })).not.toBeDisabled();
+  nativeFocus.mockClear();
+  await fireEvent.press(screen.getByRole('button', { name: 'Save fast' }));
+  expect(outbox.pendingCount).toBe(0);
+  expect(nativeFocus).toHaveBeenCalled();
   await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(500));
   expect(screen.queryByText(/Notes can be up to/)).toBeNull();
-  expect(screen.getByRole('button', { name: 'Save fast' }).props.accessibilityState).not.toMatchObject({ disabled: true });
+  await fireEvent.press(screen.getByRole('button', { name: 'Save fast' }));
+  expect(outbox.entries[0]).toMatchObject({ body: { fastingTypeId: 'mu', notes: 'x'.repeat(500) } });
 });
 
 it('shows giving with its privacy line and no amount', async () => {

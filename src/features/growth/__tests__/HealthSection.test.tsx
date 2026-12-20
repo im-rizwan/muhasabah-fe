@@ -168,6 +168,21 @@ it('logs food with an amount in their own words', async () => {
   expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/nutrition', body: { nutritionFoodId: 'h', quantity: 'a spoonful', date: t } });
 });
 
+it('keeps Save enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
+  const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+  serve();
+  await renderSection(<HealthSection />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Food' }));
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Honey' }));
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(600));
+  expect(screen.getByText('Notes can be up to 500 characters. This one is 600.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
+  nativeFocus.mockClear();
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(outbox.pendingCount).toBe(0);
+  expect(nativeFocus).toHaveBeenCalled();
+});
+
 it('logs several fitrah practices at once, the button counting them', async () => {
   serve();
   await renderSection(<HealthSection />);

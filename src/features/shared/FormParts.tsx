@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { forwardRef, useCallback, useRef, type ReactNode, type RefObject } from 'react';
+import { AccessibilityInfo, Pressable, View, type StyleProp, type TextInput, type ViewStyle } from 'react-native';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
@@ -127,23 +127,24 @@ export function noteError(note: string): string | undefined {
 
 /**
  * The Note field of a log sheet. Nothing stops typing past 500 characters, so a
- * long note pasted in can be cut down; the field says so (GR-Study-note-error)
- * and the sheet's Save waits (`noteError`). With `privateLine`, the privacy line
- * tucks up under it (OP-Log, FC-Log: margin -space-2 in the recipes).
+ * long note pasted in can be cut down; the field says so (GR-Study-note-error).
+ * Save stays enabled, as that design draws it; `useNoteGuard` keeps it from
+ * sending. With `privateLine`, the privacy line tucks up under it (OP-Log,
+ * FC-Log: margin -space-2 in the recipes).
  */
-export function NoteField({
-  value,
-  onChangeText,
-  placeholder,
-  privateLine = false,
-}: {
-  value: string;
-  onChangeText: (t: string) => void;
-  placeholder: string;
-  privateLine?: boolean;
-}) {
+export const NoteField = forwardRef<
+  TextInput,
+  {
+    value: string;
+    onChangeText: (t: string) => void;
+    placeholder: string;
+    privateLine?: boolean;
+  }
+>(function NoteField({ value, onChangeText, placeholder, privateLine = false }, ref) {
   const styles = useStyles();
-  const field = <TextField label="Note" placeholder={placeholder} multiline value={value} onChangeText={onChangeText} error={noteError(value)} />;
+  const field = (
+    <TextField ref={ref} label="Note" placeholder={placeholder} multiline value={value} onChangeText={onChangeText} error={noteError(value)} />
+  );
   if (!privateLine) return field;
   return (
     <View style={styles.note}>
@@ -151,6 +152,28 @@ export function NoteField({
       <PrivateLine />
     </View>
   );
+});
+
+/**
+ * What a sheet's Save does with a note over 500 (GR-Study-note-error draws Save
+ * enabled, with the field's error): it sends nothing. `holds(note)` is true
+ * then; the note takes focus, so it can be cut down at once, and a screen
+ * reader hears the error. Pass `ref` to the sheet's NoteField.
+ *
+ *   const note = useNoteGuard();
+ *   <Button onPress={() => note.holds(draft.notes) || onSave()}>Save</Button>
+ *   <NoteField ref={note.ref} … />
+ */
+export function useNoteGuard(): { ref: RefObject<TextInput | null>; holds: (note: string) => boolean } {
+  const ref = useRef<TextInput>(null);
+  const holds = useCallback((note: string): boolean => {
+    const error = noteError(note);
+    if (!error) return false;
+    ref.current?.focus();
+    AccessibilityInfo.announceForAccessibility(error);
+    return true;
+  }, []);
+  return { ref, holds };
 }
 
 /**

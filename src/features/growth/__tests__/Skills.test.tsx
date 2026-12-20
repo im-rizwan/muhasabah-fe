@@ -103,6 +103,19 @@ describe('A skill', () => {
     expect(useToastStore.getState().current).toMatchObject({ message: 'Arabic language logged', action: 'Undo' });
   });
 
+  it('keeps Save enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
+    const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+    serve([arabic], entries);
+    await renderSection(<SkillDetailScreen id="k1" />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Say how it’s going' }));
+    await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(501));
+    expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
+    nativeFocus.mockClear();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(outbox.pendingCount).toBe(0);
+    expect(nativeFocus).toHaveBeenCalled();
+  });
+
   it('edits and clears an entry', async () => {
     serve([arabic], entries);
     await renderSection(<SkillDetailScreen id="k1" />);

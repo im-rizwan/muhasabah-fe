@@ -3,7 +3,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import type { OtherPrayerType } from '@/api/worship';
 import { longDay, type Day } from '@/features/shared/dates';
-import { CountRow, NoteField, noteError, SheetCaption, TypeChips } from '@/features/shared/FormParts';
+import { CountRow, NoteField, SheetCaption, TypeChips, useNoteGuard } from '@/features/shared/FormParts';
 
 export const RAKAHS_MIN = 1;
 export const RAKAHS_MAX = 12;
@@ -53,7 +53,8 @@ export interface OtherPrayerSheetProps {
 /** OP-Log, OP-Log-optional, OP-Edit. */
 export function OtherPrayerSheet(props: OtherPrayerSheetProps) {
   const { visible, day, editing, editingName, types, draft, onDraft, onAddType, onSave, onClear, onClose, onClosed } = props;
-  const canSave = !!draft.typeId && !noteError(draft.notes);
+  const canSave = !!draft.typeId;
+  const note = useNoteGuard();
 
   return (
     <Sheet
@@ -63,7 +64,7 @@ export function OtherPrayerSheet(props: OtherPrayerSheetProps) {
       onClosed={onClosed}
       actions={
         <>
-          <Button variant="primary" size="lg" block disabled={!canSave} onPress={onSave}>
+          <Button variant="primary" size="lg" block disabled={!canSave} onPress={() => note.holds(draft.notes) || onSave()}>
             {editing ? 'Done' : 'Save'}
           </Button>
           <Button variant="quiet" size="lg" block onPress={editing ? onClear : onClose}>
@@ -82,7 +83,7 @@ export function OtherPrayerSheet(props: OtherPrayerSheetProps) {
         onAdd={onAddType}
       />
       {draft.typeId ? <RakahsRow draft={draft} onDraft={onDraft} /> : null}
-      <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Anything you want to remember" privateLine />
+      <NoteField ref={note.ref} value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Anything you want to remember" privateLine />
     </Sheet>
   );
 }

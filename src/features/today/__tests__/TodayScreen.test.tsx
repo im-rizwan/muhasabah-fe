@@ -210,6 +210,24 @@ describe('TD-Today', () => {
     expect(currentToast()?.message).toBe('Fajr saved');
   });
 
+  it('TD-Prayer-detail: Done stays enabled with a note too long, and sends nothing (GR-Study-note-error)', async () => {
+    const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+    mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 15:42');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+    await act(async () => fireEvent.changeText(await screen.findByLabelText('Note'), 'x'.repeat(513)));
+    expect(screen.getByText('Notes can be up to 500 characters. This one is 513.')).toBeTruthy();
+    const queued = outbox.entries.length;
+    expect(screen.getByRole('button', { name: 'Done' })).not.toBeDisabled();
+    nativeFocus.mockClear();
+    await act(async () => fireEvent.press(screen.getByText('Done')));
+    expect(outbox.entries.length).toBe(queued);
+    expect(nativeFocus).toHaveBeenCalled();
+    // Still open on the details, to cut the note down
+    expect(screen.getByText('Today at 5:38 · everything here is optional')).toBeTruthy();
+  });
+
   describe('offline at the Masjid: the unsent row keeps isDefault, so Rhythm’s day sheet says "at the masjid"', () => {
     const masjidLine = () => {
       const summary = queryClient.getQueryData<ReturnType<typeof summaryOf>>(trackingSummaryKeys.day('2026-12-14'));

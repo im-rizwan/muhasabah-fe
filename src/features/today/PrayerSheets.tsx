@@ -25,7 +25,7 @@ import {
   type UpdatePrayerVars,
 } from './mutations';
 import { isLogged, STATUS_TO_API, type DayPrayer, type LoggedStatus } from './prayers';
-import { NoteField, noteError } from '@/features/shared/FormParts';
+import { NoteField, useNoteGuard } from '@/features/shared/FormParts';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { usePrayerLocations } from './queries';
 
@@ -352,6 +352,7 @@ interface DetailsProps {
 /** TD-Prayer-detail and TD-Prayer-notprayed: everything but the status is optional. */
 export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDone, onClear, onAddPlace, onClose, onClosed }: DetailsProps) {
   const styles = useStyles();
+  const note = useNoteGuard();
   const { data: locations } = usePrayerLocations();
   const d = draft ?? { status: null, location: null, rating: null, note: '' };
   const notPrayed = d.status === 'missed';
@@ -369,7 +370,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
       onClosed={onClosed}
       actions={
         <>
-          <Button variant="primary" size="lg" block disabled={!!noteError(d.note)} onPress={onDone}>
+          <Button variant="primary" size="lg" block onPress={() => note.holds(d.note) || onDone()}>
             Done
           </Button>
           {prayer?.log ? (
@@ -421,7 +422,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
           </View>
         </>
       )}
-      <NoteField value={d.note} onChangeText={(note) => onDraft({ ...d, note })} placeholder="Anything you want to remember" privateLine />
+      <NoteField ref={note.ref} value={d.note} onChangeText={(note) => onDraft({ ...d, note })} placeholder="Anything you want to remember" privateLine />
     </Sheet>
   );
 }

@@ -5,7 +5,7 @@ import { Stepper } from '@/components/ui/Stepper';
 import type { ListItem } from '@/api/growth';
 import { dayWithToday, type Day } from '@/features/shared/dates';
 import { editTitle, formatDuration } from '../../shared/format';
-import { CountRow, NoteField, noteError, TypeChips } from '@/features/shared/FormParts';
+import { CountRow, NoteField, TypeChips, useNoteGuard } from '@/features/shared/FormParts';
 import { STUDY_MAX_MINS, STUDY_STEP } from '../logic';
 
 /** The Log study form, kept by the section so it survives Which day, Add and How long. */
@@ -23,7 +23,7 @@ export interface StudyDraft {
 }
 
 export function canSaveStudy(d: StudyDraft): boolean {
-  return !!d.subjectId && !!d.studyModeId && d.durationMins >= 1 && d.durationMins <= STUDY_MAX_MINS && !noteError(d.notes);
+  return !!d.subjectId && !!d.studyModeId && d.durationMins >= 1 && d.durationMins <= STUDY_MAX_MINS;
 }
 
 export interface StudySheetProps {
@@ -46,6 +46,7 @@ export interface StudySheetProps {
 export function StudySheet(props: StudySheetProps) {
   const { visible, draft, onDraft, subjects, modes, onAddSubject, onAddMode, onTypeTime, onChooseDay, onSave, onClear, onClose, onClosed } = props;
   const editing = !!draft.id;
+  const note = useNoteGuard();
   return (
     <Sheet
       visible={visible}
@@ -54,7 +55,7 @@ export function StudySheet(props: StudySheetProps) {
       onClosed={onClosed}
       actions={
         <>
-          <Button variant="primary" size="lg" block disabled={!canSaveStudy(draft)} onPress={onSave}>
+          <Button variant="primary" size="lg" block disabled={!canSaveStudy(draft)} onPress={() => note.holds(draft.notes) || onSave()}>
             {editing ? 'Save changes' : 'Save'}
           </Button>
           {editing ? (
@@ -101,7 +102,7 @@ export function StudySheet(props: StudySheetProps) {
         />
       </CountRow>
       <SelectField label="Day" icon="today" value={dayWithToday(draft.date)} onPress={onChooseDay} />
-      <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="What stayed with you, if you want to remember" />
+      <NoteField ref={note.ref} value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="What stayed with you, if you want to remember" />
     </Sheet>
   );
 }
