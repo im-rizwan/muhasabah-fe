@@ -1,13 +1,10 @@
-import { authApi } from '@/api/auth';
 import { __setAdapterForTests, api, http, setSessionExpiredHandler } from '@/api/client';
 import { toApiError, type ApiError } from '@/api/errors';
 import type { Envelope } from '@/api/types';
-import { usersApi } from '@/api/users';
-import { tokenStore } from '@/services/tokens';
 import type { OfflineMutationDefinition, OutboxRequest } from '@/sync';
 import type { AxiosAdapter } from 'axios';
 import { nodeHttpAdapter } from './node-adapter';
-import { latestOtp } from './db';
+import { onboardOnce, openAccount, testAccount } from './account';
 import { LIST_NAMES, listsApi, type CustomItem, type ListName } from '@/api/lists';
 import { today } from '@/features/growth/shared/dates';
 import { nameProblem } from '@/features/lists/logic';
@@ -76,17 +73,14 @@ async function resolveConflict<V, T>(def: OfflineMutationDefinition<V, any>, var
 }
 
 const stamp = Date.now();
-const email = `e2e.lists.${stamp}@example.com`;
-const password = 'Quiet-dawn24';
+const { email, password } = testAccount(`e2e.lists.${stamp}@example.com`, 'Quiet-dawn24');
 const day = today();
 
 beforeAll(async () => {
   __setAdapterForTests(adapter);
   setSessionExpiredHandler(null);
-  await authApi.register(email, password);
-  const res = await authApi.verifyEmail(email, latestOtp(email, 'EMAIL_VERIFICATION'));
-  await tokenStore.set(res.tokens);
-  await usersApi.onboard({ displayName: 'Lists tester', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 });
+  await openAccount(email, password);
+  await onboardOnce({ displayName: 'Lists tester', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 });
 });
 
 const add = (list: ListName, name: string, extra: Partial<AddItemVars> = {}) => send<AddItemVars, CustomItem>(addItem, { list, name, ...extra });

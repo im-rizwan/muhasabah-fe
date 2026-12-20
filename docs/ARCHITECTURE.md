@@ -87,6 +87,17 @@ The API contract (no hand-written API types):
 - Every route in the spec is either in the response contract or in `NotCalledByTheApp` (`responses.ts`), each with why the app doesn't call it; a route the backend adds breaks the build until it is one or the other.
 - `e2e/contract.e2e.test.ts` calls every route in the contract through the app's own functions against the real backend and fails if any didn't answer.
 
+### The contract against production
+
+`npm run test:e2e` runs against a local backend in test mode (see `e2e/jest.config.js`), opening a fresh account per suite with codes read from its database. `npm run e2e:prod` runs the same suites against a deployed backend, to check that the app and that backend agree (`e2e/target.ts`):
+
+- It needs `E2E_API_URL` (production: `https://track-your-life.onrender.com/api/v1`; the free server can take a minute to wake, so ping `/health` first) and the one long-lived test account: `E2E_EMAIL` and `E2E_PASSWORD`, or `E2E_ACCESS_TOKEN` and `E2E_REFRESH_TOKEN` (the refresh token rotates, so tokens serve a single suite, and the steps that need the password are skipped). Never commit any of these; keep them in a file outside the repo that only you can read and `source` it.
+- Nothing reads the database. Steps that need an emailed code, a fresh account, or that would change the account's email or delete it are skipped, each test's title saying why, and the contract suite's last test lists the routes it didn't call there.
+- The routes that need an emailed code run in `e2e/prod-account.e2e.test.ts`, one step at a time as each code arrives in the test account's inbox: `E2E_PROD_STEP=register`, then `verify` with `E2E_CODE`; `forgot`, then `reset` with `E2E_CODE` and `E2E_NEW_PASSWORD` (also the way back in if the password is lost). The backend sends at most 5 codes per address per 15 minutes.
+- The contract suite signs in, onboards in Pune the first time (onboarding is once only), logs on a past day picked at random, and compares lists only by what the run wrote, so what earlier runs left doesn't matter. It changes the password and straight back, and ends by signing out everywhere.
+- Requests go one at a time, 2 s apart (`E2E_PACE_MS`), so a run stays well under the backend's 600 requests per account per 15 minutes: the contract suite takes about 13 minutes, all suites about half an hour. A 429 waits out the window once. `E2E_REQUEST_LOG=<file>` logs each request (time, method, path, status, duration), in either mode.
+- Run one suite with `npm run e2e:prod -- e2e/contract`. The other suites were written for a fresh account, so on the shared one a few of their assertions about what's already there can fail; a contract mismatch shows as `[api contract]` in any of them.
+
 The example below shows the shape of an area file; the real ones call `request()` and take their types from `src/api/schemas.ts`.
 
 Query key convention: an array starting with the area, then the resource, then parameters, built by a `<area>Keys` object next to the calls. Invalidating a prefix refreshes everything under it (`prayerKeys.all` refreshes every prayer query).

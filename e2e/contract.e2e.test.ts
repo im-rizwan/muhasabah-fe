@@ -66,8 +66,10 @@ import {
 } from '@/features/worship/mutations';
 import { tokenStore } from '@/services/tokens';
 import type { OfflineMutationDefinition, OutboxRequest } from '@/sync';
+import { openAccount, testAccount } from './account';
 import { latestOtp } from './db';
 import { nodeHttpAdapter } from './node-adapter';
+import { isProd, itLocal } from './target';
 
 /**
  * The API contract, end to end: every route the app calls (and the few more
@@ -82,6 +84,14 @@ import { nodeHttpAdapter } from './node-adapter';
  * out, a profile in a time zone ten hours behind UTC, an Idempotency-Key
  * replay, the 422 VALIDATION_ERROR shape, 409 / 403 / 404, and 401 → refresh
  * → retry.
+ *
+ * Against production (E2E_TARGET=prod, e2e/target.ts) it signs in to the one
+ * long-lived test account instead of opening a fresh one, in Pune (UTC+5:30),
+ * logs on a past day picked at random so earlier runs can't collide, and
+ * compares lists only by what this run wrote. Steps that need an emailed code
+ * are left to e2e/prod-account.e2e.test.ts (run step by step), and changing the
+ * account's email or deleting it never runs there; the last test says which
+ * routes that leaves out.
  */
 
 jest.mock('@/constants/config', () => ({
@@ -112,10 +122,22 @@ const fails = (p: Promise<unknown>): Promise<ApiError> =>
     (e: unknown) => toApiError(e)
   );
 
+/** Ids of what this run wrote. */
+const written = new Set<string>();
+/**
+ * What this run wrote, of these. Locally the account is this run's alone, so
+ * all of them; the production test account also holds what earlier runs and
+ * the other suites left.
+ */
+const mine = <T extends { id: string }>(items: T[]): T[] => (isProd ? items.filter((i) => written.has(i.id)) : items);
+
 /** Sends a write as the sync engine does (src/sync/engine.ts): the same instance, with an Idempotency-Key. */
 async function sendRaw<T>(req: OutboxRequest, idempotencyKey: string = randomUUID()): Promise<AxiosResponse<Envelope<T> | null>> {
   try {
-    return await http.request<Envelope<T> | null>({ method: req.method, url: req.path, data: req.body, headers: { 'Idempotency-Key': idempotencyKey } });
+    const res = await http.request<Envelope<T> | null>({ method: req.method, url: req.path, data: req.body, headers: { 'Idempotency-Key': idempotencyKey } });
+    const id = (res.data?.data as { id?: unknown } | undefined)?.id;
+    if (typeof id === 'string') written.add(id);
+    return res;
   } catch (error) {
     throw toApiError(error);
   }
@@ -145,11 +167,21 @@ function shiftDay(day: string, by: number): string {
 /** A log's date as the API gives it: the day at midnight UTC, never shifted by the person's zone. */
 const midnight = (day: string) => `${day}T00:00:00.000Z`;
 
-const ZONE = 'Pacific/Honolulu'; // UTC−10, no daylight saving: its day differs from UTC's for ten hours of every day
+// Locally Honolulu, UTC−10 with no daylight saving: its day differs from UTC's for ten hours of every day.
+// Production's test account lives in Pune, UTC+5:30 (its prayer times are the owner's own).
+const ZONE = isProd ? 'Asia/Kolkata' : 'Pacific/Honolulu';
+const PLACE = isProd
+  ? { city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 }
+  : { city: 'Honolulu', country: 'United States', latitude: 21.31, longitude: -157.86 };
 const stamp = Date.now();
-let email = `e2e.contract.${stamp}@example.com`;
+const account = testAccount(`e2e.contract.${stamp}@example.com`, 'Quiet-dawn24');
+let email = account.email;
 const newEmail = `e2e.contract.moved.${stamp}@example.com`;
-let password = 'Quiet-dawn24';
+let password = account.password ?? '';
+/** Production with tokens alone (no password): the steps that need the password are skipped. */
+const withPassword = account.password ? it : it.skip;
+/** Production: whether the test account was onboarded before this run (then it can't be onboarded again). */
+let wasOnboarded = false;
 const ctx = { clientId: 'contract' };
 
 /** The person's day (Honolulu), from the server: logs go on the day before, never in the future. */
@@ -171,7 +203,16 @@ describe('Signing up', () => {
     await expect(healthApi.data()).resolves.toMatchObject({ status: 'ok', database: 'connected' });
   });
 
-  it('register → resend → 401 EMAIL_NOT_VERIFIED before verifying → verify', async () => {
+  if (isProd) {
+    it('signs in to the test account; asking to resend for a verified address sends nothing', async () => {
+      const res = await openAccount(email, account.password);
+      email = res.user.email;
+      expect(res.user.isEmailVerified).toBe(true);
+      await expect(authApi.resendVerification(email)).resolves.toMatchObject({ message: expect.any(String) });
+    });
+  }
+
+  itLocal('opens a fresh account with a code from the database')('register → resend → 401 EMAIL_NOT_VERIFIED before verifying → verify', async () => {
     const reg = await authApi.register(email, password);
     expect(reg.email).toBe(email);
     await expect(authApi.resendVerification(email)).resolves.toMatchObject({ message: expect.any(String) });
@@ -185,31 +226,41 @@ describe('Signing up', () => {
 describe('A fresh account: nulls and empty lists', () => {
   it('the profile holds nulls for what was never given', async () => {
     const profile = await usersApi.profile();
+    // Production: only the test account's first run sees it fresh
+    wasOnboarded = isProd && profile.isOnboarded;
+    const sessions = await authApi.sessions();
+    if (isProd) expect(sessions).toEqual(expect.arrayContaining([expect.objectContaining({ current: true })]));
+    else expect(sessions).toEqual([expect.objectContaining({ current: true })]);
+    if (wasOnboarded) return;
     expect(profile).toMatchObject({ email, displayName: null, age: null, city: null, latitude: null, longitude: null, isOnboarded: false });
     await expect(usersApi.onboardingStatus()).resolves.toMatchObject({ isOnboarded: false });
     await expect(authApi.session()).resolves.toMatchObject({ email, isOnboarded: false });
-    const sessions = await authApi.sessions();
-    expect(sessions).toEqual([expect.objectContaining({ current: true })]);
   });
 
   it('no prayer times yet: 404 with the error envelope', async () => {
+    if (wasOnboarded) return; // production, after its first run: the test account has them
     expect(await fails(prayerTimesApi.config())).toMatchObject({ status: 404, code: expect.any(String), message: expect.any(String) });
     expect(await fails(prayerTimesApi.today())).toMatchObject({ status: 404 });
   });
 
-  it('onboards in Honolulu (UTC−10), leaving the optional age out; the zone comes from the coordinates', async () => {
-    const user = await usersApi.onboard({ displayName: 'Contract', city: 'Honolulu', country: 'United States', latitude: 21.31, longitude: -157.86 });
-    expect(user).toMatchObject({ isOnboarded: true, age: null, timezone: ZONE });
+  it(`onboards in ${PLACE.city}, leaving the optional age out; the zone comes from the coordinates`, async () => {
+    if (!wasOnboarded) {
+      const user = await usersApi.onboard({ displayName: 'Contract', ...PLACE });
+      expect(user).toMatchObject({ isOnboarded: true, age: null, timezone: ZONE });
+    }
     await expect(usersApi.onboardingStatus()).resolves.toMatchObject({ isOnboarded: true });
-    const updated = await usersApi.updateProfile({ age: 31, city: 'Honolulu' });
+    // Production sends the coordinates again, so the zone is Pune's whatever an earlier run left
+    const updated = await usersApi.updateProfile(isProd ? { age: 31, ...PLACE } : { age: 31, city: PLACE.city });
     expect(updated).toMatchObject({ age: 31, timezone: ZONE });
+    await expect(authApi.session()).resolves.toMatchObject({ email, isOnboarded: true });
   });
 
   it('every tracking list is empty: items [], total 0', async () => {
     const before = localDay(ZONE);
     const range = { startDate: shiftDay(before, -30), endDate: before, page: 1, limit: 20 };
-    const empty = { items: [], total: 0, page: 1 };
-    await expect(trackingPrayersApi.daily(before)).resolves.toMatchObject({ items: [], total: 0 });
+    // Production: the test account isn't fresh, so its lists are read (and checked against the contract) but not expected empty
+    const empty = isProd ? { items: expect.any(Array), total: expect.any(Number), page: 1 } : { items: [], total: 0, page: 1 };
+    await expect(trackingPrayersApi.daily(before)).resolves.toMatchObject(isProd ? { items: expect.any(Array) } : { items: [], total: 0 });
     for (const read of [
       worshipApi.otherPrayers,
       worshipApi.quranLogs,
@@ -227,6 +278,13 @@ describe('A fresh account: nulls and empty lists', () => {
     ]) {
       await expect(read(range)).resolves.toMatchObject(empty);
     }
+    if (isProd) {
+      await growthApi.skills();
+      await intentionsApi.intentions(true);
+      await expect(trackingSummaryApi.day(before)).resolves.toMatchObject({ date: before });
+      await expect(trackingSummaryApi.days(shiftDay(before, -6), before)).resolves.toMatchObject({ days: expect.any(Array) });
+      return;
+    }
     await expect(growthApi.skills()).resolves.toEqual([]);
     await expect(intentionsApi.intentions(true)).resolves.toEqual([]);
     const summary = await trackingSummaryApi.day(before);
@@ -236,7 +294,7 @@ describe('A fresh account: nulls and empty lists', () => {
   });
 });
 
-describe('Prayer times in a zone behind UTC', () => {
+describe(isProd ? 'Prayer times in a zone ahead of UTC (Pune)' : 'Prayer times in a zone behind UTC', () => {
   it('config (both writers), adjustments, today and refresh', async () => {
     const zoneDay = localDay(ZONE);
     const config = await send(savePrayerConfig, { calculationMode: 'AUTOMATIC', apiMethod: 'ISNA' });
@@ -252,8 +310,9 @@ describe('Prayer times in a zone behind UTC', () => {
     // The person's day, not UTC's (allowing for midnight passing during the call)
     expect([zoneDay, localDay(ZONE)]).toContain(times.date);
     today = times.date;
-    day = shiftDay(today, -1);
-    dayBefore = shiftDay(today, -2);
+    // Production: a past day picked at random (logs go back a year), so what an earlier run left can't collide
+    day = shiftDay(today, isProd ? -(3 + Math.floor(Math.random() * 290)) : -1);
+    dayBefore = shiftDay(day, -1);
 
     const refreshed = await prayerTimesApi.refresh();
     expect(refreshed).toMatchObject({ date: today, timezone: ZONE });
@@ -576,8 +635,8 @@ describe('Intentions, holds and tasks: dates are the person’s day at midnight 
     const ended = await send(updateHold, { ...holdVars, id: hold.id, endDate: today, notes: 'Every morning' });
     expect(ended).toMatchObject({ endDate: midnight(today), notes: 'Every morning' });
     await expect(send(updateHold, { ...holdVars, id: hold.id, endDate: today, notes: null })).resolves.toMatchObject({ notes: null });
-    expect((await readAll(intentionsApi.holds, { startDate: today, endDate: today })).map((h) => h.id)).toEqual([hold.id]);
-    expect(await readAll(intentionsApi.holds, { startDate: dayBefore, endDate: dayBefore })).toEqual([]);
+    expect(mine(await readAll(intentionsApi.holds, { startDate: today, endDate: today })).map((h) => h.id)).toEqual([hold.id]);
+    expect(mine(await readAll(intentionsApi.holds, { startDate: dayBefore, endDate: dayBefore }))).toEqual([]);
 
     const todo = statusId(statuses, 'todo');
     const high = priorityId(priorities, 'high');
@@ -617,15 +676,16 @@ describe('Intentions, holds and tasks: dates are the person’s day at midnight 
       intentionId: intention.id,
     });
 
-    expect((await readAll(intentionsApi.tasks, { startDate: day, endDate: day })).map((t) => t.id).sort()).toEqual([task.id, bare.id].sort());
-    expect((await readAll(intentionsApi.tasks, { startDate: ahead, endDate: ahead })).map((t) => t.id)).toEqual([later.id]);
-    expect(await readAll(intentionsApi.tasks, { startDate: dayBefore, endDate: dayBefore })).toEqual([]);
+    expect(mine(await readAll(intentionsApi.tasks, { startDate: day, endDate: day })).map((t) => t.id).sort()).toEqual([task.id, bare.id].sort());
+    expect(mine(await readAll(intentionsApi.tasks, { startDate: ahead, endDate: ahead })).map((t) => t.id)).toEqual([later.id]);
+    expect(mine(await readAll(intentionsApi.tasks, { startDate: dayBefore, endDate: dayBefore }))).toEqual([]);
 
     // The day summary has the day's tasks and the holds that cover it
     const summary = await trackingSummaryApi.day(day);
-    expect(summary.tasks.map((t) => t.id).sort()).toEqual([task.id, bare.id].sort());
-    expect(summary.intentions).toEqual([expect.objectContaining({ id: hold.id, intentionId: intention.id })]);
-    expect((await trackingSummaryApi.days(day, day)).days[0]?.counts).toMatchObject({ tasks: 2 });
+    expect(mine(summary.tasks).map((t) => t.id).sort()).toEqual([task.id, bare.id].sort());
+    expect(mine(summary.intentions)).toEqual([expect.objectContaining({ id: hold.id, intentionId: intention.id })]);
+    if (!isProd) expect((await trackingSummaryApi.days(day, day)).days[0]?.counts).toMatchObject({ tasks: 2 });
+    else expect((await trackingSummaryApi.days(day, day)).days[0]?.counts.tasks).toBeGreaterThanOrEqual(2);
 
     // In use (the hold, the task and the one ahead): removing it archives it instead; then archived and brought back by hand
     const inUse = await fails(send(removeIntention, { id: intention.id }));
@@ -656,7 +716,7 @@ describe('Intentions, holds and tasks: dates are the person’s day at midnight 
     }
     expect((await sendRaw(clearHold.request({ id: hold.id, day: today }, ctx))).status).toBe(204);
     await expect(send(removeIntention, { id: intention.id })).resolves.toBeUndefined();
-    await expect(intentionsApi.intentions(true)).resolves.toEqual([]);
+    expect(mine(await intentionsApi.intentions(true))).toEqual([]);
   });
 });
 
@@ -686,6 +746,7 @@ describe('Error shapes', () => {
     expect(await fails(authApi.revokeSession('cmxsu455w00df6u3g4bdmt6pz'))).toMatchObject({ status: 404, code: 'SESSION_NOT_FOUND' });
   });
 
+  // One wrong current password of the five an account may give in 15 minutes
   it('403 INVALID_PASSWORD for a wrong password on a signed-in step', async () => {
     expect(await fails(authApi.changePassword('Not-mine-1!', 'Other-pass-9!'))).toMatchObject({ status: 403, code: 'INVALID_PASSWORD' });
   });
@@ -740,12 +801,14 @@ describe('401 → refresh → retry', () => {
 // ── The account ────────────────────────────────────────────────────────────────
 
 describe('The account', () => {
-  it('password change, a second device, revoke, logout, logout everywhere', async () => {
-    const changed = 'Quiet-dusk25';
+  withPassword('password change, a second device, revoke, logout, logout everywhere', async () => {
+    // Production changes the test account's password and straight back, to one derived from it (known if the second change fails)
+    const changed = isProd ? `${password}#2` : 'Quiet-dusk25';
     const res = await authApi.changePassword(password, changed);
     // A fresh session for this device; the old one has ended
     await tokenStore.set(res.tokens);
-    password = changed;
+    if (isProd) await tokenStore.set((await authApi.changePassword(changed, password)).tokens);
+    else password = changed;
     const other = await authApi.login(email, password);
     expect(other.user.email).toBe(email);
     const target = (await authApi.sessions()).find((s) => !s.current)!;
@@ -756,7 +819,15 @@ describe('The account', () => {
     expect(await fails(authApi.session())).toMatchObject({ code: 'SESSION_EXPIRED' });
   });
 
-  it('forgot password: code, resend, reset token, new password', async () => {
+  if (isProd) {
+    it('forgot password for an address with no account: the same answers, and no email', async () => {
+      const nobody = `e2e.contract.nobody.${stamp}@example.com`;
+      await expect(authApi.forgotPassword(nobody)).resolves.toMatchObject({ message: expect.any(String) });
+      await expect(authApi.resendResetOtp(nobody)).resolves.toMatchObject({ message: expect.any(String) });
+    });
+  }
+
+  itLocal('the code is read from the database (e2e/prod-account.e2e.test.ts covers it, step by step)')('forgot password: code, resend, reset token, new password', async () => {
     await expect(authApi.forgotPassword(email)).resolves.toMatchObject({ message: expect.any(String) });
     await expect(authApi.resendResetOtp(email)).resolves.toMatchObject({ message: expect.any(String) });
     const { resetToken } = await authApi.verifyResetOtp(email, latestOtp(email, 'PASSWORD_RESET'));
@@ -766,7 +837,7 @@ describe('The account', () => {
     await tokenStore.set((await authApi.login(email, password)).tokens);
   });
 
-  it('change email, then delete the account', async () => {
+  itLocal('the test account keeps its email and is never deleted')('change email, then delete the account', async () => {
     await expect(usersApi.requestEmailChange(newEmail, password)).resolves.toBeDefined();
     await expect(usersApi.confirmEmailChange(latestOtp(email, 'EMAIL_CHANGE'))).resolves.toMatchObject({ message: expect.any(String) });
     await expect(usersApi.profile()).resolves.toMatchObject({ email: newEmail });
@@ -777,9 +848,39 @@ describe('The account', () => {
   });
 });
 
+/**
+ * Production: routes this suite can't call on the test account, each with why.
+ * The ones that need an emailed code are called by e2e/prod-account.e2e.test.ts,
+ * step by step, with the code from the test account's inbox.
+ */
+function notCalledInProd(): Record<string, string> {
+  if (!isProd) return {};
+  const byCode = 'needs an emailed code: e2e/prod-account.e2e.test.ts';
+  const never = 'the test account keeps its email and is never deleted';
+  const skipped: Record<string, string> = {
+    'POST /auth/register': byCode,
+    'POST /auth/verify-email': byCode,
+    'POST /auth/verify-reset-otp': byCode,
+    'POST /auth/reset-password': byCode,
+    'POST /users/email/request': never,
+    'POST /users/email/confirm': never,
+    'POST /auth/delete-account/initiate': never,
+    'POST /auth/delete-account/confirm': never,
+  };
+  if (wasOnboarded) skipped['POST /users/onboarding'] = 'the test account was onboarded by an earlier run (onboarding is once only)';
+  if (!account.password) {
+    for (const route of ['POST /auth/login', 'PUT /auth/password', 'DELETE /auth/sessions/{id}', 'POST /auth/logout', 'POST /auth/logout-all']) {
+      skipped[route] = 'signed in with tokens alone (no E2E_PASSWORD)';
+    }
+  }
+  return skipped;
+}
+
 describe('Coverage', () => {
   it('every route in the response contract answered here with a success that passed it', () => {
-    const missed = Object.keys(responses).filter((route) => !__checkedRoutesForTests().has(route));
+    const skipped = notCalledInProd();
+    const missed = Object.keys(responses).filter((route) => !__checkedRoutesForTests().has(route) && !(route in skipped));
+    if (isProd) console.info(`Routes not called on production:\n${Object.entries(skipped).map(([r, why]) => `  ${r}: ${why}`).join('\n')}`);
     expect(missed).toEqual([]);
   });
 });

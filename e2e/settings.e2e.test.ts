@@ -13,7 +13,9 @@ import { savePrayerConfig } from '@/features/prayer-times/mutations';
 import { tokenStore } from '@/services/tokens';
 import { useAuthStore } from '@/store/auth';
 import type { OfflineMutationDefinition, OutboxRequest } from '@/sync';
+import { onboardOnce, openAccount, testAccount } from './account';
 import { latestOtp } from './db';
+import { isProd } from './target';
 import { nodeHttpAdapter } from './node-adapter';
 
 /**
@@ -72,8 +74,7 @@ function send<V, T = unknown>(def: OfflineMutationDefinition<V, any>, vars: V): 
 }
 
 const stamp = Date.now();
-const email = `e2e.settings.${stamp}@example.com`;
-const password = 'Quiet-dawn24';
+const { email, password } = testAccount(`e2e.settings.${stamp}@example.com`, 'Quiet-dawn24');
 let me: User;
 
 const save = (body: SaveProfileVars['body']) => send<SaveProfileVars, User>(saveProfile, { userId: me.id, body, before: beforeOf(me) });
@@ -81,16 +82,17 @@ const save = (body: SaveProfileVars['body']) => send<SaveProfileVars, User>(save
 beforeAll(async () => {
   __setAdapterForTests(adapter);
   setSessionExpiredHandler(null);
-  await authApi.register(email, password);
-  const res = await authApi.verifyEmail(email, latestOtp(email, 'EMAIL_VERIFICATION'));
-  await tokenStore.set(res.tokens);
-  me = await usersApi.onboard({ displayName: 'Āʼishah Rahman', age: 29, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 });
+  await openAccount(email, password);
+  me = await onboardOnce({ displayName: 'Āʼishah Rahman', age: 29, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 });
   useAuthStore.setState({ user: me, status: 'signedIn' });
 });
 
 afterAll(async () => {
-  await authApi.initiateDeletion(password).catch(() => undefined);
-  await authApi.confirmDeletion(latestOtp(email, 'ACCOUNT_DELETION')).catch(() => undefined);
+  // Production's test account is never deleted
+  if (!isProd) {
+    await authApi.initiateDeletion(password!).catch(() => undefined);
+    await authApi.confirmDeletion(latestOtp(email, 'ACCOUNT_DELETION')).catch(() => undefined);
+  }
   await tokenStore.clear();
 });
 

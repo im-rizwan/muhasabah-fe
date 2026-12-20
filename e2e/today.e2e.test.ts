@@ -1,4 +1,3 @@
-import { authApi } from '@/api/auth';
 import { __setAdapterForTests, http, setSessionExpiredHandler } from '@/api/client';
 import { toApiError, type ApiError } from '@/api/errors';
 import { prayerTimesApi, type PrayerTimesConfig } from '@/api/prayer-times';
@@ -8,9 +7,9 @@ import { usersApi } from '@/api/users';
 import { savePrayerAdjustments, savePrayerConfig } from '@/features/prayer-times/mutations';
 import { addPrayerLocation, clearDailyPrayer, logDailyPrayer, updateDailyPrayer } from '@/features/today/mutations';
 import type { OutboxRequest } from '@/sync/types';
-import { tokenStore } from '@/services/tokens';
-import { latestOtp } from './db';
+import { onboardOnce, openAccount, testAccount } from './account';
 import { nodeHttpAdapter } from './node-adapter';
+import { itLocal } from './target';
 
 /**
  * Today and Prayer times (modules 03, 04) against the real API: every endpoint
@@ -62,8 +61,7 @@ function weekday(day: string, wd: number): string {
   return date.toISOString().slice(0, 10);
 }
 const stamp = Date.now();
-const email = `e2e.today.${stamp}@example.com`;
-const password = 'Quiet-dawn24';
+const { email, password } = testAccount(`e2e.today.${stamp}@example.com`, 'Quiet-dawn24');
 
 /** The server's "today" for a profile in Pune (Asia/Kolkata), as the app sends it: YYYY-MM-DD. */
 let today = '';
@@ -72,25 +70,23 @@ let statusId: Record<string, string> = {};
 beforeAll(async () => {
   __setAdapterForTests(nodeHttpAdapter);
   setSessionExpiredHandler(null);
-  await authApi.register(email, password);
-  const res = await authApi.verifyEmail(email, latestOtp(email, 'EMAIL_VERIFICATION'));
-  await tokenStore.set(res.tokens);
+  await openAccount(email, password);
 });
 
 describe('Prayer times (flows/03)', () => {
-  it('PT-Not-set: 404 before any configuration', async () => {
+  itLocal('needs a fresh account')('PT-Not-set: 404 before any configuration', async () => {
     expect(await fails(prayerTimesApi.config())).toMatchObject({ status: 404 });
     expect(await fails(prayerTimesApi.today())).toMatchObject({ status: 404 });
   });
 
   it('PT-Manual-incomplete: by hand needs all five times (400)', async () => {
-    await usersApi.onboard({ displayName: 'Aisha', age: 29, city: 'Pune', country: 'India' });
+    await onboardOnce({ displayName: 'Aisha', age: 29, city: 'Pune', country: 'India' });
     const bad = await fails(send({ method: 'PUT', path: '/prayer-times/config', body: { calculationMode: 'MANUAL', manualTimes: { fajr: '05:12' } } }));
     expect(bad.status).toBeGreaterThanOrEqual(400);
     expect(bad.status).toBeLessThan(500);
   });
 
-  it('PT-No-location: calculated with no coordinates on the profile is refused', async () => {
+  itLocal('the test account has coordinates')('PT-No-location: calculated with no coordinates on the profile is refused', async () => {
     const res = await fails(send(savePrayerConfig.request({ calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI' }, ctx)));
     expect(res.status).toBe(400);
   });
