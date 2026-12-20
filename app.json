@@ -79,7 +79,8 @@
             "backgroundColor": "#1a1917"
           }
         }
-      ]
+      ],
+      "./plugins/with-release-signing"
     ],
     "experiments": {
       "typedRoutes": true

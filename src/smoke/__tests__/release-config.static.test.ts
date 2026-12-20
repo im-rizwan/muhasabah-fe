@@ -19,6 +19,10 @@ it('keeps the app id, the deep link scheme and Hermes', () => {
   expect(android.jsEngine ?? 'hermes').toBe('hermes');
 });
 
+it('signs a release with the upload key from ~/.gradle/gradle.properties when one is set (plugins/with-release-signing.js)', () => {
+  expect(app.plugins).toContain('./plugins/with-release-signing');
+});
+
 it('turns Android backup off: tokens live in the keystore and cannot be restored, the account lives on the server', () => {
   expect(android.allowBackup).toBe(false);
 });
