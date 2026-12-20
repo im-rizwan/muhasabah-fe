@@ -3,7 +3,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { growthApi, type Skill, type SkillProgressLog, type SkillTopic } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
-import { markReachable } from '@/sync/connection';
+import { markReachable, markUnreachable } from '@/sync/connection';
 import { today } from '@/features/shared/dates';
 import { SkillDetailScreen } from '../study/ui/SkillDetailScreen';
 import { SkillsSection } from '../study/ui/SkillsSection';
@@ -188,6 +188,18 @@ describe('A skill', () => {
     expect(useToastStore.getState().current).toMatchObject({ message: 'Arabic language archived', action: 'Undo' });
     await act(async () => useToastStore.getState().current!.onAction!());
     expect(outbox.entries[1]).toMatchObject({ method: 'POST', path: '/customization/skills/k1/unarchive' });
+  });
+
+  it('offline, archiving a skill or a topic keeps its Undo (PROPOSED)', async () => {
+    serve([arabic, speaking], entries);
+    await renderSection(<SkillDetailScreen id="k1" />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Nahw \(grammar\)/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive topic' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Nahw (grammar) archived · saved on this device, will sync', action: 'Undo' });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Rename or remove' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive skill' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Arabic language archived · saved on this device, will sync', action: 'Undo' });
   });
 
   it('archived skills leave the list', async () => {

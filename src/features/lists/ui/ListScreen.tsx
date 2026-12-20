@@ -84,6 +84,7 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
       {
         toast: {
           message: 'Changes saved',
+          keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
           action: 'Undo',
           onAction: () => rename.mutate({ list, id, name: before.name, requiresRakahCount: changedRakahs ? before.requiresRakahCount : undefined }, { toast: null }),
         },
@@ -109,7 +110,7 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
     const item = { ...opened, id };
     archive.mutate(
       { list, id, at: new Date().toISOString() },
-      { toast: { message: `“${opened.name}” archived`, action: 'Undo', onAction: () => unarchive.mutate({ list, item }, { toast: null }) } }
+      { toast: { message: `“${opened.name}” archived`, keepUndo: true, action: 'Undo', onAction: () => unarchive.mutate({ list, item }, { toast: null }) } }
     );
   }
 

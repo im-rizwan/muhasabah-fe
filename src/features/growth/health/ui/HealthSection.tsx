@@ -311,7 +311,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
       m.update.mutate(
         { ...vars, id, prevDate: draft.prevDate ?? vars.date },
         before
-          ? { toast: { message: 'Changes saved', action: 'Undo', onAction: () => m.update.mutate({ ...before, id, prevDate: vars.date }, { toast: null }) } }
+          ? { toast: { message: 'Changes saved', keepUndo: true, action: 'Undo', onAction: () => m.update.mutate({ ...before, id, prevDate: vars.date }, { toast: null }) } }
           : { toast: null }
       );
       return;

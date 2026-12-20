@@ -6,7 +6,7 @@ import { LIST_NAMES, listKeys, listsApi, type CustomItem, type ListName } from '
 import { useToastStore } from '@/components/ui/Toast';
 import { clearCache, renderSection } from '@/features/growth/__testutils__/render';
 import { outbox, setSyncOwnerResolver } from '@/sync';
-import { markReachable } from '@/sync/connection';
+import { markReachable, markUnreachable } from '@/sync/connection';
 import { inLogsLine, nameProblem, shownCount, splitList, usedLine } from '../logic';
 import { renameRefreshes } from '../mutations';
 import { ListScreen } from '../ui/ListScreen';
@@ -133,6 +133,22 @@ describe('A list', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Archive' }));
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', path: '/customization/dhikr-types/d3/archive' });
     expect(useToastStore.getState().current).toMatchObject({ action: 'Undo' });
+  });
+
+  it('offline, a rename and an archive keep their Undo; an add follows the logs (PROPOSED)', async () => {
+    serve({ 'dhikr-types': dhikr });
+    await renderSection(<ListScreen list="dhikr-types" />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /La hawla/ }));
+    await fireEvent.changeText(screen.getByLabelText('Name'), 'La hawla wa la quwwata');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Changes saved · saved on this device, will sync', action: 'Undo' });
+    await fireEvent.press(await screen.findByRole('button', { name: /La hawla wa la quwwata/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive' }));
+    const toast = useToastStore.getState().current!;
+    expect(toast).toMatchObject({ message: '“La hawla wa la quwwata” archived · saved on this device, will sync', action: 'Undo' });
+    await act(async () => toast.onAction!());
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', path: '/customization/dhikr-types/d3/unarchive' });
   });
 
   it('brings back one from Archived', async () => {

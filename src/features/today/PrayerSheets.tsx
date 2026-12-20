@@ -265,7 +265,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
       {
         toast: {
           // A changed status reads as a log; details alone are PROPOSED "Dhuhr saved"
-          ...(body.prayerStatusId ? loggedToast(prayer.label, status) : { message: `${prayer.label} saved` }),
+          ...(body.prayerStatusId ? loggedToast(prayer.label, status) : { message: `${prayer.label} saved`, keepUndo: true }),
           action: 'Undo',
           onAction: () => updateM.mutate({ date: day, id: before.id, body: undo, statusName: beforeStatus, location: beforeLocation }, { toast: null }),
         },

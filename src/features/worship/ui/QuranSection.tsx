@@ -134,6 +134,7 @@ export function QuranSection() {
               toast: {
                 // PROPOSED: the design shows no toast after an edit; Undo puts the reading back as it was
                 message: 'Changes saved',
+                keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
                 action: 'Undo',
                 onAction: () =>
                   update.mutate(

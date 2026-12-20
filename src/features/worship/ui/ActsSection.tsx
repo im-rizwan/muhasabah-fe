@@ -119,6 +119,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
               toast: {
                 // PROPOSED: the design shows no toast after an edit; Undo puts the log back as it was
                 message: 'Changes saved',
+                keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
                 action: 'Undo',
                 onAction: () =>
                   update.mutate(

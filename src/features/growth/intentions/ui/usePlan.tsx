@@ -179,7 +179,7 @@ export function usePlan() {
           // IN-Task-done: a toast with Undo, no confetti, no count of what's left
           message: onlyDone ? `“${vars.title}” marked done` : 'Changes saved',
           // IN-Offline: "Task marked done · saved on this device, will sync"
-          ...(onlyDone ? { offline: 'Task marked done' } : {}),
+          ...(onlyDone ? { offline: 'Task marked done' } : { keepUndo: true }),
           action: 'Undo',
           onAction: () => updateTaskM.mutate({ ...taskVars(beforeDraft), id, prevDate: vars.date }, { toast: null }),
         },
@@ -269,7 +269,7 @@ export function usePlan() {
     const id = resolve(hold.id);
     updateHoldM.mutate(
       { ...vars, id },
-      { toast: { message: 'Changes saved', action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, savedRange(before)), id }, { toast: null }) } }
+      { toast: { message: 'Changes saved', keepUndo: true, action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, savedRange(before)), id }, { toast: null }) } }
     );
   }
 
@@ -284,7 +284,7 @@ export function usePlan() {
     const vars = holdVars(before, { startDate: before.picked.startDate, endDate: today() });
     updateHoldM.mutate(
       { ...vars, id },
-      { toast: { message: `“${vars.intentionName}” ends today`, action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, savedRange(before)), id }, { toast: null }) } }
+      { toast: { message: `“${vars.intentionName}” ends today`, keepUndo: true, action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, savedRange(before)), id }, { toast: null }) } }
     );
   }
 
@@ -324,7 +324,7 @@ export function usePlan() {
       const before = intention.name;
       const id = resolve(intention.id);
       if (before === name) return;
-      renameM.mutate({ id, name }, { toast: { message: 'Changes saved', action: 'Undo', onAction: () => renameM.mutate({ id, name: before }, { toast: null }) } });
+      renameM.mutate({ id, name }, { toast: { message: 'Changes saved', keepUndo: true, action: 'Undo', onAction: () => renameM.mutate({ id, name: before }, { toast: null }) } });
       return;
     }
     if (after === 'hold') {
@@ -361,7 +361,7 @@ export function usePlan() {
     const id = resolve(intention.id);
     archiveM.mutate(
       { id, at: new Date().toISOString() },
-      { toast: { message: `“${intention.name}” archived`, action: 'Undo', onAction: () => unarchiveM.mutate({ id }, { toast: null }) } }
+      { toast: { message: `“${intention.name}” archived`, keepUndo: true, action: 'Undo', onAction: () => unarchiveM.mutate({ id }, { toast: null }) } }
     );
   }
 

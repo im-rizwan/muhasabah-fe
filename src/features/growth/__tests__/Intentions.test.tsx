@@ -4,7 +4,7 @@ import { intentionKeys, intentionsApi, type Intention, type IntentionHold, type 
 import { queryClient } from '@/api/query-client';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
-import { markReachable } from '@/sync/connection';
+import { markReachable, markUnreachable } from '@/sync/connection';
 import { longDay, shiftDay, today } from '@/features/shared/dates';
 import { weekOf } from '../intentions/logic';
 import { AllIntentionsScreen } from '../intentions/ui/AllIntentionsScreen';
@@ -236,6 +236,48 @@ describe('Growth › Intentions', () => {
     await renderSection(<IntentionsSection startLogging="hold" onStarted={started} />);
     expect(await screen.findByRole('button', { name: 'Hold this intention' })).toBeTruthy();
     expect(started).toHaveBeenCalled();
+  });
+});
+
+describe('offline (PROPOSED: what takes something off screen or changes it keeps its Undo)', () => {
+  it('“Task marked done” follows IN-Offline: the check, no Undo', async () => {
+    serve({ intentions: [gentle], tasks: [call] });
+    await renderSection(<IntentionsSection />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /Call Nani about Sunday/ }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Done' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Task marked done · saved on this device, will sync', icon: 'check' });
+    expect(useToastStore.getState().current?.action).toBeUndefined();
+  });
+
+  it('an edit to a task keeps its Undo', async () => {
+    serve({ intentions: [gentle], tasks: [call] });
+    await renderSection(<IntentionsSection />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /Call Nani about Sunday/ }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'High' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Changes saved · saved on this device, will sync', action: 'Undo' });
+  });
+
+  it('“ends today” keeps its Undo', async () => {
+    serve({ intentions: [gentle], holds: [holdWeek] });
+    await renderSection(<IntentionsSection />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Be gentle at home/ }));
+    if (week.endDate === t) return;
+    await fireEvent.press(screen.getByRole('button', { name: 'End it today' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: '“Be gentle at home” ends today · saved on this device, will sync', action: 'Undo' });
+  });
+
+  it('an archived intention keeps its Undo', async () => {
+    serve({ intentions: [gentle, knowledge], holds: [holdWeek] });
+    await renderSection(<AllIntentionsScreen />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Be gentle at home/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive intention' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: '“Be gentle at home” archived · saved on this device, will sync', action: 'Undo' });
   });
 });
 

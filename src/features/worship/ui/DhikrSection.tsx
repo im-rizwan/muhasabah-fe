@@ -133,6 +133,7 @@ export function DhikrSection() {
             toast: {
               // PROPOSED: the design shows no toast after an edit; Undo puts the count back
               message: 'Changes saved',
+              keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
               action: 'Undo',
               onAction: () =>
                 update.mutate({ ...vars, id, date: prevDate, prevDate: vars.date, count: before.count }, { toast: null }),

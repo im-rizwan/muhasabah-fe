@@ -151,6 +151,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
         ? {
             toast: {
               message: 'Changes saved',
+              keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
               action: 'Undo',
               onAction: () => updateLog.mutate({ ...varsOf(draftOf(before, topics)), id: logId, prevDate: vars.date }, { toast: null }),
             },
@@ -207,7 +208,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
     const name = skill.name;
     archive.mutate(
       { id, at: new Date().toISOString() },
-      { toast: { message: `${name} archived`, action: 'Undo', onAction: () => unarchive.mutate({ id }, { toast: null }) } }
+      { toast: { message: `${name} archived`, keepUndo: true, action: 'Undo', onAction: () => unarchive.mutate({ id }, { toast: null }) } }
     );
     back();
   }
@@ -265,7 +266,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
           if (change.name === before.name && change.isPending === before.isPending) return;
           changeTopic.mutate(
             { skillId: id, id: topic.id, ...change },
-            { toast: { message: 'Topic saved', action: 'Undo', onAction: () => changeTopic.mutate({ skillId: id, id: topic.id, ...before }, { toast: null }) } }
+            { toast: { message: 'Topic saved', keepUndo: true, action: 'Undo', onAction: () => changeTopic.mutate({ skillId: id, id: topic.id, ...before }, { toast: null }) } }
           );
         }}
         onRemove={() => {
@@ -283,7 +284,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
           const t = topic;
           shelveTopic.mutate(
             { skillId: id, id: t.id, at: new Date().toISOString() },
-            { toast: { message: `${t.name} archived`, action: 'Undo', onAction: () => unshelveTopic.mutate({ skillId: id, id: t.id }, { toast: null }) } }
+            { toast: { message: `${t.name} archived`, keepUndo: true, action: 'Undo', onAction: () => unshelveTopic.mutate({ skillId: id, id: t.id }, { toast: null }) } }
           );
         }}
         onClose={flow.close}
@@ -306,7 +307,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
           flow.close();
           if (!skill || name === skill.name) return;
           const before = skill.name;
-          rename.mutate({ id, name }, { toast: { message: 'Name saved', action: 'Undo', onAction: () => rename.mutate({ id, name: before }, { toast: null }) } });
+          rename.mutate({ id, name }, { toast: { message: 'Name saved', keepUndo: true, action: 'Undo', onAction: () => rename.mutate({ id, name: before }, { toast: null }) } });
         }}
         onRemove={removeThisSkill}
         onArchive={archiveThisSkill}

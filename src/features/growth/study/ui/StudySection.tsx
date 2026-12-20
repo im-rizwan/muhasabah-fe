@@ -138,6 +138,7 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
           ? {
               toast: {
                 message: 'Changes saved',
+                keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
                 action: 'Undo',
                 onAction: () => update.mutate({ ...varsOf(draftOf(before)), id, prevDate: vars.date }, { toast: null }),
               },
