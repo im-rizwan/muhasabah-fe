@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
 import { quranKeys, readAll, worshipApi, type QuranLog } from '@/api/worship';
-import { isReachable, useOfflineMutation } from '@/sync';
+import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { hijriMonthName } from '@/features/shared/hijri';
 import { canLogOn, hijriMonthSoFar, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '@/features/shared/dates';
@@ -158,7 +158,8 @@ export function QuranSection() {
     }
     const { clientId } = create.mutate(vars, {
       toast: {
-        message: isReachable() ? quranToast(vars.versesCount, vars.surahName) : `${vars.surahName} logged`,
+        message: quranToast(vars.versesCount, vars.surahName),
+        offline: `${vars.surahName} logged`, // QR-Offline
         action: 'Undo',
         onAction: () => clear.mutate({ id: clientId, date: vars.date }, { toast: null }),
       },

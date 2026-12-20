@@ -5,7 +5,7 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { QuickLog } from '@/components/ui/QuickLog';
 import { StatCard } from '@/components/ui/StatCard';
 import { dayOf, FITNESS_UNITS, type FitnessLog, type FitrahLog, type NutritionLog, type ReferenceRow, type SleepLog } from '@/api/growth';
-import { isReachable, useOfflineMutation, type OfflineMutation } from '@/sync';
+import { useOfflineMutation, type ConfirmToast, type OfflineMutation } from '@/sync';
 import type { ClearVars, UpdateVars } from '../../shared/logMutations';
 import { makeStyles } from '@/theme';
 import type { GrowthSectionProps } from '../../sections';
@@ -303,7 +303,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     draft: { id: string | null; prevDate: Day | null },
     vars: V,
     before: V | undefined,
-    message: string
+    words: Pick<ConfirmToast, 'message' | 'offline'>
   ) {
     flow.close();
     if (draft.id) {
@@ -317,7 +317,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
       return;
     }
     const { clientId } = m.create.mutate(vars, {
-      toast: { message, action: 'Undo', onAction: () => m.clear.mutate({ id: clientId, date: vars.date }, { toast: null }) },
+      toast: { ...words, action: 'Undo', onAction: () => m.clear.mutate({ id: clientId, date: vars.date }, { toast: null }) },
     });
   }
 
@@ -341,7 +341,6 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     return l ? fitrahVarsOf(fitrahDraftOf(l)) : undefined;
   };
 
-  const online = isReachable();
   const chooseDay = (sheet: LogSheet) => {
     setDayFor(sheet);
     flow.swap('day');
@@ -358,7 +357,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
         error={nightError}
         onChooseBed={() => flow.swap('bed')}
         onChooseWake={() => flow.swap('wake')}
-        onSave={() => saveWith(sleepM, sleepDraft, sleepVarsOf(sleepDraft), beforeSleep(), online ? sleepLoggedToast(sleepDraft.wake.day) : 'Sleep logged')}
+        onSave={() => saveWith(sleepM, sleepDraft, sleepVarsOf(sleepDraft), beforeSleep(), { message: sleepLoggedToast(sleepDraft.wake.day), offline: 'Sleep logged' })}
         onClear={() => clearWith(sleepM, sleepDraft.id, beforeSleep())}
         onClose={flow.close}
         onClosed={flow.onClosed}
@@ -406,7 +405,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
         onAdd={() => flow.swap('addActivity')}
         onChooseUnit={() => flow.swap('unit')}
         onChooseDay={() => chooseDay('move')}
-        onSave={() => saveWith(moveM, moveDraft, moveVarsOf(moveDraft), beforeMove(), online ? `${moveDraft.activityName} logged` : 'Movement logged')}
+        onSave={() => saveWith(moveM, moveDraft, moveVarsOf(moveDraft), beforeMove(), { message: `${moveDraft.activityName} logged`, offline: 'Movement logged' })}
         onClear={() => clearWith(moveM, moveDraft.id, beforeMove())}
         onClose={flow.close}
         onClosed={flow.onClosed}
@@ -430,7 +429,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
         foods={foodChips}
         onAdd={() => flow.swap('addFood')}
         onChooseDay={() => chooseDay('food')}
-        onSave={() => saveWith(foodM, foodDraft, foodVarsOf(foodDraft), beforeFood(), online ? `${foodDraft.foodName} logged` : 'Food logged')}
+        onSave={() => saveWith(foodM, foodDraft, foodVarsOf(foodDraft), beforeFood(), { message: `${foodDraft.foodName} logged`, offline: 'Food logged' })}
         onClear={() => clearWith(foodM, foodDraft.id, beforeFood())}
         onClose={flow.close}
         onClosed={flow.onClosed}
@@ -442,7 +441,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
         practices={practiceChips}
         onAdd={() => flow.swap('addPractice')}
         onChooseDay={() => chooseDay('fitrah')}
-        onSave={() => saveWith(fitrahM, fitrahDraft, fitrahVarsOf(fitrahDraft), beforeFitrah(), 'Fitrah logged')}
+        onSave={() => saveWith(fitrahM, fitrahDraft, fitrahVarsOf(fitrahDraft), beforeFitrah(), { message: 'Fitrah logged' })}
         onClear={() => clearWith(fitrahM, fitrahDraft.id, beforeFitrah())}
         onClose={flow.close}
         onClosed={flow.onClosed}

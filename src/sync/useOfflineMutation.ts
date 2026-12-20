@@ -5,13 +5,26 @@ import { outbox, SYNC_MESSAGES } from './engine';
 import type { EnqueueResult } from './outbox';
 import type { OfflineMutationDefinition } from './types';
 
+export interface ConfirmToast extends ToastOptions {
+  /**
+   * The shorter subject the design draws offline, when it differs from the
+   * online one: "Dhuhr logged" for "Dhuhr logged as prayed", "Task marked done"
+   * for "“Call Nani about Sunday” marked done".
+   */
+  offline?: string;
+}
+
 export interface MutateOptions {
   /**
-   * The confirmation toast ("Asr logged", with Undo). While offline the
-   * design's suffix is added: "Asr logged · saved on this device, will sync".
-   * Pass null for no toast.
+   * The confirmation toast ("Asr logged", with Undo). Pass null for no toast.
+   * While offline it becomes the design's offline toast (TD-Offline, OP-, QR-,
+   * DK-, FC-, GR-, HL-, IN-, PR-Offline): the check icon, the short subject
+   * (`offline`, or the message) and the suffix, "Asr logged · saved on this
+   * device, will sync", with no action: the entry is still there to change or
+   * clear, and the toast stays on two lines. A delete keeps its Undo offline
+   * (PROPOSED, no design draws it): once cleared there's no entry to undo from.
    */
-  toast?: ToastOptions | null;
+  toast?: ConfirmToast | null;
 }
 
 export interface OfflineMutation<TVars> {
@@ -25,6 +38,18 @@ export interface OfflineMutation<TVars> {
   mutate: (vars: TVars, options?: MutateOptions) => EnqueueResult;
   /** Like mutate, but resolves with the server's answer once sent (rejects if refused). */
   mutateAndWait: (vars: TVars, options?: MutateOptions) => Promise<unknown>;
+}
+
+/**
+ * The toast as shown: online as given, offline as the design draws it.
+ * `removes`: the write is a delete, whose Undo is kept (see MutateOptions).
+ */
+export function confirmToast(t: ConfirmToast, reachable: boolean, removes = false): ToastOptions {
+  const { offline, ...online } = t;
+  if (reachable) return online;
+  const message = offlineMessage(offline ?? t.message);
+  if (removes) return { ...online, message };
+  return { message, icon: 'check', ...(t.tone ? { tone: t.tone } : {}) };
 }
 
 /** Withholds the offline suffix from messages that already say it. */
@@ -45,7 +70,10 @@ export function useOfflineMutation<TVars, TData = unknown>(
     (vars: TVars, options?: MutateOptions): EnqueueResult => {
       const result = outbox.enqueue(definition, vars);
       const t = options?.toast;
-      if (t) toast.show(isReachable() ? t : { ...t, message: offlineMessage(t.message) });
+      if (t) {
+        const removes = outbox.entries.find((e) => e.id === result.entryId)?.method === 'DELETE';
+        toast.show(confirmToast(t, isReachable(), removes));
+      }
       return result;
     },
     [definition]

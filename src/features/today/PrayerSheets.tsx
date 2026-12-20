@@ -11,7 +11,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { toast } from '@/components/ui/Toast';
-import { isReachable, useOfflineMutation } from '@/sync';
+import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import {
   addPrayerLocation,
@@ -46,11 +46,11 @@ const LOGGED_AS: Record<LoggedStatus, string> = {
 };
 
 /**
- * Online: "Dhuhr logged as prayed" (TD-Logged). Offline the outbox adds
- * " · saved on this device, will sync" to "Dhuhr logged" (TD-Offline).
+ * "Dhuhr logged as prayed" (TD-Logged); offline the toast reads
+ * "Dhuhr logged · saved on this device, will sync" (TD-Offline).
  */
-export function loggedMessage(label: string, status: LoggedStatus): string {
-  return isReachable() ? `${label} logged as ${LOGGED_AS[status]}` : `${label} logged`;
+export function loggedToast(label: string, status: LoggedStatus): { message: string; offline: string } {
+  return { message: `${label} logged as ${LOGGED_AS[status]}`, offline: `${label} logged` };
 }
 
 const PLACE_MIN = 2;
@@ -135,10 +135,10 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
   // Made without seeing the day: on a 409 the log already there is kept (LogPrayerVars.blind)
   const blind = logsKnown ? {} : { blind: true };
 
-  const create = (p: DayPrayer, fields: Omit<LogPrayerVars, 'date' | 'prayerName'>, message: string) => {
+  const create = (p: DayPrayer, fields: Omit<LogPrayerVars, 'date' | 'prayerName'>, words: { message: string; offline: string }) => {
     const { clientId } = logM.mutate(
       { date: day, prayerName: p.prayerName, ...fields, ...blind },
-      { toast: { message, action: 'Undo', onAction: () => clearM.mutate({ date: day, id: clientId }, { toast: null }) } }
+      { toast: { ...words, action: 'Undo', onAction: () => clearM.mutate({ date: day, id: clientId }, { toast: null }) } }
     );
   };
 
@@ -146,9 +146,9 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     const id = statusId(status);
     if (!id) return unavailable();
     const statusName = STATUS_TO_API[status] as PrayerStatusName;
-    const message = loggedMessage(p.label, status);
+    const words = loggedToast(p.label, status);
     if (!p.log) {
-      create(p, { prayerStatusId: id, statusName }, message);
+      create(p, { prayerStatusId: id, statusName }, words);
       return;
     }
     const before = p.log;
@@ -158,7 +158,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
       { date: day, id: before.id, body: { prayerStatusId: id }, statusName },
       {
         toast: {
-          message,
+          ...words,
           action: 'Undo',
           onAction: () =>
             updateM.mutate(
@@ -233,7 +233,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
           ...(rating ? { khushuRating: rating } : {}),
           ...(note ? { notes: note } : {}),
         },
-        loggedMessage(prayer.label, status)
+        loggedToast(prayer.label, status)
       );
       return;
     }
@@ -265,7 +265,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
       {
         toast: {
           // A changed status reads as a log; details alone are PROPOSED "Dhuhr saved"
-          message: body.prayerStatusId ? loggedMessage(prayer.label, status) : `${prayer.label} saved`,
+          ...(body.prayerStatusId ? loggedToast(prayer.label, status) : { message: `${prayer.label} saved` }),
           action: 'Undo',
           onAction: () => updateM.mutate({ date: day, id: before.id, body: undo, statusName: beforeStatus, location: beforeLocation }, { toast: null }),
         },

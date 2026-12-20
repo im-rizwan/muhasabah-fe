@@ -178,6 +178,8 @@ export function usePlan() {
         toast: {
           // IN-Task-done: a toast with Undo, no confetti, no count of what's left
           message: onlyDone ? `“${vars.title}” marked done` : 'Changes saved',
+          // IN-Offline: "Task marked done · saved on this device, will sync"
+          ...(onlyDone ? { offline: 'Task marked done' } : {}),
           action: 'Undo',
           onAction: () => updateTaskM.mutate({ ...taskVars(beforeDraft), id, prevDate: vars.date }, { toast: null }),
         },

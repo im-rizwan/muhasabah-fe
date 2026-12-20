@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
 import { charityKeys, fastingKeys, readAll, worshipApi, type CharityLog, type FastingLog } from '@/api/worship';
-import { isReachable, useOfflineMutation } from '@/sync';
+import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, type ActLog } from '../acts';
 import { MonthHistory } from '@/features/shared/MonthHistory';
@@ -133,7 +133,8 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
     }
     const { clientId } = create.mutate(vars, {
       toast: {
-        message: isReachable() ? copy.loggedToast(vars.typeName, vars.date) : copy.loggedToastOffline(vars.typeName),
+        message: copy.loggedToast(vars.typeName, vars.date),
+        offline: copy.loggedToastOffline(vars.typeName),
         action: 'Undo',
         onAction: () => clear.mutate({ id: clientId, date: vars.date }, { toast: null }),
       },

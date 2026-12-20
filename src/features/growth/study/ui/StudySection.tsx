@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
 import { dayOf, type ListItem, type StudyLog } from '@/api/growth';
-import { isReachable, useOfflineMutation } from '@/sync';
+import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import type { GrowthSectionProps } from '../../sections';
 import { AddItemSheet } from '../../shared/AddItemSheet';
@@ -148,7 +148,8 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
     }
     const { clientId } = create.mutate(vars, {
       toast: {
-        message: isReachable() ? studyLoggedToast(vars.durationMins, vars.subjectName) : 'Study logged',
+        message: studyLoggedToast(vars.durationMins, vars.subjectName),
+        offline: 'Study logged', // GR-Offline
         action: 'Undo',
         onAction: () => clear.mutate({ id: clientId, date: vars.date }, { toast: null }),
       },
