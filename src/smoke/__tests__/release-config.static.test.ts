@@ -1,0 +1,62 @@
+import fs from 'fs';
+import path from 'path';
+
+/**
+ * The Android release settings in app.json that docs/RELEASE_ANDROID.md
+ * explains. A change to any of them is a release decision, so it fails here
+ * first and gets made on purpose.
+ */
+const root = path.resolve(__dirname, '../../..');
+const app = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).expo;
+const android = app.android;
+
+it('keeps the app id, the deep link scheme and Hermes', () => {
+  expect(android.package).toBe('com.muhasabah.app');
+  expect(app.ios.bundleIdentifier).toBe('com.muhasabah.app');
+  expect(app.scheme).toBe('muhasabah');
+  // Hermes is Expo's default; a jsEngine of "jsc" would drop it
+  expect(app.jsEngine ?? 'hermes').toBe('hermes');
+  expect(android.jsEngine ?? 'hermes').toBe('hermes');
+});
+
+it('turns Android backup off: tokens live in the keystore and cannot be restored, the account lives on the server', () => {
+  expect(android.allowBackup).toBe(false);
+});
+
+it('blocks every permission the app does not use (no notifications yet, no storage, no overlay)', () => {
+  expect(android.blockedPermissions).toEqual(
+    expect.arrayContaining([
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.RECEIVE_BOOT_COMPLETED',
+    ]),
+  );
+  // Anything asked for on top of what the plugins add needs a reason
+  expect(android.permissions ?? []).toEqual([]);
+  // Prayer times use the location while the app is open, never in the background
+  const location = app.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-location');
+  expect(location[1].isAndroidBackgroundLocationEnabled).toBe(false);
+  expect(location[1].isAndroidForegroundServiceEnabled ?? false).toBe(false);
+});
+
+it('never allows plain http in a release build', () => {
+  expect(JSON.stringify(app)).not.toMatch(/usesCleartextTraffic/);
+});
+
+it('keeps predictive back off until the navigation stack animates it', () => {
+  expect(android.predictiveBackGestureEnabled).toBe(false);
+});
+
+it('has the launcher icon, the adaptive icon with a themed layer, and the splash, all present', () => {
+  const files = [
+    app.icon,
+    android.adaptiveIcon.foregroundImage,
+    android.adaptiveIcon.monochromeImage,
+    app.splash.image,
+    app.splash.dark.image,
+  ];
+  for (const file of files) expect(fs.existsSync(path.join(root, file))).toBe(true);
+  expect(android.adaptiveIcon.backgroundColor).toBe(app.splash.backgroundColor);
+});

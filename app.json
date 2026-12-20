@@ -33,10 +33,13 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.muhasabah.app",
       "versionCode": 1,
+      "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
       ],
       "softwareKeyboardLayoutMode": "resize"
     },
@@ -54,7 +57,6 @@
       ],
       "expo-secure-store",
       "expo-font",
-      "expo-notifications",
       "expo-localization",
       "@react-native-community/datetimepicker",
       [
