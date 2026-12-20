@@ -100,6 +100,7 @@ describe('A skill', () => {
     await fireEvent.press(screen.getByRole('radio', { name: /Confident/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/skills', body: { skillId: 'k1', progress: 75, date: t } });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Arabic language logged', action: 'Undo' });
   });
 
   it('edits and clears an entry', async () => {

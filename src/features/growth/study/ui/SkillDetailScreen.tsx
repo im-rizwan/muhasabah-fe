@@ -141,7 +141,8 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
       return;
     }
     const { clientId } = createLog.mutate(vars, {
-      toast: { message: 'Saved', action: 'Undo', onAction: () => clearLog.mutate({ id: clientId, date: vars.date }, { toast: null }) },
+      // "Arabic language logged", as every other log confirms (GR-Study-logged, HL-Logged)
+      toast: { message: `${vars.skillName} logged`, action: 'Undo', onAction: () => clearLog.mutate({ id: clientId, date: vars.date }, { toast: null }) },
     });
   }
 
