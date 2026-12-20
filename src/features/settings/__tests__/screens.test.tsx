@@ -156,6 +156,24 @@ describe('Settings (ST-Settings)', () => {
     expect(mockRouter.back).toHaveBeenCalled();
   });
 
+  it('the Prayer times row has its line while the settings load (no jump)', async () => {
+    serve({ config: new Promise(() => undefined) });
+    jest.spyOn(prayerTimesApi, 'config').mockReturnValue(new Promise(() => undefined));
+    await show(<SettingsHubScreen />);
+    expect(screen.getByText('How your times are worked out')).toBeTruthy();
+  });
+
+  it('no name yet: the email stands in, the initials don’t come from it', async () => {
+    const NO_NAME = { ...AISHA, displayName: null } as unknown as User;
+    useAuthStore.setState({ user: NO_NAME, status: 'signedIn' });
+    serve({ profile: NO_NAME });
+    await show(<SettingsHubScreen />);
+    expect(screen.getByText('aisha@example.com')).toBeTruthy();
+    // The avatar is hidden from screen readers (the name is beside it)
+    expect(screen.queryByText('A', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByText('?', { includeHiddenElements: true })).toBeTruthy();
+  });
+
   it('says how prayer times are worked out, and when they aren’t set up', async () => {
     serve({ config: { ...CONFIG, calculationMode: 'MANUAL', apiMethod: null } });
     await show(<SettingsHubScreen />);
@@ -251,6 +269,30 @@ describe('Profile', () => {
       expect(currentToast()).toMatchObject({ message: 'No changes to save' });
     }
     expect(mockGeocode).not.toHaveBeenCalled();
+  });
+
+  it('a second Save with nothing new, while the last toast is still up, shows nothing more', async () => {
+    await openProfile();
+    await fireEvent.changeText(screen.getByLabelText('Your name'), 'Aisha Khan');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await settle();
+    const savedToast = currentToast();
+    expect(savedToast).toMatchObject({ message: 'Profile saved' });
+    for (let i = 0; i < 2; i += 1) {
+      await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+      await settle();
+      expect(currentToast()).toBe(savedToast);
+    }
+    expect(outbox.entries).toHaveLength(1);
+    // Once it has gone, a Save with nothing new says so
+    await act(async () => useToastStore.setState({ current: null }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await settle();
+    expect(currentToast()).toMatchObject({ message: 'No changes to save' });
+    const noChanges = currentToast();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await settle();
+    expect(currentToast()).toBe(noChanges);
   });
 
   describe('a city saved without coordinates (B1)', () => {

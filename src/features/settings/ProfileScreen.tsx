@@ -14,7 +14,7 @@ import { SelectField } from '@/components/ui/SelectField';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
-import { toast } from '@/components/ui/Toast';
+import { toast, useToastStore } from '@/components/ui/Toast';
 import { useDelayed } from '@/features/growth/shared/useDelayed';
 import { goBackOr, SETTINGS_HREF, type ProfileFrom } from '@/features/navigation';
 import { usePrayerTimesConfig } from '@/features/prayer-times/queries';
@@ -102,6 +102,8 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
     },
     []
   );
+  /** The toast the last Save showed: a second Save with nothing new doesn't show another over it. */
+  const saveToast = useRef<number | null>(null);
   const nameRef = useRef<TextInput>(null);
   const ageRef = useRef<TextInput>(null);
 
@@ -214,9 +216,15 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
       lost = !coords;
     }
     const body = profileBody(saved, form, coords);
+    const showing = useToastStore.getState().current;
+    // A second tap with nothing new while the last Save's toast is still up: nothing more to say
+    const repeat = !!showing && showing.id === saveToast.current;
     if (body) save(saved, body);
     // PROPOSED: Save with nothing to send never says it saved
-    else if (!lost || !timesFollowCity) toast.show({ message: 'No changes to save' });
+    else if (!repeat && (!lost || !timesFollowCity)) toast.show({ message: 'No changes to save' });
+    const after = useToastStore.getState().current;
+    if (after && after.id !== showing?.id) saveToast.current = after.id;
+    else if (!repeat) saveToast.current = null;
     setNotFound(lost ? tidy(form.city) : null);
     setEdits({});
     setFix(null);

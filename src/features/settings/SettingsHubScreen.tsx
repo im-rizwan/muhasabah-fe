@@ -41,7 +41,9 @@ export function SettingsHubScreen() {
   const places = useList('prayer-locations');
   const sync = useSyncStatus();
 
-  const name = user?.displayName || user?.email || '';
+  // The email stands in only when there is no name yet; initials are only ever the name's
+  const displayName = user?.displayName?.trim() ?? '';
+  const name = displayName || user?.email || '';
   const place = placeLine(user);
   const profileLine = place ? `${place} · Edit your profile` : 'Edit your profile';
   const prayerLine = prayerTimesLine({
@@ -67,7 +69,7 @@ export function SettingsHubScreen() {
         android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
         style={({ pressed }) => [styles.profile, pressed && styles.pressed]}
       >
-        <Avatar name={name} size="lg" />
+        <Avatar name={displayName} size="lg" />
         <View style={styles.identity}>
           <Text variant="headline">{name}</Text>
           <Text variant="caption" color="inkMuted">

@@ -1,6 +1,6 @@
 import type { User } from '@/api/types';
 import { applyProfile, formOf, movesPlace, placeChanged, placeLine, profileBody, profileErrors, PROFILE_MESSAGES, type ProfileForm } from '../profile';
-import { prayerTimesLine } from '../summaries';
+import { PRAYER_TIMES_UNKNOWN, prayerTimesLine } from '../summaries';
 import { ApiError } from '@/api/errors';
 
 const user: User = {
@@ -129,7 +129,10 @@ describe('the Prayer times row on Settings', () => {
     expect(prayerTimesLine({ mode: 'AUTOMATIC', city: 'Pune', hasLocation: false, configError: null })).toBe('Add your city to calculate times');
     expect(prayerTimesLine({ mode: 'MANUAL', city: 'Pune', hasLocation: true, configError: null })).toBe('Times you enter');
     expect(prayerTimesLine({ mode: undefined, city: 'Pune', hasLocation: true, configError: new ApiError(404, 'OPERATIONAL_ERROR', 'Not found') })).toBe('Not set up yet');
-    // Not known yet (loading, offline with nothing on the device): no line rather than a guess
-    expect(prayerTimesLine({ mode: undefined, city: 'Pune', hasLocation: true, configError: null })).toBeUndefined();
+    // Not known yet (loading, offline with nothing on the device): what the row is for, never a guess,
+    // so the row doesn't grow by a line when the mode arrives
+    expect(prayerTimesLine({ mode: undefined, city: 'Pune', hasLocation: true, configError: null })).toBe(PRAYER_TIMES_UNKNOWN);
+    expect(PRAYER_TIMES_UNKNOWN).toBe('How your times are worked out');
+    expect(prayerTimesLine({ mode: undefined, city: 'Pune', hasLocation: true, configError: new ApiError(0, 'NETWORK_ERROR', 'Offline') })).toBe(PRAYER_TIMES_UNKNOWN);
   });
 });
