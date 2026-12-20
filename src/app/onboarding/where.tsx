@@ -135,7 +135,7 @@ export default function Where() {
               Continue
             </Button>
             <Text variant="caption" color="inkMuted" align="center">
-              Coordinates are optional. City and country are enough.
+              City and country are enough. We look up the coordinates for you.
             </Text>
           </>
         }

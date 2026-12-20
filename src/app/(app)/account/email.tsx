@@ -24,9 +24,10 @@ interface Form {
 
 /**
  * Screens 65–68: Change email (POST /users/email/request).
- * Product decision: the API requires the current password (issue 38), so the
- * form has a "Your password" field the design didn't draw; a wrong one shows
- * screen 58's message.
+ * New email and current password (issue 38); a wrong password shows screen
+ * 58's message. The body is Auth-Email's rest-state copy in every state: the
+ * sending, in-use and limited pictures still carry the older, shorter body
+ * drawn before the password field was added.
  */
 export default function ChangeEmail() {
   const current = useAuthStore((s) => s.user?.email ?? '');
@@ -71,7 +72,7 @@ export default function ChangeEmail() {
       title="Change email"
       body={
         <>
-          You sign in with <Strong>{current}</Strong>. We’ll send a code to your new address to check it’s yours; until then, nothing changes.
+          You sign in with <Strong>{current}</Strong>. Enter your password, and we’ll send a code to your new address to check it’s yours; until then, nothing changes. Your old address gets a note once it’s done.
         </>
       }
       form
@@ -105,7 +106,7 @@ export default function ChangeEmail() {
         render={({ field, fieldState }) => (
           <PasswordField
             ref={field.ref}
-            label="Your password"
+            label="Current password"
             autoComplete="current-password"
             value={field.value}
             onChangeText={field.onChange}

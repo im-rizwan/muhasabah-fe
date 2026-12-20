@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Sheet } from '@/components/ui/Sheet';
@@ -10,21 +11,9 @@ import { useSessions } from '@/features/account/sessions';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { thisDeviceName } from '@/services/user-agent';
 import { useAuthStore } from '@/store/auth';
-import { fontFace, makeStyles } from '@/theme';
+import { makeStyles } from '@/theme';
 
-// Screen 42: the initials disc is 56 across with 18pt type
-const AVATAR = 56;
-const AVATAR_TYPE = 18;
-
-/** "Āʼishah Rahman" → "ĀR": first letter (with its marks) of the first and last words. */
-export function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const first = (w: string | undefined) => w?.match(/\p{L}\p{M}*/u)?.[0] ?? '';
-  const letters = words.length > 1 ? first(words[0]) + first(words[words.length - 1]) : first(words[0]);
-  return letters.toLocaleUpperCase();
-}
-
-/** Screens 42–43: Account. */
+/** Screens 42–43: Account. The Avatar is the same as Settings' (lg, 56). */
 export default function Account() {
   const styles = useStyles();
   const user = useAuthStore((s) => s.user);
@@ -42,11 +31,7 @@ export default function Account() {
     <>
       <SettingsScreen backLabel="Settings" onBack={() => goBackOr(SETTINGS_HREF)} title="Account">
         <View style={styles.profile}>
-          <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Text color="accentInk" style={styles.avatarText}>
-              {initials(user?.displayName ?? '')}
-            </Text>
-          </View>
+          <Avatar name={user?.displayName ?? ''} size="lg" />
           <View style={styles.identity}>
             <Text variant="headline">{user?.displayName ?? ''}</Text>
             <Text variant="caption" color="inkMuted">
@@ -103,14 +88,5 @@ export default function Account() {
 
 const useStyles = makeStyles((t) => ({
   profile: { flexDirection: 'row', alignItems: 'center', gap: t.space[4] },
-  avatar: {
-    width: AVATAR,
-    height: AVATAR,
-    borderRadius: t.radius.full,
-    backgroundColor: t.colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { fontFamily: fontFace('sans', 600), fontSize: AVATAR_TYPE },
   identity: { flex: 1 },
 }));

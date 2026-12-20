@@ -72,7 +72,9 @@ export default function Prayer() {
             Finish and see today
           </Button>
           <Text variant="caption" color="inkMuted" align="center">
-            You can change this, or nudge any time by up to 15 minutes, in Settings.
+            {mode === 'auto'
+              ? 'You can change this, or nudge any time by up to 15 minutes, in Settings.'
+              : 'You can change these times any time in Settings.'}
           </Text>
         </>
       }
