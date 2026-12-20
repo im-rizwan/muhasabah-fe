@@ -9,7 +9,7 @@ import {
   type GrowthListName,
   type SkillTopic,
 } from '@/api/growth';
-import { oldestLogDay, today } from '../shared/dates';
+import { oldestLogDay, today } from '@/features/shared/dates';
 
 /** The past year of study logs, newest first (a log can't be older than that). */
 export function useStudyLogs() {

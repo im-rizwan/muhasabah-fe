@@ -15,7 +15,7 @@ import {
   shortDayValue,
   shownMonths,
   weekStart,
-} from '../dates';
+} from '@/features/shared/dates';
 import {
   __setDhikrStorageForTests,
   beadPositions,

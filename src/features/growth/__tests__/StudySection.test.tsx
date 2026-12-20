@@ -4,7 +4,7 @@ import { growthApi, type StudyLog } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import { monthName, monthOf, shiftDay, today } from '../shared/dates';
+import { monthName, monthOf, shiftDay, today } from '@/features/shared/dates';
 import { StudySection } from '../study/ui/StudySection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 

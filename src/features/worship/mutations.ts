@@ -23,7 +23,7 @@ import {
 } from '@/api/worship';
 import { write } from '@/api/endpoint';
 import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
-import { hijriMonthSoFar, monthOf, monthRange, today, type Day } from './dates';
+import { hijriMonthSoFar, monthOf, monthRange, today, type Day } from '@/features/shared/dates';
 
 // ── Cache helpers (pure and idempotent: replace by id, never append twice) ──
 

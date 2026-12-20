@@ -12,19 +12,19 @@ import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { hijriMonthName } from '@/features/shared/hijri';
-import { canLogOn, hijriMonthSoFar, monthName, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '../dates';
+import { canLogOn, hijriMonthSoFar, monthName, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '@/features/shared/dates';
 import { clearQuran, logQuran, updateQuran, type QuranVars } from '../mutations';
 import { useQuranActivityTypes, useQuranCount, useQuranRange, useSurahs } from '../queries';
 import { figure, groupByDay, juzFor, orderedActivities, quranRowSubtitle, quranStats, quranToast, suggestedJuz } from '../quran';
 import { emptyQuranDraft, useQuranDraft, type QuranDraft } from '../quranDraft';
 import { showingCaption } from '../acts';
-import { DayPickerSheet } from './DayPickerSheet';
+import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { LoadError } from '@/features/shared/LoadError';
 import { JuzSheet, QuranLogSheet, VersesSheet } from './QuranSheets';
-import { retryLoad, useSectionLoad } from './sectionLoad';
-import { SectionSkeleton } from './SectionSkeleton';
-import { useDelayed } from './useDelayed';
-import { useSheetFlow } from './useSheetFlow';
+import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { useDelayed } from '@/features/shared/useDelayed';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 
 type Sheets = 'log' | 'juz' | 'day' | 'verses';
 
@@ -282,7 +282,7 @@ export function QuranSection() {
       </>
     );
   }
-  if (pending) return showSkeleton ? <SectionSkeleton stats rows={4} /> : null;
+  if (pending) return showSkeleton ? <SectionSkeleton stats button rows={4} /> : null;
 
   if (empty) {
     return (

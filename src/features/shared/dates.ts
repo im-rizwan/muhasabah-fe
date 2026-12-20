@@ -1,5 +1,5 @@
 import { addDays, addMonths, endOfMonth, format, isSameDay, parseISO, startOfMonth, startOfWeek, subYears } from 'date-fns';
-import { hijriFor, hijriMonthName } from '@/features/shared/hijri';
+import { hijriFor, hijriMonthName } from './hijri';
 
 /** A day as the API takes it: YYYY-MM-DD, in the person's own calendar. */
 export type Day = string;

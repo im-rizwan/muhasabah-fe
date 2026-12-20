@@ -1,5 +1,3 @@
-// The same rule as Growth's (feat/growth-study-health, src/features/growth/shared/sectionLoad.ts);
-// fold the two together once both are in main.
 import { useRef } from 'react';
 import { ApiError } from '@/api/errors';
 import { checkConnection } from '@/sync';

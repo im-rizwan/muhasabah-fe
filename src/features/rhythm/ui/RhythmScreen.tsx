@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
-import { useDelayed } from '@/features/growth/shared/useDelayed';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { useAuthStore } from '@/store/auth';
 import { checkConnection, useSyncStatus } from '@/sync';
 import { makeStyles } from '@/theme';

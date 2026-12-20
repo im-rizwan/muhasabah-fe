@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import type { DailyPrayerLog, PrayerStatusName } from '@/api/tracking-prayers';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
-import { Icon } from '@/components/ui/Icon';
 import { Notice } from '@/components/ui/Notice';
 import type { PrayerStatus } from '@/components/ui/PrayerLog';
 import { RadioGroup, type RadioOption } from '@/components/ui/RadioGroup';
@@ -26,6 +25,7 @@ import {
   type UpdatePrayerVars,
 } from './mutations';
 import { isLogged, STATUS_TO_API, type DayPrayer, type LoggedStatus } from './prayers';
+import { NoteField, noteError } from '@/features/shared/FormParts';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { usePrayerLocations } from './queries';
 
@@ -53,7 +53,6 @@ export function loggedMessage(label: string, status: LoggedStatus): string {
   return isReachable() ? `${label} logged as ${LOGGED_AS[status]}` : `${label} logged`;
 }
 
-const NOTE_MAX = 500;
 const PLACE_MIN = 2;
 const PLACE_MAX = 100;
 
@@ -370,7 +369,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
       onClosed={onClosed}
       actions={
         <>
-          <Button variant="primary" size="lg" block onPress={onDone}>
+          <Button variant="primary" size="lg" block disabled={!!noteError(d.note)} onPress={onDone}>
             Done
           </Button>
           {prayer?.log ? (
@@ -422,20 +421,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
           </View>
         </>
       )}
-      <TextField
-        label="Note"
-        placeholder="Anything you want to remember"
-        multiline
-        maxLength={NOTE_MAX}
-        value={d.note}
-        onChangeText={(note) => onDraft({ ...d, note })}
-      />
-      <View style={styles.private}>
-        <Icon name="lock" size={16} color="inkMuted" />
-        <Text variant="caption" color="inkMuted">
-          Only you can see this.
-        </Text>
-      </View>
+      <NoteField value={d.note} onChangeText={(note) => onDraft({ ...d, note })} placeholder="Anything you want to remember" privateLine />
     </Sheet>
   );
 }
@@ -527,6 +513,5 @@ const useStyles = makeStyles((t) => ({
   lead: { marginTop: -t.space[2] },
   block: { gap: t.space[2] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
-  private: { flexDirection: 'row', alignItems: 'center', gap: t.space[1], marginTop: -t.space[2] },
 }));
 

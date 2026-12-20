@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { RadioGroup } from '@/components/ui/RadioGroup';
@@ -10,11 +10,11 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { ReferenceRow, Surah } from '@/api/worship';
 import { makeStyles } from '@/theme';
-import { canLogOn, shortDayValue } from '../dates';
+import { canLogOn, shortDayValue } from '@/features/shared/dates';
 import { parseCount } from '../dhikr';
 import { activityWord, juzCaption, juzOptions, suggestedJuz, surahValue, versesError, versesText } from '../quran';
 import type { QuranDraft } from '../quranDraft';
-import { ChipGroup, OldLogClearNote } from './FormParts';
+import { ChipGroup, CountRow, OldLogClearNote } from '@/features/shared/FormParts';
 
 export const VERSES_CAPTION = 'Type a number, or use − and +';
 
@@ -81,19 +81,14 @@ export function QuranLogSheet(props: QuranLogSheetProps) {
         ))}
       </ChipGroup>
       <SelectField label="Surah" icon="quran" value={surah ? surahValue(surah) : undefined} placeholder="Choose" onPress={onChooseSurah} />
-      <View style={styles.versesRow}>
-        <Pressable
-          style={styles.versesText}
-          onPress={onTypeVerses}
-          accessibilityRole="button"
-          accessibilityLabel={`Verses, ${versesText(draft.verses)}. Type a number`}
-          accessibilityHint={error}
-        >
-          <Text variant="label">Verses</Text>
-          <Text variant="caption" color={error ? 'danger' : 'inkMuted'} accessibilityRole={error ? 'alert' : undefined}>
-            {error ?? VERSES_CAPTION}
-          </Text>
-        </Pressable>
+      <CountRow
+        label="Verses"
+        caption={error ?? VERSES_CAPTION}
+        captionTone={error ? 'danger' : 'muted'}
+        onPressText={onTypeVerses}
+        textLabel={`Verses, ${versesText(draft.verses)}. Type a number`}
+        textHint={error}
+      >
         <Stepper
           label="Verses"
           value={draft.verses}
@@ -103,7 +98,7 @@ export function QuranLogSheet(props: QuranLogSheetProps) {
           unit="verse"
           unitPlural="verses"
         />
-      </View>
+      </CountRow>
       <View style={styles.pair}>
         <View style={styles.flex}>
           <SelectField label="Juz (optional)" value={draft.juz ? String(draft.juz) : undefined} placeholder="Choose" onPress={onChooseJuz} />
@@ -224,17 +219,6 @@ export function VersesSheet({
 
 
 const useStyles = makeStyles((t) => ({
-  versesRow: {
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.md,
-    paddingHorizontal: t.space[4],
-    minHeight: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: t.space[3],
-  },
-  versesText: { flex: 1, minHeight: t.size.targetMin, justifyContent: 'center' },
   pair: { flexDirection: 'row', gap: t.space[3] },
   flex: { flex: 1 },
 }));

@@ -10,8 +10,8 @@ import { CONFIG, dayLog, PLACES, signIn, STATUSES, TIMES } from '@/features/toda
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import * as dates from '../dates';
-import { lastSevenDays, longDay, shiftDay, today } from '../dates';
+import * as dates from '@/features/shared/dates';
+import { lastSevenDays, longDay, shiftDay, today } from '@/features/shared/dates';
 import { SalahSection } from '../ui/SalahSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';

@@ -11,8 +11,8 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { Intention } from '@/api/intentions';
 import { makeStyles } from '@/theme';
-import { NoteField, PrivateLine, noteError } from '../../shared/FormParts';
-import type { Day } from '../../shared/dates';
+import { NoteField, PrivateLine, noteError } from '@/features/shared/FormParts';
+import type { Day } from '@/features/shared/dates';
 import {
   INTENTION_MAX,
   INTENTION_MIN,
@@ -261,10 +261,7 @@ export function HoldSheet({ visible, savedName, draft, onDraft, options, range, 
       <Text variant="caption" color="inkMuted" accessibilityLiveRegion="polite">
         {rangeCaption(range)}
       </Text>
-      <View style={styles.noteBlock}>
-        <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Why this, why now, if you want to remember" />
-        <PrivateLine />
-      </View>
+      <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Why this, why now, if you want to remember" privateLine />
     </Sheet>
   );
 }
@@ -421,5 +418,4 @@ const useStyles = makeStyles((t) => ({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
   center: { alignItems: 'center' },
   // The lock line sits space-2 under the note (margin -space-2 in IN-Hold)
-  noteBlock: { gap: t.space[2] },
 }));

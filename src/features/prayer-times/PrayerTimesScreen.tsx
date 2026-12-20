@@ -21,7 +21,7 @@ import { methodOptions } from '@/features/onboarding/prayer-methods';
 import { LoadError } from '@/features/shared/LoadError';
 import { isWakingError } from '@/features/shared/server-waking';
 import { localDay } from '@/features/today/date';
-import { useAfterDelay } from '@/features/today/useAfterDelay';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { useOfflineMutation } from '@/sync';
 import { useAuthStore } from '@/store/auth';
 import { useOnboardingStore } from '@/store/onboarding';
@@ -96,11 +96,11 @@ export function PrayerTimesScreen() {
     configPaused: config.fetchStatus === 'paused',
     timesSource: times.data?.source,
   });
-  const showLoading = useAfterDelay(kind === 'loading');
+  const showLoading = useDelayed(kind === 'loading');
   // Offline, queries pause rather than load: no skeleton that waits for the network
   const timesOffline = !times.data && !times.error && times.fetchStatus === 'paused';
   const timesLoading = !times.data && times.isPending && !timesOffline;
-  const showTimesSkeleton = useAfterDelay(timesLoading);
+  const showTimesSkeleton = useDelayed(timesLoading);
 
   const sendManual = (next: Manual) => {
     // Out of order: the field says why (manualOrderErrors), and nothing is sent until it's fixed

@@ -1,5 +1,5 @@
 import { dayOf, type Skill, type SkillProgressLog, type SkillTopic } from '@/api/growth';
-import { dayHeading, type Day } from '../shared/dates';
+import { dayHeading, type Day } from '@/features/shared/dates';
 
 /**
  * Progress 0 to 100 as five plain words, never as a percentage (flows/09: "That

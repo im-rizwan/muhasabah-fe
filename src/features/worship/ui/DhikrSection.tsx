@@ -8,20 +8,20 @@ import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { LOCAL_ID_PREFIX, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
-import { today, type Day } from '../dates';
+import { today, type Day } from '@/features/shared/dates';
 import { chipTypes, countText, MAX_DHIKR_COUNT, readUnsavedCount, saveLabel, writeUnsavedCount } from '../dhikr';
 import { clearDhikr, logDhikr, updateDhikr, type DhikrVars } from '../mutations';
 import { useDhikrDay, useDhikrTypes } from '../queries';
 import { AddTypeSheet } from './AddTypeSheet';
-import { DayPickerSheet } from './DayPickerSheet';
+import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { DhikrCountSheet, type DhikrCountDraft } from './DhikrCountSheet';
 import { countHaptic, DhikrCounter } from './DhikrCounter';
-import { TypeChips } from './FormParts';
+import { TypeChips } from '@/features/shared/FormParts';
 import { LoadError } from '@/features/shared/LoadError';
-import { retryLoad, useSectionLoad } from './sectionLoad';
-import { SectionSkeleton } from './SectionSkeleton';
-import { useDelayed } from './useDelayed';
-import { useSheetFlow } from './useSheetFlow';
+import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { useDelayed } from '@/features/shared/useDelayed';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 
 type Sheets = 'count' | 'day' | 'add';
 

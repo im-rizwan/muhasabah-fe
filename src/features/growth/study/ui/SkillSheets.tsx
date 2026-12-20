@@ -11,8 +11,8 @@ import { TextField } from '@/components/ui/TextField';
 import type { SkillTopic } from '@/api/growth';
 import { makeStyles } from '@/theme';
 import { NAME_HELPER } from '../../shared/AddItemSheet';
-import { dayHeading, dayWithToday, type Day } from '../../shared/dates';
-import { NoteField, noteError } from '../../shared/FormParts';
+import { dayHeading, dayWithToday, type Day } from '@/features/shared/dates';
+import { NoteField, noteError } from '@/features/shared/FormParts';
 import { cleanName, sameName } from '../../shared/mutations';
 import { entriesCount, LEVELS, type LevelValue } from '../skills';
 

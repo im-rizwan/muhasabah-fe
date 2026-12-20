@@ -1,7 +1,7 @@
 import { addDays, addYears, format, getISODay } from 'date-fns';
 import type { Intention, IntentionHold, Task, TaskReference } from '@/api/intentions';
-import { fromDay, longDay, shiftDay, today, toDay, type Day } from '../shared/dates';
-import { hijriMonthName, hijriOf } from '../shared/hijri';
+import { fromDay, longDay, shiftDay, today, toDay, type Day } from '@/features/shared/dates';
+import { hijriFor, hijriMonthName } from '@/features/shared/hijri';
 
 // ── Status and importance ──────────────────────────────────────────────────────
 
@@ -159,13 +159,13 @@ export function weekOf(day: Day): DayRange {
 
 /** The Gregorian days of the Hijri month that holds `day`, first to last. */
 export function hijriMonthOf(day: Day): DayRange & { month: number } {
-  const h = hijriOf(day);
+  const h = hijriFor(day);
   const start = shiftDay(day, -(h.day - 1));
   let end = day;
   // A Hijri month has 29 or 30 days: walk to the last day that is still in it
   for (let i = 0; i < 31; i += 1) {
     const next = shiftDay(end, 1);
-    const n = hijriOf(next);
+    const n = hijriFor(next);
     if (n.month !== h.month || n.year !== h.year) break;
     end = next;
   }

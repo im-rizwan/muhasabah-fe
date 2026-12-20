@@ -10,9 +10,9 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { FitnessUnit, ListItem } from '@/api/growth';
 import { makeStyles } from '@/theme';
-import { dayWithToday, type Day } from '../../shared/dates';
+import { dayWithToday, type Day } from '@/features/shared/dates';
 import { editTitle } from '../../shared/format';
-import { ChipGroup, NoteField, noteError, PrivateLine, TypeChips } from '../../shared/FormParts';
+import { ChipGroup, CountRow, NoteField, noteError, PrivateLine, TypeChips } from '@/features/shared/FormParts';
 import { fitrahSaveLabel, INTENSITY_LABELS, INTENSITY_ORDER, minutesBetween, sleepHeadline, sleepSheetTitle, timeValue, type LocalTime } from '../logic';
 
 /** Save and, when editing, Clear this log. */
@@ -150,12 +150,9 @@ export function MoveSheet({ visible, draft, onDraft, activities, onAdd, onChoose
           onChange={(intensity) => onDraft({ ...draft, intensity })}
         />
       </View>
-      <View style={styles.row}>
-        <Text variant="label" style={styles.rowText}>
-          How much
-        </Text>
+      <CountRow label="How much" surface={false}>
         <Stepper label="Amount" value={draft.quantity} onChange={(quantity) => onDraft({ ...draft, quantity })} step={5} min={0} max={1_000_000} />
-      </View>
+      </CountRow>
       <SelectField label="Counted in" value={draft.unit} helper="Minutes, km, laps, steps or reps" onPress={onChooseUnit} />
       <SelectField label="Day" icon="today" value={dayWithToday(draft.date)} onPress={onChooseDay} />
     </Sheet>
@@ -270,6 +267,4 @@ export function FitrahSheet({ visible, draft, onDraft, practices, onAdd, onChoos
 
 const useStyles = makeStyles((t) => ({
   field: { gap: t.space[2] },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], minHeight: 56 },
-  rowText: { flex: 1 },
 }));

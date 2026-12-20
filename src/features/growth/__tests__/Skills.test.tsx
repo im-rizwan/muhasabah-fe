@@ -4,7 +4,7 @@ import { growthApi, type Skill, type SkillProgressLog, type SkillTopic } from '@
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable } from '@/sync/connection';
-import { today } from '../shared/dates';
+import { today } from '@/features/shared/dates';
 import { SkillDetailScreen } from '../study/ui/SkillDetailScreen';
 import { SkillsSection } from '../study/ui/SkillsSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';

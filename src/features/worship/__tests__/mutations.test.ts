@@ -12,7 +12,7 @@ import {
   updateOtherPrayer,
   updateQuran,
 } from '../mutations';
-import { today } from '../dates';
+import { today } from '@/features/shared/dates';
 import type { OfflineMutationDefinition, OptimisticUpdate } from '@/sync';
 
 jest.mock('@/services/kv-storage', () => {

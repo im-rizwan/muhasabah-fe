@@ -5,10 +5,10 @@ import type { Intention, IntentionHold, Task } from '@/api/intentions';
 import { useOfflineMutation } from '@/sync';
 import { haptics } from '@/utils/haptics';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
-import { DayPickerSheet } from '../../shared/DayPickerSheet';
-import { shiftDay, today, type Day } from '../../shared/dates';
+import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
+import { shiftDay, today, type Day } from '@/features/shared/dates';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
-import { useSheetFlow } from '../../shared/useSheetFlow';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import {
   holdCovers,
   holdRange,

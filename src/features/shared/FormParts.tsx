@@ -1,6 +1,5 @@
-// Copied from feat/worship (src/features/worship) so Growth doesn't depend on an unmerged branch; fold the two together once both are in main.
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
@@ -50,29 +49,65 @@ export function TypeChips<T extends { id: string; name: string }>({ heading, hid
   );
 }
 
-/** A count on the surface: label (and a caption) at the start, the control at the end (OP-Log, QR-Log). */
-export function CountRow({ label, caption, captionTone = 'muted', children }: { label: string; caption?: string; captionTone?: 'muted' | 'danger'; children: ReactNode }) {
+export interface CountRowProps {
+  label: string;
+  caption?: string;
+  captionTone?: 'muted' | 'danger';
+  /** Tapping the words opens a way to type the number (QR-Log "Verses", GR-Study-log "How long"). */
+  onPressText?: () => void;
+  /** The screen reader's name and hint for the words when they can be tapped. */
+  textLabel?: string;
+  textHint?: string;
+  /** On a surface card (OP-Log, QR-Log), or straight on the sheet (GR-Study-log, HL-Log-move). */
+  surface?: boolean;
+  /** The control at the end: a Stepper, or the Add button. */
+  children: ReactNode;
+}
+
+/**
+ * The "label + caption + Stepper" row of a log sheet: the words at the start,
+ * the control at the end, at least 56 high (min-height: 56px in the recipes).
+ */
+export function CountRow({ label, caption, captionTone = 'muted', onPressText, textLabel, textHint, surface = true, children }: CountRowProps) {
   const styles = useStyles();
+  const words = (
+    <>
+      <Text variant="label">{label}</Text>
+      {caption ? (
+        <Text variant="caption" color={captionTone === 'danger' ? 'danger' : 'inkMuted'} accessibilityRole={captionTone === 'danger' ? 'alert' : undefined}>
+          {caption}
+        </Text>
+      ) : null}
+    </>
+  );
   return (
-    <View style={styles.countRow}>
-      <View style={styles.countText}>
-        <Text variant="label">{label}</Text>
-        {caption ? (
-          <Text variant="caption" color={captionTone === 'danger' ? 'danger' : 'inkMuted'} accessibilityRole={captionTone === 'danger' ? 'alert' : undefined}>
-            {caption}
-          </Text>
-        ) : null}
-      </View>
+    <View style={[styles.countRow, surface && styles.countSurface]}>
+      {onPressText ? (
+        <Pressable
+          style={[styles.countText, styles.countPressable]}
+          onPress={onPressText}
+          accessibilityRole="button"
+          accessibilityLabel={textLabel}
+          accessibilityHint={textHint}
+        >
+          {words}
+        </Pressable>
+      ) : (
+        <View style={styles.countText}>{words}</View>
+      )}
       {children}
     </View>
   );
 }
 
+/** The privacy line's words (2-patterns.md, Privacy surfaces). */
+export const PRIVATE_LINE = 'Only you can see this.';
+
 /** "Only you can see this." with the lock, under a note or a log (2-patterns.md, Privacy surfaces). */
-export function PrivateLine({ children = 'Only you can see this.', align = 'center' }: { children?: string; align?: 'center' | 'top' }) {
+export function PrivateLine({ children = PRIVATE_LINE, align = 'center', style }: { children?: string; align?: 'center' | 'top'; style?: StyleProp<ViewStyle> }) {
   const styles = useStyles();
   return (
-    <View style={[styles.private, align === 'top' && styles.privateTop]}>
+    <View style={[styles.private, align === 'top' && styles.privateTop, style]}>
       <Icon name="lock" size={16} color="inkMuted" />
       <Text variant="caption" color="inkMuted" style={styles.privateText}>
         {children}
@@ -92,10 +127,46 @@ export function noteError(note: string): string | undefined {
 
 /**
  * The Note field of a log sheet. Nothing stops typing past 500 characters, so a
- * long note pasted in can be cut down; the field says so and Save waits.
+ * long note pasted in can be cut down; the field says so (GR-Study-note-error)
+ * and the sheet's Save waits (`noteError`). With `privateLine`, the privacy line
+ * tucks up under it (OP-Log, FC-Log: margin -space-2 in the recipes).
  */
-export function NoteField({ value, onChangeText, placeholder }: { value: string; onChangeText: (t: string) => void; placeholder: string }) {
-  return <TextField label="Note" placeholder={placeholder} multiline value={value} onChangeText={onChangeText} error={noteError(value)} />;
+export function NoteField({
+  value,
+  onChangeText,
+  placeholder,
+  privateLine = false,
+}: {
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder: string;
+  privateLine?: boolean;
+}) {
+  const styles = useStyles();
+  const field = <TextField label="Note" placeholder={placeholder} multiline value={value} onChangeText={onChangeText} error={noteError(value)} />;
+  if (!privateLine) return field;
+  return (
+    <View style={styles.note}>
+      {field}
+      <PrivateLine />
+    </View>
+  );
+}
+
+/**
+ * PROPOSED copy (no design): under "Clear this log" for a log older than the
+ * API lets anyone log (a year back). Clearing it is for good: logging it again,
+ * which Undo does, would be refused (review-m3b note 2).
+ */
+export const OLD_LOG_CLEAR_NOTE = 'This log is more than a year old. Once cleared, it can’t be added back.';
+
+/** The note under "Clear this log" when that clear can't be undone. */
+export function OldLogClearNote() {
+  return (
+    <Text variant="caption" color="inkMuted" align="center">
+      {OLD_LOG_CLEAR_NOTE}
+    </Text>
+  );
 }
 
 /** A caption right under the sheet title ("Saturday 12 December"). */
@@ -122,19 +193,21 @@ const useStyles = makeStyles((t) => ({
   group: { gap: t.space[2] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
   countRow: {
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.md,
-    paddingHorizontal: t.space[4],
-    minHeight: 56,
+    // 56 in the recipes: the large control height and a step of space
+    minHeight: t.size.controlLg + t.space[1],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: t.space[3],
   },
+  countSurface: { backgroundColor: t.colors.surface, borderRadius: t.radius.md, paddingHorizontal: t.space[4] },
   countText: { flex: 1 },
+  countPressable: { minHeight: t.size.targetMin, justifyContent: 'center' },
   private: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   privateTop: { alignItems: 'flex-start', gap: t.space[2] },
   privateText: { flexShrink: 1 },
+  // The caption tucks up under the field (margin -space-2 in the recipes)
+  note: { gap: t.space[2] },
   // Tucked up under the sheet title (margin -space-3 in the recipes)
   sheetCaption: { marginTop: -t.space[3] },
   sheetLead: { marginTop: -t.space[2] },

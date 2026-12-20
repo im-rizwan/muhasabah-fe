@@ -11,19 +11,19 @@ import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, showingCaption, type ActLog } from '../acts';
-import { canLogOn, dayWithToday, monthName, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '../dates';
+import { canLogOn, dayWithToday, monthName, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '@/features/shared/dates';
 import { charityMutations, fastingMutations, type ActKind, type ActVars } from '../mutations';
 import { useActCount, useActTypes, useFastingDay } from '../queries';
 import { pickerTypes } from '../salah';
 import { ActSheet, emptyActDraft, type ActDraft } from './ActSheet';
 import { AddTypeSheet } from './AddTypeSheet';
-import { DayPickerSheet } from './DayPickerSheet';
-import { PrivateLine } from './FormParts';
+import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
+import { PrivateLine } from '@/features/shared/FormParts';
 import { LoadError } from '@/features/shared/LoadError';
-import { retryLoad, useSectionLoad } from './sectionLoad';
-import { SectionSkeleton } from './SectionSkeleton';
-import { useDelayed } from './useDelayed';
-import { useSheetFlow } from './useSheetFlow';
+import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { useDelayed } from '@/features/shared/useDelayed';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 
 type Sheets = 'log' | 'day' | 'add';
 
@@ -227,7 +227,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
       </>
     );
   }
-  if (pending) return showSkeleton ? <SectionSkeleton stats rows={4} /> : null;
+  if (pending) return showSkeleton ? <SectionSkeleton stats button rows={4} /> : null;
 
   if (empty) {
     return (

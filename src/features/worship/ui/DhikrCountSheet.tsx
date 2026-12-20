@@ -5,9 +5,9 @@ import { Sheet } from '@/components/ui/Sheet';
 import { TextField } from '@/components/ui/TextField';
 import { View } from 'react-native';
 import { makeStyles } from '@/theme';
-import { shortDayValue, type Day } from '../dates';
+import { shortDayValue, type Day } from '@/features/shared/dates';
 import { countError, countText, parseCount, PRESETS } from '../dhikr';
-import { SheetCaption } from './FormParts';
+import { SheetCaption } from '@/features/shared/FormParts';
 
 /** The Type a number form; kept by the section so it survives a trip to "Which day". */
 export interface DhikrCountDraft {

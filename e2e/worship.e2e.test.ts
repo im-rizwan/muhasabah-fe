@@ -17,7 +17,7 @@ import {
   updateQuran,
 } from '@/features/worship/mutations';
 import { orderedActivities } from '@/features/worship/quran';
-import { shiftDay, today } from '@/features/worship/dates';
+import { shiftDay, today } from '@/features/shared/dates';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { clearDailyPrayer, logDailyPrayer } from '@/features/today/mutations';
 import type { OfflineMutationDefinition, OutboxRequest } from '@/sync';

@@ -3,9 +3,9 @@ import { Notice } from '@/components/ui/Notice';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import type { ListItem } from '@/api/worship';
-import { canLogOn, dayWithToday, longDay, today, type Day } from '../dates';
+import { canLogOn, dayWithToday, longDay, today, type Day } from '@/features/shared/dates';
 import type { ActCopy, ActLog } from '../acts';
-import { NoteField, OldLogClearNote, TypeChips } from './FormParts';
+import { NoteField, noteError, OldLogClearNote, TypeChips } from '@/features/shared/FormParts';
 
 /** The Log a fast / Log giving form; kept by the section so it survives "Which day" and "Add". */
 export interface ActDraft {
@@ -61,7 +61,7 @@ export function ActSheet(props: ActSheetProps) {
       onClosed={onClosed}
       actions={
         <>
-          <Button variant="primary" size="lg" block disabled={!draft.typeId} onPress={onSave}>
+          <Button variant="primary" size="lg" block disabled={!draft.typeId || !!noteError(draft.notes)} onPress={onSave}>
             {editing ? 'Save changes' : copy.saveLabel}
           </Button>
           {editing ? (
@@ -93,7 +93,7 @@ export function ActSheet(props: ActSheetProps) {
           {sameDayText(sameDay)}
         </Notice>
       ) : (
-        <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder={copy.notePlaceholder} />
+        <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder={copy.notePlaceholder} privateLine />
       )}
     </Sheet>
   );

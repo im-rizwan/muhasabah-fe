@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { growthApi, healthKeys, readAll } from '@/api/growth';
-import { oldestLogDay, today } from '../shared/dates';
+import { oldestLogDay, today } from '@/features/shared/dates';
 
 const pastYear = () => ({ startDate: oldestLogDay(), endDate: today() });
 

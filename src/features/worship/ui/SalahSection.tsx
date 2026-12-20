@@ -6,17 +6,17 @@ import { SalahDay } from '@/features/today/SalahDay';
 import { useDailyPrayers } from '@/features/today/queries';
 import { isReachable, useOfflineMutation } from '@/sync';
 import { haptics } from '@/utils/haptics';
-import { fromDay, lastSevenDays, type Day } from '../dates';
+import { fromDay, lastSevenDays, type Day } from '@/features/shared/dates';
 import { clearOtherPrayer, logOtherPrayer, updateOtherPrayer, type OtherPrayerVars } from '../mutations';
 import { useOtherPrayers, useOtherPrayerTypes } from '../queries';
 import { inLoggedOrder, otherPrayerIcon, otherPrayersFooter, otherPrayerToast, pickerTypes, rakahsText } from '../salah';
 import { AddTypeSheet } from './AddTypeSheet';
 import { LoadError } from '@/features/shared/LoadError';
 import { chooseType, EMPTY_OTHER_PRAYER, OtherPrayerSheet, RAKAHS_DEFAULT, type OtherPrayerDraft } from './OtherPrayerSheet';
-import { retryLoad, useSectionLoad } from './sectionLoad';
-import { SectionSkeleton } from './SectionSkeleton';
-import { useDelayed } from './useDelayed';
-import { useSheetFlow } from './useSheetFlow';
+import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { useDelayed } from '@/features/shared/useDelayed';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { useToday } from './useToday';
 
 /**

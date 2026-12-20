@@ -7,8 +7,8 @@ import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
-import { longDay, type Day } from '../../shared/dates';
-import { ChipGroup } from '../../shared/FormParts';
+import { longDay, type Day } from '@/features/shared/dates';
+import { ChipGroup } from '@/features/shared/FormParts';
 import { clock, type LocalTime } from '../logic';
 
 const HHMM = /^([01]?\d|2[0-3]):([0-5]\d)$/;

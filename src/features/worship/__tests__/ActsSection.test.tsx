@@ -5,9 +5,9 @@ import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
 import { readAndKeep } from '../deviceCopy';
-import { today } from '../dates';
-import * as dates from '../dates';
-import { OLD_LOG_CLEAR_NOTE } from '../ui/FormParts';
+import { today } from '@/features/shared/dates';
+import * as dates from '@/features/shared/dates';
+import { OLD_LOG_CLEAR_NOTE } from '@/features/shared/FormParts';
 import { ActsSection } from '../ui/ActsSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
@@ -100,6 +100,17 @@ it('lets a second fast be logged on the same day', async () => {
   await fireEvent.changeText(screen.getByLabelText('Note'), 'Long day');
   await fireEvent.press(screen.getByRole('button', { name: 'Save fast' }));
   expect(outbox.entries[0]).toMatchObject({ body: { fastingTypeId: 'mu', date: t, notes: 'Long day' } });
+});
+
+it('holds Save while the note is too long, and says why (GR-Study-note-error, every note)', async () => {
+  jest.spyOn(worshipApi, 'fastingLogs').mockImplementation(serve([]));
+  await renderSection(<ActsSection kind="fasting" startLogging />);
+  await fireEvent.changeText(await screen.findByLabelText('Note'), 'x'.repeat(513));
+  expect(screen.getByText('Notes can be up to 500 characters. This one is 513.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Save fast' }).props.accessibilityState).toMatchObject({ disabled: true });
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(500));
+  expect(screen.queryByText(/Notes can be up to/)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Save fast' }).props.accessibilityState).not.toMatchObject({ disabled: true });
 });
 
 it('shows giving with its privacy line and no amount', async () => {

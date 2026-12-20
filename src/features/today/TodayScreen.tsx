@@ -34,7 +34,7 @@ import { buildArc, buildDay, nextOpen, type DayPrayer } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDaySummary, useQuietDays } from './queries';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, QUICK_TILES, type LogTarget } from './routes';
-import { useAfterDelay } from './useAfterDelay';
+import { useDelayed } from '@/features/shared/useDelayed';
 
 /** The device's clock, ticking each minute so open and upcoming prayers turn over by themselves. */
 export function useNow(intervalMs = 60_000): Date {
@@ -143,7 +143,7 @@ export function TodayScreen() {
   // Offline, queries pause rather than load: a paused query isn't "loading", so
   // Today never waits on the network (it opens with what the device has)
   const loadingFirst = logs === 'loading' && !times.data;
-  const showLoader = useAfterDelay(loadingFirst);
+  const showLoader = useDelayed(loadingFirst);
   if (loadingFirst) return showLoader ? <TodayLoading /> : <View style={styles.blank} />;
 
   const returning = quiet && logs === 'known' && !loggedAnything(summary.data);

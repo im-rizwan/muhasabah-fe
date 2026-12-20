@@ -1,6 +1,6 @@
 import type { StudyLog } from '@/api/growth';
 import { dayOf } from '@/api/growth';
-import { monthOf, today } from '../shared/dates';
+import { monthOf, today } from '@/features/shared/dates';
 import { formatDuration } from '../shared/format';
 
 /** Duration steps on the log sheet (flows/09: a stepper in 15 minute steps). */

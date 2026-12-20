@@ -5,7 +5,7 @@ import { growthApi, type FitnessLog, type SleepLog } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable } from '@/sync/connection';
-import { longDay, shiftDay, today } from '../shared/dates';
+import { longDay, shiftDay, today } from '@/features/shared/dates';
 import { toIso } from '../health/logic';
 import { HealthSection } from '../health/ui/HealthSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';

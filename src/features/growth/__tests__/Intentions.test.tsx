@@ -5,7 +5,7 @@ import { queryClient } from '@/api/query-client';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable } from '@/sync/connection';
-import { longDay, shiftDay, today } from '../shared/dates';
+import { longDay, shiftDay, today } from '@/features/shared/dates';
 import { weekOf } from '../intentions/logic';
 import { AllIntentionsScreen } from '../intentions/ui/AllIntentionsScreen';
 import { IntentionsSection } from '../intentions/ui/IntentionsSection';

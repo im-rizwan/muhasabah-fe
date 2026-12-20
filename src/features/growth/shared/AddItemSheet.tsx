@@ -4,7 +4,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { TextField } from '@/components/ui/TextField';
 import type { GrowthListName, ListItem } from '@/api/growth';
 import { useOfflineMutation } from '@/sync';
-import { SheetLead } from './FormParts';
+import { SheetLead } from '@/features/shared/FormParts';
 import { addGrowthListItem, cleanName, sameName } from './mutations';
 
 export interface AddItemCopy {

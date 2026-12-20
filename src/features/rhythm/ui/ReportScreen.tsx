@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
 import { Text } from '@/components/ui/Text';
-import { useDelayed } from '@/features/growth/shared/useDelayed';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { goBackOr } from '@/features/navigation';
 import { checkConnection, useSyncStatus } from '@/sync';
 import { makeStyles } from '@/theme';

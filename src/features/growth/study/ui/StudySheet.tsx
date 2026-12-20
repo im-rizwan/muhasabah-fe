@@ -1,14 +1,11 @@
-import { Pressable, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
-import { Text } from '@/components/ui/Text';
 import type { ListItem } from '@/api/growth';
-import { makeStyles } from '@/theme';
-import { dayWithToday, type Day } from '../../shared/dates';
+import { dayWithToday, type Day } from '@/features/shared/dates';
 import { editTitle, formatDuration } from '../../shared/format';
-import { NoteField, noteError, TypeChips } from '../../shared/FormParts';
+import { CountRow, NoteField, noteError, TypeChips } from '@/features/shared/FormParts';
 import { STUDY_MAX_MINS, STUDY_STEP } from '../logic';
 
 /** The Log study form, kept by the section so it survives Which day, Add and How long. */
@@ -48,7 +45,6 @@ export interface StudySheetProps {
 /** GR-Log-study, GR-Study-edit, GR-Study-note-error. */
 export function StudySheet(props: StudySheetProps) {
   const { visible, draft, onDraft, subjects, modes, onAddSubject, onAddMode, onTypeTime, onChooseDay, onSave, onClear, onClose, onClosed } = props;
-  const styles = useStyles();
   const editing = !!draft.id;
   return (
     <Sheet
@@ -85,19 +81,14 @@ export function StudySheet(props: StudySheetProps) {
         addLabel="Add"
         onAdd={onAddMode}
       />
-      <View style={styles.row}>
-        <Pressable
-          onPress={onTypeTime}
-          accessibilityRole="button"
-          accessibilityLabel={`How long, ${formatDuration(draft.durationMins)}`}
-          accessibilityHint="Type the time"
-          style={styles.rowText}
-        >
-          <Text variant="label">How long</Text>
-          <Text variant="caption" color="inkMuted">
-            Tap the time to type it
-          </Text>
-        </Pressable>
+      <CountRow
+        label="How long"
+        caption="Tap the time to type it"
+        onPressText={onTypeTime}
+        textLabel={`How long, ${formatDuration(draft.durationMins)}`}
+        textHint="Type the time"
+        surface={false}
+      >
         <Stepper
           label="How long"
           value={draft.durationMins}
@@ -108,14 +99,9 @@ export function StudySheet(props: StudySheetProps) {
           unit="minute"
           suffix="min"
         />
-      </View>
+      </CountRow>
       <SelectField label="Day" icon="today" value={dayWithToday(draft.date)} onPress={onChooseDay} />
       <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="What stayed with you, if you want to remember" />
     </Sheet>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], minHeight: 56 },
-  rowText: { flex: 1, minHeight: t.size.targetMin, justifyContent: 'center' },
-}));

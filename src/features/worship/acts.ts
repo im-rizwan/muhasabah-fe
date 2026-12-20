@@ -1,4 +1,4 @@
-import { monthName, monthOf, today, weekStart, type Day } from './dates';
+import { monthName, monthOf, today, weekStart, type Day } from '@/features/shared/dates';
 
 /** Fasts and giving: a log is one act on a day, of a type from the person's list. */
 export interface ActLog {

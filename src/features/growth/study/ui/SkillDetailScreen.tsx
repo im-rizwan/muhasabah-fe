@@ -11,14 +11,14 @@ import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
-import { today } from '../../shared/dates';
-import { DayPickerSheet } from '../../shared/DayPickerSheet';
+import { today } from '@/features/shared/dates';
+import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { LoadError } from '@/features/shared/LoadError';
-import { SectionSkeleton } from '../../shared/SectionSkeleton';
-import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
-import { useDelayed } from '../../shared/useDelayed';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
-import { useSheetFlow } from '../../shared/useSheetFlow';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import {
   archiveSkill,
   archiveTopic,

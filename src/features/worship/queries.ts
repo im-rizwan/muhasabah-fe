@@ -13,7 +13,7 @@ import {
   type ListItem,
   type QuranLog,
 } from '@/api/worship';
-import type { Day } from './dates';
+import type { Day } from '@/features/shared/dates';
 import { deviceCopied } from './deviceCopy';
 
 // Reference data changes only with a release: read once a day, kept for the session and on the device.

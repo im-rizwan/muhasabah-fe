@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
-import { today, type Day } from '../dates';
+import { today, type Day } from '@/features/shared/dates';
 
 /**
  * Today's date, kept current: it moves on just after midnight, and is checked
