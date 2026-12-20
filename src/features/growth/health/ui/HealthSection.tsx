@@ -8,7 +8,6 @@ import { dayOf, FITNESS_UNITS, type FitnessLog, type FitrahLog, type NutritionLo
 import { isReachable, useOfflineMutation, type OfflineMutation } from '@/sync';
 import type { ClearVars, UpdateVars } from '../../shared/logMutations';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import type { GrowthSectionProps } from '../../sections';
 import { AddItemSheet } from '../../shared/AddItemSheet';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
@@ -307,7 +306,6 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     message: string
   ) {
     flow.close();
-    haptics.light();
     if (draft.id) {
       const id = draft.id;
       m.update.mutate(

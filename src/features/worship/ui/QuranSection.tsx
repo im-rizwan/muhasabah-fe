@@ -9,7 +9,6 @@ import { StatCard } from '@/components/ui/StatCard';
 import { quranKeys, readAll, worshipApi, type QuranLog } from '@/api/worship';
 import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { hijriMonthName } from '@/features/shared/hijri';
 import { canLogOn, hijriMonthSoFar, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '@/features/shared/dates';
 import { clearQuran, logQuran, updateQuran, type QuranVars } from '../mutations';
@@ -125,7 +124,6 @@ export function QuranSection() {
     const vars = varsOf(draft);
     if (!vars) return;
     flow.close();
-    haptics.light();
     if (draft.id) {
       const before = logs.find((l) => l.id === draft.id);
       const id = draft.id;

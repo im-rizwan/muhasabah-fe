@@ -5,7 +5,6 @@ import type { OtherPrayerLog } from '@/api/worship';
 import { SalahDay } from '@/features/today/SalahDay';
 import { useDailyPrayers } from '@/features/today/queries';
 import { isReachable, useOfflineMutation } from '@/sync';
-import { haptics } from '@/utils/haptics';
 import { fromDay, lastSevenDays, type Day } from '@/features/shared/dates';
 import { clearOtherPrayer, logOtherPrayer, updateOtherPrayer, type OtherPrayerVars } from '../mutations';
 import { useOtherPrayers, useOtherPrayerTypes } from '../queries';
@@ -132,7 +131,6 @@ function OtherPrayers({ day, logs, types, onSheetOpenChange }: OtherPrayersProps
   function save() {
     if (!draft.typeId) return;
     flow.close();
-    haptics.light();
     const vars = varsOf(draft);
     if (editing) {
       update.mutate({ ...vars, id: editing.id }, { toast: null });

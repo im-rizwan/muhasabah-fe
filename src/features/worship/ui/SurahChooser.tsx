@@ -7,7 +7,6 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { Surah } from '@/api/worship';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { useSurahs } from '../queries';
 import { searchSurahs, surahMeta } from '../quran';
 import { LoadError } from '@/features/shared/LoadError';
@@ -69,7 +68,6 @@ function SurahRow({ surah, selected, divider, onPress }: { surah: Surah; selecte
   return (
     <Pressable
       onPress={() => {
-        haptics.selection();
         onPress();
       }}
       accessibilityRole="button"

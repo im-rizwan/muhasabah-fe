@@ -14,7 +14,6 @@ import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { configOf, splitList, usedLine } from '../logic';
 import { addItem, archiveItem, removeItem, renameItem, unarchiveItem } from '../mutations';
 import { useList } from '../queries';
@@ -67,7 +66,6 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
 
   function onAdd(name: string, requiresRakahCount?: boolean) {
     flow.close();
-    haptics.light();
     const { clientId } = add.mutate(
       { list, name, requiresRakahCount },
       { toast: { message: `“${name}” added`, action: 'Undo', onAction: () => remove.mutate({ list, id: clientId }, { toast: null }) } }
@@ -80,7 +78,6 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
     const before = opened;
     const changedRakahs = requiresRakahCount !== undefined && requiresRakahCount !== (before.requiresRakahCount ?? true);
     if (name === before.name && !changedRakahs) return;
-    haptics.light();
     const id = resolve(before.id);
     rename.mutate(
       { list, id, name, requiresRakahCount: changedRakahs ? requiresRakahCount : undefined },
@@ -118,7 +115,6 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
 
   function onRestore(item: CustomItem) {
     flow.close();
-    haptics.light();
     unarchive.mutate({ list, item: { ...item, id: resolve(item.id) } }, { toast: { message: `“${item.name}” is back` } });
   }
 

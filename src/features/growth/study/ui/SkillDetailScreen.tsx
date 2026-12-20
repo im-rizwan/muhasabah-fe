@@ -9,7 +9,6 @@ import { dayOf, type SkillProgressLog, type SkillTopic } from '@/api/growth';
 import { goBackOr } from '@/features/navigation';
 import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
 import { today } from '@/features/shared/dates';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
@@ -132,7 +131,6 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
 
   function saveLog() {
     flow.close();
-    haptics.light();
     const vars = varsOf(draft);
     if (draft.id) {
       const before = entries.find((l) => l.id === draft.id);

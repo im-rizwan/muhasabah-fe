@@ -7,7 +7,6 @@ import { IconButton } from '@/components/ui/IconButton';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { longDay, monthOf, newestLogDay, oldestLogDay, shiftDay, shiftMonth, today, toDay, type Day, type Month } from './dates';
 import { hijriSpan } from './dates';
 
@@ -74,7 +73,6 @@ export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed, ti
   const monthLabel = format(first, 'MMMM yyyy');
 
   function pick(d: Day) {
-    haptics.selection();
     setDay(d);
     setMonth(monthOf(d));
   }

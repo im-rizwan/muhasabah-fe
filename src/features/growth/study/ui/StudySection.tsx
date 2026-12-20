@@ -7,7 +7,6 @@ import { StatCard } from '@/components/ui/StatCard';
 import { dayOf, type ListItem, type StudyLog } from '@/api/growth';
 import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import type { GrowthSectionProps } from '../../sections';
 import { AddItemSheet } from '../../shared/AddItemSheet';
 import { monthName, monthOf, today, type Day } from '@/features/shared/dates';
@@ -129,7 +128,6 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
   function save() {
     if (!draft.subjectId || !draft.studyModeId) return;
     flow.close();
-    haptics.light();
     const vars = varsOf(draft);
     if (draft.id) {
       const before = logs.data?.find((l) => l.id === draft.id);

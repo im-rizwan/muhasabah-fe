@@ -8,7 +8,6 @@ import { StatCard } from '@/components/ui/StatCard';
 import { charityKeys, fastingKeys, readAll, worshipApi, type CharityLog, type FastingLog } from '@/api/worship';
 import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, type ActLog } from '../acts';
 import { MonthHistory } from '@/features/shared/MonthHistory';
 import { canLogOn, dayWithToday, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '@/features/shared/dates';
@@ -108,7 +107,6 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
   function save() {
     if (!draft.typeId) return;
     flow.close();
-    haptics.light();
     const vars: ActVars = { date: draft.date, typeId: draft.typeId, typeName: draft.typeName, notes: draft.notes.trim() || null };
     if (draft.id) {
       const before = logs.find((l) => l.id === draft.id);

@@ -5,7 +5,6 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import { useOfflineMutation } from '@/sync';
-import { haptics } from '@/utils/haptics';
 import type { GrowthSectionProps } from '../../sections';
 import { today } from '@/features/shared/dates';
 import { LoadError } from '@/features/shared/LoadError';
@@ -69,7 +68,6 @@ export function SkillsSection(_props: GrowthSectionProps) {
       skills={skills.data}
       onAdd={(s) => {
         setAdding(false);
-        haptics.light();
         add(s);
       }}
       onClose={() => setAdding(false)}

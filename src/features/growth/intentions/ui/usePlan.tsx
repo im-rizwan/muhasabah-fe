@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import type { RadioOption } from '@/components/ui/RadioGroup';
 import type { Intention, IntentionHold, Task } from '@/api/intentions';
 import { useOfflineMutation } from '@/sync';
-import { haptics } from '@/utils/haptics';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { shiftDay, today, type Day } from '@/features/shared/dates';
@@ -155,7 +154,6 @@ export function usePlan() {
 
   function saveTask() {
     flow.close();
-    haptics.light();
     const vars = taskVars(task);
     if (!task.id || !openedTask) {
       const { clientId } = addTaskM.mutate(vars, {
@@ -258,7 +256,6 @@ export function usePlan() {
 
   function saveHold() {
     flow.close();
-    haptics.light();
     const vars = holdVars(hold, holdRangeNow);
     if (!hold.id || !openedHold) {
       const { clientId } = addHoldM.mutate(vars, {
@@ -320,7 +317,6 @@ export function usePlan() {
   }
 
   function saveIntention(name: string) {
-    haptics.light();
     if (intention) {
       flow.close();
       const before = intention.name;
@@ -342,7 +338,6 @@ export function usePlan() {
   }
 
   function restore(i: Intention) {
-    haptics.light();
     unarchiveM.mutate({ id: resolve(i.id) }, { toast: { message: `“${i.name}” is back` } });
     if (after === 'hold') backToHold(i.id);
     else flow.close();

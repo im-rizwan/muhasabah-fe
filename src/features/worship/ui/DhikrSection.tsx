@@ -7,7 +7,6 @@ import type { DhikrLog, DhikrType } from '@/api/worship';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { LOCAL_ID_PREFIX, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { today, type Day } from '@/features/shared/dates';
 import { chipTypes, countText, MAX_DHIKR_COUNT, readUnsavedCount, saveLabel, writeUnsavedCount } from '../dhikr';
 import { clearDhikr, logDhikr, updateDhikr, type DhikrVars } from '../mutations';
@@ -89,7 +88,6 @@ export function DhikrSection() {
 
   function saveCounter() {
     if (!chosen || count <= 0) return;
-    haptics.light();
     log({ date: day, dhikrTypeId: chosen.id, typeName: chosen.name, count });
     setCount(0);
   }
@@ -120,7 +118,6 @@ export function DhikrSection() {
   function saveTyped(n: number) {
     if (!draft) return;
     flow.close();
-    haptics.light();
     const vars: DhikrVars = { date: draft.date, dhikrTypeId: draft.typeId, typeName: draft.typeName, count: n };
     if (!draft.id) {
       log(vars);
