@@ -69,6 +69,11 @@ export interface EnqueueResult {
   /** null when the write cancelled a pending one instead (an Undo of a create that was never sent). */
   entryId: string | null;
   clientId: string;
+  /**
+   * The request's method. A DELETE that cancelled a create never sent has no
+   * entry to look at, so callers read what kind of write it was from here.
+   */
+  method: OutboxRequest['method'];
 }
 
 interface Waiter {
@@ -474,7 +479,7 @@ export class Outbox {
     if (this.writesToExisting(req.method, definition.request(vars, ctx).path)) {
       this.addInvalidations(invalidate);
       if (!this.state.entries.length) this.finishDrain();
-      return { entryId: null, clientId };
+      return { entryId: null, clientId, method: req.method };
     }
 
     // Never throws: an updater that does is skipped (see applyOptimistic)
@@ -500,7 +505,7 @@ export class Outbox {
         this.persist();
         this.emitChanged();
         if (!this.state.entries.length) this.finishDrain();
-        return { entryId: null, clientId };
+        return { entryId: null, clientId, method: req.method };
       }
     }
 
@@ -528,7 +533,7 @@ export class Outbox {
     this.persist();
     this.emitChanged();
     if (this.deps.canSend()) void this.flush();
-    return { entryId: entry.id, clientId };
+    return { entryId: entry.id, clientId, method: req.method };
   }
 
   /**

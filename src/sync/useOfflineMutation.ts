@@ -12,17 +12,27 @@ export interface ConfirmToast extends ToastOptions {
    * for "“Call Nani about Sunday” marked done".
    */
   offline?: string;
+  /**
+   * Keep the Undo offline (PROPOSED, docs/DESIGN_NOTES.md). For a write that
+   * takes something off screen or changes what was there: an archive, "ends
+   * today", an edit or a rename. Once it's gone or changed there's no entry to
+   * put right from, so the toast is the only way back. A DELETE keeps its Undo
+   * without this; a log or "Task marked done" leaves it out (the designs draw
+   * them with no Undo offline).
+   */
+  keepUndo?: boolean;
 }
 
 export interface MutateOptions {
   /**
    * The confirmation toast ("Asr logged", with Undo). Pass null for no toast.
    * While offline it becomes the design's offline toast (TD-Offline, OP-, QR-,
-   * DK-, FC-, GR-, HL-, IN-, PR-Offline): the check icon, the short subject
-   * (`offline`, or the message) and the suffix, "Asr logged · saved on this
-   * device, will sync", with no action: the entry is still there to change or
-   * clear, and the toast stays on two lines. A delete keeps its Undo offline
-   * (PROPOSED, no design draws it): once cleared there's no entry to undo from.
+   * DK-, FC-, GR-, HL-, IN-, PR-Offline): the check icon (or the caller's), the
+   * short subject (`offline`, or the message) and the suffix, "Asr logged ·
+   * saved on this device, will sync", with no action: the entry is still there
+   * to change or clear, and the toast stays on two lines. A delete (decided by
+   * the request's method) and a write marked `keepUndo` keep their Undo
+   * offline (PROPOSED, no design draws it).
    */
   toast?: ConfirmToast | null;
 }
@@ -42,14 +52,14 @@ export interface OfflineMutation<TVars> {
 
 /**
  * The toast as shown: online as given, offline as the design draws it.
- * `removes`: the write is a delete, whose Undo is kept (see MutateOptions).
+ * `keepUndo`: the write is a delete, or the caller asked (see ConfirmToast).
  */
-export function confirmToast(t: ConfirmToast, reachable: boolean, removes = false): ToastOptions {
-  const { offline, ...online } = t;
+export function confirmToast(t: ConfirmToast, reachable: boolean, keepUndo = false): ToastOptions {
+  const { offline, keepUndo: asked, ...online } = t;
   if (reachable) return online;
   const message = offlineMessage(offline ?? t.message);
-  if (removes) return { ...online, message };
-  return { message, icon: 'check', ...(t.tone ? { tone: t.tone } : {}) };
+  if (keepUndo || asked) return { ...online, message };
+  return { message, icon: t.icon !== undefined ? t.icon : 'check', ...(t.tone ? { tone: t.tone } : {}) };
 }
 
 /** Withholds the offline suffix from messages that already say it. */
@@ -71,8 +81,8 @@ export function useOfflineMutation<TVars, TData = unknown>(
       const result = outbox.enqueue(definition, vars);
       const t = options?.toast;
       if (t) {
-        const removes = outbox.entries.find((e) => e.id === result.entryId)?.method === 'DELETE';
-        toast.show(confirmToast(t, isReachable(), removes));
+        // From the request, not the queue: a delete that cancelled a create never sent queues nothing
+        toast.show(confirmToast(t, isReachable(), result.method === 'DELETE'));
       }
       return result;
     },

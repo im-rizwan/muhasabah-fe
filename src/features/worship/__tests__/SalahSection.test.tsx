@@ -162,6 +162,27 @@ it('offers an optional count for a prayer not counted in rakahs (OP-Log-optional
   expect(useToastStore.getState().current?.message).toBe('Istikhara logged · saved on this device, will sync');
 });
 
+it('offline, clearing a Witr log that was never sent keeps its Undo (review-w4 item 2)', async () => {
+  await renderSection(<SalahSection />);
+  markUnreachable();
+  await fireEvent.press(await screen.findByRole('button', { name: /Log another prayer/ }));
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Witr' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  // OP-Offline: a log offline has the check and no Undo
+  expect(useToastStore.getState().current).toMatchObject({ message: 'Witr logged · saved on this device, will sync', icon: 'check' });
+  expect(useToastStore.getState().current?.action).toBeUndefined();
+  expect(outbox.pendingCount).toBe(1);
+  await fireEvent.press(await screen.findByRole('button', { name: /Witr/ }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear this log' }));
+  // The clear cancels the create that never left the device: nothing is queued, and the toast keeps its Undo
+  expect(outbox.pendingCount).toBe(0);
+  const shown = useToastStore.getState().current;
+  expect(shown).toMatchObject({ message: 'Witr cleared · saved on this device, will sync', action: 'Undo' });
+  await act(async () => shown?.onAction?.());
+  expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/prayers/other', body: { otherPrayerTypeId: 'wi' } });
+  expect(await screen.findByRole('button', { name: /Witr/ })).toBeTruthy();
+});
+
 it('edits and clears a logged prayer (OP-Edit)', async () => {
   jest.spyOn(worshipApi, 'otherPrayers').mockResolvedValue(page([{ id: 'op', otherPrayerTypeId: 'du', otherPrayerType: types[2], rakahs: 4, date: t }]));
   await renderSection(<SalahSection />);
