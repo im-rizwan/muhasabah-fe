@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Enter } from '@/components/motion/Enter';
 import { Loader } from '@/components/ui/Loader';
@@ -41,13 +41,25 @@ export default function Opening() {
     return () => clearTimeout(timer);
   }, [bootError]);
 
-  useEffect(() => {
-    if (status === 'signedIn' && user) {
-      router.replace(user.isOnboarded ? '/today' : '/onboarding/about');
-    } else if (status === 'signedOut') {
-      welcomeFlag.seen().then((seen) => router.replace(seen ? '/sign-in' : '/welcome'));
-    }
-  }, [status, user]);
+  // A focus effect, not a plain effect: it runs once the navigator is mounted, so opening with the
+  // session already known (the app relaunched with its state kept) can't navigate too early
+  useFocusEffect(
+    useCallback(() => {
+      if (status === 'signedIn' && user) {
+        router.replace(user.isOnboarded ? '/today' : '/onboarding/about');
+      } else if (status === 'signedOut') {
+        let live = true;
+        welcomeFlag
+          .seen()
+          .catch(() => false)
+          .then((seen) => live && router.replace(seen ? '/sign-in' : '/welcome'));
+        return () => {
+          live = false;
+        };
+      }
+      return undefined;
+    }, [status, user])
+  );
 
   return (
     <View style={styles.screen}>
