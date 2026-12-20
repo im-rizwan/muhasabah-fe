@@ -5,7 +5,8 @@ import { growthApi, type StudyLog } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import { monthName, monthOf, shiftDay, today } from '@/features/shared/dates';
+import { monthName, monthOf, shiftDay, shiftMonth, today } from '@/features/shared/dates';
+import { showingCaption } from '@/features/shared/MonthHistory';
 import { StudySection } from '../study/ui/StudySection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 
@@ -112,6 +113,35 @@ it('keeps Save enabled with a note too long, as GR-Study-note-error draws it, an
   expect(nativeFocus).toHaveBeenCalled();
   expect(announce).toHaveBeenCalledWith('Notes can be up to 500 characters. This one is 513.');
   expect(screen.getByLabelText('Note')).toBeTruthy();
+});
+
+describe('older months (QR-History paging)', () => {
+  const cur = monthOf(t);
+  const mid = (m: string) => `${m}-15`;
+
+  it('hides an older month until “Show …”, skipping a month with nothing, then names the months on show', async () => {
+    const older = shiftMonth(cur, -2);
+    serve([
+      { id: 'a', subjectId: 's1', subject: subjects[0], studyModeId: 'm1', studyMode: modes[0], durationMins: 45, date: at(t) },
+      { id: 'b', subjectId: 's2', subject: subjects[1], studyModeId: 'm2', studyMode: modes[1], durationMins: 90, date: at(mid(older)) },
+    ]);
+    await renderSection(<StudySection />);
+    expect(await screen.findByText('With a teacher · 45 min')).toBeTruthy();
+    expect(screen.queryByText('Book · 1 hr 30 min')).toBeNull();
+    expect(screen.queryByText(/^Showing/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: `Show ${monthName(older)}` }));
+    expect(await screen.findByText('Book · 1 hr 30 min')).toBeTruthy();
+    expect(screen.getByText(showingCaption([cur, shiftMonth(cur, -1), older]))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Show / })).toBeNull();
+  });
+
+  it('opens on the nearest month with entries when this month has none', async () => {
+    const last = shiftMonth(cur, -1);
+    serve([{ id: 'b', subjectId: 's2', subject: subjects[1], studyModeId: 'm2', studyMode: modes[1], durationMins: 90, date: at(mid(last)) }]);
+    await renderSection(<StudySection />);
+    expect(await screen.findByText('Book · 1 hr 30 min')).toBeTruthy();
+    expect(screen.getByText(`Showing ${monthName(cur)} and ${monthName(last)}`)).toBeTruthy();
+  });
 });
 
 it('types a time, and adds a subject from the + chip', async () => {

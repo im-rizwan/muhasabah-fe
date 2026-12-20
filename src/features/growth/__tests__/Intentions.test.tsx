@@ -5,7 +5,7 @@ import { queryClient } from '@/api/query-client';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import { longDay, shiftDay, today } from '@/features/shared/dates';
+import { longDay, monthName, monthOf, shiftDay, shiftMonth, today } from '@/features/shared/dates';
 import { weekOf } from '../intentions/logic';
 import { AllIntentionsScreen } from '../intentions/ui/AllIntentionsScreen';
 import { IntentionsSection } from '../intentions/ui/IntentionsSection';
@@ -376,6 +376,22 @@ describe('Tasks on other days', () => {
     await renderSection(<TasksScreen />);
     expect(await screen.findByText('Send Zainab the reading list')).toBeTruthy();
     expect(jest.mocked(intentionsApi.tasks).mock.calls.some(([p]) => p.startDate === t && p.endDate === t)).toBe(false);
+  });
+
+  it('pages Coming up ahead by month: opens on the nearest month with tasks, “Show …” skips an empty one', async () => {
+    const cur = monthOf(t);
+    const [soon, gap, later] = [1, 2, 3].map((n) => shiftMonth(cur, n));
+    const soonTask: Task = { ...tomorrowTask, id: 'soon', title: 'Book the hall for the walima', date: at(`${soon}-15`) };
+    const laterTask: Task = { ...tomorrowTask, id: 'later', title: 'Renew the passport', date: at(`${later}-15`) };
+    serve({ intentions: [gentle], tasks: [soonTask, laterTask] });
+    await renderSection(<TasksScreen />);
+    expect(await screen.findByText('Book the hall for the walima')).toBeTruthy();
+    // Nothing left this month: it opens on the next month with tasks, and says so before any press
+    expect(screen.getByText(`Showing ${monthName(cur)} and ${monthName(soon)}`)).toBeTruthy();
+    expect(screen.queryByText('Renew the passport')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: `Show ${monthName(later)}` }));
+    expect(await screen.findByText('Renew the passport')).toBeTruthy();
+    expect(screen.getByText(`Showing ${monthName(cur)}, ${monthName(soon)}, ${monthName(gap)} and ${monthName(later)}`)).toBeTruthy();
   });
 
   it('says when nothing is planned ahead', async () => {

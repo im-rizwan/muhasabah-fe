@@ -5,7 +5,7 @@ import { growthApi, type FitnessLog, type SleepLog } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable } from '@/sync/connection';
-import { longDay, shiftDay, today } from '@/features/shared/dates';
+import { longDay, monthName, monthOf, shiftDay, shiftMonth, today } from '@/features/shared/dates';
 import { toIso } from '../health/logic';
 import { HealthSection } from '../health/ui/HealthSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
@@ -143,6 +143,19 @@ it('logs movement with how hard it felt and what it is counted in', async () => 
     body: { fitnessActivityId: 'f', fitnessIntensityId: 'i3', quantity: 30, quantityUnit: 'laps', date: t },
   });
   expect(useToastStore.getState().current).toMatchObject({ message: 'Football logged', action: 'Undo' });
+});
+
+it('pages older months of movement: hidden until “Show …”, which skips an empty month (QR-History)', async () => {
+  const cur = monthOf(t);
+  const older = shiftMonth(cur, -2);
+  const football: FitnessLog = { ...walk, id: 'old', fitnessActivityId: 'f', fitnessActivity: activities[1], date: at(`${older}-15`) };
+  serve({ fitness: [walk, football] });
+  await renderSection(<HealthSection />);
+  expect(await screen.findByText('Walking')).toBeTruthy();
+  expect(screen.queryByText('Football')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: `Show ${monthName(older)}` }));
+  expect(await screen.findByText('Football')).toBeTruthy();
+  expect(screen.getByText(`Showing ${monthName(cur)}, ${monthName(shiftMonth(cur, -1))} and ${monthName(older)}`)).toBeTruthy();
 });
 
 it('editing movement while the intensities aren’t loaded keeps the saved intensity (should-fix 5)', async () => {
