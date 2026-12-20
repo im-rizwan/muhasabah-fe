@@ -14,17 +14,28 @@ export interface TabScreenProps {
   hero?: ReactNode;
   /** Replaces the profile button at the end of the title row. */
   accessory?: ReactNode;
-  /** Sections, space-8 apart. */
+  /**
+   * The tab's switcher, right under the title: SectionTabs on Worship and
+   * Growth, the period SegmentedControl on Rhythm.
+   */
+  switcher?: ReactNode;
+  /**
+   * Space between the blocks: space-8 on Today (TD-Today), space-6 on Worship,
+   * Growth and Rhythm, space-5 on Dhikr (DK-Start).
+   */
+  gap?: 5 | 6 | 8;
+  /** Sections, `gap` apart. */
   children?: ReactNode;
   scrollProps?: Omit<ScrollViewProps, 'contentContainerStyle' | 'children'>;
 }
 
 /**
- * The layout of a top-level tab screen (TD-Today): overline and title-1 with
- * the profile button, then sections space-8 apart, scrolling beneath the
- * floating tab bar with room to clear it.
+ * The layout of every top-level tab screen (TD-Today, OP-, GR-, RH-): overline
+ * and title-1 with the profile button, the tab's switcher if it has one, then
+ * sections `gap` apart, scrolling beneath the floating tab bar with room to
+ * clear it.
  */
-export function TabScreen({ overline, title, hero, accessory, children, scrollProps }: TabScreenProps) {
+export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, children, scrollProps }: TabScreenProps) {
   const styles = useStyles();
   const insets = useScreenInsets();
   const tabBar = useTabBarInset();
@@ -32,7 +43,7 @@ export function TabScreen({ overline, title, hero, accessory, children, scrollPr
     <ScrollView
       style={styles.scroll}
       {...scrollProps}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: tabBar.bottom }]}
+      contentContainerStyle={[styles.content, styles[`gap${gap}`], { paddingTop: insets.top, paddingBottom: tabBar.bottom }]}
     >
       {hero}
       <View style={[styles.header, hero ? styles.headerUnderHero : null]}>
@@ -48,6 +59,7 @@ export function TabScreen({ overline, title, hero, accessory, children, scrollPr
           {accessory ?? <ProfileButton />}
         </View>
       </View>
+      {switcher}
       {children}
     </ScrollView>
   );
@@ -55,10 +67,14 @@ export function TabScreen({ overline, title, hero, accessory, children, scrollPr
 
 const useStyles = makeStyles((t) => ({
   scroll: { flex: 1, backgroundColor: t.colors.canvas },
-  content: { paddingHorizontal: t.space[5], gap: t.space[8] },
+  content: { paddingHorizontal: t.space[5] },
+  gap5: { gap: t.space[5] },
+  gap6: { gap: t.space[6] },
+  gap8: { gap: t.space[8] },
   header: { gap: t.space[1] },
   // The header tucks up under the Motif (TD-Today: margin-top -space-4)
   headerUnderHero: { marginTop: -t.space[4] },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
+  // At least a target high, so the title sits at the same height on every tab
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], minHeight: t.size.targetMin },
   title: { flex: 1 },
 }));
