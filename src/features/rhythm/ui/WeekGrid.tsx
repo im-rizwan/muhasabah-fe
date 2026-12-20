@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { RhythmCell } from '@/components/ui/RhythmCalendar';
@@ -21,8 +22,8 @@ export interface WeekGridProps {
   onDayPress: (day: Day) => void;
 }
 
-/** RH-Week: "Each area, each day": the day's overall shade, then each area by day. */
-export function WeekGrid({ states, days, today, words, onDayPress }: WeekGridProps) {
+/** RH-Week: "Each area, each day": the day's overall shade, then each area by day. Memoised like RangeCalendar. */
+export const WeekGrid = memo(function WeekGrid({ states, days, today, words, onDayPress }: WeekGridProps) {
   const styles = useStyles();
   const rows: { filter: Filter; name: string }[] = [{ filter: 'all', name: 'All' }, ...AREAS.map((a) => ({ filter: a.area, name: a.label }))];
   return (
@@ -61,7 +62,7 @@ export function WeekGrid({ states, days, today, words, onDayPress }: WeekGridPro
       </View>
     </Card>
   );
-}
+});
 
 const useStyles = makeStyles((t) => ({
   grid: { gap: t.space[2] },

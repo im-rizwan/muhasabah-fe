@@ -10,6 +10,7 @@ import { localDay } from '@/features/today/date';
 import { renderScreen, resetScreenState, signIn, summaryOf } from '@/features/today/test-utils';
 import { addDays, addMonths, longDay, monthStart, monthTitle, rangeWords, weekStart } from '../dates';
 import { __resetRhythmCopiesForTests } from '../queries';
+import * as shades from '../shades';
 import { RhythmScreen } from '../ui/RhythmScreen';
 import { decemberInsights, emptyInsights } from '../__testutils__/insights';
 
@@ -227,6 +228,17 @@ it('how the shades work (RH-Shades)', async () => {
   expect(screen.getByLabelText('A deeply present day: 7 areas or more')).toBeTruthy();
   expect(screen.getByText('Outlined squares are days still ahead.')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+});
+
+it('opening a sheet doesn’t draw and name every square again', async () => {
+  serve();
+  await renderScreen(<RhythmScreen />);
+  await screen.findByText(LOGGED);
+  const naming = jest.spyOn(shades, 'describeDay');
+  await fireEvent.press(screen.getByRole('button', { name: 'How the shades work' }));
+  expect(await screen.findByText('Outlined squares are days still ahead.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+  expect(naming).not.toHaveBeenCalled();
 });
 
 it('a new account with nothing logged: nothing to look back on yet, and Go to Today (RH-Empty)', async () => {

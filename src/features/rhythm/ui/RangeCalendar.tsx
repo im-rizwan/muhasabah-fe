@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { memo, useCallback, useMemo, useRef } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { RhythmCalendar } from '@/components/ui/RhythmCalendar';
 import { makeStyles, useTheme } from '@/theme';
@@ -25,8 +25,13 @@ const WEEK_PITCH = 22;
 // About the width of the weekday names ("Wed") beside the squares
 const WEEKDAY_COLUMN = 40;
 
-/** A range's days as the design system's calendar, each square named and, once passed, opening its day. */
-export function RangeCalendar({ overline, title, summary, states, filter, days, today, scrolls, onDayPress }: RangeCalendarProps) {
+/**
+ * A range's days as the design system's calendar, each square named and, once
+ * passed, opening its day. Memoised with steady callbacks: a year is 371
+ * squares, so opening a sheet or a change in the queue that leaves the days as
+ * they were doesn't draw and name them all again (review-m6 note 3).
+ */
+export const RangeCalendar = memo(function RangeCalendar({ overline, title, summary, states, filter, days, today, scrolls, onDayPress }: RangeCalendarProps) {
   const styles = useStyles();
   const theme = useTheme();
   const { width } = useWindowDimensions();
@@ -47,6 +52,11 @@ export function RangeCalendar({ overline, title, summary, states, filter, days, 
     });
   }, [scrolls, start, end, weeks]);
 
+  // Every square's name, worked out once for these days
+  const labels = useMemo(() => states.map((s) => describeDay(s, filter, days, today)), [states, filter, days, today]);
+  const nameOf = useCallback((i: number) => labels[i] ?? '', [labels]);
+  const press = useCallback((i: number) => onDayPress(states[i]!.day), [onDayPress, states]);
+
   const calendar = (
     <RhythmCalendar
       overline={overline}
@@ -55,8 +65,8 @@ export function RangeCalendar({ overline, title, summary, states, filter, days, 
       levels={levels}
       startOffset={weekday(start)}
       weekLabels={weekLabels}
-      describeDay={(i) => describeDay(states[i]!, filter, days, today)}
-      onDayPress={(i) => onDayPress(states[i]!.day)}
+      describeDay={nameOf}
+      onDayPress={press}
     />
   );
 
@@ -74,7 +84,7 @@ export function RangeCalendar({ overline, title, summary, states, filter, days, 
       <View style={{ width: inner }}>{calendar}</View>
     </ScrollView>
   );
-}
+});
 
 const useStyles = makeStyles((t) => ({
   bleed: { marginHorizontal: -t.space[5], flexGrow: 0 },
