@@ -77,6 +77,14 @@ How to build a release APK of Muhasabah on a Mac, install it on an Android phone
 
    (`.env.development.local`, used by `npx expo start`, is never read by a release build.)
 
+   `.env.production` is committed and holds the public values every release build needs, such as `EXPO_PUBLIC_SUPPORT_EMAIL`, the address on **This account is unavailable** › **Contact support**. Gradle's bundling step runs Expo CLI in production mode, which reads that file, so the APK gets the address with nothing more to do. Check it's there:
+
+   ```sh
+   grep EXPO_PUBLIC_SUPPORT_EMAIL .env.production
+   ```
+
+   To change the address, edit it in `.env.production` and in `eas.json` (both build profiles) together, then clear Metro's cache (next step) and rebuild; a test fails if the two disagree. Put local-only overrides in `.env.production.local` (git-ignored, read first), not in `.env.production`.
+
 3. Clear Metro's cache. It keeps the values it built in last time, so a changed `.env` file could otherwise be ignored:
 
    ```sh
@@ -190,6 +198,8 @@ curl -i https://track-your-life.onrender.com/health
 ```
 
 A `200` with `{"status":"ok"}` means it is up (pull to refresh or reopen the app). Anything else: look at the service in the Render dashboard.
+
+**"This account is unavailable" shows no address or Contact support.** The bundle was built without `EXPO_PUBLIC_SUPPORT_EMAIL`: check `.env.production` (3.2), that `NODE_ENV` isn't set to something other than `production` in your shell, and clear Metro's cache (3.3) before rebuilding. Development builds (`npx expo start`) don't read `.env.production`, so they show the title alone.
 
 **The app talks to the wrong server.** A `.env` file set `EXPO_PUBLIC_API_URL`, or Metro reused an old value. Do 3.2 and 3.3 again, then rebuild.
 

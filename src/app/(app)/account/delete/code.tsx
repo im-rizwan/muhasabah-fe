@@ -7,7 +7,8 @@ import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { OTPInput } from '@/components/ui/OTPInput';
-import { Strong } from '@/components/ui/Text';
+import { Strong, Text } from '@/components/ui/Text';
+import { InlineLink } from '@/components/ui/TextLink';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { goBackOr, keepAccount } from '@/features/navigation';
 import { useAuthStore } from '@/store/auth';
@@ -16,7 +17,8 @@ import { messages } from '@/utils/validators';
 /**
  * Screens 61–63: Delete account · Last check (POST /auth/delete-account/confirm).
  * The only place the danger button appears. Entering the 6th digit doesn't
- * delete: the button must be pressed.
+ * delete: the button must be pressed. There's no resend here: "Enter your
+ * password again" goes back to step 2, which sends a new code.
  */
 export default function DeleteCode() {
   const email = useAuthStore((s) => s.user?.email ?? '');
@@ -45,10 +47,12 @@ export default function DeleteCode() {
     }
   };
 
+  const backToPassword = () => goBackOr('/account/delete/confirm');
+
   return (
     <AuthScreen
       navLabel="Delete account"
-      onBack={() => goBackOr('/account/delete/confirm')}
+      onBack={backToPassword}
       flow
       overline="Delete account · 3 of 3"
       title="Last check"
@@ -81,6 +85,14 @@ export default function DeleteCode() {
         autoFocus
         label="Code from your email"
       />
+      {deleting ? null : (
+        <Text variant="caption" color="inkMuted" align="center">
+          Need a new code?{' '}
+          <InlineLink strong onPress={backToPassword}>
+            Enter your password again
+          </InlineLink>
+        </Text>
+      )}
       <Notice tone="danger" title="This can’t be undone">
         Your account and everything in it is deleted the moment you confirm. There’s no grace period.
       </Notice>

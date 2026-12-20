@@ -1,7 +1,11 @@
+import * as Linking from 'expo-linking';
+import { useState } from 'react';
+import { View } from 'react-native';
 import { isApiError } from '@/api/errors';
 import { Notice } from '@/components/ui/Notice';
+import { Text } from '@/components/ui/Text';
 import { Config } from '@/constants/config';
-import * as Linking from 'expo-linking';
+import { makeStyles } from '@/theme';
 import { fallbackNotice } from './fallback-errors';
 
 /** What a refused sign-in means for the screen (flows.md, Step 4). */
@@ -56,15 +60,59 @@ export function SignInNotice({ outcome, email, onResetPassword }: SignInNoticePr
         </Notice>
       );
     case 'deactivated':
-      // Product decision: no support email yet, so "Contact support" and its sentence stay hidden until one is set
-      return Config.supportEmail ? (
-        <Notice icon="lock" title="This account is unavailable" actionLabel="Contact support" onAction={() => Linking.openURL(`mailto:${Config.supportEmail}`).catch(() => undefined)}>
-          If you think this is a mistake, write to us at {Config.supportEmail} and we’ll help.
-        </Notice>
-      ) : (
-        <Notice icon="lock" title="This account is unavailable" />
-      );
+      return <DeactivatedNotice />;
     case 'other':
       return <Notice {...fallbackNotice(outcome.error)} />;
   }
 }
+
+interface DeactivatedNoticeProps {
+  /** EXPO_PUBLIC_SUPPORT_EMAIL (eas.json, .env.production); a prop so tests can set it. */
+  supportEmail?: string;
+}
+
+/**
+ * Screen 32: "This account is unavailable" with the support address and
+ * "Contact support", which opens a new email. With no address configured
+ * (e.g. a development build), only the title shows, as product decided before
+ * one existed. If no email app opens, the address is shown on its own line so
+ * it can be copied (PROPOSED: the design doesn't draw this).
+ */
+export function DeactivatedNotice({ supportEmail = Config.supportEmail }: DeactivatedNoticeProps) {
+  const styles = useStyles();
+  const [noMailApp, setNoMailApp] = useState(false);
+
+  if (!supportEmail) return <Notice icon="lock" title="This account is unavailable" />;
+
+  const contact = async () => {
+    try {
+      await Linking.openURL(`mailto:${supportEmail}`);
+      setNoMailApp(false);
+    } catch {
+      setNoMailApp(true);
+    }
+  };
+
+  return (
+    <View style={styles.group}>
+      <Notice icon="lock" title="This account is unavailable" actionLabel="Contact support" onAction={contact}>
+        If you think this is a mistake, write to us at {supportEmail} and we’ll help.
+      </Notice>
+      {noMailApp ? (
+        <View style={styles.copy} accessibilityLiveRegion="polite">
+          <Text variant="caption" color="inkMuted">
+            No email app opened on this phone. Copy our address and write to us from any email:
+          </Text>
+          <Text selectable weight={600}>
+            {supportEmail}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  group: { gap: t.space[3] },
+  copy: { gap: t.space[1] },
+}));

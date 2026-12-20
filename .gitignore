@@ -44,4 +44,6 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+# Public values for release builds (support email); see the file itself
+!.env.production
 *.env

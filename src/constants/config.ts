@@ -28,8 +28,8 @@ export const Config = {
   termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? '',
   privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? '',
   /**
-   * Product decision: no support email yet, so "Contact support" (screen 32)
-   * stays hidden until one is set.
+   * Support address for "Contact support" (screen 32). Release builds set it in
+   * eas.json and .env.production; without it the notice shows its title only.
    */
   supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? '',
 };
