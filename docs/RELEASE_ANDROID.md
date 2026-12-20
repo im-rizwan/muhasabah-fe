@@ -26,6 +26,8 @@ What the release APK asks for: **location** (only when you tap "Use my current l
    node -v        # v20.x
    ```
 
+   Node 20 reached end of life in April 2026, so Homebrew may warn or, later, refuse to install it. If it refuses, use Node 22 instead (it works for this app): `brew install node@22`, and write `node@22` in the `echo` line above.
+
 3. JDK 17. React Native 0.81's Gradle plugin compiles with a Java 17 toolchain, so a newer JDK on its own (21, 23) is not enough:
 
    ```sh
@@ -88,7 +90,7 @@ What the release APK asks for: **location** (only when you tap "Use my current l
 5. If an early test build of Muhasabah is on the phone, remove it once. It used another app id (`com.anonymous.muhasabahmobile`), so it would sit next to the real app and talk to an address that no longer works:
 
    ```sh
-   adb uninstall com.anonymous.muhasabahmobile   # "Unknown package" means there was none
+   adb uninstall com.anonymous.muhasabahmobile   # a "Failure" line (e.g. DELETE_FAILED_INTERNAL_ERROR) means there was none
    ```
 
 ## 3. Build the release APK
@@ -96,10 +98,12 @@ What the release APK asks for: **location** (only when you tap "Use my current l
 1. Get the code and the exact dependencies:
 
    ```sh
-   git clone https://github.com/im-rizwan/muhasabah-fe.git   # or: cd muhasabah-fe && git pull
+   git clone https://github.com/im-rizwan/muhasabah-fe.git
    cd muhasabah-fe
    npm ci
    ```
+
+   Already cloned it before? Then in place of the first two lines, go into the folder (`cd muhasabah-fe`, if you're not in it yet) and run `git pull`, then `npm ci`.
 
 2. Check nothing points the release at another server. A release build reads `.env.production.local`, `.env.local`, `.env.production` and `.env`; with none of them setting `EXPO_PUBLIC_API_URL` it uses the live API. This should print nothing:
 
@@ -234,6 +238,7 @@ The debug key that Expo's template ships is the same for everyone, which is fine
 2. Tell Gradle where it is, in your own Gradle settings (never in the repo):
 
    ```sh
+   mkdir -p ~/.gradle
    cat >> ~/.gradle/gradle.properties <<'EOF'
    MUHASABAH_UPLOAD_STORE_FILE=/Users/YOUR_MAC_USER/keys/muhasabah-upload.jks
    MUHASABAH_UPLOAD_STORE_PASSWORD=the password you chose
@@ -242,7 +247,7 @@ The debug key that Expo's template ships is the same for everyone, which is fine
    EOF
    ```
 
-   Use the full path (no `~`).
+   Use the full path (no `~`). If the password has a backslash (`\`) in it, write it twice (`\\`) in this file, since Gradle reads a single backslash as the start of a special character.
 
 3. Build as in section 3. `plugins/with-release-signing.js` adds a release signing config to the generated `android/app/build.gradle` that uses these four properties when they're set, and the debug key when they aren't. `apksigner verify --print-certs` (section 4) then shows your name instead of `CN=Android Debug`.
 
