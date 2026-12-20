@@ -69,7 +69,7 @@ export const ROUTES: SmokeRoute[] = [
     access: 'signedIn',
     title: 'Arabic grammar',
     waitsForData: true,
-    titles: { empty: 'This skill isn’t here any more', error: 'Something went wrong on our side', offline: 'Couldn’t reach Muhasabah' },
+    titles: { empty: 'This skill isn’t here any more', error: 'Couldn’t load this skill', offline: 'Couldn’t load this skill' },
   },
   { file: './(app)/prayer-times/index.tsx', url: '/prayer-times', access: 'signedIn', title: 'Prayer times' },
   { file: './(app)/prayer-times/adjust.tsx', url: '/prayer-times/adjust', access: 'signedIn', title: 'Adjust each prayer' },

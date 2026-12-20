@@ -175,7 +175,7 @@ export function DhikrSection() {
 
   return (
     <>
-      {loadError ? <LoadError error={loadError} onRetry={() => retryLoad(loads)} /> : null}
+      {loadError ? <LoadError what="dhikr" error={loadError} onRetry={() => retryLoad(loads)} /> : null}
       <TypeChips
         heading="Which dhikr"
         hideHeading

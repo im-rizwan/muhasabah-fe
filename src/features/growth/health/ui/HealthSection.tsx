@@ -504,7 +504,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     // Sleep needs no list; the others offer their + chips when their lists aren't on the device.
     return (
       <>
-        <LoadError error={loadError} onRetry={() => retryLoad(lists)} />
+        <LoadError what="health" error={loadError} onRetry={() => retryLoad(lists)} />
         {tiles}
         {sheets}
       </>

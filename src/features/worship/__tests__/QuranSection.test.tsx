@@ -15,6 +15,7 @@ import { QuranSection } from '../ui/QuranSection';
 import { QuranLogSheet } from '../ui/QuranSheets';
 import { SurahChooser } from '../ui/SurahChooser';
 import { clearCache, page, renderSection, wrap } from '../__testutils__/render';
+import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');
@@ -78,7 +79,7 @@ it('offline on a cold start: says so, and still logs with the surahs and activit
   await readAndKeep('quran-activity-types', 'everyone', async () => activities);
   markUnreachable();
   await renderSection(<QuranSection />);
-  expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+  expect(await screen.findByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
   expect(screen.queryByText('Loading')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Log reading' }));
   expect(screen.getByRole('togglebutton', { name: 'Reading' }).props.accessibilityState).toMatchObject({ checked: true });
@@ -174,7 +175,7 @@ it('says it couldn’t reach Muhasabah when the surahs were never kept on the de
   __resetDeviceCopiesForTests();
   markUnreachable();
   await renderSection(<SurahChooser current={null} onChoose={jest.fn()} onBack={jest.fn()} />);
-  expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+  expect(await screen.findByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
   // Try again once the connection is back lists them
   markReachable();
   await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));

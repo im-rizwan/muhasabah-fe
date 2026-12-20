@@ -119,7 +119,7 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
     return (
       <SettingsScreen backLabel={backLabel} onBack={back} title="Profile">
         {query.isError ? (
-          <LoadError error={query.error} onRetry={() => void query.refetch()} />
+          <LoadError what="your profile" error={query.error} onRetry={() => void query.refetch()} />
         ) : showLoading ? (
           <>
             <View style={styles.skeleton}>

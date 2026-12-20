@@ -16,6 +16,7 @@ import { LOGS_WAIT_MS, logsState } from '../DayPrayers';
 import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
 import { currentToast, dayLog, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
+import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -307,6 +308,8 @@ describe('TD-Today', () => {
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Couldn’t load today', {}, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByText('Your entries are safe. This is only about showing them here.')).toBeTruthy();
+    // flows/00: never the danger Notice, which is announced as an alert
+    expect(screen.queryByRole('alert')).toBeNull();
     // B2: logging never waits for the day's logs; the tap is blind (it never overwrites a log already there)
     expect(screen.getByText('Tap a circle to log')).toBeTruthy();
     // The day's refresh once the tap is sent stays under way, to look at the screen meanwhile
@@ -403,6 +406,8 @@ describe('TD-Today', () => {
     await renderScreen(<TodayScreen />);
     // Queries pause offline: the day can't load, so it says so instead of loading forever
     expect(await screen.findByText('Couldn’t load today')).toBeTruthy();
+    // The shared LoadError's offline words: logging still saves on the device
+    expect(screen.getAllByText(LOAD_ERROR_COPY.offline).length).toBeGreaterThan(0);
     await act(async () => {
       await new Promise((r) => setTimeout(r, 600));
     });

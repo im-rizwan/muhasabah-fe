@@ -10,6 +10,7 @@ import * as dates from '../dates';
 import { OLD_LOG_CLEAR_NOTE } from '../ui/FormParts';
 import { ActsSection } from '../ui/ActsSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
+import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');
@@ -134,7 +135,7 @@ it('offline on a cold start: says so, and still logs with the types kept on the 
   await readAndKeep('fasting-types', 'account', async () => fastTypes);
   markUnreachable();
   await renderSection(<ActsSection kind="fasting" />);
-  expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+  expect(await screen.findByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
   expect(screen.queryByText('Loading')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Log a fast' }));
   expect(screen.getByRole('togglebutton', { name: 'Monday or Thursday' }).props.accessibilityState).toMatchObject({ checked: true });

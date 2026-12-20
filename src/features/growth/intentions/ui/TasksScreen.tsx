@@ -73,7 +73,7 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
 
   let content;
   if (loadError) {
-    content = <LoadError error={loadError} onRetry={() => retryLoad(loads)} />;
+    content = <LoadError what="your tasks" error={loadError} onRetry={() => retryLoad(loads)} />;
   } else if (pending) {
     content = showSkeleton ? <SectionSkeleton rows={4} /> : null;
   } else if (groups.length === 0) {

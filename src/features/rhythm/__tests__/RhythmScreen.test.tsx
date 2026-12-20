@@ -16,6 +16,7 @@ import { __resetRhythmCopiesForTests } from '../queries';
 import * as shades from '../shades';
 import { RhythmScreen } from '../ui/RhythmScreen';
 import { decemberInsights, emptyInsights } from '../__testutils__/insights';
+import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');
@@ -317,6 +318,18 @@ it('a server still waking is not an error', async () => {
   await renderScreen(<RhythmScreen />);
   expect(await screen.findByText('Still waking things up', {}, { timeout: 4000 })).toBeTruthy();
   expect(screen.queryByText('Couldn’t load these dates')).toBeNull();
+  // flows/00: nothing to keep, so the empty state sits under the note, without "shorter range"
+  expect(screen.getByText('Nothing to show right now')).toBeTruthy();
+  expect(screen.getByText('Try again in a moment.')).toBeTruthy();
+});
+
+it('a load that couldn’t reach the server says so, under the same title', async () => {
+  serve(() => Promise.reject(new ApiError(0, 'NETWORK_ERROR', 'Network Error')));
+  await renderScreen(<RhythmScreen />);
+  expect(await screen.findByText('Couldn’t load these dates', {}, { timeout: 4000 })).toBeTruthy();
+  expect(screen.getByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
+  expect(screen.getByText('Try again once you’re back online.')).toBeTruthy();
+  expect(screen.queryByRole('alert')).toBeNull();
 });
 
 it('offline, shows what this device last read, with the offline note (RH-Offline)', async () => {

@@ -9,6 +9,7 @@ import { SkillDetailScreen } from '../study/ui/SkillDetailScreen';
 import { SkillsSection } from '../study/ui/SkillsSection';
 import { StudySection } from '../study/ui/StudySection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
+import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');
@@ -20,7 +21,8 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true, setParams: jest.fn() },
 }));
 
-const OFFLINE_TITLE = 'Couldn’t reach Muhasabah';
+// LoadError's words for no connection (the subject is each section's own)
+const OFFLINE_TITLE = LOAD_ERROR_COPY.offline;
 
 /** Past the skeleton's 400 ms: a paused query must never leave a section on it. */
 async function waitPastSkeleton() {

@@ -81,7 +81,7 @@ export function SkillsSection(_props: GrowthSectionProps) {
     // already taken resolves to that skill when it syncs (409)
     return (
       <>
-        <LoadError error={loadError} onRetry={() => retryLoad(loads)} />
+        <LoadError what="your skills" error={loadError} onRetry={() => retryLoad(loads)} />
         <Button variant="secondary" size="lg" icon="plus" block onPress={() => setAdding(true)}>
           Add a skill
         </Button>

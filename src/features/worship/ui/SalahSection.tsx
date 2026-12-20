@@ -51,7 +51,7 @@ export function SalahSection() {
 
   return (
     <>
-      {loadError ? <LoadError error={loadError} onRetry={() => retryLoad(loads)} /> : null}
+      {loadError ? <LoadError what="your prayers" error={loadError} onRetry={() => retryLoad(loads)} /> : null}
       <DayStrip label="Day" days={days} value={day} onChange={(v) => setChosen(String(v) === t ? null : String(v))} />
       <SalahDay day={day} onSheetOpenChange={onDaySheet} />
       {othersPending && !loadError ? (

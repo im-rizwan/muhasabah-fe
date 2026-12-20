@@ -38,7 +38,7 @@ export function YourListsScreen() {
 
   return (
     <SettingsScreen backLabel="Settings" onBack={back} title="Your lists" body={BODY}>
-      {error ? <LoadError error={error} onRetry={() => retryLoad(lists)} /> : null}
+      {error ? <LoadError what="your lists" error={error} onRetry={() => retryLoad(lists)} /> : null}
       <View style={styles.block}>
         <ListGroup footer={FOOTER}>
           {LISTS.map((c, i) => {

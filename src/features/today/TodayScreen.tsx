@@ -27,6 +27,7 @@ import { alsoTodayRows, loggedAnything } from './also-today';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { firstName, greeting, isFriday, localDay, longDay } from './date';
 import { hijriLabel } from '@/features/shared/hijri';
+import { LoadError, useHeldError } from '@/features/shared/LoadError';
 import { MoreSheet } from './MoreSheet';
 import { usePrayerLogging } from './PrayerSheets';
 import { buildArc, buildDay, nextOpen, type DayPrayer } from './prayers';
@@ -135,6 +136,10 @@ export function TodayScreen() {
   const pending = useRef<LogTarget | null>(null);
   const go = (target: LogTarget) => router.push(LOG_ROUTES[target]);
 
+  // The day couldn't load (failed, or paused offline): the words hold while Try again reads again
+  const dayFailed = logs === 'unknown' && (summary.fetchStatus !== 'fetching' || summary.errorUpdateCount > 0);
+  const dayError = useHeldError(summary.error, dayFailed);
+
   // Offline, queries pause rather than load: a paused query isn't "loading", so
   // Today never waits on the network (it opens with what the device has)
   const loadingFirst = logs === 'loading' && !times.data;
@@ -160,11 +165,9 @@ export function TodayScreen() {
         overline={`${longDay(today)} · ${hijriLabel(today)}`}
         title={name ? `${greeting(now)}, ${name}` : greeting(now)}
       >
-        {logs === 'unknown' && (summary.fetchStatus !== 'fetching' || summary.errorUpdateCount > 0) ? (
+        {dayFailed ? (
           // 00-start-here: keep what's on screen, one neutral Notice with Try again
-          <Notice icon="alert" title="Couldn’t load today" actionLabel="Try again" onAction={() => void summary.refetch()}>
-            Your entries are safe. This is only about showing them here.
-          </Notice>
+          <LoadError what="today" error={dayError} offline={summary.fetchStatus === 'paused'} onRetry={() => void summary.refetch()} />
         ) : null}
 
         {returning ? (
@@ -195,9 +198,7 @@ export function TodayScreen() {
         ) : (problem && !times.isFetching) || (timesUnavailable && logs !== 'unknown') ? (
           <Enter index={i++}>
             {/* PROPOSED: the 00-start-here error pattern, for times that couldn't load */}
-            <Notice icon="alert" title="Couldn’t load prayer times" actionLabel="Try again" onAction={() => void times.refetch()}>
-              Your entries are safe. This is only about showing them here.
-            </Notice>
+            <LoadError what="prayer times" error={times.error} offline={timesUnavailable} onRetry={() => void times.refetch()} />
           </Enter>
         ) : arc ? (
           <Enter index={i++}>

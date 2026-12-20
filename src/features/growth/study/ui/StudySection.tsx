@@ -247,7 +247,7 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
     // sheet offers only their + chips; a name that is already on a list resolves to it (409).
     return (
       <>
-        <LoadError error={loadError} onRetry={() => retryLoad(loads)} />
+        <LoadError what="study" error={loadError} onRetry={() => retryLoad(loads)} />
         {logButton}
         {sheets}
       </>

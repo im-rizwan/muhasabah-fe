@@ -12,6 +12,7 @@ import { __setDhikrStorageForTests, readUnsavedCount, writeUnsavedCount } from '
 import { readAndKeep } from '../deviceCopy';
 import { DhikrSection } from '../ui/DhikrSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
+import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');
@@ -143,7 +144,7 @@ describe('offline on a cold start (review-m3 note 1)', () => {
     writeUnsavedCount({ typeId: 'i', count: 5 });
     markUnreachable();
     await renderSection(<DhikrSection />);
-    expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+    expect(await screen.findByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
     expect(screen.queryByText('Loading')).toBeNull();
     const circle = counter('Istighfar', '5');
     await fireEvent.press(circle);
@@ -160,7 +161,7 @@ describe('offline on a cold start (review-m3 note 1)', () => {
     expect(readUnsavedCount()).toEqual({ typeId: null, typeName: null, count: 0 });
     markUnreachable();
     await renderSection(<DhikrSection />);
-    expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+    expect(await screen.findByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
     expect(screen.queryByText('Istighfar')).toBeNull();
     // Their own dhikr can still be added and counted
     expect(screen.getByText('Add')).toBeTruthy();
