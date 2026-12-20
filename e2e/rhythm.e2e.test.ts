@@ -145,6 +145,17 @@ describe('Rhythm against the real API (GET /tracking/summary/insights)', () => {
     expect(rows.find((r) => r.area === 'health')?.subtitle).toBe('Walking 40 min');
   });
 
+  it('an archived skill is listed for its entries, and the report doesn’t link it', async () => {
+    const skill = await request('POST /customization/skills', { body: { name: 'Calligraphy' } });
+    await request('POST /tracking/skills', { body: { skillId: skill.id, progress: 30, date: d1 } });
+    await request('POST /customization/skills/{id}/archive', { path: { id: skill.id } });
+    const data = await rhythmApi.insights(addDays(today, -6), today);
+    expect(data.skills.find((s) => s.id === skill.id)).toMatchObject({ archived: true, entries: 1 });
+    const growth = buildReport('growth', data, { period: 'custom', start: addDays(today, -6), end: today, through: today }, today);
+    const moved = growth.blocks.find((b) => b.title === 'How your skills moved');
+    expect(moved?.kind === 'list' && moved.rows.find((r) => r.key === skill.id)?.href).toBeUndefined();
+  });
+
   it('keeps to the range, and refuses one it can’t read', async () => {
     const before = await rhythmApi.insights(addDays(today, -30), addDays(today, -3));
     expect(before.days).toEqual([]);
