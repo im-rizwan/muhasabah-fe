@@ -141,12 +141,13 @@ describe('Settings (ST-Settings)', () => {
     await show(<SettingsHubScreen />);
     const opens: [RegExp | string, string][] = [
       [/^Āʼishah Rahman, Pune, India · Edit your profile$/, '/settings/profile'],
-      ['Profile', '/settings/profile'],
-      ['Account', '/account'],
-      ['Prayer times', '/prayer-times'],
+      // Each row reads its subtitle too
+      ['Profile, Name, age and where you live', '/settings/profile'],
+      ['Account, Email, password and devices', '/account'],
+      ['Prayer times, Calculated for Pune', '/prayer-times'],
       [/^Places you pray/, '/settings/lists/prayer-locations?from=settings'],
-      ['Lists you log from', '/settings/lists'],
-      ['Connection', '/settings/connection'],
+      ['Lists you log from, Dhikr, fasts, food and more', '/settings/lists'],
+      ['Connection, Everything synced', '/settings/connection'],
     ];
     for (const [name, href] of opens) {
       await fireEvent.press(screen.getByRole('button', { name }));

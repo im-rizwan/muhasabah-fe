@@ -58,6 +58,15 @@ export interface ListRowProps {
   divider?: boolean;
 }
 
+/**
+ * What a screen reader says for a row that opens something: the title, then
+ * the subtitle and the value as drawn ("Prayer times, Calculated for Pune").
+ * A Pressable reads as one element, so anything left out here is never heard.
+ */
+export function rowLabel(title: string, subtitle?: string, value?: string): string {
+  return [title, subtitle, value].filter(Boolean).join(', ');
+}
+
 /** One row in a ListGroup. Titles wrap rather than truncate at large text sizes. */
 export function ListRow({ title, subtitle, icon, value, trailing, chevron, onPress, tone = 'default', accessibilityHint, divider }: ListRowProps) {
   const theme = useTheme();
@@ -88,7 +97,7 @@ export function ListRow({ title, subtitle, icon, value, trailing, chevron, onPre
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={value ? `${title}, ${value}` : title}
+      accessibilityLabel={rowLabel(title, subtitle, value)}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
       android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
