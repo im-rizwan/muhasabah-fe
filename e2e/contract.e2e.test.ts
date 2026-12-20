@@ -12,6 +12,7 @@ import { responses } from '@/api/responses';
 import type { Envelope } from '@/api/types';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { trackingSummaryApi } from '@/api/tracking-summary';
+import { rhythmApi } from '@/api/rhythm';
 import { prayerTimesApi as prayerConfigApi, referenceApi, usersApi } from '@/api/users';
 import { __checkedRoutesForTests } from '@/api/validation';
 import { worshipApi } from '@/api/worship';
@@ -233,6 +234,9 @@ describe('A fresh account: nulls and empty lists', () => {
     expect(summary).toMatchObject({ date: before, dailyPrayers: [], quran: [], sleep: [], fitrahPractices: [], tasks: [], intentions: [] });
     const days = await trackingSummaryApi.days(shiftDay(before, -6), before);
     expect(days.days.every((d) => d.total === 0)).toBe(true);
+    // Rhythm: nothing counted, every list empty
+    const insights = await rhythmApi.insights(shiftDay(before, -6), before);
+    expect(insights).toMatchObject({ days: [], prayers: { logged: 0, byStatus: [] }, quran: { verses: 0 }, tasks: { done: 0 }, intentions: [] });
   });
 });
 
@@ -521,6 +525,10 @@ describe('Every log: optional fields left out come back null, dates are the pers
     const days = await trackingSummaryApi.days(dayBefore, day);
     expect(days.days.find((d) => d.date === day)?.total).toBeGreaterThanOrEqual(12);
     expect(days.days.find((d) => d.date === dayBefore)?.total ?? 0).toBe(0);
+    // Rhythm counts the day in every area its logs fill (tasks only once done)
+    const insights = await rhythmApi.insights(dayBefore, day);
+    expect(insights.days.map((d) => d.date)).toEqual([day]);
+    expect(insights.days[0]!.areas).toEqual(expect.arrayContaining(['prayer', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'health']));
   });
 
   it('a log using an archived item: 422 ITEM_ARCHIVED with { field, id }, which the app resolves', async () => {

@@ -1,0 +1,171 @@
+import { Pressable, ScrollView, View } from 'react-native';
+import { Chip } from '@/components/ui/Chip';
+import { Icon } from '@/components/ui/Icon';
+import { IconButton } from '@/components/ui/IconButton';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Notice } from '@/components/ui/Notice';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { StatCard } from '@/components/ui/StatCard';
+import { Text } from '@/components/ui/Text';
+import { LoadError } from '@/features/shared/LoadError';
+import { isWakingError } from '@/features/shared/server-waking';
+import { makeStyles, useTheme } from '@/theme';
+import { AREAS, type Filter } from '../areas';
+import type { Stat } from '../reports';
+
+/** "Show one area": Everything, then the nine areas, scrolling sideways to the screen's edges (RH-Month). */
+export function AreaChips({ value, onChange }: { value: Filter; onChange: (f: Filter) => void }) {
+  const styles = useStyles();
+  const chips: { value: Filter; label: string }[] = [{ value: 'all', label: 'Everything' }, ...AREAS.map((a) => ({ value: a.area, label: a.label }))];
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.bleed}
+      contentContainerStyle={styles.chips}
+      accessibilityLabel="Show one area"
+    >
+      {chips.map((c) => (
+        <Chip key={c.value} selected={value === c.value} onChange={() => onChange(c.value)}>
+          {c.label}
+        </Chip>
+      ))}
+    </ScrollView>
+  );
+}
+
+/** Earlier, the range in words (spoken when it changes), Later. */
+export function RangeNav({
+  heading,
+  canEarlier,
+  canLater,
+  onEarlier,
+  onLater,
+}: {
+  heading: string;
+  canEarlier: boolean;
+  canLater: boolean;
+  onEarlier: () => void;
+  onLater: () => void;
+}) {
+  const styles = useStyles();
+  return (
+    <View style={styles.nav}>
+      <IconButton icon="chevron-left" label="Earlier" disabled={!canEarlier} onPress={onEarlier} />
+      <Text variant="headline" align="center" accessibilityLiveRegion="polite" style={styles.navText}>
+        {heading}
+      </Text>
+      <IconButton icon="chevron-right" label="Later" disabled={!canLater} onPress={onLater} />
+    </View>
+  );
+}
+
+/** A custom range's line: the dates and Change (RH-Year), or a report's (RH-Report-*: label, ink-muted). */
+export function RangeLine({ words, onChange, quiet = false }: { words: string; onChange: () => void; quiet?: boolean }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.line}>
+      <Text variant={quiet ? 'label' : 'headline'} color={quiet ? 'inkMuted' : undefined} accessibilityLiveRegion="polite" style={styles.lineText}>
+        {words}
+      </Text>
+      <Button variant="quiet" size="sm" onPress={onChange} accessibilityHint="Choose the dates to show">
+        Change
+      </Button>
+    </View>
+  );
+}
+
+/** "How the shades work": opens the sheet (RH-Shades). */
+export function ShadesLink({ onPress }: { onPress: () => void }) {
+  const styles = useStyles();
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.link}>
+      {({ pressed }) => (
+        <>
+          <Icon name="alert" size={20} color={pressed ? 'accentPressed' : 'accent'} />
+          <Text variant="label" color={pressed ? 'accentPressed' : 'accent'}>
+            How the shades work
+          </Text>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
+/** Two stat cards side by side. */
+export function StatPair({ stats }: { stats: Stat[] }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.pair}>
+      {stats.map((s) => (
+        <StatCard key={s.label} value={s.value} label={s.label} style={styles.flex} />
+      ))}
+    </View>
+  );
+}
+
+/** RH-Loading: the calendar, two stats and three rows as quiet blocks, with one status for screen readers. */
+export function RhythmSkeleton({ calendarHeight = 300 }: { calendarHeight?: number }) {
+  const styles = useStyles();
+  const t = useTheme();
+  return (
+    <View style={styles.skeleton} accessible accessibilityRole="progressbar" accessibilityLabel="Loading your rhythm">
+      <Skeleton height={calendarHeight} radius={t.radius.lg} delay={0} />
+      <View style={styles.pair}>
+        <Skeleton height={96} radius={t.radius.md} delay={0.1} style={styles.flex} />
+        <Skeleton height={96} radius={t.radius.md} delay={0.15} style={styles.flex} />
+      </View>
+      {[0.2, 0.25, 0.3].map((d) => (
+        <Skeleton key={d} height={60} radius={t.radius.md} delay={d} />
+      ))}
+    </View>
+  );
+}
+
+// ── The states the Rhythm screen and the reports share (RH-Offline, RH-Error) ──
+
+/** Offline with something on the device: what it shows and why (RH-Offline). */
+export function OfflineCopyNotice() {
+  return (
+    <Notice title="You’re offline" icon="alert">
+      Showing what’s on this device. Days logged on another phone show up once you’re back online.
+    </Notice>
+  );
+}
+
+/**
+ * Nothing to show for these dates: the load failed (RH-Error), or a server
+ * still waking (its own calm note), or offline with nothing on the device.
+ * The Rhythm screen adds the empty state under the note (`withEmpty`); a
+ * report shows the note alone.
+ */
+export function RangeLoadNotice({ kind, error, onRetry, withEmpty = false }: { kind: 'failed' | 'offline'; error?: unknown; onRetry: () => void; withEmpty?: boolean }) {
+  if (kind === 'failed' && isWakingError(error)) return <LoadError error={error} onRetry={onRetry} />;
+  const failed = kind === 'failed';
+  return (
+    <>
+      <Notice title={failed ? 'Couldn’t load these dates' : 'You’re offline'} icon="alert" actionLabel="Try again" onAction={onRetry}>
+        {failed ? 'Your entries are safe. This is only about showing them here.' : 'These dates haven’t been opened on this device yet. They show up once you’re back online.'}
+      </Notice>
+      {withEmpty ? (
+        <EmptyState icon="rhythm" title="Nothing to show right now">
+          {failed ? 'Try a shorter range, or try again in a moment.' : 'Try again once you’re back online.'}
+        </EmptyState>
+      ) : null}
+    </>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  bleed: { marginHorizontal: -t.space[5], flexGrow: 0 },
+  chips: { gap: t.space[2], paddingHorizontal: t.space[5] },
+  nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[2] },
+  navText: { flex: 1 },
+  line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
+  lineText: { flex: 1 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: t.space[1], minHeight: t.size.targetMin, alignSelf: 'flex-start' },
+  pair: { flexDirection: 'row', gap: t.space[3] },
+  flex: { flex: 1 },
+  skeleton: { gap: t.space[3] },
+}));
