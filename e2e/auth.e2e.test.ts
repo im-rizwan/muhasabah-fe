@@ -5,6 +5,7 @@ import { prayerTimesApi, referenceApi, usersApi } from '@/api/users';
 import { tokenStore } from '@/services/tokens';
 import { nodeHttpAdapter } from './node-adapter';
 import { latestOtp } from './db';
+import { describeLocalOnly } from './target';
 
 jest.mock('@/constants/config', () => ({
   Config: { apiUrl: process.env.E2E_API_URL ?? 'http://localhost:3001/api/v1', appEnv: 'test', sentryDsn: '' },
@@ -35,7 +36,7 @@ beforeAll(() => {
   setSessionExpiredHandler(null);
 });
 
-describe('auth lifecycle against the real API', () => {
+describeLocalOnly('auth lifecycle against the real API', 'it opens, moves and deletes fresh accounts with codes from the database (the contract suite and e2e/prod-account.e2e.test.ts cover these routes there)', () => {
   it('Step 1 · registers, and refuses the same email again with 409', async () => {
     await expect(authApi.register(email, password)).resolves.toMatchObject({ email });
     expect(await fails(authApi.register(email, password))).toMatchObject({ status: 409 });

@@ -14,6 +14,7 @@
     "api:types": "node scripts/api-types.mjs",
     "api:check": "node scripts/api-types.mjs --check",
     "test:e2e": "jest -c e2e/jest.config.js --runInBand",
+    "e2e:prod": "E2E_TARGET=prod jest -c e2e/jest.config.js --runInBand",
     "lint": "eslint ."
   },
   "dependencies": {

@@ -1,13 +1,10 @@
-import { authApi } from '@/api/auth';
 import { __setAdapterForTests, http, setSessionExpiredHandler } from '@/api/client';
 import { toApiError, type ApiError } from '@/api/errors';
 import type { Envelope } from '@/api/types';
-import { usersApi } from '@/api/users';
-import { tokenStore } from '@/services/tokens';
 import type { OfflineMutationDefinition, OutboxRequest } from '@/sync';
 import type { AxiosAdapter } from 'axios';
 import { nodeHttpAdapter } from './node-adapter';
-import { latestOtp } from './db';
+import { onboardOnce, openAccount, testAccount } from './account';
 import { intentionsApi, type Intention, type IntentionHold, type Task } from '@/api/intentions';
 import { readAll } from '@/api/growth';
 import { shiftDay, today } from '@/features/growth/shared/dates';
@@ -90,18 +87,15 @@ async function resolveConflict<V, T>(def: OfflineMutationDefinition<V, any>, var
 }
 
 const stamp = Date.now();
-const email = `e2e.intentions.${stamp}@example.com`;
-const password = 'Quiet-dawn24';
+const { email, password } = testAccount(`e2e.intentions.${stamp}@example.com`, 'Quiet-dawn24');
 const day = today();
 const week = weekOf(day);
 
 beforeAll(async () => {
   __setAdapterForTests(adapter);
   setSessionExpiredHandler(null);
-  await authApi.register(email, password);
-  const res = await authApi.verifyEmail(email, latestOtp(email, 'EMAIL_VERIFICATION'));
-  await tokenStore.set(res.tokens);
-  await usersApi.onboard({ displayName: 'Intentions tester', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 });
+  await openAccount(email, password);
+  await onboardOnce({ displayName: 'Intentions tester', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 });
 });
 
 const holdVars = (intention: Intention, startDate: string, endDate: string): HoldVars => ({

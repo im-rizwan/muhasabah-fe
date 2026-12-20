@@ -1,9 +1,7 @@
-import { authApi } from '@/api/auth';
 import { __setAdapterForTests, api, http, setSessionExpiredHandler } from '@/api/client';
 import { toApiError, type ApiError } from '@/api/errors';
 import { growthApi, readAll, type FitnessLog, type FitrahLog, type ListItem, type NutritionLog, type SkillProgressLog, type SkillTopic, type SleepLog, type StudyLog } from '@/api/growth';
 import type { Envelope } from '@/api/types';
-import { usersApi } from '@/api/users';
 import { shiftDay, today } from '@/features/growth/shared/dates';
 import { addGrowthListItem } from '@/features/growth/shared/mutations';
 import {
@@ -21,11 +19,10 @@ import {
   updateTopic,
 } from '@/features/growth/study/mutations';
 import { fitrahMutations, foodMutations, moveMutations, sleepMutations } from '@/features/growth/health/mutations';
-import { tokenStore } from '@/services/tokens';
 import type { OfflineMutationDefinition, OutboxRequest } from '@/sync';
 import type { AxiosAdapter } from 'axios';
 import { nodeHttpAdapter } from './node-adapter';
-import { latestOtp } from './db';
+import { onboardOnce, openAccount, testAccount } from './account';
 
 jest.mock('@/constants/config', () => ({
   Config: { apiUrl: process.env.E2E_API_URL ?? 'http://localhost:3001/api/v1', appEnv: 'test', sentryDsn: '' },
@@ -93,8 +90,7 @@ async function resolveConflict<V, T>(def: OfflineMutationDefinition<V, any>, var
 }
 
 const stamp = Date.now();
-const email = `e2e.growth.${stamp}@example.com`;
-const password = 'Quiet-dawn24';
+const { email, password } = testAccount(`e2e.growth.${stamp}@example.com`, 'Quiet-dawn24');
 const day = today();
 const yesterday = shiftDay(day, -1);
 const byName = (items: ListItem[], name: string) => items.find((i) => i.name === name)!;
@@ -102,10 +98,8 @@ const byName = (items: ListItem[], name: string) => items.find((i) => i.name ===
 beforeAll(async () => {
   __setAdapterForTests(adapter);
   setSessionExpiredHandler(null);
-  await authApi.register(email, password);
-  const res = await authApi.verifyEmail(email, latestOtp(email, 'EMAIL_VERIFICATION'));
-  await tokenStore.set(res.tokens);
-  await usersApi.onboard({ displayName: 'Growth tester', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 });
+  await openAccount(email, password);
+  await onboardOnce({ displayName: 'Growth tester', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 });
 });
 
 describe('Growth › Study against the real API', () => {

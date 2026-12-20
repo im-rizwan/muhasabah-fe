@@ -1,7 +1,6 @@
-import { authApi } from '@/api/auth';
 import { __setAdapterForTests, api, setSessionExpiredHandler } from '@/api/client';
 import type { ApiError } from '@/api/errors';
-import { prayerTimesApi, usersApi } from '@/api/users';
+import { prayerTimesApi } from '@/api/users';
 import { readAll, readList, worshipApi, type ListItem, type OtherPrayerLog, type QuranLog } from '@/api/worship';
 import {
   addListItem,
@@ -21,11 +20,10 @@ import { orderedActivities } from '@/features/worship/quran';
 import { shiftDay, today } from '@/features/worship/dates';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { clearDailyPrayer, logDailyPrayer } from '@/features/today/mutations';
-import { tokenStore } from '@/services/tokens';
 import type { OfflineMutationDefinition, OutboxRequest } from '@/sync';
 import type { AxiosAdapter } from 'axios';
 import { nodeHttpAdapter } from './node-adapter';
-import { latestOtp } from './db';
+import { onboardOnce, openAccount, testAccount } from './account';
 
 jest.mock('@/constants/config', () => ({
   Config: { apiUrl: process.env.E2E_API_URL ?? 'http://localhost:3001/api/v1', appEnv: 'test', sentryDsn: '' },
@@ -85,18 +83,15 @@ function sendRequest<T>(req: OutboxRequest): Promise<T> {
 }
 
 const stamp = Date.now();
-const email = `e2e.worship.${stamp}@example.com`;
-const password = 'Quiet-dawn24';
+const { email, password } = testAccount(`e2e.worship.${stamp}@example.com`, 'Quiet-dawn24');
 const day = today();
 const yesterday = shiftDay(day, -1);
 
 beforeAll(async () => {
   __setAdapterForTests(adapter);
   setSessionExpiredHandler(null);
-  await authApi.register(email, password);
-  const res = await authApi.verifyEmail(email, latestOtp(email, 'EMAIL_VERIFICATION'));
-  await tokenStore.set(res.tokens);
-  await usersApi.onboard({ displayName: 'Worship tester', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 });
+  await openAccount(email, password);
+  await onboardOnce({ displayName: 'Worship tester', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 });
   await prayerTimesApi.saveConfig({ calculationMode: 'MANUAL', manualTimes: { fajr: '05:12', zuhr: '12:40', asr: '16:05', maghrib: '18:20', isha: '19:45' } });
 });
 
