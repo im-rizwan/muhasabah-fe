@@ -298,7 +298,8 @@ describe(isProd ? 'Prayer times in a zone ahead of UTC (Pune)' : 'Prayer times i
   it('config (both writers), adjustments, today and refresh', async () => {
     const zoneDay = localDay(ZONE);
     const config = await send(savePrayerConfig, { calculationMode: 'AUTOMATIC', apiMethod: 'ISNA' });
-    expect(config).toMatchObject({ calculationMode: 'AUTOMATIC', apiMethod: 'ISNA', manualFajr: null, lastFetchedAt: null });
+    // Production: times fetched by an earlier run of the test account leave lastFetchedAt set
+    expect(config).toMatchObject({ calculationMode: 'AUTOMATIC', apiMethod: 'ISNA', manualFajr: null, ...(wasOnboarded ? {} : { lastFetchedAt: null }) });
     // Onboarding's own writer
     await expect(prayerConfigApi.saveConfig({ calculationMode: 'AUTOMATIC', apiMethod: 'ISNA' })).resolves.toMatchObject({ apiMethod: 'ISNA' });
     const adjustments = { fajrAdjustment: 1, zuhrAdjustment: 0, asrAdjustment: 0, maghribAdjustment: 0, ishaAdjustment: -1 };
