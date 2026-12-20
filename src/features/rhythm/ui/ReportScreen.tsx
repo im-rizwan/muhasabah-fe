@@ -85,7 +85,7 @@ export function ReportScreen({ report, period, from, to }: ReportScreenProps) {
                         subtitle={r.subtitle}
                         value={r.value}
                         chevron={!!r.href}
-                        onPress={r.href ? () => router.push(r.href as never) : undefined}
+                        onPress={r.href ? () => router.push(r.href!) : undefined}
                       />
                     ))}
                   </ListGroup>
