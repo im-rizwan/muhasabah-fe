@@ -221,7 +221,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
     // the device or one added here (flows/00 "Offline: logging still works")
     return (
       <>
-        <LoadError error={loadError} onRetry={() => retryLoad([...loads, yearCount, pastYear])} />
+        <LoadError what="fasts and giving" error={loadError} onRetry={() => retryLoad([...loads, yearCount, pastYear])} />
         {logButton}
         {sheets}
       </>

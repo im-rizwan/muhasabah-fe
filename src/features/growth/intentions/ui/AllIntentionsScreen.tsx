@@ -47,7 +47,7 @@ export function AllIntentionsScreen() {
   if (loadError && !intentions.data) {
     return (
       <SettingsScreen backLabel="Intentions" onBack={back} title="Your intentions">
-        <LoadError error={loadError} onRetry={() => retryLoad(loads)} />
+        <LoadError what="your intentions" error={loadError} onRetry={() => retryLoad(loads)} />
         {writeButton}
         {plan.sheets}
       </SettingsScreen>

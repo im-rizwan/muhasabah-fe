@@ -276,7 +276,7 @@ export function QuranSection() {
     // activities kept on the device (flows/00 "Offline: logging still works")
     return (
       <>
-        <LoadError error={loadError} onRetry={() => retryLoad([...loads, surahs, stats, pastYear])} />
+        <LoadError what="Quran" error={loadError} onRetry={() => retryLoad([...loads, surahs, stats, pastYear])} />
         {logButton}
         {sheets}
       </>

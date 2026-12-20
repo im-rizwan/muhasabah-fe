@@ -69,7 +69,7 @@ export function IntentionsSection({ startLogging, onStarted }: GrowthSectionProp
     // they sync when the connection is back
     return (
       <>
-        <LoadError error={loadError} onRetry={() => retryLoad(loads)} />
+        <LoadError what="your intentions" error={loadError} onRetry={() => retryLoad(loads)} />
         {active.length ? holdButton : null}
         {addTaskButton}
         {plan.sheets}

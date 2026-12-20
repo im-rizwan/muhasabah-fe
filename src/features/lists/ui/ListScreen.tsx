@@ -157,7 +157,7 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
   if (error) {
     return (
       <SettingsScreen backLabel={backLabel} onBack={back} title={config.title}>
-        <LoadError error={error} onRetry={() => retryLoad([query])} />
+        <LoadError what="this list" error={error} onRetry={() => retryLoad([query])} />
       </SettingsScreen>
     );
   }

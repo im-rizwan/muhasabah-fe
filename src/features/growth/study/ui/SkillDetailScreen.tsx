@@ -320,7 +320,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
   if (loadError) {
     return (
       <SettingsScreen backLabel="Skills" onBack={back}>
-        <LoadError error={loadError} onRetry={() => retryLoad(loads)} />
+        <LoadError what="this skill" error={loadError} onRetry={() => retryLoad(loads)} />
       </SettingsScreen>
     );
   }

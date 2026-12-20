@@ -47,7 +47,7 @@ export function SurahChooser({ current, onChoose, onBack }: SurahChooserProps) {
       </Text>
       <TextField label="Search" placeholder="Name or number" value={query} onChangeText={setQuery} autoCorrect={false} autoCapitalize="none" returnKeyType="search" />
       {load.error ? (
-        <LoadError error={load.error} onRetry={() => retryLoad([surahs])} />
+        <LoadError what="the surahs" error={load.error} onRetry={() => retryLoad([surahs])} />
       ) : load.pending ? (
         showSkeleton ? <SectionSkeleton rows={5} /> : null
       ) : shown.length === 0 ? (
