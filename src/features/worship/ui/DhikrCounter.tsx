@@ -13,16 +13,15 @@ const BEAD_INSET = 10 + BEAD / 2;
 const BORDER = 1;
 
 /**
- * A light tap each count, a slightly stronger one at every 33 (flows/07). A
+ * A light tap each count, a slightly stronger one at every 33 (flows/07), on
+ * Android as well as iOS (the one haptic Android gets, src/utils/haptics). A
  * screen reader also hears each round as it completes ("Two rounds of 33"):
  * VoiceOver doesn't reliably read a changed value on the focused element.
  */
 export function countHaptic(next: number): void {
   const round = next > 0 && next % BEADS === 0;
-  if (round) {
-    haptics.medium();
-    AccessibilityInfo.announceForAccessibility(roundsCaption(next));
-  } else haptics.light();
+  haptics.count(round);
+  if (round) AccessibilityInfo.announceForAccessibility(roundsCaption(next));
 }
 
 /** The circle's text is sized for the 272pt circle: large text grows it this far at most (the count is in the button's value). */
