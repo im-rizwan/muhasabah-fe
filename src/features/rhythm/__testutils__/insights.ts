@@ -133,9 +133,10 @@ export function decemberInsights(): RangeInsights {
       ],
     },
     skills: [
-      { id: 'ar', name: 'Arabic language', progressBefore: 25, firstProgress: 40, lastProgress: 50, entries: 2, topicsCovered: 3, topicsTotal: 8 },
-      { id: 'sw', name: 'Swimming', progressBefore: null, firstProgress: 0, lastProgress: 0, entries: 1, topicsCovered: 1, topicsTotal: 4 },
-      { id: 'ps', name: 'Public speaking', progressBefore: 50, firstProgress: null, lastProgress: null, entries: 0, topicsCovered: 0, topicsTotal: 0 },
+      { id: 'ar', name: 'Arabic language', archived: false, progressBefore: 25, firstProgress: 40, lastProgress: 50, entries: 2, topicsCovered: 3, topicsTotal: 8 },
+      // Archived since: listed for its entry, with no screen to open
+      { id: 'sw', name: 'Swimming', archived: true, progressBefore: null, firstProgress: 0, lastProgress: 0, entries: 1, topicsCovered: 1, topicsTotal: 4 },
+      { id: 'ps', name: 'Public speaking', archived: false, progressBefore: 50, firstProgress: null, lastProgress: null, entries: 0, topicsCovered: 0, topicsTotal: 0 },
     ],
     health: {
       days: 6,

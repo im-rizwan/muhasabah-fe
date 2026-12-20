@@ -89,7 +89,7 @@ it('dhikr, fasts and giving (RH-Report-worship)', async () => {
   expect(screen.getByText('Amounts are never asked for or shown.')).toBeTruthy();
 });
 
-it('study and skills, each skill opening its own page (RH-Report-growth)', async () => {
+it('study and skills, each skill opening its own page unless archived (RH-Report-growth)', async () => {
   serve();
   await open('growth');
   expect(await screen.findByText('Time by subject')).toBeTruthy();
@@ -97,6 +97,9 @@ it('study and skills, each skill opening its own page (RH-Report-growth)', async
   expect(screen.getByText('Finding my feet to Comfortable · 3 of 8 topics')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: /Arabic language/ }));
   expect(router.push).toHaveBeenCalledWith('/growth/skill/ar');
+  // An archived skill is listed for its entry but isn't a link to a page that can't show it
+  expect(screen.getByText('Swimming')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /Swimming/ })).toBeNull();
 });
 
 it('health (RH-Report-health)', async () => {

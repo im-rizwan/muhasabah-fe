@@ -228,12 +228,12 @@ describe('reports', () => {
       'Started · Just starting · 1 of 4 topics',
       'No change logged this month',
     ]);
-    expect(skills.kind === 'list' && skills.rows[0]!.href).toBe('/growth/skill/ar');
+    expect(skills.kind === 'list' && skills.rows.map((x) => x.href)).toEqual(['/growth/skill/ar', undefined, '/growth/skill/ps']);
     expect(r.blocks[0]!.kind === 'bars' && r.blocks[0]!.items[0]).toEqual({ label: 'Fiqh of prayer', value: 210, display: '3 hr 30 min' });
   });
 
   it('skills: no change in level keeps its word', () => {
-    expect(skillLine({ id: 's', name: 'S', progressBefore: 50, firstProgress: 55, lastProgress: 50, entries: 2, topicsCovered: 0, topicsTotal: 0 }, 'this month')).toBe('Comfortable');
+    expect(skillLine({ id: 's', name: 'S', archived: false, progressBefore: 50, firstProgress: 55, lastProgress: 50, entries: 2, topicsCovered: 0, topicsTotal: 0 }, 'this month')).toBe('Comfortable');
   });
 
   it('health: sleep by how rested, movement by time, foods and fitrah', () => {

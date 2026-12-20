@@ -539,6 +539,8 @@ export const rangeInsights = z.object({
     z.object({
       id,
       name: z.string(),
+      /** Archived: listed only for its entries in the range, and has no screen to open. False from a server that doesn't send it yet. */
+      archived: z.boolean().default(false),
       /** The last entry before the range: where the skill stood as it began. */
       progressBefore: z.number().int().nullable(),
       firstProgress: z.number().int().nullable(),

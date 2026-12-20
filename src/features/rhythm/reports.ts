@@ -415,7 +415,13 @@ export function buildReport(id: ReportId, data: RangeInsights, range: Pick<Range
         blocks: [
           ...(st.bySubject.length ? [bars('Time by subject', topBars(st.bySubject.map((s) => ({ label: s.name, value: s.minutes, display: formatDuration(s.minutes) })), formatDuration))] : []),
           ...(data.skills.length
-            ? [list('How your skills moved', data.skills.map((s) => ({ key: s.id, title: s.name, icon: 'learn' as const, subtitle: skillLine(s, phrase), href: `/growth/skill/${s.id}` })))]
+            ? [
+                list(
+                  'How your skills moved',
+                  // An archived skill has no page to open (it would say it isn't here any more), so it isn't a link
+                  data.skills.map((s) => ({ key: s.id, title: s.name, icon: 'learn' as const, subtitle: skillLine(s, phrase), href: s.archived ? undefined : `/growth/skill/${s.id}` })),
+                ),
+              ]
             : []),
         ],
       };

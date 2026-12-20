@@ -6723,7 +6723,7 @@ export interface paths {
         };
         /**
          * Calendars and report totals over a range
-         * @description Everything the Rhythm calendars and reports show for a range, in one call. Only what was logged is counted. A daily prayer logged as MISSED is never counted, and Jumu'ah fills the Zuhr slot. A task counts only once it is done (COMPLETED), on its own date. Health is sleep, movement (fitness logged in minutes), food and fitrah. days lists only days with something counted, oldest first; lists are largest first. skills holds every skill not archived, and any archived one with entries in the range. intentions holds every hold whose range overlaps it, as the intentions list filter does. The range can be at most 366 days.
+         * @description Everything the Rhythm calendars and reports show for a range, in one call. Only what was logged is counted. A daily prayer logged as MISSED is never counted, and Jumu'ah fills the Zuhr slot. A task counts only once it is done (COMPLETED), on its own date. Daily prayers count one per day and slot: where older data holds two rows in one slot (a Friday's Zuhr and Jumu'ah, or two Fajr rows), the one changed last that isn't MISSED is counted. Health is sleep, movement (fitness logged in minutes), food and fitrah. days lists only days with something counted, oldest first; lists are largest first. skills holds every skill not archived that existed by the end of the range (made by then or with an entry dated by then), and any skill, archived or not, with entries in the range. intentions holds every hold whose range overlaps it, as the intentions list filter does. The range can be at most 366 days.
          */
         get: {
             parameters: {
@@ -6762,7 +6762,7 @@ export interface paths {
                                     tasksDone: number;
                                 }[];
                                 prayers: {
-                                    /** @description Daily prayers logged (not MISSED) */
+                                    /** @description Daily prayers logged (not MISSED), one per day and slot */
                                     logged: number;
                                     /** @description Days with a daily prayer logged */
                                     days: number;
@@ -6850,6 +6850,8 @@ export interface paths {
                                 skills: {
                                     id: string;
                                     name: string;
+                                    /** @description The skill is archived (listed only for its entries in the range) */
+                                    archived: boolean;
                                     /** @description The last entry before the range */
                                     progressBefore: number | null;
                                     firstProgress: number | null;
@@ -6904,7 +6906,7 @@ export interface paths {
                                     endDate: string | null;
                                     /** Format: date */
                                     date: string;
-                                    /** @description Tasks done in the range for this intention */
+                                    /** @description Tasks done for this intention within this hold's own dates, inside the range */
                                     tasksDone: number;
                                 }[];
                             };
@@ -6916,14 +6918,18 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
                 };
-                /** @description Missing or invalid dates */
+                /** @description Missing or invalid dates, endDate before startDate, or more than 366 days (VALIDATION_ERROR with details) */
                 422: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
                 };
             };
         };
