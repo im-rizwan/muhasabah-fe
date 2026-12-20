@@ -660,6 +660,21 @@ describe('Connection', () => {
     await waitFor(() => expect(currentToast()).toMatchObject({ message: '3 entries synced' }));
   });
 
+  it('a send that failed and waits to try again: the screen says what the Settings row says', async () => {
+    serve();
+    health();
+    // Backing off before the next try, nothing parked yet
+    useSyncStatus.setState({ pendingCount: 2, needsAttention: 0, state: 'error' });
+    const hub = await renderScreen(<SettingsHubScreen />);
+    await settle();
+    expect(screen.getByText('2 entries waiting to sync')).toBeTruthy();
+    await act(async () => hub.unmount());
+    await renderScreen(<ConnectionScreen />);
+    await screen.findByRole('button', { name: 'Check again' }, { timeout: 2000 });
+    expect(screen.getByText('2 entries waiting to sync')).toBeTruthy();
+    expect(screen.queryByText('Syncing 2 entries')).toBeNull();
+  });
+
   it('warns when waiting entries are only in memory', async () => {
     health();
     useSyncStatus.setState({ pendingCount: 1, storedOnDevice: false });

@@ -111,6 +111,21 @@ describe('what Connection says', () => {
   it('entries going up, and entries the server failed again and again', () => {
     expect(view({}, { pendingCount: 2, state: 'syncing' }).headline).toMatchObject({ kind: 'card', title: 'Syncing 2 entries' });
     expect(view({}, { pendingCount: 2, needsAttention: 2, state: 'error' }).headline).toMatchObject({ kind: 'notice', title: '2 entries waiting to sync' });
+    // A send failed and waits to try again, nothing parked yet: waiting, not going up right now
+    expect(view({}, { pendingCount: 2, needsAttention: 0, state: 'error' }).headline).toMatchObject({ kind: 'notice', title: '2 entries waiting to sync' });
+  });
+
+  it('the Settings row and the screen say the same thing in every sync state', () => {
+    const states = ['online', 'syncing', 'error'] as const;
+    for (const state of states) {
+      for (const needsAttention of [0, 2]) {
+        const s = { state, pendingCount: 2, needsAttention };
+        const row = connectionSummary(s);
+        const headline = view({}, s).headline;
+        if (row.startsWith('Syncing')) expect(headline).toMatchObject({ kind: 'card', title: row });
+        else expect(headline).toMatchObject({ kind: 'notice', title: row });
+      }
+    }
   });
 
   it('warns when waiting entries are only in memory', () => {

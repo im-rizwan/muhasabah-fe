@@ -202,7 +202,8 @@ export function connectionView({ check, sync, waking, now = Date.now() }: Connec
       title: pending ? waitingTitle : 'Your saved data can’t be reached right now',
       body: pending ? `Your saved data can’t be reached right now. ${SAFE}` : NOTHING_WAITING,
     };
-  } else if (pending && sync.needsAttention) {
+  } else if (pending && (sync.needsAttention || sync.state === 'error')) {
+    // Parked, or a send just failed and waits to try again: not going up right now (as Settings' row says)
     headline = {
       kind: 'notice',
       icon: 'alert',
