@@ -9,7 +9,7 @@ import { addPrayerLocation, clearDailyPrayer, logDailyPrayer, updateDailyPrayer 
 import type { OutboxRequest } from '@/sync/types';
 import { onboardOnce, openAccount, testAccount } from './account';
 import { nodeHttpAdapter } from './node-adapter';
-import { itLocal } from './target';
+import { isProd, itLocal } from './target';
 
 /**
  * Today and Prayer times (modules 03, 04) against the real API: every endpoint
@@ -115,14 +115,16 @@ describe('Prayer times (flows/03)', () => {
   });
 
   it('PT-Adjust: PATCH /adjustments moves /today; out of −15…+15 is refused', async () => {
+    // Relative to the adjustments already saved (none on a fresh account; production's test account may have some)
+    const prev = await prayerTimesApi.config();
     const before = await prayerTimesApi.today();
     const adjustments = { fajrAdjustment: 2, zuhrAdjustment: 0, asrAdjustment: -15, maghribAdjustment: 0, ishaAdjustment: 15 };
     const config = await send<PrayerTimesConfig>(savePrayerAdjustments.request({ adjustments, calculated: null }, ctx));
     expect(config).toMatchObject(adjustments);
     const after = await prayerTimesApi.today();
     const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
-    expect(mins(after.fajr) - mins(before.fajr)).toBe(2);
-    expect(mins(after.asr) - mins(before.asr)).toBe(-15);
+    expect(mins(after.fajr) - mins(before.fajr)).toBe(2 - prev.fajrAdjustment);
+    expect(mins(after.asr) - mins(before.asr)).toBe(-15 - prev.asrAdjustment);
     const tooFar = await fails(send(savePrayerAdjustments.request({ adjustments: { ...adjustments, fajrAdjustment: 16 }, calculated: null }, ctx)));
     expect(tooFar.status).toBeGreaterThanOrEqual(400);
     expect(tooFar.status).toBeLessThan(500);
@@ -299,7 +301,9 @@ describe('Today and daily prayers (flows/04)', () => {
 
   it('TD-Worship-day: a past day logs with Made up (QADA); over a year back is refused', async () => {
     const [y, m, d] = today.split('-').map(Number);
-    const past = new Date(Date.UTC(y!, m! - 1, d! - 3)).toISOString().slice(0, 10);
+    // Production: a past day picked at random, so the test account's earlier runs can't have logged its Isha
+    const back = isProd ? 3 + Math.floor(Math.random() * 290) : 3;
+    const past = new Date(Date.UTC(y!, m! - 1, d! - back)).toISOString().slice(0, 10);
     const log = await send<DailyPrayerLog>(
       logDailyPrayer.request({ date: past, prayerName: 'ISHA', prayerStatusId: statusId.QADA!, statusName: 'QADA' }, ctx)
     );
