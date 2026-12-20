@@ -60,12 +60,13 @@ async function steadyLabels(): Promise<string[]> {
  * fresh copy of `url` before the next press.
  */
 export function tapEverything(screens: { url: string; title: string }[]): void {
-  guardConsole();
   beforeEach(useSmokeClock);
   afterEach(async () => {
     await tearDown();
     jest.useRealTimers();
   });
+  // After tearDown, so anything logged while the screen unmounts is checked too
+  guardConsole();
 
   for (const { url, title } of screens) {
     it(`presses everything on ${url}`, async () => {

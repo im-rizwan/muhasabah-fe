@@ -10,6 +10,7 @@ import { REPORT_IDS } from '@/features/rhythm/areas';
 import { reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { LOG_ROUTES } from '@/features/today/routes';
 import { openApp, pathname, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
+import { SMOKE_TEST_TIMEOUT_MS } from '../__testutils__/walk';
 import { guardConsole } from '../__testutils__/guard';
 import { SMOKE_IDS, unanswered } from '../__testutils__/server';
 
@@ -19,12 +20,13 @@ import { SMOKE_IDS, unanswered } from '../__testutils__/server';
  * its own screen, cleanly. And links with a param that no longer fits fall
  * back calmly instead of failing.
  */
-guardConsole();
 beforeEach(useSmokeClock);
 afterEach(async () => {
   await tearDown();
   jest.useRealTimers();
 });
+// After tearDown, so anything logged while the screen unmounts is checked too
+guardConsole();
 
 const range = { period: 'month' as const, start: '2026-12-01', through: '2026-12-14' };
 const HREFS = [
@@ -62,7 +64,7 @@ describe.each([...new Set(HREFS)])('%s', (href) => {
     expect(await visibleWords()).toBeGreaterThan(0);
     expect(screen.queryByText(CRASHED)).toBeNull();
     expect(unanswered).toEqual([]);
-  });
+  }, SMOKE_TEST_TIMEOUT_MS);
 });
 
 describe('a link whose param no longer fits', () => {

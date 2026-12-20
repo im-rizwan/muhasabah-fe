@@ -30,6 +30,9 @@ function expectationOf(route: SmokeRoute, state: State): { lands: string; text: 
   return { lands, text: route.title };
 }
 
+// Each walk can wait up to 4 s for the path and 4 s for the title: leave room on a slow CI runner
+export const SMOKE_TEST_TIMEOUT_MS = 15_000;
+
 /**
  * Opens every route of the inventory in each of `states`, inside the real
  * layouts, and checks it lands where it should, shows its words, never the
@@ -37,12 +40,13 @@ function expectationOf(route: SmokeRoute, state: State): { lands: string; text: 
  * (guard.ts: console.error / console.warn, act() warnings, unhandled rejections).
  */
 export function walkRoutes(states: readonly State[]): void {
-  guardConsole();
   beforeEach(useSmokeClock);
   afterEach(async () => {
     await tearDown();
     jest.useRealTimers();
   });
+  // After tearDown, so anything logged while the screen unmounts is checked too
+  guardConsole();
 
   for (const route of ROUTES) {
     const mine = statesFor(route, states);
@@ -60,7 +64,7 @@ export function walkRoutes(states: readonly State[]): void {
           expect((await screen.findAllByText(text, {}, { timeout: 4000 })).length).toBeGreaterThan(0);
           expect(screen.queryByText(CRASHED)).toBeNull();
           expect(unanswered).toEqual([]);
-        });
+        }, SMOKE_TEST_TIMEOUT_MS);
       }
     });
   }
