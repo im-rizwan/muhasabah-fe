@@ -1,40 +1,47 @@
 # Android release build (sideload over USB)
 
-How to build a release APK of Muhasabah on a Mac, install it on an Android phone over USB, and use it against the live API. No EAS account or paid service is needed.
+How to build a release APK of Muhasabah on a Mac, install it on an Android phone over USB, and use it against the live API. Free tools only: no EAS account, no Play Console.
 
-- App id: `com.muhasabah.app`
-- Live API: `https://track-your-life.onrender.com/api/v1` (Render, free plan). A release build talks to it by default.
-- Signing: the release APK is signed with the Android debug key that Expo's template ships. That is fine for installing on your own phones. Before a Play Store release you would create your own upload key.
+| | |
+| --- | --- |
+| App id | `com.muhasabah.app` (version `1.0.0`, versionCode `1`, from `app.json`) |
+| Live API | `https://track-your-life.onrender.com/api/v1` (Render, free plan). A release build uses it unless a `.env` file says otherwise. |
+| Toolchain | Node 20, **JDK 17**, Android SDK Platform 36, Build-Tools 36.0.0, NDK 27.1.12297006, CMake 3.22.1, Gradle 8.14.3 (downloaded by the wrapper) |
+| Phones | Android 7.0 (API 24) and newer; built for Android 16 (API 36) |
+| JS engine | Hermes (the APK holds compiled bytecode, not readable JavaScript) |
+| Signing | The template's debug key, unless you set up your own key ([section 7](#7-your-own-signing-key)) |
+
+What the release APK asks for: **location** (only when you tap "Use my current location", for prayer times), **internet**, and **vibration** (haptics). Nothing else: notifications, storage and "draw over other apps" are blocked in `app.json`. Android backup is off (`allowBackup: false`): your sign-in is kept in the phone's keystore and can't move to another phone, and everything you log lives on your account, so nothing is lost by it.
 
 ## 1. Set up the Mac (once)
 
-1. Install Homebrew if you don't have it: https://brew.sh
+1. Homebrew, if you don't have it: https://brew.sh
 
-2. Install Node 20 (20.19.4 or newer; CI uses Node 20) and check it:
+2. Node 20 (CI uses Node 20):
 
    ```sh
    brew install node@20
    echo "export PATH=\"$(brew --prefix node@20)/bin:\$PATH\"" >> ~/.zshrc
    source ~/.zshrc
-   node -v
+   node -v        # v20.x
    ```
 
-3. Install JDK 17 (React Native 0.81 builds with Java 17) and point `JAVA_HOME` at it:
+3. JDK 17. React Native 0.81's Gradle plugin compiles with a Java 17 toolchain, so a newer JDK on its own (21, 23) is not enough:
 
    ```sh
    brew install --cask zulu@17
    echo 'export JAVA_HOME=/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home' >> ~/.zshrc
    source ~/.zshrc
-   java -version   # should say 17
+   java -version  # openjdk version "17..."
    ```
 
-4. Install Android Studio (https://developer.android.com/studio), open it once, and in **Settings › Languages & Frameworks › Android SDK**:
-   - **SDK Platforms**: Android 16 (API 36).
-   - **SDK Tools**: Android SDK Build-Tools 36, Android SDK Platform-Tools, Android SDK Command-line Tools, NDK (Side by side) 27.1.12297006, CMake.
+4. The Android SDK. Pick **one** of these.
 
-   Gradle downloads any missing piece itself as long as the licences are accepted, which the next step does.
+   **a. Android Studio** (easiest; you also get an emulator): install it from https://developer.android.com/studio, open it once, then **Settings › Languages & Frameworks › Android SDK**:
+   - **SDK Platforms**: Android 16.0 (API 36).
+   - **SDK Tools** (tick **Show Package Details**): Android SDK Build-Tools **36.0.0**, NDK (Side by side) **27.1.12297006**, CMake **3.22.1**, Android SDK Platform-Tools, Android SDK Command-line Tools (latest).
 
-5. Tell the shell where the SDK is, and accept the licences:
+   Then:
 
    ```sh
    cat >> ~/.zshrc <<'EOF'
@@ -42,62 +49,85 @@ How to build a release APK of Muhasabah on a Mac, install it on an Android phone
    export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
    EOF
    source ~/.zshrc
+   ```
+
+   **b. Command-line tools only** (no Android Studio):
+
+   ```sh
+   brew install --cask android-commandlinetools
+   cat >> ~/.zshrc <<'EOF'
+   export ANDROID_HOME="$(brew --prefix)/share/android-commandlinetools"
+   export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+   EOF
+   source ~/.zshrc
+   sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+   ```
+
+5. Accept the SDK licences and check the tools answer:
+
+   ```sh
    yes | sdkmanager --licenses
    adb version
    ```
+
+   Gradle downloads any SDK piece it still misses, as long as the licences are accepted.
 
 ## 2. Set up the phone (once)
 
 1. **Settings › About phone**: tap **Build number** seven times to turn on Developer options.
 2. **Settings › System › Developer options**: turn on **USB debugging**.
-3. Connect the phone with a USB cable that carries data. If the phone asks what the USB connection is for, choose **File transfer**.
-4. Check the Mac sees it, and accept the **Allow USB debugging?** prompt on the phone (tick **Always allow from this computer**):
+3. Connect the phone with a cable that carries data. If the phone asks what the USB connection is for, choose **File transfer**.
+4. Accept **Allow USB debugging?** on the phone (tick **Always allow from this computer**), and check:
 
    ```sh
-   adb devices
+   adb devices    # one line ending in "device"
    ```
 
-   You should see one line ending in `device`. `unauthorized` means the prompt on the phone hasn't been accepted yet (see Troubleshooting).
+   `unauthorized` means the prompt on the phone isn't accepted yet ([Troubleshooting](#10-troubleshooting)).
+
+5. If an early test build of Muhasabah is on the phone, remove it once. It used another app id (`com.anonymous.muhasabahmobile`), so it would sit next to the real app and talk to an address that no longer works:
+
+   ```sh
+   adb uninstall com.anonymous.muhasabahmobile   # "Unknown package" means there was none
+   ```
 
 ## 3. Build the release APK
 
-1. Get the code and install the exact dependencies:
+1. Get the code and the exact dependencies:
 
    ```sh
-   git clone https://github.com/im-rizwan/muhasabah-fe.git   # already cloned? cd muhasabah-fe && git pull
+   git clone https://github.com/im-rizwan/muhasabah-fe.git   # or: cd muhasabah-fe && git pull
    cd muhasabah-fe
    npm ci
    ```
 
-2. Make sure nothing points the release at another server. A release build reads `.env.production.local`, `.env.local`, `.env.production` and `.env`; with none of them setting `EXPO_PUBLIC_API_URL`, it uses the live API. This should print nothing:
+2. Check nothing points the release at another server. A release build reads `.env.production.local`, `.env.local`, `.env.production` and `.env`; with none of them setting `EXPO_PUBLIC_API_URL` it uses the live API. This should print nothing:
 
    ```sh
    grep -s EXPO_PUBLIC_API_URL .env .env.local .env.production .env.production.local
    ```
 
-   (`.env.development.local`, used by `npx expo start`, is never read by a release build.)
-
-   `.env.production` is committed and holds the public values every release build needs, such as `EXPO_PUBLIC_SUPPORT_EMAIL`, the address on **This account is unavailable** › **Contact support**. Gradle's bundling step runs Expo CLI in production mode, which reads that file, so the APK gets the address with nothing more to do. Check it's there:
+   `.env.production` is committed and holds the public values a release needs, today the support address shown on **This account is unavailable › Contact support**:
 
    ```sh
    grep EXPO_PUBLIC_SUPPORT_EMAIL .env.production
    ```
 
-   To change the address, edit it in `.env.production` and in `eas.json` (both build profiles) together, then clear Metro's cache (next step) and rebuild; a test fails if the two disagree. Put local-only overrides in `.env.production.local` (git-ignored, read first), not in `.env.production`.
+   To change it, edit it in `.env.production` and in `eas.json` (both build profiles) together; a test fails if they disagree.
 
-3. Clear Metro's cache. It keeps the values it built in last time, so a changed `.env` file could otherwise be ignored:
+3. Clear Metro's cache, which keeps the values it built in last time:
 
    ```sh
    rm -rf "${TMPDIR:-/tmp}"/metro-* "${TMPDIR:-/tmp}"/haste-map-*
    ```
 
-4. Generate the native Android project from `app.json` (the `android/` folder is generated and git-ignored; `--clean` rebuilds it so `app.json` changes always land):
+4. Generate the native project from `app.json`. `android/` is generated and git-ignored; `--clean` rebuilds it so every `app.json` change lands. Never edit files in `android/` by hand: the next `--clean` throws the edit away. Settings belong in `app.json` or a config plugin in `plugins/`.
 
    ```sh
-   npx expo prebuild -p android --clean
+   npx expo prebuild --platform android --clean
    ```
 
-5. Build. The first build downloads Gradle and the SDK pieces and takes a while (10 to 20 minutes); later builds are much faster.
+5. Build:
 
    ```sh
    cd android
@@ -105,73 +135,140 @@ How to build a release APK of Muhasabah on a Mac, install it on an Android phone
    cd ..
    ```
 
-   For a quicker build that only runs on 64-bit phones (almost every phone from the last six years), add `-PreactNativeArchitectures=arm64-v8a`.
+   The first build downloads Gradle 8.14.3, the Android Gradle plugin and the libraries, and compiles native code for four CPU types, so expect 10 to 20 minutes. Later builds reuse that work.
 
-6. The APK is here:
+   For a faster build and a smaller APK that runs on 64-bit phones only (nearly every phone from the last six years):
+
+   ```sh
+   (cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a)
+   ```
+
+6. The APK:
 
    ```
    android/app/build/outputs/apk/release/app-release.apk
    ```
 
-## 4. Install it on the phone
+   In the bundling step the log says `env: load .env.production` and `env: export EXPO_PUBLIC_SUPPORT_EMAIL`: that is the support address going in.
 
-1. If an earlier test build of Muhasabah is on the phone, remove it once. It used an older app id, so it would stay next to the new one and talk to an address that no longer works:
-
-   ```sh
-   adb uninstall com.anonymous.muhasabahmobile
-   ```
-
-   "Unknown package" means there was none; that's fine.
-
-2. With the phone connected and listed by `adb devices`:
-
-   ```sh
-   adb install -r android/app/build/outputs/apk/release/app-release.apk
-   ```
-
-   `-r` replaces an installed copy and keeps its data (your sign-in and anything saved on the device).
-
-3. Open **Muhasabah** on the phone.
-
-4. The first open after the server has been idle for about 15 minutes shows **Waking things up**: the free Render plan puts the API to sleep and it can take up to a minute to start. That is expected, not an error. The app pings the server as soon as it opens or comes back to the foreground so it starts waking early, and anything you log meanwhile is kept on the phone and sent once the server is up.
-
-Shortcut: steps 3.5 and 4.1 in one command (builds the release variant and installs it on the connected phone):
+## 4. Check the APK (optional, two minutes)
 
 ```sh
-npx expo run:android --variant release --device
+APK=android/app/build/outputs/apk/release/app-release.apk
+BT=$(ls -d "$ANDROID_HOME"/build-tools/36.*/ | tail -1)
+
+# id, versions, SDK levels, permissions
+"$BT"aapt2 dump badging "$APK" | grep -E "^package|sdkVersion|uses-permission"
+#   package: name='com.muhasabah.app' versionCode='1' versionName='1.0.0' ...
+#   minSdkVersion:'24'   targetSdkVersion:'36'
+#   uses-permission: ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION, INTERNET, VIBRATE
+#   (and com.muhasabah.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, which AndroidX declares for itself)
+
+# no plain http allowed (prints nothing)
+"$BT"aapt2 dump xmltree --file AndroidManifest.xml "$APK" | grep -i cleartext
+
+# Hermes bytecode, pointing at the live API, with the support address
+unzip -p "$APK" assets/index.android.bundle | head -c 8 | xxd    # c61f bc03 c103 191f is Hermes
+unzip -p "$APK" assets/index.android.bundle | strings | grep -E "onrender.com/api/v1|@gmail.com"
+
+# which key signed it
+"$BT"apksigner verify --print-certs "$APK" | head -3
+#   CN=Android Debug is the template's debug key (section 7 for your own)
 ```
 
-## 5. Update the app later
+## 5. Install it and first launch
 
-1. Pull and rebuild, then install over the old copy (data is kept):
+1. With the phone listed by `adb devices`:
 
    ```sh
-   git pull
-   npm ci
-   rm -rf "${TMPDIR:-/tmp}"/metro-* "${TMPDIR:-/tmp}"/haste-map-*
-   npx expo prebuild -p android --clean
-   (cd android && ./gradlew assembleRelease)
    adb install -r android/app/build/outputs/apk/release/app-release.apk
    ```
 
-2. Optional but tidy: raise `expo.android.versionCode` (and `expo.version`) in `app.json` for each build you keep, so **Settings › Apps › Muhasabah** shows which one is installed. Installing a lower `versionCode` over a higher one needs `adb install -r -d`.
+   `-r` replaces an installed copy and keeps its data (your sign-in and anything waiting to sync).
 
-The signing key stays the same across `prebuild --clean` (it is the template's debug key), so updates install over the old copy without losing data.
+   Or, in place of 3.5 and this step, one command that builds the release variant and installs it on the connected phone:
 
-## 6. Point the app at a local backend instead
+   ```sh
+   npx expo run:android --variant release --device
+   ```
 
-For development against the backend running on your Mac (`npm run dev` in `track-your-life`, listening on port 3000):
+2. Open **Muhasabah**. The icon is the arch on a cream background.
 
-1. Create `.env.development.local` (git-ignored; see `.env.example`). The simplest way over USB is to forward the phone's port 3000 to the Mac, so `localhost` on the phone reaches the Mac:
+3. **The first open after a quiet spell is slow, on purpose.** The free Render plan puts the API to sleep after about 15 minutes without requests and takes up to a minute to start (about 40 seconds when last measured). Meanwhile the app shows **Waking things up · This can take up to a minute.** That is not an error. The app pings the server as soon as it opens or comes back to the foreground so it starts waking early, and anything you log meanwhile is kept on the phone and sent once the server is up. Before showing the app to someone, open it a minute early (or run the `curl` in [Troubleshooting](#10-troubleshooting)) so the server is already awake.
+
+4. Create an account or sign in. The 6-digit code arrives by email from Muhasabah; check spam or promotions if it doesn't.
+
+## 6. Update to a new build
+
+```sh
+git pull
+npm ci
+rm -rf "${TMPDIR:-/tmp}"/metro-* "${TMPDIR:-/tmp}"/haste-map-*
+npx expo prebuild --platform android --clean
+(cd android && ./gradlew assembleRelease)
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+```
+
+Your data stays. Raise `expo.android.versionCode` (and `expo.version`) in `app.json` for each build you hand to someone, so **Settings › Apps › Muhasabah** shows which one is installed:
+
+```sh
+adb shell dumpsys package com.muhasabah.app | grep -E "versionName|versionCode"
+```
+
+Installing a lower `versionCode` over a higher one needs `adb install -r -d`.
+
+## 7. Your own signing key
+
+The debug key that Expo's template ships is the same for everyone, which is fine for your own phones and demos. Before publishing anywhere (Play Store, a download link), make your own **upload key** and keep it **out of git**: the repo is public, and `.gitignore` already refuses `*.jks`, `*.p12` and `*.key` files.
+
+1. Make the key once, in a folder outside the repo, and back it up (a password manager or an encrypted drive). Lose it and you can't update the app for people who installed it:
+
+   ```sh
+   mkdir -p ~/keys
+   keytool -genkeypair -v -storetype PKCS12 -keystore ~/keys/muhasabah-upload.jks \
+     -alias muhasabah-upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+   It asks for a password and a name; the name can be yours.
+
+2. Tell Gradle where it is, in your own Gradle settings (never in the repo):
+
+   ```sh
+   cat >> ~/.gradle/gradle.properties <<'EOF'
+   MUHASABAH_UPLOAD_STORE_FILE=/Users/YOUR_MAC_USER/keys/muhasabah-upload.jks
+   MUHASABAH_UPLOAD_STORE_PASSWORD=the password you chose
+   MUHASABAH_UPLOAD_KEY_ALIAS=muhasabah-upload
+   MUHASABAH_UPLOAD_KEY_PASSWORD=the password you chose
+   EOF
+   ```
+
+   Use the full path (no `~`).
+
+3. Build as in section 3. `plugins/with-release-signing.js` adds a release signing config to the generated `android/app/build.gradle` that uses these four properties when they're set, and the debug key when they aren't. `apksigner verify --print-certs` (section 4) then shows your name instead of `CN=Android Debug`.
+
+4. **Switching keys needs one uninstall.** Android won't update an app signed with another key (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). First open **Settings › Connection** in the app and check it says **Everything is synced**, so nothing waiting on the phone is lost. Then:
+
+   ```sh
+   adb uninstall com.muhasabah.app
+   adb install android/app/build/outputs/apk/release/app-release.apk
+   ```
+
+   and sign in again. From then on, updates install over each other as before.
+
+## 8. Point the app at a local backend instead
+
+For development against the backend running on your Mac (`npm run dev` in `track-your-life`, port 3000):
+
+1. Create `.env.development.local` (git-ignored; see `.env.example`). Over USB the simplest way is to forward the phone's port 3000 to the Mac:
 
    ```sh
    echo 'EXPO_PUBLIC_API_URL=http://localhost:3000/api/v1' > .env.development.local
    adb reverse tcp:3000 tcp:3000
    ```
 
-   Over Wi-Fi instead, use the Mac's address (System Settings › Wi-Fi › Details), e.g. `http://192.168.1.20:3000/api/v1`, (the backend listens on all interfaces by default).
+   Over Wi-Fi, use the Mac's address (System Settings › Wi-Fi › Details), e.g. `http://192.168.1.20:3000/api/v1`.
 
-2. Run a development build on the phone (debug builds allow plain `http`):
+2. Run a development build (debug builds allow plain `http`):
 
    ```sh
    npx expo run:android --device
@@ -179,46 +276,59 @@ For development against the backend running on your Mac (`npm run dev` in `track
 
    After changing `.env.development.local`, restart Metro with a clear cache: `npx expo start -c`.
 
-A release APK only talks to `https` servers (Android blocks plain `http` in release builds), so to point a release build somewhere else, put an `https` URL in `.env.production.local`, clear Metro's cache (3.3) and rebuild. Delete that file again to go back to the live API.
+A release APK only talks to `https` servers: Android blocks plain `http` in release builds. To point a release somewhere else, put an `https` URL in `.env.production.local`, clear Metro's cache (3.3) and rebuild. Delete that file to go back to the live API.
 
-## 7. Troubleshooting
+## 9. Seeing what the app logs
 
-**`adb devices` shows `unauthorized`.** The phone hasn't accepted this Mac yet. Unlock the phone and look for the **Allow USB debugging?** prompt. If it doesn't appear: Developer options › **Revoke USB debugging authorizations**, unplug, plug back in, then:
-
-```sh
-adb kill-server && adb start-server && adb devices
-```
-
-**`adb devices` shows nothing.** Try another cable (some only charge) and another port, set the USB mode to **File transfer**, and check USB debugging is still on.
-
-**The app shows "Waking things up" for a while.** Normal after about 15 minutes without use: the free Render plan is starting the server, which takes up to a minute. If it lasts much longer, check the server from the Mac:
+With the phone connected and the app open:
 
 ```sh
-curl -i https://track-your-life.onrender.com/health
+adb logcat --pid="$(adb shell pidof -s com.muhasabah.app)"          # everything from the app
+adb logcat '*:S' ReactNative:V ReactNativeJS:V AndroidRuntime:E      # JavaScript and crashes only
 ```
 
-A `200` with `{"status":"ok"}` means it is up (pull to refresh or reopen the app). Anything else: look at the service in the Render dashboard.
+A crash at start shows under `AndroidRuntime` with `FATAL EXCEPTION`. Release builds keep a few `console.warn`/`console.error` lines (nothing secret in them); development-only warnings are compiled out.
 
-**"This account is unavailable" shows no address or Contact support.** The bundle was built without `EXPO_PUBLIC_SUPPORT_EMAIL`: check `.env.production` (3.2), that `NODE_ENV` isn't set to something other than `production` in your shell, and clear Metro's cache (3.3) before rebuilding. Development builds (`npx expo start`) don't read `.env.production`, so they show the title alone.
+## 10. Troubleshooting
 
-**The app talks to the wrong server.** A `.env` file set `EXPO_PUBLIC_API_URL`, or Metro reused an old value. Do 3.2 and 3.3 again, then rebuild.
+**`adb devices` shows `unauthorized`.** Unlock the phone and look for **Allow USB debugging?**. If it doesn't appear: Developer options › **Revoke USB debugging authorizations**, unplug, plug back in, then `adb kill-server && adb start-server && adb devices`.
 
-**`INSTALL_FAILED_UPDATE_INCOMPATIBLE`.** The installed copy was signed with a different key (e.g. built on another computer with its own key). Uninstall it first; this removes its data from the phone, though everything already synced stays on your account:
+**`adb devices` shows nothing.** Another cable (some only charge) or port, USB mode **File transfer**, USB debugging still on.
+
+**"Waking things up" for a long time.** Normal for up to a minute after a quiet spell. Check the server from the Mac:
 
 ```sh
-adb uninstall com.muhasabah.app
+curl -i https://track-your-life.onrender.com/api/v1/health
 ```
 
-**`INSTALL_FAILED_VERSION_DOWNGRADE`.** The installed copy has a higher `versionCode`. Use `adb install -r -d …`, or raise `versionCode` in `app.json` and rebuild.
+`200` means it's up (pull to refresh or reopen the app). The first request after a sleep can itself take 40 seconds or so. Anything other than `200` after a minute: look at the service in the Render dashboard.
 
-**`SDK location not found`.** `ANDROID_HOME` isn't set in this shell (step 1.5). Set it in `~/.zshrc` rather than `android/local.properties`, which `prebuild --clean` deletes.
+**"This account is unavailable" shows no Contact support.** The bundle was built without `EXPO_PUBLIC_SUPPORT_EMAIL`: check `.env.production` (3.2), that `NODE_ENV` isn't set to something other than `production` in your shell, and clear Metro's cache (3.3) before rebuilding.
 
-**Gradle complains about the Java version.** `java -version` must say 17 and `JAVA_HOME` must point at JDK 17 (step 1.3). Then `cd android && ./gradlew --stop` and build again.
+**The app talks to the wrong server.** A `.env` file set `EXPO_PUBLIC_API_URL`, or Metro reused an old value. Do 3.2 and 3.3 again and rebuild.
 
-**Gradle runs out of memory.** In `android/gradle.properties`, raise `org.gradle.jvmargs` (e.g. `-Xmx4096m`), or build for one architecture (3.5).
+**`INSTALL_FAILED_UPDATE_INCOMPATIBLE`.** The installed copy was signed with another key (your own key vs the debug key, or a build from another computer). See 7.4.
 
-**Seeing what the app logs.** With the phone connected:
+**`INSTALL_FAILED_VERSION_DOWNGRADE`.** The installed copy has a higher `versionCode`: `adb install -r -d …`, or raise `versionCode` in `app.json`.
 
-```sh
-adb logcat '*:S' ReactNative:V ReactNativeJS:V
-```
+**`SDK location not found`.** `ANDROID_HOME` isn't set in this shell (1.4). Set it in `~/.zshrc`, not in `android/local.properties`, which `prebuild --clean` deletes.
+
+**`No matching toolchains found for requested specification: {languageVersion=17}`, or another Java complaint.** JDK 17 isn't installed or `JAVA_HOME` points elsewhere (1.3). Then `(cd android && ./gradlew --stop)` and build again.
+
+**NDK or CMake not found.** Install exactly NDK 27.1.12297006 and CMake 3.22.1 (1.4), or let Gradle fetch them after `yes | sdkmanager --licenses`.
+
+**Gradle runs out of memory.** Build for one CPU type (3.5), or raise the memory in `~/.gradle/gradle.properties`, which outlives `prebuild --clean`: `org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1g`.
+
+**"Location is off for Muhasabah".** The phone refused the permission. Tap **Open phone Settings**, or type the city and country instead; prayer times only need the city.
+
+## Release settings, and why
+
+These live in `app.json` and `plugins/`, and `src/smoke/__tests__/release-config.static.test.ts` pins them:
+
+- **Permissions**: location while in use, internet, vibration. `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` are blocked because the app sends no notifications yet. When prayer reminders are built, add `expo-notifications` back to `plugins` and take those two out of `blockedPermissions`. Background location is off.
+- **Backup**: `allowBackup: false`. Tokens live in the Android keystore (expo-secure-store) and can't be restored on another phone, so a cloud backup would only carry a stale offline queue. Phone-to-phone transfer on Android 12+ may still copy that queue; each entry belongs to the account that wrote it, and another account never sends it.
+- **Plain http**: never in release (`targetSdk` 36 blocks it by default and nothing turns it on). Development builds allow it for a local backend.
+- **Deep links**: `muhasabah://` opens the app (`muhasabah://today`, `muhasabah://worship?section=quran`). A link to a signed-in screen while signed out goes to Sign in.
+- **Predictive back**: off (`predictiveBackGestureEnabled: false`). expo-router 6's native stack doesn't animate Android's predictive back preview yet, and the app's sheets close on Back themselves; Back works as it always has. Turn it on once react-native-screens supports it and the sheets have been checked on a phone.
+- **What differs in release**: the API contract check is off (it logs in development and fails tests), the developer gallery `/dev/components` redirects home, expo-router's sitemap is off, a screen that throws shows "Something went wrong on this screen" with Try again instead of a red box, and LogBox doesn't exist.
+- **Not turned on**: R8 minify and resource shrinking (`android.enableMinifyInReleaseBuilds`). They'd make the APK smaller but need a check on a real phone first.
