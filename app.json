@@ -83,7 +83,8 @@
     },
     "extra": {
       "router": {
-        "origin": false
+        "origin": false,
+        "sitemap": false
       },
       "eas": {
         "projectId": ""
