@@ -7,13 +7,12 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { Surah } from '@/api/worship';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { useSurahs } from '../queries';
 import { searchSurahs, surahMeta } from '../quran';
 import { LoadError } from '@/features/shared/LoadError';
-import { retryLoad, useSectionLoad } from './sectionLoad';
-import { SectionSkeleton } from './SectionSkeleton';
-import { useDelayed } from './useDelayed';
+import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { useDelayed } from '@/features/shared/useDelayed';
 
 export interface SurahChooserProps {
   current: number | null;
@@ -69,7 +68,6 @@ function SurahRow({ surah, selected, divider, onPress }: { surah: Surah; selecte
   return (
     <Pressable
       onPress={() => {
-        haptics.selection();
         onPress();
       }}
       accessibilityRole="button"

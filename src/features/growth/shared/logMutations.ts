@@ -6,7 +6,7 @@ import type { ApiError } from '@/api/errors';
 import { growthListKeys, readGrowthList, summaryKey, type GrowthListName } from '@/api/growth';
 import { queryClient } from '@/api/query-client';
 import { defineOfflineMutation, type ConflictResolution, type OfflineMutationDefinition, type OutboxRequest } from '@/sync';
-import type { Day } from './dates';
+import type { Day } from '@/features/shared/dates';
 
 /** A cached list of logs, newest first (the "recent" queries hold plain arrays). */
 export interface LogRow {

@@ -4,17 +4,20 @@ import { Text } from '@/components/ui/Text';
 import { makeStyles, useTheme } from '@/theme';
 
 export interface SectionSkeletonProps {
-  /** Two stat cards and the log button above the list (Quran, fasts, giving). */
+  /** Two stat cards above the list (Quran, fasts, giving, Study, Health). */
   stats?: boolean;
+  /** The log button under the stat cards (Quran, fasts, giving, Study). */
+  button?: boolean;
   /** Rows in the list block. */
   rows: number;
 }
 
 /**
- * OP-, QR-, DK-, FC-Loading: quiet blocks where the section will be, with one
+ * OP-, QR-, DK-, FC-Loading, GR-Study-loading, GR-Skills-loading, HL-Loading:
+ * quiet blocks where the section will be, with one
  * "Loading" status for screen readers. Shown only after 400ms (useDelayed).
  */
-export function SectionSkeleton({ stats = false, rows }: SectionSkeletonProps) {
+export function SectionSkeleton({ stats = false, button = false, rows }: SectionSkeletonProps) {
   const styles = useStyles();
   const t = useTheme();
   const listDelay = 0.2;
@@ -26,9 +29,9 @@ export function SectionSkeleton({ stats = false, rows }: SectionSkeletonProps) {
             <Skeleton height={96} radius={t.radius.md} delay={0} style={styles.flex} />
             <Skeleton height={96} radius={t.radius.md} delay={0.1} style={styles.flex} />
           </View>
-          <Skeleton height={t.size.controlLg} radius={t.radius.full} delay={0.15} />
         </>
       ) : null}
+      {button ? <Skeleton height={t.size.controlLg} radius={t.radius.full} delay={0.15} /> : null}
       <View style={styles.list}>
         <Skeleton width="35%" height={12} radius={t.radius.xs} delay={listDelay} />
         {Array.from({ length: rows }, (_, i) => (

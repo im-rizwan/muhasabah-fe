@@ -5,7 +5,7 @@ import { growthApi, type FitnessLog, type SleepLog } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable } from '@/sync/connection';
-import { longDay, shiftDay, today } from '../shared/dates';
+import { longDay, monthName, monthOf, shiftDay, shiftMonth, today } from '@/features/shared/dates';
 import { toIso } from '../health/logic';
 import { HealthSection } from '../health/ui/HealthSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
@@ -145,6 +145,19 @@ it('logs movement with how hard it felt and what it is counted in', async () => 
   expect(useToastStore.getState().current).toMatchObject({ message: 'Football logged', action: 'Undo' });
 });
 
+it('pages older months of movement: hidden until “Show …”, which skips an empty month (QR-History)', async () => {
+  const cur = monthOf(t);
+  const older = shiftMonth(cur, -2);
+  const football: FitnessLog = { ...walk, id: 'old', fitnessActivityId: 'f', fitnessActivity: activities[1], date: at(`${older}-15`) };
+  serve({ fitness: [walk, football] });
+  await renderSection(<HealthSection />);
+  expect(await screen.findByText('Walking')).toBeTruthy();
+  expect(screen.queryByText('Football')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: `Show ${monthName(older)}` }));
+  expect(await screen.findByText('Football')).toBeTruthy();
+  expect(screen.getByText(`Showing ${monthName(cur)}, ${monthName(shiftMonth(cur, -1))} and ${monthName(older)}`)).toBeTruthy();
+});
+
 it('editing movement while the intensities aren’t loaded keeps the saved intensity (should-fix 5)', async () => {
   serve({ fitness: [walk] });
   // The reference list couldn't be read (a refusal is never retried)
@@ -166,6 +179,21 @@ it('logs food with an amount in their own words', async () => {
   await fireEvent.changeText(screen.getByLabelText('How much, if you want'), 'a spoonful');
   await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
   expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/nutrition', body: { nutritionFoodId: 'h', quantity: 'a spoonful', date: t } });
+});
+
+it('keeps Save enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
+  const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+  serve();
+  await renderSection(<HealthSection />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Food' }));
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Honey' }));
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(600));
+  expect(screen.getByText('Notes can be up to 500 characters. This one is 600.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
+  nativeFocus.mockClear();
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(outbox.pendingCount).toBe(0);
+  expect(nativeFocus).toHaveBeenCalled();
 });
 
 it('logs several fitrah practices at once, the button counting them', async () => {

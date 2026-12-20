@@ -3,8 +3,8 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { growthApi, type Skill, type SkillProgressLog, type SkillTopic } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
-import { markReachable } from '@/sync/connection';
-import { today } from '../shared/dates';
+import { markReachable, markUnreachable } from '@/sync/connection';
+import { today } from '@/features/shared/dates';
 import { SkillDetailScreen } from '../study/ui/SkillDetailScreen';
 import { SkillsSection } from '../study/ui/SkillsSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
@@ -100,6 +100,20 @@ describe('A skill', () => {
     await fireEvent.press(screen.getByRole('radio', { name: /Confident/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/skills', body: { skillId: 'k1', progress: 75, date: t } });
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Arabic language logged', action: 'Undo' });
+  });
+
+  it('keeps Save enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
+    const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+    serve([arabic], entries);
+    await renderSection(<SkillDetailScreen id="k1" />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Say how it’s going' }));
+    await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(501));
+    expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
+    nativeFocus.mockClear();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(outbox.pendingCount).toBe(0);
+    expect(nativeFocus).toHaveBeenCalled();
   });
 
   it('edits and clears an entry', async () => {
@@ -187,6 +201,18 @@ describe('A skill', () => {
     expect(useToastStore.getState().current).toMatchObject({ message: 'Arabic language archived', action: 'Undo' });
     await act(async () => useToastStore.getState().current!.onAction!());
     expect(outbox.entries[1]).toMatchObject({ method: 'POST', path: '/customization/skills/k1/unarchive' });
+  });
+
+  it('offline, archiving a skill or a topic keeps its Undo (PROPOSED)', async () => {
+    serve([arabic, speaking], entries);
+    await renderSection(<SkillDetailScreen id="k1" />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Nahw \(grammar\)/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive topic' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Nahw (grammar) archived · saved on this device, will sync', action: 'Undo' });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Rename or remove' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive skill' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Arabic language archived · saved on this device, will sync', action: 'Undo' });
   });
 
   it('archived skills leave the list', async () => {

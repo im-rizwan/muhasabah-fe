@@ -9,16 +9,15 @@ import { dayOf, type SkillProgressLog, type SkillTopic } from '@/api/growth';
 import { goBackOr } from '@/features/navigation';
 import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
-import { today } from '../../shared/dates';
-import { DayPickerSheet } from '../../shared/DayPickerSheet';
+import { today } from '@/features/shared/dates';
+import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { LoadError } from '@/features/shared/LoadError';
-import { SectionSkeleton } from '../../shared/SectionSkeleton';
-import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
-import { useDelayed } from '../../shared/useDelayed';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
-import { useSheetFlow } from '../../shared/useSheetFlow';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import {
   archiveSkill,
   archiveTopic,
@@ -132,7 +131,6 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
 
   function saveLog() {
     flow.close();
-    haptics.light();
     const vars = varsOf(draft);
     if (draft.id) {
       const before = entries.find((l) => l.id === draft.id);
@@ -141,7 +139,8 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
       return;
     }
     const { clientId } = createLog.mutate(vars, {
-      toast: { message: 'Saved', action: 'Undo', onAction: () => clearLog.mutate({ id: clientId, date: vars.date }, { toast: null }) },
+      // "Arabic language logged", as every other log confirms (GR-Study-logged, HL-Logged)
+      toast: { message: `${vars.skillName} logged`, action: 'Undo', onAction: () => clearLog.mutate({ id: clientId, date: vars.date }, { toast: null }) },
     });
   }
 
@@ -152,6 +151,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
         ? {
             toast: {
               message: 'Changes saved',
+              keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
               action: 'Undo',
               onAction: () => updateLog.mutate({ ...varsOf(draftOf(before, topics)), id: logId, prevDate: vars.date }, { toast: null }),
             },
@@ -208,7 +208,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
     const name = skill.name;
     archive.mutate(
       { id, at: new Date().toISOString() },
-      { toast: { message: `${name} archived`, action: 'Undo', onAction: () => unarchive.mutate({ id }, { toast: null }) } }
+      { toast: { message: `${name} archived`, keepUndo: true, action: 'Undo', onAction: () => unarchive.mutate({ id }, { toast: null }) } }
     );
     back();
   }
@@ -266,7 +266,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
           if (change.name === before.name && change.isPending === before.isPending) return;
           changeTopic.mutate(
             { skillId: id, id: topic.id, ...change },
-            { toast: { message: 'Topic saved', action: 'Undo', onAction: () => changeTopic.mutate({ skillId: id, id: topic.id, ...before }, { toast: null }) } }
+            { toast: { message: 'Topic saved', keepUndo: true, action: 'Undo', onAction: () => changeTopic.mutate({ skillId: id, id: topic.id, ...before }, { toast: null }) } }
           );
         }}
         onRemove={() => {
@@ -284,7 +284,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
           const t = topic;
           shelveTopic.mutate(
             { skillId: id, id: t.id, at: new Date().toISOString() },
-            { toast: { message: `${t.name} archived`, action: 'Undo', onAction: () => unshelveTopic.mutate({ skillId: id, id: t.id }, { toast: null }) } }
+            { toast: { message: `${t.name} archived`, keepUndo: true, action: 'Undo', onAction: () => unshelveTopic.mutate({ skillId: id, id: t.id }, { toast: null }) } }
           );
         }}
         onClose={flow.close}
@@ -307,7 +307,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
           flow.close();
           if (!skill || name === skill.name) return;
           const before = skill.name;
-          rename.mutate({ id, name }, { toast: { message: 'Name saved', action: 'Undo', onAction: () => rename.mutate({ id, name: before }, { toast: null }) } });
+          rename.mutate({ id, name }, { toast: { message: 'Name saved', keepUndo: true, action: 'Undo', onAction: () => rename.mutate({ id, name: before }, { toast: null }) } });
         }}
         onRemove={removeThisSkill}
         onArchive={archiveThisSkill}

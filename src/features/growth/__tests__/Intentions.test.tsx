@@ -4,8 +4,8 @@ import { intentionKeys, intentionsApi, type Intention, type IntentionHold, type 
 import { queryClient } from '@/api/query-client';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
-import { markReachable } from '@/sync/connection';
-import { longDay, shiftDay, today } from '../shared/dates';
+import { markReachable, markUnreachable } from '@/sync/connection';
+import { longDay, monthName, monthOf, shiftDay, shiftMonth, today } from '@/features/shared/dates';
 import { weekOf } from '../intentions/logic';
 import { AllIntentionsScreen } from '../intentions/ui/AllIntentionsScreen';
 import { IntentionsSection } from '../intentions/ui/IntentionsSection';
@@ -104,6 +104,20 @@ describe('Growth › Intentions', () => {
     expect(within(screen.getByRole('button', { name: /All your intentions/ })).getByText('2')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /Tasks on other days/ }));
     expect(mockPush).toHaveBeenCalledWith('/growth/tasks');
+  });
+
+  it('keeps Add task enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
+    const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+    serve({ intentions: [gentle], tasks: [] });
+    await renderSection(<IntentionsSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Add a task' }));
+    await fireEvent.changeText(screen.getByLabelText('Task'), 'Call Nani');
+    await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(501));
+    expect(screen.getByRole('button', { name: 'Add task' })).not.toBeDisabled();
+    nativeFocus.mockClear();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add task' }));
+    expect(outbox.pendingCount).toBe(0);
+    expect(nativeFocus).toHaveBeenCalled();
   });
 
   it('adds a task for an intention, and asks for a name first', async () => {
@@ -239,6 +253,48 @@ describe('Growth › Intentions', () => {
   });
 });
 
+describe('offline (PROPOSED: what takes something off screen or changes it keeps its Undo)', () => {
+  it('“Task marked done” follows IN-Offline: the check, no Undo', async () => {
+    serve({ intentions: [gentle], tasks: [call] });
+    await renderSection(<IntentionsSection />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /Call Nani about Sunday/ }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Done' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Task marked done · saved on this device, will sync', icon: 'check' });
+    expect(useToastStore.getState().current?.action).toBeUndefined();
+  });
+
+  it('an edit to a task keeps its Undo', async () => {
+    serve({ intentions: [gentle], tasks: [call] });
+    await renderSection(<IntentionsSection />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /Call Nani about Sunday/ }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'High' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Changes saved · saved on this device, will sync', action: 'Undo' });
+  });
+
+  it('“ends today” keeps its Undo', async () => {
+    serve({ intentions: [gentle], holds: [holdWeek] });
+    await renderSection(<IntentionsSection />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Be gentle at home/ }));
+    if (week.endDate === t) return;
+    await fireEvent.press(screen.getByRole('button', { name: 'End it today' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: '“Be gentle at home” ends today · saved on this device, will sync', action: 'Undo' });
+  });
+
+  it('an archived intention keeps its Undo', async () => {
+    serve({ intentions: [gentle, knowledge], holds: [holdWeek] });
+    await renderSection(<AllIntentionsScreen />);
+    markUnreachable();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Be gentle at home/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive intention' }));
+    expect(useToastStore.getState().current).toMatchObject({ message: '“Be gentle at home” archived · saved on this device, will sync', action: 'Undo' });
+  });
+});
+
 describe('All your intentions', () => {
   it('lists them with how they are used, and archives one in use', async () => {
     serve({ intentions: [gentle, knowledge, old], holds: [holdWeek] });
@@ -320,6 +376,22 @@ describe('Tasks on other days', () => {
     await renderSection(<TasksScreen />);
     expect(await screen.findByText('Send Zainab the reading list')).toBeTruthy();
     expect(jest.mocked(intentionsApi.tasks).mock.calls.some(([p]) => p.startDate === t && p.endDate === t)).toBe(false);
+  });
+
+  it('pages Coming up ahead by month: opens on the nearest month with tasks, “Show …” skips an empty one', async () => {
+    const cur = monthOf(t);
+    const [soon, gap, later] = [1, 2, 3].map((n) => shiftMonth(cur, n));
+    const soonTask: Task = { ...tomorrowTask, id: 'soon', title: 'Book the hall for the walima', date: at(`${soon}-15`) };
+    const laterTask: Task = { ...tomorrowTask, id: 'later', title: 'Renew the passport', date: at(`${later}-15`) };
+    serve({ intentions: [gentle], tasks: [soonTask, laterTask] });
+    await renderSection(<TasksScreen />);
+    expect(await screen.findByText('Book the hall for the walima')).toBeTruthy();
+    // Nothing left this month: it opens on the next month with tasks, and says so before any press
+    expect(screen.getByText(`Showing ${monthName(cur)} and ${monthName(soon)}`)).toBeTruthy();
+    expect(screen.queryByText('Renew the passport')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: `Show ${monthName(later)}` }));
+    expect(await screen.findByText('Renew the passport')).toBeTruthy();
+    expect(screen.getByText(`Showing ${monthName(cur)}, ${monthName(soon)}, ${monthName(gap)} and ${monthName(later)}`)).toBeTruthy();
   });
 
   it('says when nothing is planned ahead', async () => {

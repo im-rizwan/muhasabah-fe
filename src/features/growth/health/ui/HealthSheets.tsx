@@ -10,9 +10,9 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { FitnessUnit, ListItem } from '@/api/growth';
 import { makeStyles } from '@/theme';
-import { dayWithToday, type Day } from '../../shared/dates';
+import { dayWithToday, type Day } from '@/features/shared/dates';
 import { editTitle } from '../../shared/format';
-import { ChipGroup, NoteField, noteError, PrivateLine, TypeChips } from '../../shared/FormParts';
+import { ChipGroup, CountRow, NoteField, PrivateLine, TypeChips, useNoteGuard } from '@/features/shared/FormParts';
 import { fitrahSaveLabel, INTENSITY_LABELS, INTENSITY_ORDER, minutesBetween, sleepHeadline, sleepSheetTitle, timeValue, type LocalTime } from '../logic';
 
 /** Save and, when editing, Clear this log. */
@@ -64,13 +64,14 @@ export interface SleepSheetProps extends SheetBase {
 export function SleepSheet({ visible, draft, onDraft, error, onChooseBed, onChooseWake, onSave, onClear, onClose, onClosed }: SleepSheetProps) {
   const styles = useStyles();
   const editing = !!draft.id;
+  const note = useNoteGuard();
   return (
     <Sheet
       visible={visible}
       title={sleepSheetTitle(draft)}
       onClose={onClose}
       onClosed={onClosed}
-      actions={<Actions editing={editing} canSave={!error && !noteError(draft.notes)} onSave={onSave} onClear={onClear} />}
+      actions={<Actions editing={editing} canSave={!error} onSave={() => note.holds(draft.notes) || onSave()} onClear={onClear} />}
     >
       <SelectField label="Went to bed" icon="moon" value={timeValue(draft.bed)} onPress={onChooseBed} />
       <SelectField label="Woke up" icon="clock" value={timeValue(draft.wake)} error={error} onPress={onChooseWake} />
@@ -89,7 +90,7 @@ export function SleepSheet({ visible, draft, onDraft, error, onChooseBed, onChoo
           highLabel="Deeply"
         />
       </View>
-      <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Woke for tahajjud, a late night, anything" />
+      <NoteField ref={note.ref} value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Woke for tahajjud, a late night, anything" />
     </Sheet>
   );
 }
@@ -150,12 +151,9 @@ export function MoveSheet({ visible, draft, onDraft, activities, onAdd, onChoose
           onChange={(intensity) => onDraft({ ...draft, intensity })}
         />
       </View>
-      <View style={styles.row}>
-        <Text variant="label" style={styles.rowText}>
-          How much
-        </Text>
+      <CountRow label="How much" surface={false}>
         <Stepper label="Amount" value={draft.quantity} onChange={(quantity) => onDraft({ ...draft, quantity })} step={5} min={0} max={1_000_000} />
-      </View>
+      </CountRow>
       <SelectField label="Counted in" value={draft.unit} helper="Minutes, km, laps, steps or reps" onPress={onChooseUnit} />
       <SelectField label="Day" icon="today" value={dayWithToday(draft.date)} onPress={onChooseDay} />
     </Sheet>
@@ -187,13 +185,14 @@ export interface FoodSheetProps extends SheetBase {
 /** HL-Log-food, HL-Food-edit. */
 export function FoodSheet({ visible, draft, onDraft, foods, onAdd, onChooseDay, onSave, onClear, onClose, onClosed }: FoodSheetProps) {
   const editing = !!draft.id;
+  const note = useNoteGuard();
   return (
     <Sheet
       visible={visible}
       title={editing ? editTitle(draft.foodName, draft.prevDate ?? draft.date) : 'Log food'}
       onClose={onClose}
       onClosed={onClosed}
-      actions={<Actions editing={editing} canSave={!!draft.foodId && !noteError(draft.notes)} onSave={onSave} onClear={onClear} />}
+      actions={<Actions editing={editing} canSave={!!draft.foodId} onSave={() => note.holds(draft.notes) || onSave()} onClear={onClear} />}
     >
       <TypeChips
         heading="What you had"
@@ -212,7 +211,7 @@ export function FoodSheet({ visible, draft, onDraft, foods, onAdd, onChooseDay, 
         maxLength={FOOD_QUANTITY_MAX}
       />
       <SelectField label="Day" icon="today" value={dayWithToday(draft.date)} onPress={onChooseDay} />
-      <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Anything you want to remember" />
+      <NoteField ref={note.ref} value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Anything you want to remember" />
     </Sheet>
   );
 }
@@ -270,6 +269,4 @@ export function FitrahSheet({ visible, draft, onDraft, practices, onAdd, onChoos
 
 const useStyles = makeStyles((t) => ({
   field: { gap: t.space[2] },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], minHeight: 56 },
-  rowText: { flex: 1 },
 }));

@@ -2,7 +2,7 @@ import { __setAdapterForTests, api, http, setSessionExpiredHandler } from '@/api
 import { toApiError, type ApiError } from '@/api/errors';
 import { growthApi, readAll, type FitnessLog, type FitrahLog, type ListItem, type NutritionLog, type SkillProgressLog, type SkillTopic, type SleepLog, type StudyLog } from '@/api/growth';
 import type { Envelope } from '@/api/types';
-import { shiftDay, today } from '@/features/growth/shared/dates';
+import { shiftDay, today } from '@/features/shared/dates';
 import { addGrowthListItem } from '@/features/growth/shared/mutations';
 import {
   archiveSkill,

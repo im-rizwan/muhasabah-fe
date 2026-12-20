@@ -8,14 +8,14 @@ import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { useScreenInsets } from '@/components/layout/screen-insets';
 import { useToastAnchorOnFocus } from '@/components/layout/toast-anchor';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
 import { Notice } from '@/components/ui/Notice';
 import { SelectField } from '@/components/ui/SelectField';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { toast, useToastStore } from '@/components/ui/Toast';
-import { useDelayed } from '@/features/growth/shared/useDelayed';
+import { PrivateLine } from '@/features/shared/FormParts';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { goBackOr, SETTINGS_HREF, type ProfileFrom } from '@/features/navigation';
 import { usePrayerTimesConfig } from '@/features/prayer-times/queries';
 import { LoadError } from '@/features/shared/LoadError';
@@ -31,8 +31,6 @@ import { useProfile, useSaveProfile } from './queries';
 export const GEOCODE_WAIT_MS = 8_000;
 /** How long "Use where I am now" waits for a fix (indoors it can take a long while): then it can't find it. */
 export const LOCATE_WAIT_MS = 15_000;
-// PR-Profile: the lock before "Only you can see this." is 16
-const LOCK_ICON = 16;
 
 type LocationProblem = 'denied' | 'unavailable' | null;
 
@@ -314,12 +312,7 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
           </Notice>
         ) : null}
 
-        <View style={styles.privacy}>
-          <Icon name="lock" size={LOCK_ICON} color="inkMuted" />
-          <Text variant="caption" color="inkMuted" style={styles.privacyText}>
-            Only you can see this.
-          </Text>
-        </View>
+        <PrivateLine />
 
         <View style={styles.actions}>
           <Button variant="primary" size="lg" block loading={saving} disabled={locating} onPress={() => void onSave()}>
@@ -347,7 +340,5 @@ const useStyles = makeStyles((t) => ({
   group: { gap: t.space[4] },
   skeleton: { gap: t.space[2] },
   here: { alignSelf: 'center' },
-  privacy: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
-  privacyText: { flexShrink: 1 },
   actions: { gap: t.space[2], paddingBottom: t.space[6] },
 }));

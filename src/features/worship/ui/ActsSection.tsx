@@ -5,25 +5,24 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
-import { Text } from '@/components/ui/Text';
 import { charityKeys, fastingKeys, readAll, worshipApi, type CharityLog, type FastingLog } from '@/api/worship';
-import { isReachable, useOfflineMutation } from '@/sync';
+import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
-import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, showingCaption, type ActLog } from '../acts';
-import { canLogOn, dayWithToday, monthName, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '../dates';
+import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, type ActLog } from '../acts';
+import { MonthHistory } from '@/features/shared/MonthHistory';
+import { canLogOn, dayWithToday, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '@/features/shared/dates';
 import { charityMutations, fastingMutations, type ActKind, type ActVars } from '../mutations';
 import { useActCount, useActTypes, useFastingDay } from '../queries';
 import { pickerTypes } from '../salah';
 import { ActSheet, emptyActDraft, type ActDraft } from './ActSheet';
 import { AddTypeSheet } from './AddTypeSheet';
-import { DayPickerSheet } from './DayPickerSheet';
-import { PrivateLine } from './FormParts';
+import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
+import { PrivateLine } from '@/features/shared/FormParts';
 import { LoadError } from '@/features/shared/LoadError';
-import { retryLoad, useSectionLoad } from './sectionLoad';
-import { SectionSkeleton } from './SectionSkeleton';
-import { useDelayed } from './useDelayed';
-import { useSheetFlow } from './useSheetFlow';
+import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { useDelayed } from '@/features/shared/useDelayed';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 
 type Sheets = 'log' | 'day' | 'add';
 
@@ -108,7 +107,6 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
   function save() {
     if (!draft.typeId) return;
     flow.close();
-    haptics.light();
     const vars: ActVars = { date: draft.date, typeId: draft.typeId, typeName: draft.typeName, notes: draft.notes.trim() || null };
     if (draft.id) {
       const before = logs.find((l) => l.id === draft.id);
@@ -121,6 +119,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
               toast: {
                 // PROPOSED: the design shows no toast after an edit; Undo puts the log back as it was
                 message: 'Changes saved',
+                keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
                 action: 'Undo',
                 onAction: () =>
                   update.mutate(
@@ -135,7 +134,8 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
     }
     const { clientId } = create.mutate(vars, {
       toast: {
-        message: isReachable() ? copy.loggedToast(vars.typeName, vars.date) : copy.loggedToastOffline(vars.typeName),
+        message: copy.loggedToast(vars.typeName, vars.date),
+        offline: copy.loggedToastOffline(vars.typeName),
         action: 'Undo',
         onAction: () => clear.mutate({ id: clientId, date: vars.date }, { toast: null }),
       },
@@ -227,7 +227,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
       </>
     );
   }
-  if (pending) return showSkeleton ? <SectionSkeleton stats rows={4} /> : null;
+  if (pending) return showSkeleton ? <SectionSkeleton stats button rows={4} /> : null;
 
   if (empty) {
     return (
@@ -259,20 +259,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
           ))}
         </ListGroup>
       ))}
-      {canShowMore || months.length > 1 ? (
-        <View style={styles.history}>
-          {canShowMore ? (
-            <Button variant="secondary" size="lg" block loading={loadingMore} onPress={() => setMonthCount((c) => c + 1)}>
-              {`Show ${monthName(prev)}`}
-            </Button>
-          ) : null}
-          {months.length > 1 ? (
-            <Text variant="caption" color="inkMuted" align="center">
-              {showingCaption(months)}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
+      <MonthHistory months={months} next={canShowMore ? prev : null} loading={loadingMore} onShowNext={() => setMonthCount((c) => c + 1)} />
       {sheets}
     </>
   );
@@ -281,5 +268,4 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
 const useStyles = makeStyles((t) => ({
   stats: { flexDirection: 'row', gap: t.space[3] },
   flex: { flex: 1 },
-  history: { gap: t.space[6] },
 }));

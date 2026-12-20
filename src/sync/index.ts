@@ -18,5 +18,5 @@ export type {
   SentWrite,
   WriteMethod,
 } from './types';
-export { useOfflineMutation, type MutateOptions, type OfflineMutation } from './useOfflineMutation';
+export { useOfflineMutation, type ConfirmToast, type MutateOptions, type OfflineMutation } from './useOfflineMutation';
 export { usePendingWrites } from './usePendingWrites';

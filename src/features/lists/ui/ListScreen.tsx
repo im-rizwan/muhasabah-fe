@@ -6,15 +6,14 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import type { CustomItem, ListName } from '@/api/lists';
 import { LoadError } from '@/features/shared/LoadError';
-import { SectionSkeleton } from '@/features/growth/shared/SectionSkeleton';
-import { retryLoad, sectionLoad } from '@/features/growth/shared/sectionLoad';
-import { useDelayed } from '@/features/growth/shared/useDelayed';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
-import { useSheetFlow } from '@/features/growth/shared/useSheetFlow';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { configOf, splitList, usedLine } from '../logic';
 import { addItem, archiveItem, removeItem, renameItem, unarchiveItem } from '../mutations';
 import { useList } from '../queries';
@@ -67,7 +66,6 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
 
   function onAdd(name: string, requiresRakahCount?: boolean) {
     flow.close();
-    haptics.light();
     const { clientId } = add.mutate(
       { list, name, requiresRakahCount },
       { toast: { message: `“${name}” added`, action: 'Undo', onAction: () => remove.mutate({ list, id: clientId }, { toast: null }) } }
@@ -80,13 +78,13 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
     const before = opened;
     const changedRakahs = requiresRakahCount !== undefined && requiresRakahCount !== (before.requiresRakahCount ?? true);
     if (name === before.name && !changedRakahs) return;
-    haptics.light();
     const id = resolve(before.id);
     rename.mutate(
       { list, id, name, requiresRakahCount: changedRakahs ? requiresRakahCount : undefined },
       {
         toast: {
           message: 'Changes saved',
+          keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
           action: 'Undo',
           onAction: () => rename.mutate({ list, id, name: before.name, requiresRakahCount: changedRakahs ? before.requiresRakahCount : undefined }, { toast: null }),
         },
@@ -112,13 +110,12 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
     const item = { ...opened, id };
     archive.mutate(
       { list, id, at: new Date().toISOString() },
-      { toast: { message: `“${opened.name}” archived`, action: 'Undo', onAction: () => unarchive.mutate({ list, item }, { toast: null }) } }
+      { toast: { message: `“${opened.name}” archived`, keepUndo: true, action: 'Undo', onAction: () => unarchive.mutate({ list, item }, { toast: null }) } }
     );
   }
 
   function onRestore(item: CustomItem) {
     flow.close();
-    haptics.light();
     unarchive.mutate({ list, item: { ...item, id: resolve(item.id) } }, { toast: { message: `“${item.name}” is back` } });
   }
 

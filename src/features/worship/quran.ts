@@ -1,5 +1,5 @@
 import type { QuranLog, ReferenceRow, Surah } from '@/api/worship';
-import { dayHeading, type Day } from './dates';
+import { dayHeading, type Day } from '@/features/shared/dates';
 
 /** The app's words for each activity (flows/06), in the order the chips show. */
 export const ACTIVITY_WORDS: Record<string, string> = {

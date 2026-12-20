@@ -6,7 +6,7 @@ import { usePendingWrites } from '@/sync';
 import { makeStyles } from '@/theme';
 import type { PrayerLogging } from './PrayerSheets';
 import type { DayPrayer } from './prayers';
-import { useAfterDelay } from './useAfterDelay';
+import { useDelayed } from '@/features/shared/useDelayed';
 
 /**
  * Whether a day's logs are known. Logging never waits for them (ARCHITECTURE,
@@ -42,7 +42,7 @@ export function logsState(query: LogsQuery): LogsState {
 /** logsState, with a load that takes longer than LOGS_WAIT_MS counted as unknown, so the circles show. */
 export function useLogsState(query: LogsQuery): LogsState {
   const state = logsState(query);
-  const waitedEnough = useAfterDelay(state === 'loading', LOGS_WAIT_MS);
+  const waitedEnough = useDelayed(state === 'loading', LOGS_WAIT_MS);
   return state === 'loading' && waitedEnough ? 'unknown' : state;
 }
 
@@ -70,7 +70,7 @@ export interface DayPrayersProps {
 /** The day's PrayerLog, or Skeletons for a moment while the day's logs load. */
 export function DayPrayers({ state, prayers, logging, label }: DayPrayersProps) {
   const styles = useStyles();
-  const showSkeleton = useAfterDelay(state === 'loading');
+  const showSkeleton = useDelayed(state === 'loading');
 
   if (state !== 'loading') {
     return (

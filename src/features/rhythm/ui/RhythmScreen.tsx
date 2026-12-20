@@ -1,18 +1,14 @@
 import { router, type Href } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { ProfileButton } from '@/components/layout/ProfileButton';
-import { useScreenInsets } from '@/components/layout/screen-insets';
-import { useTabBarInset } from '@/components/layout/tab-bar-inset';
+import { TabScreen } from '@/components/layout/TabScreen';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
-import { useDelayed } from '@/features/growth/shared/useDelayed';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { useAuthStore } from '@/store/auth';
 import { checkConnection, useSyncStatus } from '@/sync';
-import { makeStyles } from '@/theme';
 import { areaInfo, type Filter, type ReportId } from '../areas';
 import type { Day } from '../dates';
 import { pendingCount, withPending } from '../pending';
@@ -53,9 +49,6 @@ export function reportHref(report: ReportId, range: Pick<Range, 'period' | 'star
  * laid over it.
  */
 export function RhythmScreen() {
-  const styles = useStyles();
-  const insets = useScreenInsets();
-  const tabBar = useTabBarInset();
   const today = useRhythmToday();
   const joinDay = useJoinDay();
   const userId = useAuthStore((s) => s.user?.id ?? null);
@@ -123,17 +116,12 @@ export function RhythmScreen() {
 
   return (
     <>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: tabBar.bottom }]}
+      <TabScreen
+        title="Rhythm"
+        titleMinHeight
+        gap={6}
+        switcher={<SegmentedControl block label="Period" options={PERIODS} value={sheet === 'custom' ? 'custom' : choice.period} onChange={choosePeriod} />}
       >
-        <View style={styles.header}>
-          <Text variant="title1" accessibilityRole="header" style={styles.title}>
-            Rhythm
-          </Text>
-          <ProfileButton />
-        </View>
-        <SegmentedControl block label="Period" options={PERIODS} value={sheet === 'custom' ? 'custom' : choice.period} onChange={choosePeriod} />
         {!isWeek && !newAccount ? <AreaChips value={filter} onChange={setFilter} /> : null}
         {range.period === 'custom' ? (
           <RangeLine words={range.heading} onChange={() => setSheet('custom')} />
@@ -205,7 +193,7 @@ export function RhythmScreen() {
             onReport={open}
           />
         ) : null}
-      </ScrollView>
+      </TabScreen>
 
       <ShadesSheet visible={sheet === 'shades'} onClose={() => setSheet(null)} />
       <CustomRangeSheet
@@ -290,10 +278,3 @@ function Overview({ range, filter, states, logged, anyLogged, today, joinDay, da
     </>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  scroll: { flex: 1, backgroundColor: t.colors.canvas },
-  content: { paddingHorizontal: t.space[5], gap: t.space[6] },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], minHeight: t.size.targetMin },
-  title: { flex: 1 },
-}));

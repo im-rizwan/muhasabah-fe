@@ -5,21 +5,20 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
 import { dayOf, type ListItem, type StudyLog } from '@/api/growth';
-import { isReachable, useOfflineMutation } from '@/sync';
+import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import type { GrowthSectionProps } from '../../sections';
 import { AddItemSheet } from '../../shared/AddItemSheet';
-import { monthName, monthOf, today, type Day } from '../../shared/dates';
-import { DayPickerSheet } from '../../shared/DayPickerSheet';
+import { monthName, monthOf, today, type Day } from '@/features/shared/dates';
+import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { formatTotal, groupByDay, pickerItems } from '../../shared/format';
 import { LoadError } from '@/features/shared/LoadError';
-import { SectionSkeleton } from '../../shared/SectionSkeleton';
-import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
-import { ShowEarlier, useShownGroups } from '../../shared/ShowEarlier';
-import { useDelayed } from '../../shared/useDelayed';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
+import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
-import { useSheetFlow } from '../../shared/useSheetFlow';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { STUDY_DEFAULT_MINS, studyLoggedToast, studyStats, studySubtitle } from '../logic';
 import { studyMutations, type StudyVars } from '../mutations';
 import { useGrowthList, useStudyLogs } from '../queries';
@@ -106,7 +105,7 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
   const modeChips = pickerItems(modes.data, draft.studyModeId ? { id: draft.studyModeId, name: draft.studyModeName } : null);
 
   const groups = useMemo(() => groupByDay(logs.data ?? [], (l) => dayOf(l.date)), [logs.data]);
-  const { shown, more, showMore } = useShownGroups(groups);
+  const { shown, months, next, showNext } = useMonthPaging(groups, (g) => g.day);
   const stats = useMemo(() => studyStats(logs.data ?? []), [logs.data]);
 
   const loads = [logs, subjects, modes];
@@ -129,7 +128,6 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
   function save() {
     if (!draft.subjectId || !draft.studyModeId) return;
     flow.close();
-    haptics.light();
     const vars = varsOf(draft);
     if (draft.id) {
       const before = logs.data?.find((l) => l.id === draft.id);
@@ -140,6 +138,7 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
           ? {
               toast: {
                 message: 'Changes saved',
+                keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
                 action: 'Undo',
                 onAction: () => update.mutate({ ...varsOf(draftOf(before)), id, prevDate: vars.date }, { toast: null }),
               },
@@ -150,7 +149,8 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
     }
     const { clientId } = create.mutate(vars, {
       toast: {
-        message: isReachable() ? studyLoggedToast(vars.durationMins, vars.subjectName) : 'Study logged',
+        message: studyLoggedToast(vars.durationMins, vars.subjectName),
+        offline: 'Study logged', // GR-Offline
         action: 'Undo',
         onAction: () => clear.mutate({ id: clientId, date: vars.date }, { toast: null }),
       },
@@ -291,7 +291,7 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
           ))}
         </ListGroup>
       ))}
-      {more ? <ShowEarlier onPress={showMore} /> : null}
+      <MonthHistory months={months} next={next} onShowNext={showNext} />
       {sheets}
     </>
   );

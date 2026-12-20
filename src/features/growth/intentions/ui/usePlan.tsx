@@ -3,12 +3,11 @@ import { router } from 'expo-router';
 import type { RadioOption } from '@/components/ui/RadioGroup';
 import type { Intention, IntentionHold, Task } from '@/api/intentions';
 import { useOfflineMutation } from '@/sync';
-import { haptics } from '@/utils/haptics';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
-import { DayPickerSheet } from '../../shared/DayPickerSheet';
-import { shiftDay, today, type Day } from '../../shared/dates';
+import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
+import { shiftDay, today, type Day } from '@/features/shared/dates';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
-import { useSheetFlow } from '../../shared/useSheetFlow';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import {
   holdCovers,
   holdRange,
@@ -155,7 +154,6 @@ export function usePlan() {
 
   function saveTask() {
     flow.close();
-    haptics.light();
     const vars = taskVars(task);
     if (!task.id || !openedTask) {
       const { clientId } = addTaskM.mutate(vars, {
@@ -180,6 +178,8 @@ export function usePlan() {
         toast: {
           // IN-Task-done: a toast with Undo, no confetti, no count of what's left
           message: onlyDone ? `“${vars.title}” marked done` : 'Changes saved',
+          // IN-Offline: "Task marked done · saved on this device, will sync"
+          ...(onlyDone ? { offline: 'Task marked done' } : { keepUndo: true }),
           action: 'Undo',
           onAction: () => updateTaskM.mutate({ ...taskVars(beforeDraft), id, prevDate: vars.date }, { toast: null }),
         },
@@ -258,7 +258,6 @@ export function usePlan() {
 
   function saveHold() {
     flow.close();
-    haptics.light();
     const vars = holdVars(hold, holdRangeNow);
     if (!hold.id || !openedHold) {
       const { clientId } = addHoldM.mutate(vars, {
@@ -270,7 +269,7 @@ export function usePlan() {
     const id = resolve(hold.id);
     updateHoldM.mutate(
       { ...vars, id },
-      { toast: { message: 'Changes saved', action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, savedRange(before)), id }, { toast: null }) } }
+      { toast: { message: 'Changes saved', keepUndo: true, action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, savedRange(before)), id }, { toast: null }) } }
     );
   }
 
@@ -285,7 +284,7 @@ export function usePlan() {
     const vars = holdVars(before, { startDate: before.picked.startDate, endDate: today() });
     updateHoldM.mutate(
       { ...vars, id },
-      { toast: { message: `“${vars.intentionName}” ends today`, action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, savedRange(before)), id }, { toast: null }) } }
+      { toast: { message: `“${vars.intentionName}” ends today`, keepUndo: true, action: 'Undo', onAction: () => updateHoldM.mutate({ ...holdVars(before, savedRange(before)), id }, { toast: null }) } }
     );
   }
 
@@ -320,13 +319,12 @@ export function usePlan() {
   }
 
   function saveIntention(name: string) {
-    haptics.light();
     if (intention) {
       flow.close();
       const before = intention.name;
       const id = resolve(intention.id);
       if (before === name) return;
-      renameM.mutate({ id, name }, { toast: { message: 'Changes saved', action: 'Undo', onAction: () => renameM.mutate({ id, name: before }, { toast: null }) } });
+      renameM.mutate({ id, name }, { toast: { message: 'Changes saved', keepUndo: true, action: 'Undo', onAction: () => renameM.mutate({ id, name: before }, { toast: null }) } });
       return;
     }
     if (after === 'hold') {
@@ -342,7 +340,6 @@ export function usePlan() {
   }
 
   function restore(i: Intention) {
-    haptics.light();
     unarchiveM.mutate({ id: resolve(i.id) }, { toast: { message: `“${i.name}” is back` } });
     if (after === 'hold') backToHold(i.id);
     else flow.close();
@@ -364,7 +361,7 @@ export function usePlan() {
     const id = resolve(intention.id);
     archiveM.mutate(
       { id, at: new Date().toISOString() },
-      { toast: { message: `“${intention.name}” archived`, action: 'Undo', onAction: () => unarchiveM.mutate({ id }, { toast: null }) } }
+      { toast: { message: `“${intention.name}” archived`, keepUndo: true, action: 'Undo', onAction: () => unarchiveM.mutate({ id }, { toast: null }) } }
     );
   }
 

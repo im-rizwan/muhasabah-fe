@@ -7,12 +7,12 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { goBackOr } from '@/features/navigation';
 import { makeStyles } from '@/theme';
-import { shiftDay, today } from '../../shared/dates';
+import { shiftDay, today } from '@/features/shared/dates';
 import { LoadError } from '@/features/shared/LoadError';
-import { SectionSkeleton } from '../../shared/SectionSkeleton';
-import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
-import { ShowEarlier, useShownGroups } from '../../shared/ShowEarlier';
-import { useDelayed } from '../../shared/useDelayed';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
+import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { useServerIds } from '../../shared/useServerIds';
 import { groupTasks, orderTasks, statusLabel, statusOf, taskSubtitle } from '../logic';
 import { useIntentions, useTaskPriorities, useTaskStatuses, useTasksAhead, useTasksEarlier, useTasksOn } from '../queries';
@@ -67,7 +67,7 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
     }
     return groupTasks(tasks, which === 'ahead' ? 'soonest' : 'newest').map((g) => ({ ...g, tasks: orderTasks(g.tasks, statuses.data, priorities.data) }));
   }, [list.data, todays.data, filter, which, resolve, statuses.data, priorities.data]);
-  const { shown, more, showMore } = useShownGroups(groups);
+  const { shown, months, next, showNext } = useMonthPaging(groups, (g) => g.day, which === 'ahead' ? 'later' : 'earlier');
 
   const addTask = () => plan.addTask({ day: which === 'ahead' && !filter ? shiftDay(today(), 1) : today(), intentionId: filter ?? null });
 
@@ -110,12 +110,7 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
             </ListGroup>
           </View>
         ))}
-        {more && which === 'past' ? <ShowEarlier onPress={showMore} /> : null}
-        {more && which === 'ahead' ? (
-          <Button variant="secondary" size="lg" block onPress={showMore}>
-            Show later days
-          </Button>
-        ) : null}
+        <MonthHistory months={months} next={next} onShowNext={showNext} />
       </>
     );
   }

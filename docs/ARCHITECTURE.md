@@ -267,7 +267,7 @@ function onLog(prayerName: PrayerName) {
 }
 ```
 
-While offline the toast reads "Zuhr logged · saved on this device, will sync" (TD-Offline) without you doing anything.
+While offline the toast becomes the design's offline toast (TD-Offline) without you doing anything: the check icon (or the `icon` you passed), the subject and the suffix, "Zuhr logged · saved on this device, will sync", and **no** action. Pass `offline` when the design's offline subject is shorter than the online message ("Dhuhr logged" for "Dhuhr logged as prayed", "Task marked done" for "“Call Nani about Sunday” marked done"). A DELETE keeps its Undo offline (decided from the request's method, so it holds when the delete cancelled a create that was never sent and nothing is queued); so does a toast with `keepUndo: true`, which archives, "ends today", edits and renames pass (PROPOSED, docs/DESIGN_NOTES.md). Logs, adds and "Task marked done" leave it out, as the designs draw them.
 
 `src/sync/__tests__/architecture-example.test.ts` runs the two blocks above, as written here, against a fake of the backend's prayer endpoints (paginated list, one log per slot, 409 `PRAYER_ALREADY_LOGGED`). Change the example and that test together.
 
@@ -384,7 +384,7 @@ import { toast } from '@/components/ui/Toast';
 toast.show({ message: 'Reflection saved', action: 'Undo', onAction: undo });
 ```
 
-One at a time, centred, `space-4` from the sides, at least 6 s (10 s with a screen reader). Short factual words, no celebration, Undo for every log and deletion; `tone: 'danger'` only for a failure the person must act on now, never about worship. A failed sync uses the default tone.
+One at a time, centred, `space-4` from the sides, at least 6 s (10 s with a screen reader). Short factual words, no celebration, Undo for every log and deletion (offline, logs drop it: see the confirmation toast under *Saving*); `tone: 'danger'` only for a failure the person must act on now, never about worship. A failed sync uses the default tone.
 
 Placement is registered by what's on screen, the latest registration winning:
 

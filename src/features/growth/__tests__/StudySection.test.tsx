@@ -1,10 +1,12 @@
 import 'react-native-gesture-handler/jestSetup';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 import { growthApi, type StudyLog } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import { monthName, monthOf, shiftDay, today } from '../shared/dates';
+import { monthName, monthOf, shiftDay, shiftMonth, today } from '@/features/shared/dates';
+import { showingCaption } from '@/features/shared/MonthHistory';
 import { StudySection } from '../study/ui/StudySection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 
@@ -14,6 +16,9 @@ jest.mock('@/services/kv-storage', () => {
 });
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
+
+/** The mocked TextInput's focus(), shared by every input under Jest. */
+const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
 
 const subjects = [
   { id: 's1', name: 'Tafsir', isDefault: true },
@@ -92,13 +97,51 @@ it('lists by day with the totals, and edits and clears a log', async () => {
   expect(useToastStore.getState().current).toMatchObject({ message: 'Study log cleared', action: 'Undo' });
 });
 
-it('holds Save while the note is too long, and says why', async () => {
+it('keeps Save enabled with a note too long, as GR-Study-note-error draws it, and sends nothing', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
   serve([]);
   await renderSection(<StudySection />);
   await fireEvent.press(await screen.findByRole('button', { name: 'Log study' }));
   await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(513));
   expect(screen.getByText('Notes can be up to 500 characters. This one is 513.')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Save' }).props.accessibilityState).toMatchObject({ disabled: true });
+  const save = screen.getByRole('button', { name: 'Save' });
+  expect(save).not.toBeDisabled();
+  nativeFocus.mockClear();
+  await fireEvent.press(save);
+  // Nothing sent; the note takes focus to be cut down, and a screen reader hears why
+  expect(outbox.pendingCount).toBe(0);
+  expect(nativeFocus).toHaveBeenCalled();
+  expect(announce).toHaveBeenCalledWith('Notes can be up to 500 characters. This one is 513.');
+  expect(screen.getByLabelText('Note')).toBeTruthy();
+});
+
+describe('older months (QR-History paging)', () => {
+  const cur = monthOf(t);
+  const mid = (m: string) => `${m}-15`;
+
+  it('hides an older month until “Show …”, skipping a month with nothing, then names the months on show', async () => {
+    const older = shiftMonth(cur, -2);
+    serve([
+      { id: 'a', subjectId: 's1', subject: subjects[0], studyModeId: 'm1', studyMode: modes[0], durationMins: 45, date: at(t) },
+      { id: 'b', subjectId: 's2', subject: subjects[1], studyModeId: 'm2', studyMode: modes[1], durationMins: 90, date: at(mid(older)) },
+    ]);
+    await renderSection(<StudySection />);
+    expect(await screen.findByText('With a teacher · 45 min')).toBeTruthy();
+    expect(screen.queryByText('Book · 1 hr 30 min')).toBeNull();
+    expect(screen.queryByText(/^Showing/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: `Show ${monthName(older)}` }));
+    expect(await screen.findByText('Book · 1 hr 30 min')).toBeTruthy();
+    expect(screen.getByText(showingCaption([cur, shiftMonth(cur, -1), older]))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Show / })).toBeNull();
+  });
+
+  it('opens on the nearest month with entries when this month has none', async () => {
+    const last = shiftMonth(cur, -1);
+    serve([{ id: 'b', subjectId: 's2', subject: subjects[1], studyModeId: 'm2', studyMode: modes[1], durationMins: 90, date: at(mid(last)) }]);
+    await renderSection(<StudySection />);
+    expect(await screen.findByText('Book · 1 hr 30 min')).toBeTruthy();
+    expect(screen.getByText(`Showing ${monthName(cur)} and ${monthName(last)}`)).toBeTruthy();
+  });
 });
 
 it('types a time, and adds a subject from the + chip', async () => {

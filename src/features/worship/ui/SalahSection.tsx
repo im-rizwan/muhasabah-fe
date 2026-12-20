@@ -4,19 +4,18 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import type { OtherPrayerLog } from '@/api/worship';
 import { SalahDay } from '@/features/today/SalahDay';
 import { useDailyPrayers } from '@/features/today/queries';
-import { isReachable, useOfflineMutation } from '@/sync';
-import { haptics } from '@/utils/haptics';
-import { fromDay, lastSevenDays, type Day } from '../dates';
+import { useOfflineMutation } from '@/sync';
+import { fromDay, lastSevenDays, type Day } from '@/features/shared/dates';
 import { clearOtherPrayer, logOtherPrayer, updateOtherPrayer, type OtherPrayerVars } from '../mutations';
 import { useOtherPrayers, useOtherPrayerTypes } from '../queries';
 import { inLoggedOrder, otherPrayerIcon, otherPrayersFooter, otherPrayerToast, pickerTypes, rakahsText } from '../salah';
 import { AddTypeSheet } from './AddTypeSheet';
 import { LoadError } from '@/features/shared/LoadError';
 import { chooseType, EMPTY_OTHER_PRAYER, OtherPrayerSheet, RAKAHS_DEFAULT, type OtherPrayerDraft } from './OtherPrayerSheet';
-import { retryLoad, useSectionLoad } from './sectionLoad';
-import { SectionSkeleton } from './SectionSkeleton';
-import { useDelayed } from './useDelayed';
-import { useSheetFlow } from './useSheetFlow';
+import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { useDelayed } from '@/features/shared/useDelayed';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { useToday } from './useToday';
 
 /**
@@ -132,7 +131,6 @@ function OtherPrayers({ day, logs, types, onSheetOpenChange }: OtherPrayersProps
   function save() {
     if (!draft.typeId) return;
     flow.close();
-    haptics.light();
     const vars = varsOf(draft);
     if (editing) {
       update.mutate({ ...vars, id: editing.id }, { toast: null });
@@ -140,8 +138,9 @@ function OtherPrayers({ day, logs, types, onSheetOpenChange }: OtherPrayersProps
     }
     const { clientId } = create.mutate(vars, {
       toast: {
+        message: otherPrayerToast(draft.typeName, draft.rakahs),
         // Offline the toast names the prayer alone (OP-Offline)
-        message: isReachable() ? otherPrayerToast(draft.typeName, draft.rakahs) : `${draft.typeName} logged`,
+        offline: `${draft.typeName} logged`,
         action: 'Undo',
         onAction: () => clear.mutate({ id: clientId, date: day }, { toast: null }),
       },

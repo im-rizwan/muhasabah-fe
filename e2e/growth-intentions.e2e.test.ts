@@ -7,7 +7,7 @@ import { nodeHttpAdapter } from './node-adapter';
 import { onboardOnce, openAccount, testAccount } from './account';
 import { intentionsApi, type Intention, type IntentionHold, type Task } from '@/api/intentions';
 import { readAll } from '@/api/growth';
-import { shiftDay, today } from '@/features/growth/shared/dates';
+import { shiftDay, today } from '@/features/shared/dates';
 import { newestTaskDay, oldestTaskDay, priorityId, refRow, statusId, statusOf, weekOf } from '@/features/growth/intentions/logic';
 import {
   archiveIntention,

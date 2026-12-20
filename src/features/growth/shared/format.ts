@@ -1,5 +1,5 @@
 import type { ListItem } from '@/api/growth';
-import { dayHeading, today, type Day } from './dates';
+import { dayHeading, today, type Day } from '@/features/shared/dates';
 
 /** "45 min", "1 hr", "1 hr 30 min" (flows/09: shown as '1 hr 30 min'). */
 export function formatDuration(mins: number): string {

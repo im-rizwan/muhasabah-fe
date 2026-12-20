@@ -1,6 +1,6 @@
 import type { Intention, IntentionHold, Task, TaskReference } from '@/api/intentions';
 import { differenceInCalendarDays } from 'date-fns';
-import { fromDay } from '../shared/dates';
+import { fromDay } from '@/features/shared/dates';
 import {
   cleanText,
   groupTasks,

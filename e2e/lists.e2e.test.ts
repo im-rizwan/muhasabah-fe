@@ -6,7 +6,7 @@ import type { AxiosAdapter } from 'axios';
 import { nodeHttpAdapter } from './node-adapter';
 import { onboardOnce, openAccount, testAccount } from './account';
 import { LIST_NAMES, listsApi, type CustomItem, type ListName } from '@/api/lists';
-import { today } from '@/features/growth/shared/dates';
+import { today } from '@/features/shared/dates';
 import { nameProblem } from '@/features/lists/logic';
 import { addItem, archiveItem, removeItem, renameItem, unarchiveItem, type AddItemVars } from '@/features/lists/mutations';
 

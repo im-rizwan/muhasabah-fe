@@ -210,6 +210,24 @@ describe('TD-Today', () => {
     expect(currentToast()?.message).toBe('Fajr saved');
   });
 
+  it('TD-Prayer-detail: Done stays enabled with a note too long, and sends nothing (GR-Study-note-error)', async () => {
+    const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+    mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
+    await renderScreen(<TodayScreen />);
+    await screen.findByText('Asr at 15:42');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+    await act(async () => fireEvent.changeText(await screen.findByLabelText('Note'), 'x'.repeat(513)));
+    expect(screen.getByText('Notes can be up to 500 characters. This one is 513.')).toBeTruthy();
+    const queued = outbox.entries.length;
+    expect(screen.getByRole('button', { name: 'Done' })).not.toBeDisabled();
+    nativeFocus.mockClear();
+    await act(async () => fireEvent.press(screen.getByText('Done')));
+    expect(outbox.entries.length).toBe(queued);
+    expect(nativeFocus).toHaveBeenCalled();
+    // Still open on the details, to cut the note down
+    expect(screen.getByText('Today at 5:38 · everything here is optional')).toBeTruthy();
+  });
+
   describe('offline at the Masjid: the unsent row keeps isDefault, so Rhythm’s day sheet says "at the masjid"', () => {
     const masjidLine = () => {
       const summary = queryClient.getQueryData<ReturnType<typeof summaryOf>>(trackingSummaryKeys.day('2026-12-14'));
@@ -416,7 +434,7 @@ describe('TD-Today', () => {
     expect(trackingSummaryApi.day).not.toHaveBeenCalled();
   });
 
-  it('offline on a cold start with times saved: the circles show and log (blind), Undo takes it back; once online, the day', async () => {
+  it('offline on a cold start with times saved: the circles show and log (blind), clearing takes it back; once online, the day', async () => {
     timesCache.set(TIMES);
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
     await fetchPrayerStatuses(); // saved on the device on an earlier day
@@ -429,7 +447,9 @@ describe('TD-Today', () => {
 
     // flows/00: "Offline: logging still works"
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr: / })));
-    expect(currentToast()).toMatchObject({ message: 'Dhuhr logged · saved on this device, will sync', action: 'Undo' });
+    // TD-Offline: the check, the prayer alone, no Undo (the log is there to clear)
+    expect(currentToast()).toMatchObject({ message: 'Dhuhr logged · saved on this device, will sync', icon: 'check' });
+    expect(currentToast()!.action).toBeUndefined();
     const entry = outbox.entries.at(-1)!;
     expect(entry).toMatchObject({ method: 'POST', path: '/tracking/prayers/daily', body: { prayerName: 'ZUHR', prayerStatusId: 's-on', date: '2026-12-14' } });
     // Made without seeing the day: marked, and the mark is never sent
@@ -438,7 +458,8 @@ describe('TD-Today', () => {
     // The circle shows the tap, though the day's logs never loaded
     expect(await screen.findByRole('button', { name: /^Dhuhr: Prayed/ })).toBeTruthy();
 
-    await act(async () => currentToast()!.onAction!());
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr, / })));
+    await act(async () => fireEvent.press(await screen.findByText('Clear this log')));
     expect(outbox.pendingCount).toBe(0);
     expect(await screen.findByRole('button', { name: /^Dhuhr: Log when ready/ })).toBeTruthy();
 
@@ -548,7 +569,9 @@ describe('SalahDay (Worship › Salah, any day)', () => {
     expect(outbox.entries.at(-1)).toMatchObject({ body: { prayerName: 'ISHA', prayerStatusId: 's-on', date: '2026-12-12' } });
     expect(outbox.entries.at(-1)!.vars).toMatchObject({ blind: true });
     expect(await screen.findByRole('button', { name: /^Isha: Prayed/ })).toBeTruthy();
-    await act(async () => currentToast()!.onAction!());
+    expect(currentToast()!.action).toBeUndefined();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Isha, / })));
+    await act(async () => fireEvent.press(await screen.findByText('Clear this log')));
     expect(outbox.pendingCount).toBe(0);
     await act(async () => markReachable());
     expect(await screen.findByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();

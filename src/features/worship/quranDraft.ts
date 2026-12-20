@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Day } from './dates';
+import type { Day } from '@/features/shared/dates';
 
 /** The Log reading form. It outlives the sheet while "Choose a surah" is open. */
 export interface QuranDraft {

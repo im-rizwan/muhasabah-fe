@@ -11,8 +11,8 @@ import { TextField } from '@/components/ui/TextField';
 import type { SkillTopic } from '@/api/growth';
 import { makeStyles } from '@/theme';
 import { NAME_HELPER } from '../../shared/AddItemSheet';
-import { dayHeading, dayWithToday, type Day } from '../../shared/dates';
-import { NoteField, noteError } from '../../shared/FormParts';
+import { dayHeading, dayWithToday, type Day } from '@/features/shared/dates';
+import { NoteField, useNoteGuard } from '@/features/shared/FormParts';
 import { cleanName, sameName } from '../../shared/mutations';
 import { entriesCount, LEVELS, type LevelValue } from '../skills';
 
@@ -44,6 +44,7 @@ export interface SkillLogSheetProps {
 /** GR-Skill-log ("How’s Arabic going?") and GR-Skill-log-edit (titled with its day). */
 export function SkillLogSheet({ visible, skillName, draft, onDraft, onChooseTopic, onChooseDay, onSave, onClear, onClose, onClosed }: SkillLogSheetProps) {
   const editing = !!draft.id;
+  const note = useNoteGuard();
   return (
     <Sheet
       visible={visible}
@@ -53,7 +54,7 @@ export function SkillLogSheet({ visible, skillName, draft, onDraft, onChooseTopi
       size="large"
       actions={
         <>
-          <Button variant="primary" size="lg" block disabled={!!noteError(draft.notes)} onPress={onSave}>
+          <Button variant="primary" size="lg" block onPress={() => note.holds(draft.notes) || onSave()}>
             {editing ? 'Save changes' : 'Save'}
           </Button>
           {editing ? (
@@ -72,7 +73,7 @@ export function SkillLogSheet({ visible, skillName, draft, onDraft, onChooseTopi
       />
       <SelectField label="Topic, if it’s about one" value={draft.topicName ?? undefined} placeholder={NO_TOPIC} onPress={onChooseTopic} />
       <SelectField label="Day" icon="today" value={dayWithToday(draft.date)} onPress={onChooseDay} />
-      <NoteField value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Anything you want to remember" />
+      <NoteField ref={note.ref} value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Anything you want to remember" />
     </Sheet>
   );
 }

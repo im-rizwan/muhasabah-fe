@@ -6,25 +6,23 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
-import { Text } from '@/components/ui/Text';
 import { quranKeys, readAll, worshipApi, type QuranLog } from '@/api/worship';
-import { isReachable, useOfflineMutation } from '@/sync';
+import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { haptics } from '@/utils/haptics';
 import { hijriMonthName } from '@/features/shared/hijri';
-import { canLogOn, hijriMonthSoFar, monthName, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '../dates';
+import { canLogOn, hijriMonthSoFar, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '@/features/shared/dates';
 import { clearQuran, logQuran, updateQuran, type QuranVars } from '../mutations';
 import { useQuranActivityTypes, useQuranCount, useQuranRange, useSurahs } from '../queries';
 import { figure, groupByDay, juzFor, orderedActivities, quranRowSubtitle, quranStats, quranToast, suggestedJuz } from '../quran';
 import { emptyQuranDraft, useQuranDraft, type QuranDraft } from '../quranDraft';
-import { showingCaption } from '../acts';
-import { DayPickerSheet } from './DayPickerSheet';
+import { MonthHistory } from '@/features/shared/MonthHistory';
+import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { LoadError } from '@/features/shared/LoadError';
 import { JuzSheet, QuranLogSheet, VersesSheet } from './QuranSheets';
-import { retryLoad, useSectionLoad } from './sectionLoad';
-import { SectionSkeleton } from './SectionSkeleton';
-import { useDelayed } from './useDelayed';
-import { useSheetFlow } from './useSheetFlow';
+import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { useDelayed } from '@/features/shared/useDelayed';
+import { useSheetFlow } from '@/features/shared/useSheetFlow';
 
 type Sheets = 'log' | 'juz' | 'day' | 'verses';
 
@@ -126,7 +124,6 @@ export function QuranSection() {
     const vars = varsOf(draft);
     if (!vars) return;
     flow.close();
-    haptics.light();
     if (draft.id) {
       const before = logs.find((l) => l.id === draft.id);
       const id = draft.id;
@@ -137,6 +134,7 @@ export function QuranSection() {
               toast: {
                 // PROPOSED: the design shows no toast after an edit; Undo puts the reading back as it was
                 message: 'Changes saved',
+                keepUndo: true, // an edit keeps its Undo offline (PROPOSED)
                 action: 'Undo',
                 onAction: () =>
                   update.mutate(
@@ -161,7 +159,8 @@ export function QuranSection() {
     }
     const { clientId } = create.mutate(vars, {
       toast: {
-        message: isReachable() ? quranToast(vars.versesCount, vars.surahName) : `${vars.surahName} logged`,
+        message: quranToast(vars.versesCount, vars.surahName),
+        offline: `${vars.surahName} logged`, // QR-Offline
         action: 'Undo',
         onAction: () => clear.mutate({ id: clientId, date: vars.date }, { toast: null }),
       },
@@ -282,7 +281,7 @@ export function QuranSection() {
       </>
     );
   }
-  if (pending) return showSkeleton ? <SectionSkeleton stats rows={4} /> : null;
+  if (pending) return showSkeleton ? <SectionSkeleton stats button rows={4} /> : null;
 
   if (empty) {
     return (
@@ -326,20 +325,7 @@ export function QuranSection() {
           ))}
         </ListGroup>
       ))}
-      {canShowMore || months.length > 1 ? (
-        <View style={styles.history}>
-          {canShowMore ? (
-            <Button variant="secondary" size="lg" block loading={loadingMore} onPress={() => setMonthCount((c) => c + 1)}>
-              {`Show ${monthName(prev)}`}
-            </Button>
-          ) : null}
-          {months.length > 1 ? (
-            <Text variant="caption" color="inkMuted" align="center">
-              {showingCaption(months)}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
+      <MonthHistory months={months} next={canShowMore ? prev : null} loading={loadingMore} onShowNext={() => setMonthCount((c) => c + 1)} />
       {sheets}
     </>
   );
@@ -349,5 +335,4 @@ const useStyles = makeStyles((t) => ({
   stats: { flexDirection: 'row', gap: t.space[3] },
   flex: { flex: 1 },
   empty: { paddingTop: t.space[12], alignItems: 'center' },
-  history: { gap: t.space[6] },
 }));

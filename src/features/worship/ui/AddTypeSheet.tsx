@@ -6,7 +6,7 @@ import { TextField } from '@/components/ui/TextField';
 import type { ListItem, ListName } from '@/api/worship';
 import { useOfflineMutation } from '@/sync';
 import { addListItem } from '../mutations';
-import { SheetLead } from './FormParts';
+import { SheetLead } from '@/features/shared/FormParts';
 
 export interface AddTypeCopy {
   title: string;

@@ -10,8 +10,8 @@ import { CONFIG, dayLog, PLACES, signIn, STATUSES, TIMES } from '@/features/toda
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import * as dates from '../dates';
-import { lastSevenDays, longDay, shiftDay, today } from '../dates';
+import * as dates from '@/features/shared/dates';
+import { lastSevenDays, longDay, shiftDay, today } from '@/features/shared/dates';
 import { SalahSection } from '../ui/SalahSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
@@ -30,6 +30,9 @@ const types: OtherPrayerType[] = [
   { id: 'ta', name: 'Tahajjud', isDefault: true, requiresRakahCount: true },
   { id: 'is', name: 'Istikhara', isDefault: true, requiresRakahCount: false },
 ];
+/** The mocked TextInput's focus(), shared by every input under Jest. */
+const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+
 const t = today();
 const strip = lastSevenDays();
 const yesterday = strip[5].value;
@@ -160,6 +163,40 @@ it('offers an optional count for a prayer not counted in rakahs (OP-Log-optional
   await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
   expect(outbox.entries[0].body).toMatchObject({ otherPrayerTypeId: 'is', rakahs: undefined });
   expect(useToastStore.getState().current?.message).toBe('Istikhara logged · saved on this device, will sync');
+});
+
+it('offline, clearing a Witr log that was never sent keeps its Undo (review-w4 item 2)', async () => {
+  await renderSection(<SalahSection />);
+  markUnreachable();
+  await fireEvent.press(await screen.findByRole('button', { name: /Log another prayer/ }));
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Witr' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  // OP-Offline: a log offline has the check and no Undo
+  expect(useToastStore.getState().current).toMatchObject({ message: 'Witr logged · saved on this device, will sync', icon: 'check' });
+  expect(useToastStore.getState().current?.action).toBeUndefined();
+  expect(outbox.pendingCount).toBe(1);
+  await fireEvent.press(await screen.findByRole('button', { name: /Witr/ }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear this log' }));
+  // The clear cancels the create that never left the device: nothing is queued, and the toast keeps its Undo
+  expect(outbox.pendingCount).toBe(0);
+  const shown = useToastStore.getState().current;
+  expect(shown).toMatchObject({ message: 'Witr cleared · saved on this device, will sync', action: 'Undo' });
+  await act(async () => shown?.onAction?.());
+  expect(outbox.entries[0]).toMatchObject({ method: 'POST', path: '/tracking/prayers/other', body: { otherPrayerTypeId: 'wi' } });
+  expect(await screen.findByRole('button', { name: /Witr/ })).toBeTruthy();
+});
+
+it('keeps Save enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
+  await renderSection(<SalahSection />);
+  await fireEvent.press(await screen.findByRole('button', { name: /Log another prayer/ }));
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Witr' }));
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(501));
+  expect(screen.getByText('Notes can be up to 500 characters. This one is 501.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
+  nativeFocus.mockClear();
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(outbox.pendingCount).toBe(0);
+  expect(nativeFocus).toHaveBeenCalled();
 });
 
 it('edits and clears a logged prayer (OP-Edit)', async () => {

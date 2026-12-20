@@ -11,7 +11,7 @@ import {
   type TaskReference,
 } from '@/api/intentions';
 import { defineOfflineMutation, type MutationContext, type OptimisticUpdate } from '@/sync';
-import type { Day } from '../shared/dates';
+import type { Day } from '@/features/shared/dates';
 import { noteForCreate, noteForUpdate, onArray, removeRow, unarchiveAndResend, upsertRow, type ItemRef } from '../shared/logMutations';
 import { archiveWhenInUse } from '../shared/mutations';
 import { holdCovers, sameText } from './logic';

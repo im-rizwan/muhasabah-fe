@@ -5,13 +5,12 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import { useOfflineMutation } from '@/sync';
-import { haptics } from '@/utils/haptics';
 import type { GrowthSectionProps } from '../../sections';
-import { today } from '../../shared/dates';
+import { today } from '@/features/shared/dates';
 import { LoadError } from '@/features/shared/LoadError';
-import { SectionSkeleton } from '../../shared/SectionSkeleton';
-import { retryLoad, sectionLoad } from '../../shared/sectionLoad';
-import { useDelayed } from '../../shared/useDelayed';
+import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
+import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
+import { useDelayed } from '@/features/shared/useDelayed';
 import { createSkill, createTopic, progressMutations, unarchiveSkill } from '../mutations';
 import { useAllTopics, useSkillProgress, useSkills } from '../queries';
 import { entriesOf, levelByValue, shownSkills, skillSubtitle } from '../skills';
@@ -69,7 +68,6 @@ export function SkillsSection(_props: GrowthSectionProps) {
       skills={skills.data}
       onAdd={(s) => {
         setAdding(false);
-        haptics.light();
         add(s);
       }}
       onClose={() => setAdding(false)}

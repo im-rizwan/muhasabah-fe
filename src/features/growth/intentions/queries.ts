@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { readAll } from '@/api/growth';
 import { holdKeys, intentionKeys, intentionsApi, taskKeys } from '@/api/intentions';
 import { deviceCopied } from '@/features/worship/deviceCopy';
-import { shiftDay, today, type Day } from '../shared/dates';
+import { shiftDay, today, type Day } from '@/features/shared/dates';
 import { newestTaskDay, oldestTaskDay } from './logic';
 
 // Reference data changes only with a release: read once a day, kept for the session and on the device,
