@@ -14,6 +14,7 @@ Paste this file into the session, or say: "Follow docs/MOBILE_MCP_TEST_PLAN.md s
 
 ## Before you start
 
+0. **Use a throwaway test account, never your own.** This plan logs test prayers, changes the city, prayer times and lists, and ends by deleting the account. If the app is already signed in to your own account: open the Profile button → **Connection** and check it says **Everything is synced** (if it shows entries waiting, wait, or tap **Check again**, until it does), then go back → **Account** → **Sign out of this phone** → **Sign out**. Never run sections C to L while signed in to your own account. If A1 doesn't show **Welcome**, stop and ask the person before going on.
 1. The release APK is installed ([RELEASE_ANDROID.md](RELEASE_ANDROID.md) § 5), the phone is unlocked, `adb devices` lists it, and Wi-Fi is on.
 2. Note the build:
 
@@ -64,7 +65,7 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 | # | Do | Expect |
 | --- | --- | --- |
 | C1 📸 | Look at Today | Greeting with the name, today's date, an arc, five rows `Fajr, <time>, <state>` … `Isha, …` (on Friday Dhuhr reads `Jumu’ah`). Prayers not yet due say "Upcoming". "Tap a circle to log". |
-| C2 | Tap the circle `Fajr: Log when ready` | Toast "Fajr logged as prayed" with **Undo**; the circle becomes `Fajr: Prayed` |
+| C2 | Tap the circle of the latest prayer that isn't Upcoming (e.g. `Fajr: Log when ready`; circles of prayers not yet due say Upcoming and can't be tapped). C3 to C7 use that same prayer; the steps below say Fajr | Toast "Fajr logged as prayed" with **Undo**; the circle becomes `Fajr: Prayed` |
 | C3 | Tap **Undo** in the toast | Fajr goes back to `Log when ready` |
 | C4 | Tap the circle again, then the **row** `Fajr, …` | A details sheet: **How it went** (Prayed, Prayed later, Made up, Not prayed), a place (Home, Masjid, Work…), **How present you felt, 1 to 5**, a note ("Anything you want to remember"), **Done** |
 | C5 📸 | Choose **Masjid**, presence 4, type a note, **Done** | Toast; the row shows the new state. Reopening the row shows Masjid, 4 and the note. |
@@ -172,7 +173,7 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 | # | Do | Expect |
 | --- | --- | --- |
 | J1 | Turn on airplane mode: `adb shell cmd connectivity airplane-mode enable` (or pull down Quick Settings and tap Airplane mode) | — |
-| J2 📸 | Today → log Dhuhr; Worship › Dhikr → save a count; Growth › Health → log sleep | Each toast ends "· saved on this device, will sync". Nothing says it failed. |
+| J2 📸 | Today → log the latest prayer that isn't Upcoming (one not yet logged; clear it first if needed); Worship › Dhikr → save a count; Growth › Health → log sleep | Each toast ends "· saved on this device, will sync". Nothing says it failed. |
 | J3 📸 | Profile button → **Connection** | "Muhasabah can’t be reached right now" or "Offline"; "N entries waiting to sync"; "Anything you log still saves on this phone." |
 | J4 | Force-stop and reopen while still offline: `adb shell am force-stop com.muhasabah.app && adb shell am start -n com.muhasabah.app/.MainActivity` | Opens to Today with the offline entries still shown (they're on the phone). Screens with nothing cached say "Couldn’t load …" calmly with Try again; logging still works. |
 | J5 | Airplane mode off: `adb shell cmd connectivity airplane-mode disable`; wait 30 seconds | Connection shows "Everything is synced"; the entries are on the account (sign in on another phone or check Rhythm › today) |
@@ -194,6 +195,10 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 ## L. Clean up (optional)
 
 Profile button → **Account** → **Delete account** → **Before you go** → **Confirm it’s you** (**Your password**) → **Last check** (**Code from your email**; "This can’t be undone") → **Your account has been deleted**. Only for the throwaway account from A3.
+
+## M. Back to your own account
+
+When the run is over (whether or not you did L): if you signed out of your own account in step 0, sign back in to it. On **Welcome**, tap **I already have an account**, type your own email and password, **Sign in**. Check that Today shows your own name and entries, and that Profile button → **Connection** says **Everything is synced**.
 
 ---
 
