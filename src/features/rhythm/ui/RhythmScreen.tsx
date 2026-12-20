@@ -16,7 +16,7 @@ import { makeStyles } from '@/theme';
 import { areaInfo, type Filter, type ReportId } from '../areas';
 import type { Day } from '../dates';
 import { pendingCount, withPending } from '../pending';
-import { useIsMissed, useJoinDay, useRangeInsights, useRhythmFreshness, useRhythmToday, useUnseenWrites } from '../queries';
+import { useIsMissed, useJoinDay, useRangeInsights, useRhythmFreshness, useQueuedWrites, useRhythmToday, useUnseenWrites } from '../queries';
 import {
   canGoEarlier,
   canGoLater,
@@ -72,6 +72,7 @@ export function RhythmScreen() {
   useRhythmFreshness(range.start, range.through);
   const data = query.data;
   const unseen = useUnseenWrites(range.start, range.through);
+  const queued = useQueuedWrites();
 
   // withPending hands back the answer's own list when nothing of this device's falls in the range,
   // so the map (and every square under it) is only rebuilt when a day really changes
@@ -80,10 +81,12 @@ export function RhythmScreen() {
     [data, unseen, range.start, range.through, isMissed, userId]
   );
   const days = useMemo(() => dayMap(overlaid), [overlaid]);
-  // Entries the calendar shows that the server's totals don't hold yet
+  // Entries still on this device that the calendar shows and the totals don't. Only the writes
+  // still queued count: one already sent shows on the calendar until it is read back, but it isn't
+  // "on this device" any more, and counting it would flash the note after every log made online
   const unsent = useMemo(
-    () => pendingCount(unseen, range.start, range.through, isMissed, userId),
-    [unseen, range.start, range.through, isMissed, userId]
+    () => pendingCount(queued, range.start, range.through, isMissed, userId),
+    [queued, range.start, range.through, isMissed, userId]
   );
   const states = useMemo(() => dayStates(range.start, range.end, days, filter, today, joinDay), [range.start, range.end, days, filter, today, joinDay]);
   const logged = useMemo(() => daysLogged(states), [states]);

@@ -296,6 +296,22 @@ it('says the totals add this device’s unsent entries once they’re sent; the 
   expect(screen.getByText('Entries still on this device show on the calendar and in Days logged now. The other totals add them once they’re sent.')).toBeTruthy();
 });
 
+it('an entry sent but not yet read back stays on the calendar without the unsent note (rereview F2)', async () => {
+  serve((s, e) => ({ ...emptyInsights(s, e), days: [{ date: monthFirst, areas: ['quran'], prayers: 0, quranVerses: 5, tasksDone: 0 }], quran: { ...emptyInsights(s, e).quran, verses: 5, days: 1 } }));
+  const ownerId = useAuthStore.getState().user!.id;
+  const queued = { id: 'q1', ownerId, kind: 'k', idempotencyKey: 'i', vars: {}, clientId: 'c', method: 'POST', path: '/tracking/dhikr', body: { date: today, count: 33 } } as unknown as QueuedMutation;
+  const entries = jest.spyOn(outbox, 'entries', 'get').mockReturnValue([queued]);
+  await renderScreen(<RhythmScreen />);
+  const both = today === monthFirst ? 'You logged something on 1 day.' : 'You logged something on 2 days.';
+  expect(await screen.findByText(both)).toBeTruthy();
+  expect(screen.getByText(/^Entries still on this device/)).toBeTruthy();
+  // Sent: it leaves the queue, and the answer on screen was asked for before that
+  entries.mockReturnValue([]);
+  await act(async () => Reflect.apply(Reflect.get(outbox, 'emit') as never, outbox, [{ type: 'sent', entry: queued, data: {}, existing: false }]));
+  expect(screen.getByText(both)).toBeTruthy();
+  expect(screen.queryByText(/^Entries still on this device/)).toBeNull();
+});
+
 it('a server still waking is not an error', async () => {
   serve(() => Promise.reject(new ApiError(503, 'SERVER_WAKING', 'waking')));
   await renderScreen(<RhythmScreen />);

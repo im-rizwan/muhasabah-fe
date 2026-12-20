@@ -28,7 +28,7 @@ The calendar's today, the current week, month and quarter, the last day a report
 
 ### Unsent entries and the totals (PROPOSED copy)
 
-The calendar, and "Days logged" (counted from it), include entries made on this device that the server's answer doesn't hold yet: still queued (offline), or sent a moment ago and not yet read back. The other totals come from the server. While any such entry falls in the range, one line under the totals says so:
+The calendar, and "Days logged" (counted from it), include entries made on this device that the server's answer doesn't hold yet: still queued (offline), or sent a moment ago and not yet read back. The other totals come from the server. While an entry still queued on this device falls in the range, one line under the totals says so. An entry already sent but not yet read back stays on the calendar without the line: it isn't on the device any more, and the line would otherwise appear for the length of a refetch after every log made online.
 
 - Under the stats: "Entries still on this device show on the calendar and in Days logged now. The other totals add them once they're sent." (or "…show on the calendar now. These totals add them once they're sent." when the stats don't include Days logged).
 - Under the week's counts: "Entries still on this device show in the grid now. These counts add them once they're sent."

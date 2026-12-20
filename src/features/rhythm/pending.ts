@@ -50,8 +50,9 @@ function counted(
 }
 
 /**
- * How many of these writes withPending lays over the range: the entries the
- * calendar shows that the server's totals don't hold yet.
+ * How many of these writes withPending would lay over the range. Rhythm's
+ * unsent note passes only the writes still queued (not those sent and not yet
+ * read back, which the calendar still shows).
  */
 export function pendingCount(
   entries: readonly QueuedMutation[],
