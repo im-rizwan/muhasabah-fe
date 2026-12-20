@@ -9,7 +9,7 @@ import { prayerTimesApi } from '@/api/prayer-times';
 import { queryClient } from '@/api/query-client';
 import type { User } from '@/api/types';
 import { referenceApi, usersApi } from '@/api/users';
-import { useServerWake } from '@/api/wake';
+import { __resetWakeForTests, noteServerAnswered, useServerWake } from '@/api/wake';
 import { useToastStore } from '@/components/ui/Toast';
 import { PrayerTimesScreen } from '@/features/prayer-times/PrayerTimesScreen';
 import { CONFIG, currentToast, renderScreen, resetScreenState, TIMES } from '@/features/today/test-utils';
@@ -621,8 +621,10 @@ describe('Connection', () => {
     health({ data: new ApiError(503, 'OPERATIONAL_ERROR', 'Service Unavailable') });
     useSyncStatus.setState({ pendingCount: 3, state: 'error' });
     await renderScreen(<ConnectionScreen />);
-    expect(await screen.findByText('3 entries waiting to sync', {}, { timeout: 2000 })).toBeTruthy();
-    expect(screen.getByText('Your saved data can’t be reached right now. Your entries are safe on this phone, and they’ll go up by themselves when it’s back.')).toBeTruthy();
+    // Waiting from the start (a send failed), then why once the check answers
+    expect(screen.getByText('3 entries waiting to sync')).toBeTruthy();
+    expect(await screen.findByText('Your saved data can’t be reached right now. Your entries are safe on this phone, and they’ll go up by themselves when it’s back.', {}, { timeout: 2000 })).toBeTruthy();
+    expect(screen.getByText('3 entries waiting to sync')).toBeTruthy();
     expect(screen.getByText('Working')).toBeTruthy();
     expect(screen.getByText('Waiting')).toBeTruthy();
     expect(screen.getByText(/^Not reachable since \d{1,2}:\d{2}$/)).toBeTruthy();
@@ -635,6 +637,29 @@ describe('Connection', () => {
     expect(await screen.findByText('Waking up', {}, { timeout: 2000 })).toBeTruthy();
     expect(screen.getByText('Waking things up')).toBeTruthy();
     expect(screen.queryByText(/wrong/)).toBeNull();
+  });
+
+  it('“Waking up” doesn’t stay once the server answers: it looks again, and stops listening when closed', async () => {
+    health({ server: new ApiError(503, 'SERVER_WAKING', 'The server is still starting') });
+    __resetWakeForTests(); // asleep
+    const view = await renderScreen(<ConnectionScreen />);
+    expect(await screen.findByText('Waking up', {}, { timeout: 2000 })).toBeTruthy();
+    expect(healthApi.server).toHaveBeenCalledTimes(1);
+
+    // Another request gets the server's first answer after its rest
+    (healthApi.server as jest.Mock).mockResolvedValue({ status: 'ok' });
+    await act(async () => noteServerAnswered());
+    await waitFor(() => expect(screen.getAllByText('Working')).toHaveLength(2), { timeout: 2000 });
+    expect(screen.queryByText('Waking up')).toBeNull();
+    expect(healthApi.server).toHaveBeenCalledTimes(2);
+    await screen.findByRole('button', { name: 'Check again' }, { timeout: 2000 });
+
+    await act(async () => view.unmount());
+    __resetWakeForTests();
+    await act(async () => noteServerAnswered());
+    await settle();
+    expect(healthApi.server).toHaveBeenCalledTimes(2);
+    __resetWakeForTests();
   });
 
   it('offline: the server can’t be reached, entries are safe', async () => {

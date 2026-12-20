@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { onServerAwake } from '@/api/wake';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -31,6 +32,9 @@ export function ConnectionScreen() {
   useEffect(() => {
     void checkConnectionNow();
   }, []);
+
+  // The server answered after its rest (any request): look again, so "Waking up" doesn't stay
+  useEffect(() => onServerAwake(() => void checkConnectionNow()), []);
 
   // The phone went offline meanwhile, or came back: say so, and look again when it is back
   const wasOffline = useRef(sync.state === 'offline');
