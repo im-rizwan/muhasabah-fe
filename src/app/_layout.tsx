@@ -16,6 +16,9 @@ import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
 import { ServerWakingHost } from '@/features/shared/server-waking';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
 
+/** A screen that throws shows a calm screen with Try again, never a red box (features/shared/ScreenError.tsx). */
+export { RootErrorBoundary as ErrorBoundary } from '@/features/shared/ScreenError';
+
 // Hold the splash (canvas-coloured, so there's no flash) until fonts load.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 

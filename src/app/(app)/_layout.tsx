@@ -9,6 +9,9 @@ import { useTheme } from '@/theme';
  */
 export const unstable_settings = { initialRouteName: '(tabs)' };
 
+/** A signed-in screen that throws offers Try again and Go to Today (features/shared/ScreenError.tsx). */
+export { SignedInErrorBoundary as ErrorBoundary } from '@/features/shared/ScreenError';
+
 /**
  * Everything behind sign-in: the tabs, and focused flows (account, logging
  * and writing screens) pushed over them without the tab bar. Signing out (or
