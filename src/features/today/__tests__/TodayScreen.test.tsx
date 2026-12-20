@@ -519,8 +519,10 @@ describe('SalahDay (Worship › Salah, any day)', () => {
     await fetchPrayerStatuses();
     await renderScreen(<SalahDay day="2026-12-12" />);
     await waitFor(() => expect(trackingPrayersApi.daily).toHaveBeenCalledTimes(2), { timeout: 4000 });
+    // The circles show once the second failure has settled into the error state, which can lag on a busy runner
+    const isha = await screen.findByRole('button', { name: /^Isha: / }, { timeout: 4000 });
     const enqueue = jest.spyOn(outbox, 'enqueue');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Isha: / })));
+    await act(async () => fireEvent.press(isha));
     expect(lastWrite(enqueue)).toMatchObject({ prayerName: 'ISHA', blind: true });
     await waitFor(() => expect(outbox.pendingCount).toBe(0));
     expect(sent).toEqual(['POST /tracking/prayers/daily']);
