@@ -3,9 +3,13 @@ import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Notice } from '@/components/ui/Notice';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatCard } from '@/components/ui/StatCard';
 import { Text } from '@/components/ui/Text';
+import { LoadError } from '@/features/shared/LoadError';
+import { isWakingError } from '@/features/shared/server-waking';
 import { makeStyles, useTheme } from '@/theme';
 import { AREAS, type Filter } from '../areas';
 import type { Stat } from '../reports';
@@ -116,6 +120,40 @@ export function RhythmSkeleton({ calendarHeight = 300 }: { calendarHeight?: numb
         <Skeleton key={d} height={60} radius={t.radius.md} delay={d} />
       ))}
     </View>
+  );
+}
+
+// ── The states the Rhythm screen and the reports share (RH-Offline, RH-Error) ──
+
+/** Offline with something on the device: what it shows and why (RH-Offline). */
+export function OfflineCopyNotice() {
+  return (
+    <Notice title="You’re offline" icon="alert">
+      Showing what’s on this device. Days logged on another phone show up once you’re back online.
+    </Notice>
+  );
+}
+
+/**
+ * Nothing to show for these dates: the load failed (RH-Error), or a server
+ * still waking (its own calm note), or offline with nothing on the device.
+ * The Rhythm screen adds the empty state under the note (`withEmpty`); a
+ * report shows the note alone.
+ */
+export function RangeLoadNotice({ kind, error, onRetry, withEmpty = false }: { kind: 'failed' | 'offline'; error?: unknown; onRetry: () => void; withEmpty?: boolean }) {
+  if (kind === 'failed' && isWakingError(error)) return <LoadError error={error} onRetry={onRetry} />;
+  const failed = kind === 'failed';
+  return (
+    <>
+      <Notice title={failed ? 'Couldn’t load these dates' : 'You’re offline'} icon="alert" actionLabel="Try again" onAction={onRetry}>
+        {failed ? 'Your entries are safe. This is only about showing them here.' : 'These dates haven’t been opened on this device yet. They show up once you’re back online.'}
+      </Notice>
+      {withEmpty ? (
+        <EmptyState icon="rhythm" title="Nothing to show right now">
+          {failed ? 'Try a shorter range, or try again in a moment.' : 'Try again once you’re back online.'}
+        </EmptyState>
+      ) : null}
+    </>
   );
 }
 

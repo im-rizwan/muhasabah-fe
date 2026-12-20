@@ -6,13 +6,10 @@ import { BarList } from '@/components/ui/BarList';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
-import { Notice } from '@/components/ui/Notice';
 import { StatCard } from '@/components/ui/StatCard';
 import { Text } from '@/components/ui/Text';
 import { useDelayed } from '@/features/growth/shared/useDelayed';
 import { goBackOr } from '@/features/navigation';
-import { LoadError } from '@/features/shared/LoadError';
-import { isWakingError } from '@/features/shared/server-waking';
 import { checkConnection, useSyncStatus } from '@/sync';
 import { makeStyles } from '@/theme';
 import { REPORTS, type ReportId } from '../areas';
@@ -21,7 +18,7 @@ import { useRangeInsights, useRhythmFreshness, useRhythmToday } from '../queries
 import type { CustomRange, Period } from '../ranges';
 import { buildReport, reportRangeWords } from '../reports';
 import { CustomRangeSheet } from './CustomRangeSheet';
-import { RhythmSkeleton, RangeLine, StatPair } from './parts';
+import { OfflineCopyNotice, RangeLine, RangeLoadNotice, RhythmSkeleton, StatPair } from './parts';
 
 export interface ReportScreenProps {
   report: ReportId;
@@ -58,26 +55,10 @@ export function ReportScreen({ report, period, from, to }: ReportScreenProps) {
     <>
       <SettingsScreen backLabel="Rhythm" onBack={() => goBackOr('/rhythm')} title={REPORTS[report].title}>
         <RangeLine quiet words={reportRangeWords(range, today)} onChange={() => setChanging(true)} />
-        {data && syncState === 'offline' ? (
-          <Notice title="You’re offline" icon="alert">
-            Showing what’s on this device. Days logged on another phone show up once you’re back online.
-          </Notice>
-        ) : null}
+        {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
         {showSkeleton ? <RhythmSkeleton calendarHeight={96} /> : null}
-        {!data && query.isError ? (
-          isWakingError(query.error) ? (
-            <LoadError error={query.error} onRetry={retry} />
-          ) : (
-            <Notice title="Couldn’t load these dates" icon="alert" actionLabel="Try again" onAction={retry}>
-              Your entries are safe. This is only about showing them here.
-            </Notice>
-          )
-        ) : null}
-        {!data && query.fetchStatus === 'paused' ? (
-          <Notice title="You’re offline" icon="alert" actionLabel="Try again" onAction={retry}>
-            These dates haven’t been opened on this device yet. They show up once you’re back online.
-          </Notice>
-        ) : null}
+        {!data && query.isError ? <RangeLoadNotice kind="failed" error={query.error} onRetry={retry} /> : null}
+        {!data && query.fetchStatus === 'paused' ? <RangeLoadNotice kind="offline" onRetry={retry} /> : null}
         {built ? (
           <>
             {built.leadStat ? <StatCard value={built.leadStat.value} label={built.leadStat.label} /> : null}

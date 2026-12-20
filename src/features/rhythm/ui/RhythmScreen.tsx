@@ -7,12 +7,9 @@ import { useTabBarInset } from '@/components/layout/tab-bar-inset';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
-import { Notice } from '@/components/ui/Notice';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { useDelayed } from '@/features/growth/shared/useDelayed';
-import { LoadError } from '@/features/shared/LoadError';
-import { isWakingError } from '@/features/shared/server-waking';
 import { useAuthStore } from '@/store/auth';
 import { checkConnection, useSyncStatus } from '@/sync';
 import { makeStyles } from '@/theme';
@@ -36,7 +33,7 @@ import { filterNote, filterReportRow, lookCloser, overviewStats, unsentNote, wee
 import { calendarSummary, dayMap, daysLogged, dayStates, EMPTY_SUMMARY, type InsightDay } from '../shades';
 import { CustomRangeSheet } from './CustomRangeSheet';
 import { DaySheet } from './DaySheet';
-import { AreaChips, RangeLine, RangeNav, RhythmSkeleton, ShadesLink, StatPair } from './parts';
+import { AreaChips, OfflineCopyNotice, RangeLine, RangeLoadNotice, RangeNav, RhythmSkeleton, ShadesLink, StatPair } from './parts';
 import { RangeCalendar } from './RangeCalendar';
 import { ShadesSheet } from './ShadesSheet';
 import { WeekGrid } from './WeekGrid';
@@ -147,35 +144,12 @@ export function RhythmScreen() {
           />
         )}
 
-        {data && syncState === 'offline' ? (
-          <Notice title="You’re offline" icon="alert">
-            Showing what’s on this device. Days logged on another phone show up once you’re back online.
-          </Notice>
-        ) : null}
+        {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
 
         {showSkeleton ? <RhythmSkeleton /> : null}
 
-        {failed && isWakingError(query.error) ? <LoadError error={query.error} onRetry={retry} /> : null}
-        {failed && !isWakingError(query.error) ? (
-          <>
-            <Notice title="Couldn’t load these dates" icon="alert" actionLabel="Try again" onAction={retry}>
-              Your entries are safe. This is only about showing them here.
-            </Notice>
-            <EmptyState icon="rhythm" title="Nothing to show right now">
-              Try a shorter range, or try again in a moment.
-            </EmptyState>
-          </>
-        ) : null}
-        {offlineNoCopy ? (
-          <>
-            <Notice title="You’re offline" icon="alert" actionLabel="Try again" onAction={retry}>
-              These dates haven’t been opened on this device yet. They show up once you’re back online.
-            </Notice>
-            <EmptyState icon="rhythm" title="Nothing to show right now">
-              Try again once you’re back online.
-            </EmptyState>
-          </>
-        ) : null}
+        {failed ? <RangeLoadNotice kind="failed" error={query.error} onRetry={retry} withEmpty /> : null}
+        {offlineNoCopy ? <RangeLoadNotice kind="offline" onRetry={retry} withEmpty /> : null}
 
         {data && newAccount ? (
           <>
