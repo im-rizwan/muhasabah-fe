@@ -11,6 +11,8 @@ import { AdjustScreen } from '../AdjustScreen';
 import { timesCache } from '../device-cache';
 import { MethodScreen } from '../MethodScreen';
 import { PrayerTimesScreen } from '../PrayerTimesScreen';
+import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
+import { WAKING_NOTICE } from '@/features/shared/server-waking';
 
 jest.mock('expo-router', () => {
   const router = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true, canDismiss: () => false, dismissTo: jest.fn() };
@@ -104,6 +106,15 @@ describe('Prayer times settings', () => {
     expect(screen.getByText('Showing the times worked out at 6:02 today. They’ll update by themselves.')).toBeTruthy();
     expect(screen.getByText('Try again')).toBeTruthy();
     expect(screen.getByLabelText('Fajr 5:38, adjusted +2 minutes')).toBeTruthy();
+  });
+
+  it('a server still waking with no times on the device reads calm, not as the service being down', async () => {
+    mockApi({ times: new ApiError(503, 'SERVER_WAKING', 'The server is still starting') });
+    await renderScreen(<PrayerTimesScreen />);
+    expect(await screen.findByText(WAKING_NOTICE.title, {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.getByText(LOAD_ERROR_COPY.waking)).toBeTruthy();
+    expect(screen.queryByText('Couldn’t update prayer times')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('PT-Not-set: the empty state leads to the onboarding step', async () => {
@@ -216,6 +227,7 @@ describe('Prayer times offline (review note 2)', () => {
     await renderScreen(<PrayerTimesScreen />);
     await wait(500);
     expect(screen.getByText('Couldn’t load prayer times')).toBeTruthy();
+    expect(screen.getByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
     expect(skeleton()).toBeNull();
   });
 });

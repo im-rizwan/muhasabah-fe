@@ -18,6 +18,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { goBackOr, PROFILE_FROM_PRAYER_TIMES_HREF, SETTINGS_HREF } from '@/features/navigation';
 import { methodOptions } from '@/features/onboarding/prayer-methods';
+import { LoadError } from '@/features/shared/LoadError';
+import { isWakingError } from '@/features/shared/server-waking';
 import { localDay } from '@/features/today/date';
 import { useAfterDelay } from '@/features/today/useAfterDelay';
 import { useOfflineMutation } from '@/sync';
@@ -223,7 +225,9 @@ export function PrayerTimesScreen() {
   const stale = !!data?.stale || !!data?.local || refreshFailed;
   const fromEarlierDay = !!data?.date && data.date < localDay();
   const workedOutAt = clockOf(config.data?.lastFetchedAt) || (data?.local ? clockOf(new Date(data.local.savedAt).toISOString()) : '');
-  const serviceDown = mode === 'AUTOMATIC' && (stale || (!data && times.isError && !times.isFetching));
+  // A server still waking with no times on hand isn't "service down": LoadError says it calmly
+  const timesWaking = !data && isWakingError(times.error);
+  const serviceDown = mode === 'AUTOMATIC' && (stale || (!data && times.isError && !times.isFetching && !timesWaking));
   const method = config.data?.apiMethod ? methodOptions(config.data.apiMethod)[0]!.label : '';
   const place = [user?.city, user?.country].filter(Boolean).join(', ');
   const manualState = missingManual(manual);
@@ -260,11 +264,14 @@ export function PrayerTimesScreen() {
             <Notice icon="alert" title="Couldn’t update prayer times" actionLabel="Try again" onAction={tryAgain}>
               {serviceDownBody(workedOutAt, fromEarlierDay)}
             </Notice>
-          ) : kind === 'error' || (mode === 'AUTOMATIC' && timesOffline) ? (
+          ) : kind === 'error' || (mode === 'AUTOMATIC' && (timesOffline || timesWaking)) ? (
             // PROPOSED: the 00-start-here pattern when the settings themselves can't load
-            <Notice icon="alert" title="Couldn’t load prayer times" actionLabel="Try again" onAction={tryAgain}>
-              Your entries are safe. This is only about showing them here.
-            </Notice>
+            <LoadError
+              what="prayer times"
+              error={kind === 'error' ? config.error : times.error}
+              offline={kind === 'error' ? config.fetchStatus === 'paused' : timesOffline}
+              onRetry={tryAgain}
+            />
           ) : null}
 
           {mode === 'AUTOMATIC' ? (

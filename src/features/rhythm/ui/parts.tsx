@@ -8,8 +8,7 @@ import { Notice } from '@/components/ui/Notice';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatCard } from '@/components/ui/StatCard';
 import { Text } from '@/components/ui/Text';
-import { LoadError } from '@/features/shared/LoadError';
-import { isWakingError } from '@/features/shared/server-waking';
+import { LoadError, loadErrorKind, type LoadErrorKind } from '@/features/shared/LoadError';
 import { makeStyles, useTheme } from '@/theme';
 import { AREAS, type Filter } from '../areas';
 import type { Stat } from '../reports';
@@ -135,27 +134,39 @@ export function OfflineCopyNotice() {
 }
 
 /**
- * Nothing to show for these dates: the load failed (RH-Error), or a server
- * still waking (its own calm note), or offline with nothing on the device.
- * The Rhythm screen adds the empty state under the note (`withEmpty`); a
- * report shows the note alone.
+ * Nothing to show for these dates: the load failed (RH-Error, the app's
+ * LoadError, which also says calmly when the server is still waking), or
+ * offline with nothing on the device. The Rhythm screen adds the empty state
+ * under the note (`withEmpty`, flows/00); a report shows the note alone.
  */
 export function RangeLoadNotice({ kind, error, onRetry, withEmpty = false }: { kind: 'failed' | 'offline'; error?: unknown; onRetry: () => void; withEmpty?: boolean }) {
-  if (kind === 'failed' && isWakingError(error)) return <LoadError error={error} onRetry={onRetry} />;
-  const failed = kind === 'failed';
+  const shown = kind === 'offline' ? 'deviceOffline' : loadErrorKind(error);
   return (
     <>
-      <Notice title={failed ? 'Couldn’t load these dates' : 'You’re offline'} icon="alert" actionLabel="Try again" onAction={onRetry}>
-        {failed ? 'Your entries are safe. This is only about showing them here.' : 'These dates haven’t been opened on this device yet. They show up once you’re back online.'}
-      </Notice>
+      {shown === 'deviceOffline' ? (
+        <Notice title="You’re offline" icon="alert" actionLabel="Try again" onAction={onRetry}>
+          These dates haven’t been opened on this device yet. They show up once you’re back online.
+        </Notice>
+      ) : (
+        <LoadError what="these dates" error={error} onRetry={onRetry} />
+      )}
       {withEmpty ? (
         <EmptyState icon="rhythm" title="Nothing to show right now">
-          {failed ? 'Try a shorter range, or try again in a moment.' : 'Try again once you’re back online.'}
+          {EMPTY_BODY[shown]}
         </EmptyState>
       ) : null}
     </>
   );
 }
+
+const EMPTY_BODY: Record<LoadErrorKind | 'deviceOffline', string> = {
+  // RH-Error
+  failed: 'Try a shorter range, or try again in a moment.',
+  // PROPOSED (no drawn state)
+  offline: 'Try again once you’re back online.',
+  deviceOffline: 'Try again once you’re back online.',
+  waking: 'Try again in a moment.',
+};
 
 const useStyles = makeStyles((t) => ({
   bleed: { marginHorizontal: -t.space[5], flexGrow: 0 },

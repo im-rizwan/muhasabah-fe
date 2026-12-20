@@ -14,6 +14,7 @@ import * as dates from '../dates';
 import { lastSevenDays, longDay, shiftDay, today } from '../dates';
 import { SalahSection } from '../ui/SalahSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
+import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');
@@ -92,7 +93,7 @@ describe('offline on a cold start (review-m3 note 1)', () => {
     await fetchPrayerStatuses();
     markUnreachable();
     await renderSection(<SalahSection />);
-    expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+    expect(await screen.findByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
     expect(screen.queryByText('Loading')).toBeNull();
     // The circles log (blind: the day's logs aren't known)
     await waitFor(() => expect(screen.getByRole('button', { name: /^Isha: / })).toBeTruthy(), { timeout: 4000 });
@@ -108,9 +109,9 @@ describe('offline on a cold start (review-m3 note 1)', () => {
   it('Try again loads the day once the connection is back', async () => {
     markUnreachable();
     await renderSection(<SalahSection />);
-    expect(await screen.findByText('Couldn’t reach Muhasabah')).toBeTruthy();
+    expect(await screen.findByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
     await act(async () => markReachable());
-    await waitFor(() => expect(screen.queryByText('Couldn’t reach Muhasabah')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(LOAD_ERROR_COPY.offline)).toBeNull());
     expect(await screen.findByText('Sunnah, Witr, Duha, Tahajjud, or any prayer you add yourself.')).toBeTruthy();
   });
 });
@@ -118,7 +119,7 @@ describe('offline on a cold start (review-m3 note 1)', () => {
 it('a failed load of the other prayers shows the error, not "none logged" (review-m3 note 8)', async () => {
   jest.spyOn(worshipApi, 'otherPrayers').mockRejectedValue(new (jest.requireActual('@/api/errors').ApiError)(500, 'INTERNAL_ERROR', 'x'));
   await renderSection(<SalahSection />);
-  expect(await screen.findByText('Something went wrong on our side', {}, { timeout: 4000 })).toBeTruthy();
+  expect(await screen.findByText(LOAD_ERROR_COPY.failed, {}, { timeout: 4000 })).toBeTruthy();
   expect(screen.queryByText(/or any prayer you add yourself/)).toBeNull();
   expect(screen.getByRole('button', { name: /Log another prayer/ })).toBeTruthy();
 }, 10_000);
