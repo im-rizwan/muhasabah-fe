@@ -36,6 +36,16 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **App:** every haptic is iOS only except the dhikr counter, which gives a light tap each count and a slightly stronger one at every 33 on iOS and Android (flows/07 gives it to every platform).
 - **Why:** counting without looking at the screen is what a tasbih counter is for.
 
+## Onboarding and Profile
+
+### Minimum age 13 (decided change)
+
+- **Design (Auth-Profile-about-errors, screen 20; PR-Profile-errors; flows/13):** "Enter an age between 6 and 120, or leave it blank." on About you, and "Age can be from 6 to 120" on Profile. flows/13 says "Age optional, 6 to 120".
+- **App:** the same sentences with 13: "Enter an age between 13 and 120, or leave it blank." and "Age can be from 13 to 120". Age is still optional; an empty field is fine.
+- **Why:** the owner decided on 16 December that Muhasabah is for people aged 13 and over (the PRD said 6). The backend refuses an age under 13 too.
+- **Older accounts:** an account saved before this may hold an age under 13. It is kept as it is. Profile checks the age only when it is changed, so the name and place can still be saved; a new age has to be 13 to 120, or left empty.
+- **For design:** the age helper on About you still reads "Helps us suggest gentle defaults, like simpler wording for children." It is left as drawn; with no accounts under 13, design may want new words.
+
 ## Rhythm (page 15)
 
 ### Intentions and tasks report: tasks done by week

@@ -34,17 +34,41 @@ describe('the profile form', () => {
     expect(profileErrors(form())).toEqual({});
     expect(profileErrors(form({ displayName: 'Aisha 2', age: '4' }))).toEqual({ displayName: PROFILE_MESSAGES.nameCharacters, age: PROFILE_MESSAGES.age });
     expect(PROFILE_MESSAGES.nameCharacters).toBe('Use letters, spaces, hyphens and apostrophes');
-    expect(PROFILE_MESSAGES.age).toBe('Age can be from 6 to 120');
+    expect(PROFILE_MESSAGES.age).toBe('Age can be from 13 to 120');
     expect(profileErrors(form({ displayName: '   ' })).displayName).toBe(PROFILE_MESSAGES.nameEmpty);
     expect(profileErrors(form({ displayName: 'A' })).displayName).toBe(PROFILE_MESSAGES.nameLength);
     expect(profileErrors(form({ displayName: 'a'.repeat(51) })).displayName).toBe(PROFILE_MESSAGES.nameLength);
     // Any script, apostrophes (straight and curly), hyphens, the joiner Persian names use
     for (const name of ['عائشة', 'Zoë O’Neil-Ahmed', "Abd'Allah", 'می‌نا']) expect(profileErrors(form({ displayName: name }))).toEqual({});
-    for (const age of ['', '6', '120']) expect(profileErrors(form({ age }))).toEqual({});
-    for (const age of ['5', '121', '2.5', 'ten', '-7']) expect(profileErrors(form({ age })).age).toBe(PROFILE_MESSAGES.age);
+    for (const age of ['', '13', '120']) expect(profileErrors(form({ age }))).toEqual({});
+    for (const age of ['12', '6', '5', '121', '2.5', 'ten', '-7']) expect(profileErrors(form({ age })).age).toBe(PROFILE_MESSAGES.age);
     // A new country clears the city: one has to be chosen there
     expect(profileErrors(form({ country: 'Pakistan', city: '' }))).toEqual({ city: PROFILE_MESSAGES.city });
     expect(PROFILE_MESSAGES.city).toBe('Choose your city.');
+  });
+
+  it('minimum age 13: 12 is refused, 13 taken and sent', () => {
+    const saved = formOf(user);
+    expect(profileErrors(form({ age: '12' }), saved)).toEqual({ age: PROFILE_MESSAGES.age });
+    expect(profileErrors(form({ age: '13' }), saved)).toEqual({});
+    expect(profileBody(user, form({ age: '13' }), null)).toEqual({ age: 13 });
+  });
+
+  it('an older account’s age under 13 is kept: the rest still saves, a new age gets the new rule', () => {
+    const young: User = { ...user, age: 9 };
+    const saved = formOf(young);
+    expect(saved.age).toBe('9');
+    // Unchanged: no age error, and the age isn't sent
+    expect(profileErrors({ ...saved, displayName: 'Aisha' }, saved)).toEqual({});
+    expect(profileBody(young, { ...saved, displayName: 'Aisha' }, null)).toEqual({ displayName: 'Aisha' });
+    // Typed again with spaces round it, it's still the saved age
+    expect(profileErrors({ ...saved, age: ' 9 ' }, saved)).toEqual({});
+    // Changed to another age under 13: refused
+    expect(profileErrors({ ...saved, age: '10' }, saved)).toEqual({ age: PROFILE_MESSAGES.age });
+    // Cleared or raised to 13: fine
+    expect(profileErrors({ ...saved, age: '' }, saved)).toEqual({});
+    expect(profileBody(young, { ...saved, age: '' }, null)).toEqual({ age: null });
+    expect(profileErrors({ ...saved, age: '13' }, saved)).toEqual({});
   });
 
   it('sees a new city or country as a move, not a name or age', () => {

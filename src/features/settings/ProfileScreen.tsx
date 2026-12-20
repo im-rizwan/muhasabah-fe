@@ -197,7 +197,7 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
   const onSave = async () => {
     // Save waits while the phone finds where it is (the button is disabled meanwhile)
     if (locating) return;
-    const found = profileErrors(form);
+    const found = profileErrors(form, savedForm);
     setErrors(found);
     if (found.displayName) return nameRef.current?.focus();
     if (found.age) return ageRef.current?.focus();

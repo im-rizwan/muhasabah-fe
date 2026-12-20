@@ -64,6 +64,7 @@ export const user = z.object({
   email: z.string(),
   isEmailVerified: z.boolean(),
   displayName: z.string().nullable(),
+  // No minimum here: an account saved before the 13+ rule may hold a lower age
   age: z.number().int().nullable(),
   city: z.string().nullable(),
   country: z.string().nullable(),
