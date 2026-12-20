@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import type { BarListItem } from '@/components/ui/BarList';
 import type { IconName } from '@/components/ui/Icon';
 import type { RangeInsights } from '@/api/rhythm';
@@ -314,7 +315,7 @@ export interface ReportBars {
 export interface ReportList {
   title: string;
   footer?: string;
-  rows: { key: string; title: string; icon: IconName; value?: string; subtitle?: string; href?: string }[];
+  rows: { key: string; title: string; icon: IconName; value?: string; subtitle?: string; href?: Href }[];
 }
 
 export interface Report {
@@ -442,7 +443,7 @@ export function buildReport(id: ReportId, data: RangeInsights, range: Pick<Range
                 list(
                   'How your skills moved',
                   // An archived skill has no page to open (it would say it isn't here any more), so it isn't a link
-                  data.skills.map((s) => ({ key: s.id, title: s.name, icon: 'learn' as const, subtitle: skillLine(s, phrase), href: s.archived ? undefined : `/growth/skill/${s.id}` })),
+                  data.skills.map((s) => ({ key: s.id, title: s.name, icon: 'learn' as const, subtitle: skillLine(s, phrase), href: s.archived ? undefined : (`/growth/skill/${s.id}` as const) })),
                 ),
               ]
             : []),
@@ -496,7 +497,7 @@ export function buildReport(id: ReportId, data: RangeInsights, range: Pick<Range
                       title: h.name,
                       icon: 'intention' as const,
                       subtitle: join([span, ended ? 'ended' : h.tasksDone > 0 && plural(h.tasksDone, 'task done', 'tasks done')]),
-                      href: `/growth/tasks?intention=${h.intentionId}`,
+                      href: `/growth/tasks?intention=${h.intentionId}` as const,
                     };
                   }),
                 ),

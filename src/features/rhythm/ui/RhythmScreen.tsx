@@ -42,7 +42,7 @@ const NO_DAYS: readonly InsightDay[] = [];
 
 /** Where "Look closer" goes: the report for the same range (/rhythm/prayer?…). */
 export function reportHref(report: ReportId, range: Pick<Range, 'period' | 'start' | 'through'>): Href {
-  return `/rhythm/${report}?period=${range.period}&from=${range.start}&to=${range.through}` as Href;
+  return `/rhythm/${report}?period=${range.period}&from=${range.start}&to=${range.through}` as const;
 }
 
 /**

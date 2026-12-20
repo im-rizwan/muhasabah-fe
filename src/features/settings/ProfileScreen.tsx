@@ -287,7 +287,7 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
               icon="location"
               title={problem === 'denied' ? 'Location is off for Muhasabah' : 'Couldn’t find your location'}
               // The phone's own settings, where location is allowed (the web has no such page)
-              {...(problem === 'denied' && Platform.OS !== 'web' ? { actionLabel: 'Open phone Settings', onAction: () => void Linking.openSettings() } : {})}
+              {...(problem === 'denied' && Platform.OS !== 'web' ? { actionLabel: 'Open phone Settings', onAction: () => void Linking.openSettings().catch(() => undefined) } : {})}
             >
               {problem === 'denied'
                 ? 'You can choose your city and country above instead, or allow location in your phone’s Settings.'

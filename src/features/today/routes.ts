@@ -27,7 +27,7 @@ export type LogTarget =
   | 'intention';
 
 const worship = (section: 'salah' | 'quran' | 'dhikr' | 'fasting' | 'giving', log = false): Href =>
-  `/worship?section=${section}${log ? '&log=1' : ''}` as Href;
+  `/worship?section=${section}${log ? '&log=1' : ''}` as const;
 const GROWTH: Href = '/growth';
 
 export const LOG_ROUTES: Record<LogTarget, Href> = {
@@ -43,8 +43,8 @@ export const LOG_ROUTES: Record<LogTarget, Href> = {
   fitrah: GROWTH,
   skill: GROWTH,
   // Growth › Intentions (page 11), with the Add a task or Hold an intention sheet open
-  task: '/growth?section=intentions&log=task' as Href,
-  intention: '/growth?section=intentions&log=hold' as Href,
+  task: '/growth?section=intentions&log=task',
+  intention: '/growth?section=intentions&log=hold',
 };
 
 /** TD-Today's tiles, in the design's order. "more" opens the More sheet. */
