@@ -87,7 +87,8 @@ import { isProd, itLocal } from './target';
  * → retry.
  *
  * Against production (E2E_TARGET=prod, e2e/target.ts) it signs in to the one
- * long-lived test account instead of opening a fresh one, in Pune (UTC+5:30),
+ * long-lived test account instead of opening a fresh one, its profile set to
+ * the fixtures' Pune (UTC+5:30),
  * logs on a past day picked at random so earlier runs can't collide, and
  * compares lists only by what this run wrote. Steps that need an emailed code
  * are left to e2e/prod-account.e2e.test.ts (run step by step), and changing the
@@ -169,7 +170,7 @@ function shiftDay(day: string, by: number): string {
 const midnight = (day: string) => `${day}T00:00:00.000Z`;
 
 // Locally Honolulu, UTC−10 with no daylight saving: its day differs from UTC's for ten hours of every day.
-// Production's test account lives in Pune, UTC+5:30 (its prayer times are the owner's own).
+// Production's test account is set to the fixtures' Pune, UTC+5:30, a zone ahead of UTC.
 const ZONE = isProd ? 'Asia/Kolkata' : 'Pacific/Honolulu';
 const PLACE = isProd
   ? { city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 }
@@ -809,14 +810,47 @@ describe('401 → refresh → retry', () => {
 
 // ── The account ────────────────────────────────────────────────────────────────
 
+/**
+ * Production: sets the test account's password back, trying again on a
+ * network fault, a timeout, a 429 or a server error, so a passing fault
+ * doesn't leave it changed. If a try's answer was lost after the change went
+ * through, the next try is refused; signing in with the old password then
+ * shows it is back. If it still fails, docs/ARCHITECTURE.md ›
+ * "The contract against production" says how to set it back by hand.
+ */
+async function changePasswordBack(current: string, original: string): Promise<{ tokens: { accessToken: string; refreshToken: string } }> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await authApi.changePassword(current, original);
+    } catch (error) {
+      const { status } = toApiError(error);
+      const passing = !status || status === 408 || status === 429 || status >= 500;
+      if (passing && attempt < 4) {
+        await new Promise((r) => setTimeout(r, 5000 * attempt));
+        continue;
+      }
+      if (attempt > 1) {
+        const back = await authApi.login(email, original).catch(() => null);
+        if (back) return back;
+      }
+      console.error(
+        '[e2e prod] the test account\'s password is left as E2E_PASSWORD followed by "#2": ' +
+          'set it back as docs/ARCHITECTURE.md › "The contract against production" says'
+      );
+      throw error;
+    }
+  }
+}
+
 describe('The account', () => {
   withPassword('password change, a second device, revoke, logout, logout everywhere', async () => {
-    // Production changes the test account's password and straight back, to one derived from it (known if the second change fails)
+    // Production changes the test account's password and straight back (tried again on a passing fault),
+    // to one derived from it, so it is known if the change back fails for good
     const changed = isProd ? `${password}#2` : 'Quiet-dusk25';
     const res = await authApi.changePassword(password, changed);
     // A fresh session for this device; the old one has ended
     await tokenStore.set(res.tokens);
-    if (isProd) await tokenStore.set((await authApi.changePassword(changed, password)).tokens);
+    if (isProd) await tokenStore.set((await changePasswordBack(changed, password)).tokens);
     else password = changed;
     const other = await authApi.login(email, password);
     expect(other.user.email).toBe(email);

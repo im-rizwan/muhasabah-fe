@@ -37,10 +37,18 @@ export async function openAccount(email: string, password: string | null): Promi
   const accessToken = process.env.E2E_ACCESS_TOKEN;
   const refreshToken = process.env.E2E_REFRESH_TOKEN;
   if (!accessToken || !refreshToken) {
-    throw new Error('E2E_TARGET=prod needs the test account: E2E_EMAIL and E2E_PASSWORD, or E2E_ACCESS_TOKEN and E2E_REFRESH_TOKEN (docs/E2E.md)');
+    throw new Error(
+      'E2E_TARGET=prod needs the test account: E2E_EMAIL with E2E_PASSWORD, or E2E_EMAIL with E2E_ACCESS_TOKEN and E2E_REFRESH_TOKEN ' +
+        '(docs/ARCHITECTURE.md › "The contract against production")'
+    );
   }
   await tokenStore.set({ accessToken, refreshToken });
   const user = await usersApi.profile();
+  // The tokens must be the test account's own, the address checked as a test account's (e2e/target.ts)
+  if (user.email.trim().toLowerCase() !== email.trim().toLowerCase()) {
+    await tokenStore.clear();
+    throw new Error('[e2e prod] E2E_ACCESS_TOKEN and E2E_REFRESH_TOKEN belong to an account other than E2E_EMAIL: stopping');
+  }
   return { user, tokens: tokenStore.get()! };
 }
 
