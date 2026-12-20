@@ -11,6 +11,7 @@ import { fetchPrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
+import { dayRows } from '@/features/rhythm/dayDetail';
 import { LOGS_WAIT_MS, logsState } from '../DayPrayers';
 import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
@@ -206,6 +207,42 @@ describe('TD-Today', () => {
     const placeId = outbox.entries.find((e) => e.path === '/customization/prayer-locations')!.clientId;
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/prayers/daily/log-FAJR', body: { prayerLocationId: placeId } });
     expect(currentToast()?.message).toBe('Fajr saved');
+  });
+
+  describe('offline at the Masjid: the unsent row keeps isDefault, so Rhythm’s day sheet says "at the masjid"', () => {
+    const masjidLine = () => {
+      const summary = queryClient.getQueryData<ReturnType<typeof summaryOf>>(trackingSummaryKeys.day('2026-12-14'));
+      const entry = { date: '2026-12-14', areas: ['prayer' as const], prayers: 1, quranVerses: 0, tasksDone: 0 };
+      return dayRows(entry, summary, () => false).find((r) => r.area === 'prayer')?.subtitle;
+    };
+
+    it('choosing the Masjid in the details sheet', async () => {
+      mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
+      await renderScreen(<TodayScreen />);
+      await screen.findByText('Asr at 15:42');
+      markUnreachable();
+      await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+      await act(async () => fireEvent.press(await screen.findByRole('togglebutton', { name: 'Masjid' })));
+      await act(async () => fireEvent.press(screen.getByText('Done')));
+      expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', body: { prayerLocationId: 'p-masjid' } });
+      const row = queryClient.getQueryData<ReturnType<typeof summaryOf>>(trackingSummaryKeys.day('2026-12-14'))!.dailyPrayers[0]!;
+      expect(row.prayerLocation).toEqual({ id: 'p-masjid', name: 'Masjid', isDefault: true });
+      expect(masjidLine()).toBe('Fajr · 1 at the masjid');
+    });
+
+    it('Undo after clearing a log made at the Masjid', async () => {
+      const atMasjid = { prayerLocationId: 'p-masjid', prayerLocation: { id: 'p-masjid', name: 'Masjid', isDefault: true } };
+      mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on', atMasjid)] }) });
+      await renderScreen(<TodayScreen />);
+      await screen.findByText('Asr at 15:42');
+      markUnreachable();
+      await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+      await act(async () => fireEvent.press(await screen.findByText('Clear this log')));
+      expect(masjidLine()).toBeUndefined();
+      await act(async () => currentToast()!.onAction!());
+      expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', body: { prayerLocationId: 'p-masjid' } });
+      expect(masjidLine()).toBe('Fajr · 1 at the masjid');
+    });
   });
 
   it('Clear this log: DELETE, back to Log when ready, with Undo', async () => {
