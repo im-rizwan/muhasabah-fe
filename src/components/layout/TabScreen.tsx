@@ -24,6 +24,13 @@ export interface TabScreenProps {
    * Growth and Rhythm, space-5 on Dhikr (DK-Start).
    */
   gap?: 5 | 6 | 8;
+  /**
+   * Holds the title row at least a target high (48), as the OP-, QR-, DK-,
+   * FC-, GR-, HL- and RH- headers draw it (`min-height: 48px`), so the title
+   * sits at the same height on Worship, Growth and Rhythm. TD-Today draws no
+   * minimum: its row is as high as title-1 and the profile button (36).
+   */
+  titleMinHeight?: boolean;
   /** Sections, `gap` apart. */
   children?: ReactNode;
   scrollProps?: Omit<ScrollViewProps, 'contentContainerStyle' | 'children'>;
@@ -35,7 +42,7 @@ export interface TabScreenProps {
  * sections `gap` apart, scrolling beneath the floating tab bar with room to
  * clear it.
  */
-export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, children, scrollProps }: TabScreenProps) {
+export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, titleMinHeight = false, children, scrollProps }: TabScreenProps) {
   const styles = useStyles();
   const insets = useScreenInsets();
   const tabBar = useTabBarInset();
@@ -52,7 +59,7 @@ export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8,
             {overline}
           </Text>
         ) : null}
-        <View style={styles.titleRow}>
+        <View style={[styles.titleRow, titleMinHeight ? styles.titleRowTall : null]} testID="tab-screen-title-row">
           <Text variant="title1" accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
@@ -74,7 +81,8 @@ const useStyles = makeStyles((t) => ({
   header: { gap: t.space[1] },
   // The header tucks up under the Motif (TD-Today: margin-top -space-4)
   headerUnderHero: { marginTop: -t.space[4] },
-  // At least a target high, so the title sits at the same height on every tab
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], minHeight: t.size.targetMin },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
+  // OP-/GR-/RH- headers: at least a target high (see titleMinHeight)
+  titleRowTall: { minHeight: t.size.targetMin },
   title: { flex: 1 },
 }));

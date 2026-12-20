@@ -18,6 +18,7 @@ export function GrowthScreen({ section, onSectionChange, children }: GrowthScree
   return (
     <TabScreen
       title="Growth"
+      titleMinHeight
       gap={6}
       scrollProps={{ keyboardShouldPersistTaps: 'handled' }}
       switcher={<SectionTabs label="Growth" items={GROWTH_SECTIONS.map(({ id, label }) => ({ id, label }))} value={section} onChange={onSectionChange} />}

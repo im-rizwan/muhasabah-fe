@@ -118,6 +118,7 @@ export function RhythmScreen() {
     <>
       <TabScreen
         title="Rhythm"
+        titleMinHeight
         gap={6}
         switcher={<SegmentedControl block label="Period" options={PERIODS} value={sheet === 'custom' ? 'custom' : choice.period} onChange={choosePeriod} />}
       >
