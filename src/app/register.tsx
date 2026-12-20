@@ -56,7 +56,7 @@ export default function Register() {
 
   const link = (label: string, url: string) =>
     url ? (
-      <InlineLink onPress={() => Linking.openURL(url)}>{label}</InlineLink>
+      <InlineLink onPress={() => Linking.openURL(url).catch(() => undefined)}>{label}</InlineLink>
     ) : (
       label
     );

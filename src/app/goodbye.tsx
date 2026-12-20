@@ -11,7 +11,8 @@ const MOTIF_HEIGHT = 180;
 /** Screen 64: Your account has been deleted. Forgets everything kept on this device. */
 export default function Goodbye() {
   useEffect(() => {
-    void useAuthStore.getState().forgetAccount();
+    // The account is already gone on the server: a keychain write failing here changes nothing to show
+    useAuthStore.getState().forgetAccount().catch(() => undefined);
   }, []);
 
   return (

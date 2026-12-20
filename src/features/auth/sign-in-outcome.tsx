@@ -58,7 +58,7 @@ export function SignInNotice({ outcome, email, onResetPassword }: SignInNoticePr
     case 'deactivated':
       // Product decision: no support email yet, so "Contact support" and its sentence stay hidden until one is set
       return Config.supportEmail ? (
-        <Notice icon="lock" title="This account is unavailable" actionLabel="Contact support" onAction={() => Linking.openURL(`mailto:${Config.supportEmail}`)}>
+        <Notice icon="lock" title="This account is unavailable" actionLabel="Contact support" onAction={() => Linking.openURL(`mailto:${Config.supportEmail}`).catch(() => undefined)}>
           If you think this is a mistake, write to us at {Config.supportEmail} and we’ll help.
         </Notice>
       ) : (
