@@ -18,7 +18,7 @@ import { checkConnection, useSyncStatus } from '@/sync';
 import { makeStyles } from '@/theme';
 import { areaInfo, type Filter, type ReportId } from '../areas';
 import type { Day } from '../dates';
-import { withPending } from '../pending';
+import { pendingCount, withPending } from '../pending';
 import { useIsMissed, useJoinDay, useRangeInsights, useRhythmFreshness, useRhythmToday, useUnseenWrites } from '../queries';
 import {
   canGoEarlier,
@@ -32,7 +32,7 @@ import {
   type Range,
   type RangeChoice,
 } from '../ranges';
-import { filterNote, filterReportRow, lookCloser, overviewStats, weekTotals } from '../reports';
+import { filterNote, filterReportRow, lookCloser, overviewStats, unsentNote, weekTotals } from '../reports';
 import { calendarSummary, dayMap, daysLogged, dayStates, EMPTY_SUMMARY, type InsightDay } from '../shades';
 import { CustomRangeSheet } from './CustomRangeSheet';
 import { DaySheet } from './DaySheet';
@@ -83,6 +83,11 @@ export function RhythmScreen() {
     [data, unseen, range.start, range.through, isMissed, userId]
   );
   const days = useMemo(() => dayMap(overlaid), [overlaid]);
+  // Entries the calendar shows that the server's totals don't hold yet
+  const unsent = useMemo(
+    () => pendingCount(unseen, range.start, range.through, isMissed, userId),
+    [unseen, range.start, range.through, isMissed, userId]
+  );
   const states = useMemo(() => dayStates(range.start, range.end, days, filter, today, joinDay), [range.start, range.end, days, filter, today, joinDay]);
   const logged = useMemo(() => daysLogged(states), [states]);
   const anyLogged = days.size > 0;
@@ -197,7 +202,7 @@ export function RhythmScreen() {
           <>
             <WeekGrid states={states} days={days} today={today} words={range.heading} onDayPress={setOpenDay} />
             <ShadesLink onPress={() => setSheet('shades')} />
-            <ListGroup title={choice.offset === 0 ? 'This week' : 'That week'}>
+            <ListGroup title={choice.offset === 0 ? 'This week' : 'That week'} footer={unsent > 0 ? unsentNote('week') : undefined}>
               {weekTotals(data).map((row) => (
                 <ListRow key={row.title} icon={row.icon} title={row.title} value={row.value} />
               ))}
@@ -216,6 +221,7 @@ export function RhythmScreen() {
             joinDay={joinDay}
             data={data}
             days={days}
+            unsent={unsent}
             onDayPress={setOpenDay}
             onShades={() => setSheet('shades')}
             onReport={open}
@@ -249,13 +255,15 @@ interface OverviewProps {
   joinDay: Day | null;
   data: NonNullable<ReturnType<typeof useRangeInsights>['data']>;
   days: ReturnType<typeof dayMap>;
+  /** Entries on this device the totals don't hold yet. */
+  unsent: number;
   onDayPress: (day: Day) => void;
   onShades: () => void;
   onReport: (report: ReportId) => void;
 }
 
 /** RH-Month, RH-Quarter, RH-Year and RH-Filter-prayer: the calendar, then the totals and the reports. */
-function Overview({ range, filter, states, logged, anyLogged, today, joinDay, data, days, onDayPress, onShades, onReport }: OverviewProps) {
+function Overview({ range, filter, states, logged, anyLogged, today, joinDay, data, days, unsent, onDayPress, onShades, onReport }: OverviewProps) {
   const scrolls = scrollsSideways(range);
   const stats = useMemo(() => overviewStats(data, days, range, filter, today, joinDay), [data, days, range, filter, today, joinDay]);
   // A month or less shows each report's totals (RH-Month); longer ranges their names only (RH-Quarter)
@@ -289,6 +297,11 @@ function Overview({ range, filter, states, logged, anyLogged, today, joinDay, da
       {anyLogged ? (
         <>
           <StatPair stats={stats} />
+          {unsent > 0 ? (
+            <Text variant="caption" color="inkMuted">
+              {unsentNote('overview', stats)}
+            </Text>
+          ) : null}
           <ListGroup title="Look closer">
             {rows.map((r) => (
               <ListRow key={r.report} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => onReport(r.report)} />

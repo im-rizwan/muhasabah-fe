@@ -32,6 +32,37 @@ const SLOT = (name: unknown) => (name === 'JUMMAH' ? 'ZUHR' : String(name));
 
 type Body = { date?: unknown; prayerName?: unknown; prayerStatusId?: unknown; versesCount?: unknown };
 
+/** What a queued write adds to a range, or null when it adds nothing there. */
+function counted(
+  e: QueuedMutation,
+  start: Day,
+  end: Day,
+  isMissed: (statusId: string) => boolean,
+  ownerId: string | null,
+): { area: InsightArea; date: Day; body: Body } | null {
+  if (e.method !== 'POST' || e.ownerId !== ownerId) return null;
+  const area = AREA_OF_PATH[e.path];
+  const body = (e.body ?? {}) as Body;
+  const date = typeof body.date === 'string' ? body.date.slice(0, 10) : null;
+  if (!area || !date || date < start || date > end) return null;
+  if (e.path === '/tracking/prayers/daily' && typeof body.prayerStatusId === 'string' && isMissed(body.prayerStatusId)) return null;
+  return { area, date, body };
+}
+
+/**
+ * How many of these writes withPending lays over the range: the entries the
+ * calendar shows that the server's totals don't hold yet.
+ */
+export function pendingCount(
+  entries: readonly QueuedMutation[],
+  start: Day,
+  end: Day,
+  isMissed: (statusId: string) => boolean,
+  ownerId: string | null,
+): number {
+  return entries.filter((e) => counted(e, start, end, isMissed, ownerId) !== null).length;
+}
+
 /**
  * `days` with the queued creates dated `start` to `end` added. `isMissed`
  * tells a "not prayed" status id from the others (the device's copy of the
@@ -47,12 +78,9 @@ export function withPending(
 ): readonly InsightDay[] {
   const extra = new Map<Day, { areas: Set<InsightArea>; slots: Set<string>; verses: number }>();
   for (const e of entries) {
-    if (e.method !== 'POST' || e.ownerId !== ownerId) continue;
-    const area = AREA_OF_PATH[e.path];
-    const body = (e.body ?? {}) as Body;
-    const date = typeof body.date === 'string' ? body.date.slice(0, 10) : null;
-    if (!area || !date || date < start || date > end) continue;
-    if (e.path === '/tracking/prayers/daily' && typeof body.prayerStatusId === 'string' && isMissed(body.prayerStatusId)) continue;
+    const hit = counted(e, start, end, isMissed, ownerId);
+    if (!hit) continue;
+    const { area, date, body } = hit;
     const acc = extra.get(date) ?? { areas: new Set(), slots: new Set(), verses: 0 };
     acc.areas.add(area);
     if (e.path === '/tracking/prayers/daily') acc.slots.add(SLOT(body.prayerName));

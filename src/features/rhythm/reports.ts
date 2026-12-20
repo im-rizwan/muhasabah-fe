@@ -235,6 +235,19 @@ export function overviewStats(data: RangeInsights, days: DayMap, range: Range, f
   }
 }
 
+/**
+ * The line under the totals while entries made on this device aren't in the
+ * server's answer yet (PROPOSED). The calendar, and Days logged which is
+ * counted from it, show them at once; every other total is the server's and
+ * adds them once they're sent (review-m6 note 4).
+ */
+export function unsentNote(where: 'week' | 'overview', stats: readonly Stat[] = []): string {
+  if (where === 'week') return 'Entries still on this device show in the grid now. These counts add them once they’re sent.';
+  return stats.some((s) => s.label === 'Days logged')
+    ? 'Entries still on this device show on the calendar and in Days logged now. The other totals add them once they’re sent.'
+    : 'Entries still on this device show on the calendar now. These totals add them once they’re sent.';
+}
+
 /** RH-Filter-prayer's line under the calendar, and the same for each other area (PROPOSED for those). */
 export function filterNote(filter: Filter): string {
   if (filter === 'prayer') return 'With prayer chosen, a day gets deeper with how many of the five you logged. The deepest shade means all five.';

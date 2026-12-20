@@ -1,7 +1,7 @@
 import type { QueuedMutation } from '@/sync/types';
 import type { DaySummary } from '@/api/tracking-summary';
 import { dayCaption, dayRows, nothingLine } from '../dayDetail';
-import { withPending } from '../pending';
+import { pendingCount, withPending } from '../pending';
 import { resolveRange } from '../ranges';
 import {
   buckets,
@@ -15,6 +15,7 @@ import {
   skillLine,
   totalLabel,
   typicalSleep,
+  unsentNote,
   weekTotals,
 } from '../reports';
 import {
@@ -313,6 +314,20 @@ describe('this device’s unsent logs', () => {
       'u1'
     );
     expect(days[0]!.prayers).toBe(5);
+  });
+
+  it('counts the writes it lays over, so the screen can say the totals don’t hold them yet', () => {
+    const queued = [
+      entry('/tracking/quran', { date: '2026-12-10', versesCount: 7 }),
+      entry('/tracking/prayers/daily', { date: '2026-12-11', prayerName: 'ASR', prayerStatusId: 'st-missed' }),
+      entry('/tracking/sleep', { date: '2026-12-30' }),
+      entry('/tracking/dhikr', { date: '2026-12-12' }, 'POST', 'someone-else'),
+    ];
+    expect(pendingCount(queued, '2026-12-01', '2026-12-14', missed, 'u1')).toBe(1);
+    expect(pendingCount([], '2026-12-01', '2026-12-14', missed, 'u1')).toBe(0);
+    expect(unsentNote('overview', [{ value: '3', label: 'Days logged' }])).toMatch(/calendar and in Days logged now\. The other totals add them/);
+    expect(unsentNote('overview', [{ value: '3', label: 'Verses in December' }])).toBe('Entries still on this device show on the calendar now. These totals add them once they’re sent.');
+    expect(unsentNote('week')).toMatch(/in the grid now/);
   });
 
   it('returns the same days when nothing queued falls in the range', () => {

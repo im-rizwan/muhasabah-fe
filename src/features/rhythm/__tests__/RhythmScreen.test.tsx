@@ -5,7 +5,10 @@ import { ApiError } from '@/api/errors';
 import { queryClient } from '@/api/query-client';
 import { rhythmApi, type RangeInsights } from '@/api/rhythm';
 import { trackingSummaryApi } from '@/api/tracking-summary';
+import { useAuthStore } from '@/store/auth';
+import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
+import type { QueuedMutation } from '@/sync/types';
 import { localDay } from '@/features/today/date';
 import { renderScreen, resetScreenState, signIn, summaryOf } from '@/features/today/test-utils';
 import { addDays, addMonths, longDay, monthStart, monthTitle, rangeWords, weekStart } from '../dates';
@@ -281,6 +284,16 @@ it('a failed load says the entries are safe, and Try again reads again (RH-Error
   call.mockImplementation(async (s, e) => ({ ...thisMonth(), startDate: s, endDate: e }));
   await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByText(LOGGED)).toBeTruthy();
+});
+
+it('says the totals add this device’s unsent entries once they’re sent; the calendar shows them now', async () => {
+  serve((s, e) => ({ ...emptyInsights(s, e), days: [{ date: monthFirst, areas: ['quran'], prayers: 0, quranVerses: 5, tasksDone: 0 }], quran: { ...emptyInsights(s, e).quran, verses: 5, days: 1 } }));
+  const ownerId = useAuthStore.getState().user!.id;
+  const queued = { id: 'q1', ownerId, kind: 'k', idempotencyKey: 'i', vars: {}, clientId: 'c', method: 'POST', path: '/tracking/dhikr', body: { date: today, count: 33 } } as unknown as QueuedMutation;
+  jest.spyOn(outbox, 'entries', 'get').mockReturnValue([queued]);
+  await renderScreen(<RhythmScreen />);
+  expect(await screen.findByText(today === monthFirst ? 'You logged something on 1 day.' : 'You logged something on 2 days.')).toBeTruthy();
+  expect(screen.getByText('Entries still on this device show on the calendar and in Days logged now. The other totals add them once they’re sent.')).toBeTruthy();
 });
 
 it('a server still waking is not an error', async () => {
