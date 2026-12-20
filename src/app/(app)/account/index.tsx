@@ -7,7 +7,7 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { useSessions } from '@/features/account/sessions';
-import { goBackOr } from '@/features/navigation';
+import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { thisDeviceName } from '@/services/user-agent';
 import { useAuthStore } from '@/store/auth';
 import { fontFace, makeStyles } from '@/theme';
@@ -40,7 +40,7 @@ export default function Account() {
 
   return (
     <>
-      <SettingsScreen backLabel="Settings" onBack={() => goBackOr('/today')} title="Account">
+      <SettingsScreen backLabel="Settings" onBack={() => goBackOr(SETTINGS_HREF)} title="Account">
         <View style={styles.profile}>
           <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Text color="accentInk" style={styles.avatarText}>
@@ -54,11 +54,6 @@ export default function Account() {
             </Text>
           </View>
         </View>
-
-        {/* PROPOSED: Your lists (page 12) lives in Settings, not built yet (module 13); until then it's reached from here, in ST-Settings' words */}
-        <ListGroup title="Your lists" footer="Skills and intentions are kept under Growth.">
-          <ListRow icon="tasks" title="Lists you log from" subtitle="Dhikr, fasts, food and more" chevron onPress={() => router.push('/settings/lists')} />
-        </ListGroup>
 
         <ListGroup title="Sign-in and security">
           <ListRow icon="mail" title="Change email" chevron onPress={() => router.push('/account/email')} />

@@ -63,6 +63,7 @@ const intentionAnswer = s.intention.omit({ usageCount: true });
 
 export const responses = {
   'GET /health': raw(s.health),
+  'GET /health/db': raw(s.healthDb),
 
   // Auth
   'POST /auth/register': data(s.registerResponse),
@@ -214,8 +215,6 @@ type KnownSpecGaps =
  * app starts calling must leave the list (`NotCalledButCalled`).
  */
 type NotCalledByTheApp = Listed<
-  // The backend's own monitoring: the app pings /health
-  | 'GET /health/db'
   // Each surah carries its juz range (GET /reference/surahs)
   | 'GET /reference/juzz'
   // One log by id: the app reads logs by day and range, and every write answers the log it saved

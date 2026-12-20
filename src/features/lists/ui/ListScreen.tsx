@@ -11,7 +11,7 @@ import { retryLoad, sectionLoad } from '@/features/growth/shared/sectionLoad';
 import { useDelayed } from '@/features/growth/shared/useDelayed';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { useSheetFlow } from '@/features/growth/shared/useSheetFlow';
-import { goBackOr } from '@/features/navigation';
+import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
@@ -22,8 +22,8 @@ import { ItemSheet, RestoreItemSheet } from './ItemSheets';
 
 export const YOUR_LISTS_HREF = '/settings/lists' as const;
 export const listHref = (list: ListName) => `/settings/lists/${list}` as const;
-/** Where Settings lives until the Settings module (page 13) is built: the Account screen. */
-export const SETTINGS_FALLBACK = '/account' as const;
+/** Settings (ST-Settings), where Your lists and Places you pray are opened from. */
+export const SETTINGS_FALLBACK = SETTINGS_HREF;
 
 const BUILT_IN_FOOTER = 'Built-in items can’t be renamed or removed.';
 const YOURS_FOOTER = 'Tap one of yours to rename or remove it.';

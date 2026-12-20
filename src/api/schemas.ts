@@ -120,6 +120,12 @@ export const country = z.object({ name: z.string(), code: z.string().length(2) }
 export type Country = z.infer<typeof country>;
 
 export const health = z.object({ status: z.string() });
+/**
+ * GET /health/db: the server reached its database. Its 503 (`{ status:
+ * 'error', database: 'disconnected' }`, no error envelope) never reaches the
+ * contract: the client reads it as a failed request (api/health.ts).
+ */
+export const healthDb = z.object({ status: z.string(), database: z.string() });
 
 // ---------------------------------------------------------------------------
 // Prayer times
