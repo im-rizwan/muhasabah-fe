@@ -199,7 +199,7 @@ describe('A skill', () => {
   it('archives a topic with entries: it leaves the topics and the picker, and its entries keep its name', async () => {
     serve([arabic], entries);
     await renderSection(<SkillDetailScreen id="k1" />);
-    await fireEvent.press(await screen.findByRole('button', { name: /Nahw \(grammar\)/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Nahw \(grammar\)/ }));
     expect(screen.getByText('In 1 entry, so it stays as a record. You can rename it, or archive it to take it off this skill.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Remove topic' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Archive topic' }));

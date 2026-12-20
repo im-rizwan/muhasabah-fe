@@ -35,6 +35,7 @@ src/app/
       worship/  _layout.tsx (Stack) + index.tsx            → /worship
       growth/   _layout.tsx (Stack) + index.tsx            → /growth
       rhythm/   _layout.tsx (Stack) + index.tsx            → /rhythm
+    settings/                 focused flow: Settings and what it opens → /settings, /settings/profile, /settings/connection, /settings/lists
     account/                  focused flow: no tab bar     → /account, /account/devices …
 ```
 
@@ -59,7 +60,7 @@ Rules for screens:
 - A tab screen uses `TabScreen` (`src/components/layout/TabScreen.tsx`): overline, title-1, the profile button, sections `space-8` apart, scroll padding that clears the tab bar.
 - A screen inside a tab that doesn't use `TabScreen` must pad its scroll content with `useTabBarInset().bottom` (below).
 - Navigate with `router.push('/worship/salah')`; go back with `router.back()` or `goBackOr(fallback)` from `src/features/navigation.ts`.
-- The profile button (family icon, "Profile, family and settings") opens `PROFILE_HREF` (Account today; the Settings module points it at its own screen).
+- The profile button (family icon, "Profile, family and settings") opens `PROFILE_HREF`: Settings (`/settings`), whose rows lead to Profile, Account, Prayer times, Your lists and Connection.
 
 ### Tab bar inset
 
@@ -326,7 +327,7 @@ const needsAttention = useSyncStatus((s) => s.needsAttention); // parked writes:
 const storedOnDevice = useSyncStatus((s) => s.storedOnDevice); // false: MMKV didn't open, unsent writes are lost if the app closes
 ```
 
-Everyday screens show nothing extra: the offline note in the confirmation toast and the sync error toast are the whole pattern (`flows/14-connection.md`). Settings › Connection (module 13/14) uses the status above, `checkConnection()` and `retrySync()`. `state` stays `'error'` while writes are parked. `storedOnDevice` is false in Expo Go and Jest (no MMKV native module); in a store build it is a fault, and Settings should say so (copy to come from design).
+Everyday screens show nothing extra: the offline note in the confirmation toast and the sync error toast are the whole pattern (`flows/14-connection.md`). Settings › Connection (module 13/14, `src/features/settings/connection.ts`) uses the status above, GET /health and /health/db (`src/api/health.ts`) and `retrySync()`. `state` stays `'error'` while writes are parked. `storedOnDevice` is false in Expo Go and Jest (no MMKV native module); in a store build it is a fault, and Settings should say so (copy to come from design).
 
 ### The server waking up
 
