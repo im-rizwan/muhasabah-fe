@@ -62,6 +62,12 @@ const putLog =
   (log: DailyPrayerLog): Rows =>
   (rows) => [...rows.filter((r) => r.id !== log.id && slotOf(r.prayerName) !== slotOf(log.prayerName)), log];
 
+/**
+ * A place as an optimistic row carries it. `isDefault` marks the built-in Masjid,
+ * which Rhythm's day sheet counts as "at the masjid" before the log is sent.
+ */
+export type LogPlace = Pick<PrayerLocation, 'id' | 'name' | 'isDefault'>;
+
 const refresh = (v: { date: string }): QueryKey[] => [trackingSummaryKeys.all, trackingPrayerKeys.daily(v.date)];
 
 export interface LogPrayerVars {
@@ -72,7 +78,7 @@ export interface LogPrayerVars {
   statusName: PrayerStatusName;
   prayerLocationId?: string;
   /** For the optimistic row only. */
-  location?: Pick<PrayerLocation, 'id' | 'name'>;
+  location?: LogPlace;
   khushuRating?: number;
   notes?: string;
   /**
@@ -178,7 +184,7 @@ export interface UpdatePrayerVars {
   body: Omit<DailyPrayerBody, 'date' | 'prayerName'>;
   /** For the optimistic row only. */
   statusName?: PrayerStatusName;
-  location?: Pick<PrayerLocation, 'id' | 'name'> | null;
+  location?: LogPlace | null;
 }
 
 /** A tap on a logged prayer's circle, or Done in the details sheet: PUT. */

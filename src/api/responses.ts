@@ -111,6 +111,7 @@ export const responses = {
   // Day summaries
   'GET /tracking/summary': data(s.daySummary),
   'GET /tracking/summary/days': data(s.daysSummary),
+  'GET /tracking/summary/insights': data(s.rangeInsights),
 
   // Tracking
   ...trackingList('/tracking/prayers/daily', s.dailyPrayerLog),

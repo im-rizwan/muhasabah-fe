@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles, useTheme, type ColorName } from '@/theme';
 import { Card } from './Card';
 import { Text } from './Text';
@@ -14,6 +14,40 @@ export interface RhythmCalendarProps {
   levels: (PresenceLevel | null)[];
   /** Accessible name of each day; defaults to "Day N". */
   dayLabel?: (index: number) => string;
+  /**
+   * Blank slots before the first day, so a range that doesn't start on a
+   * Sunday sits under its own weekday (0 to 6). `levels`, `dayLabel` and
+   * `onDayPress` still count from the first day.
+   */
+  startOffset?: number;
+  /** The whole accessible name of a day, in place of `dayLabel` and the shade's words. */
+  describeDay?: (index: number, level: PresenceLevel | null) => string;
+  /** Called with a day's index when a day that has passed (level not null) is pressed. */
+  onDayPress?: (index: number) => void;
+  /** A label over each week column, e.g. a month's name where it starts; null for none. */
+  weekLabels?: (string | null)[];
+}
+
+export interface RhythmCellProps {
+  /** null: a day still ahead (outlined). */
+  level: PresenceLevel | null;
+  size: number;
+  style?: StyleProp<ViewStyle>;
+}
+
+/** One day's square on its own, as legends and small grids draw it (web reference .mh-rhythm__cell). */
+export function RhythmCell({ level, size, style }: RhythmCellProps) {
+  const theme = useTheme();
+  const styles = useStyles();
+  return (
+    <View
+      style={[
+        { width: size, height: size, borderRadius: theme.radius.xs },
+        level === null ? styles.future : { backgroundColor: theme.colors[PRESENCE[level]!] },
+        style,
+      ]}
+    />
+  );
 }
 
 // From the web reference (RhythmCalendar, .mh-rhythm).
@@ -28,13 +62,43 @@ const SUMMARY_TEXT = 15;
 const SUMMARY_LINE = 22;
 
 /** Presence over a season as soft squares: no streaks, no counts of misses. */
-export function RhythmCalendar({ overline, title, summary, levels, dayLabel }: RhythmCalendarProps) {
+export function RhythmCalendar({
+  overline,
+  title,
+  summary,
+  levels,
+  dayLabel,
+  startOffset = 0,
+  describeDay,
+  onDayPress,
+  weekLabels,
+}: RhythmCalendarProps) {
   const theme = useTheme();
   const styles = useStyles();
-  const weeks = Math.ceil(levels.length / 7);
+  const offset = Math.max(0, Math.min(6, Math.floor(startOffset)));
+  const weeks = Math.ceil((levels.length + offset) / 7);
 
   return (
     <Card overline={overline} title={title}>
+      {weekLabels ? (
+        <View style={styles.monthRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <View style={styles.labels}>
+            {/* Holds the weekday column's width, so each label sits over its own week */}
+            <Text variant="overline" weight={400} style={[styles.dayLabel, styles.hidden]}>
+              Wed
+            </Text>
+          </View>
+          {Array.from({ length: weeks }, (_, w) => (
+            <View key={w} style={styles.week}>
+              {weekLabels[w] ? (
+                <Text variant="caption" color="inkMuted" numberOfLines={1} style={styles.monthLabel}>
+                  {weekLabels[w]}
+                </Text>
+              ) : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
       <View style={styles.grid} accessibilityRole="list" accessibilityLabel={title}>
         <View style={styles.labels} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {DAYS.map((d) => (
@@ -48,21 +112,26 @@ export function RhythmCalendar({ overline, title, summary, levels, dayLabel }: R
         {Array.from({ length: weeks }, (_, w) => (
           <View key={w} style={styles.week}>
             {Array.from({ length: 7 }, (_, d) => {
-              const i = w * 7 + d;
+              const i = w * 7 + d - offset;
+              if (i < 0 || i >= levels.length) return <View key={d} style={styles.cell} importantForAccessibility="no" />;
               const level = levels[i];
               const future = level === null || level === undefined;
-              return (
-                <View
-                  key={d}
-                  accessible
-                  accessibilityRole="image"
-                  accessibilityLabel={`${dayLabel ? dayLabel(i) : `Day ${i + 1}`}: ${future ? 'ahead' : LEVEL_TEXT[level]}`}
-                  style={[
-                    styles.cell,
-                    future ? styles.future : { backgroundColor: theme.colors[PRESENCE[level]!] },
-                  ]}
-                />
-              );
+              const label = describeDay
+                ? describeDay(i, future ? null : level)
+                : `${dayLabel ? dayLabel(i) : `Day ${i + 1}`}: ${future ? 'ahead' : LEVEL_TEXT[level]}`;
+              const cellStyle = [styles.cell, future ? styles.future : { backgroundColor: theme.colors[PRESENCE[level]!] }];
+              if (onDayPress && !future) {
+                return (
+                  <Pressable
+                    key={d}
+                    accessibilityRole="button"
+                    accessibilityLabel={label}
+                    onPress={() => onDayPress(i)}
+                    style={({ pressed }) => [cellStyle, pressed && styles.pressed]}
+                  />
+                );
+              }
+              return <View key={d} accessible accessibilityRole="image" accessibilityLabel={label} style={cellStyle} />;
             })}
           </View>
         ))}
@@ -94,6 +163,11 @@ const useStyles = makeStyles((t) => ({
   week: { flex: 1, gap: CELL_GAP },
   cell: { width: '100%', aspectRatio: 1, borderRadius: t.radius.xs },
   future: { backgroundColor: 'transparent', borderWidth: 1, borderColor: t.colors.line },
+  pressed: { opacity: 0.7 },
+  monthRow: { flexDirection: 'row', gap: CELL_GAP, marginBottom: -t.space[2] },
+  // A month's name may run over the next weeks' columns
+  monthLabel: { position: 'absolute', left: 0, width: 64 },
+  hidden: { opacity: 0 },
   foot: {
     flexDirection: 'row',
     flexWrap: 'wrap',

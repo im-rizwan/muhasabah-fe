@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import type { DailyPrayerLog, PrayerLocation, PrayerStatusName } from '@/api/tracking-prayers';
+import type { DailyPrayerLog, PrayerStatusName } from '@/api/tracking-prayers';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
@@ -21,6 +21,7 @@ import {
   noteChangeOf,
   sameName,
   updateDailyPrayer,
+  type LogPlace,
   type LogPrayerVars,
   type UpdatePrayerVars,
 } from './mutations';
@@ -58,16 +59,21 @@ const PLACE_MAX = 100;
 
 interface Draft {
   status: LoggedStatus | null;
-  location: Pick<PrayerLocation, 'id' | 'name'> | null;
+  location: LogPlace | null;
   rating: number | null;
   note: string;
+}
+
+/** A log's place, kept with `isDefault` so an unsent log at the Masjid still reads "at the masjid" in Rhythm. */
+function placeOf(id: string, place: DailyPrayerLog['prayerLocation']): LogPlace {
+  return { id, name: place?.name ?? '', isDefault: place?.isDefault };
 }
 
 function draftOf(prayer: DayPrayer): Draft {
   const log = prayer.log;
   return {
     status: isLogged(prayer.status) ? prayer.status : null,
-    location: log?.prayerLocationId ? { id: log.prayerLocationId, name: log.prayerLocation?.name ?? '' } : null,
+    location: log?.prayerLocationId ? placeOf(log.prayerLocationId, log.prayerLocation) : null,
     rating: log?.khushuRating ?? null,
     note: log?.notes ?? '',
   };
@@ -288,7 +294,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
                 prayerStatusId: before.prayerStatusId,
                 statusName: STATUS_TO_API[status],
                 ...(before.prayerLocationId
-                  ? { prayerLocationId: before.prayerLocationId, location: { id: before.prayerLocationId, name: before.prayerLocation?.name ?? '' } }
+                  ? { prayerLocationId: before.prayerLocationId, location: placeOf(before.prayerLocationId, before.prayerLocation) }
                   : {}),
                 ...(before.khushuRating ? { khushuRating: before.khushuRating } : {}),
                 ...(before.notes ? { notes: before.notes } : {}),
@@ -392,7 +398,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
                 <Chip
                   key={place.id}
                   selected={d.location?.id === place.id}
-                  onChange={(on) => onDraft({ ...d, location: on ? { id: place.id, name: place.name } : null })}
+                  onChange={(on) => onDraft({ ...d, location: on ? { id: place.id, name: place.name, isDefault: place.isDefault } : null })}
                 >
                   {place.name}
                 </Chip>
@@ -436,7 +442,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
 
 interface AddPlaceProps {
   visible: boolean;
-  onAdded: (place: Pick<PrayerLocation, 'id' | 'name'>) => void;
+  onAdded: (place: LogPlace) => void;
   onCancel: () => void;
   onClosed: () => void;
 }
@@ -460,7 +466,7 @@ export function AddPlaceSheet({ visible, onAdded, onCancel, onClosed }: AddPlace
       // The API refuses a name already used, ignoring case (api note 58); choose that one instead
       setName('');
       setError(undefined);
-      onAdded({ id: taken.id, name: taken.name });
+      onAdded({ id: taken.id, name: taken.name, isDefault: taken.isDefault });
       return;
     }
     const { clientId } = add.mutate({ name: trimmed }, { toast: null });

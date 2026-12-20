@@ -299,7 +299,7 @@ export const dailyPrayerLog = z.object({
   prayerStatusId: id,
   prayerStatus: prayerStatusRef.pick({ id: true, name: true }).nullable().optional(),
   prayerLocationId: z.string().nullable().optional(),
-  prayerLocation: prayerLocation.pick({ id: true, name: true }).nullable().optional(),
+  prayerLocation: prayerLocation.pick({ id: true, name: true, isDefault: true }).nullable().optional(),
   khushuRating: z.number().int().min(1).max(5).nullable().optional(),
   date: logDay,
   notes,
@@ -488,6 +488,101 @@ export const daysSummary = z.object({
   days: z.array(z.object({ date: day, total: z.number().int().nonnegative(), counts: z.record(z.string(), z.number().int().nonnegative()) })),
 });
 export type DaysSummary = z.infer<typeof daysSummary>;
+
+// ---------------------------------------------------------------------------
+// Range insights (Rhythm)
+// ---------------------------------------------------------------------------
+
+/** The nine areas a Rhythm day can have, in the order the screens list them. */
+export const insightArea = z.enum(['prayer', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'health', 'tasks']);
+export type InsightArea = z.infer<typeof insightArea>;
+
+const count = z.number().int().nonnegative();
+const countOf = z.object({ id, name: z.string(), count });
+const minutesOf = z.object({ id, name: z.string(), minutes: count });
+const daysOf = z.object({ id, name: z.string(), isDefault: z.boolean(), days: count });
+
+/**
+ * GET /tracking/summary/insights?startDate&endDate (at most 366 days): what
+ * the Rhythm calendars shade by and every total its reports show, in one
+ * call. Only what was logged counts: a prayer logged as MISSED never does,
+ * Jumu'ah fills the Zuhr slot, a task counts once it is done. `days` holds
+ * only days with something counted, oldest first; lists are largest first.
+ */
+export const rangeInsights = z.object({
+  startDate: day,
+  endDate: day,
+  days: z.array(
+    z.object({
+      date: day,
+      areas: z.array(insightArea),
+      /** How many of the five daily prayers were logged (0 to 5). */
+      prayers: z.number().int().min(0).max(5),
+      quranVerses: count,
+      tasksDone: count,
+    }),
+  ),
+  prayers: z.object({
+    logged: count,
+    days: count,
+    byPrayer: z.array(z.object({ name: z.enum(['FAJR', 'ZUHR', 'ASR', 'MAGHRIB', 'ISHA']), days: count })),
+    byStatus: z.array(z.object({ name: z.string(), label: z.string(), count })),
+    byLocation: z.array(z.object({ id, name: z.string(), isDefault: z.boolean(), count })),
+    byRating: z.array(z.object({ rating: z.number().int().min(1).max(5), count })),
+    other: z.array(z.object({ id, name: z.string(), isDefault: z.boolean(), count, days: count })),
+  }),
+  quran: z.object({
+    verses: count,
+    days: count,
+    byActivity: z.array(z.object({ name: z.string(), label: z.string(), verses: count })),
+    bySurah: z.array(z.object({ surahNumber: z.number().int(), surahName: z.string(), verses: count })),
+  }),
+  dhikr: z.object({ count, days: count, byType: z.array(countOf) }),
+  fasting: z.object({ count, byType: z.array(countOf) }),
+  charity: z.object({ count, byType: z.array(countOf) }),
+  study: z.object({ minutes: count, sessions: count, days: count, bySubject: z.array(minutesOf) }),
+  skills: z.array(
+    z.object({
+      id,
+      name: z.string(),
+      /** Archived: listed only for its entries in the range, and has no screen to open. False from a server that doesn't send it yet. */
+      archived: z.boolean().default(false),
+      /** The last entry before the range: where the skill stood as it began. */
+      progressBefore: z.number().int().nullable(),
+      firstProgress: z.number().int().nullable(),
+      lastProgress: z.number().int().nullable(),
+      entries: count,
+      topicsCovered: count,
+      topicsTotal: count,
+    }),
+  ),
+  health: z.object({
+    days: count,
+    sleep: z.object({
+      nights: count,
+      /** The median night, in minutes. */
+      typicalMinutes: count.nullable(),
+      byQuality: z.array(z.object({ quality: z.number().int().min(1).max(5), nights: count })),
+    }),
+    movement: z.object({ minutes: count, days: count, byActivity: z.array(minutesOf) }),
+    foods: z.array(daysOf),
+    fitrah: z.array(daysOf),
+  }),
+  tasks: z.object({ done: count }),
+  intentions: z.array(
+    z.object({
+      id,
+      intentionId: id,
+      name: z.string(),
+      startDate: day.nullable(),
+      endDate: day.nullable(),
+      date: day,
+      /** Tasks done in the range for this intention. */
+      tasksDone: count,
+    }),
+  ),
+});
+export type RangeInsights = z.infer<typeof rangeInsights>;
 
 // ---------------------------------------------------------------------------
 // Errors

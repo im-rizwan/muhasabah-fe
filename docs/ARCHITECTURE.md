@@ -1,6 +1,6 @@
 # App architecture
 
-How the app is put together, and where a section module (Salah, Quran, Health, Rhythm …) puts its screens, reads and writes. Read this before adding screens. The design handoff (`CLAUDE.md`, `design-system/`, `flows/`) says what to build; this says where it goes.
+How the app is put together, and where a section module (Salah, Quran, Health, Rhythm …) puts its screens, reads and writes. Read this before adding screens. The design handoff (`CLAUDE.md`, `design-system/`, `flows/`) says what to build; this says where it goes. Where the app deliberately differs from the handoff, or chose where it left a choice open, [DESIGN_NOTES.md](DESIGN_NOTES.md) says what and why.
 
 ## Stack
 
