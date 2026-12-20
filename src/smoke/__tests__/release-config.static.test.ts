@@ -45,6 +45,11 @@ it('blocks every permission the app does not use (no notifications yet, no stora
   expect(location[1].isAndroidForegroundServiceEnabled ?? false).toBe(false);
 });
 
+it('leaves expo-notifications out until reminders are built: its Firebase library would add three permissions to the APK', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('expo-notifications');
+});
+
 it('never allows plain http in a release build', () => {
   expect(JSON.stringify(app)).not.toMatch(/usesCleartextTraffic/);
 });
