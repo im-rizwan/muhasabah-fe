@@ -164,3 +164,27 @@ it('knows "not prayed" as soon as the statuses arrive after the first render', a
   await waitFor(() => expect(result.current('missed-id')).toBe(true));
   expect(result.current('on-time')).toBe(false);
 });
+
+it('rereview F3: the device copy shown before a fetch never gets a write it already holds laid over again', async () => {
+  // Sent at 08:01, then the range is read at 08:02 (so the answer, and the device's copy of it, hold it)
+  const read = jest.spyOn(rhythmApi, 'insights').mockResolvedValue(emptyInsights(START, END));
+  at('2026-12-14T08:01:00Z');
+  await act(async () => mockOutbox.emit({ type: 'sent', entry: write }));
+  at('2026-12-14T08:02:00Z');
+  const first = await renderHook(useRange, { wrapper });
+  await waitFor(() => expect(first.result.current.query.isSuccess).toBe(true));
+  expect(first.result.current.unseen).toEqual([]);
+  await first.unmount();
+
+  // Opened again from the device's copy alone, while the new read is still on its way
+  queryClient.clear();
+  at('2026-12-14T08:03:00Z');
+  let land = () => undefined as void;
+  read.mockImplementation(() => new Promise((resolve) => (land = () => resolve(emptyInsights(START, END)))));
+  const again = await renderHook(useRange, { wrapper });
+  expect(again.result.current.query.data).toBeDefined();
+  expect(again.result.current.query.isFetching).toBe(true);
+  expect(again.result.current.unseen).toEqual([]);
+  await act(async () => land());
+  await waitFor(() => expect(again.result.current.query.isFetching).toBe(false));
+});
