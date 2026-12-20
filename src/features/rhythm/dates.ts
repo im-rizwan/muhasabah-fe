@@ -5,7 +5,7 @@
  * All arithmetic runs on UTC dates built from the day's parts, so it never
  * meets a daylight-saving change, a time zone or the device's clock: a day is
  * a day. "Today" and the account's first day are the only places a clock is
- * read, in the profile's time zone (falling back to the device's).
+ * read, on the phone's own calendar as logs are dated (queries.ts).
  */
 
 export type Day = string;
@@ -97,30 +97,6 @@ export function eachDay(start: Day, end: Day): Day[] {
 
 export const minDay = (a: Day, b: Day): Day => (a < b ? a : b);
 export const maxDay = (a: Day, b: Day): Day => (a > b ? a : b);
-
-/** The device's own calendar day. */
-function deviceDay(date: Date): Day {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
-/**
- * The calendar day an instant falls on in `timeZone` (an IANA name, the
- * profile's), or on the device's clock when there is none or the platform
- * doesn't know it.
- */
-export function dayIn(instant: Date, timeZone?: string | null): Day {
-  if (timeZone) {
-    try {
-      const f = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
-      const got = Object.fromEntries(f.formatToParts(instant).map((p) => [p.type, p.value]));
-      const day = `${got.year}-${got.month}-${got.day}`;
-      if (isDay(day)) return day;
-    } catch {
-      // An unknown zone: fall back to the device's day
-    }
-  }
-  return deviceDay(instant);
-}
 
 // ── Words ──────────────────────────────────────────────────────────────────
 

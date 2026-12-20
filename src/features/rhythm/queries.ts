@@ -9,20 +9,23 @@ import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-stora
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import type { QueuedMutation } from '@/sync/types';
-import { dayIn, type Day } from './dates';
+import { localDay } from '@/features/today/date';
+import type { Day } from './dates';
 
 // ── Today and the account's first day ──────────────────────────────────────
 
 /**
- * Today in the profile's time zone (the device's when it has none), kept
- * current: checked every minute and whenever the app comes back to the
- * foreground, so a screen left open overnight moves on to the new day.
+ * Today on the phone's own calendar, as every log is dated (Today, Salah and
+ * Worship date logs with localDay; api note 114: the phone's local date
+ * decides the day). Not the profile's time zone, which follows the prayer
+ * location and can be another city's. Kept current: checked every minute and
+ * whenever the app comes back to the foreground, so a screen left open
+ * overnight moves on to the new day.
  */
 export function useRhythmToday(): Day {
-  const timeZone = useAuthStore((s) => s.user?.timezone ?? null);
-  const [day, setDay] = useState(() => dayIn(new Date(), timeZone));
+  const [day, setDay] = useState(() => localDay());
   useEffect(() => {
-    const check = () => setDay(dayIn(new Date(), timeZone));
+    const check = () => setDay(localDay());
     check();
     const timer = setInterval(check, 60_000);
     const sub = AppState.addEventListener('change', (state) => {
@@ -32,15 +35,14 @@ export function useRhythmToday(): Day {
       clearInterval(timer);
       sub.remove();
     };
-  }, [timeZone]);
+  }, []);
   return day;
 }
 
-/** The day the account began, in the profile's time zone (api note 116): days before it are "before you joined". */
+/** The day the account began, on the phone's calendar like today (api note 116): days before it are "before you joined". */
 export function useJoinDay(): Day | null {
   const createdAt = useAuthStore((s) => s.user?.createdAt ?? null);
-  const timeZone = useAuthStore((s) => s.user?.timezone ?? null);
-  return createdAt ? dayIn(new Date(createdAt), timeZone) : null;
+  return createdAt ? localDay(new Date(createdAt)) : null;
 }
 
 // ── The device's copy ──────────────────────────────────────────────────────

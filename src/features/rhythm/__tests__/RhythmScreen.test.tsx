@@ -6,8 +6,9 @@ import { queryClient } from '@/api/query-client';
 import { rhythmApi, type RangeInsights } from '@/api/rhythm';
 import { trackingSummaryApi } from '@/api/tracking-summary';
 import { markReachable, markUnreachable } from '@/sync/connection';
+import { localDay } from '@/features/today/date';
 import { renderScreen, resetScreenState, signIn, summaryOf } from '@/features/today/test-utils';
-import { addDays, addMonths, dayIn, longDay, monthStart, monthTitle, rangeWords, weekStart } from '../dates';
+import { addDays, addMonths, longDay, monthStart, monthTitle, rangeWords, weekStart } from '../dates';
 import { __resetRhythmCopiesForTests } from '../queries';
 import { RhythmScreen } from '../ui/RhythmScreen';
 import { decemberInsights, emptyInsights } from '../__testutils__/insights';
@@ -26,7 +27,7 @@ jest.mock('expo-router', () => {
   };
 });
 
-const today = dayIn(new Date(), 'UTC');
+const today = localDay();
 const monthFirst = monthStart(today);
 
 /** decemberInsights moved to this month: the same counts, on days of this month up to today. */

@@ -4,9 +4,10 @@ import { router } from 'expo-router';
 import { ApiError } from '@/api/errors';
 import { rhythmApi, type RangeInsights } from '@/api/rhythm';
 import { markReachable, markUnreachable } from '@/sync/connection';
+import { localDay } from '@/features/today/date';
 import { renderScreen, resetScreenState, signIn } from '@/features/today/test-utils';
 import RhythmReport from '@/app/(app)/rhythm/[report]';
-import { dayIn, monthStart, rangeWords } from '../dates';
+import { monthStart, rangeWords } from '../dates';
 import { __resetRhythmCopiesForTests } from '../queries';
 import { ReportScreen } from '../ui/ReportScreen';
 import { decemberInsights, emptyInsights } from '../__testutils__/insights';
@@ -29,7 +30,7 @@ jest.mock('expo-router', () => {
   };
 });
 
-const today = dayIn(new Date(), 'UTC');
+const today = localDay();
 const from = monthStart(today);
 const words = rangeWords(from, today, today);
 const month = words; // e.g. "1 to 19 December"

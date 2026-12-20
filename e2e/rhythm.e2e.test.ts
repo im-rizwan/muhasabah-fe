@@ -4,7 +4,7 @@ import type { ApiError } from '@/api/errors';
 import { rhythmApi } from '@/api/rhythm';
 import { trackingSummaryApi } from '@/api/tracking-summary';
 import { usersApi } from '@/api/users';
-import { addDays, dayIn } from '@/features/rhythm/dates';
+import { addDays } from '@/features/rhythm/dates';
 import { dayRows } from '@/features/rhythm/dayDetail';
 import { resolveRange } from '@/features/rhythm/ranges';
 import { buildReport, lookCloser } from '@/features/rhythm/reports';
@@ -56,7 +56,7 @@ const stamp = Date.now();
 const email = `e2e.rhythm.${stamp}@example.com`;
 const password = 'Quiet-dawn24';
 // The days logs land on: two days back and yesterday, inside what the API takes in every zone
-const today = dayIn(new Date(), 'UTC');
+const today = new Date().toISOString().slice(0, 10);
 const d1 = addDays(today, -2);
 const d2 = addDays(today, -1);
 

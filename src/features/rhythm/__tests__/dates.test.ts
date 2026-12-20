@@ -1,4 +1,4 @@
-import { addDays, addMonths, dayIn, daysFrom, eachDay, isDay, longDay, monthEnd, rangeLength, rangeWords, weekStart, weekday } from '../dates';
+import { addDays, addMonths, daysFrom, eachDay, isDay, longDay, monthEnd, rangeLength, rangeWords, weekStart, weekday } from '../dates';
 import {
   canGoEarlier,
   canGoLater,
@@ -51,15 +51,6 @@ describe('calendar days', () => {
     expect(isDay('2026-13-01')).toBe(false);
     expect(isDay('tomorrow')).toBe(false);
     expect(isDay(undefined)).toBe(false);
-  });
-
-  it('reads today in the profile’s time zone', () => {
-    const instant = new Date('2026-12-14T20:30:00Z');
-    expect(dayIn(instant, 'Asia/Kolkata')).toBe('2026-12-15'); // UTC+5:30
-    expect(dayIn(instant, 'Pacific/Honolulu')).toBe('2026-12-14'); // UTC−10
-    expect(dayIn(new Date('2026-12-15T09:00:00Z'), 'Pacific/Honolulu')).toBe('2026-12-14');
-    // An unknown zone falls back to the device's day
-    expect(isDay(dayIn(instant, 'Not/AZone'))).toBe(true);
   });
 
   it('writes ranges as the designs do', () => {
