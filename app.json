@@ -26,16 +26,20 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
         "backgroundColor": "#f8f6f1"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.muhasabah.app",
       "versionCode": 1,
+      "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
       ],
       "softwareKeyboardLayoutMode": "resize"
     },
@@ -53,7 +57,6 @@
       ],
       "expo-secure-store",
       "expo-font",
-      "expo-notifications",
       "expo-localization",
       "@react-native-community/datetimepicker",
       [
@@ -76,7 +79,8 @@
             "backgroundColor": "#1a1917"
           }
         }
-      ]
+      ],
+      "./plugins/with-release-signing"
     ],
     "experiments": {
       "typedRoutes": true
