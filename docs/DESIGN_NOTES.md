@@ -2,6 +2,40 @@
 
 Deliberate differences between the app and the design handoff, and the choices made where the handoff left one open. Each entry says what the design shows, what the app does, and why, so design can confirm or ask for a change.
 
+## Across the app
+
+### Offline: what takes something away or changes it keeps its Undo (PROPOSED)
+
+- **Design (TD-, OP-, QR-, DK-, FC-, GR-, HL-, IN-, PR-Offline):** a log made offline confirms with the check, the short subject and "· saved on this device, will sync", with no Undo. "Task marked done" is drawn the same way. No design draws a delete, an archive or an edit offline.
+- **App:** logs, adds and "Task marked done" follow the design. A delete ("Witr cleared"), an archive ("“Read Al-Kahf” archived" for list items, intentions, skills and topics), "“Be gentle at home” ends today", an edit ("Changes saved", "Dhuhr saved", "Topic saved") and a rename ("Name saved") keep their Undo offline, with the same words and the offline suffix.
+- **Why:** a log stays on screen, so it can still be changed or cleared there; the toast's Undo isn't the only way back. A delete or an archive takes the item off screen, and an edit replaces what was there, so the toast is the only way to put it back (the Toast guide: Undo for every log and deletion). The app decides a delete from the request itself, so clearing a log that never left the device (which cancels it rather than queueing a delete) keeps its Undo too.
+
+### A note over 500 characters
+
+- **Design (GR-Study-note-error):** the field shows "Notes can be up to 500 characters. This one is 513." and Save stays enabled.
+- **App:** the same on every sheet with a Note (Today's details, Other prayers, Fasts, Giving, Study, skill entries, Sleep, Food, tasks and holds). Pressing Save (or Done) then sends nothing: the note takes focus so it can be cut down, and a screen reader hears the error. (PROPOSED: the design doesn't draw the press.)
+
+### Older months page one month at a time, skipping empty ones (PROPOSED)
+
+- **Design (QR-History):** "Show October" under the list adds the next month back; "Showing December and November" names the months on show. Study, Health and Tasks aren't drawn with it.
+- **App:** Study, Health and Tasks page their days the same way. "Show …" jumps to the nearest month that has entries, so it never adds a month with nothing in it; the caption still names every month between ("Showing December, November and October"). When the current month has nothing, the list opens on the nearest month with entries, so the caption reads "Showing December and November" before any press.
+- **Why:** the same gesture should read the same everywhere, and a press that adds an empty month would look like it did nothing.
+
+### Tasks: "Coming up" pages ahead (PROPOSED)
+
+- **Design (IN-Tasks-days):** Coming up lists the days ahead, with no paging drawn.
+- **App:** Coming up pages forward by month, soonest first, with "Show January" (and Earlier pages back). A task can be planned up to a year ahead, so the list would otherwise grow without end.
+
+### The Hijri month's spelling is the same everywhere
+
+Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today uses: "Rabi’ al-Thani", not "Rabi al-Akhir". Neither design draws that month; one spelling across the app is better than two.
+
+### The dhikr counter buzzes on Android too
+
+- **Design guide (1-platforms.md):** haptics are listed for iOS only; Android answers a press with a ripple.
+- **App:** every haptic is iOS only except the dhikr counter, which gives a light tap each count and a slightly stronger one at every 33 on iOS and Android (flows/07 gives it to every platform).
+- **Why:** counting without looking at the screen is what a tasbih counter is for.
+
 ## Rhythm (page 15)
 
 ### Intentions and tasks report: tasks done by week
