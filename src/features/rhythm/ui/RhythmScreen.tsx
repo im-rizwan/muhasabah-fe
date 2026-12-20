@@ -19,7 +19,7 @@ import { makeStyles } from '@/theme';
 import { areaInfo, type Filter, type ReportId } from '../areas';
 import type { Day } from '../dates';
 import { withPending } from '../pending';
-import { useIsMissed, useJoinDay, useQueuedWrites, useRangeInsights, useRhythmFreshness, useRhythmToday } from '../queries';
+import { useIsMissed, useJoinDay, useRangeInsights, useRhythmFreshness, useRhythmToday, useUnseenWrites } from '../queries';
 import {
   canGoEarlier,
   canGoLater,
@@ -33,13 +33,15 @@ import {
   type RangeChoice,
 } from '../ranges';
 import { filterNote, filterReportRow, lookCloser, overviewStats, weekTotals } from '../reports';
-import { calendarSummary, dayMap, daysLogged, dayStates, EMPTY_SUMMARY } from '../shades';
+import { calendarSummary, dayMap, daysLogged, dayStates, EMPTY_SUMMARY, type InsightDay } from '../shades';
 import { CustomRangeSheet } from './CustomRangeSheet';
 import { DaySheet } from './DaySheet';
 import { AreaChips, RangeLine, RangeNav, RhythmSkeleton, ShadesLink, StatPair } from './parts';
 import { RangeCalendar } from './RangeCalendar';
 import { ShadesSheet } from './ShadesSheet';
 import { WeekGrid } from './WeekGrid';
+
+const NO_DAYS: readonly InsightDay[] = [];
 
 /** Where "Look closer" goes: the report for the same range (/rhythm/prayer?…). */
 export function reportHref(report: ReportId, range: Pick<Range, 'period' | 'start' | 'through'>): Href {
@@ -61,7 +63,6 @@ export function RhythmScreen() {
   const joinDay = useJoinDay();
   const userId = useAuthStore((s) => s.user?.id ?? null);
   const isMissed = useIsMissed();
-  const queued = useQueuedWrites();
   const syncState = useSyncStatus((s) => s.state);
 
   const [choice, setChoice] = useState<RangeChoice>({ period: 'month', offset: 0, custom: null });
@@ -73,11 +74,15 @@ export function RhythmScreen() {
   const query = useRangeInsights(range.start, range.through);
   useRhythmFreshness(range.start, range.through);
   const data = query.data;
+  const unseen = useUnseenWrites(range.start, range.through);
 
-  const days = useMemo(
-    () => dayMap(withPending(data?.days ?? [], queued, range.start, range.through, isMissed, userId)),
-    [data, queued, range.start, range.through, isMissed, userId]
+  // withPending hands back the answer's own list when nothing of this device's falls in the range,
+  // so the map (and every square under it) is only rebuilt when a day really changes
+  const overlaid = useMemo(
+    () => withPending(data?.days ?? NO_DAYS, unseen, range.start, range.through, isMissed, userId),
+    [data, unseen, range.start, range.through, isMissed, userId]
   );
+  const days = useMemo(() => dayMap(overlaid), [overlaid]);
   const states = useMemo(() => dayStates(range.start, range.end, days, filter, today, joinDay), [range.start, range.end, days, filter, today, joinDay]);
   const logged = useMemo(() => daysLogged(states), [states]);
   const anyLogged = days.size > 0;

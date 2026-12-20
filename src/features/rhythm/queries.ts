@@ -1,6 +1,6 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { rhythmApi, rhythmKeys, type RangeInsights } from '@/api/rhythm';
 import { trackingPrayerKeys, type PrayerStatusRef } from '@/api/tracking-prayers';
@@ -95,10 +95,20 @@ function keep(start: Day, end: Day, owner: string, data: RangeInsights): void {
   }
 }
 
+/** When the answer now held for each range was asked for (ms), so a write sent before then is in it. */
+const askedAtOf = new Map<string, number>();
+
+/** When the range's last good answer was asked for; 0 when none has come in this run (only the device's copy). */
+export function answerAskedAt(start: Day, end: Day): number {
+  return askedAtOf.get(keyOf(start, end)) ?? 0;
+}
+
 /** Reads the range and keeps the answer, unless the account changed while it was on its way (a cold start can take a minute). */
 async function readAndKeep(start: Day, end: Day): Promise<RangeInsights> {
   const askedBy = useAuthStore.getState().user?.id ?? null;
+  const askedAt = Date.now();
   const data = await rhythmApi.insights(start, end);
+  askedAtOf.set(keyOf(start, end), Math.max(askedAt, askedAtOf.get(keyOf(start, end)) ?? 0));
   if (askedBy && useAuthStore.getState().user?.id === askedBy) keep(start, end, askedBy, data);
   return data;
 }
@@ -106,6 +116,8 @@ async function readAndKeep(start: Day, end: Day): Promise<RangeInsights> {
 /** Tests only: start from an empty device. */
 export function __resetRhythmCopiesForTests(): void {
   storage = null;
+  askedAtOf.clear();
+  sent = [];
 }
 
 // ── Reading ────────────────────────────────────────────────────────────────
@@ -161,16 +173,86 @@ export function useRhythmFreshness(start: Day, end: Day): void {
   );
 }
 
-/** A "not prayed" status id, from the statuses already on the device (no request of its own). */
+/**
+ * A "not prayed" status id, from the statuses already on the device (no
+ * request of its own). Watches the statuses query, so statuses that arrive
+ * after the first render (an offline start with none saved) are used at once.
+ */
 export function useIsMissed(): (statusId: string) => boolean {
-  const queryClient = useQueryClient();
+  const { data } = useQuery<PrayerStatusRef[]>({ queryKey: trackingPrayerKeys.statuses, queryFn: skipToken });
   return useCallback(
     (statusId: string) => {
-      const list = queryClient.getQueryData<PrayerStatusRef[]>(trackingPrayerKeys.statuses) ?? savedStatuses() ?? [];
+      const list = data ?? savedStatuses() ?? [];
       return list.find((s) => s.id === statusId)?.name === 'MISSED';
     },
-    [queryClient]
+    [data]
   );
+}
+
+// ── Writes sent from this device ───────────────────────────────────────────
+
+/**
+ * Creates this device sent lately, with when they were sent. Once a write is
+ * sent it leaves the queue, but the range on screen holds it only once a read
+ * asked for after the send comes back. Until then (and for as long as that
+ * read fails) the write stays laid over the calendar, so a day logged here
+ * never goes lighter for the length of a request (review-m6 note 1).
+ */
+interface SentWrite {
+  entry: QueuedMutation;
+  sentAt: number;
+}
+
+/** A day of sends is far more than any read takes; the list stays short. */
+const SENT_KEEP_MS = 86_400_000;
+const SENT_KEEP = 200;
+
+let sent: readonly SentWrite[] = [];
+const sentListeners = new Set<() => void>();
+const tellSent = () => sentListeners.forEach((l) => l());
+
+outbox.subscribe((e) => {
+  if (e.type === 'sent' && e.entry.method === 'POST') {
+    const now = Date.now();
+    sent = [...sent.filter((w) => now - w.sentAt < SENT_KEEP_MS), { entry: e.entry, sentAt: now }].slice(-SENT_KEEP);
+    tellSent();
+  } else if (e.type === 'reset' && sent.length) {
+    // Signed out, or the queue was cleared: nothing of the last account carries over
+    sent = [];
+    tellSent();
+  }
+});
+
+/** Creates sent from this device lately, kept current. */
+export function useSentWrites(): readonly SentWrite[] {
+  const [list, setList] = useState(sent);
+  useEffect(() => {
+    const update = () => setList(sent);
+    update();
+    sentListeners.add(update);
+    return () => {
+      sentListeners.delete(update);
+    };
+  }, []);
+  return list;
+}
+
+/**
+ * What to lay over a range's answer: the writes still queued, and those sent
+ * at or after the moment the answer on screen was asked for (it can't hold
+ * them yet). Call it beside useRangeInsights for the same range, whose new
+ * answers re-render the caller and so move the moment on.
+ */
+export function useUnseenWrites(start: Day, end: Day): readonly QueuedMutation[] {
+  const queued = useQueuedWrites();
+  const recent = useSentWrites();
+  const askedAt = answerAskedAt(start, end);
+  return useMemo(() => {
+    const late = recent.filter((w) => w.sentAt >= askedAt).map((w) => w.entry);
+    if (late.length === 0) return queued;
+    const ids = new Set(queued.map((q) => q.id));
+    return [...queued, ...late.filter((w) => !ids.has(w.id))];
+  }, [queued, recent, askedAt]);
 }
 
 /** The writes queued on this device, kept current as they are queued, sent or cleared. */
