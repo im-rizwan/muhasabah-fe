@@ -1,0 +1,132 @@
+import fs from 'fs';
+import path from 'path';
+import { SMOKE_IDS } from './server';
+
+/**
+ * The route inventory: every route file under src/app, how the smoke suite
+ * opens it and what it must show. The static test fails when a route file is
+ * added without a line here, so every new screen joins the walk.
+ *
+ * - access: who may open it. public: anyone (the walk opens it signed out);
+ *   signedIn: behind src/app/(app)/_layout.tsx; onboarding: behind
+ *   src/app/onboarding/_layout.tsx; start: the Opening screen; dev: the gallery.
+ * - title: words the screen shows once open, whatever the server did.
+ * - titles: per state, where the words depend on what the server answered.
+ * - lands: where the router ends up, when the url redirects (default: the url's path).
+ * - waitsForData: the screen draws nothing of its own until its first load
+ *   answers, so while the server wakes it shows "Waking things up" only.
+ */
+export type Access = 'public' | 'signedIn' | 'onboarding' | 'start' | 'dev';
+export type State = 'typical' | 'empty' | 'error' | 'offline' | 'waking' | 'signedOut';
+
+export interface SmokeRoute {
+  file: string;
+  url: string;
+  access: Access;
+  title: string | RegExp;
+  titles?: Partial<Record<State, string | RegExp>>;
+  lands?: string;
+  waitsForData?: boolean;
+}
+
+export const ROUTES: SmokeRoute[] = [
+  { file: './index.tsx', url: '/', access: 'start', title: 'Good afternoon, Aisha', lands: '/today', waitsForData: true },
+  { file: './welcome.tsx', url: '/welcome', access: 'public', title: 'A quiet place to return to yourself' },
+  { file: './sign-in.tsx', url: '/sign-in', access: 'public', title: 'Welcome back' },
+  { file: './register.tsx', url: '/register', access: 'public', title: 'Create your account' },
+  { file: './forgot.tsx', url: '/forgot', access: 'public', title: 'Reset your password' },
+  { file: './verify.tsx', url: '/verify?email=aisha%40example.com', access: 'public', title: 'Check your email' },
+  { file: './reset-code.tsx', url: '/reset-code?email=aisha%40example.com', access: 'public', title: 'Enter your code' },
+  // Opened without a confirmed code (none in this state), it sends the person back to ask for one
+  { file: './reset-password.tsx', url: '/reset-password', access: 'public', title: 'Reset your password', lands: '/forgot' },
+  { file: './reset-done.tsx', url: '/reset-done', access: 'public', title: 'Password changed' },
+  { file: './goodbye.tsx', url: '/goodbye', access: 'public', title: 'Your account has been deleted' },
+  { file: './+not-found.tsx', url: '/no-such-page', access: 'public', title: 'This page isn’t here' },
+
+  { file: './onboarding/verified.tsx', url: '/onboarding/verified', access: 'onboarding', title: 'Email confirmed' },
+  { file: './onboarding/about.tsx', url: '/onboarding/about', access: 'onboarding', title: 'A little about you' },
+  { file: './onboarding/where.tsx', url: '/onboarding/where', access: 'onboarding', title: 'Where are you based?' },
+  { file: './onboarding/prayer.tsx', url: '/onboarding/prayer', access: 'onboarding', title: 'How should we set your prayer times?' },
+
+  { file: './(app)/(tabs)/today/index.tsx', url: '/today', access: 'signedIn', title: 'Good afternoon, Aisha', waitsForData: true },
+  { file: './(app)/(tabs)/worship/index.tsx', url: '/worship', access: 'signedIn', title: 'Worship' },
+  { file: './(app)/(tabs)/growth/index.tsx', url: '/growth', access: 'signedIn', title: 'Growth' },
+  { file: './(app)/(tabs)/rhythm/index.tsx', url: '/rhythm', access: 'signedIn', title: 'Rhythm' },
+  { file: './(app)/account/index.tsx', url: '/account', access: 'signedIn', title: 'Sign-in and security' },
+  { file: './(app)/account/devices.tsx', url: '/account/devices', access: 'signedIn', title: 'Signed-in devices' },
+  { file: './(app)/account/email.tsx', url: '/account/email', access: 'signedIn', title: 'Change email' },
+  // Needs the new address from Change email: opened on its own, it goes back there
+  { file: './(app)/account/email-code.tsx', url: '/account/email-code', access: 'signedIn', title: 'Change email', lands: '/account/email' },
+  { file: './(app)/account/password.tsx', url: '/account/password', access: 'signedIn', title: 'Change password' },
+  { file: './(app)/account/delete/index.tsx', url: '/account/delete', access: 'signedIn', title: 'Before you go' },
+  { file: './(app)/account/delete/confirm.tsx', url: '/account/delete/confirm', access: 'signedIn', title: 'Confirm it’s you' },
+  { file: './(app)/account/delete/code.tsx', url: '/account/delete/code', access: 'signedIn', title: 'Last check' },
+  { file: './(app)/growth/intentions.tsx', url: '/growth/intentions', access: 'signedIn', title: 'Your intentions' },
+  { file: './(app)/growth/tasks.tsx', url: '/growth/tasks', access: 'signedIn', title: 'Tasks' },
+  {
+    file: './(app)/growth/skill/[id].tsx',
+    url: `/growth/skill/${SMOKE_IDS.skill}`,
+    access: 'signedIn',
+    title: 'Arabic grammar',
+    waitsForData: true,
+    titles: { empty: 'This skill isn’t here any more', error: 'Something went wrong on our side', offline: 'Couldn’t reach Muhasabah' },
+  },
+  { file: './(app)/prayer-times/index.tsx', url: '/prayer-times', access: 'signedIn', title: 'Prayer times' },
+  { file: './(app)/prayer-times/adjust.tsx', url: '/prayer-times/adjust', access: 'signedIn', title: 'Adjust each prayer' },
+  { file: './(app)/prayer-times/method.tsx', url: '/prayer-times/method', access: 'signedIn', title: 'Calculation method' },
+  { file: './(app)/quran/surah.tsx', url: '/quran/surah', access: 'signedIn', title: 'Choose a surah' },
+  { file: './(app)/rhythm/[report].tsx', url: '/rhythm/prayer', access: 'signedIn', title: 'Each prayer', titles: { empty: 'Nothing logged on these dates', error: 'Prayer', offline: 'Prayer', waking: 'Prayer' } },
+  { file: './(app)/settings/index.tsx', url: '/settings', access: 'signedIn', title: 'Settings' },
+  { file: './(app)/settings/connection.tsx', url: '/settings/connection', access: 'signedIn', title: 'Connection' },
+  { file: './(app)/settings/profile.tsx', url: '/settings/profile', access: 'signedIn', title: 'Where you live' },
+  { file: './(app)/settings/lists/index.tsx', url: '/settings/lists', access: 'signedIn', title: 'Your lists' },
+  { file: './(app)/settings/lists/[list].tsx', url: '/settings/lists/dhikr-types', access: 'signedIn', title: 'Dhikr' },
+
+  { file: './dev/components.tsx', url: '/dev/components', access: 'dev', title: 'Sign-in and security' },
+];
+
+const APP_DIR = path.resolve(__dirname, '../../app');
+
+/** Every route file's path pattern, e.g. "/growth/skill/[id]" for ./(app)/growth/skill/[id].tsx. */
+export function patternOf(file: string): string {
+  const parts = file
+    .replace(/^\.\//, '')
+    .replace(/\.tsx?$/, '')
+    .split('/')
+    .filter((p) => !/^\(.*\)$/.test(p) && p !== 'index');
+  return `/${parts.join('/')}`;
+}
+
+/** The route file a path opens, or null (a dead link). Static segments win over dynamic ones. */
+export function resolvePath(files: string[], pathname: string): { file: string; params: Record<string, string> } | null {
+  const target = pathname.split('/').filter(Boolean);
+  let best: { file: string; params: Record<string, string>; dynamic: number } | null = null;
+  for (const file of files) {
+    if (file.includes('+not-found') || /\/_layout\.tsx$/.test(file)) continue;
+    const segments = patternOf(file).split('/').filter(Boolean);
+    if (segments.length !== target.length) continue;
+    const params: Record<string, string> = {};
+    let dynamic = 0;
+    const ok = segments.every((seg, i) => {
+      const m = /^\[(.+)\]$/.exec(seg);
+      if (m) {
+        params[m[1]] = decodeURIComponent(target[i]);
+        dynamic += 1;
+        return target[i].length > 0;
+      }
+      return seg === target[i];
+    });
+    if (ok && (!best || dynamic < best.dynamic)) best = { file, params, dynamic };
+  }
+  return best ? { file: best.file, params: best.params } : null;
+}
+
+/** The search params a route file reads (`useLocalSearchParams<{ … }>`), dynamic segments included. */
+export function paramsRead(file: string): Set<string> {
+  const source = fs.readFileSync(path.join(APP_DIR, file), 'utf8');
+  const keys = new Set<string>();
+  for (const m of source.matchAll(/useLocalSearchParams<\{([^}]*)\}>/g)) {
+    for (const k of m[1].matchAll(/(\w+)\??\s*:/g)) keys.add(k[1]);
+  }
+  return keys;
+}

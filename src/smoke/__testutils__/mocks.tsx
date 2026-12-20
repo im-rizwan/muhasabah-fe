@@ -1,0 +1,41 @@
+/**
+ * Native modules the smoke suite stands in for, as the screen tests do.
+ * Import this first in a smoke test file, before anything from the app.
+ */
+import 'react-native-gesture-handler/jestSetup';
+// expo-router's own test mocks: reanimated and expo-linking
+import 'expo-router/build/testing-library/mocks';
+
+// The keychain and MMKV, in memory
+jest.mock('@/services/secure-storage', () => {
+  const store = new Map<string, string>();
+  return {
+    secureStorage: {
+      get: async (k: string) => store.get(k) ?? null,
+      set: async (k: string, v: string) => void store.set(k, v),
+      remove: async (k: string) => void store.delete(k),
+    },
+  };
+});
+// MMKV in memory, wiped between tests (app.tsx tearDown), so what one test saved on the device never reaches the next
+jest.mock('@/services/kv-storage', () => {
+  const actual = jest.requireActual('@/services/kv-storage');
+  const maps: Map<string, string>[] = [];
+  return {
+    ...actual,
+    createKeyValueStorage: () => {
+      const map = new Map<string, string>();
+      maps.push(map);
+      return { persistent: false, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void map.delete(k) };
+    },
+    __wipeForTests: () => maps.forEach((m) => m.clear()),
+  };
+});
+jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
+// Fonts count as loaded, so the root layout draws at once
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+// The Loader's endless trace never settles under Jest: a still stand-in with the same words (as in the screen tests)
+jest.mock('@/components/ui/Loader', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { Loader: ({ label }: { label?: string }) => <Text accessibilityRole="progressbar">{label}</Text> };
+});
