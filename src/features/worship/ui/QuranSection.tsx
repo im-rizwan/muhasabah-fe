@@ -6,18 +6,17 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
-import { Text } from '@/components/ui/Text';
 import { quranKeys, readAll, worshipApi, type QuranLog } from '@/api/worship';
 import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { hijriMonthName } from '@/features/shared/hijri';
-import { canLogOn, hijriMonthSoFar, monthName, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '@/features/shared/dates';
+import { canLogOn, hijriMonthSoFar, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, type Day } from '@/features/shared/dates';
 import { clearQuran, logQuran, updateQuran, type QuranVars } from '../mutations';
 import { useQuranActivityTypes, useQuranCount, useQuranRange, useSurahs } from '../queries';
 import { figure, groupByDay, juzFor, orderedActivities, quranRowSubtitle, quranStats, quranToast, suggestedJuz } from '../quran';
 import { emptyQuranDraft, useQuranDraft, type QuranDraft } from '../quranDraft';
-import { showingCaption } from '../acts';
+import { MonthHistory } from '@/features/shared/MonthHistory';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { LoadError } from '@/features/shared/LoadError';
 import { JuzSheet, QuranLogSheet, VersesSheet } from './QuranSheets';
@@ -326,20 +325,7 @@ export function QuranSection() {
           ))}
         </ListGroup>
       ))}
-      {canShowMore || months.length > 1 ? (
-        <View style={styles.history}>
-          {canShowMore ? (
-            <Button variant="secondary" size="lg" block loading={loadingMore} onPress={() => setMonthCount((c) => c + 1)}>
-              {`Show ${monthName(prev)}`}
-            </Button>
-          ) : null}
-          {months.length > 1 ? (
-            <Text variant="caption" color="inkMuted" align="center">
-              {showingCaption(months)}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
+      <MonthHistory months={months} next={canShowMore ? prev : null} loading={loadingMore} onShowNext={() => setMonthCount((c) => c + 1)} />
       {sheets}
     </>
   );
@@ -349,5 +335,4 @@ const useStyles = makeStyles((t) => ({
   stats: { flexDirection: 'row', gap: t.space[3] },
   flex: { flex: 1 },
   empty: { paddingTop: t.space[12], alignItems: 'center' },
-  history: { gap: t.space[6] },
 }));

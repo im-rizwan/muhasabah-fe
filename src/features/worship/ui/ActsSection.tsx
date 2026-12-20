@@ -5,13 +5,13 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
-import { Text } from '@/components/ui/Text';
 import { charityKeys, fastingKeys, readAll, worshipApi, type CharityLog, type FastingLog } from '@/api/worship';
 import { isReachable, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
-import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, showingCaption, type ActLog } from '../acts';
-import { canLogOn, dayWithToday, monthName, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '@/features/shared/dates';
+import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, type ActLog } from '../acts';
+import { MonthHistory } from '@/features/shared/MonthHistory';
+import { canLogOn, dayWithToday, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '@/features/shared/dates';
 import { charityMutations, fastingMutations, type ActKind, type ActVars } from '../mutations';
 import { useActCount, useActTypes, useFastingDay } from '../queries';
 import { pickerTypes } from '../salah';
@@ -259,20 +259,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
           ))}
         </ListGroup>
       ))}
-      {canShowMore || months.length > 1 ? (
-        <View style={styles.history}>
-          {canShowMore ? (
-            <Button variant="secondary" size="lg" block loading={loadingMore} onPress={() => setMonthCount((c) => c + 1)}>
-              {`Show ${monthName(prev)}`}
-            </Button>
-          ) : null}
-          {months.length > 1 ? (
-            <Text variant="caption" color="inkMuted" align="center">
-              {showingCaption(months)}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
+      <MonthHistory months={months} next={canShowMore ? prev : null} loading={loadingMore} onShowNext={() => setMonthCount((c) => c + 1)} />
       {sheets}
     </>
   );
@@ -281,5 +268,4 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
 const useStyles = makeStyles((t) => ({
   stats: { flexDirection: 'row', gap: t.space[3] },
   flex: { flex: 1 },
-  history: { gap: t.space[6] },
 }));

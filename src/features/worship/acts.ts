@@ -38,13 +38,6 @@ export function groupActs(logs: ActLog[], now: Date = new Date()): ActGroup[] {
   return groups;
 }
 
-/** "Showing December and November", "Showing December, November and October". */
-export function showingCaption(months: string[]): string {
-  const names = months.map(monthName);
-  if (names.length <= 1) return `Showing ${names[0] ?? ''}`.trim();
-  return `Showing ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-}
-
 export interface ActCopy {
   /** Section words. */
   logButton: string;

@@ -1,7 +1,8 @@
 import { act, renderHook } from '@testing-library/react-native';
 import type { QuranLog, ReferenceRow, Surah } from '@/api/worship';
 import { memoryStorage } from '@/services/kv-storage';
-import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, showingCaption } from '../acts';
+import { actLogOf, FAST_COPY, GIVING_COPY, groupActs } from '../acts';
+import { showingCaption } from '@/features/shared/MonthHistory';
 import {
   canLogOn,
   dayHeading,

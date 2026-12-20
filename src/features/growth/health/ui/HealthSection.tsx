@@ -18,7 +18,7 @@ import { formatTotal, pickerItems } from '../../shared/format';
 import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
-import { ShowEarlier, useShownGroups } from '../../shared/ShowEarlier';
+import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, resolveItems, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
@@ -192,7 +192,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     () => healthGroups({ sleep: sleep.data, fitness: fitness.data, nutrition: nutrition.data, fitrah: fitrah.data }),
     [sleep.data, fitness.data, nutrition.data, fitrah.data]
   );
-  const { shown, more, showMore } = useShownGroups(groups);
+  const { shown, months, next, showNext } = useMonthPaging(groups, (g) => g.day);
   const moved = useMemo(() => minutesMovedThisMonth(fitness.data ?? []), [fitness.data]);
   const nightError = sleepError(sleepDraft.bed, sleepDraft.wake, sleep.data, sleepDraft.id);
 
@@ -549,7 +549,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
           })}
         </ListGroup>
       ))}
-      {more ? <ShowEarlier onPress={showMore} /> : null}
+      <MonthHistory months={months} next={next} onShowNext={showNext} />
       {sheets}
     </>
   );

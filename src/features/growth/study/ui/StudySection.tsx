@@ -16,7 +16,7 @@ import { formatTotal, groupByDay, pickerItems } from '../../shared/format';
 import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
-import { ShowEarlier, useShownGroups } from '../../shared/ShowEarlier';
+import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
@@ -106,7 +106,7 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
   const modeChips = pickerItems(modes.data, draft.studyModeId ? { id: draft.studyModeId, name: draft.studyModeName } : null);
 
   const groups = useMemo(() => groupByDay(logs.data ?? [], (l) => dayOf(l.date)), [logs.data]);
-  const { shown, more, showMore } = useShownGroups(groups);
+  const { shown, months, next, showNext } = useMonthPaging(groups, (g) => g.day);
   const stats = useMemo(() => studyStats(logs.data ?? []), [logs.data]);
 
   const loads = [logs, subjects, modes];
@@ -291,7 +291,7 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
           ))}
         </ListGroup>
       ))}
-      {more ? <ShowEarlier onPress={showMore} /> : null}
+      <MonthHistory months={months} next={next} onShowNext={showNext} />
       {sheets}
     </>
   );
