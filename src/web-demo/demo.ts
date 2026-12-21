@@ -104,6 +104,31 @@ function showErrorsOnPage(): void {
     };
   }
   window.addEventListener('error', (e) => add('uncaught', [e.error ?? e.message]));
+  // A style array that reaches the DOM makes the browser throw without naming the element: name it here
+  const owners = new WeakMap<CSSStyleDeclaration, Element>();
+  for (const proto of [HTMLElement.prototype, SVGElement.prototype]) {
+    const desc = Object.getOwnPropertyDescriptor(proto, 'style');
+    if (!desc?.get) continue;
+    const get = desc.get;
+    Object.defineProperty(proto, 'style', {
+      ...desc,
+      get(this: Element) {
+        const style = get.call(this) as CSSStyleDeclaration;
+        owners.set(style, this);
+        return style;
+      },
+    });
+  }
+  for (let i = 0; i < 4; i++) {
+    Object.defineProperty(CSSStyleDeclaration.prototype, String(i), {
+      configurable: true,
+      set(this: CSSStyleDeclaration, value: unknown) {
+        const el = owners.get(this);
+        add('style-array', [`index ${i} = ${JSON.stringify(value)?.slice(0, 300)} on <${el?.tagName}> ${el?.outerHTML.slice(0, 700)}`]);
+        throw new TypeError('style array on a DOM element');
+      },
+    });
+  }
   window.addEventListener('unhandledrejection', (e) => add('rejection', [e.reason]));
 }
 
