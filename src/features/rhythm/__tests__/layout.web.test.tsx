@@ -5,8 +5,8 @@ import { openWeb, setUp, tearDownWeb, WIDTHS } from '@/smoke/__testutils__/web';
 
 /** web-build/PLAN.md, B6 (guide 1, Web, Rhythm): the calendar beside its totals from 1200px, one column below. */
 beforeEach(useSmokeClock);
-afterEach(() => {
-  tearDownWeb();
+afterEach(async () => {
+  await tearDownWeb();
   jest.useRealTimers();
 });
 
