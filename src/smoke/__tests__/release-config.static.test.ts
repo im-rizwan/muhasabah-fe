@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { colors } from '@/theme/tokens.generated';
 
 /**
  * The Android release settings in app.json that docs/RELEASE_ANDROID.md
@@ -61,11 +62,15 @@ it('keeps predictive back off until the navigation stack animates it', () => {
 it('has the launcher icon, the adaptive icon with a themed layer, and the splash, all present', () => {
   const files = [
     app.icon,
+    app.ios.icon.light,
+    app.ios.icon.dark,
+    app.ios.icon.tinted,
     android.adaptiveIcon.foregroundImage,
     android.adaptiveIcon.monochromeImage,
     app.splash.image,
     app.splash.dark.image,
   ];
   for (const file of files) expect(fs.existsSync(path.join(root, file))).toBe(true);
-  expect(android.adaptiveIcon.backgroundColor).toBe(app.splash.backgroundColor);
+  // design system, Logo: the app icon sits on the accent ground in every theme
+  expect(android.adaptiveIcon.backgroundColor).toBe(colors.light.accent);
 });
