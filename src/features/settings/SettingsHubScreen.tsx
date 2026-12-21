@@ -61,7 +61,8 @@ export function SettingsHubScreen() {
         <Text variant="title1" accessibilityRole="header" style={styles.title}>
           Settings
         </Text>
-        <IconButton icon="close" label="Close settings" onPress={() => goBackOr('/today')} />
+        {/* With the web's side menu, Settings is a place of its own, with nothing to close back to */}
+        {column.wide ? null : <IconButton icon="close" label="Close settings" onPress={() => goBackOr('/today')} />}
       </View>
 
       <Pressable

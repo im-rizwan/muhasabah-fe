@@ -10,8 +10,8 @@ import { useTheme } from '@/theme';
  */
 export default function TabsLayout() {
   const theme = useTheme();
-  // Toast README: 40 from the bottom on a screen with no tab bar and no bottom action
-  useToastAnchorOnFocus(theme.space[10]);
+  // Toast README, Platforms: on the web, 24 from the bottom (toast-placement.web.ts sets the start)
+  useToastAnchorOnFocus(theme.space[6]);
   return (
     <Tabs tabBar={() => null} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: theme.colors.canvas } }}>
       {MAIN_DESTINATIONS.map((tab) => (

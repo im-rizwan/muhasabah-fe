@@ -96,7 +96,9 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.canvas,
     borderRightWidth: 1,
     borderRightColor: t.colors.line,
-  },
+    // It floats over the page, so it takes the overlay shadow (README, Elevation)
+    boxShadow: t.shadows.overlay,
+  } as ViewStyle,
   panelTransition: { transitionProperty: 'transform' } as unknown as ViewStyle,
   close: { position: 'absolute', top: t.space[3], right: t.space[2], zIndex: 1 },
 }));

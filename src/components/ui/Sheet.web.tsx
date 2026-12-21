@@ -144,11 +144,14 @@ const useStyles = makeStyles((t) => ({
   } as unknown as ViewStyle,
   dialog: { borderRadius: t.radius.lg, paddingTop: t.space[6], paddingBottom: t.space[6] },
   sheet: { borderTopLeftRadius: t.radius.lg, borderTopRightRadius: t.radius.lg, paddingTop: t.space[5], paddingBottom: t.space[6] },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], minHeight: t.size.controlSm },
+  // A caption under the title (SheetCaption) tucks up with a negative margin, as on the phone.
+  // The title sits outside the scrolling body here, so the body starts space-3 lower and the
+  // title row gives that space back: plain content keeps its space-4 gap, a caption isn't cut.
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], minHeight: t.size.controlSm, marginBottom: -t.space[3] },
   title: { flex: 1 },
   // The body takes what height is left and scrolls; the title and actions stay in view
   scroll: { flexGrow: 0, flexShrink: 1, marginHorizontal: -t.space[6] },
-  body: { gap: t.space[4], paddingHorizontal: t.space[6] },
+  body: { gap: t.space[4], paddingHorizontal: t.space[6], paddingTop: t.space[3] },
   bodyLarge: { paddingBottom: t.space[2] },
   actions: { gap: t.space[2] },
   // Right-aligned, the primary (passed first) furthest right

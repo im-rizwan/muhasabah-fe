@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import { makeStyles, useTheme } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { useToastPlacement } from './toast-placement';
 
 export interface ToastOptions {
   message: string;
@@ -93,6 +94,7 @@ export function ToastHost() {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const anchor = useToastStore((s) => s.anchors[s.anchors.length - 1]);
+  const placement = useToastPlacement();
   const progress = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -127,7 +129,7 @@ export function ToastHost() {
   const fg = danger ? theme.colors.danger : theme.colors.canvas;
 
   return (
-    <View pointerEvents="box-none" style={[styles.host, { bottom: anchor?.bottom ?? insets.bottom + theme.space[2] }]}>
+    <View pointerEvents="box-none" style={[styles.host, placement, { bottom: anchor?.bottom ?? placement?.bottom ?? insets.bottom + theme.space[2] }]}>
       <Animated.View
         style={[styles.toast, danger && styles.danger, animated]}
         accessibilityRole={danger ? 'alert' : undefined}
