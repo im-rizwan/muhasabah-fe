@@ -9,7 +9,7 @@ const CRASHED = 'Something went wrong on this screen';
 const WAKING = 'Waking things up';
 
 /** The states a route is opened in. Public screens load nothing until the person acts, so they are walked signed out. */
-function statesFor(route: SmokeRoute, wanted: readonly State[]): State[] {
+export function statesFor(route: SmokeRoute, wanted: readonly State[]): State[] {
   const all: Record<SmokeRoute['access'], State[]> = {
     public: ['typical', 'error', 'offline', 'waking'],
     start: ['typical', 'empty', 'error', 'offline', 'waking', 'signedOut'],
@@ -21,7 +21,7 @@ function statesFor(route: SmokeRoute, wanted: readonly State[]): State[] {
 }
 
 /** What a route should show in a state, and where it should land. */
-function expectationOf(route: SmokeRoute, state: State): { lands: string; text: string | RegExp } {
+export function expectationOf(route: SmokeRoute, state: State): { lands: string; text: string | RegExp } {
   if (state === 'signedOut' && route.access !== 'public') return { lands: '/sign-in', text: 'Welcome back' };
   const lands = route.lands ?? route.url.split('?')[0];
   const own = route.titles?.[state];

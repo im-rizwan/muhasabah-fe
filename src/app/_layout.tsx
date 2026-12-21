@@ -18,6 +18,7 @@ import { queryClient } from '@/api/query-client';
 import { ToastHost } from '@/components/ui/Toast';
 import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
 import { ServerWakingHost } from '@/features/shared/server-waking';
+import { WebPageTitle } from '@/features/web/WebPageTitle';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
 
 /** A screen that throws shows a calm screen with Try again, never a red box (features/shared/ScreenError.tsx). */
@@ -82,6 +83,8 @@ function ThemedApp() {
       <SessionExpiredSheet />
       <ServerWakingHost />
       <ToastHost />
+      {/* The browser tab's title (web only) */}
+      <WebPageTitle />
     </>
   );
 }

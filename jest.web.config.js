@@ -12,6 +12,6 @@ module.exports = {
   setupFiles: ['<rootDir>/jest.web.setup.js'],
   // The phone config skips *.web.test files; here they are the point
   testPathIgnorePatterns: base.testPathIgnorePatterns.filter((p) => !p.includes('web')),
-  // Web-specific tests, plus the route walks re-run on the web build
-  testMatch: ['**/__tests__/**/*.web.test.ts?(x)', '<rootDir>/src/smoke/__tests__/walk.*.test.tsx'],
+  // Web-specific tests, including the route walks on the web build (src/smoke/__tests__/walk-*.web.test.tsx)
+  testMatch: ['**/__tests__/**/*.web.test.ts?(x)'],
 };
