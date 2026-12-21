@@ -1,8 +1,9 @@
 import { usePathname } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Logo } from '@/components/ui/Logo';
+import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { ALL_DESTINATIONS, MAIN_DESTINATIONS, SETTINGS_DESTINATION, destinationFor } from '@/features/web/destinations';
 import { connectionSummary } from '@/features/settings/connection';
@@ -11,8 +12,9 @@ import { makeStyles, useTheme } from '@/theme';
 import { decorativeSvgProps } from '@/utils/a11y';
 import { useBreakpoint } from './breakpoints';
 import { NavDrawer } from './NavDrawer';
+import { useShortcut } from './shortcuts';
 import { SideNav } from './SideNav';
-import { transition } from './motion';
+import { EASE_STANDARD, transition } from './motion';
 
 /** The id of the region the skip link jumps to. */
 export const MAIN_CONTENT_ID = 'main-content';
@@ -37,6 +39,9 @@ export function WebShell({ children }: { children: ReactNode }) {
 
   // A move to another page closes the drawer, and so does growing past phone width
   useEffect(() => setMenuOpen(false), [pathname]);
+  const page = usePageArrival(pathname);
+  const [keysOpen, setKeysOpen] = useState(false);
+  useShortcut('?', () => setKeysOpen(true));
   useEffect(() => {
     if (bp !== 'compact') setMenuOpen(false);
   }, [bp]);
@@ -60,7 +65,7 @@ export function WebShell({ children }: { children: ReactNode }) {
       ) : (
         <View style={styles.rail}>{nav}</View>
       )}
-      <View style={styles.main} role="main" nativeID={MAIN_CONTENT_ID} tabIndex={-1} aria-label={labelFor(active)}>
+      <View ref={page} style={styles.main} role="main" nativeID={MAIN_CONTENT_ID} tabIndex={-1} aria-label={labelFor(active)}>
         {children}
       </View>
       {bp === 'compact' ? (
@@ -68,8 +73,67 @@ export function WebShell({ children }: { children: ReactNode }) {
           {nav}
         </NavDrawer>
       ) : null}
+      <ShortcutsSheet visible={keysOpen} onClose={() => setKeysOpen(false)} />
     </View>
   );
+}
+
+// C5: the keys the web answers to, shown with ?
+const SHORTCUTS: { keys: string; does: string; spoken?: string }[] = [
+  { keys: 'L', does: 'Log the prayer that’s due, on Today' },
+  { keys: '?', does: 'Show these shortcuts', spoken: 'Question mark' },
+  { keys: 'Esc', does: 'Close a dialog or the menu' },
+  { keys: 'Tab', does: 'Move between buttons and fields' },
+];
+
+function ShortcutsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const styles = useStyles();
+  return (
+    <Sheet visible={visible} title="Keyboard shortcuts" onClose={onClose} closeButton>
+      <View role="list" style={styles.keys}>
+        {SHORTCUTS.map((k) => (
+          <View key={k.keys} role="listitem" style={styles.keyRow}>
+            <View style={styles.keyCap}>
+              <Text variant="label" accessibilityLabel={k.spoken}>
+                {k.keys}
+              </Text>
+            </View>
+            <Text style={styles.keyText}>{k.does}</Text>
+          </View>
+        ))}
+      </View>
+    </Sheet>
+  );
+}
+
+// Motion, transitions: a page fades in and rises 8px as you arrive (duration-base, ease-standard)
+const PAGE_RISE = 8;
+
+/**
+ * Plays the page arrival on the content region each time the path changes
+ * (not on the first load, where the cards' own entrances run). It animates the
+ * DOM node with the Web Animations API, so the pages under it keep their state.
+ * Under reduced motion (the app's setting or the browser's) nothing moves.
+ */
+function usePageArrival(pathname: string) {
+  const theme = useTheme();
+  const node = useRef<View>(null);
+  const seen = useRef(pathname);
+  useEffect(() => {
+    if (seen.current === pathname) return;
+    seen.current = pathname;
+    const el = node.current as unknown as HTMLElement | null;
+    if (!el || typeof el.animate !== 'function' || theme.reduceMotion) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate(
+      [
+        { opacity: 0, transform: `translateY(${PAGE_RISE}px)` },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: theme.duration.base, easing: EASE_STANDARD }
+    );
+  }, [pathname, theme]);
+  return node;
 }
 
 function labelFor(id: ReturnType<typeof destinationFor>): string | undefined {
@@ -186,4 +250,17 @@ const useStyles = makeStyles((t) => ({
   skipShown: { opacity: 1 },
   // Off screen, not display:none, so it stays in the tab order
   skipHidden: { opacity: 0, transform: [{ translateY: -200 }] },
+  keys: { gap: t.space[3] },
+  keyRow: { flexDirection: 'row', alignItems: 'center', gap: t.space[4] },
+  keyCap: {
+    minWidth: 44,
+    paddingHorizontal: t.space[2],
+    paddingVertical: t.space[1],
+    alignItems: 'center',
+    borderRadius: t.radius.xs,
+    borderWidth: 1,
+    borderColor: t.colors.line,
+    backgroundColor: t.colors.surfaceSunken,
+  },
+  keyText: { flexShrink: 1 },
 }));

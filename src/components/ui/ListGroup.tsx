@@ -4,6 +4,7 @@ import { makeStyles, size as sizes, useTheme } from '@/theme';
 import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { isHovered, usePressFade } from '@/components/web/hover';
 
 // .mh-row: at least 52px (target-min plus breathing room). .mh-row__value is 15/20.
 const ROW_MIN_HEIGHT = 52;
@@ -71,6 +72,7 @@ export function rowLabel(title: string, subtitle?: string, value?: string): stri
 export function ListRow({ title, subtitle, icon, value, trailing, chevron, onPress, tone = 'default', accessibilityHint, divider }: ListRowProps) {
   const theme = useTheme();
   const styles = useStyles();
+  const fade = usePressFade();
   const danger = tone === 'danger';
   const content = (
     <>
@@ -101,7 +103,7 @@ export function ListRow({ title, subtitle, icon, value, trailing, chevron, onPre
       accessibilityHint={accessibilityHint}
       onPress={onPress}
       android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
-      style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}
+      style={(state) => [styles.row, fade, divider && styles.divider, (state.pressed || isHovered(state)) && styles.pressed]}
     >
       {content}
     </Pressable>

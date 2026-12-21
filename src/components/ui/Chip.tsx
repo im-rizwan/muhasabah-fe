@@ -6,6 +6,7 @@ import { haptics } from '@/utils/haptics';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
+import { isHovered, usePressFade } from '@/components/web/hover';
 
 export interface ChipProps {
   /** One to four words: "Read a page", "Walk after Asr". */
@@ -35,6 +36,7 @@ const SLOP = (sizes.targetMin - sizes.controlSm) / 2;
 export function Chip({ children, icon, selected, defaultSelected = false, onChange, disabled = false, accessibilityLabel, style }: ChipProps) {
   const theme = useTheme();
   const styles = useStyles();
+  const fade = usePressFade();
   const [on, setOn] = useControllable(selected, defaultSelected, onChange);
   const fg = disabled ? 'inkDisabled' : on ? 'accentInk' : 'ink';
   const glyph: IconName | undefined = on ? 'check' : icon;
@@ -52,10 +54,11 @@ export function Chip({ children, icon, selected, defaultSelected = false, onChan
         setOn(!on);
       }}
       android_ripple={disabled ? undefined : { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
-      style={({ pressed }) => [
+      style={(state) => [
         styles.chip,
+        fade,
         on && styles.selected,
-        pressed && !on && styles.pressed,
+        (state.pressed || (!disabled && isHovered(state))) && !on && styles.pressed,
         disabled && styles.disabled,
         style,
       ]}

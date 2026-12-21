@@ -4,6 +4,7 @@ import { RIPPLE_ON_ACCENT, RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
+import { isHovered, usePressFade } from '@/components/web/hover';
 
 export type DayValue = string | number;
 
@@ -48,6 +49,7 @@ export function DayStrip(props: DayStripProps) {
   const { days, value, defaultValue, onChange, label = 'Day', style } = props;
   const theme = useTheme();
   const styles = useStyles();
+  const fade = usePressFade();
   const controlled = 'value' in props;
   const has = (v: DayValue | undefined) => v !== undefined && days.some((d) => d.value === v);
   const today = days.find((d) => d.today)?.value;
@@ -83,10 +85,11 @@ export function DayStrip(props: DayStripProps) {
             android_ripple={{
               color: on ? withAlpha(theme.colors.onAccent, RIPPLE_ON_ACCENT) : withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE),
             }}
-            style={({ pressed }) => [
+            style={(state) => [
               styles.day,
+              fade,
               d.today && styles.today,
-              pressed && !on && styles.pressed,
+              (state.pressed || isHovered(state)) && !on && styles.pressed,
               on && styles.on,
             ]}
           >

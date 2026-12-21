@@ -5,6 +5,7 @@ import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { isHovered, usePressFade } from '@/components/web/hover';
 
 /**
  * prayed: on time. later: prayed after its time. madeUp: a missed prayer made
@@ -153,6 +154,7 @@ interface PrayerRowProps {
 function PrayerRow({ prayer, divider, onMark, onRowPress }: PrayerRowProps) {
   const theme = useTheme();
   const styles = useStyles();
+  const fade = usePressFade();
   const status = prayer.status;
   const upcoming = status === 'upcoming';
   const logged = status === 'prayed' || status === 'later' || status === 'madeUp';
@@ -237,7 +239,7 @@ function PrayerRow({ prayer, divider, onMark, onRowPress }: PrayerRowProps) {
           disabled={upcoming}
           onPress={onRowPress}
           android_ripple={upcoming ? undefined : { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
-          style={({ pressed }) => [styles.rowTarget, pressed && styles.rowPressed]}
+          style={(state) => [styles.rowTarget, fade, (state.pressed || isHovered(state)) && styles.rowPressed]}
         >
           {text}
         </Pressable>

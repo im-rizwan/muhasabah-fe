@@ -3,6 +3,7 @@ import { makeStyles, useTheme } from '@/theme';
 import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { isHovered, usePressFade } from '@/components/web/hover';
 
 export interface QuickLogItem {
   /** Passed to `onSelect`; defaults to the label. */
@@ -35,6 +36,7 @@ const TILE_ICON = 22;
 export function QuickLog({ items, columns = 4, label, onSelect, style }: QuickLogProps) {
   const theme = useTheme();
   const styles = useStyles();
+  const fade = usePressFade();
   const cols = Math.max(1, Math.floor(columns) || 4);
   const rows: QuickLogItem[][] = [];
   for (let i = 0; i < items.length; i += cols) rows.push(items.slice(i, i + cols));
@@ -52,7 +54,7 @@ export function QuickLog({ items, columns = 4, label, onSelect, style }: QuickLo
                 accessibilityLabel={it.label}
                 onPress={() => onSelect?.(id)}
                 android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
-                style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+                style={(state) => [styles.tile, fade, (state.pressed || isHovered(state)) && styles.pressed]}
               >
                 <Icon name={it.icon} size={TILE_ICON} />
                 <Text variant="caption" align="center">
