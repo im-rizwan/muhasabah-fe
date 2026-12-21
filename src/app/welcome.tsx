@@ -18,7 +18,7 @@ import { makeStyles, useTheme } from '@/theme';
 // Screens 03–05: hero area 340 tall; the day motif 220 tall; the calendar at most 300 wide.
 const HERO_HEIGHT = 340;
 // In the web card the art keeps its size and loses the phone's empty band around it
-const HERO_HEIGHT_IN_CARD = 240;
+const HERO_HEIGHT_IN_CARD = 272;
 const MOTIF_HEIGHT = 220;
 const CALENDAR_MAX = 300;
 // Screen 04: 48pt soft circles, labels 6 below.
@@ -53,11 +53,9 @@ export default function Welcome() {
   const styles = useStyles();
   const theme = useTheme();
   const insets = useScreenInsets();
-  const { width: windowWidth } = useWindowDimensions();
-  // A wide web window shows the pages in a centred card (auth-frame.web.ts), so a page is the card's width
+  const { width } = useWindowDimensions();
+  // A wide web window shows the pages in a centred card (auth-frame.web.ts)
   const frame = useAuthFrame();
-  const [pagerWidth, setPagerWidth] = useState<number | null>(null);
-  const width = frame ? (pagerWidth ?? windowWidth) : windowWidth;
   const scroller = useRef<ScrollView>(null);
   const [page, setPage] = useState(0);
 
@@ -126,30 +124,44 @@ export default function Welcome() {
           ) : null}
         </View>
 
-        <ScrollView
-          ref={scroller}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={onScrollEnd}
-          onLayout={frame ? (e) => setPagerWidth(e.nativeEvent.layout.width) : undefined}
-          style={[styles.pager, frame && styles.pagerInCard]}
-          accessibilityRole="adjustable"
-        >
-          {pages.map((p, i) => (
-            <View key={p.title} style={[styles.page, frame && styles.pageInCard, { width }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'}>
-              <Enter index={0} style={[styles.hero, frame && styles.heroInCard]}>
-                <View style={styles.heroInner}>{p.hero}</View>
-              </Enter>
-              <Enter index={1} style={styles.words}>
-                <Text variant="title1" accessibilityRole="header">
-                  {p.title}
-                </Text>
-                <Text color="inkMuted">{p.body}</Text>
-              </Enter>
-            </View>
-          ))}
-        </ScrollView>
+        {frame ? (
+          // The web card shows one page at a time; Continue and Skip move between them (no swipe with a mouse)
+          <View key={pages[page]!.title} style={[styles.page, styles.pageInCard]}>
+            <Enter index={0} style={[styles.hero, styles.heroInCard]}>
+              <View style={styles.heroInner}>{pages[page]!.hero}</View>
+            </Enter>
+            <Enter index={1} style={styles.words}>
+              <Text variant="title1" accessibilityRole="header">
+                {pages[page]!.title}
+              </Text>
+              <Text color="inkMuted">{pages[page]!.body}</Text>
+            </Enter>
+          </View>
+        ) : (
+          <ScrollView
+            ref={scroller}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={onScrollEnd}
+            style={styles.pager}
+            accessibilityRole="adjustable"
+          >
+            {pages.map((p, i) => (
+              <View key={p.title} style={[styles.page, { width }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'}>
+                <Enter index={0} style={styles.hero}>
+                  <View style={styles.heroInner}>{p.hero}</View>
+                </Enter>
+                <Enter index={1} style={styles.words}>
+                  <Text variant="title1" accessibilityRole="header">
+                    {p.title}
+                  </Text>
+                  <Text color="inkMuted">{p.body}</Text>
+                </Enter>
+              </View>
+            ))}
+          </ScrollView>
+        )}
 
         <View style={[styles.footer, { paddingBottom: insets.bottom }, frame && styles.footerInCard]}>
           <View style={styles.dots}>
@@ -199,7 +211,6 @@ const useStyles = makeStyles((t) => ({
   // The web card: the pages and buttons run to its edges with the card's own space-8 inset
   card: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 0, paddingTop: t.space[3], paddingBottom: t.space[8] },
   navInCard: { paddingHorizontal: t.space[5] },
-  pagerInCard: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   pageInCard: { paddingHorizontal: t.space[8] },
   heroInCard: { height: HERO_HEIGHT_IN_CARD },
   footerInCard: { paddingHorizontal: t.space[8], paddingTop: t.space[6] },

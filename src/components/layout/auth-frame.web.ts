@@ -26,7 +26,7 @@ export function useAuthFrame(): AuthFrame | null {
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: t.space[6],
-      paddingVertical: insideApp ? t.space[10] : t.space[12],
+      paddingVertical: t.space[10],
       gap: t.space[8],
     },
     column: { width: '100%', maxWidth: CARD_WIDTH, flexGrow: 0, flexShrink: 0, flexBasis: 'auto', gap: t.space[3] },
