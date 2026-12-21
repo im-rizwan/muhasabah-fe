@@ -137,3 +137,15 @@ it('ships the real web build with an empty test-copy hook (the build script rest
   const code = hook.replace(/\/\*[\s\S]*?\*\//g, '').trim();
   expect(code).toBe('export {};');
 });
+
+it('takes another tab’s pair in memory only, so it never writes over a newer saved pair', async () => {
+  useAuthStore.setState({ status: 'signedIn' } as never);
+  await tokenStore.set({ accessToken: 'a1', refreshToken: 'r1' });
+  const set = jest.spyOn(tokenStore, 'set');
+  localStorage.setItem('muhasabah.accessToken', 'a2');
+  localStorage.setItem('muhasabah.refreshToken', 'r2');
+  onStorageChange({ key: 'muhasabah.refreshToken', storageArea: localStorage });
+  expect(tokenStore.get()?.refreshToken).toBe('r2');
+  expect(set).not.toHaveBeenCalled();
+  set.mockRestore();
+});

@@ -111,9 +111,12 @@ let refreshing: Promise<AuthTokens> | null = null;
  */
 export function refreshTokens(): Promise<AuthTokens> {
   if (!refreshing) {
+    const asked = tokenStore.get();
     refreshing = withRefreshLock(async () => {
       const tokens = tokenStore.get();
       if (!tokens) throw new ApiError(401, 'SESSION_EXPIRED', 'No session');
+      // Web: another tab's new pair arrived (session-sync) while this one waited for the lock
+      if (asked && tokens.refreshToken !== asked.refreshToken) return tokens;
       // Web: another tab may have refreshed while this one waited for the lock
       const shared = storedTokens();
       if (shared && shared.refreshToken !== tokens.refreshToken) {
