@@ -63,8 +63,10 @@ export function AuthScreen({ onBack, backLabel, steps, overline, title, body, ch
         <View style={[styles.main, flow && styles.mainFlow, mainStyle, frame?.card]}>
           <ScreenHeader overline={overline} title={title} body={body} />
           {children ? sections ? children : <View style={styles.form}>{children}</View> : null}
+          {/* In the web card the footer's actions close the card, under the form */}
+          {frame && footer ? <View style={[styles.footer, flow && styles.footerFlow, frame.footer]}>{footer}</View> : null}
         </View>
-        {footer ? <View style={[styles.footer, flow && styles.footerFlow, frame?.footer]}>{footer}</View> : null}
+        {!frame && footer ? <View style={[styles.footer, flow && styles.footerFlow]}>{footer}</View> : null}
       </View>
     </KeyboardAwareScrollView>
   );

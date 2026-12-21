@@ -43,7 +43,7 @@ export function useAuthFrame(): AuthFrame | null {
       paddingBottom: t.space[8],
     },
     nav: { paddingHorizontal: 0, paddingTop: 0, minHeight: 0 },
-    footer: { paddingHorizontal: 0, paddingTop: t.space[2] },
+    footer: { paddingHorizontal: 0, paddingTop: 0 },
     logo: !insideApp,
   };
 }
