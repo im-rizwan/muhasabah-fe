@@ -1,6 +1,7 @@
 import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
 import { useAuthStore } from '@/store/auth';
 import type { DhikrType } from '@/api/worship';
+import { TAP } from '@/utils/pointer';
 
 /** 33 beads fill around the edge, then start again (flows/07). */
 export const BEADS = 33;
@@ -33,7 +34,7 @@ const WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight
  */
 export function roundsCaption(count: number): string {
   const rounds = Math.floor(count / BEADS);
-  if (rounds < 1) return 'Tap the circle to count';
+  if (rounds < 1) return `${TAP} the circle to count`;
   const n = rounds < WORDS.length ? WORDS[rounds] : rounds.toLocaleString('en-GB');
   return `${n} ${rounds === 1 ? 'round' : 'rounds'} of 33`;
 }

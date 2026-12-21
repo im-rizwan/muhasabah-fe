@@ -14,6 +14,7 @@ import { useDelayed } from '@/features/shared/useDelayed';
 import { intentionSubtitle } from '../logic';
 import { useEveryHold, useIntentions } from '../queries';
 import { usePlan } from './usePlan';
+import { TAP } from '@/utils/pointer';
 
 export const GROWTH_INTENTIONS = '/growth?section=intentions' as const;
 const BODY = 'Written in your own words. Hold one for a day, a week or longer, and link tasks to it.';
@@ -65,7 +66,7 @@ export function AllIntentionsScreen() {
     <SettingsScreen backLabel="Intentions" onBack={back} title="Your intentions" body={BODY}>
       {active.length ? (
         <View style={styles.block}>
-          <ListGroup title="Your intentions" footer="Tap one to reword it or remove it">
+          <ListGroup title="Your intentions" footer={`${TAP} one to reword it or remove it`}>
             {active.map((i) => (
               <ListRow key={i.id} icon="intention" title={i.name} subtitle={holds.data ? intentionSubtitle(plan.uses.get(i.id)) : undefined} chevron onPress={() => plan.openIntention(i)} />
             ))}
@@ -79,7 +80,7 @@ export function AllIntentionsScreen() {
       {writeButton}
       {archived.length ? (
         <View style={styles.block}>
-          <ListGroup title="Archived" footer="Kept on the tasks and holds that have them. Tap one to bring it back.">
+          <ListGroup title="Archived" footer={`Kept on the tasks and holds that have them. ${TAP} one to bring it back.`}>
             {archived.map((i) => (
               <ListRow key={i.id} icon="intention" title={i.name} subtitle={holds.data ? intentionSubtitle(plan.uses.get(i.id)) : undefined} chevron onPress={() => plan.openIntention(i)} />
             ))}

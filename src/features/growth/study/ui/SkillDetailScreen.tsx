@@ -35,6 +35,7 @@ import {
 import { useSkillProgress, useSkills, useTopics } from '../queries';
 import { entriesOf, entrySubtitle, levelByValue, levelOf, orderTopics, saidLine } from '../skills';
 import { AddTopicSheet, NO_TOPIC, RenameSkillSheet, SkillLogSheet, TopicSheet, type ProgressDraft } from './SkillSheets';
+import { TAP } from '@/utils/pointer';
 
 type Sheets = 'log' | 'day' | 'topicPick' | 'topic' | 'addTopic' | 'rename';
 
@@ -350,7 +351,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
       </Button>
       {shownTopics.length ? (
         <View style={styles.block}>
-          <ListGroup title="Topics" footer="Tap a topic to mark it covered, rename it or remove it">
+          <ListGroup title="Topics" footer={`${TAP} a topic to mark it covered, rename it or remove it`}>
             {shownTopics.map((t) => (
               <ListRow
                 key={t.id}

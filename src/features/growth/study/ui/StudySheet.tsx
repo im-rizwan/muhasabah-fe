@@ -7,6 +7,7 @@ import { dayWithToday, type Day } from '@/features/shared/dates';
 import { editTitle, formatDuration } from '../../shared/format';
 import { CountRow, NoteField, TypeChips, useNoteGuard } from '@/features/shared/FormParts';
 import { STUDY_MAX_MINS, STUDY_STEP } from '../logic';
+import { TAP } from '@/utils/pointer';
 
 /** The Log study form, kept by the section so it survives Which day, Add and How long. */
 export interface StudyDraft {
@@ -84,7 +85,7 @@ export function StudySheet(props: StudySheetProps) {
       />
       <CountRow
         label="How long"
-        caption="Tap the time to type it"
+        caption={`${TAP} the time to type it`}
         onPressText={onTypeTime}
         textLabel={`How long, ${formatDuration(draft.durationMins)}`}
         textHint="Type the time"

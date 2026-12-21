@@ -18,6 +18,7 @@ import { configOf, splitList, usedLine } from '../logic';
 import { addItem, archiveItem, removeItem, renameItem, unarchiveItem } from '../mutations';
 import { useList } from '../queries';
 import { ItemSheet, RestoreItemSheet } from './ItemSheets';
+import { TAP } from '@/utils/pointer';
 
 export const YOUR_LISTS_HREF = '/settings/lists' as const;
 export const listHref = (list: ListName) => `/settings/lists/${list}` as const;
@@ -25,7 +26,7 @@ export const listHref = (list: ListName) => `/settings/lists/${list}` as const;
 export const SETTINGS_FALLBACK = SETTINGS_HREF;
 
 const BUILT_IN_FOOTER = 'Built-in items can’t be renamed or removed.';
-const YOURS_FOOTER = 'Tap one of yours to rename or remove it.';
+const YOURS_FOOTER = `${TAP} one of yours to rename or remove it.`;
 
 export interface ListScreenProps {
   list: ListName;
@@ -194,7 +195,7 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
       {addButton}
       {archived.length ? (
         <View style={styles.block}>
-          <ListGroup title="Archived" footer="Kept on the logs that have them. Tap one to bring it back.">
+          <ListGroup title="Archived" footer={`Kept on the logs that have them. ${TAP} one to bring it back.`}>
             {archived.map((i) => (
               <ListRow key={i.id} icon={config.icon} title={i.name} subtitle={usedLine(i.usageCount)} chevron onPress={() => open(i)} />
             ))}
