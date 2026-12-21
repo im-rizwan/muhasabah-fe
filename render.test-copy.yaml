@@ -1,0 +1,33 @@
+# The web app's fake-data test copy (web-build/PLAN.md, E4 and G1): a free
+# Render static site, built from the `web-test-copy` branch, with the fake
+# server built in. No real accounts or entries; never indexed by search engines.
+# The real web site gets its own file when it goes online.
+services:
+  - type: web
+    runtime: static
+    name: muhasabah-web-test
+    branch: web-test-copy
+    buildCommand: npm ci --no-audit --no-fund && node scripts/build-web-demo.mjs
+    staticPublishPath: ./dist-demo
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      # Every address opens the app, which picks the screen (deep links and reloads)
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /_expo/static/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

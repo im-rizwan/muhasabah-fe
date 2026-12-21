@@ -1,0 +1,121 @@
+import type { AxiosAdapter } from 'axios';
+import { __setAdapterForTests } from '@/api/client';
+import { __resetWakeForTests } from '@/api/wake';
+import { welcomeFlag } from '@/services/flags';
+import { lastActiveStore, sessionUserStore, tokenStore } from '@/services/tokens';
+import { markReachable, markUnreachable } from '@/sync/connection';
+import { setServerMode, smokeAdapter, SMOKE_NEW_USER, SMOKE_USER, type ServerMode } from '@/smoke/__testutils__/server';
+
+/**
+ * How the test copy is set up, from the address's query string, kept for the
+ * rest of the tab so in-app navigation keeps it:
+ *
+ *   ?data=typical|empty|error|offline|waking   how the fake server answers
+ *   ?account=signedIn|signedOut|new            who is signed in (new = onboarding)
+ *   ?theme=light|dark                          the colour scheme
+ *   ?motion=reduce                             reduced motion
+ *   ?welcome=1                                 show the welcome screens when signed out
+ *   ?reset=1                                   forget everything saved in this tab
+ */
+interface DemoState {
+  data: ServerMode;
+  account: 'signedIn' | 'signedOut' | 'new';
+  theme: 'light' | 'dark' | null;
+  motion: 'reduce' | null;
+  welcome: boolean;
+}
+
+const KEY = 'muhasabah.demo';
+const DATA: readonly ServerMode[] = ['typical', 'empty', 'error', 'offline', 'waking'];
+const ACCOUNTS = ['signedIn', 'signedOut', 'new'] as const;
+
+function readState(): DemoState {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('reset') === '1') {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  }
+  let saved: Partial<DemoState> = {};
+  try {
+    saved = JSON.parse(window.sessionStorage.getItem(KEY) ?? '{}') as Partial<DemoState>;
+  } catch {
+    saved = {};
+  }
+  const data = params.get('data') as ServerMode | null;
+  const account = params.get('account') as DemoState['account'] | null;
+  const theme = params.get('theme');
+  const state: DemoState = {
+    data: data && DATA.includes(data) ? data : (saved.data ?? 'typical'),
+    account: account && (ACCOUNTS as readonly string[]).includes(account) ? account : (saved.account ?? 'signedIn'),
+    theme: theme === 'light' || theme === 'dark' ? theme : (saved.theme ?? null),
+    motion: params.get('motion') === 'reduce' ? 'reduce' : params.get('motion') === 'normal' ? null : (saved.motion ?? null),
+    welcome: params.has('welcome') ? params.get('welcome') === '1' : (saved.welcome ?? false),
+  };
+  window.sessionStorage.setItem(KEY, JSON.stringify(state));
+  return state;
+}
+
+/** The fake data is drawn for Monday 14 December 2026, 14:00: the page's clock runs from there. */
+function pinClock(): void {
+  const RealDate = Date;
+  const offset = new RealDate(2026, 11, 14, 14, 0).getTime() - RealDate.now();
+  class DemoDate extends RealDate {
+    constructor(...args: unknown[]) {
+      if (args.length === 0) super(RealDate.now() + offset);
+      else super(...(args as [string]));
+    }
+    static now(): number {
+      return RealDate.now() + offset;
+    }
+  }
+  globalThis.Date = DemoDate as DateConstructor;
+}
+
+/** Answers the page's colour scheme and reduced motion questions as the test asks. */
+function pinMedia(state: DemoState): void {
+  const real = window.matchMedia.bind(window);
+  window.matchMedia = (query: string) => {
+    const answer = real(query);
+    let matches: boolean | null = null;
+    if (state.theme && query.includes('prefers-color-scheme')) matches = query.includes(state.theme);
+    if (state.motion && query.includes('prefers-reduced-motion')) matches = query.includes('reduce');
+    if (matches === null) return answer;
+    return { ...answer, matches, media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} } as MediaQueryList;
+  };
+}
+
+/** Sets the test copy up. Called only from the hook that scripts/build-web-demo.mjs writes. */
+export function installDemo(): void {
+  const state = readState();
+  pinClock();
+  pinMedia(state);
+  // A new account (onboarding) is the same fake server with an account that has no details yet
+  const adapter: AxiosAdapter =
+    state.account === 'new'
+      ? async (config) => {
+          const url = String(config.url ?? '');
+          if ((url === '/users/profile' || url === '/auth/session') && state.data === 'typical') {
+            return { status: 200, statusText: '', data: { success: true, data: SMOKE_NEW_USER }, headers: { 'content-type': 'application/json' }, config };
+          }
+          if (url === '/users/onboarding/status' && state.data === 'typical') {
+            return { status: 200, statusText: '', data: { success: true, data: { isOnboarded: false } }, headers: { 'content-type': 'application/json' }, config };
+          }
+          return smokeAdapter(config);
+        }
+      : smokeAdapter;
+  __setAdapterForTests(adapter);
+  setServerMode(state.data);
+  __resetWakeForTests({ answeredAt: state.data === 'waking' ? null : Date.now() });
+  if (state.data === 'offline') markUnreachable();
+  else markReachable();
+  document.title = 'Muhasabah (test copy)';
+
+  if (!state.welcome) void welcomeFlag.markSeen();
+  if (state.account === 'signedOut') {
+    void tokenStore.clear();
+    return;
+  }
+  void tokenStore.set({ accessToken: 'access-demo', refreshToken: 'refresh-demo' });
+  void sessionUserStore.set(state.account === 'new' ? SMOKE_NEW_USER : SMOKE_USER);
+  void lastActiveStore.set(Date.now());
+}

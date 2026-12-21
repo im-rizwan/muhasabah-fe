@@ -1,3 +1,5 @@
+// The web's fake-data test copy, when the build asks for it (nothing on the phone or in the real web build)
+import '@/web-demo/install';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';

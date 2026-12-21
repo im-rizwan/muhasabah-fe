@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Muhasabah test copy: phone frames</title>
+<style>
+  body { margin: 0; padding: 16px; background: #d9d5cc; font: 13px/18px system-ui, sans-serif; color: #24221e; }
+  .row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  figure { margin: 0; }
+  figcaption { margin-bottom: 6px; }
+  iframe { display: block; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+</style>
+</head>
+<body>
+<!--
+  For checking phone widths in a browser window that can't be made that narrow.
+  ?src=/today&w=390,360&h=844 shows the page in one frame per width.
+-->
+<div class="row" id="row"></div>
+<script>
+  var p = new URLSearchParams(location.search);
+  var src = p.get('src') || '/';
+  if (src.charAt(0) !== '/') src = '/';
+  var widths = (p.get('w') || '390').split(',').map(Number).filter(function (n) { return n >= 240 && n <= 1200; });
+  var h = Math.min(Math.max(Number(p.get('h')) || 844, 400), 1400);
+  var row = document.getElementById('row');
+  widths.forEach(function (w) {
+    var fig = document.createElement('figure');
+    var cap = document.createElement('figcaption');
+    cap.textContent = w + ' × ' + h;
+    var frame = document.createElement('iframe');
+    frame.width = String(w);
+    frame.height = String(h);
+    frame.title = 'Page at ' + w + ' pixels wide';
+    frame.src = src;
+    fig.appendChild(cap);
+    fig.appendChild(frame);
+    row.appendChild(fig);
+  });
+</script>
+</body>
+</html>
