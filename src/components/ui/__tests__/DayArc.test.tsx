@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import * as ReactNative from 'react-native';
 import { AccessibilityInfo, I18nManager } from 'react-native';
 import { ThemeProvider } from '@/theme';
-import { arcPoint, DayArc, labelSpots, type DayArcPrayer } from '../DayArc';
+import { arcPoint, DayArc, labelSpots, namesStagger, type DayArcPrayer } from '../DayArc';
 
 jest.mock('@expo-google-fonts/amiri', () => ({ Amiri_400Regular: 1 }));
 jest.mock('@expo-google-fonts/figtree', () => ({ Figtree_400Regular: 1, Figtree_500Medium: 1, Figtree_600SemiBold: 1 }));
@@ -109,3 +109,7 @@ describe('DayArc', () => {
   });
 });
 
+
+it('never staggers the names on the phone (the web’s 320px windows only)', () => {
+  expect(namesStagger(216)).toBe(false);
+});
