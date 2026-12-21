@@ -3,6 +3,8 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { makeStyles } from '@/theme';
 import { Dots } from '../ui/Dots';
+import { Logo } from '../ui/Logo';
+import { useAuthFrame } from './auth-frame';
 import { BackLink } from './BackLink';
 import { ScreenHeader } from './ScreenHeader';
 import { useScreenInsets } from './screen-insets';
@@ -42,23 +44,30 @@ export interface AuthScreenProps {
 export function AuthScreen({ onBack, backLabel, steps, overline, title, body, children, footer, mainStyle, navLabel, flow, sections }: AuthScreenProps) {
   const styles = useStyles();
   const insets = useScreenInsets();
+  // A wide web window: a centred card (auth-frame.web.ts); none on the phone
+  const frame = useAuthFrame();
   return (
     <KeyboardAwareScrollView
       bottomOffset={styles.keyboardGap.marginBottom}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }]}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }, frame?.content]}
       style={styles.scroll}
     >
-      <View style={[styles.nav, { paddingTop: insets.top }]} accessibilityLabel={navLabel} accessibilityRole="toolbar">
-        <View style={styles.navStart}>{onBack ? <BackLink label={backLabel} onPress={onBack} /> : null}</View>
-        <View style={styles.navCenter}>{steps ? <Dots {...steps} /> : null}</View>
-        <View style={styles.navEnd} />
+      {frame?.logo ? <Logo size={28} /> : null}
+      <View style={[styles.column, frame?.column]}>
+        <View style={[styles.nav, { paddingTop: insets.top }, frame?.nav]} accessibilityLabel={navLabel} accessibilityRole="toolbar">
+          <View style={styles.navStart}>{onBack ? <BackLink label={backLabel} onPress={onBack} /> : null}</View>
+          <View style={styles.navCenter}>{steps ? <Dots {...steps} /> : null}</View>
+          <View style={styles.navEnd} />
+        </View>
+        <View style={[styles.main, flow && styles.mainFlow, mainStyle, frame?.card]}>
+          <ScreenHeader overline={overline} title={title} body={body} />
+          {children ? sections ? children : <View style={styles.form}>{children}</View> : null}
+          {/* In the web card the footer's actions close the card, under the form */}
+          {frame && footer ? <View style={[styles.footer, flow && styles.footerFlow, frame.footer]}>{footer}</View> : null}
+        </View>
+        {!frame && footer ? <View style={[styles.footer, flow && styles.footerFlow]}>{footer}</View> : null}
       </View>
-      <View style={[styles.main, flow && styles.mainFlow, mainStyle]}>
-        <ScreenHeader overline={overline} title={title} body={body} />
-        {children ? sections ? children : <View style={styles.form}>{children}</View> : null}
-      </View>
-      {footer ? <View style={[styles.footer, flow && styles.footerFlow]}>{footer}</View> : null}
     </KeyboardAwareScrollView>
   );
 }
@@ -66,6 +75,7 @@ export function AuthScreen({ onBack, backLabel, steps, overline, title, body, ch
 const useStyles = makeStyles((t) => ({
   scroll: { flex: 1, backgroundColor: t.colors.canvas },
   content: { flexGrow: 1 },
+  column: { flexGrow: 1 },
   // A three-column grid: Back, dots centred, an empty end column
   nav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: t.space[3], minHeight: t.size.targetMin },
   navStart: { flex: 1, alignItems: 'flex-start' },

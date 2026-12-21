@@ -9,12 +9,16 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { Motif } from '@/components/ui/Motif';
 import { RhythmCalendar, type PresenceLevel } from '@/components/ui/RhythmCalendar';
 import { Text } from '@/components/ui/Text';
+import { useAuthFrame } from '@/components/layout/auth-frame';
 import { useScreenInsets } from '@/components/layout/screen-insets';
+import { Logo } from '@/components/ui/Logo';
 import { welcomeFlag } from '@/services/flags';
 import { makeStyles, useTheme } from '@/theme';
 
 // Screens 03–05: hero area 340 tall; the day motif 220 tall; the calendar at most 300 wide.
 const HERO_HEIGHT = 340;
+// In the web card the art keeps its size and loses the phone's empty band around it
+const HERO_HEIGHT_IN_CARD = 272;
 const MOTIF_HEIGHT = 220;
 const CALENDAR_MAX = 300;
 // Screen 04: 48pt soft circles, labels 6 below.
@@ -50,6 +54,8 @@ export default function Welcome() {
   const theme = useTheme();
   const insets = useScreenInsets();
   const { width } = useWindowDimensions();
+  // A wide web window shows the pages in a centred card (auth-frame.web.ts)
+  const frame = useAuthFrame();
   const scroller = useRef<ScrollView>(null);
   const [page, setPage] = useState(0);
 
@@ -106,65 +112,94 @@ export default function Welcome() {
     router.replace(to);
   };
 
-  return (
-    <View style={styles.screen}>
-      <View style={[styles.nav, { paddingTop: insets.top }]}>
-        {page < last ? (
-          <Button variant="quiet" onPress={() => goTo(last)}>
-            Skip
-          </Button>
-        ) : null}
-      </View>
+  const screen = (
+    <>
+      {frame?.logo ? <Logo size={28} /> : null}
+      <View style={[styles.column, frame?.column, frame?.card, frame && styles.card]}>
+        <View style={[styles.nav, { paddingTop: insets.top }, frame && styles.navInCard]}>
+          {page < last ? (
+            <Button variant="quiet" onPress={() => goTo(last)}>
+              Skip
+            </Button>
+          ) : null}
+        </View>
 
-      <ScrollView
-        ref={scroller}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={onScrollEnd}
-        style={styles.pager}
-        accessibilityRole="adjustable"
-      >
-        {pages.map((p, i) => (
-          <View key={p.title} style={[styles.page, { width }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'}>
-            <Enter index={0} style={styles.hero}>
-              <View style={styles.heroInner}>{p.hero}</View>
+        {frame ? (
+          // The web card shows one page at a time; Continue and Skip move between them (no swipe with a mouse)
+          <View key={pages[page]!.title} style={[styles.page, styles.pageInCard]}>
+            <Enter index={0} style={[styles.hero, styles.heroInCard]}>
+              <View style={styles.heroInner}>{pages[page]!.hero}</View>
             </Enter>
             <Enter index={1} style={styles.words}>
               <Text variant="title1" accessibilityRole="header">
-                {p.title}
+                {pages[page]!.title}
               </Text>
-              <Text color="inkMuted">{p.body}</Text>
+              <Text color="inkMuted">{pages[page]!.body}</Text>
             </Enter>
           </View>
-        ))}
-      </ScrollView>
-
-      <View style={[styles.footer, { paddingBottom: insets.bottom }]}>
-        <View style={styles.dots}>
-          <Dots count={pages.length} current={page} label={`Page ${page + 1} of ${pages.length}`} />
-        </View>
-        {page < last ? (
-          <>
-            <Button variant="primary" size="lg" block onPress={() => goTo(page + 1)}>
-              Continue
-            </Button>
-            <Button variant="quiet" size="lg" block onPress={() => leave('/sign-in')}>
-              I already have an account
-            </Button>
-          </>
         ) : (
-          <>
-            <Button variant="primary" size="lg" block onPress={() => leave('/register')}>
-              Create account
-            </Button>
-            <Button size="lg" block onPress={() => leave('/sign-in')}>
-              Sign in
-            </Button>
-          </>
+          <ScrollView
+            ref={scroller}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={onScrollEnd}
+            // A window narrowed from the web card mid-way keeps its page
+            contentOffset={{ x: page * width, y: 0 }}
+            style={styles.pager}
+            accessibilityRole="adjustable"
+          >
+            {pages.map((p, i) => (
+              <View key={p.title} style={[styles.page, { width }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'}>
+                <Enter index={0} style={styles.hero}>
+                  <View style={styles.heroInner}>{p.hero}</View>
+                </Enter>
+                <Enter index={1} style={styles.words}>
+                  <Text variant="title1" accessibilityRole="header">
+                    {p.title}
+                  </Text>
+                  <Text color="inkMuted">{p.body}</Text>
+                </Enter>
+              </View>
+            ))}
+          </ScrollView>
         )}
+
+        <View style={[styles.footer, { paddingBottom: insets.bottom }, frame && styles.footerInCard]}>
+          <View style={styles.dots}>
+            <Dots count={pages.length} current={page} label={`Page ${page + 1} of ${pages.length}`} />
+          </View>
+          {page < last ? (
+            <>
+              <Button variant="primary" size="lg" block onPress={() => goTo(page + 1)}>
+                Continue
+              </Button>
+              <Button variant="quiet" size="lg" block onPress={() => leave('/sign-in')}>
+                I already have an account
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="primary" size="lg" block onPress={() => leave('/register')}>
+                Create account
+              </Button>
+              <Button size="lg" block onPress={() => leave('/sign-in')}>
+                Sign in
+              </Button>
+            </>
+          )}
+        </View>
       </View>
-    </View>
+    </>
+  );
+
+  // The web card scrolls with the window when the window is short; the phone screen doesn't scroll
+  return frame ? (
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.scrollContent, frame.content]}>
+      {screen}
+    </ScrollView>
+  ) : (
+    <View style={styles.screen}>{screen}</View>
   );
 }
 
@@ -173,6 +208,15 @@ const useStyles = makeStyles((t) => ({
   // Nav reserves 102pt in the pictures (54 + a 48pt row), Skip at the end
   nav: { minHeight: t.size.targetMin, paddingHorizontal: t.space[3], flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
   pager: { flex: 1 },
+  column: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
+  // The web card: the pages and buttons run to its edges with the card's own space-8 inset
+  card: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 0, paddingTop: t.space[3], paddingBottom: t.space[8] },
+  // Skip floats at the card's top end, so the art starts near the top of the card
+  navInCard: { position: 'absolute', top: t.space[3], right: t.space[5], zIndex: 1, paddingHorizontal: 0 },
+  pageInCard: { paddingHorizontal: t.space[8], paddingTop: t.space[10] },
+  heroInCard: { height: HERO_HEIGHT_IN_CARD },
+  footerInCard: { paddingHorizontal: t.space[8], paddingTop: t.space[6] },
   page: { paddingTop: t.space[2], paddingHorizontal: t.space[5], gap: t.space[8] },
   hero: { height: HERO_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   heroInner: { width: '100%', alignItems: 'center' },
