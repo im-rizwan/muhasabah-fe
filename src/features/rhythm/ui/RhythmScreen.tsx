@@ -116,7 +116,7 @@ export function RhythmScreen() {
 
   return (
     <>
-      <TabScreen
+      <TabScreen webWidth="content"
         title="Rhythm"
         titleMinHeight
         gap={6}
