@@ -33,3 +33,19 @@ it('shows one welcome page at a time in the card, and Continue moves on', async 
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   expect(await screen.findByRole('heading', { name: 'Your worship, learning and health, together' })).toBeTruthy();
 });
+
+it('uses the card from 600px (a tablet), and on the done screens', async () => {
+  await setUp({ account: 'signedOut' });
+  await openWeb('/reset-done', WIDTHS.tablet);
+  expect(screen.getByRole('heading', { name: 'Password changed' })).toBeTruthy();
+  expect(logo()).not.toBeNull();
+});
+
+it('jumps to the last welcome page with Skip, where the dots say so', async () => {
+  await setUp({ account: 'signedOut' });
+  await openWeb('/welcome', WIDTHS.desktop);
+  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+  expect(await screen.findByRole('heading', { name: 'Mercy, not streaks' })).toBeTruthy();
+  expect(screen.getByRole('img', { name: 'Page 3 of 3' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+});

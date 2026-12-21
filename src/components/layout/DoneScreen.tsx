@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { makeStyles } from '@/theme';
 import { Enter } from '../motion/Enter';
 import { Icon, type IconName } from '../ui/Icon';
@@ -28,8 +28,8 @@ export function DoneScreen({ icon = 'check', art, title, body, footer }: DoneScr
   const insets = useScreenInsets();
   // A wide web window: the same centred card as the sign-in steps (auth-frame.web.ts)
   const frame = useAuthFrame();
-  return (
-    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }, frame?.content]}>
+  const content = (
+    <>
       {frame?.logo ? <Logo size={28} /> : null}
       <View style={[styles.column, frame?.column, frame?.card, frame && styles.card]}>
         <View style={[styles.main, art ? styles.mainArt : undefined, frame && styles.mainInCard]}>
@@ -55,7 +55,15 @@ export function DoneScreen({ icon = 'check', art, title, body, footer }: DoneScr
           </Enter>
         ) : null}
       </View>
-    </View>
+    </>
+  );
+  // A wide web window: the card scrolls with the window when the window is short
+  return frame ? (
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.scrollContent, frame.content]}>
+      {content}
+    </ScrollView>
+  ) : (
+    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>{content}</View>
   );
 }
 
@@ -74,6 +82,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   column: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
   // In the web card the content sets the height, and the action sits space-8 under the words
   card: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', gap: t.space[8] },
   mainInCard: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 0 },

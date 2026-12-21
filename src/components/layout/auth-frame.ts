@@ -14,7 +14,7 @@ export interface AuthFrame {
   card: ViewStyle;
   /** Back and the step dots, above the card. */
   nav: ViewStyle;
-  /** The footer, under the card. */
+  /** The footer, at the foot of the card (AuthScreen) or under the words (DoneScreen). */
   footer: ViewStyle;
   /** Show the logo above the column (signed out, where there is no side menu). */
   logo: boolean;

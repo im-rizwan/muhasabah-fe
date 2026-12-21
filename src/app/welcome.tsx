@@ -144,6 +144,8 @@ export default function Welcome() {
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={onScrollEnd}
+            // A window narrowed from the web card mid-way keeps its page
+            contentOffset={{ x: page * width, y: 0 }}
             style={styles.pager}
             accessibilityRole="adjustable"
           >

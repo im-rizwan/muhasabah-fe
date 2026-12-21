@@ -12,7 +12,7 @@ const CARD_WIDTH = 440;
  * From bp-medium the signed-out and step-by-step screens become a centred
  * card on `canvas` (guide 1, Web: "Screens stay on canvas with surface
  * cards"): the logo above it when signed out (no side menu then), Back and
- * the step dots just above the card, and the footer's quiet links under it.
+ * the step dots just above the card, and the footer's actions closing the card.
  * Phone-width windows keep the phone layout.
  */
 export function useAuthFrame(): AuthFrame | null {
@@ -35,7 +35,8 @@ export function useAuthFrame(): AuthFrame | null {
       flexShrink: 0,
       flexBasis: 'auto',
       backgroundColor: t.colors.surface,
-      borderRadius: t.radius.lg,
+      // Card README: surface on canvas with a line hairline and radius-md
+      borderRadius: t.radius.md,
       borderWidth: 1,
       borderColor: t.colors.line,
       paddingHorizontal: t.space[8],
