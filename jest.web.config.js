@@ -10,7 +10,8 @@ module.exports = {
   preset: 'jest-expo/web',
   displayName: 'web',
   setupFiles: ['<rootDir>/jest.web.setup.js'],
-  testPathIgnorePatterns: [...base.testPathIgnorePatterns],
+  // The phone config skips *.web.test files; here they are the point
+  testPathIgnorePatterns: base.testPathIgnorePatterns.filter((p) => !p.includes('web')),
   // Web-specific tests, plus the route walks re-run on the web build
   testMatch: ['**/__tests__/**/*.web.test.ts?(x)', '<rootDir>/src/smoke/__tests__/walk.*.test.tsx'],
 };

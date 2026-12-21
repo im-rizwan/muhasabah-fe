@@ -84,9 +84,31 @@ function pinMedia(state: DemoState): void {
   };
 }
 
+/** ?debug=1: errors and warnings are written on the page too, for checking from a browser without a console. */
+function showErrorsOnPage(): void {
+  const box = document.createElement('pre');
+  box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;max-height:40vh;overflow:auto;margin:0;padding:8px;font:11px/14px monospace;background:#fff;color:#a3402c;white-space:pre-wrap;max-width:100vw;';
+  const add = (kind: string, args: unknown[]) => {
+    if (!box.isConnected) document.body.appendChild(box);
+    const text = args.map((a) => (a instanceof Error ? `${a.message}\n${a.stack ?? ''}` : String(a))).join(' ');
+    box.textContent = `${box.textContent ?? ''}[${kind}] ${text.slice(0, 1500)}\n`;
+  };
+  for (const kind of ['error', 'warn'] as const) {
+    const real = console[kind].bind(console);
+    console[kind] = (...args: unknown[]) => {
+      add(kind, args);
+      real(...args);
+    };
+  }
+  window.addEventListener('error', (e) => add('uncaught', [e.error ?? e.message]));
+  window.addEventListener('unhandledrejection', (e) => add('rejection', [e.reason]));
+}
+
 /** Sets the test copy up. Called only from the hook that scripts/build-web-demo.mjs writes. */
 export function installDemo(): void {
   const state = readState();
+  if (new URLSearchParams(window.location.search).get('debug') === '1') showErrorsOnPage();
   pinClock();
   pinMedia(state);
   // A new account (onboarding) is the same fake server with an account that has no details yet

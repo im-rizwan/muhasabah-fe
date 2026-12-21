@@ -15,7 +15,8 @@
     "api:check": "node scripts/api-types.mjs --check",
     "test:e2e": "jest -c e2e/jest.config.js --runInBand",
     "e2e:prod": "E2E_TARGET=prod jest -c e2e/jest.config.js --runInBand",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:web": "jest -c jest.web.config.js"
   },
   "dependencies": {
     "@expo-google-fonts/amiri": "^0.4.1",
@@ -85,7 +86,8 @@
       "/node_modules/",
       "/android/",
       "/ios/",
-      "/e2e/"
+      "/e2e/",
+      "\\.web\\.test\\.tsx?$"
     ],
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|zustand)"
