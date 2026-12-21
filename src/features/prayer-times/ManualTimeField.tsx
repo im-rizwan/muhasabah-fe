@@ -4,8 +4,8 @@ import { Platform } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
+import { TimeInput } from '@/components/web/TimeInput';
 import { Text } from '@/components/ui/Text';
-import { TextField } from '@/components/ui/TextField';
 import { hhmmToDate, toHHMM } from '@/features/onboarding/prayer-methods';
 
 interface ManualTimeFieldProps {
@@ -89,7 +89,7 @@ export function ManualTimeField({ label, value, onChange, error }: ManualTimeFie
               onChange={(_e, date) => date && setDraft(toHHMM(date))}
             />
           ) : (
-            <TextField label={`${label} time`} value={draft} onChangeText={setDraft} placeholder="HH:MM" inputMode="numeric" maxLength={5} />
+            <TimeInput label={`${label} time`} value={draft} onChange={setDraft} autoFocus />
           )}
           <Text variant="caption" color="inkMuted" align="center">
             24-hour time, as your masjid lists it

@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
+import { TimeInput } from '@/components/web/TimeInput';
 import { Text } from '@/components/ui/Text';
-import { TextField } from '@/components/ui/TextField';
 import { longDay, type Day } from '@/features/shared/dates';
 import { ChipGroup } from '@/features/shared/FormParts';
 import { clock, type LocalTime } from '../logic';
@@ -112,7 +112,7 @@ export function SleepTimeSheet({ visible, title, value, days, onOtherDay, onChoo
           }
         />
       ) : (
-        <TextField label="Time" value={typed} onChangeText={setTyped} placeholder="HH:MM" inputMode="numeric" maxLength={5} />
+        <TimeInput label="Time" value={typed} onChange={setTyped} />
       )}
       <Text variant="caption" color="inkMuted">
         24-hour time

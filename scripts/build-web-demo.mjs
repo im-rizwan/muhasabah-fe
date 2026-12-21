@@ -20,7 +20,9 @@ const original = readFileSync(hook, 'utf8');
 
 writeFileSync(hook, "// Written by scripts/build-web-demo.mjs for the test copy only\nimport { installDemo } from './demo';\n\ninstallDemo();\n");
 try {
-  execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', out, '--clear'], { cwd: root, stdio: 'inherit' });
+    // WEB_DEMO_DEV=1 builds React's development version, whose errors name the component (for diagnosis only)
+  const dev = process.env.WEB_DEMO_DEV === '1' ? ['--dev', '--no-minify'] : [];
+  execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', out, '--clear', ...dev], { cwd: root, stdio: 'inherit' });
 } finally {
   writeFileSync(hook, original);
 }
