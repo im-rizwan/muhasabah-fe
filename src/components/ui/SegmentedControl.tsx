@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { makeStyles, size as sizes, useTheme } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
+import { ariaChecked, arrowKeys } from '@/components/web/aria';
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -55,6 +56,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
   return (
     <View
       accessibilityRole="radiogroup"
+      {...arrowKeys('radio')}
       accessibilityLabel={label}
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
       style={[styles.track, block && styles.block]}
@@ -67,6 +69,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             key={o.value}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
+            {...ariaChecked(on)}
             hitSlop={{ top: slop, bottom: slop }}
             onPress={() => {
               if (on) return;

@@ -4,6 +4,7 @@ import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
+import { ariaChecked, arrowKeys } from '@/components/web/aria';
 
 export interface RatingProps {
   /** The question; also the accessible name of the group. */
@@ -49,7 +50,7 @@ export function Rating(props: RatingProps) {
 
   return (
     <View style={[styles.wrap, style]}>
-      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.row}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.row} {...arrowKeys('radio')}>
         {choices.map((n) => {
           const on = n === current;
           const end = n === 1 && lowLabel ? `, ${lowLabel}` : n === choices.length && highLabel ? `, ${highLabel}` : '';
@@ -59,6 +60,7 @@ export function Rating(props: RatingProps) {
               accessibilityRole="radio"
               accessibilityLabel={`${n}${end}`}
               accessibilityState={{ checked: on }}
+              {...ariaChecked(on)}
               onPress={() => {
                 if (on) return;
                 haptics.selection();
@@ -75,7 +77,7 @@ export function Rating(props: RatingProps) {
         })}
       </View>
       {lowLabel || highLabel ? (
-        <View style={styles.ends} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.ends} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           <Text variant="caption" color="inkMuted" style={styles.end}>
             {lowLabel ?? ''}
           </Text>

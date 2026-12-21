@@ -7,6 +7,7 @@ import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
 import { isHovered, usePressFade } from '@/components/web/hover';
+import { ariaToggle } from '@/components/web/aria';
 
 export interface ChipProps {
   /** One to four words: "Read a page", "Walk after Asr". */
@@ -46,6 +47,7 @@ export function Chip({ children, icon, selected, defaultSelected = false, onChan
       accessibilityRole="togglebutton"
       accessibilityLabel={accessibilityLabel ?? (typeof children === 'string' ? children : undefined)}
       accessibilityState={{ checked: on, disabled }}
+      {...ariaToggle(on)}
       disabled={disabled}
       hitSlop={{ top: SLOP, bottom: SLOP }}
       onPress={() => {

@@ -33,6 +33,7 @@ export function Spinner({ color }: { color: string }) {
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
+      aria-hidden
       style={[
         styles.ring,
         theme.reduceMotion

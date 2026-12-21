@@ -5,6 +5,7 @@ import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
 import { isHovered, usePressFade } from '@/components/web/hover';
+import { ariaChecked, arrowKeys } from '@/components/web/aria';
 
 export type DayValue = string | number;
 
@@ -67,7 +68,7 @@ export function DayStrip(props: DayStripProps) {
   const current = controlled || has(chosen) ? chosen : fallback;
 
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.row, style]}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.row, style]} {...arrowKeys('radio')}>
       {days.map((d) => {
         const on = d.value === current;
         const fg: ColorName = on ? 'onAccent' : d.today ? 'accentInk' : 'ink';
@@ -77,6 +78,7 @@ export function DayStrip(props: DayStripProps) {
             accessibilityRole="radio"
             accessibilityLabel={d.label ?? `${d.weekday} ${d.date}`}
             accessibilityState={{ checked: on }}
+            {...ariaChecked(on)}
             onPress={() => {
               if (on) return;
               haptics.selection();

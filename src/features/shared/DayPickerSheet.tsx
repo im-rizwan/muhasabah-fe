@@ -121,7 +121,7 @@ export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed, ti
             onPress={() => setMonth(next)}
           />
         </View>
-        <View style={styles.grid} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <View style={styles.grid} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden>
           {WEEKDAYS.map((w, i) => (
             <View key={i} style={styles.cell}>
               <Text variant="caption" color="inkMuted" align="center">

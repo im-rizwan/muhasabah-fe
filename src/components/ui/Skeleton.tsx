@@ -63,6 +63,7 @@ export function Skeleton({ width = '100%', height = DEFAULT_HEIGHT, radius = DEF
       testID={testID}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
+      aria-hidden
       style={[styles.block, { width, height, borderRadius: radius }, theme.reduceMotion ? styles.still : hush, style]}
     />
   );

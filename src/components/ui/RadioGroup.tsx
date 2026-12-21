@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 import { fontFace, makeStyles, useTheme } from '@/theme';
 import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { Text } from './Text';
+import { ariaChecked, arrowKeys } from '@/components/web/aria';
 
 export interface RadioOption<T extends string> {
   value: T;
@@ -33,7 +34,7 @@ export function RadioGroup<T extends string>({ options, value, onChange, label }
   const theme = useTheme();
   const styles = useStyles();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.group}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.group} {...arrowKeys('radio')}>
       {options.map((o, i) => {
         const on = o.value === value;
         return (
@@ -41,6 +42,7 @@ export function RadioGroup<T extends string>({ options, value, onChange, label }
             key={o.value}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
+            {...ariaChecked(on)}
             accessibilityLabel={[o.label, o.description, o.meta].filter(Boolean).join(', ')}
             onPress={() => onChange(o.value)}
             android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}

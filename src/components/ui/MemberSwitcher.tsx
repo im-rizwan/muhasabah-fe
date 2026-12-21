@@ -5,6 +5,7 @@ import { haptics } from '@/utils/haptics';
 import { Avatar, type AvatarTone } from './Avatar';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
+import { ariaChecked, arrowKeys } from '@/components/web/aria';
 
 export interface Member {
   id: string;
@@ -62,7 +63,7 @@ export function MemberSwitcher(props: MemberSwitcherProps) {
   };
 
   return (
-    <View style={styles.members} accessibilityRole="radiogroup" accessibilityLabel={label ?? 'Whose space'}>
+    <View style={styles.members} accessibilityRole="radiogroup" accessibilityLabel={label ?? 'Whose space'} {...arrowKeys('radio')}>
       {members.map((m) => {
         const on = m.id === current;
         return (
@@ -70,6 +71,7 @@ export function MemberSwitcher(props: MemberSwitcherProps) {
             key={m.id}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
+            {...ariaChecked(on)}
             accessibilityLabel={m.role ? `${m.name}, ${m.role}` : m.name}
             onPress={() => choose(m.id)}
             android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}

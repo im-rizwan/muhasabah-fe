@@ -21,6 +21,7 @@ import { useAuthStore } from '@/store/auth';
 import { useOnboardingStore, type Located } from '@/store/onboarding';
 import { makeStyles } from '@/theme';
 import { whereSchema } from '@/utils/validators';
+import { CITY_AUTOCOMPLETE } from '@/components/web/aria';
 
 interface Form {
   city: string;
@@ -155,7 +156,7 @@ export default function Where() {
         <Button size="lg" block icon="location" loading={locating} onPress={useLocation}>
           {locationNotice?.kind === 'found' ? 'Update with my location' : 'Use my current location'}
         </Button>
-        <View style={styles.divider} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.divider} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           <View style={styles.rule} />
           <Text variant="caption" color="inkMuted">
             or enter it yourself
@@ -170,7 +171,7 @@ export default function Where() {
               ref={field.ref}
               label="City"
               placeholder="e.g. Pune"
-              autoComplete="postal-address-locality"
+              autoComplete={CITY_AUTOCOMPLETE}
               textContentType="addressCity"
               autoCapitalize="words"
               value={field.value}

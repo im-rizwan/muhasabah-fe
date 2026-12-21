@@ -60,7 +60,7 @@ export function DhikrCounter({ count, name, arabicText, onCount }: DhikrCounterP
           style={[styles.bead, { left: b.x - BEAD / 2 - BORDER, top: b.y - BEAD / 2 - BORDER }, i < lit ? styles.beadLit : styles.beadOff]}
         />
       ))}
-      <View style={styles.centre} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <View style={styles.centre} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden>
         {arabicText ? (
           <Text variant="arabicInline" color="inkMuted" align="center" maxFontSizeMultiplier={MAX_TEXT_SCALE}>
             {arabicText}
