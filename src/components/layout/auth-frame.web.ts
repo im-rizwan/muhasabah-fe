@@ -45,7 +45,7 @@ export function useAuthFrame(): AuthFrame | null {
       paddingBottom: t.space[8],
     },
     // The Back link's own padding and the chevron's inset (about space-3) pulled back, so the chevron lines up with the card's edge
-    nav: { paddingHorizontal: 0, paddingTop: 0, minHeight: 0, marginLeft: -t.space[3] },
+    nav: { paddingHorizontal: 0, paddingTop: 0, minHeight: 0, marginHorizontal: -t.space[3] },
     footer: { paddingHorizontal: 0, paddingTop: 0 },
     logo: !insideApp,
   };
