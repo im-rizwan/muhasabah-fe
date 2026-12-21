@@ -35,6 +35,8 @@ const ENTER_RISE = 24;
  * except for sheets that must be answered (no `onClose`). The page behind
  * doesn't scroll while it's open.
  */
+const NOOP = () => undefined;
+
 export function Sheet({ visible, title, children, actions, onClose, size = 'content', onClosed }: SheetProps) {
   const theme = useTheme();
   const styles = useStyles();
@@ -89,7 +91,9 @@ export function Sheet({ visible, title, children, actions, onClose, size = 'cont
   const maxHeight = dialog ? Math.round(windowHeight * DIALOG_MAX_HEIGHT) : windowHeight - TOP_GAP;
 
   return (
-    <Modal visible transparent animationType="none" onRequestClose={() => onClose?.()}>
+    // Escape is handled once, by the focus trap of the sheet on top; the Modal's own
+    // Escape (on key up, and still mounted while the sheet leaves) would close a second time
+    <Modal visible transparent animationType="none" onRequestClose={NOOP}>
       <View style={[styles.wrap, dialog ? styles.wrapDialog : styles.wrapSheet]}>
         <Pressable
           style={[StyleSheet.absoluteFill, styles.scrim, motion, { opacity: shown ? 1 : 0 }]}

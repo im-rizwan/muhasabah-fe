@@ -36,6 +36,6 @@ describe('tab-bar-inset on the web', () => {
 
   it('leaves room at the foot of tab screens and no bar', () => {
     const inset = nativeInset.useTabBarInset();
-    expect(inset).toEqual({ barBottom: 0, barHeight: 0, bottom: 48, toastBottom: 24 });
+    expect(inset).toEqual({ barBottom: 0, barHeight: 0, bottom: 48, toastBottom: 40 });
   });
 });

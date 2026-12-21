@@ -64,7 +64,10 @@ export async function locate(): Promise<LocateResult> {
   let country: string | null = null;
   let countryCode: string | null = null;
   try {
-    const data = (await getJson(`${REVERSE_URL}?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`)) as Record<string, unknown>;
+    // The city needs about a kilometre of precision, so the lookup gets no more than that
+    const lat = Math.round(latitude * 100) / 100;
+    const lon = Math.round(longitude * 100) / 100;
+    const data = (await getJson(`${REVERSE_URL}?latitude=${lat}&longitude=${lon}&localityLanguage=en`)) as Record<string, unknown>;
     city = text(data.city) ?? text(data.locality) ?? text(data.principalSubdivision);
     country = text(data.countryName);
     countryCode = text(data.countryCode);

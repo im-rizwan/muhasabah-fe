@@ -5,8 +5,9 @@ import { useAuthStore } from '@/store/auth';
  * The web app's tabs share one session in localStorage (secure-storage.web.ts).
  * When another tab changes it, this tab follows at once:
  *
- * - a refresh in another tab rotated the tokens: take the new ones, so this
- *   tab never sends the spent refresh token (which would end the session);
+ * - a refresh in another tab rotated the tokens: take the new ones (in memory
+ *   only; they are already saved), so this tab never sends the spent refresh
+ *   token. A refresh in two tabs at once is kept apart by refresh-lock.web.ts;
  * - another tab signed out: sign out here too, without calling the server;
  * - another tab signed in while this one shows Sign in: reload into the app.
  */
@@ -29,7 +30,7 @@ export function onStorageChange(e: Pick<StorageEvent, 'key' | 'storageArea'>): v
     window.location.reload();
     return;
   }
-  if (mine?.accessToken !== accessToken || mine?.refreshToken !== refreshToken) void tokenStore.set({ accessToken, refreshToken });
+  if (mine?.accessToken !== accessToken || mine?.refreshToken !== refreshToken) tokenStore.adopt({ accessToken, refreshToken });
 }
 
 if (typeof window !== 'undefined') window.addEventListener('storage', onStorageChange);

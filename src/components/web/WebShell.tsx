@@ -46,6 +46,7 @@ export function WebShell({ children }: { children: ReactNode }) {
       items={MAIN_DESTINATIONS}
       secondary={[SETTINGS_DESTINATION]}
       value={active}
+      pathname={pathname}
       onNavigate={() => setMenuOpen(false)}
       footer={<SyncLine />}
     />

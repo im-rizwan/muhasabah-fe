@@ -18,7 +18,7 @@ export interface TabBarInset {
 }
 
 export function tabBarInset(): TabBarInset {
-  return { barBottom: 0, barHeight: 0, bottom: space[12], toastBottom: space[6] };
+  return { barBottom: 0, barHeight: 0, bottom: space[12], toastBottom: space[10] };
 }
 
 export function useTabBarInset(): TabBarInset {

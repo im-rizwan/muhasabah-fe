@@ -132,6 +132,8 @@ const KNOWN: Record<string, () => string[]> = {
   'r.href!': () => [],
   // Opening: the page a web visitor opened before the session check (features/web/return-to.ts), else Today
   "user.isOnboarded ? (takeReturnTo() ?? '/today') : '/onboarding/about'": () => ['/today', '/onboarding/about'],
+  // the kept page is always one the signed-in layout saw (return-to.ts), so it is checked there
+  "res.user.isOnboarded ? (back ?? '/today') : '/onboarding/about'": () => ['/today', '/onboarding/about'],
   // Welcome's two ways out: leave('/register') and leave('/sign-in')
   to: () => ['/register', '/sign-in'],
 };

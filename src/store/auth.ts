@@ -6,6 +6,7 @@ import { ApiError, isApiError } from '@/api/errors';
 import type { AuthResponse, User } from '@/api/types';
 import { queryClient } from '@/api/query-client';
 import { onServerAwake } from '@/api/wake';
+import { forgetReturnTo } from '@/features/web/return-to';
 import { lastActiveStore, lastEmailStore, SESSION_LIFETIME_MS, sessionUserStore, tokenStore } from '@/services/tokens';
 import { discardQueueOnSignOut, setSyncOwnerResolver } from '@/sync';
 import { onReconnect } from '@/sync/connection';
@@ -291,6 +292,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     signingOut = true;
     epoch += 1;
     stopCheckingSession();
+    forgetReturnTo();
     try {
       // Requests held by the sheet fail now; they would otherwise wait for good
       rejectPendingReauth(get().reauth);

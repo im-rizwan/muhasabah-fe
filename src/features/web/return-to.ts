@@ -14,9 +14,14 @@ export function rememberReturnTo(url: string): void {
   if (url.startsWith('/') && !url.startsWith('//') && url !== '/') pending = url;
 }
 
-/** The kept address, once: Opening uses it instead of Today. */
+/** The kept address, once: Opening, or Sign in after it, uses it instead of Today. */
 export function takeReturnTo(): Href | null {
   const url = pending;
   pending = null;
   return url as Href | null;
+}
+
+/** Drops the kept address (signing out), so it can't send a later visit there. */
+export function forgetReturnTo(): void {
+  pending = null;
 }

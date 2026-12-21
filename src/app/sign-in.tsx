@@ -14,6 +14,7 @@ import { TextField } from '@/components/ui/TextField';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { SignInNotice, signInOutcome, type SignInOutcome } from '@/features/auth/sign-in-outcome';
 import { goBackOr } from '@/features/navigation';
+import { takeReturnTo } from '@/features/web/return-to';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { signInSchema } from '@/utils/validators';
@@ -56,7 +57,9 @@ export default function SignIn() {
     try {
       const res = await authApi.login(values.email, values.password);
       await useAuthStore.getState().startSession(res);
-      router.replace(res.user.isOnboarded ? '/today' : '/onboarding/about');
+      // The page a web visitor opened before signing in (return-to.ts); empty on the phone
+      const back = takeReturnTo();
+      router.replace(res.user.isOnboarded ? (back ?? '/today') : '/onboarding/about');
     } catch (error) {
       setOutcome(signInOutcome(error));
     }

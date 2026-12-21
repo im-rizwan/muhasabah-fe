@@ -2,9 +2,10 @@
  * Where the web app keeps the session (tokens, the account and the last
  * email): the browser's localStorage, so a person stays signed in after
  * closing the tab, as they do on the phone (the refresh token lasts 7 days
- * of use). It is readable by the page's own scripts, so the web site is served
- * with a strict Content Security Policy (scripts from the site itself only,
- * no third-party scripts); see web-build/PLAN.md, A5. Signing out removes it.
+ * of use). It is readable by the page's own scripts, so the real web site must
+ * be served with a strict Content Security Policy (scripts from the site
+ * itself only, no third-party scripts) before it goes online: web-build/PLAN.md,
+ * G2. Signing out removes it.
  *
  * The phone keeps these in the Keychain or Keystore (secure-storage.ts).
  */

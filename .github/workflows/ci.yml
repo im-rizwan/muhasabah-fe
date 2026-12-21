@@ -42,7 +42,7 @@ jobs:
         run: npx expo export --platform web --output-dir dist
       # The real build must never carry the test copy's fake server
       - name: No fake server in the real build
-        run: "! grep -l 'access-demo' dist/_expo/static/js/web/*.js"
+        run: "ls dist/_expo/static/js/web/*.js >/dev/null && ! grep -l 'access-demo' dist/_expo/static/js/web/*.js"
       - name: Test copy builds
         run: node scripts/build-web-demo.mjs
 

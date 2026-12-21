@@ -118,3 +118,26 @@ it('keeps Tab inside the dialog', async () => {
   fireEvent.keyDown(document, { key: 'Tab' });
   expect(dialog.contains(document.activeElement)).toBe(true);
 });
+
+it('closes once per Escape press, and only the sheet on top', async () => {
+  setWindowSize(1440);
+  const closeBack = jest.fn();
+  const closeTop = jest.fn();
+  render(
+    <ThemeProvider>
+      <Sheet visible title="Plan" onClose={closeBack}>
+        <Text>Back</Text>
+      </Sheet>
+      <Sheet visible title="Pick a day" onClose={closeTop}>
+        <Text>Top</Text>
+      </Sheet>
+    </ThemeProvider>
+  );
+  await frames(60);
+  fireEvent.keyDown(document, { key: 'Escape' });
+  fireEvent.keyUp(document, { key: 'Escape' });
+  fireEvent.keyDown(document.activeElement ?? document, { key: 'Escape' });
+  fireEvent.keyUp(document.activeElement ?? document, { key: 'Escape' });
+  expect(closeTop).toHaveBeenCalledTimes(2);
+  expect(closeBack).not.toHaveBeenCalled();
+});

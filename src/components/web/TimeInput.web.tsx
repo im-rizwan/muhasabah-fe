@@ -52,7 +52,8 @@ export function TimeInput({ label, value, onChange, helper, error, autoFocus }: 
           onBlur={() => setFocused(false)}
           onChange={(e) => {
             const next = e.currentTarget.value.slice(0, 5);
-            if (HHMM.test(next)) onChange(next);
+            // A cleared field reports '' so the screen can't save the time it held before
+            if (next === '' || HHMM.test(next)) onChange(next);
           }}
           style={style}
         />

@@ -29,10 +29,10 @@ describe('side menu (medium and wider)', () => {
     ['/prayer-times', 'Settings'],
     ['/quran/surah', 'Worship'],
     ['/growth/tasks', 'Growth'],
-  ])('keeps the right destination marked on %s', async (url, name) => {
+  ])('keeps the right destination marked on %s, as part of it rather than the page itself', async (url, name) => {
     await setUp();
     await openWeb(url, WIDTHS.desktop);
-    expect(link(name).getAttribute('aria-current')).toBe('page');
+    expect(link(name).getAttribute('aria-current')).toBe('true');
   });
 
   it('links are real links to each destination', async () => {

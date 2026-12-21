@@ -21,6 +21,8 @@ export interface SideNavProps {
   secondary?: readonly SideNavItem[];
   /** The id of the destination the current page belongs to. */
   value: string | null;
+  /** The address of the page now shown: its own row is the current page, a page inside a row is only part of it. */
+  pathname?: string;
   /** Called after a row is chosen (the drawer closes itself with it). */
   onNavigate?: (id: string) => void;
   /** The quiet status line at the very bottom (sync). */
@@ -37,36 +39,36 @@ export interface SideNavProps {
  * brand, the list and the foot; rows control-md high with space-3 padding,
  * radius-sm, 2px apart.
  */
-export function SideNav({ items, secondary, value, onNavigate, footer }: SideNavProps) {
+export function SideNav({ items, secondary, value, pathname, onNavigate, footer }: SideNavProps) {
   const styles = useStyles();
   return (
     <View style={styles.nav} role="navigation" aria-label="Main">
       <View style={styles.brand}>
         <Logo size={28} />
       </View>
-      <NavList items={items} value={value} onNavigate={onNavigate} />
+      <NavList items={items} value={value} pathname={pathname} onNavigate={onNavigate} />
       <View style={styles.foot}>
-        {secondary?.length ? <NavList items={secondary} value={value} onNavigate={onNavigate} /> : null}
+        {secondary?.length ? <NavList items={secondary} value={value} pathname={pathname} onNavigate={onNavigate} /> : null}
         {footer ? <View style={styles.status}>{footer}</View> : null}
       </View>
     </View>
   );
 }
 
-function NavList({ items, value, onNavigate }: Pick<SideNavProps, 'items' | 'value' | 'onNavigate'>) {
+function NavList({ items, value, pathname, onNavigate }: Pick<SideNavProps, 'items' | 'value' | 'pathname' | 'onNavigate'>) {
   const styles = useStyles();
   return (
     <View style={styles.list} role="list">
       {items.map((item) => (
         <View key={item.id} role="listitem">
-          <NavRow item={item} active={item.id === value} onNavigate={onNavigate} />
+          <NavRow item={item} active={item.id === value} exact={pathname === undefined || pathname === item.href} onNavigate={onNavigate} />
         </View>
       ))}
     </View>
   );
 }
 
-function NavRow({ item, active, onNavigate }: { item: SideNavItem; active: boolean; onNavigate?: (id: string) => void }) {
+function NavRow({ item, active, exact, onNavigate }: { item: SideNavItem; active: boolean; exact: boolean; onNavigate?: (id: string) => void }) {
   const styles = useStyles();
   const theme = useTheme();
   const [hovered, setHovered] = useState(false);
@@ -77,7 +79,7 @@ function NavRow({ item, active, onNavigate }: { item: SideNavItem; active: boole
   return (
     <Link href={item.href} asChild>
       <Pressable
-        aria-current={active ? 'page' : undefined}
+        aria-current={active ? (exact ? 'page' : 'true') : undefined}
         onPress={() => onNavigate?.(item.id)}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}
