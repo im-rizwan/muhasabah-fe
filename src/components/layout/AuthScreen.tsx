@@ -1,13 +1,13 @@
-import type { ReactNode } from "react";
-import { View, type StyleProp, type ViewStyle } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { makeStyles } from "@/theme";
-import { Dots } from "../ui/Dots";
-import { Logo } from "../ui/Logo";
-import { useAuthFrame } from "./auth-frame";
-import { BackLink } from "./BackLink";
-import { ScreenHeader } from "./ScreenHeader";
-import { useScreenInsets } from "./screen-insets";
+import type { ReactNode } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { makeStyles } from '@/theme';
+import { Dots } from '../ui/Dots';
+import { Logo } from '../ui/Logo';
+import { useAuthFrame } from './auth-frame';
+import { BackLink } from './BackLink';
+import { ScreenHeader } from './ScreenHeader';
+import { useScreenInsets } from './screen-insets';
 
 export interface AuthScreenProps {
   /** Shows "Back" at the top left. */
@@ -41,20 +41,7 @@ export interface AuthScreenProps {
  * step dots, a header, the form, and a footer pinned to the bottom. The body
  * scrolls and keeps the focused field above the keyboard.
  */
-export function AuthScreen({
-  onBack,
-  backLabel,
-  steps,
-  overline,
-  title,
-  body,
-  children,
-  footer,
-  mainStyle,
-  navLabel,
-  flow,
-  sections,
-}: AuthScreenProps) {
+export function AuthScreen({ onBack, backLabel, steps, overline, title, body, children, footer, mainStyle, navLabel, flow, sections }: AuthScreenProps) {
   const styles = useStyles();
   const insets = useScreenInsets();
   // A wide web window: a centred card (auth-frame.web.ts); none on the phone
@@ -63,47 +50,21 @@ export function AuthScreen({
     <KeyboardAwareScrollView
       bottomOffset={styles.keyboardGap.marginBottom}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[
-        styles.content,
-        { paddingBottom: insets.bottom },
-        frame?.content,
-      ]}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }, frame?.content]}
       style={styles.scroll}
     >
       {frame?.logo ? <Logo size={28} /> : null}
       <View style={[styles.column, frame?.column]}>
-        <View
-          style={[styles.nav, { paddingTop: insets.top }, frame?.nav]}
-          accessibilityLabel={navLabel}
-          accessibilityRole="toolbar"
-        >
-          <View style={styles.navStart}>
-            {onBack ? <BackLink label={backLabel} onPress={onBack} /> : null}
-          </View>
-          <View style={styles.navCenter}>
-            {steps ? <Dots {...steps} /> : null}
-          </View>
+        <View style={[styles.nav, { paddingTop: insets.top }, frame?.nav]} accessibilityLabel={navLabel} accessibilityRole="toolbar">
+          <View style={styles.navStart}>{onBack ? <BackLink label={backLabel} onPress={onBack} /> : null}</View>
+          <View style={styles.navCenter}>{steps ? <Dots {...steps} /> : null}</View>
           <View style={styles.navEnd} />
         </View>
-        <View
-          style={[styles.main, flow && styles.mainFlow, mainStyle, frame?.card]}
-        >
+        <View style={[styles.main, flow && styles.mainFlow, mainStyle, frame?.card]}>
           <ScreenHeader overline={overline} title={title} body={body} />
-          {children ? (
-            sections ? (
-              children
-            ) : (
-              <View style={styles.form}>{children}</View>
-            )
-          ) : null}
+          {children ? sections ? children : <View style={styles.form}>{children}</View> : null}
         </View>
-        {footer ? (
-          <View
-            style={[styles.footer, flow && styles.footerFlow, frame?.footer]}
-          >
-            {footer}
-          </View>
-        ) : null}
+        {footer ? <View style={[styles.footer, flow && styles.footerFlow, frame?.footer]}>{footer}</View> : null}
       </View>
     </KeyboardAwareScrollView>
   );
@@ -114,28 +75,14 @@ const useStyles = makeStyles((t) => ({
   content: { flexGrow: 1 },
   column: { flexGrow: 1 },
   // A three-column grid: Back, dots centred, an empty end column
-  nav: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: t.space[3],
-    minHeight: t.size.targetMin,
-  },
-  navStart: { flex: 1, alignItems: "flex-start" },
-  navCenter: { flex: 1, alignItems: "center" },
+  nav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: t.space[3], minHeight: t.size.targetMin },
+  navStart: { flex: 1, alignItems: 'flex-start' },
+  navCenter: { flex: 1, alignItems: 'center' },
   navEnd: { flex: 1 },
-  main: {
-    flexGrow: 1,
-    paddingTop: t.space[6],
-    paddingHorizontal: t.space[5],
-    gap: t.space[6],
-  },
+  main: { flexGrow: 1, paddingTop: t.space[6], paddingHorizontal: t.space[5], gap: t.space[6] },
   mainFlow: { paddingTop: t.space[4] },
   form: { gap: t.space[5] },
-  footer: {
-    paddingTop: t.space[4],
-    paddingHorizontal: t.space[5],
-    gap: t.space[3],
-  },
+  footer: { paddingTop: t.space[4], paddingHorizontal: t.space[5], gap: t.space[3] },
   footerFlow: { gap: t.space[2] },
   keyboardGap: { marginBottom: t.space[4] },
 }));
