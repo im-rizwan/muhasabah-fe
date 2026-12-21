@@ -63,7 +63,9 @@ jobs:
       - name: Smoke tests with system glass on
         env:
           SMOKE_GLASS: '1'
-        run: npx jest --ci --testTimeout 15000 src/smoke --testPathIgnorePatterns /node_modules/ glass.test
+        # The ignore list given here replaces the config's, so it repeats the web tests' pattern
+        # (those run in the web job, under the browser environment)
+        run: npx jest --ci --testTimeout 15000 src/smoke --testPathIgnorePatterns /node_modules/ glass.test '\.web\.test\.tsx?$'
 
   contract:
     name: API types match the backend's spec
