@@ -39,11 +39,13 @@ export function useAuthFrame(): AuthFrame | null {
       borderRadius: t.radius.md,
       borderWidth: 1,
       borderColor: t.colors.line,
+      // space-8, wider than Card's space-6: a whole screen's form sits in it, as a dialog's does
       paddingHorizontal: t.space[8],
       paddingTop: t.space[8],
       paddingBottom: t.space[8],
     },
-    nav: { paddingHorizontal: 0, paddingTop: 0, minHeight: 0 },
+    // The Back link's own padding and the chevron's inset (about space-3) pulled back, so the chevron lines up with the card's edge
+    nav: { paddingHorizontal: 0, paddingTop: 0, minHeight: 0, marginLeft: -t.space[3] },
     footer: { paddingHorizontal: 0, paddingTop: 0 },
     logo: !insideApp,
   };
