@@ -192,6 +192,12 @@ export function RhythmScreen() {
               <>
                 {showSkeleton ? <RhythmSkeleton part="totals" /> : null}
                 {totals}
+                {/* A quiet range has no totals; a line keeps the column from looking broken */}
+                {overview && !anyLogged ? (
+                  <Text variant="caption" color="inkMuted">
+                    Totals and reports for these dates show here once something is logged.
+                  </Text>
+                ) : null}
               </>
             }
           />

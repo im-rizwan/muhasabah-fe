@@ -60,3 +60,13 @@ it('keeps the range line in place, with focus on Earlier, while an earlier month
   expect(document.activeElement).toBe(earlier);
   expect(screen.getByTestId('rhythm-columns').contains(earlier)).toBe(true);
 });
+
+it('says where the totals go when the month beside them is quiet', async () => {
+  await setUp();
+  await openWeb('/rhythm', WIDTHS.desktop);
+  expect(await screen.findByText('Look closer')).toBeTruthy();
+  fireEvent.click(screen.getByLabelText('Earlier'));
+  const note = await screen.findByText('Totals and reports for these dates show here once something is logged.');
+  expect(screen.getByTestId('rhythm-side').contains(note)).toBe(true);
+  expect(screen.queryByText('Look closer')).toBeNull();
+});
