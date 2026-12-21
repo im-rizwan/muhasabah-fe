@@ -1,6 +1,7 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { Text, useWindowDimensions } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, buildTheme } from '@/theme';
 import { SYSTEM_SHEET_CLOSE_FALLBACK_MS, SystemSheet } from '../SystemSheet';
 import type { SheetProps } from '../Sheet';
@@ -37,17 +38,30 @@ function hostTypes(): string[] {
   return types;
 }
 
+/** The system reports that a presentation or dismissal has finished. */
+async function transitionEnds() {
+  await act(async () => fireEvent(stack(), 'finishTransitioning', { nativeEvent: {} }));
+}
+
+/** The opening animation finishes. */
+const opened = transitionEnds;
+
 function stackCount(): number {
   return screen.queryAllByTestId('system-sheet-stack').length;
 }
 
+// An iPhone with a Dynamic Island and home indicator
+const METRICS = { frame: { x: 0, y: 0, width: 393, height: 852 }, insets: { top: 59, left: 0, right: 0, bottom: 34 } };
+
 function Harness(props: Partial<SheetProps> & { visible: boolean }) {
   return (
-    <ThemeProvider override="light">
-      <SystemSheet title="Log something else" {...props}>
-        <Text>Sheet body</Text>
-      </SystemSheet>
-    </ThemeProvider>
+    <SafeAreaProvider initialMetrics={METRICS}>
+      <ThemeProvider override="light">
+        <SystemSheet title="Log something else" {...props}>
+          <Text>Sheet body</Text>
+        </SystemSheet>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
 
@@ -104,6 +118,7 @@ describe('SystemSheet', () => {
   it('dismisses when the caller closes it, and calls onClosed once the system says it has gone', async () => {
     const onClosed = jest.fn();
     const view = await render(<Harness visible onClose={jest.fn()} onClosed={onClosed} />);
+    await opened();
     await view.rerender(<Harness visible={false} onClose={jest.fn()} onClosed={onClosed} />);
     // The sheet's screen leaves the stack at once, so the system animates it away
     expect(sheetScreen()).toBeUndefined();
@@ -126,6 +141,37 @@ describe('SystemSheet', () => {
     expect(onClosed).toHaveBeenCalledTimes(1);
   });
 
+  it('waits for the dismissal when closed before the opening finished', async () => {
+    const onClosed = jest.fn();
+    const view = await render(<Harness visible onClose={jest.fn()} onClosed={onClosed} />);
+    await view.rerender(<Harness visible={false} onClose={jest.fn()} onClosed={onClosed} />);
+    // The first end belongs to the opening
+    await transitionEnds();
+    expect(onClosed).not.toHaveBeenCalled();
+    expect(stackCount()).toBe(1);
+    await transitionEnds();
+    expect(onClosed).toHaveBeenCalledTimes(1);
+    expect(stackCount()).toBe(0);
+  });
+
+  it('lets touches through to the screen beneath once no sheet is up', async () => {
+    const view = await render(<Harness visible onClose={jest.fn()} />);
+    expect(stack().props.pointerEvents).toBe('box-none');
+    await opened();
+    await view.rerender(<Harness visible={false} onClose={jest.fn()} />);
+    expect(stack().props.pointerEvents).toBe('none');
+  });
+
+  it('ignores a dismissal event for a close the caller asked for', async () => {
+    const onClose = jest.fn();
+    const view = await render(<Harness visible onClose={onClose} />);
+    await opened();
+    const sheet = sheetScreen();
+    await view.rerender(<Harness visible={false} onClose={onClose} />);
+    await act(async () => fireEvent(sheet!, 'dismissed', { nativeEvent: { dismissCount: 1 } }));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('ignores the end of the opening animation', async () => {
     const onClosed = jest.fn();
     await render(<Harness visible onClose={jest.fn()} onClosed={onClosed} />);
@@ -138,6 +184,7 @@ describe('SystemSheet', () => {
     const onClose = jest.fn();
     const onClosed = jest.fn();
     const view = await render(<Harness visible onClose={onClose} onClosed={onClosed} />);
+    await opened();
     const sheet = sheetScreen();
     await act(async () => fireEvent(sheet!, 'dismissed', { nativeEvent: { dismissCount: 1 } }));
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -166,10 +213,17 @@ describe('SystemSheet', () => {
     expect(hostTypes()).not.toContain('RCTScrollView');
   });
 
-  it('lets a large sheet scroll inside, capped at 90% of the screen', async () => {
+  it('lets a large sheet scroll inside, capped at 90% of the screen and below the tallest system sheet', async () => {
+    let height = 0;
+    function Probe() {
+      height = useWindowDimensions().height;
+      return null;
+    }
+    await render(<Probe />);
     await render(<Harness visible onClose={jest.fn()} size="large" />);
-    const sheet = screen.getByTestId('system-sheet');
-    expect(sheet.props.style).toEqual(expect.arrayContaining([expect.objectContaining({ maxHeight: expect.any(Number) })]));
+    // 90% of the screen, but never past the system's tallest sheet (between the safe areas)
+    const expected = Math.min(height * 0.9, height - 59 - 34 - 16);
+    expect(screen.getByTestId('system-sheet').props.style).toEqual(expect.arrayContaining([expect.objectContaining({ maxHeight: expected })]));
     expect(hostTypes()).toContain('RCTScrollView');
   });
 });

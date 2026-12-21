@@ -113,6 +113,8 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
     await press(screen.getByRole('button', { name: 'More' }));
     const sheet = await screen.findByTestId('system-sheet-screen');
+    // The opening animation ends
+    await act(async () => fireEvent(screen.getByTestId('system-sheet-stack'), 'finishTransitioning', { nativeEvent: {} }));
     expect(sheet.props).toMatchObject({ stackPresentation: 'formSheet', sheetGrabberVisible: true, gestureEnabled: true });
     expect(screen.getByRole('header', { name: 'Log something else' })).toBeTruthy();
     // Choosing a row closes the sheet; Today opens the form once the sheet has gone (onClosed)

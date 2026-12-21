@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenStack, ScreenStackItem } from 'react-native-screens';
 import { makeStyles, useTheme } from '@/theme';
 import { IconButton } from './IconButton';
 import type { SheetProps } from './Sheet';
 import { Text } from './Text';
 
-// Large sheets stop short of the status bar, as the app's own sheet does.
+// Large sheets stop short of the status bar, as the app's own sheet does,
+// and never ask for more than the system's tallest sheet, which would clip their foot.
 export const SYSTEM_SHEET_LARGE_MAX = 0.9;
 /**
  * If the system never reports that the sheet has gone (it always should),
@@ -20,7 +22,8 @@ export const SYSTEM_SHEET_CLOSE_FALLBACK_MS = 1000;
  * (UISheetPresentationController, through react-native-screens' formSheet),
  * which carries the system Liquid Glass material by itself. Same props and
  * behaviour as the app's own sheet: it sizes to its content (large sheets stop
- * at 90% of the screen and scroll inside), shows the system grabber and swipes
+ * at 90% of the screen, never taller than the system allows, and scroll
+ * inside), shows the system grabber and swipes
  * down to dismiss when it has `onClose` (and can't be swiped away without
  * one), keeps clear of the keyboard (the system does), and calls `onClosed`
  * once it has gone, so the next sheet in a flow opens after it. The title row,
@@ -34,6 +37,8 @@ export function SystemSheet({ visible, title, children, actions, onClose, closeB
   const theme = useTheme();
   const styles = useStyles();
   const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const largeMax = Math.min(windowHeight * SYSTEM_SHEET_LARGE_MAX, windowHeight - insets.top - insets.bottom - theme.space[4]);
   // The stack stays mounted until the sheet has gone; the sheet's screen only while it's presented.
   const [mounted, setMounted] = useState(visible);
   const [presented, setPresented] = useState(visible);
@@ -41,6 +46,8 @@ export function SystemSheet({ visible, title, children, actions, onClose, closeB
   const [opening, setOpening] = useState(0);
   const wasVisible = useRef(visible);
   const closing = useRef(false);
+  // True from asking the system to present the sheet until it says the presentation has finished
+  const presenting = useRef(visible);
   const dismissedBySwipe = useRef(false);
   const fallback = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onClosedRef = useRef(onClosed);
@@ -51,6 +58,7 @@ export function SystemSheet({ visible, title, children, actions, onClose, closeB
     if (fallback.current) clearTimeout(fallback.current);
     fallback.current = null;
     if (!closing.current && !dismissedBySwipe.current) return;
+    presenting.current = false;
     closing.current = false;
     dismissedBySwipe.current = false;
     setPresented(false);
@@ -66,6 +74,7 @@ export function SystemSheet({ visible, title, children, actions, onClose, closeB
       if (!opened) return undefined;
       closing.current = false;
       dismissedBySwipe.current = false;
+      presenting.current = true;
       setOpening((n) => n + 1);
       setMounted(true);
       setPresented(true);
@@ -95,10 +104,17 @@ export function SystemSheet({ visible, title, children, actions, onClose, closeB
     <ScreenStack
       testID="system-sheet-stack"
       style={styles.host}
-      // Never catches touches meant for the screen it sits on, even while the sheet closes
-      pointerEvents="box-none"
+      // Never catches touches meant for the screen it sits on. While the sheet is up it covers
+      // that screen anyway, and the system gives the sheet its own touch handling; box-none
+      // then only keeps the sheet's content reachable for tests, which walk the React tree.
+      pointerEvents={presented ? 'box-none' : 'none'}
       // Sent when a presentation or dismissal has finished
       onFinishTransitioning={() => {
+        if (presenting.current) {
+          // The end of the opening, even if a close was asked for meanwhile: the dismissal's own end follows
+          presenting.current = false;
+          return;
+        }
         if (closing.current) finishClose();
       }}
     >
@@ -123,7 +139,10 @@ export function SystemSheet({ visible, title, children, actions, onClose, closeB
           // Transparent lets the system material show; solid keeps sacred text off glass
           contentStyle={{ backgroundColor: solid ? theme.colors.surfaceRaised : 'transparent' }}
           onDismissed={() => {
+            // Already closing because the caller asked: not a swipe
+            if (closing.current) return;
             // Swiped down: the sheet is gone; tell the caller, who closes it
+            presenting.current = false;
             dismissedBySwipe.current = true;
             setPresented(false);
             onClose?.();
@@ -132,7 +151,7 @@ export function SystemSheet({ visible, title, children, actions, onClose, closeB
           <GestureHandlerRootView style={styles.gestureRoot}>
             <View
               accessibilityLabel={title}
-              style={[styles.sheet, size === 'large' && { maxHeight: windowHeight * SYSTEM_SHEET_LARGE_MAX }]}
+              style={[styles.sheet, size === 'large' && { maxHeight: largeMax }]}
               testID="system-sheet"
             >
               <View style={styles.head}>
