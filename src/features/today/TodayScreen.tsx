@@ -22,7 +22,7 @@ import { isApiError } from '@/api/errors';
 import { timesProblem, usePrayerTimesConfig, useTodayTimes, type TimesProblem } from '@/features/prayer-times/queries';
 import { nowMinutes, toMinutes } from '@/features/prayer-times/time';
 import { useAuthStore } from '@/store/auth';
-import { makeStyles } from '@/theme';
+import { makeStyles, typeStyles } from '@/theme';
 import { alsoTodayRows, loggedAnything } from './also-today';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { firstName, greeting, isFriday, localDay, longDay } from './date';
@@ -33,6 +33,7 @@ import { usePrayerLogging } from './PrayerSheets';
 import { buildArc, buildDay, nextOpen, type DayPrayer } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDaySummary, useQuietDays } from './queries';
+import { useTodayColumns } from './dashboard';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, QUICK_TILES, type LogTarget } from './routes';
 import { useDelayed } from '@/features/shared/useDelayed';
 
@@ -144,6 +145,8 @@ export function TodayScreen() {
   // Today never waits on the network (it opens with what the device has)
   const loadingFirst = logs === 'loading' && !times.data;
   const showLoader = useDelayed(loadingFirst);
+  // guide 1, Web: on a wide window the day and its prayers sit beside the rest of the day (dashboard.web.ts)
+  const columns = useTodayColumns();
   if (loadingFirst) return showLoader ? <TodayLoading /> : <View style={styles.blank} />;
 
   const returning = quiet && logs === 'known' && !loggedAnything(summary.data);
@@ -153,6 +156,80 @@ export function TodayScreen() {
   const name = firstName(user?.displayName);
   const timesNotice = problem ? TIMES_NOTICE[problem] : null;
   let i = 0;
+
+  // Drawn in screen order where they're placed, so the blocks enter one after another as on the phone
+  const dayBlock = () =>
+    timesNotice ? (
+      <Enter index={i++}>
+        <Notice icon="clock" title={timesNotice.title} actionLabel={timesNotice.action} onAction={() => router.push(PRAYER_TIMES_HREF)}>
+          {timesNotice.body}
+        </Notice>
+      </Enter>
+    ) : (problem && !times.isFetching) || (timesUnavailable && logs !== 'unknown') ? (
+      <Enter index={i++}>
+        {/* PROPOSED: the 00-start-here error pattern, for times that couldn't load */}
+        <LoadError what="prayer times" error={times.error} offline={timesUnavailable} onRetry={() => void times.refetch()} />
+      </Enter>
+    ) : arc ? (
+      <Enter index={i++}>
+        <Card overline="Your day">
+          <DayArc caption="Next" title={arc.title} now={arc.now} prayers={arc.prayers} />
+        </Card>
+      </Enter>
+    ) : null;
+  const salahBlock = () => (
+    <Enter index={i++} style={styles.section}>
+      <View style={styles.sectionHead}>
+        <Text variant="overline" color="inkMuted" accessibilityRole="header">
+          Salah today
+        </Text>
+        {logs !== 'loading' ? (
+          <Text variant="caption" color="inkMuted">
+            Tap a circle to log
+          </Text>
+        ) : null}
+      </View>
+      <DayPrayers state={logs} prayers={prayers} logging={logging} />
+    </Enter>
+  );
+  const alsoBlock = () => (
+    <Enter index={i++} style={styles.section}>
+      <Text variant="overline" color="inkMuted" accessibilityRole="header">
+        Also today
+      </Text>
+      {rows.length ? (
+        <ListGroup>
+          {rows.map((r) => (
+            <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => go(r.id)} />
+          ))}
+        </ListGroup>
+      ) : firstDay ? (
+        <Text color="inkMuted">Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.</Text>
+      ) : null}
+      <QuickLog
+        label="Log something"
+        items={QUICK_TILES}
+        onSelect={(id) => (id === 'more' ? setMoreOpen(true) : go(id as LogTarget))}
+      />
+    </Enter>
+  );
+  const intentionsBlock = () => (
+    <Enter index={i++} style={styles.section}>
+      <Text variant="overline" color="inkMuted" accessibilityRole="header">
+        {holds.length ? 'Holding this week' : 'Your intentions'}
+      </Text>
+      <View style={styles.chips}>
+        {holds.map((h) => (
+          <Chip key={h.id} icon="intention" selected={false} onChange={() => go('intention')}>
+            {h.intention?.name ?? ''}
+          </Chip>
+        ))}
+        <Chip icon="plus" selected={false} onChange={() => go('intention')}>
+          {holds.length ? 'Add' : 'Set an intention'}
+        </Chip>
+      </View>
+    </Enter>
+  );
 
   return (
     <>
@@ -189,76 +266,30 @@ export function TodayScreen() {
           </Enter>
         ) : null}
 
-        {timesNotice ? (
-          <Enter index={i++}>
-            <Notice icon="clock" title={timesNotice.title} actionLabel={timesNotice.action} onAction={() => router.push(PRAYER_TIMES_HREF)}>
-              {timesNotice.body}
-            </Notice>
-          </Enter>
-        ) : (problem && !times.isFetching) || (timesUnavailable && logs !== 'unknown') ? (
-          <Enter index={i++}>
-            {/* PROPOSED: the 00-start-here error pattern, for times that couldn't load */}
-            <LoadError what="prayer times" error={times.error} offline={timesUnavailable} onRetry={() => void times.refetch()} />
-          </Enter>
-        ) : arc ? (
-          <Enter index={i++}>
-            <Card overline="Your day">
-              <DayArc caption="Next" title={arc.title} now={arc.now} prayers={arc.prayers} />
-            </Card>
-          </Enter>
-        ) : null}
-
-        <Enter index={i++} style={styles.section}>
-          <View style={styles.sectionHead}>
-            <Text variant="overline" color="inkMuted" accessibilityRole="header">
-              Salah today
-            </Text>
-            {logs !== 'loading' ? (
-              <Text variant="caption" color="inkMuted">
-                Tap a circle to log
-              </Text>
-            ) : null}
-          </View>
-          <DayPrayers state={logs} prayers={prayers} logging={logging} />
-        </Enter>
-
-        {returning ? null : (
-          <>
-            <Enter index={i++} style={styles.section}>
-              <Text variant="overline" color="inkMuted" accessibilityRole="header">
-                Also today
-              </Text>
-              {rows.length ? (
-                <ListGroup>
-                  {rows.map((r) => (
-                    <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => go(r.id)} />
-                  ))}
-                </ListGroup>
-              ) : firstDay ? (
-                <Text color="inkMuted">Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.</Text>
-              ) : null}
-              <QuickLog
-                label="Log something"
-                items={QUICK_TILES}
-                onSelect={(id) => (id === 'more' ? setMoreOpen(true) : go(id as LogTarget))}
-              />
-            </Enter>
-
-            <Enter index={i++} style={styles.section}>
-              <Text variant="overline" color="inkMuted" accessibilityRole="header">
-                {holds.length ? 'Holding this week' : 'Your intentions'}
-              </Text>
-              <View style={styles.chips}>
-                {holds.map((h) => (
-                  <Chip key={h.id} icon="intention" selected={false} onChange={() => go('intention')}>
-                    {h.intention?.name ?? ''}
-                  </Chip>
-                ))}
-                <Chip icon="plus" selected={false} onChange={() => go('intention')}>
-                  {holds.length ? 'Add' : 'Set an intention'}
-                </Chip>
+        {columns ? (
+          <View style={styles.grid} testID="today-columns">
+            <View style={[styles.primary, !returning && styles.primaryBeside]}>
+              {dayBlock()}
+              {salahBlock()}
+            </View>
+            {/* guide 1: the intentions sit at the top of the wider column, then the rest of the day */}
+            {returning ? null : (
+              <View style={styles.secondary} testID="today-secondary">
+                {intentionsBlock()}
+                {alsoBlock()}
               </View>
-            </Enter>
+            )}
+          </View>
+        ) : (
+          <>
+            {dayBlock()}
+            {salahBlock()}
+            {returning ? null : (
+              <>
+                {alsoBlock()}
+                {intentionsBlock()}
+              </>
+            )}
           </>
         )}
       </TabScreen>
@@ -299,4 +330,11 @@ const useStyles = makeStyles((t) => ({
   section: { gap: t.space[3] },
   sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: t.space[3] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
+  // 5 and 7 of 12 columns with a space-8 gutter; each column stacks its blocks space-8 apart, as the page does
+  grid: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space[8] },
+  // The day's card holds its overline inside, the other column's first block starts with one: the
+  // card starts an overline line and its gap lower, so both columns' cards line up
+  primary: { flexGrow: 5, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[8] },
+  primaryBeside: { paddingTop: typeStyles.overline.lineHeight + t.space[3] },
+  secondary: { flexGrow: 7, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[8] },
 }));
