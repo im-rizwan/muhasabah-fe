@@ -24,6 +24,23 @@ jobs:
       - name: Unit tests
         run: npx jest --ci
 
+  smoke-ios-glass:
+    name: Smoke tests as an iPhone on iOS 26 (Apple's tab bar and sheets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      # The unit job runs the smoke suite on the capsule and the app's own sheet
+      # (Android, iPad, older iPhones); this runs it again on the iOS 26 path.
+      - name: Smoke tests with system glass on
+        env:
+          SMOKE_GLASS: '1'
+        run: npx jest --ci src/smoke --testPathIgnorePatterns /node_modules/ glass.test
+
   contract:
     name: API types match the backend's spec
     runs-on: ubuntu-latest

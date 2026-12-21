@@ -1,0 +1,168 @@
+import '../__testutils__/mocks';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { SYSTEM_SHEET_CLOSE_FALLBACK_MS } from '@/components/ui/SystemSheet';
+import { openApp, pathname, press, settle, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
+import { guardConsole } from '../__testutils__/guard';
+import { SMOKE_TEST_TIMEOUT_MS } from '../__testutils__/walk';
+
+/**
+ * The real app with Apple's own tab bar and sheet switched on, as on an iPhone
+ * with iOS 26+ (design system: Platforms → iOS → Liquid Glass), and off, as on
+ * Android, iPad and older iPhones, where nothing changes.
+ */
+const mockGlass = { on: true };
+jest.mock('@/theme/system-glass', () => ({
+  ...jest.requireActual('@/theme/system-glass'),
+  usesSystemGlass: () => mockGlass.on,
+}));
+
+beforeEach(useSmokeClock);
+afterEach(async () => {
+  await tearDown();
+  jest.useRealTimers();
+});
+guardConsole();
+
+type Host = { type: string; props: Record<string, unknown>; children?: (Host | string)[] };
+
+/** Host views of a type (or matching a test), in order. */
+function hosts(type: string | ((n: Host) => boolean)): Host[] {
+  const found: Host[] = [];
+  const match = typeof type === 'string' ? (n: Host) => n.type === type : type;
+  const walk = (n: Host | string | null | undefined) => {
+    if (!n || typeof n === 'string') return;
+    if (match(n)) found.push(n);
+    n.children?.forEach(walk);
+  };
+  walk(screen.container as unknown as Host);
+  return found;
+}
+
+/** The app's own floating capsule (TabBar), found by its role (tabbar on iOS, which jest runs as). */
+function capsules(): Host[] {
+  return hosts((n) => n.props.accessibilityRole === 'tabbar');
+}
+
+const TODAY_TITLE = 'Good afternoon, Aisha';
+
+describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
+  beforeEach(() => {
+    mockGlass.on = true;
+  });
+
+  it('shows the same four tabs, in order, with the line icons as template images and the accent tint', async () => {
+    await setUp();
+    await openApp('/today');
+    await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
+    const [bar] = hosts('RNSBottomTabs');
+    expect(bar).toBeDefined();
+    expect(bar?.props).toMatchObject({ tabBarMinimizeBehavior: 'never', tabBarTintColor: '#2c5d5b' });
+    const tabs = hosts('RNSBottomTabsScreen');
+    expect(tabs.map((t) => t.props.title)).toEqual(['Today', 'Worship', 'Growth', 'Rhythm']);
+    expect(tabs.map((t) => t.props.iconType)).toEqual(['template', 'template', 'template', 'template']);
+    expect(tabs.map((t) => String((t.props.iconImageSource as { testUri?: string })?.testUri))).toEqual([
+      expect.stringContaining('tab-icons/today.png'),
+      expect.stringContaining('tab-icons/salah.png'),
+      expect.stringContaining('tab-icons/intention.png'),
+      expect.stringContaining('tab-icons/rhythm.png'),
+    ]);
+    expect(tabs.map((t) => t.props.isFocused)).toEqual([true, false, false, false]);
+    // The capsule isn't drawn
+    expect(capsules()).toHaveLength(0);
+  }, SMOKE_TEST_TIMEOUT_MS);
+
+  it('loads a tab only once it is first opened, as the capsule does', async () => {
+    await setUp();
+    await openApp('/today');
+    await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
+    // The system bar holds all four tabs, but only Today has drawn anything
+    expect(hosts('RNSBottomTabsScreen').map((t) => (t.children?.length ?? 0) > 0)).toEqual([true, false, false, false]);
+    expect(screen.queryByRole('header', { name: 'Worship' })).toBeNull();
+    const worship = hosts('RNSBottomTabsScreen')[1];
+    await act(async () => fireEvent(hosts('RNSBottomTabs')[0] as never, 'nativeFocusChange', { nativeEvent: { tabKey: worship?.props.tabKey } }));
+    await waitFor(() => expect(screen.getByRole('header', { name: 'Worship' })).toBeTruthy());
+    // Today stays as it was
+    expect(screen.getByText(TODAY_TITLE)).toBeTruthy();
+  }, SMOKE_TEST_TIMEOUT_MS);
+
+  it('switches tabs when the system bar reports a press', async () => {
+    await setUp();
+    await openApp('/today');
+    await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
+    const worship = hosts('RNSBottomTabsScreen')[1];
+    await act(async () => fireEvent(hosts('RNSBottomTabs')[0] as never, 'nativeFocusChange', { nativeEvent: { tabKey: worship?.props.tabKey } }));
+    await waitFor(() => expect(pathname()).toBe('/worship'));
+    await waitFor(() => expect(hosts('RNSBottomTabsScreen').map((t) => t.props.isFocused)).toEqual([false, true, false, false]));
+  }, SMOKE_TEST_TIMEOUT_MS);
+
+  it.each([
+    ['/worship', 1],
+    ['/growth?section=skills', 2],
+    ['/rhythm', 3],
+  ])('opens a deep link to %s on its own tab', async (href, index) => {
+    await setUp();
+    await openApp(href);
+    await waitFor(() => expect(pathname()).toBe(href.split('?')[0]));
+    const focused = hosts('RNSBottomTabsScreen').map((t) => t.props.isFocused);
+    expect(focused.indexOf(true)).toBe(index);
+  }, SMOKE_TEST_TIMEOUT_MS);
+
+  it("opens a sheet as Apple's sheet, and its flow carries on once the sheet has gone", async () => {
+    await setUp();
+    await openApp('/today');
+    await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
+    await press(screen.getByRole('button', { name: 'More' }));
+    const sheet = await screen.findByTestId('system-sheet-screen');
+    expect(sheet.props).toMatchObject({ stackPresentation: 'formSheet', sheetGrabberVisible: true, gestureEnabled: true });
+    expect(screen.getByRole('header', { name: 'Log something else' })).toBeTruthy();
+    // Choosing a row closes the sheet; Today opens the form once the sheet has gone (onClosed)
+    await press(within(screen.getByTestId('system-sheet')).getByText('Fitrah'));
+    expect(screen.queryByTestId('system-sheet-screen')).toBeNull();
+    await act(async () => fireEvent(screen.getByTestId('system-sheet-stack'), 'finishTransitioning', { nativeEvent: {} }));
+    await settle();
+    expect(pathname()).not.toBe('/today');
+    expect(screen.queryByTestId('system-sheet-stack')).toBeNull();
+  }, SMOKE_TEST_TIMEOUT_MS);
+
+  it('carries on even if the system never reports the end of the dismissal', async () => {
+    await setUp();
+    await openApp('/today');
+    await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
+    await press(screen.getByRole('button', { name: 'More' }));
+    await screen.findByTestId('system-sheet-screen');
+    await press(within(screen.getByTestId('system-sheet')).getByText('Fitrah'));
+    expect(pathname()).toBe('/today');
+    // No end-of-transition event: the fallback lets the flow go on
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, SYSTEM_SHEET_CLOSE_FALLBACK_MS + 50));
+    });
+    await settle();
+    expect(pathname()).not.toBe('/today');
+  }, SMOKE_TEST_TIMEOUT_MS);
+});
+
+describe('Android, iPad and older iPhones: unchanged', () => {
+  beforeEach(() => {
+    mockGlass.on = false;
+  });
+
+  it('draws the floating capsule and no system tab bar', async () => {
+    await setUp();
+    await openApp('/today');
+    await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
+    expect(hosts('RNSBottomTabs')).toHaveLength(0);
+    const [capsule] = capsules();
+    expect(capsules()).toHaveLength(1);
+    for (const name of ['Today', 'Worship', 'Growth', 'Rhythm']) expect(within(capsule as never).getByText(name)).toBeTruthy();
+  }, SMOKE_TEST_TIMEOUT_MS);
+
+  it("opens the app's own sheet, not the system one", async () => {
+    await setUp();
+    await openApp('/today');
+    await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
+    await press(screen.getByRole('button', { name: 'More' }));
+    await waitFor(() => expect(screen.getByRole('header', { name: 'Log something else' })).toBeTruthy());
+    expect(screen.queryByTestId('system-sheet-screen')).toBeNull();
+    expect(hosts((n) => /Modal/.test(n.type)).length).toBeGreaterThan(0);
+  }, SMOKE_TEST_TIMEOUT_MS);
+});

@@ -32,6 +32,11 @@ jest.mock('@/services/kv-storage', () => {
   };
 });
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
+// SMOKE_GLASS=1 runs the whole suite as an iPhone on iOS 26 (Apple's own tab bar and sheets);
+// the CI job "smoke-ios-glass" does. glass.test.tsx sets it per test instead.
+if (process.env.SMOKE_GLASS === '1') {
+  jest.mock('@/theme/system-glass', () => ({ ...jest.requireActual('@/theme/system-glass'), usesSystemGlass: () => true }));
+}
 // Fonts count as loaded, so the root layout draws at once
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 // The Loader's endless trace never settles under Jest: a still stand-in with the same words (as in the screen tests)
