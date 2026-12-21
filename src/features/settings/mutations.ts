@@ -1,6 +1,6 @@
 import type { QueryKey } from '@tanstack/react-query';
 import { prayerTimesKeys } from '@/api/prayer-times';
-import type { ProfileInput, User } from '@/api/types';
+import type { User } from '@/api/types';
 import { queryKeys, usersApi } from '@/api/users';
 import { write } from '@/api/endpoint';
 import { timesCache } from '@/features/prayer-times/device-cache';
@@ -46,8 +46,7 @@ export const saveProfile = defineOfflineMutation<SaveProfileVars, User>({
   key: 'users.profile', // persisted with queued entries: never rename
   // The same account row as onboarding's POST: never reordered with it
   orderGroup: 'user-profile',
-  // A cleared age is null, which the backend takes and its spec doesn't type (ProfileBody)
-  request: (v) => write('PUT /users/profile', { body: v.body as ProfileInput }),
+  request: (v) => write('PUT /users/profile', { body: v.body }),
   optimistic: [
     {
       queryKey: () => queryKeys.profile,

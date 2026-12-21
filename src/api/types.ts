@@ -40,7 +40,7 @@ export interface Envelope<T> {
 /** Error envelope: `{ success: false, error: { code, message, details? } }`. */
 export type ErrorEnvelope = z.infer<typeof errorEnvelope>;
 
-/** POST /users/onboarding: name 2–50 letters, age 6–120, city and country 2–100; latitude with longitude or neither. */
+/** POST /users/onboarding: name 2–50 letters, age 13–120 (optional), city and country 2–100; latitude with longitude or neither. */
 export type OnboardingInput = Body<'POST /users/onboarding'>;
 
 /** PUT /users/profile: any of the onboarding fields. */

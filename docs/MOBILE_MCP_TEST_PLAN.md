@@ -158,7 +158,7 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 | # | Do | Expect |
 | --- | --- | --- |
 | I1 📸 | Profile button → **Profile** | **Where you live**: **Your name**, **Age (optional)**, city and country, "Only you can see this." |
-| I2 | Age `5` → **Save changes** | "Age can be from 6 to 120", nothing sent |
+| I2 | Age `12` → **Save changes** | "Age can be from 13 to 120", nothing sent |
 | I3 | Change the city (**City** search, e.g. `London`, pick it) → **Save changes** | "Prayer times will move to London", toast without Undo; Settings shows the new place |
 | I4 📸 | **Prayer times** | Today's five times, the method, the place, **Adjust each prayer**, **Calculation method** |
 | I5 | **Adjust each prayer** → nudge Fajr by a few minutes → save | Today shows the adjusted Fajr |

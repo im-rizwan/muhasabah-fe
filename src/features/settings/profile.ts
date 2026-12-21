@@ -1,5 +1,5 @@
 import type { ProfileInput, User } from '@/api/types';
-import { messages } from '@/utils/validators';
+import { AGE_MAX, AGE_MIN, messages } from '@/utils/validators';
 
 /**
  * Settings › Profile (PR-Profile, flows/13): the fields PUT /users/profile
@@ -25,20 +25,15 @@ export interface Coordinates {
 export type ProfileField = 'displayName' | 'age' | 'city';
 export type ProfileErrors = Partial<Record<ProfileField, string>>;
 
-/**
- * What PUT /users/profile is sent: only what changed. The backend takes
- * `age: null` to clear an age (`z.number().int().min(6).max(120).nullable()`
- * in update-profile.dto.ts), but its spec types age as a number only, so a
- * cleared age is the one value the spec's body type can't say (reported).
- */
-export type ProfileBody = Omit<ProfileInput, 'age'> & { age?: number | null };
+/** What PUT /users/profile is sent: only what changed. `age: null` clears an age. */
+export type ProfileBody = ProfileInput;
 
 /** The page's words (PR-Profile-errors); the others the onboarding step's (PROPOSED there). */
 export const PROFILE_MESSAGES = {
   nameCharacters: 'Use letters, spaces, hyphens and apostrophes',
   nameEmpty: messages.nameEmpty,
   nameLength: messages.nameLength,
-  age: 'Age can be from 6 to 120',
+  age: `Age can be from ${AGE_MIN} to ${AGE_MAX}`, // the design's words, 13 for its 6 (DESIGN_NOTES: minimum age 13)
   // PROPOSED: a new country clears the city, which then has to be chosen again
   city: 'Choose your city.',
 } as const;
@@ -46,8 +41,7 @@ export const PROFILE_MESSAGES = {
 /** The backend's DISPLAY_NAME_PATTERN: letters and marks in any script, spaces, ' ’ -, ZWNJ. */
 const DISPLAY_NAME_PATTERN = /^[\p{L}\p{M}\s'’\-‌]+$/u;
 export const NAME_MAX = 50;
-export const AGE_MIN = 6;
-export const AGE_MAX = 120;
+export { AGE_MAX, AGE_MIN };
 
 /** Spaces trimmed and folded, as the API stores names and places. */
 export const tidy = (value: string) => value.trim().replace(/\s+/g, ' ');
@@ -71,15 +65,19 @@ export function ageOf(value: string): number | null {
 /**
  * The checks Save runs. City and country come from the sheets and the device, already checked;
  * a new country clears the city, so a country with no city is the one place check.
+ * The age is checked only when it isn't the saved one (`saved`): an account saved under the old
+ * 6+ rule may hold an age under 13, and Save leaves an unchanged age out of what it sends, as the
+ * backend leaves it unchecked, so the rest of the profile can still be saved.
  */
-export function profileErrors(form: ProfileForm): ProfileErrors {
+export function profileErrors(form: ProfileForm, saved?: ProfileForm): ProfileErrors {
   const errors: ProfileErrors = {};
   const name = tidy(form.displayName);
   if (!name) errors.displayName = PROFILE_MESSAGES.nameEmpty;
   else if (!DISPLAY_NAME_PATTERN.test(name)) errors.displayName = PROFILE_MESSAGES.nameCharacters;
   else if (name.length < 2 || name.length > NAME_MAX) errors.displayName = PROFILE_MESSAGES.nameLength;
   const age = ageOf(form.age);
-  if (age !== null && (!Number.isInteger(age) || age < AGE_MIN || age > AGE_MAX)) errors.age = PROFILE_MESSAGES.age;
+  const ageKept = saved !== undefined && age === ageOf(saved.age);
+  if (!ageKept && age !== null && (!Number.isInteger(age) || age < AGE_MIN || age > AGE_MAX)) errors.age = PROFILE_MESSAGES.age;
   if (tidy(form.country) && !tidy(form.city)) errors.city = PROFILE_MESSAGES.city;
   return errors;
 }

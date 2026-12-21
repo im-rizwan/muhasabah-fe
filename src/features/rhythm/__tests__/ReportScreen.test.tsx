@@ -30,6 +30,14 @@ jest.mock('expo-router', () => {
   };
 });
 
+/** The fixtures are December 2026: fix the date (timers stay real) so "ended" and the month's range don't drift with the real clock. */
+function pinClock() {
+  jest.useFakeTimers({
+    now: new Date('2026-12-19T12:00:00Z'),
+    doNotFake: ['nextTick', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'queueMicrotask', 'hrtime', 'performance', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback'],
+  });
+}
+pinClock();
 const today = localDay();
 const from = monthStart(today);
 const words = rangeWords(from, today, today);
@@ -40,11 +48,13 @@ function serve(answer: (start: string, end: string) => RangeInsights | Promise<R
 }
 
 beforeEach(() => {
+  pinClock();
   __resetRhythmCopiesForTests();
   signIn({ timezone: 'UTC', createdAt: '2025-01-01T09:00:00.000Z' });
 });
 afterEach(() => {
   resetScreenState();
+  jest.useRealTimers();
   jest.restoreAllMocks();
   jest.clearAllMocks();
 });

@@ -10538,8 +10538,11 @@ export interface paths {
                          * @example Ā'ishah Abd'Allah
                          */
                         displayName?: string;
-                        /** @example 25 */
-                        age?: number;
+                        /**
+                         * @description Optional. Must be 13 or older. Send null to clear it. A stored age is not re-checked when other fields are saved without it.
+                         * @example 25
+                         */
+                        age?: number | null;
                         /** @example New York */
                         city?: string;
                         /** @example United States */
@@ -10628,7 +10631,10 @@ export interface paths {
                          * @example Ā'ishah Abd'Allah
                          */
                         displayName: string;
-                        /** @example 25 */
+                        /**
+                         * @description Optional. Must be 13 or older.
+                         * @example 25
+                         */
                         age?: number;
                         /** @example New York */
                         city: string;
@@ -10984,7 +10990,10 @@ export interface components {
             isOnboarded?: boolean;
             /** @example Ā'ishah */
             displayName?: string | null;
-            /** @example 25 */
+            /**
+             * @description Optional. New values must be 13 or older; an account saved before that rule may still hold a lower age.
+             * @example 25
+             */
             age?: number | null;
             /** @example London */
             city?: string | null;

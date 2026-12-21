@@ -116,7 +116,7 @@ describe('Profile against the real API', () => {
     expect(me).toMatchObject({ displayName: 'Aisha Rahman', age: 30, city: 'Pune', latitude: 18.52 });
   });
 
-  it('a cleared age is forgotten (null, which the backend takes though its spec types a number)', async () => {
+  it('a cleared age is forgotten (null)', async () => {
     me = await save(profileBody(me, { ...formOf(me), age: '' }, null)!);
     expect(me.age).toBeNull();
     await expect(usersApi.profile()).resolves.toMatchObject({ age: null });
