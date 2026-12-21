@@ -10,6 +10,8 @@ module.exports = {
   preset: 'jest-expo/web',
   displayName: 'web',
   setupFiles: ['<rootDir>/jest.web.setup.js'],
+  // Stylesheets that libraries import on the web (expo-router's native tabs) mean nothing to jsdom
+  moduleNameMapper: { ...(base.moduleNameMapper ?? {}), '\\.css$': '<rootDir>/jest.web.style-stub.js' },
   // The phone config skips *.web.test files; here they are the point
   testPathIgnorePatterns: base.testPathIgnorePatterns.filter((p) => !p.includes('web')),
   // Web-specific tests, including the route walks on the web build (src/smoke/__tests__/walk-*.web.test.tsx)
