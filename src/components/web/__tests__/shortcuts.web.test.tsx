@@ -10,9 +10,9 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-const press = async (key: string, target: Element | Document = document) => {
+const press = async (key: string, target: Element | Document = document, code?: string) => {
   await act(async () => {
-    fireEvent.keyDown(target, { key });
+    fireEvent.keyDown(target, { key, code });
   });
   await settle();
 };
@@ -23,6 +23,28 @@ it('logs the prayer that’s due when L is pressed on Today', async () => {
   expect(await screen.findByLabelText('Dhuhr: Log when ready. Change')).toBeTruthy();
   await press('l');
   expect(await screen.findByLabelText(/^Dhuhr: Prayed/)).toBeTruthy();
+  // a second L finds nothing due: Fajr, logged earlier, and the prayers ahead are left alone
+  await press('l');
+  expect(screen.getByLabelText(/^Dhuhr: Prayed/)).toBeTruthy();
+  expect(screen.getByLabelText('Asr: Upcoming')).toBeTruthy();
+});
+
+it('answers the same key on an Arabic keyboard, where L types م', async () => {
+  await setUp();
+  await openWeb('/today', WIDTHS.desktop);
+  expect(await screen.findByLabelText('Dhuhr: Log when ready. Change')).toBeTruthy();
+  await press('م', document, 'KeyL');
+  expect(await screen.findByLabelText(/^Dhuhr: Prayed/)).toBeTruthy();
+});
+
+it('does nothing for L while a dialog is open', async () => {
+  await setUp();
+  await openWeb('/today', WIDTHS.desktop);
+  expect(await screen.findByLabelText('Dhuhr: Log when ready. Change')).toBeTruthy();
+  await press('?');
+  expect(await screen.findByText('Keyboard shortcuts')).toBeTruthy();
+  await press('l');
+  expect(screen.getByLabelText('Dhuhr: Log when ready. Change')).toBeTruthy();
 });
 
 it('ignores shortcuts while the person is typing in a field', async () => {
@@ -37,7 +59,7 @@ it('ignores shortcuts while the person is typing in a field', async () => {
 it('lists the shortcuts when ? is pressed, once', async () => {
   await setUp();
   await openWeb('/growth', WIDTHS.desktop);
-  await press('?');
+  await press('؟');
   expect(await screen.findByText('Keyboard shortcuts')).toBeTruthy();
   expect(screen.getByText('Log the prayer that’s due, on Today')).toBeTruthy();
   // a second ? behind the open list does nothing more

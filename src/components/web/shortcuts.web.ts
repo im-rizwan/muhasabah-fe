@@ -12,7 +12,7 @@ export function useShortcut(key: string, onKey: () => void, enabled = true): voi
     if (!enabled || typeof document === 'undefined') return undefined;
     const listen = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key.toLowerCase() !== key.toLowerCase()) return;
+      if (!matches(e, key)) return;
       if (isTyping(e.target) || dialogOpen()) return;
       e.preventDefault();
       handler.current();
@@ -20,6 +20,20 @@ export function useShortcut(key: string, onKey: () => void, enabled = true): voi
     document.addEventListener('keydown', listen);
     return () => document.removeEventListener('keydown', listen);
   }, [key, enabled]);
+}
+
+// Shift + / on an Arabic keyboard gives the Arabic question mark
+const ALSO: Record<string, string> = { '?': '\u061F' };
+
+/**
+ * The key itself, or, for a letter on a non-Latin keyboard (Arabic, Urdu), the
+ * same physical key: L there types م, so its code (KeyL) is matched instead.
+ */
+function matches(e: KeyboardEvent, key: string): boolean {
+  const typed = e.key?.toLowerCase();
+  if (!typed) return false; // autofill sends keydowns with no key
+  if (typed === key.toLowerCase() || typed === ALSO[key]) return true;
+  return /^[a-z]$/i.test(key) && !/^[a-z]$/.test(typed) && e.code === `Key${key.toUpperCase()}`;
 }
 
 function isTyping(target: EventTarget | null): boolean {

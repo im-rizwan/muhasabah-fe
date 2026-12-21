@@ -12,8 +12,9 @@ export function isHovered(state: PressableStateCallbackType): boolean {
   return (state as PressableStateCallbackType & { hovered?: boolean }).hovered === true;
 }
 
-/** Motion, response: colours ease over 120ms; instant under reduced motion. */
+/** Motion, response: backgrounds and borders ease over 120ms; instant under reduced motion. */
 export function usePressFade(): ViewStyle | null {
   const theme = useTheme();
-  return transition(['background-color', 'border-color', 'color', 'opacity'], duration.fast, theme.reduceMotion);
+  // Text colour is set on the label inside, so it changes with the press rather than fading
+  return transition(['background-color', 'border-color', 'opacity'], duration.fast, theme.reduceMotion);
 }

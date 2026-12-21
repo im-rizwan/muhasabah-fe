@@ -79,9 +79,9 @@ export function WebShell({ children }: { children: ReactNode }) {
 }
 
 // C5: the keys the web answers to, shown with ?
-const SHORTCUTS: { keys: string; does: string }[] = [
+const SHORTCUTS: { keys: string; does: string; spoken?: string }[] = [
   { keys: 'L', does: 'Log the prayer that’s due, on Today' },
-  { keys: '?', does: 'Show these shortcuts' },
+  { keys: '?', does: 'Show these shortcuts', spoken: 'Question mark' },
   { keys: 'Esc', does: 'Close a dialog or the menu' },
   { keys: 'Tab', does: 'Move between buttons and fields' },
 ];
@@ -94,7 +94,9 @@ function ShortcutsSheet({ visible, onClose }: { visible: boolean; onClose: () =>
         {SHORTCUTS.map((k) => (
           <View key={k.keys} role="listitem" style={styles.keyRow}>
             <View style={styles.keyCap}>
-              <Text variant="label">{k.keys}</Text>
+              <Text variant="label" accessibilityLabel={k.spoken}>
+                {k.keys}
+              </Text>
             </View>
             <Text style={styles.keyText}>{k.does}</Text>
           </View>
