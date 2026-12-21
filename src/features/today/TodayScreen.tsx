@@ -156,7 +156,7 @@ export function TodayScreen() {
 
   return (
     <>
-      <TabScreen
+      <TabScreen webWidth="content"
         hero={
           <Enter index={i++}>
             <Motif variant={motifFor(prayers, timesOk?.sunrise, now)} height={120} />

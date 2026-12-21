@@ -41,7 +41,10 @@ function walk(dir: string): string[] {
   });
 }
 
-const routeFiles = walk(APP).map((f) => `./${path.relative(APP, f).split(path.sep).join('/')}`);
+const allRouteFiles = walk(APP).map((f) => `./${path.relative(APP, f).split(path.sep).join('/')}`);
+// A `.web.tsx` file is the web's version of the route beside it, not a route of its own (expo-router platform files)
+const webVariants = allRouteFiles.filter((f) => /\.web\.tsx?$/.test(f));
+const routeFiles = allRouteFiles.filter((f) => !webVariants.includes(f));
 const screenFiles = routeFiles.filter((f) => !/\/_layout\.tsx$/.test(f));
 const sources = walk(SRC).filter((f) => !f.startsWith(path.join(SRC, 'api')));
 
@@ -127,6 +130,10 @@ const KNOWN: Record<string, () => string[]> = {
   GROWTH_INTENTIONS: () => [GROWTH_INTENTIONS],
   // The report rows' links, built in features/rhythm/reports.ts (checked below as literals)
   'r.href!': () => [],
+  // Opening: the page a web visitor opened before the session check (features/web/return-to.ts), else Today
+  "user.isOnboarded ? (takeReturnTo() ?? '/today') : '/onboarding/about'": () => ['/today', '/onboarding/about'],
+  // the kept page is always one the signed-in layout saw (return-to.ts), so it is checked there
+  "res.user.isOnboarded ? (back ?? '/today') : '/onboarding/about'": () => ['/today', '/onboarding/about'],
   // Welcome's two ways out: leave('/register') and leave('/sign-in')
   to: () => ['/register', '/sign-in'],
 };
@@ -135,6 +142,10 @@ const KNOWN: Record<string, () => string[]> = {
 const PASS_THROUGH = new Set(['fallback', 'fallback: Href']);
 
 describe('the route inventory', () => {
+  it('has a phone version beside every web version of a route (expo-router needs both)', () => {
+    expect(webVariants.filter((f) => !allRouteFiles.includes(f.replace(/\.web(\.tsx?)$/, '$1')))).toEqual([]);
+  });
+
   it('lists every route file under src/app, so the smoke walk opens each one', () => {
     const listed = new Set(ROUTES.map((r) => r.file));
     expect(screenFiles.filter((f) => !listed.has(f))).toEqual([]);

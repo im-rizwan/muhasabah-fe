@@ -6,6 +6,7 @@ import { prayerTimesApi, prayerTimesKeys } from '@/api/prayer-times';
 import type { CalculationMode, PrayerName } from '@/api/types';
 import { BackLink } from '@/components/layout/BackLink';
 import { useScreenInsets } from '@/components/layout/screen-insets';
+import { useWebColumn } from '@/components/layout/web-column';
 import { Enter } from '@/components/motion/Enter';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -62,6 +63,7 @@ const EMPTY_MANUAL: Manual = { fajr: null, zuhr: null, asr: null, maghrib: null,
 export function PrayerTimesScreen() {
   const styles = useStyles();
   const insets = useScreenInsets();
+  const column = useWebColumn('reading');
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const config = usePrayerTimesConfig();
@@ -180,7 +182,7 @@ export function PrayerTimesScreen() {
   // ── Empty states ──────────────────────────────────────────────────────────
   if (kind === 'notSet' || kind === 'noLocation') {
     return (
-      <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: column.top ?? insets.top, paddingBottom: insets.bottom }, column.container]}>
         <View style={styles.nav}>{back}</View>
         {title}
         <View style={styles.empty}>
@@ -236,7 +238,7 @@ export function PrayerTimesScreen() {
   return (
     <ScrollView
       style={styles.scroll}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+      contentContainerStyle={[styles.content, { paddingTop: column.top ?? insets.top, paddingBottom: insets.bottom }, column.container]}
       refreshControl={
         mode === 'AUTOMATIC' && kind !== 'loading' ? (
           // The system gesture, with the brand Loader in place of the spinner

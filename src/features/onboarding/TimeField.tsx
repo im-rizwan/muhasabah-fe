@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
-import { TextField } from '@/components/ui/TextField';
+import { TimeInput } from '@/components/web/TimeInput';
 import { hhmmToDate, toHHMM } from './prayer-methods';
 
 interface TimeFieldProps {
@@ -71,7 +71,7 @@ export function TimeField({ label, value, onChange }: TimeFieldProps) {
               onChange={(_e, date) => date && setDraft(toHHMM(date))}
             />
           ) : (
-            <TextField label={label} value={draft} onChangeText={setDraft} placeholder="HH:MM" inputMode="numeric" maxLength={5} />
+            <TimeInput label={label} value={draft} onChange={setDraft} autoFocus />
           )}
         </Sheet>
       )}

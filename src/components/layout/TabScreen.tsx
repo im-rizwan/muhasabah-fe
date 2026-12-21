@@ -5,6 +5,7 @@ import { makeStyles } from '@/theme';
 import { ProfileButton } from './ProfileButton';
 import { useScreenInsets } from './screen-insets';
 import { useTabBarInset } from './tab-bar-inset';
+import { useWebColumn, type WebColumnWidth } from './web-column';
 
 export interface TabScreenProps {
   /** Small caps line above the title, e.g. the date. */
@@ -34,6 +35,8 @@ export interface TabScreenProps {
   /** Sections, `gap` apart. */
   children?: ReactNode;
   scrollProps?: Omit<ScrollViewProps, 'contentContainerStyle' | 'children'>;
+  /** How wide the page runs on the web: `content` for the dashboards (Today, Rhythm), `reading` otherwise. */
+  webWidth?: WebColumnWidth;
 }
 
 /**
@@ -42,15 +45,16 @@ export interface TabScreenProps {
  * sections `gap` apart, scrolling beneath the floating tab bar with room to
  * clear it.
  */
-export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, titleMinHeight = false, children, scrollProps }: TabScreenProps) {
+export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, titleMinHeight = false, children, scrollProps, webWidth = 'reading' }: TabScreenProps) {
   const styles = useStyles();
   const insets = useScreenInsets();
   const tabBar = useTabBarInset();
+  const column = useWebColumn(webWidth);
   return (
     <ScrollView
       style={styles.scroll}
       {...scrollProps}
-      contentContainerStyle={[styles.content, styles[`gap${gap}`], { paddingTop: insets.top, paddingBottom: tabBar.bottom }]}
+      contentContainerStyle={[styles.content, styles[`gap${gap}`], { paddingTop: column.top ?? insets.top, paddingBottom: tabBar.bottom }, column.container]}
     >
       {hero}
       <View style={[styles.header, hero ? styles.headerUnderHero : null]}>
@@ -63,7 +67,8 @@ export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8,
           <Text variant="title1" accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
-          {accessory ?? <ProfileButton />}
+          {/* From tablet width the side menu holds Settings, so the profile button would repeat it */}
+          {accessory ?? (column.wide ? null : <ProfileButton />)}
         </View>
       </View>
       {switcher}

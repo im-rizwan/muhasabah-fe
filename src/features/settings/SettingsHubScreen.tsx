@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useScreenInsets } from '@/components/layout/screen-insets';
+import { useWebColumn } from '@/components/layout/web-column';
 import { Avatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
@@ -32,6 +33,7 @@ export function SettingsHubScreen() {
   const styles = useStyles();
   const theme = useTheme();
   const insets = useScreenInsets();
+  const column = useWebColumn('reading');
   // Keeps the account (name, place) in step with the server's
   useProfile();
   const user = useAuthStore((s) => s.user);
@@ -54,12 +56,13 @@ export function SettingsHubScreen() {
   });
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: column.top ?? insets.top, paddingBottom: insets.bottom }, column.container]}>
       <View style={styles.titleRow}>
         <Text variant="title1" accessibilityRole="header" style={styles.title}>
           Settings
         </Text>
-        <IconButton icon="close" label="Close settings" onPress={() => goBackOr('/today')} />
+        {/* With the web's side menu, Settings is a place of its own, with nothing to close back to */}
+        {column.wide ? null : <IconButton icon="close" label="Close settings" onPress={() => goBackOr('/today')} />}
       </View>
 
       <Pressable

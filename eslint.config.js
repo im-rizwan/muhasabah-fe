@@ -5,6 +5,6 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', '.expo/*', 'ui-design-prototype/*', 'design-handoff/*', 'designs/*', 'src/api/generated/*', 'src/components/ui/icons.generated.ts'],
+    ignores: ['dist/*', 'dist-demo/*', '.expo/*', 'ui-design-prototype/*', 'design-handoff/*', 'designs/*', 'src/api/generated/*', 'src/components/ui/icons.generated.ts'],
   },
 ]);

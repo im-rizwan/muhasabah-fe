@@ -52,6 +52,16 @@ export const tokenStore = {
     return persist(() => Promise.all([secureStorage.set(ACCESS_KEY, tokens.accessToken), secureStorage.set(REFRESH_KEY, tokens.refreshToken)]));
   },
 
+  /**
+   * Takes a pair another browser tab has already saved (web only): memory
+   * only, because writing it back could overwrite a newer pair that tab
+   * saved since.
+   */
+  adopt(tokens: AuthTokens): void {
+    current = tokens;
+    loaded = true;
+  },
+
   /** Ends the session on this device: the tokens and the account kept with them (sessionUserStore). */
   clear(): Promise<void> {
     current = null;

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="A calm daily record of prayer, Quran, dhikr and growth." />
+    <meta name="color-scheme" content="light dark" />
+    <!-- canvas in light and dark (design tokens) -->
+    <meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Muhasabah" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <style id="expo-reset">
+      /* react-native-web's root setup: full height, the app's own ScrollViews scroll */
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+        background-color: #f8f6f1;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-size-adjust: 100%;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-color: #1a1917;
+        }
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* Focus: a 2px focus-ring with a 2px gap, keyboard only (design-system States) */
+      :focus {
+        outline: none;
+      }
+      :focus-visible {
+        outline: 2px solid #2c5d5b;
+        outline-offset: 2px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :focus-visible {
+          outline-color: #a9dcd3;
+        }
+      }
+      /* Text fields draw their own ring (TextField, FieldFrame) */
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: none;
+      }
+      /* Reduced motion: changes happen at once (design-system Motion) */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Muhasabah needs JavaScript to run. Turn it on in your browser's settings and reload this page.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

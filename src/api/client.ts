@@ -7,6 +7,7 @@ import type { OptionsArg, WriteRequest } from './endpoint';
 import { ApiError, toApiError } from './errors';
 import { responseContract, type AppRoute, type Data } from './responses';
 import type { ApiPath, AuthTokens, Envelope } from './types';
+import { storedTokens, withRefreshLock } from './refresh-lock';
 import { checkResponse } from './validation';
 import { isServerCold, noteServerAnswered, shouldWaitForWake, waitForWake, watchRequest, type PingResult } from './wake';
 
@@ -110,10 +111,24 @@ let refreshing: Promise<AuthTokens> | null = null;
  */
 export function refreshTokens(): Promise<AuthTokens> {
   if (!refreshing) {
-    refreshing = (async () => {
+    const asked = tokenStore.get();
+    refreshing = withRefreshLock(async () => {
       const tokens = tokenStore.get();
       if (!tokens) throw new ApiError(401, 'SESSION_EXPIRED', 'No session');
-      const stillCurrent = () => tokenStore.get()?.refreshToken === tokens.refreshToken;
+      // Web: another tab's new pair arrived (session-sync) while this one waited for the lock
+      if (asked && tokens.refreshToken !== asked.refreshToken) return tokens;
+      // Web: another tab may have refreshed while this one waited for the lock
+      const shared = storedTokens();
+      if (shared && shared.refreshToken !== tokens.refreshToken) {
+        tokenStore.adopt(shared);
+        return shared;
+      }
+      // On the web the pair saved by any tab counts too, so a refusal never clears a newer pair
+      const stillCurrent = () => {
+        if (tokenStore.get()?.refreshToken !== tokens.refreshToken) return false;
+        const saved = storedTokens();
+        return !saved || saved.refreshToken === tokens.refreshToken;
+      };
       let fresh: AuthTokens;
       try {
         const res = await refreshHttp.post<Envelope<AuthTokens>>('/auth/refresh', { refreshToken: tokens.refreshToken });
@@ -121,6 +136,12 @@ export function refreshTokens(): Promise<AuthTokens> {
       } catch (error) {
         const apiError = toApiError(error);
         if (apiError.status === 401) {
+          // Web without the lock: another tab spent this token first and saved the new pair
+          const saved = storedTokens();
+          if (saved && saved.refreshToken !== tokens.refreshToken && tokenStore.get()?.refreshToken === tokens.refreshToken) {
+            tokenStore.adopt(saved);
+            return saved;
+          }
           if (stillCurrent()) await tokenStore.clear();
           throw new ApiError(401, 'SESSION_EXPIRED', apiError.message);
         }
@@ -129,7 +150,7 @@ export function refreshTokens(): Promise<AuthTokens> {
       if (!stillCurrent()) throw new ApiError(401, 'SESSION_EXPIRED', 'The session ended during the refresh');
       await tokenStore.set(fresh);
       return fresh;
-    })().finally(() => {
+    }).finally(() => {
       refreshing = null;
     });
   }

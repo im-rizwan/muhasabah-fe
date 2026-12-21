@@ -5,6 +5,7 @@ import { Enter } from '@/components/motion/Enter';
 import { Loader } from '@/components/ui/Loader';
 import { Motif } from '@/components/ui/Motif';
 import { Text } from '@/components/ui/Text';
+import { takeReturnTo } from '@/features/web/return-to';
 import { welcomeFlag } from '@/services/flags';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
@@ -46,7 +47,7 @@ export default function Opening() {
   useFocusEffect(
     useCallback(() => {
       if (status === 'signedIn' && user) {
-        router.replace(user.isOnboarded ? '/today' : '/onboarding/about');
+        router.replace(user.isOnboarded ? (takeReturnTo() ?? '/today') : '/onboarding/about');
       } else if (status === 'signedOut') {
         let live = true;
         welcomeFlag

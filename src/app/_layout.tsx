@@ -1,3 +1,7 @@
+// The web's fake-data test copy, when the build asks for it (nothing on the phone or in the real web build)
+import '@/web-demo/install';
+// Keeps the web app's open tabs on one session (nothing on the phone)
+import '@/features/web/session-sync';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -14,6 +18,7 @@ import { queryClient } from '@/api/query-client';
 import { ToastHost } from '@/components/ui/Toast';
 import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
 import { ServerWakingHost } from '@/features/shared/server-waking';
+import { WebPageTitle } from '@/features/web/WebPageTitle';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
 
 /** A screen that throws shows a calm screen with Try again, never a red box (features/shared/ScreenError.tsx). */
@@ -78,6 +83,8 @@ function ThemedApp() {
       <SessionExpiredSheet />
       <ServerWakingHost />
       <ToastHost />
+      {/* The browser tab's title (web only) */}
+      <WebPageTitle />
     </>
   );
 }

@@ -5,6 +5,7 @@ import { makeStyles } from '@/theme';
 import { BackLink } from './BackLink';
 import { ScreenHeader } from './ScreenHeader';
 import { useScreenInsets } from './screen-insets';
+import { useWebColumn } from './web-column';
 
 export interface SettingsScreenProps {
   /** The parent screen's name: "Settings" or "Account". */
@@ -28,12 +29,13 @@ export interface SettingsScreenProps {
 export function SettingsScreen({ backLabel, onBack, overline, title, body, children, form, footer }: SettingsScreenProps) {
   const styles = useStyles();
   const insets = useScreenInsets();
+  const column = useWebColumn('reading');
   return (
     <KeyboardAwareScrollView
       bottomOffset={styles.keyboardGap.marginBottom}
       keyboardShouldPersistTaps="handled"
       style={styles.scroll}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+      contentContainerStyle={[styles.content, { paddingTop: column.top ?? insets.top, paddingBottom: insets.bottom }, column.container]}
     >
       <View style={styles.nav}>
         <BackLink label={backLabel} onPress={onBack} inset="settings" />
@@ -42,7 +44,8 @@ export function SettingsScreen({ backLabel, onBack, overline, title, body, child
       {form ? <View style={styles.form}>{children}</View> : children}
       {footer ? (
         <>
-          <View style={styles.spacer} />
+          {/* On the phone the footer sits at the foot of the screen; on wide web windows it follows the form */}
+          <View style={column.wide ? styles.gapOnly : styles.spacer} />
           <View style={styles.footer}>{footer}</View>
         </>
       ) : null}
@@ -56,6 +59,7 @@ const useStyles = makeStyles((t) => ({
   nav: { marginHorizontal: -t.space[2] },
   form: { gap: t.space[5] },
   spacer: { flexGrow: 1, marginTop: -t.space[6] },
+  gapOnly: { height: t.space[2], marginTop: -t.space[6] },
   footer: { gap: t.space[3] },
   keyboardGap: { marginBottom: t.space[4] },
 }));
