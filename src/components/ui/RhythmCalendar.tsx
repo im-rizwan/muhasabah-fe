@@ -2,6 +2,7 @@ import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles, useTheme, type ColorName } from '@/theme';
 import { Card } from './Card';
 import { Text } from './Text';
+import { LIST_ITEM } from '@/components/web/aria';
 
 export type PresenceLevel = 0 | 1 | 2 | 3 | 4;
 
@@ -92,7 +93,7 @@ export function RhythmCalendar({
   return (
     <Card overline={overline} title={title}>
       {weekLabels ? (
-        <View style={[styles.monthRow, held]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={[styles.monthRow, held]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           <View style={styles.labels}>
             {/* Holds the weekday column's width, so each label sits over its own week */}
             <Text variant="overline" weight={400} style={[styles.dayLabel, styles.hidden]}>
@@ -111,7 +112,7 @@ export function RhythmCalendar({
         </View>
       ) : null}
       <View style={[styles.grid, held]} accessibilityRole="list" accessibilityLabel={title}>
-        <View style={styles.labels} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.labels} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           {DAYS.map((d) => (
             <View key={d} style={styles.labelSlot}>
               <Text variant="overline" weight={400} color="inkMuted" style={styles.dayLabel}>
@@ -121,7 +122,7 @@ export function RhythmCalendar({
           ))}
         </View>
         {Array.from({ length: weeks }, (_, w) => (
-          <View key={w} style={styles.week}>
+          <View key={w} style={styles.week} {...LIST_ITEM}>
             {Array.from({ length: 7 }, (_, d) => {
               const i = w * 7 + d - offset;
               if (i < 0 || i >= levels.length) return <View key={d} style={styles.cell} importantForAccessibility="no" />;
@@ -149,7 +150,7 @@ export function RhythmCalendar({
       </View>
       <View style={styles.foot}>
         <Text style={styles.summary}>{summary}</Text>
-        <View style={styles.legend} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.legend} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           <Text variant="caption" color="inkMuted" style={styles.legendStart}>
             Quiet
           </Text>

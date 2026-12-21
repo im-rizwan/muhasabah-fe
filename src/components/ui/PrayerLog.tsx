@@ -6,6 +6,7 @@ import { haptics } from '@/utils/haptics';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { isHovered, usePressFade } from '@/components/web/hover';
+import { LIST_ITEM } from '@/components/web/aria';
 
 /**
  * prayed: on time. later: prayed after its time. madeUp: a missed prayer made
@@ -209,7 +210,7 @@ function PrayerRow({ prayer, divider, onMark, onRowPress }: PrayerRowProps) {
   );
 
   return (
-    <View style={[styles.row, divider && styles.divider]}>
+    <View style={[styles.row, divider && styles.divider]} {...LIST_ITEM}>
       {onMark ? (
         <Pressable
           accessibilityRole="button"

@@ -8,6 +8,7 @@ import { TextField } from '@/components/ui/TextField';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { messages } from '@/utils/validators';
 import { tidy } from './profile';
+import { CITY_AUTOCOMPLETE } from '@/components/web/aria';
 
 interface CountrySheetProps {
   visible: boolean;
@@ -100,7 +101,7 @@ export function CitySheet({ visible, city, onChoose, onClose }: CitySheetProps) 
       <TextField
         label="City or town"
         placeholder="e.g. Pune"
-        autoComplete="postal-address-locality"
+        autoComplete={CITY_AUTOCOMPLETE}
         textContentType="addressCity"
         autoCapitalize="words"
         autoFocus

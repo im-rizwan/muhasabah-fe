@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Pressable, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
@@ -78,6 +78,8 @@ export const toast = {
 // reader so it can be read and acted on.
 const TOAST_MS = 6000;
 const TOAST_MS_SCREEN_READER = 10000;
+// Hover and focus hold a toast on the web only; phones keep their timing exactly
+const HOLDS = Platform.OS === 'web';
 // .mh-toast: 15/20 text, 40px action, max 420 wide, 48 min height.
 const TOAST_TEXT = 15;
 const TOAST_LINE = 20;
@@ -97,6 +99,8 @@ export function ToastHost() {
   const placement = useToastPlacement();
   const progress = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const held = useRef(false);
+  const stay = useRef(TOAST_MS);
 
   useEffect(() => {
     if (!current) return undefined;
@@ -111,13 +115,27 @@ export function ToastHost() {
       .catch(() => false)
       .then((screenReader) => {
         if (cancelled) return;
-        timer.current = setTimeout(() => hide(current.id), screenReader ? TOAST_MS_SCREEN_READER : TOAST_MS);
+        stay.current = screenReader ? TOAST_MS_SCREEN_READER : TOAST_MS;
+        if (!held.current) timer.current = setTimeout(() => hide(current.id), stay.current);
       });
     return () => {
       cancelled = true;
       if (timer.current) clearTimeout(timer.current);
     };
   }, [current, hide, progress, theme]);
+
+  // The web: a toast waits while the pointer is over it or its action has focus (3-accessibility.md), then gets its full time again
+  const hold = (on: boolean) => {
+    held.current = on;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (!on && current) {
+      const id = current.id;
+      timer.current = setTimeout(() => hide(id), stay.current);
+    }
+  };
+  const pauses = HOLDS ? { onPointerEnter: () => hold(true), onPointerLeave: () => hold(false) } : null;
+  const focusHolds = HOLDS ? { onFocus: () => hold(true), onBlur: () => hold(false) } : null;
 
   const animated = useAnimatedStyle(() => ({
     opacity: progress.value,
@@ -134,6 +152,8 @@ export function ToastHost() {
         style={[styles.toast, danger && styles.danger, animated]}
         accessibilityRole={danger ? 'alert' : undefined}
         accessibilityLiveRegion="polite"
+        {...(HOLDS && !danger ? { role: 'status' as const } : null)}
+        {...pauses}
       >
         {current.icon !== false ? <Icon name={current.icon ?? 'check'} size={theme.size.iconSm} rawColor={fg} /> : null}
         <Text style={[styles.message, { color: fg }]}>{current.message}</Text>
@@ -146,6 +166,7 @@ export function ToastHost() {
             }}
             hitSlop={(theme.size.targetMin - ACTION_MIN_HEIGHT) / 2}
             style={styles.action}
+            {...focusHolds}
           >
             <Text weight={600} style={[styles.actionText, { color: fg }]}>{current.action}</Text>
           </Pressable>

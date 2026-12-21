@@ -7,6 +7,7 @@ import { makeStyles } from '@/theme';
 import { AREAS, type Filter } from '../areas';
 import { dateOf, weekdayShort, type Day } from '../dates';
 import { weekRow, type DayMap, type DayState } from '../shades';
+import { LIST_ITEM } from '@/components/web/aria';
 
 // RH-Week: 72-wide names, seven 28 squares
 const NAME_WIDTH = 72;
@@ -31,7 +32,7 @@ export const WeekGrid = memo(function WeekGrid({ states, days, today, words, onD
   return (
     <Card overline="Week" title="Each area, each day">
       <View accessibilityRole="list" accessibilityLabel={`Each area by day, ${words}`} style={styles.grid}>
-        <View style={styles.row} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.row} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           <View style={styles.name} />
           {states.map((s) => (
             <View key={s.day} style={styles.col}>
@@ -42,7 +43,7 @@ export const WeekGrid = memo(function WeekGrid({ states, days, today, words, onD
           ))}
         </View>
         {rows.map((r, i) => (
-          <View key={r.filter} style={[styles.row, i === 1 && styles.divided]}>
+          <View key={r.filter} style={[styles.row, i === 1 && styles.divided]} {...LIST_ITEM}>
             <Text variant={r.filter === 'all' ? 'label' : 'caption'} style={styles.name} numberOfLines={1}>
               {r.name}
             </Text>

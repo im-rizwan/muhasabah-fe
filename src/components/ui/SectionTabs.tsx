@@ -4,6 +4,7 @@ import { makeStyles, useTheme } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
+import { arrowKeys } from '@/components/web/aria';
 
 export interface SectionTabItem {
   id: string;
@@ -64,6 +65,7 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist"
+        {...arrowKeys('tab')}
         accessibilityLabel={label}
         contentContainerStyle={styles.row}
       >

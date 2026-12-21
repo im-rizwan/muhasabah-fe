@@ -1,6 +1,7 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles } from '@/theme';
 import { Text } from './Text';
+import { LIST_ITEM } from '@/components/web/aria';
 
 export interface BarListItem {
   label: string;
@@ -43,7 +44,7 @@ export function BarList({ items, max, label, style }: BarListProps) {
       {items.map((it) => {
         const shown = it.display ?? String(it.value);
         return (
-          <View key={it.label} accessible accessibilityLabel={`${it.label}, ${shown}`} style={styles.item}>
+          <View key={it.label} accessible accessibilityLabel={`${it.label}, ${shown}`} style={styles.item} {...LIST_ITEM}>
             <View style={styles.head}>
               <Text variant="label" style={styles.label}>
                 {it.label}

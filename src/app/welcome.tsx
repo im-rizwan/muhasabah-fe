@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
-import { ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Platform, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Enter } from '@/components/motion/Enter';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -147,10 +147,11 @@ export default function Welcome() {
             // A window narrowed from the web card mid-way keeps its page
             contentOffset={{ x: page * width, y: 0 }}
             style={styles.pager}
-            accessibilityRole="adjustable"
+            // A slider role needs a value the web can't give it here; the dots and buttons say where you are
+            accessibilityRole={Platform.OS === 'web' ? undefined : 'adjustable'}
           >
             {pages.map((p, i) => (
-              <View key={p.title} style={[styles.page, { width }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'}>
+              <View key={p.title} style={[styles.page, { width }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'} {...(Platform.OS === 'web' ? { 'aria-hidden': i !== page } : null)}>
                 <Enter index={0} style={styles.hero}>
                   <View style={styles.heroInner}>{p.hero}</View>
                 </Enter>

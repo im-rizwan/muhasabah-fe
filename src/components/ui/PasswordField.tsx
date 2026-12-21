@@ -5,6 +5,7 @@ import type { PasswordRequirement } from '@/utils/password-rules';
 import { Icon } from './Icon';
 import { Text } from './Text';
 import { TextField, type TextFieldProps } from './TextField';
+import { LIST_ITEM } from '@/components/web/aria';
 
 export interface PasswordFieldProps extends Omit<TextFieldProps, 'label' | 'trailing' | 'below' | 'secureTextEntry'> {
   /** Defaults to "Password". */
@@ -55,6 +56,7 @@ export const PasswordField = forwardRef<TextInput, PasswordFieldProps>(function 
         <View
           key={r.label}
           style={styles.req}
+          {...LIST_ITEM}
           accessible
           accessibilityLabel={`${r.label}, ${r.met ? 'done' : 'not yet'}`}
         >
