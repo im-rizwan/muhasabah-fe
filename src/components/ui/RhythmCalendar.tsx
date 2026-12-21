@@ -26,6 +26,12 @@ export interface RhythmCalendarProps {
   onDayPress?: (index: number) => void;
   /** A label over each week column, e.g. a month's name where it starts; null for none. */
   weekLabels?: (string | null)[];
+  /**
+   * The largest a square grows to. Wide cards (the web on tablets and
+   * desktops) hold the grid to this size and centre it; leave it out to
+   * fill the card, as on the phone.
+   */
+  maxCell?: number;
 }
 
 export interface RhythmCellProps {
@@ -60,6 +66,8 @@ const LEGEND_CELL_RADIUS = 4;
 const LEGEND_GAP = 4;
 const SUMMARY_TEXT = 15;
 const SUMMARY_LINE = 22;
+// About the weekday names' column ("Wed" and its space-2), for holding the squares to maxCell
+const DAY_COLUMN = 34;
 
 /** Presence over a season as soft squares: no streaks, no counts of misses. */
 export function RhythmCalendar({
@@ -72,16 +80,18 @@ export function RhythmCalendar({
   describeDay,
   onDayPress,
   weekLabels,
+  maxCell,
 }: RhythmCalendarProps) {
   const theme = useTheme();
   const styles = useStyles();
   const offset = Math.max(0, Math.min(6, Math.floor(startOffset)));
   const weeks = Math.ceil((levels.length + offset) / 7);
+  const held = maxCell ? { width: '100%' as const, maxWidth: DAY_COLUMN + weeks * (maxCell + CELL_GAP), alignSelf: 'center' as const } : null;
 
   return (
     <Card overline={overline} title={title}>
       {weekLabels ? (
-        <View style={styles.monthRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={[styles.monthRow, held]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <View style={styles.labels}>
             {/* Holds the weekday column's width, so each label sits over its own week */}
             <Text variant="overline" weight={400} style={[styles.dayLabel, styles.hidden]}>
@@ -99,7 +109,7 @@ export function RhythmCalendar({
           ))}
         </View>
       ) : null}
-      <View style={styles.grid} accessibilityRole="list" accessibilityLabel={title}>
+      <View style={[styles.grid, held]} accessibilityRole="list" accessibilityLabel={title}>
         <View style={styles.labels} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {DAYS.map((d) => (
             <View key={d} style={styles.labelSlot}>

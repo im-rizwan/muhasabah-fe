@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
@@ -92,6 +93,28 @@ export function ShadesLink({ onPress }: { onPress: () => void }) {
   );
 }
 
+/**
+ * The web's wide Rhythm (see layout.web.ts): the range's line and calendar on
+ * the left (5 of 12), the totals and reports on the right (7 of 12). The
+ * right column starts level with the calendar card, under the range's line.
+ */
+export function RhythmColumns({ head, left, right }: { head: ReactNode; left: ReactNode; right: ReactNode }) {
+  const styles = useStyles();
+  const t = useTheme();
+  const [headHeight, setHeadHeight] = useState(0);
+  return (
+    <View style={styles.columns} testID="rhythm-columns">
+      <View style={styles.left}>
+        <View onLayout={(e: LayoutChangeEvent) => setHeadHeight(e.nativeEvent.layout.height)}>{head}</View>
+        {left}
+      </View>
+      <View style={[styles.right, { paddingTop: headHeight ? headHeight + t.space[6] : 0 }]} testID="rhythm-side">
+        {right}
+      </View>
+    </View>
+  );
+}
+
 /** Two stat cards side by side. */
 export function StatPair({ stats }: { stats: Stat[] }) {
   const styles = useStyles();
@@ -104,13 +127,17 @@ export function StatPair({ stats }: { stats: Stat[] }) {
   );
 }
 
-/** RH-Loading: the calendar, two stats and three rows as quiet blocks, with one status for screen readers. */
-export function RhythmSkeleton({ calendarHeight = 300 }: { calendarHeight?: number }) {
+/**
+ * RH-Loading: the calendar, two stats and three rows as quiet blocks, with one
+ * status for screen readers. With `head` (the web's wide Rhythm) the blocks
+ * sit in the same two columns the page will have.
+ */
+export function RhythmSkeleton({ calendarHeight = 300, head }: { calendarHeight?: number; head?: ReactNode }) {
   const styles = useStyles();
   const t = useTheme();
-  return (
-    <View style={styles.skeleton} accessible accessibilityRole="progressbar" accessibilityLabel="Loading your rhythm">
-      <Skeleton height={calendarHeight} radius={t.radius.lg} delay={0} />
+  const calendar = <Skeleton height={calendarHeight} radius={t.radius.lg} delay={0} />;
+  const totals = (
+    <>
       <View style={styles.pair}>
         <Skeleton height={96} radius={t.radius.md} delay={0.1} style={styles.flex} />
         <Skeleton height={96} radius={t.radius.md} delay={0.15} style={styles.flex} />
@@ -118,6 +145,25 @@ export function RhythmSkeleton({ calendarHeight = 300 }: { calendarHeight?: numb
       {[0.2, 0.25, 0.3].map((d) => (
         <Skeleton key={d} height={60} radius={t.radius.md} delay={d} />
       ))}
+    </>
+  );
+  if (head) {
+    return (
+      <RhythmColumns
+        head={head}
+        left={
+          <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading your rhythm">
+            {calendar}
+          </View>
+        }
+        right={<View style={styles.skeleton}>{totals}</View>}
+      />
+    );
+  }
+  return (
+    <View style={styles.skeleton} accessible accessibilityRole="progressbar" accessibilityLabel="Loading your rhythm">
+      {calendar}
+      {totals}
     </View>
   );
 }
@@ -179,4 +225,7 @@ const useStyles = makeStyles((t) => ({
   pair: { flexDirection: 'row', gap: t.space[3] },
   flex: { flex: 1 },
   skeleton: { gap: t.space[3] },
+  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space[8] },
+  left: { flexGrow: 5, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[6] },
+  right: { flexGrow: 7, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[6] },
 }));

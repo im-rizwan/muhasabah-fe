@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Pressable, View, type LayoutChangeEvent } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { makeStyles, size as sizes, useTheme } from '@/theme';
 import { haptics } from '@/utils/haptics';
@@ -25,6 +25,9 @@ const TRACK_PADDING = 3;
 const OPTION_GAP = 2;
 const OPTION_HEIGHT = 38;
 const OPTION_RADIUS = 8;
+// On the web the track is measured as the page lays out and again whenever the window is resized:
+// the thumb jumps to its place then, and slides only when the choice changes
+const SNAP_ON_RESIZE = Platform.OS === 'web';
 
 /**
  * Two to four exclusive views of the same content, with a sliding thumb on
@@ -37,10 +40,13 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
   const index = Math.max(0, options.findIndex((o) => o.value === value));
   const segment = width ? (width - TRACK_PADDING * 2 - OPTION_GAP * (options.length - 1)) / options.length : 0;
   const x = useSharedValue(0);
+  const sized = useRef(segment);
 
   useEffect(() => {
     const target = index * (segment + OPTION_GAP);
-    x.value = theme.reduceMotion || !segment ? target : withTiming(target, { duration: theme.duration.base, easing: theme.easing.standard });
+    const resized = SNAP_ON_RESIZE && sized.current !== segment;
+    sized.current = segment;
+    x.value = theme.reduceMotion || !segment || resized ? target : withTiming(target, { duration: theme.duration.base, easing: theme.easing.standard });
   }, [index, segment, theme, x]);
 
   const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));

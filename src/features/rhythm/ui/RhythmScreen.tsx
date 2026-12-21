@@ -1,5 +1,6 @@
 import { router, type Href } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { Platform, View } from 'react-native';
 import { TabScreen } from '@/components/layout/TabScreen';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -26,10 +27,11 @@ import {
   type RangeChoice,
 } from '../ranges';
 import { filterNote, filterReportRow, lookCloser, overviewStats, unsentNote, weekTotals } from '../reports';
+import { useRhythmLayout } from '../layout';
 import { calendarSummary, dayMap, daysLogged, dayStates, EMPTY_SUMMARY, type InsightDay } from '../shades';
 import { CustomRangeSheet } from './CustomRangeSheet';
 import { DaySheet } from './DaySheet';
-import { AreaChips, OfflineCopyNotice, RangeLine, RangeLoadNotice, RangeNav, RhythmSkeleton, ShadesLink, StatPair } from './parts';
+import { AreaChips, OfflineCopyNotice, RangeLine, RangeLoadNotice, RangeNav, RhythmColumns, RhythmSkeleton, ShadesLink, StatPair } from './parts';
 import { RangeCalendar } from './RangeCalendar';
 import { ShadesSheet } from './ShadesSheet';
 import { WeekGrid } from './WeekGrid';
@@ -114,30 +116,42 @@ export function RhythmScreen() {
 
   const customInitial: CustomRange = choice.custom ?? presetRange('m3', today);
 
+  // The web's wide windows put the calendar beside its totals (layout.web.ts). A range that scrolls
+  // sideways keeps the whole width, and a range with nothing logged has no totals to sit beside
+  const look = useRhythmLayout();
+  const longRange = !isWeek && scrollsSideways(range);
+  const sideBySide = look.columns && !newAccount && !longRange && (isWeek || anyLogged || !data);
+
+  const nav =
+    range.period === 'custom' ? (
+      <RangeLine words={range.heading} onChange={() => setSheet('custom')} />
+    ) : (
+      <RangeNav
+        heading={range.heading}
+        canEarlier={canGoEarlier(range, joinDay, today)}
+        canLater={canGoLater(choice)}
+        onEarlier={() => step(-1)}
+        onLater={() => step(1)}
+      />
+    );
+  const switcher = <SegmentedControl block label="Period" options={PERIODS} value={sheet === 'custom' ? 'custom' : choice.period} onChange={choosePeriod} />;
+  // The range's line goes in the left column once there's a calendar (or its outline) to put under it
+  const navInColumn = sideBySide && (!!data || showSkeleton);
+
   return (
     <>
       <TabScreen webWidth="content"
         title="Rhythm"
         titleMinHeight
         gap={6}
-        switcher={<SegmentedControl block label="Period" options={PERIODS} value={sheet === 'custom' ? 'custom' : choice.period} onChange={choosePeriod} />}
+        switcher={look.switcher ? <View style={look.switcher}>{switcher}</View> : switcher}
       >
         {!isWeek && !newAccount ? <AreaChips value={filter} onChange={setFilter} /> : null}
-        {range.period === 'custom' ? (
-          <RangeLine words={range.heading} onChange={() => setSheet('custom')} />
-        ) : (
-          <RangeNav
-            heading={range.heading}
-            canEarlier={canGoEarlier(range, joinDay, today)}
-            canLater={canGoLater(choice)}
-            onEarlier={() => step(-1)}
-            onLater={() => step(1)}
-          />
-        )}
+        {navInColumn ? null : nav}
 
         {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
 
-        {showSkeleton ? <RhythmSkeleton /> : null}
+        {showSkeleton ? <RhythmSkeleton head={navInColumn ? nav : undefined} /> : null}
 
         {failed ? <RangeLoadNotice kind="failed" error={query.error} onRetry={retry} withEmpty /> : null}
         {offlineNoCopy ? <RangeLoadNotice kind="offline" onRetry={retry} withEmpty /> : null}
@@ -160,20 +174,28 @@ export function RhythmScreen() {
               today={today}
               scrolls={false}
               onDayPress={setOpenDay}
+              maxCell={look.maxCell}
             />
           </>
         ) : null}
 
         {data && !newAccount && isWeek ? (
-          <>
-            <WeekGrid states={states} days={days} today={today} words={range.heading} onDayPress={setOpenDay} />
-            <ShadesLink onPress={() => setSheet('shades')} />
-            <ListGroup title={choice.offset === 0 ? 'This week' : 'That week'} footer={unsent > 0 ? unsentNote('week') : undefined}>
-              {weekTotals(data).map((row) => (
-                <ListRow key={row.title} icon={row.icon} title={row.title} value={row.value} />
-              ))}
-            </ListGroup>
-          </>
+          <Split
+            head={navInColumn ? nav : null}
+            left={
+              <>
+                <WeekGrid states={states} days={days} today={today} words={range.heading} onDayPress={setOpenDay} />
+                <ShadesLink onPress={() => setSheet('shades')} />
+              </>
+            }
+            right={
+              <ListGroup title={choice.offset === 0 ? 'This week' : 'That week'} footer={unsent > 0 ? unsentNote('week') : undefined}>
+                {weekTotals(data).map((row) => (
+                  <ListRow key={row.title} icon={row.icon} title={row.title} value={row.value} />
+                ))}
+              </ListGroup>
+            }
+          />
         ) : null}
 
         {data && !newAccount && !isWeek ? (
@@ -188,6 +210,8 @@ export function RhythmScreen() {
             data={data}
             days={days}
             unsent={unsent}
+            head={navInColumn ? nav : null}
+            maxCell={look.maxCell}
             onDayPress={setOpenDay}
             onShades={() => setSheet('shades')}
             onReport={open}
@@ -223,58 +247,83 @@ interface OverviewProps {
   days: ReturnType<typeof dayMap>;
   /** Entries on this device the totals don't hold yet. */
   unsent: number;
+  /** The range's line, when the web lays the overview out in two columns (RhythmColumns). */
+  head: ReactNode;
+  maxCell: number | null;
   onDayPress: (day: Day) => void;
   onShades: () => void;
   onReport: (report: ReportId) => void;
 }
 
 /** RH-Month, RH-Quarter, RH-Year and RH-Filter-prayer: the calendar, then the totals and the reports. */
-function Overview({ range, filter, states, logged, anyLogged, today, joinDay, data, days, unsent, onDayPress, onShades, onReport }: OverviewProps) {
+function Overview({ range, filter, states, logged, anyLogged, today, joinDay, data, days, unsent, head, maxCell, onDayPress, onShades, onReport }: OverviewProps) {
   const scrolls = scrollsSideways(range);
   const stats = useMemo(() => overviewStats(data, days, range, filter, today, joinDay), [data, days, range, filter, today, joinDay]);
   // A month or less shows each report's totals (RH-Month); longer ranges their names only (RH-Quarter)
   const rows = useMemo(() => (filter === 'all' ? lookCloser(data, states.length <= 31) : [filterReportRow(filter)]), [data, filter, states.length]);
   return (
-    <>
-      <RangeCalendar
-        overline={filter === 'all' ? range.overline : areaInfo(filter).label}
-        title={range.title}
-        summary={anyLogged ? calendarSummary(filter, logged) : EMPTY_SUMMARY}
-        states={states}
-        filter={filter}
-        days={days}
-        today={today}
-        scrolls={scrolls}
-        onDayPress={onDayPress}
-      />
-      {scrolls ? (
-        <Text variant="caption" color="inkMuted">
-          {range.preset === 'year'
-            ? 'Swipe sideways to see the whole year. It opens on the most recent weeks.'
-            : 'Swipe sideways to see every week. It opens on the most recent weeks.'}
-        </Text>
-      ) : filter === 'all' ? (
-        <ShadesLink onPress={onShades} />
-      ) : (
-        <Text variant="caption" color="inkMuted">
-          {filterNote(filter)}
-        </Text>
-      )}
-      {anyLogged ? (
+    <Split
+      head={head}
+      left={
         <>
-          <StatPair stats={stats} />
-          {unsent > 0 ? (
+          <RangeCalendar
+            overline={filter === 'all' ? range.overline : areaInfo(filter).label}
+            title={range.title}
+            summary={anyLogged ? calendarSummary(filter, logged) : EMPTY_SUMMARY}
+            states={states}
+            filter={filter}
+            days={days}
+            today={today}
+            scrolls={scrolls}
+            onDayPress={onDayPress}
+            maxCell={maxCell}
+          />
+          {scrolls ? (
             <Text variant="caption" color="inkMuted">
-              {unsentNote('overview', stats)}
+              {`${SIDEWAYS} to see ${range.preset === 'year' ? 'the whole year' : 'every week'}. It opens on the most recent weeks.`}
             </Text>
-          ) : null}
-          <ListGroup title="Look closer">
-            {rows.map((r) => (
-              <ListRow key={r.report} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => onReport(r.report)} />
-            ))}
-          </ListGroup>
+          ) : filter === 'all' ? (
+            <ShadesLink onPress={onShades} />
+          ) : (
+            <Text variant="caption" color="inkMuted">
+              {filterNote(filter)}
+            </Text>
+          )}
         </>
-      ) : null}
-    </>
+      }
+      right={
+        anyLogged ? (
+          <>
+            <StatPair stats={stats} />
+            {unsent > 0 ? (
+              <Text variant="caption" color="inkMuted">
+                {unsentNote('overview', stats)}
+              </Text>
+            ) : null}
+            <ListGroup title="Look closer">
+              {rows.map((r) => (
+                <ListRow key={r.report} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => onReport(r.report)} />
+              ))}
+            </ListGroup>
+          </>
+        ) : null
+      }
+    />
   );
+}
+
+// A mouse has no swipe: the web says scroll
+const SIDEWAYS = Platform.OS === 'web' ? 'Scroll sideways' : 'Swipe sideways';
+
+/** One column as on the phone, or, given the range's line, the web's two (RhythmColumns). */
+function Split({ head, left, right }: { head: ReactNode; left: ReactNode; right: ReactNode }) {
+  if (!head) {
+    return (
+      <>
+        {left}
+        {right}
+      </>
+    );
+  }
+  return <RhythmColumns head={head} left={left} right={right} />;
 }

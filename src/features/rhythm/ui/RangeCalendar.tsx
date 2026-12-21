@@ -1,5 +1,5 @@
-import { memo, useCallback, useMemo, useRef } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { Platform, ScrollView, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { RhythmCalendar } from '@/components/ui/RhythmCalendar';
 import { makeStyles, useTheme } from '@/theme';
 import type { Filter } from '../areas';
@@ -18,7 +18,12 @@ export interface RangeCalendarProps {
   /** Longer than 14 weeks: drawn wider than the screen, scrolling sideways, opening on the latest weeks (RH-Year). */
   scrolls: boolean;
   onDayPress: (day: Day) => void;
+  /** The largest a square grows to (the web on wide windows); see RhythmCalendar. */
+  maxCell?: number | null;
 }
+
+// The web measures the space it has: the page is narrower than the window beside the side menu
+const MEASURES = Platform.OS === 'web';
 
 // RH-Year: a year is about 1180 wide, so each week's column gets ~22 points, squares as in the web reference
 const WEEK_PITCH = 22;
@@ -31,11 +36,12 @@ const WEEKDAY_COLUMN = 40;
  * squares, so opening a sheet or a change in the queue that leaves the days as
  * they were doesn't draw and name them all again (review-m6 note 3).
  */
-export const RangeCalendar = memo(function RangeCalendar({ overline, title, summary, states, filter, days, today, scrolls, onDayPress }: RangeCalendarProps) {
+export const RangeCalendar = memo(function RangeCalendar({ overline, title, summary, states, filter, days, today, scrolls, onDayPress, maxCell }: RangeCalendarProps) {
   const styles = useStyles();
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const scroller = useRef<ScrollView>(null);
+  const [box, setBox] = useState(0);
   const start = states[0]?.day ?? today;
   const end = states[states.length - 1]?.day ?? today;
   const weeks = weeksIn({ start, end });
@@ -67,18 +73,22 @@ export const RangeCalendar = memo(function RangeCalendar({ overline, title, summ
       weekLabels={weekLabels}
       describeDay={nameOf}
       onDayPress={press}
+      maxCell={scrolls ? undefined : (maxCell ?? undefined)}
     />
   );
 
   if (!scrolls) return calendar;
-  const inner = Math.max(width - theme.space[5] * 2, weeks * WEEK_PITCH + theme.space[6] * 2 + WEEKDAY_COLUMN);
+  const room = MEASURES && box ? box : width;
+  const inner = Math.max(room - theme.space[5] * 2, weeks * WEEK_PITCH + theme.space[6] * 2 + WEEKDAY_COLUMN);
   return (
     <ScrollView
       ref={scroller}
       horizontal
       style={styles.bleed}
       contentContainerStyle={styles.scrollContent}
-      showsHorizontalScrollIndicator={false}
+      // A mouse has no swipe, so the web shows where the year scrolls to
+      showsHorizontalScrollIndicator={MEASURES}
+      onLayout={MEASURES ? (e: LayoutChangeEvent) => setBox(e.nativeEvent.layout.width) : undefined}
       onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: false })}
     >
       <View style={{ width: inner }}>{calendar}</View>
