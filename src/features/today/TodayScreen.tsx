@@ -22,7 +22,7 @@ import { isApiError } from '@/api/errors';
 import { timesProblem, usePrayerTimesConfig, useTodayTimes, type TimesProblem } from '@/features/prayer-times/queries';
 import { nowMinutes, toMinutes } from '@/features/prayer-times/time';
 import { useAuthStore } from '@/store/auth';
-import { makeStyles } from '@/theme';
+import { makeStyles, typeStyles } from '@/theme';
 import { alsoTodayRows, loggedAnything } from './also-today';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { firstName, greeting, isFriday, localDay, longDay } from './date';
@@ -192,45 +192,43 @@ export function TodayScreen() {
       <DayPrayers state={logs} prayers={prayers} logging={logging} />
     </Enter>
   );
-  const restBlocks = () =>
-    returning ? null : (
-    <>
-      <Enter index={i++} style={styles.section}>
-        <Text variant="overline" color="inkMuted" accessibilityRole="header">
-          Also today
-        </Text>
-        {rows.length ? (
-          <ListGroup>
-            {rows.map((r) => (
-              <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => go(r.id)} />
-            ))}
-          </ListGroup>
-        ) : firstDay ? (
-          <Text color="inkMuted">Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.</Text>
-        ) : null}
-        <QuickLog
-          label="Log something"
-          items={QUICK_TILES}
-          onSelect={(id) => (id === 'more' ? setMoreOpen(true) : go(id as LogTarget))}
-        />
-      </Enter>
-
-      <Enter index={i++} style={styles.section}>
-        <Text variant="overline" color="inkMuted" accessibilityRole="header">
-          {holds.length ? 'Holding this week' : 'Your intentions'}
-        </Text>
-        <View style={styles.chips}>
-          {holds.map((h) => (
-            <Chip key={h.id} icon="intention" selected={false} onChange={() => go('intention')}>
-              {h.intention?.name ?? ''}
-            </Chip>
+  const alsoBlock = () => (
+    <Enter index={i++} style={styles.section}>
+      <Text variant="overline" color="inkMuted" accessibilityRole="header">
+        Also today
+      </Text>
+      {rows.length ? (
+        <ListGroup>
+          {rows.map((r) => (
+            <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => go(r.id)} />
           ))}
-          <Chip icon="plus" selected={false} onChange={() => go('intention')}>
-            {holds.length ? 'Add' : 'Set an intention'}
+        </ListGroup>
+      ) : firstDay ? (
+        <Text color="inkMuted">Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.</Text>
+      ) : null}
+      <QuickLog
+        label="Log something"
+        items={QUICK_TILES}
+        onSelect={(id) => (id === 'more' ? setMoreOpen(true) : go(id as LogTarget))}
+      />
+    </Enter>
+  );
+  const intentionsBlock = () => (
+    <Enter index={i++} style={styles.section}>
+      <Text variant="overline" color="inkMuted" accessibilityRole="header">
+        {holds.length ? 'Holding this week' : 'Your intentions'}
+      </Text>
+      <View style={styles.chips}>
+        {holds.map((h) => (
+          <Chip key={h.id} icon="intention" selected={false} onChange={() => go('intention')}>
+            {h.intention?.name ?? ''}
           </Chip>
-        </View>
-      </Enter>
-    </>
+        ))}
+        <Chip icon="plus" selected={false} onChange={() => go('intention')}>
+          {holds.length ? 'Add' : 'Set an intention'}
+        </Chip>
+      </View>
+    </Enter>
   );
 
   return (
@@ -270,17 +268,28 @@ export function TodayScreen() {
 
         {columns ? (
           <View style={styles.grid} testID="today-columns">
-            <View style={styles.primary}>
+            <View style={[styles.primary, !returning && styles.primaryBeside]}>
               {dayBlock()}
               {salahBlock()}
             </View>
-            {returning ? null : <View style={styles.secondary}>{restBlocks()}</View>}
+            {/* guide 1: the intentions sit at the top of the wider column, then the rest of the day */}
+            {returning ? null : (
+              <View style={styles.secondary} testID="today-secondary">
+                {intentionsBlock()}
+                {alsoBlock()}
+              </View>
+            )}
           </View>
         ) : (
           <>
             {dayBlock()}
             {salahBlock()}
-            {restBlocks()}
+            {returning ? null : (
+              <>
+                {alsoBlock()}
+                {intentionsBlock()}
+              </>
+            )}
           </>
         )}
       </TabScreen>
@@ -321,8 +330,11 @@ const useStyles = makeStyles((t) => ({
   section: { gap: t.space[3] },
   sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: t.space[3] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
-  // 5 and 7 of 12 columns with a space-8 gutter; each column stacks its blocks space-6 apart, as the page does
+  // 5 and 7 of 12 columns with a space-8 gutter; each column stacks its blocks space-8 apart, as the page does
   grid: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space[8] },
-  primary: { flexGrow: 5, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[6] },
-  secondary: { flexGrow: 7, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[6] },
+  // The day's card holds its overline inside, the other column's first block starts with one: the
+  // card starts an overline line and its gap lower, so both columns' cards line up
+  primary: { flexGrow: 5, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[8] },
+  primaryBeside: { paddingTop: typeStyles.overline.lineHeight + t.space[3] },
+  secondary: { flexGrow: 7, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[8] },
 }));

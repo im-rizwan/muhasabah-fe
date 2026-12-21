@@ -11,15 +11,18 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-it.each([WIDTHS.desktop, WIDTHS.wide])('puts the day and its prayers beside the rest of the day at %ipx', async (width) => {
+it.each([1200, WIDTHS.desktop, WIDTHS.wide])('puts the day and its prayers beside the rest of the day at %ipx', async (width) => {
   await setUp();
   await openWeb('/today', width);
   expect(await screen.findByText('Also today')).toBeTruthy();
   expect(screen.getByTestId('today-columns')).toBeTruthy();
   expect(screen.getByText('Salah today')).toBeTruthy();
+  // the intentions lead the wider column, then the rest of the day
+  const secondary = screen.getByTestId('today-secondary').textContent ?? '';
+  expect(secondary.indexOf('Holding this week')).toBeLessThan(secondary.indexOf('Also today'));
 });
 
-it.each([WIDTHS.phone, WIDTHS.tablet, WIDTHS.laptop])('keeps one column at %ipx', async (width) => {
+it.each([WIDTHS.phone, WIDTHS.tablet, WIDTHS.laptop, 1199])('keeps one column at %ipx', async (width) => {
   await setUp();
   await openWeb('/today', width);
   expect(await screen.findByText('Also today')).toBeTruthy();
@@ -32,5 +35,7 @@ it('keeps the welcome-back day to its prayers alone, with no empty second column
   await setUp();
   await openWeb('/today', WIDTHS.desktop);
   expect(await screen.findByText('Welcome back')).toBeTruthy();
+  expect(screen.getByTestId('today-columns')).toBeTruthy();
+  expect(screen.queryByTestId('today-secondary')).toBeNull();
   expect(screen.queryByText('Also today')).toBeNull();
 });
