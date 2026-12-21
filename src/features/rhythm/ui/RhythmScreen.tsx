@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { TabScreen } from '@/components/layout/TabScreen';
 import { Button } from '@/components/ui/Button';
@@ -117,10 +117,11 @@ export function RhythmScreen() {
 
   const customInitial: CustomRange = choice.custom ?? presetRange('m3', today);
 
-  // The web's wide windows put the calendar beside its totals (layout.web.ts). A range that scrolls
-  // sideways keeps the whole width, and a range with nothing logged has no totals to sit beside
+  // The web's wide windows put the calendar beside its totals (layout.web.ts); a range that scrolls
+  // sideways keeps the whole width. The two columns stay in place while a range loads, so the range's
+  // line isn't drawn again and stepping through months keeps focus on Earlier
   const longRange = !isWeek && scrollsSideways(range);
-  const sideBySide = look.columns && !newAccount && !longRange && (isWeek || anyLogged || !data);
+  const columns = look.columns && !longRange && !newAccount;
 
   const nav =
     range.period === 'custom' ? (
@@ -135,8 +136,37 @@ export function RhythmScreen() {
       />
     );
   const switcher = <SegmentedControl block label="Period" options={PERIODS} value={sheet === 'custom' ? 'custom' : choice.period} onChange={choosePeriod} />;
-  // The range's line goes in the left column once there's a calendar (or its outline) to put under it
-  const navInColumn = sideBySide && (!!data || showSkeleton);
+
+  const notices = (
+    <>
+      {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
+      {failed ? <RangeLoadNotice kind="failed" error={query.error} onRetry={retry} withEmpty /> : null}
+      {offlineNoCopy ? <RangeLoadNotice kind="offline" onRetry={retry} withEmpty /> : null}
+    </>
+  );
+
+  const week = data && !newAccount && isWeek;
+  const overview = data && !newAccount && !isWeek;
+  const overviewProps = overview
+    ? { range, filter, states, logged, anyLogged, today, joinDay, data, days, unsent, maxCell: look.maxCell, onDayPress: setOpenDay, onShades: () => setSheet('shades'), onReport: open }
+    : null;
+  const calendar = overviewProps ? (
+    <OverviewCalendar {...overviewProps} />
+  ) : week ? (
+    <>
+      <WeekGrid states={states} days={days} today={today} words={range.heading} onDayPress={setOpenDay} />
+      <ShadesLink onPress={() => setSheet('shades')} />
+    </>
+  ) : null;
+  const totals = overviewProps ? (
+    <OverviewTotals {...overviewProps} />
+  ) : week ? (
+    <ListGroup title={choice.offset === 0 ? 'This week' : 'That week'} footer={unsent > 0 ? unsentNote('week') : undefined}>
+      {weekTotals(data).map((row) => (
+        <ListRow key={row.title} icon={row.icon} title={row.title} value={row.value} />
+      ))}
+    </ListGroup>
+  ) : null;
 
   return (
     <>
@@ -147,76 +177,59 @@ export function RhythmScreen() {
         switcher={look.switcher ? <View style={look.switcher}>{switcher}</View> : switcher}
       >
         {!isWeek && !newAccount ? <AreaChips value={filter} onChange={setFilter} wrap={look.wrapChips} /> : null}
-        {navInColumn ? null : nav}
 
-        {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
-
-        {showSkeleton ? <RhythmSkeleton head={navInColumn ? nav : undefined} /> : null}
-
-        {failed ? <RangeLoadNotice kind="failed" error={query.error} onRetry={retry} withEmpty /> : null}
-        {offlineNoCopy ? <RangeLoadNotice kind="offline" onRetry={retry} withEmpty /> : null}
-
-        {data && newAccount ? (
-          <>
-            <EmptyState icon="rhythm" title="Nothing to look back on yet">
-              Log a prayer or anything else on Today, and your days start to fill in here.
-            </EmptyState>
-            <Button variant="primary" size="lg" block onPress={() => router.navigate('/today')}>
-              Go to Today
-            </Button>
-            <RangeCalendar
-              overline={range.overline}
-              title={range.title}
-              summary={EMPTY_SUMMARY}
-              states={states}
-              filter="all"
-              days={days}
-              today={today}
-              scrolls={false}
-              onDayPress={setOpenDay}
-              maxCell={look.maxCell}
-            />
-          </>
-        ) : null}
-
-        {data && !newAccount && isWeek ? (
-          <Split
-            head={navInColumn ? nav : null}
+        {columns ? (
+          <RhythmColumns
+            head={nav}
             left={
               <>
-                <WeekGrid states={states} days={days} today={today} words={range.heading} onDayPress={setOpenDay} />
-                <ShadesLink onPress={() => setSheet('shades')} />
+                {notices}
+                {showSkeleton ? <RhythmSkeleton part="calendar" /> : null}
+                {calendar}
               </>
             }
             right={
-              <ListGroup title={choice.offset === 0 ? 'This week' : 'That week'} footer={unsent > 0 ? unsentNote('week') : undefined}>
-                {weekTotals(data).map((row) => (
-                  <ListRow key={row.title} icon={row.icon} title={row.title} value={row.value} />
-                ))}
-              </ListGroup>
+              <>
+                {showSkeleton ? <RhythmSkeleton part="totals" /> : null}
+                {totals}
+              </>
             }
           />
-        ) : null}
+        ) : (
+          <>
+            {nav}
+            {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
+            {showSkeleton ? <RhythmSkeleton /> : null}
+            {failed ? <RangeLoadNotice kind="failed" error={query.error} onRetry={retry} withEmpty /> : null}
+            {offlineNoCopy ? <RangeLoadNotice kind="offline" onRetry={retry} withEmpty /> : null}
 
-        {data && !newAccount && !isWeek ? (
-          <Overview
-            range={range}
-            filter={filter}
-            states={states}
-            logged={logged}
-            anyLogged={anyLogged}
-            today={today}
-            joinDay={joinDay}
-            data={data}
-            days={days}
-            unsent={unsent}
-            head={navInColumn ? nav : null}
-            maxCell={look.maxCell}
-            onDayPress={setOpenDay}
-            onShades={() => setSheet('shades')}
-            onReport={open}
-          />
-        ) : null}
+            {data && newAccount ? (
+              <>
+                <EmptyState icon="rhythm" title="Nothing to look back on yet">
+                  Log a prayer or anything else on Today, and your days start to fill in here.
+                </EmptyState>
+                <Button variant="primary" size="lg" block onPress={() => router.navigate('/today')}>
+                  Go to Today
+                </Button>
+                <RangeCalendar
+                  overline={range.overline}
+                  title={range.title}
+                  summary={EMPTY_SUMMARY}
+                  states={states}
+                  filter="all"
+                  days={days}
+                  today={today}
+                  scrolls={false}
+                  onDayPress={setOpenDay}
+                  maxCell={look.maxCell}
+                />
+              </>
+            ) : null}
+
+            {calendar}
+            {totals}
+          </>
+        )}
       </TabScreen>
 
       <ShadesSheet visible={sheet === 'shades'} onClose={() => setSheet(null)} />
@@ -247,83 +260,66 @@ interface OverviewProps {
   days: ReturnType<typeof dayMap>;
   /** Entries on this device the totals don't hold yet. */
   unsent: number;
-  /** The range's line, when the web lays the overview out in two columns (RhythmColumns). */
-  head: ReactNode;
   maxCell: number | null;
   onDayPress: (day: Day) => void;
   onShades: () => void;
   onReport: (report: ReportId) => void;
 }
 
-/** RH-Month, RH-Quarter, RH-Year and RH-Filter-prayer: the calendar, then the totals and the reports. */
-function Overview({ range, filter, states, logged, anyLogged, today, joinDay, data, days, unsent, head, maxCell, onDayPress, onShades, onReport }: OverviewProps) {
-  const scrolls = scrollsSideways(range);
-  const stats = useMemo(() => overviewStats(data, days, range, filter, today, joinDay), [data, days, range, filter, today, joinDay]);
-  // A month or less shows each report's totals (RH-Month); longer ranges their names only (RH-Quarter)
-  const rows = useMemo(() => (filter === 'all' ? lookCloser(data, states.length <= 31) : [filterReportRow(filter)]), [data, filter, states.length]);
-  return (
-    <Split
-      head={head}
-      left={
-        <>
-          <RangeCalendar
-            overline={filter === 'all' ? range.overline : areaInfo(filter).label}
-            title={range.title}
-            summary={anyLogged ? calendarSummary(filter, logged) : EMPTY_SUMMARY}
-            states={states}
-            filter={filter}
-            days={days}
-            today={today}
-            scrolls={scrolls}
-            onDayPress={onDayPress}
-            maxCell={maxCell}
-          />
-          {scrolls ? (
-            <Text variant="caption" color="inkMuted">
-              {`${SIDEWAYS} to see ${range.preset === 'year' ? 'the whole year' : 'every week'}. It opens on the most recent weeks.`}
-            </Text>
-          ) : filter === 'all' ? (
-            <ShadesLink onPress={onShades} />
-          ) : (
-            <Text variant="caption" color="inkMuted">
-              {filterNote(filter)}
-            </Text>
-          )}
-        </>
-      }
-      right={
-        anyLogged ? (
-          <>
-            <StatPair stats={stats} />
-            {unsent > 0 ? (
-              <Text variant="caption" color="inkMuted">
-                {unsentNote('overview', stats)}
-              </Text>
-            ) : null}
-            <ListGroup title="Look closer">
-              {rows.map((r) => (
-                <ListRow key={r.report} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => onReport(r.report)} />
-              ))}
-            </ListGroup>
-          </>
-        ) : null
-      }
-    />
-  );
-}
-
 // A mouse has no swipe: the web says scroll
 const SIDEWAYS = Platform.OS === 'web' ? 'Scroll sideways' : 'Swipe sideways';
 
-/** One column as on the phone, or, given the range's line, the web's two (RhythmColumns). */
-function Split({ head, left, right }: { head: ReactNode; left: ReactNode; right: ReactNode }) {
-  if (!head) {
-    return (
-      <>
-        {left}
-        {right}
-      </>
-    );
-  }
-  return <RhythmColumns head={head} left={left} right={right} />;
+/** RH-Month, RH-Quarter, RH-Year and RH-Filter-prayer, first half: the calendar and its note. */
+function OverviewCalendar({ range, filter, states, logged, anyLogged, today, days, maxCell, onDayPress, onShades }: OverviewProps) {
+  const scrolls = scrollsSideways(range);
+  return (
+    <>
+      <RangeCalendar
+        overline={filter === 'all' ? range.overline : areaInfo(filter).label}
+        title={range.title}
+        summary={anyLogged ? calendarSummary(filter, logged) : EMPTY_SUMMARY}
+        states={states}
+        filter={filter}
+        days={days}
+        today={today}
+        scrolls={scrolls}
+        onDayPress={onDayPress}
+        maxCell={maxCell}
+      />
+      {scrolls ? (
+        <Text variant="caption" color="inkMuted">
+          {`${SIDEWAYS} to see ${range.preset === 'year' ? 'the whole year' : 'every week'}. It opens on the most recent weeks.`}
+        </Text>
+      ) : filter === 'all' ? (
+        <ShadesLink onPress={onShades} />
+      ) : (
+        <Text variant="caption" color="inkMuted">
+          {filterNote(filter)}
+        </Text>
+      )}
+    </>
+  );
+}
+
+/** Second half: the range's totals and the reports, once anything is logged in it. */
+function OverviewTotals({ range, filter, states, anyLogged, today, joinDay, data, days, unsent, onReport }: OverviewProps) {
+  const stats = useMemo(() => overviewStats(data, days, range, filter, today, joinDay), [data, days, range, filter, today, joinDay]);
+  // A month or less shows each report's totals (RH-Month); longer ranges their names only (RH-Quarter)
+  const rows = useMemo(() => (filter === 'all' ? lookCloser(data, states.length <= 31) : [filterReportRow(filter)]), [data, filter, states.length]);
+  if (!anyLogged) return null;
+  return (
+    <>
+      <StatPair stats={stats} />
+      {unsent > 0 ? (
+        <Text variant="caption" color="inkMuted">
+          {unsentNote('overview', stats)}
+        </Text>
+      ) : null}
+      <ListGroup title="Look closer">
+        {rows.map((r) => (
+          <ListRow key={r.report} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => onReport(r.report)} />
+        ))}
+      </ListGroup>
+    </>
+  );
 }

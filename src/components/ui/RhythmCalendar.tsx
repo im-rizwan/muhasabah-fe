@@ -66,7 +66,8 @@ const LEGEND_CELL_RADIUS = 4;
 const LEGEND_GAP = 4;
 const SUMMARY_TEXT = 15;
 const SUMMARY_LINE = 22;
-// About the weekday names' column ("Wed" and its space-2), for holding the squares to maxCell
+// An estimate of the weekday names' column ("Wed" and its space-2), for holding the squares to
+// maxCell; the font can move it a pixel or two, which only nudges the squares' size
 const DAY_COLUMN = 34;
 
 /** Presence over a season as soft squares: no streaks, no counts of misses. */

@@ -46,3 +46,17 @@ it.each([[WIDTHS.phone, false], [WIDTHS.tablet, true], [WIDTHS.desktop, true]] a
   const chips = screen.getByLabelText('Show one area');
   expect(chips.getAttribute('role') === 'group').toBe(wraps);
 });
+
+it('keeps the range line in place, with focus on Earlier, while an earlier month loads', async () => {
+  await setUp();
+  await openWeb('/rhythm', WIDTHS.desktop);
+  expect(await screen.findByText('Look closer')).toBeTruthy();
+  const earlier = screen.getByLabelText('Earlier');
+  earlier.focus();
+  fireEvent.click(earlier);
+  expect(await screen.findByText('November 2026')).toBeTruthy();
+  // the same button, still focused and still in the left column
+  expect(screen.getByLabelText('Earlier')).toBe(earlier);
+  expect(document.activeElement).toBe(earlier);
+  expect(screen.getByTestId('rhythm-columns').contains(earlier)).toBe(true);
+});

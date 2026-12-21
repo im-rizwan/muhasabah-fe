@@ -141,10 +141,10 @@ export function StatPair({ stats }: { stats: Stat[] }) {
 
 /**
  * RH-Loading: the calendar, two stats and three rows as quiet blocks, with one
- * status for screen readers. With `head` (the web's wide Rhythm) the blocks
- * sit in the same two columns the page will have.
+ * status for screen readers. The web's wide Rhythm draws the `calendar` and
+ * `totals` parts in their own columns.
  */
-export function RhythmSkeleton({ calendarHeight = 300, head }: { calendarHeight?: number; head?: ReactNode }) {
+export function RhythmSkeleton({ calendarHeight = 300, part = 'all' }: { calendarHeight?: number; part?: 'all' | 'calendar' | 'totals' }) {
   const styles = useStyles();
   const t = useTheme();
   const calendar = <Skeleton height={calendarHeight} radius={t.radius.lg} delay={0} />;
@@ -159,17 +159,12 @@ export function RhythmSkeleton({ calendarHeight = 300, head }: { calendarHeight?
       ))}
     </>
   );
-  if (head) {
+  if (part === 'totals') return <View style={styles.skeleton}>{totals}</View>;
+  if (part === 'calendar') {
     return (
-      <RhythmColumns
-        head={head}
-        left={
-          <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading your rhythm">
-            {calendar}
-          </View>
-        }
-        right={<View style={styles.skeleton}>{totals}</View>}
-      />
+      <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading your rhythm">
+        {calendar}
+      </View>
     );
   }
   return (

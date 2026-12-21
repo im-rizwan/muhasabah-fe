@@ -20,5 +20,5 @@ export function useRhythmLayout(): RhythmLayout {
   const { width } = useWindowDimensions();
   const columns = width >= TWO_COLUMNS_FROM;
   const wide = width >= layout.bpMedium;
-  return useMemo(() => ({ columns, maxCell: MAX_CELL, switcher: wide ? { width: '100%', maxWidth: SWITCH_MAX } : null, wrapChips: wide }), [columns, wide]);
+  return useMemo(() => ({ columns, maxCell: wide ? MAX_CELL : null, switcher: wide ? { width: '100%', maxWidth: SWITCH_MAX } : null, wrapChips: wide }), [columns, wide]);
 }
