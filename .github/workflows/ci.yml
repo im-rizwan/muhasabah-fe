@@ -24,6 +24,28 @@ jobs:
       - name: Unit tests
         run: npx jest --ci
 
+  web:
+    name: Web app (web tests, web build, the test copy builds without its fake server leaking)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      # The app rendered as browsers render it (react-native-web in jsdom): the web
+      # frame, dialogs, inputs, storage, and every route in every state at three widths
+      - name: Web tests
+        run: npm run test:web -- --ci
+      - name: Web build
+        run: npx expo export --platform web --output-dir dist
+      # The real build must never carry the test copy's fake server
+      - name: No fake server in the real build
+        run: "! grep -l 'access-demo' dist/_expo/static/js/web/*.js"
+      - name: Test copy builds
+        run: node scripts/build-web-demo.mjs
+
   smoke-ios-glass:
     name: Smoke tests as an iPhone on iOS 26 (Apple's tab bar and sheets)
     runs-on: ubuntu-latest
