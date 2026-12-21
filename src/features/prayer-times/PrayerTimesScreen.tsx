@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { Platform, RefreshControl, ScrollView, View } from 'react-native';
 import { prayerTimesApi, prayerTimesKeys } from '@/api/prayer-times';
 import type { CalculationMode, PrayerName } from '@/api/types';
 import { BackLink } from '@/components/layout/BackLink';
@@ -44,6 +44,9 @@ import {
 import { clockOf, FIVE } from './time';
 import { useSuggestedMethod } from './useSuggestedMethod';
 import { TAP } from '@/utils/pointer';
+
+// Phones update the times by pulling the page down; the web has a button for it
+const PULLS = Platform.OS !== 'web';
 
 const MODES = [
   { value: 'AUTOMATIC' as const, label: 'Calculate for me' },
@@ -303,9 +306,21 @@ export function PrayerTimesScreen() {
                       </View>
                     ))}
                   </View>
-                  <Text variant="caption" color="inkMuted" style={styles.footnote}>
-                    {footnote(config.data?.lastFetchedAt, stale)}
-                  </Text>
+                  {PULLS ? (
+                    <Text variant="caption" color="inkMuted" style={styles.footnote}>
+                      {footnote(config.data?.lastFetchedAt, stale)}
+                    </Text>
+                  ) : (
+                    // A mouse has no pull-down gesture, so the web updates the times with a button
+                    <View style={[styles.footnote, styles.footnoteRow]}>
+                      <Text variant="caption" color="inkMuted" style={styles.footnoteText}>
+                        {footnote(config.data?.lastFetchedAt, stale, false)}
+                      </Text>
+                      <Button variant="quiet" size="sm" loading={refreshing} onPress={() => void refresh()} accessibilityHint="Works out today’s prayer times again">
+                        Update
+                      </Button>
+                    </View>
+                  )}
                 </Enter>
               </Card>
             ) : showTimesSkeleton ? (
@@ -416,6 +431,8 @@ const useStyles = makeStyles((t) => ({
   column: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2 },
   skeletonColumn: { flex: 1, alignItems: 'center', gap: 6 },
   footnote: { borderTopWidth: 1, borderTopColor: t.colors.line, paddingTop: t.space[3] },
+  footnoteRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
+  footnoteText: { flexShrink: 1 },
   manual: { gap: t.space[4] },
   manualHead: { gap: t.space[1] },
   grid: { gap: t.space[4] },
