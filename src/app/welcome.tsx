@@ -210,8 +210,9 @@ const useStyles = makeStyles((t) => ({
   scrollContent: { flexGrow: 1 },
   // The web card: the pages and buttons run to its edges with the card's own space-8 inset
   card: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 0, paddingTop: t.space[3], paddingBottom: t.space[8] },
-  navInCard: { paddingHorizontal: t.space[5] },
-  pageInCard: { paddingHorizontal: t.space[8] },
+  // Skip floats at the card's top end, so the art starts near the top of the card
+  navInCard: { position: 'absolute', top: t.space[3], right: t.space[5], zIndex: 1, paddingHorizontal: 0 },
+  pageInCard: { paddingHorizontal: t.space[8], paddingTop: t.space[10] },
   heroInCard: { height: HERO_HEIGHT_IN_CARD },
   footerInCard: { paddingHorizontal: t.space[8], paddingTop: t.space[6] },
   page: { paddingTop: t.space[2], paddingHorizontal: t.space[5], gap: t.space[8] },
