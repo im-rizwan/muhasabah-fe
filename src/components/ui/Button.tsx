@@ -15,6 +15,7 @@ import { haptics } from '@/utils/haptics';
 import { Icon, type IconName } from './Icon';
 import { Spinner } from './Spinner';
 import { Text } from './Text';
+import { isHovered, usePressFade } from '@/components/web/hover';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'danger-quiet';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -87,6 +88,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
 ) {
   const theme = useTheme();
   const styles = useStyles();
+  const fade = usePressFade();
   const p = palette(theme, variant);
   const inactive = !!disabled || loading;
   const height = HEIGHT[size];
@@ -105,19 +107,20 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
       hitSlop={hitSlopFor(height)}
       android_ripple={inactive ? undefined : { color: p.ripple, borderless: false }}
       onPress={handlePress}
-      style={({ pressed }) => [
+      style={(state) => [
         styles.base,
+        fade,
         size === 'sm' ? styles.sm : size === 'lg' ? styles.lg : styles.md,
         block && styles.block,
-        { backgroundColor: pressed ? p.bgPressed : p.bg, borderColor: p.border },
+        { backgroundColor: state.pressed || (!inactive && isHovered(state)) ? p.bgPressed : p.bg, borderColor: p.border },
         disabled && !loading && styles.disabled,
         loading && styles.loading,
         style,
       ]}
       {...rest}
     >
-      {({ pressed }) => {
-        const fg = loading ? theme.colors.inkMuted : disabled ? theme.colors.inkDisabled : pressed ? p.fgPressed : p.fg;
+      {(state) => {
+        const fg = loading ? theme.colors.inkMuted : disabled ? theme.colors.inkDisabled : state.pressed || isHovered(state) ? p.fgPressed : p.fg;
         return (
           <>
             {loading ? <Spinner color={fg} /> : icon ? <Icon name={icon} size={sizes.iconSm} rawColor={fg} /> : null}

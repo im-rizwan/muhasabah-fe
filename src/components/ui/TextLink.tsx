@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable } from 'react-native';
 import { makeStyles, size as sizes, type TypeStyleName } from '@/theme';
 import { Text } from './Text';
+import { isHovered } from '@/components/web/hover';
 
 export interface TextLinkProps {
   children: ReactNode;
@@ -56,10 +57,10 @@ export function LinkButton({ children, onPress, strong, accessibilityHint, varia
       hitSlop={{ top: slop, bottom: slop }}
       style={[styles.button, { minHeight }]}
     >
-      {({ pressed }) => (
+      {(state) => (
         <Text
           variant={variant}
-          color={pressed ? 'accentPressed' : 'accent'}
+          color={state.pressed || isHovered(state) ? 'accentPressed' : 'accent'}
           weight={strong ? 600 : undefined}
           align={align}
           style={underline ? styles.underline : undefined}

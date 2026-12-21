@@ -37,6 +37,7 @@ import { useTodayColumns } from './dashboard';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, QUICK_TILES, type LogTarget } from './routes';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { TAP } from '@/utils/pointer';
+import { useShortcut } from '@/components/web/shortcuts';
 
 /** The device's clock, ticking each minute so open and upcoming prayers turn over by themselves. */
 export function useNow(intervalMs = 60_000): Date {
@@ -148,6 +149,9 @@ export function TodayScreen() {
   const showLoader = useDelayed(loadingFirst);
   // guide 1, Web: on a wide window the day and its prayers sit beside the rest of the day (dashboard.web.ts)
   const columns = useTodayColumns();
+  // The web's L key logs the prayer that's due as prayed, as pressing its circle does, Undo and all (a no-op on phones)
+  const due = logs === 'known' ? nextOpen(prayers) : null;
+  useShortcut('l', () => due && logging.log(due, 'prayed'), !!due);
   if (loadingFirst) return showLoader ? <TodayLoading /> : <View style={styles.blank} />;
 
   const returning = quiet && logs === 'known' && !loggedAnything(summary.data);
