@@ -15,6 +15,7 @@ import { useDelayed } from '@/features/shared/useDelayed';
 import { holdSpanLabel, orderTasks, statusLabel, statusOf, taskSubtitle, tasksCount } from '../logic';
 import { useHoldsOn, useIntentions, useTaskPriorities, useTaskStatuses, useTasksOn } from '../queries';
 import { ALL_INTENTIONS_HREF, tasksHref, usePlan } from './usePlan';
+import { TAP } from '@/utils/pointer';
 
 /** The `log` values this section takes: `/growth?section=intentions&log=hold` (Today's Holding chips) or `log=task`. */
 export type IntentionsStart = 'hold' | 'task';
@@ -121,7 +122,7 @@ export function IntentionsSection({ startLogging, onStarted }: GrowthSectionProp
       ) : null}
       {active.length ? holdButton : null}
       {todays.length ? (
-        <ListGroup title="Tasks today" footer="Tap a task to change it or mark it done">
+        <ListGroup title="Tasks today" footer={`${TAP} a task to change it or mark it done`}>
           {todays.map((t) => {
             const s = statusOf(t, statuses.data);
             return (

@@ -15,6 +15,7 @@ import { usePrayerLogging } from './PrayerSheets';
 import { buildDay } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDailyPrayers } from './queries';
+import { TAP } from '@/utils/pointer';
 
 type Times = Record<PrayerName, string>;
 
@@ -97,7 +98,7 @@ export function SalahDay({ day, onSheetOpenChange }: SalahDayProps) {
         </Text>
         {state !== 'loading' ? (
           <Text variant="caption" color="inkMuted">
-            Tap a circle to change
+            {`${TAP} a circle to change`}
           </Text>
         ) : null}
       </View>

@@ -43,6 +43,7 @@ import {
 } from './state';
 import { clockOf, FIVE } from './time';
 import { useSuggestedMethod } from './useSuggestedMethod';
+import { TAP } from '@/utils/pointer';
 
 const MODES = [
   { value: 'AUTOMATIC' as const, label: 'Calculate for me' },
@@ -343,7 +344,7 @@ export function PrayerTimesScreen() {
                   <Text variant="overline" color="inkMuted" accessibilityRole="header">
                     Your masjid’s times
                   </Text>
-                  <Text color="inkMuted">These repeat every day until you change them. Tap a time to edit it.</Text>
+                  <Text color="inkMuted">{`These repeat every day until you change them. ${TAP} a time to edit it.`}</Text>
                 </View>
                 <View style={styles.grid}>
                   {[FIVE.slice(0, 2), FIVE.slice(2, 4), FIVE.slice(4)].map((row) => (

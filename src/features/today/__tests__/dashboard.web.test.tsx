@@ -6,8 +6,8 @@ import { openWeb, setUp, tearDownWeb, WIDTHS } from '@/smoke/__testutils__/web';
 /** web-build/PLAN.md, B3 (guide 1, Web, Today dashboard): two columns on a wide window, one below 1200px. */
 // The smoke data's day, so Today shows a day in use (not the welcome back after quiet days)
 beforeEach(useSmokeClock);
-afterEach(() => {
-  tearDownWeb();
+afterEach(async () => {
+  await tearDownWeb();
   jest.useRealTimers();
 });
 

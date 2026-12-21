@@ -36,6 +36,7 @@ import { useDaySummary, useQuietDays } from './queries';
 import { useTodayColumns } from './dashboard';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, QUICK_TILES, type LogTarget } from './routes';
 import { useDelayed } from '@/features/shared/useDelayed';
+import { TAP } from '@/utils/pointer';
 
 /** The device's clock, ticking each minute so open and upcoming prayers turn over by themselves. */
 export function useNow(intervalMs = 60_000): Date {
@@ -185,7 +186,7 @@ export function TodayScreen() {
         </Text>
         {logs !== 'loading' ? (
           <Text variant="caption" color="inkMuted">
-            Tap a circle to log
+            {`${TAP} a circle to log`}
           </Text>
         ) : null}
       </View>
