@@ -44,10 +44,13 @@ export function cardColumns(times: Record<PrayerName, string> | undefined, adjus
   return FIVE.map(({ key, label }) => ({ key, label, at: displayTime(times?.[key]), adj: adjustmentLabel(adjustments[key]) }));
 }
 
-/** "Calculated · updated at 6:02 · pull down to update", or "· last updated at 6:02" when the times are old. */
-export function footnote(lastFetchedAt: string | null | undefined, stale: boolean): string {
+/**
+ * "Calculated · updated at 6:02 · pull down to update", or "· last updated at 6:02" when the times are old.
+ * Without `pulls` (the web, which has an Update button instead of the gesture) the hint is left off.
+ */
+export function footnote(lastFetchedAt: string | null | undefined, stale: boolean, pulls = true): string {
   const at = clockOf(lastFetchedAt);
-  if (stale) return at ? `Calculated · last updated at ${at}` : 'Calculated'; // PROPOSED without a time
+  if (stale || !pulls) return at ? `Calculated · ${stale ? 'last ' : ''}updated at ${at}` : 'Calculated'; // PROPOSED without a time
   return at ? `Calculated · updated at ${at} · pull down to update` : 'Calculated · pull down to update'; // PROPOSED without a time
 }
 

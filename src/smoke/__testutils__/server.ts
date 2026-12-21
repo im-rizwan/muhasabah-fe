@@ -347,6 +347,8 @@ export const smokeAdapter: AxiosAdapter = async (config) => {
     if (data !== undefined) return reply(config, 200, { success: true, data });
   }
   if (route === 'POST /auth/logout' || route === 'POST /auth/logout-all') return reply(config, 200, { success: true, data: null });
+  // Updating the calculated times (the web's Update button, the phone's pull-down) answers today's times
+  if (route === 'POST /prayer-times/refresh') return reply(config, 200, { success: true, data: getAnswer('GET /prayer-times/today', {}, mode === 'typical') });
   // A write the walk made (a tap that saves): the server is unreachable for it, so it waits in the
   // outbox as it would offline. Answering writes would need a contract-true echo for each.
   if (method !== 'GET') throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config);
