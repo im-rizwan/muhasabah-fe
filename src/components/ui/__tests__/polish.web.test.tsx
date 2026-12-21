@@ -32,7 +32,8 @@ test('resting dots on a card take a stronger colour than on the canvas', () => {
   // The current dot is the accent either way; the resting ones change.
   expect(onCard[0]).toBe(plain[0]);
   expect(onCard[1]).not.toBe(plain[1]);
-  expect(onCard[1]).toBe(onCard[2]);
+  expect(onCard[1]).toBe('rgba(138, 130, 117, 0.45)');
+  expect(onCard[2]).toBe(onCard[1]);
 });
 
 test('the day arc stops growing at 480px and sits centred', () => {
@@ -51,6 +52,7 @@ test('the day arc stops growing at 480px and sits centred', () => {
     </ThemeProvider>,
   );
   const arc = getComputedStyle(screen.getByRole('img', { name: /Isha at 19:32/ }));
+  expect(arc.width).toBe('100%');
   expect(arc.maxWidth).toBe('480px');
   expect(arc.alignSelf).toBe('center');
 });
