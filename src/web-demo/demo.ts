@@ -91,8 +91,10 @@ function showErrorsOnPage(): void {
   box.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;max-height:40vh;overflow:auto;margin:0;padding:8px;font:11px/14px monospace;background:#fff;color:#a3402c;white-space:pre-wrap;max-width:100vw;';
   const add = (kind: string, args: unknown[]) => {
     if (!box.isConnected) document.body.appendChild(box);
-    const text = args.map((a) => (a instanceof Error ? `${a.message}\n${a.stack ?? ''}` : String(a))).join(' ');
-    box.textContent = `${box.textContent ?? ''}[${kind}] ${text.slice(0, 1500)}\n`;
+    // Plain words first (React's "occurred in the <X> component"), then each error's message and stack
+    const words = args.filter((a) => !(a instanceof Error)).map(String).join(' ');
+    const errors = args.filter((a): a is Error => a instanceof Error).map((a) => `${a.message}\n${a.stack ?? ''}`).join('\n');
+    box.textContent = `${box.textContent ?? ''}[${kind}] ${words.slice(0, 2000)}\n${errors.slice(0, 1000)}\n`;
   };
   for (const kind of ['error', 'warn'] as const) {
     const real = console[kind].bind(console);
