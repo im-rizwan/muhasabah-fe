@@ -1,6 +1,6 @@
 import { Link, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { makeStyles, useTheme } from '@/theme';
@@ -72,7 +72,7 @@ function NavRow({ item, active, onNavigate }: { item: SideNavItem; active: boole
   const [pressed, setPressed] = useState(false);
   // Hover and press answer in duration-fast (Motion: Response)
   const fade = transition(['background-color'], theme.duration.fast, theme.reduceMotion);
-  // Link's asChild passes a plain style through, not Pressable's style function, so the states are kept here
+  // Link's asChild takes a plain style, not Pressable's style function, so the states are kept here
   return (
     <Link href={item.href} asChild>
       <Pressable
@@ -83,7 +83,8 @@ function NavRow({ item, active, onNavigate }: { item: SideNavItem; active: boole
         onPressIn={() => setPressed(true)}
         onPressOut={() => setPressed(false)}
         testID={`side-nav-${item.id}`}
-        style={[styles.row, fade, (hovered || active) && styles.rowOn, pressed && styles.rowPressed]}
+        // One flat object: Link's asChild merges styles by spreading them, which breaks an array
+        style={StyleSheet.flatten([styles.row, fade, (hovered || active) && styles.rowOn, pressed && styles.rowPressed])}
       >
         <Icon name={item.icon} size={22} color={active ? 'accent' : 'inkMuted'} />
         <Text variant="body" weight={active ? 600 : undefined} numberOfLines={1} style={styles.label}>

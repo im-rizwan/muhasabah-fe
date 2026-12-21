@@ -1,5 +1,7 @@
 // The web's fake-data test copy, when the build asks for it (nothing on the phone or in the real web build)
 import '@/web-demo/install';
+// Keeps the web app's open tabs on one session (nothing on the phone)
+import '@/features/web/session-sync';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
