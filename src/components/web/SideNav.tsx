@@ -2,6 +2,7 @@ import { Link, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { Logo } from '@/components/ui/Logo';
 import { Text } from '@/components/ui/Text';
 import { makeStyles, useTheme } from '@/theme';
 import { transition } from './motion';
@@ -40,9 +41,9 @@ export function SideNav({ items, secondary, value, onNavigate, footer }: SideNav
   const styles = useStyles();
   return (
     <View style={styles.nav} role="navigation" aria-label="Main">
-      <Text variant="title2" style={styles.brand} accessibilityRole="header" aria-level={2}>
-        Muhasabah
-      </Text>
+      <View style={styles.brand}>
+        <Logo size={28} />
+      </View>
       <NavList items={items} value={value} onNavigate={onNavigate} />
       <View style={styles.foot}>
         {secondary?.length ? <NavList items={secondary} value={value} onNavigate={onNavigate} /> : null}

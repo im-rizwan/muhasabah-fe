@@ -2,6 +2,7 @@ import { usePathname } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, View, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { Logo } from '@/components/ui/Logo';
 import { Text } from '@/components/ui/Text';
 import { ALL_DESTINATIONS, MAIN_DESTINATIONS, SETTINGS_DESTINATION, destinationFor } from '@/features/web/destinations';
 import { connectionSummary } from '@/features/settings/connection';
@@ -105,9 +106,7 @@ function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean })
       >
         <MenuGlyph color={theme.colors.ink} />
       </Pressable>
-      <Text variant="title2" numberOfLines={1}>
-        Muhasabah
-      </Text>
+      <Logo size={24} />
     </View>
   );
 }
