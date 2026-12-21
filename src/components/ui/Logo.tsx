@@ -27,7 +27,10 @@ const WORDMARK_FROM = 24;
  * and the stroke of ink it has just made, with the name in Newsreader 500. The
  * reed is `accent` and the stroke `dawn` in every theme, so it follows light,
  * dark and high contrast by itself. Never near sacred text, never inside a
- * Motif, and never as an icon in lists, buttons or the tab bar.
+ * Motif, and never as an icon in lists, buttons or the tab bar. The name is
+ * part of the picture (the label carries it for screen readers), so it keeps
+ * its size beside the mark when the system text size grows. Callers keep
+ * clear space of a quarter of `size` around it.
  */
 export function Logo({ size = 28, wordmark = true, mono = false, label = 'Muhasabah', style }: LogoProps) {
   const theme = useTheme();
@@ -44,7 +47,7 @@ export function Logo({ size = 28, wordmark = true, mono = false, label = 'Muhasa
         <Path d={INK} fill={ink} />
       </Svg>
       {named ? (
-        <Text variant="title2" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+        <Text variant="title2" maxFontSizeMultiplier={1} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           {label}
         </Text>
       ) : null}
