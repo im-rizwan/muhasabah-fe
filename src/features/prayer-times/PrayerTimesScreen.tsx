@@ -306,9 +306,10 @@ export function PrayerTimesScreen() {
                       </View>
                     ))}
                   </View>
-                  {PULLS ? (
+                  {PULLS || serviceDown ? (
+                    // Service down: the notice above already offers Try again, so the web adds no second button
                     <Text variant="caption" color="inkMuted" style={styles.footnote}>
-                      {footnote(config.data?.lastFetchedAt, stale)}
+                      {footnote(config.data?.lastFetchedAt, stale, PULLS)}
                     </Text>
                   ) : (
                     // A mouse has no pull-down gesture, so the web updates the times with a button
@@ -316,7 +317,15 @@ export function PrayerTimesScreen() {
                       <Text variant="caption" color="inkMuted" style={styles.footnoteText}>
                         {footnote(config.data?.lastFetchedAt, stale, false)}
                       </Text>
-                      <Button variant="quiet" size="sm" loading={refreshing} onPress={() => void refresh()} accessibilityHint="Works out today’s prayer times again">
+                      <Button
+                        variant="quiet"
+                        size="sm"
+                        accessibilityLabel="Update prayer times"
+                        // The Loader over the title shows the update; the button stays put so focus does too
+                        onPress={() => {
+                          if (!refreshing) void refresh();
+                        }}
+                      >
                         Update
                       </Button>
                     </View>

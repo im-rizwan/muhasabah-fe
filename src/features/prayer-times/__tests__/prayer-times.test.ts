@@ -113,6 +113,7 @@ describe('PT-Settings state', () => {
     // the web has an Update button in place of the gesture
     expect(footnote('2026-12-14T06:02:00', false, false)).toBe('Calculated · updated at 6:02');
     expect(footnote('2026-12-14T06:02:00', true, false)).toBe('Calculated · last updated at 6:02');
+    expect(footnote(null, false, false)).toBe('Calculated');
   });
 
   it('PT-Service-down copy, with yesterday’s times worded as the flow says', () => {
