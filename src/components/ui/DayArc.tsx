@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { Platform, View, useWindowDimensions } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -61,6 +61,19 @@ const LABEL_MAX = 96;
 // Labels are centred on their spot in a box this wide at the default text size,
 // scaled with it (RN has no translateX(-50%)).
 const LABEL_BOX = 72;
+// The web's narrowest windows (320px): when spots 15% apart are closer than a
+// name is wide, every other name drops to a second row and the "Next" over the
+// title is left out, so nothing overlaps. Phones keep one row (their narrowest
+// screens are wider than this in practice); a measure only runs on the web.
+const STAGGERS = Platform.OS === 'web';
+// About the widest name, Maghrib, at 12px
+const NAME_SPACE = 40;
+const ROW_STEP = 18;
+
+/** Whether the names need two rows in a labels row this wide (web only; see STAGGERS). */
+export function namesStagger(rowWidth: number, fontScale = 1): boolean {
+  return STAGGERS && rowWidth > 0 && (rowWidth * LABEL_GAP) / 100 < NAME_SPACE * Math.max(1, fontScale);
+}
 // .mh-dayarc__center sits 14% up from the bottom of the stage.
 const CENTER_BOTTOM = '14%';
 
@@ -121,6 +134,8 @@ export function DayArc({ prayers, now, caption, title, ariaLabel }: DayArcProps)
   const box = LABEL_BOX * Math.max(1, fontScale);
   const heights = useRef<number[]>([]);
   const [labelsHeight, setLabelsHeight] = useState(LABELS_HEIGHT);
+  const [rowWidth, setRowWidth] = useState(0);
+  const staggered = namesStagger(rowWidth, fontScale);
   const measured = (i: number, h: number) => {
     heights.current[i] = Math.ceil(h);
     setLabelsHeight(Math.max(LABELS_HEIGHT, ...heights.current.slice(0, prayers.length).filter(Number.isFinite)));
@@ -168,7 +183,7 @@ export function DayArc({ prayers, now, caption, title, ariaLabel }: DayArcProps)
         </Svg>
         {caption || title ? (
           <View style={styles.center} pointerEvents="none">
-            {caption ? (
+            {caption && !staggered ? (
               <Text variant="overline" color="inkMuted" align="center">
                 {caption}
               </Text>
@@ -181,11 +196,18 @@ export function DayArc({ prayers, now, caption, title, ariaLabel }: DayArcProps)
           </View>
         ) : null}
       </View>
-      <View style={[styles.labels, { height: labelsHeight }]}>
+      <View
+        style={[styles.labels, { height: staggered ? labelsHeight + ROW_STEP * Math.max(1, fontScale) : labelsHeight }]}
+        onLayout={STAGGERS ? (e) => setRowWidth(e.nativeEvent.layout.width) : undefined}
+      >
         {prayers.map((p, i) => (
           <View
             key={i}
-            style={[styles.labelBox, { left: `${spots[i]}%`, width: box, marginLeft: -box / 2 }]}
+            style={[
+              styles.labelBox,
+              { left: `${spots[i]}%`, width: box, marginLeft: -box / 2 },
+              staggered && i % 2 === 1 ? { top: ROW_STEP * Math.max(1, fontScale) } : null,
+            ]}
             onLayout={(e) => measured(i, e.nativeEvent.layout.height)}
           >
             <Text
