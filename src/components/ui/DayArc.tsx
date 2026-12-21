@@ -252,11 +252,19 @@ function Pulse({ cx, cy, color }: { cx: number; cy: number; color: string }) {
   );
 }
 
+// On the web a single wide column (a window near 1024px) would blow the arc up
+// to twice its phone size; past this width it stays centred at this size.
+const WEB_MAX = 480;
+
 const useStyles = makeStyles((t) => ({
   // The sun's path runs left to right in every layout: in RTL, React Native would
   // swap the labels' `left` while the SVG marks stay put, so names would sit under
   // the wrong marks. Text inside keeps its own direction.
-  arc: { alignSelf: 'stretch', gap: t.space[2], direction: 'ltr' },
+  arc: {
+    gap: t.space[2],
+    direction: 'ltr',
+    ...(Platform.OS === 'web' ? { alignSelf: 'center', width: '100%', maxWidth: WEB_MAX } : { alignSelf: 'stretch' }),
+  },
   stage: { width: '100%', aspectRatio: VIEW_W / VIEW_H },
   center: {
     position: 'absolute',

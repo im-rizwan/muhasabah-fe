@@ -168,7 +168,7 @@ export default function Welcome() {
 
         <View style={[styles.footer, { paddingBottom: insets.bottom }, frame && styles.footerInCard]}>
           <View style={styles.dots}>
-            <Dots count={pages.length} current={page} label={`Page ${page + 1} of ${pages.length}`} />
+            <Dots count={pages.length} current={page} label={`Page ${page + 1} of ${pages.length}`} onCard={!!frame} />
           </View>
           {page < last ? (
             <>
