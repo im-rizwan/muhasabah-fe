@@ -269,7 +269,7 @@ export function TodayScreen() {
         ) : null}
 
         {columns ? (
-          <View style={styles.grid}>
+          <View style={styles.grid} testID="today-columns">
             <View style={styles.primary}>
               {dayBlock()}
               {salahBlock()}
