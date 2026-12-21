@@ -61,6 +61,7 @@ export function RhythmScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [sheet, setSheet] = useState<'custom' | 'shades' | null>(null);
   const [openDay, setOpenDay] = useState<Day | null>(null);
+  const look = useRhythmLayout();
 
   const range = useMemo(() => resolveRange(choice, today), [choice, today]);
   const query = useRangeInsights(range.start, range.through);
@@ -118,7 +119,6 @@ export function RhythmScreen() {
 
   // The web's wide windows put the calendar beside its totals (layout.web.ts). A range that scrolls
   // sideways keeps the whole width, and a range with nothing logged has no totals to sit beside
-  const look = useRhythmLayout();
   const longRange = !isWeek && scrollsSideways(range);
   const sideBySide = look.columns && !newAccount && !longRange && (isWeek || anyLogged || !data);
 
@@ -146,7 +146,7 @@ export function RhythmScreen() {
         gap={6}
         switcher={look.switcher ? <View style={look.switcher}>{switcher}</View> : switcher}
       >
-        {!isWeek && !newAccount ? <AreaChips value={filter} onChange={setFilter} /> : null}
+        {!isWeek && !newAccount ? <AreaChips value={filter} onChange={setFilter} wrap={look.wrapChips} /> : null}
         {navInColumn ? null : nav}
 
         {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}

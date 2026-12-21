@@ -15,9 +15,21 @@ import { AREAS, type Filter } from '../areas';
 import type { Stat } from '../reports';
 
 /** "Show one area": Everything, then the nine areas, scrolling sideways to the screen's edges (RH-Month). */
-export function AreaChips({ value, onChange }: { value: Filter; onChange: (f: Filter) => void }) {
+export function AreaChips({ value, onChange, wrap = false }: { value: Filter; onChange: (f: Filter) => void; wrap?: boolean }) {
   const styles = useStyles();
   const chips: { value: Filter; label: string }[] = [{ value: 'all', label: 'Everything' }, ...AREAS.map((a) => ({ value: a.area, label: a.label }))];
+  if (wrap) {
+    // Wide web windows: every area in view, wrapping onto a second line where the page is narrow
+    return (
+      <View style={styles.chipsWrap} role="group" accessibilityLabel="Show one area">
+        {chips.map((c) => (
+          <Chip key={c.value} selected={value === c.value} onChange={() => onChange(c.value)}>
+            {c.label}
+          </Chip>
+        ))}
+      </View>
+    );
+  }
   return (
     <ScrollView
       horizontal
@@ -217,6 +229,7 @@ const EMPTY_BODY: Record<LoadErrorKind | 'deviceOffline', string> = {
 const useStyles = makeStyles((t) => ({
   bleed: { marginHorizontal: -t.space[5], flexGrow: 0 },
   chips: { gap: t.space[2], paddingHorizontal: t.space[5] },
+  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[2] },
   navText: { flex: 1 },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },

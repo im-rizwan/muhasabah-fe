@@ -10,7 +10,7 @@ import type { RhythmLayout } from './layout';
  * stretching across the page. Narrower windows keep one column, with the
  * squares held at MAX_CELL so a month doesn't grow into 100px tiles.
  * From tablet width the period switch stops at SWITCH_MAX instead of
- * spanning the page.
+ * spanning the page, and the area chips wrap instead of scrolling sideways.
  */
 const TWO_COLUMNS_FROM = 1200;
 const MAX_CELL = 48;
@@ -20,5 +20,5 @@ export function useRhythmLayout(): RhythmLayout {
   const { width } = useWindowDimensions();
   const columns = width >= TWO_COLUMNS_FROM;
   const wide = width >= layout.bpMedium;
-  return useMemo(() => ({ columns, maxCell: MAX_CELL, switcher: wide ? { width: '100%', maxWidth: SWITCH_MAX } : null }), [columns, wide]);
+  return useMemo(() => ({ columns, maxCell: MAX_CELL, switcher: wide ? { width: '100%', maxWidth: SWITCH_MAX } : null, wrapChips: wide }), [columns, wide]);
 }

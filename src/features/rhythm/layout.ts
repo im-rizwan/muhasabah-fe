@@ -8,9 +8,11 @@ export interface RhythmLayout {
   maxCell: number | null;
   /** Holds the period switch to a sensible width, or null for the whole row. */
   switcher: ViewStyle | null;
+  /** The area chips wrap onto a second line instead of scrolling sideways (a mouse has no swipe). */
+  wrapChips: boolean;
 }
 
-const PHONE: RhythmLayout = { columns: false, maxCell: null, switcher: null };
+const PHONE: RhythmLayout = { columns: false, maxCell: null, switcher: null, wrapChips: false };
 
 /** On iOS and Android the tab keeps the phone layout. */
 export function useRhythmLayout(): RhythmLayout {
