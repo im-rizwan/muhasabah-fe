@@ -18,3 +18,20 @@ it('keeps toasts and content clear of a taller capsule at large text sizes', () 
   expect(inset.toastBottom).toBeGreaterThanOrEqual(28 + 110);
   expect(inset.bottom).toBeGreaterThan(inset.toastBottom);
 });
+
+describe('the capsule (Android, iPad, iOS before 26)', () => {
+  it('is what tabBarInset gives when glass is off, as before', () => {
+    expect(tabBarInset(34, 70, 'ios', false)).toEqual({ barBottom: 28, barHeight: 70, toastBottom: 112, bottom: 128 });
+    expect(tabBarInset(24, 70, 'android', false)).toEqual(tabBarInset(24, 70, 'android'));
+  });
+});
+
+describe("Apple's tab bar (iPhone, iOS 26+)", () => {
+  // Inside a tab, the safe area's bottom already includes the system bar (TabStack)
+  it('puts toasts space-2 above the bar and clears them with content', () => {
+    expect(tabBarInset(83, 70, 'ios', true)).toEqual({ barBottom: 0, barHeight: 0, toastBottom: 91, bottom: 107 });
+  });
+  it('ignores the capsule height, which the system bar does not have', () => {
+    expect(tabBarInset(83, 110, 'ios', true)).toEqual(tabBarInset(83, 70, 'ios', true));
+  });
+});

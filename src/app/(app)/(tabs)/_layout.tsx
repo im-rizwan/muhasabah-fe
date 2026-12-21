@@ -1,26 +1,26 @@
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { View } from 'react-native';
+import { SystemTabs } from '@/components/layout/SystemTabs';
 import { useTabBarInset, useTabBarLayout } from '@/components/layout/tab-bar-inset';
+import { TABS } from '@/components/layout/tabs';
 import { useToastAnchorOnFocus } from '@/components/layout/toast-anchor';
-import { TabBar, type TabBarItem } from '@/components/ui/TabBar';
+import { TabBar } from '@/components/ui/TabBar';
 import { makeStyles, useTheme } from '@/theme';
-
-/**
- * The four top-level destinations (TabBar README, first release). Reflect
- * (journal) returns later as a fifth tab between Worship and Growth.
- * Route names are the folder names under (tabs).
- */
-const TABS: TabBarItem[] = [
-  { id: 'today', label: 'Today', icon: 'today' },
-  { id: 'worship', label: 'Worship', icon: 'salah' },
-  { id: 'growth', label: 'Growth', icon: 'intention' },
-  { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' },
-];
+import { usesSystemGlass } from '@/theme/system-glass';
 
 type TabBarRenderProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
+/**
+ * iPhone on iOS 26 or later uses Apple's own tab bar, which carries the system
+ * Liquid Glass material (SystemTabs). Everywhere else: the floating capsule.
+ */
 export default function TabsLayout() {
+  return usesSystemGlass() ? <SystemTabs /> : <FloatingTabsLayout />;
+}
+
+/** The four tabs under the floating capsule (iPad, iOS before 26, Android). */
+function FloatingTabsLayout() {
   const theme = useTheme();
   const inset = useTabBarInset();
   // Toasts sit just above the capsule on every tab screen

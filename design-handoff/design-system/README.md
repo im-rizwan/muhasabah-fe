@@ -76,7 +76,7 @@ A 4px base (`space-1` … `space-16`), used generously. The common rhythm is `sp
 
 - Radii are gentle and grow with surface size: `radius-xs` (calendar cells) · `radius-sm` (buttons, fields) · `radius-md` (cards, lists) · `radius-lg` (sheets, dialogs, the AyahCard) · `radius-full` (chips, switches, avatars only).
 - Borders, not shadows, separate things at rest: a `line` hairline on `surface`. Use `shadow-overlay` only for what floats (sheets, menus, toasts) and `shadow-raised` for the selected thumb of a segmented control.
-- No gradients, glows, glass effects, coloured side-borders on cards, or decorative blobs.
+- No gradients, glows, glass effects, coloured side-borders on cards, or decorative blobs. One exception: on iPhone with iOS 26 or later, Apple's own tab bar and sheets carry the system Liquid Glass material. We use the system's chrome and never draw, imitate or tint glass ourselves (Platforms → iOS → Liquid Glass).
 
 ## Motion
 
@@ -98,7 +98,7 @@ There is no logo yet: the name is set in Newsreader at `title-2` in `ink`. Repla
 
 The product's pictures are abstract and made from its own vocabulary, through the Motif component: the arch (Salah), the sun or crescent (the hour), the rhythm squares (presence) and a dotted orbit, in `accent-soft`, `presence-*` and `dawn` only. Motifs follow the time of day (`dawn`, `day`, `dusk`, `night`), and `return` (a doorway with steps of presence leading in) welcomes someone back. They appear as a header band on Today, as the hero of the opening, onboarding and empty screens, and nowhere a person is working.
 
-No stock photos, no people or figures in prayer, no gradients, glows or glass, and never imagery behind sacred text.
+No stock photos, no people or figures in prayer, no gradients, glows or glass, and never imagery or glass behind sacred text.
 
 ## States
 

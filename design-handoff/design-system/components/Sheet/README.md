@@ -12,4 +12,4 @@ A focused task that rises over the current screen: logging a prayer, confirming 
 **Don't**
 - Don't open a sheet unprompted (no "Rate us", no upsell on launch).
 
-**Platforms:** iOS: `radius-lg`+ top corners, grabber, medium and large detents, swipe down to dismiss. Android: M3 modal bottom sheet with drag handle and predictive back. Web: `radius-lg` dialog, max 560px, actions right-aligned.
+**Platforms:** iOS: `radius-lg`+ top corners, grabber, medium and large detents, swipe down to dismiss. On iPhone with iOS 26 or later the sheet is Apple's native sheet (iPad keeps this one) with the system Liquid Glass material, sized to its content; pass `solid` when it shows Quran, hadith or dhikr text so that text sits on `surface-raised`, never on glass. Android: M3 modal bottom sheet with drag handle and predictive back. Web: `radius-lg` dialog, max 560px, actions right-aligned.

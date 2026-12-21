@@ -10,7 +10,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeStyles, useTheme } from '@/theme';
+import { usesSystemGlass } from '@/theme/system-glass';
 import { IconButton } from './IconButton';
+import { SystemSheet } from './SystemSheet';
 import { Text } from './Text';
 
 export interface SheetProps {
@@ -30,6 +32,13 @@ export interface SheetProps {
   size?: 'content' | 'large';
   /** Called after the closing animation, when the sheet is gone. */
   onClosed?: () => void;
+  /**
+   * Paint the sheet with the solid surface instead of the system's glass
+   * material (iOS 26+). Required for any sheet that shows Quran, hadith or
+   * dhikr text: sacred text never sits on glass. Other platforms' sheets are
+   * always solid.
+   */
+  solid?: boolean;
 }
 
 // .mh-sheet--ios uses 28px top corners; Android uses radius-lg.
@@ -45,9 +54,18 @@ const DISMISS_VELOCITY = 800;
 
 /**
  * A focused task that rises over the current screen. One decision per sheet.
- * Traps focus while open and returns it on close (the platform Modal does).
+ * Traps focus while open and returns it on close.
+ *
+ * On iPhone with iOS 26 or later it is Apple's own sheet, which carries the
+ * system Liquid Glass material (SystemSheet); everywhere else it is the sheet
+ * drawn here, in a platform Modal.
  */
-export function Sheet({ visible, title, children, actions, onClose, closeButton, size = 'content', onClosed }: SheetProps) {
+export function Sheet(props: SheetProps) {
+  return usesSystemGlass() ? <SystemSheet {...props} /> : <CustomSheet {...props} />;
+}
+
+/** The app's own sheet (iPad, iOS before 26, Android). */
+function CustomSheet({ visible, title, children, actions, onClose, closeButton, size = 'content', onClosed }: SheetProps) {
   const theme = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
