@@ -317,13 +317,15 @@ const useStyles = makeStyles((t) => ({
   column: { flex: 1 },
   // The web card: the pages and buttons run to its edges with the card's own space-8 inset
   card: {
-    flex: 0,
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: "auto",
     paddingHorizontal: 0,
     paddingTop: t.space[3],
     paddingBottom: t.space[8],
   },
   navInCard: { paddingHorizontal: t.space[5] },
-  pagerInCard: { flex: 0, flexGrow: 0 },
+  pagerInCard: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
   pageInCard: { paddingHorizontal: t.space[8] },
   footerInCard: { paddingHorizontal: t.space[8], paddingTop: t.space[6] },
   page: {

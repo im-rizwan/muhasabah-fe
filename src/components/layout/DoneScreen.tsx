@@ -106,8 +106,8 @@ const useStyles = makeStyles((t) => ({
   },
   column: { flex: 1 },
   // In the web card the content sets the height, and the action sits space-8 under the words
-  cardGap: { flex: 0, gap: t.space[8] },
-  mainInCard: { flex: 0, paddingHorizontal: 0 },
+  cardGap: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', gap: t.space[8] },
+  mainInCard: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 0 },
   text: { gap: t.space[2] },
   footer: {
     paddingTop: t.space[4],

@@ -29,9 +29,11 @@ export function useAuthFrame(): AuthFrame | null {
       paddingVertical: insideApp ? t.space[10] : t.space[12],
       gap: t.space[8],
     },
-    column: { width: '100%', maxWidth: CARD_WIDTH, flexGrow: 0, gap: t.space[3] },
+    column: { width: '100%', maxWidth: CARD_WIDTH, flexGrow: 0, flexShrink: 0, flexBasis: 'auto', gap: t.space[3] },
     card: {
       flexGrow: 0,
+      flexShrink: 0,
+      flexBasis: 'auto',
       backgroundColor: t.colors.surface,
       borderRadius: t.radius.lg,
       borderWidth: 1,
