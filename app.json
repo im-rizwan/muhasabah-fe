@@ -8,11 +8,11 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-arch.png",
+      "image": "./assets/splash-mark.png",
       "resizeMode": "contain",
       "backgroundColor": "#f8f6f1",
       "dark": {
-        "image": "./assets/splash-arch-dark.png",
+        "image": "./assets/splash-mark-dark.png",
         "backgroundColor": "#1a1917"
       }
     },
@@ -21,13 +21,18 @@
       "bundleIdentifier": "com.muhasabah.app",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "We use this only to work out your prayer times. It stays on your account and is never shown to anyone."
+      },
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#f8f6f1"
+        "backgroundColor": "#2c5d5b"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
@@ -70,12 +75,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-arch.png",
-          "imageWidth": 56,
+          "image": "./assets/splash-mark.png",
+          "imageWidth": 72,
           "resizeMode": "contain",
           "backgroundColor": "#f8f6f1",
           "dark": {
-            "image": "./assets/splash-arch-dark.png",
+            "image": "./assets/splash-mark-dark.png",
             "backgroundColor": "#1a1917"
           }
         }

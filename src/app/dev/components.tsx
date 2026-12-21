@@ -8,6 +8,7 @@ import { Dots } from '@/components/ui/Dots';
 import { IconButton } from '@/components/ui/IconButton';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Loader } from '@/components/ui/Loader';
+import { Logo } from '@/components/ui/Logo';
 import { Motif, type MotifVariant } from '@/components/ui/Motif';
 import { Notice } from '@/components/ui/Notice';
 import { OTPInput } from '@/components/ui/OTPInput';
@@ -153,6 +154,8 @@ function Gallery({ themeId, onTheme }: { themeId: ThemeId; onTheme: (id: ThemeId
         </Section>
 
         <Section title="Art">
+          <Logo size={28} />
+          <Logo size={16} />
           <SegmentedControl
             label="Motif"
             block

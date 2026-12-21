@@ -199,7 +199,7 @@ unzip -p "$APK" assets/index.android.bundle | strings | grep -E "onrender.com/ap
    npx expo run:android --variant release --device
    ```
 
-2. Open **Muhasabah**. The icon is the arch on a cream background.
+2. Open **Muhasabah**. The icon is the reed pen on a deep green background.
 
 3. **The first open after a quiet spell is slow, on purpose.** The free Render plan puts the API to sleep after about 15 minutes without requests and takes up to a minute to start (about 40 seconds when last measured). Meanwhile the app shows **Waking things up · This can take up to a minute.** That is not an error. The app pings the server as soon as it opens or comes back to the foreground so it starts waking early, and anything you log meanwhile is kept on the phone and sent once the server is up. Before showing the app to someone, open it a minute early (or run the `curl` in [Troubleshooting](#10-troubleshooting)) so the server is already awake.
 
