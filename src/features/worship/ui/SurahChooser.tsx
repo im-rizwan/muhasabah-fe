@@ -13,6 +13,7 @@ import { LoadError } from '@/features/shared/LoadError';
 import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { useDelayed } from '@/features/shared/useDelayed';
+import { ariaToggle } from '@/components/web/aria';
 
 export interface SurahChooserProps {
   current: number | null;
@@ -72,6 +73,7 @@ function SurahRow({ surah, selected, divider, onPress }: { surah: Surah; selecte
       }}
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      {...ariaToggle(selected)}
       accessibilityLabel={`${surah.number}, ${surah.name}. ${surahMeta(surah)}`}
       style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}
     >

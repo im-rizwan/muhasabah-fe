@@ -1,3 +1,5 @@
+import type React from 'react';
+
 /** The web's ARIA (see aria.ts). */
 export function ariaChecked(on: boolean): object {
   return { 'aria-checked': on };
@@ -5,6 +7,10 @@ export function ariaChecked(on: boolean): object {
 
 export function ariaToggle(on: boolean): object {
   return { role: 'button', 'aria-pressed': on };
+}
+
+export function ariaSelected(on: boolean): object {
+  return { 'aria-selected': on };
 }
 
 export const LIST_ITEM: object = { role: 'listitem' };
@@ -23,7 +29,11 @@ const BACK = new Set(['ArrowLeft', 'ArrowUp']);
  */
 export function arrowKeys(role: 'radio' | 'tab'): object {
   return {
-    onKeyDown: (e: KeyboardEvent & { currentTarget: HTMLElement }) => {
+    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+      // Alt+Left is the browser's Back, and a field inside the group keeps its own arrows
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = e.target as HTMLElement;
+      if (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       const first = e.key === 'Home';
       const last = e.key === 'End';
       if (!NEXT.has(e.key) && !BACK.has(e.key) && !first && !last) return;

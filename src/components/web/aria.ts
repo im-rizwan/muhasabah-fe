@@ -4,13 +4,21 @@
  * already read accessibilityRole and accessibilityState.
  */
 
-/** A radio's checked state; react-native-web drops a false one from accessibilityState. */
+/**
+ * A radio's or switch's checked state. react-native-web 0.21 doesn't read
+ * accessibilityState at all, so the web needs the aria- attribute itself.
+ */
 export function ariaChecked(_on: boolean): object {
   return {};
 }
 
 /** A toggle (a chip): the web has no "togglebutton" role, so a button that is pressed or not. */
 export function ariaToggle(_on: boolean): object {
+  return {};
+}
+
+/** A tab's selected state (see ariaChecked). */
+export function ariaSelected(_on: boolean): object {
   return {};
 }
 

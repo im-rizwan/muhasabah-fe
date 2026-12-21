@@ -4,7 +4,7 @@ import { makeStyles, useTheme } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
-import { arrowKeys } from '@/components/web/aria';
+import { arrowKeys, ariaSelected } from '@/components/web/aria';
 
 export interface SectionTabItem {
   id: string;
@@ -77,6 +77,7 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
               accessibilityRole="tab"
               accessibilityLabel={it.label}
               accessibilityState={{ selected: on }}
+              {...ariaSelected(on)}
               onLayout={(e) => {
                 const x = e.nativeEvent.layout.x;
                 offsets.current[it.id] = x;

@@ -2,6 +2,7 @@ import '@/smoke/__testutils__/web-mocks';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Chip } from '@/components/ui/Chip';
 import { PrayerLog } from '@/components/ui/PrayerLog';
+import { SectionTabs } from '@/components/ui/SectionTabs';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ThemeProvider } from '@/theme';
 
@@ -70,4 +71,27 @@ it('moves between a group’s radios with the arrow keys, Home and End', () => {
   fireEvent.keyDown(quarter!, { key: 'ArrowRight' });
   expect(document.activeElement).toBe(week);
   expect(chosen).toEqual(['month', 'quarter']);
+});
+
+it('says which section tab is selected, and leaves Alt+arrow to the browser', () => {
+  const chosen: string[] = [];
+  wrap(
+    <SectionTabs
+      label="Worship"
+      items={[
+        { id: 'salah', label: 'Salah' },
+        { id: 'quran', label: 'Quran' },
+      ]}
+      value="salah"
+      onChange={(id) => chosen.push(id)}
+    />
+  );
+  const [salah, quran] = screen.getAllByRole('tab');
+  expect(salah!.getAttribute('aria-selected')).toBe('true');
+  expect(quran!.getAttribute('aria-selected')).toBe('false');
+  salah!.focus();
+  fireEvent.keyDown(salah!, { key: 'ArrowRight', altKey: true });
+  expect(chosen).toEqual([]);
+  fireEvent.keyDown(salah!, { key: 'ArrowRight' });
+  expect(chosen).toEqual(['quran']);
 });

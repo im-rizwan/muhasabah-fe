@@ -99,10 +99,15 @@ export function ToastHost() {
   const placement = useToastPlacement();
   const progress = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const held = useRef(false);
+  // Held while the pointer is over the toast or its action has focus, each tracked on its own
+  const hovering = useRef(false);
+  const focusing = useRef(false);
   const stay = useRef(TOAST_MS);
 
   useEffect(() => {
+    // A toast that left by Undo or by another toast takes no hover or focus with it
+    hovering.current = false;
+    focusing.current = false;
     if (!current) return undefined;
     progress.value = 0;
     progress.value = withTiming(1, {
@@ -116,7 +121,7 @@ export function ToastHost() {
       .then((screenReader) => {
         if (cancelled) return;
         stay.current = screenReader ? TOAST_MS_SCREEN_READER : TOAST_MS;
-        if (!held.current) timer.current = setTimeout(() => hide(current.id), stay.current);
+        if (!hovering.current && !focusing.current) timer.current = setTimeout(() => hide(current.id), stay.current);
       });
     return () => {
       cancelled = true;
@@ -125,17 +130,17 @@ export function ToastHost() {
   }, [current, hide, progress, theme]);
 
   // The web: a toast waits while the pointer is over it or its action has focus (3-accessibility.md), then gets its full time again
-  const hold = (on: boolean) => {
-    held.current = on;
+  const hold = (which: typeof hovering, on: boolean) => {
+    which.current = on;
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
-    if (!on && current) {
+    if (!hovering.current && !focusing.current && current) {
       const id = current.id;
       timer.current = setTimeout(() => hide(id), stay.current);
     }
   };
-  const pauses = HOLDS ? { onPointerEnter: () => hold(true), onPointerLeave: () => hold(false) } : null;
-  const focusHolds = HOLDS ? { onFocus: () => hold(true), onBlur: () => hold(false) } : null;
+  const pauses = HOLDS ? { onPointerEnter: () => hold(hovering, true), onPointerLeave: () => hold(hovering, false) } : null;
+  const focusHolds = HOLDS ? { onFocus: () => hold(focusing, true), onBlur: () => hold(focusing, false) } : null;
 
   const animated = useAnimatedStyle(() => ({
     opacity: progress.value,
