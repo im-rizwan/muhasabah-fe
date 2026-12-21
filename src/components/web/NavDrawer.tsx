@@ -70,6 +70,7 @@ export function NavDrawer({ open, onClose, children }: NavDrawerProps) {
         role="dialog"
         aria-modal
         aria-label="Menu"
+        tabIndex={-1}
         style={[styles.panel, motion(shown), styles.panelTransition, { transform: [{ translateX: shown ? 0 : -theme.layout.sidebarWidth - 16 }] }]}
       >
         <View style={styles.close}>

@@ -1,5 +1,5 @@
 import { Link, type Href } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
@@ -68,19 +68,22 @@ function NavList({ items, value, onNavigate }: Pick<SideNavProps, 'items' | 'val
 function NavRow({ item, active, onNavigate }: { item: SideNavItem; active: boolean; onNavigate?: (id: string) => void }) {
   const styles = useStyles();
   const theme = useTheme();
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
   // Hover and press answer in duration-fast (Motion: Response)
   const fade = transition(['background-color'], theme.duration.fast, theme.reduceMotion);
+  // Link's asChild passes a plain style through, not Pressable's style function, so the states are kept here
   return (
     <Link href={item.href} asChild>
       <Pressable
         aria-current={active ? 'page' : undefined}
         onPress={() => onNavigate?.(item.id)}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
         testID={`side-nav-${item.id}`}
-        style={(state) => {
-          // react-native-web adds `hovered`; native never draws this component
-          const { pressed, hovered } = state as typeof state & { hovered?: boolean };
-          return [styles.row, fade, (hovered || active) && styles.rowOn, pressed && styles.rowPressed];
-        }}
+        style={[styles.row, fade, (hovered || active) && styles.rowOn, pressed && styles.rowPressed]}
       >
         <Icon name={item.icon} size={22} color={active ? 'accent' : 'inkMuted'} />
         <Text variant="body" weight={active ? 600 : undefined} numberOfLines={1} style={styles.label}>
