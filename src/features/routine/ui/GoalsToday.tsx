@@ -1,31 +1,13 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import type { Goal } from '@/api/routine';
 import { ListRow } from '@/components/ui/ListGroup';
 import { SectionTitle } from '@/components/ui/SectionTitle';
-import { shiftDay, type Day } from '@/features/shared/dates';
+import type { Day } from '@/features/shared/dates';
 import { makeStyles } from '@/theme';
-import { goalState, nextMilestone } from '../logic';
+import { goalsForToday, goalState } from '../logic';
 import { GOALS_HREF } from '../routes';
 import { GoalRow } from './GoalCard';
 import type { GoalSheets } from './useGoalSheets';
-
-/** How many goals Today has room for. */
-const SHOWN = 2;
-/** A goal just reached, or whose days have just gone by, stays this long: there is something to see or decide. */
-const NEWS_DAYS = 2;
-
-/** What Today shows of the goals: anything that just finished, then the ones closest to their next milestone. */
-export function goalsForToday(goals: readonly Goal[], today: Day): Goal[] {
-  const since = shiftDay(today, -NEWS_DAYS);
-  const news = goals.filter((g) => {
-    const state = goalState(g, today);
-    return (state === 'reached' && g.reachedOn! >= since) || (state === 'over' && g.endDate! >= since);
-  });
-  const left = (g: Goal) => ((nextMilestone(g)?.at ?? g.target) - g.value) / g.target;
-  const open = goals.filter((g) => goalState(g, today) === 'open' && g.startDate <= today).sort((a, b) => left(a) - left(b));
-  return [...news, ...open].slice(0, SHOWN);
-}
 
 export function GoalsToday({ sheets, today }: { sheets: GoalSheets; today: Day }) {
   const styles = useStyles();

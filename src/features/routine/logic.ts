@@ -267,5 +267,22 @@ export function timeLeft(goal: Pick<Goal, 'endDate'>, today: Day): string | null
   return `${left} ${left === 1 ? 'day' : 'days'} left`;
 }
 
+/** How many goals Today has room for. */
+const SHOWN = 2;
+/** A goal just reached, or whose days have just gone by, stays this long: there is something to see or decide. */
+const NEWS_DAYS = 2;
+
+/** What Today shows of the goals: anything that just finished, then the ones closest to their next milestone. */
+export function goalsForToday(goals: readonly Goal[], today: Day): Goal[] {
+  const since = shiftDay(today, -NEWS_DAYS);
+  const news = goals.filter((g) => {
+    const state = goalState(g, today);
+    return (state === 'reached' && g.reachedOn! >= since) || (state === 'over' && g.endDate! >= since);
+  });
+  const left = (g: Goal) => ((nextMilestone(g)?.at ?? g.target) - g.value) / g.target;
+  const open = goals.filter((g) => goalState(g, today) === 'open' && g.startDate <= today).sort((a, b) => left(a) - left(b));
+  return [...news, ...open].slice(0, SHOWN);
+}
+
 export const PRAYER_NAMES: Record<FivePrayer, string> = { FAJR: 'Fajr', ZUHR: 'Dhuhr', ASR: 'Asr', MAGHRIB: 'Maghrib', ISHA: 'Isha' };
 export const FIVE: readonly FivePrayer[] = ['FAJR', 'ZUHR', 'ASR', 'MAGHRIB', 'ISHA'];
