@@ -11,10 +11,10 @@ import {
   type TaskReference,
 } from '@/api/intentions';
 import { defineOfflineMutation, type MutationContext, type OptimisticUpdate } from '@/sync';
-import type { Day } from '@/features/shared/dates';
+import { shiftDay, type Day } from '@/features/shared/dates';
 import { noteForCreate, noteForUpdate, onArray, removeRow, unarchiveAndResend, upsertRow, type ItemRef } from '../shared/logMutations';
 import { archiveWhenInUse } from '../shared/mutations';
-import { holdCovers, sameText } from './logic';
+import { CARRY_DAYS, holdCovers, sameText } from './logic';
 
 /** Today's day summary and any other day's: a task or a hold can change several. */
 const SUMMARIES: QueryKey = ['tracking', 'summary'];
@@ -217,7 +217,7 @@ export interface TaskVars {
 export type TaskUpdateVars = TaskVars & {
   id: string;
   prevDate: Day;
-  /** Send where it stands and nothing else, so ticking it never puts back words changed on another device. */
+  /** Send where it stands (and its day, when ticking moved it) and nothing else, so ticking it never puts back words changed on another device. */
   onlyStatus?: boolean;
 };
 
@@ -248,6 +248,7 @@ function taskLists<V extends TaskVars>(): OptimisticUpdate<V>[] {
     { queryKey: (v) => taskKeys.day(moved(v)), update: (old, v, ctx) => placeTask(old, row(v, ctx), (d) => d === moved(v)) },
     { queryKey: () => taskKeys.ahead, update: (old, v, ctx) => placeTask(old, row(v, ctx), (d) => d > v.today) },
     { queryKey: () => taskKeys.earlier, update: (old, v, ctx) => placeTask(old, row(v, ctx), (d) => d < v.today) },
+    { queryKey: () => taskKeys.recent, update: (old, v, ctx) => placeTask(old, row(v, ctx), (d) => d < v.today && d >= shiftDay(v.today, -CARRY_DAYS)) },
   ];
 }
 
@@ -289,7 +290,7 @@ export const createTask = defineOfflineMutation<TaskVars, Task>({
 export const updateTask = defineOfflineMutation<TaskUpdateVars, Task>({
   key: 'tasks.update',
   request: (v) =>
-    write('PUT /tracking/tasks/{id}', { path: { id: v.id }, body: v.onlyStatus && v.statusId !== undefined ? { taskStatusId: v.statusId } : { ...taskBody(v), intentionId: v.intentionId, notes: noteForUpdate(v.notes) } }),
+    write('PUT /tracking/tasks/{id}', { path: { id: v.id }, body: v.onlyStatus && v.statusId !== undefined ? { taskStatusId: v.statusId, ...(v.date !== v.prevDate ? { date: v.date } : {}) } : { ...taskBody(v), intentionId: v.intentionId, notes: noteForUpdate(v.notes) } }),
   optimistic: taskLists<TaskUpdateVars>(),
   invalidate: taskInvalidate,
   onConflict: (error, { request, vars }) => unarchiveAndResend(error, request, vars.intentionId ? [intentionRef(vars.intentionId)] : []),
@@ -303,6 +304,7 @@ export const clearTask = defineOfflineMutation<{ id: string; date: Day }>({
     { queryKey: (v) => taskKeys.day(v.date), update: (old, v) => onArray<Task>(old, (list) => removeRow(list, v.id)) },
     { queryKey: () => taskKeys.ahead, update: (old, v) => onArray<Task>(old, (list) => removeRow(list, v.id)) },
     { queryKey: () => taskKeys.earlier, update: (old, v) => onArray<Task>(old, (list) => removeRow(list, v.id)) },
+    { queryKey: () => taskKeys.recent, update: (old, v) => onArray<Task>(old, (list) => removeRow(list, v.id)) },
   ],
   invalidate: taskInvalidate,
 });

@@ -15,9 +15,8 @@ import { useDelayed } from '@/features/shared/useDelayed';
 import { useServerIds } from '../../shared/useServerIds';
 import { groupTasks } from '../logic';
 import { useIntentions, useTasksAhead, useTasksEarlier, useTasksOn } from '../queries';
-import { GROWTH_INTENTIONS } from './AllIntentionsScreen';
 import { TaskList } from './TaskList';
-import { usePlan } from './usePlan';
+import { GROWTH_TASKS, usePlan } from './usePlan';
 
 type Which = 'ahead' | 'past';
 
@@ -34,7 +33,7 @@ export interface TasksScreenProps {
 /**
  * IN-Tasks-days (/growth/tasks): tasks by day, Coming up (tomorrow to a year
  * ahead, soonest first) or Earlier (the past year, newest first). Today's
- * are on the Intentions section. PROPOSED: `?intention=<id>` keeps only one
+ * are on the Tasks section. PROPOSED: `?intention=<id>` keeps only one
  * intention's tasks, with today's under Coming up, for its Show its tasks.
  */
 export function TasksScreen({ intentionId }: TasksScreenProps) {
@@ -44,11 +43,11 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
   const filter = intentionId ? resolve(intentionId) : undefined;
   const ahead = useTasksAhead(which === 'ahead');
   const earlier = useTasksEarlier(which === 'past');
-  // Today's are on the Intentions section; read here only for one intention's tasks (under Coming up)
+  // Today's are on the Tasks section; read here only for one intention's tasks (under Coming up)
   const todays = useTasksOn(today(), !!filter && which === 'ahead');
   const intentions = useIntentions();
   const plan = usePlan();
-  const back = () => goBackOr(GROWTH_INTENTIONS);
+  const back = () => goBackOr(GROWTH_TASKS);
 
   const list = which === 'ahead' ? ahead : earlier;
   const loads = filter && which === 'ahead' ? [list, todays] : [list];
@@ -97,7 +96,7 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
   }
 
   return (
-    <SettingsScreen backLabel="Intentions" onBack={back} title="Tasks" body={intention ? `For “${intention.name}”` : undefined}>
+    <SettingsScreen backLabel="Growth" onBack={back} title="Tasks" body={intention ? `For “${intention.name}”` : undefined}>
       <SegmentedControl block label="Which tasks" options={WHICH} value={which} onChange={setWhich} />
       {content}
       <View style={styles.center}>

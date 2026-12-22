@@ -24,7 +24,7 @@ export type LogTarget =
 
 const worship = (section: 'salah' | 'quran' | 'dhikr' | 'fasting' | 'giving', log = false): Href =>
   `/worship?section=${section}${log ? '&log=1' : ''}` as const;
-const growth = (section: 'study' | 'skills' | 'health' | 'intentions', log?: string): Href => `/growth?section=${section}${log ? `&log=${log}` : ''}` as Href;
+const growth = (section: 'study' | 'skills' | 'health' | 'intentions' | 'tasks', log?: string): Href => `/growth?section=${section}${log ? `&log=${log}` : ''}` as Href;
 
 /** A tile or a More row: straight to logging it. */
 export const LOG_ROUTES: Record<LogTarget, Href> = {
@@ -39,7 +39,7 @@ export const LOG_ROUTES: Record<LogTarget, Href> = {
   food: growth('health', 'food'),
   fitrah: growth('health', 'fitrah'),
   skill: growth('skills'),
-  task: growth('intentions', 'task'),
+  task: growth('tasks', 'task'),
   intention: growth('intentions', 'hold'),
 };
 
@@ -56,7 +56,7 @@ export const SEE_ROUTES: Record<LogTarget, Href> = {
   food: growth('health'),
   fitrah: growth('health'),
   skill: growth('skills'),
-  task: growth('intentions'),
+  task: growth('tasks'),
   intention: growth('intentions'),
 };
 

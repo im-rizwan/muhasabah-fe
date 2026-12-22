@@ -117,6 +117,34 @@ export function groupTasks(tasks: Task[], order: 'soonest' | 'newest', now: Date
   return days.map((day) => ({ day, title: taskDayHeading(day, now), tasks: byDay.get(day)! }));
 }
 
+// ── What Today shows ──────────────────────────────────────────────────────────
+
+/** How many days a task left undone stays on Today; after that it waits under Tasks. */
+export const CARRY_DAYS = 7;
+/** How many days ahead Today looks. */
+export const SOON_DAYS = 3;
+
+/** Tasks left undone, the longest waiting first. */
+export function stillToDo(tasks: Task[] | undefined, refs?: TaskReference[]): Task[] {
+  return (tasks ?? []).filter((t) => statusOf(t, refs) !== 'done').sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** The next few days' tasks, soonest first. */
+export function comingSoon(tasks: Task[] | undefined, now: Date = new Date()): Task[] {
+  const last = shiftDay(today(now), SOON_DAYS);
+  return (tasks ?? []).filter((t) => t.date.slice(0, 10) <= last).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** "From yesterday", "From Monday", "Tomorrow", "Thursday", "Sunday 27 December": a task's day beside today. */
+export function dayCaption(day: Day, now: Date = new Date()): string | undefined {
+  const t = today(now);
+  if (day === t) return undefined;
+  if (day === shiftDay(t, 1)) return 'Tomorrow';
+  if (day === shiftDay(t, -1)) return 'From yesterday';
+  if (day > t) return day <= shiftDay(t, 6) ? format(fromDay(day), 'EEEE') : longDay(day);
+  return day >= shiftDay(t, -6) ? `From ${format(fromDay(day), 'EEEE')}` : `From ${longDay(day)}`;
+}
+
 // ── Days a task can have ──────────────────────────────────────────────────────
 
 /** The oldest day a task can have: the API keeps a year back (one day short, for every time zone). */

@@ -18,15 +18,22 @@ import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import { isApiError } from '@/api/errors';
 import { timesProblem, usePrayerTimesConfig, useTodayTimes, type TimesProblem } from '@/features/prayer-times/queries';
-import { holdSpanLabel } from '@/features/growth/intentions/logic';
-import { useHoldsOn, useTasksOn } from '@/features/growth/intentions/queries';
+import { comingSoon, dayCaption, holdSpanLabel, stillToDo } from '@/features/growth/intentions/logic';
+import { useHoldsOn, useTasksAhead, useTasksOn, useTasksRecent, useTaskStatuses } from '@/features/growth/intentions/queries';
 import { TaskList } from '@/features/growth/intentions/ui/TaskList';
 import { usePlan } from '@/features/growth/intentions/ui/usePlan';
+import { routineKeys } from '@/api/routine';
+import { GoalsToday, goalsForToday } from '@/features/routine/ui/GoalsToday';
+import { RoutineList } from '@/features/routine/ui/RoutineList';
+import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
+import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
+import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
+import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { alsoTodayRows, loggedAnything } from './also-today';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
-import { firstName, greeting, isFriday, localDay, longDay } from './date';
+import { dayOf, firstName, greeting, isFriday, localDay, longDay, parseDay } from './date';
 import { hijriLabel } from '@/features/shared/hijri';
 import { LoadError, useHeldError } from '@/features/shared/LoadError';
 import { MoreSheet } from './MoreSheet';
@@ -70,9 +77,10 @@ const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; 
 
 /**
  * Today. The day in one card (the arc, then the five prayers to tick off),
- * what there is to do today, the rest of what can be logged, and the
- * intentions being held. Everything here is done in place: ticking, adding a
- * task and holding an intention never leave the page.
+ * the person's routine, what there is to do today and in the next few days,
+ * their goals, the intentions being held, and the rest of what can be logged.
+ * Everything planned is done in place: ticking, counting, adding a task and
+ * holding an intention never leave the page.
  *
  * Its states: Logged (toast), Offline, Sync error (the sync engine's toasts),
  * Prayer details and Not prayed, Add a place, More, Friday, Return, First day
@@ -104,6 +112,8 @@ export function TodayScreen() {
     useCallback(() => {
       void queryClient.invalidateQueries({ queryKey: prayerTimesKeys.today, refetchType: 'active' });
       void queryClient.invalidateQueries({ queryKey: trackingSummaryKeys.day(today), refetchType: 'active' });
+      // A log made elsewhere can move a goal on
+      void queryClient.invalidateQueries({ queryKey: routineKeys.goals, refetchType: 'active' });
     }, [queryClient, today])
   );
 
@@ -133,6 +143,15 @@ export function TodayScreen() {
   const tasks = useTasksOn(today);
   const holds = useHoldsOn(today).data ?? [];
   const plan = usePlan();
+  const statusRefs = useTaskStatuses().data;
+  const recent = useTasksRecent().data;
+  const ahead = useTasksAhead().data;
+  const soon = useMemo(() => comingSoon(ahead, parseDay(today)), [ahead, today]);
+  // Left undone in the last few days first, then today's, in one list: ticking one never moves it
+  const carried = useMemo(() => stillToDo(recent, statusRefs), [recent, statusRefs]);
+  const routineDay = useDayForRoutine(today, summary.data);
+  const routine = useRoutineSheets(today, routineDay);
+  const goals = useGoalSheets({ onAddToRoutine: routine.add });
   const go = (target: LogTarget) => {
     // Planned right here; the others open their own log sheet
     if (target === 'task') plan.addTask();
@@ -199,12 +218,35 @@ export function TodayScreen() {
   );
   const tasksBlock = () => (
     <Enter index={i++}>
-      <TaskList title="Tasks today" tasks={tasks.data ?? []} plan={plan} onAdd={() => plan.addTask()} />
+      <View style={styles.blocks}>
+        <TaskList
+          title="Tasks"
+          tasks={[...carried, ...(tasks.data ?? [])]}
+          plan={plan}
+          caption={(t) => dayCaption(dayOf(t.date), now)}
+          onOpen={(t) => (dayOf(t.date) < today ? plan.openCarried(t) : plan.openTask(t))}
+          countsToday
+          onAdd={() => plan.addTask()}
+        />
+        {soon.length ? <TaskList title="Coming up" tasks={soon} plan={plan} caption={(t) => dayCaption(dayOf(t.date), now)} countsToday inOrder /> : null}
+      </View>
     </Enter>
   );
+  // Nothing to say until the device knows whether there is a routine
+  const hasRoutine = routine.items.some((r) => !r.archivedAt);
+  const routineBlock = () =>
+    !routine.known ? null : (
+      <Enter index={i++}>{hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} canAdd /> : <StartSmallCard />}</Enter>
+    );
+  const goalsBlock = () =>
+    goalsForToday(goals.goals, today).length ? (
+      <Enter index={i++}>
+        <GoalsToday sheets={goals} today={today} />
+      </Enter>
+    ) : null;
   const alsoBlock = () => (
     <Enter index={i++} style={styles.section}>
-      <SectionTitle>Also today</SectionTitle>
+      <SectionTitle>{rows.length ? 'Also today' : 'Log something else'}</SectionTitle>
       {rows.length ? (
         <ListGroup>
           {rows.map((r) => (
@@ -267,9 +309,11 @@ export function TodayScreen() {
           <View style={styles.grid} testID="today-columns">
             <View style={styles.column}>
               {dayBlock()}
+              {goalsBlock()}
               {intentionsBlock()}
             </View>
             <View style={styles.column} testID="today-secondary">
+              {routineBlock()}
               {tasksBlock()}
               {alsoBlock()}
             </View>
@@ -277,15 +321,19 @@ export function TodayScreen() {
         ) : (
           <>
             {dayBlock()}
+            {routineBlock()}
             {tasksBlock()}
-            {alsoBlock()}
+            {goalsBlock()}
             {intentionsBlock()}
+            {alsoBlock()}
           </>
         )}
       </TabScreen>
 
       {logging.sheets}
       {plan.sheets}
+      {routine.sheets}
+      {goals.sheets}
       <MoreSheet
         visible={moreOpen}
         onClose={() => setMoreOpen(false)}
@@ -319,6 +367,7 @@ const useStyles = makeStyles((t) => ({
   blank: { flex: 1, backgroundColor: t.colors.canvas },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.colors.canvas },
   section: { gap: t.space[2] },
+  blocks: { gap: t.space[6] },
   arc: { paddingTop: t.space[4], paddingBottom: t.space[3], paddingHorizontal: t.space[4] },
   words: { paddingHorizontal: t.space[1], paddingBottom: t.space[1] },
   // Two equal columns, each stacking its sections as the page does; both start with a heading, so their cards line up

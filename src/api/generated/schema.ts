@@ -6563,6 +6563,1274 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/routine/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the routine
+         * @description Every item with the plan it had on each stretch of days, archived ones too, in the order they show.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Retrieved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["RoutineItem"][];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Add to the routine
+         * @description Asks for an amount in a unit that fits the kind: PRAYERS in PRAYERS; QURAN in PAGES, VERSES, MINUTES or TIMES; DHIKR in COUNT, STEPS or TIMES; OTHER_PRAYER in RAKAHS or TIMES; FASTING and CHARITY in TIMES; STUDY and MOVEMENT in MINUTES or TIMES; CUSTOM in TIMES, MINUTES, COUNT or PAGES.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        kind: components["schemas"]["RoutineKind"];
+                        name: string;
+                        refId?: string | null;
+                        /** @enum {string} */
+                        part?: "MORNING" | "DAY" | "EVENING" | "ANY";
+                        /** Format: date */
+                        startDate: string;
+                        unit: components["schemas"]["RoutineUnit"];
+                        /** @description Worked out for PRAYERS and STEPS */
+                        target: number;
+                        /** @description Days of the week, 0 (Sunday) to 6; every day when left out */
+                        days?: number[];
+                        /** @description PRAYERS only */
+                        prayers?: ("FAJR" | "ZUHR" | "ASR" | "MAGHRIB" | "ISHA")[];
+                        /** @description STEPS only */
+                        steps?: components["schemas"]["RoutineStep"][];
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["RoutineItem"];
+                        };
+                    };
+                };
+                /** @description No prayer or step chosen (ROUTINE_PRAYERS_REQUIRED, ROUTINE_STEPS_REQUIRED), an unknown list item (ROUTINE_REF_NOT_FOUND) or a full routine (ROUTINE_FULL) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The five prayers are already there (ROUTINE_PRAYERS_EXIST) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the order
+         * @description Items left out keep their place after the ones named; ids that aren't yours are passed over.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ids: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["RoutineItem"][];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename an item or move its part of the day */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        refId?: string | null;
+                        /** @enum {string} */
+                        part?: "MORNING" | "DAY" | "EVENING" | "ANY";
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["RoutineItem"];
+                        };
+                    };
+                };
+                /** @description An unknown list item (ROUTINE_REF_NOT_FOUND) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Delete an item added by mistake
+         * @description Only an item with no days ticked and no goals; archive any other.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description It has days or goals on it (ITEM_IN_USE) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/items/{id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change its size or days from a day on
+         * @description Days before from keep the plan they had, so growing or shrinking never changes how the past is counted. from can be tomorrow, for someone who has already done today's. A paused item starts again from that day. Plans from later days are replaced, so send changes to one item in the order they were made.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                        unit: components["schemas"]["RoutineUnit"];
+                        /** @description Worked out for PRAYERS and STEPS */
+                        target: number;
+                        /** @description Days of the week, 0 (Sunday) to 6; every day when left out */
+                        days?: number[];
+                        /** @description PRAYERS only */
+                        prayers?: ("FAJR" | "ZUHR" | "ASR" | "MAGHRIB" | "ISHA")[];
+                        /** @description STEPS only */
+                        steps?: components["schemas"]["RoutineStep"][];
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["RoutineItem"];
+                        };
+                    };
+                };
+                /** @description A unit that does not fit the kind (ROUTINE_UNIT_MISMATCH), no prayer or step chosen, or an unknown list item */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description It was taken out of the routine (ROUTINE_ITEM_ARCHIVED) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/items/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause an item from a day on
+         * @description The days so far are kept, and no day from then on is planned. If something was already done on from, that day still counts and the pause begins the day after.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["RoutineItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/items/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a paused item up again, at the size it had
+         * @description Changes nothing when the item isn't paused.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["RoutineItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description It was taken out of the routine (ROUTINE_ITEM_ARCHIVED) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/items/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take an item out of the routine
+         * @description Its days and goals are kept, that day's too if something was already done on it.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["RoutineItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/items/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring an item back into the routine
+         * @description It starts again from the day given, at the size it had.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["RoutineItem"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The five prayers are already in the routine (ROUTINE_PRAYERS_EXIST) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/items/{id}/days/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tick an item on a day
+         * @description Sets the day as a whole, so sending it again changes nothing. amount is on top of what was logged elsewhere (a Quran or dhikr log counts by itself). An amount of 0 with no steps clears the day. An item counted by steps takes steps only, any other amount only.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    date: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        amount?: number;
+                        steps?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["RoutineEntry"];
+                        };
+                    };
+                };
+                /** @description The five prayers are logged as prayers (ROUTINE_PRAYERS_ARE_LOGGED) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Clear an item's day
+         * @description Clearing a day that holds nothing succeeds too.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    date: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List goals
+         * @description Newest first, each with how far it has come and the day each milestone was reached, worked out from what was logged.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Retrieved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["Goal"][];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Set a goal
+         * @description KEEP and REACH need itemId and target; STEPS needs steps.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /**
+                     * @description Makes a retried POST safe: the same key and body within 24 hours returns the first response instead of saving again. See Safe retries above.
+                     * @example 3f1c9a52-6a8e-4c4e-9a0e-1d2b7f6c8e41
+                     */
+                    "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "KEEP" | "REACH" | "STEPS";
+                        title: string;
+                        itemId?: string;
+                        target?: number;
+                        /** Format: date */
+                        startDate: string;
+                        /** Format: date */
+                        endDate?: string | null;
+                        steps?: components["schemas"]["GoalStep"][];
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["Goal"];
+                        };
+                    };
+                };
+                /** @description A total of something that isn't counted (GOAL_NEEDS_AMOUNT) or too many goals (GOALS_FULL) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The routine item was not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a goal */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title?: string;
+                        target?: number;
+                        /** Format: date */
+                        endDate?: string | null;
+                        steps?: components["schemas"]["GoalStep"][];
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["Goal"];
+                        };
+                    };
+                };
+                /** @description The end date is before the start (GOAL_ENDS_BEFORE_START), more than 366 days on (GOAL_TOO_LONG) or leaves too few days (GOAL_TOO_FEW_DAYS) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Delete a goal */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/goals/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Let a goal go, or take it up again
+         * @description A day lets it go; null takes it up again.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        endedOn: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["Goal"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routine/goals/{id}/steps/{stepId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Tick one of your own milestones, or clear it */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    stepId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        doneOn: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: components["schemas"]["Goal"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found, or someone else's */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tracking/summary": {
         parameters: {
             query?: never;
@@ -6611,6 +7879,8 @@ export interface paths {
                                 fitrahPractices?: Record<string, never>[];
                                 tasks?: Record<string, never>[];
                                 intentions?: Record<string, never>[];
+                                /** @description What was ticked in the routine that day. */
+                                routine?: components["schemas"]["RoutineEntry"][];
                             };
                         };
                     };
@@ -6681,7 +7951,7 @@ export interface paths {
                                     date?: string;
                                     /** @example 7 */
                                     total?: number;
-                                    /** @description Entries per area that day. Keys are dailyPrayers, otherPrayers, quran, dhikr, fasting, charity, islamicStudy, skills, fitness, nutrition, sleep, fitrahPractices and tasks; areas with none are left out. */
+                                    /** @description Entries per area that day. Keys are dailyPrayers, otherPrayers, quran, dhikr, fasting, charity, islamicStudy, skills, fitness, nutrition, sleep, fitrahPractices, tasks and routine (things ticked in the routine); areas with none are left out. */
                                     counts?: {
                                         [key: string]: number;
                                     };
@@ -6714,6 +7984,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tracking/summary/first-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The earliest day with an entry
+         * @description How far back the Rhythm views can go; null before anything is logged.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description First day retrieved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                /** Format: date */
+                                date: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tracking/summary/insights": {
         parameters: {
             query?: never;
@@ -6723,13 +8046,15 @@ export interface paths {
         };
         /**
          * Calendars and report totals over a range
-         * @description Everything the Rhythm calendars and reports show for a range, in one call. Only what was logged is counted. A daily prayer logged as MISSED is never counted, and Jumu'ah fills the Zuhr slot. A task counts only once it is done (COMPLETED), on its own date. Daily prayers count one per day and slot: where older data holds two rows in one slot (a Friday's Zuhr and Jumu'ah, or two Fajr rows), the one changed last that isn't MISSED is counted. Health is sleep, movement (fitness logged in minutes), food and fitrah. days lists only days with something counted, oldest first; lists are largest first. skills holds every skill not archived that existed by the end of the range (made by then or with an entry dated by then), and any skill, archived or not, with entries in the range. intentions holds every hold whose range overlaps it, as the intentions list filter does. The range can be at most 366 days.
+         * @description Everything the Rhythm calendars and reports show for a range, in one call. Only what was logged is counted. A daily prayer logged as MISSED is never counted, and Jumu'ah fills the Zuhr slot. A task counts only once it is done (COMPLETED), on its own date. Daily prayers count one per day and slot: where older data holds two rows in one slot (a Friday's Zuhr and Jumu'ah, or two Fajr rows), the one changed last that isn't MISSED is counted. Health is sleep, movement (fitness logged in minutes), food and fitrah. days lists only days with something counted or a routine item planned, oldest first; lists are largest first. skills holds every skill not archived that existed by the end of the range (made by then or with an entry dated by then), and any skill, archived or not, with entries in the range. intentions holds every hold whose range overlaps it, as the intentions list filter does. The range can be at most 366 days.
          */
         get: {
             parameters: {
                 query: {
                     startDate: string;
                     endDate: string;
+                    /** @description The person's own date. A routine item's day still under way counts as planned only once it is kept. Left out, every day in the range counts. */
+                    today?: string;
                 };
                 header?: never;
                 path?: never;
@@ -6760,6 +8085,10 @@ export interface paths {
                                     prayers: number;
                                     quranVerses: number;
                                     tasksDone: number;
+                                    /** @description Routine items planned that day */
+                                    routinePlanned: number;
+                                    /** @description Of those, how many were kept */
+                                    routineKept: number;
                                 }[];
                                 prayers: {
                                     /** @description Daily prayers logged (not MISSED), one per day and slot */
@@ -6895,6 +8224,27 @@ export interface paths {
                                 };
                                 tasks: {
                                     done: number;
+                                };
+                                /** @description What was kept beside what was planned, for the items the person chose. */
+                                routine: {
+                                    planned: number;
+                                    kept: number;
+                                    /** @description Items with a day planned or anything done in the range, in the routine's order. */
+                                    items: {
+                                        id: string;
+                                        name: string;
+                                        kind: components["schemas"]["RoutineKind"];
+                                        unit: components["schemas"]["RoutineUnit"];
+                                        planned: number;
+                                        /** @description Planned days that were kept */
+                                        kept: number;
+                                        /** @description Everything done in the range, logs elsewhere included */
+                                        amount: number;
+                                        /** @description Every day kept, planned or not */
+                                        keptDays: string[];
+                                        /** @description Days begun but not all the way */
+                                        partDays: string[];
+                                    }[];
                                 };
                                 intentions: {
                                     id: string;
@@ -10543,6 +11893,14 @@ export interface paths {
                          * @example 25
                          */
                         age?: number | null;
+                        /**
+                         * Format: date
+                         * @description Optional, YYYY-MM-DD; the same ages as age. Used only for "The time ahead". Send null to clear it.
+                         * @example 1996-04-12
+                         */
+                        birthDate?: string | null;
+                        /** @description Turns "The time ahead" on or off (off by default) */
+                        timeAhead?: boolean;
                         /** @example New York */
                         city?: string;
                         /** @example United States */
@@ -10995,6 +12353,16 @@ export interface components {
              * @example 25
              */
             age?: number | null;
+            /**
+             * Format: date-time
+             * @description Midnight UTC of the date of birth. Asked for only when someone turns on "The time ahead"
+             */
+            birthDate?: string | null;
+            /**
+             * @description The person turned on "The time ahead" (off by default)
+             * @example false
+             */
+            timeAhead?: boolean;
             /** @example London */
             city?: string | null;
             /** @example United Kingdom */
@@ -11054,6 +12422,102 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+        };
+        RoutineStep: {
+            /** @description Made by the client; unique within the list */
+            id: string;
+            name: string;
+            count: number;
+            /** @description The dhikr type it stands for; null when it is only words */
+            refId?: string | null;
+        };
+        /** @description What a routine item asks for between two dates, both included. endDate null means still going. A span whose endDate is before its startDate covers no day: it remembers the size of an item paused on the day it began. */
+        RoutineSpan: {
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string | null;
+            unit: components["schemas"]["RoutineUnit"];
+            target: number;
+            /** @description Days of the week, 0 (Sunday) to 6 (Saturday) */
+            days: number[];
+            prayers: ("FAJR" | "ZUHR" | "ASR" | "MAGHRIB" | "ISHA")[];
+            steps: components["schemas"]["RoutineStep"][];
+        };
+        /** @enum {string} */
+        RoutineUnit: "PRAYERS" | "VERSES" | "PAGES" | "MINUTES" | "COUNT" | "RAKAHS" | "STEPS" | "TIMES";
+        /** @enum {string} */
+        RoutineKind: "PRAYERS" | "QURAN" | "DHIKR" | "OTHER_PRAYER" | "FASTING" | "CHARITY" | "STUDY" | "MOVEMENT" | "CUSTOM";
+        RoutineItem: {
+            id: string;
+            kind: components["schemas"]["RoutineKind"];
+            name: string;
+            /** @description The list item it stands for (a dhikr, fasting, charity or other-prayer type, a study subject or a fitness activity); null means any */
+            refId: string | null;
+            /** @enum {string} */
+            part: "MORNING" | "DAY" | "EVENING" | "ANY";
+            sortOrder: number;
+            /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Oldest first; never overlapping */
+            spans: components["schemas"]["RoutineSpan"][];
+        };
+        RoutineEntry: {
+            itemId: string;
+            /** Format: date */
+            date: string;
+            amount: number;
+            /** @description What the amount is in: the item's unit when it was ticked. It counts only on days in the same unit. */
+            unit: components["schemas"]["RoutineUnit"];
+            /** @description Ids of the steps ticked */
+            steps: string[];
+        };
+        GoalStep: {
+            /** @description Made by the client; unique within the goal */
+            id: string;
+            title: string;
+            /**
+             * Format: date
+             * @description Left out of a change, a milestone keeps the day it has
+             */
+            doneOn?: string | null;
+        };
+        Goal: {
+            id: string;
+            /**
+             * @description KEEP: keep a routine item on target days. REACH: a total in the item's unit. STEPS: the person's own milestones.
+             * @enum {string}
+             */
+            kind: "KEEP" | "REACH" | "STEPS";
+            title: string;
+            itemId: string | null;
+            /** @description REACH only */
+            unit: components["schemas"]["RoutineUnit"] | null;
+            target: number;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string | null;
+            /**
+             * Format: date
+             * @description The day it was let go; null while it stands
+             */
+            endedOn: string | null;
+            steps: components["schemas"]["GoalStep"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** @description How far it has come, from what was logged */
+            value: number;
+            /** Format: date */
+            reachedOn: string | null;
+            milestones: {
+                at: number;
+                title: string | null;
+                /** Format: date */
+                reachedOn: string | null;
+            }[];
         };
         PaginatedResponse: {
             /** @example true */

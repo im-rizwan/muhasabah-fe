@@ -66,6 +66,11 @@ export const user = z.object({
   displayName: z.string().nullable(),
   // No minimum here: an account saved before the 13+ rule may hold a lower age
   age: z.number().int().nullable(),
+  // Both may be missing from an account kept on the device by an earlier version
+  /** Given only for the time ahead; null otherwise. */
+  birthDate: day.nullable().optional(),
+  /** The time ahead shows on Rhythm: off until the person turns it on. */
+  timeAhead: z.boolean().optional(),
   city: z.string().nullable(),
   country: z.string().nullable(),
   isOnboarded: z.boolean(),
@@ -453,6 +458,79 @@ export const task = z.object({
 export type Task = z.infer<typeof task>;
 
 // ---------------------------------------------------------------------------
+// Routine and goals
+// ---------------------------------------------------------------------------
+
+export const routineKind = z.enum(['PRAYERS', 'QURAN', 'DHIKR', 'OTHER_PRAYER', 'FASTING', 'CHARITY', 'STUDY', 'MOVEMENT', 'CUSTOM']);
+export type RoutineKind = z.infer<typeof routineKind>;
+export const routineUnit = z.enum(['PRAYERS', 'VERSES', 'PAGES', 'MINUTES', 'COUNT', 'RAKAHS', 'STEPS', 'TIMES']);
+export type RoutineUnit = z.infer<typeof routineUnit>;
+export const routinePart = z.enum(['MORNING', 'DAY', 'EVENING', 'ANY']);
+export type RoutinePart = z.infer<typeof routinePart>;
+const fivePrayer = z.enum(['FAJR', 'ZUHR', 'ASR', 'MAGHRIB', 'ISHA']);
+export type FivePrayer = z.infer<typeof fivePrayer>;
+
+/** One line of a list of adhkar. Its id is made on the device; refId is the dhikr type it stands for, if any. */
+export const routineStep = z.object({ id, name: z.string(), count: z.number().int().positive(), refId: id.nullable() });
+export type RoutineStep = z.infer<typeof routineStep>;
+
+/** What an item asks for between two days, both included; endDate null: still going. */
+export const routineSpan = z.object({
+  startDate: day,
+  endDate: day.nullable(),
+  unit: routineUnit,
+  target: z.number().int().positive(),
+  /** Days of the week it falls on, 0 (Sunday) to 6. */
+  days: z.array(z.number().int().min(0).max(6)),
+  prayers: z.array(fivePrayer),
+  steps: z.array(routineStep),
+});
+export type RoutineSpan = z.infer<typeof routineSpan>;
+
+export const routineItem = z.object({
+  id,
+  kind: routineKind,
+  name: z.string(),
+  /** The list item it stands for (a dhikr type, a kind of fast …); null: any. */
+  refId: id.nullable(),
+  part: routinePart,
+  sortOrder: z.number().int(),
+  archivedAt: dateTime.nullable(),
+  createdAt: dateTime,
+  /** Oldest first; they never overlap. */
+  spans: z.array(routineSpan),
+});
+export type RoutineItem = z.infer<typeof routineItem>;
+
+/** What was ticked for an item on a day, on top of what was logged elsewhere. */
+export const routineEntry = z.object({ itemId: id, date: day, amount: z.number().int().nonnegative(), unit: routineUnit, steps: z.array(z.string()) });
+export type RoutineEntry = z.infer<typeof routineEntry>;
+
+export const goalKind = z.enum(['KEEP', 'REACH', 'STEPS']);
+export type GoalKind = z.infer<typeof goalKind>;
+export const goalStep = z.object({ id, title: z.string(), doneOn: day.nullable() });
+export type GoalStep = z.infer<typeof goalStep>;
+
+/** Something to aim for. value, reachedOn and the milestones are worked out by the server from what was logged. */
+export const goal = z.object({
+  id,
+  kind: goalKind,
+  title: z.string(),
+  itemId: id.nullable(),
+  unit: routineUnit.nullable(),
+  target: z.number().int().positive(),
+  startDate: day,
+  endDate: day.nullable(),
+  endedOn: day.nullable(),
+  steps: z.array(goalStep),
+  createdAt: dateTime,
+  value: z.number().int().nonnegative(),
+  reachedOn: day.nullable(),
+  milestones: z.array(z.object({ at: z.number().int().positive(), title: z.string().nullable(), reachedOn: day.nullable() })),
+});
+export type Goal = z.infer<typeof goal>;
+
+// ---------------------------------------------------------------------------
 // Day summaries (Today)
 // ---------------------------------------------------------------------------
 
@@ -480,6 +558,8 @@ export const daySummary = z.object({
   tasks: z.array(z.object({ id, title: z.string() })),
   /** Holds whose range covers the day. */
   intentions: z.array(z.object({ id, intentionId: id, intention: named.nullable().optional() })),
+  /** What was ticked in the routine. */
+  routine: z.array(routineEntry).optional(),
 });
 export type DaySummary = z.infer<typeof daySummary>;
 
@@ -489,6 +569,9 @@ export const daysSummary = z.object({
   days: z.array(z.object({ date: day, total: z.number().int().nonnegative(), counts: z.record(z.string(), z.number().int().nonnegative()) })),
 });
 export type DaysSummary = z.infer<typeof daysSummary>;
+
+/** The earliest day with anything logged: how far back Rhythm can go. */
+export const firstDay = z.object({ date: day.nullable() });
 
 // ---------------------------------------------------------------------------
 // Range insights (Rhythm)
@@ -521,6 +604,10 @@ export const rangeInsights = z.object({
       prayers: z.number().int().min(0).max(5),
       quranVerses: count,
       tasksDone: count,
+      // Missing from a range kept on the device by an earlier version, like `routine` below
+      /** What the routine asked for that day, and how much of it was kept. */
+      routinePlanned: count.optional(),
+      routineKept: count.optional(),
     }),
   ),
   prayers: z.object({
@@ -570,6 +657,28 @@ export const rangeInsights = z.object({
     fitrah: z.array(daysOf),
   }),
   tasks: z.object({ done: count }),
+  /** What was kept beside what was chosen, for each routine item that fell in the range. */
+  routine: z
+    .object({
+      planned: count,
+      kept: count,
+      items: z.array(
+        z.object({
+          id,
+          name: z.string(),
+          kind: routineKind,
+          unit: routineUnit,
+          planned: count,
+          /** Planned days that reached their size. */
+          kept: count,
+          /** Everything done, in `unit`. */
+          amount: count,
+          keptDays: z.array(day),
+          partDays: z.array(day),
+        }),
+      ),
+    })
+    .optional(),
   intentions: z.array(
     z.object({
       id,

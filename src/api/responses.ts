@@ -112,6 +112,26 @@ export const responses = {
   'GET /tracking/summary': data(s.daySummary),
   'GET /tracking/summary/days': data(s.daysSummary),
   'GET /tracking/summary/insights': data(s.rangeInsights),
+  'GET /tracking/summary/first-day': data(s.firstDay),
+
+  // Routine and goals
+  'GET /routine/items': data(z.array(s.routineItem)),
+  'POST /routine/items': data(s.routineItem),
+  'PUT /routine/order': data(z.array(s.routineItem)),
+  'PUT /routine/items/{id}': data(s.routineItem),
+  'DELETE /routine/items/{id}': empty,
+  'PUT /routine/items/{id}/plan': data(s.routineItem),
+  'POST /routine/items/{id}/pause': data(s.routineItem),
+  'POST /routine/items/{id}/resume': data(s.routineItem),
+  'POST /routine/items/{id}/archive': data(s.routineItem),
+  'POST /routine/items/{id}/unarchive': data(s.routineItem),
+  'PUT /routine/items/{id}/days/{date}': data(s.routineEntry),
+  'GET /routine/goals': data(z.array(s.goal)),
+  'POST /routine/goals': data(s.goal),
+  'PUT /routine/goals/{id}': data(s.goal),
+  'PUT /routine/goals/{id}/end': data(s.goal),
+  'PUT /routine/goals/{id}/steps/{stepId}': data(s.goal),
+  'DELETE /routine/goals/{id}': empty,
 
   // Tracking
   ...trackingList('/tracking/prayers/daily', s.dailyPrayerLog),
@@ -232,6 +252,8 @@ type NotCalledByTheApp = Listed<
   | 'GET /tracking/fitrah-practices/{id}'
   | 'GET /tracking/intentions/{id}'
   | 'GET /tracking/tasks/{id}'
+  // Clearing a day is setting it to nothing (PUT with an amount of 0), so a tick and its Undo are one kind of write
+  | 'DELETE /routine/items/{id}/days/{date}'
 >;
 type Listed<T extends Route> = T;
 

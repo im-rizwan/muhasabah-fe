@@ -1,7 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { View, type TextInput } from 'react-native';
+import { format } from 'date-fns';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
+import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Notice } from '@/components/ui/Notice';
 import { RadioGroup, type RadioOption } from '@/components/ui/RadioGroup';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -12,8 +14,8 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { Intention } from '@/api/intentions';
 import { makeStyles } from '@/theme';
-import { NoteField, PrivateLine, useNoteGuard } from '@/features/shared/FormParts';
-import type { Day } from '@/features/shared/dates';
+import { NoteField, PrivateLine, SheetCaption, useNoteGuard } from '@/features/shared/FormParts';
+import { fromDay, longDay, shiftDay, today, type Day } from '@/features/shared/dates';
 import {
   INTENTION_MAX,
   INTENTION_MIN,
@@ -73,7 +75,8 @@ export interface TaskSheetProps {
   onDraft: (d: TaskDraft) => void;
   onChooseDay: () => void;
   onChooseIntention: () => void;
-  onSave: () => void;
+  /** `another`: keep the sheet open for the next one. */
+  onSave: (another?: boolean) => void;
   onClear: () => void;
   onClose: () => void;
   onClosed?: () => void;
@@ -81,21 +84,32 @@ export interface TaskSheetProps {
 
 /** IN-Task-add, IN-Task-error and IN-Task-detail. */
 export function TaskSheet({ visible, savedTitle, draft, onDraft, onChooseDay, onChooseIntention, onSave, onClear, onClose, onClosed }: TaskSheetProps) {
+  const styles = useStyles();
   const [error, setError] = useState<string | undefined>();
   const note = useNoteGuard();
+  const title = useRef<TextInput>(null);
   const editing = draft.id !== null;
+  // Most tasks are a few words and a day; the rest is one press away, and open when it holds something
+  const holdsMore = !!draft.intentionId || draft.priority !== 'normal' || !!draft.notes;
+  const [more, setMore] = useState(false);
   useEffect(() => {
-    if (visible) setError(undefined);
+    if (!visible) return;
+    setError(undefined);
+    if (editing || holdsMore) setMore(true);
+    else if (!draft.title) setMore(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
-  function save() {
-    const title = cleanText(draft.title);
-    if (!title) return setError(TASK_NAME_ERROR);
-    if (title.length > TASK_MAX) return setError(TASK_TOO_LONG);
+  function save(another = false) {
+    const words = cleanText(draft.title);
+    if (!words) return setError(TASK_NAME_ERROR);
+    if (words.length > TASK_MAX) return setError(TASK_TOO_LONG);
     if (note.holds(draft.notes)) return;
-    onSave();
+    onSave(another);
+    if (another) title.current?.focus();
   }
 
+  const days = dayChoices();
   return (
     <Sheet
       visible={visible}
@@ -105,14 +119,18 @@ export function TaskSheet({ visible, savedTitle, draft, onDraft, onChooseDay, on
       onClosed={onClosed}
       actions={
         <>
-          <Button variant="primary" size="lg" block onPress={save}>
+          <Button variant="primary" size="lg" block onPress={() => save()}>
             {editing ? 'Save changes' : 'Add task'}
           </Button>
           {editing ? (
             <Button variant="quiet" size="lg" block onPress={onClear}>
               Clear this task
             </Button>
-          ) : null}
+          ) : (
+            <Button variant="quiet" size="lg" block onPress={() => save(true)}>
+              Add, and write another
+            </Button>
+          )}
         </>
       }
     >
@@ -128,24 +146,85 @@ export function TaskSheet({ visible, savedTitle, draft, onDraft, onChooseDay, on
         </Labeled>
       ) : null}
       <TextField
+        ref={title}
         label="Task"
         value={draft.title}
-        placeholder="What needs doing"
-        onChangeText={(title) => {
-          onDraft({ ...draft, title });
+        placeholder="Groceries, a call, a form to post"
+        onChangeText={(t) => {
+          onDraft({ ...draft, title: t });
           if (error) setError(undefined);
         }}
-        helper={error || editing ? undefined : `Up to ${TASK_MAX} characters`}
         error={error}
         maxLength={TASK_MAX}
         autoCapitalize="sentences"
+        returnKeyType="done"
       />
-      <SelectField label="Day" icon="today" value={taskDayValue(draft.date)} onPress={onChooseDay} />
-      <SelectField label="For which intention, if any" icon="intention" value={draft.intentionName ?? NO_INTENTION} onPress={onChooseIntention} />
-      <Labeled label="How important">
-        <SegmentedControl block label="How important" options={PRIORITY_OPTIONS} value={draft.priority} onChange={(priority) => onDraft({ ...draft, priority })} />
-      </Labeled>
-      <NoteField ref={note.ref} value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Anything you want to remember" />
+      <View style={styles.field}>
+        <SectionTitle note={taskDayValue(draft.date)}>When</SectionTitle>
+        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="When">
+          {days.map((d) => (
+            <Chip key={d.day} selected={draft.date === d.day} onChange={() => onDraft({ ...draft, date: d.day })}>
+              {d.label}
+            </Chip>
+          ))}
+          <Chip icon="today" selected={!days.some((d) => d.day === draft.date)} onChange={onChooseDay}>
+            Another day
+          </Chip>
+        </View>
+      </View>
+      {more ? (
+        <>
+          <SelectField label="For which intention, if any" icon="intention" value={draft.intentionName ?? NO_INTENTION} onPress={onChooseIntention} />
+          <Labeled label="How important">
+            <SegmentedControl block label="How important" options={PRIORITY_OPTIONS} value={draft.priority} onChange={(priority) => onDraft({ ...draft, priority })} />
+          </Labeled>
+          <NoteField ref={note.ref} value={draft.notes} onChangeText={(notes) => onDraft({ ...draft, notes })} placeholder="Anything you want to remember" />
+        </>
+      ) : (
+        <View style={styles.center}>
+          <Button variant="quiet" size="sm" icon="plus" onPress={() => setMore(true)}>
+            An intention, importance or a note
+          </Button>
+        </View>
+      )}
+    </Sheet>
+  );
+}
+
+/** Today and the next three days, as chips. */
+function dayChoices(): { day: Day; label: string }[] {
+  const t = today();
+  return [0, 1, 2, 3].map((n) => {
+    const day = shiftDay(t, n);
+    return { day, label: n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : format(fromDay(day), 'EEEE') };
+  });
+}
+
+// ── A task from an earlier day ────────────────────────────────────────────────
+
+export interface CarriedSheetProps {
+  visible: boolean;
+  title: string;
+  day: Day;
+  onToday: () => void;
+  onTomorrow: () => void;
+  onOpen: () => void;
+  onLetGo: () => void;
+  onClose: () => void;
+  onClosed?: () => void;
+}
+
+/** Something planned for a day that has gone: one press puts it where it fits now, or lets it go. */
+export function CarriedSheet({ visible, title, day, onToday, onTomorrow, onOpen, onLetGo, onClose, onClosed }: CarriedSheetProps) {
+  return (
+    <Sheet visible={visible} title={title} onClose={onClose} onClosed={onClosed}>
+      <SheetCaption>{`Planned for ${longDay(day)}`}</SheetCaption>
+      <ListGroup>
+        <ListRow icon="today" title="Put it on today" onPress={onToday} />
+        <ListRow icon="moon" title="Move it to tomorrow" onPress={onTomorrow} />
+        <ListRow icon="edit" title="Another day, or change it" onPress={onOpen} />
+        <ListRow icon="close" title="Let it go" subtitle="It leaves your list. You can undo it." onPress={onLetGo} />
+      </ListGroup>
     </Sheet>
   );
 }
