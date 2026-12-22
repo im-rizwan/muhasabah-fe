@@ -36,3 +36,10 @@ lists|data=rich&go=/settings/lists|
 account|data=rich&go=/account|
 prayer-times|data=rich&go=/prayer-times|
 adjust|data=rich&go=/prayer-times/adjust|
+form-quran|data=rich&go=/worship?section=quran|tap:Log reading
+form-study|data=long&go=/growth?section=study|tap:Log study
+form-study-typing|data=rich&go=/growth?section=study|tap:Log study;tap:How long
+form-move-typing|data=rich&go=/growth?section=health|tap:Move;tap:Amount
+form-sleep|data=rich&go=/growth?section=health|tap:Sleep
+skill|data=long&go=/growth/skill/sk-0|
+skill-ticked|data=rich&go=/growth/skill/sk-0|tap:Verb forms: 

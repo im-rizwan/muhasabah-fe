@@ -248,13 +248,17 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     flow.show(tile);
   }
 
+  // Opened from Today's tile: once what the form offers is known, or known not to come (offline),
+  // so it opens filled in as it does from here
+  const known = (q: { data?: unknown; isError: boolean; fetchStatus: string }) => q.data !== undefined || q.isError || q.fetchStatus === 'paused';
+  const settled = !pending && [activities, foods, practices, intensities].every(known);
   useEffect(() => {
-    if (isTile(startLogging) && !pending) {
+    if (isTile(startLogging) && settled) {
       open(startLogging);
       onStarted?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startLogging, pending]);
+  }, [startLogging, settled]);
 
   function openRow(r: HealthRow) {
     switch (r.kind) {
