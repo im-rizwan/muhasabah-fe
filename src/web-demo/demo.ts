@@ -4,13 +4,16 @@ import { __resetWakeForTests } from '@/api/wake';
 import { welcomeFlag } from '@/services/flags';
 import { lastActiveStore, sessionUserStore, tokenStore } from '@/services/tokens';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import { setServerMode, smokeAdapter, SMOKE_NEW_USER, SMOKE_USER, type ServerMode } from '@/smoke/__testutils__/server';
+import { World, WORLDS, type WorldKind } from './world';
+import { setServerMode, smokeAdapter, SMOKE_DAY, SMOKE_NEW_USER, SMOKE_USER, type ServerMode } from '@/smoke/__testutils__/server';
 
 /**
  * How the test copy is set up, from the address's query string, kept for the
  * rest of the tab so in-app navigation keeps it:
  *
- *   ?data=typical|empty|error|offline|waking   how the fake server answers
+ *   ?data=rich|long|fresh|returning            a working account (world.ts): writes are saved, in this page only
+ *   ?data=typical|empty|error|offline|waking   how the smoke suite's fake server answers
+ *   ?at=05:50&day=2026-12-18                   the time and day it is (default 14:00 on Monday 14 December 2026)
  *   ?account=signedIn|signedOut|new            who is signed in (new = onboarding)
  *   ?theme=light|dark                          the colour scheme
  *   ?motion=reduce                             reduced motion
@@ -18,7 +21,9 @@ import { setServerMode, smokeAdapter, SMOKE_NEW_USER, SMOKE_USER, type ServerMod
  *   ?reset=1                                   forget everything saved in this tab
  */
 interface DemoState {
-  data: ServerMode;
+  data: ServerMode | WorldKind;
+  at: string;
+  day: string;
   account: 'signedIn' | 'signedOut' | 'new';
   theme: 'light' | 'dark' | null;
   motion: 'reduce' | null;
@@ -26,7 +31,9 @@ interface DemoState {
 }
 
 const KEY = 'muhasabah.demo';
-const DATA: readonly ServerMode[] = ['typical', 'empty', 'error', 'offline', 'waking'];
+const MODES: readonly ServerMode[] = ['typical', 'empty', 'error', 'offline', 'waking'];
+const DATA: readonly DemoState['data'][] = [...WORLDS, ...MODES];
+const isWorld = (data: DemoState['data']): data is WorldKind => (WORLDS as readonly string[]).includes(data);
 const ACCOUNTS = ['signedIn', 'signedOut', 'new'] as const;
 
 function readState(): DemoState {
@@ -41,11 +48,13 @@ function readState(): DemoState {
   } catch {
     saved = {};
   }
-  const data = params.get('data') as ServerMode | null;
+  const data = params.get('data') as DemoState['data'] | null;
   const account = params.get('account') as DemoState['account'] | null;
   const theme = params.get('theme');
   const state: DemoState = {
-    data: data && DATA.includes(data) ? data : (saved.data ?? 'typical'),
+    data: data && DATA.includes(data) ? data : (saved.data ?? 'rich'),
+    at: /^\d\d:\d\d$/.test(params.get('at') ?? '') ? params.get('at')! : (saved.at ?? '14:00'),
+    day: /^\d{4}-\d\d-\d\d$/.test(params.get('day') ?? '') ? params.get('day')! : (saved.day ?? SMOKE_DAY),
     account: account && (ACCOUNTS as readonly string[]).includes(account) ? account : (saved.account ?? 'signedIn'),
     theme: theme === 'light' || theme === 'dark' ? theme : (saved.theme ?? null),
     motion: params.get('motion') === 'reduce' ? 'reduce' : params.get('motion') === 'normal' ? null : (saved.motion ?? null),
@@ -55,10 +64,10 @@ function readState(): DemoState {
   return state;
 }
 
-/** The fake data is drawn for Monday 14 December 2026, 14:00: the page's clock runs from there. */
-function pinClock(): void {
+/** The fake data is drawn for one day and time: the page's clock runs from there. */
+function pinClock({ day, at }: DemoState): void {
   const RealDate = Date;
-  const offset = new RealDate(2026, 11, 14, 14, 0).getTime() - RealDate.now();
+  const offset = new RealDate(`${day}T${at}:00`).getTime() - RealDate.now();
   class DemoDate extends RealDate {
     constructor(...args: unknown[]) {
       if (args.length === 0) super(RealDate.now() + offset);
@@ -136,11 +145,13 @@ function showErrorsOnPage(): void {
 export function installDemo(): void {
   const state = readState();
   if (new URLSearchParams(window.location.search).get('debug') === '1') showErrorsOnPage();
-  pinClock();
+  pinClock(state);
   pinMedia(state);
   // A new account (onboarding) is the same fake server with an account that has no details yet
-  const adapter: AxiosAdapter =
-    state.account === 'new'
+  const world = isWorld(state.data) ? new World(state.data, state.day, state.account === 'new' ? SMOKE_NEW_USER : SMOKE_USER) : null;
+  const adapter: AxiosAdapter = world
+    ? world.adapter
+    : state.account === 'new'
       ? async (config) => {
           const url = String(config.url ?? '');
           if ((url === '/users/profile' || url === '/auth/session') && state.data === 'typical') {
@@ -153,7 +164,7 @@ export function installDemo(): void {
         }
       : smokeAdapter;
   __setAdapterForTests(adapter);
-  setServerMode(state.data);
+  setServerMode(isWorld(state.data) ? 'typical' : state.data);
   __resetWakeForTests({ answeredAt: state.data === 'waking' ? null : Date.now() });
   if (state.data === 'offline') markUnreachable();
   else markReachable();
