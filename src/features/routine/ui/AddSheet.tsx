@@ -11,6 +11,8 @@ import { STARTER_GROUPS, type Starter } from '../starters';
 const taken = (starter: Starter, items: readonly RoutineItem[]) => starter.kind === 'PRAYERS' && items.some((i) => i.kind === 'PRAYERS' && !i.archivedAt);
 
 export interface AddSheetProps {
+  /** Read the lists it offers from before it opens. */
+  readAhead?: boolean;
   visible: boolean;
   items: readonly RoutineItem[];
   /** With the person's lists, to find the dhikr or prayer it stands for. */
@@ -20,9 +22,9 @@ export interface AddSheetProps {
 }
 
 /** Choosing what to add to the routine; its size and days come next. */
-export function AddSheet({ visible, items, onChoose, onClose, onClosed }: AddSheetProps) {
-  const dhikr = useList('dhikr-types');
-  const prayers = useList('other-prayer-types');
+export function AddSheet({ readAhead = true, visible, items, onChoose, onClose, onClosed }: AddSheetProps) {
+  const dhikr = useList('dhikr-types', readAhead || visible);
+  const prayers = useList('other-prayer-types', readAhead || visible);
   const lists = [...(dhikr.data ?? []), ...(prayers.data ?? [])];
   return (
     <Sheet visible={visible} title="Add to your routine" size="large" onClose={onClose} onClosed={onClosed}>

@@ -5,16 +5,19 @@ import { latestSpan } from '@/features/routine/credit';
 import { amountWords, goalState, ICON_OF, isPaused, nextMilestone, nextSize, nextWords } from '@/features/routine/logic';
 import { areaInfo, AREAS } from './areas';
 import type { Day } from './dates';
+import { PRAYER_WORDS } from './reports';
 import type { RoutineRow } from './show';
 
 /**
  * "What to do next": at most three things worth doing, from what the range
  * shows. Each says what it saw, and each can be done with one press. It looks
- * for what got hard, what is close, and what has gone quiet, in that order;
- * when everything holds, it offers to grow one thing.
+ * for the prayer that needs care, what got hard, what is close, and what has
+ * gone quiet, in that order; when everything holds, it offers to grow one
+ * thing. It never suggests doing less of the five prayers.
  */
 export type NextStep =
   | { kind: 'lighter'; key: string; icon: IconName; title: string; words: string; itemId: string }
+  | { kind: 'prayer'; key: string; icon: IconName; title: string; words: string }
   | { kind: 'grow'; key: string; icon: IconName; title: string; words: string; itemId: string }
   | { kind: 'goal'; key: string; icon: IconName; title: string; words: string; goalId: string }
   | { kind: 'quiet'; key: string; icon: IconName; title: string; words: string; area: InsightArea }
@@ -58,7 +61,8 @@ export function nextSteps({ data, before, beforeWords, items, goals, today, pass
   });
 
   const hard = rows
-    .filter(({ row }) => row.planned >= HARD_FROM && share(row) < HARD_BELOW)
+    // The prayers are never something to do less of (see `prayer`)
+    .filter(({ row }) => row.kind !== 'PRAYERS' && row.planned >= HARD_FROM && share(row) < HARD_BELOW)
     .sort((a, b) => share(a.row) - share(b.row))
     .slice(0, 1)
     .map(({ row, item, span }): NextStep => {
@@ -73,6 +77,13 @@ export function nextSteps({ data, before, beforeWords, items, goals, today, pass
       };
     });
 
+  // One prayer to begin with: the one logged least, named without a word on the rest
+  const least = [...data.prayers.byPrayer].sort((a, b) => a.days - b.days)[0];
+  const prayer: NextStep[] =
+    least && passed >= HARD_FROM && data.prayers.days > 0 && least.days / passed < HARD_BELOW
+      ? [{ kind: 'prayer', key: 'prayer', icon: 'salah', title: `Look after ${PRAYER_WORDS[least.name]} first`, words: `Logged on ${least.days} of ${passed} days. One prayer steadied makes the others easier.` }]
+      : [];
+
   const close = goals
     .filter((g) => goalState(g, today) === 'open' && g.startDate <= today)
     .flatMap((g) => {
@@ -85,7 +96,7 @@ export function nextSteps({ data, before, beforeWords, items, goals, today, pass
     .filter((x) => x.left <= 0.34)
     .sort((a, b) => a.left - b.left)
     .slice(0, 1)
-    .map(({ g, words }): NextStep => ({ kind: 'goal', key: `goal-${g.id}`, icon: 'today', title: g.title, words: `${words}.`, goalId: g.id }));
+    .map(({ g, words }): NextStep => ({ kind: 'goal', key: `goal-${g.id}`, icon: 'check', title: g.title, words: `${words}.`, goalId: g.id }));
 
   const quiet = !before || passed < QUIET_AFTER_DAYS
     ? []
@@ -110,5 +121,5 @@ export function nextSteps({ data, before, beforeWords, items, goals, today, pass
       itemId: item.id,
     }));
 
-  return [...hard, ...close, ...quiet, ...grow].slice(0, SHOWN);
+  return [...prayer, ...hard, ...close, ...quiet, ...grow].slice(0, SHOWN);
 }

@@ -115,48 +115,28 @@ export function intentionsHeld(data: RangeInsights): number {
   return new Set(data.intentions.map((h) => h.intentionId)).size;
 }
 
-/** RH-Month's "Look closer": each report, with its totals when `withTotals` (a month or less; RH-Quarter shows titles only). */
-export function lookCloser(data: RangeInsights | undefined, withTotals: boolean): LookCloserRow[] {
-  const ids: ReportId[] = ['prayer', 'quran', 'worship', 'growth', 'health', 'tasks'];
-  return ids.map((report) => {
-    const row: LookCloserRow = { report, ...REPORTS[report] };
-    if (!withTotals || !data) return row;
-    switch (report) {
-      case 'prayer':
-        row.subtitle = join([data.prayers.logged > 0 && `${formatCount(data.prayers.logged)} logged`, atMasjid(data) > 0 && `${formatCount(atMasjid(data))} at the masjid`]);
-        break;
-      case 'quran':
-        row.subtitle = data.quran.days > 0 ? `${plural(data.quran.verses, 'verse', 'verses')} on ${plural(data.quran.days, 'day', 'days')}` : undefined;
-        break;
-      case 'worship':
-        row.subtitle = join([
-          data.dhikr.count > 0 && `${formatCount(data.dhikr.count)} dhikr`,
-          data.fasting.count > 0 && plural(data.fasting.count, 'fast', 'fasts'),
-          data.charity.count > 0 && plural(data.charity.count, 'act of giving', 'acts of giving'),
-        ]);
-        break;
-      case 'growth':
-        row.subtitle = join([
-          data.study.minutes > 0 && `${formatTotal(data.study.minutes)} studied`,
-          skillsMoved(data) > 0 && `${plural(skillsMoved(data), 'skill', 'skills')} moved on`,
-        ]);
-        break;
-      case 'health':
-        row.subtitle = join([
-          data.health.sleep.nights > 0 && plural(data.health.sleep.nights, 'night', 'nights'),
-          data.health.movement.minutes > 0 && `${formatTotal(data.health.movement.minutes)} moved`,
-          data.health.sleep.nights === 0 && data.health.movement.minutes === 0 && data.health.days > 0 && `${plural(data.health.days, 'day', 'days')} logged`,
-        ]);
-        break;
-      case 'tasks':
-        row.subtitle = join([
-          intentionsHeld(data) > 0 && plural(intentionsHeld(data), 'intention held', 'intentions held'),
-          data.tasks.done > 0 && plural(data.tasks.done, 'task done', 'tasks done'),
-        ]);
-        break;
-    }
-    return row;
-  });
+/** What was done in an area over a range, in a few words, for its row on Rhythm. */
+export function areaDetail(data: RangeInsights, area: InsightArea): string | undefined {
+  switch (area) {
+    case 'prayer':
+      return join([data.prayers.logged > 0 && plural(data.prayers.logged, 'prayer', 'prayers'), atMasjid(data) > 0 && `${formatCount(atMasjid(data))} at the masjid`]);
+    case 'quran':
+      return data.quran.verses > 0 ? plural(data.quran.verses, 'verse', 'verses') : undefined;
+    case 'dhikr':
+      return data.dhikr.count > 0 ? `${formatCount(data.dhikr.count)} counted` : undefined;
+    case 'fasting':
+      return data.fasting.count > 0 ? plural(data.fasting.count, 'fast', 'fasts') : undefined;
+    case 'charity':
+      return data.charity.count > 0 ? plural(data.charity.count, 'act of giving', 'acts of giving') : undefined;
+    case 'study':
+      return data.study.minutes > 0 ? formatTotal(data.study.minutes) : undefined;
+    case 'skills':
+      return skillsMoved(data) > 0 ? `${plural(skillsMoved(data), 'skill', 'skills')} moved on` : undefined;
+    case 'health':
+      return join([data.health.sleep.nights > 0 && plural(data.health.sleep.nights, 'night', 'nights'), data.health.movement.minutes > 0 && `${formatTotal(data.health.movement.minutes)} moved`]);
+    case 'tasks':
+      return data.tasks.done > 0 ? `${formatCount(data.tasks.done)} done` : undefined;
+  }
 }
 
 export interface Stat {

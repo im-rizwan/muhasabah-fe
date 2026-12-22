@@ -1,5 +1,5 @@
 import type { PresenceLevel } from '@/components/ui/RhythmCalendar';
-import type { InsightArea, RangeInsights } from '@/api/rhythm';
+import type { RangeInsights } from '@/api/rhythm';
 import type { Day } from './dates';
 
 export type InsightDay = RangeInsights['days'][number];
@@ -55,17 +55,6 @@ export const daysWord = (n: number) => plural(n, 'day', 'days');
 
 /** RH-Shades' words for each shade. */
 export const SHADE_WORDS = ['Nothing logged', 'A light day', 'A steady day', 'A full day', 'A deeply present day'] as const;
-
-/** The areas a day has, and the ones it hasn't, for the day sheet's last line. */
-export function missingAreas(entry: InsightDay | undefined, all: readonly InsightArea[]): InsightArea[] {
-  return all.filter((a) => !entry?.areas.includes(a));
-}
-
-/** "Quran, giving or skills" */
-export function orList(words: string[]): string {
-  if (words.length <= 1) return words.join('');
-  return `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}`;
-}
 
 /** "Fajr, Dhuhr and Asr" */
 export function andList(words: string[]): string {

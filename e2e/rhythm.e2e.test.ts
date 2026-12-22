@@ -2,10 +2,11 @@ import { __setAdapterForTests, request, setSessionExpiredHandler } from '@/api/c
 import type { ApiError } from '@/api/errors';
 import { rhythmApi } from '@/api/rhythm';
 import { trackingSummaryApi } from '@/api/tracking-summary';
+import { AREAS } from '@/features/rhythm/areas';
 import { addDays } from '@/features/rhythm/dates';
-import { dayRows } from '@/features/rhythm/dayDetail';
+import { prayersLine } from '@/features/rhythm/dayDetail';
 import { resolveRange } from '@/features/rhythm/ranges';
-import { buildReport, lookCloser } from '@/features/rhythm/reports';
+import { buildReport, areaDetail } from '@/features/rhythm/reports';
 import { tokenStore } from '@/services/tokens';
 import type { AxiosAdapter } from 'axios';
 import { onboardOnce, openAccount, testAccount } from './account';
@@ -130,9 +131,9 @@ afterAll(async () => {
 
 describe('Rhythm against the real API (GET /tracking/summary/insights)', () => {
   itLocal('needs a fresh account')('a new account: nothing counted, every list empty', async () => {
-    const data = await rhythmApi.insights(addDays(today, -30), today);
+    const data = await rhythmApi.insights(addDays(today, -30), today, today);
     expect(data).toMatchObject({ startDate: addDays(today, -30), endDate: today, days: [], tasks: { done: 0 }, intentions: [] });
-    expect(lookCloser(data, true).every((r) => r.subtitle === undefined)).toBe(true);
+    expect(AREAS.every((a) => areaDetail(data, a.area) === undefined)).toBe(true);
   });
 
   it('counts what was logged: never a prayer not prayed, Jumu’ah as Dhuhr, tasks once done', async () => {
@@ -169,7 +170,7 @@ describe('Rhythm against the real API (GET /tracking/summary/insights)', () => {
     kept('/tracking/tasks', await request('POST /tracking/tasks', { body: { title: 'Call home', taskStatusId: named(statusesOfTasks, 'COMPLETED').id, date: d2 } }));
     kept('/tracking/tasks', await request('POST /tracking/tasks', { body: { title: 'Read a chapter', taskStatusId: named(statusesOfTasks, 'IN_PROGRESS').id, date: d2 } }));
 
-    const data = await rhythmApi.insights(from, to);
+    const data = await rhythmApi.insights(from, to, today);
     expect(data.days).toEqual([
       { date: d1, areas: ['prayer', 'dhikr', 'fasting', 'study', 'health'], prayers: 2, quranVerses: 0, tasksDone: 0 },
       { date: d2, areas: ['prayer', 'quran', 'dhikr', 'charity', 'tasks'], prayers: 1, quranVerses: 30, tasksDone: 1 },
@@ -192,13 +193,11 @@ describe('Rhythm against the real API (GET /tracking/summary/insights)', () => {
     expect(prayer.blocks.find((b) => b.title === 'How you prayed them')).toMatchObject({
       items: expect.arrayContaining([{ label: 'Made up', value: 1 }]),
     });
-    expect(lookCloser(data, true)[2]!.subtitle).toBe('133 dhikr · 1 fast · 1 act of giving');
+    expect([areaDetail(data, 'dhikr'), areaDetail(data, 'fasting'), areaDetail(data, 'charity')]).toEqual(['133 counted', '1 fast', '1 act of giving']);
 
-    // RH-Day reads the day's lists, and agrees with the square
+    // A past day reads the day's own lists, and agrees with the square
     const summary = await trackingSummaryApi.day(d1);
-    const rows = dayRows(data.days[0], summary, (id) => id === status('MISSED'));
-    expect(rows.find((r) => r.area === 'prayer')?.subtitle).toBe('Fajr and Asr · 1 at the masjid');
-    expect(rows.find((r) => r.area === 'health')?.subtitle).toBe('Walking 40 min');
+    expect(prayersLine(summary, (id) => id === status('MISSED'))).toBe('Fajr and Asr · 1 at the masjid');
   });
 
   it('an archived skill is listed for its entries, and the report doesn’t link it', async () => {
@@ -207,7 +206,7 @@ describe('Rhythm against the real API (GET /tracking/summary/insights)', () => {
     skillMade = skill.id;
     kept('/tracking/skills', await request('POST /tracking/skills', { body: { skillId: skill.id, progress: 30, date: d1 } }));
     await request('POST /customization/skills/{id}/archive', { path: { id: skill.id } });
-    const data = await rhythmApi.insights(from, to);
+    const data = await rhythmApi.insights(from, to, today);
     expect(data.skills.find((s) => s.id === skill.id)).toMatchObject({ archived: true, entries: 1 });
     const growth = buildReport('growth', data, { period: 'custom', start: from, end: to, through: to }, today);
     const moved = growth.blocks.find((b) => b.title === 'How your skills moved');
@@ -215,15 +214,15 @@ describe('Rhythm against the real API (GET /tracking/summary/insights)', () => {
   });
 
   it('keeps to the range, and refuses one it can’t read', async () => {
-    const before = await rhythmApi.insights(addDays(d1, -28), addDays(d1, -1));
+    const before = await rhythmApi.insights(addDays(d1, -28), addDays(d1, -1), today);
     // Production's test account has earlier days logged: none of this run's is counted
     if (isProd) expect(before.days.every((d) => d.date < d1)).toBe(true);
     else expect(before.days).toEqual([]);
-    const after = await rhythmApi.insights(addDays(d2, 1), addDays(d2, 1));
+    const after = await rhythmApi.insights(addDays(d2, 1), addDays(d2, 1), today);
     expect(after.days.some((d) => d.date === d1 || d.date === d2)).toBe(false);
-    expect(await fails(rhythmApi.insights(today, addDays(today, -1)))).toMatchObject({ status: 422, code: 'VALIDATION_ERROR' });
-    expect(await fails(rhythmApi.insights(addDays(today, -400), today))).toMatchObject({ status: 422 });
+    expect(await fails(rhythmApi.insights(today, addDays(today, -1), today))).toMatchObject({ status: 422, code: 'VALIDATION_ERROR' });
+    expect(await fails(rhythmApi.insights(addDays(today, -400), today, today))).toMatchObject({ status: 422 });
     // A whole leap year is one call (and holds nothing: no log is dated that far ahead)
-    await expect(rhythmApi.insights('2028-01-01', '2028-12-31')).resolves.toMatchObject({ startDate: '2028-01-01', endDate: '2028-12-31', days: [] });
+    await expect(rhythmApi.insights('2028-01-01', '2028-12-31', today)).resolves.toMatchObject({ startDate: '2028-01-01', endDate: '2028-12-31', days: [] });
   });
 });

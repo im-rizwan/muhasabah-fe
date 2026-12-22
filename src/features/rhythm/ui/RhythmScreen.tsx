@@ -30,7 +30,7 @@ import { headline, kpis, partRows, passedDays, trend, weekdays, weekdayWords } f
 import { pendingCount, withPending, withPendingRoutine } from '../pending';
 import { useFirstDay, useIsMissed, useQueuedWrites, useRangeInsights, useRhythmFreshness, useRhythmToday, useUnseenWrites } from '../queries';
 import { canGoEarlier, canGoLater, DAYS_IN_GRID, PERIODS, presetRange, rangeBefore, resolveRange, type CustomRange, type Period, type Range, type RangeChoice } from '../ranges';
-import { areaReportRow, lookCloser } from '../reports';
+import { areaReportRow } from '../reports';
 import { dayMap } from '../shades';
 import { EVERYTHING, onlyArea, partsOf, reachedIn, statesOf, wholeOf, type Show, type ShowContext } from '../show';
 import { Columns } from './Columns';
@@ -152,13 +152,15 @@ export function RhythmScreen() {
   const customInitial: CustomRange = choice.custom ?? presetRange('m3', today);
 
   // The routine's and the goals' own sheets, so what to do next is done from here
-  const routine = useRoutineSheets(today, undefined);
+  const routine = useRoutineSheets(today, undefined, { onlyWhenOpen: true });
   const goalSheets = useGoalSheets({ onAddToRoutine: routine.add });
 
   function doNext(next: NextStep) {
     switch (next.kind) {
       case 'start':
         return router.push(START_HREF);
+      case 'prayer':
+        return router.push(reportHref('prayer', range));
       case 'quiet':
         return router.push(LOG_ROUTES[LOG_FOR[next.area]]);
       case 'goal': {
@@ -182,31 +184,45 @@ export function RhythmScreen() {
     );
   const switcher = <SegmentedControl block label="Period" options={PERIODS} value={sheet === 'custom' ? 'custom' : choice.period} onChange={choosePeriod} />;
 
-  const blocks = ctx && !newAccount ? pageBlocks() : null;
-
-  function pageBlocks(): { calendar: ReactNode; trend: ReactNode; numbers: ReactNode; rest: ReactNode } {
-    const c = ctx!;
-    const whole = wholeOf(show, c);
-    const parts = partsOf(show, c);
-    const states = statesOf(whole, range.start, range.end, today, firstDay);
-    const chart = trend(show, c, range, firstDay);
-    const lived = chart.columns.filter((x) => x.height !== null);
-    const byWeekday = weekdays(show, c, passed);
-    const rows = partRows(show, c, passed);
-    const reached = reachedIn(goals, range, show.kind === 'goal' ? show.id : null);
-    const area = onlyArea(show);
-    const reports = show.kind === 'all' ? lookCloser(c.data, true) : area ? [areaReportRow(area)] : [];
+  // Worked out once for these days and this choice: opening a sheet doesn't draw and name every square again
+  const view = useMemo(() => {
+    if (!ctx) return null;
+    const whole = wholeOf(show, ctx);
+    const parts = partsOf(show, ctx);
+    const chart = trend(show, ctx, range, firstDay);
     const current = range.through === today && (show.kind === 'all' || show.kind === 'routine');
-    const next = current ? nextSteps({ data: c.data, before, beforeWords, items, goals, today, passed: passed.length }) : [];
-    const numbers = kpis(show, c, range, firstDay);
-    const numbersBefore = beforeCtx ? { items: kpis(show, beforeCtx, earlier, firstDay), words: beforeWords } : null;
+    const area = onlyArea(show);
+    return {
+      whole,
+      weekRows: parts.length > 1 ? [{ ...whole, label: 'All' }, ...parts] : parts,
+      states: statesOf(whole, range.start, range.end, today, firstDay),
+      headline: anyLogged || show.kind !== 'all' ? headline(show, ctx, passed) : 'Nothing logged on these dates.',
+      chart,
+      lived: chart.columns.filter((x) => x.height !== null),
+      byWeekday: weekdays(show, ctx, passed),
+      rows: partRows(show, ctx, passed),
+      reached: reachedIn(ctx.goals, range, show.kind === 'goal' ? show.id : null),
+      report: area ? areaReportRow(area) : null,
+      next: current ? nextSteps({ data: ctx.data, before, beforeWords, items: ctx.items, goals: ctx.goals, today, passed: passed.length }) : [],
+      numbers: kpis(show, ctx, range, firstDay),
+      numbersBefore: beforeCtx ? { items: kpis(show, beforeCtx, earlier, firstDay), words: beforeWords } : null,
+    };
+  }, [ctx, show, range, firstDay, today, anyLogged, passed, before, beforeWords, beforeCtx, earlier]);
 
+  const blocks = view && !newAccount ? pageBlocks(view) : null;
+
+  function pageBlocks({ whole, weekRows, states, headline: sentence, chart, lived, byWeekday, rows, reached, report, next, numbers, numbersBefore }: NonNullable<typeof view>): {
+    calendar: ReactNode;
+    trend: ReactNode;
+    numbers: ReactNode;
+    rest: ReactNode;
+  } {
     return {
       calendar: (
         <Card style={styles.card}>
-          <Text variant="headline">{anyLogged || show.kind !== 'all' ? headline(show, c, passed) : 'Nothing logged on these dates.'}</Text>
+          <Text variant="headline">{sentence}</Text>
           {range.period === 'week' ? (
-            <WeekGrid states={states} rows={parts.length > 1 ? [{ ...whole, label: 'All' }, ...parts] : parts} today={today} words={range.heading} onDayPress={openDay} />
+            <WeekGrid states={states} rows={weekRows} today={today} words={range.heading} onDayPress={openDay} />
           ) : states.length <= DAYS_IN_GRID ? (
             <MonthGrid states={states} thing={whole} today={today} onDayPress={openDay} />
           ) : (
@@ -214,7 +230,7 @@ export function RhythmScreen() {
           )}
           <View style={styles.foot}>
             <Text variant="caption" color="inkMuted" style={styles.footWords}>
-              {states.length > DAYS_IN_GRID ? 'Press a month to open it.' : 'Press a day to see everything in it.'}
+              {states.length > DAYS_IN_GRID ? 'Press a month to open it' : 'Press a day to open it'}
             </Text>
             <LinkButton variant="caption" onPress={() => setSheet('shades')}>How the shades work</LinkButton>
           </View>
@@ -284,7 +300,7 @@ export function RhythmScreen() {
               {reached.map((r) => (
                 <ListRow
                   key={r.key}
-                  icon={r.whole ? 'check' : 'today'}
+                  icon="check"
                   title={r.whole ? r.title : r.what}
                   subtitle={r.whole ? 'Goal reached' : r.title}
                   value={shortDay(r.day, today)}
@@ -296,11 +312,9 @@ export function RhythmScreen() {
               ))}
             </ListGroup>
           ) : null}
-          {reports.length && anyLogged ? (
-            <ListGroup title="Reports">
-              {reports.map((r) => (
-                <ListRow key={r.report} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => router.push(reportHref(r.report, range))} />
-              ))}
+          {report && anyLogged ? (
+            <ListGroup title="Look closer">
+              <ListRow icon={report.icon} title={report.title} subtitle={report.subtitle} chevron onPress={() => router.push(reportHref(report.report, range))} />
             </ListGroup>
           ) : null}
         </>

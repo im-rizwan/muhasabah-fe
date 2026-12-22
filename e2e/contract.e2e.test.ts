@@ -294,7 +294,7 @@ describe('A fresh account: nulls and empty lists', () => {
     const days = await trackingSummaryApi.days(shiftDay(before, -6), before);
     expect(days.days.every((d) => d.total === 0)).toBe(true);
     // Rhythm: nothing counted, every list empty
-    const insights = await rhythmApi.insights(shiftDay(before, -6), before);
+    const insights = await rhythmApi.insights(shiftDay(before, -6), before, new Date().toISOString().slice(0, 10));
     expect(insights).toMatchObject({ days: [], prayers: { logged: 0, byStatus: [] }, quran: { verses: 0 }, tasks: { done: 0 }, intentions: [] });
   });
 });
@@ -587,7 +587,7 @@ describe('Every log: optional fields left out come back null, dates are the pers
     expect(days.days.find((d) => d.date === day)?.total).toBeGreaterThanOrEqual(12);
     expect(days.days.find((d) => d.date === dayBefore)?.total ?? 0).toBe(0);
     // Rhythm counts the day in every area its logs fill (tasks only once done)
-    const insights = await rhythmApi.insights(dayBefore, day);
+    const insights = await rhythmApi.insights(dayBefore, day, new Date().toISOString().slice(0, 10));
     expect(insights.days.map((d) => d.date)).toEqual([day]);
     expect(insights.days[0]!.areas).toEqual(expect.arrayContaining(['prayer', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'health']));
   });

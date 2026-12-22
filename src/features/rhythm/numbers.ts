@@ -4,7 +4,7 @@ import { formatTotal } from '@/features/growth/shared/format';
 import { areaInfo } from './areas';
 import { addDays, eachDay, maxDay, minDay, monthEnd, monthName, rangeLength, rangeWords, weekPlace, weekStart, WEEKDAYS, type Day } from './dates';
 import type { Range } from './ranges';
-import { atMasjid, formatCount, intentionsHeld, skillsMoved } from './reports';
+import { areaDetail, atMasjid, formatCount, intentionsHeld, skillsMoved } from './reports';
 import { keptBetween, onlyArea, onlyItem, partsOf, reachedIn, rowOf, wholeOf, type Show, type ShowContext, type Thing } from './show';
 
 /**
@@ -60,6 +60,9 @@ export interface Kpi {
 
 const count = (key: string, n: number, label: string, of?: number): Kpi => ({ key, value: formatCount(n), of: of === undefined ? undefined : `of ${formatCount(of)}`, label, compare: formatCount(n) });
 
+/** What was kept of a plan only means something beside the plan: "111 of 150 in November". */
+const ofPlan = (k: Kpi): Kpi => ({ ...k, compare: k.of === 'of 0' ? undefined : `${k.value} ${k.of}` });
+
 const AREA_KPIS: Record<InsightArea, (ctx: ShowContext) => Kpi[]> = {
   prayer: ({ data, days }) => [
     count('prayers', data.prayers.logged, 'Prayers'),
@@ -95,7 +98,7 @@ export function kpis(show: Show, ctx: ShowContext, range: Pick<Range, 'start' | 
     const { kept, planned } = keptBetween(ctx, null, from, range.through);
     return evenly([
       count('days', daysOf(whole, days), 'Days you logged', days.length),
-      planned > 0 ? count('kept', kept, 'Of your routine done', planned) : count('verses', data.quran.verses, 'Verses'),
+      planned > 0 ? ofPlan(count('kept', kept, 'Of your routine done', planned)) : count('verses', data.quran.verses, 'Verses'),
       ...AREA_KPIS.prayer(ctx).slice(0, 2),
     ]);
   }
@@ -103,7 +106,7 @@ export function kpis(show: Show, ctx: ShowContext, range: Pick<Range, 'start' | 
     const { kept, planned } = keptBetween(ctx, null, from, range.through);
     const withPlan = days.filter((d) => (ctx.days.get(d)?.routinePlanned ?? 0) > 0);
     return [
-      count('kept', kept, 'Things done', planned),
+      ofPlan(count('kept', kept, 'Things done', planned)),
       count('some', daysOf(whole, withPlan), 'Days with some of it', withPlan.length),
       count('full', withPlan.filter((d) => whole.level(d) === 4).length, 'Days with all of it'),
       count('reached', reached, reached === 1 ? 'Milestone reached' : 'Milestones reached'),
@@ -120,7 +123,7 @@ export function kpis(show: Show, ctx: ShowContext, range: Pick<Range, 'start' | 
     ];
     if (itemId) {
       const { kept, planned } = keptBetween(ctx, itemId, from, range.through);
-      list.push(count('kept', kept, 'Days done, these dates', planned));
+      list.push(ofPlan(count('kept', kept, 'Days done, these dates', planned)));
       const days_ = left?.match(/^(\d+) (days? left)$/);
       if (days_) list.push({ key: 'left', value: days_[1]!, label: days_[2] === 'day left' ? 'Day left' : 'Days left' });
     }
@@ -130,7 +133,7 @@ export function kpis(show: Show, ctx: ShowContext, range: Pick<Range, 'start' | 
     const row = rowOf(data, itemId);
     const { kept, planned } = keptBetween(ctx, itemId, from, range.through);
     const [amount, ...unit] = row ? amountWords(row.unit, row.amount).split(' ') : ['0', 'times'];
-    return [count('kept', kept, 'Days done', planned), { key: 'amount', value: amount!, label: `${unit.join(' ').replace(/^./, (c) => c.toUpperCase())} in all`, compare: amount }];
+    return [ofPlan(count('kept', kept, 'Days done', planned)), { key: 'amount', value: amount!, label: `${unit.join(' ').replace(/^./, (c) => c.toUpperCase())} in all`, compare: amount }];
   }
   const area = onlyArea(show);
   if (area) {
@@ -277,6 +280,8 @@ export interface PartRow {
   thing: Thing;
   share: number;
   words: string;
+  /** What was done in it, for an area: "151 verses", "6 nights · 4 hr moved". */
+  detail?: string;
   /** What pressing it shows on its own. */
   show: Show;
 }
@@ -289,7 +294,7 @@ export function partRows(show: Show, ctx: ShowContext, days: readonly Day[]): Pa
     const isArea = rowOf(ctx.data, thing.key) === null && !ctx.items.some((i) => i.id === thing.key);
     if (isArea) {
       const n = daysOf(thing, days);
-      return { thing, share: days.length ? n / days.length : 0, words: `${n} ${n === 1 ? 'day' : 'days'}`, show: { kind: 'mix', areas: [thing.key as InsightArea], items: [] } };
+      return { thing, share: days.length ? n / days.length : 0, words: `${n} ${n === 1 ? 'day' : 'days'}`, detail: areaDetail(ctx.data, thing.key as InsightArea), show: { kind: 'mix', areas: [thing.key as InsightArea], items: [] } };
     }
     const { kept, planned } = keptBetween(ctx, thing.key, days[0] ?? ctx.today, days[days.length - 1] ?? ctx.today);
     return { thing, share: planned ? kept / planned : 0, words: planned ? `${kept} of ${planned}` : 'Not planned', show: { kind: 'mix', areas: [], items: [thing.key] } };

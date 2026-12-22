@@ -41,10 +41,13 @@ const now = () => new Date().toISOString();
  * on a day, adding one, and changing its size, days or name. Used by Today,
  * a past day and the Routine section, so each works the same everywhere.
  *
- * `day` is the day being looked at, and `summary` what is known of it.
+ * `day` is the day being looked at, and `summary` what is known of it. The
+ * lists the sheets choose from are read ahead, so they are there offline;
+ * `onlyWhenOpen` leaves them until a sheet opens (a screen that seldom does).
  */
-export function useRoutineSheets(day: Day, summary: DaySummary | undefined) {
+export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { onlyWhenOpen = false } = {}) {
   const flow = useSheetFlow<SheetName>();
+  const readLists = !onlyWhenOpen || flow.open !== null || flow.swapping;
   const resolve = useServerIds();
   const routine = useRoutine();
   const items = useMemo(() => routine.data ?? [], [routine.data]);
@@ -105,8 +108,8 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined) {
     [draftState, resolve]
   );
   const editing = draft.id ? (items.find((i) => resolve(i.id) === draft.id) ?? null) : null;
-  const list = useList(LIST_OF[draft.kind] ?? 'dhikr-types');
-  const dhikrTypes = useList('dhikr-types');
+  const list = useList(LIST_OF[draft.kind] ?? 'dhikr-types', readLists);
+  const dhikrTypes = useList('dhikr-types', readLists);
   const types = useMemo(() => (LIST_OF[draft.kind] ? (list.data ?? []) : []), [draft.kind, list.data]);
   const refName = draft.refId ? (types.find((t) => resolve(t.id) === draft.refId)?.name ?? null) : null;
 
@@ -230,7 +233,7 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined) {
   const credit = openedItem ? creditDay(openedItem, day, summary) : null;
   const sheets: ReactNode = (
     <>
-      <AddSheet visible={flow.is('add')} items={items} onChoose={choose} onClose={flow.close} onClosed={flow.onClosed} />
+      <AddSheet readAhead={!onlyWhenOpen} visible={flow.is('add')} items={items} onChoose={choose} onClose={flow.close} onClosed={flow.onClosed} />
       <ItemSheet
         visible={flow.is('item')}
         draft={draft}
