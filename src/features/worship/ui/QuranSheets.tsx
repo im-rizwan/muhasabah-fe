@@ -10,7 +10,7 @@ import { Text } from '@/components/ui/Text';
 import type { ReferenceRow, Surah } from '@/api/worship';
 import { makeStyles } from '@/theme';
 import { canLogOn, shortDayValue } from '@/features/shared/dates';
-import { activityWord, juzCaption, juzOptions, suggestedJuz, surahValue, versesError, versesText } from '../quran';
+import { activityWord, juzCaption, juzOptions, suggestedJuz, surahValue, versesError } from '../quran';
 import type { QuranDraft } from '../quranDraft';
 import { ChipGroup, CountRow, OldLogClearNote } from '@/features/shared/FormParts';
 
