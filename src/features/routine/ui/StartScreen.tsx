@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
 import { CheckRow } from '@/components/ui/CheckRow';
@@ -25,6 +25,8 @@ import { useDraftSheets } from './useDraftSheets';
 
 /** More than this on day one, and a word about starting smaller. */
 const PLENTY = 3;
+/** Above this text size the row keeps its room for the name; the arrow still says it opens. */
+const ROOMY_TEXT = 1.3;
 
 /** What both first pages say under their title. */
 export const START_WORDS = 'Tick one to three things you could keep even on a hard day. Press one to set how much and which days, or add your own.';
@@ -48,6 +50,7 @@ interface Row {
  */
 export function useStartRoutine({ onDone }: StartRoutineProps) {
   const styles = useStyles();
+  const { fontScale } = useWindowDimensions();
   const routine = useRoutine();
   const flow = useSheetFlow<'add' | 'item' | 'ref' | 'step'>();
   const { draft, setDraft, sheets } = useDraftSheets(flow, true);
@@ -59,7 +62,8 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
   /** The ones set up by hand; the rest are as suggested. */
   const [made, setMade] = useState<Record<string, ItemDraft>>({});
   const [added, setAdded] = useState<Row[]>([]);
-  const [open, setOpen] = useState<Row | null>(null);
+  /** The one being set up, and whether it can be left out: as it was when the sheet opened, so its buttons don't move as it closes. */
+  const [open, setOpen] = useState<(Row & { there: boolean }) | null>(null);
   const [period, setPeriod] = useState<Period>('month');
   // Witr or Istighfar count by themselves once their own list is in: a press before then waits for it
   const settled = [dhikr, prayers].every((q) => q.data !== undefined || q.isError || q.fetchStatus === 'paused');
@@ -94,7 +98,7 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
 
   function setUp(row: Row) {
     setDraft(made[row.key] ?? draftOfStarter(row.starter, lists));
-    setOpen(row);
+    setOpen({ ...row, there: chosen.includes(row.key) || added.some((r) => r.key === row.key) });
     flow.show('item');
   }
 
@@ -103,7 +107,7 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
     const onPage = starter.first && offered(starter) && (starter.kind === 'PRAYERS' || !chosen.includes(starter.id));
     const row = { key: onPage ? starter.id : `${starter.id}-${uuid()}`, starter };
     setDraft(made[row.key] ?? draftOfStarter(starter, own));
-    setOpen(row);
+    setOpen({ ...row, there: chosen.includes(row.key) });
     flow.swap('item');
   }
 
@@ -111,7 +115,7 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
     flow.close();
     if (!open) return;
     setMade((m) => ({ ...m, [open.key]: { ...draft, name: cleanName(draft.name) } }));
-    if (!rows.some((r) => r.key === open.key)) setAdded((a) => [...a, open]);
+    if (!rows.some((r) => r.key === open.key)) setAdded((a) => [...a, { key: open.key, starter: open.starter }]);
     setChosen((c) => (c.includes(open.key) ? c : [...c, open.key]));
   }
 
@@ -144,7 +148,7 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
             {words}
           </Text>
         </View>
-        {on ? (
+        {on && fontScale <= ROOMY_TEXT ? (
           <Text variant="label" color="accentInk">
             Change
           </Text>
@@ -205,7 +209,7 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
           </Text>
         </View>
         <AddSheet visible={flow.is('add')} items={items} onChoose={choose} onClose={flow.close} onClosed={flow.onClosed} />
-        {sheets({ savedName: '', onSave: keep, inList: { onLeaveOut: open && chosen.includes(open.key) ? leaveOut : undefined } })}
+        {sheets({ savedName: '', onSave: keep, inList: { onLeaveOut: open?.there ? leaveOut : undefined } })}
       </>
     ),
   };

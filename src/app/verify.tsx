@@ -110,8 +110,8 @@ export default function Verify() {
     <AuthScreen
       navLabel="Confirm your email"
       onBack={() => goBackOr({ pathname: '/register', params: { email } })}
-      steps={{ count: 6, filled: 2, label: 'Step 2 of 6' }}
-      overline="Step 2 of 6 · Confirm your email"
+      steps={{ count: 7, filled: 2, label: 'Step 2 of 7' }}
+      overline="Step 2 of 7 · Confirm your email"
       title="Check your email"
       body={body}
       footer={footer}

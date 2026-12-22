@@ -55,5 +55,31 @@ export const TWO_BLESSINGS: Sacred = {
   source: 'https://hadeethenc.com/en/browse/hadith/5449 (graded Authentic, Sahīh Al-Bukhāri 6412)',
 };
 
+// ── The time ahead, by stage of life ──────────────────────────────────────────
+
+export const KAHF_13: Sacred = {
+  text: 'It is We who relate to you, [O Muḥammad], their story in truth. Indeed, they were youths who believed in their Lord, and We increased them in guidance.',
+  reference: 'Quran 18:13 · English translation, Noor International Center, V1.1.2 · QuranEnc.com',
+  source: `https://quranenc.com/en/browse/english_saheeh/18/13 (${NOOR})`,
+};
+
+export const HUD_114: Sacred = {
+  text: 'And establish prayer at the two ends of the day and at the approach of the night. Indeed, good deeds do away with misdeeds. That is a reminder for those who remember.',
+  reference: 'Quran 11:114 · English translation, Noor International Center, V1.1.2 · QuranEnc.com',
+  source: `https://quranenc.com/en/browse/english_saheeh/11/114 (${NOOR})`,
+};
+
+export const LONG_LIFE: Sacred = {
+  text: '"The best of people is the one whose life is long and his deeds are good."',
+  reference: 'Abdullāh ibn Busr al-Aslami, from the Prophet ﷺ · Tirmidhi and Ahmad · Authentic · HadeethEnc.com',
+  source: 'https://hadeethenc.com/en/browse/hadith/3710 (graded Authentic, narrated by At-Termedhy, Ahmad, Ad-Daarimi)',
+};
+
+export const UNTIL_THE_LAST: Sacred = {
+  text: '"Allah, Blessed and Exalted, accepts the slave\'s repentance as long as his death rattle has not yet reached his throat."',
+  reference: '‘Abdullāh ibn ‘Umar, from the Prophet ﷺ · Tirmidhi, Ibn Majah and Ahmad · Good · HadeethEnc.com',
+  source: 'https://hadeethenc.com/en/browse/hadith/4315 (graded Good hadith, narrated by Ibn Majah, At-Termedhy, Ahmad)',
+};
+
 /** Only the fact is used, not the translation's words: the Prophet ﷺ died at sixty-three. */
 export const AGE_63_REFERENCE = 'Bukhari 3536';

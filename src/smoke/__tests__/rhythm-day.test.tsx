@@ -89,12 +89,44 @@ describe('the time ahead', () => {
     expect(useAuthStore.getState().user).toMatchObject({ birthDate: null, timeAhead: false });
   });
 
-  it('keeps nothing for someone under 18', async () => {
+  it('shows the true number to every age, with words for it, and opens each day up close', async () => {
     await setUp();
     await openApp('/rhythm/ahead');
     await screen.findByText('When were you born?');
-    await fill('2', '5', '2010');
-    expect(screen.getByText('This page is for 18 and over. Your date wasn’t saved.')).toBeTruthy();
+    await fill('2', '5', '1950');
+    expect(await screen.findByText('You’ve been given more')).toBeTruthy();
+    expect(screen.getByText(/given to you beyond 63 years/)).toBeTruthy();
+    await press(screen.getByRole('link', { name: 'See every day up close' }));
+    await act(async () => void fireEvent(await screen.findByTestId('life-days'), 'layout', { nativeEvent: { layout: { width: 350, height: 700, x: 0, y: 0 } } }));
+    expect(await screen.findByLabelText(/^Year 79 of your life.*days gone by, today, and/)).toBeTruthy();
+    await press(screen.getByRole('button', { name: 'Back to The time ahead' }));
+    // Rhythm leads with it
+    await act(async () => router.replace('/rhythm'));
+    expect(await screen.findByRole('button', { name: /^The time ahead: / })).toBeTruthy();
+  });
+
+  it('keeps nothing for someone younger than an account can be', async () => {
+    await setUp();
+    await openApp('/rhythm/ahead');
+    await screen.findByText('When were you born?');
+    await fill('2', '5', '2015');
+    expect(screen.getByText('Muhasabah is for 13 and over. Your date wasn’t saved.')).toBeTruthy();
     expect(useAuthStore.getState().user?.birthDate ?? null).toBeNull();
+  });
+
+  it('is offered while getting started, and skipping it goes on to the routine', async () => {
+    await setUp({ server: 'empty' });
+    await openApp('/onboarding/ahead');
+    await press(await screen.findByRole('button', { name: 'Skip for now' }));
+    expect(await screen.findByText('What would you like to begin with?')).toBeTruthy();
+  });
+
+  it('has a line on Today only once it is on', async () => {
+    await setUp();
+    await openApp('/today');
+    await screen.findByRole('checkbox', { name: /^Quran/ });
+    expect(screen.queryByText(/if you’re given 63 years/)).toBeNull();
+    await act(async () => useAuthStore.getState().setUser({ ...useAuthStore.getState().user!, birthDate: '1990-05-02T00:00:00.000Z', timeAhead: true }));
+    expect(await screen.findByText(/^Today is one of 8,9\d\d days ahead, if you’re given 63 years$/)).toBeTruthy();
   });
 });

@@ -25,6 +25,7 @@ import { usePlan } from '@/features/growth/intentions/ui/usePlan';
 import { routineKeys } from '@/api/routine';
 import { goalsForToday } from '@/features/routine/logic';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
+import { AheadLine } from '@/features/ahead/ui/AheadCard';
 import { RoutineList } from '@/features/routine/ui/RoutineList';
 import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
@@ -245,7 +246,10 @@ export function TodayScreen() {
   const hasRoutine = routine.items.some((r) => !r.archivedAt);
   const routineBlock = () =>
     !routine.known ? null : (
-      <Enter index={i++}>{hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} canAdd /> : <StartSmallCard />}</Enter>
+      <Enter index={i++}>
+        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} canAdd /> : <StartSmallCard />}
+        <AheadLine />
+      </Enter>
     );
   const goalsBlock = () =>
     goalsForToday(goals.goals, today).length ? (

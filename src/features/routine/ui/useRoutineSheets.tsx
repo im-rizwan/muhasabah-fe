@@ -146,13 +146,14 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     flow.close();
     if (!editing) {
       const start = today();
-      const { itemId, goalId } = fromDraft.add(draft, items, start, {
+      const { itemId, goalId, undoRef } = fromDraft.add(draft, items, start, {
         toast: {
           message: `“${cleanName(draft.name)}” is in your routine`,
           action: 'Undo',
           onAction: () => {
             if (goalId) removeGoalM.mutate({ id: goalId }, { toast: null });
             removeM.mutate({ id: itemId, from: start }, { toast: null });
+            undoRef?.();
           },
         },
       });
@@ -172,11 +173,13 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
       planItemM.mutate({ id, from, ...p }, paused ? { toast: null } : options);
       if (paused) pauseM.mutate({ id, from }, options);
     };
-    if (countsByName(draft)) words.refId = fromDraft.refIdOf(draft);
+    const ref = fromDraft.refOf(draft);
+    words.refId = ref.refId;
     if (wordsChanged) updateItemM.mutate(words, { toast: null });
     const undo = () => {
       if (wordsChanged) updateItemM.mutate({ id, name: before.name, refId: before.refId, part: before.part }, { toast: null });
       if (planChanged) setPlan(planOf(before), { toast: null });
+      ref.undo?.();
     };
     const later = planChanged && !paused && from === tomorrow;
     const toast = { message: later ? 'Saved. The new size starts tomorrow' : 'Changes saved', offline: 'Changes saved', keepUndo: true, action: 'Undo', onAction: undo };

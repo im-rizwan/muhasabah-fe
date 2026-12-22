@@ -27,7 +27,7 @@ export interface ItemDraft {
   period: Period;
   /** What it counts was chosen by hand, "any" included: it isn't looked up again. */
   refChosen?: boolean;
-  /** It counts by its own name, which joins the person's list when it's saved (newRef.ts). */
+  /** It counts by its own name, which joins the person's list when it's saved (useAddFromDraft.ts). */
   newRef?: boolean;
 }
 
