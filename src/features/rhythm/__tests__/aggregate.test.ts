@@ -1,35 +1,10 @@
 import type { QueuedMutation } from '@/sync/types';
 import type { DaySummary } from '@/api/tracking-summary';
-import { dayCaption, dayRows, nothingLine } from '../dayDetail';
+import { prayersLine } from '../dayDetail';
 import { pendingCount, withPending } from '../pending';
 import { resolveRange } from '../ranges';
-import {
-  buckets,
-  buildReport,
-  filterReportRow,
-  formatCount,
-  isMasjid,
-  lookCloser,
-  overviewStats,
-  placeWords,
-  rangePhrase,
-  skillLine,
-  totalLabel,
-  typicalSleep,
-  unsentNote,
-  weekTotals,
-} from '../reports';
-import {
-  calendarSummary,
-  dayMap,
-  daysLogged,
-  dayStates,
-  describeDay,
-  everythingLevel,
-  levelOf,
-  prayerLevel,
-  weekRow,
-} from '../shades';
+import { areaDetail, areaReportRow, buckets, buildReport, formatCount, isMasjid, placeWords, rangePhrase, skillLine, totalLabel, typicalSleep } from '../reports';
+import { everythingLevel, prayerLevel } from '../shades';
 import { decemberInsights, emptyInsights } from '../__testutils__/insights';
 
 const today = '2026-12-14';
@@ -44,105 +19,23 @@ describe('shades', () => {
     expect([0, 1, 2, 3, 4, 5].map((n) => prayerLevel(n, false))).toEqual([0, 1, 1, 2, 3, 4]);
     expect(prayerLevel(0, true)).toBe(1);
   });
-
-  it('shades a day under each filter', () => {
-    const day = { date: today, areas: ['prayer', 'quran'] as never, prayers: 4, quranVerses: 10, tasksDone: 0 };
-    expect(levelOf(day, 'all')).toBe(1);
-    expect(levelOf(day, 'prayer')).toBe(3);
-    expect(levelOf(day, 'quran')).toBe(3);
-    expect(levelOf(day, 'dhikr')).toBe(0);
-    expect(levelOf(undefined, 'all')).toBe(0);
-  });
-
-  it('draws days ahead and before the account outlined, and counts only days logged', () => {
-    const days = dayMap(decemberInsights().days);
-    const states = dayStates(december.start, december.end, days, 'all', today, '2026-12-03');
-    expect(states).toHaveLength(31);
-    expect(states[0]).toMatchObject({ day: '2026-12-01', level: null, kind: 'before' });
-    expect(states[2]).toMatchObject({ day: '2026-12-03', level: 0, kind: 'past' });
-    expect(states[14]).toMatchObject({ day: '2026-12-15', level: null, kind: 'ahead' });
-    expect(daysLogged(states)).toBe(7);
-    expect(calendarSummary('all', 7)).toBe('You logged something on 7 days.');
-    expect(calendarSummary('all', 1)).toBe('You logged something on 1 day.');
-    expect(calendarSummary('prayer', 13)).toBe('Prayers logged on 13 days.');
-    expect(calendarSummary('tasks', 3)).toBe('Tasks done on 3 days.');
-    expect(calendarSummary('quran', 2)).toBe('Quran logged on 2 days.');
-  });
-
-  it('names each square for screen readers', () => {
-    const days = dayMap(decemberInsights().days);
-    const states = dayStates(december.start, december.end, days, 'all', today, '2026-12-03');
-    expect(describeDay(states[9]!, 'all', days, today)).toBe('Thursday 10 December: a full day');
-    expect(describeDay(states[0]!, 'all', days, today)).toBe('Tuesday 1 December: before you joined');
-    expect(describeDay(states[20]!, 'all', days, today)).toBe('Monday 21 December: ahead');
-    const prayer = dayStates(december.start, december.end, days, 'prayer', today, null);
-    expect(describeDay(prayer[5]!, 'prayer', days, today)).toBe('Sunday 6 December, prayer: 4 prayers');
-    expect(describeDay(prayer[6]!, 'prayer', days, today)).toBe('Monday 7 December, prayer: nothing logged');
-    expect(describeDay(prayer[8]!, 'quran', days, today)).toBe('Wednesday 9 December, Quran: logged');
-  });
-
-  it('the week grid’s rows read as RH-Week names them', () => {
-    const days = dayMap(decemberInsights().days);
-    const week = resolveRange({ period: 'week', offset: -1, custom: null }, today);
-    const states = dayStates(week.start, week.end, days, 'all', today, null);
-    const all = weekRow(states, 'all', days, today);
-    expect(all[0]!.label).toBe('Sunday 6 December, everything: shade 2 of 4');
-    expect(all[1]!.label).toBe('Monday 7 December, everything: shade 1 of 4');
-    const prayer = weekRow(states, 'prayer', days, today);
-    expect(prayer.map((c) => c.level)).toEqual([3, 0, 0, 4, 4, 4, 4]);
-    expect(prayer[0]!.label).toBe('Sunday 6 December, Prayer: 4 prayers');
-    expect(weekRow(states, 'quran', days, today)[3]!.label).toBe('Wednesday 9 December, Quran: logged');
-    expect(weekRow(states, 'quran', days, today)[0]!.label).toBe('Sunday 6 December, Quran: nothing logged');
-  });
 });
 
 describe('the Rhythm screen’s totals', () => {
-  it('Look closer reads as RH-Month in a month, and names only for longer ranges', () => {
-    const rows = lookCloser(decemberInsights(), true);
-    expect(rows.map((r) => [r.title, r.subtitle])).toEqual([
-      ['Prayer', '61 logged · 18 at the masjid'],
-      ['Quran', '540 verses on 9 days'],
-      ['Dhikr, fasts and giving', '2,450 dhikr · 5 fasts · 4 acts of giving'],
-      ['Study and skills', '11 hr studied · 2 skills moved on'],
-      ['Health', '14 nights · 12 hr moved'],
-      ['Intentions and tasks', '2 intentions held · 9 tasks done'],
+  it('says what was done in each area, and nothing for a quiet one', () => {
+    const areas = ['prayer', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'health', 'tasks'] as const;
+    expect(areas.map((a) => areaDetail(decemberInsights(), a))).toEqual([
+      '61 prayers · 18 at the masjid',
+      '540 verses',
+      '2,450 counted',
+      '5 fasts',
+      '4 acts of giving',
+      '11 hr',
+      '2 skills moved on',
+      '14 nights · 12 hr moved',
+      '9 done',
     ]);
-    expect(lookCloser(decemberInsights(), false).every((r) => r.subtitle === undefined)).toBe(true);
-    expect(lookCloser(emptyInsights(december.start, today), true).every((r) => r.subtitle === undefined)).toBe(true);
-  });
-
-  it('stats: days logged and prayers in the month; the masjid with prayer chosen; Ramadan days in a year', () => {
-    const data = decemberInsights();
-    const days = dayMap(data.days);
-    expect(overviewStats(data, days, december, 'all', today, null)).toEqual([
-      { value: '7', label: 'Days logged' },
-      { value: '61', label: 'Prayers in December' },
-    ]);
-    expect(overviewStats(data, days, december, 'prayer', today, null)).toEqual([
-      { value: '61', label: 'Prayers in December' },
-      { value: '18', label: 'At the masjid' },
-    ]);
-    const quarter = resolveRange({ period: 'quarter', offset: 0, custom: null }, today);
-    expect(overviewStats(data, days, quarter, 'all', today, null)[1]).toEqual({ value: '61', label: 'Prayers logged' });
-    const ramadanDays = dayMap([{ date: '2026-02-25', areas: ['prayer'], prayers: 1, quranVerses: 0, tasksDone: 0 }]);
-    const year = resolveRange({ period: 'custom', offset: 0, custom: { preset: 'year', start: '2026-01-01', end: today } }, today);
-    expect(overviewStats(data, ramadanDays, year, 'all', today, null)).toEqual([
-      { value: '1', label: 'Days logged' },
-      { value: '1', label: 'Ramadan days logged' },
-    ]);
-  });
-
-  it('the week’s list counts what was logged', () => {
-    expect(weekTotals(decemberInsights()).map((r) => `${r.title} ${r.value}`)).toEqual([
-      'Prayers logged 61',
-      'Days with Quran 9',
-      'Days with dhikr 4',
-      'Fasts 5',
-      'Acts of giving 4',
-      'Study sessions 3',
-      'Days with health logged 6',
-      'Tasks done 9',
-    ]);
+    expect(areas.every((a) => areaDetail(emptyInsights(december.start, today), a) === undefined)).toBe(true);
   });
 
   it('labels follow the range', () => {
@@ -152,8 +45,8 @@ describe('the Rhythm screen’s totals', () => {
     expect(rangePhrase(resolveRange({ period: 'month', offset: -1, custom: null }, today), today)).toBe('in November');
     expect(rangePhrase(resolveRange({ period: 'week', offset: 0, custom: null }, today), today)).toBe('this week');
     expect(rangePhrase(resolveRange({ period: 'week', offset: -2, custom: null }, today), today)).toBe('that week');
-    expect(rangePhrase(resolveRange({ period: 'quarter', offset: 0, custom: null }, today), today)).toBe('these dates');
-    expect(filterReportRow('prayer')).toMatchObject({ title: 'Prayer report', subtitle: 'Each prayer, how and where' });
+    expect(rangePhrase(resolveRange({ period: 'year', offset: 0, custom: null }, today), today)).toBe('these dates');
+    expect(areaReportRow('prayer')).toMatchObject({ title: 'Prayer report', subtitle: 'Each prayer, how and where' });
     expect(formatCount(1234567)).toBe('1,234,567');
   });
 });
@@ -207,9 +100,9 @@ describe('reports', () => {
     ]);
     const [byWeek, how, surahs] = r.blocks;
     expect(byWeek!.kind === 'bars' && byWeek!.items).toEqual([
-      { label: '1 to 5 Dec', value: 0, display: '0 verses' },
-      { label: '6 to 12 Dec', value: 297, display: '297 verses' },
-      { label: '13 to 14 Dec', value: 203, display: '203 verses' },
+      { label: '1 to 6 Dec', value: 0, display: '0 verses' },
+      { label: '7 to 13 Dec', value: 297, display: '297 verses' },
+      { label: '14 Dec', value: 203, display: '203 verses' },
     ]);
     expect(how!.kind === 'bars' && how!.items.map((i) => i.label)).toEqual(['Reading', 'Listening', 'Memorising', 'Revising']);
     expect(surahs!.kind === 'list' && surahs!.rows[0]).toMatchObject({ title: 'Al-Kahf', value: '230 verses' });
@@ -336,9 +229,6 @@ describe('this device’s unsent logs', () => {
     ];
     expect(pendingCount(queued, '2026-12-01', '2026-12-14', missed, 'u1')).toBe(1);
     expect(pendingCount([], '2026-12-01', '2026-12-14', missed, 'u1')).toBe(0);
-    expect(unsentNote('overview', [{ value: '3', label: 'Days logged' }])).toMatch(/calendar and in Days logged now\. The other totals add them/);
-    expect(unsentNote('overview', [{ value: '3', label: 'Verses in December' }])).toBe('Entries still on this device show on the calendar now. These totals add them once they’re sent.');
-    expect(unsentNote('week')).toMatch(/in the grid now/);
   });
 
   it('returns the same days when nothing queued falls in the range', () => {
@@ -347,10 +237,9 @@ describe('this device’s unsent logs', () => {
   });
 });
 
-describe('the day sheet', () => {
-  const entry = decemberInsights().days.find((d) => d.date === '2026-12-10')!;
+describe('the prayers of a day too old to change', () => {
   const summary = {
-    date: '2026-12-10',
+    date: '2025-12-10',
     dailyPrayers: (['FAJR', 'ZUHR', 'ASR', 'MAGHRIB', 'ISHA'] as const).map((prayerName, i) => ({
       id: `p${i}`,
       prayerName,
@@ -358,46 +247,16 @@ describe('the day sheet', () => {
       prayerStatus: { id: 'st-ok', name: 'PRAYED_ON_TIME' },
       // Two at the built-in Masjid, one at a place of the person's own named Masjid (not counted, as in the report)
       prayerLocation: i < 2 ? { id: 'm', name: 'Masjid', isDefault: true } : i === 2 ? { id: 'own', name: 'Masjid', isDefault: false } : null,
-      date: '2026-12-10T00:00:00.000Z',
-      notes: null,
     })),
-    otherPrayers: [],
-    quran: [],
-    dhikr: [{ id: 'd', count: 100, dhikrType: { id: 'ist', name: 'Istighfar' } }],
-    fasting: [{ id: 'f', fastingType: { id: 'mt', name: 'Monday or Thursday' } }],
-    charity: [],
-    islamicStudy: [{ id: 's', durationMins: 90, subject: { id: 'fiqh', name: 'Fiqh of prayer' } }],
-    skills: [],
-    fitness: [{ id: 'w', quantity: 40, quantityUnit: 'minutes', fitnessActivity: { id: 'walk', name: 'Walking' } }],
-    nutrition: [],
-    sleep: [{ id: 'z', bedtime: '2026-12-09T23:10:00.000Z', wakeupTime: '2026-12-10T05:30:00.000Z' }],
-    fitrahPractices: [],
-    tasks: [{ id: 't', title: 'Call mum' }],
-    intentions: [],
   } as unknown as DaySummary;
 
-  it('reads as RH-Day', () => {
-    expect(dayRows(entry, summary, () => false).map((r) => [r.title, r.subtitle])).toEqual([
-      ['Prayer', 'All five · 2 at the masjid'],
-      ['Dhikr', 'Istighfar · 100'],
-      ['Fast', 'Monday or Thursday'],
-      ['Study', 'Fiqh of prayer · 1 hr 30 min'],
-      ['Health', 'Sleep 6 hr 20 min · Walking 40 min'],
-      ['Tasks', '1 done'],
-    ]);
-    expect(dayCaption('2026-12-10', entry)).toMatch(/^A full day · 6 areas · \d+ [A-Z][\w’ -]+$/);
-    expect(nothingLine(entry)).toBe('Nothing logged for Quran, giving or skills that day.');
+  it('says all five and how many were at the masjid', () => {
+    expect(prayersLine(summary, () => false)).toBe('All five · 2 at the masjid');
   });
 
-  it('names the prayers logged when not all five, leaving out one not prayed', () => {
+  it('names the ones logged when not all five, leaving out one not prayed, and is null with none', () => {
     const some = { ...summary, dailyPrayers: summary.dailyPrayers.slice(0, 3).map((p, i) => (i === 2 ? { ...p, prayerStatus: { id: 'x', name: 'MISSED' as const } } : p)) };
-    expect(dayRows(entry, some, () => false)[0]!.subtitle).toBe('Fajr and Dhuhr · 2 at the masjid');
-  });
-
-  it('shows the areas before the day’s lists arrive, and says when nothing was logged', () => {
-    expect(dayRows(entry, undefined, () => false).every((r) => r.subtitle === undefined)).toBe(true);
-    expect(dayRows(undefined, summary, () => false)).toEqual([]);
-    expect(nothingLine(undefined)).toBe('Nothing logged that day.');
-    expect(dayCaption('2026-12-10', undefined)).toMatch(/^Nothing logged · /);
+    expect(prayersLine(some, () => false)).toBe('Fajr and Dhuhr · 2 at the masjid');
+    expect(prayersLine({ ...summary, dailyPrayers: [] }, () => false)).toBeNull();
   });
 });

@@ -13,11 +13,11 @@ export function PartRows({ rows, onShow }: { rows: readonly PartRow[]; onShow: (
   const fade = usePressFade();
   return (
     <View style={styles.card} accessibilityRole="list">
-      {rows.map(({ thing, share, words, show }, i) => (
+      {rows.map(({ thing, share, words, detail, show }, i) => (
         <View key={thing.key} {...LIST_ITEM}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${thing.label}, ${words}`}
+            accessibilityLabel={[thing.label, words, detail].filter(Boolean).join(', ')}
             accessibilityHint="Shows it on its own"
             onPress={() => onShow(show)}
             style={(s) => [styles.row, fade, i > 0 && styles.divider, (s.pressed || isHovered(s)) && styles.pressed]}
@@ -33,6 +33,11 @@ export function PartRows({ rows, onShow }: { rows: readonly PartRow[]; onShow: (
               <View style={styles.track}>
                 <View style={[styles.fill, { width: `${Math.round(Math.min(1, share) * 100)}%` }]} />
               </View>
+              {detail ? (
+                <Text variant="caption" color="inkMuted" tabular>
+                  {detail}
+                </Text>
+              ) : null}
             </View>
           </Pressable>
         </View>

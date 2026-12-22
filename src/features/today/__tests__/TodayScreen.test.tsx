@@ -12,7 +12,7 @@ import { fetchPrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import { dayRows } from '@/features/rhythm/dayDetail';
+import { prayersLine } from '@/features/rhythm/dayDetail';
 import { LOGS_WAIT_MS, logsState } from '../DayPrayers';
 import { buildDay, rowWords } from '../prayers';
 import { SalahDay } from '../SalahDay';
@@ -303,11 +303,10 @@ describe('TD-Today', () => {
     expect(screen.getByText('Today at 5:38 · everything here is optional')).toBeTruthy();
   });
 
-  describe('offline at the Masjid: the unsent row keeps isDefault, so Rhythm’s day sheet says "at the masjid"', () => {
+  describe('offline at the Masjid: the unsent row keeps isDefault, so a past day says "at the masjid"', () => {
     const masjidLine = () => {
       const summary = queryClient.getQueryData<ReturnType<typeof summaryOf>>(trackingSummaryKeys.day('2026-12-14'));
-      const entry = { date: '2026-12-14', areas: ['prayer' as const], prayers: 1, quranVerses: 0, tasksDone: 0 };
-      return dayRows(entry, summary, () => false).find((r) => r.area === 'prayer')?.subtitle;
+      return prayersLine(summary!, () => false);
     };
 
     it('choosing the Masjid in the details sheet', async () => {

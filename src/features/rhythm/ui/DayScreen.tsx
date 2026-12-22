@@ -133,7 +133,7 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
       {reached.length ? (
         <ListGroup title="Reached that day">
           {reached.map((r) => (
-            <ListRow key={r.key} icon={r.whole ? 'check' : 'today'} title={r.whole ? r.title : r.what} subtitle={r.whole ? 'Goal reached' : r.title} />
+            <ListRow key={r.key} icon="check" title={r.whole ? r.title : r.what} subtitle={r.whole ? 'Goal reached' : r.title} />
           ))}
         </ListGroup>
       ) : null}
