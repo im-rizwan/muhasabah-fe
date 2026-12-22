@@ -20,7 +20,7 @@ const press = async (key: string, target: Element | Document = document, code?: 
 it('logs the prayer that’s due when L is pressed on Today', async () => {
   await setUp();
   await openWeb('/today', WIDTHS.desktop);
-  expect(await screen.findByLabelText('Dhuhr: Log when ready. Change')).toBeTruthy();
+  expect(await screen.findByLabelText('Dhuhr: Now, until 15:42')).toBeTruthy();
   await press('l');
   expect(await screen.findByLabelText(/^Dhuhr: Prayed/)).toBeTruthy();
   // a second L finds nothing due: Fajr, logged earlier, and the prayers ahead are left alone
@@ -32,7 +32,7 @@ it('logs the prayer that’s due when L is pressed on Today', async () => {
 it('answers the same key on an Arabic keyboard, where L types م', async () => {
   await setUp();
   await openWeb('/today', WIDTHS.desktop);
-  expect(await screen.findByLabelText('Dhuhr: Log when ready. Change')).toBeTruthy();
+  expect(await screen.findByLabelText('Dhuhr: Now, until 15:42')).toBeTruthy();
   await press('م', document, 'KeyL');
   expect(await screen.findByLabelText(/^Dhuhr: Prayed/)).toBeTruthy();
 });
@@ -40,11 +40,11 @@ it('answers the same key on an Arabic keyboard, where L types م', async () => {
 it('does nothing for L while a dialog is open', async () => {
   await setUp();
   await openWeb('/today', WIDTHS.desktop);
-  expect(await screen.findByLabelText('Dhuhr: Log when ready. Change')).toBeTruthy();
+  expect(await screen.findByLabelText('Dhuhr: Now, until 15:42')).toBeTruthy();
   await press('?');
   expect(await screen.findByText('Keyboard shortcuts')).toBeTruthy();
   await press('l');
-  expect(screen.getByLabelText('Dhuhr: Log when ready. Change')).toBeTruthy();
+  expect(screen.getByLabelText('Dhuhr: Now, until 15:42')).toBeTruthy();
 });
 
 it('ignores shortcuts while the person is typing in a field', async () => {

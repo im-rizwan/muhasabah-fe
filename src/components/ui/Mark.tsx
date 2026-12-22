@@ -133,21 +133,24 @@ export function Mark({ state, progress = 0, hint = false, pressed = false }: Mar
         </Svg>
       ) : null}
       {done || hint ? (
-        <Svg width={CHECK_SIZE} height={CHECK_SIZE} viewBox="0 0 24 24" fill="none" {...decorativeSvgProps}>
-          {done ? (
-            <AnimatedPath
-              d={iconPaths.check}
-              stroke={c.onAccent}
-              strokeWidth={CHECK_STROKE}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray={CHECK_LENGTH}
-              animatedProps={checkProps}
-            />
-          ) : (
-            <Path d={iconPaths.check} stroke={c.accent} strokeWidth={CHECK_STROKE} strokeLinecap="round" strokeLinejoin="round" opacity={UPCOMING_ALPHA} />
-          )}
-        </Svg>
+        // In a View of its own, so the web paints it over the fill
+        <View style={styles.check}>
+          <Svg width={CHECK_SIZE} height={CHECK_SIZE} viewBox="0 0 24 24" fill="none" {...decorativeSvgProps}>
+            {done ? (
+              <AnimatedPath
+                d={iconPaths.check}
+                stroke={c.onAccent}
+                strokeWidth={CHECK_STROKE}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray={CHECK_LENGTH}
+                animatedProps={checkProps}
+              />
+            ) : (
+              <Path d={iconPaths.check} stroke={c.accent} strokeWidth={CHECK_STROKE} strokeLinecap="round" strokeLinejoin="round" opacity={UPCOMING_ALPHA} />
+            )}
+          </Svg>
+        </View>
       ) : state === 'later' ? (
         <Icon name="clock" size={sizes.iconSm} color="accentInk" />
       ) : state === 'missed' ? (
@@ -215,6 +218,7 @@ const useStyles = makeStyles((t) => {
     part: { position: 'absolute', top: 0, left: 0 },
     fill: { ...circle, backgroundColor: t.colors.accent },
     halo: { ...circle, borderWidth: RING, borderColor: t.colors.accent },
+    check: { zIndex: 1 },
     dash: { width: DASH, height: RING, borderRadius: 1, backgroundColor: t.colors.inkMuted },
   };
 });

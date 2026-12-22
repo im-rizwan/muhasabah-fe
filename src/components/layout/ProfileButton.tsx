@@ -1,8 +1,24 @@
 import { router } from 'expo-router';
-import { IconButton } from '@/components/ui/IconButton';
+import { Pressable } from 'react-native';
+import { Avatar, AVATAR_SIZE } from '@/components/ui/Avatar';
 import { PROFILE_HREF } from '@/features/navigation';
+import { useAuthStore } from '@/store/auth';
+import { size as sizes } from '@/theme';
 
-/** The top bar's profile button on every tab screen: Settings, family and account (TD-Today). */
+const SLOP = (sizes.targetMin - AVATAR_SIZE.sm) / 2;
+
+/** The person's own initials at the top of every tab screen: their profile, account and settings. */
 export function ProfileButton() {
-  return <IconButton icon="family" label="Profile, family and settings" variant="soft" onPress={() => router.push(PROFILE_HREF)} />;
+  const name = useAuthStore((s) => s.user?.displayName ?? s.user?.email ?? '');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Your profile and settings"
+      hitSlop={SLOP}
+      onPress={() => router.push(PROFILE_HREF)}
+      style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
+    >
+      <Avatar name={name} size="sm" />
+    </Pressable>
+  );
 }

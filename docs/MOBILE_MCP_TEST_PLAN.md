@@ -53,7 +53,7 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 
 | # | Do | Expect |
 | --- | --- | --- |
-| B1 | Tap the top-right button `Profile, family and settings` | **Settings** (header `Settings`), rows **Profile**, **Account** ("Email, password and devices"), **Prayer times**, **Places you pray**, **Your lists** ("Dhikr, fasts, food and more"), **Connection** |
+| B1 | Tap the top-right button `Your profile and settings` | **Settings** (header `Settings`), rows **Profile**, **Account** ("Email, password and devices"), **Prayer times**, **Places you pray**, **Your lists** ("Dhikr, fasts, food and more"), **Connection** |
 | B2 | **Account** | **Sign-in and security**: Change email, Change password, Signed-in devices, **Sign out of this phone** ("tablet" on a tablet), **Delete account** |
 | B3 | **Signed-in devices** | This phone listed. Back. |
 | B4 | "Sign out of this phone", confirm **Sign out** | **Welcome back** / sign-in screen |
