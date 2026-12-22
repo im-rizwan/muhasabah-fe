@@ -71,9 +71,6 @@ export function DhikrCountSheet({ visible, draft, onDraft, onChooseDay, onSave, 
               Clear this log
             </Button>
           ) : null}
-          <Button variant="quiet" size="lg" block onPress={onClose}>
-            Cancel
-          </Button>
         </>
       }
     >

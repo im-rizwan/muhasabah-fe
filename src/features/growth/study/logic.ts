@@ -35,10 +35,3 @@ export function studySubtitle(modeName: string, mins: number): string {
 export function studyLoggedToast(mins: number, subjectName: string): string {
   return `${formatDuration(mins)} of ${subjectName} logged`;
 }
-
-/** Typed minutes ("90", " 45 ") as a whole number, or null when it isn't one. */
-export function parseMinutes(text: string): number | null {
-  const t = text.trim();
-  if (!/^\d{1,4}$/.test(t)) return null;
-  return Number(t);
-}

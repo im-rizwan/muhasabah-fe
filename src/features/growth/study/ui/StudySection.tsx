@@ -22,7 +22,6 @@ import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { STUDY_DEFAULT_MINS, studyLoggedToast, studyStats, studySubtitle } from '../logic';
 import { studyMutations, type StudyVars } from '../mutations';
 import { useGrowthList, useStudyLogs } from '../queries';
-import { MinutesSheet } from './MinutesSheet';
 import { StudySheet, type StudyDraft } from './StudySheet';
 
 type Sheets = 'log' | 'day' | 'subject' | 'mode' | 'minutes';
@@ -190,7 +189,6 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
         modes={modeChips}
         onAddSubject={() => flow.swap('subject')}
         onAddMode={() => flow.swap('mode')}
-        onTypeTime={() => flow.swap('minutes')}
         onChooseDay={() => flow.swap('day')}
         onSave={save}
         onClear={clearLog}
@@ -202,16 +200,6 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
         value={draft.date}
         onChoose={(date) => {
           setDraft((d) => ({ ...d, date }));
-          flow.swap('log');
-        }}
-        onClose={() => flow.swap('log')}
-        onClosed={flow.onClosed}
-      />
-      <MinutesSheet
-        visible={flow.is('minutes')}
-        value={draft.durationMins}
-        onChoose={(durationMins) => {
-          setDraft((d) => ({ ...d, durationMins }));
           flow.swap('log');
         }}
         onClose={() => flow.swap('log')}

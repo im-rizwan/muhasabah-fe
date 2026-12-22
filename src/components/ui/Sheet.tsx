@@ -23,11 +23,10 @@ export interface SheetProps {
   actions?: ReactNode;
   /**
    * Called when the person dismisses the sheet (swipe down, scrim tap, Android
-   * back). Leave it out for sheets that must be answered, like signing in again.
+   * back) or presses the close button in its header, so no sheet needs a Cancel.
+   * Leave it out for sheets that must be answered, like signing in again.
    */
   onClose?: () => void;
-  /** Shows a close button in the header (the country chooser). */
-  closeButton?: boolean;
   /** `large` for choosers with long lists: the body scrolls. Default fits content. */
   size?: 'content' | 'large';
   /** Called after the closing animation, when the sheet is gone. */
@@ -65,7 +64,7 @@ export function Sheet(props: SheetProps) {
 }
 
 /** The app's own sheet (iPad, iOS before 26, Android). */
-function CustomSheet({ visible, title, children, actions, onClose, closeButton, size = 'content', onClosed }: SheetProps) {
+function CustomSheet({ visible, title, children, actions, onClose, size = 'content', onClosed }: SheetProps) {
   const theme = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -172,7 +171,7 @@ function CustomSheet({ visible, title, children, actions, onClose, closeButton, 
                   <Text variant="headline" accessibilityRole="header" style={styles.title}>
                     {title}
                   </Text>
-                  {closeButton && onClose ? <IconButton icon="close" label="Close" variant="soft" onPress={onClose} /> : null}
+                  {onClose ? <IconButton icon="close" label="Close" variant="soft" onPress={onClose} /> : null}
                 </View>
               </View>
             </GestureDetector>

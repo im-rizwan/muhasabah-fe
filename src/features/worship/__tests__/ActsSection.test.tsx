@@ -126,7 +126,7 @@ it('shows giving with its privacy line and no amount', async () => {
   jest.spyOn(worshipApi, 'charityLogs').mockResolvedValue(page([{ id: 'g', charityTypeId: 'sd', charityType: givingTypes[0], date: t }]));
   await renderSection(<ActsSection kind="charity" />);
   expect(await screen.findByText('Only you can see this. There’s no amount to enter. What you gave stays between you and Allah.')).toBeTruthy();
-  expect(screen.getByText('Acts of giving')).toBeTruthy();
+  expect(screen.getByText('Given this year')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: /Sadaqah/ }));
   expect(screen.getByText(/^Sadaqah, /)).toBeTruthy();
   await fireEvent.press(screen.getByRole('togglebutton', { name: 'Time given' }));

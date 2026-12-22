@@ -239,7 +239,7 @@ function CountrySheet({ visible, countries, loading, error, selectedName, onRetr
   const selected = countries.find((c) => c.name === selectedName)?.code ?? null;
 
   return (
-    <Sheet visible={visible} title="Country" onClose={onClose} closeButton size="large" onClosed={() => setQuery('')}>
+    <Sheet visible={visible} title="Country" onClose={onClose} size="large" onClosed={() => setQuery('')}>
       <TextField label="Search" placeholder="Search countries" value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
       {error ? (
         <Notice {...fallbackNotice(error)} actionLabel="Try again" onAction={onRetry} />

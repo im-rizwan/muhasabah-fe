@@ -148,10 +148,9 @@ it('types a time, and adds a subject from the + chip', async () => {
   serve([]);
   await renderSection(<StudySection />);
   await fireEvent.press(await screen.findByRole('button', { name: 'Log study' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'How long, 30 min' }));
-  await fireEvent.changeText(await screen.findByLabelText('Minutes'), '100');
-  await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
-  expect(await screen.findByRole('button', { name: 'How long, 1 hr 40 min' })).toBeTruthy();
+  // The number itself is the field
+  await fireEvent.changeText(screen.getByDisplayValue('30'), '100');
+  expect(screen.getByDisplayValue('100')).toBeTruthy();
   const adds = screen.getAllByRole('togglebutton', { name: 'Add' });
   await fireEvent.press(adds[0]!);
   expect(await screen.findByText('Add a subject')).toBeTruthy();

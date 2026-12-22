@@ -79,7 +79,7 @@ export function newSleepDraft(last: SleepLog | undefined, now: Date = new Date()
   const wakeDay = today(now);
   const bedTime = last ? fromIso(last.bedtime).time : '22:30';
   const wakeTime = last ? fromIso(last.wakeupTime).time : '05:30';
-  return { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
+  return { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime, wakeTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
 }
 
 const sleepDraftOf = (l: SleepLog): SleepDraft => ({

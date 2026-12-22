@@ -151,10 +151,10 @@ export function MoveSheet({ visible, draft, onDraft, activities, onAdd, onChoose
           onChange={(intensity) => onDraft({ ...draft, intensity })}
         />
       </View>
-      <CountRow label="How much" surface={false}>
-        <Stepper label="Amount" value={draft.quantity} onChange={(quantity) => onDraft({ ...draft, quantity })} step={5} min={0} max={1_000_000} />
+      <CountRow label="How much">
+        <Stepper label="Amount" value={draft.quantity} onChange={(quantity) => onDraft({ ...draft, quantity })} step={5} min={0} max={1_000_000} typed />
       </CountRow>
-      <SelectField label="Counted in" value={draft.unit} helper="Minutes, km, laps, steps or reps" onPress={onChooseUnit} />
+      <SelectField label="Counted in" value={draft.unit} onPress={onChooseUnit} />
       <SelectField label="Day" icon="today" value={dayWithToday(draft.date)} onPress={onChooseDay} />
     </Sheet>
   );

@@ -33,7 +33,7 @@ export const SYSTEM_SHEET_CLOSE_FALLBACK_MS = 1000;
  * The sheet is presented from a small screen stack of its own, rendered where
  * the Sheet is, so its content keeps the caller's React context.
  */
-export function SystemSheet({ visible, title, children, actions, onClose, closeButton, size = 'content', onClosed, solid }: SheetProps) {
+export function SystemSheet({ visible, title, children, actions, onClose, size = 'content', onClosed, solid }: SheetProps) {
   const theme = useTheme();
   const styles = useStyles();
   const { height: windowHeight } = useWindowDimensions();
@@ -158,7 +158,7 @@ export function SystemSheet({ visible, title, children, actions, onClose, closeB
                 <Text variant="headline" accessibilityRole="header" style={styles.title}>
                   {title}
                 </Text>
-                {closeButton && onClose ? <IconButton icon="close" label="Close" variant="soft" onPress={onClose} /> : null}
+                {onClose ? <IconButton icon="close" label="Close" variant="soft" onPress={onClose} /> : null}
               </View>
               {size === 'large' ? (
                 <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.scrollBody}>

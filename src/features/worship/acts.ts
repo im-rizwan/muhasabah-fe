@@ -61,8 +61,8 @@ export const GIVING_COPY: ActCopy = {
   chipsHeading: 'What kind',
   notePlaceholder: 'For whom or why, if you want to remember',
   saveLabel: 'Save',
-  monthStat: () => 'Acts of giving',
-  yearStat: 'This year',
+  monthStat: (month) => `Given in ${monthName(month)}`,
+  yearStat: 'Given this year',
   emptyTitle: 'Nothing logged yet',
   emptyBody: 'Sadaqah, zakat, time or a kind word. Log what you gave, without amounts. Only you can see it.',
   // PROPOSED: no design for adding a kind of giving; words follow OP-Add-type and DK-Add-type.

@@ -161,7 +161,6 @@ it('won’t save more verses than the surah has (QR-Log-error)', async () => {
       onChooseSurah={noop}
       onChooseJuz={noop}
       onChooseDay={noop}
-      onTypeVerses={noop}
       onSave={noop}
       onClear={noop}
       onClose={noop}
