@@ -131,6 +131,8 @@ export class World {
     return (this.lists[list].find((r) => r.name === name) ?? this.lists[list][0]!).id;
   }
   private put(table: Table, day: string, row: Row) {
+    // A new account has nothing from before it began
+    if (this.kind === 'week' && day < addDays(this.today, -FIRST_WEEK)) return;
     this.tables[table].push({ id: this.id(table.replace('/', '-')), notes: null, ...row, date: iso(day) });
   }
 
