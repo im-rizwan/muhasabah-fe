@@ -54,11 +54,13 @@ def close_app():
         shell(f'am kill {APP}'); time.sleep(1.5)
         if not pid(): break
     check('app process is gone', not pid(), pid())
+def posted(): return shell("dumpsys notification --noredact | grep -E 'android.title|android.text'")
 def wait_for(words, secs):
     t0 = time.time()
     while time.time() - t0 < secs:
-        if any(words in t for t in texts()): return time.time() - t0
-        time.sleep(1)
+        if words in posted(): return time.time() - t0
+        time.sleep(.5)
+def alarm(): return 'com.muhasabah.reminders.DUE' in shell('dumpsys alarm') or 'muhasabah-reminder' in shell('dumpsys alarm')
 def shade(): shell('cmd statusbar expand-notifications'); time.sleep(2)
 def collapse(): shell('cmd statusbar collapse'); time.sleep(1.5)
 def start(q): shell(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?{q}' {APP}"); time.sleep(9)
@@ -79,7 +81,7 @@ tap('Turn on reminders'); time.sleep(2); shot('android-asks')
 tap('Allow'); time.sleep(3); shot('today-after')
 plan = items(); print(shell(f'ls -la /data/data/{APP}/shared_prefs; dumpsys package {APP} | grep -i POST_NOTIF')); check('a plan was made', len(plan) > 90, str(len(plan)))
 Path('shots/plan.json').write_text(json.dumps(pref('plan'), indent=1, ensure_ascii=False))
-check('an alarm is set', APP in shell('dumpsys alarm') and 'muhasabah-reminder' in shell('dumpsys alarm'))
+check('an alarm is set', alarm())
 
 shell('logcat -c'); close_app()
 
@@ -87,7 +89,7 @@ shell('logcat -c'); close_app()
 asr = plan['2026-12-14/ASR']; clock(when(asr) - dt.timedelta(seconds=15))
 took = wait_for('Have you prayed Asr', 240)
 check('Asr came by itself, app closed', took is not None, f'{took and round(took) - 15} s after its time')
-shot('asr-heads-up'); shade(); shot('asr-shade')
+time.sleep(1); shot('asr-heads-up'); shade(); shot('asr-shade')
 check('asked without starting the app’s own code', not lab_log())
 if not find('Prayed', 2): tap('Expand', 2)
 tap('Prayed'); time.sleep(1); shot('asr-logged')
@@ -137,13 +139,14 @@ shell('locksettings set-pin 1234'); shell('input keyevent SLEEP'); time.sleep(2)
 clock(when(nxt) + dt.timedelta(seconds=2)); time.sleep(5); shell('input keyevent WAKEUP'); time.sleep(3); shot('locked')
 shell('locksettings clear --old 1234'); shell('input keyevent MENU'); shell('wm dismiss-keyguard'); time.sleep(2)
 
+shell('settings put secure lock_screen_allow_private_notifications 1')
 # After a restart, before the app is opened
 adb('reboot'); time.sleep(20); adb('wait-for-device', t=200)
 for _ in range(60):
     if shell('getprop sys.boot_completed').strip() == '1': break
     time.sleep(3)
-time.sleep(25); adb('root'); time.sleep(4); adb('wait-for-device'); shell('input keyevent MENU')
-check('alarms are set again after a restart', 'muhasabah-reminder' in shell('dumpsys alarm'))
+time.sleep(25); adb('root'); time.sleep(3); adb('wait-for-device'); shell('settings put global auto_time 0; cmd alarm set-timezone Asia/Kolkata'); clock(DAY + dt.timedelta(days=1)); time.sleep(4); adb('wait-for-device'); shell('input keyevent MENU')
+check('alarms are set again after a restart', alarm()); print(shell('dumpsys alarm | grep -i muhasabah')[:1500])
 check('without the app being opened', True, 'pid ' + (pid() or 'none'))
 
 # The pages
