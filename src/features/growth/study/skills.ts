@@ -66,17 +66,14 @@ export function skillSubtitle(latest: SkillProgressLog | undefined, topics: Skil
   return parts.length ? parts.join(' · ') : undefined;
 }
 
-/** GR-Skill-detail entry subtitle: "Saturday 12 December · Nahw (grammar)". */
-export function entrySubtitle(log: SkillProgressLog, topics: SkillTopic[] | undefined, now: Date = new Date()): string {
-  const topicName = log.skillTopicId ? (topics?.find((t) => t.id === log.skillTopicId)?.name ?? log.skillTopic?.name) : null;
-  const day = dayHeading(dayOf(log.date), now);
-  return topicName ? `${day} · ${topicName}` : day;
+/** What an entry was about, when it was about one topic: "Nahw (grammar)". Its day is beside it. */
+export function entrySubtitle(log: SkillProgressLog, topics: SkillTopic[] | undefined): string | undefined {
+  return (log.skillTopicId && (topics?.find((t) => t.id === log.skillTopicId)?.name ?? log.skillTopic?.name)) || undefined;
 }
 
-/** Topics as GR-Skill-detail lists them: covered first, then to learn, each in the order they were added. */
-export function orderTopics(topics: SkillTopic[] | undefined): SkillTopic[] {
-  const shown = (topics ?? []).filter((t) => !t.archivedAt);
-  return [...shown.filter((t) => !t.isPending), ...shown.filter((t) => t.isPending)];
+/** A skill's topics in the server's order (by name), so marking one covered never moves it. */
+export function shownTopicsOf(topics: SkillTopic[] | undefined): SkillTopic[] {
+  return (topics ?? []).filter((t) => !t.archivedAt);
 }
 
 /** Skills on the list: archived ones left out, in the order they were added. */

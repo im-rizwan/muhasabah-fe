@@ -1,7 +1,7 @@
 import type { FitnessLog, SkillProgressLog, SkillTopic, SleepLog, StudyLog } from '@/api/growth';
 import { formatDuration, formatTotal, groupByDay, editTitle, pickerItems } from '../shared/format';
 import { studyLoggedToast, studyStats, studySubtitle } from '../study/logic';
-import { entriesOf, entrySubtitle, levelOf, orderTopics, saidLine, skillSubtitle, topicsLine } from '../study/skills';
+import { entriesOf, entrySubtitle, levelOf, shownTopicsOf, saidLine, skillSubtitle, topicsLine } from '../study/skills';
 import {
   amountText,
   bedDayFor,
@@ -123,14 +123,14 @@ describe('skills', () => {
     expect(skillSubtitle(entry('e', '2026-12-12', 50), topics)).toBe('Comfortable · 2 of 3 topics covered');
     expect(skillSubtitle(entry('e', '2026-12-12', 25), [])).toBe('Finding my feet');
   });
-  it('lists covered topics first, without archived ones', () => {
-    expect(orderTopics(topics).map((t) => t.id)).toEqual(['t1', 't3', 't2']);
+  it('lists topics in the server’s order, covered or not, without archived ones', () => {
+    expect(shownTopicsOf(topics).map((t) => t.id)).toEqual(['t1', 't2', 't3']);
   });
   it('orders entries newest first and words them', () => {
     const list = entriesOf([entry('a', '2026-10-01', 0), entry('b', '2026-12-12', 50, 't1'), { ...entry('c', '2026-12-13', 75), skillId: 'other' }], 'k');
     expect(list.map((e) => e.id)).toEqual(['b', 'a']);
-    expect(entrySubtitle(list[0]!, topics, now)).toBe('Saturday 12 December · Nahw');
-    expect(entrySubtitle(list[1]!, topics, now)).toBe('Thursday 1 October');
+    expect(entrySubtitle(list[0]!, topics)).toBe('Nahw');
+    expect(entrySubtitle(list[1]!, topics)).toBeUndefined();
   });
   it('says what they said last', () => {
     expect(saidLine(50, '2026-12-12', now)).toBe('You said it’s going comfortably, on Saturday 12 December.');
@@ -183,6 +183,10 @@ describe('health', () => {
     // Slept 17:00 to 23:45 last time: before it comes round again, that's yesterday's, never a sleep still ahead
     const evening = { ...last, bedtime: toIso({ day: '2026-12-12', time: '17:00' }), wakeupTime: toIso({ day: '2026-12-12', time: '23:45' }) };
     expect(newSleepDraft(evening, now)).toMatchObject({ bed: { day: '2026-12-13', time: '17:00' }, wake: { day: '2026-12-13', time: '23:45' } });
+    // Up before last time's wake-up, for Fajr: last night still, and they woke now
+    const early = new Date(2026, 11, 14, 5, 10);
+    expect(newSleepDraft(last, early)).toMatchObject({ bed: { day: '2026-12-13', time: '23:40' }, wake: { day: '2026-12-14', time: '05:10' } });
+    expect(newSleepDraft(undefined, early)).toMatchObject({ bed: { day: '2026-12-13', time: '22:30' }, wake: { day: '2026-12-14', time: '05:10' } });
     expect(newSleepDraft(undefined, now)).toMatchObject({ bed: { day: '2026-12-13', time: '22:30' }, wake: { day: '2026-12-14', time: '05:30' } });
   });
   it('words sleep, movement and fitrah', () => {

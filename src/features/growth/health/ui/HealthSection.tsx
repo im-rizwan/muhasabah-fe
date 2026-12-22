@@ -75,12 +75,19 @@ export const HEALTH_TILES = [
 type Tile = (typeof HEALTH_TILES)[number]['id'];
 const isTile = (v: unknown): v is Tile => HEALTH_TILES.some((t) => t.id === v);
 
-/** A new night: last night, at the times of the newest one logged (or 22:30 to 5:30). */
+/**
+ * A new night: last night, at the times of the newest one logged (or 22:30 to
+ * 5:30). Up earlier than last time, before that wake-up has come round: they
+ * woke now. A sleep that ended in the afternoon or evening is yesterday's
+ * until it comes round again.
+ */
 export function newSleepDraft(last: SleepLog | undefined, now: Date = new Date()): SleepDraft {
   const bedTime = last ? fromIso(last.bedtime).time : '22:30';
-  const wakeTime = last ? fromIso(last.wakeupTime).time : '05:30';
-  // A last sleep that ended in the evening: this morning it hasn't come round again yet, so it's yesterday's
-  const wakeDay = wakeTime <= format(now, 'HH:mm') ? today(now) : shiftDay(today(now), -1);
+  const usual = last ? fromIso(last.wakeupTime).time : '05:30';
+  const clock = format(now, 'HH:mm');
+  const ahead = usual > clock;
+  const wakeTime = ahead && usual < '12:00' ? clock : usual;
+  const wakeDay = ahead && usual >= '12:00' ? shiftDay(today(now), -1) : today(now);
   return { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime, wakeTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
 }
 
@@ -248,13 +255,18 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     flow.show(tile);
   }
 
+  // Opened from Today's tile: once what that form offers is known, or known not to come (offline),
+  // so it opens filled in as it does from here
+  const known = (q: { data?: unknown; isError: boolean; fetchStatus: string }) => q.data !== undefined || q.isError || q.fetchStatus === 'paused';
+  const needs = { sleep: [], move: [activities, intensities], food: [foods], fitrah: [practices] } as const;
+  const settled = isTile(startLogging) && !pending && needs[startLogging].every(known);
   useEffect(() => {
-    if (isTile(startLogging) && !pending) {
-      open(startLogging);
-      onStarted?.();
-    }
+    if (!settled) return;
+    // Something they opened themselves meanwhile stays: one sheet can't open over another
+    if (flow.open === null && !flow.swapping) open(startLogging);
+    onStarted?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startLogging, pending]);
+  }, [startLogging, settled]);
 
   function openRow(r: HealthRow) {
     switch (r.kind) {
