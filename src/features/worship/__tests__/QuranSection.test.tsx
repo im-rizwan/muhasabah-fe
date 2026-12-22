@@ -139,7 +139,7 @@ it('edits and clears a reading (QR-Edit)', async () => {
 it('searches the surahs by name or number (QR-Surah)', async () => {
   const onChoose = jest.fn();
   await renderSection(<SurahChooser current={18} onChoose={onChoose} onBack={jest.fn()} />);
-  expect(await screen.findByText('The Cave · 110 verses · Juz 15–16')).toBeTruthy();
+  expect(await screen.findByText('The Cave · 110 verses · Juz\u00A015\u2060–\u206016')).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('Search'), '67');
   expect(screen.queryByText('Al-Kahf')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: /^67, Al-Mulk/ }));
@@ -178,7 +178,7 @@ it('says it couldn’t reach Muhasabah when the surahs were never kept on the de
   // Try again once the connection is back lists them
   markReachable();
   await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-  expect(await screen.findByText('The Cave · 110 verses · Juz 15–16')).toBeTruthy();
+  expect(await screen.findByText('The Cave · 110 verses · Juz\u00A015\u2060–\u206016')).toBeTruthy();
 });
 
 describe('a reading more than a year old (review-m3b note 2)', () => {

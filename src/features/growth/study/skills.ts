@@ -71,7 +71,7 @@ export function entrySubtitle(log: SkillProgressLog, topics: SkillTopic[] | unde
   return (log.skillTopicId && (topics?.find((t) => t.id === log.skillTopicId)?.name ?? log.skillTopic?.name)) || undefined;
 }
 
-/** A skill's topics in the order they were added, so marking one covered never moves it. */
+/** A skill's topics in the server's order (by name), so marking one covered never moves it. */
 export function shownTopicsOf(topics: SkillTopic[] | undefined): SkillTopic[] {
   return (topics ?? []).filter((t) => !t.archivedAt);
 }
