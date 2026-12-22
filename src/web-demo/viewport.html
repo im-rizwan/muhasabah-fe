@@ -110,26 +110,34 @@
       var st = css(el);
       if (st.visibility === 'hidden' || Number(st.opacity) === 0) continue;
       var box = { l: Math.min.apply(null, rects.map(function (r) { return r.left; })), r: Math.max.apply(null, rects.map(function (r) { return r.right; })), t: Math.min.apply(null, rects.map(function (r) { return r.top; })), b: Math.max.apply(null, rects.map(function (r) { return r.bottom; })) };
-      var label = '"' + words.slice(0, 46) + '"';
+      var label = '"' + words.slice(0, 46) + '"', wrong = [];
       var scrollX = false, scrollY = false, fixed = false, hiddenFromPage = false, painted = false;
-      if (el.scrollWidth > el.clientWidth + 1 && st.textOverflow === 'ellipsis' && st.overflowX !== 'visible') out.push('shortened ' + label);
-      if (st.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 2) out.push('shortened ' + label);
+      if (el.scrollWidth > el.clientWidth + 1 && st.textOverflow === 'ellipsis' && st.overflowX !== 'visible') wrong.push('shortened ' + label);
+      if (st.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 2) wrong.push('shortened ' + label);
       for (var a = el; a && a !== doc.documentElement; a = a.parentElement) {
         var s = css(a), r = a.getBoundingClientRect();
-        if (Number(s.opacity) === 0) hiddenFromPage = true;
+        if (Number(s.opacity) === 0 || r.width <= 2 || r.height <= 2 || (s.position !== 'static' && (r.bottom <= 0 || r.right <= 0))) hiddenFromPage = true;
         if (a.getAttribute('aria-hidden') === 'true' && s.position === 'absolute') hiddenFromPage = true;
         var sx = s.overflowX === 'auto' || s.overflowX === 'scroll', sy = s.overflowY === 'auto' || s.overflowY === 'scroll';
         // Text may run past the line box a little (italic ends, tall marks): only a real cut counts
-        if (!scrollX && !sx && s.overflowX !== 'visible' && (box.r > r.right + 1.5 || box.l < r.left - 1.5) && st.textOverflow !== 'ellipsis') out.push('cut at the side ' + label);
-        if (!scrollY && !sy && s.overflowY !== 'visible' && (box.b > r.bottom + 4 || box.t < r.top - 4) && st.webkitLineClamp === 'none') out.push('cut in height ' + label + ' by ' + Math.round(Math.max(box.b - r.bottom, r.top - box.t)) + 'px');
+        if (!scrollX && !sx && s.overflowX !== 'visible' && (box.r > r.right + 1.5 || box.l < r.left - 1.5) && st.textOverflow !== 'ellipsis') wrong.push('cut at the side ' + label);
+        if (!scrollY && !sy && s.overflowY !== 'visible' && (box.b > r.bottom + 4 || box.t < r.top - 4) && st.webkitLineClamp === 'none') wrong.push('cut in height ' + label + ' by ' + Math.round(Math.max(box.b - r.bottom, r.top - box.t)) + 'px');
         var isBox = (parseFloat(s.borderTopWidth) > 0 && s.borderTopColor !== 'rgba(0, 0, 0, 0)') || (s.backgroundColor !== 'rgba(0, 0, 0, 0)');
-        if (!painted && isBox && !scrollX && !scrollY && r.width < W) {
+        if (!painted && isBox && !sx && !sy && !scrollX && !scrollY && r.width < W) {
           painted = true;
-          if (box.r > r.right + 1.5 || box.l < r.left - 1.5 || box.b > r.bottom + 3 || box.t < r.top - 3) out.push('outside its box ' + label);
+          if (box.r > r.right + 1.5 || box.l < r.left - 1.5 || box.b > r.bottom + 3 || box.t < r.top - 3) wrong.push('outside its box ' + label);
         }
         scrollX = scrollX || sx; scrollY = scrollY || sy; fixed = fixed || s.position === 'fixed';
       }
       if (hiddenFromPage) continue;
+      out.push.apply(out, wrong);
+      // A word split over two lines: its box is far too narrow
+      var re = /[A-Za-z\u00c0-\u024f\u2019']{3,24}/g, m;
+      while ((m = re.exec(node.nodeValue))) {
+        range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+        var tops = Array.prototype.slice.call(range.getClientRects()).filter(function (q1) { return q1.width > 1; }).map(function (q1) { return Math.round(q1.top); });
+        if (tops.length > 1 && Math.max.apply(null, tops) - Math.min.apply(null, tops) > 6) { out.push('word broken over lines "' + m[0] + '"'); break; }
+      }
       if (!scrollX && (box.r > W + 1 || box.l < -1)) out.push('off the screen ' + label);
       texts.push({ el: el, label: label, rects: rects, scrollX: scrollX });
     }
