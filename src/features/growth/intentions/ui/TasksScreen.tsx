@@ -31,7 +31,7 @@ export interface TasksScreenProps {
 }
 
 /**
- * IN-Tasks-days (/growth/tasks): tasks by day, Coming up (tomorrow to a year
+ * IN-Tasks-days (/plan/tasks): tasks by day, Coming up (tomorrow to a year
  * ahead, soonest first) or Earlier (the past year, newest first). Today's
  * are on the Tasks section. PROPOSED: `?intention=<id>` keeps only one
  * intention's tasks, with today's under Coming up, for its Show its tasks.
@@ -96,7 +96,7 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
   }
 
   return (
-    <SettingsScreen backLabel="Growth" onBack={back} title="Tasks" body={intention ? `For “${intention.name}”` : undefined}>
+    <SettingsScreen backLabel="Plan" onBack={back} title="Tasks" body={intention ? `For “${intention.name}”` : undefined}>
       <SegmentedControl block label="Which tasks" options={WHICH} value={which} onChange={setWhich} />
       {content}
       <View style={styles.center}>

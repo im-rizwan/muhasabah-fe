@@ -102,7 +102,7 @@ describe('Growth › Intentions', () => {
     // Archived ones aren't counted
     expect(within(screen.getByRole('button', { name: /All your intentions/ })).getByText('2')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /Tasks on other days/ }));
-    expect(mockPush).toHaveBeenCalledWith('/growth/tasks');
+    expect(mockPush).toHaveBeenCalledWith('/plan/tasks');
   });
 
   it('keeps Add task enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {

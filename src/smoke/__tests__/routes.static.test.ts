@@ -265,10 +265,10 @@ describe('every navigation target', () => {
 
   it('catches a dead link and a param the route never reads (the check itself works)', () => {
     expect(problemsWith('/settings/nowhere')).toHaveLength(1);
-    expect(problemsWith('/growth/tasks?intentions=1')).toHaveLength(1);
+    expect(problemsWith('/plan/tasks?intentions=1')).toHaveLength(1);
     expect(problemsWith('/settings/lists/not-a-list')).toHaveLength(1);
     expect(problemsWith('/rhythm/sleep?period=week')).toHaveLength(1);
-    expect(problemsWith('/growth/tasks?intention=1')).toEqual([]);
+    expect(problemsWith('/plan/tasks?intention=1')).toEqual([]);
   });
 });
 

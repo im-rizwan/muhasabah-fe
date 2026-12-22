@@ -377,7 +377,7 @@ export function buildReport(id: ReportId, data: RangeInsights, range: Pick<Range
                       title: h.name,
                       icon: 'intention' as const,
                       subtitle: join([span, ended ? 'ended' : h.tasksDone > 0 && plural(h.tasksDone, 'task done', 'tasks done')]),
-                      href: `/growth/tasks?intention=${h.intentionId}` as const,
+                      href: `/plan/tasks?intention=${h.intentionId}` as const,
                     };
                   }),
                 ),

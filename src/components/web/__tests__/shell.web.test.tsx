@@ -27,7 +27,7 @@ describe('side menu (medium and wider)', () => {
     ['/account', 'Settings'],
     ['/prayer-times', 'Settings'],
     ['/quran/surah', 'Worship'],
-    ['/growth/tasks', 'Growth'],
+    ['/plan/tasks', 'Growth'],
   ])('keeps the right destination marked on %s, as part of it rather than the page itself', async (url, name) => {
     await setUp();
     await openWeb(url, WIDTHS.desktop);

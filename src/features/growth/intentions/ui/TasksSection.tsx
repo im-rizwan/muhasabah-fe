@@ -18,7 +18,7 @@ import { tasksHref, usePlan } from './usePlan';
 const NEAR_DAYS = 6;
 
 /**
- * Growth › Tasks: everyday things to do, for an intention or not. What is
+ * Plan › Tasks: everyday things to do, for an intention or not. What is
  * still to do from before, today, then the days to come. The same tasks show
  * on Today; `&log=task` opens the sheet that adds one.
  */

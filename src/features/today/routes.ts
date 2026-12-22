@@ -3,7 +3,7 @@ import type { IconName } from '@/components/ui/Icon';
 
 /**
  * Where Today's tiles, "Also today" rows and the More sheet go: each to its
- * own place in Worship or Growth. Both are one screen with section tabs
+ * own place in Worship, Growth or Plan. Each is one screen with section tabs
  * (`?section=…`); `&log=…` also opens that section's log sheet. When a module
  * adds or changes a route, change its line here (and only here).
  */
@@ -24,7 +24,8 @@ export type LogTarget =
 
 const worship = (section: 'salah' | 'quran' | 'dhikr' | 'fasting' | 'giving', log = false): Href =>
   `/worship?section=${section}${log ? '&log=1' : ''}` as const;
-const growth = (section: 'study' | 'skills' | 'health' | 'intentions' | 'tasks', log?: string): Href => `/growth?section=${section}${log ? `&log=${log}` : ''}` as Href;
+const growth = (section: 'study' | 'skills' | 'health', log?: string): Href => `/growth?section=${section}${log ? `&log=${log}` : ''}` as Href;
+const plan = (section: 'tasks' | 'intentions', log?: string): Href => `/plan?section=${section}${log ? `&log=${log}` : ''}` as Href;
 
 /** A tile or a More row: straight to logging it. */
 export const LOG_ROUTES: Record<LogTarget, Href> = {
@@ -39,8 +40,8 @@ export const LOG_ROUTES: Record<LogTarget, Href> = {
   food: growth('health', 'food'),
   fitrah: growth('health', 'fitrah'),
   skill: growth('skills'),
-  task: growth('tasks', 'task'),
-  intention: growth('intentions', 'hold'),
+  task: plan('tasks', 'task'),
+  intention: plan('intentions', 'hold'),
 };
 
 /** An "Also today" row, already logged: to where it can be seen and changed. */
@@ -56,8 +57,8 @@ export const SEE_ROUTES: Record<LogTarget, Href> = {
   food: growth('health'),
   fitrah: growth('health'),
   skill: growth('skills'),
-  task: growth('tasks'),
-  intention: growth('intentions'),
+  task: plan('tasks'),
+  intention: plan('intentions'),
 };
 
 /** TD-Today's tiles, in the design's order. "more" opens the More sheet. */

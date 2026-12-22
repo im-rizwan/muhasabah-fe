@@ -16,7 +16,7 @@ import { START_HREF } from '../routes';
 import { useRoutineSheets } from './useRoutineSheets';
 
 /**
- * Growth › Routine: what the person chose to do regularly, at the size and on
+ * Plan › Routine: what the person chose to do regularly, at the size and on
  * the days they chose. Changing any of it starts from today or tomorrow; the
  * days before stay as they were.
  */

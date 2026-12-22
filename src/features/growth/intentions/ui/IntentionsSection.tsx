@@ -13,11 +13,11 @@ import { holdSpanLabel, tasksCount } from '../logic';
 import { useHoldsOn, useIntentions } from '../queries';
 import { ALL_INTENTIONS_HREF, usePlan } from './usePlan';
 
-/** The `log` value this section takes: `/growth?section=intentions&log=hold`. */
+/** The `log` value this section takes: `/plan?section=intentions&log=hold`. */
 export type IntentionsStart = 'hold';
 
 /**
- * Growth › Intentions (IN-Intentions, IN-Empty, IN-Loading, IN-Offline):
+ * Plan › Intentions (IN-Intentions, IN-Empty, IN-Loading, IN-Offline):
  * what they're holding now, and the way to every intention. Everyday tasks
  * have a section of their own (Tasks). Writes work offline through the outbox.
  */

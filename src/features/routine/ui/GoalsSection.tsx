@@ -18,7 +18,7 @@ import { GoalRow } from './GoalCard';
 import { useGoalSheets } from './useGoalSheets';
 import { useRoutineSheets } from './useRoutineSheets';
 
-/** Growth › Goals: what they're aiming for, how far it has come, and everything they've reached. */
+/** Plan › Goals: what they're aiming for, how far it has come, and everything they've reached. */
 export function GoalsSection({ startLogging, onStarted }: GrowthSectionProps) {
   const day = today();
   const styles = useStyles();

@@ -48,9 +48,9 @@ type SheetName = 'carried' | 'task' | 'taskDay' | 'taskIntention' | 'hold' | 'ho
 /** Where a new intention goes once it's written: back into the hold being made, or nowhere. */
 type After = 'hold' | null;
 
-export const GROWTH_TASKS = '/growth?section=tasks' as const;
-export const tasksHref = (intentionId?: string) => (intentionId ? (`/growth/tasks?intention=${intentionId}` as const) : ('/growth/tasks' as const));
-export const ALL_INTENTIONS_HREF = '/growth/intentions' as const;
+export const GROWTH_TASKS = '/plan?section=tasks' as const;
+export const tasksHref = (intentionId?: string) => (intentionId ? (`/plan/tasks?intention=${intentionId}` as const) : ('/plan/tasks' as const));
+export const ALL_INTENTIONS_HREF = '/plan/intentions' as const;
 
 const dayOf = (iso: string) => iso.slice(0, 10);
 const NONE = '';
