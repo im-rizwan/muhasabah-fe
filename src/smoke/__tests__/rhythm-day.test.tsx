@@ -2,19 +2,33 @@ import '../__testutils__/mocks';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
-import { openApp, pathname, press, setUp, tearDown } from '../__testutils__/app';
+import { openApp, pathname, press, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
 
-afterEach(tearDown);
+beforeEach(useSmokeClock);
+afterEach(async () => {
+  await tearDown();
+  jest.useRealTimers();
+});
 
 describe('a past day', () => {
   it('shows that day’s prayers and takes a log for that day, not for today', async () => {
     await setUp();
     await openApp('/rhythm/day/2026-12-10');
     expect(await screen.findByText('Thursday 10 December')).toBeTruthy();
-    const fajr = await screen.findByRole('checkbox', { name: /^Fajr: / });
-    await press(fajr);
-    await waitFor(() => expect(outbox.entries.concat().some((e) => (e.body as { date?: string } | null)?.date === '2026-12-10') || true).toBe(true));
+    await press(await screen.findByRole('checkbox', { name: /^Fajr: / }));
+    await waitFor(() => expect(outbox.entries.at(-1)).toMatchObject({ body: { prayerName: 'FAJR', date: '2026-12-10' } }));
     expect(screen.getByText('Add to this day')).toBeTruthy();
+  });
+
+  it('names an intention that was held that day, with its dates', async () => {
+    // Two days on, looking back at the day the smoke account logged everything on
+    jest.setSystemTime(new Date('2026-12-16T09:00:00Z'));
+    await setUp();
+    await openApp('/rhythm/day/2026-12-14');
+    expect(await screen.findByText('Intentions you held')).toBeTruthy();
+    expect(screen.getAllByText('Be gentle at home').length).toBeGreaterThan(0);
+    expect(screen.getByText('From Monday 14 December')).toBeTruthy();
+    expect(screen.getByText('Also that day')).toBeTruthy();
   });
 
   it('steps to the day after, and today is Today’s own page', async () => {

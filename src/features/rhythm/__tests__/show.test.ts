@@ -27,9 +27,7 @@ const row = (id: string, name: string, kind: Row['kind'], keptDays: string[], pl
 function december(days: Record<string, InsightArea[]>, rows: Row[] = []): RangeInsights {
   const kept = (d: string) => rows.filter((r) => r.keptDays.includes(d)).length;
   return {
-    ...emptyInsights(),
-    startDate: range.start,
-    endDate: today,
+    ...emptyInsights(range.start, today),
     days: eachDay(range.start, today).filter((d) => days[d] || rows.length).map((date) => ({ date, areas: days[date] ?? [], prayers: 0, quranVerses: 0, tasksDone: 0, routinePlanned: date < today ? rows.length : kept(date), routineKept: kept(date) })),
     routine: { planned: rows.reduce((n, r) => n + r.planned, 0), kept: rows.reduce((n, r) => n + r.kept, 0), items: rows },
   };
