@@ -1,5 +1,6 @@
 import '../__testutils__/mocks';
-import { screen, waitFor } from '@testing-library/react-native';
+import { act, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { LIST_NAMES } from '@/api/lists';
 import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
 import { tasksHref } from '@/features/growth/intentions/ui/usePlan';
@@ -91,7 +92,10 @@ describe('a link whose param no longer fits', () => {
     await setUp();
     await openApp('/growth?section=tasks');
     await waitFor(() => expect(pathname()).toBe('/plan'));
-    await press(screen.getByRole('button', { name: 'Growth' }));
+    // Apple's own tab bar isn't drawn here (SMOKE_GLASS), so there the tab is chosen as it would choose it
+    const tab = screen.queryByRole('button', { name: 'Growth' });
+    if (tab) await press(tab);
+    else await act(async () => router.navigate('/growth'));
     await waitFor(() => expect(pathname()).toBe('/growth'));
     expect(screen.getByRole('tab', { name: 'Study' })).toBeTruthy();
   });
