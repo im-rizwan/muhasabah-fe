@@ -91,9 +91,9 @@ describe('SystemSheet', () => {
     expect(screen.getByText('Sheet body')).toBeTruthy();
   });
 
-  it('leaves the background clear so the system glass shows', async () => {
+  it('lays its own colour thinly over the system glass', async () => {
     await render(<Harness visible onClose={jest.fn()} />);
-    expect(sheetScreen()?.props.style).toMatchObject({ backgroundColor: 'transparent' });
+    expect(sheetScreen()?.props.style).toMatchObject({ backgroundColor: expect.stringMatching(/^rgba\(.*, 0\.8\)$/) });
   });
 
   it('paints solid surface-raised for sacred text, never glass', async () => {
