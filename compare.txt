@@ -1,0 +1,47 @@
+ 99.376%  dark-switched-rhythm-day.png  (0, 0, 1080, 2184)
+ 99.333%  dark-switched-today-details.png  (0, 0, 1080, 2184)
+ 11.120%  dark-switched-rhythm-scrolled.png  (53, 1, 1028, 2161)
+  7.927%  light-switched-today-scrolled.png  (53, 4, 1028, 2184)
+  6.093%  dark-switched-today-scrolled.png  (53, 0, 1028, 2184)
+  5.975%  dark-switched-back-today-scrolled.png  (53, 40, 1028, 2184)
+  0.039%  dark-switched-welcome.png  (221, 329, 818, 662)
+  0.038%  dark-switched-today.png  (592, 369, 649, 426)
+  0.037%  light-switched-today.png  (593, 370, 649, 426)
+  0.029%  dark-switched-task-details.png  (588, 364, 655, 432)
+  0.004%  light-switched-plan-tasks.png  (960, 1108, 976, 1139)
+  0.004%  dark-switched-plan-tasks.png  (960, 1108, 976, 1139)
+  0.004%  dark-switched-back-plan-tasks.png  (960, 1108, 976, 1139)
+  0.000%  light-switched-worship.png  None
+  0.000%  light-switched-task-details.png  None
+  0.000%  light-switched-settings.png  None
+  0.000%  light-switched-rhythm.png  None
+  0.000%  light-switched-prayer-setup.png  None
+  0.000%  light-switched-plan-start.png  None
+  0.000%  light-switched-form-quran.png  None
+  0.000%  dark-switched-worship.png  None
+  0.000%  dark-switched-worship-quran.png  None
+  0.000%  dark-switched-worship-dhikr.png  None
+  0.000%  dark-switched-surah.png  None
+  0.000%  dark-switched-start-edit.png  None
+  0.000%  dark-switched-skill.png  None
+  0.000%  dark-switched-sign-in.png  None
+  0.000%  dark-switched-settings.png  None
+  0.000%  dark-switched-rhythm.png  None
+  0.000%  dark-switched-profile.png  None
+  0.000%  dark-switched-prayer-times.png  None
+  0.000%  dark-switched-prayer-setup.png  None
+  0.000%  dark-switched-plan.png  None
+  0.000%  dark-switched-plan-start.png  None
+  0.000%  dark-switched-plan-goals.png  None
+  0.000%  dark-switched-lists.png  None
+  0.000%  dark-switched-growth.png  None
+  0.000%  dark-switched-growth-health.png  None
+  0.000%  dark-switched-form-study.png  None
+  0.000%  dark-switched-form-sleep.png  None
+  0.000%  dark-switched-form-quran.png  None
+  0.000%  dark-switched-back-form-quran.png  None
+  0.000%  dark-switched-adjust.png  None
+  0.000%  dark-switched-add-task.png  None
+  0.000%  dark-switched-add-routine.png  None
+  0.000%  dark-switched-add-goal.png  None
+  0.000%  dark-switched-about.png  None
