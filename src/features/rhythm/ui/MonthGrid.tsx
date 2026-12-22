@@ -45,7 +45,8 @@ export const MonthGrid = memo(function MonthGrid({ states, thing, today, onDayPr
         {weeks.map((week, w) => (
           <View key={w} style={styles.week} {...LIST_ITEM}>
             {week.map((state, i) => {
-              if (!state) return <View key={i} style={styles.cell} />;
+              // Nothing is drawn before day one
+              if (!state || state.kind === 'before') return <View key={i} style={styles.cell} />;
               const isToday = state.day === today;
               const date = dateOf(state.day);
               const inside = (pressed: boolean) => (

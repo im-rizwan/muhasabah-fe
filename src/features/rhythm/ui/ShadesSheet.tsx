@@ -44,7 +44,7 @@ export function ShadesSheet({ visible, onClose }: { visible: boolean; onClose: (
         With your routine, or a few things chosen, the deepest shade is a day with all of them. With prayer alone, it is a day with all five.
       </Text>
       <Text variant="caption" color="inkMuted">
-        Outlined squares are days still ahead, or from before you began.
+        Outlined squares are days still ahead.
       </Text>
     </Sheet>
   );

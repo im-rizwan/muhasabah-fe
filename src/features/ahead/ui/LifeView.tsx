@@ -7,7 +7,7 @@ import { Quote } from '@/features/welcome/ui/Quote';
 import { makeStyles, useTheme } from '@/theme';
 import { AGE, type Ahead } from '../logic';
 import { STAGES } from '../stages';
-import { LifeGrid } from './LifeGrid';
+import { AHEAD_OPACITY, LifeGrid } from './LifeGrid';
 
 const days = (n: number) => `${formatCount(n)} ${n === 1 ? 'day' : 'days'}`;
 
@@ -42,12 +42,12 @@ export function LifeView({ ahead, onOpenDays }: LifeViewProps) {
         </View>
         <LifeGrid lived={ahead.lived} label={lifeWords(ahead)} />
         <View style={styles.key}>
-          <Key color={theme.colors.presence2} words={`${days(ahead.lived)} lived`} />
-          {past ? <Key color={theme.colors.presence3} words={`beyond ${AGE} years`} /> : <Key color={theme.colors.presence0} words={ahead.left > 1 ? 'still ahead' : 'none after today'} />}
+          <Key color={theme.colors.presence3} words={`${days(ahead.lived)} lived`} />
+          {past ? <Key color={theme.colors.dawn} words={`beyond ${AGE} years`} /> : <Key color={theme.colors.inkDisabled} light words={ahead.left > 1 ? 'still ahead' : 'none after today'} />}
           <Key color={theme.colors.accent} words="today" />
         </View>
         <Text variant="caption" color="inkMuted">
-          Each box is one day. Three rows are a year of the Islamic calendar.
+          Each box is one day, and each row twelve weeks.
         </Text>
         {onOpenDays ? (
           <LinkButton onPress={onOpenDays}>See every day up close</LinkButton>
@@ -62,11 +62,11 @@ export function LifeView({ ahead, onOpenDays }: LifeViewProps) {
   );
 }
 
-function Key({ color, words }: { color: string; words: string }) {
+function Key({ color, words, light }: { color: string; words: string; light?: boolean }) {
   const styles = useStyles();
   return (
     <View style={styles.item}>
-      <View style={[styles.box, { backgroundColor: color }]} />
+      <View style={[styles.box, { backgroundColor: color, opacity: light ? AHEAD_OPACITY : 1 }]} />
       <Text variant="caption" color="inkMuted" tabular>
         {words}
       </Text>

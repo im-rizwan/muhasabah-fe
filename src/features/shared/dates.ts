@@ -35,10 +35,6 @@ export function newestLogDay(now: Date = new Date()): Day {
   return today(now);
 }
 
-export function canLogOn(day: Day, now: Date = new Date()): boolean {
-  return day >= oldestLogDay(now) && day <= newestLogDay(now);
-}
-
 function startOfDayLocal(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }

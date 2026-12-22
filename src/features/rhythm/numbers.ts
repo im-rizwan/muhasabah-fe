@@ -205,8 +205,9 @@ export function trend(show: Show, ctx: ShowContext, range: Range, firstDay: Day 
   const area = onlyArea(show);
   const amount = area ? AMOUNTS[area] : undefined;
   const item = onlyItem(show, ctx.goals);
-  const cuts = cut(range.start, range.end, by, ctx.today);
-  const lived = (c: { start: Day; end: Day }) => c.start <= range.through && (!firstDay || c.end >= firstDay);
+  // It begins where they began: no empty columns before day one
+  const cuts = cut(range.start, range.end, by, ctx.today).filter((c) => !firstDay || c.end >= firstDay);
+  const lived = (c: { start: Day }) => c.start <= range.through;
 
   if (amount) {
     const sums = cuts.map((c) => eachDay(c.start, minDay(c.end, range.through)).reduce((n, d) => n + (ctx.days.get(d)?.[amount.of] ?? 0), 0));
@@ -224,7 +225,7 @@ export function trend(show: Show, ctx: ShowContext, range: Range, firstDay: Day 
   return {
     by,
     columns: cuts.map((c) => {
-      if (!lived(c)) return { ...c, height: null, words: c.start > range.through ? 'Still ahead' : 'Before you began' };
+      if (!lived(c)) return { ...c, height: null, words: 'Still ahead' };
       if (show.kind === 'routine' || item) {
         const { kept, planned } = keptBetween(ctx, item, c.start, minDay(c.end, range.through));
         if (planned) return { ...c, height: kept / planned, words: `${kept} of ${planned} done` };

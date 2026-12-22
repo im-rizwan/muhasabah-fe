@@ -3,8 +3,10 @@ import type { InsightArea, RangeInsights } from '@/api/rhythm';
 import { eachDay } from '../dates';
 import { nextSteps, type NextInput } from '../next';
 import { headline, kpis, passedDays, trend } from '../numbers';
+import { presetOptions, presetRange } from '../ranges';
 import { dayMap } from '../shades';
 import { EVERYTHING, keptBetween, reachedIn, shareLevel, showName, statesOf, tidy, wholeOf, type Show, type ShowContext } from '../show';
+import { wins } from '../wins';
 import { decemberInsights, emptyInsights } from '../__testutils__/insights';
 
 const today = '2026-12-14';
@@ -180,12 +182,51 @@ describe('what to do next', () => {
   it('points at a milestone that is close, and at an area that went quiet', () => {
     expect(nextSteps(input({ goals: [goal] }))).toMatchObject([{ kind: 'goal', goalId: 'g', words: '3 more pages to halfway.' }]);
     const before = december(Object.fromEntries(all.slice(0, 5).map((d) => [d, ['dhikr']])));
-    expect(nextSteps(input({ before }))).toMatchObject([{ kind: 'quiet', area: 'dhikr', title: 'Come back to dhikr', words: '5 days in November, and none yet since.' }]);
+    expect(nextSteps(input({ before }))).toMatchObject([{ kind: 'quiet', area: 'dhikr', title: 'Come back to dhikr', words: 'You kept it on 5 days in November. Today is a good day to pick it up again.' }]);
   });
 
-  it('says at most three things', () => {
+  it('says one thing at a time, the prayer first', () => {
     const before = december(Object.fromEntries(all.slice(0, 5).map((d) => [d, ['dhikr']])));
     const data = { ...december({}, [row('q', 'Quran', 'QURAN', [])]), prayers: { ...decemberInsights().prayers, days: 3, byPrayer: [{ name: 'FAJR' as const, days: 0 }] } };
-    expect(nextSteps(input({ data, before, goals: [goal] }))).toHaveLength(3);
+    expect(nextSteps(input({ data, before, goals: [goal] }))).toMatchObject([{ kind: 'prayer' }]);
+  });
+});
+
+describe('what went well', () => {
+  const passed = eachDay(range.start, today);
+  it('names the habits that held, the areas that keep coming back and the days in a row, at most three', () => {
+    const data = december(Object.fromEntries(passed.map((d) => [d, ['quran', 'prayer']])), [row('q', 'Quran', 'QURAN', passed.slice(0, 11))]);
+    expect(wins(ctxOf(data), passed)).toEqual([
+      expect.objectContaining({ title: 'Quran', words: 'Done on 11 of 13 days.' }),
+      expect.objectContaining({ title: '14 days in a row' }),
+      expect.objectContaining({ title: 'Prayer', words: 'There on 14 of 14 days.' }),
+    ]);
+  });
+
+  it('is glad of a first day, and says nothing rather than naming what is missing', () => {
+    const first = december({ [today]: ['prayer'] });
+    expect(wins(ctxOf(first, { items: [] }), [today])).toEqual([expect.objectContaining({ title: 'You’ve begun' })]);
+    expect(wins(ctxOf(december({}), { items: [] }), passed)).toEqual([]);
+    expect(wins(ctxOf(december({ '2026-12-02': ['tasks'] }, [row('q', 'Quran', 'QURAN', [])])), passed)).toEqual([]);
+  });
+
+  it('keeps a row of days going while today is still open', () => {
+    const data = december(Object.fromEntries(passed.slice(-5, -1).map((d) => [d, ['tasks']])));
+    expect(wins(ctxOf(data, { items: [] }), passed)[0]).toMatchObject({ title: '4 days in a row' });
+  });
+});
+
+describe('day one', () => {
+  it('begins the chart there, with no empty columns before it', () => {
+    const year = { period: 'year', start: '2026-01-01', end: '2026-12-31', through: today } as Parameters<typeof trend>[2];
+    const data = december({ '2026-12-10': ['prayer'] });
+    expect(trend(EVERYTHING, ctxOf(data), year, '2026-11-20').columns.map((c) => c.title)).toEqual(['November 2026', 'December 2026']);
+  });
+
+  it('offers no dates from before it', () => {
+    expect(presetOptions(today, '2026-12-05').map((o) => o.label)).toEqual(['Since you began', 'Choose the dates']);
+    expect(presetOptions(today, '2026-11-01').map((o) => o.label)).toEqual(['Last 30 days', 'Since you began', 'Choose the dates']);
+    expect(presetOptions(today, '2024-01-01')).toHaveLength(4);
+    expect(presetRange('d30', today, '2026-12-05')).toMatchObject({ start: '2026-12-05', end: today });
   });
 });

@@ -10,8 +10,9 @@ import { useAuthStore } from '@/store/auth';
 import { deviceCopied } from '@/features/worship/deviceCopy';
 import { outbox } from '@/sync';
 import type { QueuedMutation } from '@/sync/types';
+import { dayOneOf } from '@/features/shared/dayOne';
 import { localDay } from '@/features/today/date';
-import { addDays, minDay, type Day } from './dates';
+import { addDays, type Day } from './dates';
 import { ROUTINE_DAY } from './pending';
 
 // ── Today and the account's first day ──────────────────────────────────────
@@ -42,16 +43,14 @@ export function useRhythmToday(): Day {
 }
 
 /**
- * The first day there is to look back on: the first thing logged, which can
- * be from before the account (a log can be dated a year back), or the day the
- * account began. Days before it are outlined, and Earlier stops there.
+ * The first day there is to look back on (shared/dayOne.ts): the day the
+ * account began, or an earlier entry. Rhythm begins there: days before it
+ * aren't drawn or counted, and Earlier stops.
  */
 export function useFirstDay(): Day | null {
   const createdAt = useAuthStore((s) => s.user?.createdAt ?? null);
   const { data } = useQuery({ queryKey: rhythmKeys.firstDay, ...deviceCopied('rhythm-first-day', 'account', rhythmApi.firstDay) });
-  const joined = createdAt ? localDay(new Date(createdAt)) : null;
-  const logged = data?.date ?? null;
-  return joined && logged ? minDay(joined, logged) : (joined ?? logged);
+  return dayOneOf(createdAt, data?.date);
 }
 
 /** A log can be dated at most this long ago, so an account older than it keeps its first day. */

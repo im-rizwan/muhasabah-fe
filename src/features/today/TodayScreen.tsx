@@ -23,6 +23,7 @@ import { useHoldsOn, useTasksAhead, useTasksOn, useTasksRecent, useTaskStatuses 
 import { TaskList } from '@/features/growth/intentions/ui/TaskList';
 import { usePlan } from '@/features/growth/intentions/ui/usePlan';
 import { routineKeys } from '@/api/routine';
+import { useFirstDay } from '@/features/rhythm/queries';
 import { goalsForToday } from '@/features/routine/logic';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { AheadLine } from '@/features/ahead/ui/AheadCard';
@@ -116,6 +117,8 @@ export function TodayScreen() {
   const accountStart = user?.createdAt ? localDay(new Date(user.createdAt)) : null;
   const firstDay = accountStart === today;
   const quiet = useQuietDays(today, accountStart);
+  // Kept on the device from here, so every "which day" knows how far back it goes
+  useFirstDay();
 
   // Back from Prayer times or another tab: pick up what changed there
   useFocusEffect(
