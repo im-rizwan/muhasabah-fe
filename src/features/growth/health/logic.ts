@@ -119,8 +119,9 @@ const UNIT_ONE: Record<FitnessUnit, string> = { minutes: 'minute', km: 'km', lap
 
 /** "30 minutes", "1 lap", "5 km", or the bare number when no unit was given. */
 export function amountText(quantity: number, unit: FitnessUnit | null | undefined): string {
-  if (!unit) return String(quantity);
-  return `${quantity} ${quantity === 1 ? UNIT_ONE[unit] : unit}`;
+  const n = quantity.toLocaleString('en-GB');
+  if (!unit) return n;
+  return `${n} ${quantity === 1 ? UNIT_ONE[unit] : unit}`;
 }
 
 /** The Counted in choices: "Minutes, km, laps, steps or reps". */

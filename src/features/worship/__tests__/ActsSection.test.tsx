@@ -71,7 +71,7 @@ it('counts this month and this year, and lists by week and month', async () => {
     serve([{ id: 'a', fastingTypeId: 'mt', fastingType: fastTypes[0], date: t }])
   );
   await renderSection(<ActsSection kind="fasting" />);
-  expect(await screen.findByText(`Today, ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}`)).toBeTruthy();
+  expect(await screen.findByText('This week')).toBeTruthy();
   expect(screen.getByText('Fasts this year')).toBeTruthy();
   expect(screen.getAllByText('1').length).toBe(2);
 });

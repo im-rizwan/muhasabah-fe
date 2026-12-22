@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
 import { dayOf, type ListItem, type StudyLog } from '@/api/growth';
 import { useOfflineMutation } from '@/sync';
@@ -15,6 +14,7 @@ import { formatTotal, groupByDay, pickerItems } from '../../shared/format';
 import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
+import { DiaryList } from '@/features/shared/DiaryList';
 import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
@@ -274,23 +274,18 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
         <StatCard value={String(stats.subjectsThisYear)} label="Subjects this year" style={styles.flex} />
       </View>
       {logButton}
-      {shown.map((g) => (
-        <ListGroup key={g.day} title={g.title}>
-          {g.items.map((l) => (
-            <ListRow
-              key={l.id}
-              icon="learn"
-              title={l.subject?.name ?? ''}
-              subtitle={studySubtitle(l.studyMode?.name ?? '', l.durationMins)}
-              chevron
-              onPress={() => {
-                setDraft(draftOf(l));
-                flow.show('log');
-              }}
-            />
-          ))}
-        </ListGroup>
-      ))}
+      <DiaryList
+        groups={shown}
+        row={(l) => ({
+          key: l.id,
+          title: l.subject?.name ?? '',
+          subtitle: studySubtitle(l.studyMode?.name ?? '', l.durationMins),
+          onPress: () => {
+            setDraft(draftOf(l));
+            flow.show('log');
+          },
+        })}
+      />
       <MonthHistory months={months} next={next} onShowNext={showNext} />
       {sheets}
     </>

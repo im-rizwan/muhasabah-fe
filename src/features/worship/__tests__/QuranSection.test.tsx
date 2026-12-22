@@ -95,7 +95,7 @@ it('shows cumulative figures for the Hijri month and the readings by day (QR-Hom
   expect(await screen.findByText(`Verses this ${hijriMonth}`)).toBeTruthy();
   expect(screen.getByText('40')).toBeTruthy();
   expect(screen.getByText(`Surahs this ${hijriMonth}`)).toBeTruthy();
-  expect(screen.getByText('Today')).toBeTruthy();
+  expect(screen.getByText('This week')).toBeTruthy();
   expect(screen.getByText('Memorising · 30 verses · Juz 29')).toBeTruthy();
 });
 

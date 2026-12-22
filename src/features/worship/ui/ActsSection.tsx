@@ -3,14 +3,15 @@ import { View } from 'react-native';
 import { useQueries } from '@tanstack/react-query';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
 import { charityKeys, fastingKeys, readAll, worshipApi, type CharityLog, type FastingLog } from '@/api/worship';
 import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
-import { actLogOf, FAST_COPY, GIVING_COPY, groupActs, type ActLog } from '../acts';
+import { actLogOf, FAST_COPY, GIVING_COPY, type ActLog } from '../acts';
+import { groupByDay } from '../quran';
+import { DiaryList } from '@/features/shared/DiaryList';
 import { MonthHistory } from '@/features/shared/MonthHistory';
-import { canLogOn, dayWithToday, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '@/features/shared/dates';
+import { canLogOn, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '@/features/shared/dates';
 import { charityMutations, fastingMutations, type ActKind, type ActVars } from '../mutations';
 import { useActCount, useActTypes, useFastingDay } from '../queries';
 import { pickerTypes } from '../salah';
@@ -65,7 +66,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
   const current = ranges[0];
   const rawLogs = useMemo(() => ranges.flatMap((q) => (q.data as (FastingLog | CharityLog)[] | undefined) ?? []), [ranges]);
   const logs = useMemo(() => rawLogs.map((l) => actLogOf(l, types.data)), [rawLogs, types.data]);
-  const groups = useMemo(() => groupActs(logs), [logs]);
+  const groups = useMemo(() => groupByDay(logs), [logs]);
 
   const [draft, setDraft] = useState<ActDraft>(() => emptyActDraft(now));
   const editingLog = draft.id ? logs.find((l) => l.id === draft.id) : undefined;
@@ -252,13 +253,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
       {kind === 'charity' ? (
         <PrivateLine align="top">Only you can see this. There’s no amount to enter. What you gave stays between you and Allah.</PrivateLine>
       ) : null}
-      {groups.map((g) => (
-        <ListGroup key={g.title} title={g.title}>
-          {g.items.map((l) => (
-            <ListRow key={l.id} icon={copy.icon} title={l.typeName} subtitle={dayWithToday(l.date)} chevron onPress={() => openEdit(l)} />
-          ))}
-        </ListGroup>
-      ))}
+      <DiaryList groups={groups} row={(l) => ({ key: l.id, title: l.typeName, onPress: () => openEdit(l) })} />
       <MonthHistory months={months} next={canShowMore ? prev : null} loading={loadingMore} onShowNext={() => setMonthCount((c) => c + 1)} />
       {sheets}
     </>

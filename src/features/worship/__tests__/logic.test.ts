@@ -1,7 +1,8 @@
 import { act, renderHook } from '@testing-library/react-native';
 import type { QuranLog, ReferenceRow, Surah } from '@/api/worship';
 import { memoryStorage } from '@/services/kv-storage';
-import { actLogOf, FAST_COPY, GIVING_COPY, groupActs } from '../acts';
+import { periodOf } from '@/features/shared/DiaryList';
+import { actLogOf, FAST_COPY, GIVING_COPY } from '../acts';
 import { showingCaption } from '@/features/shared/MonthHistory';
 import {
   canLogOn,
@@ -274,12 +275,13 @@ describe('dhikr', () => {
 describe('fasts and giving', () => {
   const act = (id: string, date: string, typeName = 'Monday or Thursday') => ({ id, date, typeId: 't', typeName });
 
-  it('groups by this week, the rest of this month, then older months', () => {
-    const groups = groupActs([act('a', '2026-12-14'), act('b', '2026-12-03'), act('c', '2026-12-10'), act('d', '2026-11-20')], NOW);
-    expect(groups.map((g) => [g.title, g.items.map((i) => i.id)])).toEqual([
-      ['This week', ['a']],
-      ['Earlier in December', ['c', 'b']],
-      ['November', ['d']],
+  it('files a day under this week, the rest of this month, then its month, with the year once it isn’t this one', () => {
+    expect(['2026-12-14', '2026-12-13', '2026-12-10', '2026-11-20', '2025-12-28'].map((d) => periodOf(d, NOW))).toEqual([
+      'This week',
+      'Earlier in December',
+      'Earlier in December',
+      'November',
+      'December 2025',
     ]);
     expect(showingCaption(['2026-12', '2026-11'])).toBe('Showing December and November');
     expect(showingCaption(['2026-12', '2026-11', '2026-10'])).toBe('Showing December, November and October');
