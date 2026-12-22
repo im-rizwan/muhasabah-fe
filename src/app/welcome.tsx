@@ -144,7 +144,7 @@ export default function Welcome() {
               return (
                 <View key={p.title} style={[styles.pageFrame, { width }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'} {...(Platform.OS === 'web' ? { 'aria-hidden': i !== page } : null)}>
                   {pinned ? (
-                    <ScrollView style={styles.pageScroll} contentContainerStyle={styles.page} alwaysBounceVertical={false} persistentScrollbar nestedScrollEnabled>
+                    <ScrollView style={styles.pageScroll} contentContainerStyle={styles.page} alwaysBounceVertical={false} persistentScrollbar nestedScrollEnabled {...(Platform.OS === 'web' && i !== page ? { tabIndex: -1 } : null)}>
                       {inside}
                     </ScrollView>
                   ) : (
@@ -188,7 +188,7 @@ export default function Welcome() {
   // in a very short window the whole screen scrolls
   return (
     <>
-      <ScrollView ref={whole} style={styles.screen} contentContainerStyle={[styles.scrollContent, pinned && styles.pinned, frame?.content]} scrollEnabled={!pinned} alwaysBounceVertical={false}>
+      <ScrollView ref={whole} style={styles.screen} contentContainerStyle={[styles.scrollContent, pinned && styles.pinned, frame?.content]} alwaysBounceVertical={false}>
         {screen}
       </ScrollView>
       {pages[page]!.story ? (
