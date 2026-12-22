@@ -622,7 +622,7 @@ describe('Connection', () => {
     expect(screen.getByRole('button', { name: 'Checking' })).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'Check again' }, { timeout: 2000 })).toBeTruthy();
     expect(screen.getByText('Everything is synced')).toBeTruthy();
-    expect(screen.getByText(/^Last synced .*What you log is saved on this phone first, then sent to your account\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Last synced .*What you log is saved on this device first, then sent to your account\.$/)).toBeTruthy();
     expect(screen.getByText('Muhasabah server')).toBeTruthy();
     expect(screen.getByText('Your saved data')).toBeTruthy();
     expect(screen.getAllByText('Working')).toHaveLength(2);
@@ -644,7 +644,7 @@ describe('Connection', () => {
     await renderScreen(<ConnectionScreen />);
     // Waiting from the start (a send failed), then why once the check answers
     expect(screen.getByText('3 entries waiting to sync')).toBeTruthy();
-    expect(await screen.findByText('Your saved data can’t be reached right now. Your entries are safe on this phone, and they’ll go up by themselves when it’s back.', {}, { timeout: 2000 })).toBeTruthy();
+    expect(await screen.findByText('Your saved data can’t be reached right now. Your entries are safe on this device, and they’ll go up by themselves when it’s back.', {}, { timeout: 2000 })).toBeTruthy();
     expect(screen.getByText('3 entries waiting to sync')).toBeTruthy();
     expect(screen.getByText('Working')).toBeTruthy();
     expect(screen.getByText('Waiting')).toBeTruthy();

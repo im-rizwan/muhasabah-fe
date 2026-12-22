@@ -49,7 +49,7 @@ describe('what Connection says', () => {
     expect(v.headline).toEqual({
       kind: 'card',
       title: 'Everything is synced',
-      body: 'Last synced at 16:42 today. What you log is saved on this phone first, then sent to your account.',
+      body: 'Last synced at 16:42 today. What you log is saved on this device first, then sent to your account.',
     });
     expect(v.server).toEqual({ icon: 'check', value: 'Working' });
     expect(v.data).toEqual({ icon: 'check', value: 'Working' });
@@ -58,11 +58,11 @@ describe('what Connection says', () => {
 
   it('SV-Synced: just now', () => {
     const v = connectionView({ check: allWell, sync: sync({ lastSyncedAt: NOW }), waking: false, now: NOW + 20_000 });
-    expect(v.headline).toMatchObject({ body: 'Last synced just now. What you log is saved on this phone first, then sent to your account.' });
+    expect(v.headline).toMatchObject({ body: 'Last synced just now. What you log is saved on this device first, then sent to your account.' });
   });
 
   it('nothing ever sent from this phone: no time to give', () => {
-    expect(view({}, { lastSyncedAt: null }).headline).toMatchObject({ title: 'Everything is synced', body: 'What you log is saved on this phone first, then sent to your account.' });
+    expect(view({}, { lastSyncedAt: null }).headline).toMatchObject({ title: 'Everything is synced', body: 'What you log is saved on this device first, then sent to your account.' });
   });
 
   it('SV-Database-down: the saved data can’t be reached, with entries waiting', () => {
@@ -71,7 +71,7 @@ describe('what Connection says', () => {
       kind: 'notice',
       icon: 'alert',
       title: '3 entries waiting to sync',
-      body: 'Your saved data can’t be reached right now. Your entries are safe on this phone, and they’ll go up by themselves when it’s back.',
+      body: 'Your saved data can’t be reached right now. Your entries are safe on this device, and they’ll go up by themselves when it’s back.',
     });
     expect(v.server).toEqual({ icon: 'check', value: 'Working' });
     expect(v.data).toEqual({ icon: 'clock', value: 'Waiting', subtitle: 'Not reachable since 16:50' });
@@ -83,7 +83,7 @@ describe('what Connection says', () => {
 
   it('the server can’t be reached (offline): both rows wait, entries are safe', () => {
     const v = view({ server: 'unreachable', data: null, serverDownSince: at(16, 30) }, { pendingCount: 1, state: 'offline' });
-    expect(v.headline).toMatchObject({ kind: 'notice', title: '1 entry waiting to sync', body: expect.stringContaining('Your entries are safe on this phone') });
+    expect(v.headline).toMatchObject({ kind: 'notice', title: '1 entry waiting to sync', body: expect.stringContaining('Your entries are safe on this device') });
     expect(v.server).toEqual({ icon: 'clock', value: 'Waiting', subtitle: 'Not reachable since 16:30' });
     expect(v.data).toEqual({ icon: 'clock', value: 'Waiting' });
   });

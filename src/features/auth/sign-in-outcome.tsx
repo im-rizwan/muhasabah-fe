@@ -101,7 +101,7 @@ export function DeactivatedNotice({ supportEmail = Config.supportEmail }: Deacti
       {noMailApp ? (
         <View style={styles.copy} accessibilityLiveRegion="polite">
           <Text variant="caption" color="inkMuted">
-            No email app opened on this phone. Copy our address and write to us from any email:
+            No email app opened on this device. Copy our address and write to us from any email:
           </Text>
           <Text selectable weight={600}>
             {supportEmail}

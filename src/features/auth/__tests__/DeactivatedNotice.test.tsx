@@ -35,7 +35,7 @@ it('shows the address on its own, copyable line when no email app opens', async 
     </ThemeProvider>
   );
   await fireEvent.press(screen.getByRole('button', { name: 'Contact support' }));
-  expect(await screen.findByText(/No email app opened on this phone/)).toBeOnTheScreen();
+  expect(await screen.findByText(/No email app opened on this device/)).toBeOnTheScreen();
   expect(screen.getByText(ADDRESS).props.selectable).toBe(true);
 });
 
