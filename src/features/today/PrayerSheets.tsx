@@ -470,26 +470,16 @@ export function AddPlaceSheet({ visible, onAdded, onCancel, onClosed }: AddPlace
     <Sheet
       visible={visible}
       title="Add a place"
-      onClose={onCancel}
+      onClose={() => {
+        setName('');
+        setError(undefined);
+        onCancel();
+      }}
       onClosed={onClosed}
       actions={
-        <>
-          <Button variant="primary" size="lg" block onPress={submit}>
-            Add place
-          </Button>
-          <Button
-            variant="quiet"
-            size="lg"
-            block
-            onPress={() => {
-              setName('');
-              setError(undefined);
-              onCancel();
-            }}
-          >
-            Cancel
-          </Button>
-        </>
+        <Button variant="primary" size="lg" block onPress={submit}>
+          Add place
+        </Button>
       }
     >
       <Text color="inkMuted" style={styles.lead}>

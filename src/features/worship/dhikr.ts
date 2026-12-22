@@ -1,3 +1,4 @@
+import { plainDigits } from '@/utils/digits';
 import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
 import { useAuthStore } from '@/store/auth';
 import type { DhikrType } from '@/api/worship';
@@ -52,7 +53,7 @@ export function saveLabel(count: number, name: string | undefined): string {
 
 /** Reads the "How many" field: digits only (commas and spaces allowed), or null. */
 export function parseCount(text: string): number | null {
-  const t = text.replace(/[,\s]/g, '');
+  const t = plainDigits(text).replace(/[,\s]/g, '');
   if (!/^\d+$/.test(t)) return null;
   return Number(t);
 }

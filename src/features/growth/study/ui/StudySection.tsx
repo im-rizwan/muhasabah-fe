@@ -24,7 +24,7 @@ import { studyMutations, type StudyVars } from '../mutations';
 import { useGrowthList, useStudyLogs } from '../queries';
 import { StudySheet, type StudyDraft } from './StudySheet';
 
-type Sheets = 'log' | 'day' | 'subject' | 'mode' | 'minutes';
+type Sheets = 'log' | 'day' | 'subject' | 'mode';
 
 /** A new log follows the newest one (same subject, way and time), or starts with the first chips. */
 export function newStudyDraft(date: Day, logs: StudyLog[] | undefined, subjects: ListItem[], modes: ListItem[]): StudyDraft {
