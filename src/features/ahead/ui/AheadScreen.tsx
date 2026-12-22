@@ -66,7 +66,7 @@ function Life({ left, lived }: { left: number; lived: number }) {
       </View>
       <LifeGrid lived={lived} label={`${formatCount(lived)} of ${LIFE_MONTHS} months gone by`} />
       <Text variant="caption" color="inkMuted">
-        Each box is a month, and each row three years. The dark one is now.
+        Each box is a month, and each row three years. This month is marked.
       </Text>
     </Card>
   );
