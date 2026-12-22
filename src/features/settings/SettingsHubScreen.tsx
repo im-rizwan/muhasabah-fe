@@ -12,8 +12,7 @@ import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr } from '@/features/navigat
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
 import { useAuthStore } from '@/store/auth';
 import { useSyncStatus } from '@/sync';
-import { makeStyles, size as sizes, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { makeStyles, size as sizes } from '@/theme';
 import { connectionSummary } from './connection';
 import { placeLine } from './profile';
 import { useProfile } from './queries';
@@ -29,7 +28,6 @@ const PROFILE_ROW_MIN = 72;
  */
 export function SettingsHubScreen() {
   const styles = useStyles();
-  const theme = useTheme();
   const insets = useScreenInsets();
   const column = useWebColumn('reading');
   // Keeps the account (name, place) in step with the server's
@@ -66,7 +64,6 @@ export function SettingsHubScreen() {
         accessibilityRole="button"
         accessibilityLabel={`${name}, ${profileLine}`}
         onPress={() => router.push(EDIT_PROFILE_HREF)}
-        android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
         style={({ pressed }) => [styles.profile, pressed && styles.pressed]}
       >
         <Avatar name={displayName} size="lg" />

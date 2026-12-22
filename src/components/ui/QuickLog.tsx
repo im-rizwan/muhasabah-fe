@@ -1,6 +1,5 @@
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
-import { makeStyles, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { makeStyles } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { isHovered, usePressFade } from '@/components/web/hover';
@@ -34,7 +33,6 @@ const TILE_ICON = 22;
  * Health. A tile is a way in, not a checklist: no counts, ticks or done states.
  */
 export function QuickLog({ items, columns = 4, label, onSelect, style }: QuickLogProps) {
-  const theme = useTheme();
   const styles = useStyles();
   const fade = usePressFade();
   const cols = Math.max(1, Math.floor(columns) || 4);
@@ -53,7 +51,6 @@ export function QuickLog({ items, columns = 4, label, onSelect, style }: QuickLo
                 accessibilityRole="button"
                 accessibilityLabel={it.label}
                 onPress={() => onSelect?.(id)}
-                android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
                 style={(state) => [styles.tile, fade, (state.pressed || isHovered(state)) && styles.pressed]}
               >
                 <Icon name={it.icon} size={TILE_ICON} color="accent" />

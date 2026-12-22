@@ -1,6 +1,5 @@
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles, useTheme, type ColorName } from '@/theme';
-import { RIPPLE_ON_ACCENT, RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
@@ -51,7 +50,6 @@ const DATE_MAX_SCALE = 1.5;
  */
 export function DayStrip(props: DayStripProps) {
   const { days, value, defaultValue, onChange, label = 'Day', style } = props;
-  const theme = useTheme();
   const styles = useStyles();
   const fade = usePressFade();
   const controlled = 'value' in props;
@@ -86,9 +84,6 @@ export function DayStrip(props: DayStripProps) {
               if (on) return;
               haptics.selection();
               setCurrent(d.value);
-            }}
-            android_ripple={{
-              color: on ? withAlpha(theme.colors.onAccent, RIPPLE_ON_ACCENT) : withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE),
             }}
             style={(state) => [
               styles.day,
