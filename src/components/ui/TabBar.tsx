@@ -32,9 +32,8 @@ const ICON_LABEL_GAP = 2;
 // .mh-tab__label: 12/16, 500; 600 when selected.
 const LABEL_SIZE = 12;
 const LABEL_LINE = 16;
-// Labels grow a little with the system text size: only as far as the longest of five still fits
-// its slot on a small phone, so all of them stay one size.
-const LABEL_MAX_SCALE = 1.25;
+// Labels grow with the system text size up to twice, then shrink to fit their slot.
+const LABEL_MAX_SCALE = 2;
 
 /** Height of the capsule at the default text size: padding, tab and the 1px border on each side. */
 export const TAB_BAR_HEIGHT = TAB_MIN_HEIGHT + BAR_PADDING * 2 + 2;
