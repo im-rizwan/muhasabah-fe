@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { colors, ThemeProvider } from '@/theme';
+import { withAlpha } from '@/utils/color';
 import { nextPrayerStatus, PrayerLog, type PrayerLogItem, type PrayerStatus } from '../PrayerLog';
 
 jest.mock('@expo-google-fonts/amiri', () => ({ Amiri_400Regular: 1 }));
@@ -173,8 +174,8 @@ describe('PrayerLog', () => {
     const open = ring(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' }));
     expect(open).toBe(colors.dark.lineStrong);
     expect(upcoming).not.toBe(colors.dark.line);
-    // lineStrong #7b7468 at 0.55
-    expect(upcoming).toBe('rgba(123, 116, 104, 0.55)');
+    expect(upcoming).not.toBe(open);
+    expect(upcoming).toBe(withAlpha(colors.dark.lineStrong, 0.55));
   });
 
   it('shows Made up with the Prayed later look', async () => {

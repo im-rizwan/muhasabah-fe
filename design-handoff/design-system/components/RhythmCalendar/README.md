@@ -5,7 +5,7 @@ A season of days as a quiet grid. It shows how present someone has been, never h
 **Provide:** `levels` (one per day, Sunday first: `0`–`4`, or `null` for days ahead), `title`, `summary` (a sentence counting days present), optional `overline`, `action`, and `dayLabel(index)` for accessible names. The weeks fill the card's width with even 6px gaps (cells grow with the card), so pass enough weeks for the space: about 9 on a phone, 13 (a full season) on web.
 
 **Mercy in the grid**
-- An empty past day is `presence-0`, the same quiet tone as a resting surface. No grey "missed" cell, no gap highlighting, no broken-chain lines.
+- An empty past day is `presence-0`, a quiet tone just off the resting surface. No grey "missed" cell, no gap highlighting, no broken-chain lines.
 - The summary counts days present ("41 days this season"), which never resets. There is no current streak, longest streak or "don't break it" copy anywhere in the product.
 - A full empty week (as above) is simply a quiet week. After one, show the ReturnBanner, not a warning.
 
