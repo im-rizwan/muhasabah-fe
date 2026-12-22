@@ -141,7 +141,8 @@ export function SystemSheet({ visible, title, children, actions, onClose, onClos
           headerConfig={{ hidden: true }}
           // The system's glass, under enough of the sheet's own colour that a dark button behind it
           // doesn't show as a band across the form; solid keeps sacred text off glass altogether
-          contentStyle={{ backgroundColor: solid ? theme.colors.surfaceRaised : withAlpha(theme.colors.surfaceRaised, GLASS_FILL) }}
+          // On the screen itself, not through contentStyle, which would lay it down twice
+          style={{ backgroundColor: solid ? theme.colors.surfaceRaised : withAlpha(theme.colors.surfaceRaised, GLASS_FILL) }}
           onDismissed={() => {
             // Already closing because the caller asked: not a swipe
             if (closing.current) return;
@@ -198,7 +199,8 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[6],
     gap: t.space[4],
   },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
+  // Above the scroll view, which starts right at its edge: the close button's touch area reaches past its disc
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], zIndex: 1 },
   title: { flex: 1 },
   body: { gap: t.space[4] },
   // Starts right under the title, with the gap inside it: a scroll view cuts off what's drawn above
