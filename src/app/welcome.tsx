@@ -1,119 +1,29 @@
 import { router } from 'expo-router';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { Platform, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Enter } from '@/components/motion/Enter';
 import { Button } from '@/components/ui/Button';
 import { Dots } from '@/components/ui/Dots';
-import { Icon, type IconName } from '@/components/ui/Icon';
-import { Motif } from '@/components/ui/Motif';
-import { RhythmCell, type PresenceLevel } from '@/components/ui/RhythmCalendar';
 import { Text } from '@/components/ui/Text';
 import { useAuthFrame } from '@/components/layout/auth-frame';
 import { useScreenInsets } from '@/components/layout/screen-insets';
 import { Logo } from '@/components/ui/Logo';
+import { PAGES as pages, type WelcomePage } from '@/features/welcome/pages';
+import { Quote } from '@/features/welcome/ui/Quote';
 import { welcomeFlag } from '@/services/flags';
 import { makeStyles, useTheme } from '@/theme';
 
-// The art takes the room the words and buttons leave it: this tall where there's plenty, down to
-// ART_MIN on a short window (a phone browser with its bars showing). Under that the page scrolls,
-// so the words are never cut off.
-const ART_MAX = 220;
-const ART_MIN = 128;
-// The areas' circles: 48 with a label under each, two rows of four; smaller where the art is short
-const TILE = 48;
-const TILE_SMALL = 38;
-const TILE_GAP = 6;
-const TILES_ROOMY_FROM = 180;
-const GRID_MAX = 340;
-// The sample season: seven days down, 6 apart, squares up to this size
-const CELL_MAX = 24;
-const CELL_GAP = 6;
-const DAYS_IN_WEEK = 7;
-
+// Each page's picture takes the room its words and the buttons leave: this tall where there's plenty,
+// down to ART_MIN on a short window (a phone browser with its bars showing). With less than that a
+// page with a quote leaves its picture out; the others keep it. Past that the page scrolls, so the
+// words are never cut off.
+const ART_MAX = 200;
+const ART_MIN = 112;
 // Before the first measure: close enough that nothing jumps at the usual text size
 const WORDS_GUESS = 190;
 const FOOT_GUESS = 190;
 
-const TRACKING: { icon: IconName; label: string }[] = [
-  { icon: 'salah', label: 'Salah' },
-  { icon: 'quran', label: 'Quran' },
-  { icon: 'dhikr', label: 'Dhikr' },
-  { icon: 'fasting', label: 'Fasting' },
-  { icon: 'charity', label: 'Charity' },
-  { icon: 'learn', label: 'Study' },
-  { icon: 'fitness', label: 'Fitness' },
-  { icon: 'sleep', label: 'Sleep' },
-];
-
-// A sample season: nine weeks, the last few days still ahead.
-const SAMPLE_SEASON: (PresenceLevel | null)[] = [
-  2, 3, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 2, 3, 4, 2, 2, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 3, 2, 1, 2, 2, 3, 4, 3, 2, 2, 1, 1,
-  2, 3, 2, 2, 3, 2, 2, 3, 3, 4, 2, 1, 2, 3, 2, null, null, null, null, null,
-];
-
-interface Page {
-  art: (height: number) => ReactNode;
-  title: string;
-  body: string;
-}
-
-const PAGES: Page[] = [
-  {
-    art: (height) => <Motif variant="day" align="center" height={height} />,
-    title: 'A quiet place to return to yourself',
-    body: 'Muhasabah means holding yourself to account, gently. Log your day, reflect on it, and begin again whenever you need to.',
-  },
-  {
-    art: (height) => <Areas height={height} />,
-    title: 'Your worship, learning and health, together',
-    body: 'Choose what matters to you and log it in a tap. Add your own types, places and skills as you go.',
-  },
-  {
-    art: (height) => <Season height={height} />,
-    title: 'Mercy, not streaks',
-    body: 'Miss a day? Simply return. Nothing resets, nothing is ranked, and nothing is shared unless you choose.',
-  },
-];
-
-/** What you can keep track of: eight circles, named. */
-function Areas({ height }: { height: number }) {
-  const styles = useStyles();
-  const tile = height >= TILES_ROOMY_FROM ? TILE : TILE_SMALL;
-  return (
-    <View style={styles.grid}>
-      {TRACKING.map((t) => (
-        <View key={t.label} style={styles.tile}>
-          <View style={[styles.tileIcon, { width: tile, height: tile }]}>
-            <Icon name={t.icon} color="accentInk" size={tile / 2} />
-          </View>
-          <Text variant="caption" align="center">
-            {t.label}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** A season of soft squares, some days fuller than others. A picture, not data, so it says nothing to a screen reader. */
-function Season({ height }: { height: number }) {
-  const styles = useStyles();
-  const cell = Math.min(CELL_MAX, Math.floor((height - CELL_GAP * (DAYS_IN_WEEK - 1)) / DAYS_IN_WEEK));
-  const weeks = SAMPLE_SEASON.length / DAYS_IN_WEEK;
-  return (
-    <View style={styles.season} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
-      {Array.from({ length: weeks }, (_, w) => (
-        <View key={w} style={styles.week}>
-          {SAMPLE_SEASON.slice(w * DAYS_IN_WEEK, (w + 1) * DAYS_IN_WEEK).map((level, d) => (
-            <RhythmCell key={d} level={level} size={cell} />
-          ))}
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** Screens 03, 04 and 05: three welcome pages, then create an account or sign in. */
+/** Screens 03, 04 and 05: the opening pages, then create an account or sign in. */
 export default function Welcome() {
   const styles = useStyles();
   const theme = useTheme();
@@ -123,14 +33,16 @@ export default function Welcome() {
   const frame = useAuthFrame();
   const scroller = useRef<ScrollView>(null);
   const [page, setPage] = useState(0);
-  // The tallest page's words and the foot, measured, so the art gets exactly what's left at any text size
-  const [wordsHeight, setWordsHeight] = useState(WORDS_GUESS);
+  // Each page's words and the foot, measured, so its art gets exactly what's left at any text size
+  const [wordHeights, setWordHeights] = useState<Record<number, number>>({});
   const [footHeight, setFootHeight] = useState(FOOT_GUESS);
-  const wordHeights = useRef<number[]>([]);
-  const room = height - insets.top - theme.size.targetMin - footHeight - wordsHeight - theme.space[8] - theme.space[4];
-  const artHeight = frame ? ART_MAX : Math.round(Math.max(ART_MIN, Math.min(ART_MAX, room)));
+  const artHeight = (i: number): number => {
+    if (frame) return pages[i]!.quote ? ART_MIN : ART_MAX;
+    const room = height - insets.top - theme.size.targetMin - footHeight - (wordHeights[i] ?? WORDS_GUESS) - theme.space[6] - theme.space[4];
+    if (room < ART_MIN && !pages[i]!.artMatters) return 0;
+    return Math.round(Math.max(ART_MIN, Math.min(ART_MAX, room)));
+  };
 
-  const pages = PAGES;
   const last = pages.length - 1;
 
   // On the web the dots follow the scroll; while a button is moving the pages they already show where it's going
@@ -169,16 +81,11 @@ export default function Welcome() {
         {frame ? (
           // The web card shows one page at a time; Continue and Skip move between them (no swipe with a mouse)
           <View key={pages[page]!.title} style={[styles.page, styles.pageInCard]}>
-            <Enter index={0} style={[styles.art, { height: artHeight }]}>
-              {pages[page]!.art(artHeight)}
+            <Enter index={0} style={[styles.art, { minHeight: artHeight(page) }]}>
+              {pages[page]!.art(artHeight(page), true)}
             </Enter>
             <Enter index={1} style={styles.words}>
-              <Text variant="title1" accessibilityRole="header" align="center">
-                {pages[page]!.title}
-              </Text>
-              <Text color="inkMuted" align="center">
-                {pages[page]!.body}
-              </Text>
+              <Words of={pages[page]!} />
             </Enter>
           </View>
         ) : (
@@ -202,23 +109,20 @@ export default function Welcome() {
           >
             {pages.map((p, i) => (
               <View key={p.title} style={[styles.page, { width }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'} {...(Platform.OS === 'web' ? { 'aria-hidden': i !== page } : null)}>
-                <Enter index={0} style={[styles.art, { height: artHeight }]}>
-                  {p.art(artHeight)}
-                </Enter>
+                {artHeight(i) > 0 ? (
+                  <Enter index={0} style={[styles.art, { minHeight: artHeight(i) }]}>
+                    {p.art(artHeight(i), i === page)}
+                  </Enter>
+                ) : null}
                 <Enter index={1} style={styles.words}>
                   <View
                     style={styles.words}
                     onLayout={(e) => {
-                      wordHeights.current[i] = Math.ceil(e.nativeEvent.layout.height);
-                      setWordsHeight(Math.max(...wordHeights.current.filter(Number.isFinite)));
+                      const tall = Math.ceil(e.nativeEvent.layout.height);
+                      setWordHeights((was) => (was[i] === tall ? was : { ...was, [i]: tall }));
                     }}
                   >
-                    <Text variant="title1" accessibilityRole="header" align="center">
-                      {p.title}
-                    </Text>
-                    <Text color="inkMuted" align="center">
-                      {p.body}
-                    </Text>
+                    <Words of={p} />
                   </View>
                 </Enter>
               </View>
@@ -262,6 +166,26 @@ export default function Welcome() {
   );
 }
 
+/** A page's title, its one idea, and the verse or hadith it rests on. */
+function Words({ of: page }: { of: WelcomePage }) {
+  const styles = useStyles();
+  return (
+    <>
+      <Text variant="title1" accessibilityRole="header" align="center">
+        {page.title}
+      </Text>
+      <Text color="inkMuted" align="center">
+        {page.body}
+      </Text>
+      {page.quote ? (
+        <View style={styles.quote}>
+          <Quote of={page.quote} />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.canvas },
   // Skip at the end of a row as high as its target
@@ -276,14 +200,10 @@ const useStyles = makeStyles((t) => ({
   pageInCard: { paddingHorizontal: t.space[8], paddingTop: t.space[12] },
   footerInCard: { paddingHorizontal: t.space[8], paddingTop: t.space[6] },
   // The art and the words sit together in the middle of the room there is
-  page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: t.space[6], gap: t.space[8] },
+  page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: t.space[6], gap: t.space[6] },
   art: { alignItems: 'center', justifyContent: 'center' },
   words: { gap: t.space[2] },
-  grid: { width: '100%', maxWidth: GRID_MAX, flexDirection: 'row', flexWrap: 'wrap', rowGap: t.space[5] },
-  tile: { width: '25%', alignItems: 'center', gap: TILE_GAP },
-  tileIcon: { borderRadius: t.radius.full, backgroundColor: t.colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
-  season: { flexDirection: 'row', gap: CELL_GAP },
-  week: { gap: CELL_GAP },
+  quote: { paddingTop: t.space[3] },
   footer: { paddingTop: t.space[4], paddingHorizontal: t.space[5], gap: t.space[3] },
   dots: { paddingBottom: t.space[2] },
 }));
