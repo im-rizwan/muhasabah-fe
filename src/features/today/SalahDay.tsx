@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import type { PrayerTimesConfig } from '@/api/prayer-times';
 import type { PrayerName } from '@/api/types';
-import { Text } from '@/components/ui/Text';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { calculateTimes, toHHMM } from '@/features/onboarding/prayer-methods';
 import { adjustmentsOf, manualTimesOf } from '@/features/prayer-times/mutations';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
@@ -12,10 +12,9 @@ import { makeStyles } from '@/theme';
 import { isFriday, localDay, longDay, parseDay } from './date';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { usePrayerLogging } from './PrayerSheets';
-import { buildDay } from './prayers';
+import { buildDay, rowWords } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDailyPrayers } from './queries';
-import { TAP } from '@/utils/pointer';
 
 type Times = Record<PrayerName, string>;
 
@@ -50,9 +49,8 @@ export interface SalahDayProps {
 
 /**
  * TD-Worship-day's Salah section, for Worship › Salah (module 05) to place
- * under its day strip: the day as an overline, "Tap a circle to change", and
- * that day's PrayerLog. Editing a past day works exactly as on Today (same
- * circle cycle, details sheet, Add a place sheet, toasts and Undo), with no
+ * under its day strip: the day as a heading and that day's PrayerLog.
+ * Editing a past day works exactly as on Today (same circles, details sheet, Add a place sheet, toasts and Undo), with no
  * "late" marker. The other prayers that day are module 05's.
  */
 export function SalahDay({ day, onSheetOpenChange }: SalahDayProps) {
@@ -92,23 +90,13 @@ export function SalahDay({ day, onSheetOpenChange }: SalahDayProps) {
 
   return (
     <View style={styles.section}>
-      <View style={styles.head}>
-        <Text variant="overline" color="inkMuted" accessibilityRole="header">
-          {title}
-        </Text>
-        {state !== 'loading' ? (
-          <Text variant="caption" color="inkMuted">
-            {`${TAP} a circle to change`}
-          </Text>
-        ) : null}
-      </View>
-      <DayPrayers state={state} label={`Salah on ${title}`} prayers={prayers} logging={logging} />
+      <SectionTitle>{title}</SectionTitle>
+      <DayPrayers state={state} label={`Salah on ${title}`} prayers={prayers} words={rowWords(prayers, isToday ? new Date() : null, times && 'sunrise' in times ? (times.sunrise as string) : null)} logging={logging} />
       {logging.sheets}
     </View>
   );
 }
 
 const useStyles = makeStyles((t) => ({
-  section: { gap: t.space[3] },
-  head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: t.space[3] },
+  section: { gap: t.space[2] },
 }));

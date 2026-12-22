@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { RadioGroup } from '@/components/ui/RadioGroup';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
@@ -107,9 +108,7 @@ export function AddSkillSheet({ visible, skills, onAdd, onClose }: AddSkillSheet
         autoCapitalize="sentences"
       />
       <View style={styles.group}>
-        <Text variant="overline" color="inkMuted" accessibilityRole="header">
-          Topics, if you want to break it down
-        </Text>
+        <SectionTitle>Topics, if you want to break it down</SectionTitle>
         <View style={styles.group}>
           {topics.map((t, i) => (
             <TextField

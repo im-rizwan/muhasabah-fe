@@ -132,7 +132,7 @@ const ROW_MIN_HEIGHT = 72;
 
 const useStyles = makeStyles((t) => ({
   loading: { alignItems: 'center', paddingVertical: t.space[8] },
-  section: { backgroundColor: t.colors.surface, borderRadius: t.radius.md, paddingHorizontal: t.space[4] },
+  section: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, paddingHorizontal: t.space[4] },
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space[3], minHeight: ROW_MIN_HEIGHT, paddingVertical: t.space[2] },
   divider: { borderTopWidth: 1, borderTopColor: t.colors.line },
   rowText: { flex: 1, minWidth: 0, gap: 2 },

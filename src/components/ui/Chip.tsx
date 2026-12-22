@@ -26,6 +26,8 @@ export interface ChipProps {
 // .mh-chip .mh-icon: 18px, pulled 4px towards the edge.
 const CHIP_ICON = 18;
 const ICON_PULL = -4;
+// Room above and below a name that wraps to a second line.
+const LABEL_ROOM = 6;
 // control-sm draws 36; the hit area reaches target-min (48).
 const SLOP = (sizes.targetMin - sizes.controlSm) / 2;
 
@@ -66,7 +68,7 @@ export function Chip({ children, icon, selected, defaultSelected = false, onChan
       ]}
     >
       {glyph ? <Icon name={glyph} size={CHIP_ICON} color={fg} style={styles.icon} /> : null}
-      <Text variant="label" color={fg}>
+      <Text variant="label" color={fg} style={styles.label}>
         {children}
       </Text>
     </Pressable>
@@ -78,8 +80,11 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
+    // A long name wraps inside its chip; it never pushes the chip off the screen
+    maxWidth: '100%',
     gap: t.space[1],
     minHeight: t.size.controlSm,
+    paddingVertical: LABEL_ROOM,
     paddingHorizontal: t.space[4],
     borderRadius: t.radius.full,
     borderWidth: 1,
@@ -88,7 +93,8 @@ const useStyles = makeStyles((t) => ({
     overflow: 'hidden',
   },
   selected: { backgroundColor: t.colors.accentSoft, borderColor: t.colors.accent },
-  pressed: { backgroundColor: t.colors.surface },
+  pressed: { backgroundColor: t.colors.surfaceSunken },
   disabled: { borderColor: t.colors.line },
   icon: { marginStart: ICON_PULL },
+  label: { flexShrink: 1 },
 }));

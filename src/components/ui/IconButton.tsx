@@ -49,7 +49,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  soft: { width: SOFT_SIZE, height: SOFT_SIZE, backgroundColor: t.colors.surface },
+  soft: { width: SOFT_SIZE, height: SOFT_SIZE, backgroundColor: t.colors.surfaceSunken },
   accent: { backgroundColor: t.colors.accent },
-  quietPressed: { backgroundColor: t.colors.surface },
+  quietPressed: { backgroundColor: t.colors.surfaceSunken },
 }));

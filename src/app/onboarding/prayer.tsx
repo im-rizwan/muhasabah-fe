@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Notice } from '@/components/ui/Notice';
 import { RadioGroup } from '@/components/ui/RadioGroup';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
@@ -108,9 +109,7 @@ export default function Prayer() {
               </View>
             </Card>
             <View style={styles.methods}>
-              <Text variant="overline" color="inkMuted" accessibilityRole="header">
-                Calculation method
-              </Text>
+              <SectionTitle>Calculation method</SectionTitle>
               <RadioGroup label="Calculation method" value={method} onChange={setMethod} options={options} />
             </View>
           </>

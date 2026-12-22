@@ -7,7 +7,7 @@ import { isWorshipSection, WorshipScreen, type WorshipSection } from '@/features
 
 /**
  * Worship: Salah, Quran, Dhikr, Fasts and Giving under one set of section tabs.
- * `/worship?section=quran` opens a part; `&log=1` also opens its log sheet (Fasts and Giving).
+ * `/worship?section=quran` opens a part; `&log=1` also opens its log sheet (all but Dhikr, whose counter is on the page).
  */
 export default function Worship() {
   const params = useLocalSearchParams<{ section?: string; log?: string }>();
@@ -17,8 +17,8 @@ export default function Worship() {
 
   return (
     <WorshipScreen section={section} onSectionChange={(s) => router.setParams({ section: s, log: undefined })} gap={section === 'dhikr' ? 5 : 6}>
-      {section === 'salah' ? <SalahSection /> : null}
-      {section === 'quran' ? <QuranSection /> : null}
+      {section === 'salah' ? <SalahSection startLogging={startLogging} onStarted={clearLog} /> : null}
+      {section === 'quran' ? <QuranSection startLogging={startLogging} onStarted={clearLog} /> : null}
       {section === 'dhikr' ? <DhikrSection /> : null}
       {section === 'fasting' ? <ActsSection key="fasting" kind="fasting" startLogging={startLogging} onStarted={clearLog} /> : null}
       {section === 'giving' ? <ActsSection key="charity" kind="charity" startLogging={startLogging} onStarted={clearLog} /> : null}

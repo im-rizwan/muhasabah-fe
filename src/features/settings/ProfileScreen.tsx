@@ -9,6 +9,7 @@ import { useScreenInsets } from '@/components/layout/screen-insets';
 import { useToastAnchorOnFocus } from '@/components/layout/toast-anchor';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { SelectField } from '@/components/ui/SelectField';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
@@ -263,9 +264,7 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
         </View>
 
         <View style={styles.group}>
-          <Text variant="overline" color="inkMuted" accessibilityRole="header">
-            Where you live
-          </Text>
+          <SectionTitle>Where you live</SectionTitle>
           <SelectField label="Country" icon="globe" value={form.country || undefined} placeholder="Choose your country" onPress={() => setSheet('country')} />
           <SelectField
             label="City"

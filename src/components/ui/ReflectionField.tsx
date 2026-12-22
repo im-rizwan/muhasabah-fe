@@ -106,7 +106,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.md,
   },
   focused: { borderColor: t.colors.focusRing },
-  inactive: { color: t.colors.inkMuted, backgroundColor: t.colors.surface },
+  inactive: { color: t.colors.inkMuted, backgroundColor: t.colors.surfaceSunken },
   foot: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: t.space[2] },
   privacy: { flexShrink: 1 },
   status: { marginLeft: 'auto' },

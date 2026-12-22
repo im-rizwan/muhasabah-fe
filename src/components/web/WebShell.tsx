@@ -1,20 +1,16 @@
 import { usePathname } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View, type ViewStyle } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { Logo } from '@/components/ui/Logo';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { ALL_DESTINATIONS, MAIN_DESTINATIONS, SETTINGS_DESTINATION, destinationFor } from '@/features/web/destinations';
 import { connectionSummary } from '@/features/settings/connection';
 import { useSyncStatus } from '@/sync';
 import { makeStyles, useTheme } from '@/theme';
-import { decorativeSvgProps } from '@/utils/a11y';
 import { useBreakpoint } from './breakpoints';
-import { NavDrawer } from './NavDrawer';
 import { useShortcut } from './shortcuts';
 import { SideNav } from './SideNav';
-import { EASE_STANDARD, transition } from './motion';
+import { EASE_STANDARD } from './motion';
 
 /** The id of the region the skip link jumps to. */
 export const MAIN_CONTENT_ID = 'main-content';
@@ -22,9 +18,10 @@ export const MAIN_CONTENT_ID = 'main-content';
 /**
  * The frame around every signed-in page on the web (guide 1, Web):
  *
- * - From bp-medium: SideNav at sidebar-width beside the content.
- * - Below it: a compact top bar (menu button and the name) over the content,
- *   with the same destinations in a drawer.
+ * - From bp-expanded: the side menu, icons with their names beside them.
+ * - From bp-medium: the same menu as a slim rail, names under the icons.
+ * - Below it (phones): no frame at all. The tabs keep the app's own bottom
+ *   bar ((tabs)/_layout.web), one thumb's reach from everything.
  *
  * It wraps the whole signed-in stack, not only the tabs, so Settings, Account
  * and Prayer times keep the menu. A "Skip to content" link comes first for
@@ -35,44 +32,26 @@ export function WebShell({ children }: { children: ReactNode }) {
   const bp = useBreakpoint();
   const pathname = usePathname();
   const active = destinationFor(pathname);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  // A move to another page closes the drawer, and so does growing past phone width
-  useEffect(() => setMenuOpen(false), [pathname]);
   const page = usePageArrival(pathname);
   const [keysOpen, setKeysOpen] = useState(false);
   useShortcut('?', () => setKeysOpen(true));
-  useEffect(() => {
-    if (bp !== 'compact') setMenuOpen(false);
-  }, [bp]);
-
-  const nav = (
-    <SideNav
-      items={MAIN_DESTINATIONS}
-      secondary={[SETTINGS_DESTINATION]}
-      value={active}
-      pathname={pathname}
-      onNavigate={() => setMenuOpen(false)}
-      footer={<SyncLine />}
-    />
-  );
 
   return (
-    <View style={[styles.root, bp === 'compact' ? styles.column : styles.row]}>
+    <View style={styles.root}>
       <SkipLink />
-      {bp === 'compact' ? (
-        <TopBar onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
-      ) : (
-        <View style={styles.rail}>{nav}</View>
+      {bp === 'compact' ? null : (
+        <SideNav
+          rail={bp === 'medium'}
+          items={MAIN_DESTINATIONS}
+          secondary={[SETTINGS_DESTINATION]}
+          value={active}
+          pathname={pathname}
+          footer={<SyncLine />}
+        />
       )}
       <View ref={page} style={styles.main} role="main" nativeID={MAIN_CONTENT_ID} tabIndex={-1} aria-label={labelFor(active)}>
         {children}
       </View>
-      {bp === 'compact' ? (
-        <NavDrawer open={menuOpen} onClose={() => setMenuOpen(false)}>
-          {nav}
-        </NavDrawer>
-      ) : null}
       <ShortcutsSheet visible={keysOpen} onClose={() => setKeysOpen(false)} />
     </View>
   );
@@ -82,7 +61,7 @@ export function WebShell({ children }: { children: ReactNode }) {
 const SHORTCUTS: { keys: string; does: string; spoken?: string }[] = [
   { keys: 'L', does: 'Log the prayer that’s due, on Today' },
   { keys: '?', does: 'Show these shortcuts', spoken: 'Question mark' },
-  { keys: 'Esc', does: 'Close a dialog or the menu' },
+  { keys: 'Esc', does: 'Close a dialog' },
   { keys: 'Tab', does: 'Move between buttons and fields' },
 ];
 
@@ -150,41 +129,6 @@ function SyncLine() {
   );
 }
 
-/** The phone-width top bar: the menu button and the name. */
-function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
-  const styles = useStyles();
-  const theme = useTheme();
-  const fade = transition(['background-color'], theme.duration.fast, theme.reduceMotion);
-  return (
-    <View style={styles.topBar}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Open menu"
-        aria-expanded={menuOpen}
-        aria-haspopup="dialog"
-        onPress={onMenu}
-        testID="web-menu-button"
-        style={(state) => {
-          const { pressed, hovered } = state as typeof state & { hovered?: boolean };
-          return [styles.menuButton, fade, hovered && styles.menuHover, pressed && styles.menuPressed];
-        }}
-      >
-        <MenuGlyph color={theme.colors.ink} />
-      </Pressable>
-      <Logo size={24} />
-    </View>
-  );
-}
-
-/** Three lines on the icon set's grid (24, 1.5 stroke, round caps); the set has no menu icon. */
-function MenuGlyph({ color }: { color: string }) {
-  return (
-    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...decorativeSvgProps}>
-      <Path d="M4 7h16 M4 12h16 M4 17h16" stroke={color} strokeWidth={1.5} strokeLinecap="round" />
-    </Svg>
-  );
-}
-
 /** First in the tab order, visible only while focused. */
 function SkipLink() {
   const styles = useStyles();
@@ -208,34 +152,8 @@ function SkipLink() {
 }
 
 const useStyles = makeStyles((t) => ({
-  root: { flex: 1, backgroundColor: t.colors.canvas, minHeight: 0 },
-  row: { flexDirection: 'row' },
-  column: { flexDirection: 'column' },
-  rail: {
-    width: t.layout.sidebarWidth,
-    borderRightWidth: 1,
-    borderRightColor: t.colors.line,
-  },
+  root: { flex: 1, flexDirection: 'row', backgroundColor: t.colors.canvas, minHeight: 0 },
   main: { flex: 1, minWidth: 0, minHeight: 0, outlineStyle: 'none' } as unknown as ViewStyle,
-  topBar: {
-    height: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space[1],
-    paddingHorizontal: t.space[2],
-    borderBottomWidth: 1,
-    borderBottomColor: t.colors.line,
-    backgroundColor: t.colors.canvas,
-  },
-  menuButton: {
-    width: t.size.targetMin,
-    height: t.size.targetMin,
-    borderRadius: t.radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  menuHover: { backgroundColor: t.colors.surface },
-  menuPressed: { backgroundColor: t.colors.surfaceSunken },
   skip: {
     position: 'absolute',
     top: t.space[2],

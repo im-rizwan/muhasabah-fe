@@ -131,6 +131,16 @@ export interface ArcModel {
   now: number;
   /** "Asr at 15:42" */
   title: string;
+  /** "in 1 h 42 min" */
+  note: string;
+}
+
+/** "in 1 h 42 min", "in 8 min", "now" on the minute itself. */
+export function timeLeft(minutes: number): string {
+  if (minutes < 1) return 'now';
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `in ${[h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ')}`;
 }
 
 /**
@@ -146,18 +156,54 @@ export function buildArc(prayers: DayPrayer[], now: Date, tomorrowFajr: string |
   const nowMin = nowMinutes(now);
   const elapsed = nowMin < fajr ? -1 : sinceFajr(fajr, nowMin);
   const arc = prayers.map((p, i) => ({ name: p.label, at: Math.min(1, sinceFajr(fajr, mins[i]!) / span), status: p.status }));
-  let title: string;
-  if (nowMin < fajr) title = `${prayers[0]!.label} at ${prayers[0]!.time}`;
-  else {
-    const next = prayers.find((_, i) => sinceFajr(fajr, mins[i]!) > elapsed);
-    if (next) title = `${next.label} at ${next.time}`;
-    else title = `Fajr at ${displayTime(tomorrowFajr ?? prayers[0]!.at)}`;
-  }
-  return { prayers: arc, now: elapsed < 0 ? 0 : Math.min(1, elapsed / span), title };
+  // Before Fajr, today's; after Isha, tomorrow's; otherwise the next one of the day
+  const next = nowMin < fajr ? prayers[0]! : prayers.find((_, i) => sinceFajr(fajr, mins[i]!) > elapsed);
+  const at = next ? next.at : (tomorrowFajr ?? prayers[0]!.at);
+  const left = (toMinutes(at) - nowMin + 1440) % 1440;
+  return {
+    prayers: arc,
+    now: elapsed < 0 ? 0 : Math.min(1, elapsed / span),
+    title: `${next ? next.label : 'Fajr'} at ${displayTime(at)}`,
+    note: timeLeft(left),
+  };
 }
 
 /** The prayer the return banner offers: the latest one whose time has come and isn't logged. */
 export function nextOpen(prayers: DayPrayer[]): DayPrayer | null {
   const open = prayers.filter((p) => p.status === 'open');
   return open[open.length - 1] ?? null;
+}
+
+export interface RowWords {
+  /** Its time is now and it isn't logged: its circle takes the accent. */
+  due: boolean;
+  /** Said under the name in place of the status's own words. */
+  note?: string;
+}
+
+const LOGGED_WORD: Partial<Record<PrayerStatus, string>> = { prayed: 'Prayed', later: 'Prayed later', madeUp: 'Made up' };
+
+/**
+ * The words under each prayer's name: "Now, until 15:42" for the one whose
+ * time it is, "Prayed · Masjid" for one logged with a place. Fajr's time ends
+ * at sunrise. `now` is null for a past day, where nothing is due.
+ */
+export function rowWords(prayers: DayPrayer[], now: Date | null, sunrise: string | null | undefined): RowWords[] {
+  const mins = prayers.map((p) => toMinutes(p.at));
+  const timed = now !== null && !mins.some((m) => Number.isNaN(m));
+  const fajr = mins[0]!;
+  const elapsed = timed && nowMinutes(now) >= fajr ? sinceFajr(fajr, nowMinutes(now)) : -1;
+  return prayers.map((p, i) => {
+    const logged = LOGGED_WORD[p.status];
+    if (logged) {
+      const place = p.log?.prayerLocation?.name;
+      return { due: false, note: place ? `${logged} · ${place}` : undefined };
+    }
+    if (p.status !== 'open' || elapsed < 0) return { due: false };
+    const ends = i === 0 ? (sunrise ?? prayers[1]!.at) : (prayers[i + 1]?.at ?? null);
+    const begun = sinceFajr(fajr, mins[i]!) <= elapsed;
+    const over = ends !== null && sinceFajr(fajr, toMinutes(ends)) <= elapsed;
+    if (!begun || over) return { due: false };
+    return { due: true, note: ends ? `Now, until ${displayTime(ends)}` : 'Now' };
+  });
 }

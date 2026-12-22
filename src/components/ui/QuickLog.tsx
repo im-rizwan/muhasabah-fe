@@ -56,7 +56,7 @@ export function QuickLog({ items, columns = 4, label, onSelect, style }: QuickLo
                 android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
                 style={(state) => [styles.tile, fade, (state.pressed || isHovered(state)) && styles.pressed]}
               >
-                <Icon name={it.icon} size={TILE_ICON} />
+                <Icon name={it.icon} size={TILE_ICON} color="accent" />
                 <Text variant="caption" align="center">
                   {it.label}
                 </Text>
@@ -86,6 +86,8 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.space[2],
     paddingHorizontal: t.space[1],
     borderRadius: t.radius.md,
+    borderWidth: 1,
+    borderColor: t.colors.line,
     backgroundColor: t.colors.surface,
     overflow: 'hidden',
   },
