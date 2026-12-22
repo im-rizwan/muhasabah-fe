@@ -50,15 +50,15 @@ export const PAGES: WelcomePage[] = [
   },
   {
     art: (height) => <Motif variant="return" align="center" height={height} />,
-    title: 'Hard days will come',
-    body: 'Miss a day and nothing here resets. No streak is lost, and nobody is ranked. The way back is always open.',
+    title: 'It’s never too late to turn back',
+    body: 'Hard days will come. Miss one and nothing here resets: no streak is lost, nobody is ranked, and you can begin again at any hour.',
     quote: ZUMAR_53,
   },
   {
     art: (height) => <Season height={height} />,
     artMatters: true,
     title: 'See how far you’ve come',
-    body: 'Look back on any day, month or year, see what you’ve reached and what could come next. It’s yours: no feed and no followers.',
+    body: 'Your record starts on day one, so there’s nothing to catch up on. From then on, see what’s going well and one thing to try next. No feed, no followers.',
   },
 ];
 

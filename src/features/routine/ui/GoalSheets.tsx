@@ -19,7 +19,7 @@ import { makeStyles } from '@/theme';
 import { uuid } from '@/utils/uuid';
 import { latestSpan } from '../credit';
 import { daysToKeep, GOAL_STEPS_MAX, GOAL_TITLE_MAX, goalProblem, UNTIL, type GoalDraft } from '../goalDraft';
-import { amountWords, goalState, markWords, unitNoun } from '../logic';
+import { amountWords, goalDone, goalState, markWords, unitNoun } from '../logic';
 import { shortDay } from '../words';
 import { GoalBar } from './GoalBar';
 import { goalLines } from './GoalCard';
@@ -251,8 +251,8 @@ export function GoalDetailSheet({ visible, goal, item, today, onStep, onEdit, on
           Alhamdulillah. Everything that got you here is kept in your Rhythm.
         </Notice>
       ) : state === 'over' ? (
-        <Notice icon="rhythm" title={`${goal.value} is what you did`}>
-          Its days have gone by, and what you did in them still counts. Start it again whenever you’re ready.
+        <Notice icon="rhythm" title={goal.value > 0 ? `You did ${goalDone(goal)}` : 'You can begin again today'}>
+          {goal.value > 0 ? 'Its days have gone by, and what you did in them still counts. Start it again whenever you’re ready.' : 'Its days have gone by, and nothing is closed to you. Start it again, smaller if that helps.'}
         </Notice>
       ) : null}
       <View style={styles.group}>
