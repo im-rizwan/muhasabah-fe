@@ -1,0 +1,16 @@
+  0.360%  light-switched-rhythm-day.png  (585, 0, 1080, 659)
+  0.295%  dark-switched-rhythm-day.png  (30, 0, 1003, 1661)
+  0.074%  dark-switched-welcome.png  (615, 329, 888, 691)
+  0.029%  dark-switched-today.png  (588, 365, 653, 430)
+  0.025%  light-switched-welcome.png  (222, 582, 888, 662)
+  0.000%  light-switched-today.png  None
+  0.000%  light-switched-today-details.png  None
+  0.000%  light-switched-start-edit.png  None
+  0.000%  light-switched-settings.png  None
+  0.000%  light-switched-form-study-typing.png  None
+  0.000%  light-switched-form-quran.png  None
+  0.000%  dark-switched-today-details.png  None
+  0.000%  dark-switched-start-edit.png  None
+  0.000%  dark-switched-settings.png  None
+  0.000%  dark-switched-form-study-typing.png  None
+  0.000%  dark-switched-form-quran.png  None
