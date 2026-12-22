@@ -110,7 +110,7 @@ describe('SystemSheet', () => {
 
   it('shows the close button when asked, and it closes', async () => {
     const onClose = jest.fn();
-    await render(<Harness visible onClose={onClose} closeButton />);
+    await render(<Harness visible onClose={onClose} />);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Close' })));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

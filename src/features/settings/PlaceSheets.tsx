@@ -34,7 +34,7 @@ export function CountrySheet({ visible, countries, loading, error, selectedName,
   const selected = countries.find((c) => c.name === selectedName)?.code ?? null;
 
   return (
-    <Sheet visible={visible} title="Country" onClose={onClose} closeButton size="large" onClosed={() => setQuery('')}>
+    <Sheet visible={visible} title="Country" onClose={onClose} size="large" onClosed={() => setQuery('')}>
       <TextField label="Search" placeholder="Search countries" value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
       {error && !countries.length ? (
         <Notice {...fallbackNotice(error)} actionLabel="Try again" onAction={onRetry} />
@@ -91,9 +91,6 @@ export function CitySheet({ visible, city, onChoose, onClose }: CitySheetProps) 
         <>
           <Button variant="primary" size="lg" block onPress={submit}>
             Use this city
-          </Button>
-          <Button size="lg" block onPress={onClose}>
-            Cancel
           </Button>
         </>
       }

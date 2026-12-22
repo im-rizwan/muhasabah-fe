@@ -18,13 +18,13 @@ import { DiaryList } from '@/features/shared/DiaryList';
 import { MonthHistory } from '@/features/shared/MonthHistory';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { LoadError } from '@/features/shared/LoadError';
-import { JuzSheet, QuranLogSheet, VersesSheet } from './QuranSheets';
+import { JuzSheet, QuranLogSheet } from './QuranSheets';
 import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 
-type Sheets = 'log' | 'juz' | 'day' | 'verses';
+type Sheets = 'log' | 'juz' | 'day';
 
 /** Worship › Quran (06-quran): what was read this Hijri month, and every reading by day. */
 export function QuranSection({ startLogging, onStarted }: { /** Open the log sheet straight away (Today's Quran tile). */ startLogging?: boolean; onStarted?: () => void }) {
@@ -232,7 +232,6 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
         onChooseSurah={chooseSurah}
         onChooseJuz={() => flow.swap('juz')}
         onChooseDay={() => flow.swap('day')}
-        onTypeVerses={() => flow.swap('verses')}
         onSave={save}
         onClear={clearLog}
         onClose={flow.close}
@@ -254,17 +253,6 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
         value={draft.date}
         onChoose={(date: Day) => {
           setDraft((d) => ({ ...d, date }));
-          flow.swap('log');
-        }}
-        onClose={() => flow.swap('log')}
-        onClosed={flow.onClosed}
-      />
-      <VersesSheet
-        visible={flow.is('verses')}
-        surah={s}
-        value={draft.verses}
-        onDone={(verses) => {
-          setDraft((d) => ({ ...d, verses }));
           flow.swap('log');
         }}
         onClose={() => flow.swap('log')}

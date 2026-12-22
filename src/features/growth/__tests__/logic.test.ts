@@ -1,6 +1,6 @@
 import type { FitnessLog, SkillProgressLog, SkillTopic, SleepLog, StudyLog } from '@/api/growth';
 import { formatDuration, formatTotal, groupByDay, editTitle, pickerItems } from '../shared/format';
-import { parseMinutes, studyLoggedToast, studyStats, studySubtitle } from '../study/logic';
+import { studyLoggedToast, studyStats, studySubtitle } from '../study/logic';
 import { entriesOf, entrySubtitle, levelOf, orderTopics, saidLine, skillSubtitle, topicsLine } from '../study/skills';
 import {
   amountText,
@@ -87,11 +87,6 @@ describe('study', () => {
     expect(studySubtitle('With a teacher', 45)).toBe('With a teacher · 45 min');
     expect(studyLoggedToast(45, 'Tafsir')).toBe('45 min of Tafsir logged');
   });
-  it('reads typed minutes', () => {
-    expect(parseMinutes(' 90 ')).toBe(90);
-    expect(parseMinutes('1.5')).toBeNull();
-    expect(parseMinutes('')).toBeNull();
-  });
   it('starts a new log from the newest one', () => {
     const subjects = [
       { id: 's1', name: 'Tafsir', isDefault: true },
@@ -171,8 +166,11 @@ describe('health', () => {
     expect(sleepError(bed, wake, [other], 'o')).toBeUndefined();
   });
   it('files bed times before noon on the waking day', () => {
-    expect(bedDayFor('2026-12-14', '23:10')).toBe('2026-12-13');
-    expect(bedDayFor('2026-12-14', '00:30')).toBe('2026-12-14');
+    expect(bedDayFor('2026-12-14', '23:10', '05:20')).toBe('2026-12-13');
+    expect(bedDayFor('2026-12-14', '00:30', '06:00')).toBe('2026-12-14');
+    // Bed and awake again the same evening: never opens as a 30 hour night
+    expect(bedDayFor('2026-12-14', '17:00', '23:45')).toBe('2026-12-14');
+    expect(bedDayFor('2026-12-14', '13:00', '12:30')).toBe('2026-12-13');
   });
   it('names the night', () => {
     expect(nightName('2026-12-14')).toBe('Sunday night');

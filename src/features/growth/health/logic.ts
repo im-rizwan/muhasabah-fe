@@ -80,9 +80,13 @@ export function sleepHeadline(mins: number): string {
   return `${formatDuration(mins)} of sleep`;
 }
 
-/** A night goes to bed on the evening before: noon or later counts as the day before waking. */
-export function bedDayFor(wakeDay: Day, bedTime: string): Day {
-  return Number(bedTime.slice(0, 2)) >= 12 ? shiftDay(wakeDay, -1) : wakeDay;
+/**
+ * A night goes to bed on the evening before: noon or later counts as the day
+ * before waking. Sleep that ends later the same day (after a night shift, or
+ * 17:00 to 23:45) stays on that day, so a new log never opens as over 24 hours.
+ */
+export function bedDayFor(wakeDay: Day, bedTime: string, wakeTime: string): Day {
+  return bedTime >= '12:00' && wakeTime <= bedTime ? shiftDay(wakeDay, -1) : wakeDay;
 }
 
 /** "Sunday night": the evening before the day they woke up (HL-Sleep-edit's title "Sleep, Sunday night"). */

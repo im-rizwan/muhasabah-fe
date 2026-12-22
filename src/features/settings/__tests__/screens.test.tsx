@@ -125,14 +125,9 @@ describe('Settings (ST-Settings)', () => {
     expect(screen.getByRole('header', { name: 'Settings' })).toBeTruthy();
     expect(screen.getByText('Āʼishah Rahman')).toBeTruthy();
     expect(screen.getByText('Pune, India · Edit your profile')).toBeTruthy();
-    expect(screen.getByText('You')).toBeTruthy();
-    expect(screen.getByText('Name, age and where you live')).toBeTruthy();
     expect(screen.getByText('Email, password and devices')).toBeTruthy();
     expect(await screen.findByText('Calculated for Pune')).toBeTruthy();
-    // Archived places aren't offered, so aren't counted
-    expect(await screen.findByRole('button', { name: 'Places you pray, 6' })).toBeTruthy();
-    expect(screen.getByText('Dhikr, fasts, food and more')).toBeTruthy();
-    expect(screen.getByText('Skills and intentions are kept under Growth.')).toBeTruthy();
+    expect(screen.getByText('Places you pray, dhikr, fasts, food and more')).toBeTruthy();
     expect(screen.getByText('Everything synced')).toBeTruthy();
   });
 
@@ -142,11 +137,9 @@ describe('Settings (ST-Settings)', () => {
     const opens: [RegExp | string, string][] = [
       [/^Āʼishah Rahman, Pune, India · Edit your profile$/, '/settings/profile'],
       // Each row reads its subtitle too
-      ['Profile, Name, age and where you live', '/settings/profile'],
       ['Account, Email, password and devices', '/account'],
       ['Prayer times, Calculated for Pune', '/prayer-times'],
-      [/^Places you pray/, '/settings/lists/prayer-locations?from=settings'],
-      ['Lists you log from, Dhikr, fasts, food and more', '/settings/lists'],
+      ['Your lists, Places you pray, dhikr, fasts, food and more', '/settings/lists'],
       ['Connection, Everything synced', '/settings/connection'],
     ];
     for (const [name, href] of opens) {
@@ -448,7 +441,7 @@ describe('Profile', () => {
     await fireEvent.changeText(screen.getByLabelText('City or town'), 'M');
     await fireEvent.press(screen.getByRole('button', { name: 'Use this city' }));
     expect(screen.getByText('Enter your city or town.')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
     expect(within(screen.getByRole('combobox', { name: 'City' })).getByText('Pune')).toBeTruthy();
   });
 
