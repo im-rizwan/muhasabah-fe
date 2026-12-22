@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { colors, ThemeProvider } from '@/theme';
 import { nextPrayerStatus, PrayerLog, type PrayerLogItem, type PrayerStatus } from '../PrayerLog';
@@ -151,6 +151,30 @@ describe('PrayerLog', () => {
     await render(<PrayerLog prayers={day} onChange={noop} />);
     expect(screen.queryByRole('button', { name: 'Dhuhr, 12:33, Prayed later' })).toBeNull();
     expect(screen.getAllByRole('button')).toHaveLength(5);
+  });
+
+  it('draws an upcoming circle quieter than an open one, but not as a bare hairline', async () => {
+    type Node = ReturnType<typeof screen.getByRole>;
+    const ring = (node: Node): string | undefined => {
+      const own = StyleSheet.flatten(node.props.style)?.borderColor;
+      if (typeof own === 'string') return own;
+      for (const child of node.children) {
+        const found = typeof child === 'string' ? undefined : ring(child as Node);
+        if (found) return found;
+      }
+      return undefined;
+    };
+    await render(
+      <ThemeProvider override="dark">
+        <PrayerLog prayers={day} onChange={noop} />
+      </ThemeProvider>
+    );
+    const upcoming = ring(screen.getByRole('button', { name: 'Isha: Upcoming' }));
+    const open = ring(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' }));
+    expect(open).toBe(colors.dark.lineStrong);
+    expect(upcoming).not.toBe(colors.dark.line);
+    // lineStrong #7b7468 at 0.55
+    expect(upcoming).toBe('rgba(123, 116, 104, 0.55)');
   });
 
   it('shows Made up with the Prayed later look', async () => {
