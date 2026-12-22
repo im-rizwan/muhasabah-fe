@@ -1,5 +1,5 @@
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
-import { makeStyles, useTheme, type ColorName } from '@/theme';
+import { makeStyles, type ColorName } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
 import { useControllable } from './useControllable';

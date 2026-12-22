@@ -110,7 +110,7 @@ export function Switch({ label, description, checked, defaultChecked = false, on
         </Animated.View>
       ) : (
         <Animated.View style={[styles.track, styles.iosTrack, disabled && styles.disabled, trackStyle]}>
-          <Animated.View style={[styles.iosThumb, iosThumb]} />
+          <Animated.View testID="switch-knob" style={[styles.iosThumb, iosThumb]} />
         </Animated.View>
       )}
     </Pressable>
