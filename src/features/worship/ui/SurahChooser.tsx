@@ -101,7 +101,7 @@ const useStyles = makeStyles((t) => ({
   scroll: { flex: 1, backgroundColor: t.colors.canvas },
   content: { flexGrow: 1, paddingHorizontal: t.space[5], gap: t.space[5] },
   nav: { marginHorizontal: -t.space[2] },
-  list: { backgroundColor: t.colors.surface, borderRadius: t.radius.md, paddingHorizontal: t.space[4] },
+  list: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, paddingHorizontal: t.space[4] },
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space[3], minHeight: 64, paddingVertical: t.space[2] },
   divider: { borderBottomWidth: 1, borderBottomColor: t.colors.line },
   pressed: { opacity: 0.7 },

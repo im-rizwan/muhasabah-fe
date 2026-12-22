@@ -4,6 +4,7 @@ import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Notice } from '@/components/ui/Notice';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import { goBackOr, keepAccount } from '@/features/navigation';
 import { useAuthStore } from '@/store/auth';
@@ -41,9 +42,7 @@ export default function DeleteIntro() {
       }
     >
       <View style={styles.section}>
-        <Text variant="overline" color="inkMuted" accessibilityRole="header">
-          What will be deleted
-        </Text>
+        <SectionTitle>What will be deleted</SectionTitle>
         <View style={styles.list}>
           {DELETED.map((item, i) => (
             <View key={item.icon} style={[styles.row, i > 0 && styles.divider]}>

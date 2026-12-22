@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { makeStyles, size as sizes, useTheme } from '@/theme';
 import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { Icon, type IconName } from './Icon';
+import { SectionTitle } from './SectionTitle';
 import { Text } from './Text';
 import { isHovered, usePressFade } from '@/components/web/hover';
 
@@ -13,7 +14,7 @@ const VALUE_LINE = 20;
 
 export interface ListGroupProps {
   children: ReactNode;
-  /** Small ink-muted heading above the group. */
+  /** The section's heading above the group (SectionTitle). */
   title?: string;
   /** Explains consequences in plain words. */
   footer?: string;
@@ -26,9 +27,7 @@ export function ListGroup({ children, title, footer }: ListGroupProps) {
   return (
     <View style={styles.group}>
       {title ? (
-        <Text variant="caption" weight={600} color="inkMuted" style={styles.groupTitle} accessibilityRole="header">
-          {title}
-        </Text>
+        <SectionTitle>{title}</SectionTitle>
       ) : null}
       <View style={styles.rows}>
         {rows.map((row, i) => cloneElement(row, { key: row.key ?? i, divider: i > 0 }))}
@@ -52,8 +51,12 @@ export interface ListRowProps {
   trailing?: ReactNode;
   chevron?: boolean;
   onPress?: () => void;
-  /** danger: an irreversible action such as Delete account; keep it alone, last. */
-  tone?: 'default' | 'danger';
+  /**
+   * action: the last row of a list, which adds to it ("Add a task"); accent
+   * words, no chevron. danger: an irreversible action such as Delete account;
+   * keep it alone, last.
+   */
+  tone?: 'default' | 'action' | 'danger';
   accessibilityHint?: string;
   /** Set by ListGroup: draws the hairline above every row but the first. */
   divider?: boolean;
@@ -73,12 +76,14 @@ export function ListRow({ title, subtitle, icon, value, trailing, chevron, onPre
   const theme = useTheme();
   const styles = useStyles();
   const fade = usePressFade();
-  const danger = tone === 'danger';
+  const fg = tone === 'danger' ? 'danger' : tone === 'action' ? 'accent' : 'ink';
   const content = (
     <>
-      {icon ? <Icon name={icon} size={sizes.iconSm} color={danger ? 'danger' : 'accent'} /> : null}
+      {icon ? <Icon name={icon} size={sizes.iconSm} color={tone === 'danger' ? 'danger' : 'accent'} /> : null}
       <View style={styles.text}>
-        <Text color={danger ? 'danger' : 'ink'}>{title}</Text>
+        <Text color={fg} weight={tone === 'action' ? 500 : undefined}>
+          {title}
+        </Text>
         {subtitle ? (
           <Text variant="caption" color="inkMuted">
             {subtitle}
@@ -87,7 +92,7 @@ export function ListRow({ title, subtitle, icon, value, trailing, chevron, onPre
       </View>
       {value ? <Text style={styles.value}>{value}</Text> : null}
       {trailing}
-      {onPress || chevron ? (
+      {(onPress && tone !== 'action') || chevron ? (
         <Icon name="chevron-right" size={sizes.iconSm} color="inkMuted" />
       ) : null}
     </>
@@ -111,9 +116,7 @@ export function ListRow({ title, subtitle, icon, value, trailing, chevron, onPre
 }
 
 const useStyles = makeStyles((t) => ({
-  group: { alignSelf: 'stretch' },
-  // .mh-list__title: caption in 600, inset space-4
-  groupTitle: { paddingHorizontal: t.space[4], marginBottom: t.space[2] },
+  group: { alignSelf: 'stretch', gap: t.space[2] },
   rows: {
     backgroundColor: t.colors.surface,
     borderWidth: 1,
@@ -121,7 +124,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.md,
     overflow: 'hidden',
   },
-  footer: { marginTop: t.space[2], paddingHorizontal: t.space[4] },
+  footer: { paddingHorizontal: t.space[1] },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -133,5 +136,5 @@ const useStyles = makeStyles((t) => ({
   divider: { borderTopWidth: 1, borderTopColor: t.colors.line },
   pressed: { backgroundColor: t.colors.surfaceSunken },
   text: { flex: 1, minWidth: 0 },
-  value: { fontSize: VALUE_TEXT, lineHeight: VALUE_LINE, color: t.colors.inkMuted },
+  value: { flexShrink: 1, maxWidth: '50%', textAlign: 'right', fontSize: VALUE_TEXT, lineHeight: VALUE_LINE, color: t.colors.inkMuted },
 }));

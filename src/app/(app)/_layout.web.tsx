@@ -7,7 +7,7 @@ import { useTheme } from '@/theme';
 
 /**
  * The web's signed-in layout: the same guard and sync as the phone's
- * (_layout.tsx), inside the web frame (side menu or top bar and drawer).
+ * (_layout.tsx), inside the web frame (side menu, rail, or the floating tab bar).
  * Pages swap in place under the menu; the web has no push animation.
  */
 export const unstable_settings = { initialRouteName: '(tabs)' };

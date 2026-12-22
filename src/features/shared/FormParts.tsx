@@ -2,6 +2,7 @@ import { forwardRef, useCallback, useRef, type ReactNode, type RefObject } from 
 import { AccessibilityInfo, Pressable, View, type StyleProp, type TextInput, type ViewStyle } from 'react-native';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { makeStyles } from '@/theme';
@@ -12,9 +13,7 @@ export function ChipGroup({ heading, hideHeading, children }: { heading: string;
   return (
     <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel={heading}>
       {hideHeading ? null : (
-        <Text variant="overline" color="inkMuted" accessibilityRole="header">
-          {heading}
-        </Text>
+        <SectionTitle>{heading}</SectionTitle>
       )}
       <View style={styles.chips}>{children}</View>
     </View>
@@ -223,7 +222,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'space-between',
     gap: t.space[3],
   },
-  countSurface: { backgroundColor: t.colors.surface, borderRadius: t.radius.md, paddingHorizontal: t.space[4] },
+  countSurface: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, paddingHorizontal: t.space[4] },
   countText: { flex: 1 },
   countPressable: { minHeight: t.size.targetMin, justifyContent: 'center' },
   private: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },

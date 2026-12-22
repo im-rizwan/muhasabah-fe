@@ -88,7 +88,7 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.line,
     boxShadow: t.shadows.raised,
   },
-  pressed: { backgroundColor: t.colors.surface },
+  pressed: { backgroundColor: t.colors.surfaceSunken },
   bead: { position: 'absolute', width: BEAD, height: BEAD, borderRadius: t.radius.full },
   beadLit: { backgroundColor: t.colors.accent },
   beadOff: { backgroundColor: t.colors.line },

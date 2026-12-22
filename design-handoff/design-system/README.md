@@ -40,12 +40,12 @@ Muhasabah speaks like a wise, gentle friend who shares your faith: warm, plain, 
 
 The palette is warm neutrals, one deep teal, one warm dawn tone, and a clay red held back for destruction. Three themes: `light` (default), `dark` (follows the system) and `contrast` (follows iOS Increase Contrast, Android high-contrast text and `prefers-contrast: more`; every text pair reaches 7:1).
 
-- **Grounds.** Pages sit on `canvas`, never pure white. Cards and grouped lists use `surface` with a `line` hairline. Inputs, sheets and menus use `surface-raised`. Tracks and wells use `surface-sunken`. Dark mode is warm near-black (`#1a1917`), never blue-grey and never `#000`.
+- **Grounds.** Pages sit on `canvas`, never pure white. Cards and grouped lists use `surface` with a `line` hairline, always a step lighter than `canvas`, so what you can act on comes forward. Inputs, sheets and menus use `surface-raised`. Tracks and wells use `surface-sunken`, and so does anything pressed or hovered on `canvas` or `surface`. Dark mode is warm near-black (`#1a1917`), never blue-grey and never `#000`.
 - **Text.** `ink` for content, `ink-muted` for supporting text. Both pass 4.5:1 on all four grounds in light and dark (7:1 in contrast). `ink-disabled` is only for disabled controls.
 - **Accent.** `accent` is the only colour that means "this is interactive / selected / yours": the primary button, links, the active tab, selected chips (`accent-soft` fill with `accent-ink` text), the logged-prayer mark and the focus ring. Text on an `accent` fill is always `on-accent` (light in light themes, deep teal in dark), never literal white.
 - **Dawn.** `dawn` and `dawn-soft` mark sacred time (Jumu'ah, Ramadan nights, the last third of the night, Arafah). Never a warning, never for errors.
 - **Danger.** `danger` is for irreversible deletion and genuine system errors only. It is never used for anything about a person's worship, habits or goals.
-- **Presence scale.** `presence-0` to `presence-4` colour the RhythmCalendar by lightness. `presence-0` is deliberately the same quiet value for an empty past day and a resting surface.
+- **Presence scale.** `presence-0` to `presence-4` colour the RhythmCalendar by lightness. `presence-0` is a quiet neutral for an empty past day, never a colour that reads as a fault.
 - **Overlays.** `scrim` behind sheets and dialogs.
 - Colour is never the only signal: every state also has a word, an icon or a shape.
 
@@ -59,7 +59,8 @@ Three families, all free and with wide language coverage:
 
 Rules:
 - `body` (16px) is the floor for anything a person needs to read; `caption` (13px) only for metadata. Reflection writing and prompts use `body-lg` at the `reading-max` measure.
-- `overline` is a tracked label: two or three words, uppercase in Latin script only (never uppercase or letter-space Arabic or Urdu).
+- `overline` is the quiet line over a title or a figure: the date, a step, what a number counts. Sentence case; no capitals and no tracking anywhere.
+- Sections are named with SectionTitle, the one heading style under a page's title.
 - One `display` per screen at most. Hierarchy comes from size, family and space, not from bold everywhere: Figtree tops out at 600.
 - Use tabular numerals for times, counts and the `figure` style.
 - All sizes are base sizes that scale with the person's text-size setting (see Accessibility).

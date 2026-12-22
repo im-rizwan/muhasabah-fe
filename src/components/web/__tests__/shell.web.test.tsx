@@ -3,9 +3,9 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { openWeb, pathname, resizeTo, settle, setUp, tearDownWeb, WIDTHS } from '@/smoke/__testutils__/web';
 
 /**
- * The web frame (web-build/PLAN.md, A1): the side menu from bp-medium, the
- * top bar and drawer below it, the active destination on nested pages, the
- * skip link, and keyboard use of the drawer.
+ * The web frame: the side menu from bp-expanded, a slim rail of the same rows
+ * from bp-medium, the app's bottom bar on phones, the active destination on
+ * nested pages, and the skip link.
  */
 afterEach(tearDownWeb);
 
@@ -13,12 +13,11 @@ const nav = () => screen.queryByRole('navigation', { name: 'Main' });
 const link = (name: string) => within(nav()!).getByRole('link', { name });
 
 describe('side menu (medium and wider)', () => {
-  it.each([WIDTHS.tablet, WIDTHS.laptop, WIDTHS.desktop, WIDTHS.wide])('shows the five destinations at %ipx, with no menu button', async (width) => {
+  it.each([WIDTHS.tablet, WIDTHS.laptop, WIDTHS.desktop, WIDTHS.wide])('shows the five destinations at %ipx', async (width) => {
     await setUp();
     await openWeb('/today', width);
     expect(nav()).not.toBeNull();
     for (const name of ['Today', 'Worship', 'Growth', 'Rhythm', 'Settings']) expect(link(name)).toBeTruthy();
-    expect(screen.queryByTestId('web-menu-button')).toBeNull();
     expect(link('Today').getAttribute('aria-current')).toBe('page');
     expect(link('Worship').getAttribute('aria-current')).toBeNull();
   });
@@ -53,71 +52,35 @@ describe('side menu (medium and wider)', () => {
   });
 });
 
-describe('top bar and drawer (phone width)', () => {
-  it('shows a menu button instead of the side menu', async () => {
-    await setUp();
-    await openWeb('/today', WIDTHS.phone);
-    expect(nav()).toBeNull();
-    expect(screen.getByRole('button', { name: 'Open menu' })).toBeTruthy();
-  });
+describe('phone width', () => {
+  const tab = (name: string) => within(nav()!).getByRole('button', { name });
 
-  it('opens the destinations in a dialog, closes on Escape and gives focus back', async () => {
+  it('has the app’s bottom bar, with the current tab marked, and no side menu', async () => {
     await setUp();
     await openWeb('/today', WIDTHS.phone);
-    const menu = screen.getByRole('button', { name: 'Open menu' });
-    menu.focus();
-    fireEvent.click(menu);
+    for (const name of ['Today', 'Worship', 'Growth', 'Rhythm']) expect(tab(name)).toBeTruthy();
+    expect(within(nav()!).queryByRole('link')).toBeNull();
+    expect(tab('Today').getAttribute('aria-current')).toBe('page');
+    fireEvent.click(tab('Rhythm'));
     await settle();
-    const dialog = screen.getByRole('dialog', { name: 'Menu' });
-    expect(within(dialog).getByRole('link', { name: 'Worship' })).toBeTruthy();
-    expect(dialog.contains(document.activeElement)).toBe(true);
-    expect(document.body.style.overflow).toBe('hidden');
-    fireEvent.keyDown(document, { key: 'Escape' });
-    await settle(120);
-    await settle(120);
-    expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull();
-    expect(document.activeElement).toBe(menu);
-    expect(document.body.style.overflow).toBe('');
-  });
-
-  it('keeps Tab inside the open drawer', async () => {
-    await setUp();
-    await openWeb('/today', WIDTHS.phone);
-    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
-    await settle();
-    const dialog = screen.getByRole('dialog', { name: 'Menu' });
-    const close = within(dialog).getAllByRole('button', { name: 'Close menu' }).at(-1)!;
-    const settings = within(dialog).getByRole('link', { name: 'Settings' });
-    settings.focus();
-    fireEvent.keyDown(document, { key: 'Tab' });
-    expect(dialog.contains(document.activeElement)).toBe(true);
-    close.focus();
-    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
-    expect(dialog.contains(document.activeElement)).toBe(true);
-  });
-
-  it('closes when a destination is chosen, on the new page', async () => {
-    await setUp();
-    await openWeb('/today', WIDTHS.phone);
-    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
-    await settle();
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('link', { name: 'Rhythm' }));
-    await settle(120);
-    await settle(120);
     expect(pathname()).toBe('/rhythm');
-    expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull();
+    expect(tab('Rhythm').getAttribute('aria-current')).toBe('page');
   });
 
-  it('closes and gives way to the side menu when the window grows', async () => {
+  it('reaches Settings from the profile button, and leaves the bar behind on its pages', async () => {
+    await setUp();
+    await openWeb('/settings/lists', WIDTHS.phone);
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Back to Settings' })).toBeTruthy();
+  });
+
+  it('gives way to the side menu when the window grows', async () => {
     await setUp();
     await openWeb('/today', WIDTHS.phone);
-    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
-    await settle();
     await resizeTo(WIDTHS.laptop);
     await settle(120);
-    expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull();
-    expect(nav()).not.toBeNull();
-    expect(document.body.style.overflow).toBe('');
+    expect(link('Settings')).toBeTruthy();
+    expect(within(nav()!).queryByRole('button')).toBeNull();
   });
 });
 
@@ -136,6 +99,5 @@ describe('page frame', () => {
     await setUp({ account: 'signedOut' });
     await openWeb('/sign-in', WIDTHS.desktop);
     expect(nav()).toBeNull();
-    expect(screen.queryByTestId('web-menu-button')).toBeNull();
   });
 });

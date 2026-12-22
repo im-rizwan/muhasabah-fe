@@ -23,52 +23,54 @@ export interface SideNavProps {
   value: string | null;
   /** The address of the page now shown: its own row is the current page, a page inside a row is only part of it. */
   pathname?: string;
-  /** Called after a row is chosen (the drawer closes itself with it). */
+  /** Called after a row is chosen (focus moves to the page with it). */
   onNavigate?: (id: string) => void;
-  /** The quiet status line at the very bottom (sync). */
+  /** The quiet status line at the very bottom (sync). Not shown on the rail. */
   footer?: ReactNode;
+  /** The slim menu for tablets: names under the icons, the mark alone at the top. */
+  rail?: boolean;
 }
+
+/** The rail's width: an icon and its name under it, with room to press. */
+export const RAIL_WIDTH = 88;
 
 /**
  * Persistent navigation on the web from bp-medium (design-system SideNav):
- * the name set in serif, quiet rows, the active row on `surface` with its icon
- * in `accent` and its label at 600. Rows are real links, so they open in a new
- * tab with a middle click and the page announces the current one.
- *
- * Measures from .mh-sidenav: space-6 / space-3 padding, space-6 between the
- * brand, the list and the foot; rows control-md high with space-3 padding,
- * radius-sm, 2px apart.
+ * the logo, quiet rows, the active row on `accent-soft` with its icon in
+ * `accent` and its label at 600, as the phone's tab bar has it. Rows are real
+ * links, so they open in a new tab with a middle click and the page announces
+ * the current one.
  */
-export function SideNav({ items, secondary, value, pathname, onNavigate, footer }: SideNavProps) {
+export function SideNav({ items, secondary, value, pathname, onNavigate, footer, rail = false }: SideNavProps) {
   const styles = useStyles();
   return (
-    <View style={styles.nav} role="navigation" aria-label="Main">
-      <View style={styles.brand}>
-        <Logo size={28} />
+    <View style={[styles.nav, rail && styles.navRail]} role="navigation" aria-label="Main">
+      <View style={rail ? styles.brandRail : styles.brand}>
+        <Logo size={28} wordmark={!rail} />
       </View>
-      <NavList items={items} value={value} pathname={pathname} onNavigate={onNavigate} />
+      <NavList items={items} value={value} pathname={pathname} onNavigate={onNavigate} rail={rail} />
       <View style={styles.foot}>
-        {secondary?.length ? <NavList items={secondary} value={value} pathname={pathname} onNavigate={onNavigate} /> : null}
-        {footer ? <View style={styles.status}>{footer}</View> : null}
+        {secondary?.length ? <NavList items={secondary} value={value} pathname={pathname} onNavigate={onNavigate} rail={rail} /> : null}
+        {footer && !rail ? <View style={styles.status}>{footer}</View> : null}
       </View>
     </View>
   );
 }
 
-function NavList({ items, value, pathname, onNavigate }: Pick<SideNavProps, 'items' | 'value' | 'pathname' | 'onNavigate'>) {
+function NavList({ items, value, pathname, onNavigate, rail }: Pick<SideNavProps, 'items' | 'value' | 'pathname' | 'onNavigate' | 'rail'>) {
   const styles = useStyles();
   return (
     <View style={styles.list} role="list">
       {items.map((item) => (
         <View key={item.id} role="listitem">
-          <NavRow item={item} active={item.id === value} exact={pathname === undefined || pathname === item.href} onNavigate={onNavigate} />
+          <NavRow item={item} active={item.id === value} exact={pathname === undefined || pathname === item.href} onNavigate={onNavigate} rail={rail} />
         </View>
       ))}
     </View>
   );
 }
 
-function NavRow({ item, active, exact, onNavigate }: { item: SideNavItem; active: boolean; exact: boolean; onNavigate?: (id: string) => void }) {
+function NavRow({ item, active, exact, onNavigate, rail }: { item: SideNavItem; active: boolean; exact: boolean; onNavigate?: (id: string) => void; rail?: boolean }) {
   const styles = useStyles();
   const theme = useTheme();
   const [hovered, setHovered] = useState(false);
@@ -87,10 +89,10 @@ function NavRow({ item, active, exact, onNavigate }: { item: SideNavItem; active
         onPressOut={() => setPressed(false)}
         testID={`side-nav-${item.id}`}
         // One flat object: Link's asChild merges styles by spreading them, which breaks an array
-        style={StyleSheet.flatten([styles.row, fade, (hovered || active) && styles.rowOn, pressed && styles.rowPressed])}
+        style={StyleSheet.flatten([styles.row, rail && styles.rowRail, fade, hovered && styles.rowHover, active && styles.rowOn, pressed && styles.rowPressed])}
       >
         <Icon name={item.icon} size={22} color={active ? 'accent' : 'inkMuted'} />
-        <Text variant="body" weight={active ? 600 : undefined} numberOfLines={1} style={styles.label}>
+        <Text variant={rail ? 'caption' : 'body'} weight={active ? 600 : undefined} color={active ? 'accentInk' : 'ink'} numberOfLines={1} style={styles.label}>
           {item.label}
         </Text>
       </Pressable>
@@ -100,14 +102,18 @@ function NavRow({ item, active, exact, onNavigate }: { item: SideNavItem; active
 
 const useStyles = makeStyles((t) => ({
   nav: {
-    flex: 1,
+    flexShrink: 0,
     width: t.layout.sidebarWidth,
     paddingVertical: t.space[6],
     paddingHorizontal: t.space[3],
     gap: t.space[6],
     backgroundColor: t.colors.canvas,
+    borderRightWidth: 1,
+    borderRightColor: t.colors.line,
   },
+  navRail: { width: RAIL_WIDTH, paddingHorizontal: t.space[2] },
   brand: { paddingHorizontal: t.space[3] },
+  brandRail: { alignItems: 'center' },
   list: { gap: 2 },
   row: {
     flexDirection: 'row',
@@ -117,7 +123,9 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[3],
     borderRadius: t.radius.sm,
   },
-  rowOn: { backgroundColor: t.colors.surface },
+  rowRail: { flexDirection: 'column', justifyContent: 'center', gap: 2, minHeight: 60, paddingHorizontal: t.space[1] },
+  rowHover: { backgroundColor: t.colors.surfaceSunken },
+  rowOn: { backgroundColor: t.colors.accentSoft },
   rowPressed: { backgroundColor: t.colors.surfaceSunken },
   label: { flexShrink: 1 },
   foot: { marginTop: 'auto', gap: t.space[4] },

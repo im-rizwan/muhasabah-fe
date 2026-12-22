@@ -6,6 +6,7 @@ A small toggle for choosing intentions, tags and filters. Selected chips gain a 
 
 **Do**
 - Phrase intentions as gentle, first-person aims: "Read a page", "Walk after Asr".
+- Let a long name wrap inside its chip; a chip is never wider than its container.
 - Wrap chips onto as many lines as needed; never scroll them sideways on the Today screen.
 
 **Don't**

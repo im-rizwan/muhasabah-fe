@@ -12,8 +12,8 @@ export type ThemeId = (typeof themeIds)[number];
 export const colors = {
   "light": {
     "canvas": "#f8f6f1",
-    "surface": "#f1eee7",
-    "surfaceRaised": "#fdfcf9",
+    "surface": "#fdfcf9",
+    "surfaceRaised": "#ffffff",
     "surfaceSunken": "#e9e5dc",
     "scrim": "rgba(35, 33, 29, 0.40)",
     "line": "#e2ddd2",
@@ -195,11 +195,11 @@ export const typeStyles = {
   },
   "overline": {
     "family": "sans",
-    "fontSize": 12,
-    "lineHeight": 16,
-    "fontWeight": 600,
+    "fontSize": 13,
+    "lineHeight": 18,
+    "fontWeight": 500,
     "italic": false,
-    "letterSpacing": 0.96
+    "letterSpacing": 0
   },
   "figure": {
     "family": "sans",
@@ -258,7 +258,7 @@ export const size = {
 export const layout = {
   "bpMedium": 600,
   "bpExpanded": 1024,
-  "sidebarWidth": 264,
+  "sidebarWidth": 240,
   "readingMax": 680,
   "contentMax": 1120
 } as const;

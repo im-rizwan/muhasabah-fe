@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { colors, ThemeProvider } from '@/theme';
-import { withAlpha } from '@/utils/color';
-import { nextPrayerStatus, PrayerLog, type PrayerLogItem, type PrayerStatus } from '../PrayerLog';
+import { PrayerLog, type PrayerLogItem, type PrayerStatus } from '../PrayerLog';
 
 jest.mock('@expo-google-fonts/amiri', () => ({ Amiri_400Regular: 1 }));
 jest.mock('@expo-google-fonts/figtree', () => ({ Figtree_400Regular: 1, Figtree_500Medium: 1, Figtree_600SemiBold: 1 }));
 jest.mock('@expo-google-fonts/newsreader', () => ({ Newsreader_400Regular: 1, Newsreader_400Regular_Italic: 1, Newsreader_500Medium: 1 }));
-jest.mock('@/utils/haptics', () => ({ haptics: { light: jest.fn(), selection: jest.fn() } }));
+jest.mock('@/utils/haptics', () => ({ haptics: { light: jest.fn(), mark: jest.fn(), selection: jest.fn() } }));
 
 const day: PrayerLogItem[] = [
   { name: 'Fajr', arabic: 'الفجر', time: '05:12', status: 'prayed' },
@@ -28,7 +27,8 @@ function Screen({ save }: { save: (i: number, status: PrayerStatus) => void }) {
     <>
       <PrayerLog
         prayers={prayers}
-        onChange={(i, status) => {
+        onMark={(i) => {
+          const status: PrayerStatus = prayers[i]!.status === 'open' ? 'prayed' : prayers[i]!.status === 'missed' ? 'madeUp' : 'open';
           setBefore(prayers);
           setPrayers(prayers.map((p, j) => (j === i ? { ...p, status } : p)));
           save(i, status);
@@ -42,24 +42,16 @@ function Screen({ save }: { save: (i: number, status: PrayerStatus) => void }) {
   );
 }
 
-describe('nextPrayerStatus', () => {
-  it('cycles Log when ready → Prayed → Prayed later → Not prayed, then the logged three', () => {
-    expect(nextPrayerStatus('open')).toBe('prayed');
-    expect(nextPrayerStatus('prayed')).toBe('later');
-    expect(nextPrayerStatus('later')).toBe('missed');
-    expect(nextPrayerStatus('missed')).toBe('prayed');
-    expect(nextPrayerStatus('madeUp')).toBe('missed');
-    expect(nextPrayerStatus('upcoming')).toBe('upcoming');
-  });
-});
-
 describe('PrayerLog', () => {
   it('is a named list with a word for every state', async () => {
     await render(<PrayerLog prayers={day} />);
     expect(screen.getByLabelText('Salah today')).toHaveProp('accessibilityRole', 'list');
-    for (const word of ['Prayed', 'Prayed later', 'Not prayed · make up when you can', 'Log when ready', 'Upcoming']) {
+    for (const word of ['Prayed', 'Prayed later', 'Not prayed · make up when you can', 'Log when ready']) {
       expect(screen.getByText(word)).toBeOnTheScreen();
     }
+    // An upcoming prayer says so with its dot and its time; the word is spoken
+    expect(screen.queryByText('Upcoming')).toBeNull();
+    expect(screen.getByLabelText('Isha: Upcoming')).toBeOnTheScreen();
     expect(screen.getByText('05:12')).toBeOnTheScreen();
   });
 
@@ -68,11 +60,16 @@ describe('PrayerLog', () => {
     expect(screen.getByLabelText('Salah on Saturday 12 December')).toHaveProp('accessibilityRole', 'list');
   });
 
-  it('announces prayer, state and action on each circle', async () => {
-    await render(<PrayerLog prayers={day} onChange={noop} />);
-    expect(screen.getByRole('button', { name: 'Fajr: Prayed. Change' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Asr: Not prayed, make up when you can. Change' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Isha: Upcoming' })).toBeDisabled();
+  it('announces prayer, state and what a press does on each circle', async () => {
+    await render(<PrayerLog prayers={day} onMark={noop} />);
+    const fajr = screen.getByRole('checkbox', { name: 'Fajr: Prayed' });
+    expect(fajr).toBeChecked();
+    expect(fajr).toHaveProp('accessibilityHint', 'Clears this log');
+    const asr = screen.getByRole('checkbox', { name: 'Asr: Not prayed, make up when you can' });
+    expect(asr).not.toBeChecked();
+    expect(asr).toHaveProp('accessibilityHint', 'Marks it made up');
+    expect(screen.getByRole('checkbox', { name: 'Maghrib: Log when ready' })).toHaveProp('accessibilityHint', 'Marks it prayed');
+    expect(screen.getByRole('checkbox', { name: 'Isha: Upcoming' })).toBeDisabled();
   });
 
   it('shows the Arabic name as Arabic', async () => {
@@ -82,127 +79,102 @@ describe('PrayerLog', () => {
     expect(ar).toHaveStyle({ fontFamily: 'Amiri_400Regular', writingDirection: 'rtl' });
   });
 
-  it('reports the next status on tap and shows only what the parent passes', async () => {
-    const onChange = jest.fn();
-    await render(<PrayerLog prayers={day} onChange={onChange} />);
-    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' }));
-    expect(onChange).toHaveBeenLastCalledWith(3, 'prayed');
+  it('reports the row pressed and shows only what the parent passes', async () => {
+    const onMark = jest.fn();
+    await render(<PrayerLog prayers={day} onMark={onMark} />);
+    await userEvent.press(screen.getByRole('checkbox', { name: 'Maghrib: Log when ready' }));
+    expect(onMark).toHaveBeenLastCalledWith(3);
     // The parent hasn't taken the tap, so the circle still shows its status.
-    expect(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' })).toBeOnTheScreen();
-    await userEvent.press(screen.getByRole('button', { name: 'Dhuhr: Prayed later. Change' }));
-    expect(onChange).toHaveBeenLastCalledWith(1, 'missed');
-    await userEvent.press(screen.getByRole('button', { name: 'Asr: Not prayed, make up when you can. Change' }));
-    expect(onChange).toHaveBeenLastCalledWith(2, 'prayed');
-    await userEvent.press(screen.getByRole('button', { name: 'Fajr: Prayed. Change' }));
-    expect(onChange).toHaveBeenLastCalledWith(0, 'later');
-    expect(onChange).toHaveBeenCalledTimes(4);
+    expect(screen.getByRole('checkbox', { name: 'Maghrib: Log when ready' })).not.toBeChecked();
+    await userEvent.press(screen.getByRole('checkbox', { name: 'Fajr: Prayed' }));
+    expect(onMark).toHaveBeenLastCalledWith(0);
   });
 
-  it('cycles as the parent applies each tap', async () => {
+  it('marks, and takes the mark back, as the parent applies each tap', async () => {
     const save = jest.fn();
     await render(<Screen save={save} />);
-    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' }));
-    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Prayed. Change' }));
-    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Prayed later. Change' }));
-    expect(screen.getByRole('button', { name: 'Maghrib: Not prayed, make up when you can. Change' })).toBeOnTheScreen();
+    await userEvent.press(screen.getByRole('checkbox', { name: 'Maghrib: Log when ready' }));
+    await userEvent.press(screen.getByRole('checkbox', { name: 'Maghrib: Prayed' }));
+    expect(screen.getByRole('checkbox', { name: 'Maghrib: Log when ready' })).toBeOnTheScreen();
     expect(save.mock.calls).toEqual([
       [3, 'prayed'],
-      [3, 'later'],
-      [3, 'missed'],
+      [3, 'open'],
     ]);
+  });
+
+  it('gives a light tap in the hand when it marks, and none when it clears', async () => {
+    const { haptics } = jest.requireMock('@/utils/haptics') as { haptics: { mark: jest.Mock } };
+    haptics.mark.mockClear();
+    await render(<PrayerLog prayers={day} onMark={noop} />);
+    await userEvent.press(screen.getByRole('checkbox', { name: 'Maghrib: Log when ready' }));
+    expect(haptics.mark).toHaveBeenCalledTimes(1);
+    await userEvent.press(screen.getByRole('checkbox', { name: 'Fajr: Prayed' }));
+    expect(haptics.mark).toHaveBeenCalledTimes(1);
+  });
+
+  it('says a row’s own words in place of the status’s, and draws the one that is due apart', async () => {
+    await render(<PrayerLog prayers={[{ name: 'Asr', time: '15:42', status: 'open', due: true, note: 'Now, until 18:04' }, day[3]!]} onMark={noop} />);
+    expect(screen.getByText('Now, until 18:04')).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox', { name: 'Asr: Now, until 18:04' })).toBeOnTheScreen();
+    expect(screen.getByTestId('mark-due', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByTestId('mark-open', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it('shows the old status again when the parent rolls back a failed save', async () => {
     await render(<Screen save={noop} />);
-    await userEvent.press(screen.getByRole('button', { name: 'Asr: Not prayed, make up when you can. Change' }));
-    expect(screen.getByRole('button', { name: 'Asr: Prayed. Change' })).toBeOnTheScreen();
+    await userEvent.press(screen.getByRole('checkbox', { name: 'Asr: Not prayed, make up when you can' }));
+    expect(screen.getByRole('checkbox', { name: 'Asr: Made up' })).toBeOnTheScreen();
     await userEvent.press(screen.getByRole('button', { name: 'Save failed' }));
-    expect(screen.getByRole('button', { name: 'Asr: Not prayed, make up when you can. Change' })).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox', { name: 'Asr: Not prayed, make up when you can' })).toBeOnTheScreen();
   });
 
-  it('is read-only without onChange: no button on the circle and no "Change"', async () => {
+  it('is read-only without onMark: the state is spoken, with nothing to press', async () => {
     await render(<PrayerLog prayers={day} />);
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.getByLabelText('Fajr: Prayed')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Fajr: Prayed. Change')).toBeNull();
   });
 
   it('never logs an upcoming prayer', async () => {
-    const onChange = jest.fn();
+    const onMark = jest.fn();
     const onRowPress = jest.fn();
-    await render(<PrayerLog prayers={day} onChange={onChange} onRowPress={onRowPress} />);
-    await userEvent.press(screen.getByRole('button', { name: 'Isha: Upcoming' }));
+    await render(<PrayerLog prayers={day} onMark={onMark} onRowPress={onRowPress} />);
+    await userEvent.press(screen.getByRole('checkbox', { name: 'Isha: Upcoming' }));
     await userEvent.press(screen.getByRole('button', { name: 'Isha, 19:30, Upcoming' }));
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onMark).not.toHaveBeenCalled();
     expect(onRowPress).not.toHaveBeenCalled();
   });
 
   it('opens details from the row, separately from the circle', async () => {
-    const onChange = jest.fn();
+    const onMark = jest.fn();
     const onRowPress = jest.fn();
-    await render(<PrayerLog prayers={day} onChange={onChange} onRowPress={onRowPress} />);
+    await render(<PrayerLog prayers={day} onMark={onMark} onRowPress={onRowPress} />);
     const row = screen.getByRole('button', { name: 'Dhuhr, 12:33, Prayed later' });
     expect(row).toHaveProp('accessibilityHint', 'Opens the details');
     await userEvent.press(row);
     expect(onRowPress).toHaveBeenCalledWith(1);
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onMark).not.toHaveBeenCalled();
   });
 
   it('has no row button without onRowPress', async () => {
-    await render(<PrayerLog prayers={day} onChange={noop} />);
+    await render(<PrayerLog prayers={day} onMark={noop} />);
     expect(screen.queryByRole('button', { name: 'Dhuhr, 12:33, Prayed later' })).toBeNull();
-    expect(screen.getAllByRole('button')).toHaveLength(5);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(5);
   });
 
-  it('draws an upcoming circle quieter than an open one, but not as a bare hairline', async () => {
-    type Node = ReturnType<typeof screen.getByRole>;
-    const ring = (node: Node): string | undefined => {
-      const own = StyleSheet.flatten(node.props.style)?.borderColor;
-      if (typeof own === 'string') return own;
-      for (const child of node.children) {
-        const found = typeof child === 'string' ? undefined : ring(child as Node);
-        if (found) return found;
-      }
-      return undefined;
-    };
-    await render(
-      <ThemeProvider override="dark">
-        <PrayerLog prayers={day} onChange={noop} />
-      </ThemeProvider>
-    );
-    const upcoming = ring(screen.getByRole('button', { name: 'Isha: Upcoming' }));
-    const open = ring(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' }));
-    expect(open).toBe(colors.dark.lineStrong);
-    expect(upcoming).not.toBe(colors.dark.line);
-    expect(upcoming).not.toBe(open);
-    expect(upcoming).toBe(withAlpha(colors.dark.lineStrong, 0.55));
+  it('draws an upcoming prayer as a small dot, never as a circle to press', async () => {
+    await render(<PrayerLog prayers={day} onMark={noop} />);
+    expect(screen.getByTestId('mark-upcoming', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^mark-/, { includeHiddenElements: true })).toHaveLength(5);
   });
 
   it('shows Made up with the Prayed later look', async () => {
     await render(
       <ThemeProvider override="dark">
-        <PrayerLog prayers={[{ name: 'Asr', time: '15:42', status: 'madeUp' }]} onChange={noop} />
+        <PrayerLog prayers={[{ name: 'Asr', time: '15:42', status: 'madeUp' }]} onMark={noop} />
       </ThemeProvider>
     );
     expect(screen.getByText('Made up')).toHaveStyle({ color: colors.dark.accentInk });
-    expect(screen.getByRole('button', { name: 'Asr: Made up. Change' })).toBeOnTheScreen();
-  });
-
-  it('shows the parent’s statuses, even when they equal the ones before a tap', async () => {
-    const onChange = jest.fn();
-    const { rerender } = await render(<PrayerLog prayers={day} onChange={onChange} />);
-    await userEvent.press(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' }));
-    expect(onChange).toHaveBeenLastCalledWith(3, 'prayed');
-    // The save failed and the cache is unchanged: the same statuses come back.
-    await rerender(<PrayerLog prayers={day.map((p) => ({ ...p }))} onChange={onChange} />);
-    expect(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Maghrib: Prayed. Change' })).toBeNull();
-    // The parent applies the tap, then reverts it.
-    const tapped = day.map((p, i) => (i === 3 ? { ...p, status: 'prayed' as const } : p));
-    await rerender(<PrayerLog prayers={tapped} onChange={onChange} />);
-    expect(screen.getByRole('button', { name: 'Maghrib: Prayed. Change' })).toBeOnTheScreen();
-    await rerender(<PrayerLog prayers={day} onChange={onChange} />);
-    expect(screen.getByRole('button', { name: 'Maghrib: Log when ready. Change' })).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox', { name: 'Asr: Made up' })).toBeOnTheScreen();
   });
 
   it('renders an empty list', async () => {

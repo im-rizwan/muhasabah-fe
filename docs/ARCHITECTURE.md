@@ -60,7 +60,7 @@ Rules for screens:
 - A tab screen uses `TabScreen` (`src/components/layout/TabScreen.tsx`): overline, title-1, the profile button, sections `space-8` apart, scroll padding that clears the tab bar.
 - A screen inside a tab that doesn't use `TabScreen` must pad its scroll content with `useTabBarInset().bottom` (below).
 - Navigate with `router.push('/worship/salah')`; go back with `router.back()` or `goBackOr(fallback)` from `src/features/navigation.ts`.
-- The profile button (family icon, "Profile, family and settings") opens `PROFILE_HREF`: Settings (`/settings`), whose rows lead to Profile, Account, Prayer times, Your lists and Connection.
+- The profile button (family icon, "Your profile and settings") opens `PROFILE_HREF`: Settings (`/settings`), whose rows lead to Profile, Account, Prayer times, Your lists and Connection.
 
 ### Tab bar inset
 

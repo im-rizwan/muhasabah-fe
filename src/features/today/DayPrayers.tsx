@@ -1,11 +1,13 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { trackingPrayerKeys, type DailyPrayerLog, type Paginated } from '@/api/tracking-prayers';
+import { MARK_SIZE } from '@/components/ui/Mark';
 import { PrayerLog } from '@/components/ui/PrayerLog';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { usePendingWrites } from '@/sync';
 import { makeStyles } from '@/theme';
 import type { PrayerLogging } from './PrayerSheets';
-import type { DayPrayer } from './prayers';
+import type { DayPrayer, RowWords } from './prayers';
 import { useDelayed } from '@/features/shared/useDelayed';
 
 /**
@@ -59,16 +61,22 @@ export function usePendingLogs(day: string, known: boolean): DailyPrayerLog[] {
   return usePendingWrites(trackingPrayerKeys.daily(day), NO_LOGS, !known).items;
 }
 
+const ROW = 60;
+
 export interface DayPrayersProps {
   state: LogsState;
   prayers: DayPrayer[];
-  logging: Pick<PrayerLogging, 'onChange' | 'onRowPress'>;
+  logging: Pick<PrayerLogging, 'onMark' | 'onRowPress'>;
+  /** What each row says and which one is due (rowWords); the statuses' own words without it. */
+  words?: RowWords[];
+  /** Drawn over the rows in the same card (Today: the day's arc). */
+  header?: ReactNode;
   /** PrayerLog's accessible name. Default "Salah today". */
   label?: string;
 }
 
 /** The day's PrayerLog, or Skeletons for a moment while the day's logs load. */
-export function DayPrayers({ state, prayers, logging, label }: DayPrayersProps) {
+export function DayPrayers({ state, prayers, logging, words, header, label }: DayPrayersProps) {
   const styles = useStyles();
   const showSkeleton = useDelayed(state === 'loading');
 
@@ -76,8 +84,9 @@ export function DayPrayers({ state, prayers, logging, label }: DayPrayersProps) 
     return (
       <PrayerLog
         label={label}
-        prayers={prayers.map((p) => ({ name: p.label, arabic: p.arabic, time: p.time, status: p.status }))}
-        onChange={logging.onChange}
+        prayers={prayers.map((p, i) => ({ name: p.label, arabic: p.arabic, time: p.time, status: p.status, ...words?.[i] }))}
+        header={header}
+        onMark={logging.onMark}
         onRowPress={logging.onRowPress}
       />
     );
@@ -85,24 +94,27 @@ export function DayPrayers({ state, prayers, logging, label }: DayPrayersProps) 
 
   // 00-start-here Loading: Skeletons, only after 400 ms (and only until LOGS_WAIT_MS)
   return (
-    <View
-      style={[styles.box, styles.skeleton]}
-      accessible={showSkeleton}
-      accessibilityRole={showSkeleton ? 'progressbar' : undefined}
-      accessibilityLabel={showSkeleton ? 'Loading the prayers' : undefined} // PROPOSED
-      testID="day-prayers-loading"
-    >
-      {showSkeleton
-        ? prayers.map((p, i) => (
-            <View key={p.slot} style={styles.row}>
-              <Skeleton width={36} height={36} radius={18} delay={i * 0.1} />
-              <View style={styles.rowText}>
-                <Skeleton width="40%" height={16} delay={i * 0.1} />
-                <Skeleton width="30%" height={12} delay={i * 0.1} />
+    <View style={styles.box}>
+      {header ? <View style={styles.head}>{header}</View> : null}
+      <View
+        style={styles.skeleton}
+        accessible={showSkeleton}
+        accessibilityRole={showSkeleton ? 'progressbar' : undefined}
+        accessibilityLabel={showSkeleton ? 'Loading the prayers' : undefined} // PROPOSED
+        testID="day-prayers-loading"
+      >
+        {showSkeleton
+          ? prayers.map((p, i) => (
+              <View key={p.slot} style={styles.row}>
+                <Skeleton width={MARK_SIZE} height={MARK_SIZE} radius={MARK_SIZE / 2} delay={i * 0.1} />
+                <View style={styles.rowText}>
+                  <Skeleton width="40%" height={16} delay={i * 0.1} />
+                  <Skeleton width="30%" height={12} delay={i * 0.1} />
+                </View>
               </View>
-            </View>
-          ))
-        : null}
+            ))
+          : null}
+      </View>
     </View>
   );
 }
@@ -114,10 +126,10 @@ const useStyles = makeStyles((t) => ({
     borderWidth: 1,
     borderColor: t.colors.line,
     borderRadius: t.radius.md,
-    padding: t.space[4],
   },
-  // Five 64pt rows, as PrayerLog draws them, so nothing jumps when the logs arrive
-  skeleton: { minHeight: 5 * 64, paddingVertical: 0, justifyContent: 'center' },
-  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
+  head: { borderBottomWidth: 1, borderBottomColor: t.colors.line },
+  // Five rows as high as PrayerLog draws them, so nothing jumps when the logs arrive
+  skeleton: { minHeight: 5 * ROW, paddingHorizontal: t.space[4], justifyContent: 'center' },
+  row: { minHeight: ROW, flexDirection: 'row', alignItems: 'center', gap: t.space[4] },
   rowText: { flex: 1, gap: 6 },
 }));

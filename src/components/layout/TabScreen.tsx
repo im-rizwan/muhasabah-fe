@@ -86,7 +86,7 @@ const useStyles = makeStyles((t) => ({
   header: { gap: t.space[1] },
   // The header tucks up under the Motif (TD-Today: margin-top -space-4)
   headerUnderHero: { marginTop: -t.space[4] },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: t.space[3] },
   // OP-/GR-/RH- headers: at least a target high (see titleMinHeight)
   titleRowTall: { minHeight: t.size.targetMin },
   title: { flex: 1 },

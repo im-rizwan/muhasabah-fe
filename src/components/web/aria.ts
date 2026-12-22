@@ -32,3 +32,8 @@ export const CITY_AUTOCOMPLETE = 'postal-address-locality' as const;
 export function arrowKeys(_role: 'radio' | 'tab'): object {
   return {};
 }
+
+/** The Space key on a checkbox or switch; on the web only (aria.web.ts). */
+export function spacePresses(_disabled: boolean): object {
+  return {};
+}

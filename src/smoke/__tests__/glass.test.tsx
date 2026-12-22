@@ -123,7 +123,9 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await act(async () => fireEvent(screen.getByTestId('system-sheet-stack'), 'finishTransitioning', { nativeEvent: {} }));
     await settle();
     expect(pathname()).not.toBe('/today');
-    expect(screen.queryByTestId('system-sheet-stack')).toBeNull();
+    // The sheet Today opened is gone; Growth opens the Fitrah log in one of its own
+    expect(screen.queryByRole('header', { name: 'Log something else' })).toBeNull();
+    expect(screen.getByRole('header', { name: 'Fitrah' })).toBeTruthy();
   }, SMOKE_TEST_TIMEOUT_MS);
 
   it('carries on even if the system never reports the end of the dismissal', async () => {

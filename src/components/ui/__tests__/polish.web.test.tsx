@@ -5,7 +5,7 @@ import { ThemeProvider } from '@/theme';
 import { DayArc } from '../DayArc';
 import { Dots } from '../Dots';
 
-/** Final web polish (web-build/PLAN.md, D3): welcome dots on a card, the day arc's width cap. */
+/** Final web polish (web-build/PLAN.md, D3): the page dots, the day arc's width cap. */
 afterEach(async () => {
   await tearDownWeb();
 });
@@ -15,28 +15,19 @@ function dotColours(): string[] {
   return Array.from(row.children).map((d) => getComputedStyle(d as Element).backgroundColor);
 }
 
-test('resting dots on a card take a stronger colour than on the canvas', () => {
-  const { unmount } = render(
+test('resting dots stand out from the page and from a card', () => {
+  render(
     <ThemeProvider>
       <Dots count={3} current={0} label="Page 1 of 3" />
     </ThemeProvider>,
   );
-  const plain = dotColours();
-  unmount();
-  render(
-    <ThemeProvider>
-      <Dots count={3} current={0} label="Page 1 of 3" onCard />
-    </ThemeProvider>,
-  );
-  const onCard = dotColours();
-  // The current dot is the accent either way; the resting ones change.
-  expect(onCard[0]).toBe(plain[0]);
-  expect(onCard[1]).not.toBe(plain[1]);
-  expect(onCard[1]).toBe('rgba(138, 130, 117, 0.45)');
-  expect(onCard[2]).toBe(onCard[1]);
+  const dots = dotColours();
+  expect(dots[1]).toBe('rgba(138, 130, 117, 0.45)');
+  expect(dots[2]).toBe(dots[1]);
+  expect(dots[0]).not.toBe(dots[1]);
 });
 
-test('the day arc stops growing at 480px and sits centred', () => {
+test('the day arc stops growing at 360px and sits centred', () => {
   render(
     <ThemeProvider>
       <DayArc
@@ -46,13 +37,13 @@ test('the day arc stops growing at 480px and sits centred', () => {
           { name: 'Isha', status: 'upcoming', at: 1 },
         ]}
         now={0.6}
-        caption="Next"
         title="Isha at 19:32"
+        note="in 1 h"
       />
     </ThemeProvider>,
   );
-  const arc = getComputedStyle(screen.getByRole('img', { name: /Isha at 19:32/ }));
+  const arc = getComputedStyle(screen.getByRole('img', { name: /Isha at 19:32, in 1 h/ }));
   expect(arc.width).toBe('100%');
-  expect(arc.maxWidth).toBe('480px');
+  expect(arc.maxWidth).toBe('360px');
   expect(arc.alignSelf).toBe('center');
 });

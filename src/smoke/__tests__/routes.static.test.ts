@@ -8,7 +8,7 @@ import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { reportHref } from '@/features/rhythm/ui/RhythmScreen';
-import { LOG_ROUTES, PRAYER_TIMES_HREF } from '@/features/today/routes';
+import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
 import { paramsRead, patternOf, resolvePath, ROUTES } from '../__testutils__/routes';
 
 /**
@@ -117,7 +117,10 @@ const KNOWN: Record<string, () => string[]> = {
   PRAYER_TIMES_HREF: () => [String(PRAYER_TIMES_HREF)],
   WHERE_YOU_ARE: () => [PROFILE_FROM_PRAYER_TIMES_HREF],
   ALL_INTENTIONS_HREF: () => [ALL_INTENTIONS_HREF],
+  // The preview build only: opens whatever screen it was started with
+  'go as Href': () => [],
   'LOG_ROUTES[target]': () => Object.values(LOG_ROUTES).map(String),
+  'SEE_ROUTES[r.id]': () => Object.values(SEE_ROUTES).map(String),
   'tasksHref()': () => [tasksHref()],
   'tasksHref(resolve(intention.id))': () => [tasksHref('in-1')],
   'skillHref(s.id)': () => [skillHref('sk-1')],
@@ -249,6 +252,7 @@ describe('every navigation target', () => {
   it('resolves every href helper for every value it takes', () => {
     const all = [
       ...Object.values(LOG_ROUTES).map(String),
+      ...Object.values(SEE_ROUTES).map(String),
       ...LIST_NAMES.map(listHref),
       ...REPORT_IDS.map((r) => String(reportHref(r, sampleRange))),
       tasksHref(),

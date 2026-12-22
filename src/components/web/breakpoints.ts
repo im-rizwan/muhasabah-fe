@@ -4,11 +4,12 @@ import { layout } from '@/theme';
 /**
  * The web layout's three widths (design-system/guide/1-platforms.md, Web):
  *
- * - `compact` (under bp-medium, 600): phones. A top bar with a menu button; the
- *   destinations live in a drawer. Content full width, as on the phone.
- * - `medium` (600 to 1023): small tablets. SideNav, a centred column.
- * - `expanded` (bp-expanded, 1024, and wider): laptops and desktops. SideNav,
- *   space-16 padding, content capped at content-max.
+ * - `compact` (under bp-medium, 600): phones. The app's own layout and its
+ *   bottom tab bar.
+ * - `medium` (600 to 1023): small tablets. A slim rail of icons with their
+ *   names, a centred column.
+ * - `expanded` (bp-expanded, 1024, and wider): laptops and desktops. The side
+ *   menu, space-16 padding, content capped at content-max.
  */
 export type Breakpoint = 'compact' | 'medium' | 'expanded';
 

@@ -73,7 +73,7 @@ function palette(theme: Theme, variant: ButtonVariant): Palette {
       return { bg: 'transparent', bgPressed: c.accentSoft, fg: c.accent, fgPressed: c.accentInk, border: 'transparent', ripple: withAlpha(c.accent, RIPPLE_ON_SURFACE) };
     case 'secondary':
     default:
-      return { bg: c.surfaceRaised, bgPressed: c.surface, fg: c.ink, fgPressed: c.ink, border: c.lineStrong, ripple: withAlpha(c.accent, RIPPLE_ON_SURFACE) };
+      return { bg: c.surfaceRaised, bgPressed: c.surfaceSunken, fg: c.ink, fgPressed: c.ink, border: c.lineStrong, ripple: withAlpha(c.accent, RIPPLE_ON_SURFACE) };
   }
 }
 

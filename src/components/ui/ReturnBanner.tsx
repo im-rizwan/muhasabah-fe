@@ -39,13 +39,13 @@ export function bannerTones(theme: Theme, tone: ReturnBannerTone) {
   const c = theme.colors;
   switch (tone) {
     case 'sacred':
-      return { bg: c.dawnSoft, fg: c.ink, icon: c.dawn, border: 'transparent', pressed: c.surface };
+      return { bg: c.dawnSoft, fg: c.ink, icon: c.dawn, border: 'transparent', pressed: c.surfaceSunken };
     case 'neutral':
       // The neutral banner already sits on surface, so a press goes one step darker.
       return { bg: c.surface, fg: c.ink, icon: c.ink, border: c.line, pressed: c.surfaceSunken };
     case 'return':
     default:
-      return { bg: c.accentSoft, fg: c.accentInk, icon: c.accentInk, border: 'transparent', pressed: c.surface };
+      return { bg: c.accentSoft, fg: c.accentInk, icon: c.accentInk, border: 'transparent', pressed: c.surfaceSunken };
   }
 }
 
