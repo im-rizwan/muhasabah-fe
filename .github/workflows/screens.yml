@@ -3,7 +3,7 @@
 name: Screens
 on:
   push:
-    branches: [ui-lab]
+    branches: [ui-lab-all]
 permissions:
   # Each job puts its sheets on a branch of their own (shots/…), to look at them
   contents: write

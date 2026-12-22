@@ -27,8 +27,16 @@ worship-giving|data=rich&go=/worship?section=giving|
 surah|data=rich&go=/quran/surah|
 growth|data=rich&go=/growth|
 growth-health|data=rich&go=/growth?section=health|
-growth-intentions|data=rich&go=/growth?section=intentions|
-growth-tasks|data=long&go=/growth/tasks|
+plan|data=rich&go=/plan|
+plan-tasks|data=long&go=/plan?section=tasks|
+plan-goals|data=long&go=/plan?section=goals|
+plan-intentions|data=long&go=/plan?section=intentions|
+plan-start|data=fresh&go=/plan/start|
+rhythm-day|data=rich&go=/rhythm/day/2026-12-14|
+add-routine|data=rich&go=/plan|tap:Add to your routine
+add-goal|data=rich&go=/plan?section=goals|tap:Set a goal
+add-task|data=rich&go=/plan?section=tasks|tap:Add a task
+rhythm-scrolled|data=rich&go=/rhythm|swipe
 rhythm|data=rich&go=/rhythm|
 settings|data=rich&go=/settings|
 profile|data=rich&go=/settings/profile|
