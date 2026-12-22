@@ -86,17 +86,19 @@ function Planner({ user }: { user: User }) {
       config: config.data ?? before?.config ?? null,
       times: times.data ?? before?.times ?? null,
       routine: items,
+      // Kept on the phone, so only what a habit is counted from
+      today: { ...today, skills: [], nutrition: [], sleep: [], fitrahPractices: [], tasks: [], intentions: [] },
       done: [...new Set([...kept, ...doneOn(day, today, items)])],
     };
   }, [user, day, known, today, routine.data, config.data, times.data]);
 
-  const latest = useRef({ user, settings, basis, today });
-  latest.current = { user, settings, basis, today };
+  const latest = useRef({ user, settings, basis });
+  latest.current = { user, settings, basis };
   useEffect(() => {
     const timer = setTimeout(() => {
-      const { user: who, settings: how, basis: from, today: logs } = latest.current;
+      const { user: who, settings: how, basis: from } = latest.current;
       memory.setBasis(who.id, from);
-      void schedule(who, how, from, logs);
+      void schedule(who, how, from);
     }, SETTLE_MS);
     return () => clearTimeout(timer);
   }, [basis, settings, day]);

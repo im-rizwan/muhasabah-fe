@@ -35,7 +35,7 @@ const ME = 'me';
 const ALL = [0, 1, 2, 3, 4, 5, 6];
 const QURAN: RoutineItem = { id: 'q', kind: 'QURAN', name: 'Quran', refId: null, part: 'ANY', sortOrder: 0, archivedAt: null, createdAt: '2026-12-01T00:00:00.000Z', spans: [{ startDate: '2026-12-01', endDate: null, unit: 'PAGES', target: 2, days: ALL, prayers: [], steps: [] }] };
 const TAP_QURAN: HabitTap = { id: 'q', kind: 'QURAN', unit: 'PAGES', target: 2, steps: [], logged: 0 };
-const basis = (over: Partial<Basis> = {}): Basis => ({ place: { latitude: null, longitude: null, timezone: null }, config: null, times: null, routine: [QURAN], done: [], ...over });
+const basis = (over: Partial<Basis> = {}): Basis => ({ place: { latitude: null, longitude: null, timezone: null }, config: null, times: null, routine: [QURAN], today: null, done: [], ...over });
 const day = (over: Partial<DaySummary> = {}) => ({ date: DAY, dailyPrayers: [], routine: [], quran: [], dhikr: [], otherPrayers: [], fasting: [], charity: [], islamicStudy: [], fitness: [], ...over }) as unknown as DaySummary;
 
 let n = 0;

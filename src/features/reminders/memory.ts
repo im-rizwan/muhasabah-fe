@@ -20,8 +20,8 @@ function read<T>(key: string): T | null {
 }
 const write = (key: string, value: unknown) => store().set(key, JSON.stringify(value));
 
-/** What the plan is made from, but for the clock, the settings and the day's own logs (only what is done). */
-export type Basis = Pick<PlanInput, 'place' | 'config' | 'times' | 'routine'> & { done: string[] };
+/** What the plan is made from, but for the clock and the settings. `today` is the day it names, which may be over by now. */
+export type Basis = Pick<PlanInput, 'place' | 'config' | 'times' | 'routine' | 'today'> & { done: string[] };
 
 /** What an answer was saved as. */
 export type SavedAnswer = { tap: string; kind: 'prayer'; date: Day; clientId: string } | { tap: string; kind: 'habits'; date: Day; items: { id: string; amount: number; steps: string[] }[] };

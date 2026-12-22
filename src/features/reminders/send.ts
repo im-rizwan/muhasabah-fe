@@ -39,7 +39,7 @@ export async function sendAnswers(): Promise<void> {
   await takeAnswers(user.id);
   const basis = memory.basis(user.id);
   const settings = readSettings(user.id);
-  if (basis && settings.on) await schedule(user, settings, basis, null);
+  if (basis && settings.on) await schedule(user, settings, basis);
   outbox.attach(user.id);
   await within(outbox.flush(), SEND_FOR_MS);
 }
