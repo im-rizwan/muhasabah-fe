@@ -2,9 +2,9 @@ import type { FivePrayer, RoutineItem, RoutineKind, RoutinePart, RoutineStep, Ro
 import type { CustomItem } from '@/api/lists';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import { latestSpan } from './credit';
-import { EVERY_DAY, kindTarget, plannedDays } from './logic';
+import { EVERY_DAY, kindTarget, plannedDays, planWords } from './logic';
 import type { CreateGoalVars, CreateItemVars, Plan } from './mutations';
-import { PERIODS, type Period, type Starter } from './starters';
+import { LIST_OF, PERIODS, type Period, type Starter } from './starters';
 
 /** The API's limits. */
 export const NAME_MAX = 80;
@@ -25,6 +25,10 @@ export interface ItemDraft {
   steps: RoutineStep[];
   /** Adding only: how long to try it for. */
   period: Period;
+  /** What it counts was chosen by hand, "any" included: it isn't looked up again. */
+  refChosen?: boolean;
+  /** It counts by its own name, which joins the person's list when it's saved (useAddFromDraft.ts). */
+  newRef?: boolean;
 }
 
 export function draftOfStarter(starter: Starter, lists: readonly CustomItem[] = [], period: Period = 'none'): ItemDraft {
@@ -41,6 +45,7 @@ export function draftOfStarter(starter: Starter, lists: readonly CustomItem[] = 
     prayers: [...(starter.prayers ?? [])],
     steps: [...(starter.steps ?? [])],
     period,
+    ...(starter.own && starter.named ? { newRef: true, refChosen: true } : {}),
   };
 }
 
@@ -53,9 +58,19 @@ const refOf = (starter: Starter, lists: readonly CustomItem[]) => (starter.refNa
  * dhikr is logged.
  */
 export function draftOfFirst(starter: Starter, lists: readonly CustomItem[], period: Period): ItemDraft {
-  const draft = draftOfStarter(starter, lists, period);
-  return starter.refName && !draft.refId ? { ...draft, kind: 'CUSTOM' } : draft;
+  return settleFirst(draftOfStarter(starter, lists, period), starter, lists);
 }
+
+/** The same for one changed on that page: what it counts is looked up again, unless it was chosen by hand. */
+export function settleFirst(draft: ItemDraft, starter: Starter, lists: readonly CustomItem[]): ItemDraft {
+  if (!starter.refName || draft.refId || draft.refChosen || draft.unit === 'STEPS') return draft;
+  const ref = refOf(starter, lists);
+  if (ref) return { ...draft, refId: ref.id };
+  return { ...draft, kind: 'CUSTOM', unit: draft.unit === 'RAKAHS' ? 'COUNT' : draft.unit };
+}
+
+/** What a draft asks for, in the words of the routine's own rows: "5 pages · Every day · Morning". */
+export const draftWords = (d: ItemDraft): string => planWords({ part: d.part, spans: [{ startDate: '', endDate: null, ...planOf(d) }] });
 
 export function draftOfItem(item: RoutineItem): ItemDraft {
   const span = latestSpan(item);
@@ -82,11 +97,16 @@ export function draftProblem(d: ItemDraft): { field: 'name' | 'steps' | 'days' |
   const name = cleanName(d.name);
   if (!name) return { field: 'name', message: NAME_ERROR };
   if (name.length > NAME_MAX) return { field: 'name', message: NAME_TOO_LONG };
+  // The lists take no name of one letter
+  if (countsByName(d) && name.length < 2) return { field: 'name', message: 'Use at least 2 letters' };
   if (d.unit === 'PRAYERS' && d.prayers.length === 0) return { field: 'prayers', message: 'Choose at least one prayer' };
   if (d.unit === 'STEPS' && d.steps.length === 0) return { field: 'steps', message: 'Add at least one dhikr' };
   if (d.days.length === 0) return { field: 'days', message: 'Choose at least one day' };
   return null;
 }
+
+/** Its own name goes on the list it is counted from. A list of adhkar counts each of its own instead. */
+export const countsByName = (d: ItemDraft): boolean => !!d.newRef && d.unit !== 'STEPS' && LIST_OF[d.kind] !== undefined;
 
 export const cleanName = (name: string): string => name.trim().replace(/\s+/g, ' ');
 
