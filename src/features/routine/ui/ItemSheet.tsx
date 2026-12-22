@@ -76,10 +76,11 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
   const sizes = SIZES[draft.unit];
   const step = stepOf(draft.unit, draft.target);
 
-  function save() {
-    if (draftProblem(draft)) return setTried(true);
-    onSave();
-  }
+  // Its buttons stay on screen while it slides away: a second press then does nothing
+  const once = (action: () => void) => () => {
+    if (visible) action();
+  };
+  const save = once(() => (draftProblem(draft) ? setTried(true) : onSave()));
 
   return (
     <Sheet
@@ -96,17 +97,17 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
             {editing ? 'Save changes' : inList ? 'Done' : 'Add to my routine'}
           </Button>
           {inList?.onLeaveOut ? (
-            <Button variant="quiet" size="lg" block onPress={inList.onLeaveOut}>
+            <Button variant="quiet" size="lg" block onPress={once(inList.onLeaveOut)}>
               Leave it out
             </Button>
           ) : null}
           {editing && onPause ? (
-            <Button variant="quiet" size="lg" block onPress={onPause}>
+            <Button variant="quiet" size="lg" block onPress={once(onPause)}>
               {paused ? 'Take it up again' : draft.kind === 'PRAYERS' ? 'Stop counting them for now' : 'Pause it for now'}
             </Button>
           ) : null}
           {editing && onArchive ? (
-            <Button variant="quiet" size="lg" block onPress={onArchive}>
+            <Button variant="quiet" size="lg" block onPress={once(onArchive)}>
               Take it out of my routine
             </Button>
           ) : null}
@@ -324,6 +325,9 @@ export function StepSheet({ visible, draft, onDraft, types, onSave, onRemove, on
     if (visible) setError(false);
   }, [visible]);
   const editing = draft.index !== null;
+  const once = (action: () => void) => () => {
+    if (visible) action();
+  };
   return (
     <Sheet
       visible={visible}
@@ -334,11 +338,11 @@ export function StepSheet({ visible, draft, onDraft, types, onSave, onRemove, on
       onClosed={onClosed}
       actions={
         <>
-          <Button variant="primary" size="lg" block onPress={() => (draft.name.trim() ? onSave() : setError(true))}>
+          <Button variant="primary" size="lg" block onPress={once(() => (draft.name.trim() ? onSave() : setError(true)))}>
             {editing ? 'Done' : 'Add to the list'}
           </Button>
           {editing ? (
-            <Button variant="quiet" size="lg" block onPress={onRemove}>
+            <Button variant="quiet" size="lg" block onPress={once(onRemove)}>
               Take it off the list
             </Button>
           ) : null}

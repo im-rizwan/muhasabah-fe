@@ -88,7 +88,8 @@ describe('making the first routine your own', () => {
     expect(await screen.findByRole('checkbox', { name: 'Salawat at noon, 100 times · Every day', checked: true })).toBeTruthy();
     await press(screen.getByRole('button', { name: /^Add something else/ }));
     await press(await button(/^Something of my own/));
-    await act(async () => void fireEvent.changeText(await screen.findByLabelText('What to call it'), 'Stretch'));
+    const field = await screen.findByLabelText('What to call it');
+    await act(async () => void fireEvent.changeText(field, 'Stretch'));
     await press(screen.getByRole('togglebutton', { name: 'Sunday' }));
     await press(screen.getByRole('button', { name: 'Done' }));
     await screen.findByRole('checkbox', { name: /^Stretch/, checked: true });
@@ -97,6 +98,21 @@ describe('making the first routine your own', () => {
     expect(added.map((e) => e.vars)).toEqual([expect.objectContaining({ list: 'dhikr-types', name: 'Salawat at noon' })]);
     expect(items[0]).toMatchObject({ kind: 'DHIKR', name: 'Salawat at noon', refId: added[0]!.clientId, unit: 'COUNT', target: 100, sortOrder: 0 });
     expect(items[1]).toMatchObject({ kind: 'CUSTOM', name: 'Stretch', days: [1, 2, 3, 4, 5, 6], sortOrder: 1 });
+  });
+
+  it('sends a name once when two things count by it', async () => {
+    await start();
+    for (const name of ['Salawat', 'salawat ']) {
+      await press(screen.getByRole('button', { name: /^Add something else/ }));
+      await press(await button(/^A dhikr of my own/));
+      const field = await screen.findByLabelText('What to call it');
+      await act(async () => void fireEvent.changeText(field, name));
+      await press(screen.getByRole('button', { name: 'Done' }));
+      await screen.findByRole('checkbox', { name: new RegExp(`^${name.trim()},`), checked: true });
+    }
+    const items = await begin('Start with these 2');
+    expect(sent('lists.add')).toHaveLength(1);
+    expect(new Set(items.map((i) => i.refId))).toEqual(new Set([sent('lists.add')[0]!.clientId]));
   });
 
   it('leaves something out again, and forgets what was set', async () => {

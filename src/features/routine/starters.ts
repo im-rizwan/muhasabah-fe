@@ -55,7 +55,7 @@ export const STARTER_GROUPS: readonly StarterGroup[] = [
       { ...base, id: 'evening', title: 'Evening adhkar', first: true, hint: 'Every evening', kind: 'DHIKR', unit: 'TIMES', part: 'EVENING' },
       { ...base, id: 'istighfar', title: 'Istighfar', first: true, hint: '33 a day', kind: 'DHIKR', unit: 'COUNT', target: 33, refName: 'Istighfar' },
       { ...base, id: 'dhikr-own', title: 'A dhikr of my own', hint: 'Any words, any number of times', kind: 'DHIKR', unit: 'COUNT', target: 33, own: true, named: true, example: 'Salawat' },
-      { ...base, id: 'list', title: 'My own list of adhkar', hint: 'Choose each one and how many times', kind: 'DHIKR', unit: 'STEPS', steps: [], own: true, example: 'My morning adhkar' },
+      { ...base, id: 'list', title: 'My own list of adhkar', hint: 'Choose each one and how many times', kind: 'DHIKR', unit: 'STEPS', steps: [], own: true, named: true, example: 'My morning adhkar' },
     ],
   },
   {
@@ -81,8 +81,6 @@ export const STARTERS: readonly Starter[] = STARTER_GROUPS.flatMap((g) => g.star
 /** Offered on the first page, ready to tick: a few, and nothing that needs writing first. */
 export const FIRST_GROUPS: readonly StarterGroup[] = STARTER_GROUPS.map((g) => ({ ...g, starters: g.starters.filter((s) => s.first) })).filter((g) => g.starters.length > 0);
 export const FIRST_STARTERS: readonly Starter[] = FIRST_GROUPS.flatMap((g) => g.starters);
-
-export const starterOf = (id: string): Starter => STARTERS.find((s) => s.id === id)!;
 
 /** The person's list each kind's items come from; none for the kinds with nothing to choose. */
 export const LIST_OF: Partial<Record<RoutineKind, ListName>> = {
