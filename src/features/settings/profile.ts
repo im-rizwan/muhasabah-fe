@@ -135,6 +135,8 @@ export function applyProfile(user: User, body: ProfileBody): User {
   const next: User = { ...user };
   if (body.displayName !== undefined) next.displayName = body.displayName;
   if (body.age !== undefined) next.age = body.age;
+  if (body.birthDate !== undefined) next.birthDate = body.birthDate;
+  if (body.timeAhead !== undefined) next.timeAhead = body.timeAhead;
   const placeMoves =
     (body.city !== undefined && body.city !== user.city) || (body.country !== undefined && body.country !== user.country);
   if (body.city !== undefined) next.city = body.city;
