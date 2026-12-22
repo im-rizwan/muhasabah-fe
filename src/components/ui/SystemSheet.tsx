@@ -149,7 +149,10 @@ export function SystemSheet({ visible, title, children, actions, onClose, onClos
           }}
         >
           <GestureHandlerRootView style={styles.gestureRoot}>
+            {/* Kept as a view of its own (never flattened): react-native-screens moves a ScrollView it finds
+                right under the sheet's screen to the top left corner, over the title */}
             <View
+              collapsable={false}
               accessibilityLabel={title}
               style={[styles.sheet, { maxHeight: largeMax }]}
               testID="system-sheet"

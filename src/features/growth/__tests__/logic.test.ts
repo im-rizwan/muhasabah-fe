@@ -189,6 +189,10 @@ describe('health', () => {
     expect(newSleepDraft(last, early)).toMatchObject({ bed: { day: '2026-12-13', time: '23:40' }, wake: { day: '2026-12-14', time: '05:10' } });
     expect(newSleepDraft(undefined, early)).toMatchObject({ bed: { day: '2026-12-13', time: '22:30' }, wake: { day: '2026-12-14', time: '05:10' } });
     expect(newSleepDraft(undefined, now)).toMatchObject({ bed: { day: '2026-12-13', time: '22:30' }, wake: { day: '2026-12-14', time: '05:30' } });
+    // Last night is logged already: a nap, not the same night with an error in red
+    const lastNight = { ...last, bedtime: toIso({ day: '2026-12-13', time: '22:30' }), wakeupTime: toIso({ day: '2026-12-14', time: '05:30' }) };
+    expect(newSleepDraft(lastNight, new Date(2026, 11, 14, 14, 20))).toMatchObject({ bed: { day: '2026-12-14', time: '13:20' }, wake: { day: '2026-12-14', time: '14:20' } });
+    expect(newSleepDraft(lastNight, new Date(2026, 11, 14, 6, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '05:30' }, wake: { day: '2026-12-14', time: '06:00' } });
   });
   it('words sleep, movement and fitrah', () => {
     expect(sleepWord(4)).toBe('Rested');

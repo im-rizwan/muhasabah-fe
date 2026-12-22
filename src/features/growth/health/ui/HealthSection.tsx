@@ -79,7 +79,8 @@ const isTile = (v: unknown): v is Tile => HEALTH_TILES.some((t) => t.id === v);
  * A new night: last night, at the times of the newest one logged (or 22:30 to
  * 5:30). Up earlier than last time, before that wake-up has come round: they
  * woke now. A sleep that ended in the afternoon or evening is yesterday's
- * until it comes round again.
+ * until it comes round again. With last night logged already it's a nap: the
+ * last hour, or since they woke.
  */
 export function newSleepDraft(last: SleepLog | undefined, now: Date = new Date()): SleepDraft {
   const bedTime = last ? fromIso(last.bedtime).time : '22:30';
@@ -88,7 +89,11 @@ export function newSleepDraft(last: SleepLog | undefined, now: Date = new Date()
   const ahead = usual > clock;
   const wakeTime = ahead && usual < '12:00' ? clock : usual;
   const wakeDay = ahead && usual >= '12:00' ? shiftDay(today(now), -1) : today(now);
-  return { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime, wakeTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
+  const night: SleepDraft = { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime, wakeTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
+  if (!last || !sleepError(night.bed, night.wake, [last])) return night;
+  const napStart = new Date(Math.max(now.getTime() - 60 * 60_000, new Date(last.wakeupTime).getTime()));
+  const nap: SleepDraft = { ...night, bed: fromIso(napStart.toISOString()), wake: { day: today(now), time: clock } };
+  return sleepError(nap.bed, nap.wake, [last]) ? night : nap;
 }
 
 const sleepDraftOf = (l: SleepLog): SleepDraft => ({
