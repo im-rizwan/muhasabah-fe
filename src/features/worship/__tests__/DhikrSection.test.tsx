@@ -54,7 +54,7 @@ it('counts on the circle and saves the count as a log, back to 0, with Undo', as
   expect(await screen.findByText('ARABIC-S', { includeHiddenElements: true })).toBeTruthy();
   expect(screen.queryByText('Old one')).toBeNull();
   // Nothing to save or start again until something is counted
-  expect(screen.getByText(/type the number if you count by hand or on a tasbih/)).toBeTruthy();
+  expect(screen.getByText(/Counting by hand or on a tasbih/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Start again' })).toBeNull();
 

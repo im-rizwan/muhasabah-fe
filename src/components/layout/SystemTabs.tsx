@@ -1,5 +1,7 @@
 import { Icon, Label, NativeTabs, type NativeTabTriggerProps } from 'expo-router/unstable-native-tabs';
+import { useEffect, useState } from 'react';
 import { useTheme } from '@/theme';
+import { withAlpha } from '@/utils/color';
 import { TABS, TAB_TEMPLATE_ICONS } from './tabs';
 
 /**
@@ -11,6 +13,22 @@ import { TABS, TAB_TEMPLATE_ICONS } from './tabs';
 const OWN_INSETS = { overrideScrollViewContentInsetAdjustmentBehavior: false } as NativeTabTriggerProps['options'];
 
 /**
+ * The icons arrive a moment after iOS has laid the bar out without them, and it
+ * then leaves the open tab's label cut to "Tod…" until something changes. A
+ * tint nobody can tell apart from the first makes it lay the bar out again.
+ */
+const ALMOST_OPAQUE = 0.99;
+const ICONS_IN_MS = 600;
+function useSecondLayout(): boolean {
+  const [again, setAgain] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setAgain(true), ICONS_IN_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return again;
+}
+
+/**
  * Apple's own tab bar, used on iPhone with iOS 26 or later (usesSystemGlass),
  * so the bar carries the system Liquid Glass material by itself. Same tabs,
  * order, labels and line icons as the capsule; the selected tab is tinted
@@ -20,8 +38,9 @@ const OWN_INSETS = { overrideScrollViewContentInsetAdjustmentBehavior: false } a
  */
 export function SystemTabs() {
   const theme = useTheme();
+  const laidOut = useSecondLayout();
   return (
-    <NativeTabs tintColor={theme.colors.accent} minimizeBehavior="never">
+    <NativeTabs tintColor={laidOut ? theme.colors.accent : withAlpha(theme.colors.accent, ALMOST_OPAQUE)} minimizeBehavior="never">
       {TABS.map((tab) => (
         <NativeTabs.Trigger key={tab.id} name={tab.id} options={OWN_INSETS}>
           <Icon src={TAB_TEMPLATE_ICONS[tab.icon]} />

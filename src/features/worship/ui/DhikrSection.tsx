@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
-import { TAP } from '@/utils/pointer';
 import type { DhikrLog, DhikrType } from '@/api/worship';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { LOCAL_ID_PREFIX, useOfflineMutation } from '@/sync';
@@ -206,7 +205,7 @@ export function DhikrSection() {
           </Button>
         ) : (
           <Text variant="caption" color="inkMuted" align="center">
-            {`${TAP} the circle for each one you say, or type the number if you count by hand or on a tasbih.`}
+            Counting by hand or on a tasbih? Type the number instead.
           </Text>
         )}
       </View>

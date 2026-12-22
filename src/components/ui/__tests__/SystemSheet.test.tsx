@@ -211,6 +211,8 @@ describe('SystemSheet', () => {
   it('scrolls what is taller than the screen, whatever its size', async () => {
     await render(<Harness visible onClose={jest.fn()} />);
     expect(hostTypes()).toContain('RCTScrollView');
+    // The view round it stays in the native tree, or the system sheet puts the scroll view over the title
+    expect(screen.getByTestId('system-sheet').props.collapsable).toBe(false);
     // Fits its content until then: it never stretches the sheet
     expect(StyleSheet.flatten(screen.getByTestId('system-sheet').props.style).maxHeight).toBeGreaterThan(0);
   });

@@ -102,10 +102,10 @@ export function __resetConnectionCheckForTests(): void {
 /** "3 entries", "1 entry" (the design's word for logs waiting to sync). */
 export const entries = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
 
-const EXPLAIN = 'What you log is saved on this phone first, then sent to your account.';
-const SAFE = 'Your entries are safe on this phone, and they’ll go up by themselves when it’s back.';
+const EXPLAIN = 'What you log is saved on this device first, then sent to your account.';
+const SAFE = 'Your entries are safe on this device, and they’ll go up by themselves when it’s back.';
 // PROPOSED: the design draws a waiting row only for the saved data (SV-Database-down)
-const NOTHING_WAITING = 'Anything you log is saved on this phone, and goes up by itself when it’s back.';
+const NOTHING_WAITING = 'Anything you log is saved on this device, and goes up by itself when it’s back.';
 
 /** "just now", "at 16:42 today", "yesterday at 21:05", "on 12 December at 9:30" (the device's clock). */
 export function syncedWhen(at: number, now: number = Date.now()): string {
@@ -185,7 +185,7 @@ export function connectionView({ check, sync, waking, now = Date.now() }: Connec
       icon: 'clock',
       // PROPOSED: the waking words of features/shared/server-waking.tsx, with what is safe
       title: pending ? waitingTitle : 'Waking things up',
-      body: `Muhasabah is starting after a rest, which can take up to a minute. ${pending ? 'Your entries are safe on this phone, and they’ll go up by themselves when it’s ready.' : 'Anything you log still saves on this phone.'}`,
+      body: `Muhasabah is starting after a rest, which can take up to a minute. ${pending ? 'Your entries are safe on this device, and they’ll go up by themselves when it’s ready.' : 'Anything you log still saves on this device.'}`,
     };
   } else if (isDown(server)) {
     headline = {
@@ -209,7 +209,7 @@ export function connectionView({ check, sync, waking, now = Date.now() }: Connec
       icon: 'alert',
       title: waitingTitle,
       // PROPOSED: writes the server failed again and again, kept and retried (parked)
-      body: 'They couldn’t be sent yet. They’re safe on this phone, and they’ll go up by themselves. Check again to send them now.',
+      body: 'They couldn’t be sent yet. They’re safe on this device, and they’ll go up by themselves. Check again to send them now.',
     };
   } else if (pending) {
     // PROPOSED: writes going up right now
