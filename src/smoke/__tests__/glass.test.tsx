@@ -56,8 +56,12 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
     const [bar] = hosts('RNSBottomTabs');
     expect(bar).toBeDefined();
-    expect(bar?.props).toMatchObject({ tabBarMinimizeBehavior: 'never', tabBarTintColor: '#2c5d5b' });
+    expect(bar?.props).toMatchObject({ tabBarMinimizeBehavior: 'never' });
+    // The accent, once the bar has been laid out again with its icons in
+    await waitFor(() => expect(hosts('RNSBottomTabs')[0]?.props.tabBarTintColor).toBe('#2c5d5b'), { timeout: 3000 });
     const tabs = hosts('RNSBottomTabsScreen');
+    // TabScreen pads for the status bar itself: iOS must not add it a second time
+    expect(tabs.map((t) => t.props.overrideScrollViewContentInsetAdjustmentBehavior)).toEqual([false, false, false, false]);
     expect(tabs.map((t) => t.props.title)).toEqual(['Today', 'Worship', 'Growth', 'Rhythm']);
     expect(tabs.map((t) => t.props.iconType)).toEqual(['template', 'template', 'template', 'template']);
     expect(tabs.map((t) => String((t.props.iconImageSource as { testUri?: string })?.testUri))).toEqual([

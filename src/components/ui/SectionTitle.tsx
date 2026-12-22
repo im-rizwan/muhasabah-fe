@@ -22,7 +22,7 @@ export function SectionTitle({ children, note, action, flush }: SectionTitleProp
   const styles = useStyles();
   return (
     <View style={[styles.row, flush && styles.flush]}>
-      <Text variant="label" weight={600} accessibilityRole="header" style={styles.title}>
+      <Text variant="label" weight={600} accessibilityRole="header" aria-level={2} style={styles.title}>
         {children}
       </Text>
       {note ? (

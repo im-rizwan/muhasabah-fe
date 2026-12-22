@@ -175,8 +175,10 @@ describe('health', () => {
   });
   it('names the night', () => {
     expect(nightName('2026-12-14')).toBe('Sunday night');
-    expect(sleepLoggedToast('2026-12-14', now)).toBe('Sleep logged for last night');
-    expect(sleepLoggedToast('2026-12-13', now)).toBe('Sleep logged for Saturday night');
+    expect(sleepLoggedToast({ day: '2026-12-13', time: '23:00' }, { day: '2026-12-14', time: '05:30' }, now)).toBe('Sleep logged for last night');
+    expect(sleepLoggedToast({ day: '2026-12-13', time: '00:30' }, { day: '2026-12-13', time: '05:30' }, now)).toBe('Sleep logged for Saturday night');
+    expect(sleepLoggedToast({ day: '2026-12-14', time: '08:30' }, { day: '2026-12-14', time: '09:30' }, now)).toBe('Sleep logged for today');
+    expect(sleepLoggedToast({ day: '2026-12-13', time: '17:00' }, { day: '2026-12-13', time: '23:45' }, now)).toBe('Sleep logged for Sunday');
   });
   it('starts a new night from the last one', () => {
     const last: SleepLog = { id: 'l', bedtime: toIso({ day: '2026-12-12', time: '23:40' }), wakeupTime: toIso({ day: '2026-12-13', time: '05:25' }), sleepQuality: 3, date: at('2026-12-13') };
@@ -189,6 +191,10 @@ describe('health', () => {
     expect(newSleepDraft(last, early)).toMatchObject({ bed: { day: '2026-12-13', time: '23:40' }, wake: { day: '2026-12-14', time: '05:10' } });
     expect(newSleepDraft(undefined, early)).toMatchObject({ bed: { day: '2026-12-13', time: '22:30' }, wake: { day: '2026-12-14', time: '05:10' } });
     expect(newSleepDraft(undefined, now)).toMatchObject({ bed: { day: '2026-12-13', time: '22:30' }, wake: { day: '2026-12-14', time: '05:30' } });
+    // Last night is logged already: a nap, not the same night with an error in red
+    const lastNight = { ...last, bedtime: toIso({ day: '2026-12-13', time: '22:30' }), wakeupTime: toIso({ day: '2026-12-14', time: '05:30' }) };
+    expect(newSleepDraft(lastNight, new Date(2026, 11, 14, 14, 20))).toMatchObject({ bed: { day: '2026-12-14', time: '13:20' }, wake: { day: '2026-12-14', time: '14:20' } });
+    expect(newSleepDraft(lastNight, new Date(2026, 11, 14, 6, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '05:30' }, wake: { day: '2026-12-14', time: '06:00' } });
   });
   it('words sleep, movement and fitrah', () => {
     expect(sleepWord(4)).toBe('Rested');
