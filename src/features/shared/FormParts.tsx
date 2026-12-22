@@ -198,9 +198,11 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: t.space[3],
+    // At large text sizes the control goes under the words rather than squeezing them
+    flexWrap: 'wrap',
+    columnGap: t.space[3],
   },
-  countText: { flex: 1 },
+  countText: { flexGrow: 1, flexShrink: 1, flexBasis: 96 },
   private: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   privateTop: { alignItems: 'flex-start', gap: t.space[2] },
   privateText: { flexShrink: 1 },

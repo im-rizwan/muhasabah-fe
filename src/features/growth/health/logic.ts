@@ -171,8 +171,11 @@ export function healthGroups(
   return groupByDay(rows, (r) => r.day, now);
 }
 
-/** A row's words: title, subtitle and the value at the end. */
-export function rowText(r: HealthRow): { title: string; subtitle?: string; value?: string } {
+/** The words that are there, with a dot between: "50 minutes · Light". */
+const dotted = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ') || undefined;
+
+/** A row's words: what it was, then how much and how it went, as Quran and Study say theirs. */
+export function rowText(r: HealthRow): { title: string; subtitle?: string } {
   switch (r.kind) {
     case 'sleep': {
       const bed = fromIso(r.log.bedtime);
@@ -180,18 +183,16 @@ export function rowText(r: HealthRow): { title: string; subtitle?: string; value
       const word = sleepWord(r.log.sleepQuality);
       return {
         title: 'Sleep',
-        subtitle: `${clock(bed.time)} to ${clock(wake.time)}${word ? ` · ${word}` : ''}`,
-        value: formatDuration(nightMinutes(r.log)),
+        subtitle: dotted(formatDuration(nightMinutes(r.log)), `${clock(bed.time)} to ${clock(wake.time)}`, word),
       };
     }
     case 'move':
       return {
         title: r.log.fitnessActivity?.name ?? '',
-        subtitle: intensityLabel(r.log.fitnessIntensity) ?? undefined,
-        value: amountText(r.log.quantity, r.log.quantityUnit),
+        subtitle: dotted(amountText(r.log.quantity, r.log.quantityUnit), intensityLabel(r.log.fitnessIntensity)),
       };
     case 'food':
-      return { title: r.log.nutritionFood?.name ?? '', value: r.log.quantity ?? undefined };
+      return { title: r.log.nutritionFood?.name ?? '', subtitle: r.log.quantity ?? undefined };
     case 'fitrah':
       return { title: 'Fitrah', subtitle: fitrahNames(r.log).join(', ') };
   }

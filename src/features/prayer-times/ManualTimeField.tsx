@@ -68,14 +68,9 @@ export function ManualTimeField({ label, value, onChange, error }: ManualTimeFie
           title={`${label} time`}
           onClose={() => setOpen(false)}
           actions={
-            <>
-              <Button variant="primary" size="lg" block onPress={save} disabled={!typed}>
-                {`Save ${label} time`}
-              </Button>
-              <Button variant="quiet" size="lg" block onPress={() => setOpen(false)}>
-                Cancel
-              </Button>
-            </>
+            <Button variant="primary" size="lg" block onPress={save} disabled={!typed}>
+              {`Save ${label} time`}
+            </Button>
           }
         >
           {Platform.OS === 'ios' ? (

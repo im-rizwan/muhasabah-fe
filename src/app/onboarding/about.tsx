@@ -47,8 +47,8 @@ export default function About() {
     <AuthScreen
       navLabel="Your profile"
       onBack={() => router.replace('/onboarding/verified')}
-      steps={{ count: 3, filled: 3, label: 'Step 3 of 3' }}
-      overline="Step 3 of 3 · About you"
+      steps={{ count: 5, filled: 3, label: 'Step 3 of 5' }}
+      overline="Step 3 of 5 · About you"
       title="A little about you"
       body="Three quick screens, then your day is ready."
       footer={
@@ -93,7 +93,7 @@ export default function About() {
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}
-            helper="Helps us suggest gentle defaults, like simpler wording for children. Never shared."
+            helper="Only you can see it."
             error={fieldState.error?.message}
           />
         )}

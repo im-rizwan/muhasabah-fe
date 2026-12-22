@@ -39,6 +39,9 @@ export function SystemSheet({ visible, title, children, actions, onClose, size =
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const largeMax = Math.min(windowHeight * SYSTEM_SHEET_LARGE_MAX, windowHeight - insets.top - insets.bottom - theme.space[4]);
+  // A content sheet taller than the screen (a small phone, large text) scrolls like a large one
+  const [tall, setTall] = useState(false);
+  const scrolls = size === 'large' || tall;
   // The stack stays mounted until the sheet has gone; the sheet's screen only while it's presented.
   const [mounted, setMounted] = useState(visible);
   const [presented, setPresented] = useState(visible);
@@ -151,7 +154,10 @@ export function SystemSheet({ visible, title, children, actions, onClose, size =
           <GestureHandlerRootView style={styles.gestureRoot}>
             <View
               accessibilityLabel={title}
-              style={[styles.sheet, size === 'large' && { maxHeight: largeMax }]}
+              onLayout={(e) => {
+                if (!scrolls && e.nativeEvent.layout.height > largeMax) setTall(true);
+              }}
+              style={[styles.sheet, scrolls && { maxHeight: largeMax }]}
               testID="system-sheet"
             >
               <View style={styles.head}>
@@ -160,7 +166,7 @@ export function SystemSheet({ visible, title, children, actions, onClose, size =
                 </Text>
                 {onClose ? <IconButton icon="close" label="Close" variant="soft" onPress={onClose} /> : null}
               </View>
-              {size === 'large' ? (
+              {scrolls ? (
                 <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.scrollBody}>
                   {body}
                 </ScrollView>
