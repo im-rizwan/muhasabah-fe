@@ -41,6 +41,7 @@ const PREFIX: [string, string][] = [
   ['/account/delete', 'Delete account'],
   ['/settings/lists/', 'Your lists'],
   ['/growth/skill/', 'Skill'],
+  ['/rhythm/day/', 'A day'],
   ['/rhythm/', 'Rhythm report'],
 ];
 

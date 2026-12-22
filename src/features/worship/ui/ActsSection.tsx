@@ -23,6 +23,7 @@ import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
+import { newLogDay } from '@/features/shared/logDay';
 
 type Sheets = 'log' | 'day' | 'add';
 
@@ -85,7 +86,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
 
   function openNew() {
     const first = pickerTypes(types.data)[0];
-    setDraft(emptyActDraft(today(), first));
+    setDraft(emptyActDraft(newLogDay(), first));
     flow.show('log');
   }
 

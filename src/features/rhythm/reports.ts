@@ -1,7 +1,7 @@
 import type { Href } from 'expo-router';
 import type { BarListItem } from '@/components/ui/BarList';
 import type { IconName } from '@/components/ui/Icon';
-import type { RangeInsights } from '@/api/rhythm';
+import type { InsightArea, RangeInsights } from '@/api/rhythm';
 import { formatDuration, formatTotal } from '@/features/growth/shared/format';
 import { holdRange, holdSpanLabel } from '@/features/growth/intentions/logic';
 import { parseDay } from '@/features/today/date';
@@ -9,10 +9,9 @@ import { levelOf as skillLevel } from '@/features/growth/study/skills';
 import { SLEEP_WORDS } from '@/features/growth/health/logic';
 import { ACTIVITY_WORDS } from '@/features/worship/quran';
 import { addDays, eachDay, minDay, monthEnd, monthName, monthStart, rangeWords, weekStart, yearOf, type Day } from './dates';
-import { REPORTS, type Filter, type ReportId } from './areas';
+import { REPORTS, type ReportId } from './areas';
 import type { Range } from './ranges';
-import { isRamadan } from './ranges';
-import { dayMap, daysLogged, dayStates, type DayMap } from './shades';
+import { dayMap, type DayMap } from './shades';
 
 /**
  * What each screen shows, worked out from one range's insights. Pure, so it
@@ -160,113 +159,14 @@ export function lookCloser(data: RangeInsights | undefined, withTotals: boolean)
   });
 }
 
-/** RH-Week's "That week" rows. */
-export function weekTotals(data: RangeInsights): { icon: IconName; title: string; value: string }[] {
-  return [
-    { icon: 'salah', title: 'Prayers logged', value: formatCount(data.prayers.logged) },
-    { icon: 'quran', title: 'Days with Quran', value: formatCount(data.quran.days) },
-    { icon: 'dhikr', title: 'Days with dhikr', value: formatCount(data.dhikr.days) },
-    { icon: 'fasting', title: 'Fasts', value: formatCount(data.fasting.count) },
-    { icon: 'charity', title: 'Acts of giving', value: formatCount(data.charity.count) },
-    { icon: 'learn', title: 'Study sessions', value: formatCount(data.study.sessions) },
-    { icon: 'health', title: 'Days with health logged', value: formatCount(data.health.days) },
-    { icon: 'tasks', title: 'Tasks done', value: formatCount(data.tasks.done) },
-  ];
-}
-
 export interface Stat {
   value: string;
   label: string;
 }
 
-/** Days with a logged day in Ramadan (RH-Year). */
-export function ramadanDaysLogged(days: DayMap, range: Pick<Range, 'start' | 'through'>, joinDay: Day | null): number {
-  return dayStates(range.start, range.through, days, 'all', range.through, joinDay).filter((s) => (s.level ?? 0) > 0 && isRamadan(s.day)).length;
-}
-
-/** The two stat cards under the calendar, for everything or one area. */
-export function overviewStats(data: RangeInsights, days: DayMap, range: Range, filter: Filter, today: Day, joinDay: Day | null): [Stat, Stat] {
-  const logged = daysLogged(dayStates(range.start, range.through, days, filter, today, joinDay));
-  switch (filter) {
-    case 'prayer':
-      return [
-        { value: formatCount(data.prayers.logged), label: totalLabel('Prayers', range) },
-        { value: formatCount(atMasjid(data)), label: 'At the masjid' },
-      ];
-    case 'quran':
-      return [
-        { value: formatCount(data.quran.verses), label: totalLabel('Verses', range) },
-        { value: formatCount(data.quran.days), label: 'Days with Quran' },
-      ];
-    case 'dhikr':
-      return [
-        { value: formatCount(data.dhikr.count), label: 'Dhikr counted' },
-        { value: formatCount(data.dhikr.days), label: 'Days with dhikr' },
-      ];
-    case 'fasting':
-      return [
-        { value: formatCount(data.fasting.count), label: 'Fasts' },
-        { value: formatCount(data.fasting.byType.length), label: data.fasting.byType.length === 1 ? 'Kind of fast' : 'Kinds of fast' },
-      ];
-    case 'charity':
-      return [
-        { value: formatCount(data.charity.count), label: 'Acts of giving' },
-        { value: formatCount(logged), label: 'Days logged' },
-      ];
-    case 'study':
-      return [
-        { value: formatTotal(data.study.minutes), label: inMonth(range) ? `Studied ${inMonth(range)}` : 'Studied' },
-        { value: formatCount(data.study.bySubject.length), label: 'Subjects' },
-      ];
-    case 'skills':
-      return [
-        { value: formatCount(skillsMoved(data)), label: 'Skills moved on' },
-        { value: formatCount(logged), label: 'Days logged' },
-      ];
-    case 'health':
-      return [
-        { value: formatCount(data.health.sleep.nights), label: 'Nights logged' },
-        { value: formatTotal(data.health.movement.minutes), label: 'Moved' },
-      ];
-    case 'tasks':
-      return [
-        { value: formatCount(data.tasks.done), label: 'Tasks done' },
-        { value: formatCount(intentionsHeld(data)), label: 'Intentions held' },
-      ];
-    default: {
-      const ramadan = range.period === 'custom' ? ramadanDaysLogged(days, range, joinDay) : 0;
-      return [
-        { value: formatCount(logged), label: 'Days logged' },
-        ramadan > 0 && range.preset !== 'ramadan'
-          ? { value: formatCount(ramadan), label: 'Ramadan days logged' }
-          : { value: formatCount(data.prayers.logged), label: totalLabel('Prayers', range) },
-      ];
-    }
-  }
-}
-
-/**
- * The line under the totals while entries made on this device aren't in the
- * server's answer yet (PROPOSED). The calendar, and Days logged which is
- * counted from it, show them at once; every other total is the server's and
- * adds them once they're sent (review-m6 note 4).
- */
-export function unsentNote(where: 'week' | 'overview', stats: readonly Stat[] = []): string {
-  if (where === 'week') return 'Entries still on this device show in the grid now. These counts add them once they’re sent.';
-  return stats.some((s) => s.label === 'Days logged')
-    ? 'Entries still on this device show on the calendar and in Days logged now. The other totals add them once they’re sent.'
-    : 'Entries still on this device show on the calendar now. These totals add them once they’re sent.';
-}
-
-/** RH-Filter-prayer's line under the calendar, and the same for each other area (PROPOSED for those). */
-export function filterNote(filter: Filter): string {
-  if (filter === 'prayer') return 'With prayer chosen, a day gets deeper with how many of the five you logged. The deepest shade means all five.';
-  return 'With one area chosen, a day is shaded when you logged something in it.';
-}
-
-/** RH-Filter-prayer's single "Look closer" row, and its kin for each area. */
-export function filterReportRow(filter: Filter): LookCloserRow {
-  switch (filter) {
+/** The one report behind an area shown on its own. */
+export function areaReportRow(area: InsightArea): LookCloserRow {
+  switch (area) {
     case 'prayer':
       return { report: 'prayer', title: 'Prayer report', icon: 'salah', subtitle: 'Each prayer, how and where' };
     case 'quran':
@@ -274,7 +174,7 @@ export function filterReportRow(filter: Filter): LookCloserRow {
     case 'dhikr':
     case 'fasting':
     case 'charity':
-      return { report: 'worship', title: 'Dhikr, fasts and giving report', icon: filter === 'dhikr' ? 'dhikr' : filter === 'fasting' ? 'fasting' : 'charity', subtitle: 'Each dhikr, fast and act of giving' };
+      return { report: 'worship', title: 'Dhikr, fasts and giving report', icon: area === 'dhikr' ? 'dhikr' : area === 'fasting' ? 'fasting' : 'charity', subtitle: 'Each dhikr, fast and act of giving' };
     case 'study':
     case 'skills':
       return { report: 'growth', title: 'Study and skills report', icon: 'learn', subtitle: 'Time by subject, how your skills moved' };
