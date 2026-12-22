@@ -41,7 +41,10 @@ export default function Welcome() {
   const [story, setStory] = useState(false);
   // Each page's words and the foot, measured, so its art gets exactly what's left at any text size
   const [wordHeights, setWordHeights] = useState<Record<number, number>>({});
-  const [footHeight, setFootHeight] = useState(FOOT_GUESS);
+  // The tallest it has been at this width: the last page's buttons can be a line shorter with large text,
+  // and the pages shouldn't change shape under the reader for that
+  const [foot, setFoot] = useState<{ width: number; height: number } | null>(null);
+  const footHeight = foot?.height ?? FOOT_GUESS;
   const artHeight = (i: number): number => {
     if (frame) return pages[i]!.quote ? ART_MIN : ART_MAX;
     const room = height - insets.top - theme.size.targetMin - footHeight - (wordHeights[i] ?? WORDS_GUESS) - theme.space[6] - theme.space[4];
@@ -156,7 +159,10 @@ export default function Welcome() {
           </ScrollView>
         )}
 
-        <View style={[styles.footer, { paddingBottom: insets.bottom }, frame && styles.footerInCard]} onLayout={(e) => setFootHeight(Math.ceil(e.nativeEvent.layout.height))}>
+        <View style={[styles.footer, { paddingBottom: insets.bottom }, frame && styles.footerInCard]} onLayout={(e) => {
+            const tall = Math.ceil(e.nativeEvent.layout.height);
+            setFoot((was) => (was?.width === width && was.height >= tall ? was : { width, height: tall }));
+          }}>
           <View style={styles.dots}>
             <Dots count={pages.length} current={page} label={`Page ${page + 1} of ${pages.length}`} />
           </View>
