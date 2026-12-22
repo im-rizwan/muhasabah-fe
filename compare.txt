@@ -1,0 +1,18 @@
+ 71.955%  dark-switched-today.png  (0, 0, 1206, 2386)
+  1.593%  dark-switched-settings.png  (24, 19, 1182, 255)
+  0.041%  dark-switched-back-today.png  (341, 458, 732, 727)
+  0.036%  light-switched-today.png  (655, 460, 728, 534)
+  0.000%  light-switched-worship.png  None
+  0.000%  light-switched-settings.png  None
+  0.000%  light-switched-rhythm.png  None
+  0.000%  light-switched-plan-tasks.png  None
+  0.000%  light-switched-plan-start.png  None
+  0.000%  light-switched-open-sleep.png  None
+  0.000%  light-switched-open-quran.png  None
+  0.000%  dark-switched-worship.png  None
+  0.000%  dark-switched-rhythm.png  None
+  0.000%  dark-switched-plan-tasks.png  None
+  0.000%  dark-switched-plan-start.png  None
+  0.000%  dark-switched-open-sleep.png  None
+  0.000%  dark-switched-open-quran.png  None
+  0.000%  dark-switched-back-open-quran.png  None
