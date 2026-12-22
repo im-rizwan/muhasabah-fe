@@ -257,7 +257,9 @@ const useStyles = makeStyles((t) => ({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
   title: { flex: 1 },
   body: { gap: t.space[4] },
-  scroll: { flexGrow: 0, flexShrink: 1 },
-  scrollBody: { paddingBottom: t.space[2] },
+  // Reaches up into the space under the title, so a first line that sits close to it (a caption or a
+  // lead, with its negative margin) isn't cut by the scroll view's edge
+  scroll: { flexGrow: 0, flexShrink: 1, marginTop: -t.space[3] },
+  scrollBody: { paddingTop: t.space[3], paddingBottom: t.space[2] },
   actions: { gap: t.space[2] },
 }));
