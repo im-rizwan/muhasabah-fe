@@ -177,6 +177,7 @@ function TypedValue({ label, value, onChange, min, max, suffix, hint }: { label:
         onFocus={() => setText(String(value))}
         onBlur={() => setText(null)}
         selectTextOnFocus
+        hitSlop={(sizes.targetMin - sizes.controlSm) / 2}
         keyboardType="number-pad"
         inputMode="numeric"
         returnKeyType="done"
@@ -214,7 +215,8 @@ const useStyles = makeStyles((t) => ({
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
     color: t.colors.ink,
-    minHeight: t.size.targetMin,
+    // As tall as the discs beside it, so the line sits close under the number; hitSlop makes up the 48
+    minHeight: t.size.controlSm,
     paddingVertical: 0,
     paddingHorizontal: t.space[1],
     borderBottomWidth: 1,
