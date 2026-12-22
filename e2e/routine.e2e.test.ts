@@ -107,6 +107,14 @@ describe('a routine, from the first choice to Rhythm', () => {
     expect((await routineApi.goals())[0]).toMatchObject({ value: 1 });
   });
 
+  it('never lets a tick made without the day take away what is on it', async () => {
+    const day = shiftDay(t, -1);
+    const vars = { itemId: quran.id, date: day, unit: quran.spans[0]!.unit, steps: [], total: 0, kind: 'QURAN' as const };
+    await send(setDay, { ...vars, amount: 9, raise: false });
+    expect(await send(setDay, { ...vars, amount: 1, raise: true })).toMatchObject({ amount: 9 });
+    expect(await send(setDay, { ...vars, amount: 0, raise: false })).toMatchObject({ amount: 0 });
+  });
+
   it('shows in Rhythm as this app counts it', async () => {
     const range = await rhythmApi.insights(shiftDay(t, -6), t, t);
     expect(range.routine?.items.find((i) => i.id === quran.id)).toMatchObject({ kept: 1, planned: 1, keptDays: [t] });

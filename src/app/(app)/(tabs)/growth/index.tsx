@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { GrowthScreen } from '@/features/growth/GrowthScreen';
 import { growthSection } from '@/features/growth/sections';
 import { isPlanSection } from '@/features/plan/sections';
+import { useLogLink } from '@/features/shared/useLogLink';
 import { dayAsked } from '@/features/shared/logDay';
 
 /**
@@ -14,6 +15,7 @@ import { dayAsked } from '@/features/shared/logDay';
  */
 export default function Growth() {
   const params = useLocalSearchParams<{ section?: string; log?: string; day?: string }>();
+  useLogLink(params.log);
   if (isPlanSection(params.section)) return <ToPlan section={params.section} log={params.log} />;
   const section = growthSection(params.section);
   const { Component } = section;

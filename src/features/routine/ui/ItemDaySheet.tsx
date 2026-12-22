@@ -50,16 +50,37 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
   const save = useRef(onTick);
   save.current = onTick;
 
+  /** The day as this sheet last knew it, before what is unsaved here. */
+  const base = useRef<DayTick>(ticked);
+
   const flush = () => {
-    if (unsaved.current) save.current(unsaved.current);
+    if (unsaved.current) {
+      base.current = unsaved.current;
+      save.current(unsaved.current);
+    }
     unsaved.current = null;
   };
-  // What's on the day already, each time it opens; while it's open this sheet has the last word
   useEffect(() => {
-    if (visible) setTick(ticked);
-    else flush();
+    if (!visible) flush();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, item?.id]);
+  }, [visible]);
+  // What's on the day, when it opens and whenever that changes under it (the day read after a cold
+  // start, a count from another device): what was counted here since is added on top, never lost
+  const known = JSON.stringify(ticked);
+  useEffect(() => {
+    if (!visible) return;
+    const from = base.current;
+    base.current = ticked;
+    if (!unsaved.current) return setTick(ticked);
+    const mine = unsaved.current;
+    const next: DayTick = {
+      amount: Math.max(0, ticked.amount + mine.amount - from.amount),
+      steps: [...new Set([...ticked.steps.filter((s) => mine.steps.includes(s) || !from.steps.includes(s)), ...mine.steps.filter((s) => !from.steps.includes(s))])],
+    };
+    unsaved.current = next;
+    setTick(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, known]);
   useEffect(() => {
     if (!unsaved.current) return;
     const timer = setTimeout(flush, SAVE_AFTER_MS);

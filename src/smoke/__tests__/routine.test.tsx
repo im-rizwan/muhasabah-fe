@@ -3,7 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { queryClient } from '@/api/query-client';
 import { routineKeys, type Goal, type RoutineItem } from '@/api/routine';
-import { trackingSummaryKeys } from '@/api/tracking-summary';
+import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import { outbox } from '@/sync';
 import { openApp, press, settle, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
 import { setServerMode } from '../__testutils__/server';
@@ -64,6 +64,45 @@ describe('a tick', () => {
   });
 });
 
+describe('a count under way', () => {
+  const counter = async () => {
+    await setUp();
+    await openApp('/today');
+    await screen.findByRole('checkbox', { name: /^Quran/ });
+    await hold((i) => ({ ...i, kind: 'DHIKR', name: 'Istighfar', spans: [{ ...i.spans[0]!, unit: 'COUNT', target: 100 }] }));
+    await press(await button(/^Istighfar/));
+    await screen.findByLabelText('Add 10');
+  };
+  const counted = (amount: number, itemId = 'ri-1') =>
+    act(async () => void queryClient.setQueryData<DaySummary>(trackingSummaryKeys.day(DAY), (d) => d && { ...d, routine: [{ itemId, date: DAY, amount, unit: 'COUNT', steps: [] }] }));
+
+  it('goes on from what another device counted, also when that comes in halfway', async () => {
+    await counter();
+    await counted(0);
+    await settle();
+    await press(screen.getByLabelText('Add 10'));
+    await counted(80);
+    await settle();
+    await press(screen.getByLabelText('Add 10'));
+    await waitFor(() => expect(vars('routine.day.set')).toHaveLength(1), { timeout: 3000 });
+    expect(vars('routine.day.set')[0]).toMatchObject({ amount: 100, raise: true });
+  });
+
+  it('keeps what was counted while the thing itself was being saved', async () => {
+    await counter();
+    await counted(0);
+    await settle();
+    await press(screen.getByLabelText('Add 10'));
+    await press(screen.getByLabelText('Add 10'));
+    // Its own id comes in place of the one it was made with
+    jest.spyOn(outbox, 'serverIdOf').mockImplementation((id) => (id === 'ri-1' ? 'ri-9' : id));
+    await hold((i) => ({ ...i, id: 'ri-9' }));
+    await press(screen.getByLabelText('Add 10'));
+    await waitFor(() => expect(vars('routine.day.set').at(-1)).toMatchObject({ amount: 30 }), { timeout: 3000 });
+    jest.mocked(outbox.serverIdOf).mockRestore();
+  });
+});
+
 describe('a new size', () => {
   it('starts tomorrow when today is done, also when changed from another day', async () => {
     await setUp();
@@ -91,7 +130,8 @@ describe('a new size', () => {
     await press(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(vars('routine.item.pause')).toHaveLength(1));
     const [item] = queryClient.getQueryData<RoutineItem[]>(routineKeys.items)!;
-    expect(item!.spans.at(-1)).toMatchObject({ target: 4, endDate: '2026-12-13' });
+    expect(item!.spans.at(-1)).toMatchObject({ target: 4, startDate: '2026-12-15', endDate: DAY });
+    expect(vars('routine.item.plan')[0]).toMatchObject({ from: '2026-12-15' });
     expect(screen.getByText('Paused')).toBeTruthy();
   });
 
