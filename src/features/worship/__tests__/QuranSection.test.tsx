@@ -1,11 +1,12 @@
 import 'react-native-gesture-handler/jestSetup';
+import { rhythmApi } from '@/api/rhythm';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { worshipApi, type QuranLog, type Surah } from '@/api/worship';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
-import * as dates from '@/features/shared/dates';
+import * as dayOne from '@/features/shared/dayOne';
 import { monthName, monthOf, shiftDay, shiftMonth, today } from '@/features/shared/dates';
 import { __resetDeviceCopiesForTests, readAndKeep } from '../deviceCopy';
 import { hijriFor, hijriMonthName } from '@/features/shared/hijri';
@@ -45,6 +46,7 @@ function serve(logs: QuranLog[]) {
 }
 
 beforeEach(() => {
+  jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
   jest.spyOn(worshipApi, 'surahs').mockResolvedValue(surahs);
   jest.spyOn(worshipApi, 'quranActivityTypes').mockResolvedValue(activities);
 });
@@ -183,7 +185,7 @@ it('says it couldn’t reach Muhasabah when the surahs were never kept on the de
 
 describe('a reading more than a year old (review-m3b note 2)', () => {
   // The lists reach back to the start of the oldest month, which is partly older than the API logs
-  const tooOld = () => jest.spyOn(dates, 'canLogOn').mockReturnValue(false);
+  const tooOld = () => jest.spyOn(dayOne, 'canLogOn').mockReturnValue(false);
 
   it('edits it without sending its day, which the API would refuse', async () => {
     serve([{ id: 'b', surahNumber: 67, surahName: 'Al-Mulk', quranActivityTypeId: 'm', versesCount: 30, juzzNumber: 29, date: t }]);

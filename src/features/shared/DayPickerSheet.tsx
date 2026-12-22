@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
 import { longDay, monthOf, newestLogDay, oldestLogDay, shiftDay, shiftMonth, today, toDay, type Day, type Month } from './dates';
 import { hijriSpan } from './dates';
+import { firstLogDay } from './dayOne';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -21,7 +22,7 @@ export interface DayPickerSheetProps {
   onClosed?: () => void;
   /** The sheet's title. Default "Which day". */
   title?: string;
-  /** The first and last day that can be chosen. Default: the past year to today (a log's days). */
+  /** The first and last day that can be chosen. Default: day one to today, a year back at most (a log's days). */
   min?: Day;
   max?: Day;
   /** The chips above the grid. Default Today and Yesterday. */
@@ -32,20 +33,22 @@ export interface DayPickerSheetProps {
 
 /**
  * XX-Day-picker: which day a log is for. Today and Yesterday as chips, then a
- * month grid. Any day in the past year can be chosen (the API refuses older
- * ones); days ahead stay shut until they come. A task's picker (page 11)
+ * month grid. Any day since day one can be chosen (a year back at most: the
+ * API refuses older ones); days ahead stay shut until they come. A task's picker (page 11)
  * passes its own range, chips and note.
  */
 export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed, title = 'Which day', min, max, shortcuts, note }: DayPickerSheetProps) {
   const styles = useStyles();
   const now = today();
   const yesterday = shiftDay(now, -1);
-  const first_ = min ?? oldestLogDay();
+  const first_ = min ?? firstLogDay();
   const last_ = max ?? newestLogDay();
-  const chips = shortcuts ?? [
-    { label: 'Today', day: now },
-    { label: 'Yesterday', day: yesterday },
-  ];
+  const chips = (
+    shortcuts ?? [
+      { label: 'Today', day: now },
+      { label: 'Yesterday', day: yesterday },
+    ]
+  ).filter((c) => c.day >= first_ && c.day <= last_);
   const [day, setDay] = useState<Day>(value);
   const [month, setMonth] = useState<Month>(monthOf(value));
 
@@ -140,7 +143,7 @@ export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed, ti
         </View>
       </View>
       <Text variant="caption" color="inkMuted">
-        {note ?? 'Any day in the past year can be logged. Days ahead open when they come.'}
+        {note ?? `Any day ${first_ > oldestLogDay() ? 'since you began' : 'in the past year'} can be logged. Days ahead open when they come.`}
       </Text>
     </Sheet>
   );

@@ -1,9 +1,11 @@
-import { addDays, daysFrom, isDay, type Day } from '@/features/rhythm/dates';
+import { daysFrom, isDay, type Day } from '@/features/rhythm/dates';
 
 /**
  * The time ahead: a life laid out to sixty-three, the age the Prophet ﷺ
- * reached (Bukhari 3536). Never a forecast: it only gives a day its size, so
- * every word around it says "if". Only for a person who turned it on.
+ * reached (Bukhari 3536), one box for each day. Never a forecast: it only
+ * gives a day its size, so every word around it says "if". Every age sees its
+ * true number; the words and the verse beside it are for that stage of life
+ * (stages.ts). Only for a person who turned it on.
  *
  * Sixty-three is counted in lunar years, the years of the Islamic calendar. The Islamic calendar's
  * thirty-year cycle holds 10,631 days (thirty years of twelve months of 29 or
@@ -11,35 +13,69 @@ import { addDays, daysFrom, isDay, type Day } from '@/features/rhythm/dates';
  * over 61 years of the calendar on the wall.
  */
 export const AGE = 63;
+/** How it is said beside a number, so nobody of 62 by the calendar on the wall reads that they are past it. */
+export const AGE_WORDS = `${AGE} lunar years`;
 const CYCLE_YEARS = 30;
 const CYCLE_DAYS = 10631;
-export const LIFE_DAYS = Math.round((AGE * CYCLE_DAYS) / CYCLE_YEARS);
-/** Lunar months in it: one box each. */
-export const LIFE_MONTHS = AGE * 12;
+/** Days in this many lunar years. */
+const lunarDays = (years: number) => Math.round((years * CYCLE_DAYS) / CYCLE_YEARS);
+export const LIFE_DAYS = lunarDays(AGE);
 
-export const MIN_AGE = 18;
-/** The oldest the API takes. */
+/** The youngest and oldest an account can be (the API's own limits). */
+export const MIN_AGE = 13;
 const MAX_AGE = 120;
-/** With less than this left (five lunar years), or none, there is no count: only today. */
-const NEAR_DAYS = 5 * 354;
 
 /** Years old, by the calendar on the wall. */
 export function ageOn(birth: Day, today: Day): number {
   return Number(today.slice(0, 4)) - Number(birth.slice(0, 4)) - (today.slice(5) < birth.slice(5) ? 1 : 0);
 }
 
-/** From this age on, the way in names no number: it would be a small one, or one gone by. */
-export const QUIET_FROM_AGE = 55;
+export type Stage = 'young' | 'building' | 'middle' | 'near' | 'past';
+const BUILDING_FROM = 25;
+const MIDDLE_FROM = 40;
+/** The last eight lunar years before sixty-three. */
+const NEAR_DAYS = lunarDays(8);
 
-export type Ahead = { kind: 'young' } | { kind: 'today' } | { kind: 'ahead'; left: number; lived: number };
+export interface Ahead {
+  stage: Stage;
+  /** Days gone by, today left out. */
+  lived: number;
+  /** Days to sixty-three with today the first of them; 0 past it. */
+  left: number;
+  /** Days given beyond sixty-three with today the last of them; 0 before it. */
+  beyond: number;
+}
 
-/** What there is to show: the days left and the months lived, today alone, or nothing for someone under 18. */
+/** Where a person is on `today`, in days. */
 export function aheadOf(birth: Day, today: Day): Ahead {
-  if (ageOn(birth, today) < MIN_AGE) return { kind: 'young' };
-  const left = daysFrom(today, addDays(birth, LIFE_DAYS));
-  if (left < NEAR_DAYS) return { kind: 'today' };
-  const lived = Math.floor(((LIFE_DAYS - left) / LIFE_DAYS) * LIFE_MONTHS);
-  return { kind: 'ahead', left, lived };
+  const lived = Math.max(0, daysFrom(birth, today));
+  const left = Math.max(0, LIFE_DAYS - lived);
+  const age = ageOn(birth, today);
+  return {
+    stage: left === 0 ? 'past' : left < NEAR_DAYS ? 'near' : age < BUILDING_FROM ? 'young' : age < MIDDLE_FROM ? 'building' : 'middle',
+    lived,
+    left,
+    beyond: left === 0 ? lived - LIFE_DAYS + 1 : 0,
+  };
+}
+
+/** How many boxes are drawn: sixty-three years, and any days given beyond them. */
+export const boxesOf = ({ lived }: Pick<Ahead, 'lived'>): number => Math.max(LIFE_DAYS, lived + 1);
+
+export interface LifeYear {
+  /** 1 for the first year of life. */
+  year: number;
+  /** Its first day, and how many days it has: 354 or 355. */
+  from: number;
+  days: number;
+}
+
+/** The lunar years of a life, the ones beyond sixty-three with days in them included. */
+export function lifeYears(ahead: Pick<Ahead, 'lived'>): LifeYear[] {
+  const total = boxesOf(ahead);
+  const years: LifeYear[] = [];
+  for (let y = 0; lunarDays(y) < total; y += 1) years.push({ year: y + 1, from: lunarDays(y), days: lunarDays(y + 1) - lunarDays(y) });
+  return years;
 }
 
 export interface BirthForm {

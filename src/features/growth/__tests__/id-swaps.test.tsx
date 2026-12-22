@@ -1,6 +1,7 @@
 import 'react-native-gesture-handler/jestSetup';
 import type { AxiosRequestConfig } from 'axios';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { rhythmApi } from '@/api/rhythm';
 import { http } from '@/api/client';
 import { growthApi } from '@/api/growth';
 import { intentionsApi, type Intention } from '@/api/intentions';
@@ -115,6 +116,7 @@ describe('an item just added keeps its place in the open form once it syncs (sho
 });
 
 describe('an intention written from the Hold sheet (review m4b B1)', () => {
+  beforeEach(() => void jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null }));
   it('stays chosen under its server id once its create is sent, and the hold sends that id', async () => {
     let list: Intention[] = [{ id: 'i1', name: 'Be gentle at home', archivedAt: null, usageCount: 0 }];
     jest.spyOn(intentionsApi, 'intentions').mockImplementation(async () => list);

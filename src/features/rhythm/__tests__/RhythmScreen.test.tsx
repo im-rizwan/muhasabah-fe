@@ -278,7 +278,7 @@ it('how the shades work (RH-Shades)', async () => {
   await fireEvent.press(screen.getByRole('link', { name: 'How the shades work' }));
   expect(await screen.findByText(/It isn’t a score, and a quiet day is just a quiet day\./)).toBeTruthy();
   expect(screen.getByLabelText('A deeply present day: 7 areas or more')).toBeTruthy();
-  expect(screen.getByText('Outlined squares are days still ahead, or from before you began.')).toBeTruthy();
+  expect(screen.getByText('Outlined squares are days still ahead.')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
 });
 
@@ -288,7 +288,7 @@ it('opening a sheet doesn’t draw and name every square again', async () => {
   await screen.findByText(LOGGED);
   const naming = jest.spyOn(show, 'nameDay');
   await fireEvent.press(screen.getByRole('link', { name: 'How the shades work' }));
-  expect(await screen.findByText('Outlined squares are days still ahead, or from before you began.')).toBeTruthy();
+  expect(await screen.findByText('Outlined squares are days still ahead.')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
   expect(naming).not.toHaveBeenCalled();
 });
@@ -298,7 +298,7 @@ it('a new account with nothing logged: nothing to look back on yet, and Go to To
   jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
   serve((s, e) => emptyInsights(s, e));
   await renderScreen(<RhythmScreen />);
-  expect(await screen.findByText('Nothing to look back on yet')).toBeTruthy();
+  expect(await screen.findByText(/can be day one|is day one/)).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Earlier' })).toBeDisabled();
   expect(screen.queryByText('Everything')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Go to Today' }));
@@ -309,7 +309,7 @@ it('an older account with a quiet month keeps the calendar and leaves the totals
   serve((s, e) => emptyInsights(s, e));
   await renderScreen(<RhythmScreen />);
   expect(await screen.findByText(EMPTY_WORDS)).toBeTruthy();
-  expect(screen.queryByText('Nothing to look back on yet')).toBeNull();
+  expect(screen.queryByText(/can be day one|is day one/)).toBeNull();
   expect(screen.queryByText('Area by area')).toBeNull();
 });
 

@@ -11,21 +11,21 @@ import { ReminderPreview } from '@/features/reminders/ui/ReminderPreview';
 import { useTurnOn } from '@/features/reminders/ui/useTurnOn';
 import { useAuthStore } from '@/store/auth';
 
-/** Between the prayer times and the first routine, on the phone only. Asked once; Settings has it afterwards. */
+/** After the prayer times, on the phone only, and part of the same step. Asked once; Settings has it afterwards. */
 export default function Reminders() {
   const userId = useAuthStore((s) => s.user?.id ?? null);
   const discreet = useReminderSettings((s) => s.settings.discreet);
   const change = useReminderSettings((s) => s.change);
   useEffect(() => useReminderSettings.getState().load(userId), [userId]);
-  const next = () => router.replace('/onboarding/start');
+  const next = () => router.replace('/onboarding/ahead');
   const { turnOn, notNow, asking } = useTurnOn(next);
-  if (!canRemind) return <Redirect href="/onboarding/start" />;
+  if (!canRemind) return <Redirect href="/onboarding/ahead" />;
   return (
     <AuthScreen
       sections
       navLabel="Your profile"
-      steps={{ count: 6, filled: 5, label: 'Step 5 of 6' }}
-      overline="Step 5 of 6 · Reminders"
+      steps={{ count: 7, filled: 5, label: 'Step 5 of 7' }}
+      overline="Step 5 of 7 · Reminders"
       title="Log without opening the app"
       body="A reminder after each prayer, and one in the evening for your routine. One tap answers it."
       footer={

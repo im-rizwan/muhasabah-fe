@@ -40,7 +40,7 @@ export const LOGGED_LEVEL: PresenceLevel = 3;
 
 export interface DayState {
   day: Day;
-  /** null for days still ahead and days before the account began: both are drawn outlined. */
+  /** null for days still ahead, drawn outlined, and for days before day one, not drawn at all. */
   level: PresenceLevel | null;
   kind: 'past' | 'ahead' | 'before';
 }

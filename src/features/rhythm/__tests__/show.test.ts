@@ -3,8 +3,11 @@ import type { InsightArea, RangeInsights } from '@/api/rhythm';
 import { eachDay } from '../dates';
 import { nextSteps, type NextInput } from '../next';
 import { headline, kpis, passedDays, trend } from '../numbers';
+import { presetOptions, presetRange } from '../ranges';
+import { buildReport } from '../reports';
 import { dayMap } from '../shades';
 import { EVERYTHING, keptBetween, reachedIn, shareLevel, showName, statesOf, tidy, wholeOf, type Show, type ShowContext } from '../show';
+import { wins } from '../wins';
 import { decemberInsights, emptyInsights } from '../__testutils__/insights';
 
 const today = '2026-12-14';
@@ -130,7 +133,7 @@ describe('the numbers', () => {
 });
 
 describe('what to do next', () => {
-  const input = (over: Partial<NextInput>): NextInput => ({ data: december({}), days: over.data?.days ?? [], before: undefined, beforeWords: 'in November', items: [quran], goals: [], today, passed: 14, ...over });
+  const input = (over: Partial<NextInput>): NextInput => ({ data: december({}), days: over.data?.days ?? [], before: undefined, beforeWords: 'in November', items: [quran], goals: [], today, firstDay: null, passed: 14, ...over });
   const all = eachDay('2026-12-01', '2026-12-13');
 
   it('begins with a small routine when there is none', () => {
@@ -147,6 +150,8 @@ describe('what to do next', () => {
   it('offers a lighter size for something hard, and more of something steady', () => {
     const hard = nextSteps(input({ data: december({}, [row('q', 'Quran', 'QURAN', all.slice(0, 3))]) }));
     expect(hard).toMatchObject([{ kind: 'lighter', title: 'Make “Quran” lighter', words: 'Done on 3 of 13 days. 1 page instead of 2 pages may be easier to keep.' }]);
+    // Someone who began on the 7th isn't asked about the days before it, whenever the habit says it starts
+    expect(nextSteps(input({ firstDay: '2026-12-07', data: december({}, [row('q', 'Quran', 'QURAN', ['2026-12-08'])]) }))).toMatchObject([{ kind: 'lighter', words: expect.stringMatching(/^Done on 1 of 7 days\./) }]);
     const steady = nextSteps(input({ data: december({}, [row('q', 'Quran', 'QURAN', all)]) }));
     expect(steady).toMatchObject([{ kind: 'grow', title: 'Grow “Quran”' }]);
     // A few days say nothing yet
@@ -180,12 +185,74 @@ describe('what to do next', () => {
   it('points at a milestone that is close, and at an area that went quiet', () => {
     expect(nextSteps(input({ goals: [goal] }))).toMatchObject([{ kind: 'goal', goalId: 'g', words: '3 more pages to halfway.' }]);
     const before = december(Object.fromEntries(all.slice(0, 5).map((d) => [d, ['dhikr']])));
-    expect(nextSteps(input({ before }))).toMatchObject([{ kind: 'quiet', area: 'dhikr', title: 'Come back to dhikr', words: '5 days in November, and none yet since.' }]);
+    expect(nextSteps(input({ before }))).toMatchObject([{ kind: 'quiet', area: 'dhikr', title: 'Come back to dhikr', words: 'You kept it on 5 days in November. Today is a good day to pick it up again.' }]);
   });
 
-  it('says at most three things', () => {
+  it('says one thing at a time, the prayer first', () => {
     const before = december(Object.fromEntries(all.slice(0, 5).map((d) => [d, ['dhikr']])));
     const data = { ...december({}, [row('q', 'Quran', 'QURAN', [])]), prayers: { ...decemberInsights().prayers, days: 3, byPrayer: [{ name: 'FAJR' as const, days: 0 }] } };
-    expect(nextSteps(input({ data, before, goals: [goal] }))).toHaveLength(3);
+    expect(nextSteps(input({ data, before, goals: [goal] }))).toMatchObject([{ kind: 'prayer' }]);
+  });
+});
+
+describe('what went well', () => {
+  const passed = eachDay(range.start, today);
+  it('names the habits that held, the areas that keep coming back and the days in a row, at most three', () => {
+    const data = december(Object.fromEntries(passed.map((d) => [d, ['quran', 'prayer']])), [row('q', 'Quran', 'QURAN', passed.slice(0, 11))]);
+    expect(wins(ctxOf(data), passed, null)).toEqual([
+      expect.objectContaining({ title: 'Quran', words: 'Done on 11 of 13 days.' }),
+      expect.objectContaining({ title: 'Every day so far' }),
+      expect.objectContaining({ title: 'Prayer', words: 'Logged on 14 days.' }),
+    ]);
+  });
+
+  it('is glad of a first day, and says nothing rather than naming what is missing', () => {
+    const first = december({ [today]: ['prayer'] });
+    expect(wins(ctxOf(first, { items: [] }), [today], today)).toEqual([expect.objectContaining({ title: 'You’ve begun' })]);
+    expect(wins(ctxOf(december({}), { items: [] }), passed, null)).toEqual([]);
+    expect(wins(ctxOf(december({ '2026-12-02': ['tasks'] }, [row('q', 'Quran', 'QURAN', [])])), passed, null)).toEqual([]);
+    // The first of a month is not a first day to someone who has been here a year
+    expect(wins(ctxOf(first, { items: [] }), [today], '2025-12-01')).toEqual([]);
+  });
+
+  it('keeps a row of days going while today is still open', () => {
+    const data = december(Object.fromEntries(passed.slice(-5, -1).map((d) => [d, ['tasks']])));
+    expect(wins(ctxOf(data, { items: [] }), passed, null)[0]).toMatchObject({ title: '4 days in a row' });
+  });
+});
+
+describe('day one', () => {
+  const passed = eachDay(range.start, today);
+  it('begins the chart there, with no empty columns before it', () => {
+    const year = { period: 'year', start: '2026-01-01', end: '2026-12-31', through: today } as Parameters<typeof trend>[2];
+    const data = december({ '2026-12-10': ['prayer'] });
+    expect(trend(EVERYTHING, ctxOf(data), year, '2026-11-20').columns.map((c) => c.title)).toEqual(['20 to 30 November', 'December 2026']);
+  });
+
+  it('measures the first week by the days they were here for', () => {
+    const month = { period: 'month', start: '2026-12-01', end: '2026-12-31', through: today } as Parameters<typeof trend>[2];
+    const data = december({ '2026-12-05': ['prayer'], '2026-12-06': ['prayer'] });
+    expect(trend(EVERYTHING, ctxOf(data), month, '2026-12-05').columns[0]).toMatchObject({ start: '2026-12-05', end: '2026-12-06', height: 1, words: '2 of 2 days' });
+  });
+
+  it('says how long a run is only when it knows', () => {
+    const data = december(Object.fromEntries(passed.map((d) => [d, ['tasks']])));
+    const [cut, whole] = [null, passed[0]!].map((first) => wins(ctxOf(data, { items: [] }), passed, first)[0]!.title);
+    expect([cut, whole]).toEqual(['Every day so far', '14 days in a row']);
+  });
+
+  it('leaves a report’s empty months out', () => {
+    const data = { ...decemberInsights(), quran: { ...decemberInsights().quran, days: 1 } };
+    const year = { period: 'year', start: '2026-01-01', end: '2026-12-31', through: today } as const;
+    const labels = (first: string | null) => buildReport('quran', data, year, today, first).blocks.flatMap((b) => (b.kind === 'bars' && b.title === 'By month' ? b.items.map((i) => i.label) : []));
+    expect(labels(null)).toHaveLength(12);
+    expect(labels('2026-10-20')).toEqual(['Oct', 'Nov', 'Dec']);
+  });
+
+  it('offers no dates from before it', () => {
+    expect(presetOptions(today, '2026-12-05').map((o) => o.label)).toEqual(['Since you began', 'Choose the dates']);
+    expect(presetOptions(today, '2026-11-01').map((o) => o.label)).toEqual(['Last 30 days', 'Since you began', 'Choose the dates']);
+    expect(presetOptions(today, '2024-01-01')).toHaveLength(4);
+    expect(presetRange('d30', today, '2026-12-05')).toMatchObject({ start: '2026-12-05', end: today });
   });
 });

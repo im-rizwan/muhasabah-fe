@@ -15,8 +15,8 @@ export default function Start() {
     <AuthScreen
       sections
       navLabel="Your profile"
-      steps={{ count: 6, filled: 6, label: 'Step 6 of 6' }}
-      overline="Step 6 of 6 · Your routine"
+      steps={{ count: 7, filled: 7, label: 'Step 7 of 7' }}
+      overline="Step 7 of 7 · Your routine"
       title="What would you like to begin with?"
       body={START_WORDS}
       footer={

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
-import { AheadRow } from '@/features/ahead/ui/AheadRow';
+import { AheadCard } from '@/features/ahead/ui/AheadCard';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
@@ -30,7 +30,7 @@ import { nextSteps, type NextStep } from '../next';
 import { headline, kpis, partRows, passedDays, trend, weekdays, weekdayWords } from '../numbers';
 import { pendingCount, withPending, withPendingRoutine } from '../pending';
 import { useFirstDay, useIsMissed, useQueuedWrites, useRangeInsights, useRhythmFreshness, useRhythmToday, useUnseenWrites } from '../queries';
-import { canGoEarlier, canGoLater, DAYS_IN_GRID, PERIODS, presetRange, rangeBefore, resolveRange, type CustomRange, type Period, type Range, type RangeChoice } from '../ranges';
+import { canGoEarlier, canGoLater, DAYS_IN_GRID, PERIODS, presetOptions, presetRange, rangeBefore, resolveRange, type CustomRange, type Period, type Range, type RangeChoice } from '../ranges';
 import { areaReportRow } from '../reports';
 import { dayMap } from '../shades';
 import { EVERYTHING, onlyArea, partsOf, reachedIn, statesOf, wholeOf, type Show, type ShowContext } from '../show';
@@ -44,6 +44,7 @@ import { PartRows } from './PartRows';
 import { ShadesSheet } from './ShadesSheet';
 import { ShowBar, ShowSheet } from './ShowBar';
 import { WeekGrid } from './WeekGrid';
+import { wins } from '../wins';
 
 /** Where "Look closer" goes: the report for the same range (/rhythm/prayer?…). */
 export function reportHref(report: ReportId, range: Pick<Range, 'period' | 'start' | 'through'>): Href {
@@ -109,7 +110,8 @@ export function RhythmScreen() {
   const goals = useMemo(() => (goalList ?? []).map((g) => ({ ...g, id: resolve(g.id), itemId: g.itemId && resolve(g.itemId) })), [goalList, resolve]);
 
   const earlier = useMemo(() => rangeBefore(choice, range, today), [choice, range, today]);
-  const hasBefore = firstDay !== null && earlier.through >= firstDay;
+  // Only beside a range they were here for all of: three days of November say nothing about December
+  const hasBefore = firstDay !== null && earlier.start >= firstDay;
   const beforeQuery = useRangeInsights(earlier.start, earlier.through, hasBefore);
   const before = hasBefore ? beforeQuery.data : undefined;
   const beforeWords = beforeWordsOf(range, earlier, choice.offset);
@@ -151,7 +153,8 @@ export function RhythmScreen() {
     void checkConnection();
     void query.refetch();
   };
-  const customInitial: CustomRange = choice.custom ?? presetRange('m3', today);
+  // (in the first month, "since you began" is the only stretch there is)
+  const customInitial: CustomRange = choice.custom ?? presetRange(presetOptions(today, firstDay).some((o) => o.value === 'm3') ? 'm3' : 'd30', today, firstDay);
 
   // The routine's and the goals' own sheets, so what to do next is done from here
   const routine = useRoutineSheets(today, undefined, { onlyWhenOpen: true });
@@ -207,7 +210,8 @@ export function RhythmScreen() {
       reached: reachedIn(ctx.goals, range, show.kind === 'goal' ? show.id : null),
       report: area ? areaReportRow(area) : null,
       // Only once the routine is known: without it everyone would look as if they had none
-      next: current && routineKnown ? nextSteps({ data: ctx.data, days: [...ctx.days.values()], before, beforeWords, items: ctx.items, goals: ctx.goals, today, passed: passed.length }) : [],
+      next: current && routineKnown ? nextSteps({ data: ctx.data, days: [...ctx.days.values()], before, beforeWords, items: ctx.items, goals: ctx.goals, today, firstDay, passed: passed.length }) : [],
+      well: show.kind === 'all' || show.kind === 'routine' ? wins(ctx, passed, firstDay) : [],
       numbers: kpis(show, ctx, range, firstDay),
       numbersBefore: beforeCtx ? { items: kpis(show, beforeCtx, earlier, firstDay), words: beforeWords } : null,
     };
@@ -215,7 +219,7 @@ export function RhythmScreen() {
 
   const blocks = view && !newAccount ? pageBlocks(view) : null;
 
-  function pageBlocks({ whole, weekRows, states, headline: sentence, chart, lived, byWeekday, rows, reached, report, next, numbers, numbersBefore }: NonNullable<typeof view>): {
+  function pageBlocks({ whole, weekRows, states, headline: sentence, chart, lived, byWeekday, rows, reached, report, next, well, numbers, numbersBefore }: NonNullable<typeof view>): {
     calendar: ReactNode;
     trend: ReactNode;
     numbers: ReactNode;
@@ -268,16 +272,23 @@ export function RhythmScreen() {
         ) : null,
       numbers: (
         <>
-          <Section title="In numbers">
-            <Kpis items={numbers} before={numbersBefore} />
-          </Section>
+          {well.length ? (
+            <ListGroup title="Going well">
+              {well.map((w) => (
+                <ListRow key={w.key} icon={w.icon} title={w.title} subtitle={w.words} />
+              ))}
+            </ListGroup>
+          ) : null}
           {next.length ? (
-            <ListGroup title="What to do next">
+            <ListGroup title="One thing to try">
               {next.map((n) => (
                 <ListRow key={n.key} icon={n.icon} title={n.title} subtitle={n.words} chevron onPress={() => doNext(n)} />
               ))}
             </ListGroup>
           ) : null}
+          <Section title="In numbers">
+            <Kpis items={numbers} before={numbersBefore} />
+          </Section>
         </>
       ),
       rest: (
@@ -329,6 +340,7 @@ export function RhythmScreen() {
   return (
     <>
       <TabScreen webWidth="content" title="Rhythm" titleMinHeight gap={6} switcher={look.switcher ? <View style={look.switcher}>{switcher}</View> : switcher}>
+        <AheadCard />
         {newAccount ? null : <ShowBar show={show} onShow={setShow} onChoose={() => setSheet('show')} items={items} goals={goals} />}
         {nav}
         {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
@@ -337,8 +349,8 @@ export function RhythmScreen() {
         {offlineNoCopy ? <RangeLoadNotice kind="offline" onRetry={retry} withEmpty /> : null}
         {newAccount ? (
           <>
-            <EmptyState icon="rhythm" title="Nothing to look back on yet">
-              Log a prayer or anything else on Today, and your days start to fill in here.
+            <EmptyState icon="rhythm" title={firstDay === today ? 'This is day one' : 'Today can be day one'}>
+              Nothing before it is counted here. Log a prayer or anything else on Today, and this page grows with you.
             </EmptyState>
             <Button variant="primary" size="lg" block onPress={() => router.navigate('/today')}>
               Go to Today
@@ -368,7 +380,6 @@ export function RhythmScreen() {
             {blocks.rest}
           </>
         ) : null}
-        {blocks ? <AheadRow /> : null}
       </TabScreen>
 
       <ShadesSheet visible={sheet === 'shades'} onClose={() => setSheet(null)} />
