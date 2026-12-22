@@ -1,0 +1,47 @@
+import { Redirect, router } from 'expo-router';
+import { useEffect } from 'react';
+import { AuthScreen } from '@/components/layout/AuthScreen';
+import { Button } from '@/components/ui/Button';
+import { RadioGroup } from '@/components/ui/RadioGroup';
+import { Text } from '@/components/ui/Text';
+import { canRemind } from '@/features/reminders/phone';
+import { useReminderSettings } from '@/features/reminders/settings';
+import { LOCK_SCREEN_OPTIONS } from '@/features/reminders/ui/options';
+import { ReminderPreview } from '@/features/reminders/ui/ReminderPreview';
+import { useTurnOn } from '@/features/reminders/ui/useTurnOn';
+import { useAuthStore } from '@/store/auth';
+
+/** Between the prayer times and the first routine, on the phone only. Asked once; Settings has it afterwards. */
+export default function Reminders() {
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  const discreet = useReminderSettings((s) => s.settings.discreet);
+  const change = useReminderSettings((s) => s.change);
+  useEffect(() => useReminderSettings.getState().load(userId), [userId]);
+  const next = () => router.replace('/onboarding/start');
+  const { turnOn, notNow, asking } = useTurnOn(next);
+  if (!canRemind) return <Redirect href="/onboarding/start" />;
+  return (
+    <AuthScreen
+      sections
+      navLabel="Your profile"
+      steps={{ count: 6, filled: 5, label: 'Step 5 of 6' }}
+      overline="Step 5 of 6 · Reminders"
+      title="Log without opening the app"
+      body="A reminder after each prayer, and one in the evening for your routine. One tap answers it."
+      footer={
+        <>
+          <Button variant="primary" size="lg" block loading={asking} onPress={() => void turnOn()}>
+            Turn on reminders
+          </Button>
+          <Button variant="quiet" size="lg" block onPress={notNow}>
+            Not now
+          </Button>
+        </>
+      }
+    >
+      <ReminderPreview discreet={discreet} />
+      <RadioGroup label="What a reminder says" value={discreet ? 'discreet' : 'full'} onChange={(v) => change({ discreet: v === 'discreet' })} options={LOCK_SCREEN_OPTIONS} />
+      <Text color="inkMuted">Six a day at most, and none about what you’ve already logged. Quiet from 22:30 to 7:00. You can change all of it in Settings.</Text>
+    </AuthScreen>
+  );
+}

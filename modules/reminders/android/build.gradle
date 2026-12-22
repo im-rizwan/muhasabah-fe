@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.muhasabah.reminders'
+version = '1.0.0'
+
+android {
+  namespace "com.muhasabah.reminders"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // For the short run of the app's code after a tap (HeadlessJsTaskService)
+  implementation 'com.facebook.react:react-android'
+}

@@ -48,3 +48,7 @@ yarn-error.*
 # Public values for release builds (support email); see the file itself
 !.env.production
 *.env
+
+# local native modules: what a build leaves behind
+/modules/*/android/build
+/modules/*/ios/build

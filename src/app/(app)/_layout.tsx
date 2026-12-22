@@ -1,4 +1,5 @@
 import { Redirect, Stack } from 'expo-router';
+import { ReminderSync } from '@/features/reminders/ReminderSync';
 import { useAuthStore } from '@/store/auth';
 import { useSyncEngine } from '@/sync';
 import { useTheme } from '@/theme';
@@ -26,12 +27,16 @@ export default function SignedInLayout() {
   if (status === 'booting') return <Redirect href="/" />;
   if (status === 'signedOut') return <Redirect href="/sign-in" />;
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.canvas },
-        animation: theme.reduceMotion ? 'fade' : 'default',
-      }}
-    />
+    <>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.colors.canvas },
+          animation: theme.reduceMotion ? 'fade' : 'default',
+        }}
+      />
+      {/* Plans the phone's reminders and takes the answers given on them */}
+      <ReminderSync />
+    </>
   );
 }

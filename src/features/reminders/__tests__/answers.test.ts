@@ -1,0 +1,149 @@
+/**
+ * An answer pressed on a reminder, all the way to the server's log: the real
+ * queue and write definitions, with a stand-in for the phone's own part. The
+ * promises tested: nothing pressed is lost, nothing is logged twice, and what
+ * was logged another way is never overwritten.
+ */
+import { queryClient } from '@/api/query-client';
+import { routineKeys, type RoutineItem } from '@/api/routine';
+import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
+import { outbox } from '@/sync';
+import { takeAnswers, type Tap } from '../answers';
+import { memory, type Basis } from '../memory';
+import type { ActionId, HabitTap } from '../plan';
+
+const mockTaps: { list: Tap[]; stopBeforeAck: boolean } = { list: [], stopBeforeAck: false };
+jest.mock('../../../../modules/reminders', () => ({
+  native: {
+    takeTaps: async () => JSON.stringify(mockTaps.list),
+    ackTaps: async (ids: string[]) => {
+      if (mockTaps.stopBeforeAck) throw new Error('the app was stopped here');
+      mockTaps.list = mockTaps.list.filter((t) => !ids.includes(t.id));
+    },
+  },
+}));
+const mockStatuses: { list: { id: string; name: string }[] | undefined } = { list: undefined };
+jest.mock('@/features/shared/prayer-statuses', () => ({ ...jest.requireActual('@/features/shared/prayer-statuses'), savedStatuses: () => mockStatuses.list }));
+jest.mock('@/services/kv-storage', () => {
+  const actual = jest.requireActual('@/services/kv-storage');
+  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
+});
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+
+const DAY = '2026-12-22';
+const ME = 'me';
+const ALL = [0, 1, 2, 3, 4, 5, 6];
+const QURAN: RoutineItem = { id: 'q', kind: 'QURAN', name: 'Quran', refId: null, part: 'ANY', sortOrder: 0, archivedAt: null, createdAt: '2026-12-01T00:00:00.000Z', spans: [{ startDate: '2026-12-01', endDate: null, unit: 'PAGES', target: 2, days: ALL, prayers: [], steps: [] }] };
+const TAP_QURAN: HabitTap = { id: 'q', kind: 'QURAN', unit: 'PAGES', target: 2, steps: [], logged: 0 };
+const basis = (over: Partial<Basis> = {}): Basis => ({ place: { latitude: null, longitude: null, timezone: null }, config: null, times: null, routine: [QURAN], done: [], ...over });
+const day = (over: Partial<DaySummary> = {}) => ({ date: DAY, dailyPrayers: [], routine: [], quran: [], dhikr: [], otherPrayers: [], fasting: [], charity: [], islamicStudy: [], fitness: [], ...over }) as unknown as DaySummary;
+
+let n = 0;
+const press = (over: Partial<Tap>): Tap => {
+  const tap = { id: `t${++n}`, item: 'i', action: 'prayed', at: Date.now(), owner: ME, ...over } as Tap;
+  mockTaps.list.push(tap);
+  return tap;
+};
+const asr = (action: ActionId = 'prayed', over: Partial<Tap> = {}) => press({ action, about: [`${DAY}/ASR`], data: { kind: 'prayer', date: DAY, slot: 'ASR', friday: false }, ...over });
+/** What waits to be sent, as the outbox holds it. */
+const waiting = () => outbox.entries.map((e) => ({ kind: e.kind, vars: e.vars as Record<string, unknown> }));
+
+beforeEach(() => {
+  mockTaps.list = [];
+  mockTaps.stopBeforeAck = false;
+  mockStatuses.list = [{ id: 'st-on-time', name: 'PRAYED_ON_TIME' }];
+  queryClient.clear();
+  outbox.clear();
+  memory.forget(ME);
+  memory.setBasis(ME, basis());
+});
+
+describe('a prayer', () => {
+  it('goes into the queue as its own log, once, and lets the phone forget it', async () => {
+    asr();
+    await takeAnswers(ME);
+    expect(waiting()).toEqual([{ kind: expect.any(String), vars: expect.objectContaining({ date: DAY, prayerName: 'ASR', prayerStatusId: 'st-on-time', blind: true }) }]);
+    expect(mockTaps.list).toEqual([]);
+    expect(memory.basis(ME)!.done).toEqual([`${DAY}/ASR`]);
+  });
+  it('logs Friday’s as Jumu’ah or as Dhuhr, whichever was pressed', async () => {
+    const data = { kind: 'prayer' as const, date: '2026-12-25', slot: 'ZUHR' as const, friday: true };
+    press({ action: 'jumuah', data });
+    await takeAnswers(ME);
+    expect(waiting()[0]!.vars.prayerName).toBe('JUMMAH');
+    outbox.clear();
+    press({ action: 'dhuhr', data });
+    await takeAnswers(ME);
+    expect(waiting()[0]!.vars.prayerName).toBe('ZUHR');
+  });
+  it('leaves a log that is already there as it is', async () => {
+    queryClient.setQueryData(trackingSummaryKeys.day(DAY), day({ dailyPrayers: [{ id: 'srv', prayerName: 'ASR', prayerStatusId: 'st-late', date: `${DAY}T00:00:00.000Z` }] as never }));
+    asr();
+    await takeAnswers(ME);
+    expect(waiting()).toEqual([]);
+    expect(mockTaps.list).toEqual([]);
+  });
+  it('waits with the phone while this device has never had the statuses, and isn’t lost', async () => {
+    mockStatuses.list = undefined;
+    asr();
+    expect(await takeAnswers(ME)).toBe(0);
+    expect(mockTaps.list).toHaveLength(1);
+    mockStatuses.list = [{ id: 'st-on-time', name: 'PRAYED_ON_TIME' }];
+    expect(await takeAnswers(ME)).toBe(1);
+    expect(waiting()).toHaveLength(1);
+  });
+  it('is not logged twice when the app stops before the phone lets go of the answer', async () => {
+    asr();
+    mockTaps.stopBeforeAck = true;
+    await expect(takeAnswers(ME)).rejects.toThrow();
+    mockTaps.stopBeforeAck = false;
+    await takeAnswers(ME);
+    expect(waiting()).toHaveLength(1);
+  });
+  it('is taken back by Undo, and may be asked about again', async () => {
+    const tap = asr();
+    await takeAnswers(ME);
+    press({ action: 'undo', of: tap.id, about: tap.about });
+    await takeAnswers(ME);
+    // The log had not been sent: the two cancel out
+    expect(waiting()).toEqual([]);
+    expect(memory.basis(ME)!.done).toEqual([]);
+  });
+});
+
+describe('habits', () => {
+  it('are set to their size for the day, without lowering what is there', async () => {
+    press({ action: 'done', about: [`${DAY}/habit/q`], data: { kind: 'habits', date: DAY, items: [TAP_QURAN] } });
+    await takeAnswers(ME);
+    expect(waiting()[0]!.vars).toMatchObject({ itemId: 'q', date: DAY, amount: 2, unit: 'PAGES', raise: true });
+  });
+  it('are left alone when they are done already', async () => {
+    queryClient.setQueryData(routineKeys.items, [QURAN]);
+    queryClient.setQueryData(trackingSummaryKeys.day(DAY), day({ routine: [{ itemId: 'q', date: DAY, amount: 5, unit: 'PAGES', steps: [] }] }));
+    press({ action: 'alldone', data: { kind: 'habits', date: DAY, items: [TAP_QURAN] } });
+    await takeAnswers(ME);
+    expect(waiting()).toEqual([]);
+  });
+  it('go back with Undo to what they held before, not to nothing', async () => {
+    queryClient.setQueryData(routineKeys.items, [QURAN]);
+    queryClient.setQueryData(trackingSummaryKeys.day(DAY), day({ routine: [{ itemId: 'q', date: DAY, amount: 1, unit: 'PAGES', steps: [] }] }));
+    const tap = press({ action: 'done', data: { kind: 'habits', date: DAY, items: [TAP_QURAN] } });
+    await takeAnswers(ME);
+    press({ action: 'undo', of: tap.id });
+    await takeAnswers(ME);
+    expect(waiting().at(-1)!.vars).toMatchObject({ itemId: 'q', amount: 1, raise: false });
+  });
+  it('"Not today" logs nothing, and stops the asking', async () => {
+    press({ action: 'skip', at: Date.now(), about: ['2099-01-01/habit/q'] });
+    await takeAnswers(ME);
+    expect(waiting()).toEqual([]);
+    expect(memory.skipped(ME, '2099-01-01')).toEqual(['2099-01-01/habit/q']);
+  });
+});
+
+it('never puts one person’s answer into another’s log', async () => {
+  asr('prayed', { owner: 'someone-else' });
+  await takeAnswers(ME);
+  expect(waiting()).toEqual([]);
+  expect(mockTaps.list).toEqual([]);
+});

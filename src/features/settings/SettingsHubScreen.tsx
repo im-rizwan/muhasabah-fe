@@ -8,8 +8,9 @@ import { IconButton } from '@/components/ui/IconButton';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import { YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
-import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr } from '@/features/navigation';
+import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, REMINDERS_HREF } from '@/features/navigation';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
+import { useRemindersLine } from '@/features/reminders/line';
 import { useAuthStore } from '@/store/auth';
 import { useSyncStatus } from '@/sync';
 import { makeStyles, size as sizes, useTheme } from '@/theme';
@@ -24,7 +25,8 @@ const PROFILE_ROW_MIN = 72;
 
 /**
  * ST-Settings: the hub behind the profile button on every tab. Who they are
- * (their profile), then Prayer times, Your lists, Account and Connection.
+ * (their profile), then Prayer times, Reminders, Your lists, Account and
+ * Connection.
  * Every row opens its real screen, and nothing is here twice.
  */
 export function SettingsHubScreen() {
@@ -39,6 +41,7 @@ export function SettingsHubScreen() {
   // The day's times this device already has (no fetch of its own): their source says the mode before the settings load
   const times = useTodayTimes(false);
   const sync = useSyncStatus();
+  const reminders = useRemindersLine();
 
   // The email stands in only when there is no name yet; initials are only ever the name's
   const displayName = user?.displayName?.trim() ?? '';
@@ -82,6 +85,7 @@ export function SettingsHubScreen() {
       {/* One short list: everything here is a tap away, so it needs no headings */}
       <ListGroup>
         <ListRow icon="clock" title="Prayer times" subtitle={prayerLine} chevron onPress={() => router.push('/prayer-times')} />
+        <ListRow icon="bell" title="Reminders" subtitle={reminders} chevron onPress={() => router.push(REMINDERS_HREF)} />
         <ListRow icon="tasks" title="Your lists" subtitle="Places you pray, dhikr, fasts, food and more" chevron onPress={() => router.push(YOUR_LISTS_HREF)} />
         <ListRow icon="lock" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />

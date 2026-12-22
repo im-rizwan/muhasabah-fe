@@ -65,8 +65,14 @@ export const PRAYERS: { key: PrayerName; label: string }[] = [
  * own location being where they are.
  */
 export function calculateTimes(latitude: number, longitude: number, method: CalculationMethod, date = new Date()): Record<PrayerName, Date> {
+  const { sunrise: _sunrise, ...five } = calculateDay(latitude, longitude, method, date);
+  return five;
+}
+
+/** A day's five times and its sunrise, where Fajr's time ends. */
+export function calculateDay(latitude: number, longitude: number, method: CalculationMethod, date: Date): Record<PrayerName | 'sunrise', Date> {
   const t = new PrayerTimes(new Coordinates(latitude, longitude), date, ADHAN[method]());
-  return { fajr: t.fajr, zuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha };
+  return { fajr: t.fajr, sunrise: t.sunrise, zuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha };
 }
 
 /** "5:36", "15:42": 24-hour, no leading zero, as screen 24 shows them. */

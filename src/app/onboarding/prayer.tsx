@@ -51,7 +51,8 @@ export default function Prayer() {
         mode === 'auto' ? { calculationMode: 'AUTOMATIC', apiMethod: method } : { calculationMode: 'MANUAL', manualTimes: manual }
       );
       useOnboardingStore.getState().reset();
-      router.replace('/onboarding/start');
+      // On the phone; the web goes straight on to the first routine
+      router.replace('/onboarding/reminders');
     } catch (e) {
       setError(e);
     } finally {
