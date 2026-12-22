@@ -1,0 +1,6 @@
+  0.008%  dark-switched-today.png  (597, 374, 644, 421)
+  0.007%  light-switched-rhythm-day.png  (960, 1660, 976, 2164)
+  0.007%  dark-switched-rhythm-day.png  (960, 1660, 976, 2164)
+  0.000%  light-switched-today.png  None
+  0.000%  light-switched-rhythm.png  None
+  0.000%  dark-switched-rhythm.png  None
