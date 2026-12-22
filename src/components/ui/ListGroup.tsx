@@ -1,7 +1,6 @@
 import { Children, isValidElement, cloneElement, type ReactElement, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { makeStyles, size as sizes, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { makeStyles, size as sizes } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { SectionTitle } from './SectionTitle';
 import { Text } from './Text';
@@ -77,7 +76,6 @@ export function rowLabel(title: string, subtitle?: string, value?: string, lead?
 
 /** One row in a ListGroup. Titles wrap rather than truncate at large text sizes. */
 export function ListRow({ title, subtitle, icon, lead, spokenLead, value, trailing, chevron, onPress, tone = 'default', accessibilityHint, divider }: ListRowProps) {
-  const theme = useTheme();
   const styles = useStyles();
   const fade = usePressFade();
   const fg = tone === 'danger' ? 'danger' : tone === 'action' ? 'accent' : 'ink';
@@ -112,7 +110,6 @@ export function ListRow({ title, subtitle, icon, lead, spokenLead, value, traili
       accessibilityLabel={rowLabel(title, subtitle, value, spokenLead)}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
-      android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
       style={(state) => [styles.row, fade, divider && styles.divider, (state.pressed || isHovered(state)) && styles.pressed]}
     >
       {content}

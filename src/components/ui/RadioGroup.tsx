@@ -1,6 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { fontFace, makeStyles, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { fontFace, makeStyles } from '@/theme';
 import { Text } from './Text';
 import { ariaChecked, arrowKeys } from '@/components/web/aria';
 
@@ -31,7 +30,6 @@ const LABEL_LINE = 22;
 
 /** One choice from a short list, as full-width rows with optional descriptions. */
 export function RadioGroup<T extends string>({ options, value, onChange, label }: RadioGroupProps<T>) {
-  const theme = useTheme();
   const styles = useStyles();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.group} {...arrowKeys('radio')}>
@@ -45,8 +43,7 @@ export function RadioGroup<T extends string>({ options, value, onChange, label }
             {...ariaChecked(on)}
             accessibilityLabel={[o.label, o.description, o.meta].filter(Boolean).join(', ')}
             onPress={() => onChange(o.value)}
-            android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
-            style={[styles.row, i > 0 && styles.divider, on && styles.rowOn]}
+            style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && styles.pressed, on && styles.rowOn]}
           >
             <View style={[styles.dot, on && styles.dotOn]} />
             <View style={styles.text}>
@@ -87,6 +84,7 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.space[4],
   },
   divider: { borderTopWidth: 1, borderTopColor: t.colors.line },
+  pressed: { backgroundColor: t.colors.surfaceSunken },
   rowOn: { backgroundColor: t.colors.accentSoft },
   dot: {
     flexShrink: 0,
