@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, useWindowDimensions, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles, useTheme } from '@/theme';
 import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
@@ -32,8 +32,20 @@ const ICON_LABEL_GAP = 2;
 // .mh-tab__label: 12/16, 500; 600 when selected.
 const LABEL_SIZE = 12;
 const LABEL_LINE = 16;
-// Labels grow with the system text size up to twice, then shrink to fit their slot.
+// Labels grow with the system text size up to twice, but only as far as the longest still fits its slot,
+// so they all stay one size: "Worship" must not end up smaller than "Plan" beside it.
 const LABEL_MAX_SCALE = 2;
+// Someone who picks small text gets small labels, down to 10
+const SMALLEST_SCALE = 0.85;
+// The widest a letter runs on average in the 600 weight, as a part of the font size
+const LETTER_WIDTH = 0.57;
+
+function labelScale(barWidth: number, items: TabBarItem[], slotPadding: number): number {
+  if (!barWidth || !items.length) return LABEL_MAX_SCALE;
+  const slot = (barWidth - 2 - BAR_PADDING * 2 - TAB_GAP * (items.length - 1)) / items.length - slotPadding * 2;
+  const longest = Math.max(...items.map((i) => i.label.length));
+  return Math.min(LABEL_MAX_SCALE, Math.max(1, slot / (longest * LETTER_WIDTH * LABEL_SIZE)));
+}
 
 /** Height of the capsule at the default text size: padding, tab and the 1px border on each side. */
 export const TAB_BAR_HEIGHT = TAB_MIN_HEIGHT + BAR_PADDING * 2 + 2;
@@ -55,6 +67,11 @@ export function TabBar({ items, value, defaultValue, onChange, platform, style, 
   const styles = useStyles();
   const [inner, setInner] = useState(defaultValue ?? items[0]?.id);
   const selected = value ?? inner;
+  const [width, setWidth] = useState(0);
+  // The size is worked out here, not left to maxFontSizeMultiplier: the phone remembers a text's measure without
+  // that limit, so the first one, taken before the bar's width is known, would stay
+  const { fontScale } = useWindowDimensions();
+  const scale = Platform.OS === 'web' ? 1 : Math.min(Math.max(fontScale || 1, SMALLEST_SCALE), labelScale(width, items, theme.space[1]));
   const web = Platform.OS === 'web';
   const android = (platform ?? (Platform.OS === 'android' ? 'android' : 'ios')) === 'android';
 
@@ -64,7 +81,10 @@ export function TabBar({ items, value, defaultValue, onChange, platform, style, 
       {...(web ? { role: 'navigation' } : null)}
       accessibilityLabel="Main"
       style={[styles.bar, style]}
-      onLayout={onLayout}
+      onLayout={(e) => {
+        setWidth(e.nativeEvent.layout.width);
+        onLayout?.(e);
+      }}
     >
       {items.map((item) => {
         const on = item.id === selected;
@@ -93,8 +113,8 @@ export function TabBar({ items, value, defaultValue, onChange, platform, style, 
               weight={on ? 600 : 500}
               numberOfLines={1}
               adjustsFontSizeToFit
-              maxFontSizeMultiplier={LABEL_MAX_SCALE}
-              style={styles.label}
+              allowFontScaling={Platform.OS === 'web'}
+              style={[styles.label, { fontSize: LABEL_SIZE * scale, lineHeight: LABEL_LINE * scale }]}
             >
               {item.label}
             </Text>
@@ -130,5 +150,5 @@ const useStyles = makeStyles((t) => ({
     overflow: 'hidden',
   },
   on: { backgroundColor: t.colors.accentSoft },
-  label: { fontSize: LABEL_SIZE, lineHeight: LABEL_LINE, textAlign: 'center' },
+  label: { textAlign: 'center' },
 }));
