@@ -5,7 +5,7 @@ android_passes() {
   adb shell cmd uimode night no
   adb shell wm size 720x1280; adb shell wm density 320
   adb shell settings put system font_scale 1.5
-  python3 lab/android.py shots small-large-text- welcome,welcome-b,welcome2,welcome3,today-details
+  python3 lab/android.py shots small-large-text- welcome,welcome-b,today-scrolled
 }
 ios_passes() {
   xcrun simctl list devices available | grep -i iphone | head -20

@@ -27,7 +27,7 @@ for line in Path('lab/shots.txt').read_text().splitlines():
     adb('shell', f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?{query}' com.muhasabah.app")
     time.sleep(8 if 'go=' in query else 5.5)
     for step in filter(None, taps.split(';')):
-        if step == 'swipe': shell(f'input swipe {W//2} {int(H*.75)} {W//2} {int(H*.25)} 400')
+        if step == 'swipe': shell(f'input swipe {W//2} {int(H*.6)} {W//2} {int(H*.2)} 400')
         elif step.startswith('tap:'):
             at = find(step[4:])
             if at: shell(f'input tap {at[0]} {at[1]}')
