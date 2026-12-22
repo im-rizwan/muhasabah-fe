@@ -73,6 +73,7 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **Design guide (1-platforms.md):** presses on Android ripple in the accent colour.
 - **App:** a press shows the control's pressed colour, as on iPhone. No control uses `android_ripple`, and ESLint refuses it.
 - **Why:** in React Native 0.81 a ripple cuts the view off from its own background (`setFeedbackUnderlay` in BackgroundStyleApplicator.kt makes a new background and drops it). The ripple never showed, and the view never repainted: after a switch between light and dark, the tiles on Today and the selected tab kept their old colours. When React Native fixes it, ripples can come back.
+- **The phone's own bars** follow through `modules/system-bars`, a small Android module of our own: Android sets the icons on them when a window opens and leaves them so.
 
 ### The dhikr counter buzzes on Android too
 

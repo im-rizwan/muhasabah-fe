@@ -78,7 +78,7 @@ export async function setUp({ account = 'signedIn', server = 'typical', user = S
 /** After each test: stop anything still running, so the next starts clean. */
 export async function tearDown(): Promise<void> {
   setServerMode('closed');
-  await queryClient.cancelQueries();
+  await act(async () => queryClient.cancelQueries());
   if (mounted) await act(async () => mounted?.unmount());
   mounted = null;
   setServerMode('closed');

@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react-native';
+import { useConnectionCheck } from '@/features/settings/connection';
 import { openApp, pathname, setUp, tearDown, useSmokeClock } from './app';
 import { guardConsole } from './guard';
 import { ROUTES, type SmokeRoute, type State } from './routes';
@@ -66,6 +67,8 @@ export function walkRoutes(states: readonly State[]): void {
           expect((await screen.findAllByText(text, {}, { timeout: 4000 })).length).toBeGreaterThan(0);
           expect(screen.queryByText(CRASHED)).toBeNull();
           expect(unanswered).toEqual([]);
+          // Settings › Connection asks for half a second at least: let it end here, not while the test is clearing up
+          if (state !== 'waking') await waitFor(() => expect(useConnectionCheck.getState().checking).toBe(false));
           // The gallery shows a theme of its own choosing
           if (route.access !== 'dev') await expectColoursToFollow(route.url);
         }, SMOKE_TEST_TIMEOUT_MS);

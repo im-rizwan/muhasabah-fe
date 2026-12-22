@@ -21,6 +21,7 @@ import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
 import { ServerWakingHost } from '@/features/shared/server-waking';
 import { WebPageTitle } from '@/features/web/WebPageTitle';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
+import { setSystemBarsDark } from '@/utils/system-bars';
 
 /** A screen that throws shows a calm screen with Try again, never a red box (features/shared/ScreenError.tsx). */
 export { RootErrorBoundary as ErrorBoundary } from '@/features/shared/ScreenError';
@@ -70,6 +71,8 @@ function ThemedApp() {
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(theme.colors.canvas).catch(() => undefined);
   }, [theme.colors.canvas]);
+
+  useEffect(() => setSystemBarsDark(theme.isDark), [theme.isDark]);
 
   return (
     <>
