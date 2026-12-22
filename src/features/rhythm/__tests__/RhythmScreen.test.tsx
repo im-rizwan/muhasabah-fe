@@ -184,18 +184,22 @@ it('a year is twelve months, each a press away, and the years before it too', as
 });
 
 it('says what to do next from the routine, and does it from here', async () => {
-  const days = Array.from({ length: 10 }, (_, i) => addDays(today, -i));
+  // The middle of a month, so there are days enough to tell
+  jest.useFakeTimers({ now: new Date(2026, 11, 14, 12), advanceTimers: true, doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'hrtime'] });
+  const now = '2026-12-14';
+  const days = Array.from({ length: 10 }, (_, i) => addDays(now, -i));
   jest.spyOn(routineApi, 'items').mockResolvedValue([item('r1', 'Read')]);
   serve((s, e) => ({
     ...emptyInsights(s, e),
-    days: [{ date: today, areas: ['quran'], prayers: 0, quranVerses: 0, tasksDone: 0, routinePlanned: 10, routineKept: 2 }],
-    routine: { planned: 10, kept: 2, items: [{ id: 'r1', name: 'Read', kind: 'QURAN', unit: 'PAGES', planned: 10, kept: 2, amount: 4, keptDays: days.slice(0, 2), partDays: [] }] },
+    days: [{ date: now, areas: ['quran'], prayers: 0, quranVerses: 0, tasksDone: 0, routinePlanned: 14, routineKept: 2 }],
+    routine: { planned: 14, kept: 2, items: [{ id: 'r1', name: 'Read', kind: 'QURAN', unit: 'PAGES', planned: 14, kept: 2, amount: 4, keptDays: days.slice(0, 2), partDays: [] }] },
   }));
   await renderScreen(<RhythmScreen />);
   expect(await screen.findByText('Make “Read” lighter')).toBeTruthy();
-  expect(screen.getByText('Done on 2 of 10 days. 1 page instead of 2 pages may be easier to keep.')).toBeTruthy();
+  expect(screen.getByText('Done on 2 of 14 days. 1 page instead of 2 pages may be easier to keep.')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: /^Make “Read” lighter/ }));
   expect(await screen.findByText('Save changes', {}, { timeout: 2000 })).toBeTruthy();
+  jest.useRealTimers();
 });
 
 it('lists the milestones reached in the range', async () => {

@@ -244,6 +244,8 @@ export function keptBetween(ctx: ShowContext, id: string | null, start: Day, end
   const row = rowOf(ctx.data, id);
   if (!row) return { kept: 0, planned: 0 };
   const item = ctx.items.find((i) => i.id === id);
+  // Its plan hasn't been read (offline, or on its way): the whole range is as the server counted it
+  if (!item && end >= ctx.data.endDate && !row.keptDays.some((d) => d < start)) return { kept: row.kept, planned: row.planned };
   let kept = 0;
   let planned = 0;
   for (const day of eachDay(start, end)) {

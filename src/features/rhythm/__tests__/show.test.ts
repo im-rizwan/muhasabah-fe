@@ -92,6 +92,21 @@ describe('the numbers', () => {
     expect(headline(EVERYTHING, ctx, [today])).toBe('You logged something on 0 of 1 day.');
   });
 
+  it('say so when something was done on days it wasn’t planned for', () => {
+    const fridays = { ...quran, spans: [{ ...quran.spans[0]!, days: [5] }] };
+    const done = ctxOf(december({}, [row('q', 'Quran', 'QURAN', ['2026-12-12', '2026-12-13'])]), { items: [fridays] });
+    const weekend = eachDay('2026-12-12', '2026-12-13');
+    expect(headline(mix([], ['q']), done, weekend)).toBe('Done on 2 days, none of them planned.');
+    expect(headline(mix([], ['q']), ctxOf(december({}, [row('q', 'Quran', 'QURAN', [])]), { items: [fridays] }), weekend)).toBe('No day of it to count here yet.');
+    const week = trend(mix([], ['q']), done, { period: 'week', start: '2026-12-07', end: '2026-12-13', through: '2026-12-13', heading: '' } as never, null);
+    expect(week.columns.map((c) => [c.height, c.words]).slice(4)).toEqual([[0, '0 of 1 done'], [1, 'Done, though not planned'], [1, 'Done, though not planned']]);
+  });
+
+  it('take the server’s count of something whose plan hasn’t been read', () => {
+    const data = december({}, [row('q', 'Quran', 'QURAN', ['2026-12-02', '2026-12-05'])]);
+    expect(headline(mix([], ['q']), ctxOf(data, { items: [] }), days)).toBe('Done on 2 of 13 days.');
+  });
+
   it('come in pairs, and measure only against what was chosen', () => {
     const data = december({ '2026-12-01': ['prayer'] }, [row('q', 'Quran', 'QURAN', ['2026-12-01'])]);
     for (const show of [EVERYTHING, { kind: 'routine' }, { kind: 'goal', id: 'g' }, mix(['prayer']), mix(['skills']), mix([], ['q']), mix(['prayer', 'quran'])] as Show[]) {
@@ -115,7 +130,7 @@ describe('the numbers', () => {
 });
 
 describe('what to do next', () => {
-  const input = (over: Partial<NextInput>): NextInput => ({ data: december({}), before: undefined, beforeWords: 'in November', items: [quran], goals: [], today, passed: 14, ...over });
+  const input = (over: Partial<NextInput>): NextInput => ({ data: december({}), days: over.data?.days ?? [], before: undefined, beforeWords: 'in November', items: [quran], goals: [], today, passed: 14, ...over });
   const all = eachDay('2026-12-01', '2026-12-13');
 
   it('begins with a small routine when there is none', () => {
@@ -135,7 +150,31 @@ describe('what to do next', () => {
     const steady = nextSteps(input({ data: december({}, [row('q', 'Quran', 'QURAN', all)]) }));
     expect(steady).toMatchObject([{ kind: 'grow', title: 'Grow “Quran”' }]);
     // A few days say nothing yet
-    expect(nextSteps(input({ data: december({}, [row('q', 'Quran', 'QURAN', [], 4)]) }))).toEqual([]);
+    const from = (startDate: string, target = 2) => ({ ...quran, spans: [{ ...quran.spans[0]!, startDate, target }] });
+    expect(nextSteps(input({ items: [from('2026-12-10')], data: december({}, [row('q', 'Quran', 'QURAN', [])]) }))).toEqual([]);
+    // Grown or made lighter today: what was done at the other size no longer speaks for it
+    expect(nextSteps(input({ items: [from(today, 4)], data: december({}, [row('q', 'Quran', 'QURAN', all)]) }))).toEqual([]);
+  });
+
+  it('never offers less of what can be owed, or asks after a season’s fasts', () => {
+    for (const kind of ['OTHER_PRAYER', 'FASTING', 'CHARITY'] as const) {
+      expect(nextSteps(input({ items: [{ ...quran, kind }], data: december({}, [row('q', 'Mine', kind, [])]) }))).toEqual([]);
+    }
+    const ramadan = december(Object.fromEntries(all.map((d) => [d, ['fasting']])));
+    expect(nextSteps(input({ before: ramadan }))).toEqual([]);
+  });
+
+  it('looks only at the prayers a person chose to build', () => {
+    const data = { ...december({}), prayers: { ...decemberInsights().prayers, days: 14, byPrayer: [{ name: 'FAJR' as const, days: 14 }, { name: 'ZUHR' as const, days: 0 }] } };
+    const fajr = { ...five, spans: [{ ...five.spans[0]!, prayers: ['FAJR' as const], target: 1 }] };
+    expect(nextSteps(input({ items: [fajr], data }))).toEqual([]);
+    expect(nextSteps(input({ items: [five], data }))).toMatchObject([{ kind: 'prayer' }]);
+  });
+
+  it('counts what is still on this device before calling an area quiet', () => {
+    const before = december(Object.fromEntries(all.slice(0, 5).map((d) => [d, ['dhikr']])));
+    const days = december({ [today]: ['dhikr'] }).days;
+    expect(nextSteps(input({ before, days }))).toEqual([]);
   });
 
   it('points at a milestone that is close, and at an area that went quiet', () => {

@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { prayerTimesKeys } from '@/api/prayer-times';
 import { trackingSummaryKeys } from '@/api/tracking-summary';
@@ -47,12 +47,20 @@ import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES, QUICK_TILES, type LogTarget 
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useShortcut } from '@/components/web/shortcuts';
 
-/** The device's clock, ticking each minute so open and upcoming prayers turn over by themselves. */
+/**
+ * The device's clock, ticking each minute so open and upcoming prayers turn over by themselves,
+ * and read again as the app comes back: opened in the morning after a night in the background,
+ * the first tap is for today and not for yesterday.
+ */
 export function useNow(intervalMs = 60_000): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), intervalMs);
-    return () => clearInterval(t);
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && setNow(new Date()));
+    return () => {
+      clearInterval(t);
+      sub.remove();
+    };
   }, [intervalMs]);
   return now;
 }
@@ -151,7 +159,7 @@ export function TodayScreen() {
   // Left undone in the last few days first, then today's, in one list: ticking one never moves it
   const carried = useMemo(() => stillToDo(recent, statusRefs), [recent, statusRefs]);
   const routineDay = useDayForRoutine(today, summary.data);
-  const routine = useRoutineSheets(today, routineDay);
+  const routine = useRoutineSheets(today, summary.data);
   const goals = useGoalSheets({ onAddToRoutine: routine.add });
   const go = (target: LogTarget) => {
     // Planned right here; the others open their own log sheet

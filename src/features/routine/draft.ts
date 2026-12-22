@@ -28,7 +28,7 @@ export interface ItemDraft {
 }
 
 export function draftOfStarter(starter: Starter, lists: readonly CustomItem[] = [], period: Period = 'none'): ItemDraft {
-  const ref = starter.refName ? lists.find((i) => i.name === starter.refName && !i.archivedAt) : undefined;
+  const ref = refOf(starter, lists);
   return {
     id: null,
     kind: starter.kind,
@@ -42,6 +42,19 @@ export function draftOfStarter(starter: Starter, lists: readonly CustomItem[] = 
     steps: [...(starter.steps ?? [])],
     period,
   };
+}
+
+const refOf = (starter: Starter, lists: readonly CustomItem[]) => (starter.refName ? lists.find((i) => i.name === starter.refName && !i.archivedAt) : undefined);
+
+/**
+ * A starter ticked on the first page, where nothing shows what it counts. One
+ * that stands for a thing of its own (Witr) whose list never came is kept as
+ * the person's own words: it counts when ticked, never when another prayer or
+ * dhikr is logged.
+ */
+export function draftOfFirst(starter: Starter, lists: readonly CustomItem[], period: Period): ItemDraft {
+  const draft = draftOfStarter(starter, lists, period);
+  return starter.refName && !draft.refId ? { ...draft, kind: 'CUSTOM' } : draft;
 }
 
 export function draftOfItem(item: RoutineItem): ItemDraft {
@@ -102,12 +115,12 @@ export function createVars(d: ItemDraft, items: readonly RoutineItem[], startDat
 
 const PERIOD_WORDS: Record<Period, string> = { week: 'a week', fortnight: 'two weeks', month: 'a month', none: 'good' };
 
-/** The goal that goes with trying it for a while: most of its days, so a hard day doesn't end it. */
-export function periodGoal(d: Pick<ItemDraft, 'name' | 'days' | 'period'>, itemId: string, startDate: Day, createdAt: string): CreateGoalVars | null {
+/** The goal that goes with trying it for a while: most of its days, so a hard day doesn't end it (kindTarget). */
+export function periodGoal(d: Pick<ItemDraft, 'kind' | 'name' | 'days' | 'period'>, itemId: string, startDate: Day, createdAt: string): CreateGoalVars | null {
   const length = PERIODS.find((p) => p.value === d.period)!.days;
   if (!length) return null;
   const endDate = shiftDay(startDate, length - 1);
   const planned = plannedDays(d.days.length ? d.days : EVERY_DAY, startDate, endDate);
   if (planned === 0) return null;
-  return { kind: 'KEEP', title: `${cleanName(d.name)} for ${PERIOD_WORDS[d.period]}`, itemId, unit: null, target: kindTarget(planned), startDate, endDate, steps: [], createdAt };
+  return { kind: 'KEEP', title: `${cleanName(d.name)} for ${PERIOD_WORDS[d.period]}`, itemId, unit: null, target: kindTarget(planned, d.kind), startDate, endDate, steps: [], createdAt };
 }

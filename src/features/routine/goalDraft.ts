@@ -97,7 +97,7 @@ export function settle(d: GoalDraft, item: RoutineItem | null): GoalDraft {
   const next = { ...d };
   if (d.kind === 'KEEP' && item) {
     const most = daysToKeep(item, d);
-    next.target = d.ownTarget ? Math.min(d.target, most) : kindTarget(most);
+    next.target = d.ownTarget ? Math.min(d.target, most) : kindTarget(most, item.kind);
   }
   if (!d.ownTitle) next.title = suggestedTitle(next, item);
   return next;

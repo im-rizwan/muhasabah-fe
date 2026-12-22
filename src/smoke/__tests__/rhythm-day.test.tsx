@@ -20,6 +20,14 @@ describe('a past day', () => {
     expect(screen.getByText('Add to this day')).toBeTruthy();
   });
 
+  it('opens every form it offers on that day, sleep too', async () => {
+    await setUp();
+    await openApp('/rhythm/day/2026-12-10');
+    await press(await screen.findByRole('button', { name: 'Sleep' }));
+    await press(await screen.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(outbox.entries.at(-1)).toMatchObject({ path: '/tracking/sleep', body: { date: '2026-12-10' } }));
+  });
+
   it('names an intention that was held that day, with its dates', async () => {
     // Two days on, looking back at the day the smoke account logged everything on
     jest.setSystemTime(new Date('2026-12-16T09:00:00Z'));

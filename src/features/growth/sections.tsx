@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { Day } from '@/features/shared/dates';
 import { HealthSection } from './health/ui/HealthSection';
 import { SkillsSection } from './study/ui/SkillsSection';
 import { StudySection } from './study/ui/StudySection';
@@ -11,6 +12,8 @@ export interface GrowthSectionProps {
    * says which values it takes; anything else is ignored.
    */
   startLogging?: string;
+  /** With `startLogging`: the past day the form is for (`&day=`); today without it. */
+  startDay?: Day;
   /** Call once the sheet is open, so going back doesn't open it again. */
   onStarted?: () => void;
 }

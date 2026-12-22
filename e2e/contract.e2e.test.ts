@@ -744,7 +744,7 @@ describe('The routine and goals', () => {
     await expect(send(routineWrites.updateItem, { id: item.id, name: 'Quran after Fajr', refId: null, part: 'MORNING' })).resolves.toMatchObject({ name: 'Quran after Fajr', part: 'MORNING' });
     await expect(send(routineWrites.orderItems, { ids: [mistake.id, item.id] })).resolves.toBeDefined();
     await send(routineWrites.removeItem, { id: mistake.id, from: day });
-    await expect(send(routineWrites.setDay, { itemId: item.id, date: day, amount: 1, unit: 'PAGES', steps: [], kind: 'QURAN' })).resolves.toMatchObject({ amount: 1 });
+    await expect(send(routineWrites.setDay, { itemId: item.id, date: day, amount: 1, unit: 'PAGES', steps: [], raise: true, total: 1, kind: 'QURAN' })).resolves.toMatchObject({ amount: 1 });
     await send(routineWrites.planItem, { id: item.id, from: day, ...plan, target: 3 });
 
     const goal = await send(routineWrites.createGoal, { kind: 'STEPS', title: 'Memorise Al-Mulk', itemId: null, unit: null, target: 2, startDate: day, endDate: null, steps: [{ id: 'one', title: 'Verses 1 to 5', doneOn: null }, { id: 'two', title: 'Verses 6 to 11', doneOn: null }], createdAt: midnight(day) });
@@ -762,7 +762,7 @@ describe('The routine and goals', () => {
     await expect(send(routineWrites.unarchiveItem, { id: item.id, from: shiftDay(day, 1) })).resolves.toMatchObject({ archivedAt: null });
     // Nothing of it is left on the account
     await send(routineWrites.removeGoal, { id: goal.id });
-    await send(routineWrites.setDay, { itemId: item.id, date: day, amount: 0, unit: 'PAGES', steps: [], kind: 'QURAN' });
+    await send(routineWrites.setDay, { itemId: item.id, date: day, amount: 0, unit: 'PAGES', steps: [], raise: false, total: 0, kind: 'QURAN' });
     await send(routineWrites.removeItem, { id: item.id, from: day });
   });
 });

@@ -22,7 +22,7 @@ import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
 import { canLogOn } from '@/features/shared/dates';
 import { hijriLabel } from '@/features/shared/hijri';
 import { LoadError } from '@/features/shared/LoadError';
-import { logFor } from '@/features/shared/logDay';
+import { withDay } from '@/features/shared/logDay';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { useDelayed } from '@/features/shared/useDelayed';
@@ -73,7 +73,7 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
   const open = canLogOn(day);
   const summary = useQuery({ queryKey: trackingSummaryKeys.day(day), queryFn: () => trackingSummaryApi.day(day) });
   const known = useDayForRoutine(day, summary.data);
-  const routine = useRoutineSheets(day, known);
+  const routine = useRoutineSheets(day, summary.data);
   const tasks = useTasksOn(day).data ?? [];
   const plan = usePlan();
   const goalList = useGoals().data;
@@ -152,10 +152,7 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
           <QuickLog
             label={`Add to ${longDay(day, today)}`}
             items={TILES}
-            onSelect={(id) => {
-              logFor(day);
-              router.push(LOG_ROUTES[id as LogTarget]);
-            }}
+            onSelect={(id) => router.push(withDay(LOG_ROUTES[id as LogTarget], day))}
           />
         </View>
       ) : (

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { withDay } from '@/features/shared/logDay';
 import { isListName, LIST_NAMES } from '@/api/lists';
 import { EDIT_PROFILE_HREF, PROFILE_FROM_PRAYER_TIMES_HREF, PROFILE_HREF, CONNECTION_HREF, SETTINGS_HREF } from '@/features/navigation';
 import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
@@ -9,7 +10,7 @@ import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/u
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { GOALS_HREF, START_HREF } from '@/features/routine/routes';
-import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
+import { LOG_ROUTES, QUICK_TILES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
 import { paramsRead, patternOf, resolvePath, ROUTES } from '../__testutils__/routes';
 
 /**
@@ -121,6 +122,8 @@ const KNOWN: Record<string, () => string[]> = {
   // The preview build only: opens whatever screen it was started with
   'go as Href': () => [],
   'LOG_ROUTES[target]': () => Object.values(LOG_ROUTES).map(String),
+  'withDay(LOG_ROUTES[id as LogTarget], day)': () => QUICK_TILES.flatMap((t) => (t.id === 'more' ? [] : [String(withDay(LOG_ROUTES[t.id], '2026-12-12'))])),
+  "`/plan?section=${section}${log ? `&log=${encodeURIComponent(log)}` : ''}` as Href": () => ['/plan?section=tasks&log=task'],
   'SEE_ROUTES[r.id]': () => Object.values(SEE_ROUTES).map(String),
   'tasksHref()': () => [tasksHref()],
   'tasksHref(resolve(intention.id))': () => [tasksHref('in-1')],

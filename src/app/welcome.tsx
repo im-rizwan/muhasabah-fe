@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Enter } from '@/components/motion/Enter';
 import { Button } from '@/components/ui/Button';
@@ -34,6 +34,7 @@ export default function Welcome() {
   // A wide web window shows the pages in a centred card (auth-frame.web.ts)
   const frame = useAuthFrame();
   const scroller = useRef<ScrollView>(null);
+  const whole = useRef<ScrollView>(null);
   const [page, setPage] = useState(0);
   const [story, setStory] = useState(false);
   // Each page's words and the foot, measured, so its art gets exactly what's left at any text size
@@ -47,6 +48,10 @@ export default function Welcome() {
   };
 
   const last = pages.length - 1;
+  // A window narrowed from the web card mid-way, or a phone turned, keeps its page. Only then:
+  // setting it with every page would jump there and cut the slide short
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const startAt = useMemo(() => ({ x: page * width, y: 0 }), [width, frame === null]);
 
   // On the web the dots follow the scroll; while a button is moving the pages they already show where it's going
   const heading = useRef<number | null>(null);
@@ -54,6 +59,8 @@ export default function Welcome() {
     // With Reduce Motion the pages jump, and no scroll ends to clear it
     heading.current = theme.reduceMotion ? null : index;
     scroller.current?.scrollTo({ x: index * width, animated: !theme.reduceMotion });
+    // In a short window the page was scrolled down to its buttons: the next one starts at its top
+    whole.current?.scrollTo({ y: 0, animated: false });
     setPage(index);
   };
 
@@ -104,8 +111,7 @@ export default function Welcome() {
             // The web has no momentum event for a swipe, so the dots follow the scroll itself
             onScroll={Platform.OS === 'web' ? onScrollEnd : undefined}
             scrollEventThrottle={64}
-            // A window narrowed from the web card mid-way keeps its page
-            contentOffset={{ x: page * width, y: 0 }}
+            contentOffset={startAt}
             style={styles.pager}
             // A slider role needs a value the web can't give it here; the dots and buttons say where you are
             accessibilityRole={Platform.OS === 'web' ? undefined : 'adjustable'}
@@ -164,7 +170,7 @@ export default function Welcome() {
   // Everything fits on an ordinary phone; in a short window, or with very large text, the page scrolls
   return (
     <>
-      <ScrollView style={styles.screen} contentContainerStyle={[styles.scrollContent, frame?.content]} alwaysBounceVertical={false}>
+      <ScrollView ref={whole} style={styles.screen} contentContainerStyle={[styles.scrollContent, frame?.content]} alwaysBounceVertical={false}>
         {screen}
       </ScrollView>
       {pages[page]!.story ? (
@@ -201,7 +207,8 @@ const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.canvas },
   // Skip at the end of a row as high as its target
   nav: { minHeight: t.size.targetMin, paddingHorizontal: t.space[3], flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
-  pager: { flexGrow: 1, flexShrink: 0 },
+  // Its pages are found by their distance from the left, also on a phone set to a right-to-left language
+  pager: { flexGrow: 1, flexShrink: 0, direction: 'ltr' },
   column: { flexGrow: 1 },
   scrollContent: { flexGrow: 1 },
   // The web card: the pages and buttons run to its edges with the card's own space-8 inset

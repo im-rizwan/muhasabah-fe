@@ -64,9 +64,9 @@ function Life({ left, lived }: { left: number; lived: number }) {
         </Text>
         <Text color="inkMuted">{`days, if you’re given ${AGE} years. Today is one of them.`}</Text>
       </View>
-      <LifeGrid lived={lived} label={`${formatCount(lived)} of ${LIFE_MONTHS} months gone by`} />
+      <LifeGrid lived={lived} label={`${formatCount(lived)} of the ${LIFE_MONTHS} lunar months in ${AGE} years gone by`} />
       <Text variant="caption" color="inkMuted">
-        Each box is a month, and each row three years. This month is marked.
+        Each box is a lunar month, and each row three years. This month is marked.
       </Text>
     </Card>
   );
@@ -78,7 +78,7 @@ function JustToday() {
   return (
     <Card style={styles.card}>
       <Text variant="title1">You have today</Text>
-      <Text color="inkMuted">{`You’re near the age the Prophet ﷺ reached (${AGE_63_REFERENCE}), or past it. There’s no count here, only this day and what you put into it.`}</Text>
+      <Text color="inkMuted">There’s no count here. Only Allah knows how long anyone has. This day is yours, and what you put into it.</Text>
     </Card>
   );
 }

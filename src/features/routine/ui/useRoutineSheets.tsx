@@ -1,6 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { RoutineItem } from '@/api/routine';
-import type { DaySummary } from '@/api/tracking-summary';
+import { trackingSummaryApi, trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import type { CustomItem } from '@/api/lists';
 import { useOfflineMutation } from '@/sync';
 import { uuid } from '@/utils/uuid';
@@ -11,11 +12,12 @@ import { longDay, shiftDay, today, type Day } from '@/features/shared/dates';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { creditDay, entryOf, latestSpan, type DayCredit } from '../credit';
 import { createVars, draftOfItem, draftOfStarter, periodGoal, planOf, samePlan, type ItemDraft } from '../draft';
-import { isPaused, type DayItem } from '../logic';
+import { byPart, isPaused, type DayItem } from '../logic';
 import {
   archiveItem,
   createGoal,
   createItem,
+  orderItems,
   pauseItem,
   planItem,
   removeGoal,
@@ -26,7 +28,8 @@ import {
   updateItem,
 } from '../mutations';
 import { useRoutine } from '../queries';
-import { ANY_OF, LIST_OF, STARTERS, type Starter } from '../starters';
+import { anyWords, LIST_OF, STARTERS, type Starter } from '../starters';
+import { useDayForRoutine } from '../useDayForRoutine';
 import { AddSheet } from './AddSheet';
 import { ItemDaySheet, type DayTick } from './ItemDaySheet';
 import { ItemSheet, StepSheet, type StepDraft } from './ItemSheet';
@@ -34,24 +37,34 @@ import { ItemSheet, StepSheet, type StepDraft } from './ItemSheet';
 type SheetName = 'add' | 'item' | 'ref' | 'step' | 'day';
 const ANY = '';
 const NOTHING: DayTick = { amount: 0, steps: [] };
-const now = () => new Date().toISOString();
+const stamp = () => new Date().toISOString();
 
 /**
  * Everything the routine opens over a screen: ticking a thing or counting it
  * on a day, adding one, and changing its size, days or name. Used by Today,
  * a past day and the Routine section, so each works the same everywhere.
  *
- * `day` is the day being looked at, and `summary` what is known of it. The
- * lists the sheets choose from are read ahead, so they are there offline;
+ * `day` is the day being looked at, and `summary` what the server said of it
+ * (undefined until it has). The lists the sheets choose from are read ahead, so they are there offline;
  * `onlyWhenOpen` leaves them until a sheet opens (a screen that seldom does).
  */
-export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { onlyWhenOpen = false } = {}) {
+export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onlyWhenOpen = false } = {}) {
   const flow = useSheetFlow<SheetName>();
   const readLists = !onlyWhenOpen || flow.open !== null || flow.swapping;
   const resolve = useServerIds();
   const routine = useRoutine();
   const items = useMemo(() => routine.data ?? [], [routine.data]);
   const isToday = day === today();
+  const summary = useDayForRoutine(day, answer);
+  // A new size or a pause asks what is done today already, also from a page that shows another day
+  const now = today();
+  const todays = useQuery({
+    queryKey: trackingSummaryKeys.day(now),
+    queryFn: () => trackingSummaryApi.day(now),
+    enabled: !(isToday && answer) && flow.open !== null,
+  });
+  const todayAnswer = (isToday ? answer : undefined) ?? todays.data;
+  const todaySummary = useDayForRoutine(now, todayAnswer);
 
   const setDayM = useOfflineMutation(setDay);
   const createItemM = useOfflineMutation(createItem);
@@ -64,11 +77,18 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
   const removeM = useOfflineMutation(removeItem);
   const createGoalM = useOfflineMutation(createGoal);
   const removeGoalM = useOfflineMutation(removeGoal);
+  const orderM = useOfflineMutation(orderItems);
 
   // ── A day ──────────────────────────────────────────────────────────────────
 
   function write(item: RoutineItem, credit: DayCredit, tick: DayTick) {
-    setDayM.mutate({ itemId: resolve(item.id), date: day, amount: tick.amount, steps: tick.steps, unit: credit.span.unit, kind: item.kind });
+    const was = tickOf(item);
+    const list = credit.span.unit === 'STEPS';
+    // Only taking back lowers a day: one counted further on another device since it was read keeps that
+    const raise = list ? tick.steps.length > 0 && was.steps.every((s) => tick.steps.includes(s)) : tick.amount > 0 && tick.amount >= was.amount;
+    const elsewhere = list ? credit.steps.filter((s) => !was.steps.includes(s)) : [];
+    const total = list ? new Set([...elsewhere, ...tick.steps]).size : credit.logged + tick.amount;
+    setDayM.mutate({ itemId: resolve(item.id), date: day, amount: tick.amount, steps: tick.steps, unit: credit.span.unit, raise, total, kind: item.kind });
   }
 
   const tickOf = (item: RoutineItem): DayTick => {
@@ -114,8 +134,13 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
   const refName = draft.refId ? (types.find((t) => resolve(t.id) === draft.refId)?.name ?? null) : null;
 
   /** Done already today: a new size begins tomorrow, so what was done still counts. */
-  const doneToday = !!editing && (creditDay(editing, today(), isToday ? summary : undefined)?.amount ?? 0) > 0;
-  const changeFrom = doneToday ? shiftDay(today(), 1) : today();
+  const doneToday = !!editing && (creditDay(editing, now, todaySummary)?.amount ?? 0) > 0;
+  /** Today couldn't be read (offline): it may be done, so tomorrow is the safe day to start. */
+  const todayUnknown = !!editing && todayAnswer === undefined;
+  const tomorrow = shiftDay(now, 1);
+  const changeFrom = doneToday || todayUnknown ? tomorrow : now;
+  // The server keeps a day already done when something is paused, so that can start today
+  const stopFrom = doneToday ? tomorrow : now;
 
   function add() {
     flow.show('add');
@@ -136,7 +161,7 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
     flow.close();
     if (!editing) {
       const start = today();
-      const { clientId } = createItemM.mutate(createVars(draft, items, start, now()), {
+      const { clientId } = createItemM.mutate(createVars(draft, items, start, stamp()), {
         toast: {
           message: `“${draft.name.trim()}” is in your routine`,
           action: 'Undo',
@@ -146,7 +171,7 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
           },
         },
       });
-      const goal = periodGoal(draft, clientId, start, now());
+      const goal = periodGoal(draft, clientId, start, stamp());
       const goalId = goal ? createGoalM.mutate(goal, { toast: null }).clientId : null;
       return;
     }
@@ -157,15 +182,22 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
     const plan = planOf(draft);
     const planChanged = !samePlan(plan, planOf(before));
     if (!wordsChanged && !planChanged) return;
-    const from = changeFrom;
+    // One that is paused stays paused, at its new size
+    const paused = latestSpan(editing).endDate !== null;
+    const from = paused ? now : changeFrom;
+    const setPlan = (p: typeof plan, options: Parameters<typeof planItemM.mutate>[1]) => {
+      planItemM.mutate({ id, from, ...p }, paused ? { toast: null } : options);
+      if (paused) pauseM.mutate({ id, from }, options);
+    };
     if (wordsChanged) updateItemM.mutate(words, { toast: null });
     const undo = () => {
       if (wordsChanged) updateItemM.mutate({ id, name: before.name, refId: before.refId, part: before.part }, { toast: null });
-      if (planChanged) planItemM.mutate({ id, from, ...planOf(before) }, { toast: null });
+      if (planChanged) setPlan(planOf(before), { toast: null });
     };
-    const toast = { message: planChanged && doneToday ? 'Saved. The new size starts tomorrow' : 'Changes saved', offline: 'Changes saved', keepUndo: true, action: 'Undo', onAction: undo };
-    // One toast for both writes, on the last of them
-    if (planChanged) planItemM.mutate({ id, from, ...plan }, { toast });
+    const later = planChanged && from === tomorrow;
+    const toast = { message: later ? 'Saved. The new size starts tomorrow' : 'Changes saved', offline: 'Changes saved', keepUndo: true, action: 'Undo', onAction: undo };
+    // One toast for all of the writes, on the last of them
+    if (planChanged) setPlan(plan, { toast });
     else updateItemM.mutate(words, { toast });
   }
 
@@ -177,7 +209,7 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
       resumeM.mutate({ id, from: today() }, { toast: { message: `“${editing.name}” is back in your day` } });
       return;
     }
-    const from = changeFrom;
+    const from = stopFrom;
     pauseM.mutate(
       { id, from },
       { toast: { message: `“${editing.name}” is paused. Its days are kept`, offline: `“${editing.name}” is paused`, keepUndo: true, action: 'Undo', onAction: () => resumeM.mutate({ id, from }, { toast: null }) } }
@@ -188,7 +220,8 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
     if (!editing) return;
     flow.close();
     const id = resolve(editing.id);
-    const from = changeFrom;
+    const from = stopFrom;
+    const wasPaused = latestSpan(editing).endDate !== null;
     archiveM.mutate(
       { id, from },
       {
@@ -197,10 +230,30 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
           offline: `“${editing.name}” is out of your routine`,
           keepUndo: true,
           action: 'Undo',
-          onAction: () => unarchiveM.mutate({ id, from }, { toast: null }),
+          onAction: () => {
+            unarchiveM.mutate({ id, from }, { toast: null });
+            // It was paused before: bringing it back would start it again
+            if (wasPaused) pauseM.mutate({ id, from }, { toast: null });
+          },
         },
       }
     );
+  }
+
+  // ── Its place ──────────────────────────────────────────────────────────────
+
+  /** The things it stands among: those of the same part of the day, in their order. */
+  const inOrder = useMemo(() => items.filter((i) => !i.archivedAt).sort(byPart), [items]);
+  const among = editing ? inOrder.filter((i) => i.part === editing.part && latestSpan(i).endDate === null) : [];
+  const place = editing ? among.findIndex((i) => i.id === editing.id) : -1;
+
+  function moveItem(way: -1 | 1) {
+    const other = among[place + way];
+    if (!editing || !other) return;
+    const ids = inOrder.map((i) => i.id);
+    const [a, b] = [ids.indexOf(editing.id), ids.indexOf(other.id)];
+    [ids[a], ids[b]] = [ids[b]!, ids[a]!];
+    orderM.mutate({ ids: ids.map(resolve) }, { toast: null });
   }
 
   function bringBack(item: RoutineItem) {
@@ -240,7 +293,9 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
         onDraft={setDraft}
         savedName={editing?.name ?? ''}
         refName={refName}
-        note={doneToday ? 'Today’s is done already, so a new size starts tomorrow.' : undefined}
+        note={!editing || latestSpan(editing).endDate !== null ? undefined : doneToday ? 'Today’s is done already, so a new size starts tomorrow.' : todayUnknown && todays.fetchStatus !== 'fetching' ? 'A new size starts tomorrow.' : undefined}
+        place={place >= 0 && among.length > 1 ? { at: place + 1, of: among.length } : undefined}
+        onMove={moveItem}
         onChooseRef={() => flow.swap('ref')}
         onAddStep={() => {
           setStep({ index: null, id: uuid(), name: '', refId: null, count: 33 });
@@ -261,7 +316,7 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
         visible={flow.is('ref')}
         title="Counts by itself when you log"
         options={[
-          { value: ANY, label: ANY_OF[draft.kind] ?? 'Any' },
+          { value: ANY, label: anyWords(draft) ?? 'Any' },
           ...types.filter((t) => !t.archivedAt || resolve(t.id) === draft.refId).map((t) => ({ value: resolve(t.id), label: t.name })),
         ]}
         value={draft.refId ?? ANY}
@@ -288,6 +343,8 @@ export function useRoutineSheets(day: Day, summary: DaySummary | undefined, { on
         onClosed={flow.onClosed}
       />
       <ItemDaySheet
+        // A sheet left open past midnight: its count goes to the day it was made on, and the new day starts afresh
+        key={day}
         visible={flow.is('day')}
         item={openedItem}
         credit={credit}

@@ -136,7 +136,11 @@ export function useGoalSheets({ onAddToRoutine }: { onAddToRoutine: () => void }
         toast: {
           message: 'Goal deleted',
           action: 'Undo',
-          onAction: () => createM.mutate(goalVars(draftOfGoal(goal), itemOf(goal.itemId), goal.createdAt), { toast: null }),
+          onAction: () => {
+            const { clientId } = createM.mutate(goalVars(draftOfGoal(goal), itemOf(goal.itemId), goal.createdAt), { toast: null });
+            // One let go before comes back let go
+            if (goal.endedOn) endM.mutate({ id: clientId, endedOn: goal.endedOn }, { toast: null });
+          },
         },
       }
     );

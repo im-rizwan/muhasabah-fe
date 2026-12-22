@@ -19,8 +19,8 @@ describe('the time ahead', () => {
 
   it('never counts down for someone near sixty-three, or past it', () => {
     const born = (left: number) => addDays(addDays(today, left), -LIFE_DAYS);
-    expect(aheadOf(born(1062), today).kind).toBe('ahead');
-    expect(aheadOf(born(1061), today)).toEqual({ kind: 'today' });
+    expect(aheadOf(born(1770), today).kind).toBe('ahead');
+    expect(aheadOf(born(1769), today)).toEqual({ kind: 'today' });
     expect(aheadOf(born(0), today)).toEqual({ kind: 'today' });
     expect(aheadOf('1940-01-01', today)).toEqual({ kind: 'today' });
   });

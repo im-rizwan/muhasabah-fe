@@ -131,8 +131,10 @@ export function stillToDo(tasks: Task[] | undefined, refs?: TaskReference[]): Ta
 
 /** The next few days' tasks, soonest first. */
 export function comingSoon(tasks: Task[] | undefined, now: Date = new Date()): Task[] {
-  const last = shiftDay(today(now), SOON_DAYS);
-  return (tasks ?? []).filter((t) => t.date.slice(0, 10) <= last).sort((a, b) => a.date.localeCompare(b.date));
+  const first = today(now);
+  const last = shiftDay(first, SOON_DAYS);
+  // After midnight yesterday's list still holds what is today's by now: Today has those already
+  return (tasks ?? []).filter((t) => t.date.slice(0, 10) > first && t.date.slice(0, 10) <= last).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** "From yesterday", "From Monday", "Tomorrow", "Thursday", "Sunday 27 December": a task's day beside today. */

@@ -181,14 +181,17 @@ export interface SetDayVars {
   amount: number;
   unit: RoutineUnit;
   steps: string[];
-  /** For Rhythm's calendar before the tick is sent. */
+  /** More than this device knew of: a day that holds more by now (counted on another device) keeps it. */
+  raise: boolean;
+  /** For Rhythm's calendar before the tick is sent: all that is done that day, what was logged elsewhere too. */
+  total: number;
   kind: RoutineKind;
 }
 
 /** A tick, more of it, or taking it back: the day as it should be. */
 export const setDay = defineOfflineMutation<SetDayVars, RoutineEntry>({
   key: 'routine.day.set',
-  request: (v) => write('PUT /routine/items/{id}/days/{date}', { path: { id: v.itemId, date: v.date }, body: { amount: v.amount, steps: v.steps } }),
+  request: (v) => write('PUT /routine/items/{id}/days/{date}', { path: { id: v.itemId, date: v.date }, body: { amount: v.amount, steps: v.steps, ...(v.raise ? { raise: true } : {}) } }),
   optimistic: [
     {
       queryKey: (v) => trackingSummaryKeys.day(v.date),

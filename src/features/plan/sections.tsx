@@ -17,7 +17,7 @@ export const PLAN_SECTIONS: GrowthSectionDef[] = [
   { id: 'intentions', label: 'Intentions', Component: IntentionsSection },
 ];
 
-export const isPlanSection = (id: unknown): boolean => PLAN_SECTIONS.some((s) => s.id === id);
+export const isPlanSection = (id: unknown): id is string => PLAN_SECTIONS.some((s) => s.id === id);
 
 export function planSection(id: unknown): GrowthSectionDef {
   return PLAN_SECTIONS.find((s) => s.id === id) ?? PLAN_SECTIONS[0]!;

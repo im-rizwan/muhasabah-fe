@@ -1,10 +1,11 @@
 import type { InsightArea, RangeInsights } from '@/api/rhythm';
-import type { Goal, RoutineItem } from '@/api/routine';
+import type { Goal, RoutineItem, RoutineKind, RoutineSpan } from '@/api/routine';
 import type { IconName } from '@/components/ui/Icon';
 import { latestSpan } from '@/features/routine/credit';
 import { amountWords, goalState, ICON_OF, isPaused, nextMilestone, nextSize, nextWords } from '@/features/routine/logic';
 import { areaInfo, AREAS } from './areas';
-import type { Day } from './dates';
+import { eachDay, maxDay, minDay, weekday, type Day } from './dates';
+import type { InsightDay } from './shades';
 import { PRAYER_WORDS } from './reports';
 import type { RoutineRow } from './show';
 
@@ -13,7 +14,8 @@ import type { RoutineRow } from './show';
  * shows. Each says what it saw, and each can be done with one press. It looks
  * for the prayer that needs care, what got hard, what is close, and what has
  * gone quiet, in that order; when everything holds, it offers to grow one
- * thing. It never suggests doing less of the five prayers.
+ * thing. It never suggests doing less of what can be owed (prayers, fasts,
+ * zakat), and never asks after a fast: most fasts have a season.
  */
 export type NextStep =
   | { kind: 'lighter'; key: string; icon: IconName; title: string; words: string; itemId: string }
@@ -33,12 +35,24 @@ const QUIET_BEFORE = 3;
 const QUIET_AFTER_DAYS = 7;
 const SHOWN = 3;
 
+/** Things that may be asked of a person (Witr to many, a Ramadan fast to make up, zakat): how much is not the app's to lighten. */
+const NEVER_LIGHTER: readonly RoutineKind[] = ['PRAYERS', 'OTHER_PRAYER', 'FASTING', 'CHARITY'];
+
 const share = (r: Pick<RoutineRow, 'kept' | 'planned'>) => r.kept / r.planned;
 
-const areaDays = (data: RangeInsights, area: InsightArea) => data.days.filter((d) => d.areas.includes(area)).length;
+const areaDays = (days: readonly InsightDay[], area: InsightArea) => days.filter((d) => d.areas.includes(area)).length;
+
+/** Kept of planned at the size it has now: days at another size say nothing about this one. */
+function sinceSize(data: RangeInsights, row: RoutineRow, span: RoutineSpan, today: Day): Pick<RoutineRow, 'kept' | 'planned'> {
+  const kept = new Set(row.keptDays);
+  const planned = eachDay(maxDay(data.startDate, span.startDate), minDay(data.endDate, today)).filter((d) => span.days.includes(weekday(d)) && (d < today || kept.has(d)));
+  return { kept: planned.filter((d) => kept.has(d)).length, planned: planned.length };
+}
 
 export interface NextInput {
   data: RangeInsights;
+  /** Its days with this device's unsent logs on them. */
+  days: readonly InsightDay[];
   /** The range before this one, once it has been read. */
   before: RangeInsights | undefined;
   /** "in November", "last week": how the range before is named in a sentence. */
@@ -50,19 +64,20 @@ export interface NextInput {
   passed: number;
 }
 
-export function nextSteps({ data, before, beforeWords, items, goals, today, passed }: NextInput): NextStep[] {
+export function nextSteps({ data, days, before, beforeWords, items, goals, today, passed }: NextInput): NextStep[] {
   const current = items.filter((i) => !i.archivedAt && !isPaused(i, today));
   if (current.length === 0) {
     return [{ kind: 'start', key: 'start', icon: 'plus', title: 'Choose a small daily routine', words: 'One to three things you could keep even on a hard day.' }];
   }
   const rows = (data.routine?.items ?? []).flatMap((row) => {
     const item = current.find((i) => i.id === row.id);
-    return item ? [{ row, item, span: latestSpan(item) }] : [];
+    if (!item) return [];
+    const span = latestSpan(item);
+    return [{ row: { ...row, ...sinceSize(data, row, span, today) }, item, span }];
   });
 
   const hard = rows
-    // The prayers are never something to do less of (see `prayer`)
-    .filter(({ row }) => row.kind !== 'PRAYERS' && row.planned >= HARD_FROM && share(row) < HARD_BELOW)
+    .filter(({ row }) => !NEVER_LIGHTER.includes(row.kind) && row.planned >= HARD_FROM && share(row) < HARD_BELOW)
     .sort((a, b) => share(a.row) - share(b.row))
     .slice(0, 1)
     .map(({ row, item, span }): NextStep => {
@@ -78,7 +93,10 @@ export function nextSteps({ data, before, beforeWords, items, goals, today, pass
     });
 
   // One prayer to begin with: the one logged least, named without a word on the rest
-  const least = [...data.prayers.byPrayer].sort((a, b) => a.days - b.days)[0];
+  // (only among those they are building, when they chose some of the five)
+  const chosen = current.find((i) => i.kind === 'PRAYERS');
+  const mine = chosen ? latestSpan(chosen).prayers : null;
+  const least = data.prayers.byPrayer.filter((p) => !mine || mine.includes(p.name)).sort((a, b) => a.days - b.days)[0];
   const prayer: NextStep[] =
     least && passed >= HARD_FROM && data.prayers.days > 0 && least.days / passed < HARD_BELOW
       ? [{ kind: 'prayer', key: 'prayer', icon: 'salah', title: `Look after ${PRAYER_WORDS[least.name]} first`, words: `Logged on ${least.days} of ${passed} days. One prayer steadied makes the others easier.` }]
@@ -100,11 +118,11 @@ export function nextSteps({ data, before, beforeWords, items, goals, today, pass
 
   const quiet = !before || passed < QUIET_AFTER_DAYS
     ? []
-    : AREAS.filter((a) => a.area !== 'tasks' && areaDays(before, a.area) >= QUIET_BEFORE && areaDays(data, a.area) === 0)
-        .sort((a, b) => areaDays(before, b.area) - areaDays(before, a.area))
+    : AREAS.filter((a) => a.area !== 'tasks' && a.area !== 'fasting' && areaDays(before.days, a.area) >= QUIET_BEFORE && areaDays(days, a.area) === 0)
+        .sort((a, b) => areaDays(before.days, b.area) - areaDays(before.days, a.area))
         .slice(0, 1)
         .map(({ area, icon }): NextStep => {
-          const n = areaDays(before, area);
+          const n = areaDays(before.days, area);
           return { kind: 'quiet', key: `quiet-${area}`, icon, title: `Come back to ${areaInfo(area).lower}`, words: `${n} days ${beforeWords}, and none yet since.`, area };
         });
 
