@@ -200,6 +200,8 @@ describe('health', () => {
     expect(newSleepDraft([nap, lastNight], new Date(2026, 11, 15, 6, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '22:30' }, wake: { day: '2026-12-15', time: '05:30' } });
     // The nap was logged first, then the night: the next nap starts after both, wherever they stand in the list
     expect(newSleepDraft([lastNight, nap], new Date(2026, 11, 14, 15, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '14:20' }, wake: { day: '2026-12-14', time: '15:00' } });
+    // For a day gone by, the night that ended that morning
+    expect(newSleepDraft([lastNight], new Date(2026, 11, 14, 15, 0), '2026-12-12')).toMatchObject({ bed: { day: '2026-12-11', time: '22:30' }, wake: { day: '2026-12-12', time: '05:30' } });
     // Only naps so far say nothing about their nights
     expect(newSleepDraft([nap], new Date(2026, 11, 15, 6, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '22:30' }, wake: { day: '2026-12-15', time: '05:30' } });
     // Sleeping in the day after a night shift: up early today, up as usual, and before going to bed

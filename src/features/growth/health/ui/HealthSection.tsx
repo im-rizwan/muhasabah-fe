@@ -24,6 +24,7 @@ import { resolveId, resolveItems, useServerIds } from '../../shared/useServerIds
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { useGrowthList } from '../../study/queries';
 import {
+  bedDayFor,
   fromIso,
   healthGroups,
   minutesBetween,
@@ -83,12 +84,16 @@ const MAIN_SLEEP_MINS = 180;
  * A new sleep, filled in with what it most likely is: the latest night that has
  * ended, at the times of the newest one logged (or 22:30 to 5:30), naps aside.
  * Up before that wake-up has come round: they woke now. With that night logged
- * already it's a nap: the last hour, or since they woke.
+ * already it's a nap: the last hour, or since they woke. For a day gone by,
+ * the night that ended that morning.
  */
-export function newSleepDraft(logs: SleepLog[] | undefined = [], now: Date = new Date()): SleepDraft {
+export function newSleepDraft(logs: SleepLog[] | undefined = [], now: Date = new Date(), forDay: Day = today(now)): SleepDraft {
   const usual = logs.find((l) => nightMinutes(l) >= MAIN_SLEEP_MINS);
   const bedTime = usual ? fromIso(usual.bedtime).time : '22:30';
   const wakeTime = usual ? fromIso(usual.wakeupTime).time : '05:30';
+  if (forDay < today(now)) {
+    return { id: null, prevDate: null, bed: { day: bedDayFor(forDay, bedTime, wakeTime), time: bedTime }, wake: { day: forDay, time: wakeTime }, quality: null, notes: '' };
+  }
   const nowAt: LocalTime = { day: today(now), time: format(now, 'HH:mm') };
   const nights = nowAt.time >= bedTime ? [nowAt.day, shiftDay(nowAt.day, -1)] : [shiftDay(nowAt.day, -1), shiftDay(nowAt.day, -2)];
   // The last time that bed time came round, unless they'd only just have gone to bed: then the night before
