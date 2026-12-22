@@ -33,15 +33,12 @@ export const SYSTEM_SHEET_CLOSE_FALLBACK_MS = 1000;
  * The sheet is presented from a small screen stack of its own, rendered where
  * the Sheet is, so its content keeps the caller's React context.
  */
-export function SystemSheet({ visible, title, children, actions, onClose, size = 'content', onClosed, solid }: SheetProps) {
+export function SystemSheet({ visible, title, children, actions, onClose, onClosed, solid }: SheetProps) {
   const theme = useTheme();
   const styles = useStyles();
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const largeMax = Math.min(windowHeight * SYSTEM_SHEET_LARGE_MAX, windowHeight - insets.top - insets.bottom - theme.space[4]);
-  // A content sheet taller than the screen (a small phone, large text) scrolls like a large one
-  const [tall, setTall] = useState(false);
-  const scrolls = size === 'large' || tall;
   // The stack stays mounted until the sheet has gone; the sheet's screen only while it's presented.
   const [mounted, setMounted] = useState(visible);
   const [presented, setPresented] = useState(visible);
@@ -154,10 +151,7 @@ export function SystemSheet({ visible, title, children, actions, onClose, size =
           <GestureHandlerRootView style={styles.gestureRoot}>
             <View
               accessibilityLabel={title}
-              onLayout={(e) => {
-                if (!scrolls && e.nativeEvent.layout.height > largeMax) setTall(true);
-              }}
-              style={[styles.sheet, scrolls && { maxHeight: largeMax }]}
+              style={[styles.sheet, { maxHeight: largeMax }]}
               testID="system-sheet"
             >
               <View style={styles.head}>
@@ -166,13 +160,16 @@ export function SystemSheet({ visible, title, children, actions, onClose, size =
                 </Text>
                 {onClose ? <IconButton icon="close" label="Close" variant="soft" onPress={onClose} /> : null}
               </View>
-              {scrolls ? (
-                <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.scrollBody}>
-                  {body}
-                </ScrollView>
-              ) : (
-                body
-              )}
+              {/* As tall as what's in it; past the screen's height it scrolls, with the title and actions in place */}
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets
+                alwaysBounceVertical={false}
+                style={styles.scroll}
+                contentContainerStyle={styles.scrollBody}
+              >
+                {body}
+              </ScrollView>
               {actions ? <View style={styles.actions}>{actions}</View> : null}
             </View>
           </GestureHandlerRootView>
@@ -197,7 +194,7 @@ const useStyles = makeStyles((t) => ({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
   title: { flex: 1 },
   body: { gap: t.space[4] },
-  scroll: { flexShrink: 1 },
+  scroll: { flexGrow: 0, flexShrink: 1 },
   scrollBody: { paddingBottom: t.space[2] },
   actions: { gap: t.space[2] },
 }));

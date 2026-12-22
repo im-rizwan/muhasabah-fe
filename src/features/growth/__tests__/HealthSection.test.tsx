@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler/jestSetup';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError } from '@/api/errors';
 import { growthApi, type FitnessLog, type SleepLog } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
@@ -224,4 +224,18 @@ it('waits for the activities before it opens from Today, so the form comes fille
   expect(await screen.findByText('Log movement')).toBeTruthy();
   expect(screen.getByRole('togglebutton', { name: 'Walking' }).props.accessibilityState).toMatchObject({ checked: true });
   expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+});
+
+it('leaves the form they opened themselves alone when the lists arrive late', async () => {
+  serve({ fitness: [walk] });
+  let arrive: (v: typeof activities) => void = () => undefined;
+  jest.spyOn(growthApi, 'fitnessActivities').mockReturnValue(new Promise((r) => (arrive = r)));
+  const onStarted = jest.fn();
+  await renderSection(<HealthSection startLogging="move" onStarted={onStarted} />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Food' }));
+  expect(await screen.findByText('Log food')).toBeTruthy();
+  await act(async () => arrive(activities));
+  await waitFor(() => expect(onStarted).toHaveBeenCalled());
+  expect(screen.getByText('Log food')).toBeTruthy();
+  expect(screen.queryByText('Log movement')).toBeNull();
 });

@@ -12,6 +12,7 @@ Accessibility and legibility are core qualities of Muhasabah, not a compliance p
 ## Text size and reflow
 
 - All type scales with the system: Dynamic Type on iOS (up to AX5), font scale on Android (up to 200%), browser zoom and text-only zoom to 200% on web.
+- Labels that share one fixed row stop growing where a word would break or be cut: SegmentedControl at 135% (then they shrink to fit), DayStrip weekdays at 120% and dates at 150%. Everything else wraps; a Button's label wraps centred.
 - At large sizes, rows wrap rather than truncate, horizontal layouts stack vertically, and the tab bar keeps labels (iOS long-press large-content viewer).
 - Never set text in images. Never cap line height in a way that clips diacritics.
 

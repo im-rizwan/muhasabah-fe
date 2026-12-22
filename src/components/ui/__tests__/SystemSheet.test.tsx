@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Text, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, buildTheme } from '@/theme';
 import { SYSTEM_SHEET_CLOSE_FALLBACK_MS, SystemSheet } from '../SystemSheet';
@@ -208,15 +208,11 @@ describe('SystemSheet', () => {
     expect(second).not.toBe(first);
   });
 
-  it('fits a content sheet without a scroll view', async () => {
+  it('scrolls what is taller than the screen, whatever its size', async () => {
     await render(<Harness visible onClose={jest.fn()} />);
-    expect(hostTypes()).not.toContain('RCTScrollView');
-  });
-
-  it('scrolls a content sheet once it is taller than the screen leaves (small phone, large text)', async () => {
-    await render(<Harness visible onClose={jest.fn()} />);
-    await fireEvent(screen.getByTestId('system-sheet'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 4000 } } });
     expect(hostTypes()).toContain('RCTScrollView');
+    // Fits its content until then: it never stretches the sheet
+    expect(StyleSheet.flatten(screen.getByTestId('system-sheet').props.style).maxHeight).toBeGreaterThan(0);
   });
 
   it('lets a large sheet scroll inside, capped at 90% of the screen and below the tallest system sheet', async () => {

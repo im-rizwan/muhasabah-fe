@@ -6,6 +6,7 @@ Two to four mutually exclusive views of the same content: a period, a reading mo
 
 **Do**
 - Keep labels to one word where possible; never more than four options.
+- Labels stay on one line at every text size, so test the longest at 320 wide.
 
 **Don't**
 - Don't use for settings that save (use Switch or a list row) or for top-level navigation.

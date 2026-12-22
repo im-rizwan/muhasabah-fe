@@ -124,7 +124,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
         return (
           <>
             {loading ? <Spinner color={fg} /> : icon ? <Icon name={icon} size={sizes.iconSm} rawColor={fg} /> : null}
-            <Text variant="label" style={[size === 'lg' && styles.lgLabel, { color: fg }]} numberOfLines={undefined}>
+            <Text variant="label" align="center" style={[styles.label, size === 'lg' && styles.lgLabel, { color: fg }]} numberOfLines={undefined}>
               {children}
             </Text>
           </>
@@ -148,6 +148,8 @@ const useStyles = makeStyles((t) => ({
   sm: { minHeight: t.size.controlSm, paddingHorizontal: t.space[4] },
   md: { minHeight: t.size.controlMd, paddingHorizontal: t.space[5] },
   lg: { minHeight: t.size.controlLg, paddingHorizontal: t.space[6] },
+  // Large text wraps inside the button, centred
+  label: { flexShrink: 1 },
   // .mh-btn--lg sets body-size (16px) text on the label line height
   lgLabel: { fontSize: typeStyles.body.fontSize },
   block: { alignSelf: 'stretch' },

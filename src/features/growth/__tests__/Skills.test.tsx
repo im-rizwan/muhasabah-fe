@@ -247,7 +247,7 @@ describe('A skill', () => {
     expect(useToastStore.getState().current).toMatchObject({ message: 'Nahw (grammar) archived', action: 'Undo' });
     // Gone from the topics; the entry that uses it still names it
     expect(screen.queryByRole('button', { name: /^Nahw \(grammar\)/ })).toBeNull();
-    expect(screen.getByText('Nahw (grammar)')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^\w[^,]*, Nahw \(grammar\), / })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Say how it’s going' }));
     await fireEvent.press(screen.getByRole('combobox', { name: 'Topic, if it’s about one' }));
     expect(await screen.findByRole('radio', { name: 'Reading without vowels' })).toBeTruthy();
