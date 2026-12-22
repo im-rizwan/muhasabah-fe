@@ -50,7 +50,7 @@ export default function About() {
       steps={{ count: 6, filled: 3, label: 'Step 3 of 6' }}
       overline="Step 3 of 6 · About you"
       title="A little about you"
-      body="Three quick screens, then your day is ready."
+      body="A few quick screens, then your day is ready."
       footer={
         <Button variant="primary" size="lg" block onPress={onContinue}>
           Continue

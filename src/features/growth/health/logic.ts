@@ -128,6 +128,13 @@ export function amountText(quantity: number, unit: FitnessUnit | null | undefine
   return `${n} ${quantity === 1 ? UNIT_ONE[unit] : unit}`;
 }
 
+/** What they typed for food, in their own words; a bare "3" gets a word, so it says what it counts. */
+export function foodAmount(typed: string | null | undefined): string | undefined {
+  const words = typed?.trim();
+  if (!words) return undefined;
+  return /^\p{Nd}+$/u.test(words) ? `Amount: ${words}` : words;
+}
+
 /** The Counted in choices: "Minutes, km, laps, steps or reps". */
 export const UNIT_LABELS: Record<FitnessUnit, string> = { minutes: 'Minutes', km: 'km', laps: 'Laps', steps: 'Steps', reps: 'Reps' };
 
@@ -192,7 +199,7 @@ export function rowText(r: HealthRow): { title: string; subtitle?: string } {
         subtitle: dotted(amountText(r.log.quantity, r.log.quantityUnit), intensityLabel(r.log.fitnessIntensity)),
       };
     case 'food':
-      return { title: r.log.nutritionFood?.name ?? '', subtitle: r.log.quantity ?? undefined };
+      return { title: r.log.nutritionFood?.name ?? '', subtitle: foodAmount(r.log.quantity) };
     case 'fitrah':
       return { title: 'Fitrah', subtitle: fitrahNames(r.log).join(', ') };
   }
