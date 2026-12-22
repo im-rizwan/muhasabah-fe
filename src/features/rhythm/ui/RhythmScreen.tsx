@@ -1,331 +1,418 @@
 import { router, type Href } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import { TabScreen } from '@/components/layout/TabScreen';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { AheadRow } from '@/features/ahead/ui/AheadRow';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
+import { LinkButton } from '@/components/ui/TextLink';
+import type { InsightArea } from '@/api/rhythm';
+import { useServerIds } from '@/features/growth/shared/useServerIds';
+import { useGoals, useRoutine } from '@/features/routine/queries';
+import { START_HREF } from '@/features/routine/routes';
+import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
+import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
+import { shortDay } from '@/features/routine/words';
 import { useDelayed } from '@/features/shared/useDelayed';
+import { LOG_ROUTES, type LogTarget } from '@/features/today/routes';
 import { useAuthStore } from '@/store/auth';
 import { checkConnection, useSyncStatus } from '@/sync';
-import { areaInfo, type Filter, type ReportId } from '../areas';
-import type { Day } from '../dates';
-import { pendingCount, withPending } from '../pending';
-import { useIsMissed, useJoinDay, useRangeInsights, useRhythmFreshness, useQueuedWrites, useRhythmToday, useUnseenWrites } from '../queries';
-import {
-  canGoEarlier,
-  canGoLater,
-  PERIODS,
-  presetRange,
-  resolveRange,
-  scrollsSideways,
-  type CustomRange,
-  type Period,
-  type Range,
-  type RangeChoice,
-} from '../ranges';
-import { filterNote, filterReportRow, lookCloser, overviewStats, unsentNote, weekTotals } from '../reports';
+import { makeStyles } from '@/theme';
+import type { ReportId } from '../areas';
+import { monthName, monthStart, monthTitle, yearOf, type Day } from '../dates';
 import { useRhythmLayout } from '../layout';
-import { calendarSummary, dayMap, daysLogged, dayStates, EMPTY_SUMMARY, type InsightDay } from '../shades';
+import { nextSteps, type NextStep } from '../next';
+import { headline, kpis, partRows, passedDays, trend, weekdays, weekdayWords } from '../numbers';
+import { pendingCount, withPending, withPendingRoutine } from '../pending';
+import { useFirstDay, useIsMissed, useQueuedWrites, useRangeInsights, useRhythmFreshness, useRhythmToday, useUnseenWrites } from '../queries';
+import { canGoEarlier, canGoLater, DAYS_IN_GRID, PERIODS, presetRange, rangeBefore, resolveRange, type CustomRange, type Period, type Range, type RangeChoice } from '../ranges';
+import { areaReportRow } from '../reports';
+import { dayMap } from '../shades';
+import { EVERYTHING, onlyArea, partsOf, reachedIn, statesOf, wholeOf, type Show, type ShowContext } from '../show';
+import { Columns } from './Columns';
 import { CustomRangeSheet } from './CustomRangeSheet';
-import { DaySheet } from './DaySheet';
-import { AreaChips, OfflineCopyNotice, RangeLine, RangeLoadNotice, RangeNav, RhythmColumns, RhythmSkeleton, ShadesLink, StatPair } from './parts';
-import { RangeCalendar } from './RangeCalendar';
+import { Kpis } from './Kpis';
+import { MiniMonths } from './MiniMonths';
+import { MonthGrid } from './MonthGrid';
+import { OfflineCopyNotice, RangeLine, RangeLoadNotice, RangeNav, RhythmColumns, RhythmSkeleton } from './parts';
+import { PartRows } from './PartRows';
 import { ShadesSheet } from './ShadesSheet';
+import { ShowBar, ShowSheet } from './ShowBar';
 import { WeekGrid } from './WeekGrid';
-
-const NO_DAYS: readonly InsightDay[] = [];
 
 /** Where "Look closer" goes: the report for the same range (/rhythm/prayer?…). */
 export function reportHref(report: ReportId, range: Pick<Range, 'period' | 'start' | 'through'>): Href {
   return `/rhythm/${report}?period=${range.period}&from=${range.start}&to=${range.through}` as const;
 }
 
+/** A day opens on a page of its own; today's is Today. */
+export const dayHref = (day: Day, today: Day): Href => (day === today ? '/today' : (`/rhythm/day/${day}` as Href));
+
+/** "in November", "last week", "in 2025": how the range before is named beside a number. */
+export function beforeWordsOf(range: Range, before: Range, offset: number): string {
+  switch (range.period) {
+    case 'week':
+      return offset === 0 ? 'last week' : 'the week before';
+    case 'month':
+      return `in ${yearOf(before.start) === yearOf(range.start) ? monthName(before.start) : monthTitle(before.start)}`;
+    case 'year':
+      return `in ${yearOf(before.start)}`;
+    default:
+      return 'in the days before';
+  }
+}
+
+const LOG_FOR: Record<Exclude<InsightArea, 'prayer'>, LogTarget> = { quran: 'quran', dhikr: 'dhikr', fasting: 'fasting', charity: 'charity', study: 'study', skills: 'skill', health: 'fitness', tasks: 'task' };
+
+const TREND_TITLE = { day: 'Day by day', week: 'Week by week', month: 'Month by month' } as const;
+
 /**
- * The Rhythm tab (flows/15): a week, a month, the last 3 months or chosen
- * dates as soft squares, how the shades work, the range's totals and the
- * reports. Built from one call per range (GET /tracking/summary/insights),
- * kept on the device for opening offline, with this device's unsent logs
- * laid over it.
+ * The Rhythm tab: a week, a month, a year or any dates, of everything, the
+ * routine, a goal or any mix, as one page: a sentence and a calendar, the key
+ * numbers beside the range before, what to do next, how it went over time and
+ * by day of the week, each thing one by one, and what was reached.
+ *
+ * Built from one call for each range (GET /tracking/summary/insights), kept
+ * on the device for opening offline, with this device's unsent logs laid over
+ * the calendar. Every number is measured against what the person chose.
  */
 export function RhythmScreen() {
+  const styles = useStyles();
   const today = useRhythmToday();
-  const joinDay = useJoinDay();
+  const firstDay = useFirstDay();
   const userId = useAuthStore((s) => s.user?.id ?? null);
   const isMissed = useIsMissed();
   const syncState = useSyncStatus((s) => s.state);
+  const look = useRhythmLayout();
+  const resolve = useServerIds();
 
   const [choice, setChoice] = useState<RangeChoice>({ period: 'month', offset: 0, custom: null });
-  const [filter, setFilter] = useState<Filter>('all');
-  const [sheet, setSheet] = useState<'custom' | 'shades' | null>(null);
-  const [openDay, setOpenDay] = useState<Day | null>(null);
-  const look = useRhythmLayout();
+  const [show, setShow] = useState<Show>(EVERYTHING);
+  const [sheet, setSheet] = useState<'custom' | 'shades' | 'show' | null>(null);
+
+  // ── What it's made of ──────────────────────────────────────────────────────
 
   const range = useMemo(() => resolveRange(choice, today), [choice, today]);
   const query = useRangeInsights(range.start, range.through);
-  useRhythmFreshness(range.start, range.through);
-  const data = query.data;
+  useRhythmFreshness(range.start, range.through, firstDay);
   const unseen = useUnseenWrites(range.start, range.through);
   const queued = useQueuedWrites();
+  const routineItems = useRoutine().data;
+  const routineKnown = routineItems !== undefined;
+  const goalList = useGoals().data;
+  const items = useMemo(() => (routineItems ?? []).map((i) => ({ ...i, id: resolve(i.id) })), [routineItems, resolve]);
+  const goals = useMemo(() => (goalList ?? []).map((g) => ({ ...g, id: resolve(g.id), itemId: g.itemId && resolve(g.itemId) })), [goalList, resolve]);
 
-  // withPending hands back the answer's own list when nothing of this device's falls in the range,
-  // so the map (and every square under it) is only rebuilt when a day really changes
-  const overlaid = useMemo(
-    () => withPending(data?.days ?? NO_DAYS, unseen, range.start, range.through, isMissed, userId),
-    [data, unseen, range.start, range.through, isMissed, userId]
-  );
-  const days = useMemo(() => dayMap(overlaid), [overlaid]);
-  // Entries still on this device that the calendar shows and the totals don't. Only the writes
-  // still queued count: one already sent shows on the calendar until it is read back, but it isn't
-  // "on this device" any more, and counting it would flash the note after every log made online
-  const unsent = useMemo(
-    () => pendingCount(queued, range.start, range.through, isMissed, userId),
-    [queued, range.start, range.through, isMissed, userId]
-  );
-  const states = useMemo(() => dayStates(range.start, range.end, days, filter, today, joinDay), [range.start, range.end, days, filter, today, joinDay]);
-  const logged = useMemo(() => daysLogged(states), [states]);
-  const anyLogged = days.size > 0;
+  const earlier = useMemo(() => rangeBefore(choice, range, today), [choice, range, today]);
+  const hasBefore = firstDay !== null && earlier.through >= firstDay;
+  const beforeQuery = useRangeInsights(earlier.start, earlier.through, hasBefore);
+  const before = hasBefore ? beforeQuery.data : undefined;
+  const beforeWords = beforeWordsOf(range, earlier, choice.offset);
+
+  // The answer with this device's own unsent logs on it; the answer itself when there are none
+  const data = useMemo(() => (query.data ? withPendingRoutine(query.data, unseen, items, userId, resolve, today) : undefined), [query.data, unseen, items, userId, resolve, today]);
+  const days = useMemo(() => dayMap(withPending(data?.days ?? [], unseen, range.start, range.through, isMissed, userId)), [data, unseen, range.start, range.through, isMissed, userId]);
+  const unsent = useMemo(() => pendingCount(queued, range.start, range.through, isMissed, userId), [queued, range.start, range.through, isMissed, userId]);
+
+  const ctx = useMemo<ShowContext | null>(() => (data ? { data, days, items, goals, today } : null), [data, days, items, goals, today]);
+  const beforeCtx = useMemo<ShowContext | null>(() => (before ? { data: before, days: dayMap(before.days), items, goals, today } : null), [before, items, goals, today]);
+  const passed = useMemo(() => passedDays(range, firstDay), [range, firstDay]);
+
+  // ── States ─────────────────────────────────────────────────────────────────
 
   const firstLoad = !data && query.isPending && query.fetchStatus === 'fetching';
   const showSkeleton = useDelayed(firstLoad);
   const offlineNoCopy = !data && query.fetchStatus === 'paused';
   const failed = !data && query.isError;
-  const isWeek = range.period === 'week';
+  const anyLogged = days.size > 0;
   // Only an account whose first day is known and in view is new; a quiet range of an older account keeps its calendar
-  const newAccount = !!data && !anyLogged && joinDay !== null && !canGoEarlier(range, joinDay, today) && range.period !== 'custom';
+  const newAccount = !!data && !anyLogged && firstDay !== null && !canGoEarlier(range, firstDay, today) && range.period !== 'custom';
 
-  const choosePeriod = useCallback(
-    (period: Period) => {
-      // Custom opens the sheet; the range on screen stays until dates are chosen (Cancel leaves it)
-      if (period === 'custom') {
-        setSheet('custom');
-        return;
-      }
-      setChoice({ period, offset: 0, custom: choice.custom });
-    },
-    [choice.custom]
-  );
-
+  const choosePeriod = useCallback((period: Period) => {
+    // Dates opens the sheet; the range on screen stays until dates are chosen
+    if (period === 'custom') setSheet('custom');
+    else setChoice((c) => ({ period, offset: 0, custom: c.custom }));
+  }, []);
   const step = (by: number) => setChoice((c) => ({ ...c, offset: Math.min(0, c.offset + by) }));
-  const open = (report: ReportId) => router.push(reportHref(report, range));
+  const openMonth = useCallback(
+    (month: Day) => {
+      const months = (yearOf(month) - yearOf(today)) * 12 + (Number(month.slice(5, 7)) - Number(monthStart(today).slice(5, 7)));
+      setChoice((c) => ({ period: 'month', offset: Math.min(0, months), custom: c.custom }));
+    },
+    [today]
+  );
+  const openDay = useCallback((day: Day) => router.push(dayHref(day, today)), [today]);
   const retry = () => {
     void checkConnection();
     void query.refetch();
   };
-
   const customInitial: CustomRange = choice.custom ?? presetRange('m3', today);
 
-  // The web's wide windows put the calendar beside its totals (layout.web.ts); a range that scrolls
-  // sideways keeps the whole width. The two columns stay in place while a range loads, so the range's
-  // line isn't drawn again and stepping through months keeps focus on Earlier
-  const longRange = !isWeek && scrollsSideways(range);
-  const columns = look.columns && !longRange && !newAccount;
+  // The routine's and the goals' own sheets, so what to do next is done from here
+  const routine = useRoutineSheets(today, undefined, { onlyWhenOpen: true });
+  const goalSheets = useGoalSheets({ onAddToRoutine: routine.add });
+
+  function doNext(next: NextStep) {
+    switch (next.kind) {
+      case 'start':
+        return router.push(START_HREF);
+      case 'prayer':
+        return router.push(reportHref('prayer', range));
+      case 'quiet':
+        // The five prayers are logged on Today
+        return next.area === 'prayer' ? router.navigate('/today') : router.push(LOG_ROUTES[LOG_FOR[next.area]]);
+      case 'goal': {
+        const goal = goalSheets.goals.find((g) => resolve(g.id) === next.goalId);
+        return goal ? goalSheets.open(goal) : undefined;
+      }
+      default: {
+        const item = routine.items.find((i) => resolve(i.id) === next.itemId);
+        return item ? routine.edit(item) : undefined;
+      }
+    }
+  }
+
+  // ── The page ───────────────────────────────────────────────────────────────
 
   const nav =
     range.period === 'custom' ? (
       <RangeLine words={range.heading} onChange={() => setSheet('custom')} />
     ) : (
-      <RangeNav
-        heading={range.heading}
-        canEarlier={canGoEarlier(range, joinDay, today)}
-        canLater={canGoLater(choice)}
-        onEarlier={() => step(-1)}
-        onLater={() => step(1)}
-      />
+      <RangeNav heading={range.heading} canEarlier={canGoEarlier(range, firstDay, today)} canLater={canGoLater(choice)} onEarlier={() => step(-1)} onLater={() => step(1)} />
     );
   const switcher = <SegmentedControl block label="Period" options={PERIODS} value={sheet === 'custom' ? 'custom' : choice.period} onChange={choosePeriod} />;
 
-  const notices = (
-    <>
-      {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
-      {failed ? <RangeLoadNotice kind="failed" error={query.error} onRetry={retry} withEmpty /> : null}
-      {offlineNoCopy ? <RangeLoadNotice kind="offline" onRetry={retry} withEmpty /> : null}
-    </>
-  );
+  // Worked out once for these days and this choice: opening a sheet doesn't draw and name every square again
+  const view = useMemo(() => {
+    if (!ctx) return null;
+    const whole = wholeOf(show, ctx);
+    const parts = partsOf(show, ctx);
+    const chart = trend(show, ctx, range, firstDay);
+    const current = range.through === today && (show.kind === 'all' || show.kind === 'routine');
+    const area = onlyArea(show);
+    return {
+      whole,
+      weekRows: parts.length > 1 ? [{ ...whole, label: 'All' }, ...parts] : parts,
+      states: statesOf(whole, range.start, range.end, today, firstDay),
+      headline: anyLogged || show.kind !== 'all' ? headline(show, ctx, passed) : 'Nothing logged on these dates.',
+      chart,
+      lived: chart.columns.filter((x) => x.height !== null),
+      byWeekday: weekdays(show, ctx, passed),
+      rows: partRows(show, ctx, passed),
+      reached: reachedIn(ctx.goals, range, show.kind === 'goal' ? show.id : null),
+      report: area ? areaReportRow(area) : null,
+      // Only once the routine is known: without it everyone would look as if they had none
+      next: current && routineKnown ? nextSteps({ data: ctx.data, days: [...ctx.days.values()], before, beforeWords, items: ctx.items, goals: ctx.goals, today, passed: passed.length }) : [],
+      numbers: kpis(show, ctx, range, firstDay),
+      numbersBefore: beforeCtx ? { items: kpis(show, beforeCtx, earlier, firstDay), words: beforeWords } : null,
+    };
+  }, [ctx, show, range, firstDay, today, anyLogged, passed, before, beforeWords, beforeCtx, earlier, routineKnown]);
 
-  const week = data && !newAccount && isWeek;
-  const overview = data && !newAccount && !isWeek;
-  const overviewProps = overview
-    ? { range, filter, states, logged, anyLogged, today, joinDay, data, days, unsent, maxCell: look.maxCell, onDayPress: setOpenDay, onShades: () => setSheet('shades'), onReport: open }
-    : null;
-  const calendar = overviewProps ? (
-    <OverviewCalendar {...overviewProps} />
-  ) : week ? (
-    <>
-      <WeekGrid states={states} days={days} today={today} words={range.heading} onDayPress={setOpenDay} />
-      <ShadesLink onPress={() => setSheet('shades')} />
-    </>
-  ) : null;
-  const totals = overviewProps ? (
-    <OverviewTotals {...overviewProps} />
-  ) : week ? (
-    <ListGroup title={choice.offset === 0 ? 'This week' : 'That week'} footer={unsent > 0 ? unsentNote('week') : undefined}>
-      {weekTotals(data).map((row) => (
-        <ListRow key={row.title} icon={row.icon} title={row.title} value={row.value} />
-      ))}
-    </ListGroup>
-  ) : null;
+  const blocks = view && !newAccount ? pageBlocks(view) : null;
+
+  function pageBlocks({ whole, weekRows, states, headline: sentence, chart, lived, byWeekday, rows, reached, report, next, numbers, numbersBefore }: NonNullable<typeof view>): {
+    calendar: ReactNode;
+    trend: ReactNode;
+    numbers: ReactNode;
+    rest: ReactNode;
+  } {
+    return {
+      calendar: (
+        <Card style={styles.card}>
+          <Text variant="headline">{sentence}</Text>
+          {range.period === 'week' ? (
+            <WeekGrid states={states} rows={weekRows} today={today} words={range.heading} onDayPress={openDay} />
+          ) : states.length <= DAYS_IN_GRID ? (
+            <MonthGrid states={states} thing={whole} today={today} onDayPress={openDay} />
+          ) : (
+            <MiniMonths states={states} across={look.months} onMonthPress={openMonth} />
+          )}
+          <View style={styles.foot}>
+            <Text variant="caption" color="inkMuted" style={styles.footWords}>
+              {states.length > DAYS_IN_GRID ? 'Press a month to open it' : 'Press a day to open it'}
+            </Text>
+            <LinkButton variant="caption" onPress={() => setSheet('shades')}>How the shades work</LinkButton>
+          </View>
+          {unsent > 0 ? (
+            <Text variant="caption" color="inkMuted">
+              Entries still on this device show on the calendar now. The other numbers add them once they’re sent.
+            </Text>
+          ) : null}
+        </Card>
+      ),
+      trend:
+        lived.length > 1 && lived.some((x) => x.height! > 0) ? (
+          <Section title={TREND_TITLE[chart.by]}>
+            <Card style={styles.card}>
+              <Columns
+                key={`${range.start}-${range.end}`}
+                items={chart.columns}
+                start={chart.columns.lastIndexOf(lived[lived.length - 1]!)}
+                action={
+                  chart.by === 'month'
+                    ? (item) => (
+                        <Button variant="quiet" size="sm" onPress={() => openMonth(item.key)} accessibilityLabel={`Open ${item.title}`}>
+                          Open
+                        </Button>
+                      )
+                    : undefined
+                }
+              />
+            </Card>
+          </Section>
+        ) : null,
+      numbers: (
+        <>
+          <Section title="In numbers">
+            <Kpis items={numbers} before={numbersBefore} />
+          </Section>
+          {next.length ? (
+            <ListGroup title="What to do next">
+              {next.map((n) => (
+                <ListRow key={n.key} icon={n.icon} title={n.title} subtitle={n.words} chevron onPress={() => doNext(n)} />
+              ))}
+            </ListGroup>
+          ) : null}
+        </>
+      ),
+      rest: (
+        <>
+          {byWeekday ? (
+            <Section title="Days of the week">
+              <Card style={styles.card}>
+                <Text variant="label">{weekdayWords(byWeekday)}</Text>
+                <Columns
+                  key={`w-${range.start}-${range.end}`}
+                  items={byWeekday.map((d) => ({ key: d.name, label: d.name.slice(0, 3), title: `${d.name}s`, words: d.words.replace(/^./, (x) => x.toUpperCase()), height: d.share }))}
+                  start={byWeekday.reduce((best, d, i) => (d.share > byWeekday[best]!.share ? i : best), 0)}
+                />
+              </Card>
+            </Section>
+          ) : null}
+          {rows.length ? (
+            <Section title={show.kind === 'all' ? 'Area by area' : 'One by one'}>
+              <PartRows rows={rows} onShow={setShow} />
+            </Section>
+          ) : null}
+          {reached.length ? (
+            <ListGroup title="Reached">
+              {reached.map((r) => (
+                <ListRow
+                  key={r.key}
+                  icon="check"
+                  title={r.whole ? r.title : r.what}
+                  subtitle={r.whole ? 'Goal reached' : r.title}
+                  value={shortDay(r.day, today)}
+                  onPress={() => {
+                    const goal = goalSheets.goals.find((g) => resolve(g.id) === r.goalId);
+                    if (goal) goalSheets.open(goal);
+                  }}
+                />
+              ))}
+            </ListGroup>
+          ) : null}
+          {report && anyLogged ? (
+            <ListGroup title="Look closer">
+              <ListRow icon={report.icon} title={report.title} subtitle={report.subtitle} chevron onPress={() => router.push(reportHref(report.report, range))} />
+            </ListGroup>
+          ) : null}
+        </>
+      ),
+    };
+  }
 
   return (
     <>
-      <TabScreen webWidth="content"
-        title="Rhythm"
-        titleMinHeight
-        gap={6}
-        switcher={look.switcher ? <View style={look.switcher}>{switcher}</View> : switcher}
-      >
-        {!isWeek && !newAccount ? <AreaChips value={filter} onChange={setFilter} wrap={look.wrapChips} /> : null}
-
-        {columns ? (
+      <TabScreen webWidth="content" title="Rhythm" titleMinHeight gap={6} switcher={look.switcher ? <View style={look.switcher}>{switcher}</View> : switcher}>
+        {newAccount ? null : <ShowBar show={show} onShow={setShow} onChoose={() => setSheet('show')} items={items} goals={goals} />}
+        {nav}
+        {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
+        {showSkeleton ? <RhythmSkeleton /> : null}
+        {failed ? <RangeLoadNotice kind="failed" error={query.error} onRetry={retry} withEmpty /> : null}
+        {offlineNoCopy ? <RangeLoadNotice kind="offline" onRetry={retry} withEmpty /> : null}
+        {newAccount ? (
+          <>
+            <EmptyState icon="rhythm" title="Nothing to look back on yet">
+              Log a prayer or anything else on Today, and your days start to fill in here.
+            </EmptyState>
+            <Button variant="primary" size="lg" block onPress={() => router.navigate('/today')}>
+              Go to Today
+            </Button>
+          </>
+        ) : null}
+        {blocks && look.columns ? (
           <RhythmColumns
-            head={nav}
             left={
               <>
-                {notices}
-                {showSkeleton ? <RhythmSkeleton part="calendar" /> : null}
-                {calendar}
+                {blocks.calendar}
+                {blocks.trend}
               </>
             }
             right={
               <>
-                {showSkeleton ? <RhythmSkeleton part="totals" /> : null}
-                {totals}
-                {/* A quiet range has no totals; a line keeps the column from looking broken */}
-                {overview && !anyLogged ? (
-                  <Text variant="caption" color="inkMuted">
-                    Totals and reports for these dates show here once something is logged.
-                  </Text>
-                ) : null}
+                {blocks.numbers}
+                {blocks.rest}
               </>
             }
           />
-        ) : (
+        ) : blocks ? (
           <>
-            {nav}
-            {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
-            {showSkeleton ? <RhythmSkeleton /> : null}
-            {failed ? <RangeLoadNotice kind="failed" error={query.error} onRetry={retry} withEmpty /> : null}
-            {offlineNoCopy ? <RangeLoadNotice kind="offline" onRetry={retry} withEmpty /> : null}
-
-            {data && newAccount ? (
-              <>
-                <EmptyState icon="rhythm" title="Nothing to look back on yet">
-                  Log a prayer or anything else on Today, and your days start to fill in here.
-                </EmptyState>
-                <Button variant="primary" size="lg" block onPress={() => router.navigate('/today')}>
-                  Go to Today
-                </Button>
-                <RangeCalendar
-                  overline={range.overline}
-                  title={range.title}
-                  summary={EMPTY_SUMMARY}
-                  states={states}
-                  filter="all"
-                  days={days}
-                  today={today}
-                  scrolls={false}
-                  onDayPress={setOpenDay}
-                  maxCell={look.maxCell}
-                />
-              </>
-            ) : null}
-
-            {calendar}
-            {totals}
+            {blocks.calendar}
+            {blocks.numbers}
+            {blocks.trend}
+            {blocks.rest}
           </>
-        )}
+        ) : null}
+        {blocks ? <AheadRow /> : null}
       </TabScreen>
 
       <ShadesSheet visible={sheet === 'shades'} onClose={() => setSheet(null)} />
+      <ShowSheet
+        visible={sheet === 'show'}
+        show={show}
+        items={items}
+        goals={goals}
+        onShow={(s) => {
+          setShow(s);
+          setSheet(null);
+        }}
+        onClose={() => setSheet(null)}
+      />
       <CustomRangeSheet
         visible={sheet === 'custom'}
         initial={customInitial}
         today={today}
+        firstDay={firstDay}
         onApply={(custom) => {
           setChoice({ period: 'custom', offset: 0, custom });
           setSheet(null);
         }}
         onClose={() => setSheet(null)}
       />
-      <DaySheet day={openDay} entry={openDay ? days.get(openDay) : undefined} today={today} onClose={() => setOpenDay(null)} />
+      {routine.sheets}
+      {goalSheets.sheets}
     </>
   );
 }
 
-interface OverviewProps {
-  range: Range;
-  filter: Filter;
-  states: ReturnType<typeof dayStates>;
-  logged: number;
-  anyLogged: boolean;
-  today: Day;
-  joinDay: Day | null;
-  data: NonNullable<ReturnType<typeof useRangeInsights>['data']>;
-  days: ReturnType<typeof dayMap>;
-  /** Entries on this device the totals don't hold yet. */
-  unsent: number;
-  maxCell: number | null;
-  onDayPress: (day: Day) => void;
-  onShades: () => void;
-  onReport: (report: ReportId) => void;
-}
-
-// A mouse has no swipe: the web says scroll
-const SIDEWAYS = Platform.OS === 'web' ? 'Scroll sideways' : 'Swipe sideways';
-
-/** RH-Month, RH-Quarter, RH-Year and RH-Filter-prayer, first half: the calendar and its note. */
-function OverviewCalendar({ range, filter, states, logged, anyLogged, today, days, maxCell, onDayPress, onShades }: OverviewProps) {
-  const scrolls = scrollsSideways(range);
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const styles = useStyles();
   return (
-    <>
-      <RangeCalendar
-        overline={filter === 'all' ? range.overline : areaInfo(filter).label}
-        title={range.title}
-        summary={anyLogged ? calendarSummary(filter, logged) : EMPTY_SUMMARY}
-        states={states}
-        filter={filter}
-        days={days}
-        today={today}
-        scrolls={scrolls}
-        onDayPress={onDayPress}
-        maxCell={maxCell}
-      />
-      {scrolls ? (
-        <Text variant="caption" color="inkMuted">
-          {`${SIDEWAYS} to see ${range.preset === 'year' ? 'the whole year' : 'every week'}. It opens on the most recent weeks.`}
-        </Text>
-      ) : filter === 'all' ? (
-        <ShadesLink onPress={onShades} />
-      ) : (
-        <Text variant="caption" color="inkMuted">
-          {filterNote(filter)}
-        </Text>
-      )}
-    </>
+    <View style={styles.section}>
+      <SectionTitle>{title}</SectionTitle>
+      {children}
+    </View>
   );
 }
 
-/** Second half: the range's totals and the reports, once anything is logged in it. */
-function OverviewTotals({ range, filter, states, anyLogged, today, joinDay, data, days, unsent, onReport }: OverviewProps) {
-  const stats = useMemo(() => overviewStats(data, days, range, filter, today, joinDay), [data, days, range, filter, today, joinDay]);
-  // A month or less shows each report's totals (RH-Month); longer ranges their names only (RH-Quarter)
-  const rows = useMemo(() => (filter === 'all' ? lookCloser(data, states.length <= 31) : [filterReportRow(filter)]), [data, filter, states.length]);
-  if (!anyLogged) return null;
-  return (
-    <>
-      <StatPair stats={stats} />
-      {unsent > 0 ? (
-        <Text variant="caption" color="inkMuted">
-          {unsentNote('overview', stats)}
-        </Text>
-      ) : null}
-      <ListGroup title="Look closer">
-        {rows.map((r) => (
-          <ListRow key={r.report} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => onReport(r.report)} />
-        ))}
-      </ListGroup>
-    </>
-  );
-}
+const useStyles = makeStyles((t) => ({
+  section: { gap: t.space[2] },
+  card: { padding: t.space[4], gap: t.space[4] },
+  foot: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: t.space[3], paddingTop: t.space[3], borderTopWidth: 1, borderTopColor: t.colors.line },
+  footWords: { flexShrink: 1 },
+}));

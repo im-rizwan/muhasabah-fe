@@ -1,7 +1,8 @@
 import '../__testutils__/mocks';
-import { screen, waitFor } from '@testing-library/react-native';
+import { act, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { LIST_NAMES } from '@/api/lists';
-import { GROWTH_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
+import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
 import { tasksHref } from '@/features/growth/intentions/ui/usePlan';
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref } from '@/features/lists/ui/ListScreen';
@@ -9,7 +10,7 @@ import { PROFILE_FROM_PRAYER_TIMES_HREF } from '@/features/navigation';
 import { REPORT_IDS } from '@/features/rhythm/areas';
 import { reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { LOG_ROUTES } from '@/features/today/routes';
-import { openApp, pathname, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
+import { openApp, pathname, press, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
 import { SMOKE_TEST_TIMEOUT_MS } from '../__testutils__/walk';
 import { guardConsole } from '../__testutils__/guard';
 import { SMOKE_IDS, unanswered } from '../__testutils__/server';
@@ -38,7 +39,7 @@ const HREFS = [
   tasksHref(SMOKE_IDS.intention),
   skillHref(SMOKE_IDS.skill),
   PROFILE_FROM_PRAYER_TIMES_HREF,
-  GROWTH_INTENTIONS,
+  PLAN_INTENTIONS,
   '/growth?section=skills',
   '/growth?section=health&log=sleep',
   '/quran/surah?current=18',
@@ -74,6 +75,10 @@ describe('a link whose param no longer fits', () => {
     ['/growth/skill/removed-skill', '/growth/skill/removed-skill', 'This skill isn’t here any more'],
     ['/worship?section=not-a-section', '/worship', 'Worship'],
     ['/growth?section=not-a-section', '/growth', 'Growth'],
+    ['/plan?section=not-a-section', '/plan', 'Plan'],
+    // Where these lived before Plan had a tab of its own
+    ['/growth?section=intentions', '/plan', 'Plan'],
+    ['/growth?section=tasks&log=task', '/plan', 'Plan'],
     ['/rhythm/prayer?period=nonsense&from=x&to=y', '/rhythm/prayer', 'Prayer'],
   ])('%s falls back to %s', async (href, lands, text) => {
     await setUp();
@@ -81,5 +86,17 @@ describe('a link whose param no longer fits', () => {
     await waitFor(() => expect(pathname()).toBe(lands));
     expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
     expect(screen.queryByText(CRASHED)).toBeNull();
+  });
+
+  it('an old link to Growth’s tasks leaves Growth itself as it was', async () => {
+    await setUp();
+    await openApp('/growth?section=tasks');
+    await waitFor(() => expect(pathname()).toBe('/plan'));
+    // Apple's own tab bar isn't drawn here (SMOKE_GLASS), so there the tab is chosen as it would choose it
+    const tab = screen.queryByRole('button', { name: 'Growth' });
+    if (tab) await press(tab);
+    else await act(async () => router.navigate('/growth'));
+    await waitFor(() => expect(pathname()).toBe('/growth'));
+    expect(screen.getByRole('tab', { name: 'Study' })).toBeTruthy();
   });
 });

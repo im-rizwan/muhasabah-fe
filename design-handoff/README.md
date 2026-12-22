@@ -13,11 +13,22 @@ Built on 15 December 2026 from the "Muhasabah screens" canvas and the "Muhasabah
 - **api.md**: endpoints by area, every API note from the design review, and the backend changes made for these designs.
 - **open-issues.md**: what is decided, what is left for after the first release, and what to check with the designer.
 
+## What changed on 22 December 2026
+
+Asked for by the owner. Where these differ from an older screen or rule, these win; there are no pictures for them.
+
+- **Plan** is a tab of its own: Routine, Tasks, Goals and Intentions. Growth keeps Study, Skills and Health. A row of section tabs never holds more than fits the narrowest phone without scrolling (five short words at most), so nothing is cut off.
+- **Routine and goals:** a person chooses what to do regularly, how much and on which days, and what they are aiming for. A thing is only ever measured against that choice ("5 of 7 days"), never against the whole app or another person. No streaks that reset, no red, no ranking, and never a suggestion to do less of the five prayers.
+- **Today** holds everything planned, and all of it can be ticked, counted or changed there.
+- **Rhythm** answers: how did it go, what next, and what was reached. Week, month, year or any dates; everything, the routine, a goal, or any mix. A past range is set beside this one as a plain number ("24 in November"), never as a rise or a fall. Any past day opens as a page.
+- **Opening pages:** five, one idea each and at most one quote. Every verse and hadith is in `src/features/welcome/sacred.ts` with its source, copied letter for letter; a change needs a second person to compare it. Getting started ends with choosing one to three small things.
+- **The time ahead** ("if you're given 63 years") is the one place that counts something down. It is off until asked for, not for anyone under 18, never worded as a prediction, shows no count near or past 63, always ends on today, and one press removes it and the date of birth.
+
 ## What changed since the last handoff
 
 - Worship and Growth switch sections with the new **SectionTabs** (Giving no longer clipped).
 - New components: **Stepper** (counts and minutes), **Rating** (1 to 5 with words at each end), **DayStrip** (pick the day of a log), **QuickLog** (tiles on Today and Health), **BarList** (report bars), **Avatar** (initials).
-- The tab bar has four tabs: Today, Worship, Growth, Rhythm. Reflect is hidden for the first release.
+- The tab bar has five tabs: Today, Plan, Worship, Growth, Rhythm (Plan added 22 December 2026). Reflect is hidden for the first release.
 - Toasts sit in one place on every screen, and a failed sync looks like the calm offline toast.
 - Remove buttons on edit screens are quiet red text. Sheets scroll with the title pinned.
 - Stat labels are two or three words; "3 months" is "Quarter"; optional fields read "Age (optional)".

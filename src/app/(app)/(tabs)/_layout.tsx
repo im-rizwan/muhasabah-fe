@@ -15,7 +15,7 @@ export default function TabsLayout() {
   return usesSystemGlass() ? <SystemTabs /> : <FloatingTabsLayout />;
 }
 
-/** The four tabs under the floating capsule (iPad, iOS before 26, Android). */
+/** The five tabs under the floating capsule (iPad, iOS before 26, Android). */
 function FloatingTabsLayout() {
   const theme = useTheme();
   const inset = useTabBarInset();

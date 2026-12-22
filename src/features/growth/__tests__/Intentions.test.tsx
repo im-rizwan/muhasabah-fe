@@ -10,6 +10,7 @@ import { weekOf } from '../intentions/logic';
 import { AllIntentionsScreen } from '../intentions/ui/AllIntentionsScreen';
 import { IntentionsSection } from '../intentions/ui/IntentionsSection';
 import { TasksScreen } from '../intentions/ui/TasksScreen';
+import { TasksSection } from '../intentions/ui/TasksSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
 
 jest.mock('@/services/kv-storage', () => {
@@ -76,7 +77,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe('Growth › Intentions', () => {
+describe('Plan › Intentions', () => {
   it('starts with an intention when there is nothing yet', async () => {
     serve({});
     await renderSection(<IntentionsSection />);
@@ -91,26 +92,26 @@ describe('Growth › Intentions', () => {
     expect(useToastStore.getState().current).toMatchObject({ message: 'Intention saved', action: 'Undo' });
   });
 
-  it('shows what is held now, today’s tasks and the way to more', async () => {
+  it('shows what is held now and the way to every intention', async () => {
     serve({ intentions: [gentle, knowledge, old], holds: [holdWeek], tasks: [call, bill] });
     await renderSection(<IntentionsSection />);
     expect(await screen.findByText('Holding now')).toBeTruthy();
     expect(await screen.findByText(/^This week, .* · 2 tasks$/)).toBeTruthy();
-    expect(screen.getByText('Call Nani about Sunday')).toBeTruthy();
-    expect(screen.getByRole('checkbox', { name: 'Call Nani about Sunday: To do' })).not.toBeChecked();
-    expect(screen.getByRole('checkbox', { name: 'Pay the electricity bill: Done' })).toBeChecked();
+    // Everyday tasks are a section of their own
+    expect(screen.queryByText('Call Nani about Sunday')).toBeNull();
     // Archived ones aren't counted
     expect(within(screen.getByRole('button', { name: /All your intentions/ })).getByText('2')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: /Tasks on other days/ }));
-    expect(mockPush).toHaveBeenCalledWith('/growth/tasks');
+    await fireEvent.press(screen.getByRole('button', { name: /All your intentions/ }));
+    expect(mockPush).toHaveBeenCalledWith('/plan/intentions');
   });
 
   it('keeps Add task enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
     const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
     serve({ intentions: [gentle], tasks: [] });
-    await renderSection(<IntentionsSection />);
+    await renderSection(<TasksSection />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Add a task' }));
     await fireEvent.changeText(screen.getByLabelText('Task'), 'Call Nani');
+    await fireEvent.press(screen.getByRole('button', { name: 'An intention, importance or a note' }));
     await fireEvent.changeText(screen.getByLabelText('Note'), 'x'.repeat(501));
     expect(screen.getByRole('button', { name: 'Add task' })).not.toBeDisabled();
     nativeFocus.mockClear();
@@ -121,11 +122,12 @@ describe('Growth › Intentions', () => {
 
   it('adds a task for an intention, and asks for a name first', async () => {
     serve({ intentions: [gentle, knowledge], tasks: [] });
-    await renderSection(<IntentionsSection />);
+    await renderSection(<TasksSection />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Add a task' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Add task' }));
     expect(screen.getByText('Give the task a name')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Task'), 'Help Zainab with her project');
+    await fireEvent.press(screen.getByRole('button', { name: 'An intention, importance or a note' }));
     await fireEvent.press(screen.getByLabelText('For which intention, if any'));
     await fireEvent.press(await screen.findByRole('radio', { name: /Be gentle at home/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Choose' }));
@@ -142,7 +144,7 @@ describe('Growth › Intentions', () => {
 
   it('marks a task done with Undo, and clears one', async () => {
     serve({ intentions: [gentle], tasks: [call] });
-    await renderSection(<IntentionsSection />);
+    await renderSection(<TasksSection />);
     await fireEvent.press(await screen.findByRole('button', { name: /Call Nani about Sunday/ }));
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'Done' }));
@@ -254,7 +256,7 @@ describe('Growth › Intentions', () => {
 describe('offline (PROPOSED: what takes something off screen or changes it keeps its Undo)', () => {
   it('“Task marked done” follows IN-Offline: the check, no Undo', async () => {
     serve({ intentions: [gentle], tasks: [call] });
-    await renderSection(<IntentionsSection />);
+    await renderSection(<TasksSection />);
     markUnreachable();
     await fireEvent.press(await screen.findByRole('button', { name: /Call Nani about Sunday/ }));
     await fireEvent.press(screen.getByRole('radio', { name: 'Done' }));
@@ -265,7 +267,7 @@ describe('offline (PROPOSED: what takes something off screen or changes it keeps
 
   it('an edit to a task keeps its Undo', async () => {
     serve({ intentions: [gentle], tasks: [call] });
-    await renderSection(<IntentionsSection />);
+    await renderSection(<TasksSection />);
     markUnreachable();
     await fireEvent.press(await screen.findByRole('button', { name: /Call Nani about Sunday/ }));
     await fireEvent.press(screen.getByRole('radio', { name: 'High' }));
@@ -346,6 +348,29 @@ describe('All your intentions', () => {
   });
 });
 
+describe('Plan › Tasks', () => {
+  it('shows what is still to do from before, today and the days ahead, each once', async () => {
+    serve({ intentions: [gentle], tasks: [call, bill, tomorrowTask, { ...lastWeek, taskStatusId: 's1' }] });
+    await renderSection(<TasksSection />);
+    expect(await screen.findByText('Still to do from before')).toBeTruthy();
+    expect(screen.getAllByText('Renew the car insurance')).toHaveLength(1);
+    expect(screen.getByRole('checkbox', { name: 'Call Nani about Sunday: To do' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Pay the electricity bill: Done' })).toBeChecked();
+    expect(screen.getAllByText('Send Zainab the reading list')).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: /Every task, by day/ }));
+    expect(mockPush).toHaveBeenCalledWith('/plan/tasks');
+  });
+
+  it('says what it is for when there is nothing, and opens the sheet when reached from Today', async () => {
+    serve({ tasks: [] });
+    const started = jest.fn();
+    await renderSection(<TasksSection startLogging="task" onStarted={started} />);
+    expect(await screen.findByText('Nothing to do yet')).toBeTruthy();
+    expect(await screen.findByLabelText('Task')).toBeTruthy();
+    expect(started).toHaveBeenCalled();
+  });
+});
+
 describe('Tasks on other days', () => {
   it('shows what is coming up by day, and earlier ones', async () => {
     serve({ intentions: [gentle], tasks: [call, tomorrowTask, lastWeek] });
@@ -353,7 +378,7 @@ describe('Tasks on other days', () => {
     expect(await screen.findByText(`Tomorrow, ${longDay(shiftDay(t, 1))}`)).toBeTruthy();
     expect(screen.getByText('Send Zainab the reading list')).toBeTruthy();
     expect(screen.getByText('Be gentle at home · High')).toBeTruthy();
-    // Today's are on the Intentions section
+    // Today's are on Plan › Tasks
     expect(screen.queryByText('Call Nani about Sunday')).toBeNull();
     await fireEvent.press(screen.getByRole('radio', { name: 'Earlier' }));
     expect(await screen.findByText('Renew the car insurance')).toBeTruthy();

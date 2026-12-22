@@ -9,7 +9,7 @@ These are the tests every screen must pass. When two pull against each other, th
 1. **Mercy before metrics.** The product exists to help someone return to Allah, not to keep them using an app. Nothing may shame, scold, rank or pressure. A missed day is an invitation to come back, never a loss. *Test: would this screen feel kind to someone who has just had a terrible week?*
 2. **Private by default.** Reflection only works when it is safe. Nothing leaves a person's space unless they choose it, and every sharing control says exactly who will see what.
 3. **Honest, not judged.** People can record what really happened (a prayer not prayed, a goal let go) in neutral words and neutral colours, and every honest state is paired with a way forward.
-4. **Presence over performance.** Count what was done, cumulatively; never count gaps. No streaks, leaderboards, percentiles, badges or confetti.
+4. **Presence over performance.** Count what was done, cumulatively. Measure only against what the person chose for themselves (their routine and goals), and never dwell on a gap: name one at most, with an easy next step beside it. No streaks, leaderboards, percentiles, badges or confetti.
 5. **Quiet until needed.** Warm neutrals do almost all the work. Colour points (teal) or marks sacred time (dawn); it never decorates.
 6. **One family, native everywhere.** The same tokens, type, icons and voice on every platform; navigation, gestures, sheets and system controls behave the way each platform's people expect.
 7. **Legible for everyone.** Design for a 7-year-old learning to pray and a 75-year-old with low vision at the same time. Accessibility is a constraint we start from, not a pass we add.

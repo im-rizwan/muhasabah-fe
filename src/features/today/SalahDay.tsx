@@ -45,6 +45,8 @@ export interface SalahDayProps {
   day: string;
   /** Told when the details or add-a-place sheet opens and once it has gone, so the parent can hold the day meanwhile. */
   onSheetOpenChange?: (open: boolean) => void;
+  /** The section's heading; the day itself unless the page already says it. */
+  heading?: string;
 }
 
 /**
@@ -53,7 +55,7 @@ export interface SalahDayProps {
  * Editing a past day works exactly as on Today (same circles, details sheet, Add a place sheet, toasts and Undo), with no
  * "late" marker. The other prayers that day are module 05's.
  */
-export function SalahDay({ day, onSheetOpenChange }: SalahDayProps) {
+export function SalahDay({ day, onSheetOpenChange, heading }: SalahDayProps) {
   const styles = useStyles();
   const user = useAuthStore((s) => s.user);
   const today = localDay();
@@ -90,7 +92,7 @@ export function SalahDay({ day, onSheetOpenChange }: SalahDayProps) {
 
   return (
     <View style={styles.section}>
-      <SectionTitle>{title}</SectionTitle>
+      <SectionTitle>{heading ?? title}</SectionTitle>
       <DayPrayers state={state} label={`Salah on ${title}`} prayers={prayers} words={rowWords(prayers, isToday ? new Date() : null, times && 'sunrise' in times ? (times.sunrise as string) : null)} logging={logging} />
       {logging.sheets}
     </View>

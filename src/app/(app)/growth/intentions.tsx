@@ -1,6 +1,7 @@
-import { AllIntentionsScreen } from '@/features/growth/intentions/ui/AllIntentionsScreen';
+import { Redirect } from 'expo-router';
+import { ALL_INTENTIONS_HREF } from '@/features/growth/intentions/ui/usePlan';
 
-/** IN-All-intentions: /growth/intentions, a focused screen over the tabs. */
-export default function Intentions() {
-  return <AllIntentionsScreen />;
+/** Intentions lived here before Plan had a tab of its own: an old link still opens them. */
+export default function OldIntentions() {
+  return <Redirect href={ALL_INTENTIONS_HREF} />;
 }

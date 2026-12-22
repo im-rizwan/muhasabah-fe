@@ -41,15 +41,16 @@ import {
   type TaskVars,
 } from '../mutations';
 import { useEveryHold, useIntentions, useTaskPriorities, useTaskStatuses } from '../queries';
-import { HoldSheet, IntentionSheet, NO_INTENTION, RestoreSheet, TaskSheet, type HoldDraft, type TaskDraft } from './IntentionSheets';
+import { CarriedSheet, HoldSheet, IntentionSheet, NO_INTENTION, RestoreSheet, TaskSheet, type HoldDraft, type TaskDraft } from './IntentionSheets';
 
-type SheetName = 'task' | 'taskDay' | 'taskIntention' | 'hold' | 'holdFirst' | 'holdLast' | 'intention' | 'restore';
+type SheetName = 'carried' | 'task' | 'taskDay' | 'taskIntention' | 'hold' | 'holdFirst' | 'holdLast' | 'intention' | 'restore';
 
 /** Where a new intention goes once it's written: back into the hold being made, or nowhere. */
 type After = 'hold' | null;
 
-export const tasksHref = (intentionId?: string) => (intentionId ? (`/growth/tasks?intention=${intentionId}` as const) : ('/growth/tasks' as const));
-export const ALL_INTENTIONS_HREF = '/growth/intentions' as const;
+export const PLAN_TASKS = '/plan?section=tasks' as const;
+export const tasksHref = (intentionId?: string) => (intentionId ? (`/plan/tasks?intention=${intentionId}` as const) : ('/plan/tasks' as const));
+export const ALL_INTENTIONS_HREF = '/plan/intentions' as const;
 
 const dayOf = (iso: string) => iso.slice(0, 10);
 const NONE = '';
@@ -153,13 +154,15 @@ export function usePlan() {
     flow.show('task');
   }
 
-  function saveTask() {
-    flow.close();
+  function saveTask(another = false) {
+    if (!another) flow.close();
     const vars = taskVars(task);
     if (!task.id || !openedTask) {
       const { clientId } = addTaskM.mutate(vars, {
         toast: { message: 'Task added', action: 'Undo', onAction: () => clearTaskM.mutate({ id: clientId, date: vars.date }, { toast: null }) },
       });
+      // Writing a few in a row: the next one starts empty, on the same day
+      if (another) setTask((d) => ({ ...d, title: '', notes: '' }));
       return;
     }
     const before = openedTask;
@@ -188,8 +191,12 @@ export function usePlan() {
     );
   }
 
-  /** A press on a task's circle: done, or back on the list. Everything else about it stays as it is. */
-  function toggleTask(t: Task) {
+  /**
+   * A press on a task's circle: done, or back on the list. Everything else
+   * about it stays as it is, except that with `countsToday` a task from
+   * another day, done now, counts for today.
+   */
+  function toggleTask(t: Task, countsToday = false) {
     if (!statuses.data) {
       // The three statuses have never reached this device (first open, offline)
       toast.show({ message: 'Couldn’t mark that yet. Try again once you’re online.' });
@@ -199,14 +206,41 @@ export function usePlan() {
     const done = before.status !== 'done';
     const id = resolve(t.id);
     const write = (d: TaskDraft) => ({ ...taskVars(d), id, prevDate: before.date, onlyStatus: true });
-    updateTaskM.mutate(write({ ...before, status: done ? 'done' : 'todo' }), {
+    const after = { ...before, status: done ? ('done' as const) : ('todo' as const), ...(done && countsToday ? { date: today() } : null) };
+    updateTaskM.mutate(write(after), {
       toast: {
         message: done ? `“${before.title}” marked done` : `“${before.title}” is back on your list`,
         offline: done ? 'Task marked done' : 'Task back on your list',
         action: 'Undo',
-        onAction: () => updateTaskM.mutate(write(before), { toast: null }),
+        onAction: () => updateTaskM.mutate({ ...write(before), prevDate: after.date }, { toast: null }),
       },
     });
+  }
+
+  /** A task from an earlier day, still to do: today, tomorrow, another day, or not at all. */
+  function openCarried(t: Task) {
+    setOpenedTask(t);
+    setTask(taskDraftOf(t));
+    flow.show('carried');
+  }
+
+  function moveOpenedTo(date: Day, words: string) {
+    flow.close();
+    const before = openedTask;
+    if (!before) return;
+    const draft = taskDraftOf(before);
+    const id = resolve(before.id);
+    updateTaskM.mutate(
+      { ...taskVars({ ...draft, date }), id, prevDate: draft.date },
+      {
+        toast: {
+          message: `“${draft.title}” is on ${words}’s list`,
+          keepUndo: true,
+          action: 'Undo',
+          onAction: () => updateTaskM.mutate({ ...taskVars(draft), id, prevDate: date }, { toast: null }),
+        },
+      }
+    );
   }
 
   function clearOpenedTask() {
@@ -397,6 +431,17 @@ export function usePlan() {
   const t = today();
   const sheets: ReactNode = (
     <>
+      <CarriedSheet
+        visible={flow.is('carried')}
+        title={openedTask?.title ?? ''}
+        day={openedTask ? dayOf(openedTask.date) : t}
+        onToday={() => moveOpenedTo(t, 'today')}
+        onTomorrow={() => moveOpenedTo(shiftDay(t, 1), 'tomorrow')}
+        onOpen={() => flow.swap('task')}
+        onLetGo={clearOpenedTask}
+        onClose={flow.close}
+        onClosed={flow.onClosed}
+      />
       <TaskSheet
         visible={flow.is('task')}
         savedTitle={openedTask?.title ?? ''}
@@ -514,7 +559,7 @@ export function usePlan() {
   );
 
   // uses' task counts are usageCount less the holds: only right once every hold is read
-  return { addTask, openTask, toggleTask, startHold, openHold, newIntention: () => newIntention(null), openIntention, sheets, uses, usesKnown: !!holds.data };
+  return { addTask, openTask, openCarried, toggleTask, startHold, openHold, newIntention: () => newIntention(null), openIntention, sheets, uses, usesKnown: !!holds.data };
 }
 
 type HoldRange = { startDate: Day; endDate: Day | null };

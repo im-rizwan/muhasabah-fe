@@ -1,5 +1,7 @@
 # 14 · Rhythm and insights
 
+> Rebuilt on 22 December 2026: see "What changed" in ../README.md. The reports below are still as drawn; the Rhythm page itself is not.
+
 
 ## Rhythm and insights  —  built from every /tracking list with startDate and endDate
 

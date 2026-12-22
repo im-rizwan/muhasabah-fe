@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
+import type { Day } from '@/features/shared/dates';
 import { HealthSection } from './health/ui/HealthSection';
-import { IntentionsSection } from './intentions/ui/IntentionsSection';
 import { SkillsSection } from './study/ui/SkillsSection';
 import { StudySection } from './study/ui/StudySection';
 
@@ -12,6 +12,8 @@ export interface GrowthSectionProps {
    * says which values it takes; anything else is ignored.
    */
   startLogging?: string;
+  /** With `startLogging`: the past day the form is for (`&day=`); today without it. */
+  startDay?: Day;
   /** Call once the sheet is open, so going back doesn't open it again. */
   onStarted?: () => void;
 }
@@ -24,16 +26,15 @@ export interface GrowthSectionDef {
 }
 
 /**
- * The parts of Growth, in tab order (flows/09: "Growth is the third tab, with
- * four parts: Study, Skills, Health, Intentions"). A module adds its part by
- * putting its section component here; the tab, the deep link
+ * The parts of Growth, in tab order: what the person learns and looks after.
+ * (What they plan to do is in Plan.) A module adds its part by putting its
+ * section component here; the tab, the deep link
  * (`/growth?section=<id>`) and the section tabs all read this list.
  */
 export const GROWTH_SECTIONS: GrowthSectionDef[] = [
   { id: 'study', label: 'Study', Component: StudySection },
   { id: 'skills', label: 'Skills', Component: SkillsSection },
   { id: 'health', label: 'Health', Component: HealthSection },
-  { id: 'intentions', label: 'Intentions', Component: IntentionsSection },
 ];
 
 export const DEFAULT_GROWTH_SECTION = 'study';

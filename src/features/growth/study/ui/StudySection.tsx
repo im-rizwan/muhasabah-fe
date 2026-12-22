@@ -76,7 +76,7 @@ function varsOf(d: StudyDraft): StudyVars {
  * the logs by day. Rows open the same sheet with Save changes and Clear this log.
  * Takes `startLogging="1"` (`/growth?section=study&log=1`).
  */
-export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
+export function StudySection({ startLogging, startDay, onStarted }: GrowthSectionProps) {
   const styles = useStyles();
   const flow = useSheetFlow<Sheets>();
   const logs = useStudyLogs();
@@ -111,14 +111,14 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
   const { pending, error: loadError } = sectionLoad(loads);
   const showSkeleton = useDelayed(pending);
 
-  function openNew() {
-    setDraft(newStudyDraft(today(), logs.data, pickerItems(subjects.data), pickerItems(modes.data)));
+  function openNew(day: Day = today()) {
+    setDraft(newStudyDraft(day, logs.data, pickerItems(subjects.data), pickerItems(modes.data)));
     flow.show('log');
   }
 
   useEffect(() => {
     if (startLogging && !pending) {
-      openNew();
+      openNew(startDay);
       onStarted?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -174,7 +174,7 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
   }
 
   const logButton = (
-    <Button variant="primary" size="lg" icon="plus" block onPress={openNew}>
+    <Button variant="primary" size="lg" icon="plus" block onPress={() => openNew()}>
       Log study
     </Button>
   );

@@ -55,6 +55,8 @@ export const taskKeys = {
   day: (day: string) => ['tasks', 'day', day] as const,
   /** Tomorrow to a year ahead, soonest first. */
   ahead: ['tasks', 'ahead'] as const,
+  /** The last few days, for what is still to do from them (Today). */
+  recent: ['tasks', 'recent'] as const,
   /** A year back to yesterday, newest first. */
   earlier: ['tasks', 'earlier'] as const,
   statuses: ['reference', 'task-statuses'] as const,

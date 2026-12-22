@@ -3,9 +3,11 @@ import { render } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { PrayerTimesConfig, TodayPrayerTimes } from '@/api/prayer-times';
+import { listsApi } from '@/api/lists';
 import { queryClient } from '@/api/query-client';
 import type { DailyPrayerLog, PrayerLocation, PrayerStatusRef } from '@/api/tracking-prayers';
 import type { DaySummary } from '@/api/tracking-summary';
+import { routineApi, type Goal, type RoutineItem } from '@/api/routine';
 import type { User } from '@/api/types';
 import { useToastStore } from '@/components/ui/Toast';
 import { useAuthStore } from '@/store/auth';
@@ -107,6 +109,13 @@ export const USER = {
 
 export function signIn(user: Partial<User> = {}) {
   useAuthStore.setState({ user: { ...USER, ...user } as User });
+}
+
+/** Answers the reads behind the routine and the goals: none of either, unless given. */
+export function mockRoutine({ items = [] as RoutineItem[], goals = [] as Goal[] } = {}) {
+  jest.spyOn(routineApi, 'items').mockResolvedValue(items);
+  jest.spyOn(routineApi, 'goals').mockResolvedValue(goals);
+  jest.spyOn(listsApi, 'read').mockResolvedValue([]);
 }
 
 export async function renderScreen(ui: ReactElement) {

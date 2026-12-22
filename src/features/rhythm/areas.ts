@@ -41,6 +41,3 @@ export const AREAS: AreaInfo[] = [
 ];
 
 export const areaInfo = (area: InsightArea): AreaInfo => AREAS.find((a) => a.area === area)!;
-
-/** The chip row's filter: everything, or one area. */
-export type Filter = 'all' | InsightArea;

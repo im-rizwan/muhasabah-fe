@@ -12,8 +12,8 @@ const listQuery = (list: ListName) => ({
 });
 
 /** One list, archived items included (LS-List-*). */
-export function useList(list: ListName) {
-  return useQuery(listQuery(list));
+export function useList(list: ListName, enabled = true) {
+  return useQuery({ ...listQuery(list), enabled });
 }
 
 /** Every list, for the counts on Your lists (LS-Lists). */

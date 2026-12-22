@@ -11,7 +11,7 @@ import { actLogOf, FAST_COPY, GIVING_COPY, type ActLog } from '../acts';
 import { groupByDay } from '../quran';
 import { DiaryList } from '@/features/shared/DiaryList';
 import { MonthHistory } from '@/features/shared/MonthHistory';
-import { canLogOn, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate } from '@/features/shared/dates';
+import { canLogOn, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate, type Day } from '@/features/shared/dates';
 import { charityMutations, fastingMutations, type ActKind, type ActVars } from '../mutations';
 import { useActCount, useActTypes, useFastingDay } from '../queries';
 import { pickerTypes } from '../salah';
@@ -34,6 +34,8 @@ export interface ActsSectionProps {
   kind: ActKind;
   /** Open the log sheet straight away (Today's Fast tile opens this same sheet). */
   startLogging?: boolean;
+  /** With it: the past day the form is for; today without it. */
+  startDay?: Day;
   onStarted?: () => void;
 }
 
@@ -41,7 +43,7 @@ export interface ActsSectionProps {
  * Worship › Fasts and Worship › Giving (08-fasts-and-giving): cumulative counts
  * only (no streaks, no missed days), the log button, and the logs by week and month.
  */
-export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps) {
+export function ActsSection({ kind, startLogging, startDay, onStarted }: ActsSectionProps) {
   const styles = useStyles();
   const copy = COPY[kind];
   const mutations = kind === 'fasting' ? fastingMutations : charityMutations;
@@ -84,9 +86,9 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
   const { pending, error: loadError } = useSectionLoad(loads);
   const showSkeleton = useDelayed(pending);
 
-  function openNew() {
+  function openNew(day: Day = today()) {
     const first = pickerTypes(types.data)[0];
-    setDraft(emptyActDraft(today(), first));
+    setDraft(emptyActDraft(day, first));
     flow.show('log');
   }
 
@@ -94,7 +96,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
   const typesSettled = !!types.data || types.isError || types.fetchStatus === 'paused';
   useEffect(() => {
     if (startLogging && typesSettled) {
-      openNew();
+      openNew(startDay);
       onStarted?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -171,7 +173,7 @@ export function ActsSection({ kind, startLogging, onStarted }: ActsSectionProps)
   const empty = !pending && logs.length === 0 && pastYear.data === 0;
 
   const logButton = (
-    <Button variant="primary" size="lg" icon="plus" block onPress={openNew}>
+    <Button variant="primary" size="lg" icon="plus" block onPress={() => openNew()}>
       {copy.logButton}
     </Button>
   );

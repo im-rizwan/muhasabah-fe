@@ -4,15 +4,13 @@ import type { ViewStyle } from 'react-native';
 export interface RhythmLayout {
   /** The calendar on the left, the totals and reports beside it. */
   columns: boolean;
-  /** The largest a calendar square grows to, or null to fill the card. */
-  maxCell: number | null;
+  /** Small months side by side in a year. */
+  months: number;
   /** Holds the period switch to a sensible width, or null for the whole row. */
   switcher: ViewStyle | null;
-  /** The area chips wrap onto a second line instead of scrolling sideways (a mouse has no swipe). */
-  wrapChips: boolean;
 }
 
-const PHONE: RhythmLayout = { columns: false, maxCell: null, switcher: null, wrapChips: false };
+const PHONE: RhythmLayout = { columns: false, months: 3, switcher: null };
 
 /** On iOS and Android the tab keeps the phone layout. */
 export function useRhythmLayout(): RhythmLayout {
