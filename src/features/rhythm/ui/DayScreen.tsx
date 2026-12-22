@@ -23,6 +23,7 @@ import { canLogOn } from '@/features/shared/dates';
 import { hijriLabel } from '@/features/shared/hijri';
 import { LoadError } from '@/features/shared/LoadError';
 import { logFor } from '@/features/shared/logDay';
+import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { alsoTodayRows, loggedAnything } from '@/features/today/also-today';
@@ -32,7 +33,7 @@ import { SalahDay } from '@/features/today/SalahDay';
 import { makeStyles } from '@/theme';
 import { addDays, longDay, yearOf, type Day } from '../dates';
 import { prayersLine, routineLines } from '../dayDetail';
-import { useFirstDay, useIsMissed, useRhythmToday } from '../queries';
+import { useFirstDay, useRhythmToday } from '../queries';
 import { reachedIn } from '../show';
 import { RangeNav } from './parts';
 
@@ -68,7 +69,7 @@ export function DayScreen({ day }: { day: Day }) {
 
 function DayBody({ day, today }: { day: Day; today: Day }) {
   const styles = useStyles();
-  const isMissed = useIsMissed();
+  const statuses = usePrayerStatuses();
   const open = canLogOn(day);
   const summary = useQuery({ queryKey: trackingSummaryKeys.day(day), queryFn: () => trackingSummaryApi.day(day) });
   const known = useDayForRoutine(day, summary.data);
@@ -91,7 +92,7 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
   }
 
   const anything = loggedAnything(summary.data) || tasks.length > 0;
-  const prayers = summary.data ? prayersLine(summary.data, isMissed) : null;
+  const prayers = summary.data ? prayersLine(summary.data, (id) => statuses.nameOf[id] === 'MISSED') : null;
   const old = open || !summary.data ? [] : routineLines(routine.items, day, summary.data);
 
   return (
