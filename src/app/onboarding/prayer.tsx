@@ -63,8 +63,8 @@ export default function Prayer() {
     <AuthScreen
       navLabel="Your profile"
       onBack={() => router.back()}
-      steps={{ count: 3, filled: 3, label: 'Step 3 of 3' }}
-      overline="Step 3 of 3 · Prayer times"
+      steps={{ count: 5, filled: 5, label: 'Step 5 of 5' }}
+      overline="Step 5 of 5 · Prayer times"
       title="How should we set your prayer times?"
       body="Most people let us calculate them. If your masjid publishes its own timetable, you can enter it instead."
       footer={
