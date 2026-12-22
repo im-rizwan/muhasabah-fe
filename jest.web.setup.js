@@ -1,20 +1,30 @@
 /**
  * Browser features jsdom lacks, so the web build's code can run under Jest.
  * `matchMedia` answers "no" (no reduced motion, light scheme) unless a test
- * sets `window.__mediaMatches`.
+ * sets `window.__mediaMatches`. `window.__turnMedia(query, matches)` changes an
+ * answer while the page is open and tells whoever listens, as a browser does.
  */
 if (typeof window !== 'undefined') {
   if (!window.matchMedia) {
+    const listeners = new Set();
+    const add = (query, l) => void listeners.add({ query, l });
+    const drop = (query, l) => listeners.forEach((x) => x.query === query && x.l === l && listeners.delete(x));
     window.matchMedia = (query) => ({
-      matches: Boolean(window.__mediaMatches && window.__mediaMatches[query]),
+      get matches() {
+        return Boolean(window.__mediaMatches && window.__mediaMatches[query]);
+      },
       media: query,
       onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
+      addListener: (l) => add(query, l),
+      removeListener: (l) => drop(query, l),
+      addEventListener: (_type, l) => add(query, l),
+      removeEventListener: (_type, l) => drop(query, l),
       dispatchEvent: () => false,
     });
+    window.__turnMedia = (query, matches) => {
+      window.__mediaMatches = { ...window.__mediaMatches, [query]: matches };
+      listeners.forEach((x) => x.query === query && x.l({ matches, media: query }));
+    };
   }
   if (!window.ResizeObserver) {
     window.ResizeObserver = class {

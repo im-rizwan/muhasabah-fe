@@ -5,8 +5,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { shortDay } from '@/features/routine/words';
 import type { Day } from '@/features/shared/dates';
-import { makeStyles, size as sizes, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { makeStyles, size as sizes } from '@/theme';
 import { goalState, goalWords, nextWords, timeLeft } from '../logic';
 import { GoalBar } from './GoalBar';
 
@@ -28,7 +27,6 @@ export interface GoalCardProps {
 
 /** One goal in a list: its name, how far it has come, and the next milestone. */
 export function GoalRow({ goal, today, onPress, divider }: GoalCardProps) {
-  const theme = useTheme();
   const styles = useStyles();
   const fade = usePressFade();
   const { words, next } = goalLines(goal, today);
@@ -39,7 +37,6 @@ export function GoalRow({ goal, today, onPress, divider }: GoalCardProps) {
       accessibilityLabel={[goal.title, words, next].filter(Boolean).join(', ')}
       accessibilityHint="Opens the goal"
       onPress={onPress}
-      android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
       style={(s) => [styles.row, fade, divider && styles.divider, (s.pressed || isHovered(s)) && styles.pressed]}
     >
       <View style={styles.head}>

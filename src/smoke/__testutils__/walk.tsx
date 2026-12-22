@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react-native';
 import { openApp, pathname, setUp, tearDown, useSmokeClock } from './app';
 import { guardConsole } from './guard';
 import { ROUTES, type SmokeRoute, type State } from './routes';
+import { expectColoursToFollow } from './scheme';
 import { SMOKE_NEW_USER, unanswered } from './server';
 
 /** What the crash screen says (features/shared/ScreenError.tsx): it must never show in the walk. */
@@ -36,7 +37,8 @@ export const SMOKE_TEST_TIMEOUT_MS = 15_000;
 /**
  * Opens every route of the inventory in each of `states`, inside the real
  * layouts, and checks it lands where it should, shows its words, never the
- * crash screen, asks the server nothing it can't answer, and logs nothing
+ * crash screen, asks the server nothing it can't answer, changes every colour
+ * when the phone turns dark or light (scheme.ts), and logs nothing
  * (guard.ts: console.error / console.warn, act() warnings, unhandled rejections).
  */
 export function walkRoutes(states: readonly State[]): void {
@@ -64,6 +66,8 @@ export function walkRoutes(states: readonly State[]): void {
           expect((await screen.findAllByText(text, {}, { timeout: 4000 })).length).toBeGreaterThan(0);
           expect(screen.queryByText(CRASHED)).toBeNull();
           expect(unanswered).toEqual([]);
+          // The gallery shows a theme of its own choosing
+          if (route.access !== 'dev') await expectColoursToFollow(route.url);
         }, SMOKE_TEST_TIMEOUT_MS);
       }
     });

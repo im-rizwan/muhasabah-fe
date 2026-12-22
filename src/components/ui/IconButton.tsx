@@ -1,6 +1,5 @@
 import { Pressable, type PressableProps } from 'react-native';
 import { makeStyles, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { Icon, type IconName } from './Icon';
 import { isHovered, usePressFade } from '@/components/web/hover';
 
@@ -26,7 +25,6 @@ export function IconButton({ icon, label, variant = 'quiet', ...rest }: IconButt
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={slop}
-      android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE), borderless: true }}
       style={(state) => [
         styles.base,
         fade,

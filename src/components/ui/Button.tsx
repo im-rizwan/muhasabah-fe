@@ -10,7 +10,6 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { makeStyles, size as sizes, typeStyles, useTheme, type Theme } from '@/theme';
-import { RIPPLE_ON_ACCENT, RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { Icon, type IconName } from './Icon';
 import { Spinner } from './Spinner';
@@ -56,24 +55,23 @@ interface Palette {
   fg: string;
   fgPressed: string;
   border: string;
-  ripple: string;
 }
 
 function palette(theme: Theme, variant: ButtonVariant): Palette {
   const c = theme.colors;
   switch (variant) {
     case 'primary':
-      return { bg: c.accent, bgPressed: c.accentPressed, fg: c.onAccent, fgPressed: c.onAccent, border: 'transparent', ripple: withAlpha(c.onAccent, RIPPLE_ON_ACCENT) };
+      return { bg: c.accent, bgPressed: c.accentPressed, fg: c.onAccent, fgPressed: c.onAccent, border: 'transparent' };
     case 'danger':
-      return { bg: c.danger, bgPressed: c.danger, fg: c.onDanger, fgPressed: c.onDanger, border: 'transparent', ripple: withAlpha(c.onDanger, RIPPLE_ON_ACCENT) };
+      return { bg: c.danger, bgPressed: c.danger, fg: c.onDanger, fgPressed: c.onDanger, border: 'transparent' };
     case 'danger-quiet':
       // .mh-btn--danger-quiet: danger text, danger-soft behind it while pressed
-      return { bg: 'transparent', bgPressed: c.dangerSoft, fg: c.danger, fgPressed: c.danger, border: 'transparent', ripple: withAlpha(c.danger, RIPPLE_ON_SURFACE) };
+      return { bg: 'transparent', bgPressed: c.dangerSoft, fg: c.danger, fgPressed: c.danger, border: 'transparent' };
     case 'quiet':
-      return { bg: 'transparent', bgPressed: c.accentSoft, fg: c.accent, fgPressed: c.accentInk, border: 'transparent', ripple: withAlpha(c.accent, RIPPLE_ON_SURFACE) };
+      return { bg: 'transparent', bgPressed: c.accentSoft, fg: c.accent, fgPressed: c.accentInk, border: 'transparent' };
     case 'secondary':
     default:
-      return { bg: c.surfaceRaised, bgPressed: c.surfaceSunken, fg: c.ink, fgPressed: c.ink, border: c.lineStrong, ripple: withAlpha(c.accent, RIPPLE_ON_SURFACE) };
+      return { bg: c.surfaceRaised, bgPressed: c.surfaceSunken, fg: c.ink, fgPressed: c.ink, border: c.lineStrong };
   }
 }
 
@@ -105,7 +103,6 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       hitSlop={hitSlopFor(height)}
-      android_ripple={inactive ? undefined : { color: p.ripple, borderless: false }}
       onPress={handlePress}
       style={(state) => [
         styles.base,

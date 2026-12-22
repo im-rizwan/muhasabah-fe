@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import type { TestInstance } from 'test-renderer';
 import { openApp, pathname, settle, setUp, tearDown, useSmokeClock } from './app';
 import { guardConsole, loggedProblems } from './guard';
+import { expectColoursToFollow } from './scheme';
 import { unanswered } from './server';
 
 const CRASHED = 'Something went wrong on this screen';
@@ -99,6 +100,8 @@ export function tapEverything(screens: { url: string; title: string }[]): void {
 
         const now = pathname();
         if (now === home) {
+          // A form, a menu or a changed control: its colours follow the phone's too
+          await expectColoursToFollow(where);
           dirty = true;
           continue;
         }

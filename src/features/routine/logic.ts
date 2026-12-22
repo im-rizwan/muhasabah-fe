@@ -21,7 +21,7 @@ export const ICON_OF: Record<RoutineKind, IconName> = {
 /** The units each kind can be measured in, the usual one first (the API holds the same list). */
 export const UNITS_OF: Record<RoutineKind, readonly RoutineUnit[]> = {
   PRAYERS: ['PRAYERS'],
-  QURAN: ['PAGES', 'VERSES', 'MINUTES'],
+  QURAN: ['PAGES', 'VERSES', 'MINUTES', 'TIMES'],
   DHIKR: ['COUNT', 'STEPS', 'TIMES'],
   OTHER_PRAYER: ['TIMES', 'RAKAHS'],
   FASTING: ['TIMES'],
@@ -172,18 +172,18 @@ export function resumeFrom(spans: readonly RoutineSpan[], from: Day): RoutineSpa
 
 // ── Sizes ─────────────────────────────────────────────────────────────────────
 
-/** Sizes to choose from with one tap; any other with the stepper. */
+/** Sizes to choose from with one tap; any other can be typed. */
 export const SIZES: Partial<Record<RoutineUnit, readonly number[]>> = {
-  PAGES: [1, 2, 4, 10, 20],
-  VERSES: [3, 5, 10, 20, 50],
+  PAGES: [1, 2, 4, 5, 10, 20],
+  VERSES: [1, 3, 5, 10, 20, 50],
   MINUTES: [5, 10, 15, 30, 60],
   COUNT: [10, 33, 100, 300],
   RAKAHS: [2, 3, 4, 8],
 };
 
-/** How much one press of the stepper changes it: 1 page, 5 minutes, 10 counts. */
+/** How much one press of the stepper changes it: 1 page, 5 minutes. Any other amount can be typed. */
 export function stepOf(unit: RoutineUnit, value: number): number {
-  if (unit === 'MINUTES') return 5;
+  if (unit === 'MINUTES') return value >= 5 ? 5 : 1;
   if (unit === 'COUNT') return value >= 100 ? 50 : 1;
   return 1;
 }
