@@ -7,7 +7,7 @@ import { MAIN_DESTINATIONS } from '@/features/web/destinations';
 import { useTheme } from '@/theme';
 
 /**
- * The four tabs on the web: the same routes as the phone. At phone width they
+ * The five tabs on the web: the same routes as the phone. At phone width they
  * keep the phone's floating bar; wider windows have the side menu or the rail
  * instead (WebShell), so there's none here.
  */

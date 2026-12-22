@@ -13,7 +13,7 @@ import { useEveryList } from '../queries';
 import { SETTINGS_FALLBACK, listHref } from './ListScreen';
 
 const BODY = 'The choices you see when you log something. Add your own wording; built-in items stay as they are.';
-const FOOTER = 'Each list has built-in items and any you add. Skills and intentions are yours alone and live under Growth.';
+const FOOTER = 'Each list has built-in items and any you add. Skills live under Growth, and intentions under Plan.';
 
 /**
  * Settings › Your lists (LS-Lists, LS-Loading): the ten lists logs choose

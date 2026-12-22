@@ -12,6 +12,8 @@ import { responses } from '@/api/responses';
 import type { Envelope } from '@/api/types';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { trackingSummaryApi } from '@/api/tracking-summary';
+import { routineApi } from '@/api/routine';
+import * as routineWrites from '@/features/routine/mutations';
 import { rhythmApi } from '@/api/rhythm';
 import { prayerTimesApi as prayerConfigApi, referenceApi, usersApi } from '@/api/users';
 import { __checkedRoutesForTests } from '@/api/validation';
@@ -294,7 +296,7 @@ describe('A fresh account: nulls and empty lists', () => {
     const days = await trackingSummaryApi.days(shiftDay(before, -6), before);
     expect(days.days.every((d) => d.total === 0)).toBe(true);
     // Rhythm: nothing counted, every list empty
-    const insights = await rhythmApi.insights(shiftDay(before, -6), before);
+    const insights = await rhythmApi.insights(shiftDay(before, -6), before, new Date().toISOString().slice(0, 10));
     expect(insights).toMatchObject({ days: [], prayers: { logged: 0, byStatus: [] }, quran: { verses: 0 }, tasks: { done: 0 }, intentions: [] });
   });
 });
@@ -587,7 +589,7 @@ describe('Every log: optional fields left out come back null, dates are the pers
     expect(days.days.find((d) => d.date === day)?.total).toBeGreaterThanOrEqual(12);
     expect(days.days.find((d) => d.date === dayBefore)?.total ?? 0).toBe(0);
     // Rhythm counts the day in every area its logs fill (tasks only once done)
-    const insights = await rhythmApi.insights(dayBefore, day);
+    const insights = await rhythmApi.insights(dayBefore, day, new Date().toISOString().slice(0, 10));
     expect(insights.days.map((d) => d.date)).toEqual([day]);
     expect(insights.days[0]!.areas).toEqual(expect.arrayContaining(['prayer', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'health']));
   });
@@ -731,6 +733,39 @@ describe('Intentions, holds and tasks: dates are the person’s day at midnight 
 });
 
 // ── Error shapes and the transport ─────────────────────────────────────────────
+
+describe('The routine and goals', () => {
+  it('every write the app makes, and what it reads back', async () => {
+    const day = localDay(ZONE);
+    const plan = { unit: 'PAGES' as const, target: 2, days: [0, 1, 2, 3, 4, 5, 6], prayers: [], steps: [] };
+    const make = (name: string) => send(routineWrites.createItem, { kind: 'QURAN', name, refId: null, part: 'ANY', startDate: day, sortOrder: 0, createdAt: midnight(day), ...plan });
+    const item = await make('Quran');
+    const mistake = await make('Added by mistake');
+    await expect(send(routineWrites.updateItem, { id: item.id, name: 'Quran after Fajr', refId: null, part: 'MORNING' })).resolves.toMatchObject({ name: 'Quran after Fajr', part: 'MORNING' });
+    await expect(send(routineWrites.orderItems, { ids: [mistake.id, item.id] })).resolves.toBeDefined();
+    await send(routineWrites.removeItem, { id: mistake.id, from: day });
+    await expect(send(routineWrites.setDay, { itemId: item.id, date: day, amount: 1, unit: 'PAGES', steps: [], raise: true, total: 1, kind: 'QURAN' })).resolves.toMatchObject({ amount: 1 });
+    await send(routineWrites.planItem, { id: item.id, from: day, ...plan, target: 3 });
+
+    const goal = await send(routineWrites.createGoal, { kind: 'STEPS', title: 'Memorise Al-Mulk', itemId: null, unit: null, target: 2, startDate: day, endDate: null, steps: [{ id: 'one', title: 'Verses 1 to 5', doneOn: null }, { id: 'two', title: 'Verses 6 to 11', doneOn: null }], createdAt: midnight(day) });
+    await expect(send(routineWrites.setGoalStep, { id: goal.id, stepId: goal.steps[0].id, doneOn: day })).resolves.toMatchObject({ value: 1 });
+    await expect(send(routineWrites.endGoal, { id: goal.id, endedOn: day })).resolves.toMatchObject({ endedOn: day });
+    await expect(send(routineWrites.updateGoal, { id: goal.id, kind: 'STEPS', title: 'Memorise Surah Al-Mulk', target: 2, endDate: null, steps: goal.steps })).resolves.toMatchObject({ title: 'Memorise Surah Al-Mulk' });
+
+    await expect(routineApi.items()).resolves.toEqual(expect.arrayContaining([expect.objectContaining({ id: item.id })]));
+    await expect(routineApi.goals()).resolves.toEqual(expect.arrayContaining([expect.objectContaining({ id: goal.id })]));
+    await expect(rhythmApi.firstDay()).resolves.toBeDefined();
+
+    await send(routineWrites.pauseItem, { id: item.id, from: shiftDay(day, 1) });
+    await send(routineWrites.resumeItem, { id: item.id, from: shiftDay(day, 1) });
+    await expect(send(routineWrites.archiveItem, { id: item.id, from: shiftDay(day, 1) })).resolves.toMatchObject({ archivedAt: expect.any(String) });
+    await expect(send(routineWrites.unarchiveItem, { id: item.id, from: shiftDay(day, 1) })).resolves.toMatchObject({ archivedAt: null });
+    // Nothing of it is left on the account
+    await send(routineWrites.removeGoal, { id: goal.id });
+    await send(routineWrites.setDay, { itemId: item.id, date: day, amount: 0, unit: 'PAGES', steps: [], raise: false, total: 0, kind: 'QURAN' });
+    await send(routineWrites.removeItem, { id: item.id, from: day });
+  });
+});
 
 describe('Error shapes', () => {
   it('422 VALIDATION_ERROR lists each field (body and query) in fieldErrors', async () => {

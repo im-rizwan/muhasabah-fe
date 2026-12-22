@@ -2,12 +2,14 @@ import type { ImageSourcePropType } from 'react-native';
 import type { TabBarItem } from '@/components/ui/TabBar';
 
 /**
- * The four top-level destinations (TabBar README, first release). Reflect
- * (journal) returns later as a fifth tab between Worship and Growth.
+ * The five top-level destinations, the most the TabBar takes: today, what the
+ * person planned, their worship, what they learn and look after, and how it
+ * has been going.
  * Route names are the folder names under (tabs).
  */
 export const TABS: TabBarItem[] = [
   { id: 'today', label: 'Today', icon: 'today' },
+  { id: 'plan', label: 'Plan', icon: 'tasks' },
   { id: 'worship', label: 'Worship', icon: 'salah' },
   { id: 'growth', label: 'Growth', icon: 'intention' },
   { id: 'rhythm', label: 'Rhythm', icon: 'rhythm' },
@@ -19,6 +21,7 @@ export const TABS: TabBarItem[] = [
  */
 export const TAB_TEMPLATE_ICONS: Record<string, ImageSourcePropType> = {
   today: require('../../../assets/tab-icons/today.png'),
+  tasks: require('../../../assets/tab-icons/tasks.png'),
   salah: require('../../../assets/tab-icons/salah.png'),
   intention: require('../../../assets/tab-icons/intention.png'),
   rhythm: require('../../../assets/tab-icons/rhythm.png'),

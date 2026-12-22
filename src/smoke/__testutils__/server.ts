@@ -158,8 +158,18 @@ function daySummary(date: string, full: boolean) {
     fitrahPractices: full ? [{ id: fitrahLog.id, practices: [{ practice: { id: 'fp-miswak', name: 'Miswak' } }] }] : [],
     tasks: full ? [{ id: task.id, title: task.title }] : [],
     intentions: full ? [{ id: hold.id, intentionId: INTENTION.id, intention: { id: INTENTION.id, name: INTENTION.name } }] : [],
+    routine: full ? [{ itemId: ROUTINE_ITEM.id, date, amount: 1, unit: 'PAGES' as const, steps: [] }] : [],
   };
 }
+
+const ROUTINE_ITEM = {
+  id: 'ri-1', kind: 'QURAN' as const, name: 'Quran', refId: null, part: 'MORNING' as const, sortOrder: 0, archivedAt: null, createdAt: STAMP,
+  spans: [{ startDate: '2026-12-01', endDate: null, unit: 'PAGES' as const, target: 2, days: [0, 1, 2, 3, 4, 5, 6], prayers: [], steps: [] }],
+};
+const GOAL = {
+  id: 'go-1', kind: 'KEEP' as const, title: 'Quran for a month', itemId: ROUTINE_ITEM.id, unit: null, target: 25, startDate: '2026-12-01', endDate: '2026-12-30', endedOn: null, steps: [], createdAt: STAMP, value: 9, reachedOn: null,
+  milestones: [{ at: 7, title: null, reachedOn: '2026-12-09' }, { at: 13, title: null, reachedOn: null }, { at: 19, title: null, reachedOn: null }, { at: 25, title: null, reachedOn: null }],
+};
 
 function insights(startDate: string, endDate: string, full: boolean) {
   const inRange = SMOKE_DAY >= startDate && SMOKE_DAY <= endDate;
@@ -167,7 +177,7 @@ function insights(startDate: string, endDate: string, full: boolean) {
   return {
     startDate,
     endDate,
-    days: has ? [{ date: SMOKE_DAY, areas: ['prayer', 'quran', 'dhikr', 'study', 'skills', 'health', 'tasks'] as const, prayers: 1, quranVerses: 10, tasksDone: 0 }] : [],
+    days: has ? [{ date: SMOKE_DAY, areas: ['prayer', 'quran', 'dhikr', 'study', 'skills', 'health', 'tasks'] as const, prayers: 1, quranVerses: 10, tasksDone: 0, routinePlanned: 1, routineKept: 0 }] : [],
     prayers: {
       logged: has ? 1 : 0,
       days: has ? 1 : 0,
@@ -196,6 +206,7 @@ function insights(startDate: string, endDate: string, full: boolean) {
       fitrah: has ? [{ id: 'fp-miswak', name: 'Miswak', isDefault: true, days: 1 }] : [],
     },
     tasks: { done: 0 },
+    routine: { planned: 0, kept: 0, items: has ? [{ id: ROUTINE_ITEM.id, name: ROUTINE_ITEM.name, kind: 'QURAN' as const, unit: 'PAGES' as const, planned: 0, kept: 0, amount: 1, keptDays: [], partDays: [SMOKE_DAY] }] : [] },
     intentions: has ? [{ id: hold.id, intentionId: INTENTION.id, name: INTENTION.name, startDate: SMOKE_DAY, endDate: null, date: SMOKE_DAY, tasksDone: 0 }] : [],
   };
 }
@@ -245,6 +256,12 @@ function getAnswer(route: string, query: Query, full: boolean): unknown {
     }
     case 'GET /tracking/summary/insights':
       return insights(query.startDate ?? SMOKE_DAY, query.endDate ?? SMOKE_DAY, full);
+    case 'GET /tracking/summary/first-day':
+      return { date: full ? SMOKE_DAY : null };
+    case 'GET /routine/items':
+      return full ? [ROUTINE_ITEM] : [];
+    case 'GET /routine/goals':
+      return full ? [GOAL] : [];
     case 'GET /tracking/prayers/daily':
       return list([dailyPrayer]);
     case 'GET /tracking/prayers/other':

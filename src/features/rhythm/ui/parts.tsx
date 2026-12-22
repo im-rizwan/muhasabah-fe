@@ -1,7 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
-import { Chip } from '@/components/ui/Chip';
-import { Icon } from '@/components/ui/Icon';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
 import { IconButton } from '@/components/ui/IconButton';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -11,41 +9,7 @@ import { StatCard } from '@/components/ui/StatCard';
 import { Text } from '@/components/ui/Text';
 import { LoadError, loadErrorKind, type LoadErrorKind } from '@/features/shared/LoadError';
 import { makeStyles, useTheme } from '@/theme';
-import { AREAS, type Filter } from '../areas';
 import type { Stat } from '../reports';
-
-/** "Show one area": Everything, then the nine areas, scrolling sideways to the screen's edges (RH-Month). */
-export function AreaChips({ value, onChange, wrap = false }: { value: Filter; onChange: (f: Filter) => void; wrap?: boolean }) {
-  const styles = useStyles();
-  const chips: { value: Filter; label: string }[] = [{ value: 'all', label: 'Everything' }, ...AREAS.map((a) => ({ value: a.area, label: a.label }))];
-  if (wrap) {
-    // Wide web windows: every area in view, wrapping onto a second line where the page is narrow
-    return (
-      <View style={styles.chipsWrap} role="group" accessibilityLabel="Show one area">
-        {chips.map((c) => (
-          <Chip key={c.value} selected={value === c.value} onChange={() => onChange(c.value)}>
-            {c.label}
-          </Chip>
-        ))}
-      </View>
-    );
-  }
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.bleed}
-      contentContainerStyle={styles.chips}
-      accessibilityLabel="Show one area"
-    >
-      {chips.map((c) => (
-        <Chip key={c.value} selected={value === c.value} onChange={() => onChange(c.value)}>
-          {c.label}
-        </Chip>
-      ))}
-    </ScrollView>
-  );
-}
 
 /** Earlier, the range in words (spoken when it changes), Later. */
 export function RangeNav({
@@ -88,39 +52,13 @@ export function RangeLine({ words, onChange, quiet = false }: { words: string; o
   );
 }
 
-/** "How the shades work": opens the sheet (RH-Shades). */
-export function ShadesLink({ onPress }: { onPress: () => void }) {
+/** The web's wide Rhythm (see layout.web.ts): the calendar and the chart on the left, the numbers on the right. */
+export function RhythmColumns({ left, right }: { left: ReactNode; right: ReactNode }) {
   const styles = useStyles();
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.link}>
-      {({ pressed }) => (
-        <>
-          <Icon name="alert" size={20} color={pressed ? 'accentPressed' : 'accent'} />
-          <Text variant="label" color={pressed ? 'accentPressed' : 'accent'}>
-            How the shades work
-          </Text>
-        </>
-      )}
-    </Pressable>
-  );
-}
-
-/**
- * The web's wide Rhythm (see layout.web.ts): the range's line and calendar on
- * the left (5 of 12), the totals and reports on the right (7 of 12). The
- * right column starts level with the calendar card, under the range's line.
- */
-export function RhythmColumns({ head, left, right }: { head: ReactNode; left: ReactNode; right: ReactNode }) {
-  const styles = useStyles();
-  const t = useTheme();
-  const [headHeight, setHeadHeight] = useState(0);
   return (
     <View style={styles.columns} testID="rhythm-columns">
-      <View style={styles.left}>
-        <View onLayout={(e: LayoutChangeEvent) => setHeadHeight(e.nativeEvent.layout.height)}>{head}</View>
-        {left}
-      </View>
-      <View style={[styles.right, { paddingTop: headHeight ? headHeight + t.space[6] : 0 }]} testID="rhythm-side">
+      <View style={styles.column}>{left}</View>
+      <View style={styles.column} testID="rhythm-side">
         {right}
       </View>
     </View>
@@ -222,18 +160,13 @@ const EMPTY_BODY: Record<LoadErrorKind | 'deviceOffline', string> = {
 };
 
 const useStyles = makeStyles((t) => ({
-  bleed: { marginHorizontal: -t.space[5], flexGrow: 0 },
-  chips: { gap: t.space[2], paddingHorizontal: t.space[5] },
-  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[2] },
   navText: { flex: 1 },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
   lineText: { flex: 1 },
-  link: { flexDirection: 'row', alignItems: 'center', gap: t.space[1], minHeight: t.size.targetMin, alignSelf: 'flex-start' },
   pair: { flexDirection: 'row', gap: t.space[3] },
   flex: { flex: 1 },
   skeleton: { gap: t.space[3] },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space[8] },
-  left: { flexGrow: 5, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[6] },
-  right: { flexGrow: 7, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[6] },
+  column: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: t.space[6] },
 }));

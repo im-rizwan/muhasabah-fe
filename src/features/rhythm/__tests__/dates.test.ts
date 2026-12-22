@@ -1,4 +1,4 @@
-import { addDays, addMonths, daysFrom, eachDay, isDay, longDay, monthEnd, rangeLength, rangeWords, weekStart, weekday } from '../dates';
+import { addDays, addMonths, daysFrom, eachDay, isDay, longDay, monthEnd, rangeLength, rangeWords, weekPlace, weekStart, weekday } from '../dates';
 import {
   canGoEarlier,
   canGoLater,
@@ -9,9 +9,9 @@ import {
   latestRamadan,
   presetOptions,
   presetRange,
+  rangeBefore,
   resolveRange,
-  scrollsSideways,
-  weeksIn,
+  TOO_LONG,
 } from '../ranges';
 
 describe('calendar days', () => {
@@ -39,10 +39,13 @@ describe('calendar days', () => {
     expect(monthEnd('2028-02-10')).toBe('2028-02-29');
   });
 
-  it('starts weeks on Sunday', () => {
+  it('starts weeks on Monday, as the day pickers do', () => {
     expect(weekday('2026-12-06')).toBe(0);
-    expect(weekStart('2026-12-12')).toBe('2026-12-06');
-    expect(weekStart('2027-01-01')).toBe('2026-12-27');
+    expect(weekPlace('2026-12-07')).toBe(0);
+    expect(weekPlace('2026-12-06')).toBe(6);
+    expect(weekStart('2026-12-13')).toBe('2026-12-07');
+    expect(weekStart('2026-12-14')).toBe('2026-12-14');
+    expect(weekStart('2027-01-01')).toBe('2026-12-28');
   });
 
   it('knows a real day', () => {
@@ -69,13 +72,13 @@ describe('calendar days', () => {
 describe('ranges', () => {
   const today = '2026-12-14';
 
-  it('a week runs Sunday to Saturday, opens on this one and steps back', () => {
+  it('a week runs Monday to Sunday, opens on this one and steps back', () => {
     const week = resolveRange({ period: 'week', offset: 0, custom: null }, today);
-    expect(week).toMatchObject({ start: '2026-12-13', end: '2026-12-19', through: '2026-12-14', heading: '13 to 19 December' });
+    expect(week).toMatchObject({ start: '2026-12-14', end: '2026-12-20', through: '2026-12-14', heading: '14 to 20 December' });
     const before = resolveRange({ period: 'week', offset: -1, custom: null }, today);
-    expect(before).toMatchObject({ start: '2026-12-06', end: '2026-12-12', through: '2026-12-12', heading: '6 to 12 December' });
+    expect(before).toMatchObject({ start: '2026-12-07', end: '2026-12-13', through: '2026-12-13', heading: '7 to 13 December' });
     // A week across the year's end
-    expect(resolveRange({ period: 'week', offset: 0, custom: null }, '2027-01-01').heading).toBe('27 December 2026 to 2 January 2027');
+    expect(resolveRange({ period: 'week', offset: 0, custom: null }, '2027-01-01').heading).toBe('28 December 2026 to 3 January 2027');
   });
 
   it('a month opens on this month, read up to today', () => {
@@ -86,11 +89,17 @@ describe('ranges', () => {
     expect(resolveRange({ period: 'month', offset: -1, custom: null }, '2028-03-31')).toMatchObject({ start: '2028-02-01', end: '2028-02-29' });
   });
 
-  it('the quarter is the last 3 months to today, then the 3 before', () => {
-    const q = resolveRange({ period: 'quarter', offset: 0, custom: null }, today);
-    expect(q).toMatchObject({ start: '2026-09-15', end: today, heading: 'Last 3 months', title: '15 September to 14 December' });
-    const before = resolveRange({ period: 'quarter', offset: -1, custom: null }, today);
-    expect(before).toMatchObject({ start: '2026-06-15', end: '2026-09-14', heading: '15 June to 14 September' });
+  it('a year is the whole year, read up to today, and the ones before it', () => {
+    expect(resolveRange({ period: 'year', offset: 0, custom: null }, today)).toMatchObject({ start: '2026-01-01', end: '2026-12-31', through: today, heading: '2026' });
+    expect(resolveRange({ period: 'year', offset: -2, custom: null }, today)).toMatchObject({ start: '2024-01-01', end: '2024-12-31', through: '2024-12-31', heading: '2024' });
+  });
+
+  it('is set beside the range just before it, of the same kind and length', () => {
+    const before = (choice: Parameters<typeof resolveRange>[0]) => rangeBefore(choice, resolveRange(choice, today), today);
+    expect(before({ period: 'week', offset: 0, custom: null })).toMatchObject({ start: '2026-12-07', through: '2026-12-13' });
+    expect(before({ period: 'month', offset: -2, custom: null })).toMatchObject({ start: '2026-09-01', through: '2026-09-30' });
+    expect(before({ period: 'year', offset: 0, custom: null })).toMatchObject({ start: '2025-01-01', through: '2025-12-31' });
+    expect(before({ period: 'custom', offset: 0, custom: { preset: 'pick', start: '2026-12-01', end: '2026-12-10' } })).toMatchObject({ start: '2026-11-21', end: '2026-11-30' });
   });
 
   it('Later is off on the current period; Earlier is off before the account began, or a year back', () => {
@@ -108,16 +117,11 @@ describe('ranges', () => {
     expect(canGoEarlier(resolveRange({ period: 'month', offset: -11, custom: null }, '2026-12-14'), null, '2026-12-14')).toBe(true);
   });
 
-  it('custom ranges: presets, the year so far drawn as a year, and long ranges scroll', () => {
-    const year = resolveRange({ period: 'custom', offset: 0, custom: presetRange('year', today) }, today);
-    expect(year).toMatchObject({ start: '2026-01-01', end: today, overline: 'This year so far', title: '2026', heading: '1 January to 14 December' });
-    expect(scrollsSideways(year)).toBe(true);
-    expect(weeksIn(year)).toBe(51);
+  it('custom ranges: presets, and dates of the person’s own', () => {
     expect(presetRange('d30', today)).toEqual({ preset: 'd30', start: '2026-11-15', end: today });
+    expect(presetRange('m3', today)).toEqual({ preset: 'm3', start: '2026-09-15', end: today });
     const picked = resolveRange({ period: 'custom', offset: 0, custom: { preset: 'pick', start: '2026-09-01', end: '2026-12-14' } }, today);
     expect(picked).toMatchObject({ overline: 'Custom', title: '1 September to 14 December' });
-    const q = resolveRange({ period: 'quarter', offset: 0, custom: null }, today);
-    expect(scrollsSideways(q)).toBe(false);
   });
 
   it('finds the latest Ramadan from the app’s Hijri dates', () => {
@@ -135,9 +139,11 @@ describe('ranges', () => {
     expect(during?.end).toBe('2026-03-01');
   });
 
-  it('refuses an end before the start, and keeps picked dates readable', () => {
+  it('refuses an end before the start or more than a year, and keeps picked dates readable', () => {
     expect(customRangeError('2026-09-01', '2026-08-31')).toBe(END_BEFORE_START);
     expect(customRangeError('2026-09-01', '2026-09-01')).toBeNull();
+    expect(customRangeError('2025-12-14', '2026-12-14')).toBeNull();
+    expect(customRangeError('2025-12-13', '2026-12-14')).toBe(TOO_LONG);
     expect(earliestPickable(today)).toBe('2025-12-14');
     expect(clampCustom({ preset: 'pick', start: '2024-01-01', end: '2027-01-01' }, today)).toEqual({ preset: 'pick', start: '2025-12-14', end: today });
   });

@@ -29,9 +29,10 @@ src/app/
   onboarding/                 after the email is confirmed
   (app)/                      everything behind sign-in
     _layout.tsx               guard (redirects when signed out) + Stack + useSyncEngine
-    (tabs)/                   the four top-level destinations, with the floating TabBar
+    (tabs)/                   the five top-level destinations, with the floating TabBar
       _layout.tsx             expo-router Tabs + the custom capsule
       today/    _layout.tsx (Stack) + index.tsx            → /today
+      plan/     _layout.tsx (Stack) + index.tsx            → /plan
       worship/  _layout.tsx (Stack) + index.tsx            → /worship
       growth/   _layout.tsx (Stack) + index.tsx            → /growth
       rhythm/   _layout.tsx (Stack) + index.tsx            → /rhythm

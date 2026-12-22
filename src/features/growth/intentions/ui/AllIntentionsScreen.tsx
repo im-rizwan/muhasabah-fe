@@ -16,11 +16,11 @@ import { useEveryHold, useIntentions } from '../queries';
 import { usePlan } from './usePlan';
 import { TAP } from '@/utils/pointer';
 
-export const GROWTH_INTENTIONS = '/growth?section=intentions' as const;
+export const PLAN_INTENTIONS = '/plan?section=intentions' as const;
 const BODY = 'Written in your own words. Hold one for a day, a week or longer, and link tasks to it.';
 
 /**
- * IN-All-intentions (/growth/intentions): every intention, how often it was
+ * IN-All-intentions (/plan/intentions): every intention, how often it was
  * held and how many tasks it has. Tap one to reword it, remove it, or archive
  * it when it's in use (IN-Intention-cant-remove). PROPOSED: archived ones
  * show under Archived, where they can be brought back.
@@ -30,7 +30,7 @@ export function AllIntentionsScreen() {
   const intentions = useIntentions();
   const holds = useEveryHold();
   const plan = usePlan();
-  const back = () => goBackOr(GROWTH_INTENTIONS);
+  const back = () => goBackOr(PLAN_INTENTIONS);
 
   const loads = [intentions, holds];
   const { pending, error: loadError } = sectionLoad(loads);

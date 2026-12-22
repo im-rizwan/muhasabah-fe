@@ -8,7 +8,7 @@ import { Text } from '@/components/ui/Text';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { makeStyles } from '@/theme';
-import { dateOf, monthName, yearOf, type Day } from '../dates';
+import { dateOf, minDay, monthName, yearOf, type Day } from '../dates';
 import { customRangeError, earliestPickable, presetOptions, presetRange, type CustomRange, type Preset } from '../ranges';
 
 /** "1 September 2026", as RH-Custom's fields show a day. */
@@ -21,6 +21,8 @@ export interface CustomRangeSheetProps {
   /** What the sheet opens on: the range on screen, or the last 3 months. */
   initial: CustomRange;
   today: Day;
+  /** The first day there is to look back on. */
+  firstDay?: Day | null;
   onApply: (range: CustomRange) => void;
   onClose: () => void;
 }
@@ -28,11 +30,11 @@ export interface CustomRangeSheetProps {
 type Step = 'range' | 'from' | 'to';
 
 /**
- * RH-Custom: presets, or From and To. Days ahead can't be picked, nor days
- * more than a year back (a log can't be dated further, and the API reads 366
- * days). An end before the start shows RH-Custom-error's line under To.
+ * RH-Custom: presets, or From and To, from the first day there is to today, a
+ * year at a time (the API reads 366 days). An end before the start, or too
+ * long a range, says so under To.
  */
-export function CustomRangeSheet({ visible, initial, today, onApply, onClose }: CustomRangeSheetProps) {
+export function CustomRangeSheet({ visible, initial, today, firstDay, onApply, onClose }: CustomRangeSheetProps) {
   const styles = useStyles();
   const flow = useSheetFlow<Step>();
   const [draft, setDraft] = useState<CustomRange>(initial);
@@ -72,7 +74,7 @@ export function CustomRangeSheet({ visible, initial, today, onApply, onClose }: 
     onClose();
   }
 
-  const min = earliestPickable(today);
+  const min = minDay(firstDay ?? today, earliestPickable(today));
   return (
     <>
       <Sheet
@@ -92,7 +94,7 @@ export function CustomRangeSheet({ visible, initial, today, onApply, onClose }: 
           <SelectField label="To" icon="today" value={fieldDay(draft.end)} error={error ?? undefined} onPress={() => pick('to')} />
         </View>
         <Text variant="caption" color="inkMuted">
-          Days ahead of today can’t be chosen. Ranges longer than 3 months scroll sideways.
+          Any dates up to today, a year or less at a time.
         </Text>
       </Sheet>
       <DayPickerSheet

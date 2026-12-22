@@ -3,7 +3,7 @@ import { readAll } from '@/api/growth';
 import { holdKeys, intentionKeys, intentionsApi, taskKeys } from '@/api/intentions';
 import { deviceCopied } from '@/features/worship/deviceCopy';
 import { shiftDay, today, type Day } from '@/features/shared/dates';
-import { newestTaskDay, oldestTaskDay } from './logic';
+import { CARRY_DAYS, newestTaskDay, oldestTaskDay } from './logic';
 
 // Reference data changes only with a release: read once a day, kept for the session and on the device,
 // so a task made offline on a cold start still gets its status and importance.
@@ -34,6 +34,15 @@ export function useTasksAhead(enabled = true) {
   return useQuery({
     queryKey: taskKeys.ahead,
     queryFn: () => readAll(intentionsApi.tasks, { startDate: shiftDay(today(), 1), endDate: newestTaskDay() }),
+    enabled,
+  });
+}
+
+/** The last few days before today: what was left undone in them shows on Today. */
+export function useTasksRecent(enabled = true) {
+  return useQuery({
+    queryKey: taskKeys.recent,
+    queryFn: () => readAll(intentionsApi.tasks, { startDate: shiftDay(today(), -CARRY_DAYS), endDate: shiftDay(today(), -1) }),
     enabled,
   });
 }

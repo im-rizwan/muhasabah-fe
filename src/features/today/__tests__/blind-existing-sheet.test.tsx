@@ -13,7 +13,7 @@ import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
 import { TodayScreen } from '../TodayScreen';
 import { keptMessage } from '../mutations';
-import { CONFIG, currentToast, dayLog, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES } from '../test-utils';
+import { CONFIG, currentToast, dayLog, mockRoutine, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES } from '../test-utils';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -53,6 +53,7 @@ function at(date: Date) {
 }
 
 function mockApi({ summary = summaryOf('2026-12-14'), times = TIMES as unknown } = {}) {
+  mockRoutine();
   jest.spyOn(trackingSummaryApi, 'day').mockResolvedValue(summary);
   // Something logged yesterday: not a return
   jest.spyOn(trackingSummaryApi, 'days').mockResolvedValue({ startDate: '2026-12-12', endDate: '2026-12-13', days: [{ date: '2026-12-13', total: 3, counts: { dailyPrayers: 3 } }] });

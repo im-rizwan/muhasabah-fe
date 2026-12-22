@@ -7,7 +7,7 @@ import { World, WORLDS } from '../world';
 const READS = [
   '/auth/session', '/users/profile', '/auth/sessions', '/users/onboarding/status', '/prayer-times/config', '/prayer-times/today',
   '/reference/countries', '/reference/prayer-statuses', '/reference/quran-activity-types', '/reference/fitness-intensities', '/reference/surahs', '/reference/task-statuses', '/reference/task-priorities',
-  '/tracking/summary?date=2026-12-14', '/tracking/summary/days?startDate=2026-12-01&endDate=2026-12-14', '/tracking/summary/insights?startDate=2026-10-01&endDate=2026-12-14',
+  '/tracking/summary?date=2026-12-14', '/tracking/summary/days?startDate=2026-12-01&endDate=2026-12-14', '/tracking/summary/insights?startDate=2026-10-01&endDate=2026-12-14', '/tracking/summary/first-day', '/routine/items', '/routine/goals',
   ...['prayers/daily', 'prayers/other', 'quran', 'dhikr', 'fasting', 'charity', 'islamic-study', 'skills', 'sleep', 'fitness', 'nutrition', 'fitrah-practices', 'intentions', 'tasks'].map((t) => `/tracking/${t}?startDate=2026-11-01&endDate=2026-12-31&limit=100`),
   ...['prayer-locations', 'other-prayer-types', 'dhikr-types', 'fasting-types', 'charity-types', 'islamic-study-subjects', 'study-modes', 'fitness-activities', 'nutrition-foods', 'fitrah-practices', 'skills', 'skills/sk-0/topics', 'intentions'].map((l) => `/customization/${l}?includeArchived=true`),
 ];

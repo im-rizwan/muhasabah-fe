@@ -176,7 +176,7 @@ const fitrahVarsOf = (d: FitrahDraft): FitrahVars => ({ practices: d.practices, 
  * log, then one row per thing logged, newest day first. Rows open the sheet
  * they were made with. Takes `startLogging` = sleep, move, food or fitrah.
  */
-export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
+export function HealthSection({ startLogging, startDay, onStarted }: GrowthSectionProps) {
   const styles = useStyles();
   const flow = useSheetFlow<Sheets>();
   const sleep = useSleepLogs();
@@ -240,11 +240,10 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     return [...shownList, ...extra];
   }, [practices.data, fitrahDraft.practices]);
 
-  function open(tile: Tile) {
-    const now = today();
+  function open(tile: Tile, now: Day = today()) {
     switch (tile) {
       case 'sleep':
-        setSleepDraft(newSleepDraft(sleep.data));
+        setSleepDraft(newSleepDraft(sleep.data, undefined, now));
         break;
       case 'move': {
         const last = fitness.data?.[0];
@@ -283,7 +282,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
   useEffect(() => {
     if (!settled) return;
     // Something they opened themselves meanwhile stays: one sheet can't open over another
-    if (flow.open === null && !flow.swapping) open(startLogging);
+    if (flow.open === null && !flow.swapping) open(startLogging, startDay);
     onStarted?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startLogging, settled]);
