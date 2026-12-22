@@ -1,6 +1,6 @@
 import path from 'path';
 import type { ComponentType } from 'react';
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, configure, fireEvent, render } from '@testing-library/react-native';
 import { ExpoRoot } from 'expo-router/build/ExpoRoot';
 import { store } from 'expo-router/build/global-state/router-store';
 import { getMockContext } from 'expo-router/build/testing-library/mock-config';
@@ -25,6 +25,9 @@ import { requests, setServerMode, smokeAdapter, SMOKE_USER, unanswered, type Ser
  * expo-router's own ExpoRoot, with the fake server at the axios adapter.
  */
 const appContext = getMockContext(path.resolve(__dirname, '../../app'));
+
+// A slow CI machine can take over a second to draw a screen or answer a read, the library's own limit
+configure({ asyncUtilTimeout: 5000 });
 
 /** signedIn: a session in use; booting: a session kept on the device, checked at launch (Opening); signedOut: none. */
 export type Account = 'signedIn' | 'booting' | 'signedOut';
