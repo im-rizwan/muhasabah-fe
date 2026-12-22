@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import { TimeInput } from '@/components/web/TimeInput';
+import { useTheme } from '@/theme';
 import { hhmmToDate, toHHMM } from './prayer-methods';
 
 interface TimeFieldProps {
@@ -22,6 +23,7 @@ const HHMM = /^([01]?\d|2[0-3]):([0-5]\d)$/;
  * sheet; the web preview a typed HH:MM.
  */
 export function TimeField({ label, value, onChange }: TimeFieldProps) {
+  const { isDark } = useTheme();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
 
@@ -66,6 +68,7 @@ export function TimeField({ label, value, onChange }: TimeFieldProps) {
               value={hhmmToDate(draft)}
               mode="time"
               display="spinner"
+              themeVariant={isDark ? 'dark' : 'light'}
               is24Hour
               locale="en_GB"
               onChange={(_e, date) => date && setDraft(toHHMM(date))}

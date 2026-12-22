@@ -1,6 +1,5 @@
-import { act, screen } from '@testing-library/react-native';
-import { settle } from './app';
-import { coloursIn, hex, namesOf, type Scheme } from './colours';
+import { screen } from '@testing-library/react-native';
+import { coloursIn, followsBothWays, hex, namesOf, type Scheme } from './colours';
 
 /**
  * Turning the phone dark, or light again, while a screen is open: every
@@ -13,15 +12,12 @@ import { coloursIn, hex, namesOf, type Scheme } from './colours';
  * eslint.config.js bans the one prop known to cause that (android_ripple).
  */
 /** The system changes its setting, as the phone reports it to an open app. */
-export async function turn(scheme: Scheme): Promise<void> {
-  await act(async () => {
-    (jest.requireMock('react-native/Libraries/Utilities/useColorScheme') as { turn: (s: Scheme) => void }).turn(scheme);
-  });
-  await settle();
+function turn(scheme: Scheme): void {
+  (jest.requireMock('react-native/Libraries/Utilities/useColorScheme') as { turn: (s: Scheme) => void }).turn(scheme);
 }
 
 /** The places on screen that still show a colour of `scheme`: "View.style: line (#e2ddd2)". */
-export function leftFrom(scheme: Scheme): string[] {
+function leftFrom(scheme: Scheme): string[] {
   const names = namesOf(scheme);
   const left = new Set<string>();
   const look = (value: unknown, where: string, depth = 0): void => {
@@ -38,6 +34,10 @@ export function leftFrom(scheme: Scheme): string[] {
   };
   for (const node of screen.container.queryAll((n) => typeof n.type === 'string')) {
     const label = node.props.accessibilityLabel ?? node.props.testID;
+    // React Navigation gives its own white to the system header, which no screen shows
+    if (node.type === 'RNSScreenStackHeaderConfig' && node.props.hidden) continue;
+    // The iPhone switch has a light knob in the dark too, as Apple's own
+    if (node.props.testID === 'switch-knob') continue;
     for (const [prop, value] of Object.entries(node.props)) {
       if (prop !== 'children') look(value, `${String(node.type)}${label ? ` "${label}"` : ''}.${prop}`);
     }
@@ -46,11 +46,4 @@ export function leftFrom(scheme: Scheme): string[] {
 }
 
 /** Turns the phone dark and light again under the open screen; nothing may keep the colours it had. */
-export async function expectColoursToFollow(where: string): Promise<void> {
-  // The check can see the screen's colours at all
-  expect([where, leftFrom('light').length]).not.toEqual([where, 0]);
-  await turn('dark');
-  expect([`${where}, turned dark`, leftFrom('light')]).toEqual([`${where}, turned dark`, []]);
-  await turn('light');
-  expect([`${where}, turned light`, leftFrom('dark')]).toEqual([`${where}, turned light`, []]);
-}
+export const expectColoursToFollow = (where: string): Promise<void> => followsBothWays(where, turn, leftFrom);
