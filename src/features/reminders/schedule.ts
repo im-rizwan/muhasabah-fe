@@ -9,12 +9,13 @@ import type { ReminderSettings } from './settings';
 /** The last plan given to the phone, so the same one isn't set again and again. */
 let last = '';
 
-/** Makes the plan and gives it to the phone, with everything already done. `today`: the day's logs, when they are at hand. */
-export async function schedule(user: User, settings: ReminderSettings, basis: Basis, today: PlanInput['today'], now = new Date()): Promise<void> {
+/** Makes the plan and gives it to the phone, with everything already done. */
+export async function schedule(user: User, settings: ReminderSettings, basis: Basis, now = new Date()): Promise<void> {
   if (!native) return;
   const since = shiftDay(localDay(now), -1);
   const done = basis.done.filter((key) => key.slice(0, 10) >= since);
   const skipped = memory.skipped(user.id, since);
+  const today = basis.today?.date === localDay(now) ? basis.today : null;
   const plan = makePlan({ ...basis, now, owner: user.id, settings, today, done, skipped });
   const settled = [...done, ...skipped];
   const key = JSON.stringify([plan.owner, plan.since, plan.items, settled]);
