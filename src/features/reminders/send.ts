@@ -13,14 +13,25 @@ const within = (work: Promise<unknown>, ms: number) => {
   return Promise.race([work, new Promise((resolve) => (timer = setTimeout(resolve, ms)))]).finally(() => clearTimeout(timer));
 };
 
+/** Signed in or not, once that is known. The app's own launch may be asking at the same moment, and the later asking wins. */
+async function session() {
+  if (useAuthStore.getState().status === 'booting') await useAuthStore.getState().boot();
+  if (useAuthStore.getState().status === 'booting') {
+    let stop = () => {};
+    const known = new Promise<void>((resolve) => (stop = useAuthStore.subscribe((s) => s.status !== 'booting' && resolve())));
+    await within(known, SEND_FOR_MS);
+    stop();
+  }
+  return useAuthStore.getState();
+}
+
 /**
  * After an answer on a reminder, with the app closed: saves it to the app's
  * queue, plans the coming days again, and sends what it can. Nothing depends
  * on it finishing. What isn't sent now goes when the app next runs.
  */
 export async function sendAnswers(): Promise<void> {
-  if (useAuthStore.getState().status === 'booting') await useAuthStore.getState().boot();
-  const { status, user } = useAuthStore.getState();
+  const { status, user } = await session();
   if (status !== 'signedIn' || !user) return;
   // Every kind of write has to be known before the queue sends any
   // eslint-disable-next-line @typescript-eslint/no-require-imports

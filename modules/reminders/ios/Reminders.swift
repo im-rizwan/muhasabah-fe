@@ -24,6 +24,8 @@ enum Reminders {
 
   private static let queue = DispatchQueue(label: "com.muhasabah.reminders")
   private static var center: UNUserNotificationCenter { .current() }
+  /** Goes up with every change: iOS answers later, and an older answer must not undo a newer change. */
+  private static var turn = 0
 
   // MARK: - From the app
 
@@ -61,6 +63,7 @@ enum Reminders {
   static func clear() {
     queue.sync {
       ReminderStore.clear()
+      turn += 1
       withOurs { pending, shown in
         center.removePendingNotificationRequests(withIdentifiers: pending)
         center.removeDeliveredNotifications(withIdentifiers: shown)
@@ -189,7 +192,13 @@ enum Reminders {
     let wanted = upcoming(plan, state, now).prefix(most).compactMap { request(withChanges($0, state), plan) }
     let ids = Set(wanted.map(\.identifier))
     let known = all(plan, state)
+    turn += 1
+    let mine = turn
     withOurs { pending, shown in
+      guard mine == turn else {
+        done?()
+        return
+      }
       center.removePendingNotificationRequests(withIdentifiers: pending.filter { !ids.contains($0) })
       center.removeDeliveredNotifications(withIdentifiers: shown.filter { id in
         guard let item = known.first(where: { prefix + ($0["id"] as? String ?? "") == id }) else { return true }
@@ -208,7 +217,9 @@ enum Reminders {
   private static func withOurs(_ use: @escaping (_ pending: [String], _ shown: [String]) -> Void) {
     center.getPendingNotificationRequests { pending in
       center.getDeliveredNotifications { shown in
-        use(pending.map(\.identifier).filter { $0.hasPrefix(prefix) }, shown.map(\.request.identifier).filter { $0.hasPrefix(prefix) })
+        queue.async {
+          use(pending.map(\.identifier).filter { $0.hasPrefix(prefix) }, shown.map(\.request.identifier).filter { $0.hasPrefix(prefix) })
+        }
       }
     }
   }

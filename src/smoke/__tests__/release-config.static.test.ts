@@ -47,7 +47,7 @@ it('blocks every permission the app does not use (no storage, no overlay)', () =
   expect(location[1].isAndroidForegroundServiceEnabled ?? false).toBe(false);
 });
 
-it('leaves expo-notifications out: reminders are the app’s own module, and its Firebase library would add three permissions to the APK', () => {
+it('leaves expo-notifications out: reminders are the app’s own module, and its Firebase library would add two more permissions and Google’s push service', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('expo-notifications');
 });
@@ -55,7 +55,7 @@ it('leaves expo-notifications out: reminders are the app’s own module, and its
 it('asks for no exact alarm and no way round battery saving: reminders ask gently, a few minutes either way', () => {
   const manifest = fs.readFileSync(path.join(root, 'modules/reminders/android/src/main/AndroidManifest.xml'), 'utf8');
   const asked = [...manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]);
-  expect(asked.sort()).toEqual(['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED']);
+  expect(asked.sort()).toEqual(['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.WAKE_LOCK']);
 });
 
 it('starts from index.ts, which hears an answer given with the app closed before any screen loads', () => {
