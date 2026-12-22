@@ -108,17 +108,16 @@ export function RemindersScreen() {
               <Text variant="caption" color="inkMuted" style={styles.words}>
                 The others are gathered in the evening. A time you choose here comes even in quiet hours.
               </Text>
-              {habits.map((habit) => {
-                const at = settings.habits[habit.id];
-                return (
-                  <View key={habit.id} style={styles.habit}>
-                    <ListGroup>
-                      <SwitchRow label={habit.name} checked={!!at} onChange={(on) => setHabit(habit.id, on ? FIRST_TIME : null)} />
-                    </ListGroup>
-                    {at ? <TimeField label={`${habit.name}, at`} value={at} onChange={(next) => setHabit(habit.id, next)} /> : null}
-                  </View>
-                );
-              })}
+              <ListGroup>
+                {habits.map((habit) => {
+                  const at = settings.habits[habit.id];
+                  return (
+                    <SwitchRow key={habit.id} label={habit.name} checked={!!at} onChange={(on) => setHabit(habit.id, on ? FIRST_TIME : null)}>
+                      {at ? <TimeField label={`${habit.name}, at`} value={at} onChange={(next) => setHabit(habit.id, next)} /> : null}
+                    </SwitchRow>
+                  );
+                })}
+              </ListGroup>
             </View>
           ) : null}
 
@@ -150,12 +149,13 @@ export function RemindersScreen() {
   );
 }
 
-/** A Switch as a row of a ListGroup. `divider` is the group's. */
-function SwitchRow({ divider, ...props }: SwitchProps & { divider?: boolean }) {
+/** A Switch as a row of a ListGroup, with what it opens under it. `divider` is the group's. */
+function SwitchRow({ divider, children, ...props }: SwitchProps & { divider?: boolean; children?: ReactNode }) {
   const styles = useStyles();
   return (
     <View style={[styles.row, divider && styles.divider]}>
       <Switch {...props} style={styles.switch} />
+      {children ? <View style={styles.under}>{children}</View> : null}
     </View>
   );
 }
@@ -163,7 +163,7 @@ function SwitchRow({ divider, ...props }: SwitchProps & { divider?: boolean }) {
 const useStyles = makeStyles((t) => ({
   section: { gap: t.space[3] },
   words: { paddingHorizontal: t.space[1] },
-  habit: { gap: t.space[2] },
+  under: { paddingBottom: t.space[3] },
   pair: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[3] },
   half: { flexGrow: 1, flexBasis: 130 },
   row: { paddingHorizontal: t.space[4], paddingVertical: t.space[1] },

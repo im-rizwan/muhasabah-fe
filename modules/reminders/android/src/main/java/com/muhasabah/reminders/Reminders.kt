@@ -176,7 +176,8 @@ internal object Reminders {
           continue
         }
         val late = ((now - at) / 60_000).toInt()
-        if (now <= until) ReminderNotifications.show(context, plan, withChanges(item, state), quiet = false)
+        // Android may bring any alarm a window late, so one planned for the last moment isn't lost to that
+        if (now <= until + WINDOW_MS) ReminderNotifications.show(context, plan, withChanges(item, state), quiet = false)
         // One planned for before the plan was made was never late
         if (at >= plan.optLong("madeAt")) state.delays = JSONArray((state.delays.let { d -> (0 until d.length()).map { d.optInt(it) } } + late).takeLast(DELAYS_KEPT))
         state.shown.put(id, now)
