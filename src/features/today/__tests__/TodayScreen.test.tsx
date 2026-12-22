@@ -210,6 +210,7 @@ describe('TD-Today', () => {
     await act(async () => fireEvent.press(circle));
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/tasks/a', body: { title: 'Call my mother', taskStatusId: 't-done' } });
     expect(currentToast()).toMatchObject({ message: '“Call my mother” marked done', action: 'Undo' });
+    await screen.findByRole('checkbox', { name: 'Call my mother: Done' });
     const names = () => screen.getAllByRole('checkbox', { name: /To do|Done/ }).map((c) => c.props.accessibilityLabel);
     expect(names()).toEqual(['Call my mother: Done', 'Buy dates: To do']);
     // Again: back on the list

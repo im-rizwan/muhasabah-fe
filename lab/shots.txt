@@ -16,8 +16,8 @@ today-long-scrolled|data=long|swipe;swipe
 today-fajr|data=fresh&at=05:50|
 today-friday|data=rich&day=2026-12-18&at=20:10|
 today-returning|data=returning|
-today-tapped|data=rich|tap:Dhuhr: Log
-today-details|data=rich|tap:Fajr, 05
+today-tapped|data=rich|tap:Dhuhr: Now
+today-details|data=rich|tap:Fajr, 5
 today-more|data=rich|swipe;swipe;tap:More
 worship|data=rich&go=/worship|
 worship-fasting|data=rich&go=/worship?section=fasting|
