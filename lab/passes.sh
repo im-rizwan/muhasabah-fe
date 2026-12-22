@@ -1,7 +1,10 @@
 # Which pictures to take: light at the default text size, then dark, then a small phone with large text
 android_passes() {
-  adb shell cmd uimode night no
-  python3 lab/android.py shots light- today
+  L=today,today-scrolled,plan-tasks,worship,form-quran,settings
+  adb shell cmd uimode night no;  SWITCH=yes python3 lab/android.py shots dark-switched- $L
+  adb shell cmd uimode night yes; python3 lab/android.py shots dark-fresh- $L
+  SWITCH=no python3 lab/android.py shots light-switched- $L
+  adb shell cmd uimode night no;  python3 lab/android.py shots light-fresh- $L
 }
 ios_passes() {
   xcrun simctl list devices available | grep -i iphone | head -20
