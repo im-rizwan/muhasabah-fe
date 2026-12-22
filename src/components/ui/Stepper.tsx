@@ -3,7 +3,6 @@ import { AccessibilityInfo, Platform, Pressable, TextInput, useWindowDimensions,
 import Svg, { Path } from 'react-native-svg';
 import { makeStyles, size as sizes, typography, useTheme } from '@/theme';
 import { decorativeSvgProps } from '@/utils/a11y';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { plainDigits } from '@/utils/digits';
 import { haptics } from '@/utils/haptics';
 import { Icon } from './Icon';
@@ -116,7 +115,6 @@ export function Stepper({
         accessibilityState={{ disabled: off }}
         disabled={off}
         onPress={() => go(next)}
-        android_ripple={off ? undefined : { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE), borderless: true }}
         style={styles.button}
       >
         {({ pressed }) => (

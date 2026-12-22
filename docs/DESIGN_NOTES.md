@@ -68,6 +68,12 @@ The owner asked for every screen to be reviewed and polished, with full design f
 
 Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today uses: "Rabi’ al-Thani", not "Rabi al-Akhir". Neither design draws that month; one spelling across the app is better than two.
 
+### Android answers a press with a colour, not a ripple
+
+- **Design guide (1-platforms.md):** presses on Android ripple in the accent colour.
+- **App:** a press shows the control's pressed colour, as on iPhone. No control uses `android_ripple`, and ESLint refuses it.
+- **Why:** in React Native 0.81 a ripple cuts the view off from its own background (`setFeedbackUnderlay` in BackgroundStyleApplicator.kt makes a new background and drops it). The ripple never showed, and the view never repainted: after a switch between light and dark, the tiles on Today and the selected tab kept their old colours. When React Native fixes it, ripples can come back.
+
 ### The dhikr counter buzzes on Android too
 
 - **Design guide (1-platforms.md):** haptics are listed for iOS only; Android answers a press with a ripple.
