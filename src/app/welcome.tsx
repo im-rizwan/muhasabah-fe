@@ -136,7 +136,8 @@ export default function Welcome() {
   // On the web the dots follow the scroll; while a button is moving the pages they already show where it's going
   const heading = useRef<number | null>(null);
   const goTo = (index: number) => {
-    heading.current = index;
+    // With Reduce Motion the pages jump, and no scroll ends to clear it
+    heading.current = theme.reduceMotion ? null : index;
     scroller.current?.scrollTo({ x: index * width, animated: !theme.reduceMotion });
     setPage(index);
   };
@@ -187,6 +188,9 @@ export default function Welcome() {
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={onScrollEnd}
+            onScrollBeginDrag={() => {
+              heading.current = null;
+            }}
             // The web has no momentum event for a swipe, so the dots follow the scroll itself
             onScroll={Platform.OS === 'web' ? onScrollEnd : undefined}
             scrollEventThrottle={64}

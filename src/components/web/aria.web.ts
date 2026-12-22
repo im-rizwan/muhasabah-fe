@@ -48,3 +48,17 @@ export function arrowKeys(role: 'radio' | 'tab'): object {
     },
   };
 }
+
+/**
+ * Space ticks a checkbox and flips a switch in every browser, but
+ * react-native-web presses only buttons with it, and lets the page scroll.
+ */
+export function spacePresses(disabled: boolean): object {
+  return {
+    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.key !== ' ' || e.target !== e.currentTarget) return;
+      e.preventDefault();
+      if (!disabled && !e.repeat) e.currentTarget.click();
+    },
+  };
+}

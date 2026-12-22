@@ -23,7 +23,7 @@ export interface SideNavProps {
   value: string | null;
   /** The address of the page now shown: its own row is the current page, a page inside a row is only part of it. */
   pathname?: string;
-  /** Called after a row is chosen (the drawer closes itself with it). */
+  /** Called after a row is chosen (focus moves to the page with it). */
   onNavigate?: (id: string) => void;
   /** The quiet status line at the very bottom (sync). Not shown on the rail. */
   footer?: ReactNode;

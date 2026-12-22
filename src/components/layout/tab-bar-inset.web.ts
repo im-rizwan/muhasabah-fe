@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBreakpoint } from '@/components/web/breakpoints';
 import { TAB_BAR_HEIGHT } from '@/components/ui/TabBar';
 import { space } from '@/theme';
@@ -19,14 +20,15 @@ export interface TabBarInset {
   toastBottom: number;
 }
 
-export function tabBarInset(phone = false, barHeight: number = TAB_BAR_HEIGHT): TabBarInset {
+export function tabBarInset(phone = false, barHeight: number = TAB_BAR_HEIGHT, insetBottom = 0): TabBarInset {
   if (!phone) return { barBottom: 0, barHeight: 0, bottom: space[12], toastBottom: space[6] };
-  const barBottom = space[3];
+  // Added to an iPhone's home screen there's a home indicator to float above, as in the app (28 there)
+  const barBottom = Math.max(space[3], insetBottom - 6);
   const toastBottom = barBottom + barHeight + space[3];
   return { barBottom, barHeight, bottom: toastBottom + space[4], toastBottom };
 }
 
 export function useTabBarInset(): TabBarInset {
   const height = useTabBarLayout((s) => s.height);
-  return tabBarInset(useBreakpoint() === 'compact', height);
+  return tabBarInset(useBreakpoint() === 'compact', height, useSafeAreaInsets().bottom);
 }

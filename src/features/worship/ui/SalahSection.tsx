@@ -38,6 +38,10 @@ export function SalahSection({ startLogging, onStarted }: { /** Open "Log anothe
   const days = useMemo(() => lastSevenDays(fromDay(t)), [t]);
   // null follows today, past midnight too; a day that has left the strip falls back to today
   const [chosen, setChosen] = useState<Day | null>(null);
+  // Asked for from Today, the form is about today, whatever day the strip was left on
+  useEffect(() => {
+    if (startLogging) setChosen(null);
+  }, [startLogging]);
   const day = chosen && chosen !== t && days.some((d) => d.value === chosen) ? chosen : t;
 
   const daily = useDailyPrayers(day);
@@ -56,7 +60,7 @@ export function SalahSection({ startLogging, onStarted }: { /** Open "Log anothe
       {othersPending && !loadError ? (
         showSkeleton ? <SectionSkeleton rows={1} /> : null
       ) : (
-        <OtherPrayers day={day} logs={others.data} types={types.data} onSheetOpenChange={onOthersSheet} startLogging={startLogging} onStarted={onStarted} />
+        <OtherPrayers day={day} logs={others.data} types={types.data} onSheetOpenChange={onOthersSheet} startLogging={startLogging && day === t} onStarted={onStarted} />
       )}
     </>
   );

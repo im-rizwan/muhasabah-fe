@@ -7,7 +7,7 @@ import { haptics } from '@/utils/haptics';
 import { Icon } from './Icon';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
-import { ariaChecked } from '@/components/web/aria';
+import { ariaChecked, spacePresses } from '@/components/web/aria';
 
 export type SwitchPlatform = 'ios' | 'android';
 
@@ -90,6 +90,7 @@ export function Switch({ label, description, checked, defaultChecked = false, on
       accessibilityHint={description}
       accessibilityState={{ checked: on, disabled }}
       {...ariaChecked(on)}
+      {...spacePresses(disabled)}
       disabled={disabled}
       onPress={toggle}
       android_ripple={disabled ? undefined : { color: withAlpha(c.accent, RIPPLE_ON_SURFACE) }}
