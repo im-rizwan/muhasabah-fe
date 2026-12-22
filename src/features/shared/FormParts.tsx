@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useRef, type ReactNode, type RefObject } from 'react';
-import { AccessibilityInfo, View, type StyleProp, type TextInput, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, useWindowDimensions, View, type StyleProp, type TextInput, type ViewStyle } from 'react-native';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -62,9 +62,11 @@ export interface CountRowProps {
  */
 export function CountRow({ label, caption, captionTone = 'muted', children }: CountRowProps) {
   const styles = useStyles();
+  // The words' share of the row grows with the text size, so the control drops under them before a word breaks
+  const { fontScale } = useWindowDimensions();
   return (
     <View style={styles.countRow}>
-      <View style={styles.countText}>
+      <View style={[styles.countText, { flexBasis: LABEL_ROOM * Math.max(1, fontScale) }]}>
         <Text variant="label">{label}</Text>
         {caption ? (
           <Text variant="caption" color={captionTone === 'danger' ? 'danger' : 'inkMuted'} accessibilityRole={captionTone === 'danger' ? 'alert' : undefined}>
@@ -189,6 +191,9 @@ export function SheetLead({ children }: { children: string }) {
   );
 }
 
+// Room for a count's words beside its control, at the default text size
+const LABEL_ROOM = 96;
+
 const useStyles = makeStyles((t) => ({
   group: { gap: t.space[2] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
@@ -202,7 +207,7 @@ const useStyles = makeStyles((t) => ({
     flexWrap: 'wrap',
     columnGap: t.space[3],
   },
-  countText: { flexGrow: 1, flexShrink: 1, flexBasis: 96 },
+  countText: { flexGrow: 1, flexShrink: 1 },
   private: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   privateTop: { alignItems: 'flex-start', gap: t.space[2] },
   privateText: { flexShrink: 1 },

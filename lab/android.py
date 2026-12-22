@@ -32,6 +32,6 @@ for line in Path('lab/shots.txt').read_text().splitlines():
             at = find(step[4:])
             if at: shell(f'input tap {at[0]} {at[1]}')
             else: print('no', step, 'on', name)
-        time.sleep(1.6)
+        time.sleep(3.5)
     (out / f'{prefix}{name}.png').write_bytes(adb('exec-out', 'screencap', '-p'))
     print(name, flush=True)

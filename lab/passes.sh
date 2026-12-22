@@ -15,10 +15,10 @@ ios_passes() {
   xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
   xcrun simctl install booted "$1"
   xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100
-  lab/ios.sh shots light-
+  lab/ios.sh shots light- today,today-long,today-fajr,worship,growth-health,open-quran,open-sleep,open-move,open-study,open-fasting,rhythm
   xcrun simctl ui booted appearance dark
-  lab/ios.sh shots dark- welcome,sign-in,today,worship-dhikr,rhythm,growth-tasks,settings,open-sleep
+  lab/ios.sh shots dark- today,open-sleep,rhythm
   xcrun simctl ui booted appearance light
   xcrun simctl ui booted content_size accessibility-large
-  lab/ios.sh shots large-text- welcome,sign-in,today,worship,growth-tasks,rhythm,settings,worship-quran,growth-health,skill,open-quran,open-move,open-study
+  lab/ios.sh shots large-text- today-long,worship-dhikr,worship-giving,growth-health,open-quran,open-move,open-study,open-sleep,lists,account,adjust
 }

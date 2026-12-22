@@ -22,11 +22,11 @@ describe('the sleep sheet’s title', () => {
   const wake = (day: string) => ({ day, time: '05:30' });
 
   it('says last night while they woke up today, and names the night once Woke up moves to an earlier day', () => {
-    expect(sleepSheetTitle({ id: null, prevDate: null, wake: wake('2026-12-14') }, now)).toBe('Last night’s sleep');
-    expect(sleepSheetTitle({ id: null, prevDate: null, wake: wake('2026-12-12') }, now)).toBe('Sleep, Friday night');
+    expect(sleepSheetTitle({ id: null, prevDate: null, bed: { day: '2026-12-11', time: '23:00' }, wake: wake('2026-12-14') }, now)).toBe('Last night’s sleep');
+    expect(sleepSheetTitle({ id: null, prevDate: null, bed: { day: '2026-12-11', time: '23:00' }, wake: wake('2026-12-12') }, now)).toBe('Sleep, Friday night');
   });
 
   it('an edit keeps the night it was saved under', () => {
-    expect(sleepSheetTitle({ id: 's', prevDate: '2026-12-14', wake: wake('2026-12-12') }, now)).toBe('Sleep, Sunday night');
+    expect(sleepSheetTitle({ id: 's', prevDate: '2026-12-14', bed: { day: '2026-12-11', time: '23:00' }, wake: wake('2026-12-12') }, now)).toBe('Sleep, Sunday night');
   });
 });
