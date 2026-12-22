@@ -162,7 +162,7 @@ enum Reminders {
     guard at.timeIntervalSince(now) >= nudgeLeast else { return nil }
     nudge["id"] = "\(item["id"] as? String ?? "")/nudge"
     nudge["at"] = WallClock.string(at)
-    for key in ["gone", "about", "data", "url"] { nudge[key] = item[key] }
+    for key in ["about", "data", "url"] { nudge[key] = item[key] }
     return nudge
   }
 
