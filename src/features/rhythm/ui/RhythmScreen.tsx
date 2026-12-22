@@ -209,7 +209,7 @@ export function RhythmScreen() {
       reached: reachedIn(ctx.goals, range, show.kind === 'goal' ? show.id : null),
       report: area ? areaReportRow(area) : null,
       // Only once the routine is known: without it everyone would look as if they had none
-      next: current && routineKnown ? nextSteps({ data: ctx.data, days: [...ctx.days.values()], before, beforeWords, items: ctx.items, goals: ctx.goals, today, passed: passed.length }) : [],
+      next: current && routineKnown ? nextSteps({ data: ctx.data, days: [...ctx.days.values()], before, beforeWords, items: ctx.items, goals: ctx.goals, today, firstDay, passed: passed.length }) : [],
       well: show.kind === 'all' || show.kind === 'routine' ? wins(ctx, passed) : [],
       numbers: kpis(show, ctx, range, firstDay),
       numbersBefore: beforeCtx ? { items: kpis(show, beforeCtx, earlier, firstDay), words: beforeWords } : null,

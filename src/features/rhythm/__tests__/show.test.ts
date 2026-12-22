@@ -132,7 +132,7 @@ describe('the numbers', () => {
 });
 
 describe('what to do next', () => {
-  const input = (over: Partial<NextInput>): NextInput => ({ data: december({}), days: over.data?.days ?? [], before: undefined, beforeWords: 'in November', items: [quran], goals: [], today, passed: 14, ...over });
+  const input = (over: Partial<NextInput>): NextInput => ({ data: december({}), days: over.data?.days ?? [], before: undefined, beforeWords: 'in November', items: [quran], goals: [], today, firstDay: null, passed: 14, ...over });
   const all = eachDay('2026-12-01', '2026-12-13');
 
   it('begins with a small routine when there is none', () => {
@@ -149,6 +149,8 @@ describe('what to do next', () => {
   it('offers a lighter size for something hard, and more of something steady', () => {
     const hard = nextSteps(input({ data: december({}, [row('q', 'Quran', 'QURAN', all.slice(0, 3))]) }));
     expect(hard).toMatchObject([{ kind: 'lighter', title: 'Make “Quran” lighter', words: 'Done on 3 of 13 days. 1 page instead of 2 pages may be easier to keep.' }]);
+    // Someone who began on the 7th isn't asked about the days before it, whenever the habit says it starts
+    expect(nextSteps(input({ firstDay: '2026-12-07', data: december({}, [row('q', 'Quran', 'QURAN', ['2026-12-08'])]) }))).toMatchObject([{ kind: 'lighter', words: expect.stringMatching(/^Done on 1 of 7 days\./) }]);
     const steady = nextSteps(input({ data: december({}, [row('q', 'Quran', 'QURAN', all)]) }));
     expect(steady).toMatchObject([{ kind: 'grow', title: 'Grow “Quran”' }]);
     // A few days say nothing yet

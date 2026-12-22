@@ -58,7 +58,7 @@ export class RoutineWorld {
     this.seed({ kind: 'PRAYERS', name: 'The five prayers', from: days, unit: 'PRAYERS', target: 5, prayers: [...FIVE] });
     const morning = this.seed({ kind: 'DHIKR', name: 'Morning adhkar', from: start, part: 'MORNING' });
     const quran = this.seed({ kind: 'QURAN', name: long ? 'Quran, reading slowly with the translation after Fajr and before bed' : 'Quran', from: days, unit: 'PAGES', target: 1 });
-    quran.spans = planFrom(quran.spans, add(this.today, -21), { ...latestSpan(quran), target: 2 });
+    quran.spans = planFrom(quran.spans, add(this.today, -Math.min(days, 21)), { ...latestSpan(quran), target: 2 });
     const forgive = this.seed({ kind: 'DHIKR', name: 'Istighfar', from: Math.min(days, 40), unit: 'COUNT', target: 300, refId: istighfar });
     const learn = this.seed({ kind: 'STUDY', name: 'Learn', from: Math.min(days, 35), unit: 'MINUTES', target: 15, days: [1, 2, 3, 4] });
     const evening = this.seed({ kind: 'DHIKR', name: long ? 'Everything I say before I sleep, in the order my grandmother taught me' : 'Before I sleep', from: Math.min(days, 30), part: 'EVENING', unit: 'STEPS', target: 4, steps: [step('a', 'Ayat al-Kursi', 1), step('b', 'Subhanallah', 33), step('c', 'Alhamdulillah', 33), step('d', 'Allahu Akbar', 34)] });
@@ -68,7 +68,7 @@ export class RoutineWorld {
     old.spans = pauseFrom(old.spans, add(this.today, -12));
     if (long) {
       for (const name of ['Call one relative I have not spoken to this month, starting with the eldest', 'Two pages of the book by my bed', 'Put something in the masjid box', 'Tidy for ten minutes'])
-        this.seed({ kind: 'CUSTOM', name, from: 20 });
+        this.seed({ kind: 'CUSTOM', name, from: Math.min(days, 20) });
     }
 
     for (let back = days; back >= (quiet ? 5 : 1); back--) {
