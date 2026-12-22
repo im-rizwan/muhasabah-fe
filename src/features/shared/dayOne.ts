@@ -15,18 +15,17 @@ export function dayOneOf(createdAt: string | null | undefined, firstLogged: Day 
   return joined < firstLogged ? joined : firstLogged;
 }
 
-/** Day one from what the device knows now, outside a component. */
-function dayOne(): Day | null {
-  return dayOneOf(useAuthStore.getState().user?.createdAt, queryClient.getQueryData<{ date: Day | null }>(rhythmKeys.firstDay)?.date);
-}
+/** The account's first entry as this device knows it now: undefined until it has been read once. */
+const firstLogged = () => queryClient.getQueryData<{ date: Day | null }>(rhythmKeys.firstDay)?.date;
 
 /** The oldest day something can be logged for: day one, and never more than the API's year back. */
 export function firstLogDay(now: Date = new Date()): Day {
-  const [oldest, one] = [oldestLogDay(now), dayOne()];
+  const [oldest, one] = [oldestLogDay(now), dayOneOf(useAuthStore.getState().user?.createdAt, firstLogged())];
   // (a device whose clock is behind the day the account was made still logs today)
   return one && one > oldest ? (one < today(now) ? one : today(now)) : oldest;
 }
 
+/** Whether a day takes a log. Before it's known whether there are entries older than the account, an older day isn't turned away. */
 export function canLogOn(day: Day, now: Date = new Date()): boolean {
-  return day >= firstLogDay(now) && day <= newestLogDay(now);
+  return day >= (firstLogged() === undefined ? oldestLogDay(now) : firstLogDay(now)) && day <= newestLogDay(now);
 }

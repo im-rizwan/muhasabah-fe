@@ -13,7 +13,7 @@ import { useRhythmToday } from '@/features/rhythm/queries';
 import { formatCount } from '@/features/rhythm/reports';
 import { makeStyles, useTheme } from '@/theme';
 import { gaps, gridHeight, gridSize, gridWidth, stretch, type GridSize } from '../grid';
-import { AGE, aheadOf, lifeYears, type LifeYear } from '../logic';
+import { AGE, AGE_WORDS, aheadOf, lifeYears, type LifeYear } from '../logic';
 import { useTimeAhead } from '../mutations';
 import { AHEAD_HREF } from '../routes';
 import { AHEAD_OPACITY } from './LifeGrid';
@@ -34,6 +34,7 @@ const YEAR_GAP = 24;
  */
 export function DaysScreen() {
   const styles = useStyles();
+  const { reduceMotion } = useTheme();
   const insets = useScreenInsets();
   const column = useWebColumn('reading');
   const today = useRhythmToday();
@@ -57,7 +58,7 @@ export function DaysScreen() {
   );
 
   if (!ahead) return <Redirect href={AHEAD_HREF} />;
-  const toToday = () => list.current?.scrollToIndex({ index: now, viewPosition: 0.3, animated: true });
+  const toToday = () => list.current?.scrollToIndex({ index: now, viewPosition: 0.3, animated: !reduceMotion });
   return (
     <View style={[styles.screen, { paddingTop: column.top ?? insets.top }, column.container]}>
       <View style={styles.nav}>
@@ -66,9 +67,12 @@ export function DaysScreen() {
           Today
         </Button>
       </View>
+      <Text variant="title1" accessibilityRole="header">
+        Every day
+      </Text>
       <View style={styles.counts}>
         <Count n={ahead.lived} words="lived" />
-        {ahead.left > 0 ? <Count n={ahead.left} words={`ahead, if you’re given ${AGE} years`} /> : <Count n={ahead.beyond} words={`given beyond ${AGE} years`} />}
+        {ahead.left > 0 ? <Count n={ahead.left} words={`ahead, if you’re given ${AGE_WORDS}`} /> : <Count n={ahead.beyond} words={`given beyond ${AGE_WORDS}`} />}
       </View>
       <View testID="life-days" style={styles.list} onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
         {width > 0 ? (
@@ -133,10 +137,10 @@ const Year = memo(function Year({ year, birth, lived, size, height, headLine }: 
       ? `${days} days lived`
       : `${days} days ahead`;
   return (
-    <View style={{ height }} accessible accessibilityRole="image" accessibilityLabel={`Year ${year.year} of your life, from ${monthName(start)} ${yearOf(start)}: ${words}`}>
+    <View style={{ height }} accessible accessibilityRole="image" accessibilityLabel={`Lunar year ${year.year} of your life, from ${monthName(start)} ${yearOf(start)}: ${words}`}>
       <View style={[styles.head, { height: headLine }]}>
         <Text variant="label" color={here ? 'accentInk' : 'ink'} numberOfLines={1} maxFontSizeMultiplier={HEAD_SCALE_MAX}>
-          {here ? `Year ${year.year}, this one` : `Year ${year.year}`}
+          {here ? `Lunar year ${year.year}, this one` : `Lunar year ${year.year}`}
         </Text>
         <Text variant="caption" color="inkMuted" tabular numberOfLines={1} maxFontSizeMultiplier={HEAD_SCALE_MAX}>
           {`from ${when}`}

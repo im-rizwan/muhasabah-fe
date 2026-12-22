@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
 import { aheadOf } from '@/features/ahead/logic';
@@ -15,8 +16,14 @@ import { useRhythmToday } from '@/features/rhythm/queries';
  */
 export default function OnboardingAhead() {
   const today = useRhythmToday();
-  const { birth, turnOn } = useTimeAhead();
-  const form = useBirthForm(today, turnOn);
+  const { birth: saved, turnOn } = useTimeAhead();
+  // A slip in the date is put right here: the form again, over the one saved
+  const [changing, setChanging] = useState(false);
+  const birth = changing ? null : saved;
+  const form = useBirthForm(today, (date) => {
+    turnOn(date);
+    setChanging(false);
+  });
   const on = () => router.push('/onboarding/start');
   return (
     <AuthScreen
@@ -28,9 +35,14 @@ export default function OnboardingAhead() {
       body={birth ? undefined : ABOUT}
       footer={
         birth ? (
-          <Button variant="primary" size="lg" block onPress={on}>
-            Choose what to do with them
-          </Button>
+          <>
+            <Button variant="primary" size="lg" block onPress={on}>
+              Choose what to do with them
+            </Button>
+            <Button variant="quiet" size="lg" block onPress={() => setChanging(true)}>
+              Change the date
+            </Button>
+          </>
         ) : (
           <>
             <Button variant="primary" size="lg" block onPress={form.show}>

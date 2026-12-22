@@ -7,15 +7,15 @@ import { isHovered, usePressFade } from '@/components/web/hover';
 import { useRhythmToday } from '@/features/rhythm/queries';
 import { formatCount } from '@/features/rhythm/reports';
 import { makeStyles } from '@/theme';
-import { AGE, aheadOf, LIFE_DAYS, type Ahead } from '../logic';
+import { AGE_WORDS, aheadOf, LIFE_DAYS, type Ahead } from '../logic';
 import { useTimeAhead } from '../mutations';
 import { AHEAD_HREF } from '../routes';
 
 const open = () => router.push(AHEAD_HREF);
 
-/** "13,642 days ahead, if you’re given 63 years", or the days given beyond them. */
+/** "days ahead, if you’re given 63 lunar years", or the days given beyond them. */
 const lineOf = (a: Ahead): string =>
-  a.left > 0 ? `${a.left === 1 ? 'day' : 'days'} ahead, if you’re given ${AGE} years` : `${a.beyond === 1 ? 'day' : 'days'} given beyond ${AGE} years`;
+  a.left > 0 ? `${a.left === 1 ? 'day' : 'days'} ahead, if you’re given ${AGE_WORDS}` : `${a.beyond === 1 ? 'day' : 'days'} given beyond ${AGE_WORDS}`;
 
 /** The top of Rhythm: the days ahead and how much of a life is behind them, or the way in for someone who hasn't turned it on. */
 export function AheadCard() {
@@ -26,7 +26,7 @@ export function AheadCard() {
   if (!birth) {
     return (
       <ListGroup>
-        <ListRow icon="clock" title="See your life in days" subtitle={`One box for each day, if you’re given ${AGE} years`} chevron onPress={open} />
+        <ListRow icon="clock" title="See your life in days" subtitle={`One box for each day, if you’re given ${AGE_WORDS}`} chevron onPress={open} />
       </ListGroup>
     );
   }
@@ -69,7 +69,8 @@ export function AheadLine() {
   const { birth } = useTimeAhead();
   if (!birth) return null;
   const ahead = aheadOf(birth, today);
-  const words = `Today is one of ${formatCount(ahead.left || ahead.beyond)} ${lineOf(ahead)}`;
+  const n = ahead.left || ahead.beyond;
+  const words = n > 1 ? `Today is one of ${formatCount(n)} ${lineOf(ahead)}` : ahead.left ? `Today completes ${AGE_WORDS}` : `Today is the first day given beyond ${AGE_WORDS}`;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={words} accessibilityHint="Opens the time ahead" onPress={open} style={[styles.line, fade]}>
       <Text variant="caption" color="inkMuted" tabular style={styles.words}>

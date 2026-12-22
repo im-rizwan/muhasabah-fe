@@ -3,6 +3,7 @@ import { DayStrip } from '@/components/ui/DayStrip';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import type { OtherPrayerLog } from '@/api/worship';
 import { SalahDay } from '@/features/today/SalahDay';
+import { useFirstLogDay } from '@/features/rhythm/queries';
 import { useDailyPrayers } from '@/features/today/queries';
 import { useOfflineMutation } from '@/sync';
 import { fromDay, lastSevenDays, type Day } from '@/features/shared/dates';
@@ -35,7 +36,9 @@ export function SalahSection({ startLogging, onStarted }: { /** Open "Log anothe
   const onDaySheet = useCallback((open: boolean) => setSheetOpen((s) => (s.day === open ? s : { ...s, day: open })), []);
   const onOthersSheet = useCallback((open: boolean) => setSheetOpen((s) => (s.others === open ? s : { ...s, others: open })), []);
   const t = useHeldWhile(useToday(), sheetOpen.day || sheetOpen.others);
-  const days = useMemo(() => lastSevenDays(fromDay(t)), [t]);
+  const first = useFirstLogDay();
+  // From day one on; today is always there
+  const days = useMemo(() => lastSevenDays(fromDay(t)).filter((d) => d.today || d.value >= first), [t, first]);
   // null follows today, past midnight too; a day that has left the strip falls back to today
   const [chosen, setChosen] = useState<Day | null>(null);
   // Asked for from Today, the form is about today, whatever day the strip was left on

@@ -24,6 +24,9 @@ it('is the day the account was made on the person’s own clock, or an earlier e
 it('is the oldest day that can be logged, and never more than a year back', () => {
   joined(new Date(2026, 11, 18, 20));
   expect(firstLogDay(now)).toBe('2026-12-18');
+  // Until it's known that there is nothing older, a link to an older day isn't turned away
+  expect(canLogOn('2026-12-17', now)).toBe(true);
+  queryClient.setQueryData(rhythmKeys.firstDay, { date: null });
   expect([canLogOn('2026-12-17', now), canLogOn('2026-12-18', now), canLogOn('2026-12-22', now), canLogOn('2026-12-23', now)]).toEqual([false, true, true, false]);
   // Entries from before the account keep their days open
   queryClient.setQueryData(rhythmKeys.firstDay, { date: '2026-12-01' });

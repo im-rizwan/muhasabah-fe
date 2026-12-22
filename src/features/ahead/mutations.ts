@@ -20,8 +20,6 @@ export function useTimeAhead() {
   return {
     /** Set once it is on. */
     birth: user?.timeAhead ? (user.birthDate?.slice(0, 10) ?? null) : null,
-    /** An age given on Profile: under 18, it isn't offered. */
-    age: user?.age ?? null,
     turnOn: (birthDate: string) => save({ birthDate, timeAhead: true }, 'The time ahead is on'),
     turnOff: () => save({ birthDate: null, timeAhead: false }, 'Hidden, and your date of birth removed'),
   };

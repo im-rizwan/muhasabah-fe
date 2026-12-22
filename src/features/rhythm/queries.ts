@@ -10,7 +10,7 @@ import { useAuthStore } from '@/store/auth';
 import { deviceCopied } from '@/features/worship/deviceCopy';
 import { outbox } from '@/sync';
 import type { QueuedMutation } from '@/sync/types';
-import { dayOneOf } from '@/features/shared/dayOne';
+import { dayOneOf, firstLogDay } from '@/features/shared/dayOne';
 import { localDay } from '@/features/today/date';
 import { addDays, type Day } from './dates';
 import { ROUTINE_DAY } from './pending';
@@ -48,9 +48,20 @@ export function useRhythmToday(): Day {
  * aren't drawn or counted, and Earlier stops.
  */
 export function useFirstDay(): Day | null {
+  return useFirstDayRead().firstDay;
+}
+
+/** The same, and whether it is certain: until the server (or this device's copy) has said so, there may be entries older than the account. */
+export function useFirstDayRead(): { firstDay: Day | null; known: boolean } {
   const createdAt = useAuthStore((s) => s.user?.createdAt ?? null);
   const { data } = useQuery({ queryKey: rhythmKeys.firstDay, ...deviceCopied('rhythm-first-day', 'account', rhythmApi.firstDay) });
-  return dayOneOf(createdAt, data?.date);
+  return { firstDay: dayOneOf(createdAt, data?.date), known: data !== undefined };
+}
+
+/** The oldest day a log can have (shared/dayOne.ts), kept current while a screen is open. */
+export function useFirstLogDay(): Day {
+  useFirstDay();
+  return firstLogDay();
 }
 
 /** A log can be dated at most this long ago, so an account older than it keeps its first day. */

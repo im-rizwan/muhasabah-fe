@@ -111,11 +111,6 @@ export function weekStart(day: Day): Day {
   return toDay(startOfWeek(fromDay(day), { weekStartsOn: 1 }));
 }
 
-/** Months a list can reach back to: logs exist for the past year at most. */
-export function oldestMonth(now: Date = new Date()): Month {
-  return monthOf(oldestLogDay(now));
-}
-
 /** The months a history shows, newest first, from the current one back. */
 export function shownMonths(count: number, now: Date = new Date()): Month[] {
   const current = monthOf(today(now));

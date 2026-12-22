@@ -1,4 +1,5 @@
 import 'react-native-gesture-handler/jestSetup';
+import { rhythmApi } from '@/api/rhythm';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { worshipApi, type QuranLog, type Surah } from '@/api/worship';
@@ -45,6 +46,7 @@ function serve(logs: QuranLog[]) {
 }
 
 beforeEach(() => {
+  jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
   jest.spyOn(worshipApi, 'surahs').mockResolvedValue(surahs);
   jest.spyOn(worshipApi, 'quranActivityTypes').mockResolvedValue(activities);
 });

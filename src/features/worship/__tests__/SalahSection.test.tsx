@@ -1,4 +1,5 @@
 import 'react-native-gesture-handler/jestSetup';
+import { rhythmApi } from '@/api/rhythm';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { prayerTimesApi } from '@/api/prayer-times';
@@ -38,6 +39,7 @@ const strip = lastSevenDays();
 const yesterday = strip[5].value;
 
 beforeEach(() => {
+  jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
   signIn();
   jest.spyOn(trackingPrayersApi, 'statuses').mockResolvedValue(STATUSES);
   jest.spyOn(trackingPrayersApi, 'locations').mockResolvedValue(PLACES);
@@ -57,6 +59,16 @@ afterEach(() => {
   useToastStore.setState({ current: null });
   useAuthStore.setState({ user: null });
   jest.restoreAllMocks();
+});
+
+it('offers only the days since someone joined, and always today', async () => {
+  const name = (day: string) => new RegExp(longDay(day).replace(/^(\w{3})\w*/, '$1'));
+  useAuthStore.setState({ user: { ...useAuthStore.getState().user!, createdAt: `${shiftDay(t, -2)}T12:00:00.000Z` } });
+  await renderSection(<SalahSection />);
+  await screen.findByRole('checkbox', { name: /^Fajr: / });
+  expect(screen.getByLabelText(name(shiftDay(t, -2)))).toBeTruthy();
+  expect(screen.getByLabelText(name(t))).toBeTruthy();
+  expect(screen.queryByLabelText(name(shiftDay(t, -3)))).toBeNull();
 });
 
 describe('the five prayers: Today’s SalahDay under the day strip', () => {
