@@ -256,7 +256,8 @@ const useStyles = makeStyles((t) => ({
     marginTop: Platform.OS === 'android' ? t.space[3] : t.space[1],
     marginBottom: Platform.OS === 'android' ? t.space[1] : 0,
   },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
+  // Above the scroll view, which starts right at its edge: the close button's touch area reaches past its disc
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], zIndex: 1 },
   title: { flex: 1 },
   body: { gap: t.space[4] },
   // Starts right under the title, with the gap inside it: a scroll view cuts off what's drawn above
