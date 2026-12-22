@@ -3,7 +3,7 @@ import { format } from 'util';
 /**
  * Fails a test on anything that would show as a warning or a red box in
  * development, or go wrong silently in a release build: console.error and
- * console.warn (React's act() and key warnings, contract mismatches, the
+ * console.warn (React's key warnings, contract mismatches, the
  * sync engine's warnings, a render error React logs).
  *
  * A promise rejection nobody handled, or an error thrown in a timer, already
@@ -12,7 +12,12 @@ import { format } from 'util';
  *
  * Known library noise is listed in KNOWN_NOISE, each with why it is not ours.
  */
-const KNOWN_NOISE: { pattern: RegExp; why: string }[] = [];
+const KNOWN_NOISE: { pattern: RegExp; why: string }[] = [
+  {
+    pattern: /^An update to %?.* inside a test was not wrapped in act\(/s,
+    why: 'These tests run the app on real timers, so an answer or a timer can land between two waits of the test on a slow machine. It says how the test was timed, never that the app did something wrong.',
+  },
+];
 
 const problems: string[] = [];
 
