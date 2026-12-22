@@ -172,7 +172,7 @@ export function GoalSheet({ visible, draft, onDraft, item, nothingToChoose, onAd
 
       {draft.kind === 'KEEP' && item ? (
         <CountRow label={`${draft.target} of ${most} days`} caption={item.kind !== 'PRAYERS' && draft.target < most ? 'Leaves room for the hard days' : undefined}>
-          <Stepper label="Days" value={Math.min(draft.target, most)} min={1} max={most} unit="day" onChange={(target) => set({ target, ownTarget: true })} />
+          <Stepper label="Days" value={Math.min(draft.target, most)} min={1} max={most} unit="day" typed onChange={(target) => set({ target, ownTarget: true })} />
         </CountRow>
       ) : null}
       {draft.kind === 'REACH' && item && unit ? (
@@ -186,7 +186,7 @@ export function GoalSheet({ visible, draft, onDraft, item, nothingToChoose, onAd
             ))}
           </View>
           <CountRow label={amountWords(unit, draft.target)} caption="Counted from today">
-            <Stepper label="Total" value={draft.target} min={5} max={1_000_000} step={5} unit={unitNoun(unit, 1)} unitPlural={unitNoun(unit, 2)} onChange={(target) => set({ target })} />
+            <Stepper label="Total" value={draft.target} min={1} max={1_000_000} step={5} typed unit={unitNoun(unit, 1)} unitPlural={unitNoun(unit, 2)} onChange={(target) => set({ target })} />
           </CountRow>
         </View>
       ) : null}

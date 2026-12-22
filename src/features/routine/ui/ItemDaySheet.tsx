@@ -199,6 +199,7 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
             unit={unitNoun(span.unit, 1)}
             unitPlural={unitNoun(span.unit, 2)}
             onChange={setAmount}
+            typed
           />
         </CountRow>
       )}
