@@ -38,9 +38,10 @@ prayer-times|data=rich&go=/prayer-times|
 adjust|data=rich&go=/prayer-times/adjust|
 form-quran|data=rich&go=/worship?section=quran|tap:Log reading
 form-study|data=long&go=/growth?section=study|tap:Log study
-form-study-typing|data=rich&go=/growth?section=study|tap:Log study;tap:How long
-form-move-typing|data=rich&go=/growth?section=health|tap:Move;tap:Amount
+form-study-typing|data=rich&go=/growth?section=study|tap:Log study;tap:30
+form-move-typing|data=rich&go=/growth?section=health|tap:Move;tap:50
 form-sleep|data=rich&go=/growth?section=health|tap:Sleep
+task-details|data=rich|tap:Call my mother, 
 skill|data=long&go=/growth/skill/sk-0|
 skill-ticked|data=rich&go=/growth/skill/sk-0|tap:Verb forms: 
 open-quran|data=rich&go=/worship?section=quran&log=1|

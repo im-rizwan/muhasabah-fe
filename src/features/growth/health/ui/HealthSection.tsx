@@ -375,7 +375,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
         error={nightError}
         onChooseBed={() => flow.swap('bed')}
         onChooseWake={() => flow.swap('wake')}
-        onSave={() => saveWith(sleepM, sleepDraft, sleepVarsOf(sleepDraft), beforeSleep(), { message: sleepLoggedToast(sleepDraft.wake.day), offline: 'Sleep logged' })}
+        onSave={() => saveWith(sleepM, sleepDraft, sleepVarsOf(sleepDraft), beforeSleep(), { message: sleepLoggedToast(sleepDraft.bed, sleepDraft.wake), offline: 'Sleep logged' })}
         onClear={() => clearWith(sleepM, sleepDraft.id, beforeSleep())}
         onClose={flow.close}
         onClosed={flow.onClosed}

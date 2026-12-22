@@ -13,6 +13,7 @@ import { AppState, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusBarScrim } from '@/components/layout/StatusBarScrim';
 import { warmUp } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { ToastHost } from '@/components/ui/Toast';
@@ -80,6 +81,7 @@ function ThemedApp() {
           animation: theme.reduceMotion ? 'fade' : 'default',
         }}
       />
+      <StatusBarScrim />
       <SessionExpiredSheet />
       <ServerWakingHost />
       <ToastHost />
