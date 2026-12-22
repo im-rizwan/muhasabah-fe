@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { TabBar, TAB_BAR_HEIGHT, type TabBarItem } from '../TabBar';
 
 // expo-font needs expo-asset, which isn't installed for tests; the theme only needs the font names
@@ -74,14 +75,23 @@ it('shows no badges: a tab holds only its icon and label', async () => {
   expect(tab.children.length).toBeLessThanOrEqual(2);
 });
 
-it('grows every label by the same amount, only as far as the longest fits', async () => {
-  const five: TabBarItem[] = [...items, { id: 'plan', label: 'Plan', icon: 'tasks' }];
-  await render(<TabBar items={five} platform="android" />);
-  const scales = () => five.map((i) => screen.getByText(i.label).props.maxFontSizeMultiplier as number);
-  await fireEvent(screen.getByLabelText('Main'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 333, height: 70 } } });
-  expect(new Set(scales()).size).toBe(1);
-  expect(scales()[0]).toBeGreaterThanOrEqual(1);
-  expect(scales()[0]).toBeLessThan(1.3);
-  await fireEvent(screen.getByLabelText('Main'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 700, height: 70 } } });
-  expect(scales()[0]).toBe(2);
+describe('at large text', () => {
+  const before = Dimensions.get('window');
+  afterAll(() => Dimensions.set({ window: before }));
+
+  it('grows every label by the same amount, only as far as the longest fits', async () => {
+    Dimensions.set({ window: { width: 365, height: 780, scale: 2, fontScale: 2 } });
+    const five: TabBarItem[] = [...items, { id: 'plan', label: 'Plan', icon: 'tasks' }];
+    await render(<TabBar items={five} platform="android" />);
+    const sizes = () => five.map((i) => StyleSheet.flatten(screen.getByText(i.label).props.style).fontSize as number);
+    const layout = (width: number) => fireEvent(screen.getByLabelText('Main'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height: 70 } } });
+    await layout(333);
+    expect(new Set(sizes()).size).toBe(1);
+    expect(sizes()[0]).toBeGreaterThanOrEqual(12);
+    expect(sizes()[0]).toBeLessThan(16);
+    // The system must not scale them a second time
+    expect(screen.getByText('Plan')).toHaveProp('allowFontScaling', false);
+    await layout(700);
+    expect(sizes()[0]).toBe(24);
+  });
 });
