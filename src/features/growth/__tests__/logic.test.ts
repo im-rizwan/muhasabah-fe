@@ -4,6 +4,7 @@ import { studyLoggedToast, studyStats, studySubtitle } from '../study/logic';
 import { entriesOf, entrySubtitle, levelOf, shownTopicsOf, saidLine, skillSubtitle, topicsLine } from '../study/skills';
 import {
   amountText,
+  foodAmount,
   bedDayFor,
   clock,
   fitrahSaveLabel,
@@ -192,6 +193,9 @@ describe('health', () => {
   it('words sleep, movement and fitrah', () => {
     expect(sleepWord(4)).toBe('Rested');
     expect(sleepWord(null)).toBeNull();
+    expect(foodAmount('3')).toBe('Amount: 3');
+    expect(foodAmount(' a glass ')).toBe('a glass');
+    expect(foodAmount('')).toBeUndefined();
     expect(amountText(30, 'minutes')).toBe('30 minutes');
     expect(amountText(1, 'laps')).toBe('1 lap');
     expect(amountText(5, 'km')).toBe('5 km');
