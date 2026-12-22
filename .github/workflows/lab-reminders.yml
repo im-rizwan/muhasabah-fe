@@ -70,7 +70,10 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     strategy:
       fail-fast: false
-      matrix: { mac: [macos-26, macos-15] }
+      matrix:
+        include:
+          - { mac: macos-26, arch: arm64 }
+          - { mac: macos-15-intel, arch: x86_64 }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 90
     steps:
@@ -86,7 +89,7 @@ jobs:
         run: |
           node scripts/preview-hook.mjs on && python3 lab/patch.py
           npx expo prebuild --platform ios --clean
-          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch ${{ matrix.arch }} -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
       - uses: actions/cache/save@v4
         if: steps.built.outputs.cache-hit != 'true'
         with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
