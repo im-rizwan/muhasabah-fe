@@ -17,13 +17,15 @@ import { makeStyles, useTheme } from '@/theme';
 
 // Each page's picture takes the room its words and the buttons leave: this tall where there's plenty,
 // down to ART_MIN on a short window (a phone browser with its bars showing). With less than that a
-// page with a quote leaves its picture out; the others keep it. Past that the page scrolls, so the
-// words are never cut off.
+// page with a quote leaves its picture out; the others keep it. Past that the page's words scroll,
+// over buttons that stay in place.
 const ART_MAX = 200;
 const ART_MIN = 112;
 // Before the first measure: close enough that nothing jumps at the usual text size
 const WORDS_GUESS = 190;
 const FOOT_GUESS = 190;
+// With less room than this between Skip and the buttons (a phone on its side), all of it scrolls instead
+const PAGE_ROOM_MIN = 220;
 
 /** Screens 03, 04 and 05: the opening pages, then create an account or sign in. */
 export default function Welcome() {
@@ -46,6 +48,8 @@ export default function Welcome() {
     if (room < ART_MIN && !pages[i]!.artMatters) return 0;
     return Math.round(Math.max(ART_MIN, Math.min(ART_MAX, room)));
   };
+
+  const pinned = !frame && height - insets.top - theme.size.targetMin - footHeight >= PAGE_ROOM_MIN;
 
   const last = pages.length - 1;
   // A window narrowed from the web card mid-way, or a phone turned, keeps its page. Only then:
@@ -79,7 +83,7 @@ export default function Welcome() {
   const screen = (
     <>
       {frame?.logo ? <Logo size={28} /> : null}
-      <View style={[styles.column, frame?.column, frame?.card, frame && styles.card]}>
+      <View style={[styles.column, pinned && styles.pinned, frame?.column, frame?.card, frame && styles.card]}>
         <View style={[styles.nav, { paddingTop: insets.top }, frame && styles.navInCard]}>
           {page < last ? (
             <Button variant="quiet" onPress={() => goTo(last)}>
@@ -112,30 +116,43 @@ export default function Welcome() {
             onScroll={Platform.OS === 'web' ? onScrollEnd : undefined}
             scrollEventThrottle={64}
             contentOffset={startAt}
-            style={styles.pager}
+            style={[styles.pager, pinned && styles.pinned]}
             // A slider role needs a value the web can't give it here; the dots and buttons say where you are
             accessibilityRole={Platform.OS === 'web' ? undefined : 'adjustable'}
           >
-            {pages.map((p, i) => (
-              <View key={p.title} style={[styles.page, { width }]} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'} {...(Platform.OS === 'web' ? { 'aria-hidden': i !== page } : null)}>
-                {artHeight(i) > 0 ? (
-                  <Enter index={0} style={[styles.art, { minHeight: artHeight(i) }]}>
-                    {p.art(artHeight(i), i === page)}
+            {pages.map((p, i) => {
+              const inside = (
+                <>
+                  {artHeight(i) > 0 ? (
+                    <Enter index={0} style={[styles.art, { minHeight: artHeight(i) }]}>
+                      {p.art(artHeight(i), i === page)}
+                    </Enter>
+                  ) : null}
+                  <Enter index={1} style={styles.words}>
+                    <View
+                      style={styles.words}
+                      onLayout={(e) => {
+                        const tall = Math.ceil(e.nativeEvent.layout.height);
+                        setWordHeights((was) => (was[i] === tall ? was : { ...was, [i]: tall }));
+                      }}
+                    >
+                      <Words of={p} live={i === page} onStory={() => setStory(true)} />
+                    </View>
                   </Enter>
-                ) : null}
-                <Enter index={1} style={styles.words}>
-                  <View
-                    style={styles.words}
-                    onLayout={(e) => {
-                      const tall = Math.ceil(e.nativeEvent.layout.height);
-                      setWordHeights((was) => (was[i] === tall ? was : { ...was, [i]: tall }));
-                    }}
-                  >
-                    <Words of={p} live={i === page} onStory={() => setStory(true)} />
-                  </View>
-                </Enter>
-              </View>
-            ))}
+                </>
+              );
+              return (
+                <View key={p.title} style={{ width }} accessibilityElementsHidden={i !== page} importantForAccessibility={i === page ? 'auto' : 'no-hide-descendants'} {...(Platform.OS === 'web' ? { 'aria-hidden': i !== page } : null)}>
+                  {pinned ? (
+                    <ScrollView style={styles.pageScroll} contentContainerStyle={styles.page} alwaysBounceVertical={false} persistentScrollbar nestedScrollEnabled>
+                      {inside}
+                    </ScrollView>
+                  ) : (
+                    <View style={styles.page}>{inside}</View>
+                  )}
+                </View>
+              );
+            })}
           </ScrollView>
         )}
 
@@ -167,10 +184,11 @@ export default function Welcome() {
     </>
   );
 
-  // Everything fits on an ordinary phone; in a short window, or with very large text, the page scrolls
+  // Everything fits on an ordinary phone. With large text a page's words scroll and the buttons stay;
+  // in a very short window the whole screen scrolls
   return (
     <>
-      <ScrollView ref={whole} style={styles.screen} contentContainerStyle={[styles.scrollContent, frame?.content]} alwaysBounceVertical={false}>
+      <ScrollView ref={whole} style={styles.screen} contentContainerStyle={[styles.scrollContent, pinned && styles.pinned, frame?.content]} scrollEnabled={!pinned} alwaysBounceVertical={false}>
         {screen}
       </ScrollView>
       {pages[page]!.story ? (
@@ -210,6 +228,9 @@ const useStyles = makeStyles((t) => ({
   // Its pages are found by their distance from the left, also on a phone set to a right-to-left language
   pager: { flexGrow: 1, flexShrink: 0, direction: 'ltr' },
   column: { flexGrow: 1 },
+  // Exactly the room there is, however long the words inside
+  pinned: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  pageScroll: { flex: 1 },
   scrollContent: { flexGrow: 1 },
   // The web card: the pages and buttons run to its edges with the card's own space-8 inset
   card: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 0, paddingTop: t.space[3], paddingBottom: t.space[8] },
