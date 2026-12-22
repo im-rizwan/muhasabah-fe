@@ -28,7 +28,7 @@ for line in Path('lab/shots.txt').read_text().splitlines():
     shell('am force-stop com.muhasabah.app; pm clear com.muhasabah.app')
     query = re.sub(r'go=(.*)', lambda m: 'go=' + re.sub(r'[?=&%@ ]', lambda c: '%%%02X' % ord(c[0]), m[1]), query)
     adb('shell', f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?{query}' com.muhasabah.app")
-    time.sleep(8 if 'go=' in query else 5.5)
+    time.sleep(11 if 'go=' in query else 7)
     for step in filter(None, taps.split(';')):
         if step == 'swipe': shell(f'input swipe {W//2} {int(H*.75)} {W//2} {int(H*.25)} 400')
         elif step.startswith('tap:'):
@@ -38,7 +38,7 @@ for line in Path('lab/shots.txt').read_text().splitlines():
         time.sleep(3.5)
     if SWITCH:
         if BACK: shell('input keyevent KEYCODE_HOME'); time.sleep(1.5)
-        shell(f'cmd uimode night {SWITCH}'); time.sleep(2.5)
+        shell(f'cmd uimode night {SWITCH}'); time.sleep(6)
         if BACK: shell('monkey -p com.muhasabah.app -c android.intent.category.LAUNCHER 1'); time.sleep(3)
     (out / f'{prefix}{name}.png').write_bytes(adb('exec-out', 'screencap', '-p'))
     print(name, flush=True)
