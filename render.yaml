@@ -17,11 +17,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # The support address and the rest come from .env.production, as for the phone builds
       - key: EXPO_PUBLIC_APP_ENV
         value: production
-      # Shown in the app under "Contact support", as in the phone release builds (eas.json)
-      - key: EXPO_PUBLIC_SUPPORT_EMAIL
-        value: mynameisrizwan35@gmail.com
     routes:
       # Every address opens the app, which picks the screen (deep links and reloads)
       - type: rewrite
