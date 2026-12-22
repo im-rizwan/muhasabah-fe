@@ -134,7 +134,9 @@ function CustomSheet({ visible, title, children, actions, onClose, size = 'conte
   function revealFocused() {
     const field = TextInput.State.currentlyFocusedInput?.();
     if (!field || !content.current) return;
-    field.measureLayout(content.current, (_x, top, _w, height) => {
+    field.measureLayout(content.current, (_x, y, _w, height) => {
+      // From the top of what scrolls: the fields start a gap below it
+      const top = y + theme.space[4];
       const foot = top + height + theme.space[8];
       const inView = top < scrolled.current + viewport.current && top + height > scrolled.current;
       // A note taller than what's left of the sheet: they're already in it, so leave it be
@@ -257,9 +259,9 @@ const useStyles = makeStyles((t) => ({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
   title: { flex: 1 },
   body: { gap: t.space[4] },
-  // Reaches up into the space under the title, so a first line that sits close to it (a caption or a
-  // lead, with its negative margin) isn't cut by the scroll view's edge
-  scroll: { flexGrow: 0, flexShrink: 1, marginTop: -t.space[3] },
-  scrollBody: { paddingTop: t.space[3], paddingBottom: t.space[2] },
+  // Starts right under the title, with the gap inside it: a scroll view cuts off what's drawn above
+  // its first line, and a caption under the title tucks up there (SheetCaption)
+  scroll: { flexGrow: 0, flexShrink: 1, marginTop: -t.space[4] },
+  scrollBody: { paddingTop: t.space[4], paddingBottom: t.space[2] },
   actions: { gap: t.space[2] },
 }));
