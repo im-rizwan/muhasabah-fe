@@ -30,8 +30,8 @@ export function ShowBar({ show, onShow, onChoose, items, goals }: ShowBarProps) 
         All
       </Chip>
       {items.length ? (
-        <Chip selected={show.kind === 'routine'} onChange={() => onShow({ kind: 'routine' })}>
-          My routine
+        <Chip selected={show.kind === 'routine'} onChange={() => onShow({ kind: 'routine' })} accessibilityLabel="My routine">
+          Routine
         </Chip>
       ) : null}
       <Chip selected={own} onChange={onChoose} accessibilityLabel={own ? `${showName(show, { items, goals })}. Change what to show` : 'Choose what to show'}>

@@ -53,7 +53,7 @@ describe('the time ahead', () => {
     expect(await screen.findByText('When were you born?')).toBeTruthy();
     await fill('2', '5', '1990');
     expect(await screen.findByText('8,950')).toBeTruthy();
-    expect(useAuthStore.getState().user).toMatchObject({ birthDate: '1990-05-02', timeAhead: true });
+    expect(useAuthStore.getState().user).toMatchObject({ birthDate: '1990-05-02T00:00:00.000Z', timeAhead: true });
     await press(screen.getByRole('button', { name: 'Hide this and remove my date of birth' }));
     expect(await screen.findByText('When were you born?')).toBeTruthy();
     expect(useAuthStore.getState().user).toMatchObject({ birthDate: null, timeAhead: false });

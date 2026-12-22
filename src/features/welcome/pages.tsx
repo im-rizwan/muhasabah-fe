@@ -50,7 +50,7 @@ export const PAGES: WelcomePage[] = [
   },
   {
     art: (height) => <Motif variant="return" align="center" height={height} />,
-    title: 'Hard days are part of it',
+    title: 'Hard days will come',
     body: 'Miss a day and nothing resets. No streak is lost, and nobody is ranked. You simply begin again.',
     quote: ZUMAR_53,
   },

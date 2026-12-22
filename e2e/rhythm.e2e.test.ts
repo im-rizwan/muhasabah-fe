@@ -172,8 +172,8 @@ describe('Rhythm against the real API (GET /tracking/summary/insights)', () => {
 
     const data = await rhythmApi.insights(from, to, today);
     expect(data.days).toEqual([
-      { date: d1, areas: ['prayer', 'dhikr', 'fasting', 'study', 'health'], prayers: 2, quranVerses: 0, tasksDone: 0 },
-      { date: d2, areas: ['prayer', 'quran', 'dhikr', 'charity', 'tasks'], prayers: 1, quranVerses: 30, tasksDone: 1 },
+      { date: d1, areas: ['prayer', 'dhikr', 'fasting', 'study', 'health'], prayers: 2, quranVerses: 0, tasksDone: 0, routinePlanned: 0, routineKept: 0 },
+      { date: d2, areas: ['prayer', 'quran', 'dhikr', 'charity', 'tasks'], prayers: 1, quranVerses: 30, tasksDone: 1, routinePlanned: 0, routineKept: 0 },
     ]);
     expect(data.prayers.logged).toBe(3);
     expect(data.prayers.byStatus.map((s) => s.name).sort()).toEqual(['PRAYED_LATE', 'PRAYED_ON_TIME', 'QADA']);

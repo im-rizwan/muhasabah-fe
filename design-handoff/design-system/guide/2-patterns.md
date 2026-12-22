@@ -32,7 +32,7 @@ The most important pattern in the product.
 ## Progress without pressure
 
 - **Use:** cumulative counts (days present this season, pages read), self-set finite goals (ProgressArc), the RhythmCalendar.
-- **Never use:** streaks or "longest streak", percentiles or rankings, comparisons with other users or family members, negative deltas, red, badges, levels, points, confetti, countdowns to "lose" something.
+- **Never use:** streaks or "longest streak", percentiles or rankings, comparisons with other users or family members, negative deltas, red, badges, levels, points, confetti, countdowns to "lose" something. (The time ahead, which a person turns on for themselves, is the one count of days left.)
 - Goals are always editable and pausable from where they are shown ("Pause during travel", "Adjust for illness or menstruation" phrased privately as "Pause for a while").
 
 ## Notifications
@@ -78,7 +78,7 @@ Nothing special to switch on: the system's defaults (16px floor, 4.5:1 contrast,
 ## Opening and onboarding
 
 - **Opening (splash):** `canvas` ground, the Motif for the current hour as a hero, the name in `display` serif and the tagline. The sun or moon drifts gently while the app starts; nothing counts down. It lasts only as long as startup takes.
-- **Onboarding:** at most three screens. The first explains the promise in three short rows (private by default, no streaks or scores, made for families), with a hero Motif. Then location for prayer times and notifications, each asked in context with a plain reason. Nothing is required except a calculation method, which defaults sensibly.
+- **Onboarding (from 22 December 2026):** five short opening pages, one idea each, then the account, and a last step to choose one to three small things. The older plan follows. At most three screens. The first explains the promise in three short rows (private by default, no streaks or scores, made for families), with a hero Motif. Then location for prayer times and notifications, each asked in context with a plain reason. Nothing is required except a calculation method, which defaults sensibly.
 
 ## Empty, loading, offline, error
 

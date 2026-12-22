@@ -67,8 +67,8 @@ export const user = z.object({
   // No minimum here: an account saved before the 13+ rule may hold a lower age
   age: z.number().int().nullable(),
   // Both may be missing from an account kept on the device by an earlier version
-  /** Given only for the time ahead; null otherwise. */
-  birthDate: day.nullable().optional(),
+  /** Midnight UTC of the date of birth, given only for the time ahead; null otherwise. */
+  birthDate: dateTime.nullable().optional(),
   /** The time ahead shows on Rhythm: off until the person turns it on. */
   timeAhead: z.boolean().optional(),
   city: z.string().nullable(),
