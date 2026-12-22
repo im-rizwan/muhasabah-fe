@@ -47,7 +47,7 @@ describe('a past day', () => {
     await waitFor(() => expect(pathname()).toBe('/today'));
     await act(async () => answer());
     await settle(100);
-    expect(screen.queryByText('Log reading', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText('Save', { includeHiddenElements: true })).toBeNull();
   });
 
   it('names an intention that was held that day, with its dates', async () => {
