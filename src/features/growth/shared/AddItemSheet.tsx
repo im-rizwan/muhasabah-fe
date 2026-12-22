@@ -79,9 +79,6 @@ export function AddItemSheet({ visible, list, existing, onAdded, onClose, onClos
           <Button variant="primary" size="lg" block onPress={submit}>
             {copy.action}
           </Button>
-          <Button variant="quiet" size="lg" block onPress={onClose}>
-            Cancel
-          </Button>
         </>
       }
     >

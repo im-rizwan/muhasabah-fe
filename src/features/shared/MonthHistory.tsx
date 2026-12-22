@@ -23,7 +23,7 @@ export interface MonthHistoryProps {
 }
 
 /**
- * QR-History: under a list of days, a secondary "Show October" that adds the
+ * QR-History: under a list of days, a quiet "Show October" that adds the
  * next month, and "Showing December and November" once more than one is on
  * show. Every history that goes further back (or ahead) pages this way, so the
  * same gesture reads the same everywhere.
@@ -34,7 +34,7 @@ export function MonthHistory({ months, next, loading = false, onShowNext }: Mont
   return (
     <View style={styles.history}>
       {next ? (
-        <Button variant="secondary" size="lg" block loading={loading} onPress={onShowNext}>
+        <Button variant="quiet" loading={loading} onPress={onShowNext} style={styles.button}>
           {`Show ${monthName(next)}`}
         </Button>
       ) : null}
@@ -85,5 +85,6 @@ export function useMonthPaging<T>(
 }
 
 const useStyles = makeStyles((t) => ({
-  history: { gap: t.space[6] },
+  history: { gap: t.space[1] },
+  button: { alignSelf: 'center' },
 }));

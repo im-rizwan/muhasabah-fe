@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
+import { TAP } from '@/utils/pointer';
 import type { DhikrLog, DhikrType } from '@/api/worship';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { LOCAL_ID_PREFIX, useOfflineMutation } from '@/sync';
@@ -188,16 +189,27 @@ export function DhikrSection() {
       />
       {chosen ? <DhikrCounter count={count} name={chosen.name} arabicText={chosen.arabicText} onCount={onCount} /> : null}
       <View style={styles.tools}>
-        <Button variant="quiet" size="sm" disabled={count === 0} onPress={() => setCount(0)}>
-          Start again
-        </Button>
+        {count > 0 ? (
+          <Button variant="quiet" size="sm" onPress={() => setCount(0)}>
+            Start again
+          </Button>
+        ) : null}
         <Button variant="quiet" size="sm" disabled={!chosen} onPress={openTyped}>
           Type a number
         </Button>
       </View>
-      <Button variant="primary" size="lg" block disabled={!chosen || count <= 0} onPress={saveCounter}>
-        {saveLabel(count, chosen?.name)}
-      </Button>
+      {/* The same room either way, so the button comes without moving anything */}
+      <View style={styles.save}>
+        {chosen && count > 0 ? (
+          <Button variant="primary" size="lg" block onPress={saveCounter}>
+            {saveLabel(count, chosen.name)}
+          </Button>
+        ) : (
+          <Text variant="caption" color="inkMuted" align="center">
+            {`${TAP} the circle for each one you say, or type the number if you count by hand or on a tasbih.`}
+          </Text>
+        )}
+      </View>
       {today_.length > 0 ? (
         <ListGroup title="Today">
           {today_.map((l) => (
@@ -211,11 +223,7 @@ export function DhikrSection() {
             />
           ))}
         </ListGroup>
-      ) : (
-        <Text variant="caption" color="inkMuted" align="center">
-          Counting by hand or on a tasbih? Choose “Type a number”.
-        </Text>
-      )}
+      ) : null}
       {draft ? (
         <>
           <DhikrCountSheet
@@ -259,4 +267,6 @@ export function DhikrSection() {
 const useStyles = makeStyles((t) => ({
   // Tucked up under the circle (margin -space-2 in DK-Counter)
   tools: { flexDirection: 'row', justifyContent: 'center', gap: t.space[2], marginTop: -t.space[2] },
+  // As tall as the large button that takes the hint's place
+  save: { minHeight: 52, justifyContent: 'center' },
 }));

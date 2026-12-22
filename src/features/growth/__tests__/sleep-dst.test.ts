@@ -13,7 +13,7 @@ describe('sleep across a clock change', () => {
     const night: SleepLog = { id: 's', bedtime: '2026-10-24T22:00:00.000Z', wakeupTime: '2026-10-25T01:30:00.000Z', sleepQuality: null, date: '2026-10-25T00:00:00.000Z' };
     expect(nightMinutes(night)).toBe(210);
     const [row] = healthGroups({ sleep: [night] })[0]!.items;
-    expect(rowText(row!).value).toBe('3 hr 30 min');
+    expect(rowText(row!).subtitle).toMatch(/^3 hr 30 min · /);
   });
 });
 

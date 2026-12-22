@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
-import { Text } from '@/components/ui/Text';
 import { useOfflineMutation } from '@/sync';
 import type { GrowthSectionProps } from '../../sections';
 import { today } from '@/features/shared/dates';
@@ -105,22 +104,18 @@ export function SkillsSection(_props: GrowthSectionProps) {
 
   return (
     <>
-      <Text color="inkMuted">Skills you’re building, in your own words. Say how each one is going whenever you like.</Text>
-      <ListGroup title="Your skills">
+      <ListGroup title="Skills you’re building" footer="Open one to say how it’s going, whenever you like.">
         {list.map((s) => (
           <ListRow
             key={s.id}
-            icon="learn"
             title={s.name}
             subtitle={skillSubtitle(entriesOf(progress.data, s.id)[0], topics.get(s.id))}
             chevron
             onPress={() => router.push(skillHref(s.id))}
           />
         ))}
+        <ListRow icon="plus" title="Add a skill" tone="action" onPress={() => setAdding(true)} />
       </ListGroup>
-      <Button variant="secondary" size="lg" icon="plus" block onPress={() => setAdding(true)}>
-        Add a skill
-      </Button>
       {sheet}
     </>
   );

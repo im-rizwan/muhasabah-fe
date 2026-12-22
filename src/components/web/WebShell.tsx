@@ -68,7 +68,7 @@ const SHORTCUTS: { keys: string; does: string; spoken?: string }[] = [
 function ShortcutsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const styles = useStyles();
   return (
-    <Sheet visible={visible} title="Keyboard shortcuts" onClose={onClose} closeButton>
+    <Sheet visible={visible} title="Keyboard shortcuts" onClose={onClose}>
       <View role="list" style={styles.keys}>
         {SHORTCUTS.map((k) => (
           <View key={k.keys} role="listitem" style={styles.keyRow}>

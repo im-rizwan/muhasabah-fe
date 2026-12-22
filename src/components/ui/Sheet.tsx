@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, {
@@ -23,12 +23,11 @@ export interface SheetProps {
   actions?: ReactNode;
   /**
    * Called when the person dismisses the sheet (swipe down, scrim tap, Android
-   * back). Leave it out for sheets that must be answered, like signing in again.
+   * back) or presses the close button in its header, so no sheet needs a Cancel.
+   * Leave it out for sheets that must be answered, like signing in again.
    */
   onClose?: () => void;
-  /** Shows a close button in the header (the country chooser). */
-  closeButton?: boolean;
-  /** `large` for choosers with long lists: the body scrolls. Default fits content. */
+  /** `large` for choosers with long lists: up to nine tenths of the screen. Either way it's as tall as its content, and scrolls past that. */
   size?: 'content' | 'large';
   /** Called after the closing animation, when the sheet is gone. */
   onClosed?: () => void;
@@ -65,7 +64,7 @@ export function Sheet(props: SheetProps) {
 }
 
 /** The app's own sheet (iPad, iOS before 26, Android). */
-function CustomSheet({ visible, title, children, actions, onClose, closeButton, size = 'content', onClosed }: SheetProps) {
+function CustomSheet({ visible, title, children, actions, onClose, size = 'content', onClosed }: SheetProps) {
   const theme = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -124,9 +123,22 @@ function CustomSheet({ visible, title, children, actions, onClose, closeButton, 
   }));
   const scrimStyle = useAnimatedStyle(() => ({ opacity: scrim.value }));
 
-  if (!mounted) return null;
+  // With the keyboard up the sheet gets shorter and its body scrolls: keep the field being typed in on show
+  const scroller = useRef<ScrollView>(null);
+  const content = useRef<View>(null);
+  const viewport = useRef(0);
+  const scrolled = useRef(0);
+  function revealFocused() {
+    const field = TextInput.State.currentlyFocusedInput?.();
+    if (!field || !content.current) return;
+    field.measureLayout(content.current, (_x, top, _w, height) => {
+      const foot = top + height + theme.space[8];
+      if (foot > scrolled.current + viewport.current) scroller.current?.scrollTo({ y: foot - viewport.current, animated: false });
+      else if (top < scrolled.current) scroller.current?.scrollTo({ y: Math.max(0, top - theme.space[8]), animated: false });
+    });
+  }
 
-  const body = <View style={styles.body}>{children}</View>;
+  if (!mounted) return null;
 
   return (
     <Modal
@@ -154,6 +166,7 @@ function CustomSheet({ visible, title, children, actions, onClose, closeButton, 
             onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}
             style={[
               styles.sheet,
+              { marginTop: insets.top + theme.space[3] },
               size === 'large' && { maxHeight: windowHeight * LARGE_MAX },
               {
                 // Screens 43/52/55 end their actions space-6 above the sheet's own
@@ -172,17 +185,32 @@ function CustomSheet({ visible, title, children, actions, onClose, closeButton, 
                   <Text variant="headline" accessibilityRole="header" style={styles.title}>
                     {title}
                   </Text>
-                  {closeButton && onClose ? <IconButton icon="close" label="Close" variant="soft" onPress={onClose} /> : null}
+                  {onClose ? <IconButton icon="close" label="Close" variant="soft" onPress={onClose} /> : null}
                 </View>
               </View>
             </GestureDetector>
-            {size === 'large' ? (
-              <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollBody}>
-                {body}
-              </ScrollView>
-            ) : (
-              body
-            )}
+            {/* Content that fits doesn't move; anything taller scrolls, with the title and actions in place */}
+            <ScrollView
+              ref={scroller}
+              keyboardShouldPersistTaps="handled"
+              alwaysBounceVertical={false}
+              overScrollMode="never"
+              scrollEventThrottle={32}
+              onScroll={(e) => {
+                scrolled.current = e.nativeEvent.contentOffset.y;
+              }}
+              onLayout={(e) => {
+                viewport.current = e.nativeEvent.layout.height;
+                revealFocused();
+              }}
+              style={styles.scroll}
+              contentContainerStyle={styles.scrollBody}
+            >
+              {/* Focus comes up from any field inside */}
+              <View ref={content} collapsable={false} onFocus={revealFocused} style={styles.body}>
+                {children}
+              </View>
+            </ScrollView>
             {actions ? <View style={styles.actions}>{actions}</View> : null}
           </Animated.View>
         </KeyboardAvoidingView>
@@ -197,6 +225,8 @@ const useStyles = makeStyles((t) => ({
   sheet: {
     alignSelf: 'center',
     width: '100%',
+    // Never past the top of the screen, whatever the text size or the keyboard leave
+    flexShrink: 1,
     maxWidth: 560,
     backgroundColor: t.colors.surfaceRaised,
     borderTopLeftRadius: Platform.OS === 'ios' ? IOS_SHEET_RADIUS : t.radius.lg,
@@ -220,6 +250,7 @@ const useStyles = makeStyles((t) => ({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
   title: { flex: 1 },
   body: { gap: t.space[4] },
+  scroll: { flexGrow: 0, flexShrink: 1 },
   scrollBody: { paddingBottom: t.space[2] },
   actions: { gap: t.space[2] },
 }));

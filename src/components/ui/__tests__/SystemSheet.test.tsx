@@ -108,9 +108,9 @@ describe('SystemSheet', () => {
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 
-  it('shows the close button when asked, and it closes', async () => {
+  it('shows a close button whenever it can be dismissed, and it closes', async () => {
     const onClose = jest.fn();
-    await render(<Harness visible onClose={onClose} closeButton />);
+    await render(<Harness visible onClose={onClose} />);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Close' })));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -211,6 +211,12 @@ describe('SystemSheet', () => {
   it('fits a content sheet without a scroll view', async () => {
     await render(<Harness visible onClose={jest.fn()} />);
     expect(hostTypes()).not.toContain('RCTScrollView');
+  });
+
+  it('scrolls a content sheet once it is taller than the screen leaves (small phone, large text)', async () => {
+    await render(<Harness visible onClose={jest.fn()} />);
+    await fireEvent(screen.getByTestId('system-sheet'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 4000 } } });
+    expect(hostTypes()).toContain('RCTScrollView');
   });
 
   it('lets a large sheet scroll inside, capped at 90% of the screen and below the tallest system sheet', async () => {
