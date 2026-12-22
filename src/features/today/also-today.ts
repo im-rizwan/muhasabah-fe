@@ -25,8 +25,10 @@ function names<T>(items: T[], name: (i: T) => string | undefined): string {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-function sleepLength(bed: string, wake: string): string {
-  const mins = Math.max(0, Math.round((Date.parse(wake) - Date.parse(bed)) / 60_000));
+/** All the sleep that ended today, a nap with the night: "6 h 45 min", "40 min". */
+function sleepLength(sleeps: { bedtime: string; wakeupTime: string }[]): string {
+  const mins = sleeps.reduce((sum, s) => sum + Math.max(0, Math.round((Date.parse(s.wakeupTime) - Date.parse(s.bedtime)) / 60_000)), 0);
+  if (mins < 60) return `${mins} min`;
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   return m ? `${h} h ${m} min` : `${h} h`;
@@ -72,8 +74,7 @@ export function alsoTodayRows(day: DaySummary | undefined): AlsoTodayRow[] {
   }
   if (day.nutrition?.length) rows.push({ id: 'food', icon: 'health', title: 'Food', subtitle: names(day.nutrition, (n) => n.nutritionFood?.name) });
   if (day.sleep?.length) {
-    const s = day.sleep[day.sleep.length - 1]!;
-    rows.push({ id: 'sleep', icon: 'sleep', title: 'Sleep', subtitle: sleepLength(s.bedtime, s.wakeupTime) });
+    rows.push({ id: 'sleep', icon: 'sleep', title: 'Sleep', subtitle: sleepLength(day.sleep) });
   }
   if (day.fitrahPractices?.length) {
     const practices = day.fitrahPractices.flatMap((f) => f.practices ?? []);

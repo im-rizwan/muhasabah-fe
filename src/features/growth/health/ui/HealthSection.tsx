@@ -24,10 +24,11 @@ import { resolveId, resolveItems, useServerIds } from '../../shared/useServerIds
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { useGrowthList } from '../../study/queries';
 import {
-  bedDayFor,
   fromIso,
   healthGroups,
+  minutesBetween,
   minutesMovedThisMonth,
+  nightMinutes,
   rowText,
   sleepError,
   sleepLoggedToast,
@@ -75,25 +76,34 @@ export const HEALTH_TILES = [
 type Tile = (typeof HEALTH_TILES)[number]['id'];
 const isTile = (v: unknown): v is Tile => HEALTH_TILES.some((t) => t.id === v);
 
+// Shorter than this is a nap: it doesn't say when they usually go to bed
+const MAIN_SLEEP_MINS = 180;
+
 /**
- * A new night: last night, at the times of the newest one logged (or 22:30 to
- * 5:30). Up earlier than last time, before that wake-up has come round: they
- * woke now. A sleep that ended in the afternoon or evening is yesterday's
- * until it comes round again. With last night logged already it's a nap: the
- * last hour, or since they woke.
+ * A new sleep, filled in with what it most likely is: the latest night that has
+ * ended, at the times of the newest one logged (or 22:30 to 5:30), naps aside.
+ * Up before that wake-up has come round: they woke now. With that night logged
+ * already it's a nap: the last hour, or since they woke.
  */
-export function newSleepDraft(last: SleepLog | undefined, now: Date = new Date()): SleepDraft {
-  const bedTime = last ? fromIso(last.bedtime).time : '22:30';
-  const usual = last ? fromIso(last.wakeupTime).time : '05:30';
-  const clock = format(now, 'HH:mm');
-  const ahead = usual > clock;
-  const wakeTime = ahead && usual < '12:00' ? clock : usual;
-  const wakeDay = ahead && usual >= '12:00' ? shiftDay(today(now), -1) : today(now);
-  const night: SleepDraft = { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime, wakeTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
-  if (!last || !sleepError(night.bed, night.wake, [last])) return night;
-  const napStart = new Date(Math.max(now.getTime() - 60 * 60_000, new Date(last.wakeupTime).getTime()));
-  const nap: SleepDraft = { ...night, bed: fromIso(napStart.toISOString()), wake: { day: today(now), time: clock } };
-  return sleepError(nap.bed, nap.wake, [last]) ? night : nap;
+export function newSleepDraft(logs: SleepLog[] | undefined = [], now: Date = new Date()): SleepDraft {
+  const usual = logs.find((l) => nightMinutes(l) >= MAIN_SLEEP_MINS);
+  const bedTime = usual ? fromIso(usual.bedtime).time : '22:30';
+  const wakeTime = usual ? fromIso(usual.wakeupTime).time : '05:30';
+  const nowAt: LocalTime = { day: today(now), time: format(now, 'HH:mm') };
+  const nights = nowAt.time >= bedTime ? [nowAt.day, shiftDay(nowAt.day, -1)] : [shiftDay(nowAt.day, -1), shiftDay(nowAt.day, -2)];
+  // The last time that bed time came round, unless they'd only just have gone to bed: then the night before
+  const [bed, wake] = nights.map((day): [LocalTime, LocalTime] => {
+    const from = { day, time: bedTime };
+    const to = { day: wakeTime > bedTime ? day : shiftDay(day, 1), time: wakeTime };
+    return [from, minutesBetween(to, nowAt) >= 0 ? to : nowAt];
+  }).find(([from, to]) => to !== nowAt || minutesBetween(from, to) >= MAIN_SLEEP_MINS)!;
+  const night: SleepDraft = { id: null, prevDate: null, bed, wake, quality: null, notes: '' };
+  if (!sleepError(bed, wake, logs)) return night;
+  const woke = Math.max(...logs.map((l) => new Date(l.wakeupTime).getTime()).filter((t) => t <= now.getTime()));
+  // Early on, with nothing logged since yesterday, an hour isn't the likely answer: they choose the times
+  if (nowAt.time < '12:00' && fromIso(new Date(woke).toISOString()).day !== nowAt.day) return night;
+  const nap: SleepDraft = { ...night, bed: fromIso(new Date(Math.max(now.getTime() - 60 * 60_000, woke)).toISOString()), wake: nowAt };
+  return sleepError(nap.bed, nap.wake, logs) ? night : nap;
 }
 
 const sleepDraftOf = (l: SleepLog): SleepDraft => ({
@@ -229,7 +239,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     const now = today();
     switch (tile) {
       case 'sleep':
-        setSleepDraft(newSleepDraft(sleep.data?.[0]));
+        setSleepDraft(newSleepDraft(sleep.data));
         break;
       case 'move': {
         const last = fitness.data?.[0];
