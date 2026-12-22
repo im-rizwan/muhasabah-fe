@@ -3,7 +3,7 @@ android_passes() {
   adb shell cmd uimode night no
   python3 lab/android.py shots light-
   adb shell cmd uimode night yes
-  python3 lab/android.py shots dark- welcome,sign-in,today,today-tapped,worship-dhikr,rhythm,growth-tasks,settings
+  python3 lab/android.py shots dark- welcome,sign-in,today,today-tapped,worship-dhikr,rhythm,growth-tasks,settings,open-sleep
   adb shell cmd uimode night no
   adb shell wm size 720x1280; adb shell wm density 320
   adb shell settings put system font_scale 1.5
@@ -17,8 +17,8 @@ ios_passes() {
   xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100
   lab/ios.sh shots light-
   xcrun simctl ui booted appearance dark
-  lab/ios.sh shots dark- welcome,sign-in,today,worship-dhikr,rhythm,growth-tasks,settings
+  lab/ios.sh shots dark- welcome,sign-in,today,worship-dhikr,rhythm,growth-tasks,settings,open-sleep
   xcrun simctl ui booted appearance light
   xcrun simctl ui booted content_size accessibility-large
-  lab/ios.sh shots large-text- welcome,sign-in,today,worship,growth-tasks,rhythm,settings,worship-quran,growth-health,form-quran,form-study,skill
+  lab/ios.sh shots large-text- welcome,sign-in,today,worship,growth-tasks,rhythm,settings,worship-quran,growth-health,skill,open-quran,open-move,open-study
 }
