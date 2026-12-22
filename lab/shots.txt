@@ -43,3 +43,8 @@ form-move-typing|data=rich&go=/growth?section=health|tap:Move;tap:Amount
 form-sleep|data=rich&go=/growth?section=health|tap:Sleep
 skill|data=long&go=/growth/skill/sk-0|
 skill-ticked|data=rich&go=/growth/skill/sk-0|tap:Verb forms: 
+open-quran|data=rich&go=/worship?section=quran&log=1|
+open-sleep|data=rich&go=/growth?section=health&log=sleep|
+open-move|data=long&go=/growth?section=health&log=move|
+open-study|data=long&go=/growth?section=study&log=1|
+open-fasting|data=rich&go=/worship?section=fasting&log=1|

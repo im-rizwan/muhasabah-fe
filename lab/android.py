@@ -24,8 +24,8 @@ for line in Path('lab/shots.txt').read_text().splitlines():
     if only and name not in only: continue
     shell('am force-stop com.muhasabah.app; pm clear com.muhasabah.app')
     query = re.sub(r'go=(.*)', lambda m: 'go=' + re.sub(r'[?=&%@ ]', lambda c: '%%%02X' % ord(c[0]), m[1]), query)
-    adb('shell', f"am start -W -a android.intent.action.VIEW -d 'muhasabah://demo?{query}' com.muhasabah.app")
-    time.sleep(6.5 if 'go=' in query else 4.5)
+    adb('shell', f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?{query}' com.muhasabah.app")
+    time.sleep(8 if 'go=' in query else 5.5)
     for step in filter(None, taps.split(';')):
         if step == 'swipe': shell(f'input swipe {W//2} {int(H*.75)} {W//2} {int(H*.25)} 400')
         elif step.startswith('tap:'):
