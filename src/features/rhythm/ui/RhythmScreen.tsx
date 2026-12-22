@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
-import { AheadRow } from '@/features/ahead/ui/AheadRow';
+import { AheadCard } from '@/features/ahead/ui/AheadCard';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
@@ -329,6 +329,7 @@ export function RhythmScreen() {
   return (
     <>
       <TabScreen webWidth="content" title="Rhythm" titleMinHeight gap={6} switcher={look.switcher ? <View style={look.switcher}>{switcher}</View> : switcher}>
+        <AheadCard />
         {newAccount ? null : <ShowBar show={show} onShow={setShow} onChoose={() => setSheet('show')} items={items} goals={goals} />}
         {nav}
         {data && syncState === 'offline' ? <OfflineCopyNotice /> : null}
@@ -368,7 +369,6 @@ export function RhythmScreen() {
             {blocks.rest}
           </>
         ) : null}
-        {blocks ? <AheadRow /> : null}
       </TabScreen>
 
       <ShadesSheet visible={sheet === 'shades'} onClose={() => setSheet(null)} />

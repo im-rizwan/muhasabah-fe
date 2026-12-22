@@ -51,7 +51,7 @@ export default function Prayer() {
         mode === 'auto' ? { calculationMode: 'AUTOMATIC', apiMethod: method } : { calculationMode: 'MANUAL', manualTimes: manual }
       );
       useOnboardingStore.getState().reset();
-      router.replace('/onboarding/start');
+      router.replace('/onboarding/ahead');
     } catch (e) {
       setError(e);
     } finally {
@@ -63,8 +63,8 @@ export default function Prayer() {
     <AuthScreen
       navLabel="Your profile"
       onBack={() => router.back()}
-      steps={{ count: 6, filled: 5, label: 'Step 5 of 6' }}
-      overline="Step 5 of 6 · Prayer times"
+      steps={{ count: 7, filled: 5, label: 'Step 5 of 7' }}
+      overline="Step 5 of 7 · Prayer times"
       title="How should we set your prayer times?"
       body="Most people let us calculate them. If your masjid publishes its own timetable, you can enter it instead."
       footer={
