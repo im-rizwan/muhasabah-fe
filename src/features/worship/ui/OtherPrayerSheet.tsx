@@ -67,9 +67,11 @@ export function OtherPrayerSheet(props: OtherPrayerSheetProps) {
           <Button variant="primary" size="lg" block disabled={!canSave} onPress={() => note.holds(draft.notes) || onSave()}>
             {editing ? 'Done' : 'Save'}
           </Button>
-          <Button variant="quiet" size="lg" block onPress={editing ? onClear : onClose}>
-            {editing ? 'Clear this log' : 'Cancel'}
-          </Button>
+          {editing ? (
+            <Button variant="quiet" size="lg" block onPress={onClear}>
+              Clear this log
+            </Button>
+          ) : null}
         </>
       }
     >

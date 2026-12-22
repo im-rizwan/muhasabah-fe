@@ -1,4 +1,4 @@
-import { monthName, monthOf, today, weekStart, type Day } from '@/features/shared/dates';
+import { monthName, today, type Day } from '@/features/shared/dates';
 
 /** Fasts and giving: a log is one act on a day, of a type from the person's list. */
 export interface ActLog {
@@ -7,35 +7,6 @@ export interface ActLog {
   typeName: string;
   date: Day;
   notes?: string | null;
-}
-
-export interface ActGroup {
-  title: string;
-  items: ActLog[];
-}
-
-/**
- * FC-Fasts: "This week" (from Monday), then "Earlier in December" for the rest of
- * this month, then one group per older month ("November"). Newest first.
- */
-export function groupActs(logs: ActLog[], now: Date = new Date()): ActGroup[] {
-  const t = today(now);
-  const thisWeek = weekStart(t);
-  const thisMonth = monthOf(t);
-  const sorted = [...logs].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  const groups: ActGroup[] = [];
-  const push = (title: string, log: ActLog) => {
-    const last = groups[groups.length - 1];
-    if (last && last.title === title) last.items.push(log);
-    else groups.push({ title, items: [log] });
-  };
-  for (const log of sorted) {
-    const month = monthOf(log.date);
-    if (log.date >= thisWeek && log.date <= t) push('This week', log);
-    else if (month === thisMonth) push(`Earlier in ${monthName(month)}`, log);
-    else push(monthName(month), log);
-  }
-  return groups;
 }
 
 export interface ActCopy {
@@ -90,8 +61,8 @@ export const GIVING_COPY: ActCopy = {
   chipsHeading: 'What kind',
   notePlaceholder: 'For whom or why, if you want to remember',
   saveLabel: 'Save',
-  monthStat: () => 'Acts of giving',
-  yearStat: 'This year',
+  monthStat: (month) => `Given in ${monthName(month)}`,
+  yearStat: 'Given this year',
   emptyTitle: 'Nothing logged yet',
   emptyBody: 'Sadaqah, zakat, time or a kind word. Log what you gave, without amounts. Only you can see it.',
   // PROPOSED: no design for adding a kind of giving; words follow OP-Add-type and DK-Add-type.

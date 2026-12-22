@@ -80,9 +80,13 @@ export function sleepHeadline(mins: number): string {
   return `${formatDuration(mins)} of sleep`;
 }
 
-/** A night goes to bed on the evening before: noon or later counts as the day before waking. */
-export function bedDayFor(wakeDay: Day, bedTime: string): Day {
-  return Number(bedTime.slice(0, 2)) >= 12 ? shiftDay(wakeDay, -1) : wakeDay;
+/**
+ * A night goes to bed on the evening before: noon or later counts as the day
+ * before waking. Sleep that ends later the same day (after a night shift, or
+ * 17:00 to 23:45) stays on that day, so a new log never opens as over 24 hours.
+ */
+export function bedDayFor(wakeDay: Day, bedTime: string, wakeTime: string): Day {
+  return bedTime >= '12:00' && wakeTime <= bedTime ? shiftDay(wakeDay, -1) : wakeDay;
 }
 
 /** "Sunday night": the evening before the day they woke up (HL-Sleep-edit's title "Sleep, Sunday night"). */
@@ -119,8 +123,9 @@ const UNIT_ONE: Record<FitnessUnit, string> = { minutes: 'minute', km: 'km', lap
 
 /** "30 minutes", "1 lap", "5 km", or the bare number when no unit was given. */
 export function amountText(quantity: number, unit: FitnessUnit | null | undefined): string {
-  if (!unit) return String(quantity);
-  return `${quantity} ${quantity === 1 ? UNIT_ONE[unit] : unit}`;
+  const n = quantity.toLocaleString('en-GB');
+  if (!unit) return n;
+  return `${n} ${quantity === 1 ? UNIT_ONE[unit] : unit}`;
 }
 
 /** The Counted in choices: "Minutes, km, laps, steps or reps". */
@@ -166,8 +171,11 @@ export function healthGroups(
   return groupByDay(rows, (r) => r.day, now);
 }
 
-/** A row's words: title, subtitle and the value at the end. */
-export function rowText(r: HealthRow): { title: string; subtitle?: string; value?: string } {
+/** The words that are there, with a dot between: "50 minutes · Light". */
+const dotted = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ') || undefined;
+
+/** A row's words: what it was, then how much and how it went, as Quran and Study say theirs. */
+export function rowText(r: HealthRow): { title: string; subtitle?: string } {
   switch (r.kind) {
     case 'sleep': {
       const bed = fromIso(r.log.bedtime);
@@ -175,21 +183,17 @@ export function rowText(r: HealthRow): { title: string; subtitle?: string; value
       const word = sleepWord(r.log.sleepQuality);
       return {
         title: 'Sleep',
-        subtitle: `${clock(bed.time)} to ${clock(wake.time)}${word ? ` · ${word}` : ''}`,
-        value: formatDuration(nightMinutes(r.log)),
+        subtitle: dotted(formatDuration(nightMinutes(r.log)), `${clock(bed.time)} to ${clock(wake.time)}`, word),
       };
     }
     case 'move':
       return {
         title: r.log.fitnessActivity?.name ?? '',
-        subtitle: intensityLabel(r.log.fitnessIntensity) ?? undefined,
-        value: amountText(r.log.quantity, r.log.quantityUnit),
+        subtitle: dotted(amountText(r.log.quantity, r.log.quantityUnit), intensityLabel(r.log.fitnessIntensity)),
       };
     case 'food':
-      return { title: r.log.nutritionFood?.name ?? '', value: r.log.quantity ?? undefined };
+      return { title: r.log.nutritionFood?.name ?? '', subtitle: r.log.quantity ?? undefined };
     case 'fitrah':
       return { title: 'Fitrah', subtitle: fitrahNames(r.log).join(', ') };
   }
 }
-
-export const ROW_ICON = { sleep: 'sleep', move: 'fitness', food: 'health', fitrah: 'check' } as const;

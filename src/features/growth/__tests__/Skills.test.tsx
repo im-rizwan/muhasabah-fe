@@ -79,7 +79,7 @@ describe('Growth › Skills', () => {
   it('lists each skill with its latest word and topics, and opens it', async () => {
     serve([arabic, speaking], entries);
     await renderSection(<SkillsSection />);
-    expect(await screen.findByText('Skills you’re building, in your own words. Say how each one is going whenever you like.')).toBeTruthy();
+    expect(await screen.findByText('Skills you’re building')).toBeTruthy();
     expect(await screen.findByText('Comfortable · 1 of 2 topics covered')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /Arabic language/ }));
     expect(mockPush).toHaveBeenCalledWith('/growth/skill/k1');

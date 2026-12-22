@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '@/theme';
@@ -107,5 +108,40 @@ describe('Stepper', () => {
     await fireEvent.press(more);
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByText('2')).toBeTruthy();
+  });
+
+  it('takes a typed number, a digit at a time, and never more than max', async () => {
+    const onChange = jest.fn();
+    function Steps() {
+      const [v, setV] = useState(1000);
+      return <Stepper label="Steps" typed value={v} max={50000} step={5} onChange={(n) => (onChange(n), setV(n))} />;
+    }
+    await render(
+      <ThemeProvider override="light">
+        <Steps />
+      </ThemeProvider>
+    );
+    const field = screen.getByDisplayValue('1000');
+    await fireEvent(field, 'focus');
+    await fireEvent.changeText(field, '8421');
+    expect(onChange).toHaveBeenLastCalledWith(8421);
+    await fireEvent.changeText(field, '999999');
+    expect(onChange).toHaveBeenLastCalledWith(50000);
+    // Emptied: the least it can be, and the field can be typed in again
+    await fireEvent.changeText(field, '');
+    expect(onChange).toHaveBeenLastCalledWith(0);
+    expect(screen.getByDisplayValue('')).toBeTruthy();
+    await fireEvent.changeText(field, '6500');
+    // + with the keyboard still up: the field shows what will be saved
+    await fireEvent.press(screen.getByRole('button', { name: 'Steps, 5 more' }));
+    expect(onChange).toHaveBeenLastCalledWith(6505);
+    expect(screen.getByDisplayValue('6505')).toBeTruthy();
+    // Arabic and Persian number pads, and a decimal
+    await fireEvent.changeText(field, '٣٠');
+    expect(onChange).toHaveBeenLastCalledWith(30);
+    await fireEvent.changeText(field, '۴۵');
+    expect(onChange).toHaveBeenLastCalledWith(45);
+    await fireEvent.changeText(field, '5.5');
+    expect(onChange).toHaveBeenLastCalledWith(5);
   });
 });

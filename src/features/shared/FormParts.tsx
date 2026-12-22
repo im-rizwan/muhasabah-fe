@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useRef, type ReactNode, type RefObject } from 'react';
-import { AccessibilityInfo, Pressable, View, type StyleProp, type TextInput, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, View, type StyleProp, type TextInput, type ViewStyle } from 'react-native';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -13,7 +13,7 @@ export function ChipGroup({ heading, hideHeading, children }: { heading: string;
   return (
     <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel={heading}>
       {hideHeading ? null : (
-        <SectionTitle>{heading}</SectionTitle>
+        <SectionTitle flush>{heading}</SectionTitle>
       )}
       <View style={styles.chips}>{children}</View>
     </View>
@@ -52,13 +52,6 @@ export interface CountRowProps {
   label: string;
   caption?: string;
   captionTone?: 'muted' | 'danger';
-  /** Tapping the words opens a way to type the number (QR-Log "Verses", GR-Study-log "How long"). */
-  onPressText?: () => void;
-  /** The screen reader's name and hint for the words when they can be tapped. */
-  textLabel?: string;
-  textHint?: string;
-  /** On a surface card (OP-Log, QR-Log), or straight on the sheet (GR-Study-log, HL-Log-move). */
-  surface?: boolean;
   /** The control at the end: a Stepper, or the Add button. */
   children: ReactNode;
 }
@@ -67,33 +60,18 @@ export interface CountRowProps {
  * The "label + caption + Stepper" row of a log sheet: the words at the start,
  * the control at the end, at least 56 high (min-height: 56px in the recipes).
  */
-export function CountRow({ label, caption, captionTone = 'muted', onPressText, textLabel, textHint, surface = true, children }: CountRowProps) {
+export function CountRow({ label, caption, captionTone = 'muted', children }: CountRowProps) {
   const styles = useStyles();
-  const words = (
-    <>
-      <Text variant="label">{label}</Text>
-      {caption ? (
-        <Text variant="caption" color={captionTone === 'danger' ? 'danger' : 'inkMuted'} accessibilityRole={captionTone === 'danger' ? 'alert' : undefined}>
-          {caption}
-        </Text>
-      ) : null}
-    </>
-  );
   return (
-    <View style={[styles.countRow, surface && styles.countSurface]}>
-      {onPressText ? (
-        <Pressable
-          style={[styles.countText, styles.countPressable]}
-          onPress={onPressText}
-          accessibilityRole="button"
-          accessibilityLabel={textLabel}
-          accessibilityHint={textHint}
-        >
-          {words}
-        </Pressable>
-      ) : (
-        <View style={styles.countText}>{words}</View>
-      )}
+    <View style={styles.countRow}>
+      <View style={styles.countText}>
+        <Text variant="label">{label}</Text>
+        {caption ? (
+          <Text variant="caption" color={captionTone === 'danger' ? 'danger' : 'inkMuted'} accessibilityRole={captionTone === 'danger' ? 'alert' : undefined}>
+            {caption}
+          </Text>
+        ) : null}
+      </View>
       {children}
     </View>
   );
@@ -220,11 +198,11 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: t.space[3],
+    // At large text sizes the control goes under the words rather than squeezing them
+    flexWrap: 'wrap',
+    columnGap: t.space[3],
   },
-  countSurface: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, paddingHorizontal: t.space[4] },
-  countText: { flex: 1 },
-  countPressable: { minHeight: t.size.targetMin, justifyContent: 'center' },
+  countText: { flexGrow: 1, flexShrink: 1, flexBasis: 96 },
   private: { flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   privateTop: { alignItems: 'flex-start', gap: t.space[2] },
   privateText: { flexShrink: 1 },

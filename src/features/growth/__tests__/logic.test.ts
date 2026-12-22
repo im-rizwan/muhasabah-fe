@@ -1,6 +1,6 @@
 import type { FitnessLog, SkillProgressLog, SkillTopic, SleepLog, StudyLog } from '@/api/growth';
 import { formatDuration, formatTotal, groupByDay, editTitle, pickerItems } from '../shared/format';
-import { parseMinutes, studyLoggedToast, studyStats, studySubtitle } from '../study/logic';
+import { studyLoggedToast, studyStats, studySubtitle } from '../study/logic';
 import { entriesOf, entrySubtitle, levelOf, orderTopics, saidLine, skillSubtitle, topicsLine } from '../study/skills';
 import {
   amountText,
@@ -87,11 +87,6 @@ describe('study', () => {
     expect(studySubtitle('With a teacher', 45)).toBe('With a teacher · 45 min');
     expect(studyLoggedToast(45, 'Tafsir')).toBe('45 min of Tafsir logged');
   });
-  it('reads typed minutes', () => {
-    expect(parseMinutes(' 90 ')).toBe(90);
-    expect(parseMinutes('1.5')).toBeNull();
-    expect(parseMinutes('')).toBeNull();
-  });
   it('starts a new log from the newest one', () => {
     const subjects = [
       { id: 's1', name: 'Tafsir', isDefault: true },
@@ -171,8 +166,11 @@ describe('health', () => {
     expect(sleepError(bed, wake, [other], 'o')).toBeUndefined();
   });
   it('files bed times before noon on the waking day', () => {
-    expect(bedDayFor('2026-12-14', '23:10')).toBe('2026-12-13');
-    expect(bedDayFor('2026-12-14', '00:30')).toBe('2026-12-14');
+    expect(bedDayFor('2026-12-14', '23:10', '05:20')).toBe('2026-12-13');
+    expect(bedDayFor('2026-12-14', '00:30', '06:00')).toBe('2026-12-14');
+    // Bed and awake again the same evening: never opens as a 30 hour night
+    expect(bedDayFor('2026-12-14', '17:00', '23:45')).toBe('2026-12-14');
+    expect(bedDayFor('2026-12-14', '13:00', '12:30')).toBe('2026-12-13');
   });
   it('names the night', () => {
     expect(nightName('2026-12-14')).toBe('Sunday night');
@@ -182,6 +180,9 @@ describe('health', () => {
   it('starts a new night from the last one', () => {
     const last: SleepLog = { id: 'l', bedtime: toIso({ day: '2026-12-12', time: '23:40' }), wakeupTime: toIso({ day: '2026-12-13', time: '05:25' }), sleepQuality: 3, date: at('2026-12-13') };
     expect(newSleepDraft(last, now)).toMatchObject({ bed: { day: '2026-12-13', time: '23:40' }, wake: { day: '2026-12-14', time: '05:25' }, quality: null });
+    // Slept 17:00 to 23:45 last time: before it comes round again, that's yesterday's, never a sleep still ahead
+    const evening = { ...last, bedtime: toIso({ day: '2026-12-12', time: '17:00' }), wakeupTime: toIso({ day: '2026-12-12', time: '23:45' }) };
+    expect(newSleepDraft(evening, now)).toMatchObject({ bed: { day: '2026-12-13', time: '17:00' }, wake: { day: '2026-12-13', time: '23:45' } });
     expect(newSleepDraft(undefined, now)).toMatchObject({ bed: { day: '2026-12-13', time: '22:30' }, wake: { day: '2026-12-14', time: '05:30' } });
   });
   it('words sleep, movement and fitrah', () => {
@@ -229,10 +230,10 @@ describe('health', () => {
     expect(groups.map((g) => g.title)).toEqual(['Today', 'Sunday 13 December']);
     expect(groups[0]!.items.map((r) => r.kind)).toEqual(['sleep', 'move', 'fitrah']);
     expect(groups[0]!.items.map(rowText)).toEqual([
-      { title: 'Sleep', subtitle: '23:10 to 5:20 · Rested', value: '6 hr 10 min' },
-      { title: 'Walking', subtitle: 'Moderate', value: '30 minutes' },
+      { title: 'Sleep', subtitle: '6 hr 10 min · 23:10 to 5:20 · Rested' },
+      { title: 'Walking', subtitle: '30 minutes · Moderate' },
       { title: 'Fitrah', subtitle: 'Miswak' },
     ]);
-    expect(rowText(groups[1]!.items[0]!)).toEqual({ title: 'Honey', value: 'a spoonful' });
+    expect(rowText(groups[1]!.items[0]!)).toEqual({ title: 'Honey', subtitle: 'a spoonful' });
   });
 });

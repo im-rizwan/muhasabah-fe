@@ -13,6 +13,27 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **Today** is one day card, then tasks, then the rest; its illustration went, so the prayers start at the top.
 - **Welcome** sizes its art to the room the words leave, and scrolls in a very short window.
 
+### Past logs read as a diary
+
+- **Design:** Quran, Study, Health, Fasts and Giving showed each past day as a heading over its own card.
+- **App:** one card for this week, one for the rest of the month, then one a month, with the day in the margin beside the first thing logged on it (`DiaryList`).
+- **Why:** most days hold one log, so half of the page was headings.
+
+### Forms
+
+- **App:** the number in a Stepper is typed in place (`typed`), so the sheets "Verses" and "How long" are gone, and with them the two captions that explained them. Every sheet has the close button, on phones too, and no Cancel. A new night of sleep never opens as more than 24 hours.
+- **Why:** 6,000 steps was 1,200 presses of +, and some sheets had no visible way out on a phone.
+
+### Dhikr counter
+
+- **App:** "Start again" and Save appear with the first count; until then a line says how to count.
+- **Why:** a page that opens on two grey buttons looks broken.
+
+### Settings
+
+- **App:** the person at the top (their profile), then Prayer times, Your lists, Account and Connection in one card.
+- **Why:** Profile was there twice, Places you pray was there and in Your lists, and four headings stood over five rows.
+
 ## Across the app
 
 ### Offline: what takes something away or changes it keeps its Undo (PROPOSED)
@@ -55,7 +76,8 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **App:** the same sentences with 13: "Enter an age between 13 and 120, or leave it blank." and "Age can be from 13 to 120". Age is still optional; an empty field is fine.
 - **Why:** the owner decided on 16 December that Muhasabah is for people aged 13 and over (the PRD said 6). The backend refuses an age under 13 too.
 - **Older accounts:** an account saved before this may hold an age under 13. It is kept as it is. Profile checks the age only when it is changed, so the name and place can still be saved; a new age has to be 13 to 120, or left empty.
-- **For design:** the age helper on About you still reads "Helps us suggest gentle defaults, like simpler wording for children." It is left as drawn; with no accounts under 13, design may want new words.
+- **The age helper** on About you said it was for "simpler wording for children". Nothing uses the age that way and no one under 13 has an account, so it now reads "Only you can see it."
+- **Steps:** setting up is five pages (account, email, about you, where you are, prayer times), and the last three all said "Step 3 of 3". They now count to 5.
 
 ## Rhythm (page 15)
 

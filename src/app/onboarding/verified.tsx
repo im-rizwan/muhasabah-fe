@@ -12,11 +12,11 @@ export default function Verified() {
     <DoneScreen
       icon="check"
       title="Email confirmed"
-      body="Welcome to Muhasabah. One last step: a few details so your prayer times are right for where you are."
+      body="Welcome to Muhasabah. Next, a few details, so your prayer times are right for where you are."
       footer={
         <>
           <View style={styles.dots}>
-            <Dots count={3} filled={2} label="Step 3 of 3 next" />
+            <Dots count={5} filled={2} label="Step 3 of 5 next" />
           </View>
           <Button variant="primary" size="lg" block onPress={() => router.replace('/onboarding/about')}>
             Continue

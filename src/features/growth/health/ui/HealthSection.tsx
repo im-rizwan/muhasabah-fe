@@ -1,7 +1,7 @@
+import { format } from 'date-fns';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { QuickLog } from '@/components/ui/QuickLog';
 import { StatCard } from '@/components/ui/StatCard';
 import { dayOf, FITNESS_UNITS, type FitnessLog, type FitrahLog, type NutritionLog, type ReferenceRow, type SleepLog } from '@/api/growth';
@@ -17,6 +17,7 @@ import { formatTotal, pickerItems } from '../../shared/format';
 import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
+import { DiaryList } from '@/features/shared/DiaryList';
 import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, resolveItems, useServerIds } from '../../shared/useServerIds';
@@ -27,7 +28,6 @@ import {
   fromIso,
   healthGroups,
   minutesMovedThisMonth,
-  ROW_ICON,
   rowText,
   sleepError,
   sleepLoggedToast,
@@ -77,10 +77,11 @@ const isTile = (v: unknown): v is Tile => HEALTH_TILES.some((t) => t.id === v);
 
 /** A new night: last night, at the times of the newest one logged (or 22:30 to 5:30). */
 export function newSleepDraft(last: SleepLog | undefined, now: Date = new Date()): SleepDraft {
-  const wakeDay = today(now);
   const bedTime = last ? fromIso(last.bedtime).time : '22:30';
   const wakeTime = last ? fromIso(last.wakeupTime).time : '05:30';
-  return { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
+  // A last sleep that ended in the evening: this morning it hasn't come round again yet, so it's yesterday's
+  const wakeDay = wakeTime <= format(now, 'HH:mm') ? today(now) : shiftDay(today(now), -1);
+  return { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime, wakeTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
 }
 
 const sleepDraftOf = (l: SleepLog): SleepDraft => ({
@@ -528,24 +529,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
         <StatCard value={String(Math.max(nights.data ?? 0, sleep.data?.length ?? 0))} label="Nights logged" style={styles.flex} />
       </View>
       {tiles}
-      {shown.map((g) => (
-        <ListGroup key={g.day} title={g.title}>
-          {g.items.map((r) => {
-            const text = rowText(r);
-            return (
-              <ListRow
-                key={`${r.kind}-${r.id}`}
-                icon={ROW_ICON[r.kind]}
-                title={text.title}
-                subtitle={text.subtitle}
-                value={text.value}
-                chevron
-                onPress={() => openRow(r)}
-              />
-            );
-          })}
-        </ListGroup>
-      ))}
+      <DiaryList groups={shown} row={(r) => ({ key: `${r.kind}-${r.id}`, ...rowText(r), onPress: () => openRow(r) })} />
       <MonthHistory months={months} next={next} onShowNext={showNext} />
       {sheets}
     </>
@@ -557,7 +541,6 @@ function withWake(d: SleepDraft, wake: LocalTime): SleepDraft {
   const offset = d.bed.day === d.wake.day ? 0 : -1;
   return { ...d, wake, bed: { ...d.bed, day: shiftDay(wake.day, offset) } };
 }
-
 
 const useStyles = makeStyles((t) => ({
   stats: { flexDirection: 'row', gap: t.space[3] },

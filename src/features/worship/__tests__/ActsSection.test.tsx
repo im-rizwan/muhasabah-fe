@@ -71,7 +71,7 @@ it('counts this month and this year, and lists by week and month', async () => {
     serve([{ id: 'a', fastingTypeId: 'mt', fastingType: fastTypes[0], date: t }])
   );
   await renderSection(<ActsSection kind="fasting" />);
-  expect(await screen.findByText(`Today, ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}`)).toBeTruthy();
+  expect(await screen.findByText('This week')).toBeTruthy();
   expect(screen.getByText('Fasts this year')).toBeTruthy();
   expect(screen.getAllByText('1').length).toBe(2);
 });
@@ -126,7 +126,7 @@ it('shows giving with its privacy line and no amount', async () => {
   jest.spyOn(worshipApi, 'charityLogs').mockResolvedValue(page([{ id: 'g', charityTypeId: 'sd', charityType: givingTypes[0], date: t }]));
   await renderSection(<ActsSection kind="charity" />);
   expect(await screen.findByText('Only you can see this. There’s no amount to enter. What you gave stays between you and Allah.')).toBeTruthy();
-  expect(screen.getByText('Acts of giving')).toBeTruthy();
+  expect(screen.getByText('Given this year')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: /Sadaqah/ }));
   expect(screen.getByText(/^Sadaqah, /)).toBeTruthy();
   await fireEvent.press(screen.getByRole('togglebutton', { name: 'Time given' }));
