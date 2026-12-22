@@ -43,10 +43,11 @@ const share = (r: Pick<RoutineRow, 'kept' | 'planned'>) => r.kept / r.planned;
 
 const areaDays = (days: readonly InsightDay[], area: InsightArea) => days.filter((d) => d.areas.includes(area)).length;
 
-/** Kept of planned at the size it has now: days at another size say nothing about this one. */
-function sinceSize(data: RangeInsights, row: RoutineRow, span: RoutineSpan, today: Day): Pick<RoutineRow, 'kept' | 'planned'> {
+/** Kept of planned at the size it has now: days at another size say nothing about this one, and nothing is asked of days before day one. */
+function sinceSize({ data, firstDay, today }: Pick<NextInput, 'data' | 'firstDay' | 'today'>, row: RoutineRow, span: RoutineSpan): Pick<RoutineRow, 'kept' | 'planned'> {
   const kept = new Set(row.keptDays);
-  const planned = eachDay(maxDay(data.startDate, span.startDate), minDay(data.endDate, today)).filter((d) => span.days.includes(weekday(d)) && (d < today || kept.has(d)));
+  const from = maxDay(data.startDate, span.startDate);
+  const planned = eachDay(firstDay ? maxDay(from, firstDay) : from, minDay(data.endDate, today)).filter((d) => span.days.includes(weekday(d)) && (d < today || kept.has(d)));
   return { kept: planned.filter((d) => kept.has(d)).length, planned: planned.length };
 }
 
@@ -61,11 +62,13 @@ export interface NextInput {
   items: readonly RoutineItem[];
   goals: readonly Goal[];
   today: Day;
+  /** The day this person began: null until it is known. */
+  firstDay: Day | null;
   /** Days of the range gone by. */
   passed: number;
 }
 
-export function nextSteps({ data, days, before, beforeWords, items, goals, today, passed }: NextInput): NextStep[] {
+export function nextSteps({ data, days, before, beforeWords, items, goals, today, firstDay, passed }: NextInput): NextStep[] {
   const current = items.filter((i) => !i.archivedAt && !isPaused(i, today));
   if (current.length === 0) {
     return [{ kind: 'start', key: 'start', icon: 'plus', title: 'Choose a small daily routine', words: 'One to three things you could keep even on a hard day.' }];
@@ -74,7 +77,7 @@ export function nextSteps({ data, days, before, beforeWords, items, goals, today
     const item = current.find((i) => i.id === row.id);
     if (!item) return [];
     const span = latestSpan(item);
-    return [{ row: { ...row, ...sinceSize(data, row, span, today) }, item, span }];
+    return [{ row: { ...row, ...sinceSize({ data, firstDay, today }, row, span) }, item, span }];
   });
 
   const hard = rows
