@@ -54,9 +54,12 @@ export function weekday(day: Day): number {
   return new Date(utc(day)).getUTCDay();
 }
 
-/** The Sunday a week starts on (Rhythm weeks run Sunday to Saturday, flows/15). */
+/** 0 = Monday … 6 = Sunday: where a day sits in a week, as every calendar in the app draws it. */
+export const weekPlace = (day: Day): number => (weekday(day) + 6) % 7;
+
+/** The Monday a week starts on, as in the day pickers and the routine's days. */
 export function weekStart(day: Day): Day {
-  return addDays(day, -weekday(day));
+  return addDays(day, -weekPlace(day));
 }
 
 export function monthStart(day: Day): Day {

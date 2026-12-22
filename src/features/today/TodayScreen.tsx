@@ -23,7 +23,8 @@ import { useHoldsOn, useTasksAhead, useTasksOn, useTasksRecent, useTaskStatuses 
 import { TaskList } from '@/features/growth/intentions/ui/TaskList';
 import { usePlan } from '@/features/growth/intentions/ui/usePlan';
 import { routineKeys } from '@/api/routine';
-import { GoalsToday, goalsForToday } from '@/features/routine/ui/GoalsToday';
+import { goalsForToday } from '@/features/routine/logic';
+import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { RoutineList } from '@/features/routine/ui/RoutineList';
 import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';

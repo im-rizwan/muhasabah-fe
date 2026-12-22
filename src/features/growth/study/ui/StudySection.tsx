@@ -19,6 +19,7 @@ import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
+import { newLogDay } from '@/features/shared/logDay';
 import { STUDY_DEFAULT_MINS, studyLoggedToast, studyStats, studySubtitle } from '../logic';
 import { studyMutations, type StudyVars } from '../mutations';
 import { useGrowthList, useStudyLogs } from '../queries';
@@ -112,7 +113,7 @@ export function StudySection({ startLogging, onStarted }: GrowthSectionProps) {
   const showSkeleton = useDelayed(pending);
 
   function openNew() {
-    setDraft(newStudyDraft(today(), logs.data, pickerItems(subjects.data), pickerItems(modes.data)));
+    setDraft(newStudyDraft(newLogDay(), logs.data, pickerItems(subjects.data), pickerItems(modes.data)));
     flow.show('log');
   }
 

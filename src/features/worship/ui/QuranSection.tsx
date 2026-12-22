@@ -23,6 +23,7 @@ import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
+import { newLogDay } from '@/features/shared/logDay';
 
 type Sheets = 'log' | 'juz' | 'day';
 
@@ -79,7 +80,7 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
 
   function openNew() {
     const first = ordered[0];
-    setDraft({ ...emptyQuranDraft(today()), activityId: first?.id ?? null });
+    setDraft({ ...emptyQuranDraft(newLogDay()), activityId: first?.id ?? null });
     flow.show('log');
   }
 

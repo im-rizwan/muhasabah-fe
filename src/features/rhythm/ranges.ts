@@ -15,14 +15,14 @@ import {
   type Day,
 } from './dates';
 
-/** The periods of the segmented control (RH-Week, RH-Month, RH-Quarter, RH-Custom). */
-export type Period = 'week' | 'month' | 'quarter' | 'custom';
+/** The periods of the segmented control. Past ones are a press on Earlier away; anything else is chosen under Dates. */
+export type Period = 'week' | 'month' | 'year' | 'custom';
 
 export const PERIODS: { value: Period; label: string }[] = [
   { value: 'week', label: 'Week' },
   { value: 'month', label: 'Month' },
-  { value: 'quarter', label: 'Quarter' },
-  { value: 'custom', label: 'Custom' },
+  { value: 'year', label: 'Year' },
+  { value: 'custom', label: 'Dates' },
 ];
 
 /** The custom sheet's choices (RH-Custom). */
@@ -37,7 +37,7 @@ export interface CustomRange {
 /** What the person chose: a period and how many periods back (0 is the current one), or their own dates. */
 export interface RangeChoice {
   period: Period;
-  /** 0 for the current week, month or quarter; −1 for the one before … */
+  /** 0 for the current week, month or year; −1 for the one before … */
   offset: number;
   custom: CustomRange | null;
 }
@@ -59,9 +59,9 @@ export interface Range {
   preset?: Preset;
 }
 
-/** A range longer than this scrolls sideways (flows/15: longer than 14 weeks). */
-export const SCROLL_AFTER_DAYS = 14 * 7;
-/** The API reads at most 366 days at once; a log can't be dated more than a year back. */
+/** A range longer than this is drawn as small months, not a grid of days. */
+export const DAYS_IN_GRID = 42;
+/** The API reads at most 366 days at once. */
 export const MAX_RANGE_DAYS = 366;
 
 /** The last 3 months to `end`: 15 September to 14 December. */
@@ -84,11 +84,11 @@ export function resolveRange(choice: RangeChoice, today: Day): Range {
       const title = monthTitle(start);
       return { period: 'month', start, end, through: minDay(end, today), heading: title, overline: 'Month', title };
     }
-    case 'quarter': {
-      let r = lastThreeMonths(today);
-      for (let i = 0; i > offset; i--) r = lastThreeMonths(addDays(r.start, -1));
-      const words = rangeWords(r.start, r.end, today);
-      return { period: 'quarter', ...r, through: r.end, heading: offset === 0 ? 'Last 3 months' : words, overline: 'Quarter', title: words };
+    case 'year': {
+      const year = String(yearOf(today) + offset);
+      const start = `${year}-01-01`;
+      const end = `${year}-12-31`;
+      return { period: 'year', start, end, through: minDay(end, today), heading: year, overline: 'Year', title: year };
     }
     case 'custom':
     default: {
@@ -112,16 +112,24 @@ export function resolveRange(choice: RangeChoice, today: Day): Range {
 }
 
 /**
- * Earlier stops at the period holding the day the account began; with no
- * such day known, at the earliest day a log can have (a year back), so it
- * never pages into ranges that can only be empty.
+ * Earlier stops at the period holding the first day there is: the first thing
+ * logged, or the day the account began. With neither known it stops a year
+ * back, so it never pages into ranges that can only be empty.
  */
-export function canGoEarlier(range: Range, joinDay: Day | null, today: Day): boolean {
+export function canGoEarlier(range: Range, firstDay: Day | null, today: Day): boolean {
   if (range.period === 'custom') return false;
-  return range.start > (joinDay ?? earliestPickable(today));
+  return range.start > (firstDay ?? earliestPickable(today));
 }
 
-/** Later is off on the current period (flows/15). */
+/** The range just before, of the same kind: what this one is set beside. */
+export function rangeBefore(choice: RangeChoice, range: Range, today: Day): Range {
+  if (choice.period !== 'custom') return resolveRange({ ...choice, offset: choice.offset - 1 }, today);
+  const end = addDays(range.start, -1);
+  const start = addDays(end, -(rangeLength(range.start, range.end) - 1));
+  return resolveRange({ period: 'custom', offset: 0, custom: { preset: 'pick', start, end } }, today);
+}
+
+/** Later is off on the current period. */
 export function canGoLater(choice: RangeChoice): boolean {
   return choice.period !== 'custom' && choice.offset < 0;
 }
@@ -156,11 +164,6 @@ export function latestRamadan(today: Day): RamadanSpan | null {
   }
   ramadanCache.set(today, found);
   return found;
-}
-
-/** The Ramadan days in a range: for "Ramadan days logged" (RH-Year). */
-export function isRamadan(day: Day): boolean {
-  return hijriFor(day).month === 9;
 }
 
 export function presetLabel(preset: Preset | undefined, today: Day): string {
@@ -204,21 +207,22 @@ export function presetOptions(today: Day): { value: Preset; label: string; meta?
     { value: 'd30', label: 'Last 30 days' },
     { value: 'm3', label: 'Last 3 months' },
     ...(ramadan ? [{ value: 'ramadan' as const, label: `Ramadan ${ramadan.year}`, meta: rangeWords(ramadan.start, ramadan.end, today, true) }] : []),
-    { value: 'year', label: 'This year so far' },
     { value: 'pick', label: 'Choose the dates' },
   ];
 }
 
-/** The earliest day the From and To pickers offer: a log can't be dated more than a year back, and the API reads 366 days. */
+/** A year back: the furthest a log can be dated, and where Rhythm begins when nothing older is known. */
 export function earliestPickable(today: Day): Day {
   return addDays(today, -(MAX_RANGE_DAYS - 1));
 }
 
 export const END_BEFORE_START = 'The end date is before the start date. Choose a later one.';
+export const TOO_LONG = 'That’s more than a year. Choose a year or less, or step through your years under Year.';
 
 /** The To field's error, or null (RH-Custom-error). */
 export function customRangeError(start: Day, end: Day): string | null {
-  return end < start ? END_BEFORE_START : null;
+  if (end < start) return END_BEFORE_START;
+  return rangeLength(start, end) > MAX_RANGE_DAYS ? TOO_LONG : null;
 }
 
 /** Clamps a picked range to what can be read: never ahead of today, never more than 366 days. */
@@ -226,14 +230,4 @@ export function clampCustom(range: CustomRange, today: Day): CustomRange {
   const end = minDay(range.end, today);
   const start = maxDay(range.start, earliestPickable(end));
   return { ...range, start: minDay(start, end), end };
-}
-
-/** True when the range is drawn as a sideways-scrolling calendar (RH-Year). */
-export function scrollsSideways(range: Range): boolean {
-  return rangeLength(range.start, range.end) > SCROLL_AFTER_DAYS;
-}
-
-/** Whole weeks a calendar needs for a range, from the Sunday on or before its start. */
-export function weeksIn(range: { start: Day; end: Day }): number {
-  return Math.ceil((daysFrom(weekStart(range.start), range.end) + 1) / 7);
 }

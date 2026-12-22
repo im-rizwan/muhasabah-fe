@@ -38,10 +38,13 @@ export function ShadesSheet({ visible, onClose }: { visible: boolean; onClose: (
         ))}
       </View>
       <Text variant="caption" color="inkMuted">
-        Areas: prayer, Quran, dhikr, fasts, giving, study, skills, health and tasks. With one area chosen, prayer follows how many of the five you logged, and other areas show whether you logged anything.
+        The areas are prayer, Quran, dhikr, fasts, giving, study, skills, health and tasks.
       </Text>
       <Text variant="caption" color="inkMuted">
-        Outlined squares are days still ahead.
+        With your routine, or a few things chosen, the deepest shade is a day with all of them. With prayer alone, it is a day with all five.
+      </Text>
+      <Text variant="caption" color="inkMuted">
+        Outlined squares are days still ahead, or from before you began.
       </Text>
     </Sheet>
   );

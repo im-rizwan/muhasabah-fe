@@ -21,6 +21,7 @@ import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, resolveItems, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
+import { newLogDay } from '@/features/shared/logDay';
 import { useGrowthList } from '../../study/queries';
 import {
   bedDayFor,
@@ -212,7 +213,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
   }, [practices.data, fitrahDraft.practices]);
 
   function open(tile: Tile) {
-    const now = today();
+    const now = newLogDay();
     switch (tile) {
       case 'sleep':
         setSleepDraft(newSleepDraft(sleep.data?.[0]));
