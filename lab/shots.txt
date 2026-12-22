@@ -20,10 +20,10 @@ today-tapped|data=rich|tap:Dhuhr: Log
 today-details|data=rich|tap:Fajr, 05
 today-more|data=rich|swipe;swipe;tap:More
 worship|data=rich&go=/worship|
-worship-other|data=rich&go=/worship?section=other|
+worship-fasting|data=rich&go=/worship?section=fasting|
 worship-quran|data=rich&go=/worship?section=quran|
 worship-dhikr|data=rich&go=/worship?section=dhikr|
-worship-acts|data=rich&go=/worship?section=acts|
+worship-giving|data=rich&go=/worship?section=giving|
 surah|data=rich&go=/quran/surah|
 growth|data=rich&go=/growth|
 growth-health|data=rich&go=/growth?section=health|
