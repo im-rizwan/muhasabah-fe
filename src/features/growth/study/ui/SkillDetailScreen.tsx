@@ -356,32 +356,36 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
   }
 
   const latest = entries[0];
+  const topicsLoading = topics === undefined && topicsQuery.fetchStatus === 'fetching';
+  const topicsMissing = topics === undefined && !topicsLoading && !id.startsWith('local-');
   return (
     <SettingsScreen backLabel="Skills" onBack={back} title={skill.name} body={latest ? saidLine(latest.progress, dayOf(latest.date)) : undefined}>
       <Button variant="primary" size="lg" block onPress={openNew}>
         Say how it’s going
       </Button>
-      <ListGroup title="Topics">
-        {shownTopics.map((t) => (
-          <CheckRow
-            key={t.id}
-            state={t.isPending ? 'open' : 'done'}
-            markLabel={`${t.name}: ${t.isPending ? 'To learn' : 'Covered'}`}
-            markHint={t.isPending ? 'Marks it covered' : 'Puts it back to learn'}
-            onMark={() => markTopic(t)}
-            pressLabel={`${t.name}, ${t.isPending ? 'To learn' : 'Covered'}`}
-            onPress={() => {
-              setTopic(t);
-              flow.show('topic');
-            }}
-          >
-            <Text color={t.isPending ? 'ink' : 'inkMuted'} style={styles.words}>
-              {t.name}
-            </Text>
-          </CheckRow>
-        ))}
-        <ListRow icon="plus" title="Add a topic" tone="action" onPress={() => flow.show('addTopic')} />
-      </ListGroup>
+      {topicsLoading ? null : (
+        <ListGroup title="Topics" footer={topicsMissing ? 'Your topics couldn’t be loaded just now. They’re safe, and show here once they are.' : undefined}>
+          {shownTopics.map((t) => (
+            <CheckRow
+              key={t.id}
+              state={t.isPending ? 'open' : 'done'}
+              markLabel={`${t.name}: ${t.isPending ? 'To learn' : 'Covered'}`}
+              markHint={t.isPending ? 'Marks it covered' : 'Puts it back to learn'}
+              onMark={() => markTopic(t)}
+              pressLabel={`${t.name}, ${t.isPending ? 'To learn' : 'Covered'}`}
+              onPress={() => {
+                setTopic(t);
+                flow.show('topic');
+              }}
+            >
+              <Text color={t.isPending ? 'ink' : 'inkMuted'} style={styles.words}>
+                {t.name}
+              </Text>
+            </CheckRow>
+          ))}
+          <ListRow icon="plus" title="Add a topic" tone="action" onPress={() => flow.show('addTopic')} />
+        </ListGroup>
+      )}
       <DiaryList
         groups={groupByDay(entries, (l) => dayOf(l.date))}
         row={(l) => ({

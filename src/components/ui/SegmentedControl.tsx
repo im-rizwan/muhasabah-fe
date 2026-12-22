@@ -26,6 +26,9 @@ const TRACK_PADDING = 3;
 const OPTION_GAP = 2;
 const OPTION_HEIGHT = 38;
 const OPTION_RADIUS = 8;
+// Large text: the words grow this far, then shrink to stay on one line, so a word is never split in two
+const LABEL_MAX_SCALE = 1.35;
+const LABEL_MIN_SHRINK = 0.75;
 // On the web the track is measured as the page lays out and again whenever the window is resized:
 // the thumb jumps to its place then, and slides only when the choice changes
 const SNAP_ON_RESIZE = Platform.OS === 'web';
@@ -78,7 +81,15 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             }}
             style={[styles.option, block && styles.optionBlock, !block && on && styles.thumbStatic]}
           >
-            <Text variant="label" color={on ? 'ink' : 'inkMuted'} align="center">
+            <Text
+              variant="label"
+              color={on ? 'ink' : 'inkMuted'}
+              align="center"
+              numberOfLines={1}
+              maxFontSizeMultiplier={LABEL_MAX_SCALE}
+              adjustsFontSizeToFit={Platform.OS !== 'web'}
+              minimumFontScale={LABEL_MIN_SHRINK}
+            >
               {o.label}
             </Text>
           </Pressable>
@@ -115,5 +126,6 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  optionBlock: { flex: 1 },
+  // Equal segments centre their own label, so the side padding only keeps neighbours apart
+  optionBlock: { flex: 1, minWidth: 0, paddingHorizontal: t.space[1] },
 }));
