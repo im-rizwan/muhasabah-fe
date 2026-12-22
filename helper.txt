@@ -1,0 +1,12 @@
+plan -> 168 reminders
+forget -> ok
+before 2026-12-14/ASR 12 -> 2026-12-14T16:27, now 2026-12-14 16:26:48.274098
+sent -> 
+taps -> 0
+forget -> ok
+before 2026-12-14/MAGHRIB 12 -> 2026-12-14T18:29, now 2026-12-14 18:28:48.274909
+nudge -> none
+before nudge 12 -> not planned
+sent -> 
+before 2026-12-14/ISHA 6 -> 2026-12-14T20:17, now 2026-12-14 20:16:54.533419
+before 2026-12-14/evening 6 -> 2026-12-14T21:00, now 2026-12-14 20:59:54.716620
