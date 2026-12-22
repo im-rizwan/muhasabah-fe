@@ -1,0 +1,33 @@
+"""Beside the presses, on the Mac: sets its clock (the simulator's too) and reads the app's files for the test."""
+import datetime as dt, json, plistlib, subprocess, time
+from pathlib import Path
+LAB, APP = Path('/tmp/lab'), 'com.muhasabah.app'
+def run(*a): return subprocess.run(a, capture_output=True, text=True).stdout
+def data(name):
+    box = run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip()
+    f = Path(box) / 'Library/Application Support/reminders' / name
+    return json.loads(f.read_text()) if f.exists() else {}
+def answer(cmd):
+    what, *rest = cmd.split()
+    if what == 'plan':
+        plan = data('plan.json'); (LAB / 'shots/plan.json').write_text(json.dumps(plan, indent=1, ensure_ascii=False)); return f"{len(plan.get('items', []))} reminders"
+    if what == 'before':
+        items = data('plan.json').get('items', []) + data('state.json').get('nudges', [])
+        item = next((i for i in items if i['id'] == rest[0] or (rest[0] == 'nudge' and i['id'].endswith('/nudge'))), None)
+        if not item: return 'not planned'
+        at = dt.datetime.strptime(item['at'], '%Y-%m-%dT%H:%M') - dt.timedelta(seconds=int(rest[1]))
+        subprocess.run(['sudo', 'date', at.strftime('%m%d%H%M%Y.%S')], capture_output=True); return f'{item["at"]}, now {dt.datetime.now()}'
+    if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
+    if what == 'taps': return str(len(data('state.json').get('taps', [])))
+    if what == 'forget': run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'delete', APP, 'lab'); return 'ok'
+    if what == 'sent': return run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'read', APP, 'lab').strip()
+    return '?'
+while True:
+    f = LAB / 'ask'
+    if f.exists():
+        cmd = f.read_text(); f.unlink()
+        try: a = answer(cmd)
+        except Exception as e: a = f'error {e!r}'
+        print(cmd, '->', a[:300], flush=True)
+        (LAB / 'answer.tmp').write_text(a); (LAB / 'answer.tmp').rename(LAB / 'answer')
+    time.sleep(.1)
