@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenStack, ScreenStackItem } from 'react-native-screens';
 import { makeStyles, useTheme } from '@/theme';
+import { withAlpha } from '@/utils/color';
 import { IconButton } from './IconButton';
 import type { SheetProps } from './Sheet';
 import { Text } from './Text';
@@ -16,6 +17,8 @@ export const SYSTEM_SHEET_LARGE_MAX = 0.9;
  * onClosed still runs, so a sheet flow that waits for it never gets stuck.
  */
 export const SYSTEM_SHEET_CLOSE_FALLBACK_MS = 1000;
+/** How much of the sheet's own colour lies over the system's glass. */
+export const GLASS_FILL = 0.8;
 
 /**
  * Sheet on iPhone with iOS 26 or later: Apple's own sheet
@@ -136,8 +139,9 @@ export function SystemSheet({ visible, title, children, actions, onClose, onClos
           sheetGrabberVisible={dismissable}
           gestureEnabled={dismissable}
           headerConfig={{ hidden: true }}
-          // Transparent lets the system material show; solid keeps sacred text off glass
-          contentStyle={{ backgroundColor: solid ? theme.colors.surfaceRaised : 'transparent' }}
+          // The system's glass, under enough of the sheet's own colour that a dark button behind it
+          // doesn't show as a band across the form; solid keeps sacred text off glass altogether
+          contentStyle={{ backgroundColor: solid ? theme.colors.surfaceRaised : withAlpha(theme.colors.surfaceRaised, GLASS_FILL) }}
           onDismissed={() => {
             // Already closing because the caller asked: not a swipe
             if (closing.current) return;

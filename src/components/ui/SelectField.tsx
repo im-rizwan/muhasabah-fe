@@ -41,7 +41,7 @@ export const SelectField = forwardRef<View, SelectFieldProps>(function SelectFie
         style={[styles.select, !!error && styles.error]}
       >
         {icon ? <Icon name={icon} size={sizes.iconSm} color="inkMuted" /> : null}
-        <Text style={styles.value} color={value ? 'ink' : 'inkMuted'} numberOfLines={1} tabular={icon === 'clock'}>
+        <Text style={styles.value} color={value ? 'ink' : 'inkMuted'} numberOfLines={2} tabular={icon === 'clock'}>
           {value || placeholder}
         </Text>
         <Icon name="chevron-down" size={sizes.iconSm} color="inkMuted" />
