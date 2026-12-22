@@ -57,3 +57,4 @@ open-sleep|data=rich&go=/growth?section=health&log=sleep|
 open-move|data=long&go=/growth?section=health&log=move|
 open-study|data=long&go=/growth?section=study&log=1|
 open-fasting|data=rich&go=/worship?section=fasting&log=1|
+start-edit|data=fresh&go=/plan/start|tap:Change

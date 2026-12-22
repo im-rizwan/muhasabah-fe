@@ -9,6 +9,9 @@ grep -v '^#' lab/shots.txt | while IFS='|' read -r name query taps; do
   xcrun simctl terminate booted com.muhasabah.app >/dev/null 2>&1
   xcrun simctl launch booted com.muhasabah.app -demo "muhasabah://demo?$q" </dev/null >/dev/null
   sleep 6
+  # SWITCH=dark|light: the phone changes its setting with the screen open, and back afterwards
+  [ -n "$SWITCH" ] && { xcrun simctl ui booted appearance "$SWITCH" </dev/null; sleep 3; }
   xcrun simctl io booted screenshot "$out/$prefix$name.png" </dev/null >/dev/null 2>&1
+  [ -n "$SWITCH" ] && xcrun simctl ui booted appearance "$([ "$SWITCH" = dark ] && echo light || echo dark)" </dev/null
   echo "$name"
 done
