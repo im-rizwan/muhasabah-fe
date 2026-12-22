@@ -213,6 +213,9 @@ describe('SystemSheet', () => {
     expect(hostTypes()).toContain('RCTScrollView');
     // The view round it stays in the native tree, or the system sheet puts the scroll view over the title
     expect(screen.getByTestId('system-sheet').props.collapsable).toBe(false);
+    // Nor may a zIndex put the scroll view first among the sheet's views: the phone sorts them by it
+    const parts = screen.getByTestId('system-sheet').children.filter((c) => typeof c !== 'string');
+    expect(parts.map((c) => StyleSheet.flatten(c.props.style)?.zIndex)).toEqual(parts.map(() => undefined));
     // Fits its content until then: it never stretches the sheet
     expect(StyleSheet.flatten(screen.getByTestId('system-sheet').props.style).maxHeight).toBeGreaterThan(0);
   });
