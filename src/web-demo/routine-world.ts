@@ -59,11 +59,11 @@ export class RoutineWorld {
     const morning = this.seed({ kind: 'DHIKR', name: 'Morning adhkar', from: start, part: 'MORNING' });
     const quran = this.seed({ kind: 'QURAN', name: long ? 'Quran, reading slowly with the translation after Fajr and before bed' : 'Quran', from: days, unit: 'PAGES', target: 1 });
     quran.spans = planFrom(quran.spans, add(this.today, -21), { ...latestSpan(quran), target: 2 });
-    const forgive = this.seed({ kind: 'DHIKR', name: 'Istighfar', from: 40, unit: 'COUNT', target: 300, refId: istighfar });
-    const learn = this.seed({ kind: 'STUDY', name: 'Learn', from: 35, unit: 'MINUTES', target: 15, days: [1, 2, 3, 4] });
-    const evening = this.seed({ kind: 'DHIKR', name: long ? 'Everything I say before I sleep, in the order my grandmother taught me' : 'Before I sleep', from: 30, part: 'EVENING', unit: 'STEPS', target: 4, steps: [step('a', 'Ayat al-Kursi', 1), step('b', 'Subhanallah', 33), step('c', 'Alhamdulillah', 33), step('d', 'Allahu Akbar', 34)] });
-    this.seed({ kind: 'FASTING', name: 'Fast', from: 50, days: [1, 4] });
-    const water = this.seed({ kind: 'CUSTOM', name: 'No phone before Fajr', from: 25, part: 'MORNING' });
+    const forgive = this.seed({ kind: 'DHIKR', name: 'Istighfar', from: Math.min(days, 40), unit: 'COUNT', target: 300, refId: istighfar });
+    const learn = this.seed({ kind: 'STUDY', name: 'Learn', from: Math.min(days, 35), unit: 'MINUTES', target: 15, days: [1, 2, 3, 4] });
+    const evening = this.seed({ kind: 'DHIKR', name: long ? 'Everything I say before I sleep, in the order my grandmother taught me' : 'Before I sleep', from: Math.min(days, 30), part: 'EVENING', unit: 'STEPS', target: 4, steps: [step('a', 'Ayat al-Kursi', 1), step('b', 'Subhanallah', 33), step('c', 'Alhamdulillah', 33), step('d', 'Allahu Akbar', 34)] });
+    this.seed({ kind: 'FASTING', name: 'Fast', from: Math.min(days, 50), days: [1, 4] });
+    const water = this.seed({ kind: 'CUSTOM', name: 'No phone before Fajr', from: Math.min(days, 25), part: 'MORNING' });
     const old = this.seed({ kind: 'MOVEMENT', name: 'Walk', from: start, unit: 'MINUTES', target: 20 });
     old.spans = pauseFrom(old.spans, add(this.today, -12));
     if (long) {
@@ -86,7 +86,8 @@ export class RoutineWorld {
       this.tick(morning, this.today, 1);
       this.tick(quran, this.today, 1);
     }
-    const goal = (g: Row) => this.goals.push({ id: this.id('go'), itemId: null, unit: null, endDate: null, endedOn: null, steps: [], createdAt: `${this.today}T07:00:00.000Z`, ...g });
+    // (nothing from before a new account began)
+    const goal = (g: Row) => g.startDate >= add(this.today, -days) && this.goals.push({ id: this.id('go'), itemId: null, unit: null, endDate: null, endedOn: null, steps: [], createdAt: `${this.today}T07:00:00.000Z`, ...g });
     goal({ kind: 'KEEP', title: long ? 'Quran on most days of the month, even if it is only half a page on the hard ones' : 'Quran for a month', itemId: quran.id, target: 24, startDate: add(this.today, -18), endDate: add(this.today, 11) });
     goal({ kind: 'REACH', title: '100 pages: Quran', itemId: quran.id, unit: 'PAGES', target: 100, startDate: add(this.today, -40) });
     goal({
