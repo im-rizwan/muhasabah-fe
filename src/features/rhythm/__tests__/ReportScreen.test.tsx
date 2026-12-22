@@ -132,7 +132,7 @@ it('intentions and tasks: done tasks only (RH-Report-tasks)', async () => {
   expect(screen.queryByText('To do')).toBeNull();
   expect(screen.queryByText('Doing')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: /Guard my tongue/ }));
-  expect(router.push).toHaveBeenCalledWith('/growth/tasks?intention=tongue');
+  expect(router.push).toHaveBeenCalledWith('/plan/tasks?intention=tongue');
 });
 
 it('a quiet range says so', async () => {

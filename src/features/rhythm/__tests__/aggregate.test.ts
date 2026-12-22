@@ -165,7 +165,7 @@ describe('reports', () => {
     const holds = r.blocks[0]!;
     expect(holds.title).toBe('Intentions this month');
     expect(holds.kind === 'list' && holds.rows.map((x) => x.subtitle)).toEqual(['This week, 14 to 20 December · 2 tasks done', '1 to 7 December · ended', '1 to 3 December · ended']);
-    expect(holds.kind === 'list' && holds.rows[0]!.href).toBe('/growth/tasks?intention=gentle');
+    expect(holds.kind === 'list' && holds.rows[0]!.href).toBe('/plan/tasks?intention=gentle');
     const done = r.blocks[1]!;
     expect(done).toMatchObject({ kind: 'bars', title: 'Tasks done this month', overline: 'By week' });
     expect(done.kind === 'bars' && done.items.map((i) => i.value)).toEqual([0, 3, 0]);

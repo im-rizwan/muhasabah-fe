@@ -3,13 +3,13 @@ import type { IconName } from '@/components/ui/Icon';
 import { SETTINGS_HREF } from '@/features/navigation';
 
 /**
- * Where the web app's navigation goes: the four tabs (the same destinations
+ * Where the web app's navigation goes: the five tabs (the same destinations
  * as the phone's TabBar, in its order), then Settings (SideNav README: "the
  * same destinations as the TabBar, plus Family and Settings"; Family isn't
  * built, so it is left out rather than shown dead).
  */
 export interface Destination {
-  id: 'today' | 'worship' | 'growth' | 'rhythm' | 'settings';
+  id: 'today' | 'plan' | 'worship' | 'growth' | 'rhythm' | 'settings';
   label: string;
   icon: IconName;
   href: Href;
@@ -19,6 +19,7 @@ export interface Destination {
 
 export const MAIN_DESTINATIONS: readonly Destination[] = [
   { id: 'today', label: 'Today', icon: 'today', href: '/today', owns: ['/today'] },
+  { id: 'plan', label: 'Plan', icon: 'tasks', href: '/plan', owns: ['/plan'] },
   { id: 'worship', label: 'Worship', icon: 'salah', href: '/worship', owns: ['/worship', '/quran'] },
   { id: 'growth', label: 'Growth', icon: 'intention', href: '/growth', owns: ['/growth'] },
   { id: 'rhythm', label: 'Rhythm', icon: 'rhythm', href: '/rhythm', owns: ['/rhythm'] },

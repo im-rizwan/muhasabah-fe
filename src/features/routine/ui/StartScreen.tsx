@@ -29,7 +29,7 @@ export interface StartRoutineProps {
 /**
  * Choosing a first routine: tick one to three small things, and for how long
  * to try them. Each starts at a small size, to change later. Its content, for
- * Growth's own page and the last step of getting started.
+ * Plan's own page and the last step of getting started.
  */
 export function useStartRoutine({ onDone }: StartRoutineProps) {
   const styles = useStyles();
@@ -111,13 +111,13 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
   };
 }
 
-/** /growth/start */
+/** /plan/start */
 export function StartScreen() {
-  const back = () => goBackOr('/growth?section=routine');
+  const back = () => goBackOr('/plan?section=routine');
   const routine = useStartRoutine({ onDone: () => goBackOr('/today') });
   return (
     <SettingsScreen
-      backLabel="Growth"
+      backLabel="Plan"
       onBack={back}
       title="Start small"
       body="Pick one to three things you could keep even on a hard day. You can change their size, or add more, whenever you like."

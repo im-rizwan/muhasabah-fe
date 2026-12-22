@@ -27,7 +27,7 @@ export function AddSheet({ readAhead = true, visible, items, onChoose, onClose, 
   const prayers = useList('other-prayer-types', readAhead || visible);
   const lists = [...(dhikr.data ?? []), ...(prayers.data ?? [])];
   return (
-    <Sheet visible={visible} title="Add to your routine" size="large" closeButton onClose={onClose} onClosed={onClosed}>
+    <Sheet visible={visible} title="Add to your routine" size="large" onClose={onClose} onClosed={onClosed}>
       <SheetLead>Pick one. You choose its size and days next, and small is a good size.</SheetLead>
       {STARTER_GROUPS.map((g) => (
         <ListGroup key={g.title} title={g.title}>

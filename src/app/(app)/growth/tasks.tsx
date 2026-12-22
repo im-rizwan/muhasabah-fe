@@ -1,8 +1,8 @@
-import { useLocalSearchParams } from 'expo-router';
-import { TasksScreen } from '@/features/growth/intentions/ui/TasksScreen';
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import { tasksHref } from '@/features/growth/intentions/ui/usePlan';
 
-/** IN-Tasks-days: /growth/tasks (and ?intention=<id> for one intention's tasks), a focused screen over the tabs. */
-export default function Tasks() {
+/** Tasks lived here before Plan had a tab of its own: an old link still opens them. */
+export default function OldTasks() {
   const { intention } = useLocalSearchParams<{ intention?: string }>();
-  return <TasksScreen intentionId={typeof intention === 'string' && intention ? intention : undefined} />;
+  return <Redirect href={tasksHref(typeof intention === 'string' && intention ? intention : undefined)} />;
 }
