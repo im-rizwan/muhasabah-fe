@@ -103,6 +103,7 @@ export function ToastHost() {
   const hovering = useRef(false);
   const focusing = useRef(false);
   const stay = useRef(TOAST_MS);
+  const { reduceMotion, duration, easing } = theme;
 
   useEffect(() => {
     // A toast that left by Undo or by another toast takes no hover or focus with it
@@ -111,8 +112,8 @@ export function ToastHost() {
     if (!current) return undefined;
     progress.value = 0;
     progress.value = withTiming(1, {
-      duration: theme.reduceMotion ? theme.duration.fast : theme.duration.slow,
-      easing: theme.easing.standard,
+      duration: reduceMotion ? duration.fast : duration.slow,
+      easing: easing.standard,
     });
     AccessibilityInfo.announceForAccessibility(current.message);
     let cancelled = false;
@@ -127,7 +128,8 @@ export function ToastHost() {
       cancelled = true;
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [current, hide, progress, theme]);
+    // Not `theme`: a switch between light and dark would bring the toast in, and read it out, again
+  }, [current, hide, progress, reduceMotion, duration, easing]);
 
   // The web: a toast waits while the pointer is over it or its action has focus (3-accessibility.md), then gets its full time again
   const hold = (which: typeof hovering, on: boolean) => {

@@ -9,6 +9,7 @@ import { TimeInput } from '@/components/web/TimeInput';
 import { Text } from '@/components/ui/Text';
 import { longDay, type Day } from '@/features/shared/dates';
 import { ChipGroup } from '@/features/shared/FormParts';
+import { useTheme } from '@/theme';
 import { clock, type LocalTime } from '../logic';
 
 const HHMM = /^([01]?\d|2[0-3]):([0-5]\d)$/;
@@ -49,6 +50,7 @@ export interface SleepTimeSheetProps {
  * time fields do.
  */
 export function SleepTimeSheet({ visible, title, value, days, onOtherDay, onChoose, onClose, onClosed }: SleepTimeSheetProps) {
+  const { isDark } = useTheme();
   const [day, setDay] = useState(value.day);
   const [time, setTime] = useState(value.time);
   const [typed, setTyped] = useState(value.time);

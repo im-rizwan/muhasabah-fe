@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Platform, Pressable, useWindowDimensions, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -18,7 +17,7 @@ export interface TabBarProps {
   value?: string;
   defaultValue?: string;
   onChange?: (id: string) => void;
-  /** Both platforms draw the same floating capsule; Android adds an accent ripple. */
+  /** Both platforms draw the same floating capsule; only their screen-reader roles differ. */
   platform?: 'ios' | 'android';
   style?: StyleProp<ViewStyle>;
   onLayout?: (event: LayoutChangeEvent) => void;
@@ -98,13 +97,12 @@ export function TabBar({ items, value, defaultValue, onChange, platform, style, 
             {...(web ? { 'aria-current': on ? 'page' : undefined } : null)}
             accessibilityShowsLargeContentViewer
             accessibilityLargeContentTitle={item.label}
-            android_ripple={android ? { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE), borderless: false } : undefined}
             onPress={() => {
               if (!on) haptics.selection();
               if (value === undefined) setInner(item.id);
               onChange?.(item.id);
             }}
-            style={[styles.tab, on && styles.on]}
+            style={({ pressed }) => [styles.tab, pressed && styles.pressed, on && styles.on]}
           >
             <Icon name={item.icon} color={fg} />
             <Text
@@ -146,9 +144,8 @@ const useStyles = makeStyles((t) => ({
     gap: ICON_LABEL_GAP,
     paddingHorizontal: t.space[1],
     borderRadius: t.radius.full,
-    // Keeps the ripple inside the pill
-    overflow: 'hidden',
   },
+  pressed: { backgroundColor: t.colors.surfaceSunken },
   on: { backgroundColor: t.colors.accentSoft },
   label: { textAlign: 'center' },
 }));

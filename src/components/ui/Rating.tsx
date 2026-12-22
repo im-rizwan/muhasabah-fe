@@ -1,6 +1,5 @@
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
-import { makeStyles, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
@@ -35,7 +34,6 @@ const RING_ON = 2;
  */
 export function Rating(props: RatingProps) {
   const { label, value, defaultValue, onChange, max = 5, lowLabel, highLabel, style } = props;
-  const theme = useTheme();
   const styles = useStyles();
   // Passing `value` at all makes the score controlled, so `value={undefined}` shows nothing chosen.
   const [current, setCurrent] = useControllable<number | undefined>(
@@ -66,7 +64,6 @@ export function Rating(props: RatingProps) {
                 haptics.selection();
                 setCurrent(n);
               }}
-              android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
               style={({ pressed }) => [styles.option, pressed && !on && styles.pressed, on && styles.optionOn]}
             >
               <Text weight={on ? 600 : 500} color={on ? 'accentInk' : 'ink'} tabular align="center">
