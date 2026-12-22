@@ -71,7 +71,7 @@ export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8,
           {accessory ?? (column.wide ? null : <ProfileButton />)}
         </View>
       </View>
-      {switcher}
+      {switcher ? <View style={titleMinHeight ? styles.switcherClose : null}>{switcher}</View> : null}
       {children}
     </ScrollView>
   );
@@ -90,4 +90,6 @@ const useStyles = makeStyles((t) => ({
   // OP-/GR-/RH- headers: at least a target high (see titleMinHeight)
   titleRowTall: { minHeight: t.size.targetMin },
   title: { flex: 1 },
+  // The tall title row leaves room of its own under the title, so the switcher moves up to it
+  switcherClose: { marginTop: -t.space[3] },
 }));
