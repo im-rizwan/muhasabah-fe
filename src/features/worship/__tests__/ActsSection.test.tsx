@@ -1,4 +1,5 @@
 import 'react-native-gesture-handler/jestSetup';
+import { rhythmApi } from '@/api/rhythm';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { worshipApi, type FastingLog, type ListParams } from '@/api/worship';
 import { useToastStore } from '@/components/ui/Toast';
@@ -6,7 +7,7 @@ import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
 import { readAndKeep } from '../deviceCopy';
 import { today } from '@/features/shared/dates';
-import * as dates from '@/features/shared/dates';
+import * as dayOne from '@/features/shared/dayOne';
 import { OLD_LOG_CLEAR_NOTE } from '@/features/shared/FormParts';
 import { ActsSection } from '../ui/ActsSection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
@@ -41,6 +42,7 @@ function serve(logs: FastingLog[]) {
 }
 
 beforeEach(() => {
+  jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
   jest.spyOn(worshipApi, 'fastingTypes').mockResolvedValue(fastTypes);
   jest.spyOn(worshipApi, 'charityTypes').mockResolvedValue(givingTypes);
   jest.spyOn(worshipApi, 'charityLogs').mockResolvedValue(page([]));
@@ -165,7 +167,7 @@ it('offline on a cold start: says so, and still logs with the types kept on the 
 });
 
 it('clearing a log more than a year old says it is for good and offers no Undo (review-m3b note 2)', async () => {
-  jest.spyOn(dates, 'canLogOn').mockReturnValue(false);
+  jest.spyOn(dayOne, 'canLogOn').mockReturnValue(false);
   jest.spyOn(worshipApi, 'charityLogs').mockResolvedValue(page([{ id: 'g', charityTypeId: 'sd', charityType: givingTypes[0], date: t }]));
   await renderSection(<ActsSection kind="charity" />);
   await fireEvent.press(await screen.findByRole('button', { name: /Sadaqah/ }));

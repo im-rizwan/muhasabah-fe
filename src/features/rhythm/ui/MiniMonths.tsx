@@ -23,6 +23,8 @@ export const MiniMonths = memo(function MiniMonths({ states, across, onMonthPres
     const by = new Map<Day, DayState[]>();
     for (const s of states) {
       const m = monthStart(s.day);
+      // A year begins with the month they joined, and that month on its day
+      if (s.kind === 'before') continue;
       const list = by.get(m);
       if (list) list.push(s);
       else by.set(m, [s]);
@@ -51,7 +53,7 @@ function Month({ month, days, withYear, onPress }: { month: Day; days: DayState[
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${monthTitle(month)}: ${open ? daysWord(n) : days[0]!.kind === 'ahead' ? 'ahead' : 'before you began'}`}
+      accessibilityLabel={`${monthTitle(month)}: ${open ? daysWord(n) : 'ahead'}`}
       accessibilityHint={open ? 'Opens the month' : undefined}
       accessibilityState={{ disabled: !open }}
       disabled={!open}

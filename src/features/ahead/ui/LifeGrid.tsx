@@ -1,48 +1,46 @@
-import { useState } from 'react';
-import { View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { memo, useMemo, useState } from 'react';
+import { PixelRatio, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useTheme } from '@/theme';
-import { LIFE_MONTHS } from '../logic';
+import { centreOf, gaps, gridHeight, gridSize, gridWidth, stretch } from '../grid';
+import { boxesOf, LIFE_DAYS } from '../logic';
 
-// Three years to a row, so the whole of it is seen at once on any phone
-const ACROSS = 36;
-const DOWN = LIFE_MONTHS / ACROSS;
-const GAP = 2;
-const CELL_MAX = 14;
-
-/** `count` boxes from box `from` on, as one path: hundreds of views would be slow to draw. */
-function boxes(from: number, count: number, cell: number): string {
-  let d = '';
-  for (let i = from; i < from + count; i += 1) {
-    const x = (i % ACROSS) * (cell + GAP);
-    const y = Math.floor(i / ACROSS) * (cell + GAP);
-    d += `M${x} ${y}h${cell}v${cell}h${-cell}z`;
-  }
-  return d;
-}
+/** Twelve weeks to a row: a whole life on about one screen, each day still a box of its own. */
+const ACROSS = 84;
+const BOX_MAX = 6;
+/** Days ahead are lighter than days lived, but dark enough to see one by one at this size. */
+export const AHEAD_OPACITY = 0.65;
+/** The ring that finds today among thousands. */
+const RING = 7;
 
 export interface LifeGridProps {
-  /** Months gone by. */
+  /** Days gone by; the next box is today's. */
   lived: number;
   /** What the picture says, in words. */
   label: string;
 }
 
-/** One box for each month: filled for those gone by, the present one in full colour, open for those ahead. */
-export function LifeGrid({ lived, label }: LifeGridProps) {
+/** A life, one box for each day: filled for those gone by, today ringed, open for those ahead. Days beyond sixty-three follow in gold. */
+export const LifeGrid = memo(function LifeGrid({ lived, label }: LifeGridProps) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
-  const cell = Math.min(CELL_MAX, (width - GAP * (ACROSS - 1)) / ACROSS);
-  const height = DOWN * (cell + GAP) - GAP;
+  const boxes = boxesOf({ lived });
+  const size = useMemo(() => gridSize(width, ACROSS, PixelRatio.get(), BOX_MAX), [width]);
+  const lines = useMemo(() => (width > 0 ? gaps(size, boxes) : ''), [width, size, boxes]);
+  const today = centreOf(size, lived);
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={label} onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
+    <View accessible accessibilityRole="image" accessibilityLabel={label} onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))} style={{ alignItems: 'center' }}>
       {width > 0 ? (
-        <Svg width={ACROSS * (cell + GAP) - GAP} height={height}>
-          <Path d={boxes(0, lived, cell)} fill={theme.colors.presence2} />
-          <Path d={boxes(lived, 1, cell)} fill={theme.colors.accent} />
-          <Path d={boxes(lived + 1, LIFE_MONTHS - lived - 1, cell)} fill={theme.colors.surfaceSunken} />
+        // Room for the ring at the edges
+        <Svg width={gridWidth(size)} height={gridHeight(size, boxes)} style={{ overflow: 'visible' }}>
+          <Path d={stretch(size, 0, Math.min(lived, LIFE_DAYS))} fill={theme.colors.presence3} />
+          <Path d={stretch(size, LIFE_DAYS, lived)} fill={theme.colors.dawn} />
+          <Path d={stretch(size, lived + 1, boxes)} fill={theme.colors.inkDisabled} fillOpacity={AHEAD_OPACITY} />
+          <Path d={stretch(size, lived, lived + 1)} fill={theme.colors.accent} />
+          <Path d={lines} fill={theme.colors.surface} />
+          <Circle cx={today.x} cy={today.y} r={RING} fill="none" stroke={theme.colors.accent} strokeWidth={2} />
         </Svg>
       ) : null}
     </View>
   );
-}
+});

@@ -47,8 +47,8 @@ export default function About() {
     <AuthScreen
       navLabel="Your profile"
       onBack={() => router.replace('/onboarding/verified')}
-      steps={{ count: 6, filled: 3, label: 'Step 3 of 6' }}
-      overline="Step 3 of 6 · About you"
+      steps={{ count: 7, filled: 3, label: 'Step 3 of 7' }}
+      overline="Step 3 of 7 · About you"
       title="A little about you"
       body="A few quick screens, then your day is ready."
       footer={

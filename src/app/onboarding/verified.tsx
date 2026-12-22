@@ -16,7 +16,7 @@ export default function Verified() {
       footer={
         <>
           <View style={styles.dots}>
-            <Dots count={6} filled={2} label="Step 3 of 6 next" />
+            <Dots count={7} filled={2} label="Step 3 of 7 next" />
           </View>
           <Button variant="primary" size="lg" block onPress={() => router.replace('/onboarding/about')}>
             Continue

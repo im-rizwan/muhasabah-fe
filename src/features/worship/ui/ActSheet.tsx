@@ -3,7 +3,8 @@ import { Notice } from '@/components/ui/Notice';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import type { ListItem } from '@/api/worship';
-import { canLogOn, dayWithToday, longDay, today, type Day } from '@/features/shared/dates';
+import { dayWithToday, longDay, today, type Day } from '@/features/shared/dates';
+import { canLogOn } from '@/features/shared/dayOne';
 import type { ActCopy, ActLog } from '../acts';
 import { NoteField, OldLogClearNote, TypeChips, useNoteGuard } from '@/features/shared/FormParts';
 

@@ -65,8 +65,8 @@ export default function Register() {
     <AuthScreen
       navLabel="Create account"
       onBack={() => goBackOr('/welcome')}
-      steps={{ count: 6, filled: 1, label: 'Step 1 of 6' }}
-      overline="Step 1 of 6 · Your account"
+      steps={{ count: 7, filled: 1, label: 'Step 1 of 7' }}
+      overline="Step 1 of 7 · Your account"
       title="Create your account"
       body="Your reflections stay private. We’ll send a 6-digit code to confirm your email."
       footer={

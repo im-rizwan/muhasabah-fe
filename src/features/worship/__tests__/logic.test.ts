@@ -5,7 +5,6 @@ import { periodOf } from '@/features/shared/DiaryList';
 import { actLogOf, FAST_COPY, GIVING_COPY } from '../acts';
 import { showingCaption } from '@/features/shared/MonthHistory';
 import {
-  canLogOn,
   dayHeading,
   dayWithToday,
   hijriMonthSoFar,
@@ -18,6 +17,7 @@ import {
   shownMonths,
   weekStart,
 } from '@/features/shared/dates';
+import { canLogOn } from '@/features/shared/dayOne';
 import {
   __setDhikrStorageForTests,
   beadPositions,

@@ -1,5 +1,6 @@
 import type { Href } from 'expo-router';
-import { canLogOn, fromDay, toDay, type Day } from './dates';
+import { fromDay, toDay, type Day } from './dates';
+import { canLogOn } from './dayOne';
 
 const isDay = (v: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(v) && toDay(fromDay(v)) === v;
 
