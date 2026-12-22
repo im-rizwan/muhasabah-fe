@@ -4,7 +4,6 @@ import { useQueries } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
 import { quranKeys, readAll, worshipApi, type QuranLog } from '@/api/worship';
 import { useOfflineMutation } from '@/sync';
@@ -15,16 +14,17 @@ import { clearQuran, logQuran, updateQuran, type QuranVars } from '../mutations'
 import { useQuranActivityTypes, useQuranCount, useQuranRange, useSurahs } from '../queries';
 import { figure, groupByDay, juzFor, orderedActivities, quranRowSubtitle, quranStats, quranToast, suggestedJuz } from '../quran';
 import { emptyQuranDraft, useQuranDraft, type QuranDraft } from '../quranDraft';
+import { DiaryList } from '@/features/shared/DiaryList';
 import { MonthHistory } from '@/features/shared/MonthHistory';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { LoadError } from '@/features/shared/LoadError';
-import { JuzSheet, QuranLogSheet, VersesSheet } from './QuranSheets';
+import { JuzSheet, QuranLogSheet } from './QuranSheets';
 import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 
-type Sheets = 'log' | 'juz' | 'day' | 'verses';
+type Sheets = 'log' | 'juz' | 'day';
 
 /** Worship › Quran (06-quran): what was read this Hijri month, and every reading by day. */
 export function QuranSection({ startLogging, onStarted }: { /** Open the log sheet straight away (Today's Quran tile). */ startLogging?: boolean; onStarted?: () => void }) {
@@ -232,7 +232,6 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
         onChooseSurah={chooseSurah}
         onChooseJuz={() => flow.swap('juz')}
         onChooseDay={() => flow.swap('day')}
-        onTypeVerses={() => flow.swap('verses')}
         onSave={save}
         onClear={clearLog}
         onClose={flow.close}
@@ -254,17 +253,6 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
         value={draft.date}
         onChoose={(date: Day) => {
           setDraft((d) => ({ ...d, date }));
-          flow.swap('log');
-        }}
-        onClose={() => flow.swap('log')}
-        onClosed={flow.onClosed}
-      />
-      <VersesSheet
-        visible={flow.is('verses')}
-        surah={s}
-        value={draft.verses}
-        onDone={(verses) => {
-          setDraft((d) => ({ ...d, verses }));
           flow.swap('log');
         }}
         onClose={() => flow.swap('log')}
@@ -320,20 +308,15 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
         <StatCard value={figure(figures.surahs)} label={`Surahs this ${hijriName}`} style={styles.flex} />
       </View>
       {logButton}
-      {groups.map((g) => (
-        <ListGroup key={g.day} title={g.title}>
-          {g.items.map((l) => (
-            <ListRow
-              key={l.id}
-              icon="quran"
-              title={l.surahName}
-              subtitle={quranRowSubtitle(l, ordered.find((a) => a.id === l.quranActivityTypeId))}
-              chevron
-              onPress={() => openEdit(l)}
-            />
-          ))}
-        </ListGroup>
-      ))}
+      <DiaryList
+        groups={groups}
+        row={(l) => ({
+          key: l.id,
+          title: l.surahName,
+          subtitle: quranRowSubtitle(l, ordered.find((a) => a.id === l.quranActivityTypeId)),
+          onPress: () => openEdit(l),
+        })}
+      />
       <MonthHistory months={months} next={canShowMore ? prev : null} loading={loadingMore} onShowNext={() => setMonthCount((c) => c + 1)} />
       {sheets}
     </>

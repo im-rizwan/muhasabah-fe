@@ -9,6 +9,8 @@ export interface SectionTitleProps {
   note?: string;
   /** A quiet control at the end of the line, e.g. a small Add button. */
   action?: ReactNode;
+  /** Over something with no card round it (chips in a form): no inset, in line with the field labels. */
+  flush?: boolean;
 }
 
 /**
@@ -16,10 +18,10 @@ export interface SectionTitleProps {
  * label size in 600, inset to line up with the words inside the card. Screens
  * use it for every section, so a page has a title and one quiet level under it.
  */
-export function SectionTitle({ children, note, action }: SectionTitleProps) {
+export function SectionTitle({ children, note, action, flush }: SectionTitleProps) {
   const styles = useStyles();
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, flush && styles.flush]}>
       <Text variant="label" weight={600} accessibilityRole="header" style={styles.title}>
         {children}
       </Text>
@@ -35,5 +37,6 @@ export function SectionTitle({ children, note, action }: SectionTitleProps) {
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: t.space[3], paddingHorizontal: t.space[1] },
+  flush: { paddingHorizontal: 0 },
   title: { flexShrink: 1 },
 }));

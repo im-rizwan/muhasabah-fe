@@ -81,7 +81,7 @@ it('lists by day with the totals, and edits and clears a log', async () => {
     { id: 'b', subjectId: 's2', subject: subjects[1], studyModeId: 'm2', studyMode: modes[1], durationMins: 90, date: at(shiftDay(t, -1)) },
   ]);
   await renderSection(<StudySection />);
-  expect(await screen.findByText('Today')).toBeTruthy();
+  expect(await screen.findByText('This week')).toBeTruthy();
   expect(screen.getByText('Book · 1 hr 30 min')).toBeTruthy();
   expect(screen.getByText('Subjects this year')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: /Tafsir/ }));
@@ -148,10 +148,9 @@ it('types a time, and adds a subject from the + chip', async () => {
   serve([]);
   await renderSection(<StudySection />);
   await fireEvent.press(await screen.findByRole('button', { name: 'Log study' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'How long, 30 min' }));
-  await fireEvent.changeText(await screen.findByLabelText('Minutes'), '100');
-  await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
-  expect(await screen.findByRole('button', { name: 'How long, 1 hr 40 min' })).toBeTruthy();
+  // The number itself is the field
+  await fireEvent.changeText(screen.getByDisplayValue('30'), '100');
+  expect(screen.getByDisplayValue('100')).toBeTruthy();
   const adds = screen.getAllByRole('togglebutton', { name: 'Add' });
   await fireEvent.press(adds[0]!);
   expect(await screen.findByText('Add a subject')).toBeTruthy();

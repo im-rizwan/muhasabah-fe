@@ -4,10 +4,9 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import type { ListItem } from '@/api/growth';
 import { dayWithToday, type Day } from '@/features/shared/dates';
-import { editTitle, formatDuration } from '../../shared/format';
+import { editTitle } from '../../shared/format';
 import { CountRow, NoteField, TypeChips, useNoteGuard } from '@/features/shared/FormParts';
 import { STUDY_MAX_MINS, STUDY_STEP } from '../logic';
-import { TAP } from '@/utils/pointer';
 
 /** The Log study form, kept by the section so it survives Which day, Add and How long. */
 export interface StudyDraft {
@@ -35,7 +34,6 @@ export interface StudySheetProps {
   modes: ListItem[];
   onAddSubject: () => void;
   onAddMode: () => void;
-  onTypeTime: () => void;
   onChooseDay: () => void;
   onSave: () => void;
   onClear: () => void;
@@ -45,7 +43,7 @@ export interface StudySheetProps {
 
 /** GR-Log-study, GR-Study-edit, GR-Study-note-error. */
 export function StudySheet(props: StudySheetProps) {
-  const { visible, draft, onDraft, subjects, modes, onAddSubject, onAddMode, onTypeTime, onChooseDay, onSave, onClear, onClose, onClosed } = props;
+  const { visible, draft, onDraft, subjects, modes, onAddSubject, onAddMode, onChooseDay, onSave, onClear, onClose, onClosed } = props;
   const editing = !!draft.id;
   const note = useNoteGuard();
   return (
@@ -85,11 +83,6 @@ export function StudySheet(props: StudySheetProps) {
       />
       <CountRow
         label="How long"
-        caption={`${TAP} the time to type it`}
-        onPressText={onTypeTime}
-        textLabel={`How long, ${formatDuration(draft.durationMins)}`}
-        textHint="Type the time"
-        surface={false}
       >
         <Stepper
           label="How long"
@@ -100,6 +93,7 @@ export function StudySheet(props: StudySheetProps) {
           max={STUDY_MAX_MINS}
           unit="minute"
           suffix="min"
+          typed
         />
       </CountRow>
       <SelectField label="Day" icon="today" value={dayWithToday(draft.date)} onPress={onChooseDay} />

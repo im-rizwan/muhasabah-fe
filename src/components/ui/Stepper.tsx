@@ -1,6 +1,7 @@
-import { AccessibilityInfo, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useState } from 'react';
+import { AccessibilityInfo, Platform, Pressable, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { makeStyles, size as sizes, useTheme } from '@/theme';
+import { makeStyles, size as sizes, typography, useTheme } from '@/theme';
 import { decorativeSvgProps } from '@/utils/a11y';
 import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
@@ -32,12 +33,17 @@ export interface StepperProps {
   moreWord?: string;
   /** An offset: shows + and − and tints the value once it isn't zero. */
   signed?: boolean;
+  /** The number is also a field: press it and type, for amounts too far away to step to. */
+  typed?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
 // .mh-stepper__value: at least 64px wide. __disc: control-sm (36) inside a target-min (48) button.
 const VALUE_MIN_WIDTH = 64;
+// Room for one digit of the figure, and for the caret and the padding around them.
+const DIGIT_WIDTH = 11;
+const DIGITS_ROOM = 28;
 const MINUS_SIGN = '−';
 // The handoff's minus.svg; icons.generated.ts doesn't carry it yet.
 const MINUS_PATH = 'M5 12h14';
@@ -52,14 +58,14 @@ function MinusGlyph({ color }: { color: string }) {
 
 /** "+5 min", "−10 min", "3". */
 export function formatStepperValue(v: number, signed?: boolean, suffix?: string): string {
-  const n = (signed && v > 0 ? '+' : '') + String(v).replace('-', MINUS_SIGN);
+  const n = (signed && v > 0 ? '+' : '') + v.toLocaleString('en-GB').replace('-', MINUS_SIGN);
   return suffix ? `${n} ${suffix}` : n;
 }
 
 /**
  * Changes a count or an amount one step at a time: 48pt − and + buttons either
  * side of the value. A button turns off at `min` or `max`, and the new value
- * is read out when it changes.
+ * is read out when it changes. With `typed` the value can be typed too.
  */
 export function Stepper({
   label,
@@ -75,6 +81,7 @@ export function Stepper({
   lessWord,
   moreWord = 'more',
   signed = false,
+  typed = false,
   disabled = false,
   style,
 }: StepperProps) {
@@ -123,17 +130,63 @@ export function Stepper({
   return (
     <View accessibilityLabel={label} role="group" style={[styles.row, style]}>
       {button('less')}
-      <Text
-        variant="headline"
-        tabular
-        align="center"
-        color={disabled ? 'inkDisabled' : changed ? 'accentInk' : 'ink'}
-        accessibilityLabel={`${label}: ${spoken(v)}`}
-        style={styles.value}
-      >
-        {shown}
-      </Text>
+      {typed && !disabled ? (
+        <TypedValue label={label} value={v} onChange={setV} min={min} max={max} suffix={suffix} hint={spoken(v)} />
+      ) : (
+        <Text
+          variant="headline"
+          tabular
+          align="center"
+          color={disabled ? 'inkDisabled' : changed ? 'accentInk' : 'ink'}
+          accessibilityLabel={`${label}: ${spoken(v)}`}
+          style={styles.value}
+        >
+          {shown}
+        </Text>
+      )}
       {button('more')}
+    </View>
+  );
+}
+
+/**
+ * The number as a field, on a hairline so it looks like one. Pressing it
+ * selects what's there, so typing replaces it. The amount follows each digit:
+ * what shows is what will be saved, never more than `max`.
+ */
+function TypedValue({ label, value, onChange, min, max, suffix, hint }: { label: string; value: number; onChange: (v: number) => void; min: number; max: number; suffix?: string; hint: string }) {
+  const theme = useTheme();
+  const styles = useStyles();
+  const { fontScale } = useWindowDimensions();
+  // What's in the field while it's being typed in; null shows the value itself
+  const [text, setText] = useState<string | null>(null);
+  const shown = text ?? value.toLocaleString('en-GB');
+  const type = (raw: string) => {
+    const digits = raw.replace(/\D/g, '');
+    const n = Math.min(max, Number(digits || 0));
+    setText(digits ? String(n) : '');
+    onChange(Math.max(min, n));
+  };
+  return (
+    <View style={styles.typed}>
+      <TextInput
+        accessibilityLabel={label}
+        accessibilityHint={hint}
+        value={shown}
+        onChangeText={type}
+        onFocus={() => setText(String(value))}
+        onBlur={() => setText(null)}
+        selectTextOnFocus
+        hitSlop={(sizes.targetMin - sizes.controlSm) / 2}
+        keyboardType="number-pad"
+        inputMode="numeric"
+        returnKeyType="done"
+        selectionColor={theme.colors.accent}
+        cursorColor={theme.colors.accent}
+        keyboardAppearance={theme.isDark ? 'dark' : 'light'}
+        style={[styles.input, text !== null && styles.inputFocused, { width: Math.max(suffix ? 0 : VALUE_MIN_WIDTH, (shown.length * DIGIT_WIDTH + DIGITS_ROOM) * Math.max(1, fontScale)) }]}
+      />
+      {suffix ? <Text variant="headline">{suffix}</Text> : null}
     </View>
   );
 }
@@ -154,4 +207,21 @@ const useStyles = makeStyles((t) => ({
   discPressed: { backgroundColor: t.colors.surfaceSunken },
   discOff: { backgroundColor: t.colors.surfaceSunken, borderColor: 'transparent' },
   value: { minWidth: VALUE_MIN_WIDTH },
+  typed: { flexDirection: 'row', alignItems: 'center', gap: t.space[1], minWidth: VALUE_MIN_WIDTH },
+  input: {
+    ...typography.headline,
+    // A fixed lineHeight misplaces single-line text on iOS (as in TextField)
+    lineHeight: Platform.OS === 'ios' ? undefined : typography.headline.lineHeight,
+    fontVariant: ['tabular-nums'],
+    textAlign: 'center',
+    color: t.colors.ink,
+    // As tall as the discs beside it, so the line sits close under the number; hitSlop makes up the 48
+    minHeight: t.size.controlSm,
+    paddingVertical: 0,
+    paddingHorizontal: t.space[1],
+    borderBottomWidth: 1,
+    borderBottomColor: t.colors.lineStrong,
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null),
+  },
+  inputFocused: { borderBottomWidth: 2, borderBottomColor: t.colors.focusRing },
 }));

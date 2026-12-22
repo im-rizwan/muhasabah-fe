@@ -7,9 +7,7 @@ import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
-import { shownCount } from '@/features/lists/logic';
-import { useList } from '@/features/lists/queries';
-import { listHref, YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
+import { YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
 import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr } from '@/features/navigation';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
 import { useAuthStore } from '@/store/auth';
@@ -25,9 +23,9 @@ import { prayerTimesLine } from './summaries';
 const PROFILE_ROW_MIN = 72;
 
 /**
- * ST-Settings: the hub behind the profile button on every tab. Profile,
- * Account (the existing account screens), Prayer times and Places you pray,
- * Your lists, and Connection. Every row opens its real screen.
+ * ST-Settings: the hub behind the profile button on every tab. Who they are
+ * (their profile), then Prayer times, Your lists, Account and Connection.
+ * Every row opens its real screen, and nothing is here twice.
  */
 export function SettingsHubScreen() {
   const styles = useStyles();
@@ -40,7 +38,6 @@ export function SettingsHubScreen() {
   const config = usePrayerTimesConfig();
   // The day's times this device already has (no fetch of its own): their source says the mode before the settings load
   const times = useTodayTimes(false);
-  const places = useList('prayer-locations');
   const sync = useSyncStatus();
 
   // The email stands in only when there is no name yet; initials are only ever the name's
@@ -82,28 +79,11 @@ export function SettingsHubScreen() {
         <Icon name="chevron-right" />
       </Pressable>
 
-      <ListGroup title="You">
-        <ListRow icon="family" title="Profile" subtitle="Name, age and where you live" chevron onPress={() => router.push(EDIT_PROFILE_HREF)} />
-        <ListRow icon="lock" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
-      </ListGroup>
-
-      <ListGroup title="Prayer">
+      {/* One short list: everything here is a tap away, so it needs no headings */}
+      <ListGroup>
         <ListRow icon="clock" title="Prayer times" subtitle={prayerLine} chevron onPress={() => router.push('/prayer-times')} />
-        <ListRow
-          icon="location"
-          title="Places you pray"
-          value={places.data ? String(shownCount(places.data)) : undefined}
-          chevron
-          // Straight from Settings: its back link reads Settings (LS-List-places)
-          onPress={() => router.push(`${listHref('prayer-locations')}?from=settings`)}
-        />
-      </ListGroup>
-
-      <ListGroup title="Your lists" footer="Skills and intentions are kept under Growth.">
-        <ListRow icon="tasks" title="Lists you log from" subtitle="Dhikr, fasts, food and more" chevron onPress={() => router.push(YOUR_LISTS_HREF)} />
-      </ListGroup>
-
-      <ListGroup title="This app">
+        <ListRow icon="tasks" title="Your lists" subtitle="Places you pray, dhikr, fasts, food and more" chevron onPress={() => router.push(YOUR_LISTS_HREF)} />
+        <ListRow icon="lock" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
       </ListGroup>
     </ScrollView>
@@ -115,7 +95,7 @@ const useStyles = makeStyles((t) => ({
   content: { flexGrow: 1, paddingHorizontal: t.space[5], gap: t.space[6] },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: sizes.targetMin, gap: t.space[4] },
   title: { flexShrink: 1 },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: t.space[4], minHeight: PROFILE_ROW_MIN, borderRadius: t.radius.md },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: t.space[4], minHeight: PROFILE_ROW_MIN, borderRadius: t.radius.md, backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, padding: t.space[4] },
   pressed: { backgroundColor: t.colors.surfaceSunken },
   identity: { flex: 1, minWidth: 0 },
 }));

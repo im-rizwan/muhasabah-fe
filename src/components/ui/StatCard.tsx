@@ -58,7 +58,8 @@ export function StatCard({ value, label, note, detail, style }: StatCardProps) {
 
 const useStyles = makeStyles((t) => ({
   // .mh-stat tightens the card's gap to space-1 and fills its container's width.
-  card: { gap: t.space[1], minWidth: 0, alignSelf: 'stretch' },
+  // space-5 at the sides, so two abreast on a phone hold "Studied in December" on one line.
+  card: { gap: t.space[1], minWidth: 0, alignSelf: 'stretch', paddingHorizontal: t.space[5] },
   top: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: t.space[3] },
   value: { flexShrink: 1 },
   note: {

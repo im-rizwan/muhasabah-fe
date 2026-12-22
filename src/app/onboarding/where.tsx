@@ -126,8 +126,8 @@ export default function Where() {
       <AuthScreen
         navLabel="Your profile"
         onBack={() => router.back()}
-        steps={{ count: 3, filled: 3, label: 'Step 3 of 3' }}
-        overline="Step 3 of 3 · Where you are"
+        steps={{ count: 5, filled: 4, label: 'Step 4 of 5' }}
+        overline="Step 4 of 5 · Where you are"
         title="Where are you based?"
         body="We use this only to work out your prayer times. It stays on your account and is never shown to anyone."
         footer={
@@ -239,7 +239,7 @@ function CountrySheet({ visible, countries, loading, error, selectedName, onRetr
   const selected = countries.find((c) => c.name === selectedName)?.code ?? null;
 
   return (
-    <Sheet visible={visible} title="Country" onClose={onClose} closeButton size="large" onClosed={() => setQuery('')}>
+    <Sheet visible={visible} title="Country" onClose={onClose} size="large" onClosed={() => setQuery('')}>
       <TextField label="Search" placeholder="Search countries" value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
       {error ? (
         <Notice {...fallbackNotice(error)} actionLabel="Try again" onAction={onRetry} />

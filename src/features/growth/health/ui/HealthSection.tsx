@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { QuickLog } from '@/components/ui/QuickLog';
 import { StatCard } from '@/components/ui/StatCard';
 import { dayOf, FITNESS_UNITS, type FitnessLog, type FitrahLog, type NutritionLog, type ReferenceRow, type SleepLog } from '@/api/growth';
@@ -17,6 +16,7 @@ import { formatTotal, pickerItems } from '../../shared/format';
 import { LoadError } from '@/features/shared/LoadError';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
+import { DiaryList } from '@/features/shared/DiaryList';
 import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, resolveItems, useServerIds } from '../../shared/useServerIds';
@@ -27,7 +27,6 @@ import {
   fromIso,
   healthGroups,
   minutesMovedThisMonth,
-  ROW_ICON,
   rowText,
   sleepError,
   sleepLoggedToast,
@@ -80,7 +79,7 @@ export function newSleepDraft(last: SleepLog | undefined, now: Date = new Date()
   const wakeDay = today(now);
   const bedTime = last ? fromIso(last.bedtime).time : '22:30';
   const wakeTime = last ? fromIso(last.wakeupTime).time : '05:30';
-  return { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
+  return { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime, wakeTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
 }
 
 const sleepDraftOf = (l: SleepLog): SleepDraft => ({
@@ -528,24 +527,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
         <StatCard value={String(Math.max(nights.data ?? 0, sleep.data?.length ?? 0))} label="Nights logged" style={styles.flex} />
       </View>
       {tiles}
-      {shown.map((g) => (
-        <ListGroup key={g.day} title={g.title}>
-          {g.items.map((r) => {
-            const text = rowText(r);
-            return (
-              <ListRow
-                key={`${r.kind}-${r.id}`}
-                icon={ROW_ICON[r.kind]}
-                title={text.title}
-                subtitle={text.subtitle}
-                value={text.value}
-                chevron
-                onPress={() => openRow(r)}
-              />
-            );
-          })}
-        </ListGroup>
-      ))}
+      <DiaryList groups={shown} row={(r) => ({ key: `${r.kind}-${r.id}`, ...rowText(r), onPress: () => openRow(r) })} />
       <MonthHistory months={months} next={next} onShowNext={showNext} />
       {sheets}
     </>

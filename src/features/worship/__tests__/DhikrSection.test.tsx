@@ -53,8 +53,10 @@ it('counts on the circle and saves the count as a log, back to 0, with Undo', as
   await renderSection(<DhikrSection />);
   expect(await screen.findByText('ARABIC-S', { includeHiddenElements: true })).toBeTruthy();
   expect(screen.queryByText('Old one')).toBeNull();
-  expect(screen.getByText('Counting by hand or on a tasbih? Choose “Type a number”.')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  // Nothing to save or start again until something is counted
+  expect(screen.getByText(/type the number if you count by hand or on a tasbih/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Start again' })).toBeNull();
 
   await fireEvent.press(screen.getByText('Istighfar'));
   const circle = counter('Istighfar', '0');
