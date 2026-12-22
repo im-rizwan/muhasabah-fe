@@ -283,19 +283,10 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
   if (empty) {
     return (
       <>
-        <View style={styles.empty}>
-          <EmptyState
-            icon="quran"
-            title="Your time with the Quran gathers here"
-            action={
-              <Button variant="primary" size="lg" icon="plus" onPress={openNew}>
-                Log reading
-              </Button>
-            }
-          >
-            Reading, memorising, revising or listening. Log a few verses or a whole surah, whenever you like.
-          </EmptyState>
-        </View>
+        <EmptyState icon="quran" title="Your time with the Quran gathers here">
+          Reading, memorising, revising or listening. Log a few verses or a whole surah, whenever you like.
+        </EmptyState>
+        {logButton}
         {sheets}
       </>
     );
@@ -326,5 +317,4 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
 const useStyles = makeStyles((t) => ({
   stats: { flexDirection: 'row', gap: t.space[3] },
   flex: { flex: 1 },
-  empty: { paddingTop: t.space[12], alignItems: 'center' },
 }));

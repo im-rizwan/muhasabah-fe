@@ -1,7 +1,7 @@
 import type { FitnessLog, SkillProgressLog, SkillTopic, SleepLog, StudyLog } from '@/api/growth';
 import { formatDuration, formatTotal, groupByDay, editTitle, pickerItems } from '../shared/format';
 import { studyLoggedToast, studyStats, studySubtitle } from '../study/logic';
-import { entriesOf, entrySubtitle, levelOf, orderTopics, saidLine, skillSubtitle, topicsLine } from '../study/skills';
+import { entriesOf, entrySubtitle, levelOf, shownTopicsOf, saidLine, skillSubtitle, topicsLine } from '../study/skills';
 import {
   amountText,
   bedDayFor,
@@ -123,14 +123,14 @@ describe('skills', () => {
     expect(skillSubtitle(entry('e', '2026-12-12', 50), topics)).toBe('Comfortable · 2 of 3 topics covered');
     expect(skillSubtitle(entry('e', '2026-12-12', 25), [])).toBe('Finding my feet');
   });
-  it('lists covered topics first, without archived ones', () => {
-    expect(orderTopics(topics).map((t) => t.id)).toEqual(['t1', 't3', 't2']);
+  it('lists topics in the order they were added, covered or not, without archived ones', () => {
+    expect(shownTopicsOf(topics).map((t) => t.id)).toEqual(['t1', 't2', 't3']);
   });
   it('orders entries newest first and words them', () => {
     const list = entriesOf([entry('a', '2026-10-01', 0), entry('b', '2026-12-12', 50, 't1'), { ...entry('c', '2026-12-13', 75), skillId: 'other' }], 'k');
     expect(list.map((e) => e.id)).toEqual(['b', 'a']);
-    expect(entrySubtitle(list[0]!, topics, now)).toBe('Saturday 12 December · Nahw');
-    expect(entrySubtitle(list[1]!, topics, now)).toBe('Thursday 1 October');
+    expect(entrySubtitle(list[0]!, topics)).toBe('Nahw');
+    expect(entrySubtitle(list[1]!, topics)).toBeUndefined();
   });
   it('says what they said last', () => {
     expect(saidLine(50, '2026-12-12', now)).toBe('You said it’s going comfortably, on Saturday 12 December.');
