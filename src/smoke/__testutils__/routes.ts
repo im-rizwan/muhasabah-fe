@@ -62,6 +62,7 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/account/delete/confirm.tsx', url: '/account/delete/confirm', access: 'signedIn', title: 'Confirm it’s you' },
   { file: './(app)/account/delete/code.tsx', url: '/account/delete/code', access: 'signedIn', title: 'Last check' },
   { file: './(app)/growth/intentions.tsx', url: '/growth/intentions', access: 'signedIn', title: 'Your intentions' },
+  { file: './(app)/growth/start.tsx', url: '/growth/start', access: 'signedIn', title: 'Start small' },
   { file: './(app)/growth/tasks.tsx', url: '/growth/tasks', access: 'signedIn', title: 'Tasks' },
   {
     file: './(app)/growth/skill/[id].tsx',

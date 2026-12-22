@@ -1,0 +1,89 @@
+import { useMemo, useRef } from 'react';
+import { View } from 'react-native';
+import { CheckRow } from '@/components/ui/CheckRow';
+import { ListRow } from '@/components/ui/ListGroup';
+import { SectionTitle } from '@/components/ui/SectionTitle';
+import { Text } from '@/components/ui/Text';
+import type { DaySummary } from '@/api/tracking-summary';
+import type { Day } from '@/features/shared/dates';
+import { makeStyles } from '@/theme';
+import { doneOf, isSimple, PART_WORDS, progressWords, routineOn, type DayItem } from '../logic';
+import type { RoutineSheets } from './useRoutineSheets';
+
+export interface RoutineListProps {
+  day: Day;
+  summary: DaySummary | undefined;
+  sheets: RoutineSheets;
+  title?: string;
+  /** A last row that adds to the routine. */
+  canAdd?: boolean;
+}
+
+/**
+ * The routine for a day, to tick off where you see it: press the circle and
+ * it's done, press the words to count it or tick its list. Rows keep the place
+ * they had, so nothing moves under a finger.
+ */
+export function RoutineList({ day, summary, sheets, title = 'Your routine', canAdd = false }: RoutineListProps) {
+  const styles = useStyles();
+  const rows = useMemo(() => routineOn(sheets.items, day, summary), [sheets.items, day, summary]);
+  const { done, of } = doneOf(rows);
+  const allDone = of > 0 && done === of;
+  // Only what was finished while it was on screen is worth a word; one already done says nothing new
+  const wasOpen = useRef(false);
+  if (of > 0 && !allDone) wasOpen.current = true;
+
+  if (!rows.length && !canAdd) return null;
+  return (
+    <View style={styles.section}>
+      <SectionTitle note={of === 0 ? undefined : allDone ? 'All done' : `${done} of ${of} done`}>{title}</SectionTitle>
+      <View style={styles.card} accessibilityRole="list" accessibilityLabel={title}>
+        {rows.map((row, i) => (
+          <RoutineRow key={row.item.id} row={row} divider={i > 0} onMark={() => sheets.toggle(row)} onPress={() => sheets.openDay(row.item)} />
+        ))}
+        {canAdd ? <ListRow icon="plus" title={rows.length ? 'Add to your routine' : 'Add something small'} tone="action" onPress={sheets.add} divider={rows.length > 0} /> : null}
+      </View>
+      {allDone && wasOpen.current ? (
+        <Text variant="caption" color="accentInk" style={styles.words} accessibilityLiveRegion="polite">
+          That’s everything you set out to do. May Allah accept it.
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function RoutineRow({ row: { item, credit }, divider, onMark, onPress }: { row: DayItem; divider: boolean; onMark: () => void; onPress: () => void }) {
+  const styles = useStyles();
+  const { span, amount, target, kept } = credit;
+  const progress = progressWords(credit);
+  const about = [progress, item.part === 'ANY' ? null : PART_WORDS[item.part]].filter(Boolean).join(' · ');
+  const said = isSimple(span) ? (kept ? 'Done' : 'Not yet') : kept ? `Done, ${progress}` : amount > 0 ? progress! : `Not yet, ${progress}`;
+  return (
+    <CheckRow
+      state={kept ? 'done' : 'open'}
+      progress={kept ? 1 : amount / target}
+      markLabel={`${item.name}: ${said}`}
+      markHint={kept ? 'Takes it back' : 'Marks it done'}
+      onMark={onMark}
+      onPress={onPress}
+      pressLabel={[item.name, about || null].filter(Boolean).join(', ')}
+      divider={divider}
+    >
+      <View style={styles.rowWords}>
+        <Text color={kept ? 'inkMuted' : 'ink'}>{item.name}</Text>
+        {about ? (
+          <Text variant="caption" color="inkMuted" tabular>
+            {about}
+          </Text>
+        ) : null}
+      </View>
+    </CheckRow>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  section: { gap: t.space[2] },
+  card: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, overflow: 'hidden' },
+  rowWords: { flex: 1, minWidth: 0 },
+  words: { paddingHorizontal: t.space[1] },
+}));

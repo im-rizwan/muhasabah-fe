@@ -1,0 +1,361 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
+import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
+import { IconButton } from '@/components/ui/IconButton';
+import { ListRow } from '@/components/ui/ListGroup';
+import { SectionTitle } from '@/components/ui/SectionTitle';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { SelectField } from '@/components/ui/SelectField';
+import { Sheet } from '@/components/ui/Sheet';
+import { Stepper } from '@/components/ui/Stepper';
+import { Text } from '@/components/ui/Text';
+import { TextField } from '@/components/ui/TextField';
+import { makeStyles } from '@/theme';
+import type { RoutineUnit } from '@/api/routine';
+import { CountRow, SheetCaption } from '@/features/shared/FormParts';
+import { draftProblem, NAME_MAX, STEPS_MAX, type ItemDraft } from '../draft';
+import { amountWords, daysWords, EVERY_DAY, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, SIZES, stepOf, unitNoun, UNITS_OF } from '../logic';
+import { ANY_OF, PERIODS } from '../starters';
+import { WeekdayPicker } from './WeekdayPicker';
+
+const UNIT_LABEL: Record<RoutineUnit, string> = {
+  PRAYERS: 'Prayers',
+  VERSES: 'Verses',
+  PAGES: 'Pages',
+  MINUTES: 'Minutes',
+  COUNT: 'A count',
+  RAKAHS: 'Rakahs',
+  STEPS: 'A list',
+  TIMES: 'Done or not',
+};
+/** Where each unit starts when it's chosen. */
+const FIRST_SIZE: Record<RoutineUnit, number> = { PRAYERS: 5, VERSES: 5, PAGES: 1, MINUTES: 10, COUNT: 33, RAKAHS: 2, STEPS: 1, TIMES: 1 };
+
+export interface ItemSheetProps {
+  visible: boolean;
+  draft: ItemDraft;
+  onDraft: (d: ItemDraft) => void;
+  /** Its name as saved, for the title when changing it. */
+  savedName: string;
+  /** The name of the list item it counts, or null: any. */
+  refName: string | null;
+  /** Said under the title when a change starts tomorrow. */
+  note?: string;
+  onChooseRef: () => void;
+  onAddStep: () => void;
+  onEditStep: (index: number) => void;
+  onSave: () => void;
+  paused?: boolean;
+  onPause?: () => void;
+  onArchive?: () => void;
+  onClose: () => void;
+  onClosed?: () => void;
+}
+
+/** Adding something to the routine, or changing its size, days or name. */
+export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, onChooseRef, onAddStep, onEditStep, onSave, paused, onPause, onArchive, onClose, onClosed }: ItemSheetProps) {
+  const styles = useStyles();
+  const [tried, setTried] = useState(false);
+  useEffect(() => {
+    if (visible) setTried(false);
+  }, [visible]);
+  const editing = draft.id !== null;
+  const problem = tried ? draftProblem(draft) : null;
+  const set = (part: Partial<ItemDraft>) => onDraft({ ...draft, ...part });
+
+  const units = UNITS_OF[draft.kind];
+  const sizes = SIZES[draft.unit];
+  const step = stepOf(draft.unit, draft.target);
+
+  function save() {
+    if (draftProblem(draft)) return setTried(true);
+    onSave();
+  }
+
+  return (
+    <Sheet
+      visible={visible}
+      // A list can show dhikr: sacred words never sit on glass
+      solid
+      size="large"
+      title={editing ? savedName : draft.name.trim() || 'Add to your routine'}
+      onClose={onClose}
+      onClosed={onClosed}
+      actions={
+        <>
+          <Button variant="primary" size="lg" block onPress={save}>
+            {editing ? 'Save changes' : 'Add to my routine'}
+          </Button>
+          {editing && onPause ? (
+            <Button variant="quiet" size="lg" block onPress={onPause}>
+              {paused ? 'Take it up again' : 'Pause it for now'}
+            </Button>
+          ) : null}
+          {editing && onArchive ? (
+            <Button variant="quiet" size="lg" block onPress={onArchive}>
+              Take it out of my routine
+            </Button>
+          ) : null}
+        </>
+      }
+    >
+      {note ? <SheetCaption>{note}</SheetCaption> : null}
+      <TextField
+        label="What to call it"
+        value={draft.name}
+        onChangeText={(name) => set({ name })}
+        placeholder={draft.unit === 'STEPS' ? 'My morning adhkar' : 'Read before bed'}
+        maxLength={NAME_MAX}
+        autoCapitalize="sentences"
+        error={problem?.field === 'name' ? problem.message : undefined}
+      />
+
+      {draft.kind === 'PRAYERS' ? (
+        <Group title="Which prayers" error={problem?.field === 'prayers' ? problem.message : undefined}>
+          <View style={styles.chips}>
+            {FIVE.map((p) => (
+              <Chip
+                key={p}
+                selected={draft.prayers.includes(p)}
+                onChange={(on) => set({ prayers: FIVE.filter((x) => (x === p ? on : draft.prayers.includes(x))) })}
+              >
+                {PRAYER_NAMES[p]}
+              </Chip>
+            ))}
+          </View>
+          <Text variant="caption" color="inkMuted">
+            All five always stay on Today. This is which of them your reports look at.
+          </Text>
+        </Group>
+      ) : (
+        <Group title="How much" error={problem?.field === 'steps' ? problem.message : undefined}>
+          {units.length > 1 ? (
+            units.length > 3 ? (
+              <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Counted in">
+                {units.map((u) => (
+                  <Chip key={u} selected={draft.unit === u} onChange={() => u !== draft.unit && set({ unit: u, target: FIRST_SIZE[u] })}>
+                    {UNIT_LABEL[u]}
+                  </Chip>
+                ))}
+              </View>
+            ) : (
+              <SegmentedControl
+                block
+                label="Counted in"
+                options={units.map((u) => ({ value: u, label: UNIT_LABEL[u] }))}
+                value={draft.unit}
+                onChange={(unit) => unit !== draft.unit && set({ unit, target: FIRST_SIZE[unit] })}
+              />
+            )
+          ) : null}
+
+          {draft.unit === 'STEPS' ? (
+            <View style={styles.list}>
+              {draft.steps.map((s, i) => (
+                <ListRow
+                  key={s.id}
+                  title={s.name}
+                  subtitle={amountWords('COUNT', s.count)}
+                  onPress={() => onEditStep(i)}
+                  divider={i > 0}
+                />
+              ))}
+              {draft.steps.length < STEPS_MAX ? (
+                <ListRow icon="plus" title="Add a dhikr" tone="action" onPress={onAddStep} divider={draft.steps.length > 0} />
+              ) : null}
+            </View>
+          ) : sizes ? (
+            <>
+              <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Common sizes">
+                {sizes.map((n) => (
+                  <Chip key={n} selected={draft.target === n} onChange={() => set({ target: n })} accessibilityLabel={amountWords(draft.unit, n)}>
+                    {String(n)}
+                  </Chip>
+                ))}
+              </View>
+              <CountRow label={amountWords(draft.unit, draft.target)} caption="Each time">
+                <Stepper
+                  label={UNIT_LABEL[draft.unit]}
+                  value={draft.target}
+                  onChange={(target) => set({ target })}
+                  step={step}
+                  min={step === 5 || step === 2 ? step : 1}
+                  max={MAX_SIZE}
+                  unit={unitNoun(draft.unit, 1)}
+                  unitPlural={unitNoun(draft.unit, 2)}
+                />
+              </CountRow>
+            </>
+          ) : isSimple(draft) ? (
+            <Text variant="caption" color="inkMuted">
+              One tap when it’s done.
+            </Text>
+          ) : null}
+        </Group>
+      )}
+
+      {ANY_OF[draft.kind] && draft.unit !== 'STEPS' ? (
+        <SelectField label="Counts by itself when you log" value={refName ?? ANY_OF[draft.kind]} onPress={onChooseRef} />
+      ) : null}
+
+      <Group title="On which days" note={draft.days.length ? daysWords(draft.days) : undefined} error={problem?.field === 'days' ? problem.message : undefined}>
+        <WeekdayPicker label="On which days" days={draft.days} onChange={(days) => set({ days })} />
+        {draft.days.length < 7 ? (
+          <Button variant="quiet" size="sm" onPress={() => set({ days: [...EVERY_DAY] })}>
+            Every day
+          </Button>
+        ) : null}
+      </Group>
+
+      {draft.kind === 'PRAYERS' ? null : (
+        <Group title="When">
+          <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="When">
+            {PARTS.map((p) => (
+              <Chip key={p} selected={draft.part === p} onChange={() => set({ part: p })}>
+                {PART_WORDS[p]}
+              </Chip>
+            ))}
+          </View>
+        </Group>
+      )}
+
+      {editing ? null : (
+        <Group title="Try it for">
+          <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Try it for">
+            {PERIODS.map((p) => (
+              <Chip key={p.value} selected={draft.period === p.value} onChange={() => set({ period: p.value })}>
+                {p.label}
+              </Chip>
+            ))}
+          </View>
+          <Text variant="caption" color="inkMuted">
+            {draft.period === 'none' ? 'It stays until you change it.' : 'You’ll see how it went at the end, then keep it, grow it or make it lighter.'}
+          </Text>
+        </Group>
+      )}
+    </Sheet>
+  );
+}
+
+function Group({ title, note, error, children }: { title: string; note?: string; error?: string; children: ReactNode }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.group}>
+      <SectionTitle note={note}>{title}</SectionTitle>
+      {children}
+      {error ? (
+        <Text variant="caption" color="danger" accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+// ── One dhikr of a list ───────────────────────────────────────────────────────
+
+export interface StepDraft {
+  /** Its place in the list; null: being added. */
+  index: number | null;
+  id: string;
+  name: string;
+  refId: string | null;
+  count: number;
+}
+
+const STEP_COUNTS = [1, 3, 7, 10, 33, 100];
+
+export interface StepSheetProps {
+  visible: boolean;
+  draft: StepDraft;
+  onDraft: (d: StepDraft) => void;
+  types: { id: string; name: string }[];
+  onSave: () => void;
+  onRemove: () => void;
+  onMove: (way: -1 | 1) => void;
+  canMove: { up: boolean; down: boolean };
+  onClose: () => void;
+  onClosed?: () => void;
+}
+
+/** Choosing a dhikr for the list, or writing one, and how many times. */
+export function StepSheet({ visible, draft, onDraft, types, onSave, onRemove, onMove, canMove, onClose, onClosed }: StepSheetProps) {
+  const styles = useStyles();
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (visible) setError(false);
+  }, [visible]);
+  const editing = draft.index !== null;
+  return (
+    <Sheet
+      visible={visible}
+      solid
+      size="large"
+      title={editing ? draft.name || 'A dhikr' : 'Add a dhikr'}
+      onClose={onClose}
+      onClosed={onClosed}
+      actions={
+        <>
+          <Button variant="primary" size="lg" block onPress={() => (draft.name.trim() ? onSave() : setError(true))}>
+            {editing ? 'Done' : 'Add to the list'}
+          </Button>
+          {editing ? (
+            <Button variant="quiet" size="lg" block onPress={onRemove}>
+              Take it off the list
+            </Button>
+          ) : null}
+        </>
+      }
+    >
+      <Group title="From your dhikr">
+        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="From your dhikr">
+          {types.map((t) => (
+            <Chip key={t.id} selected={draft.refId === t.id} onChange={() => onDraft({ ...draft, refId: t.id, name: t.name })}>
+              {t.name}
+            </Chip>
+          ))}
+        </View>
+      </Group>
+      <TextField
+        label="Or in your own words"
+        value={draft.refId ? '' : draft.name}
+        placeholder="Ayat al-Kursi"
+        maxLength={NAME_MAX}
+        onChangeText={(name) => onDraft({ ...draft, refId: null, name })}
+        error={error && !draft.name.trim() ? 'Choose one, or write it' : undefined}
+      />
+      <Group title="How many times">
+        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="How many times">
+          {STEP_COUNTS.map((n) => (
+            <Chip key={n} selected={draft.count === n} onChange={() => onDraft({ ...draft, count: n })}>
+              {String(n)}
+            </Chip>
+          ))}
+        </View>
+        <CountRow label={amountWords('COUNT', draft.count)}>
+          <Stepper label="Times" value={draft.count} min={1} max={MAX_SIZE} onChange={(count) => onDraft({ ...draft, count })} />
+        </CountRow>
+      </Group>
+      {editing && (canMove.up || canMove.down) ? (
+        <CountRow label="Its place in the list">
+          <View style={styles.move}>
+            {/* The icon set has one arrow, pointing down */}
+            <View style={styles.up}>
+              <IconButton icon="chevron-down" label="Move it up" disabled={!canMove.up} onPress={() => onMove(-1)} />
+            </View>
+            <IconButton icon="chevron-down" label="Move it down" disabled={!canMove.down} onPress={() => onMove(1)} />
+          </View>
+        </CountRow>
+      ) : null}
+    </Sheet>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  group: { gap: t.space[2], alignItems: 'stretch' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
+  list: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, overflow: 'hidden' },
+  move: { flexDirection: 'row' },
+  up: { transform: [{ rotate: '180deg' }] },
+}));
