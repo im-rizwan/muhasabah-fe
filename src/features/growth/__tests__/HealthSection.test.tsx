@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler/jestSetup';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { ApiError } from '@/api/errors';
 import { growthApi, type FitnessLog, type SleepLog } from '@/api/growth';
 import { useToastStore } from '@/components/ui/Toast';
@@ -211,4 +211,17 @@ it('opens a log sheet straight away when asked', async () => {
   serve();
   await renderSection(<HealthSection startLogging="food" />);
   expect(await screen.findByText('Log food')).toBeTruthy();
+});
+
+it('waits for the activities before it opens from Today, so the form comes filled in', async () => {
+  serve({ fitness: [walk] });
+  let arrive: (v: typeof activities) => void = () => undefined;
+  jest.spyOn(growthApi, 'fitnessActivities').mockReturnValue(new Promise((r) => (arrive = r)));
+  await renderSection(<HealthSection startLogging="move" />);
+  await screen.findByText('30 minutes · Moderate');
+  expect(screen.queryByText('Log movement')).toBeNull();
+  await act(async () => arrive(activities));
+  expect(await screen.findByText('Log movement')).toBeTruthy();
+  expect(screen.getByRole('togglebutton', { name: 'Walking' }).props.accessibilityState).toMatchObject({ checked: true });
+  expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
 });

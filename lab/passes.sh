@@ -7,7 +7,7 @@ android_passes() {
   adb shell cmd uimode night no
   adb shell wm size 720x1280; adb shell wm density 320
   adb shell settings put system font_scale 1.5
-  python3 lab/android.py shots small-large-text- welcome,welcome2,welcome3,sign-in,about,prayer-setup,today,today-long,today-details,worship,worship-dhikr,growth-tasks,rhythm,settings,adjust
+  python3 lab/android.py shots small-large-text- welcome,welcome2,welcome3,sign-in,about,prayer-setup,today,today-long,today-details,worship,worship-dhikr,growth-tasks,rhythm,settings,adjust,worship-quran,worship-dhikr,growth-health,form-quran,form-study,form-study-typing,form-move-typing,skill
 }
 ios_passes() {
   xcrun simctl list devices available | grep -i iphone | head -20
@@ -20,5 +20,5 @@ ios_passes() {
   lab/ios.sh shots dark- welcome,sign-in,today,worship-dhikr,rhythm,growth-tasks,settings
   xcrun simctl ui booted appearance light
   xcrun simctl ui booted content_size accessibility-large
-  lab/ios.sh shots large-text- welcome,sign-in,today,worship,growth-tasks,rhythm,settings
+  lab/ios.sh shots large-text- welcome,sign-in,today,worship,growth-tasks,rhythm,settings,worship-quran,growth-health,form-quran,form-study,skill
 }

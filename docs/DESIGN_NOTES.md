@@ -29,6 +29,12 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **App:** "Start again" and Save appear with the first count; until then a line says how to count.
 - **Why:** a page that opens on two grey buttons looks broken.
 
+### A skill's topics
+
+- **Design:** each topic opened a sheet with "To learn" and "Covered", and covered ones moved to the top.
+- **App:** each has the circle: a press marks it covered, in place, with Undo; the words still open the sheet. Entries read as a diary.
+- **Why:** ticking a topic off is the good part of learning it, and it was three presses away.
+
 ### Settings
 
 - **App:** the person at the top (their profile), then Prayer times, Your lists, Account and Connection in one card.
