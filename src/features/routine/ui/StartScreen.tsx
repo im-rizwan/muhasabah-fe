@@ -47,6 +47,8 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
   const has = new Set((routine.data ?? []).filter((i) => !i.archivedAt).map((i) => i.name));
 
   function start() {
+    // Everything unticked again while it waited
+    if (!chosen.length) return setWaiting(false);
     if (!settled && FIRST_STARTERS.some((s) => s.refName && chosen.includes(s.id))) return setWaiting(true);
     setWaiting(false);
     const items = routine.data ?? [];

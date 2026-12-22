@@ -77,17 +77,18 @@ export function nextSteps({ data, days, before, beforeWords, items, goals, today
   });
 
   const hard = rows
-    .filter(({ row }) => !NEVER_LIGHTER.includes(row.kind) && row.planned >= HARD_FROM && share(row) < HARD_BELOW)
+    // (and only what has a smaller size: "fewer days" could be said of something owed, in their own words)
+    .filter(({ row, span }) => !NEVER_LIGHTER.includes(row.kind) && nextSize(span.unit, span.target, 'down') !== null && row.planned >= HARD_FROM && share(row) < HARD_BELOW)
     .sort((a, b) => share(a.row) - share(b.row))
     .slice(0, 1)
     .map(({ row, item, span }): NextStep => {
-      const smaller = nextSize(span.unit, span.target, 'down');
+      const smaller = nextSize(span.unit, span.target, 'down')!;
       return {
         kind: 'lighter',
         key: `lighter-${row.id}`,
         icon: ICON_OF[item.kind],
         title: `Make “${item.name}” lighter`,
-        words: `Done on ${row.kept} of ${row.planned} days. ${smaller ? `${amountWords(span.unit, smaller)} instead of ${amountWords(span.unit, span.target)}` : 'Fewer days'} may be easier to keep.`,
+        words: `Done on ${row.kept} of ${row.planned} days. ${amountWords(span.unit, smaller)} instead of ${amountWords(span.unit, span.target)} may be easier to keep.`,
         itemId: item.id,
       };
     });

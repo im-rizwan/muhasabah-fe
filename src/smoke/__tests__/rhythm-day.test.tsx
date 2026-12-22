@@ -1,8 +1,12 @@
 import '../__testutils__/mocks';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import type { AxiosResponse } from 'axios';
+import { router } from 'expo-router';
+import { __setAdapterForTests } from '@/api/client';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
-import { openApp, pathname, press, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
+import { openApp, pathname, press, settle, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
+import { smokeAdapter } from '../__testutils__/server';
 
 beforeEach(useSmokeClock);
 afterEach(async () => {
@@ -26,6 +30,24 @@ describe('a past day', () => {
     await press(await screen.findByRole('button', { name: 'Sleep' }));
     await press(await screen.findByRole('button', { name: 'Save' }));
     await waitFor(() => expect(outbox.entries.at(-1)).toMatchObject({ path: '/tracking/sleep', body: { date: '2026-12-10' } }));
+  });
+
+  it('forgets a form that was left before it could open', async () => {
+    await setUp();
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    __setAdapterForTests(async (config) => {
+      if (String(config.url).includes('quran-activity-types')) await held;
+      return (smokeAdapter as (c: typeof config) => Promise<AxiosResponse>)(config);
+    });
+    await openApp('/rhythm/day/2026-12-10');
+    await press(await screen.findByRole('button', { name: 'Quran' }));
+    await waitFor(() => expect(pathname()).toBe('/worship'));
+    await act(async () => router.navigate('/today'));
+    await waitFor(() => expect(pathname()).toBe('/today'));
+    await act(async () => answer());
+    await settle(100);
+    expect(screen.queryByText('Save', { includeHiddenElements: true })).toBeNull();
   });
 
   it('names an intention that was held that day, with its dates', async () => {

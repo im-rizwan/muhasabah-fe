@@ -4,6 +4,7 @@ import { DhikrSection } from '@/features/worship/ui/DhikrSection';
 import { QuranSection } from '@/features/worship/ui/QuranSection';
 import { SalahSection } from '@/features/worship/ui/SalahSection';
 import { dayAsked } from '@/features/shared/logDay';
+import { useLogLink } from '@/features/shared/useLogLink';
 import { isWorshipSection, WorshipScreen, type WorshipSection } from '@/features/worship/ui/WorshipScreen';
 
 /**
@@ -13,6 +14,7 @@ import { isWorshipSection, WorshipScreen, type WorshipSection } from '@/features
  */
 export default function Worship() {
   const params = useLocalSearchParams<{ section?: string; log?: string; day?: string }>();
+  useLogLink(params.log);
   const section: WorshipSection = isWorshipSection(params.section) ? params.section : 'salah';
   const startLogging = params.log === '1';
   const startDay = dayAsked(params.day);

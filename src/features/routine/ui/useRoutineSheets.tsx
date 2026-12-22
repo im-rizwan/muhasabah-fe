@@ -182,9 +182,9 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     const plan = planOf(draft);
     const planChanged = !samePlan(plan, planOf(before));
     if (!wordsChanged && !planChanged) return;
-    // One that is paused stays paused, at its new size
+    // One that is paused stays paused, at its new size; from tomorrow, so nothing done today is touched
     const paused = latestSpan(editing).endDate !== null;
-    const from = paused ? now : changeFrom;
+    const from = paused ? tomorrow : changeFrom;
     const setPlan = (p: typeof plan, options: Parameters<typeof planItemM.mutate>[1]) => {
       planItemM.mutate({ id, from, ...p }, paused ? { toast: null } : options);
       if (paused) pauseM.mutate({ id, from }, options);
@@ -194,7 +194,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
       if (wordsChanged) updateItemM.mutate({ id, name: before.name, refId: before.refId, part: before.part }, { toast: null });
       if (planChanged) setPlan(planOf(before), { toast: null });
     };
-    const later = planChanged && from === tomorrow;
+    const later = planChanged && !paused && from === tomorrow;
     const toast = { message: later ? 'Saved. The new size starts tomorrow' : 'Changes saved', offline: 'Changes saved', keepUndo: true, action: 'Undo', onAction: undo };
     // One toast for all of the writes, on the last of them
     if (planChanged) setPlan(plan, { toast });
@@ -231,9 +231,9 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
           keepUndo: true,
           action: 'Undo',
           onAction: () => {
-            unarchiveM.mutate({ id, from }, { toast: null });
+            unarchiveM.mutate({ id, from: wasPaused ? tomorrow : from }, { toast: null });
             // It was paused before: bringing it back would start it again
-            if (wasPaused) pauseM.mutate({ id, from }, { toast: null });
+            if (wasPaused) pauseM.mutate({ id, from: tomorrow }, { toast: null });
           },
         },
       }

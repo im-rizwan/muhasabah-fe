@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { PlanScreen } from '@/features/plan/PlanScreen';
 import { planSection } from '@/features/plan/sections';
+import { useLogLink } from '@/features/shared/useLogLink';
 
 /**
  * Plan: Routine, Tasks, Goals and Intentions under one set of section tabs.
@@ -9,6 +10,7 @@ import { planSection } from '@/features/plan/sections';
  */
 export default function Plan() {
   const params = useLocalSearchParams<{ section?: string; log?: string }>();
+  useLogLink(params.log);
   const section = planSection(params.section);
   const { Component } = section;
   return (
