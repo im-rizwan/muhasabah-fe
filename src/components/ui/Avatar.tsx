@@ -27,7 +27,7 @@ const FONT: Record<AvatarSize, { fontSize: number; lineHeight: number }> = {
   lg: { fontSize: typeStyles.headline.fontSize, lineHeight: typeStyles.headline.lineHeight },
 };
 // Initials sit in a fixed circle, so they grow with the text size only so far.
-const MAX_FONT_SCALE = 1.4;
+const MAX_FONT_SCALE = 1.2;
 
 /** Up to two initials, from the first letters of the first two words. */
 export function initials(name: string): string {

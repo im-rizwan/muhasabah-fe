@@ -94,18 +94,27 @@ export function nightName(wakeDay: Day): string {
   return `${format(fromDay(shiftDay(wakeDay, -1)), 'EEEE')} night`;
 }
 
+/** Slept and woke on one day, and not from the small hours: a nap, or sleep after a night shift. */
+function byDay(bed: LocalTime, wake: LocalTime): boolean {
+  return bed.day === wake.day && bed.time >= '05:00';
+}
+
 /**
  * The sleep sheet's title: HL-Log-sleep's "Last night’s sleep" while they woke
  * up today; once Woke up moves to an earlier day, PROPOSED "Sleep, Sunday
  * night" (HL-Sleep-edit's words). An edit keeps the night it was saved under.
+ * Sleep in the day goes by the day: "Sleep, today", "Sleep, Sunday".
  */
-export function sleepSheetTitle(draft: { id: string | null; prevDate: Day | null; wake: LocalTime }, now: Date = new Date()): string {
+export function sleepSheetTitle(draft: { id: string | null; prevDate: Day | null; bed: LocalTime; wake: LocalTime }, now: Date = new Date()): string {
+  if (byDay(draft.bed, draft.wake)) return `Sleep, ${draft.wake.day === today(now) ? 'today' : format(fromDay(draft.wake.day), 'EEEE')}`;
   if (draft.id) return `Sleep, ${nightName(draft.prevDate ?? draft.wake.day)}`;
   return draft.wake.day === today(now) ? 'Last night’s sleep' : `Sleep, ${nightName(draft.wake.day)}`;
 }
 
-/** HL-Logged: "Sleep logged for last night", or "… for Sunday night". */
-export function sleepLoggedToast(wakeDay: Day, now: Date = new Date()): string {
+/** HL-Logged: "Sleep logged for last night", or "… for Sunday night"; for sleep in the day "… for today" or "… for Sunday". */
+export function sleepLoggedToast(bed: LocalTime, wake: LocalTime, now: Date = new Date()): string {
+  const wakeDay = wake.day;
+  if (byDay(bed, wake)) return `Sleep logged for ${wakeDay === today(now) ? 'today' : format(fromDay(wakeDay), 'EEEE')}`;
   return wakeDay === today(now) ? 'Sleep logged for last night' : `Sleep logged for ${nightName(wakeDay)}`;
 }
 
@@ -126,6 +135,13 @@ export function amountText(quantity: number, unit: FitnessUnit | null | undefine
   const n = quantity.toLocaleString('en-GB');
   if (!unit) return n;
   return `${n} ${quantity === 1 ? UNIT_ONE[unit] : unit}`;
+}
+
+/** What they typed for food, in their own words; a bare "3" gets a word, so it says what it counts. */
+export function foodAmount(typed: string | null | undefined): string | undefined {
+  const words = typed?.trim();
+  if (!words) return undefined;
+  return /^\p{Nd}+$/u.test(words) ? `Amount: ${words}` : words;
 }
 
 /** The Counted in choices: "Minutes, km, laps, steps or reps". */
@@ -192,7 +208,7 @@ export function rowText(r: HealthRow): { title: string; subtitle?: string } {
         subtitle: dotted(amountText(r.log.quantity, r.log.quantityUnit), intensityLabel(r.log.fitnessIntensity)),
       };
     case 'food':
-      return { title: r.log.nutritionFood?.name ?? '', subtitle: r.log.quantity ?? undefined };
+      return { title: r.log.nutritionFood?.name ?? '', subtitle: foodAmount(r.log.quantity) };
     case 'fitrah':
       return { title: 'Fitrah', subtitle: fitrahNames(r.log).join(', ') };
   }

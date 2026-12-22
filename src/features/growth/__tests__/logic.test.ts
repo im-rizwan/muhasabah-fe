@@ -4,6 +4,7 @@ import { studyLoggedToast, studyStats, studySubtitle } from '../study/logic';
 import { entriesOf, entrySubtitle, levelOf, shownTopicsOf, saidLine, skillSubtitle, topicsLine } from '../study/skills';
 import {
   amountText,
+  foodAmount,
   bedDayFor,
   clock,
   fitrahSaveLabel,
@@ -174,24 +175,49 @@ describe('health', () => {
   });
   it('names the night', () => {
     expect(nightName('2026-12-14')).toBe('Sunday night');
-    expect(sleepLoggedToast('2026-12-14', now)).toBe('Sleep logged for last night');
-    expect(sleepLoggedToast('2026-12-13', now)).toBe('Sleep logged for Saturday night');
+    expect(sleepLoggedToast({ day: '2026-12-13', time: '23:00' }, { day: '2026-12-14', time: '05:30' }, now)).toBe('Sleep logged for last night');
+    expect(sleepLoggedToast({ day: '2026-12-13', time: '00:30' }, { day: '2026-12-13', time: '05:30' }, now)).toBe('Sleep logged for Saturday night');
+    expect(sleepLoggedToast({ day: '2026-12-14', time: '08:30' }, { day: '2026-12-14', time: '09:30' }, now)).toBe('Sleep logged for today');
+    expect(sleepLoggedToast({ day: '2026-12-13', time: '17:00' }, { day: '2026-12-13', time: '23:45' }, now)).toBe('Sleep logged for Sunday');
   });
   it('starts a new night from the last one', () => {
     const last: SleepLog = { id: 'l', bedtime: toIso({ day: '2026-12-12', time: '23:40' }), wakeupTime: toIso({ day: '2026-12-13', time: '05:25' }), sleepQuality: 3, date: at('2026-12-13') };
-    expect(newSleepDraft(last, now)).toMatchObject({ bed: { day: '2026-12-13', time: '23:40' }, wake: { day: '2026-12-14', time: '05:25' }, quality: null });
+    expect(newSleepDraft([last], now)).toMatchObject({ bed: { day: '2026-12-13', time: '23:40' }, wake: { day: '2026-12-14', time: '05:25' }, quality: null });
     // Slept 17:00 to 23:45 last time: before it comes round again, that's yesterday's, never a sleep still ahead
     const evening = { ...last, bedtime: toIso({ day: '2026-12-12', time: '17:00' }), wakeupTime: toIso({ day: '2026-12-12', time: '23:45' }) };
-    expect(newSleepDraft(evening, now)).toMatchObject({ bed: { day: '2026-12-13', time: '17:00' }, wake: { day: '2026-12-13', time: '23:45' } });
+    expect(newSleepDraft([evening], now)).toMatchObject({ bed: { day: '2026-12-13', time: '17:00' }, wake: { day: '2026-12-13', time: '23:45' } });
     // Up before last time's wake-up, for Fajr: last night still, and they woke now
     const early = new Date(2026, 11, 14, 5, 10);
-    expect(newSleepDraft(last, early)).toMatchObject({ bed: { day: '2026-12-13', time: '23:40' }, wake: { day: '2026-12-14', time: '05:10' } });
+    expect(newSleepDraft([last], early)).toMatchObject({ bed: { day: '2026-12-13', time: '23:40' }, wake: { day: '2026-12-14', time: '05:10' } });
     expect(newSleepDraft(undefined, early)).toMatchObject({ bed: { day: '2026-12-13', time: '22:30' }, wake: { day: '2026-12-14', time: '05:10' } });
     expect(newSleepDraft(undefined, now)).toMatchObject({ bed: { day: '2026-12-13', time: '22:30' }, wake: { day: '2026-12-14', time: '05:30' } });
+    // Last night is logged already: a nap, not the same night with an error in red
+    const lastNight = { ...last, bedtime: toIso({ day: '2026-12-13', time: '22:30' }), wakeupTime: toIso({ day: '2026-12-14', time: '05:30' }) };
+    expect(newSleepDraft([lastNight], new Date(2026, 11, 14, 14, 20))).toMatchObject({ bed: { day: '2026-12-14', time: '13:20' }, wake: { day: '2026-12-14', time: '14:20' } });
+    expect(newSleepDraft([lastNight], new Date(2026, 11, 14, 6, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '05:30' }, wake: { day: '2026-12-14', time: '06:00' } });
+    // A nap yesterday, opened the next morning: last night, never another nap
+    const nap = { ...last, id: 'n', bedtime: toIso({ day: '2026-12-14', time: '13:20' }), wakeupTime: toIso({ day: '2026-12-14', time: '14:20' }) };
+    expect(newSleepDraft([nap, lastNight], new Date(2026, 11, 15, 6, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '22:30' }, wake: { day: '2026-12-15', time: '05:30' } });
+    // The nap was logged first, then the night: the next nap starts after both, wherever they stand in the list
+    expect(newSleepDraft([lastNight, nap], new Date(2026, 11, 14, 15, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '14:20' }, wake: { day: '2026-12-14', time: '15:00' } });
+    // For a day gone by, the night that ended that morning
+    expect(newSleepDraft([lastNight], new Date(2026, 11, 14, 15, 0), '2026-12-12')).toMatchObject({ bed: { day: '2026-12-11', time: '22:30' }, wake: { day: '2026-12-12', time: '05:30' } });
+    // Only naps so far say nothing about their nights
+    expect(newSleepDraft([nap], new Date(2026, 11, 15, 6, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '22:30' }, wake: { day: '2026-12-15', time: '05:30' } });
+    // Sleeping in the day after a night shift: up early today, up as usual, and before going to bed
+    const shift = { ...last, bedtime: toIso({ day: '2026-12-13', time: '08:30' }), wakeupTime: toIso({ day: '2026-12-13', time: '16:00' }) };
+    expect(newSleepDraft([shift], new Date(2026, 11, 14, 13, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '08:30' }, wake: { day: '2026-12-14', time: '13:00' } });
+    expect(newSleepDraft([shift], new Date(2026, 11, 14, 17, 0))).toMatchObject({ bed: { day: '2026-12-14', time: '08:30' }, wake: { day: '2026-12-14', time: '16:00' } });
+    expect(newSleepDraft([shift], new Date(2026, 11, 14, 6, 0))).toMatchObject({ bed: { day: '2026-12-13', time: '08:30' }, wake: { day: '2026-12-13', time: '16:00' } });
+    // Just past bed time: the night before, not a few minutes of tonight
+    expect(newSleepDraft(undefined, new Date(2026, 11, 14, 23, 0))).toMatchObject({ bed: { day: '2026-12-13', time: '22:30' }, wake: { day: '2026-12-14', time: '05:30' } });
   });
   it('words sleep, movement and fitrah', () => {
     expect(sleepWord(4)).toBe('Rested');
     expect(sleepWord(null)).toBeNull();
+    expect(foodAmount('3')).toBe('Amount: 3');
+    expect(foodAmount(' a glass ')).toBe('a glass');
+    expect(foodAmount('')).toBeUndefined();
     expect(amountText(30, 'minutes')).toBe('30 minutes');
     expect(amountText(1, 'laps')).toBe('1 lap');
     expect(amountText(5, 'km')).toBe('5 km');

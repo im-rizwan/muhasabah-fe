@@ -20,6 +20,8 @@ export interface StatCardProps {
 const NOTE_PADDING_V = 3;
 const DETAIL_TEXT = 15;
 const DETAIL_LINE = 22;
+// Two abreast on a phone: past this a long month ("December") would break inside the word
+const LABEL_MAX_SCALE = 1.6;
 
 /**
  * One meaningful number about the person's own practice. Counts presence,
@@ -43,7 +45,7 @@ export function StatCard({ value, label, note, detail, style }: StatCardProps) {
             </Text>
           ) : null}
         </View>
-        <Text variant="overline" color="inkMuted" style={styles.label}>
+        <Text variant="overline" color="inkMuted" style={styles.label} maxFontSizeMultiplier={LABEL_MAX_SCALE}>
           {label}
         </Text>
       </View>

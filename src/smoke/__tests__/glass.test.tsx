@@ -45,6 +45,12 @@ function capsules(): Host[] {
 
 const TODAY_TITLE = 'Good afternoon, Aisha';
 
+/** Opens the app and waits until the bar has been laid out again with its icons in (SystemTabs), so no test ends in between. */
+async function openOnGlass(path: string) {
+  await openApp(path);
+  await waitFor(() => expect(hosts('RNSBottomTabs').every((bar) => bar.props.tabBarTintColor === '#2c5d5b')).toBe(true), { timeout: 5000 });
+}
+
 describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
   beforeEach(() => {
     mockGlass.on = true;
@@ -52,12 +58,14 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
 
   it('shows the same four tabs, in order, with the line icons as template images and the accent tint', async () => {
     await setUp();
-    await openApp('/today');
+    await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
     const [bar] = hosts('RNSBottomTabs');
     expect(bar).toBeDefined();
     expect(bar?.props).toMatchObject({ tabBarMinimizeBehavior: 'never', tabBarTintColor: '#2c5d5b' });
     const tabs = hosts('RNSBottomTabsScreen');
+    // TabScreen pads for the status bar itself: iOS must not add it a second time
+    expect(tabs.every((t) => t.props.overrideScrollViewContentInsetAdjustmentBehavior === false)).toBe(true);
     expect(tabs.map((t) => t.props.title)).toEqual(['Today', 'Worship', 'Growth', 'Rhythm']);
     expect(tabs.map((t) => t.props.iconType)).toEqual(['template', 'template', 'template', 'template']);
     expect(tabs.map((t) => String((t.props.iconImageSource as { testUri?: string })?.testUri))).toEqual([
@@ -73,7 +81,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
 
   it('loads a tab only once it is first opened, as the capsule does', async () => {
     await setUp();
-    await openApp('/today');
+    await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
     // The system bar holds all four tabs, but only Today has drawn anything
     expect(hosts('RNSBottomTabsScreen').map((t) => (t.children?.length ?? 0) > 0)).toEqual([true, false, false, false]);
@@ -87,7 +95,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
 
   it('switches tabs when the system bar reports a press', async () => {
     await setUp();
-    await openApp('/today');
+    await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
     const worship = hosts('RNSBottomTabsScreen')[1];
     await act(async () => fireEvent(hosts('RNSBottomTabs')[0] as never, 'nativeFocusChange', { nativeEvent: { tabKey: worship?.props.tabKey } }));
@@ -101,7 +109,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     ['/rhythm', 3],
   ])('opens a deep link to %s on its own tab', async (href, index) => {
     await setUp();
-    await openApp(href);
+    await openOnGlass(href);
     await waitFor(() => expect(pathname()).toBe(href.split('?')[0]));
     const focused = hosts('RNSBottomTabsScreen').map((t) => t.props.isFocused);
     expect(focused.indexOf(true)).toBe(index);
@@ -109,7 +117,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
 
   it("opens a sheet as Apple's sheet, and its flow carries on once the sheet has gone", async () => {
     await setUp();
-    await openApp('/today');
+    await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
     await press(screen.getByRole('button', { name: 'More' }));
     const sheet = await screen.findByTestId('system-sheet-screen');
@@ -130,7 +138,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
 
   it('carries on even if the system never reports the end of the dismissal', async () => {
     await setUp();
-    await openApp('/today');
+    await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
     await press(screen.getByRole('button', { name: 'More' }));
     await screen.findByTestId('system-sheet-screen');
