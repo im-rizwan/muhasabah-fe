@@ -26,8 +26,8 @@ export function ShowBar({ show, onShow, onChoose, items, goals }: ShowBarProps) 
   const own = show.kind === 'mix' || show.kind === 'goal';
   return (
     <View style={styles.wrap} role="group" accessibilityLabel="What to show">
-      <Chip selected={show.kind === 'all'} onChange={() => onShow(EVERYTHING)}>
-        Everything
+      <Chip selected={show.kind === 'all'} onChange={() => onShow(EVERYTHING)} accessibilityLabel="Everything">
+        All
       </Chip>
       {items.length ? (
         <Chip selected={show.kind === 'routine'} onChange={() => onShow({ kind: 'routine' })}>

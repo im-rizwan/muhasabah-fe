@@ -17,7 +17,7 @@ import { LOGS_WAIT_MS, logsState } from '../DayPrayers';
 import { buildDay, rowWords } from '../prayers';
 import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
-import { currentToast, dayLog, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
+import { currentToast, dayLog, mockRoutine, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
 import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
 
 const mockPush = jest.fn();
@@ -58,6 +58,7 @@ const TASK_STATUSES = [
 ];
 
 function mockApi({ summary = summaryOf('2026-12-14'), times = TIMES as unknown, tasks = [] as Task[], holds = [] as IntentionHold[] } = {}) {
+  mockRoutine();
   jest.spyOn(intentionsApi, 'tasks').mockResolvedValue({ items: tasks, total: tasks.length, ...PAGE });
   jest.spyOn(intentionsApi, 'holds').mockResolvedValue({ items: holds, total: holds.length, ...PAGE });
   jest.spyOn(intentionsApi, 'intentions').mockResolvedValue([]);
@@ -204,6 +205,9 @@ describe('TD-Today', () => {
   it('shows today’s tasks and ticks one off in place, with Undo; it stays where it was', async () => {
     const task = (id: string, title: string): Task => ({ id, title, date: '2026-12-14T00:00:00.000Z', intentionId: null, taskStatusId: 't-todo', taskPriorityId: null, notes: null }) as unknown as Task;
     mockApi({ tasks: [task('a', 'Call my mother'), task('b', 'Buy dates')] });
+    // Only the day itself has them: nothing carried over, nothing coming up
+    const onDay = { items: [task('a', 'Call my mother'), task('b', 'Buy dates')], total: 2, ...PAGE };
+    jest.spyOn(intentionsApi, 'tasks').mockImplementation(async (q) => ((q as { startDate?: string })?.startDate === '2026-12-14' && (q as { endDate?: string }).endDate === '2026-12-14' ? onDay : { items: [], total: 0, ...PAGE }) as never);
     await renderScreen(<TodayScreen />);
     const circle = await screen.findByRole('checkbox', { name: 'Call my mother: To do' });
     // The three statuses have reached the device
@@ -331,7 +335,7 @@ describe('TD-Today', () => {
       markUnreachable();
       await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
       await act(async () => fireEvent.press(await screen.findByText('Clear this log')));
-      expect(masjidLine()).toBeUndefined();
+      expect(masjidLine()).toBeNull();
       await act(async () => currentToast()!.onAction!());
       expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', body: { prayerLocationId: 'p-masjid' } });
       expect(masjidLine()).toBe('Fajr · 1 at the masjid');
@@ -369,7 +373,8 @@ describe('TD-Today', () => {
     expect(screen.getByText('There is nothing to catch up on. Begin wherever you are.')).toBeTruthy();
     expect(screen.getByText('Log Dhuhr')).toBeTruthy();
     // Nothing is taken away: the whole day is there to begin from
-    expect(screen.getByText('Also today')).toBeTruthy();
+    expect(screen.getByText('Log something')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Quran' })).toBeTruthy();
   });
 
   it('TD-Friday: the Jumu’ah banner and Jumu’ah in place of Dhuhr', async () => {

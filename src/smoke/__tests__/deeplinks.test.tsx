@@ -1,7 +1,7 @@
 import '../__testutils__/mocks';
 import { screen, waitFor } from '@testing-library/react-native';
 import { LIST_NAMES } from '@/api/lists';
-import { GROWTH_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
+import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
 import { tasksHref } from '@/features/growth/intentions/ui/usePlan';
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref } from '@/features/lists/ui/ListScreen';
@@ -38,7 +38,7 @@ const HREFS = [
   tasksHref(SMOKE_IDS.intention),
   skillHref(SMOKE_IDS.skill),
   PROFILE_FROM_PRAYER_TIMES_HREF,
-  GROWTH_INTENTIONS,
+  PLAN_INTENTIONS,
   '/growth?section=skills',
   '/growth?section=health&log=sleep',
   '/quran/surah?current=18',
@@ -74,6 +74,10 @@ describe('a link whose param no longer fits', () => {
     ['/growth/skill/removed-skill', '/growth/skill/removed-skill', 'This skill isn’t here any more'],
     ['/worship?section=not-a-section', '/worship', 'Worship'],
     ['/growth?section=not-a-section', '/growth', 'Growth'],
+    ['/plan?section=not-a-section', '/plan', 'Plan'],
+    // Where these lived before Plan had a tab of its own
+    ['/growth?section=intentions', '/plan', 'Plan'],
+    ['/growth?section=tasks&log=task', '/plan', 'Plan'],
     ['/rhythm/prayer?period=nonsense&from=x&to=y', '/rhythm/prayer', 'Prayer'],
   ])('%s falls back to %s', async (href, lands, text) => {
     await setUp();

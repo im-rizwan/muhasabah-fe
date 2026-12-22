@@ -174,6 +174,9 @@ export function trendStep(days: number): Trend['by'] {
   return days <= 98 ? 'week' : 'month';
 }
 
+/** More months than this in a row, and each is one letter. */
+const MONTHS_NAMED = 7;
+
 function cut(start: Day, end: Day, by: Trend['by'], today: Day): Pick<Column, 'key' | 'label' | 'title' | 'start' | 'end'>[] {
   const out: Pick<Column, 'key' | 'label' | 'title' | 'start' | 'end'>[] = [];
   let from = start;
@@ -184,7 +187,8 @@ function cut(start: Day, end: Day, by: Trend['by'], today: Day): Pick<Column, 'k
     out.push({ key: from, label, title, start: from, end: to });
     from = addDays(to, 1);
   }
-  return out;
+  // Twelve names don't fit across a phone: one letter each, as on a calendar's weekdays. The full name is in its title
+  return by === 'month' && out.length > MONTHS_NAMED ? out.map((c) => ({ ...c, label: c.label.slice(0, 1) })) : out;
 }
 
 /** What each column counts for a single area with an amount of its own by day. */

@@ -49,6 +49,7 @@ export const ROUTES: SmokeRoute[] = [
   { file: './onboarding/prayer.tsx', url: '/onboarding/prayer', access: 'onboarding', title: 'How should we set your prayer times?' },
 
   { file: './(app)/(tabs)/today/index.tsx', url: '/today', access: 'signedIn', title: 'Good afternoon, Aisha', waitsForData: true },
+  { file: './(app)/(tabs)/plan/index.tsx', url: '/plan', access: 'signedIn', title: 'Plan' },
   { file: './(app)/(tabs)/worship/index.tsx', url: '/worship', access: 'signedIn', title: 'Worship' },
   { file: './(app)/(tabs)/growth/index.tsx', url: '/growth', access: 'signedIn', title: 'Growth' },
   { file: './(app)/(tabs)/rhythm/index.tsx', url: '/rhythm', access: 'signedIn', title: 'Rhythm' },
@@ -61,6 +62,9 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/account/delete/index.tsx', url: '/account/delete', access: 'signedIn', title: 'Before you go' },
   { file: './(app)/account/delete/confirm.tsx', url: '/account/delete/confirm', access: 'signedIn', title: 'Confirm it’s you' },
   { file: './(app)/account/delete/code.tsx', url: '/account/delete/code', access: 'signedIn', title: 'Last check' },
+  // Where these two lived before Plan had a tab of its own
+  { file: './(app)/growth/intentions.tsx', url: '/growth/intentions', access: 'signedIn', title: 'Your intentions', lands: '/plan/intentions' },
+  { file: './(app)/growth/tasks.tsx', url: '/growth/tasks', access: 'signedIn', title: 'Tasks', lands: '/plan/tasks' },
   { file: './(app)/plan/intentions.tsx', url: '/plan/intentions', access: 'signedIn', title: 'Your intentions' },
   { file: './(app)/plan/start.tsx', url: '/plan/start', access: 'signedIn', title: 'Start small' },
   { file: './(app)/plan/tasks.tsx', url: '/plan/tasks', access: 'signedIn', title: 'Tasks' },
