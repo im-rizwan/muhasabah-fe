@@ -27,7 +27,6 @@ import {
   fromIso,
   healthGroups,
   minutesMovedThisMonth,
-  ROW_ICON,
   rowText,
   sleepError,
   sleepLoggedToast,

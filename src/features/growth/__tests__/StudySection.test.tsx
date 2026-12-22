@@ -81,7 +81,7 @@ it('lists by day with the totals, and edits and clears a log', async () => {
     { id: 'b', subjectId: 's2', subject: subjects[1], studyModeId: 'm2', studyMode: modes[1], durationMins: 90, date: at(shiftDay(t, -1)) },
   ]);
   await renderSection(<StudySection />);
-  expect(await screen.findByText('Today')).toBeTruthy();
+  expect(await screen.findByText('This week')).toBeTruthy();
   expect(screen.getByText('Book · 1 hr 30 min')).toBeTruthy();
   expect(screen.getByText('Subjects this year')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: /Tafsir/ }));

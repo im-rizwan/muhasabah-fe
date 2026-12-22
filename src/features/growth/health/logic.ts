@@ -192,5 +192,3 @@ export function rowText(r: HealthRow): { title: string; subtitle?: string; value
       return { title: 'Fitrah', subtitle: fitrahNames(r.log).join(', ') };
   }
 }
-
-export const ROW_ICON = { sleep: 'sleep', move: 'fitness', food: 'health', fitrah: 'check' } as const;
