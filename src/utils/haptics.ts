@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
  *
  * - iOS only. The guide gives haptics to iOS (".light impact when a prayer or
  *   intention is logged; .selection on segmented controls"); on Android a press
- *   answers with an accent ripple instead, and the web has neither. So every
+ *   answers with its pressed colour alone, and the web has neither. So every
  *   call here does nothing off iOS, and callers don't check the platform.
  *   Two exceptions also buzz on Android: the circles that mark a prayer or a
  *   task done (`mark`), the app's most repeated press, and the dhikr counter

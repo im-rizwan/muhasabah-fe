@@ -2,8 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { LIST_ITEM } from '@/components/web/aria';
 import { isHovered, usePressFade } from '@/components/web/hover';
-import { makeStyles, size as sizes, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { makeStyles, size as sizes } from '@/theme';
 import { Icon } from './Icon';
 import { Mark, MARK_SIZE, MarkButton, type MarkState } from './Mark';
 
@@ -37,7 +36,6 @@ const PULL = (sizes.targetMin - MARK_SIZE) / 2;
  * no gap between them to miss in. Prayers and tasks are both made of these.
  */
 export function CheckRow({ state, progress, markLabel, markHint, onMark, onPress, pressLabel, disabled = false, divider = false, children }: CheckRowProps) {
-  const theme = useTheme();
   const styles = useStyles();
   const fade = usePressFade();
   return (
@@ -58,7 +56,6 @@ export function CheckRow({ state, progress, markLabel, markHint, onMark, onPress
           accessibilityState={{ disabled }}
           disabled={disabled}
           onPress={onPress}
-          android_ripple={disabled ? undefined : { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
           style={(s) => [styles.rest, fade, (s.pressed || isHovered(s)) && !disabled && styles.pressed]}
         >
           {children}

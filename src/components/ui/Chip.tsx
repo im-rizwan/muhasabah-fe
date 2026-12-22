@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
-import { makeStyles, size as sizes, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { makeStyles, size as sizes } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -37,7 +36,6 @@ const SLOP = (sizes.targetMin - sizes.controlSm) / 2;
  * colour alone. Lay chips out in a wrapping row; never scroll them sideways.
  */
 export function Chip({ children, icon, selected, defaultSelected = false, onChange, disabled = false, accessibilityLabel, style }: ChipProps) {
-  const theme = useTheme();
   const styles = useStyles();
   const fade = usePressFade();
   const [on, setOn] = useControllable(selected, defaultSelected, onChange);
@@ -57,7 +55,6 @@ export function Chip({ children, icon, selected, defaultSelected = false, onChan
         if (!on) haptics.light();
         setOn(!on);
       }}
-      android_ripple={disabled ? undefined : { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
       style={(state) => [
         styles.chip,
         fade,

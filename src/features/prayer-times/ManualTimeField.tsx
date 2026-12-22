@@ -7,6 +7,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { TimeInput } from '@/components/web/TimeInput';
 import { Text } from '@/components/ui/Text';
 import { hhmmToDate, toHHMM } from '@/features/onboarding/prayer-methods';
+import { useTheme } from '@/theme';
 
 interface ManualTimeFieldProps {
   /** "Isha" */
@@ -32,6 +33,7 @@ export function parseTyped(text: string): string | null {
  * does; the web preview types HH:MM. An empty field reads "Add a time".
  */
 export function ManualTimeField({ label, value, onChange, error }: ManualTimeFieldProps) {
+  const { isDark } = useTheme();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value ?? '');
   const fallback = value ?? '12:00';
@@ -78,6 +80,7 @@ export function ManualTimeField({ label, value, onChange, error }: ManualTimeFie
               value={hhmmToDate(typed ?? fallback)}
               mode="time"
               display="spinner"
+              themeVariant={isDark ? 'dark' : 'light'}
               is24Hour
               locale="en_GB"
               accessibilityLabel={`${label} time`}
