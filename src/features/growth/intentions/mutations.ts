@@ -214,7 +214,12 @@ export interface TaskVars {
   today: Day;
 }
 
-export type TaskUpdateVars = TaskVars & { id: string; prevDate: Day };
+export type TaskUpdateVars = TaskVars & {
+  id: string;
+  prevDate: Day;
+  /** Send where it stands and nothing else, so ticking it never puts back words changed on another device. */
+  onlyStatus?: boolean;
+};
 
 const taskRow = (v: TaskVars, id: string): Task => ({
   id,
@@ -284,7 +289,7 @@ export const createTask = defineOfflineMutation<TaskVars, Task>({
 export const updateTask = defineOfflineMutation<TaskUpdateVars, Task>({
   key: 'tasks.update',
   request: (v) =>
-    write('PUT /tracking/tasks/{id}', { path: { id: v.id }, body: { ...taskBody(v), intentionId: v.intentionId, notes: noteForUpdate(v.notes) } }),
+    write('PUT /tracking/tasks/{id}', { path: { id: v.id }, body: v.onlyStatus && v.statusId !== undefined ? { taskStatusId: v.statusId } : { ...taskBody(v), intentionId: v.intentionId, notes: noteForUpdate(v.notes) } }),
   optimistic: taskLists<TaskUpdateVars>(),
   invalidate: taskInvalidate,
   onConflict: (error, { request, vars }) => unarchiveAndResend(error, request, vars.intentionId ? [intentionRef(vars.intentionId)] : []),

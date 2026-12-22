@@ -4,6 +4,8 @@ import { Chip } from '@/components/ui/Chip';
 import { PrayerLog } from '@/components/ui/PrayerLog';
 import { SectionTabs } from '@/components/ui/SectionTabs';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { MarkButton } from '@/components/ui/Mark';
+import { Switch } from '@/components/ui/Switch';
 import { ThemeProvider } from '@/theme';
 
 /**
@@ -94,4 +96,24 @@ it('says which section tab is selected, and leaves Alt+arrow to the browser', ()
   expect(chosen).toEqual([]);
   fireEvent.keyDown(salah!, { key: 'ArrowRight' });
   expect(chosen).toEqual(['quran']);
+});
+
+it('ticks a circle and flips a switch with the Space key, once however long it is held', () => {
+  const mark = jest.fn();
+  const flip = jest.fn();
+  wrap(
+    <>
+      <MarkButton state="open" label="Dhuhr" onPress={mark} />
+      <MarkButton state="upcoming" label="Asr" onPress={mark} />
+      <Switch label="Reminders" checked={false} onChange={flip} />
+    </>
+  );
+  // fireEvent answers false when the page was kept from scrolling
+  expect(fireEvent.keyDown(screen.getByRole('checkbox', { name: 'Dhuhr' }), { key: ' ' })).toBe(false);
+  fireEvent.keyDown(screen.getByRole('checkbox', { name: 'Dhuhr' }), { key: ' ', repeat: true });
+  expect(mark).toHaveBeenCalledTimes(1);
+  fireEvent.keyDown(screen.getByRole('checkbox', { name: 'Asr' }), { key: ' ' });
+  expect(mark).toHaveBeenCalledTimes(1);
+  fireEvent.keyDown(screen.getByRole('switch', { name: 'Reminders' }), { key: ' ' });
+  expect(flip).toHaveBeenCalledWith(true);
 });

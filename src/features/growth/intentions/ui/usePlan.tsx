@@ -198,7 +198,7 @@ export function usePlan() {
     const before = taskDraftOf(t);
     const done = before.status !== 'done';
     const id = resolve(t.id);
-    const write = (d: TaskDraft) => ({ ...taskVars(d), id, prevDate: before.date });
+    const write = (d: TaskDraft) => ({ ...taskVars(d), id, prevDate: before.date, onlyStatus: true });
     updateTaskM.mutate(write({ ...before, status: done ? 'done' : 'todo' }), {
       toast: {
         message: done ? `“${before.title}” marked done` : `“${before.title}” is back on your list`,

@@ -186,7 +186,8 @@ const LOGGED_WORD: Partial<Record<PrayerStatus, string>> = { prayed: 'Prayed', l
 /**
  * The words under each prayer's name: "Now, until 15:42" for the one whose
  * time it is, "Prayed · Masjid" for one logged with a place. Fajr's time ends
- * at sunrise. `now` is null for a past day, where nothing is due.
+ * at sunrise, so when sunrise isn't known (times typed in by hand) nothing says
+ * it's still time. `now` is null for a past day, where nothing is due.
  */
 export function rowWords(prayers: DayPrayer[], now: Date | null, sunrise: string | null | undefined): RowWords[] {
   const mins = prayers.map((p) => toMinutes(p.at));
@@ -200,7 +201,8 @@ export function rowWords(prayers: DayPrayer[], now: Date | null, sunrise: string
       return { due: false, note: place ? `${logged} · ${place}` : undefined };
     }
     if (p.status !== 'open' || elapsed < 0) return { due: false };
-    const ends = i === 0 ? (sunrise ?? prayers[1]!.at) : (prayers[i + 1]?.at ?? null);
+    if (i === 0 && !sunrise) return { due: false };
+    const ends = i === 0 ? sunrise! : (prayers[i + 1]?.at ?? null);
     const begun = sinceFajr(fajr, mins[i]!) <= elapsed;
     const over = ends !== null && sinceFajr(fajr, toMinutes(ends)) <= elapsed;
     if (!begun || over) return { due: false };

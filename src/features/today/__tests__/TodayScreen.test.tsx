@@ -14,6 +14,7 @@ import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
 import { dayRows } from '@/features/rhythm/dayDetail';
 import { LOGS_WAIT_MS, logsState } from '../DayPrayers';
+import { buildDay, rowWords } from '../prayers';
 import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
 import { currentToast, dayLog, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
@@ -208,7 +209,9 @@ describe('TD-Today', () => {
     // The three statuses have reached the device
     await waitFor(() => expect(queryClient.getQueryData(taskKeys.statuses)).toHaveLength(3));
     await act(async () => fireEvent.press(circle));
-    expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/tasks/a', body: { title: 'Call my mother', taskStatusId: 't-done' } });
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', path: '/tracking/tasks/a' });
+    // Where it stands and nothing else: words changed on another device stay changed
+    expect(outbox.entries.at(-1)!.body).toEqual({ taskStatusId: 't-done' });
     expect(currentToast()).toMatchObject({ message: '“Call my mother” marked done', action: 'Undo' });
     await screen.findByRole('checkbox', { name: 'Call my mother: Done' });
     const names = () => screen.getAllByRole('checkbox', { name: /To do|Done/ }).map((c) => c.props.accessibilityLabel);
@@ -216,6 +219,15 @@ describe('TD-Today', () => {
     // Again: back on the list
     await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Call my mother: Done' })));
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', body: { taskStatusId: 't-todo' } });
+  });
+
+  it('never says there’s still time for Fajr when sunrise isn’t known (times typed in by hand)', () => {
+    const at = (hour: number) => new Date(2026, 11, 14, hour, 30);
+    const fajr = (now: Date, sunrise: string | null) => rowWords(buildDay({ day: '2026-12-14', times: TIMES, logs: [], friday: false, now }), now, sunrise)[0];
+    expect(fajr(at(10), null)).toEqual({ due: false });
+    expect(fajr(at(6), null)).toEqual({ due: false });
+    expect(fajr(at(6), '06:55')).toEqual({ due: true, note: 'Now, until 6:55' });
+    expect(fajr(at(10), '06:55')).toEqual({ due: false });
   });
 
   it('adds a task without leaving Today', async () => {

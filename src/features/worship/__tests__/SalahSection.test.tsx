@@ -13,7 +13,7 @@ import { markReachable, markUnreachable } from '@/sync/connection';
 import * as dates from '@/features/shared/dates';
 import { lastSevenDays, longDay, shiftDay, today } from '@/features/shared/dates';
 import { SalahSection } from '../ui/SalahSection';
-import { clearCache, page, renderSection } from '../__testutils__/render';
+import { clearCache, page, renderSection, wrap } from '../__testutils__/render';
 import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
 
 jest.mock('@/services/kv-storage', () => {
@@ -267,4 +267,13 @@ describe('a sheet left open across midnight (review-m3b note 1)', () => {
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', path: '/tracking/prayers/other', body: { otherPrayerTypeId: 'wi', date: t } });
     expect(await screen.findByText(longDay(tomorrow))).toBeTruthy();
   });
+});
+
+it('logs another prayer to today when Today asks for it, whatever day the strip was left on', async () => {
+  const view = await renderSection(<SalahSection />);
+  await fireEvent.press(await screen.findByRole('radio', { name: strip[5].label }));
+  await view.rerender(wrap(<SalahSection startLogging />));
+  await fireEvent.press(await screen.findByLabelText('Witr'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', body: { otherPrayerTypeId: 'wi', date: t } });
 });

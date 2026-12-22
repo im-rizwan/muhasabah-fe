@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { ariaChecked } from '@/components/web/aria';
+import { ariaChecked, spacePresses } from '@/components/web/aria';
 import { isHovered } from '@/components/web/hover';
 import { makeStyles, size as sizes, useTheme, type Theme } from '@/theme';
 import { decorativeSvgProps } from '@/utils/a11y';
@@ -152,7 +152,9 @@ export function Mark({ state, progress = 0, hint = false, pressed = false }: Mar
           </Svg>
         </View>
       ) : state === 'later' ? (
-        <Icon name="clock" size={sizes.iconSm} color="accentInk" />
+        <View style={styles.check}>
+          <Icon name="clock" size={sizes.iconSm} color="accentInk" />
+        </View>
       ) : state === 'missed' ? (
         <View style={styles.dash} />
       ) : null}
@@ -189,6 +191,7 @@ export function MarkButton({ state, progress, label, hint, onPress, disabled = f
       accessibilityHint={hint}
       accessibilityState={{ checked: marked, disabled: off }}
       {...ariaChecked(marked)}
+      {...spacePresses(off)}
       disabled={off}
       testID={testID}
       onPress={() => {

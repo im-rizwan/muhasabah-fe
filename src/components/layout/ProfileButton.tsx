@@ -5,7 +5,7 @@ import { PROFILE_HREF } from '@/features/navigation';
 import { useAuthStore } from '@/store/auth';
 import { size as sizes } from '@/theme';
 
-const SLOP = (sizes.targetMin - AVATAR_SIZE.sm) / 2;
+const ROOM = (sizes.targetMin - AVATAR_SIZE.sm) / 2;
 
 /** The person's own initials at the top of every tab screen: their profile, account and settings. */
 export function ProfileButton() {
@@ -14,9 +14,9 @@ export function ProfileButton() {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Your profile and settings"
-      hitSlop={SLOP}
       onPress={() => router.push(PROFILE_HREF)}
-      style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
+      // 48 to touch, drawn and spaced as the initials alone
+      style={({ pressed }) => ({ padding: ROOM, margin: -ROOM, opacity: pressed ? 0.7 : 1 })}
     >
       <Avatar name={name} size="sm" />
     </Pressable>
