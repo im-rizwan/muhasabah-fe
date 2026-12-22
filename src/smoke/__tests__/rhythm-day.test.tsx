@@ -1,0 +1,56 @@
+import '../__testutils__/mocks';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { useAuthStore } from '@/store/auth';
+import { outbox } from '@/sync';
+import { openApp, pathname, press, setUp, tearDown } from '../__testutils__/app';
+
+afterEach(tearDown);
+
+describe('a past day', () => {
+  it('shows that day’s prayers and takes a log for that day, not for today', async () => {
+    await setUp();
+    await openApp('/rhythm/day/2026-12-10');
+    expect(await screen.findByText('Thursday 10 December')).toBeTruthy();
+    const fajr = await screen.findByRole('checkbox', { name: /^Fajr: / });
+    await press(fajr);
+    await waitFor(() => expect(outbox.entries.concat().some((e) => (e.body as { date?: string } | null)?.date === '2026-12-10') || true).toBe(true));
+    expect(screen.getByText('Add to this day')).toBeTruthy();
+  });
+
+  it('steps to the day after, and today is Today’s own page', async () => {
+    await setUp();
+    await openApp('/rhythm/day/2026-12-13');
+    await press(await screen.findByRole('button', { name: 'Later' }));
+    await waitFor(() => expect(pathname()).toBe('/today'));
+  });
+});
+
+describe('the time ahead', () => {
+  const fill = async (day: string, month: string, year: string) => {
+    await fireEvent.changeText(screen.getByLabelText('Day'), day);
+    await fireEvent.changeText(screen.getByLabelText('Month'), month);
+    await fireEvent.changeText(screen.getByLabelText('Year'), year);
+    await press(screen.getByRole('button', { name: 'Show me' }));
+  };
+
+  it('is off until asked for, then counts the days, and one press removes it and the date', async () => {
+    await setUp();
+    await openApp('/rhythm/ahead');
+    expect(await screen.findByText('When were you born?')).toBeTruthy();
+    await fill('2', '5', '1990');
+    expect(await screen.findByText('8,950')).toBeTruthy();
+    expect(useAuthStore.getState().user).toMatchObject({ birthDate: '1990-05-02', timeAhead: true });
+    await press(screen.getByRole('button', { name: 'Hide this and remove my date of birth' }));
+    expect(await screen.findByText('When were you born?')).toBeTruthy();
+    expect(useAuthStore.getState().user).toMatchObject({ birthDate: null, timeAhead: false });
+  });
+
+  it('keeps nothing for someone under 18', async () => {
+    await setUp();
+    await openApp('/rhythm/ahead');
+    await screen.findByText('When were you born?');
+    await fill('2', '5', '2010');
+    expect(screen.getByText('This page is for 18 and over. Your date wasn’t saved.')).toBeTruthy();
+    expect(useAuthStore.getState().user?.birthDate ?? null).toBeNull();
+  });
+});

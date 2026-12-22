@@ -9,7 +9,7 @@ import { levelOf as skillLevel } from '@/features/growth/study/skills';
 import { SLEEP_WORDS } from '@/features/growth/health/logic';
 import { ACTIVITY_WORDS } from '@/features/worship/quran';
 import { addDays, eachDay, minDay, monthEnd, monthName, monthStart, rangeWords, weekStart, yearOf, type Day } from './dates';
-import { REPORTS, type ReportId } from './areas';
+import type { ReportId } from './areas';
 import type { Range } from './ranges';
 import { dayMap, type DayMap } from './shades';
 
