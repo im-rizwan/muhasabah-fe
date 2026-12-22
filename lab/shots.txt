@@ -32,7 +32,7 @@ plan-tasks|data=long&go=/plan?section=tasks|
 plan-goals|data=long&go=/plan?section=goals|
 plan-intentions|data=long&go=/plan?section=intentions|
 plan-start|data=fresh&go=/plan/start|
-rhythm-day|data=rich&go=/rhythm/day/2026-12-14|
+rhythm-day|data=rich&go=/rhythm/day/2026-12-10|
 add-routine|data=rich&go=/plan|tap:Add to your routine
 add-goal|data=rich&go=/plan?section=goals|tap:Set a goal
 add-task|data=rich&go=/plan?section=tasks|tap:Add a task

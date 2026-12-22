@@ -1,6 +1,6 @@
 # Which pictures to take: light at the default text size, then dark, then a small phone with large text
 android_passes() {
-  L=today,today-details,rhythm-day,form-quran,form-study-typing,start-edit,settings,welcome
+  L=rhythm-day,today,rhythm
   adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton; sleep 5
   adb shell cmd uimode night no;  SWITCH=yes python3 lab/android.py shots dark-switched- $L
   adb shell cmd uimode night yes; python3 lab/android.py shots dark-fresh- $L

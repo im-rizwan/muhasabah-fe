@@ -54,6 +54,7 @@ jobs:
         if: always()
         run: lab/publish.sh android
   ios:
+    if: false
     runs-on: macos-26
     timeout-minutes: 90
     steps:
