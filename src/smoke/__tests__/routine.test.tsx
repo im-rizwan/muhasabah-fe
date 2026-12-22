@@ -1,5 +1,5 @@
 import '../__testutils__/mocks';
-import { act, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { queryClient } from '@/api/query-client';
 import { routineKeys, type Goal, type RoutineItem } from '@/api/routine';
@@ -47,6 +47,84 @@ describe('starting small', () => {
     await press(screen.getByRole('button', { name: 'Start with this one' }));
     await waitFor(() => expect(vars('routine.item.create')).toHaveLength(1));
     expect(vars('routine.item.create')[0]).toMatchObject({ kind: 'CUSTOM', name: 'Witr', refId: null });
+  });
+});
+
+describe('making the first routine your own', () => {
+  const start = async () => {
+    await setUp({ server: 'empty' });
+    await openApp('/plan/start');
+    await screen.findByRole('checkbox', { name: /^Quran/ });
+  };
+  const begin = async (words: string) => {
+    await press(screen.getByRole('button', { name: words }));
+    await waitFor(() => expect(vars('routine.item.create').length).toBeGreaterThan(0));
+    return vars('routine.item.create');
+  };
+
+  it('takes any size, unit, days and time for something suggested, and ticks it', async () => {
+    await start();
+    await press(screen.getByRole('button', { name: 'Set up Quran, 1 page a day' }));
+    await press(await screen.findByText('Verses'));
+    // Any number, typed
+    await act(async () => void fireEvent.changeText(screen.getByDisplayValue('5'), '7'));
+    await press(screen.getByText('Evening'));
+    await press(screen.getByRole('button', { name: 'Done' }));
+    expect(await screen.findByRole('checkbox', { name: 'Quran, 7 verses · Every day · Evening', checked: true })).toBeTruthy();
+    expect((await begin('Start with this one'))[0]).toMatchObject({ kind: 'QURAN', unit: 'VERSES', target: 7, part: 'EVENING' });
+    // For how long is asked once, for all of them
+    expect(vars('routine.goal.create')).toEqual([expect.objectContaining({ title: 'Quran for a month' })]);
+  });
+
+  it('adds a dhikr of their own, which counts by its name, and a habit of their own', async () => {
+    await start();
+    await press(screen.getByRole('button', { name: /^Add something else/ }));
+    await press(await button(/^A dhikr of my own/));
+    await press(await button('Done'));
+    expect(screen.getByText('Give it a name')).toBeTruthy();
+    await act(async () => void fireEvent.changeText(screen.getByLabelText('What to call it'), 'Salawat at noon'));
+    await press(screen.getByLabelText('100 times'));
+    await press(screen.getByRole('button', { name: 'Done' }));
+    expect(await screen.findByRole('checkbox', { name: 'Salawat at noon, 100 times · Every day', checked: true })).toBeTruthy();
+    await press(screen.getByRole('button', { name: /^Add something else/ }));
+    await press(await button(/^Something of my own/));
+    const field = await screen.findByLabelText('What to call it');
+    await act(async () => void fireEvent.changeText(field, 'Stretch'));
+    await press(screen.getByRole('togglebutton', { name: 'Sunday' }));
+    await press(screen.getByRole('button', { name: 'Done' }));
+    await screen.findByRole('checkbox', { name: /^Stretch/, checked: true });
+    const items = await begin('Start with these 2');
+    const added = sent('lists.add');
+    expect(added.map((e) => e.vars)).toEqual([expect.objectContaining({ list: 'dhikr-types', name: 'Salawat at noon' })]);
+    expect(items[0]).toMatchObject({ kind: 'DHIKR', name: 'Salawat at noon', refId: added[0]!.clientId, unit: 'COUNT', target: 100, sortOrder: 0 });
+    expect(items[1]).toMatchObject({ kind: 'CUSTOM', name: 'Stretch', days: [1, 2, 3, 4, 5, 6], sortOrder: 1 });
+  });
+
+  it('sends a name once when two things count by it', async () => {
+    await start();
+    for (const name of ['Salawat', 'salawat ']) {
+      await press(screen.getByRole('button', { name: /^Add something else/ }));
+      await press(await button(/^A dhikr of my own/));
+      const field = await screen.findByLabelText('What to call it');
+      await act(async () => void fireEvent.changeText(field, name));
+      await press(screen.getByRole('button', { name: 'Done' }));
+      await screen.findByRole('checkbox', { name: new RegExp(`^${name.trim()},`), checked: true });
+    }
+    const items = await begin('Start with these 2');
+    expect(sent('lists.add')).toHaveLength(1);
+    expect(new Set(items.map((i) => i.refId))).toEqual(new Set([sent('lists.add')[0]!.clientId]));
+  });
+
+  it('leaves something out again, and forgets what was set', async () => {
+    await start();
+    await press(screen.getByRole('checkbox', { name: /^Istighfar/ }));
+    await press(screen.getByRole('button', { name: /^Set up Istighfar, 33 times/ }));
+    await press(await screen.findByLabelText('300 times'));
+    await press(screen.getByRole('button', { name: 'Done' }));
+    await press(await button(/^Set up Istighfar, 300 times/));
+    await press(await button('Leave it out'));
+    expect(await screen.findByRole('checkbox', { name: 'Istighfar, 33 a day', checked: false })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Choose at least one' })).toBeDisabled();
   });
 });
 
