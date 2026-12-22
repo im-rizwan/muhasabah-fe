@@ -3,6 +3,9 @@ import re, subprocess, sys, time, xml.etree.ElementTree as ET
 from pathlib import Path
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 prefix = sys.argv[2] if len(sys.argv) > 2 else ''
+import os
+# SWITCH=yes|no: once the screen is open, the phone turns dark (yes) or light (no); BACK=1 does it behind another app
+SWITCH, BACK = os.environ.get('SWITCH'), os.environ.get('BACK')
 only = set(sys.argv[3].split(',')) if len(sys.argv) > 3 and sys.argv[3] else None
 def adb(*a, **k): return subprocess.run(['adb', *a], capture_output=True, **k).stdout
 def shell(c): return adb('shell', c)
@@ -33,5 +36,10 @@ for line in Path('lab/shots.txt').read_text().splitlines():
             if at: shell(f'input tap {at[0]} {at[1]}')
             else: print('no', step, 'on', name)
         time.sleep(3.5)
+    if SWITCH:
+        if BACK: shell('input keyevent KEYCODE_HOME'); time.sleep(1.5)
+        shell(f'cmd uimode night {SWITCH}'); time.sleep(2.5)
+        if BACK: shell('monkey -p com.muhasabah.app -c android.intent.category.LAUNCHER 1'); time.sleep(3)
     (out / f'{prefix}{name}.png').write_bytes(adb('exec-out', 'screencap', '-p'))
     print(name, flush=True)
+    if SWITCH: shell(f"cmd uimode night {'no' if SWITCH == 'yes' else 'yes'}")
