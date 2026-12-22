@@ -1,7 +1,7 @@
 # The web app's fake-data test copy (web-build/PLAN.md, E4 and G1): a free
 # Render static site, built from the `web-test-copy` branch, with the fake
 # server built in. No real accounts or entries; never indexed by search engines.
-# The real web site gets its own file when it goes online.
+# The real web site is in render.yaml.
 services:
   - type: web
     runtime: static

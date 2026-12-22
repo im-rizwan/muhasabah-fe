@@ -1,0 +1,48 @@
+# The real Muhasabah web app (web-build/PLAN.md, G2): a free Render static
+# site built from `main`, talking to the live API. The fake-data test copy has
+# its own file, render.test-copy.yaml.
+#
+# The security header (Content-Security-Policy) allows only what the app uses:
+# its own scripts and assets; inline styles, which react-native-web writes at
+# run time; and, for connections, the live API and the two place lookups
+# (src/services/location*.ts). Add a host here before the app talks to it.
+services:
+  - type: web
+    runtime: static
+    name: muhasabah-web
+    branch: main
+    buildCommand: npm ci --no-audit --no-fund && npx expo export --platform web --output-dir dist --clear
+    staticPublishPath: ./dist
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: EXPO_PUBLIC_APP_ENV
+        value: production
+      # Shown in the app under "Contact support", as in the phone release builds (eas.json)
+      - key: EXPO_PUBLIC_SUPPORT_EMAIL
+        value: mynameisrizwan35@gmail.com
+    routes:
+      # Every address opens the app, which picks the screen (deep links and reloads)
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://track-your-life.onrender.com https://geocoding-api.open-meteo.com https://api.bigdatacloud.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: geolocation=(self), camera=(), microphone=(), payment=()
+      - path: /_expo/static/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
