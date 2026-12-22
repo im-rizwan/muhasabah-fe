@@ -24,8 +24,10 @@ def nodes():
     return r
 def find(words, tries=8):
     for _ in range(tries):
-        for t, x, y, _b in nodes():
-            if t.lower().startswith(words.lower()): return x, y
+        all_ = nodes()
+        for same in (lambda t: t.lower() == words.lower(), lambda t: t.lower().startswith(words.lower())):
+            for t, x, y, _b in all_:
+                if same(t): return x, y
         time.sleep(.7)
 def tap(words, tries=8):
     at = find(words, tries)
@@ -75,7 +77,7 @@ shell(f'am force-stop {APP}; pm clear {APP}'); time.sleep(1)
 start('data=rich'); shot('today-offer')
 tap('Turn on reminders'); time.sleep(2); shot('android-asks')
 tap('Allow'); time.sleep(3); shot('today-after')
-plan = items(); check('a plan was made', len(plan) > 90, str(len(plan)))
+plan = items(); print(shell(f'ls -la /data/data/{APP}/shared_prefs; dumpsys package {APP} | grep -i POST_NOTIF')); check('a plan was made', len(plan) > 90, str(len(plan)))
 Path('shots/plan.json').write_text(json.dumps(pref('plan'), indent=1, ensure_ascii=False))
 check('an alarm is set', APP in shell('dumpsys alarm') and 'muhasabah-reminder' in shell('dumpsys alarm'))
 
