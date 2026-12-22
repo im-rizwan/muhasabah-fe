@@ -3,7 +3,7 @@
 name: Screens
 on:
   push:
-    branches: [ui-lab-all]
+    branches: [pictures-opening]
 permissions:
   # Each job puts its sheets on a branch of their own (shots/…), to look at them
   contents: write
@@ -53,23 +53,3 @@ jobs:
       - name: Sheets
         if: always()
         run: lab/publish.sh android
-  ios:
-    runs-on: macos-26
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '22', cache: npm }
-      - run: npm ci
-      - name: Preview build
-        run: |
-          node scripts/preview-hook.mjs on
-          npx expo prebuild --platform ios --clean
-          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
-      - name: Pictures
-        run: |
-          source lab/passes.sh
-          ios_passes ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app
-      - name: Sheets
-        if: always()
-        run: lab/publish.sh ios

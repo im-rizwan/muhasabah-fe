@@ -1,11 +1,11 @@
 # Which pictures to take: light at the default text size, then dark, then a small phone with large text
 android_passes() {
   adb shell cmd uimode night no
-  python3 lab/android.py shots light- welcome,today,today-details,today-more,add-routine,add-goal,add-task,form-study-typing,form-quran,task-details
+  python3 lab/android.py shots light- welcome
   adb shell cmd uimode night no
   adb shell wm size 720x1280; adb shell wm density 320
   adb shell settings put system font_scale 1.5
-  python3 lab/android.py shots small-large-text- today,today-details,plan,add-routine,add-goal,form-study-typing
+  python3 lab/android.py shots small-large-text- welcome,welcome-b,welcome2,welcome3,today-details
 }
 ios_passes() {
   xcrun simctl list devices available | grep -i iphone | head -20
