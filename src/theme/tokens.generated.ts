@@ -54,7 +54,7 @@ export const colors = {
     "onAccent": "#122524",
     "accentSoft": "#213b38",
     "accentInk": "#b4e0d8",
-    "presence0": "#2a2825",
+    "presence0": "#383530",
     "presence1": "#20403c",
     "presence2": "#2d6760",
     "presence3": "#4f9a90",

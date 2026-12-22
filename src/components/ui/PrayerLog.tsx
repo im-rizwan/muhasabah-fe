@@ -90,6 +90,15 @@ const TIME_LINE = 20;
 const POP_FROM = 0.85;
 const POP_PEAK = 1.06;
 const POP_PEAK_AT = 0.6;
+// An upcoming circle is a faint outline, quieter than an open one but still
+// there: the hairline `line` all but vanished on the dark surface (1.3:1), so
+// it takes the strong line at a little over half strength (about 2:1).
+const UPCOMING_RING_ALPHA = 0.55;
+
+/** The outline of a prayer that hasn't come yet, here and on the day arc. */
+export function upcomingRing(theme: Theme): string {
+  return withAlpha(theme.colors.lineStrong, UPCOMING_RING_ALPHA);
+}
 
 function markStyle(theme: Theme, status: PrayerStatus) {
   const c = theme.colors;
@@ -102,7 +111,7 @@ function markStyle(theme: Theme, status: PrayerStatus) {
     case 'missed':
       return { backgroundColor: c.surfaceSunken, borderColor: c.lineStrong, icon: c.onAccent };
     case 'upcoming':
-      return { backgroundColor: 'transparent', borderColor: c.line, icon: c.onAccent };
+      return { backgroundColor: 'transparent', borderColor: upcomingRing(theme), icon: c.onAccent };
     case 'open':
     default:
       return { backgroundColor: 'transparent', borderColor: c.lineStrong, icon: c.onAccent };

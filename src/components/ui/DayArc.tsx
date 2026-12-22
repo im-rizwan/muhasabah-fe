@@ -11,7 +11,7 @@ import Animated, {
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { makeStyles, useTheme, type Theme } from '@/theme';
 import { decorativeSvgProps } from '@/utils/a11y';
-import { PRAYER_STATUS_SPOKEN, type PrayerStatus } from './PrayerLog';
+import { PRAYER_STATUS_SPOKEN, type PrayerStatus, upcomingRing } from './PrayerLog';
 import { Text } from './Text';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -111,7 +111,7 @@ function markColors(theme: Theme, status: PrayerStatus) {
       return { fill: c.surface, stroke: c.lineStrong };
     case 'upcoming':
     default:
-      return { fill: c.surface, stroke: c.line };
+      return { fill: c.surface, stroke: upcomingRing(theme) };
   }
 }
 
