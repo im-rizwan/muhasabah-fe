@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
@@ -9,7 +9,6 @@ export interface DiaryRow {
   key: string;
   title: string;
   subtitle?: string;
-  value?: string;
   onPress: () => void;
 }
 
@@ -19,11 +18,16 @@ export interface DiaryListProps<T> {
   row: (item: T) => DiaryRow;
 }
 
-/** "This week" (from Monday), "Earlier in December" for the rest of this month, then a month's name ("November", "December 2025"). */
+/**
+ * "This week" (from Monday; "This month" while the week began in the last one,
+ * since a list opens on this month alone), "Earlier in December" for the rest of this month, then a month's name ("November",
+ * "December 2025"). A day ahead, logged before flying west, is this week's.
+ */
 export function periodOf(day: Day, now: Date = new Date()): string {
   const t = today(now);
-  if (day >= weekStart(t) && day <= t) return 'This week';
   const month = monthOf(day);
+  const wholeWeek = monthOf(weekStart(t)) === monthOf(t);
+  if (day > t || (month === monthOf(t) && day >= weekStart(t))) return wholeWeek ? 'This week' : 'This month';
   if (month === monthOf(t)) return `Earlier in ${monthName(month)}`;
   const year = month.slice(0, 4);
   return year === t.slice(0, 4) ? monthName(month) : `${monthName(month)} ${year}`;
@@ -64,10 +68,11 @@ export function DiaryList<T>({ groups, row }: DiaryListProps<T>) {
 /** "Mon" over "14" in the margin; blank, but as wide, for the rest of that day's rows. */
 function DayMark({ day, shown, isToday }: { day: Day; shown: boolean; isToday: boolean }) {
   const styles = useStyles();
-  if (!shown) return <View style={styles.day} />;
+  const width = DAY_WIDTH * Math.max(1, useWindowDimensions().fontScale);
+  if (!shown) return <View style={[styles.day, { width }]} />;
   const d = fromDay(day);
   return (
-    <View style={styles.day}>
+    <View style={[styles.day, { width }]}>
       <Text variant="caption" color={isToday ? 'accentInk' : 'inkMuted'} numberOfLines={1}>
         {format(d, 'EEE')}
       </Text>
@@ -78,6 +83,9 @@ function DayMark({ day, shown, isToday }: { day: Day; shown: boolean; isToday: b
   );
 }
 
+// "Wed" at the caption size; it grows with the text, so every row of a day lines up.
+const DAY_WIDTH = 30;
+
 const useStyles = makeStyles(() => ({
-  day: { minWidth: 30, alignItems: 'center' },
+  day: { alignItems: 'center' },
 }));

@@ -121,10 +121,8 @@ describe('Stepper', () => {
         <Steps />
       </ThemeProvider>
     );
-    const field = screen.getByDisplayValue('1,000');
+    const field = screen.getByDisplayValue('1000');
     await fireEvent(field, 'focus');
-    // Plain digits while typing
-    expect(screen.getByDisplayValue('1000')).toBeTruthy();
     await fireEvent.changeText(field, '8421');
     expect(onChange).toHaveBeenLastCalledWith(8421);
     await fireEvent.changeText(field, '999999');
@@ -134,9 +132,16 @@ describe('Stepper', () => {
     expect(onChange).toHaveBeenLastCalledWith(0);
     expect(screen.getByDisplayValue('')).toBeTruthy();
     await fireEvent.changeText(field, '6500');
-    await fireEvent(field, 'blur');
-    expect(screen.getByDisplayValue('6,500')).toBeTruthy();
+    // + with the keyboard still up: the field shows what will be saved
     await fireEvent.press(screen.getByRole('button', { name: 'Steps, 5 more' }));
     expect(onChange).toHaveBeenLastCalledWith(6505);
+    expect(screen.getByDisplayValue('6505')).toBeTruthy();
+    // Arabic and Persian number pads, and a decimal
+    await fireEvent.changeText(field, '٣٠');
+    expect(onChange).toHaveBeenLastCalledWith(30);
+    await fireEvent.changeText(field, '۴۵');
+    expect(onChange).toHaveBeenLastCalledWith(45);
+    await fireEvent.changeText(field, '5.5');
+    expect(onChange).toHaveBeenLastCalledWith(5);
   });
 });

@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -76,9 +77,10 @@ const isTile = (v: unknown): v is Tile => HEALTH_TILES.some((t) => t.id === v);
 
 /** A new night: last night, at the times of the newest one logged (or 22:30 to 5:30). */
 export function newSleepDraft(last: SleepLog | undefined, now: Date = new Date()): SleepDraft {
-  const wakeDay = today(now);
   const bedTime = last ? fromIso(last.bedtime).time : '22:30';
   const wakeTime = last ? fromIso(last.wakeupTime).time : '05:30';
+  // A last sleep that ended in the evening: this morning it hasn't come round again yet, so it's yesterday's
+  const wakeDay = wakeTime <= format(now, 'HH:mm') ? today(now) : shiftDay(today(now), -1);
   return { id: null, prevDate: null, bed: { day: bedDayFor(wakeDay, bedTime, wakeTime), time: bedTime }, wake: { day: wakeDay, time: wakeTime }, quality: null, notes: '' };
 }
 
@@ -539,7 +541,6 @@ function withWake(d: SleepDraft, wake: LocalTime): SleepDraft {
   const offset = d.bed.day === d.wake.day ? 0 : -1;
   return { ...d, wake, bed: { ...d.bed, day: shiftDay(wake.day, offset) } };
 }
-
 
 const useStyles = makeStyles((t) => ({
   stats: { flexDirection: 'row', gap: t.space[3] },

@@ -7,11 +7,9 @@ import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
-import { TextField } from '@/components/ui/TextField';
 import type { ReferenceRow, Surah } from '@/api/worship';
 import { makeStyles } from '@/theme';
 import { canLogOn, shortDayValue } from '@/features/shared/dates';
-import { parseCount } from '../dhikr';
 import { activityWord, juzCaption, juzOptions, suggestedJuz, surahValue, versesError, versesText } from '../quran';
 import type { QuranDraft } from '../quranDraft';
 import { ChipGroup, CountRow, OldLogClearNote } from '@/features/shared/FormParts';
@@ -80,14 +78,14 @@ export function QuranLogSheet(props: QuranLogSheetProps) {
       <SelectField label="Surah" icon="quran" value={surah ? surahValue(surah) : undefined} placeholder="Choose" onPress={onChooseSurah} />
       <CountRow
         label="Verses"
-        caption={error}
+        caption={error ?? (draft.verses < 1 ? 'Count at least 1' : undefined)}
         captionTone="danger"
       >
         <Stepper
           label="Verses"
           value={draft.verses}
           onChange={(verses) => onDraft({ ...draft, verses })}
-          min={1}
+          min={0}
           // The longest surah's count: a number too many for this one is kept, and says so
           max={LONGEST_SURAH}
           typed

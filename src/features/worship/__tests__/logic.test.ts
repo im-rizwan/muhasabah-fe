@@ -283,6 +283,11 @@ describe('fasts and giving', () => {
       'November',
       'December 2025',
     ]);
+    // The week began in December: the list opens on January alone, so it doesn't claim the week
+    const newYear = new Date(2027, 0, 1, 12);
+    expect(['2027-01-01', '2026-12-31', '2026-12-20'].map((d) => periodOf(d, newYear))).toEqual(['This month', 'December 2026', 'December 2026']);
+    // Logged before flying west
+    expect(periodOf('2026-12-15', NOW)).toBe('This week');
     expect(showingCaption(['2026-12', '2026-11'])).toBe('Showing December and November');
     expect(showingCaption(['2026-12', '2026-11', '2026-10'])).toBe('Showing December, November and October');
   });

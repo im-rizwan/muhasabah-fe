@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Pressable, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { makeStyles, size as sizes, typography, useTheme } from '@/theme';
 import { decorativeSvgProps } from '@/utils/a11y';
 import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { plainDigits } from '@/utils/digits';
 import { haptics } from '@/utils/haptics';
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -158,24 +159,37 @@ function TypedValue({ label, value, onChange, min, max, suffix, hint }: { label:
   const theme = useTheme();
   const styles = useStyles();
   const { fontScale } = useWindowDimensions();
-  // What's in the field while it's being typed in; null shows the value itself
+  const field = useRef<TextInput>(null);
+  const [focused, setFocused] = useState(false);
+  const clamp = (n: number) => Math.max(min, Math.min(max, n));
+  // What was typed, kept only while it still stands for the value: an emptied field
+  // stays empty, and − and + show at once even with the keyboard up
   const [text, setText] = useState<string | null>(null);
-  const shown = text ?? value.toLocaleString('en-GB');
+  const shown = text !== null && clamp(Number(text)) === value ? text : String(value);
   const type = (raw: string) => {
-    const digits = raw.replace(/\D/g, '');
-    const n = Math.min(max, Number(digits || 0));
+    // Whole amounts: "5.5" pasted or typed on a keyboard is 5, never 55
+    const digits = plainDigits(raw).split(/[.٫]/)[0]!.replace(/\D/g, '');
+    const n = Math.min(max, Number(digits));
     setText(digits ? String(n) : '');
-    onChange(Math.max(min, n));
+    onChange(clamp(n));
   };
   return (
     <View style={styles.typed}>
       <TextInput
+        ref={field}
         accessibilityLabel={label}
         accessibilityHint={hint}
         value={shown}
         onChangeText={type}
-        onFocus={() => setText(String(value))}
-        onBlur={() => setText(null)}
+        onFocus={() => {
+          setFocused(true);
+          // iOS can miss selectTextOnFocus for a field that was tapped: typing must replace, not add digits
+          if (Platform.OS === 'ios') requestAnimationFrame(() => field.current?.setSelection?.(0, shown.length));
+        }}
+        onBlur={() => {
+          setFocused(false);
+          setText(null);
+        }}
         selectTextOnFocus
         hitSlop={(sizes.targetMin - sizes.controlSm) / 2}
         keyboardType="number-pad"
@@ -184,7 +198,7 @@ function TypedValue({ label, value, onChange, min, max, suffix, hint }: { label:
         selectionColor={theme.colors.accent}
         cursorColor={theme.colors.accent}
         keyboardAppearance={theme.isDark ? 'dark' : 'light'}
-        style={[styles.input, text !== null && styles.inputFocused, { width: Math.max(suffix ? 0 : VALUE_MIN_WIDTH, (shown.length * DIGIT_WIDTH + DIGITS_ROOM) * Math.max(1, fontScale)) }]}
+        style={[styles.input, focused && styles.inputFocused, { width: Math.max(suffix ? 0 : VALUE_MIN_WIDTH, shown.length * DIGIT_WIDTH * Math.max(1, fontScale) + DIGITS_ROOM) }]}
       />
       {suffix ? <Text variant="headline">{suffix}</Text> : null}
     </View>
