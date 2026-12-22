@@ -32,9 +32,18 @@ const ICON_LABEL_GAP = 2;
 // .mh-tab__label: 12/16, 500; 600 when selected.
 const LABEL_SIZE = 12;
 const LABEL_LINE = 16;
-// Labels grow a little with the system text size: only as far as the longest of five still fits
-// its slot on a small phone, so all of them stay one size.
-const LABEL_MAX_SCALE = 1.25;
+// Labels grow with the system text size up to twice, but only as far as the longest still fits its slot,
+// so they all stay one size: "Worship" must not end up smaller than "Plan" beside it.
+const LABEL_MAX_SCALE = 2;
+// The widest a letter runs on average in the 600 weight, as a part of the font size
+const LETTER_WIDTH = 0.57;
+
+function labelScale(barWidth: number, items: TabBarItem[], slotPadding: number): number {
+  if (!barWidth || !items.length) return LABEL_MAX_SCALE;
+  const slot = (barWidth - 2 - BAR_PADDING * 2 - TAB_GAP * (items.length - 1)) / items.length - slotPadding * 2;
+  const longest = Math.max(...items.map((i) => i.label.length));
+  return Math.min(LABEL_MAX_SCALE, Math.max(1, slot / (longest * LETTER_WIDTH * LABEL_SIZE)));
+}
 
 /** Height of the capsule at the default text size: padding, tab and the 1px border on each side. */
 export const TAB_BAR_HEIGHT = TAB_MIN_HEIGHT + BAR_PADDING * 2 + 2;
@@ -56,6 +65,8 @@ export function TabBar({ items, value, defaultValue, onChange, platform, style, 
   const styles = useStyles();
   const [inner, setInner] = useState(defaultValue ?? items[0]?.id);
   const selected = value ?? inner;
+  const [width, setWidth] = useState(0);
+  const scale = labelScale(width, items, theme.space[1]);
   const web = Platform.OS === 'web';
   const android = (platform ?? (Platform.OS === 'android' ? 'android' : 'ios')) === 'android';
 
@@ -65,7 +76,10 @@ export function TabBar({ items, value, defaultValue, onChange, platform, style, 
       {...(web ? { role: 'navigation' } : null)}
       accessibilityLabel="Main"
       style={[styles.bar, style]}
-      onLayout={onLayout}
+      onLayout={(e) => {
+        setWidth(e.nativeEvent.layout.width);
+        onLayout?.(e);
+      }}
     >
       {items.map((item) => {
         const on = item.id === selected;
@@ -94,7 +108,7 @@ export function TabBar({ items, value, defaultValue, onChange, platform, style, 
               weight={on ? 600 : 500}
               numberOfLines={1}
               adjustsFontSizeToFit
-              maxFontSizeMultiplier={LABEL_MAX_SCALE}
+              maxFontSizeMultiplier={scale}
               style={styles.label}
             >
               {item.label}
