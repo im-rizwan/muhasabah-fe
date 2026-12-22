@@ -14,6 +14,8 @@ module.exports = {
   moduleNameMapper: { ...(base.moduleNameMapper ?? {}), '\\.css$': '<rootDir>/jest.web.style-stub.js' },
   // The phone config skips *.web.test files; here they are the point
   testPathIgnorePatterns: base.testPathIgnorePatterns.filter((p) => !p.includes('web')),
+  // A file's first page draws the whole app once: a busy CI machine can take longer than Jest's 5 s
+  testTimeout: 20_000,
   // Web-specific tests, including the route walks on the web build (src/smoke/__tests__/walk-*.web.test.tsx)
   testMatch: ['**/__tests__/**/*.web.test.ts?(x)'],
 };

@@ -32,7 +32,8 @@ function ToPlan({ section, log }: { section: string; log?: string }) {
   useFocusEffect(
     useCallback(() => {
       navigation.setParams({ section: undefined, log: undefined });
-      router.replace(`/plan?section=${section}${log ? `&log=${encodeURIComponent(log)}` : ''}` as Href);
+      // Not replace: iPhone’s own tab bar has nothing to replace in, so the link would open nothing
+      router.navigate(`/plan?section=${section}${log ? `&log=${encodeURIComponent(log)}` : ''}` as Href);
     }, [navigation, section, log])
   );
   return null;
