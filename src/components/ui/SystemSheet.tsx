@@ -201,7 +201,9 @@ const useStyles = makeStyles((t) => ({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3] },
   title: { flex: 1 },
   body: { gap: t.space[4] },
-  scroll: { flexGrow: 0, flexShrink: 1 },
-  scrollBody: { paddingBottom: t.space[2] },
+  // Starts right under the title, with the gap inside it: a scroll view cuts off what's drawn above
+  // its first line, and a caption under the title tucks up there (SheetCaption)
+  scroll: { flexGrow: 0, flexShrink: 1, marginTop: -t.space[4] },
+  scrollBody: { paddingTop: t.space[4], paddingBottom: t.space[2] },
   actions: { gap: t.space[2] },
 }));
