@@ -22,6 +22,12 @@ export interface Starter {
   refName?: string;
   /** Its name is left for the person to write. */
   own?: boolean;
+  /** An own one that counts by the name it's given, on its kind's list (a dhikr, a workout). */
+  named?: boolean;
+  /** Offered on the first page; the rest is one press further, in "Add something else". */
+  first?: boolean;
+  /** An example of a name, for one of their own. */
+  example?: string;
 }
 
 export interface StarterGroup {
@@ -35,19 +41,29 @@ export const STARTER_GROUPS: readonly StarterGroup[] = [
   {
     title: 'Prayer',
     starters: [
-      { ...base, id: 'prayers', title: 'The five prayers', hint: 'All five, or the ones you’re building', kind: 'PRAYERS', unit: 'PRAYERS', target: 5, prayers: FIVE },
-      { ...base, id: 'witr', title: 'Witr', hint: 'Every night', kind: 'OTHER_PRAYER', unit: 'TIMES', part: 'EVENING', refName: 'Witr' },
+      { ...base, id: 'prayers', title: 'The five prayers', first: true, hint: 'All five, or the ones you’re building', kind: 'PRAYERS', unit: 'PRAYERS', target: 5, prayers: FIVE },
+      { ...base, id: 'witr', title: 'Witr', first: true, hint: 'Every night', kind: 'OTHER_PRAYER', unit: 'TIMES', part: 'EVENING', refName: 'Witr' },
       { ...base, id: 'duha', title: 'Duha', hint: 'Every morning', kind: 'OTHER_PRAYER', unit: 'TIMES', part: 'MORNING', refName: 'Duha' },
+      { ...base, id: 'prayer-own', title: 'Another prayer', hint: 'Tahajjud, a sunnah, or one of your own', kind: 'OTHER_PRAYER', unit: 'RAKAHS', target: 2, own: true, named: true, example: 'Tahajjud' },
     ],
   },
   {
     title: 'Quran and dhikr',
     starters: [
-      { ...base, id: 'quran', title: 'Quran', hint: '1 page a day', kind: 'QURAN', unit: 'PAGES' },
-      { ...base, id: 'morning', title: 'Morning adhkar', hint: 'Every morning', kind: 'DHIKR', unit: 'TIMES', part: 'MORNING' },
-      { ...base, id: 'evening', title: 'Evening adhkar', hint: 'Every evening', kind: 'DHIKR', unit: 'TIMES', part: 'EVENING' },
-      { ...base, id: 'istighfar', title: 'Istighfar', hint: '33 a day, or any number', kind: 'DHIKR', unit: 'COUNT', target: 33, refName: 'Istighfar' },
-      { ...base, id: 'list', title: 'My own list of adhkar', hint: 'Choose each one and how many times', kind: 'DHIKR', unit: 'STEPS', steps: [], own: true },
+      { ...base, id: 'quran', title: 'Quran', first: true, hint: '1 page a day', kind: 'QURAN', unit: 'PAGES' },
+      { ...base, id: 'morning', title: 'Morning adhkar', first: true, hint: 'Every morning', kind: 'DHIKR', unit: 'TIMES', part: 'MORNING' },
+      { ...base, id: 'evening', title: 'Evening adhkar', first: true, hint: 'Every evening', kind: 'DHIKR', unit: 'TIMES', part: 'EVENING' },
+      { ...base, id: 'istighfar', title: 'Istighfar', first: true, hint: '33 a day', kind: 'DHIKR', unit: 'COUNT', target: 33, refName: 'Istighfar' },
+      { ...base, id: 'dhikr-own', title: 'A dhikr of my own', hint: 'Any words, any number of times', kind: 'DHIKR', unit: 'COUNT', target: 33, own: true, named: true, example: 'Salawat' },
+      { ...base, id: 'list', title: 'My own list of adhkar', hint: 'Choose each one and how many times', kind: 'DHIKR', unit: 'STEPS', steps: [], own: true, example: 'My morning adhkar' },
+    ],
+  },
+  {
+    title: 'Health and learning',
+    starters: [
+      { ...base, id: 'move', title: 'Move', first: true, hint: '15 minutes a day', kind: 'MOVEMENT', unit: 'MINUTES', target: 15 },
+      { ...base, id: 'workout-own', title: 'A workout of my own', hint: 'Gym, a run, a sport', kind: 'MOVEMENT', unit: 'MINUTES', target: 30, own: true, named: true, example: 'Gym' },
+      { ...base, id: 'study', title: 'Learn', first: true, hint: '10 minutes a day', kind: 'STUDY', unit: 'MINUTES', target: 10 },
     ],
   },
   {
@@ -55,17 +71,18 @@ export const STARTER_GROUPS: readonly StarterGroup[] = [
     starters: [
       { ...base, id: 'fast', title: 'Fast', hint: 'Mondays and Thursdays', kind: 'FASTING', unit: 'TIMES', days: [1, 4] },
       { ...base, id: 'charity', title: 'Give something', hint: 'Fridays', kind: 'CHARITY', unit: 'TIMES', days: [5] },
-      { ...base, id: 'study', title: 'Learn', hint: '10 minutes a day', kind: 'STUDY', unit: 'MINUTES', target: 10 },
-      { ...base, id: 'move', title: 'Move', hint: '15 minutes a day', kind: 'MOVEMENT', unit: 'MINUTES', target: 15 },
-      { ...base, id: 'own', title: 'Something of my own', hint: 'In your own words', kind: 'CUSTOM', unit: 'TIMES', own: true },
+      { ...base, id: 'own', title: 'Something of my own', hint: 'Any habit, with its own amount and days', kind: 'CUSTOM', unit: 'TIMES', own: true, example: 'Read before bed' },
     ],
   },
 ];
 
 export const STARTERS: readonly Starter[] = STARTER_GROUPS.flatMap((g) => g.starters);
 
-/** Offered on the first page, ready to tick: nothing that needs writing first. */
-export const FIRST_STARTERS: readonly Starter[] = STARTERS.filter((s) => !s.own);
+/** Offered on the first page, ready to tick: a few, and nothing that needs writing first. */
+export const FIRST_GROUPS: readonly StarterGroup[] = STARTER_GROUPS.map((g) => ({ ...g, starters: g.starters.filter((s) => s.first) })).filter((g) => g.starters.length > 0);
+export const FIRST_STARTERS: readonly Starter[] = FIRST_GROUPS.flatMap((g) => g.starters);
+
+export const starterOf = (id: string): Starter => STARTERS.find((s) => s.id === id)!;
 
 /** The person's list each kind's items come from; none for the kinds with nothing to choose. */
 export const LIST_OF: Partial<Record<RoutineKind, ListName>> = {
@@ -85,6 +102,16 @@ export const ANY_OF: Partial<Record<RoutineKind, string>> = {
   CHARITY: 'Any giving',
   STUDY: 'Any subject',
   MOVEMENT: 'Any movement',
+};
+
+/** The words for "it counts by the name you gave it". */
+export const NEW_REF: Partial<Record<RoutineKind, string>> = {
+  DHIKR: 'Its own name, added to your dhikr',
+  OTHER_PRAYER: 'Its own name, added to your prayers',
+  FASTING: 'Its own name, added to your fasts',
+  CHARITY: 'Its own name, added to your giving',
+  STUDY: 'Its own name, added to your subjects',
+  MOVEMENT: 'Its own name, added to your movement',
 };
 
 /**

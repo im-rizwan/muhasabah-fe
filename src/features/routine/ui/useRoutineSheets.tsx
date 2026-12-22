@@ -4,19 +4,14 @@ import type { RoutineItem } from '@/api/routine';
 import { trackingSummaryApi, trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import type { CustomItem } from '@/api/lists';
 import { useOfflineMutation } from '@/sync';
-import { uuid } from '@/utils/uuid';
-import { ChoiceSheet } from '@/features/growth/shared/ChoiceSheet';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
-import { useList } from '@/features/lists/queries';
 import { longDay, shiftDay, today, type Day } from '@/features/shared/dates';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { creditDay, entryOf, latestSpan, type DayCredit } from '../credit';
-import { createVars, draftOfItem, draftOfStarter, periodGoal, planOf, samePlan, type ItemDraft } from '../draft';
+import { cleanName, countsByName, draftOfItem, draftOfStarter, planOf, samePlan } from '../draft';
 import { byPart, isPaused, type DayItem } from '../logic';
 import {
   archiveItem,
-  createGoal,
-  createItem,
   orderItems,
   pauseItem,
   planItem,
@@ -28,16 +23,15 @@ import {
   updateItem,
 } from '../mutations';
 import { useRoutine } from '../queries';
-import { anyWords, LIST_OF, STARTERS, type Starter } from '../starters';
+import type { Starter } from '../starters';
+import { useAddFromDraft } from '../useAddFromDraft';
 import { useDayForRoutine } from '../useDayForRoutine';
 import { AddSheet } from './AddSheet';
 import { ItemDaySheet, type DayTick } from './ItemDaySheet';
-import { ItemSheet, StepSheet, type StepDraft } from './ItemSheet';
+import { useDraftSheets } from './useDraftSheets';
 
 type SheetName = 'add' | 'item' | 'ref' | 'step' | 'day';
-const ANY = '';
 const NOTHING: DayTick = { amount: 0, steps: [] };
-const stamp = () => new Date().toISOString();
 
 /**
  * Everything the routine opens over a screen: ticking a thing or counting it
@@ -67,7 +61,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
   const todaySummary = useDayForRoutine(now, todayAnswer);
 
   const setDayM = useOfflineMutation(setDay);
-  const createItemM = useOfflineMutation(createItem);
+  const fromDraft = useAddFromDraft();
   const updateItemM = useOfflineMutation(updateItem);
   const planItemM = useOfflineMutation(planItem);
   const pauseM = useOfflineMutation(pauseItem);
@@ -75,7 +69,6 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
   const archiveM = useOfflineMutation(archiveItem);
   const unarchiveM = useOfflineMutation(unarchiveItem);
   const removeM = useOfflineMutation(removeItem);
-  const createGoalM = useOfflineMutation(createGoal);
   const removeGoalM = useOfflineMutation(removeGoal);
   const orderM = useOfflineMutation(orderItems);
 
@@ -122,16 +115,8 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
 
   // ── Adding and changing ────────────────────────────────────────────────────
 
-  const [draftState, setDraft] = useState<ItemDraft>(() => draftOfStarter(STARTERS[0]!));
-  const draft = useMemo(
-    () => ({ ...draftState, id: draftState.id && resolve(draftState.id), refId: draftState.refId && resolve(draftState.refId) }),
-    [draftState, resolve]
-  );
+  const { draft, setDraft, dhikrTypes, sheets: draftSheets } = useDraftSheets(flow, readLists);
   const editing = draft.id ? (items.find((i) => resolve(i.id) === draft.id) ?? null) : null;
-  const list = useList(LIST_OF[draft.kind] ?? 'dhikr-types', readLists);
-  const dhikrTypes = useList('dhikr-types', readLists);
-  const types = useMemo(() => (LIST_OF[draft.kind] ? (list.data ?? []) : []), [draft.kind, list.data]);
-  const refName = draft.refId ? (types.find((t) => resolve(t.id) === draft.refId)?.name ?? null) : null;
 
   /** Done already today: a new size begins tomorrow, so what was done still counts. */
   const doneToday = !!editing && (creditDay(editing, now, todaySummary)?.amount ?? 0) > 0;
@@ -161,24 +146,22 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     flow.close();
     if (!editing) {
       const start = today();
-      const { clientId } = createItemM.mutate(createVars(draft, items, start, stamp()), {
+      const { itemId, goalId } = fromDraft.add(draft, items, start, {
         toast: {
-          message: `“${draft.name.trim()}” is in your routine`,
+          message: `“${cleanName(draft.name)}” is in your routine`,
           action: 'Undo',
           onAction: () => {
             if (goalId) removeGoalM.mutate({ id: goalId }, { toast: null });
-            removeM.mutate({ id: clientId, from: start }, { toast: null });
+            removeM.mutate({ id: itemId, from: start }, { toast: null });
           },
         },
       });
-      const goal = periodGoal(draft, clientId, start, stamp());
-      const goalId = goal ? createGoalM.mutate(goal, { toast: null }).clientId : null;
       return;
     }
     const id = resolve(editing.id);
     const before = draftOfItem(editing);
-    const words = { id, name: draft.name.trim().replace(/\s+/g, ' '), refId: draft.refId, part: draft.part };
-    const wordsChanged = words.name !== before.name || words.refId !== before.refId || words.part !== before.part;
+    const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part };
+    const wordsChanged = countsByName(draft) || words.name !== before.name || words.refId !== before.refId || words.part !== before.part;
     const plan = planOf(draft);
     const planChanged = !samePlan(plan, planOf(before));
     if (!wordsChanged && !planChanged) return;
@@ -189,6 +172,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
       planItemM.mutate({ id, from, ...p }, paused ? { toast: null } : options);
       if (paused) pauseM.mutate({ id, from }, options);
     };
+    if (countsByName(draft)) words.refId = fromDraft.refIdOf(draft);
     if (wordsChanged) updateItemM.mutate(words, { toast: null });
     const undo = () => {
       if (wordsChanged) updateItemM.mutate({ id, name: before.name, refId: before.refId, part: before.part }, { toast: null });
@@ -260,88 +244,21 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     unarchiveM.mutate({ id: resolve(item.id), from: today() }, { toast: { message: `“${item.name}” is back in your routine` } });
   }
 
-  // ── The list of adhkar ─────────────────────────────────────────────────────
-
-  const [step, setStep] = useState<StepDraft>({ index: null, id: '', name: '', refId: null, count: 33 });
-  const steps = draft.steps;
-  const setSteps = (next: ItemDraft['steps']) => setDraft((d) => ({ ...d, steps: next }));
-
-  function saveStep() {
-    const row = { id: step.id, name: step.name.trim().replace(/\s+/g, ' '), count: step.count, refId: step.refId };
-    setSteps(step.index === null ? [...steps, row] : steps.map((s, i) => (i === step.index ? row : s)));
-    flow.swap('item');
-  }
-
-  function moveStep(way: -1 | 1) {
-    if (step.index === null) return;
-    const to = step.index + way;
-    const next = [...steps];
-    const [row] = next.splice(step.index, 1);
-    next.splice(to, 0, row!);
-    setSteps(next);
-    setStep({ ...step, index: to });
-  }
-
   // The day sheet keeps its item while it closes
   const credit = openedItem ? creditDay(openedItem, day, summary) : null;
   const sheets: ReactNode = (
     <>
       <AddSheet readAhead={!onlyWhenOpen} visible={flow.is('add')} items={items} onChoose={choose} onClose={flow.close} onClosed={flow.onClosed} />
-      <ItemSheet
-        visible={flow.is('item')}
-        draft={draft}
-        onDraft={setDraft}
-        savedName={editing?.name ?? ''}
-        refName={refName}
-        note={!editing || latestSpan(editing).endDate !== null ? undefined : doneToday ? 'Today’s is done already, so a new size starts tomorrow.' : todayUnknown && todays.fetchStatus !== 'fetching' ? 'A new size starts tomorrow.' : undefined}
-        place={place >= 0 && among.length > 1 ? { at: place + 1, of: among.length } : undefined}
-        onMove={moveItem}
-        onChooseRef={() => flow.swap('ref')}
-        onAddStep={() => {
-          setStep({ index: null, id: uuid(), name: '', refId: null, count: 33 });
-          flow.swap('step');
-        }}
-        onEditStep={(index) => {
-          setStep({ index, ...steps[index]! });
-          flow.swap('step');
-        }}
-        onSave={saveItem}
-        paused={!!editing && latestSpan(editing).endDate !== null}
-        onPause={pauseOrResume}
-        onArchive={takeOut}
-        onClose={flow.close}
-        onClosed={flow.onClosed}
-      />
-      <ChoiceSheet
-        visible={flow.is('ref')}
-        title="Counts by itself when you log"
-        options={[
-          { value: ANY, label: anyWords(draft) ?? 'Any' },
-          ...types.filter((t) => !t.archivedAt || resolve(t.id) === draft.refId).map((t) => ({ value: resolve(t.id), label: t.name })),
-        ]}
-        value={draft.refId ?? ANY}
-        onChoose={(id) => {
-          setDraft((d) => ({ ...d, refId: id || null }));
-          flow.swap('item');
-        }}
-        onClose={() => flow.swap('item')}
-        onClosed={flow.onClosed}
-      />
-      <StepSheet
-        visible={flow.is('step')}
-        draft={step}
-        onDraft={setStep}
-        types={(dhikrTypes.data ?? []).filter((t) => !t.archivedAt || t.id === step.refId)}
-        onSave={saveStep}
-        onRemove={() => {
-          setSteps(steps.filter((_, i) => i !== step.index));
-          flow.swap('item');
-        }}
-        onMove={moveStep}
-        canMove={{ up: (step.index ?? 0) > 0, down: step.index !== null && step.index < steps.length - 1 }}
-        onClose={() => flow.swap('item')}
-        onClosed={flow.onClosed}
-      />
+      {draftSheets({
+        savedName: editing?.name ?? '',
+        note: !editing || latestSpan(editing).endDate !== null ? undefined : doneToday ? 'Today’s is done already, so a new size starts tomorrow.' : todayUnknown && todays.fetchStatus !== 'fetching' ? 'A new size starts tomorrow.' : undefined,
+        place: place >= 0 && among.length > 1 ? { at: place + 1, of: among.length } : undefined,
+        onMove: moveItem,
+        onSave: saveItem,
+        paused: !!editing && latestSpan(editing).endDate !== null,
+        onPause: pauseOrResume,
+        onArchive: takeOut,
+      })}
       <ItemDaySheet
         // A sheet left open past midnight: its count goes to the day it was made on, and the new day starts afresh
         key={day}

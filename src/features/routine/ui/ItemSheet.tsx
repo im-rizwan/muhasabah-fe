@@ -16,7 +16,7 @@ import type { RoutineUnit } from '@/api/routine';
 import { CountRow, SheetCaption } from '@/features/shared/FormParts';
 import { draftProblem, NAME_MAX, STEPS_MAX, type ItemDraft } from '../draft';
 import { amountWords, daysWords, EVERY_DAY, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, SIZES, stepOf, unitNoun, UNITS_OF } from '../logic';
-import { anyWords, ANY_OF, PERIODS } from '../starters';
+import { anyWords, ANY_OF, PERIODS, STARTERS } from '../starters';
 import { WeekdayPicker } from './WeekdayPicker';
 
 const UNIT_LABEL: Record<RoutineUnit, string> = {
@@ -32,6 +32,9 @@ const UNIT_LABEL: Record<RoutineUnit, string> = {
 /** Where each unit starts when it's chosen. */
 const FIRST_SIZE: Record<RoutineUnit, number> = { PRAYERS: 5, VERSES: 5, PAGES: 1, MINUTES: 10, COUNT: 33, RAKAHS: 2, STEPS: 1, TIMES: 1 };
 
+/** A name one like it could have. */
+const exampleOf = (d: ItemDraft) => (d.unit === 'STEPS' ? 'My morning adhkar' : (STARTERS.find((s) => s.example && s.kind === d.kind && s.unit !== 'STEPS')?.example ?? 'Read before bed'));
+
 export interface ItemSheetProps {
   visible: boolean;
   draft: ItemDraft;
@@ -46,6 +49,8 @@ export interface ItemSheetProps {
   onAddStep: () => void;
   onEditStep: (index: number) => void;
   onSave: () => void;
+  /** Setting it up on the first page, where all of them are saved together and "Try it for" is asked once. */
+  inList?: { onLeaveOut?: () => void };
   paused?: boolean;
   onPause?: () => void;
   onArchive?: () => void;
@@ -57,7 +62,7 @@ export interface ItemSheetProps {
 }
 
 /** Adding something to the routine, or changing its size, days or name. */
-export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, onChooseRef, onAddStep, onEditStep, onSave, paused, onPause, onArchive, place, onMove, onClose, onClosed }: ItemSheetProps) {
+export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, onChooseRef, onAddStep, onEditStep, onSave, inList, paused, onPause, onArchive, place, onMove, onClose, onClosed }: ItemSheetProps) {
   const styles = useStyles();
   const [tried, setTried] = useState(false);
   useEffect(() => {
@@ -88,8 +93,13 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
       actions={
         <>
           <Button variant="primary" size="lg" block onPress={save}>
-            {editing ? 'Save changes' : 'Add to my routine'}
+            {editing ? 'Save changes' : inList ? 'Done' : 'Add to my routine'}
           </Button>
+          {inList?.onLeaveOut ? (
+            <Button variant="quiet" size="lg" block onPress={inList.onLeaveOut}>
+              Leave it out
+            </Button>
+          ) : null}
           {editing && onPause ? (
             <Button variant="quiet" size="lg" block onPress={onPause}>
               {paused ? 'Take it up again' : draft.kind === 'PRAYERS' ? 'Stop counting them for now' : 'Pause it for now'}
@@ -108,7 +118,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
         label="What to call it"
         value={draft.name}
         onChangeText={(name) => set({ name })}
-        placeholder={draft.unit === 'STEPS' ? 'My morning adhkar' : 'Read before bed'}
+        placeholder={exampleOf(draft)}
         maxLength={NAME_MAX}
         autoCapitalize="sentences"
         error={problem?.field === 'name' ? problem.message : undefined}
@@ -177,14 +187,15 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
                   </Chip>
                 ))}
               </View>
-              <CountRow label={amountWords(draft.unit, draft.target)} caption="Each time">
+              <CountRow label={amountWords(draft.unit, draft.target)} caption="Each time. Press the number to type it">
                 <Stepper
                   label={UNIT_LABEL[draft.unit]}
                   value={draft.target}
                   onChange={(target) => set({ target })}
                   step={step}
-                  min={step === 5 ? step : 1}
+                  min={1}
                   max={MAX_SIZE}
+                  typed
                   unit={unitNoun(draft.unit, 1)}
                   unitPlural={unitNoun(draft.unit, 2)}
                 />
@@ -232,7 +243,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
         </CountRow>
       ) : null}
 
-      {editing ? null : (
+      {editing || inList ? null : (
         <Group title="Try it for">
           <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Try it for">
             {PERIODS.map((p) => (
@@ -360,7 +371,7 @@ export function StepSheet({ visible, draft, onDraft, types, onSave, onRemove, on
           ))}
         </View>
         <CountRow label={amountWords('COUNT', draft.count)}>
-          <Stepper label="Times" value={draft.count} min={1} max={MAX_SIZE} onChange={(count) => onDraft({ ...draft, count })} />
+          <Stepper label="Times" value={draft.count} min={1} max={MAX_SIZE} typed onChange={(count) => onDraft({ ...draft, count })} />
         </CountRow>
       </Group>
       {editing && (canMove.up || canMove.down) ? (
