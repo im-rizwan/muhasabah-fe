@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/Button';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Sheet } from '@/components/ui/Sheet';
-import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { Skill } from '@/api/growth';
 import { makeStyles } from '@/theme';

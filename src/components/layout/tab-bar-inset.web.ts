@@ -22,7 +22,7 @@ export interface TabBarInset {
 export function tabBarInset(phone = false, barHeight: number = TAB_BAR_HEIGHT): TabBarInset {
   if (!phone) return { barBottom: 0, barHeight: 0, bottom: space[12], toastBottom: space[6] };
   const barBottom = space[3];
-  const toastBottom = barBottom + barHeight + space[2];
+  const toastBottom = barBottom + barHeight + space[3];
   return { barBottom, barHeight, bottom: toastBottom + space[4], toastBottom };
 }
 

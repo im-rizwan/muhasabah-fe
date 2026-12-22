@@ -37,6 +37,6 @@ describe('tab-bar-inset on the web', () => {
   it('keeps content and toasts clear of the bar on phones, and has no bar beside the menu', () => {
     const inset = nativeInset.tabBarInset as unknown as (phone?: boolean, height?: number) => nativeInset.TabBarInset;
     expect(inset()).toEqual({ barBottom: 0, barHeight: 0, bottom: 48, toastBottom: 24 });
-    expect(inset(true, 70)).toEqual({ barBottom: 12, barHeight: 70, toastBottom: 90, bottom: 106 });
+    expect(inset(true, 70)).toEqual({ barBottom: 12, barHeight: 70, toastBottom: 94, bottom: 110 });
   });
 });
