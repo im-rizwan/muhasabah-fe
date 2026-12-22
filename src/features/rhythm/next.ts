@@ -10,8 +10,8 @@ import { PRAYER_WORDS } from './reports';
 import type { RoutineRow } from './show';
 
 /**
- * "What to do next": at most three things worth doing, from what the range
- * shows. Each says what it saw, and each can be done with one press. It looks
+ * "One thing to try": the one thing most worth doing next, from what the range
+ * shows. It says what it saw, and it can be done with one press. It looks
  * for the prayer that needs care, what got hard, what is close, and what has
  * gone quiet, in that order; when everything holds, it offers to grow one
  * thing. It never suggests doing less of what can be owed (prayers, fasts,
@@ -33,7 +33,8 @@ const GROW_FROM = 10;
 const GROW_ABOVE = 0.9;
 const QUIET_BEFORE = 3;
 const QUIET_AFTER_DAYS = 7;
-const SHOWN = 3;
+/** One thing at a time: a list of what's missing is not an invitation. */
+const SHOWN = 1;
 
 /** Things that may be asked of a person (Witr to many, a Ramadan fast to make up, zakat): how much is not the app's to lighten. */
 const NEVER_LIGHTER: readonly RoutineKind[] = ['PRAYERS', 'OTHER_PRAYER', 'FASTING', 'CHARITY'];
@@ -124,7 +125,7 @@ export function nextSteps({ data, days, before, beforeWords, items, goals, today
         .slice(0, 1)
         .map(({ area, icon }): NextStep => {
           const n = areaDays(before.days, area);
-          return { kind: 'quiet', key: `quiet-${area}`, icon, title: `Come back to ${areaInfo(area).lower}`, words: `${n} days ${beforeWords}, and none yet since.`, area };
+          return { kind: 'quiet', key: `quiet-${area}`, icon, title: `Come back to ${areaInfo(area).lower}`, words: `You kept it on ${n} days ${beforeWords}. Today is a good day to pick it up again.`, area };
         });
 
   const grow = rows

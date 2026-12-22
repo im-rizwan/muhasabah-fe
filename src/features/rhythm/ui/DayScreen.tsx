@@ -19,7 +19,7 @@ import { ICON_OF, routineOn } from '@/features/routine/logic';
 import { RoutineList } from '@/features/routine/ui/RoutineList';
 import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
-import { canLogOn } from '@/features/shared/dates';
+import { canLogOn } from '@/features/shared/dayOne';
 import { hijriLabel } from '@/features/shared/hijri';
 import { LoadError } from '@/features/shared/LoadError';
 import { withDay } from '@/features/shared/logDay';
@@ -52,6 +52,8 @@ export function DayScreen({ day }: { day: Day }) {
   const today = useRhythmToday();
   const firstDay = useFirstDay();
   if (day >= today) return <Redirect href="/today" />;
+  // An old link to a day before day one: there is nothing there to look at
+  if (firstDay && day < firstDay) return <Redirect href="/rhythm" />;
   const go = (to: Day) => (to >= today ? router.replace('/today') : router.setParams({ day: to }));
   return (
     <SettingsScreen backLabel="Rhythm" onBack={() => goBackOr('/rhythm')}>

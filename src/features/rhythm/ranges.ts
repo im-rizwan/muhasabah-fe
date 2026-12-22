@@ -182,8 +182,13 @@ export function presetLabel(preset: Preset | undefined, today: Day): string {
   }
 }
 
-/** The days a preset covers on `today`. */
-export function presetRange(preset: Exclude<Preset, 'pick'>, today: Day): CustomRange {
+/** The days a preset covers on `today`, from day one at the earliest. */
+export function presetRange(preset: Exclude<Preset, 'pick'>, today: Day, firstDay: Day | null = null): CustomRange {
+  const range = wholePreset(preset, today);
+  return firstDay && range.start < firstDay ? { ...range, start: minDay(firstDay, range.end) } : range;
+}
+
+function wholePreset(preset: Exclude<Preset, 'pick'>, today: Day): CustomRange {
   switch (preset) {
     case 'd30':
       return { preset, start: addDays(today, -29), end: today };
@@ -199,12 +204,15 @@ export function presetRange(preset: Exclude<Preset, 'pick'>, today: Day): Custom
   }
 }
 
-/** The sheet's radio options, with Ramadan's dates beside it ("18 Feb to 19 Mar"). Ramadan is left out if none has begun in a year. */
-export function presetOptions(today: Day): { value: Preset; label: string; meta?: string }[] {
-  const ramadan = latestRamadan(today);
+/** The sheet's radio options, with Ramadan's dates beside it ("18 Feb to 19 Mar"). Ramadan is left out if none has begun since they did, and a longer stretch than they have been here for says so. */
+export function presetOptions(today: Day, firstDay: Day | null = null): { value: Preset; label: string; meta?: string }[] {
+  const latest = latestRamadan(today);
+  const ramadan = latest && (!firstDay || latest.end >= firstDay) ? latest : null;
+  const since = (preset: 'd30' | 'm3') => !!firstDay && wholePreset(preset, today).start < firstDay;
   return [
-    { value: 'd30', label: 'Last 30 days' },
-    { value: 'm3', label: 'Last 3 months' },
+    { value: 'd30', label: since('d30') ? 'Since you began' : 'Last 30 days' },
+    // The same days as the one above when both reach back to day one
+    ...(since('d30') ? [] : [{ value: 'm3' as const, label: since('m3') ? 'Since you began' : 'Last 3 months' }]),
     ...(ramadan ? [{ value: 'ramadan' as const, label: `Ramadan ${ramadan.year}`, meta: rangeWords(ramadan.start, ramadan.end, today, true) }] : []),
     { value: 'pick', label: 'Choose the dates' },
   ];

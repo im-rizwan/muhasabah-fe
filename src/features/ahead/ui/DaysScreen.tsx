@@ -16,6 +16,7 @@ import { gaps, gridHeight, gridSize, gridWidth, stretch, type GridSize } from '.
 import { AGE, aheadOf, lifeYears, type LifeYear } from '../logic';
 import { useTimeAhead } from '../mutations';
 import { AHEAD_HREF } from '../routes';
+import { AHEAD_OPACITY } from './LifeGrid';
 
 /** Thirty days to a row, twelve rows to a year. */
 const ACROSS = 30;
@@ -142,8 +143,8 @@ const Year = memo(function Year({ year, birth, lived, size, height, headLine }: 
         </Text>
       </View>
       <Svg width={gridWidth(size)} height={gridHeight(size, YEAR_BOXES)}>
-        <Path d={stretch(size, 0, gone)} fill={theme.colors.presence2} />
-        <Path d={stretch(size, gone + (here ? 1 : 0), days)} fill={theme.colors.presence0} />
+        <Path d={stretch(size, 0, gone)} fill={year.year > AGE ? theme.colors.dawn : theme.colors.presence3} />
+        <Path d={stretch(size, gone + (here ? 1 : 0), days)} fill={theme.colors.inkDisabled} fillOpacity={AHEAD_OPACITY} />
         {here ? <Path d={stretch(size, gone, gone + 1)} fill={theme.colors.accent} /> : null}
         <Path d={lines} fill={theme.colors.canvas} />
       </Svg>

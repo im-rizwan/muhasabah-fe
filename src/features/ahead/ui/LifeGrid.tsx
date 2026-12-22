@@ -5,9 +5,11 @@ import { useTheme } from '@/theme';
 import { centreOf, gaps, gridHeight, gridSize, gridWidth, stretch } from '../grid';
 import { boxesOf, LIFE_DAYS } from '../logic';
 
-/** Four lunar months to a row (118 days), three rows to a year: a whole life on one page. */
-export const ACROSS = 118;
-const BOX_MAX = 4;
+/** Twelve weeks to a row: a whole life on about one screen, each day still a box of its own. */
+export const ACROSS = 84;
+const BOX_MAX = 6;
+/** Days ahead are lighter than days lived, but dark enough to see one by one at this size. */
+export const AHEAD_OPACITY = 0.45;
 /** The ring that finds today among thousands. */
 const RING = 7;
 
@@ -18,7 +20,7 @@ export interface LifeGridProps {
   label: string;
 }
 
-/** A life, one box for each day: filled for those gone by, today ringed, open for those ahead. Days beyond sixty-three follow in the strongest colour. */
+/** A life, one box for each day: filled for those gone by, today ringed, open for those ahead. Days beyond sixty-three follow in gold. */
 export const LifeGrid = memo(function LifeGrid({ lived, label }: LifeGridProps) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
@@ -31,9 +33,9 @@ export const LifeGrid = memo(function LifeGrid({ lived, label }: LifeGridProps) 
       {width > 0 ? (
         // Room for the ring at the edges
         <Svg width={gridWidth(size)} height={gridHeight(size, boxes)} style={{ overflow: 'visible' }}>
-          <Path d={stretch(size, 0, Math.min(lived, LIFE_DAYS))} fill={theme.colors.presence2} />
-          <Path d={stretch(size, LIFE_DAYS, lived)} fill={theme.colors.presence3} />
-          <Path d={stretch(size, lived + 1, boxes)} fill={theme.colors.presence0} />
+          <Path d={stretch(size, 0, Math.min(lived, LIFE_DAYS))} fill={theme.colors.presence3} />
+          <Path d={stretch(size, LIFE_DAYS, lived)} fill={theme.colors.dawn} />
+          <Path d={stretch(size, lived + 1, boxes)} fill={theme.colors.inkDisabled} fillOpacity={AHEAD_OPACITY} />
           <Path d={stretch(size, lived, lived + 1)} fill={theme.colors.accent} />
           <Path d={lines} fill={theme.colors.surface} />
           <Circle cx={today.x} cy={today.y} r={RING} fill="none" stroke={theme.colors.accent} strokeWidth={2} />

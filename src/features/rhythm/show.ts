@@ -210,7 +210,6 @@ export function statesOf(thing: Thing, start: Day, end: Day, today: Day, firstDa
 export function nameDay(state: DayState, thing: Thing, today: Day): string {
   const when = longDay(state.day, today);
   if (state.kind === 'ahead') return `${when}: ahead`;
-  if (state.kind === 'before') return `${when}: before you began`;
   return thing.key === 'all' ? `${when}: ${thing.words(state.day)}` : `${when}, ${thing.label}: ${thing.words(state.day)}`;
 }
 

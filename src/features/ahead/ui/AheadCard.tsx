@@ -86,6 +86,6 @@ const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
   words: { flex: 1, minWidth: 0 },
   bar: { height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: t.colors.presence0 },
-  lived: { height: '100%', backgroundColor: t.colors.presence2 },
+  lived: { height: '100%', backgroundColor: t.colors.presence3 },
   line: { flexDirection: 'row', alignItems: 'center', gap: t.space[2], minHeight: t.size.targetMin, paddingHorizontal: t.space[1] },
 }));
