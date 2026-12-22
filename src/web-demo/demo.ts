@@ -1,11 +1,4 @@
-import type { AxiosAdapter } from 'axios';
-import { __setAdapterForTests } from '@/api/client';
-import { __resetWakeForTests } from '@/api/wake';
-import { welcomeFlag } from '@/services/flags';
-import { lastActiveStore, sessionUserStore, tokenStore } from '@/services/tokens';
-import { markReachable, markUnreachable } from '@/sync/connection';
-import { World, WORLDS, type WorldKind } from './world';
-import { setServerMode, smokeAdapter, SMOKE_DAY, SMOKE_NEW_USER, SMOKE_USER, type ServerMode } from '@/smoke/__testutils__/server';
+import { applyDemo, stateFrom, type DemoState as CoreState } from './demo-core';
 
 /**
  * How the test copy is set up, from the address's query string, kept for the
@@ -20,21 +13,12 @@ import { setServerMode, smokeAdapter, SMOKE_DAY, SMOKE_NEW_USER, SMOKE_USER, typ
  *   ?welcome=1                                 show the welcome screens when signed out
  *   ?reset=1                                   forget everything saved in this tab
  */
-interface DemoState {
-  data: ServerMode | WorldKind;
-  at: string;
-  day: string;
-  account: 'signedIn' | 'signedOut' | 'new';
+interface DemoState extends CoreState {
   theme: 'light' | 'dark' | null;
   motion: 'reduce' | null;
-  welcome: boolean;
 }
 
 const KEY = 'muhasabah.demo';
-const MODES: readonly ServerMode[] = ['typical', 'empty', 'error', 'offline', 'waking'];
-const DATA: readonly DemoState['data'][] = [...WORLDS, ...MODES];
-const isWorld = (data: DemoState['data']): data is WorldKind => (WORLDS as readonly string[]).includes(data);
-const ACCOUNTS = ['signedIn', 'signedOut', 'new'] as const;
 
 function readState(): DemoState {
   const params = new URLSearchParams(window.location.search);
@@ -48,36 +32,14 @@ function readState(): DemoState {
   } catch {
     saved = {};
   }
-  const data = params.get('data') as DemoState['data'] | null;
-  const account = params.get('account') as DemoState['account'] | null;
   const theme = params.get('theme');
   const state: DemoState = {
-    data: data && DATA.includes(data) ? data : (saved.data ?? 'rich'),
-    at: /^\d\d:\d\d$/.test(params.get('at') ?? '') ? params.get('at')! : (saved.at ?? '14:00'),
-    day: /^\d{4}-\d\d-\d\d$/.test(params.get('day') ?? '') ? params.get('day')! : (saved.day ?? SMOKE_DAY),
-    account: account && (ACCOUNTS as readonly string[]).includes(account) ? account : (saved.account ?? 'signedIn'),
+    ...stateFrom(params, saved),
     theme: theme === 'light' || theme === 'dark' ? theme : (saved.theme ?? null),
     motion: params.get('motion') === 'reduce' ? 'reduce' : params.get('motion') === 'normal' ? null : (saved.motion ?? null),
-    welcome: params.has('welcome') ? params.get('welcome') === '1' : (saved.welcome ?? false),
   };
   window.sessionStorage.setItem(KEY, JSON.stringify(state));
   return state;
-}
-
-/** The fake data is drawn for one day and time: the page's clock runs from there. */
-function pinClock({ day, at }: DemoState): void {
-  const RealDate = Date;
-  const offset = new RealDate(`${day}T${at}:00`).getTime() - RealDate.now();
-  class DemoDate extends RealDate {
-    constructor(...args: unknown[]) {
-      if (args.length === 0) super(RealDate.now() + offset);
-      else super(...(args as [string]));
-    }
-    static now(): number {
-      return RealDate.now() + offset;
-    }
-  }
-  globalThis.Date = DemoDate as DateConstructor;
 }
 
 /** Answers the page's colour scheme and reduced motion questions as the test asks. */
@@ -145,37 +107,7 @@ function showErrorsOnPage(): void {
 export function installDemo(): void {
   const state = readState();
   if (new URLSearchParams(window.location.search).get('debug') === '1') showErrorsOnPage();
-  pinClock(state);
   pinMedia(state);
-  // A new account (onboarding) is the same fake server with an account that has no details yet
-  const world = isWorld(state.data) ? new World(state.data, state.day, state.account === 'new' ? SMOKE_NEW_USER : SMOKE_USER) : null;
-  const adapter: AxiosAdapter = world
-    ? world.adapter
-    : state.account === 'new'
-      ? async (config) => {
-          const url = String(config.url ?? '');
-          if ((url === '/users/profile' || url === '/auth/session') && state.data === 'typical') {
-            return { status: 200, statusText: '', data: { success: true, data: SMOKE_NEW_USER }, headers: { 'content-type': 'application/json' }, config };
-          }
-          if (url === '/users/onboarding/status' && state.data === 'typical') {
-            return { status: 200, statusText: '', data: { success: true, data: { isOnboarded: false } }, headers: { 'content-type': 'application/json' }, config };
-          }
-          return smokeAdapter(config);
-        }
-      : smokeAdapter;
-  __setAdapterForTests(adapter);
-  setServerMode(isWorld(state.data) ? 'typical' : state.data);
-  __resetWakeForTests({ answeredAt: state.data === 'waking' ? null : Date.now() });
-  if (state.data === 'offline') markUnreachable();
-  else markReachable();
+  applyDemo(state);
   document.title = 'Muhasabah (test copy)';
-
-  if (!state.welcome) void welcomeFlag.markSeen();
-  if (state.account === 'signedOut') {
-    void tokenStore.clear();
-    return;
-  }
-  void tokenStore.set({ accessToken: 'access-demo', refreshToken: 'refresh-demo' });
-  void sessionUserStore.set(state.account === 'new' ? SMOKE_NEW_USER : SMOKE_USER);
-  void lastActiveStore.set(Date.now());
 }

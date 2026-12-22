@@ -1,0 +1,38 @@
+# name | query | taps (; between)
+welcome|account=signedOut&welcome=1|
+welcome2|account=signedOut&welcome=1|tap:Continue
+welcome3|account=signedOut&welcome=1|tap:Skip
+sign-in|account=signedOut&go=/sign-in|
+register|account=signedOut&go=/register|
+forgot|account=signedOut&go=/forgot|
+verify|account=signedOut&go=/verify?email=aisha%40example.com|
+about|account=new&go=/onboarding/about|
+where|account=new&go=/onboarding/where|
+prayer-setup|account=new&go=/onboarding/prayer|
+today|data=rich|
+today-scrolled|data=rich|swipe;swipe
+today-long|data=long|
+today-long-scrolled|data=long|swipe;swipe
+today-fajr|data=fresh&at=05:50|
+today-friday|data=rich&day=2026-12-18&at=20:10|
+today-returning|data=returning|
+today-tapped|data=rich|tap:Dhuhr: Log
+today-details|data=rich|tap:Fajr, 05
+today-more|data=rich|swipe;swipe;tap:More
+worship|data=rich&go=/worship|
+worship-other|data=rich&go=/worship?section=other|
+worship-quran|data=rich&go=/worship?section=quran|
+worship-dhikr|data=rich&go=/worship?section=dhikr|
+worship-acts|data=rich&go=/worship?section=acts|
+surah|data=rich&go=/quran/surah|
+growth|data=rich&go=/growth|
+growth-health|data=rich&go=/growth?section=health|
+growth-intentions|data=rich&go=/growth?section=intentions|
+growth-tasks|data=long&go=/growth/tasks|
+rhythm|data=rich&go=/rhythm|
+settings|data=rich&go=/settings|
+profile|data=rich&go=/settings/profile|
+lists|data=rich&go=/settings/lists|
+account|data=rich&go=/account|
+prayer-times|data=rich&go=/prayer-times|
+adjust|data=rich&go=/prayer-times/adjust|

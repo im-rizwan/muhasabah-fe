@@ -1,0 +1,70 @@
+# Pictures of the phone app on an Android emulator and an iPhone simulator, from
+# a preview build with the fake server in it. Runs only on the ui-lab branch.
+name: Screens
+on:
+  push:
+    branches: [ui-lab]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - name: Preview build
+        run: |
+          node scripts/preview-hook.mjs on
+          npx expo prebuild --platform android --clean
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --console=plain -q
+      - name: Pictures
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install emulator platform-tools 'system-images;android-35;google_apis;x86_64' >/dev/null
+          echo no | avdmanager create avd -n p -k 'system-images;android-35;google_apis;x86_64' -d pixel_6
+          (emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > /tmp/emu.log 2>&1 &)
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 10
+          adb install android/app/build/outputs/apk/release/app-release.apk
+          adb shell settings put global animator_duration_scale 0
+          adb shell settings put secure immersive_mode_confirmations confirmed
+          adb shell settings put global sysui_demo_allowed 1
+          source lab/passes.sh
+          android_passes
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android, path: shots, retention-days: 14 }
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - name: Preview build
+        run: |
+          node scripts/preview-hook.mjs on
+          npx expo prebuild --platform ios --clean
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
+      - name: Pictures
+        run: |
+          source lab/passes.sh
+          ios_passes ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios, path: shots, retention-days: 14 }
