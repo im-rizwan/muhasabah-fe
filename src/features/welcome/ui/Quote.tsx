@@ -7,7 +7,7 @@ export interface QuoteProps {
   of: Sacred;
 }
 
-/** A verse or hadith in translation, exactly as published, with where it is from. */
+/** A verse or hadith in translation, in its published words, with where it is from. */
 export function Quote({ of }: QuoteProps) {
   const styles = useStyles();
   return (
@@ -17,7 +17,7 @@ export function Quote({ of }: QuoteProps) {
       </Text>
       {of.note ? (
         <Text variant="caption" color="inkMuted">
-          {`Translator’s note: ${of.note}`}
+          {`Translator’s note on “${of.note.on}”: ${of.note.text}`}
         </Text>
       ) : null}
       <Text variant="caption" color="inkMuted">

@@ -51,7 +51,7 @@ export const PAGES: WelcomePage[] = [
   {
     art: (height) => <Motif variant="return" align="center" height={height} />,
     title: 'Hard days will come',
-    body: 'Miss a day and nothing resets. No streak is lost, and nobody is ranked. You simply begin again.',
+    body: 'Miss a day and nothing here resets. No streak is lost, and nobody is ranked. The way back is always open.',
     quote: ZUMAR_53,
   },
   {

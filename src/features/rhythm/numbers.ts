@@ -38,6 +38,7 @@ export function headline(show: Show, ctx: ShowContext, days: readonly Day[]): st
   if (item) {
     const { kept, planned } = keptBetween(ctx, item, days[0] ?? ctx.today, days[days.length - 1] ?? ctx.today);
     if (planned > 0) return `Done on ${formatCount(kept)} of ${formatCount(planned)} ${planned === 1 ? 'day' : 'days'}.`;
+    return n > 0 ? `Done on ${n} ${n === 1 ? 'day' : 'days'}, none of them planned.` : 'No day of it to count here yet.';
   }
   if (area === 'tasks') return `Tasks done on ${n} of ${of} ${word}.`;
   if (area) return `${areaInfo(area).label} logged on ${n} of ${of} ${word}.`;
@@ -226,7 +227,10 @@ export function trend(show: Show, ctx: ShowContext, range: Range, firstDay: Day 
       if (!lived(c)) return { ...c, height: null, words: c.start > range.through ? 'Still ahead' : 'Before you began' };
       if (show.kind === 'routine' || item) {
         const { kept, planned } = keptBetween(ctx, item, c.start, minDay(c.end, range.through));
-        return { ...c, height: planned ? kept / planned : 0, words: planned ? `${kept} of ${planned} done` : 'Nothing planned' };
+        if (planned) return { ...c, height: kept / planned, words: `${kept} of ${planned} done` };
+        // Done on a day it wasn't planned for: the square is full, so the column is too
+        const extra = item !== null && daysOf(whole, eachDay(c.start, minDay(c.end, range.through))) > 0;
+        return { ...c, height: extra ? 1 : 0, words: extra ? 'Done, though not planned' : 'Nothing planned' };
       }
       const days = eachDay(firstDay ? maxDay(c.start, firstDay) : c.start, minDay(c.end, range.through));
       const n = daysOf(whole, days);

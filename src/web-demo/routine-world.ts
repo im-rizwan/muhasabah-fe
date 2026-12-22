@@ -177,8 +177,9 @@ export class RoutineWorld {
         return null;
       }
       if (act === 'days') {
+        const was = body.raise ? this.entries.find((e) => e.itemId === id && e.date === sub) : undefined;
         this.entries = this.entries.filter((e) => !(e.itemId === id && e.date === sub));
-        const entry: RoutineEntry = { itemId: id!, date: sub!, amount: body.amount ?? 0, unit: latestSpan(item).unit, steps: body.steps ?? [] };
+        const entry: RoutineEntry = { itemId: id!, date: sub!, amount: Math.max(body.amount ?? 0, was?.amount ?? 0), unit: latestSpan(item).unit, steps: [...new Set([...(was?.steps ?? []), ...(body.steps ?? [])])] };
         if (entry.amount || entry.steps.length) this.entries.push(entry);
         return entry;
       }

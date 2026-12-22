@@ -171,7 +171,7 @@ export function GoalSheet({ visible, draft, onDraft, item, nothingToChoose, onAd
       </View>
 
       {draft.kind === 'KEEP' && item ? (
-        <CountRow label={`${draft.target} of ${most} days`} caption="Leaves room for the hard days">
+        <CountRow label={`${draft.target} of ${most} days`} caption={item.kind !== 'PRAYERS' && draft.target < most ? 'Leaves room for the hard days' : undefined}>
           <Stepper label="Days" value={Math.min(draft.target, most)} min={1} max={most} unit="day" onChange={(target) => set({ target, ownTarget: true })} />
         </CountRow>
       ) : null}
@@ -252,7 +252,7 @@ export function GoalDetailSheet({ visible, goal, item, today, onStep, onEdit, on
         </Notice>
       ) : state === 'over' ? (
         <Notice icon="rhythm" title={`${goal.value} is what you did`}>
-          Its days have gone by, and what you did in them still counts. Start it again as it was, or make it smaller.
+          Its days have gone by, and what you did in them still counts. Start it again whenever you’re ready.
         </Notice>
       ) : null}
       <View style={styles.group}>

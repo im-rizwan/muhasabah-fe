@@ -11,7 +11,7 @@ import { deviceCopied } from '@/features/worship/deviceCopy';
 import { outbox } from '@/sync';
 import type { QueuedMutation } from '@/sync/types';
 import { localDay } from '@/features/today/date';
-import { minDay, type Day } from './dates';
+import { addDays, minDay, type Day } from './dates';
 import { ROUTINE_DAY } from './pending';
 
 // ── Today and the account's first day ──────────────────────────────────────
@@ -53,6 +53,9 @@ export function useFirstDay(): Day | null {
   const logged = data?.date ?? null;
   return joined && logged ? minDay(joined, logged) : (joined ?? logged);
 }
+
+/** A log can be dated at most this long ago, so an account older than it keeps its first day. */
+const BACK_DAYS = 366;
 
 // ── The device's copy ──────────────────────────────────────────────────────
 
@@ -153,8 +156,10 @@ export function useRangeInsights(start: Day, end: Day, enabled = true) {
  * at once if it is in view. So logging on Today costs no Rhythm request until
  * Rhythm is looked at.
  */
-export function useRhythmFreshness(start: Day, end: Day): void {
+export function useRhythmFreshness(start: Day, end: Day, firstDay?: Day | null): void {
   const queryClient = useQueryClient();
+  // Someone new can log a day before their first: then it is their first, and the page begins there
+  const firstCanMove = firstDay === null || (firstDay !== undefined && firstDay > addDays(localDay(), -BACK_DAYS));
   const [focused, setFocused] = useState(false);
 
   useFocusEffect(
@@ -164,9 +169,10 @@ export function useRhythmFreshness(start: Day, end: Day): void {
       const synced = outbox.lastSyncedAt ?? 0;
       if (state?.data && state.dataUpdatedAt > 0 && synced > state.dataUpdatedAt) {
         void queryClient.invalidateQueries({ queryKey: rhythmKeys.range(start, end), refetchType: 'active' });
+        if (firstCanMove) void queryClient.invalidateQueries({ queryKey: rhythmKeys.firstDay, refetchType: 'active' });
       }
       return () => setFocused(false);
-    }, [queryClient, start, end])
+    }, [queryClient, start, end, firstCanMove])
   );
 
   const seen = useRef(outbox.lastSyncedAt);
@@ -177,9 +183,10 @@ export function useRhythmFreshness(start: Day, end: Day): void {
         if (e.type !== 'drained' || outbox.lastSyncedAt === seen.current) return;
         seen.current = outbox.lastSyncedAt;
         void queryClient.invalidateQueries({ queryKey: rhythmKeys.all, refetchType: 'none' });
+        if (firstCanMove) void queryClient.invalidateQueries({ queryKey: rhythmKeys.firstDay, refetchType: focused ? 'active' : 'none' });
         if (focused) void queryClient.invalidateQueries({ queryKey: rhythmKeys.range(start, end), refetchType: 'active' });
       }),
-    [queryClient, focused, start, end]
+    [queryClient, focused, start, end, firstCanMove]
   );
 }
 
@@ -261,7 +268,8 @@ export function useUnseenWrites(start: Day, end: Day): readonly QueuedMutation[]
     const late = recent.filter((w) => w.sentAt >= askedAt).map((w) => w.entry);
     if (late.length === 0) return queued;
     const ids = new Set(queued.map((q) => q.id));
-    return [...queued, ...late.filter((w) => !ids.has(w.id))];
+    // In the order they were made: what is still queued has the last word
+    return [...late.filter((w) => !ids.has(w.id)), ...queued];
   }, [queued, recent, askedAt]);
 }
 

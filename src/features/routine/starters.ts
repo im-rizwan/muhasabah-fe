@@ -46,7 +46,7 @@ export const STARTER_GROUPS: readonly StarterGroup[] = [
       { ...base, id: 'quran', title: 'Quran', hint: '1 page a day', kind: 'QURAN', unit: 'PAGES' },
       { ...base, id: 'morning', title: 'Morning adhkar', hint: 'Every morning', kind: 'DHIKR', unit: 'TIMES', part: 'MORNING' },
       { ...base, id: 'evening', title: 'Evening adhkar', hint: 'Every evening', kind: 'DHIKR', unit: 'TIMES', part: 'EVENING' },
-      { ...base, id: 'istighfar', title: 'Istighfar', hint: '33 a day', kind: 'DHIKR', unit: 'COUNT', target: 33, refName: 'Istighfar' },
+      { ...base, id: 'istighfar', title: 'Istighfar', hint: '33 a day, or any number', kind: 'DHIKR', unit: 'COUNT', target: 33, refName: 'Istighfar' },
       { ...base, id: 'list', title: 'My own list of adhkar', hint: 'Choose each one and how many times', kind: 'DHIKR', unit: 'STEPS', steps: [], own: true },
     ],
   },
@@ -86,6 +86,13 @@ export const ANY_OF: Partial<Record<RoutineKind, string>> = {
   STUDY: 'Any subject',
   MOVEMENT: 'Any movement',
 };
+
+/**
+ * What an item with nothing chosen counts. Morning and evening adhkar are done
+ * or not, and no one dhikr says which: those count when they're ticked (credit.ts).
+ */
+export const anyWords = (d: { kind: RoutineKind; unit: RoutineUnit }): string | undefined =>
+  d.kind === 'DHIKR' && d.unit === 'TIMES' ? 'Only when you tick it' : ANY_OF[d.kind];
 
 /** For how long to try it: a goal with a last day, or no end. */
 export type Period = 'none' | 'week' | 'fortnight' | 'month';

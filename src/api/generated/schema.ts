@@ -7324,7 +7324,7 @@ export interface paths {
         get?: never;
         /**
          * Tick an item on a day
-         * @description Sets the day as a whole, so sending it again changes nothing. amount is on top of what was logged elsewhere (a Quran or dhikr log counts by itself). An amount of 0 with no steps clears the day. An item counted by steps takes steps only, any other amount only.
+         * @description Sets the day as a whole, so sending it again changes nothing. amount is on top of what was logged elsewhere (a Quran or dhikr log counts by itself). An amount of 0 with no steps clears the day. An item counted by steps takes steps only, any other amount only. With raise, a day that already holds more keeps it: for a tick made without having read the day.
          */
         put: {
             parameters: {
@@ -7341,6 +7341,8 @@ export interface paths {
                     "application/json": {
                         amount?: number;
                         steps?: string[];
+                        /** @default false */
+                        raise?: boolean;
                     };
                 };
             };

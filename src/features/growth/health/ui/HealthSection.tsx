@@ -22,7 +22,6 @@ import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { resolveId, resolveItems, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
-import { newLogDay } from '@/features/shared/logDay';
 import { useGrowthList } from '../../study/queries';
 import {
   bedDayFor,
@@ -82,9 +81,13 @@ const isTile = (v: unknown): v is Tile => HEALTH_TILES.some((t) => t.id === v);
  * woke now. A sleep that ended in the afternoon or evening is yesterday's
  * until it comes round again.
  */
-export function newSleepDraft(last: SleepLog | undefined, now: Date = new Date()): SleepDraft {
+export function newSleepDraft(last: SleepLog | undefined, now: Date = new Date(), day: Day = today(now)): SleepDraft {
   const bedTime = last ? fromIso(last.bedtime).time : '22:30';
   const usual = last ? fromIso(last.wakeupTime).time : '05:30';
+  // A day gone by: the night that ended that morning, at the usual times
+  if (day < today(now)) {
+    return { id: null, prevDate: null, bed: { day: bedDayFor(day, bedTime, usual), time: bedTime }, wake: { day, time: usual }, quality: null, notes: '' };
+  }
   const clock = format(now, 'HH:mm');
   const ahead = usual > clock;
   const wakeTime = ahead && usual < '12:00' ? clock : usual;
@@ -157,7 +160,7 @@ const fitrahVarsOf = (d: FitrahDraft): FitrahVars => ({ practices: d.practices, 
  * log, then one row per thing logged, newest day first. Rows open the sheet
  * they were made with. Takes `startLogging` = sleep, move, food or fitrah.
  */
-export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
+export function HealthSection({ startLogging, startDay, onStarted }: GrowthSectionProps) {
   const styles = useStyles();
   const flow = useSheetFlow<Sheets>();
   const sleep = useSleepLogs();
@@ -221,11 +224,10 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
     return [...shownList, ...extra];
   }, [practices.data, fitrahDraft.practices]);
 
-  function open(tile: Tile) {
-    const now = newLogDay();
+  function open(tile: Tile, now: Day = today()) {
     switch (tile) {
       case 'sleep':
-        setSleepDraft(newSleepDraft(sleep.data?.[0]));
+        setSleepDraft(newSleepDraft(sleep.data?.[0], undefined, now));
         break;
       case 'move': {
         const last = fitness.data?.[0];
@@ -264,7 +266,7 @@ export function HealthSection({ startLogging, onStarted }: GrowthSectionProps) {
   useEffect(() => {
     if (!settled) return;
     // Something they opened themselves meanwhile stays: one sheet can't open over another
-    if (flow.open === null && !flow.swapping) open(startLogging);
+    if (flow.open === null && !flow.swapping) open(startLogging, startDay);
     onStarted?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startLogging, settled]);

@@ -178,19 +178,23 @@ export const SIZES: Partial<Record<RoutineUnit, readonly number[]>> = {
   VERSES: [3, 5, 10, 20, 50],
   MINUTES: [5, 10, 15, 30, 60],
   COUNT: [10, 33, 100, 300],
-  RAKAHS: [2, 4, 8],
+  RAKAHS: [2, 3, 4, 8],
 };
 
 /** How much one press of the stepper changes it: 1 page, 5 minutes, 10 counts. */
 export function stepOf(unit: RoutineUnit, value: number): number {
   if (unit === 'MINUTES') return 5;
   if (unit === 'COUNT') return value >= 100 ? 50 : 1;
-  if (unit === 'RAKAHS') return 2;
   return 1;
 }
 
 /** The next size up or down, for growing it or making it lighter; null when there is none. */
 export function nextSize(unit: RoutineUnit, target: number, way: 'up' | 'down'): number | null {
+  // Two at a time: Witr stays odd, and the rest stay in pairs
+  if (unit === 'RAKAHS') {
+    const next = target + (way === 'up' ? 2 : -2);
+    return next >= 1 && next <= 12 ? next : null;
+  }
   const sizes = SIZES[unit];
   if (!sizes) return null;
   if (way === 'up') return sizes.find((s) => s > target) ?? null;
@@ -214,8 +218,13 @@ export function plannedDays(days: readonly number[], start: Day, end: Day): numb
   return n;
 }
 
-/** Room for a hard day: about four in five, so a missed day never ends it. */
-export const kindTarget = (planned: number): number => Math.max(1, planned <= 3 ? planned : Math.round(planned * 0.8));
+/**
+ * How many days to begin a goal with. Room for a hard day: about four in five,
+ * so a missed day never ends it. Not for the five prayers: they are asked of
+ * every day, and the app never says that fewer is enough.
+ */
+export const kindTarget = (planned: number, kind: RoutineKind): number =>
+  kind === 'PRAYERS' ? Math.max(1, planned) : Math.max(1, planned <= 3 ? planned : Math.round(planned * 0.8));
 
 export type GoalState = 'open' | 'reached' | 'over' | 'letGo';
 

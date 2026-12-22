@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
@@ -13,7 +13,7 @@ import { today } from '@/features/shared/dates';
 import { makeStyles } from '@/theme';
 import { toast } from '@/components/ui/Toast';
 import { useOfflineMutation } from '@/sync';
-import { createVars, draftOfStarter, periodGoal } from '../draft';
+import { createVars, draftOfFirst, periodGoal } from '../draft';
 import { createGoal, createItem } from '../mutations';
 import { useRoutine } from '../queries';
 import { FIRST_STARTERS, PERIODS, STARTER_GROUPS, type Period } from '../starters';
@@ -41,14 +41,19 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
   const [period, setPeriod] = useState<Period>('month');
   const createItemM = useOfflineMutation(createItem);
   const createGoalM = useOfflineMutation(createGoal);
+  // Witr or Istighfar count by themselves once their own list is in: a press before then waits for it
+  const settled = [dhikr, prayers].every((q) => q.data !== undefined || q.isError || q.fetchStatus === 'paused');
+  const [waiting, setWaiting] = useState(false);
   const has = new Set((routine.data ?? []).filter((i) => !i.archivedAt).map((i) => i.name));
 
   function start() {
+    if (!settled && FIRST_STARTERS.some((s) => s.refName && chosen.includes(s.id))) return setWaiting(true);
+    setWaiting(false);
     const items = routine.data ?? [];
     const now = new Date().toISOString();
     const day = today();
     FIRST_STARTERS.filter((s) => chosen.includes(s.id)).forEach((s, i) => {
-      const draft = draftOfStarter(s, lists, period);
+      const draft = draftOfFirst(s, lists, period);
       const vars = createVars(draft, items, day, now);
       const { clientId } = createItemM.mutate({ ...vars, sortOrder: vars.sortOrder + i }, { toast: null });
       const goal = periodGoal(draft, clientId, day, now);
@@ -57,10 +62,15 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
     toast.show({ message: 'Your routine is on Today. Bismillah', icon: 'check' });
     onDone();
   }
+  useEffect(() => {
+    if (waiting && settled) start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, settled]);
 
   const n = chosen.length;
   return {
     count: n,
+    waiting,
     start,
     startLabel: n === 0 ? 'Choose at least one' : n === 1 ? 'Start with this one' : `Start with these ${n}`,
     content: (
@@ -103,7 +113,7 @@ export function useStartRoutine({ onDone }: StartRoutineProps) {
             ))}
           </View>
           <Text variant="caption" color="inkMuted">
-            {period === 'none' ? 'It stays as it is until you change it.' : 'At the end you see how it went, then keep it, grow it or make it lighter.'}
+            {period === 'none' ? 'It stays as it is until you change it.' : 'At the end you see how it went, and choose what comes next.'}
           </Text>
         </View>
       </>
@@ -122,7 +132,7 @@ export function StartScreen() {
       title="Start small"
       body="Pick one to three things you could keep even on a hard day. You can change their size, or add more, whenever you like."
       footer={
-        <Button variant="primary" size="lg" block disabled={routine.count === 0} onPress={routine.start}>
+        <Button variant="primary" size="lg" block disabled={routine.count === 0} loading={routine.waiting} onPress={routine.start}>
           {routine.startLabel}
         </Button>
       }

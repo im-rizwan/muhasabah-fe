@@ -9,7 +9,7 @@ import { PROFILE_FROM_PRAYER_TIMES_HREF } from '@/features/navigation';
 import { REPORT_IDS } from '@/features/rhythm/areas';
 import { reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { LOG_ROUTES } from '@/features/today/routes';
-import { openApp, pathname, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
+import { openApp, pathname, press, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
 import { SMOKE_TEST_TIMEOUT_MS } from '../__testutils__/walk';
 import { guardConsole } from '../__testutils__/guard';
 import { SMOKE_IDS, unanswered } from '../__testutils__/server';
@@ -85,5 +85,14 @@ describe('a link whose param no longer fits', () => {
     await waitFor(() => expect(pathname()).toBe(lands));
     expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
     expect(screen.queryByText(CRASHED)).toBeNull();
+  });
+
+  it('an old link to Growth’s tasks leaves Growth itself as it was', async () => {
+    await setUp();
+    await openApp('/growth?section=tasks');
+    await waitFor(() => expect(pathname()).toBe('/plan'));
+    await press(screen.getByRole('button', { name: 'Growth' }));
+    await waitFor(() => expect(pathname()).toBe('/growth'));
+    expect(screen.getByRole('tab', { name: 'Study' })).toBeTruthy();
   });
 });

@@ -134,7 +134,8 @@ type Row = NonNullable<RangeInsights['routine']>['items'][number];
 /**
  * The range with this device's unsent ticks on it: their days show done, the
  * routine's counts move, and the day has its area. The last tick of a day is
- * the one that stands, as on the server. Returns `data` itself when there are
+ * the one that stands, as on the server, and it says itself how much was done
+ * in all, what was logged elsewhere included. Returns `data` itself when there are
  * none in the range.
  */
 export function withPendingRoutine(
@@ -143,6 +144,7 @@ export function withPendingRoutine(
   items: readonly RoutineItem[],
   ownerId: string | null,
   resolve: (id: string) => string,
+  today: Day,
 ): RangeInsights {
   const last = new Map<string, SetDayVars>();
   for (const e of entries) {
@@ -160,19 +162,19 @@ export function withPendingRoutine(
     const item = items.find((i) => resolve(i.id) === id);
     const span = item && spanOn(item, v.date);
     if (!item || !span) continue;
-    const amount = v.unit === 'STEPS' ? v.steps.length : v.amount;
+    const amount = v.total;
     const kept = amount >= span.target;
     const row = rows.get(id) ?? { id, name: item.name, kind: item.kind, unit: span.unit, planned: 0, kept: 0, amount: 0, keptDays: [], partDays: [] };
     const was = row.keptDays.includes(v.date);
     const planned = span.days.includes(weekday(v.date));
-    // A day not planned yet by the server's count is today's: it joins once it is kept
-    const joins = kept && !was && planned && v.date === data.endDate ? 1 : 0;
     const change = kept === was ? 0 : kept ? 1 : -1;
+    // Today counts as planned only while it is kept (the server's rule): it joins, or leaves again, with the tick
+    const joins = planned && v.date === today ? change : 0;
     const without = (list: string[]) => list.filter((d) => d !== v.date);
     rows.set(id, {
       ...row,
-      planned: row.planned + joins,
-      kept: planned ? row.kept + change : row.kept,
+      planned: Math.max(0, row.planned + joins),
+      kept: planned ? Math.max(0, row.kept + change) : row.kept,
       keptDays: kept ? [...without(row.keptDays), v.date].sort() : without(row.keptDays),
       partDays: !kept && amount > 0 ? [...without(row.partDays), v.date].sort() : without(row.partDays),
     });
@@ -181,7 +183,7 @@ export function withPendingRoutine(
     days.set(v.date, {
       ...day,
       areas: amount > 0 && !day.areas.includes(area) ? AREA_ORDER.filter((a) => a === area || day.areas.includes(a)) : day.areas,
-      routinePlanned: (day.routinePlanned ?? 0) + joins,
+      routinePlanned: Math.max(0, (day.routinePlanned ?? 0) + joins),
       routineKept: Math.max(0, (day.routineKept ?? 0) + (planned ? change : 0)),
     });
   }

@@ -2,17 +2,20 @@
  * Every line of Quran and hadith the opening pages and the time ahead show,
  * in one place so it can be read against its source. Copied letter for letter
  * from the published page named in `source`; never reworded, shortened inside
- * a sentence or translated here. A change is a change to sacred text: open
+ * a sentence or translated here. Two things of a page are given in another
+ * place: a footnote's marker (the note names the words it belongs to), and the
+ * line that says who heard a hadith (named in the reference). A change is a change to sacred text: open
  * the source, copy from it, and have a second person compare the two.
  *
- * Both publishers allow reuse with credit, unchanged and free of charge, so
+ * Both publishers allow reuse with credit, unchanged and free of charge, and
+ * QuranEnc asks for the translation's version, so the reference carries it and
  * these pages must never sit behind a payment.
  */
 export interface Sacred {
   /** The published words. */
   text: string;
-  /** The translation's own footnote to these words. */
-  note?: string;
+  /** The translation's own footnote, and the words of the text it belongs to. */
+  note?: { on: string; text: string };
   /** Shown under it: where it is, and whose translation. */
   reference: string;
   /** The page it was copied from, and which version of it. */
@@ -23,20 +26,20 @@ const NOOR = 'English Translation, Noor International Center, V1.1.2 of 24/06/20
 
 export const HASHR_18: Sacred = {
   text: 'O you who have believed, fear Allāh. And let every soul look to what it has put forth for tomorrow - and fear Allāh. Indeed, Allāh is Aware of what you do.',
-  reference: 'Quran 59:18 · Noor International Center, QuranEnc.com',
+  reference: 'Quran 59:18 · English translation, Noor International Center, V1.1.2 · QuranEnc.com',
   source: `https://quranenc.com/en/browse/english_saheeh/59/18 (${NOOR})`,
 };
 
 export const ZUMAR_53: Sacred = {
   text: 'Say, "O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allāh. Indeed, Allāh forgives all sins. Indeed, it is He who is the Forgiving, the Merciful."',
-  note: 'For those who repent and correct themselves.',
-  reference: 'Quran 39:53 · Noor International Center, QuranEnc.com',
+  note: { on: 'Allāh forgives all sins', text: 'For those who repent and correct themselves.' },
+  reference: 'Quran 39:53 · English translation, Noor International Center, V1.1.2 · QuranEnc.com',
   source: `https://quranenc.com/en/browse/english_saheeh/39/53 (${NOOR})`,
 };
 
 export const CHEERFUL_FACE: Sacred = {
-  text: 'Do not belittle any good deed, even if it be meeting your brother with a cheerful face.',
-  reference: 'The Prophet ﷺ · Muslim 2626 · Authentic · HadeethEnc.com',
+  text: '"Do not belittle any good deed, even if it be meeting your brother with a cheerful face."',
+  reference: 'Abu Dharr, from the Prophet ﷺ · Muslim 2626 · Authentic · HadeethEnc.com',
   source: 'https://hadeethenc.com/en/browse/hadith/5348 (graded Authentic, Sahīh Muslim 2626)',
 };
 
@@ -47,8 +50,8 @@ export const BILAL: Sacred = {
 };
 
 export const TWO_BLESSINGS: Sacred = {
-  text: 'There are two blessings in which many people incur loss: health and free time.',
-  reference: 'The Prophet ﷺ · Bukhari 6412 · Authentic · HadeethEnc.com',
+  text: '"There are two blessings in which many people incur loss: health and free time."',
+  reference: 'Ibn ‘Abbās, from the Prophet ﷺ · Bukhari 6412 · Authentic · HadeethEnc.com',
   source: 'https://hadeethenc.com/en/browse/hadith/5449 (graded Authentic, Sahīh Al-Bukhāri 6412)',
 };
 

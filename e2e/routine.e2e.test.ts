@@ -99,7 +99,7 @@ describe('a routine, from the first choice to Rhythm', () => {
   });
 
   it('keeps a tick on its day, counts it once however often it is sent, and moves the goal', async () => {
-    const vars = { itemId: quran.id, date: t, amount: quran.spans[0]!.target, unit: quran.spans[0]!.unit, steps: [], kind: 'QURAN' as const };
+    const vars = { itemId: quran.id, date: t, amount: quran.spans[0]!.target, unit: quran.spans[0]!.unit, steps: [], raise: true, total: quran.spans[0]!.target, kind: 'QURAN' as const };
     await send(setDay, vars);
     await send(setDay, vars);
     const summary = await trackingSummaryApi.day(t);

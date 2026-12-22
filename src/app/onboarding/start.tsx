@@ -21,7 +21,7 @@ export default function Start() {
       body="Pick one to three things you could keep even on a hard day. You can change them, or add more, whenever you like."
       footer={
         <>
-          <Button variant="primary" size="lg" block disabled={routine.count === 0} onPress={routine.start}>
+          <Button variant="primary" size="lg" block disabled={routine.count === 0} loading={routine.waiting} onPress={routine.start}>
             {routine.startLabel}
           </Button>
           <Button variant="quiet" size="lg" block onPress={done}>

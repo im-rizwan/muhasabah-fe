@@ -54,7 +54,10 @@ it('finds the next size up and down', () => {
 
 describe('goals', () => {
   it('leaves room for hard days', () => {
-    expect([1, 3, 7, 14, 30].map(kindTarget)).toEqual([1, 3, 6, 11, 24]);
+    expect([1, 3, 7, 14, 30].map((n) => kindTarget(n, 'QURAN'))).toEqual([1, 3, 6, 11, 24]);
+  });
+  it('never says that fewer of the five prayers is enough', () => {
+    expect([1, 7, 30].map((n) => kindTarget(n, 'PRAYERS'))).toEqual([1, 7, 30]);
   });
   it('says how far, what is next and what is left', () => {
     expect(goalWords(goal({}))).toBe('9 of 25 days');

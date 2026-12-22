@@ -32,7 +32,7 @@ describe('the opening pages', () => {
 
     await next();
     expect(screen.getByText(ZUMAR_53.text)).toBeTruthy();
-    expect(screen.getByText('Translator’s note: For those who repent and correct themselves.')).toBeTruthy();
+    expect(screen.getByText('Translator’s note on “Allāh forgives all sins”: For those who repent and correct themselves.')).toBeTruthy();
 
     await next();
     expect(screen.getByRole('header', { name: 'See how far you’ve come' })).toBeTruthy();

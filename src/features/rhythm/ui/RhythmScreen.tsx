@@ -63,11 +63,11 @@ export function beforeWordsOf(range: Range, before: Range, offset: number): stri
     case 'year':
       return `in ${yearOf(before.start)}`;
     default:
-      return 'the days before';
+      return 'in the days before';
   }
 }
 
-const LOG_FOR: Record<InsightArea, LogTarget> = { prayer: 'otherPrayer', quran: 'quran', dhikr: 'dhikr', fasting: 'fasting', charity: 'charity', study: 'study', skills: 'skill', health: 'fitness', tasks: 'task' };
+const LOG_FOR: Record<Exclude<InsightArea, 'prayer'>, LogTarget> = { quran: 'quran', dhikr: 'dhikr', fasting: 'fasting', charity: 'charity', study: 'study', skills: 'skill', health: 'fitness', tasks: 'task' };
 
 const TREND_TITLE = { day: 'Day by day', week: 'Week by week', month: 'Month by month' } as const;
 
@@ -99,10 +99,11 @@ export function RhythmScreen() {
 
   const range = useMemo(() => resolveRange(choice, today), [choice, today]);
   const query = useRangeInsights(range.start, range.through);
-  useRhythmFreshness(range.start, range.through);
+  useRhythmFreshness(range.start, range.through, firstDay);
   const unseen = useUnseenWrites(range.start, range.through);
   const queued = useQueuedWrites();
   const routineItems = useRoutine().data;
+  const routineKnown = routineItems !== undefined;
   const goalList = useGoals().data;
   const items = useMemo(() => (routineItems ?? []).map((i) => ({ ...i, id: resolve(i.id) })), [routineItems, resolve]);
   const goals = useMemo(() => (goalList ?? []).map((g) => ({ ...g, id: resolve(g.id), itemId: g.itemId && resolve(g.itemId) })), [goalList, resolve]);
@@ -114,7 +115,7 @@ export function RhythmScreen() {
   const beforeWords = beforeWordsOf(range, earlier, choice.offset);
 
   // The answer with this device's own unsent logs on it; the answer itself when there are none
-  const data = useMemo(() => (query.data ? withPendingRoutine(query.data, unseen, items, userId, resolve) : undefined), [query.data, unseen, items, userId, resolve]);
+  const data = useMemo(() => (query.data ? withPendingRoutine(query.data, unseen, items, userId, resolve, today) : undefined), [query.data, unseen, items, userId, resolve, today]);
   const days = useMemo(() => dayMap(withPending(data?.days ?? [], unseen, range.start, range.through, isMissed, userId)), [data, unseen, range.start, range.through, isMissed, userId]);
   const unsent = useMemo(() => pendingCount(queued, range.start, range.through, isMissed, userId), [queued, range.start, range.through, isMissed, userId]);
 
@@ -163,7 +164,8 @@ export function RhythmScreen() {
       case 'prayer':
         return router.push(reportHref('prayer', range));
       case 'quiet':
-        return router.push(LOG_ROUTES[LOG_FOR[next.area]]);
+        // The five prayers are logged on Today
+        return next.area === 'prayer' ? router.navigate('/today') : router.push(LOG_ROUTES[LOG_FOR[next.area]]);
       case 'goal': {
         const goal = goalSheets.goals.find((g) => resolve(g.id) === next.goalId);
         return goal ? goalSheets.open(goal) : undefined;
@@ -204,11 +206,12 @@ export function RhythmScreen() {
       rows: partRows(show, ctx, passed),
       reached: reachedIn(ctx.goals, range, show.kind === 'goal' ? show.id : null),
       report: area ? areaReportRow(area) : null,
-      next: current ? nextSteps({ data: ctx.data, before, beforeWords, items: ctx.items, goals: ctx.goals, today, passed: passed.length }) : [],
+      // Only once the routine is known: without it everyone would look as if they had none
+      next: current && routineKnown ? nextSteps({ data: ctx.data, days: [...ctx.days.values()], before, beforeWords, items: ctx.items, goals: ctx.goals, today, passed: passed.length }) : [],
       numbers: kpis(show, ctx, range, firstDay),
       numbersBefore: beforeCtx ? { items: kpis(show, beforeCtx, earlier, firstDay), words: beforeWords } : null,
     };
-  }, [ctx, show, range, firstDay, today, anyLogged, passed, before, beforeWords, beforeCtx, earlier]);
+  }, [ctx, show, range, firstDay, today, anyLogged, passed, before, beforeWords, beforeCtx, earlier, routineKnown]);
 
   const blocks = view && !newAccount ? pageBlocks(view) : null;
 

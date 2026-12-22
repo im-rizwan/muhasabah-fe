@@ -5,7 +5,7 @@ import { addDays, daysFrom, isDay, type Day } from '@/features/rhythm/dates';
  * reached (Bukhari 3536). Never a forecast: it only gives a day its size, so
  * every word around it says "if". Only for a person who turned it on.
  *
- * Sixty-three is counted in lunar years, as ages were. The Islamic calendar's
+ * Sixty-three is counted in lunar years, the years of the Islamic calendar. The Islamic calendar's
  * thirty-year cycle holds 10,631 days (thirty years of twelve months of 29 or
  * 30 days, and 11 leap days), so 63 of its years are 22,325 days, a little
  * over 61 years of the calendar on the wall.
@@ -20,13 +20,16 @@ export const LIFE_MONTHS = AGE * 12;
 export const MIN_AGE = 18;
 /** The oldest the API takes. */
 const MAX_AGE = 120;
-/** With less than this left, or none, there is no count: only today. */
-const NEAR_DAYS = 3 * 354;
+/** With less than this left (five lunar years), or none, there is no count: only today. */
+const NEAR_DAYS = 5 * 354;
 
 /** Years old, by the calendar on the wall. */
 export function ageOn(birth: Day, today: Day): number {
   return Number(today.slice(0, 4)) - Number(birth.slice(0, 4)) - (today.slice(5) < birth.slice(5) ? 1 : 0);
 }
+
+/** From this age on, the way in names no number: it would be a small one, or one gone by. */
+export const QUIET_FROM_AGE = 55;
 
 export type Ahead = { kind: 'young' } | { kind: 'today' } | { kind: 'ahead'; left: number; lived: number };
 

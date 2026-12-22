@@ -16,7 +16,7 @@ import type { RoutineUnit } from '@/api/routine';
 import { CountRow, SheetCaption } from '@/features/shared/FormParts';
 import { draftProblem, NAME_MAX, STEPS_MAX, type ItemDraft } from '../draft';
 import { amountWords, daysWords, EVERY_DAY, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, SIZES, stepOf, unitNoun, UNITS_OF } from '../logic';
-import { ANY_OF, PERIODS } from '../starters';
+import { anyWords, ANY_OF, PERIODS } from '../starters';
 import { WeekdayPicker } from './WeekdayPicker';
 
 const UNIT_LABEL: Record<RoutineUnit, string> = {
@@ -49,12 +49,15 @@ export interface ItemSheetProps {
   paused?: boolean;
   onPause?: () => void;
   onArchive?: () => void;
+  /** Its place among the things of the same part of the day; missing when it is the only one. */
+  place?: { at: number; of: number };
+  onMove?: (way: -1 | 1) => void;
   onClose: () => void;
   onClosed?: () => void;
 }
 
 /** Adding something to the routine, or changing its size, days or name. */
-export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, onChooseRef, onAddStep, onEditStep, onSave, paused, onPause, onArchive, onClose, onClosed }: ItemSheetProps) {
+export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, onChooseRef, onAddStep, onEditStep, onSave, paused, onPause, onArchive, place, onMove, onClose, onClosed }: ItemSheetProps) {
   const styles = useStyles();
   const [tried, setTried] = useState(false);
   useEffect(() => {
@@ -89,7 +92,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
           </Button>
           {editing && onPause ? (
             <Button variant="quiet" size="lg" block onPress={onPause}>
-              {paused ? 'Take it up again' : 'Pause it for now'}
+              {paused ? 'Take it up again' : draft.kind === 'PRAYERS' ? 'Stop counting them for now' : 'Pause it for now'}
             </Button>
           ) : null}
           {editing && onArchive ? (
@@ -180,7 +183,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
                   value={draft.target}
                   onChange={(target) => set({ target })}
                   step={step}
-                  min={step === 5 || step === 2 ? step : 1}
+                  min={step === 5 ? step : 1}
                   max={MAX_SIZE}
                   unit={unitNoun(draft.unit, 1)}
                   unitPlural={unitNoun(draft.unit, 2)}
@@ -196,9 +199,11 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
       )}
 
       {ANY_OF[draft.kind] && draft.unit !== 'STEPS' ? (
-        <SelectField label="Counts by itself when you log" value={refName ?? ANY_OF[draft.kind]} onPress={onChooseRef} />
+        <SelectField label="Counts by itself when you log" value={refName ?? anyWords(draft)} onPress={onChooseRef} />
       ) : null}
 
+      {/* The five prayers are every day's */}
+      {draft.kind === 'PRAYERS' ? null : (
       <Group title="On which days" note={draft.days.length ? daysWords(draft.days) : undefined} error={problem?.field === 'days' ? problem.message : undefined}>
         <WeekdayPicker label="On which days" days={draft.days} onChange={(days) => set({ days })} />
         {draft.days.length < 7 ? (
@@ -207,6 +212,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
           </Button>
         ) : null}
       </Group>
+      )}
 
       {draft.kind === 'PRAYERS' ? null : (
         <Group title="When">
@@ -220,6 +226,12 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
         </Group>
       )}
 
+      {editing && place && onMove ? (
+        <CountRow label="Its place in your day" caption={`${place.at} of ${place.of}`}>
+          <Mover onMove={onMove} up={place.at > 1} down={place.at < place.of} />
+        </CountRow>
+      ) : null}
+
       {editing ? null : (
         <Group title="Try it for">
           <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Try it for">
@@ -230,11 +242,25 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
             ))}
           </View>
           <Text variant="caption" color="inkMuted">
-            {draft.period === 'none' ? 'It stays until you change it.' : 'You’ll see how it went at the end, then keep it, grow it or make it lighter.'}
+            {draft.period === 'none' ? 'It stays until you change it.' : 'You’ll see how it went at the end, and choose what comes next.'}
           </Text>
         </Group>
       )}
     </Sheet>
+  );
+}
+
+/** One place up or down in a list. */
+function Mover({ onMove, up, down }: { onMove: (way: -1 | 1) => void; up: boolean; down: boolean }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.move}>
+      {/* The icon set has one arrow, pointing down */}
+      <View style={styles.up}>
+        <IconButton icon="chevron-down" label="Move it up" disabled={!up} onPress={() => onMove(-1)} />
+      </View>
+      <IconButton icon="chevron-down" label="Move it down" disabled={!down} onPress={() => onMove(1)} />
+    </View>
   );
 }
 
@@ -339,13 +365,7 @@ export function StepSheet({ visible, draft, onDraft, types, onSave, onRemove, on
       </Group>
       {editing && (canMove.up || canMove.down) ? (
         <CountRow label="Its place in the list">
-          <View style={styles.move}>
-            {/* The icon set has one arrow, pointing down */}
-            <View style={styles.up}>
-              <IconButton icon="chevron-down" label="Move it up" disabled={!canMove.up} onPress={() => onMove(-1)} />
-            </View>
-            <IconButton icon="chevron-down" label="Move it down" disabled={!canMove.down} onPress={() => onMove(1)} />
-          </View>
+          <Mover onMove={onMove} up={canMove.up} down={canMove.down} />
         </CountRow>
       ) : null}
     </Sheet>
