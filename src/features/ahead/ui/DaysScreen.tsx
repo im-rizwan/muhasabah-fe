@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, PixelRatio, useWindowDimensions, View, type ListRenderItemInfo } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { BackLink } from '@/components/layout/BackLink';
 import { useScreenInsets } from '@/components/layout/screen-insets';
 import { useWebColumn } from '@/components/layout/web-column';
@@ -12,7 +12,7 @@ import { addDays, monthName, yearOf } from '@/features/rhythm/dates';
 import { useRhythmToday } from '@/features/rhythm/queries';
 import { formatCount } from '@/features/rhythm/reports';
 import { makeStyles, useTheme } from '@/theme';
-import { gaps, gridHeight, gridSize, gridWidth, stretch, type GridSize } from '../grid';
+import { centreOf, gaps, gridHeight, gridSize, gridWidth, stretch, type GridSize } from '../grid';
 import { AGE, AGE_WORDS, aheadOf, lifeYears, type LifeYear } from '../logic';
 import { useTimeAhead } from '../mutations';
 import { AHEAD_HREF } from '../routes';
@@ -26,6 +26,9 @@ const YEAR_BOXES = 355;
 const HEAD_LINE = 24;
 const HEAD_GAP = 8;
 const YEAR_GAP = 24;
+const LIST_TOP = 16;
+/** The ring that finds today among its year. */
+const RING = 11;
 
 /**
  * /rhythm/ahead-days: every day of a life, a year at a time, opened at this
@@ -51,7 +54,7 @@ export function DaysScreen() {
   // Every year is as tall as the next, so the list opens at this one without measuring those before it
   const headLine = Math.ceil(HEAD_LINE * Math.min(fontScale, HEAD_SCALE_MAX));
   const length = headLine + HEAD_GAP + gridHeight(size, YEAR_BOXES) + YEAR_GAP;
-  const layout = useCallback((_: unknown, index: number) => ({ length, offset: length * index, index }), [length]);
+  const layout = useCallback((_: unknown, index: number) => ({ length, offset: LIST_TOP + length * index, index }), [length]);
   const render = useCallback(
     ({ item }: ListRenderItemInfo<LifeYear>) => <Year year={item} birth={birth!} lived={lived} size={size} height={length} headLine={headLine} />,
     [birth, lived, size, length, headLine]
@@ -63,9 +66,11 @@ export function DaysScreen() {
     <View style={[styles.screen, { paddingTop: column.top ?? insets.top }, column.container]}>
       <View style={styles.nav}>
         <BackLink label="The time ahead" onPress={() => goBackOr(AHEAD_HREF)} inset="settings" />
-        <Button variant="quiet" size="sm" onPress={toToday} accessibilityLabel="Go to today">
-          Today
-        </Button>
+        <View style={styles.toToday}>
+          <Button variant="quiet" size="sm" onPress={toToday} accessibilityLabel="Go to today">
+            Today
+          </Button>
+        </View>
       </View>
       <Text variant="title1" accessibilityRole="header">
         Every day
@@ -87,6 +92,7 @@ export function DaysScreen() {
             maxToRenderPerBatch={4}
             windowSize={7}
             contentContainerStyle={{ paddingBottom: insets.bottom }}
+            ListHeaderComponent={<View style={{ height: LIST_TOP }} />}
             accessibilityLabel="Your life, year by year"
           />
         ) : null}
@@ -128,6 +134,8 @@ const Year = memo(function Year({ year, birth, lived, size, height, headLine }: 
   const gone = Math.min(days, Math.max(0, lived - from));
   const here = lived >= from && lived < from + days;
   const lines = useMemo(() => gaps(size, days), [size, days]);
+  const centre = centreOf(size, gone);
+  const at = { cx: centre.x, cy: centre.y };
   const start = addDays(birth, from);
   const ahead = days - gone - (here ? 1 : 0);
   const when = `${monthName(start).slice(0, 3)} ${yearOf(start)}`;
@@ -146,11 +154,12 @@ const Year = memo(function Year({ year, birth, lived, size, height, headLine }: 
           {`from ${when}`}
         </Text>
       </View>
-      <Svg width={gridWidth(size)} height={gridHeight(size, YEAR_BOXES)}>
+      <Svg width={gridWidth(size)} height={gridHeight(size, YEAR_BOXES)} style={{ overflow: 'visible' }}>
         <Path d={stretch(size, 0, gone)} fill={year.year > AGE ? theme.colors.dawn : theme.colors.presence3} />
         <Path d={stretch(size, gone + (here ? 1 : 0), days)} fill={theme.colors.inkDisabled} fillOpacity={AHEAD_OPACITY} />
         {here ? <Path d={stretch(size, gone, gone + 1)} fill={theme.colors.accent} /> : null}
         <Path d={lines} fill={theme.colors.canvas} />
+        {here ? <Circle {...at} r={RING} fill="none" stroke={theme.colors.accent} strokeWidth={2} /> : null}
       </Svg>
     </View>
   );
@@ -159,6 +168,8 @@ const Year = memo(function Year({ year, birth, lived, size, height, headLine }: 
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.canvas, paddingHorizontal: t.space[5] },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: -t.space[2] },
+  // (a button keeps to the top of its row by itself)
+  toToday: { justifyContent: 'center' },
   counts: { flexDirection: 'row', gap: t.space[4], paddingVertical: t.space[3], borderBottomWidth: 1, borderBottomColor: t.colors.line },
   count: { flex: 1, minWidth: 0 },
   list: { flex: 1 },
