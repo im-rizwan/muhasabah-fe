@@ -40,6 +40,9 @@ export interface DayStripProps {
 const DAY_MIN_HEIGHT = 64;
 const DAY_LINE_GAP = 2;
 const WEEKDAY_OPACITY = 0.8;
+// Seven cells share the width, so large text grows only as far as "Wed" and "28" still fit on a small phone
+const WEEKDAY_MAX_SCALE = 1.2;
+const DATE_MAX_SCALE = 1.5;
 
 /**
  * Picks which day a log belongs to from the last seven days: equal cells,
@@ -95,10 +98,10 @@ export function DayStrip(props: DayStripProps) {
               on && styles.on,
             ]}
           >
-            <Text variant="caption" color={fg} align="center" style={styles.weekday} numberOfLines={1}>
+            <Text variant="caption" color={fg} align="center" style={styles.weekday} numberOfLines={1} maxFontSizeMultiplier={WEEKDAY_MAX_SCALE}>
               {d.weekday}
             </Text>
-            <Text variant="label" color={fg} align="center" tabular>
+            <Text variant="label" color={fg} align="center" tabular numberOfLines={1} maxFontSizeMultiplier={DATE_MAX_SCALE}>
               {String(d.date)}
             </Text>
           </Pressable>

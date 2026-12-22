@@ -1,6 +1,6 @@
 import { Link, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Logo } from '@/components/ui/Logo';
 import { Text } from '@/components/ui/Text';
@@ -33,6 +33,8 @@ export interface SideNavProps {
 
 /** The rail's width: an icon and its name under it, with room to press. */
 export const RAIL_WIDTH = 88;
+// Below this the rail's logo and spacing would push Settings off the foot.
+const SHORT = 480;
 
 /**
  * Persistent navigation on the web from bp-medium (design-system SideNav):
@@ -43,11 +45,15 @@ export const RAIL_WIDTH = 88;
  */
 export function SideNav({ items, secondary, value, pathname, onNavigate, footer, rail = false }: SideNavProps) {
   const styles = useStyles();
+  // A phone on its side: the rail gives its logo and air to the five places, so Settings stays in reach
+  const short = useWindowDimensions().height < SHORT && rail;
   return (
-    <View style={[styles.nav, rail && styles.navRail]} role="navigation" aria-label="Main">
-      <View style={rail ? styles.brandRail : styles.brand}>
-        <Logo size={28} wordmark={!rail} />
-      </View>
+    <View style={[styles.nav, rail && styles.navRail, short && styles.navShort]} role="navigation" aria-label="Main">
+      {short ? null : (
+        <View style={rail ? styles.brandRail : styles.brand}>
+          <Logo size={28} wordmark={!rail} />
+        </View>
+      )}
       <NavList items={items} value={value} pathname={pathname} onNavigate={onNavigate} rail={rail} />
       <View style={styles.foot}>
         {secondary?.length ? <NavList items={secondary} value={value} pathname={pathname} onNavigate={onNavigate} rail={rail} /> : null}
@@ -110,7 +116,9 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.canvas,
     borderRightWidth: 1,
     borderRightColor: t.colors.line,
+    ...({ overflowY: 'auto', scrollbarWidth: 'none' } as object),
   },
+  navShort: { paddingVertical: t.space[2], gap: t.space[1] },
   navRail: { width: RAIL_WIDTH, paddingHorizontal: t.space[2] },
   brand: { paddingHorizontal: t.space[3] },
   brandRail: { alignItems: 'center' },

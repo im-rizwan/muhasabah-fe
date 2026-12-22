@@ -173,8 +173,8 @@ describe('quran', () => {
   });
 
   it('describes a surah and checks the verse count', () => {
-    expect(surahMeta(surahs[0])).toBe('The Cave · 110 verses · Juz 15–16');
-    expect(surahMeta(surahs[2])).toBe('The Sovereignty · 30 verses · Juz 29');
+    expect(surahMeta(surahs[0])).toBe('The Cave · 110 verses · Juz\u00A015\u2060–\u206016');
+    expect(surahMeta(surahs[2])).toBe('The Sovereignty · 30 verses · Juz\u00A029');
     expect(versesError(40, surahs[2])).toBe('Al-Mulk has 30 verses');
     expect(versesError(30, surahs[2])).toBeUndefined();
   });

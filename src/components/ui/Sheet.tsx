@@ -99,6 +99,9 @@ function CustomSheet({ visible, title, children, actions, onClose, size = 'conte
 
   function finishClose() {
     setMounted(false);
+    // The next opening starts at the top
+    scrolled.current = 0;
+    viewport.current = 0;
     offset.value = windowHeight;
     onClosed?.();
   }
@@ -133,6 +136,9 @@ function CustomSheet({ visible, title, children, actions, onClose, size = 'conte
     if (!field || !content.current) return;
     field.measureLayout(content.current, (_x, top, _w, height) => {
       const foot = top + height + theme.space[8];
+      const inView = top < scrolled.current + viewport.current && top + height > scrolled.current;
+      // A note taller than what's left of the sheet: they're already in it, so leave it be
+      if (height > viewport.current && inView) return;
       if (foot > scrolled.current + viewport.current) scroller.current?.scrollTo({ y: foot - viewport.current, animated: false });
       else if (top < scrolled.current) scroller.current?.scrollTo({ y: Math.max(0, top - theme.space[8]), animated: false });
     });
@@ -199,6 +205,7 @@ function CustomSheet({ visible, title, children, actions, onClose, size = 'conte
               onScroll={(e) => {
                 scrolled.current = e.nativeEvent.contentOffset.y;
               }}
+              onContentSizeChange={revealFocused}
               onLayout={(e) => {
                 viewport.current = e.nativeEvent.layout.height;
                 revealFocused();

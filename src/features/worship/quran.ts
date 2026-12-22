@@ -44,7 +44,8 @@ export function surahValue(s: Pick<Surah, 'number' | 'name'>): string {
 
 /** "The Cave · 110 verses · Juz 15–16" in the surah list. */
 export function surahMeta(s: Surah): string {
-  const juz = s.juzStart === s.juzEnd ? `Juz ${s.juzStart}` : `Juz ${s.juzStart}–${s.juzEnd}`;
+  // Kept together at the end of a line: a no-break space, and word joiners round the dash
+  const juz = s.juzStart === s.juzEnd ? `Juz\u00A0${s.juzStart}` : `Juz\u00A0${s.juzStart}\u2060–\u2060${s.juzEnd}`;
   return `${s.meaning} · ${versesText(s.verseCount)} · ${juz}`;
 }
 

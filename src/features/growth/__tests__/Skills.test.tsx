@@ -93,8 +93,7 @@ describe('A skill', () => {
     expect(await screen.findByText('Arabic language')).toBeTruthy();
     expect(screen.getByText('You said it’s going comfortably, on Saturday 12 December.')).toBeTruthy();
     expect(await screen.findByText('Reading without vowels')).toBeTruthy();
-    expect(screen.getByText('Tap a topic to mark it covered, rename it or remove it')).toBeTruthy();
-    expect(screen.getByText('Saturday 12 December · Nahw (grammar)')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Comfortable, Nahw \(grammar\), Saturday 12 December/ })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Say how it’s going' }));
     expect(screen.getByText('How’s Arabic language going?')).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: /Confident/ }));
@@ -127,7 +126,22 @@ describe('A skill', () => {
     expect(useToastStore.getState().current).toMatchObject({ message: 'Entry cleared', action: 'Undo' });
   });
 
-  it('marks a topic covered, and removes one no entry uses', async () => {
+  it('ticks a topic off with its circle, in place, with Undo', async () => {
+    serve([arabic], entries);
+    await renderSection(<SkillDetailScreen id="k1" />);
+    const names = () => screen.getAllByRole('checkbox').map((c) => c.props.accessibilityLabel);
+    await screen.findByRole('checkbox', { name: 'Reading without vowels: To learn' });
+    const before = names().length;
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Reading without vowels: To learn' }));
+    expect(outbox.entries[0]).toMatchObject({ method: 'PATCH', path: '/customization/skills/k1/topics/t2', body: { isPending: false } });
+    expect(await screen.findByRole('checkbox', { name: 'Reading without vowels: Covered' })).toBeTruthy();
+    expect(names()).toHaveLength(before);
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Reading without vowels covered', action: 'Undo' });
+    await act(async () => useToastStore.getState().current!.onAction!());
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'PATCH', body: { isPending: true } });
+  });
+
+  it('marks a topic covered in its details, and removes one no entry uses', async () => {
     serve([arabic], entries);
     await renderSection(<SkillDetailScreen id="k1" />);
     await fireEvent.press(await screen.findByRole('button', { name: /Reading without vowels/ }));
@@ -169,7 +183,7 @@ describe('A skill', () => {
     expect(create).toMatchObject({ method: 'POST', path: '/customization/skills/k2/topics', body: { name: 'Pacing' } });
     // The POST takes only the name (the server makes it To learn), so Covered follows as a PATCH
     expect(patch).toMatchObject({ method: 'PATCH', path: `/customization/skills/k2/topics/${create!.clientId}`, body: { isPending: false } });
-    expect(await screen.findByText('Covered')).toBeTruthy();
+    expect(await screen.findByRole('checkbox', { name: 'Pacing: Covered' })).toBeTruthy();
   });
 
   it('Undo of removing a skill brings its covered topics back covered (should-fix 3)', async () => {
@@ -233,7 +247,7 @@ describe('A skill', () => {
     expect(useToastStore.getState().current).toMatchObject({ message: 'Nahw (grammar) archived', action: 'Undo' });
     // Gone from the topics; the entry that uses it still names it
     expect(screen.queryByRole('button', { name: /^Nahw \(grammar\)/ })).toBeNull();
-    expect(screen.getByText('Saturday 12 December · Nahw (grammar)')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^\w[^,]*, Nahw \(grammar\), / })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Say how it’s going' }));
     await fireEvent.press(screen.getByRole('combobox', { name: 'Topic, if it’s about one' }));
     expect(await screen.findByRole('radio', { name: 'Reading without vowels' })).toBeTruthy();

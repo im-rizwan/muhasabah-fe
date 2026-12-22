@@ -4,12 +4,16 @@ import { router } from 'expo-router';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { CheckRow } from '@/components/ui/CheckRow';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { Text } from '@/components/ui/Text';
+import { DiaryList } from '@/features/shared/DiaryList';
 import { dayOf, type SkillProgressLog, type SkillTopic } from '@/api/growth';
 import { goBackOr } from '@/features/navigation';
 import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
+import { groupByDay } from '../../shared/format';
 import { today } from '@/features/shared/dates';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { LoadError } from '@/features/shared/LoadError';
@@ -33,9 +37,8 @@ import {
   type ProgressVars,
 } from '../mutations';
 import { useSkillProgress, useSkills, useTopics } from '../queries';
-import { entriesOf, entrySubtitle, levelByValue, levelOf, orderTopics, saidLine } from '../skills';
+import { entriesOf, entrySubtitle, levelByValue, levelOf, shownTopicsOf, saidLine } from '../skills';
 import { AddTopicSheet, NO_TOPIC, RenameSkillSheet, SkillLogSheet, TopicSheet, type ProgressDraft } from './SkillSheets';
-import { TAP } from '@/utils/pointer';
 
 type Sheets = 'log' | 'day' | 'topicPick' | 'topic' | 'addTopic' | 'rename';
 
@@ -81,7 +84,7 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
   const topicsQuery = useTopics(id);
   const skill = skills.data?.find((s) => s.id === id);
   const topics = topicsQuery.data;
-  const shownTopics = useMemo(() => orderTopics(topics), [topics]);
+  const shownTopics = useMemo(() => shownTopicsOf(topics), [topics]);
   const entries = useMemo(() => entriesOf(progress.data, id), [progress.data, id]);
 
   const createLog = useOfflineMutation(progressMutations.create);
@@ -179,6 +182,15 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
   function restoreTopic(skillId: string, t: { name: string; isPending: boolean }) {
     const { clientId } = addTopic.mutate({ skillId, name: t.name, isPending: t.isPending }, { toast: null });
     if (!t.isPending) changeTopic.mutate({ skillId, id: clientId, isPending: false }, { toast: null });
+  }
+
+  /** A press on a topic's circle: covered, or back to learn. */
+  function markTopic(t: SkillTopic) {
+    const isPending = !t.isPending;
+    changeTopic.mutate(
+      { skillId: id, id: t.id, isPending },
+      { toast: { message: isPending ? `${t.name} is back to learn` : `${t.name} covered`, action: 'Undo', onAction: () => changeTopic.mutate({ skillId: id, id: t.id, isPending: t.isPending }, { toast: null }) } }
+    );
   }
 
   function removeThisSkill() {
@@ -344,51 +356,48 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
   }
 
   const latest = entries[0];
+  const topicsLoading = topics === undefined && topicsQuery.fetchStatus === 'fetching';
+  const topicsMissing = topics === undefined && !topicsLoading && !id.startsWith('local-');
   return (
     <SettingsScreen backLabel="Skills" onBack={back} title={skill.name} body={latest ? saidLine(latest.progress, dayOf(latest.date)) : undefined}>
       <Button variant="primary" size="lg" block onPress={openNew}>
         Say how it’s going
       </Button>
-      {shownTopics.length ? (
-        <View style={styles.block}>
-          <ListGroup title="Topics" footer={`${TAP} a topic to mark it covered, rename it or remove it`}>
-            {shownTopics.map((t) => (
-              <ListRow
-                key={t.id}
-                icon={t.isPending ? 'clock' : 'check'}
-                title={t.name}
-                value={t.isPending ? 'To learn' : 'Covered'}
-                chevron
-                onPress={() => {
-                  setTopic(t);
-                  flow.show('topic');
-                }}
-              />
-            ))}
-          </ListGroup>
-        </View>
-      ) : null}
-      <View style={styles.center}>
-        <Button variant="quiet" icon="plus" size="md" onPress={() => flow.show('addTopic')}>
-          Add a topic
-        </Button>
-      </View>
-      {entries.length ? (
-        <ListGroup title="How it’s gone">
-          {entries.map((l) => (
-            <ListRow
-              key={l.id}
-              title={levelOf(l.progress).label}
-              subtitle={entrySubtitle(l, topics)}
-              chevron
+      {topicsLoading ? null : (
+        <ListGroup title="Topics" footer={topicsMissing ? 'Your topics couldn’t be loaded just now. They’re safe, and show here once they are.' : undefined}>
+          {shownTopics.map((t) => (
+            <CheckRow
+              key={t.id}
+              state={t.isPending ? 'open' : 'done'}
+              markLabel={`${t.name}: ${t.isPending ? 'To learn' : 'Covered'}`}
+              markHint={t.isPending ? 'Marks it covered' : 'Puts it back to learn'}
+              onMark={() => markTopic(t)}
+              pressLabel={`${t.name}, ${t.isPending ? 'To learn' : 'Covered'}`}
               onPress={() => {
-                setDraft(draftOf(l, topics));
-                flow.show('log');
+                setTopic(t);
+                flow.show('topic');
               }}
-            />
+            >
+              <Text color={t.isPending ? 'ink' : 'inkMuted'} style={styles.words}>
+                {t.name}
+              </Text>
+            </CheckRow>
           ))}
+          <ListRow icon="plus" title="Add a topic" tone="action" onPress={() => flow.show('addTopic')} />
         </ListGroup>
-      ) : null}
+      )}
+      <DiaryList
+        groups={groupByDay(entries, (l) => dayOf(l.date))}
+        row={(l) => ({
+          key: l.id,
+          title: levelOf(l.progress).label,
+          subtitle: entrySubtitle(l, topics),
+          onPress: () => {
+            setDraft(draftOf(l, topics));
+            flow.show('log');
+          },
+        })}
+      />
       <View style={styles.center}>
         <Button variant="quiet" size="md" icon="edit" onPress={() => flow.show('rename')}>
           Rename or remove
@@ -400,6 +409,6 @@ export function SkillDetailScreen({ id: param }: { id: string }) {
 }
 
 const useStyles = makeStyles(() => ({
-  block: { alignSelf: 'stretch' },
+  words: { flex: 1 },
   center: { alignItems: 'center' },
 }));
