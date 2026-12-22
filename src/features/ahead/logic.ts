@@ -13,6 +13,8 @@ import { daysFrom, isDay, type Day } from '@/features/rhythm/dates';
  * over 61 years of the calendar on the wall.
  */
 export const AGE = 63;
+/** How it is said beside a number, so nobody of 62 by the calendar on the wall reads that they are past it. */
+export const AGE_WORDS = `${AGE} lunar years`;
 const CYCLE_YEARS = 30;
 const CYCLE_DAYS = 10631;
 /** Days in this many lunar years. */

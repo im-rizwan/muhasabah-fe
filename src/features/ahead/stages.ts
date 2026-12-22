@@ -19,7 +19,7 @@ export const STAGES: Record<Stage, StageWords> = {
     quote: KAHF_13,
   },
   building: {
-    title: 'The days behind you are written. Today isn’t.',
+    title: 'The days behind you are done. Today is still open.',
     words: 'Work, family, a hundred small things: they fill a day on their own. Keep a part of this one for what you’d want to find later.',
     quote: TWO_BLESSINGS,
   },

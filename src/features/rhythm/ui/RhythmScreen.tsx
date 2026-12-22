@@ -30,7 +30,7 @@ import { nextSteps, type NextStep } from '../next';
 import { headline, kpis, partRows, passedDays, trend, weekdays, weekdayWords } from '../numbers';
 import { pendingCount, withPending, withPendingRoutine } from '../pending';
 import { useFirstDay, useIsMissed, useQueuedWrites, useRangeInsights, useRhythmFreshness, useRhythmToday, useUnseenWrites } from '../queries';
-import { canGoEarlier, canGoLater, DAYS_IN_GRID, PERIODS, presetRange, rangeBefore, resolveRange, type CustomRange, type Period, type Range, type RangeChoice } from '../ranges';
+import { canGoEarlier, canGoLater, DAYS_IN_GRID, PERIODS, presetOptions, presetRange, rangeBefore, resolveRange, type CustomRange, type Period, type Range, type RangeChoice } from '../ranges';
 import { areaReportRow } from '../reports';
 import { dayMap } from '../shades';
 import { EVERYTHING, onlyArea, partsOf, reachedIn, statesOf, wholeOf, type Show, type ShowContext } from '../show';
@@ -153,7 +153,8 @@ export function RhythmScreen() {
     void checkConnection();
     void query.refetch();
   };
-  const customInitial: CustomRange = choice.custom ?? presetRange('m3', today, firstDay);
+  // (in the first month, "since you began" is the only stretch there is)
+  const customInitial: CustomRange = choice.custom ?? presetRange(presetOptions(today, firstDay).some((o) => o.value === 'm3') ? 'm3' : 'd30', today, firstDay);
 
   // The routine's and the goals' own sheets, so what to do next is done from here
   const routine = useRoutineSheets(today, undefined, { onlyWhenOpen: true });
@@ -210,7 +211,7 @@ export function RhythmScreen() {
       report: area ? areaReportRow(area) : null,
       // Only once the routine is known: without it everyone would look as if they had none
       next: current && routineKnown ? nextSteps({ data: ctx.data, days: [...ctx.days.values()], before, beforeWords, items: ctx.items, goals: ctx.goals, today, firstDay, passed: passed.length }) : [],
-      well: show.kind === 'all' || show.kind === 'routine' ? wins(ctx, passed) : [],
+      well: show.kind === 'all' || show.kind === 'routine' ? wins(ctx, passed, firstDay) : [],
       numbers: kpis(show, ctx, range, firstDay),
       numbersBefore: beforeCtx ? { items: kpis(show, beforeCtx, earlier, firstDay), words: beforeWords } : null,
     };

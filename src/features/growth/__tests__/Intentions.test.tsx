@@ -1,6 +1,7 @@
 import 'react-native-gesture-handler/jestSetup';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { intentionKeys, intentionsApi, type Intention, type IntentionHold, type Task, type TaskReference } from '@/api/intentions';
+import { rhythmApi } from '@/api/rhythm';
 import { queryClient } from '@/api/query-client';
 import { useToastStore } from '@/components/ui/Toast';
 import { outbox } from '@/sync';
@@ -252,6 +253,9 @@ describe('Plan › Intentions', () => {
     expect(started).toHaveBeenCalled();
   });
 });
+
+// Day one is read once and kept; it says nothing about the connection
+beforeEach(() => void jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null }));
 
 describe('offline (PROPOSED: what takes something off screen or changes it keeps its Undo)', () => {
   it('“Task marked done” follows IN-Offline: the check, no Undo', async () => {

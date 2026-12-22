@@ -14,7 +14,7 @@ import { checkConnection, useSyncStatus } from '@/sync';
 import { makeStyles } from '@/theme';
 import { REPORTS, type ReportId } from '../areas';
 import type { Day } from '../dates';
-import { useRangeInsights, useRhythmFreshness, useRhythmToday } from '../queries';
+import { useFirstDay, useRangeInsights, useRhythmFreshness, useRhythmToday } from '../queries';
 import type { CustomRange, Period } from '../ranges';
 import { buildReport, reportRangeWords } from '../reports';
 import { CustomRangeSheet } from './CustomRangeSheet';
@@ -35,13 +35,14 @@ export interface ReportScreenProps {
 export function ReportScreen({ report, period, from, to }: ReportScreenProps) {
   const styles = useStyles();
   const today = useRhythmToday();
+  const firstDay = useFirstDay();
   const [changing, setChanging] = useState(false);
   const query = useRangeInsights(from, to);
   useRhythmFreshness(from, to);
   const syncState = useSyncStatus((s) => s.state);
   const data = query.data;
   const range = useMemo(() => ({ period, start: from, end: to, through: to }), [period, from, to]);
-  const built = useMemo(() => (data ? buildReport(report, data, range, today) : null), [data, report, range, today]);
+  const built = useMemo(() => (data ? buildReport(report, data, range, today, firstDay) : null), [data, report, range, today, firstDay]);
 
   const firstLoad = !data && query.isPending && query.fetchStatus === 'fetching';
   const showSkeleton = useDelayed(firstLoad);
@@ -104,6 +105,7 @@ export function ReportScreen({ report, period, from, to }: ReportScreenProps) {
         visible={changing}
         initial={initial}
         today={today}
+        firstDay={firstDay}
         onApply={(r) => {
           setChanging(false);
           router.setParams({ period: 'custom', from: r.start, to: r.end });

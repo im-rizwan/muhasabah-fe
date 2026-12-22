@@ -6,10 +6,10 @@ import { centreOf, gaps, gridHeight, gridSize, gridWidth, stretch } from '../gri
 import { boxesOf, LIFE_DAYS } from '../logic';
 
 /** Twelve weeks to a row: a whole life on about one screen, each day still a box of its own. */
-export const ACROSS = 84;
+const ACROSS = 84;
 const BOX_MAX = 6;
 /** Days ahead are lighter than days lived, but dark enough to see one by one at this size. */
-export const AHEAD_OPACITY = 0.45;
+export const AHEAD_OPACITY = 0.65;
 /** The ring that finds today among thousands. */
 const RING = 7;
 

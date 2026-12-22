@@ -5,6 +5,7 @@ import { toast } from '@/components/ui/Toast';
 import type { Intention, IntentionHold, Task } from '@/api/intentions';
 import { useOfflineMutation } from '@/sync';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
+import { useFirstLogDay } from '@/features/rhythm/queries';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { shiftDay, today, type Day } from '@/features/shared/dates';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
@@ -78,6 +79,7 @@ function emptyTask(day: Day, intention: Intention | null): TaskDraft {
  */
 export function usePlan() {
   const flow = useSheetFlow<SheetName>();
+  const oldest = useFirstLogDay();
   const resolve = useServerIds();
   const intentions = useIntentions();
   const holds = useEveryHold();
@@ -457,13 +459,13 @@ export function usePlan() {
       <DayPickerSheet
         visible={flow.is('taskDay')}
         value={task.date}
-        min={oldestTaskDay()}
+        min={oldest}
         max={newestTaskDay()}
         shortcuts={[
           { label: 'Today', day: t },
           { label: 'Tomorrow', day: shiftDay(t, 1) },
         ]}
-        note="A task can be planned for any day in the year ahead, or the year gone."
+        note={`A task can be planned for any day in the year ahead, or ${oldest > oldestTaskDay() ? 'any day since you began' : 'the year gone'}.`}
         onChoose={(date) => {
           setTask((d) => ({ ...d, date }));
           flow.swap('task');
@@ -505,7 +507,7 @@ export function usePlan() {
         visible={flow.is('holdFirst')}
         title="First day"
         value={firstDay}
-        min={oldestTaskDay()}
+        min={oldest}
         max={newestTaskDay()}
         shortcuts={[
           { label: 'Today', day: t },

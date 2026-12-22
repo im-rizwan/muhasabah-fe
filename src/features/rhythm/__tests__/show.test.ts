@@ -4,6 +4,7 @@ import { eachDay } from '../dates';
 import { nextSteps, type NextInput } from '../next';
 import { headline, kpis, passedDays, trend } from '../numbers';
 import { presetOptions, presetRange } from '../ranges';
+import { buildReport } from '../reports';
 import { dayMap } from '../shades';
 import { EVERYTHING, keptBetween, reachedIn, shareLevel, showName, statesOf, tidy, wholeOf, type Show, type ShowContext } from '../show';
 import { wins } from '../wins';
@@ -198,31 +199,54 @@ describe('what went well', () => {
   const passed = eachDay(range.start, today);
   it('names the habits that held, the areas that keep coming back and the days in a row, at most three', () => {
     const data = december(Object.fromEntries(passed.map((d) => [d, ['quran', 'prayer']])), [row('q', 'Quran', 'QURAN', passed.slice(0, 11))]);
-    expect(wins(ctxOf(data), passed)).toEqual([
+    expect(wins(ctxOf(data), passed, null)).toEqual([
       expect.objectContaining({ title: 'Quran', words: 'Done on 11 of 13 days.' }),
-      expect.objectContaining({ title: '14 days in a row' }),
-      expect.objectContaining({ title: 'Prayer', words: 'There on 14 of 14 days.' }),
+      expect.objectContaining({ title: 'Every day so far' }),
+      expect.objectContaining({ title: 'Prayer', words: 'Logged on 14 days.' }),
     ]);
   });
 
   it('is glad of a first day, and says nothing rather than naming what is missing', () => {
     const first = december({ [today]: ['prayer'] });
-    expect(wins(ctxOf(first, { items: [] }), [today])).toEqual([expect.objectContaining({ title: 'You’ve begun' })]);
-    expect(wins(ctxOf(december({}), { items: [] }), passed)).toEqual([]);
-    expect(wins(ctxOf(december({ '2026-12-02': ['tasks'] }, [row('q', 'Quran', 'QURAN', [])])), passed)).toEqual([]);
+    expect(wins(ctxOf(first, { items: [] }), [today], today)).toEqual([expect.objectContaining({ title: 'You’ve begun' })]);
+    expect(wins(ctxOf(december({}), { items: [] }), passed, null)).toEqual([]);
+    expect(wins(ctxOf(december({ '2026-12-02': ['tasks'] }, [row('q', 'Quran', 'QURAN', [])])), passed, null)).toEqual([]);
+    // The first of a month is not a first day to someone who has been here a year
+    expect(wins(ctxOf(first, { items: [] }), [today], '2025-12-01')).toEqual([]);
   });
 
   it('keeps a row of days going while today is still open', () => {
     const data = december(Object.fromEntries(passed.slice(-5, -1).map((d) => [d, ['tasks']])));
-    expect(wins(ctxOf(data, { items: [] }), passed)[0]).toMatchObject({ title: '4 days in a row' });
+    expect(wins(ctxOf(data, { items: [] }), passed, null)[0]).toMatchObject({ title: '4 days in a row' });
   });
 });
 
 describe('day one', () => {
+  const passed = eachDay(range.start, today);
   it('begins the chart there, with no empty columns before it', () => {
     const year = { period: 'year', start: '2026-01-01', end: '2026-12-31', through: today } as Parameters<typeof trend>[2];
     const data = december({ '2026-12-10': ['prayer'] });
-    expect(trend(EVERYTHING, ctxOf(data), year, '2026-11-20').columns.map((c) => c.title)).toEqual(['November 2026', 'December 2026']);
+    expect(trend(EVERYTHING, ctxOf(data), year, '2026-11-20').columns.map((c) => c.title)).toEqual(['20 to 30 November', 'December 2026']);
+  });
+
+  it('measures the first week by the days they were here for', () => {
+    const month = { period: 'month', start: '2026-12-01', end: '2026-12-31', through: today } as Parameters<typeof trend>[2];
+    const data = december({ '2026-12-05': ['prayer'], '2026-12-06': ['prayer'] });
+    expect(trend(EVERYTHING, ctxOf(data), month, '2026-12-05').columns[0]).toMatchObject({ start: '2026-12-05', end: '2026-12-06', height: 1, words: '2 of 2 days' });
+  });
+
+  it('says how long a run is only when it knows', () => {
+    const data = december(Object.fromEntries(passed.map((d) => [d, ['tasks']])));
+    const [cut, whole] = [null, passed[0]!].map((first) => wins(ctxOf(data, { items: [] }), passed, first)[0]!.title);
+    expect([cut, whole]).toEqual(['Every day so far', '14 days in a row']);
+  });
+
+  it('leaves a report’s empty months out', () => {
+    const data = { ...decemberInsights(), quran: { ...decemberInsights().quran, days: 1 } };
+    const year = { period: 'year', start: '2026-01-01', end: '2026-12-31', through: today } as const;
+    const labels = (first: string | null) => buildReport('quran', data, year, today, first).blocks.flatMap((b) => (b.kind === 'bars' && b.title === 'By month' ? b.items.map((i) => i.label) : []));
+    expect(labels(null)).toHaveLength(12);
+    expect(labels('2026-10-20')).toEqual(['Oct', 'Nov', 'Dec']);
   });
 
   it('offers no dates from before it', () => {

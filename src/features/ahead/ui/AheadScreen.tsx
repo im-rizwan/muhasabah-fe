@@ -14,7 +14,7 @@ import { AHEAD_DAYS_HREF } from '../routes';
 import { useBirthForm } from './BirthFields';
 import { LifeView } from './LifeView';
 
-export const ABOUT = `The Prophet ﷺ died at ${AGE} (${AGE_63_REFERENCE}). This lays the same length of life over yours, one box for each day, to see how much a day weighs. It isn’t a prediction. Only Allah knows how long anyone has.`;
+export const ABOUT = `The Prophet ﷺ died at ${AGE} (${AGE_63_REFERENCE}). This lays the same length of life over yours, one box for each day, to see how much a day weighs. The years are those of the Islamic calendar, and 63 of them are about 61 of the usual kind. It isn’t a prediction. Only Allah knows how long anyone has.`;
 
 /**
  * /rhythm/ahead: a life in days, if a person is given sixty-three years. Asked
@@ -48,11 +48,11 @@ export function AheadScreen() {
       </Button>
       <View style={styles.words}>
         <Text variant="title2">It’s never too late to turn back</Text>
-        <Text color="inkMuted">A year, a month, a day or an hour: while there’s breath, there’s time.</Text>
+        <Text color="inkMuted">Whatever is behind you, today is open.</Text>
       </View>
       <Quote of={UNTIL_THE_LAST} />
       <Text variant="caption" color="inkMuted">
-        {`${ABOUT} The ${AGE} years are of the Islamic calendar: about 61 by the solar one.`}
+        {ABOUT}
       </Text>
       <Button variant="quiet" block onPress={turnOff}>
         Hide this and remove my date of birth

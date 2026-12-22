@@ -205,8 +205,8 @@ export function trend(show: Show, ctx: ShowContext, range: Range, firstDay: Day 
   const area = onlyArea(show);
   const amount = area ? AMOUNTS[area] : undefined;
   const item = onlyItem(show, ctx.goals);
-  // It begins where they began: no empty columns before day one
-  const cuts = cut(range.start, range.end, by, ctx.today).filter((c) => !firstDay || c.end >= firstDay);
+  // It begins where they began: no empty columns, and no empty days in the first one
+  const cuts = cut(firstDay ? maxDay(range.start, firstDay) : range.start, range.end, by, ctx.today);
   const lived = (c: { start: Day }) => c.start <= range.through;
 
   if (amount) {
@@ -233,7 +233,7 @@ export function trend(show: Show, ctx: ShowContext, range: Range, firstDay: Day 
         const extra = item !== null && daysOf(whole, eachDay(c.start, minDay(c.end, range.through))) > 0;
         return { ...c, height: extra ? 1 : 0, words: extra ? 'Done, though not planned' : 'Nothing planned' };
       }
-      const days = eachDay(firstDay ? maxDay(c.start, firstDay) : c.start, minDay(c.end, range.through));
+      const days = eachDay(c.start, minDay(c.end, range.through));
       const n = daysOf(whole, days);
       if (by === 'day') return { ...c, height: whole.level(c.start) / 4, words: whole.words(c.start) };
       return { ...c, height: n / rangeLength(c.start, c.end), words: `${n} of ${days.length} ${days.length === 1 ? 'day' : 'days'}` };

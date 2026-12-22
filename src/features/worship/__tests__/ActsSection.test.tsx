@@ -1,4 +1,5 @@
 import 'react-native-gesture-handler/jestSetup';
+import { rhythmApi } from '@/api/rhythm';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { worshipApi, type FastingLog, type ListParams } from '@/api/worship';
 import { useToastStore } from '@/components/ui/Toast';
@@ -41,6 +42,7 @@ function serve(logs: FastingLog[]) {
 }
 
 beforeEach(() => {
+  jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
   jest.spyOn(worshipApi, 'fastingTypes').mockResolvedValue(fastTypes);
   jest.spyOn(worshipApi, 'charityTypes').mockResolvedValue(givingTypes);
   jest.spyOn(worshipApi, 'charityLogs').mockResolvedValue(page([]));

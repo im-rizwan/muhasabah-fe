@@ -33,7 +33,7 @@ import { SalahDay } from '@/features/today/SalahDay';
 import { makeStyles } from '@/theme';
 import { addDays, longDay, yearOf, type Day } from '../dates';
 import { prayersLine, routineLines } from '../dayDetail';
-import { useFirstDay, useRhythmToday } from '../queries';
+import { useFirstDayRead, useRhythmToday } from '../queries';
 import { reachedIn } from '../show';
 import { RangeNav } from './parts';
 
@@ -50,10 +50,10 @@ export const dayPath = (day: Day) => `/rhythm/day/${day}` as const;
  */
 export function DayScreen({ day }: { day: Day }) {
   const today = useRhythmToday();
-  const firstDay = useFirstDay();
+  const { firstDay, known } = useFirstDayRead();
   if (day >= today) return <Redirect href="/today" />;
   // An old link to a day before day one: there is nothing there to look at
-  if (firstDay && day < firstDay) return <Redirect href="/rhythm" />;
+  if (known && firstDay && day < firstDay) return <Redirect href="/rhythm" />;
   const go = (to: Day) => (to >= today ? router.replace('/today') : router.setParams({ day: to }));
   return (
     <SettingsScreen backLabel="Rhythm" onBack={() => goBackOr('/rhythm')}>
