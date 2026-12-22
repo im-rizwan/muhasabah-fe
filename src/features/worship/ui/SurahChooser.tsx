@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { BackLink } from '@/components/layout/BackLink';
 import { useScreenInsets } from '@/components/layout/screen-insets';
+import { useWebColumn } from '@/components/layout/web-column';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { Surah } from '@/api/worship';
@@ -25,6 +26,7 @@ export interface SurahChooserProps {
 export function SurahChooser({ current, onChoose, onBack }: SurahChooserProps) {
   const styles = useStyles();
   const insets = useScreenInsets();
+  const column = useWebColumn('reading');
   const surahs = useSurahs();
   const [query, setQuery] = useState('');
   const shown = useMemo(() => searchSurahs(surahs.data ?? [], query), [surahs.data, query]);
@@ -37,7 +39,7 @@ export function SurahChooser({ current, onChoose, onBack }: SurahChooserProps) {
     <KeyboardAwareScrollView
       keyboardShouldPersistTaps="handled"
       style={styles.scroll}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+      contentContainerStyle={[styles.content, { paddingTop: column.top ?? insets.top, paddingBottom: insets.bottom }, column.container]}
     >
       <View style={styles.nav}>
         <BackLink label="Log reading" onPress={onBack} inset="settings" />
