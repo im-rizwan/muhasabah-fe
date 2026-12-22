@@ -5,12 +5,12 @@
 
 Today = GET /prayer-times/today + GET /tracking/summary?date=today (every tracker for the day in one call).
 DayArc and PrayerLog use the adjusted times. Status words come from the design system: Prayed, Prayed later, Not prayed · make up when you can, Log when ready, Upcoming.
-One tap on a circle = POST {prayerName, prayerStatusId, date} with no other fields; it cycles Log when ready → Prayed → Prayed later → Not prayed. Toast + Undo (Undo = DELETE). A second tap on a logged prayer = PUT. One log per prayer per day: a POST for a prayer already logged gets 409 PRAYER_ALREADY_LOGGED.
+One tap on a circle = POST {prayerName, prayerStatusId, date} with no other fields; it marks an open prayer Prayed. Toast + Undo (Undo = DELETE). A tap on a logged prayer's circle takes the log back (DELETE), with Undo that restores it whole; a tap on a Not prayed circle marks it Made up (PUT). Prayed later and Not prayed are chosen in the details. (Changed 22 Dec: the circle used to cycle Prayed → Prayed later → Not prayed, so a second tap by mistake logged something untrue.) One log per prayer per day: a POST for a prayer already logged gets 409 PRAYER_ALREADY_LOGGED.
 Tap the row (not the circle) = details Sheet: status, place (prayer-locations Chips + 'Add a place'), how present you felt (khushuRating 1–5, labelled Distracted … Fully present, never shown as a score anywhere else), note (≤500). Only status is required. 'Clear this log' = DELETE, back to Log when ready.
 Not prayed hides place and presence and says how to make it up; no time limit, no red.
-Status to API (decided 15 Dec): Prayed = PRAYED_ON_TIME, Prayed later = PRAYED_LATE, Not prayed = MISSED, Made up = QADA. The circle still cycles three; Made up is picked in the sheet when a missed prayer is prayed after its time. Today shows a Made up log with the Prayed later circle (a fourth look would be a design system change). Rhythm counts it on its own row.
+Status to API (decided 15 Dec): Prayed = PRAYED_ON_TIME, Prayed later = PRAYED_LATE, Not prayed = MISSED, Made up = QADA. Made up is picked in the sheet, or by a tap on a missed prayer's circle, when it is prayed after its time. Today shows a Made up log with the Prayed later circle (a fourth look would be a design system change). Rhythm counts it on its own row.
 Offline: logs save on the device first; toast says so. Sync error: danger Toast + Retry, entries kept.
-PrayerLog today only exposes the circle as a button: the row tap needs an onRowPress in the component (design system change).
+Today is the day in one card (DayArc over PrayerLog), then today's tasks to tick off in place, then Also today with the log tiles, then the intentions held. Each tile opens its own log sheet. (Changed 22 Dec.)
 
 DAILY PRAYERS API · notes for the backend team
 51 (Later, not in the first release: response schemas come with API check row 33.) GET /reference/prayer-statuses has no response schema. The seed has four: PRAYED_ON_TIME, PRAYED_LATE, QADA, MISSED; the design now uses all four (sl1spec). Please still document the list (id, name, sort order) and keep ids stable.

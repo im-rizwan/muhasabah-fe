@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { router } from 'expo-router';
 import type { RadioOption } from '@/components/ui/RadioGroup';
+import { toast } from '@/components/ui/Toast';
 import type { Intention, IntentionHold, Task } from '@/api/intentions';
 import { useOfflineMutation } from '@/sync';
 import { ChoiceSheet } from '../../shared/ChoiceSheet';
@@ -68,8 +69,8 @@ function emptyTask(day: Day, intention: Intention | null): TaskDraft {
 }
 
 /**
- * Everything page 11 opens over a screen: a task (add, open, mark done,
- * clear), holding an intention (new, edit, end it today, Pick dates), an
+ * Everything page 11 opens over a screen: a task (add, open, mark
+ * done from its circle, clear), holding an intention (new, edit, end it today, Pick dates), an
  * intention (write, reword, remove or archive) and bringing an archived one
  * back. Every write goes through the outbox with a toast and Undo. Used by
  * the Intentions section, All your intentions and Tasks on other days.
@@ -185,6 +186,27 @@ export function usePlan() {
         },
       }
     );
+  }
+
+  /** A press on a task's circle: done, or back on the list. Everything else about it stays as it is. */
+  function toggleTask(t: Task) {
+    if (!statuses.data) {
+      // The three statuses have never reached this device (first open, offline)
+      toast.show({ message: 'Couldn’t mark that yet. Try again once you’re online.' });
+      return;
+    }
+    const before = taskDraftOf(t);
+    const done = before.status !== 'done';
+    const id = resolve(t.id);
+    const write = (d: TaskDraft) => ({ ...taskVars(d), id, prevDate: before.date });
+    updateTaskM.mutate(write({ ...before, status: done ? 'done' : 'todo' }), {
+      toast: {
+        message: done ? `“${before.title}” marked done` : `“${before.title}” is back on your list`,
+        offline: done ? 'Task marked done' : 'Task back on your list',
+        action: 'Undo',
+        onAction: () => updateTaskM.mutate(write(before), { toast: null }),
+      },
+    });
   }
 
   function clearOpenedTask() {
@@ -492,7 +514,7 @@ export function usePlan() {
   );
 
   // uses' task counts are usageCount less the holds: only right once every hold is read
-  return { addTask, openTask, startHold, openHold, newIntention: () => newIntention(null), openIntention, sheets, uses, usesKnown: !!holds.data };
+  return { addTask, openTask, toggleTask, startHold, openHold, newIntention: () => newIntention(null), openIntention, sheets, uses, usesKnown: !!holds.data };
 }
 
 type HoldRange = { startDate: Day; endDate: Day | null };

@@ -47,13 +47,13 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 | A6 | Type a name (e.g. `Aisha`), leave age empty, **Continue** | **Where are you based?** with **Use my current location**, **City**, **Country** |
 | A7 📸 | Tap **Use my current location**; allow location once in the system dialog (choose "Approximate" if offered) | "Location found" with the city and country filled. If refused instead: "Location is off for Muhasabah" and the fields stay usable. |
 | A8 | **Continue** | **How should we set your prayer times?**, segmented **Calculate for me** / **I’ll enter them**, a card "Today in <city>" with Fajr, Dhuhr, Asr, Maghrib, Isha times (content-desc like `Fajr 5:38`), and **Calculation method** choices |
-| A9 📸 | Keep **Calculate for me**, tap **Finish and see today** | **Today**: "Good morning/afternoon/evening, Aisha", the five prayers with circles, "Also today", "Set an intention". Tab bar at the bottom. |
+| A9 📸 | Keep **Calculate for me**, tap **Finish and see today** | **Today**: "Good morning/afternoon/evening, Aisha", the five prayers with circles, "Tasks today", "Also today", "Hold an intention". Tab bar at the bottom. |
 
 ## B. Sign out and sign in
 
 | # | Do | Expect |
 | --- | --- | --- |
-| B1 | Tap the top-right button `Profile, family and settings` | **Settings** (header `Settings`), rows **Profile**, **Account** ("Email, password and devices"), **Prayer times**, **Places you pray**, **Your lists** ("Dhikr, fasts, food and more"), **Connection** |
+| B1 | Tap the top-right button `Your profile and settings` | **Settings** (header `Settings`), rows **Profile**, **Account** ("Email, password and devices"), **Prayer times**, **Places you pray**, **Your lists** ("Dhikr, fasts, food and more"), **Connection** |
 | B2 | **Account** | **Sign-in and security**: Change email, Change password, Signed-in devices, **Sign out of this phone** ("tablet" on a tablet), **Delete account** |
 | B3 | **Signed-in devices** | This phone listed. Back. |
 | B4 | "Sign out of this phone", confirm **Sign out** | **Welcome back** / sign-in screen |
@@ -64,15 +64,15 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 
 | # | Do | Expect |
 | --- | --- | --- |
-| C1 📸 | Look at Today | Greeting with the name, today's date, an arc, five rows `Fajr, <time>, <state>` … `Isha, …` (on Friday Dhuhr reads `Jumu’ah`). Prayers not yet due say "Upcoming". "Tap a circle to log". |
-| C2 | Tap the circle of the latest prayer that isn't Upcoming (e.g. `Fajr: Log when ready`; circles of prayers not yet due say Upcoming and can't be tapped). C3 to C7 use that same prayer; the steps below say Fajr | Toast "Fajr logged as prayed" with **Undo**; the circle becomes `Fajr: Prayed` |
+| C1 📸 | Look at Today | Greeting with the name, today's date, an arc, five rows `Fajr, <time>, <state>` … `Isha, …` (on Friday Dhuhr reads `Jumu’ah`). Prayers not yet due show a small dot (read out as "Upcoming"); the one whose time it is says "Now, until …". |
+| C2 | Tap the circle of the latest prayer that isn't Upcoming (e.g. `Fajr: Log when ready`, or `Dhuhr: Now, until 15:42`; circles of prayers not yet due say Upcoming and can't be tapped). C3 to C7 use that same prayer; the steps below say Fajr | Toast "Fajr logged as prayed" with **Undo**; the circle becomes `Fajr: Prayed` |
 | C3 | Tap **Undo** in the toast | Fajr goes back to `Log when ready` |
 | C4 | Tap the circle again, then the **row** `Fajr, …` | A details sheet: **How it went** (Prayed, Prayed later, Made up, Not prayed), a place (Home, Masjid, Work…), **How present you felt, 1 to 5**, a note ("Anything you want to remember"), **Done** |
 | C5 📸 | Choose **Masjid**, presence 4, type a note, **Done** | Toast; the row shows the new state. Reopening the row shows Masjid, 4 and the note. |
 | C6 | Reopen, choose **Not prayed** | Place and presence disappear; a line "Make it up when you can"… **Done** |
 | C7 | Reopen, **Clear this log** | Toast "Fajr cleared" with Undo; circle back to Log when ready |
 | C8 | In the row sheet, **Add a place**, type `Office`, save | "It joins … your list of places to pray"; Office is chosen; **Done** sends it |
-| C9 | Under **Log something**, tap each tile in turn (Back to Today after each): **Quran**, **Dhikr**, **Fast**, **Charity**, **Study**, **Move**, **Sleep** | Quran and Dhikr open Worship at that section; Fast and Charity open Worship › Fasts / Giving with the log sheet already open; Study, Move and Sleep open Growth. Once something is logged, "Also today" lists it (e.g. "Al-Kahf · 10 verses read") and the row opens its section |
+| C9 | Under **Log something**, tap each tile in turn (Back to Today after each): **Quran**, **Dhikr**, **Fast**, **Giving**, **Study**, **Move**, **Sleep** | Each opens its own section (Worship or Growth) with its log sheet already open; Dhikr opens on the counter. Once something is logged, "Also today" lists it (e.g. "Al-Kahf · 10 verses read") and the row opens its section |
 | C9b | **More** | **Log something else** with **Log** (Another prayer, Giving, Food, Fitrah, How a skill is going) and **Plan** (A task, Hold an intention) |
 | C10 | Chip **Set an intention** (under "Your intentions") | Growth › Intentions with the Hold sheet open (section F) |
 

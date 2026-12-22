@@ -4,9 +4,9 @@ import type { DailyPrayerLog, PrayerStatusName } from '@/api/tracking-prayers';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Notice } from '@/components/ui/Notice';
-import type { PrayerStatus } from '@/components/ui/PrayerLog';
 import { RadioGroup, type RadioOption } from '@/components/ui/RadioGroup';
 import { Rating } from '@/components/ui/Rating';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
@@ -86,8 +86,8 @@ export function joinsCopy(names: string[]): string {
 }
 
 export interface PrayerLogging {
-  /** For PrayerLog's onChange: a tap on a circle. */
-  onChange: (index: number, status: PrayerStatus) => void;
+  /** For PrayerLog's onMark: a tap on a circle. Marks an open prayer prayed and a missed one made up; clears a logged one. */
+  onMark: (index: number) => void;
   /** For PrayerLog's onRowPress: the details sheet. */
   onRowPress: (index: number) => void;
   /** Logs one prayer with a status (the return banner's "Log Dhuhr"). */
@@ -175,9 +175,12 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     );
   };
 
-  const onChange = (index: number, status: PrayerStatus) => {
+  const onMark = (index: number) => {
     const p = prayers[index];
-    if (p && isLogged(status)) log(p, status);
+    if (!p) return;
+    if (p.status === 'open') log(p, 'prayed');
+    else if (p.status === 'missed') log(p, 'madeUp');
+    else if (p.log) clearLog(p);
   };
 
   const show = (sheet: 'details' | 'place') => {
@@ -274,15 +277,20 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
   };
 
   const clear = () => {
-    if (!prayer?.log) return close();
-    const before = prayer.log;
-    const status = isLogged(prayer.status) ? prayer.status : null;
     close();
+    if (prayer) clearLog(prayer);
+  };
+
+  /** Takes a log back whole; Undo puts it back with its place, how it felt and its note. */
+  const clearLog = (p: DayPrayer) => {
+    if (!p.log) return;
+    const before = p.log;
+    const status = isLogged(p.status) ? p.status : null;
     clearM.mutate(
       { date: day, id: before.id },
       {
         toast: {
-          message: `${prayer.label} cleared`, // PROPOSED
+          message: `${p.label} cleared`,
           action: 'Undo',
           onAction: () => {
             if (!status) return;
@@ -333,7 +341,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     </>
   );
 
-  return { onChange, onRowPress, log, sheets, sheetOpen: open !== null };
+  return { onMark, onRowPress, log, sheets, sheetOpen: open !== null };
 }
 
 interface DetailsProps {
@@ -390,9 +398,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
       ) : (
         <>
           <View style={styles.block}>
-            <Text variant="overline" color="inkMuted" accessibilityRole="header">
-              Where
-            </Text>
+            <SectionTitle>Where</SectionTitle>
             <View style={styles.chips}>
               {places.map((place) => (
                 <Chip
@@ -409,9 +415,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
             </View>
           </View>
           <View style={styles.block}>
-            <Text variant="overline" color="inkMuted" accessibilityRole="header">
-              How present you felt
-            </Text>
+            <SectionTitle>How present you felt</SectionTitle>
             <Rating
               label="How present you felt, 1 to 5"
               value={d.rating ?? undefined}

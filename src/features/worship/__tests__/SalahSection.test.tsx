@@ -62,7 +62,7 @@ afterEach(() => {
 describe('the five prayers: Today’s SalahDay under the day strip', () => {
   it('logs a prayer from its circle with Today’s write, toast and Undo', async () => {
     await renderSection(<SalahSection />);
-    const fajr = await screen.findByRole('button', { name: /^Fajr: / });
+    const fajr = await screen.findByRole('checkbox', { name: /^Fajr: / });
     await act(async () => fireEvent.press(fajr));
     expect(outbox.entries[0]).toMatchObject({
       kind: 'today.prayers.log',
@@ -71,7 +71,7 @@ describe('the five prayers: Today’s SalahDay under the day strip', () => {
       body: { prayerName: 'FAJR', prayerStatusId: 's-on', date: t },
     });
     expect(useToastStore.getState().current).toMatchObject({ message: 'Fajr logged as prayed', action: 'Undo' });
-    expect(await screen.findByRole('button', { name: /^Fajr: Prayed/ })).toBeTruthy();
+    expect(await screen.findByRole('checkbox', { name: /^Fajr: Prayed/ })).toBeTruthy();
   });
 
   it('shows the chosen past day, opens its details sheet and clears its log (flows/04: like today)', async () => {
@@ -81,7 +81,7 @@ describe('the five prayers: Today’s SalahDay under the day strip', () => {
     await renderSection(<SalahSection />);
     await act(async () => fireEvent.press(await screen.findByRole('radio', { name: strip[5].label })));
     expect(await screen.findByText(longDay(yesterday))).toBeTruthy();
-    const asr = await screen.findByRole('button', { name: /^Asr: Prayed later/ });
+    const asr = await screen.findByRole('checkbox', { name: /^Asr: Prayed later/ });
     expect(asr).toBeTruthy();
     // The row opens the details sheet; Clear this log is a DELETE of that day's log
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Asr, / })));
@@ -99,8 +99,8 @@ describe('offline on a cold start (review-m3 note 1)', () => {
     expect(await screen.findByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
     expect(screen.queryByText('Loading')).toBeNull();
     // The circles log (blind: the day's logs aren't known)
-    await waitFor(() => expect(screen.getByRole('button', { name: /^Isha: / })).toBeTruthy(), { timeout: 4000 });
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Isha: / })));
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: /^Isha: / })).toBeTruthy(), { timeout: 4000 });
+    await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: /^Isha: / })));
     expect(outbox.entries.at(-1)).toMatchObject({ body: { prayerName: 'ISHA', date: t } });
     expect(outbox.entries.at(-1)!.vars).toMatchObject({ blind: true });
     // No defaults footer: the day's other prayers aren't known, so it mustn't read as "none"

@@ -2,6 +2,7 @@ import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { http } from '@/api/client';
 import { ApiError } from '@/api/errors';
+import { intentionsApi } from '@/api/intentions';
 import { prayerTimesApi } from '@/api/prayer-times';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { trackingSummaryApi } from '@/api/tracking-summary';
@@ -37,7 +38,7 @@ jest.mock('@/components/ui/Loader', () => {
   const { Text } = jest.requireActual('react-native');
   return { Loader: ({ label }: { label?: string }) => <Text accessibilityRole="progressbar">{label}</Text> };
 });
-jest.mock('@/utils/haptics', () => ({ haptics: { light: jest.fn(), selection: jest.fn(), success: jest.fn() } }));
+jest.mock('@/utils/haptics', () => ({ haptics: { light: jest.fn(), mark: jest.fn(), selection: jest.fn(), success: jest.fn() } }));
 
 /**
  * A blind tap (made while the day's logs weren't known) that turns out to be
@@ -55,6 +56,12 @@ function mockApi({ summary = summaryOf('2026-12-14'), times = TIMES as unknown }
   jest.spyOn(trackingSummaryApi, 'day').mockResolvedValue(summary);
   // Something logged yesterday: not a return
   jest.spyOn(trackingSummaryApi, 'days').mockResolvedValue({ startDate: '2026-12-12', endDate: '2026-12-13', days: [{ date: '2026-12-13', total: 3, counts: { dailyPrayers: 3 } }] });
+  // No tasks or intentions here: these tests are about the prayers
+  jest.spyOn(intentionsApi, 'tasks').mockResolvedValue(theDay([]) as never);
+  jest.spyOn(intentionsApi, 'holds').mockResolvedValue(theDay([]) as never);
+  jest.spyOn(intentionsApi, 'intentions').mockResolvedValue([]);
+  jest.spyOn(intentionsApi, 'taskStatuses').mockResolvedValue([]);
+  jest.spyOn(intentionsApi, 'taskPriorities').mockResolvedValue([]);
   jest.spyOn(trackingPrayersApi, 'statuses').mockResolvedValue(STATUSES);
   jest.spyOn(trackingPrayersApi, 'locations').mockResolvedValue(PLACES);
   jest.spyOn(prayerTimesApi, 'config').mockResolvedValue(CONFIG);
@@ -80,7 +87,7 @@ function serveAsync(answer: (r: Req) => Promise<unknown>) {
   return sent;
 }
 const fail500 = () => Promise.reject(new ApiError(500, 'INTERNAL_ERROR', 'x'));
-const label = (re: RegExp) => screen.getByRole('button', { name: re }).props.accessibilityLabel as string;
+const label = (re: RegExp) => screen.getByRole('checkbox', { name: re }).props.accessibilityLabel as string;
 const theDay = (items: ReturnType<typeof dayLog>[]) => ({ items, total: items.length, page: 1, totalPages: 1, limit: 100 });
 const wait = (ms: number) => act(async () => void (await new Promise((r) => setTimeout(r, ms))));
 
@@ -116,7 +123,7 @@ it('a details sheet open while the tap resolves to the log already there sends o
   await renderScreen(<TodayScreen />);
   expect(await screen.findByText('Couldn’t load today', {}, { timeout: 4000 })).toBeTruthy();
   await waitFor(() => expect(trackingPrayersApi.statuses).toHaveBeenCalled());
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr: / })));
+  await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: /^Dhuhr: / })));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr, / })));
   expect(await screen.findByText('Done')).toBeTruthy();
   await act(async () => release());
@@ -143,9 +150,9 @@ it('says so when a tap with details turns out to be logged already, and its deta
   });
   markUnreachable();
   await renderScreen(<TodayScreen />);
-  await waitFor(() => expect(screen.getByRole('button', { name: /^Fajr: / })).toBeTruthy(), { timeout: 4000 });
+  await waitFor(() => expect(screen.getByRole('checkbox', { name: /^Fajr: / })).toBeTruthy(), { timeout: 4000 });
   // Offline: a blind tap, then a note typed onto it in the details sheet
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr: / })));
+  await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: /^Fajr: / })));
   await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, / })));
   await act(async () => fireEvent.changeText(await screen.findByPlaceholderText('Anything you want to remember'), 'with the family'));
   await act(async () => fireEvent.press(screen.getByText('Done')));
@@ -171,7 +178,7 @@ it('stays quiet when the log already there is the same as the tap', async () => 
   await renderScreen(<TodayScreen />);
   expect(await screen.findByText('Couldn’t load today', {}, { timeout: 4000 })).toBeTruthy();
   await waitFor(() => expect(trackingPrayersApi.statuses).toHaveBeenCalled());
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr: / })));
+  await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: /^Fajr: / })));
   await waitFor(() => expect(outbox.pendingCount).toBe(0));
   expect(sent.map((r) => r.method)).toEqual(['POST']);
   expect(currentToast()?.message).not.toBe(keptMessage('FAJR'));

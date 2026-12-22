@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Notice } from '@/components/ui/Notice';
 import { RadioGroup, type RadioOption } from '@/components/ui/RadioGroup';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
@@ -242,9 +243,7 @@ export function HoldSheet({ visible, savedName, draft, onDraft, options, range, 
         </Button>
       </View>
       <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel="For how long">
-        <Text variant="overline" color="inkMuted" accessibilityRole="header">
-          For how long
-        </Text>
+        <SectionTitle>For how long</SectionTitle>
         <View style={styles.chips}>
           {SPAN_OPTIONS.map((o) => (
             <Chip

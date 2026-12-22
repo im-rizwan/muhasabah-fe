@@ -116,6 +116,6 @@ const useStyles = makeStyles((t) => ({
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: sizes.targetMin, gap: t.space[4] },
   title: { flexShrink: 1 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: t.space[4], minHeight: PROFILE_ROW_MIN, borderRadius: t.radius.md },
-  pressed: { backgroundColor: t.colors.surface },
+  pressed: { backgroundColor: t.colors.surfaceSunken },
   identity: { flex: 1, minWidth: 0 },
 }));

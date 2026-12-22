@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { goBackOr } from '@/features/navigation';
 import { makeStyles } from '@/theme';
@@ -14,9 +13,10 @@ import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
 import { MonthHistory, useMonthPaging } from '@/features/shared/MonthHistory';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useServerIds } from '../../shared/useServerIds';
-import { groupTasks, orderTasks, statusLabel, statusOf, taskSubtitle } from '../logic';
-import { useIntentions, useTaskPriorities, useTaskStatuses, useTasksAhead, useTasksEarlier, useTasksOn } from '../queries';
+import { groupTasks } from '../logic';
+import { useIntentions, useTasksAhead, useTasksEarlier, useTasksOn } from '../queries';
 import { GROWTH_INTENTIONS } from './AllIntentionsScreen';
+import { TaskList } from './TaskList';
 import { usePlan } from './usePlan';
 
 type Which = 'ahead' | 'past';
@@ -47,8 +47,6 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
   // Today's are on the Intentions section; read here only for one intention's tasks (under Coming up)
   const todays = useTasksOn(today(), !!filter && which === 'ahead');
   const intentions = useIntentions();
-  const statuses = useTaskStatuses();
-  const priorities = useTaskPriorities();
   const plan = usePlan();
   const back = () => goBackOr(GROWTH_INTENTIONS);
 
@@ -65,8 +63,8 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
       if (which === 'ahead') tasks = [...(todays.data ?? []), ...tasks];
       tasks = tasks.filter((t) => t.intentionId && resolve(t.intentionId) === filter);
     }
-    return groupTasks(tasks, which === 'ahead' ? 'soonest' : 'newest').map((g) => ({ ...g, tasks: orderTasks(g.tasks, statuses.data, priorities.data) }));
-  }, [list.data, todays.data, filter, which, resolve, statuses.data, priorities.data]);
+    return groupTasks(tasks, which === 'ahead' ? 'soonest' : 'newest');
+  }, [list.data, todays.data, filter, which, resolve]);
   const { shown, months, next, showNext } = useMonthPaging(groups, (g) => g.day, which === 'ahead' ? 'later' : 'earlier');
 
   const addTask = () => plan.addTask({ day: which === 'ahead' && !filter ? shiftDay(today(), 1) : today(), intentionId: filter ?? null });
@@ -91,24 +89,7 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
     content = (
       <>
         {shown.map((g) => (
-          <View key={g.day} style={styles.block}>
-            <ListGroup title={g.title}>
-              {g.tasks.map((t) => {
-                const s = statusOf(t, statuses.data);
-                return (
-                  <ListRow
-                    key={t.id}
-                    icon={s === 'done' ? 'check' : 'clock'}
-                    title={t.title}
-                    subtitle={filter ? undefined : taskSubtitle(t, intentions.data, priorities.data)}
-                    value={statusLabel(s)}
-                    chevron
-                    onPress={() => plan.openTask(t)}
-                  />
-                );
-              })}
-            </ListGroup>
-          </View>
+          <TaskList key={g.day} title={g.title} tasks={g.tasks} plan={plan} hideIntention={!!filter} />
         ))}
         <MonthHistory months={months} next={next} onShowNext={showNext} />
       </>
@@ -130,6 +111,5 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
 }
 
 const useStyles = makeStyles(() => ({
-  block: { alignSelf: 'stretch' },
   center: { alignItems: 'center' },
 }));

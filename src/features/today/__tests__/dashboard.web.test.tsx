@@ -17,9 +17,10 @@ it.each([1200, WIDTHS.desktop, WIDTHS.wide])('puts the day and its prayers besid
   expect(await screen.findByText('Also today')).toBeTruthy();
   expect(screen.getByTestId('today-columns')).toBeTruthy();
   expect(screen.getByText('Salah today')).toBeTruthy();
-  // the intentions lead the wider column, then the rest of the day
+  // what there is to do leads the other column, then the rest of the day
   const secondary = screen.getByTestId('today-secondary').textContent ?? '';
-  expect(secondary.indexOf('Holding this week')).toBeLessThan(secondary.indexOf('Also today'));
+  expect(secondary.indexOf('Tasks today')).toBeGreaterThanOrEqual(0);
+  expect(secondary.indexOf('Tasks today')).toBeLessThan(secondary.indexOf('Also today'));
 });
 
 it.each([WIDTHS.phone, WIDTHS.tablet, WIDTHS.laptop, 1199])('keeps one column at %ipx', async (width) => {
@@ -29,13 +30,12 @@ it.each([WIDTHS.phone, WIDTHS.tablet, WIDTHS.laptop, 1199])('keeps one column at
   expect(screen.queryByTestId('today-columns')).toBeNull();
 });
 
-it('keeps the welcome-back day to its prayers alone, with no empty second column', async () => {
+it('welcomes someone back over the whole day, nothing taken away', async () => {
   // A week after the smoke data's day: quiet days, so Today offers the welcome back
   jest.setSystemTime(new Date(2026, 11, 21, 14, 0));
   await setUp();
   await openWeb('/today', WIDTHS.desktop);
   expect(await screen.findByText('Welcome back')).toBeTruthy();
   expect(screen.getByTestId('today-columns')).toBeTruthy();
-  expect(screen.queryByTestId('today-secondary')).toBeNull();
-  expect(screen.queryByText('Also today')).toBeNull();
+  expect(screen.getByText('Also today')).toBeTruthy();
 });

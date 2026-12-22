@@ -105,7 +105,7 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surfaceRaised,
     overflow: 'hidden',
   },
-  pressed: { backgroundColor: t.colors.surface },
+  pressed: { backgroundColor: t.colors.surfaceSunken },
   optionOn: { borderWidth: RING_ON, borderColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
   ends: { flexDirection: 'row', justifyContent: 'space-between', gap: t.space[3] },
   end: { flexShrink: 1 },

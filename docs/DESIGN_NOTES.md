@@ -2,6 +2,17 @@
 
 Deliberate differences between the app and the design handoff, and the choices made where the handoff left one open. Each entry says what the design shows, what the app does, and why, so design can confirm or ask for a change.
 
+## The review of 22 December
+
+The owner asked for every screen to be reviewed and polished, with full design freedom. These changes were made to the design system itself (`design-handoff/design-system`), so they are not differences from it:
+
+- **One circle for marking things done** (Mark, CheckRow): one press marks, the next takes it back. It replaced a circle that cycled through three statuses.
+- **Cards are lighter than the page** in light mode (`surface` was darker than `canvas`); pressed and hovered states use `surface-sunken`.
+- **One heading style** (SectionTitle) and no small capitals.
+- **Phone-width web has the app's tab bar** instead of a menu button and drawer; tablets have a slim rail.
+- **Today** is one day card, then tasks, then the rest; its illustration went, so the prayers start at the top.
+- **Welcome** sizes its art to the room the words leave, and scrolls in a very short window.
+
 ## Across the app
 
 ### Offline: what takes something away or changes it keeps its Undo (PROPOSED)

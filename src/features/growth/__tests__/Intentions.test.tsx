@@ -97,9 +97,8 @@ describe('Growth › Intentions', () => {
     expect(await screen.findByText('Holding now')).toBeTruthy();
     expect(await screen.findByText(/^This week, .* · 2 tasks$/)).toBeTruthy();
     expect(screen.getByText('Call Nani about Sunday')).toBeTruthy();
-    expect(screen.getByText('To do')).toBeTruthy();
-    expect(screen.getByText('Done')).toBeTruthy();
-    expect(screen.getByText('Tap a task to change it or mark it done')).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'Call Nani about Sunday: To do' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Pay the electricity bill: Done' })).toBeChecked();
     // Archived ones aren't counted
     expect(within(screen.getByRole('button', { name: /All your intentions/ })).getByText('2')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /Tasks on other days/ }));
@@ -123,8 +122,7 @@ describe('Growth › Intentions', () => {
   it('adds a task for an intention, and asks for a name first', async () => {
     serve({ intentions: [gentle, knowledge], tasks: [] });
     await renderSection(<IntentionsSection />);
-    expect(await screen.findByText('Nothing planned for today.')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Add a task' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Add a task' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Add task' }));
     expect(screen.getByText('Give the task a name')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Task'), 'Help Zainab with her project');

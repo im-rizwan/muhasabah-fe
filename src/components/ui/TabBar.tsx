@@ -47,18 +47,21 @@ export const TAB_BAR_HEIGHT = TAB_MIN_HEIGHT + BAR_PADDING * 2 + 2;
  * the capsule is a `tabbar` (VoiceOver says "tab, 2 of 4") and each tab a
  * `button` with its selected state, as React Navigation does. Android keeps
  * `tablist` / `tab`. At the largest text sizes a long press shows the label in
- * the iOS large content viewer.
+ * the iOS large content viewer. On the web (phone width) it is the page's main
+ * navigation and marks the current page.
  */
 export function TabBar({ items, value, defaultValue, onChange, platform, style, onLayout }: TabBarProps) {
   const theme = useTheme();
   const styles = useStyles();
   const [inner, setInner] = useState(defaultValue ?? items[0]?.id);
   const selected = value ?? inner;
+  const web = Platform.OS === 'web';
   const android = (platform ?? (Platform.OS === 'android' ? 'android' : 'ios')) === 'android';
 
   return (
     <View
-      accessibilityRole={android ? 'tablist' : 'tabbar'}
+      accessibilityRole={web ? undefined : android ? 'tablist' : 'tabbar'}
+      {...(web ? { role: 'navigation' } : null)}
       accessibilityLabel="Main"
       style={[styles.bar, style]}
       onLayout={onLayout}
@@ -72,6 +75,7 @@ export function TabBar({ items, value, defaultValue, onChange, platform, style, 
             accessibilityRole={android ? 'tab' : 'button'}
             accessibilityLabel={item.label}
             accessibilityState={{ selected: on }}
+            {...(web ? { 'aria-current': on ? 'page' : undefined } : null)}
             accessibilityShowsLargeContentViewer
             accessibilityLargeContentTitle={item.label}
             android_ripple={android ? { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE), borderless: false } : undefined}

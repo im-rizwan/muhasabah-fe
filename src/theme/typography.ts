@@ -39,8 +39,6 @@ export function textStyle(variant: TypeStyleName, weight?: FontWeight): TextStyl
   };
   // Times, counts and figures use tabular numerals (principles: Typography)
   if (variant === 'figure') style.fontVariant = ['tabular-nums'];
-  // Overline is uppercase in Latin script only; Arabic text never uses this style
-  if (variant === 'overline') style.textTransform = 'uppercase';
   if (t.family === 'arabic') style.writingDirection = 'rtl';
   return style;
 }

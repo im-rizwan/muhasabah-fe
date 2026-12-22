@@ -2,14 +2,10 @@ import type { Href } from 'expo-router';
 import type { IconName } from '@/components/ui/Icon';
 
 /**
- * Where Today's quick-log tiles, "Also today" rows and the More sheet go.
- * The log flows belong to the Worship (05–08) and Growth (09–12) modules.
- *
- * Worship (module M3) is one screen with section tabs: `/worship?section=…`
- * opens a part, and `&log=1` also opens the log sheet of Fasts and Giving.
- * Growth (09–12) has no routes yet, so its targets go to the Growth tab for
- * now. When a module adds or changes a route, change its line here (and only
- * here).
+ * Where Today's tiles, "Also today" rows and the More sheet go: each to its
+ * own place in Worship or Growth. Both are one screen with section tabs
+ * (`?section=…`); `&log=…` also opens that section's log sheet. When a module
+ * adds or changes a route, change its line here (and only here).
  */
 export type LogTarget =
   | 'quran'
@@ -28,23 +24,40 @@ export type LogTarget =
 
 const worship = (section: 'salah' | 'quran' | 'dhikr' | 'fasting' | 'giving', log = false): Href =>
   `/worship?section=${section}${log ? '&log=1' : ''}` as const;
-const GROWTH: Href = '/growth';
+const growth = (section: 'study' | 'skills' | 'health' | 'intentions', log?: string): Href => `/growth?section=${section}${log ? `&log=${log}` : ''}` as Href;
 
+/** A tile or a More row: straight to logging it. */
 export const LOG_ROUTES: Record<LogTarget, Href> = {
-  quran: worship('quran'),
+  quran: worship('quran', true),
   dhikr: worship('dhikr'),
   fasting: worship('fasting', true),
   charity: worship('giving', true),
+  otherPrayer: worship('salah', true),
+  study: growth('study', '1'),
+  fitness: growth('health', 'move'),
+  sleep: growth('health', 'sleep'),
+  food: growth('health', 'food'),
+  fitrah: growth('health', 'fitrah'),
+  skill: growth('skills'),
+  task: growth('intentions', 'task'),
+  intention: growth('intentions', 'hold'),
+};
+
+/** An "Also today" row, already logged: to where it can be seen and changed. */
+export const SEE_ROUTES: Record<LogTarget, Href> = {
+  quran: worship('quran'),
+  dhikr: worship('dhikr'),
+  fasting: worship('fasting'),
+  charity: worship('giving'),
   otherPrayer: worship('salah'),
-  study: GROWTH,
-  fitness: GROWTH,
-  sleep: GROWTH,
-  food: GROWTH,
-  fitrah: GROWTH,
-  skill: GROWTH,
-  // Growth › Intentions (page 11), with the Add a task or Hold an intention sheet open
-  task: '/growth?section=intentions&log=task',
-  intention: '/growth?section=intentions&log=hold',
+  study: growth('study'),
+  fitness: growth('health'),
+  sleep: growth('health'),
+  food: growth('health'),
+  fitrah: growth('health'),
+  skill: growth('skills'),
+  task: growth('intentions'),
+  intention: growth('intentions'),
 };
 
 /** TD-Today's tiles, in the design's order. "more" opens the More sheet. */
@@ -52,7 +65,7 @@ export const QUICK_TILES: { id: LogTarget | 'more'; icon: IconName; label: strin
   { id: 'quran', icon: 'quran', label: 'Quran' },
   { id: 'dhikr', icon: 'dhikr', label: 'Dhikr' },
   { id: 'fasting', icon: 'fasting', label: 'Fast' },
-  { id: 'charity', icon: 'charity', label: 'Charity' },
+  { id: 'charity', icon: 'charity', label: 'Giving' },
   { id: 'study', icon: 'learn', label: 'Study' },
   { id: 'fitness', icon: 'fitness', label: 'Move' },
   { id: 'sleep', icon: 'sleep', label: 'Sleep' },
@@ -62,7 +75,6 @@ export const QUICK_TILES: { id: LogTarget | 'more'; icon: IconName; label: strin
 /** TD-More: everything that isn't a tile. */
 export const MORE_LOG: { id: LogTarget; icon: IconName; title: string; subtitle?: string }[] = [
   { id: 'otherPrayer', icon: 'salah', title: 'Another prayer', subtitle: 'Witr, Duha, Tahajjud and more' },
-  { id: 'charity', icon: 'charity', title: 'Giving' },
   { id: 'food', icon: 'health', title: 'Food' },
   { id: 'fitrah', icon: 'check', title: 'Fitrah' },
   { id: 'skill', icon: 'learn', title: 'How a skill is going' },

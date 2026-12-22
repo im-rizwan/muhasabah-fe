@@ -28,7 +28,7 @@ import { useToday } from './useToday';
  * SalahDay's taps are blind until the day's logs are known, and "Log another
  * prayer" works with whatever types are on the device (or one added there).
  */
-export function SalahSection() {
+export function SalahSection({ startLogging, onStarted }: { /** Open "Log another prayer" straight away (Today's More sheet). */ startLogging?: boolean; onStarted?: () => void }) {
   // While a sheet is open the day it opened on stays: past midnight, Done still logs to that day,
   // never to the one the strip moved to (review-m3b note 1). The strip moves once the sheet has gone
   const [sheetOpen, setSheetOpen] = useState({ day: false, others: false });
@@ -56,7 +56,7 @@ export function SalahSection() {
       {othersPending && !loadError ? (
         showSkeleton ? <SectionSkeleton rows={1} /> : null
       ) : (
-        <OtherPrayers day={day} logs={others.data} types={types.data} onSheetOpenChange={onOthersSheet} />
+        <OtherPrayers day={day} logs={others.data} types={types.data} onSheetOpenChange={onOthersSheet} startLogging={startLogging} onStarted={onStarted} />
       )}
     </>
   );
@@ -77,10 +77,12 @@ interface OtherPrayersProps {
   logs: OtherPrayerLog[] | undefined;
   types: ReturnType<typeof useOtherPrayerTypes>['data'];
   onSheetOpenChange: (open: boolean) => void;
+  startLogging?: boolean;
+  onStarted?: () => void;
 }
 
 /** "Other prayers that day" and the sheets that log and edit them (05-other-prayers). */
-function OtherPrayers({ day, logs, types, onSheetOpenChange }: OtherPrayersProps) {
+function OtherPrayers({ day, logs, types, onSheetOpenChange, startLogging, onStarted }: OtherPrayersProps) {
   const flow = useSheetFlow<Sheets>();
   // Open from show() until the last sheet of a swap has gone (between the two, `next` holds it)
   const sheetOpen = flow.open !== null || flow.swapping;
@@ -101,6 +103,13 @@ function OtherPrayers({ day, logs, types, onSheetOpenChange }: OtherPrayersProps
     setDraft(EMPTY_OTHER_PRAYER);
     flow.show('log');
   }
+
+  useEffect(() => {
+    if (!startLogging) return;
+    openNew();
+    onStarted?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startLogging]);
 
   function openEdit(l: OtherPrayerLog) {
     const type = l.otherPrayerType ?? types?.find((t) => t.id === l.otherPrayerTypeId);

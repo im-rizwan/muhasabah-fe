@@ -151,7 +151,7 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  discPressed: { backgroundColor: t.colors.surface },
+  discPressed: { backgroundColor: t.colors.surfaceSunken },
   discOff: { backgroundColor: t.colors.surfaceSunken, borderColor: 'transparent' },
   value: { minWidth: VALUE_MIN_WIDTH },
 }));

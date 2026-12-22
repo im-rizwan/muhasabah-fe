@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Loader } from '@/components/ui/Loader';
 import { Notice } from '@/components/ui/Notice';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
@@ -365,9 +366,7 @@ export function PrayerTimesScreen() {
             <>
               <View style={styles.manual}>
                 <View style={styles.manualHead}>
-                  <Text variant="overline" color="inkMuted" accessibilityRole="header">
-                    Your masjid’s times
-                  </Text>
+                  <SectionTitle>Your masjid’s times</SectionTitle>
                   <Text color="inkMuted">{`These repeat every day until you change them. ${TAP} a time to edit it.`}</Text>
                 </View>
                 <View style={styles.grid}>

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useQueries } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
@@ -27,7 +27,7 @@ import { useSheetFlow } from '@/features/shared/useSheetFlow';
 type Sheets = 'log' | 'juz' | 'day' | 'verses';
 
 /** Worship › Quran (06-quran): what was read this Hijri month, and every reading by day. */
-export function QuranSection() {
+export function QuranSection({ startLogging, onStarted }: { /** Open the log sheet straight away (Today's Quran tile). */ startLogging?: boolean; onStarted?: () => void }) {
   const styles = useStyles();
   const flow = useSheetFlow<Sheets>();
   const [monthCount, setMonthCount] = useState(1);
@@ -82,6 +82,15 @@ export function QuranSection() {
     setDraft({ ...emptyQuranDraft(today()), activityId: first?.id ?? null });
     flow.show('log');
   }
+
+  // Opened from Today's tile: once what you can do with the Quran is known, or known not to come (offline)
+  const settled = !!activities.data || activities.isError || activities.fetchStatus === 'paused';
+  useEffect(() => {
+    if (!startLogging || !settled) return;
+    openNew();
+    onStarted?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startLogging, settled]);
 
   function openEdit(l: QuranLog) {
     const day = l.date.slice(0, 10);

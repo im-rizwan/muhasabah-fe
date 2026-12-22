@@ -5,39 +5,198 @@
 <meta name="robots" content="noindex">
 <title>Muhasabah test copy: phone frames</title>
 <style>
-  body { margin: 0; padding: 16px; background: #d9d5cc; font: 13px/18px system-ui, sans-serif; color: #24221e; }
-  .row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  body { margin: 0; padding: 12px; background: #d9d5cc; font: 12px/16px system-ui, sans-serif; color: #24221e; }
+  .row { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
   figure { margin: 0; }
-  figcaption { margin-bottom: 6px; }
-  iframe { display: block; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+  figcaption { margin-bottom: 4px; width: 0; min-width: 100%; overflow: hidden; white-space: nowrap; }
+  .frame { overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.2); background: #fff; }
+  iframe { display: block; border: 0; background: #fff; transform-origin: 0 0; }
+  pre { white-space: pre-wrap; margin: 0; }
 </style>
 </head>
 <body>
 <!--
-  For checking phone widths in a browser window that can't be made that narrow.
-  ?src=/today&w=390,360&h=844 shows the page in one frame per width.
+  For looking at the test copy in many sizes and states at once, and for finding
+  text that is cut off, spills out of its box or lands on other text.
+
+  ?p=/today            a page (repeat for more); steps to take on it follow after "|":
+                         tap:Words      presses the button, link or tab whose name starts with Words
+                         type:Label=x   types x into the field labelled Label
+                         scroll:400     scrolls the page's main scroller to 400 (or "end")
+                         wait:500       waits
+  &w=390,320           widths, one frame each
+  &h=664               height
+  &z=0.5               draws the frames smaller
+  &audit=1             lists what is wrong in words instead of leaving pictures; pages run a few at a time
+  &src=                the old name for one p
+  Frames are left out of the accessibility tree unless &a11y=1.
 -->
 <div class="row" id="row"></div>
+<pre id="report"></pre>
 <script>
-  var p = new URLSearchParams(location.search);
-  var src = p.get('src') || '/';
-  if (src.charAt(0) !== '/') src = '/';
-  var widths = (p.get('w') || '390').split(',').map(Number).filter(function (n) { return n >= 240 && n <= 1200; });
-  var h = Math.min(Math.max(Number(p.get('h')) || 844, 400), 1400);
-  var row = document.getElementById('row');
-  widths.forEach(function (w) {
-    var fig = document.createElement('figure');
-    var cap = document.createElement('figcaption');
-    cap.textContent = w + ' × ' + h;
-    var frame = document.createElement('iframe');
-    frame.width = String(w);
-    frame.height = String(h);
+  var q = new URLSearchParams(location.search);
+  var pages = q.getAll('p').concat(q.getAll('src')).map(function (s) { return s.charAt(0) === '/' ? s : '/' + s; });
+  if (!pages.length) pages = ['/'];
+  var widths = (q.get('w') || '390').split(',').map(Number).filter(function (n) { return n >= 200 && n <= 2600; });
+  var heights = (q.get('h') || '844').split(',').map(function (n) { return Math.min(Math.max(Number(n) || 844, 200), 6000); });
+  var z = Math.min(Math.max(Number(q.get('z')) || 1, 0.1), 1);
+  var audit = q.get('audit') === '1';
+  var settle = Number(q.get('settle')) || 1600;
+  // Drawn inside a closed shadow root, so tools that read the page aloud skip the frames unless &a11y=1
+  var host = document.getElementById('row'), row = host;
+  if (q.get('a11y') !== '1') {
+    var root = host.attachShadow({ mode: 'closed' });
+    root.appendChild(document.querySelector('style').cloneNode(true));
+    row = document.createElement('div');
+    row.className = 'row';
+    root.appendChild(row);
+  }
+  var report = document.getElementById('report');
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  function nameOf(el) { return (el.getAttribute('aria-label') || el.innerText || el.value || '').trim().replace(/\s+/g, ' '); }
+  function shown(el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('[aria-hidden="true"]'); }
+  function find(doc, words) {
+    var all = Array.prototype.slice.call(doc.querySelectorAll('button,a,[role],input,[tabindex="0"]')).filter(shown);
+    var low = words.toLowerCase();
+    // The latest match wins inside a dialog, so a sheet's button is found before the page's
+    var dialogs = doc.querySelectorAll('[role="dialog"]');
+    var top = dialogs[dialogs.length - 1];
+    var pool = top ? all.filter(function (e) { return top.contains(e); }).concat(all) : all;
+    return pool.find(function (e) { return nameOf(e).toLowerCase() === low; }) || pool.find(function (e) { return nameOf(e).toLowerCase().indexOf(low) === 0; });
+  }
+  async function step(frame, s) {
+    var doc = frame.contentDocument, at = s.indexOf(':'), kind = s.slice(0, at), arg = s.slice(at + 1);
+    if (kind === 'wait') return sleep(Number(arg));
+    if (kind === 'tap') {
+      var el = null;
+      for (var i = 0; i < 25 && !(el = find(doc, arg)); i++) await sleep(100);
+      if (!el) throw new Error('nothing named "' + arg + '"');
+      el.click();
+      return sleep(450);
+    }
+    if (kind === 'type') {
+      var eq = arg.indexOf('='), field = find(doc, arg.slice(0, eq));
+      if (!field) throw new Error('no field "' + arg.slice(0, eq) + '"');
+      var proto = field.tagName === 'TEXTAREA' ? frame.contentWindow.HTMLTextAreaElement : frame.contentWindow.HTMLInputElement;
+      field.focus();
+      Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(field, arg.slice(eq + 1));
+      field.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true }));
+      return sleep(150);
+    }
+    if (kind === 'scroll') {
+      var scrollers = Array.prototype.slice.call(doc.querySelectorAll('div')).filter(function (e) { var o = frame.contentWindow.getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 4 && shown(e); });
+      var sc = scrollers.sort(function (a, b) { return b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth; })[0];
+      if (sc) sc.scrollTop = arg === 'end' ? sc.scrollHeight : Number(arg);
+      return sleep(200);
+    }
+  }
+
+  /** What is wrong with the text on a page: cut off, outside its box, or on top of other text. */
+  function check(frame) {
+    var win = frame.contentWindow, doc = frame.contentDocument, W = win.innerWidth, H = win.innerHeight, out = [];
+    var css = function (e) { return win.getComputedStyle(e); };
+    var texts = [];
+    var walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var words = node.nodeValue.trim();
+      var el = node.parentElement;
+      if (!words || !el || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(el.tagName)) continue;
+      var range = doc.createRange();
+      range.selectNodeContents(node);
+      var rects = Array.prototype.slice.call(range.getClientRects()).filter(function (r) { return r.width > 1 && r.height > 1; });
+      if (!rects.length) continue;
+      var st = css(el);
+      if (st.visibility === 'hidden' || Number(st.opacity) === 0) continue;
+      var box = { l: Math.min.apply(null, rects.map(function (r) { return r.left; })), r: Math.max.apply(null, rects.map(function (r) { return r.right; })), t: Math.min.apply(null, rects.map(function (r) { return r.top; })), b: Math.max.apply(null, rects.map(function (r) { return r.bottom; })) };
+      var label = '"' + words.slice(0, 46) + '"';
+      var scrollX = false, scrollY = false, fixed = false, hiddenFromPage = false, painted = false;
+      if (el.scrollWidth > el.clientWidth + 1 && st.textOverflow === 'ellipsis' && st.overflowX !== 'visible') out.push('shortened ' + label);
+      if (st.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 2) out.push('shortened ' + label);
+      for (var a = el; a && a !== doc.documentElement; a = a.parentElement) {
+        var s = css(a), r = a.getBoundingClientRect();
+        if (Number(s.opacity) === 0) hiddenFromPage = true;
+        if (a.getAttribute('aria-hidden') === 'true' && s.position === 'absolute') hiddenFromPage = true;
+        var sx = s.overflowX === 'auto' || s.overflowX === 'scroll', sy = s.overflowY === 'auto' || s.overflowY === 'scroll';
+        // Text may run past the line box a little (italic ends, tall marks): only a real cut counts
+        if (!scrollX && !sx && s.overflowX !== 'visible' && (box.r > r.right + 1.5 || box.l < r.left - 1.5) && st.textOverflow !== 'ellipsis') out.push('cut at the side ' + label);
+        if (!scrollY && !sy && s.overflowY !== 'visible' && (box.b > r.bottom + 4 || box.t < r.top - 4) && st.webkitLineClamp === 'none') out.push('cut in height ' + label + ' by ' + Math.round(Math.max(box.b - r.bottom, r.top - box.t)) + 'px');
+        var isBox = (parseFloat(s.borderTopWidth) > 0 && s.borderTopColor !== 'rgba(0, 0, 0, 0)') || (s.backgroundColor !== 'rgba(0, 0, 0, 0)');
+        if (!painted && isBox && !scrollX && !scrollY && r.width < W) {
+          painted = true;
+          if (box.r > r.right + 1.5 || box.l < r.left - 1.5 || box.b > r.bottom + 3 || box.t < r.top - 3) out.push('outside its box ' + label);
+        }
+        scrollX = scrollX || sx; scrollY = scrollY || sy; fixed = fixed || s.position === 'fixed';
+      }
+      if (hiddenFromPage) continue;
+      if (!scrollX && (box.r > W + 1 || box.l < -1)) out.push('off the screen ' + label);
+      texts.push({ el: el, label: label, rects: rects, scrollX: scrollX });
+    }
+    // Two pieces of text on the same spot, both actually painted there
+    for (var i = 0; i < texts.length; i++) for (var j = i + 1; j < texts.length; j++) {
+      if (texts[i].el.contains(texts[j].el) || texts[j].el.contains(texts[i].el)) continue;
+      hit: for (var x of texts[i].rects) for (var y of texts[j].rects) {
+        var w = Math.min(x.right, y.right) - Math.max(x.left, y.left), h = Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top);
+        if (w > 3 && h > 5) {
+          var cx = Math.max(x.left, y.left) + w / 2, cy = Math.max(x.top, y.top) + h / 2;
+          if (cx < 0 || cy < 0 || cx > W || cy > H) break hit;
+          var stack = doc.elementsFromPoint(cx, cy);
+          var one = stack.indexOf(texts[i].el), two = stack.indexOf(texts[j].el);
+          if (one < 0 || two < 0) break hit;
+          var between = stack.slice(Math.min(one, two), Math.max(one, two)).some(function (e) { return css(e).backgroundColor !== 'rgba(0, 0, 0, 0)'; });
+          if (!between) out.push('on top of each other ' + texts[i].label + ' and ' + texts[j].label);
+          break hit;
+        }
+      }
+    }
+    var page = doc.scrollingElement;
+    if (page.scrollWidth > W + 1) out.push('the page scrolls sideways (' + page.scrollWidth + ' wide)');
+    if (q.get('targets') === '1') {
+      doc.querySelectorAll('button,a,[role="button"],[role="link"],[role="switch"],[role="checkbox"],[role="radio"],[role="tab"],input').forEach(function (e) {
+        if (!shown(e)) return;
+        var r = e.getBoundingClientRect();
+        if (r.width < 40 || r.height < 36) out.push('small target ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' "' + nameOf(e).slice(0, 40) + '"');
+      });
+    }
+    return out.filter(function (v, k) { return out.indexOf(v) === k; });
+  }
+
+  async function open(page, w, h) {
+    var parts = page.split('|'), fig = document.createElement('figure'), cap = document.createElement('figcaption'), hold = document.createElement('div'), frame = document.createElement('iframe');
+    cap.textContent = w + ' × ' + h + '  ' + page;
+    hold.className = 'frame'; hold.style.width = w * z + 'px'; hold.style.height = h * z + 'px';
+    frame.width = String(w); frame.height = String(h); frame.style.transform = 'scale(' + z + ')';
     frame.title = 'Page at ' + w + ' pixels wide';
-    frame.src = src;
-    fig.appendChild(cap);
-    fig.appendChild(frame);
-    row.appendChild(fig);
-  });
+    fig.appendChild(cap); hold.appendChild(frame); fig.appendChild(hold); row.appendChild(fig);
+    await new Promise(function (r) { frame.onload = r; frame.src = parts[0]; });
+    // Phones draw no scroll bars, so narrow frames don't either
+    if (w < 600) { var st = frame.contentDocument.createElement('style'); st.textContent = '*{scrollbar-width:none}*::-webkit-scrollbar{display:none}'; frame.contentDocument.head.appendChild(st); }
+    await sleep(settle);
+    var failed = null;
+    try { for (var s of parts.slice(1)) await step(frame, s); } catch (e) { failed = e.message; cap.textContent = failed + '  ' + cap.textContent; }
+    return { fig: fig, frame: frame, failed: failed };
+  }
+
+  (async function () {
+    var jobs = [];
+    pages.forEach(function (p) { widths.forEach(function (w) { heights.forEach(function (h) { jobs.push([p, w, h]); }); }); });
+    if (!audit) { await Promise.all(jobs.map(function (j) { return open(j[0], j[1], j[2]); })); document.title = 'ready'; return; }
+    var clean = 0, lines = [], at = 0;
+    async function work() {
+      while (at < jobs.length) {
+        var j = jobs[at++], o = await open(j[0], j[1], j[2]);
+        var found = o.failed ? ['step failed: ' + o.failed] : check(o.frame);
+        o.fig.remove();
+        if (found.length) lines.push(j[1] + '×' + j[2] + ' ' + j[0] + '\n' + found.map(function (f) { return '   ' + f; }).join('\n'));
+        else clean++;
+        report.textContent = 'checked ' + (clean + lines.length) + ' of ' + jobs.length;
+      }
+    }
+    await Promise.all([1, 2, 3, 4, 5, 6].map(work));
+    report.textContent = 'DONE ' + jobs.length + ' checked, ' + clean + ' clean\n' + lines.sort().join('\n');
+    document.title = 'ready';
+  })();
 </script>
 </body>
 </html>

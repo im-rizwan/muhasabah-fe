@@ -1,8 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import * as ReactNative from 'react-native';
+import { render, screen, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, I18nManager } from 'react-native';
 import { ThemeProvider } from '@/theme';
-import { arcPoint, DayArc, labelSpots, namesStagger, type DayArcPrayer } from '../DayArc';
+import { arcPoint, DayArc, type DayArcPrayer } from '../DayArc';
 
 jest.mock('@expo-google-fonts/amiri', () => ({ Amiri_400Regular: 1 }));
 jest.mock('@expo-google-fonts/figtree', () => ({ Figtree_400Regular: 1, Figtree_500Medium: 1, Figtree_600SemiBold: 1 }));
@@ -17,7 +16,7 @@ const arc: DayArcPrayer[] = [
   { name: 'Isha', at: 1, status: 'upcoming' },
 ];
 
-describe('arcPoint and labelSpots', () => {
+describe('arcPoint', () => {
   it('runs from Fajr on the left horizon over the top to Isha on the right', () => {
     expect(arcPoint(0)).toEqual([20, 104]);
     expect(arcPoint(1)).toEqual([320, 104]);
@@ -26,36 +25,30 @@ describe('arcPoint and labelSpots', () => {
     expect(arcPoint(-1)).toEqual([20, 104]);
     expect(arcPoint(Number.NaN)).toEqual([20, 104]);
   });
-
-  it('keeps names at least 15% apart and inside the width', () => {
-    const spots = labelSpots(arc.map((p) => p.at));
-    for (let i = 1; i < spots.length; i++) expect(spots[i]! - spots[i - 1]!).toBeGreaterThanOrEqual(15 - 1e-9);
-    expect(spots[spots.length - 1]).toBeLessThanOrEqual(96);
-  });
 });
 
 describe('DayArc', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it('is one image to assistive tech, named by ariaLabel', async () => {
-    await render(<DayArc prayers={arc} now={0.6} caption="Next" title="Asr at 15:42" ariaLabel="The day so far" />);
+    await render(<DayArc prayers={arc} now={0.6} title="Asr at 15:42" ariaLabel="The day so far" />);
     expect(screen.getByRole('image', { name: 'The day so far' })).toBeOnTheScreen();
   });
 
   it('describes the day itself when no ariaLabel is given, never as a warning', async () => {
-    await render(<DayArc prayers={arc} now={0.6} caption="Next" title="Asr at 15:42" />);
+    await render(<DayArc prayers={arc} now={0.6} title="Asr at 15:42" note="in 1 h 42 min" />);
     expect(
       screen.getByRole('image', {
-        name: 'Next: Asr at 15:42. Fajr, Prayed. Dhuhr, Prayed later. Asr, Log when ready. Maghrib, Upcoming. Isha, Upcoming',
+        name: 'Asr at 15:42, in 1 h 42 min. Fajr, Prayed. Dhuhr, Prayed later. Asr, Log when ready. Maghrib, Upcoming. Isha, Upcoming',
       })
     ).toBeOnTheScreen();
   });
 
-  it('shows the caption, title and each prayer name', async () => {
-    await render(<DayArc prayers={arc} now={0.6} caption="Next" title="Maghrib in 12 min" />);
-    for (const t of ['Next', 'Maghrib in 12 min', 'Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
-      expect(screen.getByText(t, { includeHiddenElements: true })).toBeOnTheScreen();
-    }
+  it('shows what is next and how long until it, and leaves the names to the rows under it', async () => {
+    await render(<DayArc prayers={arc} now={0.6} title="Maghrib at 18:04" note="in 12 min" />);
+    expect(screen.getByText('Maghrib at 18:04', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByText('in 12 min', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByText('Isha', { includeHiddenElements: true })).toBeNull();
   });
 
   it('draws the travelled path only once the day has begun', async () => {
@@ -82,34 +75,24 @@ describe('DayArc', () => {
     await waitFor(() => expect(screen.queryByTestId('dayarc-pulse', { includeHiddenElements: true })).toBeNull());
   });
 
-  it('keeps the arc and its labels left to right in an RTL layout, so names sit under their marks', async () => {
+  it('runs left to right in an RTL layout too', async () => {
     const rtl = jest.replaceProperty(I18nManager, 'isRTL', true);
     try {
       await render(<DayArc prayers={arc} now={0.5} />);
-      // React Native swaps `left` in RTL but not the SVG's geometry: the whole arc is held LTR.
       expect(screen.getByRole('image')).toHaveStyle({ direction: 'ltr' });
-      const fajr = screen.getByText('Fajr', { includeHiddenElements: true }).parent!;
-      expect(fajr).toHaveStyle({ left: `${labelSpots(arc.map((p) => p.at))[0]}%` });
     } finally {
       rtl.restore();
     }
   });
 
-  it('lets the labels grow with the text size instead of clipping them', async () => {
-    jest.spyOn(ReactNative, 'useWindowDimensions').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 2 });
-    await render(<DayArc prayers={arc} now={0.5} />);
-    const maghrib = screen.getByText('Maghrib', { includeHiddenElements: true });
-    const box = maghrib.parent!;
-    // The 72pt box doubles at twice the text size, still centred on its spot.
-    expect(box).toHaveStyle({ width: 144, marginLeft: -72 });
-    const row = box.parent!;
-    expect(row).toHaveStyle({ height: 18 });
-    await fireEvent(box, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 144, height: 34 } } });
-    expect(row).toHaveStyle({ height: 34 });
+  it('moves the words under the arc once the text is too large to sit inside it', async () => {
+    const window = jest.spyOn(jest.requireActual('react-native/Libraries/Utilities/useWindowDimensions') as { default: () => { width: number; height: number; scale: number; fontScale: number } }, 'default');
+    const placed = () => screen.getByText('Asr at 15:42', { includeHiddenElements: true }).parent!;
+    window.mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1 });
+    const { rerender } = await render(<DayArc prayers={arc} now={0.5} title="Asr at 15:42" />);
+    expect(placed()).toHaveStyle({ position: 'absolute' });
+    window.mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 2 });
+    await rerender(<DayArc prayers={arc} now={0.51} title="Asr at 15:42" />);
+    expect(placed()).not.toHaveStyle({ position: 'absolute' });
   });
-});
-
-
-it('never staggers the names on the phone (the web’s 320px windows only)', () => {
-  expect(namesStagger(216)).toBe(false);
 });

@@ -174,7 +174,7 @@ const useStyles = makeStyles((t) => ({
   // A 1px border plus a 1px focus-ring shadow reads as a 2px ring
   active: { borderColor: t.colors.focusRing, borderWidth: 2 },
   error: { borderColor: t.colors.danger },
-  disabled: { backgroundColor: t.colors.surface, borderColor: t.colors.line },
+  disabled: { backgroundColor: t.colors.surfaceSunken, borderColor: t.colors.line },
   digit: {
     ...textStyle('figure'),
     fontSize: DIGIT_SIZE,
