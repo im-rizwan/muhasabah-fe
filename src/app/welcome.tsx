@@ -4,7 +4,9 @@ import { Platform, ScrollView, useWindowDimensions, View, type NativeScrollEvent
 import { Enter } from '@/components/motion/Enter';
 import { Button } from '@/components/ui/Button';
 import { Dots } from '@/components/ui/Dots';
+import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
+import { LinkButton } from '@/components/ui/TextLink';
 import { useAuthFrame } from '@/components/layout/auth-frame';
 import { useScreenInsets } from '@/components/layout/screen-insets';
 import { Logo } from '@/components/ui/Logo';
@@ -33,6 +35,7 @@ export default function Welcome() {
   const frame = useAuthFrame();
   const scroller = useRef<ScrollView>(null);
   const [page, setPage] = useState(0);
+  const [story, setStory] = useState(false);
   // Each page's words and the foot, measured, so its art gets exactly what's left at any text size
   const [wordHeights, setWordHeights] = useState<Record<number, number>>({});
   const [footHeight, setFootHeight] = useState(FOOT_GUESS);
@@ -85,7 +88,7 @@ export default function Welcome() {
               {pages[page]!.art(artHeight(page), true)}
             </Enter>
             <Enter index={1} style={styles.words}>
-              <Words of={pages[page]!} />
+              <Words of={pages[page]!} live onStory={() => setStory(true)} />
             </Enter>
           </View>
         ) : (
@@ -122,7 +125,7 @@ export default function Welcome() {
                       setWordHeights((was) => (was[i] === tall ? was : { ...was, [i]: tall }));
                     }}
                   >
-                    <Words of={p} />
+                    <Words of={p} live={i === page} onStory={() => setStory(true)} />
                   </View>
                 </Enter>
               </View>
@@ -160,14 +163,21 @@ export default function Welcome() {
 
   // Everything fits on an ordinary phone; in a short window, or with very large text, the page scrolls
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[styles.scrollContent, frame?.content]} alwaysBounceVertical={false}>
-      {screen}
-    </ScrollView>
+    <>
+      <ScrollView style={styles.screen} contentContainerStyle={[styles.scrollContent, frame?.content]} alwaysBounceVertical={false}>
+        {screen}
+      </ScrollView>
+      {pages[page]!.story ? (
+        <Sheet visible={story} title={pages[page]!.story!.title} solid onClose={() => setStory(false)}>
+          <Quote of={pages[page]!.story!.of} />
+        </Sheet>
+      ) : null}
+    </>
   );
 }
 
 /** A page's title, its one idea, and the verse or hadith it rests on. */
-function Words({ of: page }: { of: WelcomePage }) {
+function Words({ of: page, live, onStory }: { of: WelcomePage; live: boolean; onStory: () => void }) {
   const styles = useStyles();
   return (
     <>
@@ -182,6 +192,7 @@ function Words({ of: page }: { of: WelcomePage }) {
           <Quote of={page.quote} />
         </View>
       ) : null}
+      {page.story ? <View style={styles.story}>{live ? <LinkButton onPress={onStory}>{page.story.label}</LinkButton> : null}</View> : null}
     </>
   );
 }
@@ -204,6 +215,8 @@ const useStyles = makeStyles((t) => ({
   art: { alignItems: 'center', justifyContent: 'center' },
   words: { gap: t.space[2] },
   quote: { paddingTop: t.space[3] },
+  // Holds the link's place on a page out of view, where there is nothing to press
+  story: { minHeight: t.size.targetMin, alignItems: 'center' },
   footer: { paddingTop: t.space[4], paddingHorizontal: t.space[5], gap: t.space[3] },
   dots: { paddingBottom: t.space[2] },
 }));

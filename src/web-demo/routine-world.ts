@@ -87,13 +87,13 @@ export class RoutineWorld {
       this.tick(quran, this.today, 1);
     }
     const goal = (g: Row) => this.goals.push({ id: this.id('go'), itemId: null, unit: null, endDate: null, endedOn: null, steps: [], createdAt: `${this.today}T07:00:00.000Z`, ...g });
-    goal({ kind: 'KEEP', title: long ? 'Quran on most days of the month, even if it is only half a page on the hard ones' : 'Quran', itemId: quran.id, target: 24, startDate: add(this.today, -18), endDate: add(this.today, 11) });
+    goal({ kind: 'KEEP', title: long ? 'Quran on most days of the month, even if it is only half a page on the hard ones' : 'Quran for a month', itemId: quran.id, target: 24, startDate: add(this.today, -18), endDate: add(this.today, 11) });
     goal({ kind: 'REACH', title: '100 pages: Quran', itemId: quran.id, unit: 'PAGES', target: 100, startDate: add(this.today, -40) });
     goal({
       kind: 'STEPS', title: 'Memorise Surah Al-Mulk', target: 5, startDate: add(this.today, -30),
       steps: ['The first ten verses', 'Up to verse 20', 'To the end', 'Without looking', 'In a prayer'].map((title, i) => ({ id: `s${i}`, title, doneOn: i < 2 ? add(this.today, -20 + i * 9) : null })),
     });
-    goal({ kind: 'KEEP', title: 'Morning adhkar', itemId: morning.id, target: 11, startDate: add(this.today, -44), endDate: add(this.today, -31) });
+    goal({ kind: 'KEEP', title: 'Morning adhkar for two weeks', itemId: morning.id, target: 11, startDate: add(this.today, -44), endDate: add(this.today, -31) });
   }
 
   on(day: string): RoutineEntry[] {

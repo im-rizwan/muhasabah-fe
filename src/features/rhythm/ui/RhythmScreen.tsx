@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { AheadRow } from '@/features/ahead/ui/AheadRow';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
@@ -364,6 +365,7 @@ export function RhythmScreen() {
             {blocks.rest}
           </>
         ) : null}
+        {blocks ? <AheadRow /> : null}
       </TabScreen>
 
       <ShadesSheet visible={sheet === 'shades'} onClose={() => setSheet(null)} />

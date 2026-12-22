@@ -103,9 +103,11 @@ export function settle(d: GoalDraft, item: RoutineItem | null): GoalDraft {
   return next;
 }
 
-export function suggestedTitle(d: Pick<GoalDraft, 'kind' | 'target'>, item: RoutineItem | null): string {
+const KEEP_FOR: Partial<Record<Until, string>> = { week: ' for a week', fortnight: ' for two weeks', month: ' for a month', quarter: ' for three months' };
+
+export function suggestedTitle(d: Pick<GoalDraft, 'kind' | 'target' | 'until'>, item: RoutineItem | null): string {
   if (!item) return '';
-  if (d.kind === 'KEEP') return item.name;
+  if (d.kind === 'KEEP') return `${item.name}${KEEP_FOR[d.until] ?? ''}`.slice(0, GOAL_TITLE_MAX);
   if (d.kind === 'REACH') return `${amountWords(latestSpan(item).unit, d.target)}: ${item.name}`.slice(0, GOAL_TITLE_MAX);
   return '';
 }

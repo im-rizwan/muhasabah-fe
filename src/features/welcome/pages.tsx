@@ -5,7 +5,7 @@ import { Motif } from '@/components/ui/Motif';
 import { RhythmCell, type PresenceLevel } from '@/components/ui/RhythmCalendar';
 import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
-import { BILAL, HASHR_18, ZUMAR_53, type Sacred } from './sacred';
+import { BILAL, CHEERFUL_FACE, HASHR_18, ZUMAR_53, type Sacred } from './sacred';
 
 /**
  * The opening pages (screens 03 to 05, rewritten): what the word means and
@@ -17,6 +17,8 @@ export interface WelcomePage {
   title: string;
   body: string;
   quote?: Sacred;
+  /** A longer hadith for whoever wants it, behind a link. */
+  story?: { label: string; title: string; of: Sacred };
   /**
    * The picture, drawn at the height left for it. `live` is false on a page
    * out of view, so nothing there can be pressed or reached by keyboard.
@@ -37,7 +39,8 @@ export const PAGES: WelcomePage[] = [
     art: (height) => <Motif variant="dawn" align="center" height={height} />,
     title: 'Start small, and keep it',
     body: 'Begin with one to three things you could keep even on a hard day. Add more when you’re ready.',
-    quote: BILAL,
+    quote: CHEERFUL_FACE,
+    story: { label: 'Read what Bilāl kept up', title: 'What Bilāl kept up', of: BILAL },
   },
   {
     art: (_, live) => <TryIt live={live} />,

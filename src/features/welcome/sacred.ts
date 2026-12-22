@@ -9,7 +9,7 @@
  * these pages must never sit behind a payment.
  */
 export interface Sacred {
-  /** The published words. Two parts where the app's own words join them (see `join`). */
+  /** The published words. */
   text: string;
   /** The translation's own footnote to these words. */
   note?: string;
@@ -34,6 +34,12 @@ export const ZUMAR_53: Sacred = {
   source: `https://quranenc.com/en/browse/english_saheeh/39/53 (${NOOR})`,
 };
 
+export const CHEERFUL_FACE: Sacred = {
+  text: 'Do not belittle any good deed, even if it be meeting your brother with a cheerful face.',
+  reference: 'The Prophet ﷺ · Muslim 2626 · Authentic · HadeethEnc.com',
+  source: 'https://hadeethenc.com/en/browse/hadith/5348 (graded Authentic, Sahīh Muslim 2626)',
+};
+
 export const BILAL: Sacred = {
   text: 'Abu Hurayrah (may Allah be pleased with him) reported that the Prophet (ﷺ) said to Bilāl at the time of the Fajr prayer: "O Bilāl, tell me of the most rewarding deed you have done in Islam, for verily I heard the scuffle of your sandals ahead of me in Paradise." He (Bilāl) said: I do not consider any deed I have done more rewarding except that I never made ablution at any time of night or day without praying with that ablution as much as was ordained for me to pray.',
   reference: 'Bukhari 1149 and Muslim · Authentic · HadeethEnc.com',
@@ -42,7 +48,7 @@ export const BILAL: Sacred = {
 
 export const TWO_BLESSINGS: Sacred = {
   text: 'There are two blessings in which many people incur loss: health and free time.',
-  reference: 'Bukhari 6412 · Authentic · HadeethEnc.com',
+  reference: 'The Prophet ﷺ · Bukhari 6412 · Authentic · HadeethEnc.com',
   source: 'https://hadeethenc.com/en/browse/hadith/5449 (graded Authentic, Sahīh Al-Bukhāri 6412)',
 };
 

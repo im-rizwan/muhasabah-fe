@@ -100,6 +100,8 @@ export function createVars(d: ItemDraft, items: readonly RoutineItem[], startDat
   };
 }
 
+const PERIOD_WORDS: Record<Period, string> = { week: 'a week', fortnight: 'two weeks', month: 'a month', none: 'good' };
+
 /** The goal that goes with trying it for a while: most of its days, so a hard day doesn't end it. */
 export function periodGoal(d: Pick<ItemDraft, 'name' | 'days' | 'period'>, itemId: string, startDate: Day, createdAt: string): CreateGoalVars | null {
   const length = PERIODS.find((p) => p.value === d.period)!.days;
@@ -107,5 +109,5 @@ export function periodGoal(d: Pick<ItemDraft, 'name' | 'days' | 'period'>, itemI
   const endDate = shiftDay(startDate, length - 1);
   const planned = plannedDays(d.days.length ? d.days : EVERY_DAY, startDate, endDate);
   if (planned === 0) return null;
-  return { kind: 'KEEP', title: cleanName(d.name), itemId, unit: null, target: kindTarget(planned), startDate, endDate, steps: [], createdAt };
+  return { kind: 'KEEP', title: `${cleanName(d.name)} for ${PERIOD_WORDS[d.period]}`, itemId, unit: null, target: kindTarget(planned), startDate, endDate, steps: [], createdAt };
 }

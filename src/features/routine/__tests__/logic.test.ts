@@ -78,7 +78,7 @@ describe('goals', () => {
   it('fills in the number of days and the name until the person changes them', () => {
     const quran = item({});
     const d = settle({ ...emptyGoal('KEEP', '2026-12-14'), itemId: 'a' }, quran);
-    expect([d.title, d.target, d.endDate]).toEqual(['Quran', 24, '2027-01-12']);
+    expect([d.title, d.target, d.endDate]).toEqual(['Quran for a month', 24, '2027-01-12']);
     expect(settle({ ...d, title: 'Mine', ownTitle: true, target: 30, ownTarget: true, endDate: endFor('week', d.startDate, null) }, quran)).toMatchObject({ title: 'Mine', target: 7 });
   });
 });
