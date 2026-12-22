@@ -2,12 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import { isListName, LIST_NAMES } from '@/api/lists';
 import { EDIT_PROFILE_HREF, PROFILE_FROM_PRAYER_TIMES_HREF, PROFILE_HREF, CONNECTION_HREF, SETTINGS_HREF } from '@/features/navigation';
-import { GROWTH_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
-import { ALL_INTENTIONS_HREF, tasksHref } from '@/features/growth/intentions/ui/usePlan';
+import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
+import { ALL_INTENTIONS_HREF, PLAN_TASKS, tasksHref } from '@/features/growth/intentions/ui/usePlan';
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
-import { reportHref } from '@/features/rhythm/ui/RhythmScreen';
+import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
+import { GOALS_HREF, START_HREF } from '@/features/routine/routes';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
 import { paramsRead, patternOf, resolvePath, ROUTES } from '../__testutils__/routes';
 
@@ -130,7 +131,15 @@ const KNOWN: Record<string, () => string[]> = {
   'fromSettings ? SETTINGS_FALLBACK : YOUR_LISTS_HREF': () => [SETTINGS_FALLBACK, YOUR_LISTS_HREF],
   "from === 'prayer-times' ? '/prayer-times' : SETTINGS_HREF": () => ['/prayer-times', SETTINGS_HREF],
   SETTINGS_FALLBACK: () => [SETTINGS_FALLBACK],
-  GROWTH_INTENTIONS: () => [GROWTH_INTENTIONS],
+  PLAN_INTENTIONS: () => [PLAN_INTENTIONS],
+  PLAN_TASKS: () => [PLAN_TASKS],
+  START_HREF: () => [String(START_HREF)],
+  GOALS_HREF: () => [String(GOALS_HREF)],
+  'LOG_ROUTES[id as LogTarget]': () => Object.values(LOG_ROUTES).map(String),
+  'LOG_ROUTES[LOG_FOR[next.area]]': () => Object.values(LOG_ROUTES).map(String),
+  'dayHref(day, today)': () => [String(dayHref('2026-12-10', '2026-12-14')), String(dayHref('2026-12-14', '2026-12-14'))],
+  "reportHref('prayer', range)": () => [String(reportHref('prayer', sampleRange))],
+  'reportHref(report.report, range)': () => REPORT_IDS.map((r) => String(reportHref(r, sampleRange))),
   // The report rows' links, built in features/rhythm/reports.ts (checked below as literals)
   'r.href!': () => [],
   // Opening: the page a web visitor opened before the session check (features/web/return-to.ts), else Today

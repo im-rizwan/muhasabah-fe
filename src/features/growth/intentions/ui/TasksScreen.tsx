@@ -16,7 +16,7 @@ import { useServerIds } from '../../shared/useServerIds';
 import { groupTasks } from '../logic';
 import { useIntentions, useTasksAhead, useTasksEarlier, useTasksOn } from '../queries';
 import { TaskList } from './TaskList';
-import { GROWTH_TASKS, usePlan } from './usePlan';
+import { PLAN_TASKS, usePlan } from './usePlan';
 
 type Which = 'ahead' | 'past';
 
@@ -47,7 +47,7 @@ export function TasksScreen({ intentionId }: TasksScreenProps) {
   const todays = useTasksOn(today(), !!filter && which === 'ahead');
   const intentions = useIntentions();
   const plan = usePlan();
-  const back = () => goBackOr(GROWTH_TASKS);
+  const back = () => goBackOr(PLAN_TASKS);
 
   const list = which === 'ahead' ? ahead : earlier;
   const loads = filter && which === 'ahead' ? [list, todays] : [list];

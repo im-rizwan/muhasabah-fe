@@ -16,7 +16,7 @@ import { useEveryHold, useIntentions } from '../queries';
 import { usePlan } from './usePlan';
 import { TAP } from '@/utils/pointer';
 
-export const GROWTH_INTENTIONS = '/plan?section=intentions' as const;
+export const PLAN_INTENTIONS = '/plan?section=intentions' as const;
 const BODY = 'Written in your own words. Hold one for a day, a week or longer, and link tasks to it.';
 
 /**
@@ -30,7 +30,7 @@ export function AllIntentionsScreen() {
   const intentions = useIntentions();
   const holds = useEveryHold();
   const plan = usePlan();
-  const back = () => goBackOr(GROWTH_INTENTIONS);
+  const back = () => goBackOr(PLAN_INTENTIONS);
 
   const loads = [intentions, holds];
   const { pending, error: loadError } = sectionLoad(loads);

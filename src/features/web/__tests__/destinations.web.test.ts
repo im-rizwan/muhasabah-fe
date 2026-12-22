@@ -6,6 +6,7 @@ describe('destinationFor', () => {
   it.each([
     ['/today', 'today'],
     ['/today/', 'today'],
+    ['/plan/tasks', 'plan'],
     ['/worship', 'worship'],
     ['/quran/surah', 'worship'],
     ['/growth/skill/abc', 'growth'],
@@ -23,7 +24,7 @@ describe('destinationFor', () => {
   });
 
   it('has one row per destination, Settings last', () => {
-    expect(ALL_DESTINATIONS.map((d) => d.id)).toEqual(['today', 'worship', 'growth', 'rhythm', 'settings']);
+    expect(ALL_DESTINATIONS.map((d) => d.id)).toEqual(['today', 'plan', 'worship', 'growth', 'rhythm', 'settings']);
   });
 });
 

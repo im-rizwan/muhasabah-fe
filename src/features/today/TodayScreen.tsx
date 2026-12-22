@@ -247,7 +247,7 @@ export function TodayScreen() {
     ) : null;
   const alsoBlock = () => (
     <Enter index={i++} style={styles.section}>
-      <SectionTitle>{rows.length ? 'Also today' : 'Log something else'}</SectionTitle>
+      <SectionTitle>{rows.length ? 'Also today' : 'Log something'}</SectionTitle>
       {rows.length ? (
         <ListGroup>
           {rows.map((r) => (
