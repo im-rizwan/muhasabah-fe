@@ -2,7 +2,6 @@ import { hijriFor } from '@/features/shared/hijri';
 import {
   addDays,
   addMonths,
-  daysFrom,
   maxDay,
   minDay,
   monthEnd,

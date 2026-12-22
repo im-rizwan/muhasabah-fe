@@ -1,4 +1,7 @@
 import 'react-native-gesture-handler/jestSetup';
+import { QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { queryClient } from '@/api/query-client';
 import { renderHook, screen, waitFor } from '@testing-library/react-native';
 import { rhythmApi, type RangeInsights } from '@/api/rhythm';
 import { renderScreen, resetScreenState, signIn } from '@/features/today/test-utils';
@@ -55,7 +58,10 @@ function setClock(iso: string) {
   });
 }
 
+const Providers = ({ children }: { children: ReactNode }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+
 function serve() {
+  jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
   return jest.spyOn(rhythmApi, 'insights').mockImplementation(async (s, e): Promise<RangeInsights> => ({ ...decemberInsights(), startDate: s, endDate: e }));
 }
 
@@ -71,20 +77,23 @@ afterEach(() => {
 });
 
 describe('today and the first day', () => {
+  // Nothing logged yet: the account's own first day
+  beforeEach(() => void jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null }));
+
   it('a profile behind the phone: today is the phone’s day, not the profile’s', async () => {
     deviceIsUtc();
     setClock('2026-12-20T01:00:00Z'); // 20 December on the phone, 19 December in New York
     signIn({ timezone: 'America/New_York', createdAt: '2026-12-01T03:00:00.000Z' });
     expect((await renderHook(() => useRhythmToday())).result.current).toBe('2026-12-20');
     // In New York the account began on 30 November; on the phone it began on 1 December
-    expect((await renderHook(() => useFirstDay())).result.current).toBe('2026-12-01');
+    expect((await renderHook(() => useFirstDay(), { wrapper: Providers })).result.current).toBe('2026-12-01');
   });
 
   it('a profile ahead of the phone: today is the phone’s day, not the profile’s', async () => {
     setClock('2026-12-19T22:00:00Z'); // 19 December on the phone, 20 December in Dubai
     signIn({ timezone: 'Asia/Dubai', createdAt: '2026-12-01T22:00:00.000Z' });
     expect((await renderHook(() => useRhythmToday())).result.current).toBe('2026-12-19');
-    expect((await renderHook(() => useFirstDay())).result.current).toBe('2026-12-01');
+    expect((await renderHook(() => useFirstDay(), { wrapper: Providers })).result.current).toBe('2026-12-01');
   });
 });
 

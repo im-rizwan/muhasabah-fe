@@ -10,7 +10,7 @@ import { QuickLog } from '@/components/ui/QuickLog';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import { holdSpanLabel } from '@/features/growth/intentions/logic';
-import { useTasksOn } from '@/features/growth/intentions/queries';
+import { useHoldsOn, useTasksOn } from '@/features/growth/intentions/queries';
 import { TaskList } from '@/features/growth/intentions/ui/TaskList';
 import { usePlan } from '@/features/growth/intentions/ui/usePlan';
 import { goBackOr } from '@/features/navigation';
@@ -81,7 +81,8 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
   const loading = summary.data === undefined && summary.fetchStatus === 'fetching' && !summary.isError;
   const showSkeleton = useDelayed(loading);
   const rows = alsoTodayRows(summary.data);
-  const holds = summary.data?.intentions ?? [];
+  // The day's summary names the intentions held but not for how long: the holds themselves do
+  const holds = useHoldsOn(day).data ?? [];
   const hasRoutine = routineOn(routine.items, day, known).length > 0;
 
   if (summary.data === undefined && !open) {
@@ -125,7 +126,7 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
       {holds.length ? (
         <ListGroup title="Intentions you held">
           {holds.map((h) => (
-            <ListRow key={h.id} icon="intention" title={h.intention?.name ?? ''} subtitle={holdLine(h, day)} />
+            <ListRow key={h.id} icon="intention" title={h.intention?.name ?? ''} subtitle={holdSpanLabel(h, parseDay(day))} />
           ))}
         </ListGroup>
       ) : null}
@@ -165,11 +166,6 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
       {plan.sheets}
     </>
   );
-}
-
-/** The hold's dates as they stood on that day. */
-function holdLine(hold: object, day: Day): string | undefined {
-  return holdSpanLabel(hold as Parameters<typeof holdSpanLabel>[0], parseDay(day));
 }
 
 const useStyles = makeStyles((t) => ({

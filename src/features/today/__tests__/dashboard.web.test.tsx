@@ -19,8 +19,9 @@ it.each([1200, WIDTHS.desktop, WIDTHS.wide])('puts the day and its prayers besid
   expect(screen.getByText('Salah today')).toBeTruthy();
   // what there is to do leads the other column, then the rest of the day
   const secondary = screen.getByTestId('today-secondary').textContent ?? '';
-  expect(secondary.indexOf('Tasks today')).toBeGreaterThanOrEqual(0);
-  expect(secondary.indexOf('Tasks today')).toBeLessThan(secondary.indexOf('Also today'));
+  const order = ['Your routine', 'Tasks', 'Also today'].map((title) => secondary.indexOf(title));
+  expect(order[0]).toBeGreaterThanOrEqual(0);
+  expect(order).toEqual([...order].sort((a, b) => a - b));
 });
 
 it.each([WIDTHS.phone, WIDTHS.tablet, WIDTHS.laptop, 1199])('keeps one column at %ipx', async (width) => {
@@ -37,5 +38,6 @@ it('welcomes someone back over the whole day, nothing taken away', async () => {
   await openWeb('/today', WIDTHS.desktop);
   expect(await screen.findByText('Welcome back')).toBeTruthy();
   expect(screen.getByTestId('today-columns')).toBeTruthy();
-  expect(screen.getByText('Also today')).toBeTruthy();
+  expect(screen.getByText('Your routine')).toBeTruthy();
+  expect(screen.getByText('Log something')).toBeTruthy();
 });

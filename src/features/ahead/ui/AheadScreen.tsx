@@ -114,7 +114,7 @@ function AskBirth({ today, onAnswer }: { today: string; onAnswer: (birth: string
           </View>
         </View>
         <Text variant="caption" color={error ? 'danger' : 'inkMuted'} accessibilityLiveRegion="polite">
-          {error ?? 'Used only for this page. You can hide it and remove the date at any time.'}
+          {error ?? 'Kept with your account for this page only. You can remove it at any time.'}
         </Text>
       </View>
       <Button variant="primary" size="lg" block onPress={show}>
