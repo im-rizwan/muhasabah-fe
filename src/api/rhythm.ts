@@ -8,7 +8,9 @@ import { request } from './client';
 export type { InsightArea, RangeInsights } from './schemas';
 
 export const rhythmApi = {
-  insights: (startDate: string, endDate: string) => request('GET /tracking/summary/insights', { query: { startDate, endDate } }),
+  /** `today` (the phone's) decides whether today counts as a day of the routine yet: it does once it is kept. */
+  insights: (startDate: string, endDate: string, today: string) => request('GET /tracking/summary/insights', { query: { startDate, endDate, today } }),
+  firstDay: () => request('GET /tracking/summary/first-day'),
 };
 
 export const rhythmKeys = {
@@ -17,5 +19,6 @@ export const rhythmKeys = {
    * (`trackingSummaryKeys.all`) refreshes these too.
    */
   all: ['tracking', 'summary', 'insights'] as const,
+  firstDay: ['tracking', 'first-day'] as const,
   range: (startDate: string, endDate: string) => ['tracking', 'summary', 'insights', startDate, endDate] as const,
 };

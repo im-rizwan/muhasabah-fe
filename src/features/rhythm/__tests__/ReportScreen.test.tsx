@@ -66,7 +66,7 @@ it('prayer: totals, each prayer, how, where, presence and other prayers (RH-Repo
   const call = serve();
   await open('prayer');
   expect(await screen.findByText('Each prayer')).toBeTruthy();
-  expect(call).toHaveBeenCalledWith(from, today);
+  expect(call).toHaveBeenCalledWith(from, today, today);
   expect(screen.getByRole('header', { name: 'Prayer' })).toBeTruthy();
   expect(screen.getByText(month)).toBeTruthy();
   expect(screen.getByText('Prayers logged')).toBeTruthy();
@@ -132,7 +132,7 @@ it('intentions and tasks: done tasks only (RH-Report-tasks)', async () => {
   expect(screen.queryByText('To do')).toBeNull();
   expect(screen.queryByText('Doing')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: /Guard my tongue/ }));
-  expect(router.push).toHaveBeenCalledWith('/growth/tasks?intention=tongue');
+  expect(router.push).toHaveBeenCalledWith('/plan/tasks?intention=tongue');
 });
 
 it('a quiet range says so', async () => {
@@ -189,7 +189,7 @@ describe('the route', () => {
     mockParams.current = { report: 'quran', from: '2026-02-30', to: 'soon' };
     await renderScreen(<RhythmReport />);
     expect(await screen.findByText('By week')).toBeTruthy();
-    expect(call).toHaveBeenCalledWith(from, today);
+    expect(call).toHaveBeenCalledWith(from, today, today);
   });
 
   it('sends an unknown report back to Rhythm', async () => {

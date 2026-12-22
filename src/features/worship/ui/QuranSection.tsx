@@ -27,7 +27,7 @@ import { useSheetFlow } from '@/features/shared/useSheetFlow';
 type Sheets = 'log' | 'juz' | 'day';
 
 /** Worship › Quran (06-quran): what was read this Hijri month, and every reading by day. */
-export function QuranSection({ startLogging, onStarted }: { /** Open the log sheet straight away (Today's Quran tile). */ startLogging?: boolean; onStarted?: () => void }) {
+export function QuranSection({ startLogging, startDay, onStarted }: { /** Open the log sheet straight away (Today's Quran tile). */ startLogging?: boolean; /** The past day it is for. */ startDay?: Day; onStarted?: () => void }) {
   const styles = useStyles();
   const flow = useSheetFlow<Sheets>();
   const [monthCount, setMonthCount] = useState(1);
@@ -77,9 +77,9 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
   const { pending, error: loadError } = useSectionLoad(loads);
   const showSkeleton = useDelayed(pending);
 
-  function openNew() {
+  function openNew(day: Day = today()) {
     const first = ordered[0];
-    setDraft({ ...emptyQuranDraft(today()), activityId: first?.id ?? null });
+    setDraft({ ...emptyQuranDraft(day), activityId: first?.id ?? null });
     flow.show('log');
   }
 
@@ -87,7 +87,7 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
   const settled = !!activities.data || activities.isError || activities.fetchStatus === 'paused';
   useEffect(() => {
     if (!startLogging || !settled) return;
-    openNew();
+    openNew(startDay);
     onStarted?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startLogging, settled]);
@@ -262,7 +262,7 @@ export function QuranSection({ startLogging, onStarted }: { /** Open the log she
   );
 
   const logButton = (
-    <Button variant="primary" size="lg" icon="plus" block onPress={openNew}>
+    <Button variant="primary" size="lg" icon="plus" block onPress={() => openNew()}>
       Log reading
     </Button>
   );

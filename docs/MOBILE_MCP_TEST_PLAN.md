@@ -47,7 +47,7 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 | A6 | Type a name (e.g. `Aisha`), leave age empty, **Continue** | **Where are you based?** with **Use my current location**, **City**, **Country** |
 | A7 📸 | Tap **Use my current location**; allow location once in the system dialog (choose "Approximate" if offered) | "Location found" with the city and country filled. If refused instead: "Location is off for Muhasabah" and the fields stay usable. |
 | A8 | **Continue** | **How should we set your prayer times?**, segmented **Calculate for me** / **I’ll enter them**, a card "Today in <city>" with Fajr, Dhuhr, Asr, Maghrib, Isha times (content-desc like `Fajr 5:38`), and **Calculation method** choices |
-| A9 📸 | Keep **Calculate for me**, tap **Finish and see today** | **Today**: "Good morning/afternoon/evening, Aisha", the five prayers with circles, "Tasks today", "Also today", "Hold an intention". Tab bar at the bottom. |
+| A9 📸 | Keep **Calculate for me**, tap **Continue**, then **Skip for now** | **Today**: "Good morning/afternoon/evening, Aisha", the five prayers with circles, "Tasks today", "Also today", "Hold an intention". Tab bar at the bottom. |
 
 ## B. Sign out and sign in
 

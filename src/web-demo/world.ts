@@ -2,6 +2,7 @@ import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRe
 import type { User } from '@/api/types';
 import { matchRoute } from '@/api/validation';
 import reference from './reference.json';
+import { RoutineWorld } from './routine-world';
 
 /**
  * A small working copy of the API for the test copy and the phone preview
@@ -15,9 +16,13 @@ import reference from './reference.json';
  * - long: the longest names, titles, notes and numbers the API accepts, in quantity
  * - fresh: joined today, nothing logged
  * - returning: a full autumn, then nothing for the last few days
+ * - years: rich, and more than two years of it, for the past years in Rhythm
  */
-export type WorldKind = 'rich' | 'long' | 'fresh' | 'returning';
-export const WORLDS: readonly WorldKind[] = ['rich', 'long', 'fresh', 'returning'];
+export type WorldKind = 'rich' | 'long' | 'fresh' | 'returning' | 'years';
+export const WORLDS: readonly WorldKind[] = ['rich', 'long', 'fresh', 'returning', 'years'];
+/** How many days back each account goes. */
+const HISTORY = 74;
+const YEARS = 800;
 
 type Row = Record<string, any>;
 const DAY_MS = 86_400_000;
@@ -89,13 +94,14 @@ export class World {
   user: User;
   config: Row;
   private next = 1;
+  readonly routine: RoutineWorld;
 
   constructor(
     readonly kind: WorldKind,
     readonly today: string,
     user: User,
   ) {
-    const joined = kind === 'fresh' ? today : addDays(today, -74);
+    const joined = kind === 'fresh' ? today : addDays(today, -(kind === 'years' ? YEARS : HISTORY));
     this.user = { ...user, createdAt: `${joined}T09:00:00.000Z`, ...(kind === 'long' ? { displayName: 'Abdurrahman Muhammad Al-Husseini ibn Yusuf', city: 'Thiruvananthapuram', country: 'United Kingdom of Great Britain and Northern Ireland' } : null) };
     this.tables = Object.fromEntries(TRACKING.map((t) => [t, []])) as unknown as Record<Table, Row[]>;
     this.lists = Object.fromEntries(
@@ -111,6 +117,7 @@ export class World {
       id: 'cfg-1', calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', manualFajr: null, manualZuhr: null, manualAsr: null, manualMaghrib: null, manualIsha: null,
       fajrAdjustment: 0, zuhrAdjustment: 0, asrAdjustment: 0, maghribAdjustment: 0, ishaAdjustment: 0, lastFetchedAt: `${today}T00:10:00.000Z`,
     };
+    this.routine = new RoutineWorld(today, (day) => this.summary(day) as never);
     if (kind !== 'fresh') this.fill();
   }
 
@@ -141,7 +148,9 @@ export class World {
     this.intentions = intentionNames.map((name, i) => ({ id: `in-${i}`, name, archivedAt: null }));
 
     const last = this.kind === 'returning' ? 5 : 1;
-    for (let back = 74; back >= last; back--) {
+    const history = this.kind === 'years' ? YEARS : HISTORY;
+    this.routine.fill(seeded(5), { long, days: history, quiet: this.kind === 'returning', istighfar: this.item('dhikr-types', 'Istighfar') });
+    for (let back = history; back >= last; back--) {
       const day = addDays(this.today, -back);
       const wd = weekday(day);
       const energy = rnd();
@@ -166,7 +175,7 @@ export class World {
       if ((wd === 1 || wd === 4) && rnd() < 0.4) this.put('fasting', day, { fastingTypeId: this.item('fasting-types', 'Monday or Thursday') });
       if (rnd() < 0.2) this.put('charity', day, { charityTypeId: this.item('charity-types', rnd() < 0.5 ? 'Sadaqah' : 'Helping someone') });
       if (rnd() < 0.35) this.put('islamic-study', day, { subjectId: this.item('islamic-study-subjects', rnd() < 0.5 ? 'Seerah' : 'Hadith'), studyModeId: this.item('study-modes', rnd() < 0.5 ? 'Book' : 'Podcast'), durationMins: 15 + Math.floor(rnd() * 4) * 15 });
-      if (rnd() < 0.18) this.put('skills', day, { skillId: rnd() < 0.7 ? 'sk-0' : 'sk-1', skillTopicId: null, progress: Math.min(100, 25 * Math.round((74 - back) / 22)) });
+      if (rnd() < 0.18) this.put('skills', day, { skillId: rnd() < 0.7 ? 'sk-0' : 'sk-1', skillTopicId: null, progress: Math.min(100, 25 * Math.round((HISTORY - Math.min(back, HISTORY)) / 22)) });
       if (rnd() < 0.55) this.sleep(day, 21.6 + rnd() * 2, 5 + rnd() * 1.4, 2 + Math.floor(rnd() * 4));
       if (rnd() < 0.4) this.put('fitness', day, { fitnessActivityId: this.item('fitness-activities', rnd() < 0.6 ? 'Walking' : 'Running'), fitnessIntensityId: 'fi-low', quantity: 20 + Math.floor(rnd() * 5) * 10, quantityUnit: 'minutes' });
       if (rnd() < 0.25) this.put('nutrition', day, { nutritionFoodId: this.item('nutrition-foods', rnd() < 0.6 ? 'Dates' : 'Honey'), quantity: rnd() < 0.5 ? '3' : null });
@@ -188,6 +197,9 @@ export class World {
     this.task(t, 'Read with the children', 'IN_PROGRESS', 'MEDIUM');
     this.task(t, 'Water the plants', 'COMPLETED', 'LOW');
     this.task(addDays(t, 1), 'Prepare for the halaqah', 'NOT_STARTED', 'MEDIUM');
+    this.task(addDays(t, 2), 'Groceries for the weekend', 'NOT_STARTED', null);
+    this.task(addDays(t, -1), 'Post the parcel to Hyderabad', 'NOT_STARTED', null);
+    this.task(addDays(t, -10), 'Book the dentist', 'NOT_STARTED', null);
     this.task(addDays(t, 4), 'Buy a gift for Maryam', 'NOT_STARTED', null);
     if (!long) return;
     this.put('prayers/other', t, { otherPrayerTypeId: 'otherPrayerType-own-0', rakahs: 12, notes: note });
@@ -292,7 +304,7 @@ export class World {
   private summary(date: string) {
     return {
       date, dailyPrayers: this.on('prayers/daily', date), otherPrayers: this.on('prayers/other', date), quran: this.on('quran', date), dhikr: this.on('dhikr', date), fasting: this.on('fasting', date), charity: this.on('charity', date),
-      islamicStudy: this.on('islamic-study', date), skills: this.on('skills', date), fitness: this.on('fitness', date), nutrition: this.on('nutrition', date), sleep: this.on('sleep', date), fitrahPractices: this.on('fitrah-practices', date), tasks: this.on('tasks', date), intentions: this.on('intentions', date),
+      islamicStudy: this.on('islamic-study', date), skills: this.on('skills', date), fitness: this.on('fitness', date), nutrition: this.on('nutrition', date), sleep: this.on('sleep', date), fitrahPractices: this.on('fitrah-practices', date), tasks: this.on('tasks', date), intentions: this.on('intentions', date), routine: this.routine.on(date),
     };
   }
 
@@ -393,7 +405,9 @@ export class World {
     if (parts[0] === 'users' || parts[0] === 'auth') return this.account(method, parts, body);
     if (parts[0] === 'customization') return this.customization(method, parts, body, archived);
     if (route === 'GET /tracking/summary') return this.summary(q.date ?? this.today);
-    if (route === 'GET /tracking/summary/insights') return this.insights(q.startDate!, q.endDate!);
+    if (route === 'GET /tracking/summary/insights') return this.routine.insights(this.insights(q.startDate!, q.endDate!));
+    if (route === 'GET /tracking/summary/first-day') return { date: TRACKING.flatMap((t) => this.tables[t].map((r) => r.date.slice(0, 10) as string)).sort()[0] ?? null };
+    if (parts[0] === 'routine') return this.routine.answer(method, parts, body);
     if (route === 'GET /tracking/summary/days') {
       const days = this.insights(q.startDate!, q.endDate!).days.map((d) => ({ date: d.date, total: d.areas.length, counts: Object.fromEntries(d.areas.map((a) => [a, 1])) }));
       return { startDate: q.startDate, endDate: q.endDate, days };

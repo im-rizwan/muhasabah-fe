@@ -1,7 +1,10 @@
-import type { InsightArea } from '@/api/rhythm';
+import type { InsightArea, RangeInsights } from '@/api/rhythm';
+import type { RoutineItem, RoutineKind } from '@/api/routine';
+import { spanOn } from '@/features/routine/credit';
+import type { SetDayVars } from '@/features/routine/mutations';
 import type { QueuedMutation } from '@/sync/types';
 import type { InsightDay } from './shades';
-import type { Day } from './dates';
+import { weekday, type Day } from './dates';
 
 /**
  * This device's logs that haven't reached the server yet, laid over a range's
@@ -101,7 +104,93 @@ export function withPending(
       prayers: Math.min(5, Math.max(was?.prayers ?? 0, acc.slots.size)),
       quranVerses: (was?.quranVerses ?? 0) + acc.verses,
       tasksDone: was?.tasksDone ?? 0,
+      routinePlanned: was?.routinePlanned,
+      routineKept: was?.routineKept,
     });
   }
   return [...byDay.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+// ── The routine ──────────────────────────────────────────────────────────────
+
+/** Where a thing in the routine shows on the calendar (the server's rule, insights.ts). */
+const AREA_OF_KIND: Record<RoutineKind, InsightArea> = {
+  PRAYERS: 'prayer',
+  OTHER_PRAYER: 'prayer',
+  QURAN: 'quran',
+  DHIKR: 'dhikr',
+  FASTING: 'fasting',
+  CHARITY: 'charity',
+  STUDY: 'study',
+  MOVEMENT: 'health',
+  CUSTOM: 'tasks',
+};
+
+/** The write that ticks something in the routine on a day (routine/mutations.ts). */
+export const ROUTINE_DAY = 'routine.day.set';
+
+type Row = NonNullable<RangeInsights['routine']>['items'][number];
+
+/**
+ * The range with this device's unsent ticks on it: their days show done, the
+ * routine's counts move, and the day has its area. The last tick of a day is
+ * the one that stands, as on the server, and it says itself how much was done
+ * in all, what was logged elsewhere included. Returns `data` itself when there are
+ * none in the range.
+ */
+export function withPendingRoutine(
+  data: RangeInsights,
+  entries: readonly QueuedMutation[],
+  items: readonly RoutineItem[],
+  ownerId: string | null,
+  resolve: (id: string) => string,
+  today: Day,
+): RangeInsights {
+  const last = new Map<string, SetDayVars>();
+  for (const e of entries) {
+    if (e.kind !== ROUTINE_DAY || e.ownerId !== ownerId) continue;
+    const v = e.vars as SetDayVars;
+    if (v.date < data.startDate || v.date > data.endDate) continue;
+    last.set(`${resolve(v.itemId)}|${v.date}`, v);
+  }
+  if (last.size === 0) return data;
+
+  const rows = new Map<string, Row>((data.routine?.items ?? []).map((r) => [r.id, r]));
+  const days = new Map(data.days.map((d) => [d.date, d]));
+  for (const v of last.values()) {
+    const id = resolve(v.itemId);
+    const item = items.find((i) => resolve(i.id) === id);
+    const span = item && spanOn(item, v.date);
+    if (!item || !span) continue;
+    const amount = v.total;
+    const kept = amount >= span.target;
+    const row = rows.get(id) ?? { id, name: item.name, kind: item.kind, unit: span.unit, planned: 0, kept: 0, amount: 0, keptDays: [], partDays: [] };
+    const was = row.keptDays.includes(v.date);
+    const planned = span.days.includes(weekday(v.date));
+    const change = kept === was ? 0 : kept ? 1 : -1;
+    // Today counts as planned only while it is kept (the server's rule): it joins, or leaves again, with the tick
+    const joins = planned && v.date === today ? change : 0;
+    const without = (list: string[]) => list.filter((d) => d !== v.date);
+    rows.set(id, {
+      ...row,
+      planned: Math.max(0, row.planned + joins),
+      kept: planned ? Math.max(0, row.kept + change) : row.kept,
+      keptDays: kept ? [...without(row.keptDays), v.date].sort() : without(row.keptDays),
+      partDays: !kept && amount > 0 ? [...without(row.partDays), v.date].sort() : without(row.partDays),
+    });
+    const day = days.get(v.date) ?? { date: v.date, areas: [], prayers: 0, quranVerses: 0, tasksDone: 0 };
+    const area = AREA_OF_KIND[item.kind];
+    days.set(v.date, {
+      ...day,
+      areas: amount > 0 && !day.areas.includes(area) ? AREA_ORDER.filter((a) => a === area || day.areas.includes(a)) : day.areas,
+      routinePlanned: Math.max(0, (day.routinePlanned ?? 0) + joins),
+      routineKept: Math.max(0, (day.routineKept ?? 0) + (planned ? change : 0)),
+    });
+  }
+  const all = [...rows.values()];
+  return {
+    ...data,
+    days: [...days.values()].sort((a, b) => (a.date < b.date ? -1 : 1)),
+    routine: { planned: all.reduce((n, r) => n + r.planned, 0), kept: all.reduce((n, r) => n + r.kept, 0), items: all },
+  };
 }

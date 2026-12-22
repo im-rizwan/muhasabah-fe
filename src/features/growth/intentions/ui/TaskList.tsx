@@ -20,6 +20,14 @@ export interface TaskListProps {
   /** A last row that adds one. */
   onAdd?: () => void;
   addLabel?: string;
+  /** Said first under each task: the day it is from or for. */
+  caption?: (task: Task) => string | undefined;
+  /** Opens it another way (a task from an earlier day asks what to do with it). */
+  onOpen?: (task: Task) => void;
+  /** Ticking one from another day counts for today, the day it was done. */
+  countsToday?: boolean;
+  /** Keeps the order given instead of putting the important ones first. */
+  inOrder?: boolean;
 }
 
 /**
@@ -28,7 +36,7 @@ export interface TaskListProps {
  * off stays where it is until you come back, so nothing jumps from under your
  * finger; it only grows quieter.
  */
-export function TaskList({ title, tasks, plan, hideIntention = false, onAdd, addLabel = 'Add a task' }: TaskListProps) {
+export function TaskList({ title, tasks, plan, hideIntention = false, onAdd, addLabel = 'Add a task', caption, onOpen, countsToday = false, inOrder = false }: TaskListProps) {
   const styles = useStyles();
   const intentions = useIntentions();
   const statuses = useTaskStatuses();
@@ -38,7 +46,7 @@ export function TaskList({ title, tasks, plan, hideIntention = false, onAdd, add
   // The place each task had when it was first shown here; tasks that arrive later go by the usual order
   const places = useRef(new Map<string, number>());
   const ordered = useMemo(() => {
-    const sorted = orderTasks(tasks, statuses.data, priorities.data);
+    const sorted = inOrder ? tasks : orderTasks(tasks, statuses.data, priorities.data);
     if (!statuses.data) return sorted;
     const place = (t: Task) => places.current.get(resolve(t.id));
     const known = sorted.filter((t) => place(t) !== undefined).sort((a, b) => place(a)! - place(b)!);
@@ -49,7 +57,7 @@ export function TaskList({ title, tasks, plan, hideIntention = false, onAdd, add
     const list = known.length ? [...known.slice(0, at), ...fresh, ...known.slice(at)] : fresh;
     places.current = new Map(list.map((t, i) => [resolve(t.id), i]));
     return list;
-  }, [tasks, statuses.data, priorities.data, resolve]);
+  }, [tasks, statuses.data, priorities.data, resolve, inOrder]);
 
   return (
     <View style={styles.section}>
@@ -59,15 +67,15 @@ export function TaskList({ title, tasks, plan, hideIntention = false, onAdd, add
           const status = statusOf(t, statuses.data);
           const done = status === 'done';
           const about = hideIntention ? undefined : taskSubtitle(t, intentions.data, priorities.data);
-          const said = [status === 'doing' ? 'Doing' : null, about].filter(Boolean).join(' · ');
+          const said = [caption?.(t), status === 'doing' ? 'Doing' : null, about].filter(Boolean).join(' · ');
           return (
             <CheckRow
               key={resolve(t.id)}
               state={done ? 'done' : 'open'}
               markLabel={`${t.title}: ${done ? 'Done' : status === 'doing' ? 'Doing' : 'To do'}`}
               markHint={done ? 'Puts it back on your list' : 'Marks it done'}
-              onMark={() => plan.toggleTask(t)}
-              onPress={() => plan.openTask(t)}
+              onMark={() => plan.toggleTask(t, countsToday)}
+              onPress={() => (onOpen && !done ? onOpen(t) : plan.openTask(t))}
               pressLabel={[t.title, done ? 'Done' : null, said || null].filter(Boolean).join(', ')}
               divider={i > 0}
             >
