@@ -222,6 +222,6 @@ it('waits for the activities before it opens from Today, so the form comes fille
   expect(screen.queryByText('Log movement')).toBeNull();
   await act(async () => arrive(activities));
   expect(await screen.findByText('Log movement')).toBeTruthy();
-  expect(screen.getByRole('togglebutton', { name: 'Walking' })).toBeChecked();
+  expect(screen.getByRole('togglebutton', { name: 'Walking', checked: true })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
 });
