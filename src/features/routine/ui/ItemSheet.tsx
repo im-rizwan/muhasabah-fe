@@ -256,7 +256,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
                   </Chip>
                 ))}
               </View>
-              <CountRow label={amountWords(draft, draft.target)} caption={night ? 'Each night' : 'Each time. Press the number to type it'}>
+              <CountRow label={amountWords(draft, draft.target)} caption={night ? 'Each night' : `${draft.perWeek ? 'Each time' : 'Each day'}. Press the number to type it`}>
                 <Stepper
                   label={night ? 'Sleep' : UNIT_LABEL[draft.unit]}
                   value={draft.target}

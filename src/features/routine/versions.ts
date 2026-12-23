@@ -59,7 +59,7 @@ export function itemAs(version: Pick<RoutineVersion, 'items'>, itemId: string): 
 /** What a version makes of an item, in the words of its row. */
 export function inVersionWords(item: RoutineItem, version: Pick<RoutineVersion, 'items'>): string {
   const own = itemIn(version, item.id);
-  if (!own) return `As usual · ${planWords(item)}`;
+  if (!own) return planWords(item);
   return own.plan ? planWords(item, own.plan) : 'Left out';
 }
 

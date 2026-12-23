@@ -86,10 +86,10 @@ export function ExcusedScreen({ from }: { from?: 'settings' } = {}) {
         ) : on ? (
           <ListGroup title="On now" footer="Your routine comes back by itself after their last day.">
             <ListRow icon="sleep" title={`Since ${longDay(on.startDate)}`} subtitle={on.endDate ? `Their last day is ${longDay(on.endDate)}` : `${counted(daysOf(on, today))} so far`} />
-            {on.endDate === today ? null : <ListRow title="Today is the last" subtitle="Your routine is back tomorrow" onPress={() => end(on, today)} />}
-            {on.startDate < today ? <ListRow title="Yesterday was the last" subtitle="Your routine is back today" onPress={() => end(on, yesterday)} /> : null}
+            {on.endDate === today ? null : <ListRow title="Today is the last day" subtitle="Your routine is back tomorrow" onPress={() => end(on, today)} />}
+            {on.startDate < today ? <ListRow title="Yesterday was the last day" subtitle="Your routine is back today" onPress={() => end(on, yesterday)} /> : null}
             <ListRow title="Choose their last day" chevron onPress={() => choose(on, 'end')} />
-            <ListRow title="Take these days off" subtitle="If they were turned on by mistake" onPress={() => takeOff(on)} />
+            <ListRow title="Remove these days" subtitle="If they were turned on by mistake" onPress={() => takeOff(on)} />
           </ListGroup>
         ) : (
           <>
@@ -144,7 +144,7 @@ export function ExcusedScreen({ from }: { from?: 'settings' } = {}) {
         <ListGroup>
           <ListRow title="Change their last day" chevron onPress={() => flow.swap('end')} />
           <ListRow
-            title="Take these days off"
+            title="Remove these days"
             subtitle="They count as any other days again"
             onPress={() => {
               flow.close();

@@ -316,7 +316,8 @@ export class World {
       return { id: habit!.id, at, changed: at, plan: plan && { ...size, ...plan }, ...(only ? { only } : null) };
     };
     const start = addDays(today, -1);
-    const once: RoutineSpan = { startDate: start, endDate: null, unit: 'TIMES', target: 1, days: ALL, prayers: [], steps: [] };
+    // Outside its version an empty span keeps the size, as the app itself writes it
+    const once: RoutineSpan = { startDate: start, endDate: addDays(start, -1), unit: 'TIMES', target: 1, days: ALL, prayers: [], steps: [] };
     const tarawih: HabitRecord = { id: this.id('ha'), kind: 'OTHER_PRAYER', name: 'Tarawih', refId: null, part: 'EVENING', order: 90, at, changed: at, spansAt: at, orderAt: at, spans: [once] };
     ledger.habits.set(tarawih.id, tarawih);
     const ramadan = this.id('ve');
