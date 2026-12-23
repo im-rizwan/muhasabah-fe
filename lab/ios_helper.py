@@ -44,8 +44,12 @@ def answer(cmd):
     if what == 'readable':
         box = Path(run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip())
         marks = (b'qzhabit', b'qzname', b'Have you prayed', b'KARACHI', b'Correct-horse')
-        files = [f for f in box.rglob('*') if f.is_file() and '/lab/' not in str(f) and 'Preferences' not in str(f) and 'Caches' not in str(f) and 'SplashBoard' not in str(f)]
-        bad = [f'{f.relative_to(box)}: {m.decode()}' for f in files for m in marks if m in f.read_bytes()]
+        files = [f for f in box.rglob('*') if f.is_file() and '/lab/' not in str(f)]
+        def text(f):
+            if f.name != f'{APP}.plist': return f.read_bytes()
+            # The app's settings without what the lab itself writes there
+            kept = plistlib.loads(f.read_bytes()); kept.pop('lab', None); kept.pop('demo', None); return repr(kept).encode()
+        bad = [f'{f.relative_to(box)}: {m.decode()}' for f in files for m in marks if m in text(f)]
         return ('readable: ' + '; '.join(bad[:6])) if bad else f'locked, {len(files)} files, ' + ', '.join(f.name for f in files if f.name.startswith('muhasabah-'))
     if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
     if what == 'taps': return str(len(data('state.json').get('taps', [])))

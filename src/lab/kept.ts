@@ -1,6 +1,7 @@
 /* Only on the branch lab-lock, which is never merged: the app as it really keeps things (the locked ledger, the outbox, its own keys), with a server at the end of the wire that knows locked boxes only. After the first start that server is out of reach for good. */
 import { AxiosError, type AxiosAdapter } from 'axios';
 import { getLinkingURL } from 'expo-linking';
+import { router } from 'expo-router';
 import { Platform, Settings } from 'react-native';
 import { authApi } from '@/api/auth';
 import { http, request } from '@/api/client';
@@ -20,6 +21,7 @@ export function labSay(line: string): void {
 export function installKept(): boolean {
   const begun = store.getString('begun') === '1';
   const url = Platform.OS === 'ios' ? String(Settings.get('demo') ?? '') : (getLinkingURL() ?? '');
+  if (url.includes('data=lock67')) labSay(`lock67 ${(require('../../modules/reminders') as { native: { labLock(): string } }).native.labLock()}`);
   if (!begun && !url.includes('data=kept')) return false;
   const backend = new FakeBackend('lab@example.com', 'Correct-horse-9');
   backend.offline = begun;
@@ -31,6 +33,14 @@ export function installKept(): boolean {
   http.defaults.adapter = adapter;
   void welcomeFlag.markSeen();
   if (!begun) setTimeout(() => void begin().then(() => labSay('READY'), (e) => labSay(`NOT READY ${String((e as Error)?.stack ?? e).slice(0, 1400)}`)), 1500);
+  const go = /go=([^&]+)/.exec(url)?.[1];
+  if (go) {
+    const timer = setInterval(() => {
+      if (useAuthStore.getState().status !== 'signedIn' || !['open'].includes(keep.state.getState().standing)) return;
+      clearInterval(timer);
+      setTimeout(() => router.push(decodeURIComponent(go) as never), 1500);
+    }, 300);
+  }
   labSay(`kept, ${begun ? 'out of reach' : 'first start'}`);
   return true;
 }

@@ -94,13 +94,16 @@ final class UITests: XCTestCase {
 
   /// The same with what the app really keeps: the locked entries, its own key, and a server out of reach (src/lab/kept.ts).
   func testZKept() {
+    ask("forget"); open("data=lock67"); let shut = ask("sent"); let want = "lock67 a - b abc - d abcd - -"
+    check("a Keychain that fails for a moment loses no answer, and none comes back once it was taken", shut.contains(want), String(shut.prefix(200)))
     ask("forget"); open("data=kept"); Thread.sleep(forTimeInterval: 12)
     let begun = ask("sent"); check("signed in, a key made, entries locked and sent", begun.contains("\nREADY") || begun.hasPrefix("READY"), String(begun.prefix(1500)))
-    open("data=kept"); Thread.sleep(forTimeInterval: 4)
-    let on = app.buttons["Turn on reminders"].firstMatch
-    if on.waitForExistence(timeout: 5) { on.tap() }
+    open("data=kept"); shot("kept-today")
+    open("data=kept&go=%2Fsettings%2Freminders"); Thread.sleep(forTimeInterval: 3); shot("kept-settings")
+    let on = app.switches["Reminders"].firstMatch
+    if on.waitForExistence(timeout: 5) { if (on.value as? String) != "1" { on.tap() } } else { say("no switch: " + app.switches.debugDescription.prefix(600)) }
     let allow = phone.buttons["Allow"].firstMatch; if allow.waitForExistence(timeout: 3) { allow.tap() }
-    Thread.sleep(forTimeInterval: 5); shot("kept-today"); say("plan: " + ask("plan"))
+    Thread.sleep(forTimeInterval: 5); shot("kept-planned"); say("plan: " + ask("plan"))
     due("2026-12-15/ASR")
     check("the app is closed", app.state == .notRunning, "\(app.state.rawValue)")
     let asr = banner("Have you prayed Asr", 200); check("Asr came by itself from the locked entries, app closed", asr != nil); shot("kept-asr")

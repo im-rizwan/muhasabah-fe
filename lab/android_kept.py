@@ -78,7 +78,7 @@ def nothing_readable(when):
     """Every file the app keeps, but the lab's own copy and what holds the names of things only."""
     shell(f'rm -rf /data/local/tmp/app; cp -r /data/data/{APP} /data/local/tmp/app; rm -f /data/local/tmp/app/shared_prefs/lab.copy.xml; chmod -R 777 /data/local/tmp/app')
     subprocess.run(['rm', '-rf', '/tmp/applab']); subprocess.run(['adb', 'pull', '/data/local/tmp/app', '/tmp/applab'], capture_output=True)
-    files = [f for f in Path('/tmp/applab').rglob('*') if f.is_file() and 'code_cache' not in str(f) and '/cache/' not in str(f)]
+    files = [f for f in Path('/tmp/applab').rglob('*') if f.is_file()]
     bad = [(str(f)[12:], m.decode()) for f in files for m in MARKS if m in f.read_bytes()]
     db = [str(f)[12:] for f in files if 'muhasabah-' in f.name and '.db' in f.name]
     check(f'nothing readable in the app’s files, {when}', bool(files) and bool(db) and not bad, f'{len(files)} files, {db} {bad[:6]}')
@@ -96,10 +96,16 @@ def answered(kind, words, shot_name):
 adb('root'); time.sleep(4); adb('wait-for-device')
 shell('settings put global auto_time 0; settings put global auto_time_zone 0; cmd alarm set-timezone Asia/Kolkata; setprop persist.sys.timezone Asia/Kolkata; settings put system screen_off_timeout 1800000')
 shell(f'am force-stop {APP}; pm clear {APP}; cmd uimode night no'); clock(dt.datetime(2026, 12, 14, 14, 0)); shell('logcat -c')
+start('data=lock67'); said = (until('lock67', 20) or '').split('lock67 ')[-1]
+check('a key store that fails for a moment loses no answer, and none comes back once it was taken', said == 'a - b abc - d abcd - -', said)
+shell(f'am force-stop {APP}; pm clear {APP}'); shell('logcat -c')
 start('data=kept'); check('signed in, a key made, entries locked and sent', until('READY', 60) == 'READY', ' | '.join(lab_log())[:900]); time.sleep(3)
 # Opened again: signed in, with the server out of reach from here on
 shell(f'am force-stop {APP}'); start('data=kept'); time.sleep(4); shot('kept-today')
-tap('Turn on reminders'); time.sleep(2); tap('Allow', 3); time.sleep(3)
+shell(f'am force-stop {APP}'); start('data=kept&go=%2Fsettings%2Freminders'); time.sleep(3); shot('kept-settings')
+switch = [(x, y) for t, x, y, _b in nodes() if t == 'Reminders'][-1:]; print('switch', switch)
+if switch: shell(f'input tap {switch[0][0]} {switch[0][1]}'); time.sleep(3)
+tap('Allow', 3); time.sleep(3)
 for _ in range(25):
     if items(): break
     time.sleep(1)
