@@ -1,0 +1,10 @@
+plan -> 168 reminders
+before 2026-12-14/ASR 80 -> 2026-12-14T16:27, now 2026-12-14 16:25:41.754608
+pending -> PendingNotifications.plist 61434
+forget -> ok
+left -> 5 s
+sent -> 
+taps -> 0
+before 2026-12-14/MAGHRIB 80 -> 2026-12-14T18:29, now 2026-12-14 18:27:40.369769
+pending -> PendingNotifications.plist 55638
+forget -> ok

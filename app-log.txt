@@ -1,0 +1,486 @@
+getpwuid_r did not find a match for uid 501
+Filtering the log data using "(process == "Muhasabah" AND (subsystem == "" OR subsystem BEGINSWITH "com.facebook" OR logType >= 16)) OR ((process == "SpringBoard" OR process == "runningboardd") AND composedMessage CONTAINS "com.muhasabah.app" AND (composedMessage CONTAINS[c] "exit" OR composedMessage CONTAINS[c] "terminat" OR composedMessage CONTAINS[c] "crash" OR composedMessage CONTAINS[c] "suspend" OR composedMessage CONTAINS[c] "launch"))"
+Timestamp               Ty Process[PID:TID]
+2026-12-14 14:08:48.382 I  SpringBoard[70317:32d24] [com.apple.runningboard:general] Sending launch request: <RBSLaunchRequest| app<com.muhasabah.app((null))>; "FBApplicationProcess">
+2026-12-14 14:08:48.392 Df runningboardd[70320:33409] [com.apple.runningboard:job] Creating and launching job for: app<com.muhasabah.app((null))>
+2026-12-14 14:08:48.396 I  runningboardd[70320:32950] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not managed
+2026-12-14 14:08:48.397 Df runningboardd[70320:33409] [com.apple.runningboard:job] 'app<com.muhasabah.app((null))>' Skipping container path lookup because containerization was prevented (<RBSLaunchContext: 0x100c19280>)
+2026-12-14 14:08:48.398 Df runningboardd[70320:32950] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x6000026312c0> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c57330> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c55620> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c57420> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c57600> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xdc5919b392466168>: 2147483647
+	"MachServices" => <dictionary: 0x600002633f00> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xdc5919b3edb99e96>: 1
+	"UserName" => <string: 0x600000c57870> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x600002633b40> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c54570> { length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c57c30> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c56160> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c57ab0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c56280> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c56340> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c556e0> { length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c56550> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c57240> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c56a60> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x6000026310e0> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x600002630540> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x600002633d80> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xdc5919b3edb99e95>: 2
+				"EAI" => <string: 0x600000c54d80> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xdc5919b3edb99e96>: 1
+	"Label" => <string: 0x600000c56d90> { length = 51, contents = "UIKitApplication:com.muhasabah.app[4471][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xdc5919b3edb99e94>: 3
+	"ProgramArguments" => <array: 0x600000c55350> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c54b40> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/797BCE8D-8BF5-4D6C-9DDB-49B0FF649665/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c55500> { length = 5, contents = "-demo" }
+		2: <string: 0x600000c574e0> { length = 70, contents = "muhasabah://demo?data=typical&account=new&go=%2Fonboarding%2Freminders" }
+	}
+	"Program" => <string: 0x600000c54150> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/797BCE8D-8BF5-4D6C-9DDB-49B0FF649665/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 14:08:48.463 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:ScreenTime] attempted to activate overlay for com.muhasabah.app, exiting early because app is not blocked
+2026-12-14 14:08:48.478 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:Common] No capture application found for the com.muhasabah.app, launchCameraCapture: NO, isCaptureApplication: NO
+2026-12-14 14:08:48.674 I  runningboardd[70320:33409] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:08:48.681 I  runningboardd[70320:33409] [com.apple.runningboard:process] Process: [app<com.muhasabah.app((null))>:77252] with pid: 77252; launch assertion: 70320-70317-743
+2026-12-14 14:08:48.691 Df SpringBoard[70317:32d24] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:77252] Initial launch assertion state: ForegroundFocal.
+2026-12-14 14:08:48.763 I  runningboardd[70320:307da] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:08:48.764 Df runningboardd[70320:33408] [com.apple.runningboard:ttl] Assertion 70320-70317-745 (target:[app<com.muhasabah.app((null))>:77252]) will be created as inactive as originator process has not exited
+2026-12-14 14:08:48.816 Df SpringBoard[70317:32d24] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:77252] Launch assertion supersedes update of workspace assertion to ForegroundFocal.
+2026-12-14 14:08:49.282 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x117915760; type: MainTransition; transitionID: EE092D46-73B8-4E5B-B78B-4227EBD44EFA; phase: Prepare; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 14:08:50.704 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x118a0ae80; type: MainTransition; transitionID: EE092D46-73B8-4E5B-B78B-4227EBD44EFA; phase: Animate; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 14:08:50.863 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _processWillLaunch:] com.muhasabah.app
+2026-12-14 14:08:53.114 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x1179204e0; type: MainTransition; transitionID: EE092D46-73B8-4E5B-B78B-4227EBD44EFA; phase: Complete; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 14:08:54.064 Df runningboardd[70320:33409] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:77252] from originator [app<com.muhasabah.app((null))>:77252] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:70320-77252-746 target:77252 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:08:54.206 I  SpringBoard[70317:33489] [com.apple.FrontBoard:Watchdog] [app<com.muhasabah.app>:77252] Made scene-create policy: <FBSProcessWatchdogPolicy: 0x6000004f0400; name: "scene create after launch"> {
+    provisions = {
+        <FBSProcessResourceProvision: 0x600003049440; allowance: <; FBSProcessResourceAllowance; type: realTime; timeValue: 14.48s>>;
+    }
+}
+2026-12-14 14:08:54.334 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _processDidLaunch:] com.muhasabah.app
+2026-12-14 14:08:55.255 I  runningboardd[70320:33409] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:08:55.256 Df SpringBoard[70317:33407] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:77252] Dropping launch assertion.
+2026-12-14 14:08:55.364 I  runningboardd[70320:33409] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:08:59.418 Df runningboardd[70320:33409] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:77252] from originator [app<com.muhasabah.app((null))>:77252] with description <RBSAssertionDescriptor| "Shared Background Assertion 1 for com.muhasabah.app" ID:70320-77252-753 target:77252 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:09:01.851 I  runningboardd[70320:33479] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:01.868 I  runningboardd[70320:33479] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:01.967 I  runningboardd[70320:3340a] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:13.030 I  Muhasabah[77252:336a5] [com.facebook.react.log:native] Unbalanced calls start/end for tag 20
+2026-12-14 14:09:13.030 I  Muhasabah[77252:336a5] [com.facebook.react.log:native] Unbalanced calls start/end for tag 19
+2026-12-14 14:09:13.052 I  Muhasabah[77252:336a5] [com.facebook.react.log:javascript] Running "main"
+2026-12-14 14:09:15.371 E  Muhasabah[77252:33472] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-14 14:09:15.372 E  Muhasabah[77252:33472] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-14 14:09:15.372 E  Muhasabah[77252:33472] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-14 14:09:15.372 F  Muhasabah[77252:33472] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-14 14:09:25.036 E  Muhasabah[77252:33472] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 14:09:25.321 Df runningboardd[70320:33b1b] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:76377] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 14:09:25.323 Df runningboardd[70320:33b1b] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 14:09:25.325 Df runningboardd[70320:33b1b] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:77252] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 14:09:25.327 Df runningboardd[70320:33b1b] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:77252] terminate_with_reason() success
+2026-12-14 14:09:25.337 Df SpringBoard[70317:320f8] [com.apple.FrontBoard:Process] [app<com.muhasabah.app>:77252] Now flagged as pending exit for reason: workspace client connection invalidated
+2026-12-14 14:09:25.458 Df runningboardd[70320:33adc] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:77252] termination reported by launchd (15, 0, 9)
+2026-12-14 14:09:25.463 Df runningboardd[70320:33adc] [com.apple.runningboard:job] Removing launch job for: [app<com.muhasabah.app((null))>:77252]
+2026-12-14 14:09:25.466 Df runningboardd[70320:33adc] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:77252]
+2026-12-14 14:09:25.519 Df runningboardd[70320:33479] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:70317] that process [app<com.muhasabah.app((null))>:77252] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 14:09:25.521 Df SpringBoard[70317:33bf4] [com.apple.FrontBoard:Process] [app<com.muhasabah.app>:77252] Process exited: <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>.
+2026-12-14 14:09:25.524 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] Process exited: <FBApplicationProcess: 0x118a52f00; app<com.muhasabah.app>:77252(v266FA)> -> <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 14:09:25.526 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _didExitWithContext:] com.muhasabah.app
+2026-12-14 14:09:26.847 I  SpringBoard[70317:33bf2] [com.apple.runningboard:general] Sending launch request: <RBSLaunchRequest| app<com.muhasabah.app((null))>; "FBApplicationProcess">
+2026-12-14 14:09:26.856 Df runningboardd[70320:33b1a] [com.apple.runningboard:job] Creating and launching job for: app<com.muhasabah.app((null))>
+2026-12-14 14:09:26.857 I  runningboardd[70320:33b1b] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not managed
+2026-12-14 14:09:26.861 Df runningboardd[70320:33b1a] [com.apple.runningboard:job] 'app<com.muhasabah.app((null))>' Skipping container path lookup because containerization was prevented (<RBSLaunchContext: 0x100a153e0>)
+2026-12-14 14:09:26.861 Df runningboardd[70320:33479] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x600002616d60> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c33300> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c31fe0> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c32010> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c31620> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xdc5919b392466168>: 2147483647
+	"MachServices" => <dictionary: 0x600002617240> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xdc5919b3edb99e96>: 1
+	"UserName" => <string: 0x600000c317d0> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x600002615e00> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c31140> { length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c33ae0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c331e0> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c33060> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c33f00> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c325b0> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c30750> { length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c31560> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c30600> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c31020> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x600002617000> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x600002615560> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x600002616220> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xdc5919b3edb99e95>: 2
+				"EAI" => <string: 0x600000c30510> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xdc5919b3edb99e96>: 1
+	"Label" => <string: 0x600000c338d0> { length = 51, contents = "UIKitApplication:com.muhasabah.app[b050][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xdc5919b3edb99e94>: 3
+	"ProgramArguments" => <array: 0x600000c31f50> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c33030> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/797BCE8D-8BF5-4D6C-9DDB-49B0FF649665/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c31740> { length = 5, contents = "-demo" }
+		2: <string: 0x600000c300f0> { length = 26, contents = "muhasabah://demo?data=rich" }
+	}
+	"Program" => <string: 0x600000c31290> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/797BCE8D-8BF5-4D6C-9DDB-49B0FF649665/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 14:09:26.996 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:ScreenTime] attempted to activate overlay for com.muhasabah.app, exiting early because app is not blocked
+2026-12-14 14:09:27.315 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:Common] No capture application found for the com.muhasabah.app, launchCameraCapture: NO, isCaptureApplication: NO
+2026-12-14 14:09:27.584 I  runningboardd[70320:33b1a] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:27.592 I  runningboardd[70320:33b1a] [com.apple.runningboard:process] Process: [app<com.muhasabah.app((null))>:77975] with pid: 77975; launch assertion: 70320-70317-766
+2026-12-14 14:09:27.601 Df SpringBoard[70317:33bf2] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:77975] Initial launch assertion state: ForegroundFocal.
+2026-12-14 14:09:27.607 I  runningboardd[70320:33b1a] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:27.643 Df runningboardd[70320:33c21] [com.apple.runningboard:ttl] Assertion 70320-70317-768 (target:[app<com.muhasabah.app((null))>:77975]) will be created as inactive as originator process has not exited
+2026-12-14 14:09:27.661 Df SpringBoard[70317:33bf1] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:77975] Launch assertion supersedes update of workspace assertion to ForegroundFocal.
+2026-12-14 14:09:27.682 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x1179248d0; type: MainTransition; transitionID: B34C18EC-A757-4985-A51D-7F5533F31C0E; phase: Prepare; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 14:09:27.821 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x121b0ee50; type: MainTransition; transitionID: B34C18EC-A757-4985-A51D-7F5533F31C0E; phase: Animate; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 14:09:27.886 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _processWillLaunch:] com.muhasabah.app
+2026-12-14 14:09:28.945 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x1021fe120; type: MainTransition; transitionID: B34C18EC-A757-4985-A51D-7F5533F31C0E; phase: Complete; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 14:09:29.882 Df runningboardd[70320:33c21] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:77975] from originator [app<com.muhasabah.app((null))>:77975] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:70320-77975-769 target:77975 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:09:29.922 I  SpringBoard[70317:33bf2] [com.apple.FrontBoard:Watchdog] [app<com.muhasabah.app>:77975] Made scene-create policy: <FBSProcessWatchdogPolicy: 0x6000004ec4a0; name: "scene create after launch"> {
+    provisions = {
+        <FBSProcessResourceProvision: 0x600003049440; allowance: <; FBSProcessResourceAllowance; type: realTime; timeValue: 17.68s>>;
+    }
+}
+2026-12-14 14:09:29.925 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _processDidLaunch:] com.muhasabah.app
+2026-12-14 14:09:30.970 I  runningboardd[70320:33479] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:30.971 Df SpringBoard[70317:33bf2] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:77975] Dropping launch assertion.
+2026-12-14 14:09:31.073 I  runningboardd[70320:33b1a] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:33.631 I  runningboardd[70320:33479] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:33.646 I  runningboardd[70320:33b1a] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:33.756 I  runningboardd[70320:33c21] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:33.817 E  Muhasabah[77975:33c4f] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-14 14:09:39.172 E  Muhasabah[77975:33c55] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-14 14:09:39.640 I  Muhasabah[77975:33d98] [com.facebook.react.log:native] Unbalanced calls start/end for tag 20
+2026-12-14 14:09:39.641 I  Muhasabah[77975:33d98] [com.facebook.react.log:native] Unbalanced calls start/end for tag 19
+2026-12-14 14:09:39.644 I  Muhasabah[77975:33d98] [com.facebook.react.log:javascript] Running "main"
+2026-12-14 14:09:41.999 E  Muhasabah[77975:33c20] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-14 14:09:41.999 E  Muhasabah[77975:33c20] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-14 14:09:41.999 E  Muhasabah[77975:33c20] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-14 14:09:42.001 F  Muhasabah[77975:33c20] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-14 14:09:42.335 E  Muhasabah[77975:33c20] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 14:09:45.313 F  Muhasabah[77975:33c20] [com.apple.UIKit:KeyboardTaskQueue] -[UIKeyboardTaskQueue _lockWhenReadyForMainThread] Keyboard queue task timeout detected
+
+Last Exception Backtrace:
+No stack!
+2026-12-14 14:09:50.368 Df runningboardd[70320:33f6a] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:77975] from originator [app<com.muhasabah.app((null))>:77975] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:70320-77975-782 target:77975 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:09:50.395 I  runningboardd[70320:33f6a] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:50.404 I  runningboardd[70320:33f69] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:50.905 I  runningboardd[70320:33c22] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:51.344 I  runningboardd[70320:33f69] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:09:55.210 I  runningboardd[70320:33f69] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:10:02.313 E  Muhasabah[77975:33c20] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: Muhasabah
+2026-12-14 14:10:04.997 Df runningboardd[70320:33f6a] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:77975] from originator [app<com.muhasabah.app((null))>:77975] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:70320-77975-793 target:77975 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:10:18.328 F  Muhasabah[77975:33c20] (UIKitCore) UITextInputSessionActionAnalytics is nil
+2026-12-14 14:10:48.722 E  Muhasabah[77975:34437] [com.apple.RemoteTextInput:InputSessionChange] -[RTIInputSystemClient _configureConnection:withMachName:]_block_invoke  Client connection to service was interrupted: <NSXPCConnection: 0x600003312080> connection to service with pid -1 named (null)
+2026-12-14 14:12:45.032 Df runningboardd[70320:34132] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:76377] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 14:12:45.033 Df runningboardd[70320:34132] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 14:12:45.034 Df runningboardd[70320:34132] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:77975] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 14:12:45.034 Df runningboardd[70320:34132] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:77975] terminate_with_reason() success
+2026-12-14 14:12:45.038 Df SpringBoard[70317:35293] [com.apple.FrontBoard:Process] [app<com.muhasabah.app>:77975] Now flagged as pending exit for reason: workspace client connection invalidated
+2026-12-14 14:12:45.208 Df runningboardd[70320:35291] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:77975] termination reported by launchd (15, 0, 9)
+2026-12-14 14:12:45.209 Df runningboardd[70320:35291] [com.apple.runningboard:job] Removing launch job for: [app<com.muhasabah.app((null))>:77975]
+2026-12-14 14:12:45.210 Df runningboardd[70320:35291] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:77975]
+2026-12-14 14:12:45.214 Df runningboardd[70320:352ac] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:70317] that process [app<com.muhasabah.app((null))>:77975] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 14:12:45.215 Df SpringBoard[70317:35294] [com.apple.FrontBoard:Process] [app<com.muhasabah.app>:77975] Process exited: <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>.
+2026-12-14 14:12:45.220 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] Process exited: <FBApplicationProcess: 0x101d74ce0; app<com.muhasabah.app>:77975(v26CB3)> -> <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 14:12:45.221 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _didExitWithContext:] com.muhasabah.app
+2026-12-14 14:12:46.184 I  SpringBoard[70317:35294] [com.apple.runningboard:general] Sending launch request: <RBSLaunchRequest| app<com.muhasabah.app((null))>; "FBApplicationProcess">
+2026-12-14 14:12:46.196 Df runningboardd[70320:352ab] [com.apple.runningboard:job] Creating and launching job for: app<com.muhasabah.app((null))>
+2026-12-14 14:12:46.203 Df runningboardd[70320:352ab] [com.apple.runningboard:job] 'app<com.muhasabah.app((null))>' Skipping container path lookup because containerization was prevented (<RBSLaunchContext: 0x100b216d0>)
+2026-12-14 14:12:46.203 Df runningboardd[70320:34132] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x600002625da0> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c31740> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c33060> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c33fc0> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c33f00> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xdc5919b392466168>: 2147483647
+	"MachServices" => <dictionary: 0x600002627cc0> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xdc5919b3edb99e96>: 1
+	"UserName" => <string: 0x600000c32dc0> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x600002624360> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c327c0> { length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c32010> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c338d0> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c31140> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c317d0> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c325b0> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c31b30> { length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c31560> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c30510> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c329a0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x600002624cc0> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x6000026276c0> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x600002626d00> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xdc5919b3edb99e95>: 2
+				"EAI" => <string: 0x600000c300f0> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xdc5919b3edb99e96>: 1
+	"Label" => <string: 0x600000c32670> { length = 51, contents = "UIKitApplication:com.muhasabah.app[d7bd][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xdc5919b3edb99e94>: 3
+	"ProgramArguments" => <array: 0x600000c30600> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c31020> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/797BCE8D-8BF5-4D6C-9DDB-49B0FF649665/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c31620> { length = 5, contents = "-demo" }
+		2: <string: 0x600000c30ff0> { length = 26, contents = "muhasabah://demo?data=rich" }
+	}
+	"Program" => <string: 0x600000c33ed0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/797BCE8D-8BF5-4D6C-9DDB-49B0FF649665/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 14:12:46.221 I  runningboardd[70320:35291] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not managed
+2026-12-14 14:12:46.317 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:ScreenTime] attempted to activate overlay for com.muhasabah.app, exiting early because app is not blocked
+2026-12-14 14:12:46.541 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:Common] No capture application found for the com.muhasabah.app, launchCameraCapture: NO, isCaptureApplication: NO
+2026-12-14 14:12:47.630 I  runningboardd[70320:352ab] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:12:47.637 I  runningboardd[70320:352ab] [com.apple.runningboard:process] Process: [app<com.muhasabah.app((null))>:80216] with pid: 80216; launch assertion: 70320-70317-812
+2026-12-14 14:12:47.643 Df SpringBoard[70317:35294] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:80216] Initial launch assertion state: ForegroundFocal.
+2026-12-14 14:12:47.647 I  runningboardd[70320:352ab] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:12:47.689 Df SpringBoard[70317:35298] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:80216] Launch assertion supersedes update of workspace assertion to ForegroundFocal.
+2026-12-14 14:12:47.708 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x121b1e8c0; type: MainTransition; transitionID: B5C4F20A-4AD7-4350-8DE1-9882CD207F65; phase: Prepare; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 14:12:47.677 Df runningboardd[70320:352ad] [com.apple.runningboard:ttl] Assertion 70320-70317-815 (target:[app<com.muhasabah.app((null))>:80216]) will be created as inactive as originator process has not exited
+2026-12-14 14:12:47.763 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x121b1e8c0; type: MainTransition; transitionID: B5C4F20A-4AD7-4350-8DE1-9882CD207F65; phase: Animate; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 14:12:47.813 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _processWillLaunch:] com.muhasabah.app
+2026-12-14 14:12:49.170 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x1021feb90; type: MainTransition; transitionID: B5C4F20A-4AD7-4350-8DE1-9882CD207F65; phase: Complete; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 14:12:53.193 I  SpringBoard[70317:35298] [com.apple.FrontBoard:Watchdog] [app<com.muhasabah.app>:80216] Made scene-create policy: <FBSProcessWatchdogPolicy: 0x60000050d820; name: "scene create after launch"> {
+    provisions = {
+        <FBSProcessResourceProvision: 0x6000030550e0; allowance: <; FBSProcessResourceAllowance; type: realTime; timeValue: 14.45s>>;
+    }
+}
+2026-12-14 14:12:53.200 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _processDidLaunch:] com.muhasabah.app
+2026-12-14 14:12:53.272 Df runningboardd[70320:352ab] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:80216] from originator [app<com.muhasabah.app((null))>:80216] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:70320-80216-817 target:80216 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:12:54.237 I  runningboardd[70320:352ac] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:12:54.240 Df SpringBoard[70317:35294] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:80216] Dropping launch assertion.
+2026-12-14 14:12:54.382 I  runningboardd[70320:35291] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:12:58.753 I  runningboardd[70320:34132] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:12:58.778 I  runningboardd[70320:34132] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:12:58.881 I  runningboardd[70320:352ac] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 14:13:02.465 I  Muhasabah[80216:35634] [com.facebook.react.log:native] Unbalanced calls start/end for tag 20
+2026-12-14 14:13:02.465 I  Muhasabah[80216:35634] [com.facebook.react.log:native] Unbalanced calls start/end for tag 19
+2026-12-14 14:13:02.468 I  Muhasabah[80216:35634] [com.facebook.react.log:javascript] Running "main"
+2026-12-14 14:13:04.611 E  Muhasabah[80216:35380] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-14 14:13:04.611 E  Muhasabah[80216:35380] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-14 14:13:04.611 E  Muhasabah[80216:35380] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-14 14:13:04.614 F  Muhasabah[80216:35380] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-14 14:13:05.111 E  Muhasabah[80216:35380] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 14:13:06.408 Df runningboardd[70320:34132] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:80216] from originator [app<com.muhasabah.app((null))>:80216] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:70320-80216-825 target:80216 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:13:06.419 I  runningboardd[70320:34132] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle bailing out for not-manged-process (originator: [osservice<com.apple.SpringBoard>:70317] target: [app<com.muhasabah.app((null))>:80216])
+2026-12-14 14:13:06.518 I  runningboardd[70320:3561e] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle bailing out for not-manged-process (originator: [osservice<com.apple.SpringBoard>:70317] target: [app<com.muhasabah.app((null))>:80216])
+2026-12-14 14:13:06.680 I  runningboardd[70320:3561e] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle bailing out for not-manged-process (originator: [osservice<com.apple.SpringBoard>:70317] target: [app<com.muhasabah.app((null))>:80216])
+2026-12-14 14:13:07.085 I  runningboardd[70320:3561e] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle bailing out for not-manged-process (originator: [osservice<com.apple.SpringBoard>:70317] target: [app<com.muhasabah.app((null))>:80216])
+2026-12-14 14:13:09.080 I  runningboardd[70320:35291] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 16:25:48.410 Df runningboardd[70320:352ac] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:76377] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 16:25:48.411 Df runningboardd[70320:352ac] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 16:25:48.412 Df runningboardd[70320:352ac] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:80216] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 16:25:48.412 Df runningboardd[70320:352ac] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:80216] terminate_with_reason() success
+2026-12-14 16:25:48.507 Df SpringBoard[70317:3606e] [com.apple.FrontBoard:Process] [app<com.muhasabah.app>:80216] Now flagged as pending exit for reason: workspace client connection invalidated
+2026-12-14 16:25:48.632 Df runningboardd[70320:3607a] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:80216] termination reported by launchd (15, 0, 9)
+2026-12-14 16:25:48.633 Df runningboardd[70320:3607a] [com.apple.runningboard:job] Removing launch job for: [app<com.muhasabah.app((null))>:80216]
+2026-12-14 16:25:48.634 Df runningboardd[70320:3607a] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:80216]
+2026-12-14 16:25:48.639 Df runningboardd[70320:35291] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:70317] that process [app<com.muhasabah.app((null))>:80216] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 16:25:48.642 Df SpringBoard[70317:3606f] [com.apple.FrontBoard:Process] [app<com.muhasabah.app>:80216] Process exited: <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>.
+2026-12-14 16:25:48.648 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] Process exited: <FBApplicationProcess: 0x121c0eab0; app<com.muhasabah.app>:80216(v27ED9)> -> <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 16:25:48.649 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _didExitWithContext:] com.muhasabah.app
+2026-12-14 18:27:40.570 I  SpringBoard[70317:38acc] [com.apple.runningboard:general] Sending launch request: <RBSLaunchRequest| app<com.muhasabah.app((null))>; "FBApplicationProcess">
+2026-12-14 18:27:40.576 Df runningboardd[70320:3753c] [com.apple.runningboard:job] Creating and launching job for: app<com.muhasabah.app((null))>
+2026-12-14 18:27:40.580 Df runningboardd[70320:3753c] [com.apple.runningboard:job] 'app<com.muhasabah.app((null))>' Skipping container path lookup because containerization was prevented (<RBSLaunchContext: 0x100d106f0>)
+2026-12-14 18:27:40.581 Df runningboardd[70320:37dea] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x600002633300> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c3be40> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c3b480> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c3ad90> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c3a490> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xdc5919b392466168>: 2147483647
+	"MachServices" => <dictionary: 0x600002633900> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xdc5919b3edb99e96>: 1
+	"UserName" => <string: 0x600000c3a6a0> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x600002632d00> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c393e0> { length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c3bb70> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c3b210> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c3a790> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c3a970> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c3acd0> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/B79FFB43-9044-4435-8503-402751965DE4" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c3bcf0> { length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c3a8b0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c398f0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c3ae50> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x600002633e40> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x600002632700> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x6000026331e0> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xdc5919b3edb99e95>: 2
+				"EAI" => <string: 0x600000c3b300> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xdc5919b3edb99e96>: 1
+	"Label" => <string: 0x600000c39800> { length = 51, contents = "UIKitApplication:com.muhasabah.app[264c][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xdc5919b3edb99e94>: 3
+	"ProgramArguments" => <array: 0x600000c3a1f0> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c39620> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/797BCE8D-8BF5-4D6C-9DDB-49B0FF649665/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c38f60> { length = 5, contents = "-demo" }
+		2: <string: 0x600000c3a130> { length = 26, contents = "muhasabah://demo?data=rich" }
+	}
+	"Program" => <string: 0x600000c3ab80> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/797BCE8D-8BF5-4D6C-9DDB-49B0FF649665/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 18:27:40.582 I  runningboardd[70320:38d29] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not managed
+2026-12-14 18:27:40.631 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:ScreenTime] attempted to activate overlay for com.muhasabah.app, exiting early because app is not blocked
+2026-12-14 18:27:40.641 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:Common] No capture application found for the com.muhasabah.app, launchCameraCapture: NO, isCaptureApplication: NO
+2026-12-14 18:27:41.183 I  runningboardd[70320:3753c] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:41.191 I  runningboardd[70320:3753c] [com.apple.runningboard:process] Process: [app<com.muhasabah.app((null))>:86484] with pid: 86484; launch assertion: 70320-70317-979
+2026-12-14 18:27:41.198 Df SpringBoard[70317:38acc] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:86484] Initial launch assertion state: ForegroundFocal.
+2026-12-14 18:27:41.197 I  runningboardd[70320:3753c] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:41.233 Df runningboardd[70320:3753c] [com.apple.runningboard:ttl] Assertion 70320-70317-981 (target:[app<com.muhasabah.app((null))>:86484]) will be created as inactive as originator process has not exited
+2026-12-14 18:27:41.248 Df SpringBoard[70317:37e95] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:86484] Launch assertion supersedes update of workspace assertion to ForegroundFocal.
+2026-12-14 18:27:41.264 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x1021ff260; type: MainTransition; transitionID: C1689849-A982-4F1E-B265-2DA5B4D591E0; phase: Prepare; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 18:27:41.469 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x1021ff260; type: MainTransition; transitionID: C1689849-A982-4F1E-B265-2DA5B4D591E0; phase: Animate; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 18:27:41.530 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _processWillLaunch:] com.muhasabah.app
+2026-12-14 18:27:42.560 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x117965960; type: MainTransition; transitionID: C1689849-A982-4F1E-B265-2DA5B4D591E0; phase: Complete; animated: YES; fromAppLayout: 0x0; toAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; fromEnvironmentMode: home-screen; toEnvironmentMode: application; fromSpaceConfiguration: undefined; toSpaceConfiguration: full; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 18:27:44.121 Df runningboardd[70320:37dea] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:86484] from originator [app<com.muhasabah.app((null))>:86484] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:70320-86484-982 target:86484 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 18:27:44.133 I  SpringBoard[70317:37e95] [com.apple.FrontBoard:Watchdog] [app<com.muhasabah.app>:86484] Made scene-create policy: <FBSProcessWatchdogPolicy: 0x60000050d5c0; name: "scene create after launch"> {
+    provisions = {
+        <FBSProcessResourceProvision: 0x600003045950; allowance: <; FBSProcessResourceAllowance; type: realTime; timeValue: 17.06s>>;
+    }
+}
+2026-12-14 18:27:44.142 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _processDidLaunch:] com.muhasabah.app
+2026-12-14 18:27:45.179 I  runningboardd[70320:3753c] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:45.180 Df SpringBoard[70317:39174] [com.apple.FrontBoard:ProcessWorkspace] [app<com.muhasabah.app>:86484] Dropping launch assertion.
+2026-12-14 18:27:45.291 I  runningboardd[70320:37dea] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:46.788 I  runningboardd[70320:3753c] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:46.801 I  runningboardd[70320:38d29] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:46.917 I  runningboardd[70320:38d29] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:49.901 I  Muhasabah[86484:394c2] [com.facebook.react.log:native] Unbalanced calls start/end for tag 20
+2026-12-14 18:27:49.901 I  Muhasabah[86484:394c2] [com.facebook.react.log:native] Unbalanced calls start/end for tag 19
+2026-12-14 18:27:49.925 I  Muhasabah[86484:394c2] [com.facebook.react.log:javascript] Running "main"
+2026-12-14 18:27:51.832 E  Muhasabah[86484:39386] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-14 18:27:51.833 E  Muhasabah[86484:39386] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-14 18:27:51.833 E  Muhasabah[86484:39386] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-14 18:27:51.835 F  Muhasabah[86484:39386] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-14 18:27:52.518 E  Muhasabah[86484:39386] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 18:27:54.442 Df runningboardd[70320:38d29] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:86484] from originator [app<com.muhasabah.app((null))>:86484] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:70320-86484-994 target:86484 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 18:27:54.463 I  runningboardd[70320:394cd] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:54.476 I  runningboardd[70320:37de9] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:54.600 I  runningboardd[70320:396fb] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:55.058 I  runningboardd[70320:36627] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:27:56.237 I  runningboardd[70320:36627] [com.apple.runningboard:assertion] _checkForSuspendableAssertionCycle for app<com.muhasabah.app((null))> bailing out since it's not holding a suspendable assertion
+2026-12-14 18:29:00.096 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] Executing suspended-activation immediately: OpenApplication(sceneID:com.muhasabah.app-default)ForRequester(SpringBoard.70317)
+2026-12-14 18:29:00.123 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:Common] No capture application found for the com.muhasabah.app, launchCameraCapture: NO, isCaptureApplication: NO
+2026-12-14 18:29:00.126 Df runningboardd[70320:396fb] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:86484] from originator [osservice<com.apple.SpringBoard>:70317] with description <RBSAssertionDescriptor| "will present notification" ID:70320-70317-1012 target:86484 attributes:[
+	<RBSLegacyAttribute| requestedReason:NotificationAction reason:NotificationAction flags:( PreventTaskSuspend PreventThrottleDownUI )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 18:29:14.472 E  Muhasabah[86484:39386] [com.apple.RemoteTextInput:RTILog] -[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = dismissAutoFillPanel, customInfoType = UIUserInteractionRemoteInputOperations
+2026-12-14 18:29:14.844 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x101e399a0; type: MainTransition; transitionID: 9926A676-111B-4099-AA2E-F4D2E38CB64A; phase: Prepare; animated: YES; fromAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; toAppLayout: 0x0; fromEnvironmentMode: application; toEnvironmentMode: home-screen; fromSpaceConfiguration: full; toSpaceConfiguration: undefined; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 18:29:15.016 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x121c14c70; type: MainTransition; transitionID: 9926A676-111B-4099-AA2E-F4D2E38CB64A; phase: Animate; animated: YES; fromAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; toAppLayout: 0x0; fromEnvironmentMode: application; toEnvironmentMode: home-screen; fromSpaceConfiguration: full; toSpaceConfiguration: undefined; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 18:29:15.570 Df runningboardd[70320:39f1c] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:76377] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 18:29:15.571 Df runningboardd[70320:396fb] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 18:29:15.572 Df runningboardd[70320:396fb] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:86484] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 18:29:15.572 Df runningboardd[70320:396fb] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:86484] terminate_with_reason() success
+2026-12-14 18:29:15.593 Df SpringBoard[70317:39f16] [com.apple.FrontBoard:Process] [app<com.muhasabah.app>:86484] Now flagged as pending exit for reason: workspace client connection invalidated
+2026-12-14 18:29:15.819 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:AppSwitcher] [Main (EmbeddedDisplay)] dispatch event:
+<SBTransitionSwitcherModifierEvent: 0x1021feb90; type: MainTransition; transitionID: 9926A676-111B-4099-AA2E-F4D2E38CB64A; phase: Complete; animated: YES; fromAppLayout: <SBAppLayout: 0x600002cf3980; primary: com.muhasabah.app:default; environment: main>; toAppLayout: 0x0; fromEnvironmentMode: application; toEnvironmentMode: home-screen; fromSpaceConfiguration: full; toSpaceConfiguration: undefined; pendingTermination: {(
+)}; morphingPIPLayoutRole: undefined>
+2026-12-14 18:29:15.880 Df runningboardd[70320:396fb] [com.apple.runningboard:assertion] ignoring [app<com.muhasabah.app((null))>:86484] as candidate for concrete target as it is terminating
+2026-12-14 18:29:15.886 Df runningboardd[70320:396fb] [com.apple.runningboard:assertion] ignoring [app<com.muhasabah.app((null))>:86484] as candidate for concrete target as it is terminating
+2026-12-14 18:29:15.888 Df SpringBoard[70317:39f3b] [com.apple.FrontBoard:ProcessScene] [0x6000037bba80:(FBSceneManager):sceneID:com.muhasabah.app-default] Scene activity mode did change: suspended.
+2026-12-14 18:29:15.935 Df runningboardd[70320:39f1c] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:86484] termination reported by launchd (15, 0, 9)
+2026-12-14 18:29:15.936 Df runningboardd[70320:39f1c] [com.apple.runningboard:job] Removing launch job for: [app<com.muhasabah.app((null))>:86484]
+2026-12-14 18:29:15.938 Df runningboardd[70320:39f1c] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:86484]
+2026-12-14 18:29:15.980 Df runningboardd[70320:39f1a] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:70317] that process [app<com.muhasabah.app((null))>:86484] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 18:29:18.826 Df SpringBoard[70317:39db0] [com.apple.FrontBoard:Process] [app<com.muhasabah.app>:86484] Process exited: <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>.
+2026-12-14 18:29:18.830 Df SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] Process exited: <FBApplicationProcess: 0x117918570; app<com.muhasabah.app>:86484(v2B021)> -> <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 18:29:18.830 I  SpringBoard[70317:2dfad] [com.apple.SpringBoard:Workspace] -[SBApplication _didExitWithContext:] com.muhasabah.app

@@ -1,0 +1,14 @@
+PASS iPhone asks its own question
+plan: no answer
+clock: no answer
+waiting with iOS: 2026-12-14T16:27, now 2026-12-14 16:25:41.754608
+PASS the app is closed (1)
+FAIL Asr came by itself, app closed
+FAIL Prayed can be pressed
+taken after: 5 s, app state 1
+sent: 
+FAIL the server got it once, without the app on screen (app state 1)
+PASS the phone let go of the answer
+clock: 2026-12-14T18:29, now 2026-12-14 18:27:40.369769
+waiting with iOS: no answer
+PASS Maghrib came
