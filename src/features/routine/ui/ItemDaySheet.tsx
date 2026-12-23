@@ -11,7 +11,7 @@ import type { RoutineItem } from '@/api/routine';
 import { CountRow, SheetCaption } from '@/features/shared/FormParts';
 import { countHaptic, DhikrCounter } from '@/features/worship/ui/DhikrCounter';
 import type { DayCredit } from '../credit';
-import { amountWords, isSimple, MAX_SIZE, number, progressWords, stepOf, unitNoun } from '../logic';
+import { amountWords, COUNT, isSimple, MAX_SIZE, number, progressWords, stepOf, unitNoun } from '../logic';
 
 /** What a day holds for an item, as it is being changed: on top of what was logged elsewhere. */
 export interface DayTick {
@@ -129,7 +129,7 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
       actions={
         <>
           <Button variant="primary" size="lg" block onPress={() => (kept ? onClose() : (markAll(), onClose()))}>
-            {kept ? 'Done' : list ? 'Mark them all done' : isSimple(span) ? 'Mark it done' : `Mark ${amountWords(span.unit, span.target)} done`}
+            {kept ? 'Done' : list ? 'Mark them all done' : isSimple(span) ? 'Mark it done' : `Mark ${amountWords(span, span.target)} done`}
           </Button>
           {own > 0 ? (
             <Button variant="quiet" size="lg" block onPress={clear}>
@@ -154,7 +154,7 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
               <CheckRow
                 key={s.id}
                 state={on ? 'done' : 'open'}
-                markLabel={`${s.name}, ${amountWords('COUNT', s.count)}: ${on ? 'Done' : 'Not yet'}`}
+                markLabel={`${s.name}, ${amountWords(COUNT, s.count)}: ${on ? 'Done' : 'Not yet'}`}
                 onMark={fixed ? undefined : () => change({ amount: 0, steps: ownSteps.has(s.id) ? tick.steps.filter((x) => x !== s.id) : [...tick.steps, s.id] })}
                 divider={i > 0}
               >
@@ -162,7 +162,7 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
                   {arabic ? <Text variant="arabicInline">{arabic}</Text> : null}
                   <Text color={on ? 'inkMuted' : 'ink'}>{s.name}</Text>
                   <Text variant="caption" color="inkMuted">
-                    {fixed ? `${amountWords('COUNT', s.count)} · from your dhikr` : amountWords('COUNT', s.count)}
+                    {fixed ? `${amountWords(COUNT, s.count)} · from your dhikr` : amountWords(COUNT, s.count)}
                   </Text>
                 </View>
               </CheckRow>
@@ -189,15 +189,15 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
           </View>
         </>
       ) : isSimple(span) ? null : (
-        <CountRow label={amountWords(span.unit, amount)} caption={logged > 0 ? `${amountWords(span.unit, logged)} logged already` : `Your size: ${number(span.target)}`}>
+        <CountRow label={amountWords(span, amount)} caption={logged > 0 ? `${amountWords(span, logged)} logged already` : `Your size: ${number(span.target)}`}>
           <Stepper
-            label={unitNoun(span.unit, 2)}
+            label={unitNoun(span, 2)}
             value={amount}
             min={logged}
             max={MAX_SIZE}
             step={step}
-            unit={unitNoun(span.unit, 1)}
-            unitPlural={unitNoun(span.unit, 2)}
+            unit={unitNoun(span, 1)}
+            unitPlural={unitNoun(span, 2)}
             onChange={setAmount}
             typed
           />

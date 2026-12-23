@@ -19,7 +19,7 @@ import { makeStyles } from '@/theme';
 import { uuid } from '@/utils/uuid';
 import { latestSpan } from '../credit';
 import { daysToKeep, GOAL_STEPS_MAX, GOAL_TITLE_MAX, goalProblem, UNTIL, type GoalDraft } from '../goalDraft';
-import { amountWords, goalDone, goalState, markWords, unitNoun } from '../logic';
+import { amountWords, goalDone, goalState, markWords, measureOf, unitNoun } from '../logic';
 import { shortDay } from '../words';
 import { GoalBar } from './GoalBar';
 import { goalLines } from './GoalCard';
@@ -74,7 +74,7 @@ export function GoalSheet({ visible, draft, onDraft, item, nothingToChoose, onAd
   const editing = draft.id !== null;
   const problem = tried ? goalProblem(draft) : null;
   const set = (part: Partial<GoalDraft>) => onDraft({ ...draft, ...part });
-  const unit = item ? latestSpan(item).unit : null;
+  const unit = item ? latestSpan(item) : null;
   const most = daysToKeep(item, draft);
 
   if (nothingToChoose && draft.kind !== 'STEPS') {
@@ -179,7 +179,7 @@ export function GoalSheet({ visible, draft, onDraft, item, nothingToChoose, onAd
         <View style={styles.group}>
           <SectionTitle>How much in all</SectionTitle>
           <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Common totals">
-            {TOTALS.filter((n) => n !== 604 || unit === 'PAGES').map((n) => (
+            {TOTALS.filter((n) => n !== 604 || unit.unit === 'PAGES').map((n) => (
               <Chip key={n} selected={draft.target === n} onChange={() => set({ target: n })} accessibilityLabel={amountWords(unit, n)}>
                 {String(n)}
               </Chip>
@@ -275,7 +275,7 @@ export function GoalDetailSheet({ visible, goal, item, today, onStep, onEdit, on
           {goal.milestones.map((m, i) => {
             const own = goal.kind === 'STEPS';
             const step = goal.steps[i];
-            const name = own ? m.title! : capital(goal.kind === 'KEEP' ? `${m.at} ${m.at === 1 ? 'day' : 'days'}` : amountWords(goal.unit ?? 'TIMES', m.at));
+            const name = own ? m.title! : capital(goal.kind === 'KEEP' ? `${m.at} ${m.at === 1 ? 'day' : 'days'}` : amountWords(measureOf(goal), m.at));
             const mark = own ? null : capital(markWords(m.at, goal.target));
             const done = m.reachedOn !== null;
             const when = done ? `Reached ${shortDay(m.reachedOn!, today)}` : null;

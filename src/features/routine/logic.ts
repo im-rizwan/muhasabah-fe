@@ -15,6 +15,10 @@ export const ICON_OF: Record<RoutineKind, IconName> = {
   CHARITY: 'charity',
   STUDY: 'learn',
   MOVEMENT: 'fitness',
+  SLEEP: 'sleep',
+  FOOD: 'health',
+  SKILL: 'learn',
+  CARE: 'health',
   CUSTOM: 'check',
 };
 
@@ -26,8 +30,12 @@ export const UNITS_OF: Record<RoutineKind, readonly RoutineUnit[]> = {
   OTHER_PRAYER: ['TIMES', 'RAKAHS'],
   FASTING: ['TIMES'],
   CHARITY: ['TIMES'],
-  STUDY: ['MINUTES', 'TIMES'],
-  MOVEMENT: ['MINUTES', 'TIMES'],
+  STUDY: ['MINUTES', 'PAGES', 'TIMES'],
+  MOVEMENT: ['MINUTES', 'KM', 'WALKED', 'REPS', 'LAPS', 'TIMES'],
+  SLEEP: ['MINUTES', 'TIMES'],
+  FOOD: ['COUNT', 'TIMES'],
+  SKILL: ['MINUTES', 'COUNT', 'TIMES'],
+  CARE: ['TIMES'],
   CUSTOM: ['TIMES', 'MINUTES', 'COUNT', 'PAGES'],
 };
 
@@ -40,30 +48,56 @@ const NOUN: Record<RoutineUnit, [one: string, many: string]> = {
   RAKAHS: ['rakah', 'rakahs'],
   STEPS: ['dhikr', 'adhkar'],
   TIMES: ['time', 'times'],
+  KM: ['km', 'km'],
+  LAPS: ['lap', 'laps'],
+  REPS: ['repetition', 'repetitions'],
+  WALKED: ['step', 'steps'],
 };
 
-export const unitNoun = (unit: RoutineUnit, n: number): string => NOUN[unit][n === 1 ? 0 : 1];
+/** What is counted: a unit, or for a count a word of the person's own ("glasses"). */
+export interface Measure {
+  unit: RoutineUnit;
+  word?: string;
+}
+
+/** One of what they wrote as many: "glasses" is "glass", "cups" is "cup". Anything else stays as it is. */
+export function oneOf(word: string): string {
+  if (/(s|x|z|ch|sh)es$/i.test(word)) return word.slice(0, -2);
+  if (/[^aeiou]ies$/i.test(word)) return `${word.slice(0, -3)}y`;
+  return /[^su]s$/i.test(word) ? word.slice(0, -1) : word;
+}
+
+export const unitNoun = ({ unit, word }: Measure, n: number): string => (word && unit === 'COUNT' ? (n === 1 ? oneOf(word) : word) : NOUN[unit][n === 1 ? 0 : 1]);
 
 const GROUPED = new Intl.NumberFormat('en-GB');
 export const number = (n: number): string => GROUPED.format(n);
 
-/** "1 page", "33 times", "10 minutes". */
-export const amountWords = (unit: RoutineUnit, n: number): string => `${number(n)} ${unitNoun(unit, n)}`;
+/** So many times, for a dhikr in a list. */
+export const COUNT: Measure = { unit: 'COUNT' };
+
+/** From here on, minutes are easier to read as hours: "90 minutes", but "7 h 30 min". */
+const HOURS_FROM = 120;
+
+/** "1 page", "33 times", "10 minutes", "7 h 30 min", "8 glasses". */
+export function amountWords(measure: Measure, n: number): string {
+  if (measure.unit === 'MINUTES' && n >= HOURS_FROM) return n % 60 ? `${number(Math.floor(n / 60))} h ${n % 60} min` : `${number(n / 60)} hours`;
+  return `${number(n)} ${unitNoun(measure, n)}`;
+}
 
 /** Done or not, with nothing to count. */
 export const isSimple = (span: Pick<RoutineSpan, 'unit' | 'target'>): boolean => span.unit === 'TIMES' && span.target === 1;
 
 /** What it asks for: "1 page", "4 adhkar", or nothing when it's only done or not. */
-export function sizeWords(span: Pick<RoutineSpan, 'unit' | 'target'>): string | null {
-  return isSimple(span) ? null : amountWords(span.unit, span.target);
+export function sizeWords(span: Pick<RoutineSpan, 'unit' | 'target' | 'word'>): string | null {
+  return isSimple(span) ? null : amountWords(span, span.target);
 }
 
 /** Where the day stands: "1 page", "5 of 20 minutes", and what was really done once it's kept ("3 pages"). */
 export function progressWords({ span, amount, target }: Pick<DayCredit, 'span' | 'amount' | 'target'>): string | null {
   if (isSimple(span)) return null;
-  if (amount === 0) return amountWords(span.unit, target);
-  if (amount < target) return `${number(amount)} of ${amountWords(span.unit, target)}`;
-  return amountWords(span.unit, amount);
+  if (amount === 0) return amountWords(span, target);
+  if (amount < target) return span.unit === 'MINUTES' && target >= HOURS_FROM ? `${amountWords(span, amount)} of ${amountWords(span, target)}` : `${number(amount)} of ${amountWords(span, target)}`;
+  return amountWords(span, amount);
 }
 
 export const PART_WORDS: Record<RoutinePart, string> = { MORNING: 'Morning', DAY: 'Daytime', EVENING: 'Evening', ANY: 'Any time' };
@@ -91,10 +125,13 @@ export function daysWords(days: readonly number[]): string {
   return chosen.map((d) => d.short).join(', ');
 }
 
+/** "Every day", "3 times a week", "Mondays and Thursdays". */
+export const whenWords = (span: Pick<RoutineSpan, 'days' | 'perWeek'>): string => (span.perWeek ? weeklyWords(span.perWeek) : daysWords(span.days));
+export const weeklyWords = (n: number): string => (n === 1 ? 'Once a week' : n === 2 ? 'Twice a week' : `${n} times a week`);
+
 /** An item's line in the routine: "1 page · Every day · Morning". */
-export function planWords(item: Pick<RoutineItem, 'part' | 'spans'>): string {
-  const span = latestSpan(item);
-  return [sizeWords(span), daysWords(span.days), item.part === 'ANY' ? null : PART_WORDS[item.part]].filter(Boolean).join(' · ');
+export function planWords(item: Pick<RoutineItem, 'part' | 'spans' | 'usual'>, span: Pick<RoutineSpan, 'unit' | 'target' | 'word' | 'days' | 'perWeek'> = latestSpan(item)): string {
+  return [sizeWords(span), whenWords(span), item.part === 'ANY' ? null : PART_WORDS[item.part]].filter(Boolean).join(' · ');
 }
 
 // ── The routine on a day ──────────────────────────────────────────────────────
@@ -178,12 +215,17 @@ export const SIZES: Partial<Record<RoutineUnit, readonly number[]>> = {
   VERSES: [1, 3, 5, 10, 20, 50],
   MINUTES: [5, 10, 15, 30, 60],
   COUNT: [10, 33, 100, 300],
+  KM: [1, 2, 3, 5, 10],
+  LAPS: [5, 10, 20, 40],
+  REPS: [10, 20, 30, 50],
+  WALKED: [3000, 5000, 8000, 10000],
   RAKAHS: [2, 3, 4, 8],
 };
 
 /** How much one press of the stepper changes it: 1 page, 5 minutes. Any other amount can be typed. */
 export function stepOf(unit: RoutineUnit, value: number): number {
-  if (unit === 'MINUTES') return value >= 5 ? 5 : 1;
+  if (unit === 'MINUTES') return value >= HOURS_FROM ? 15 : value >= 5 ? 5 : 1;
+  if (unit === 'WALKED') return 500;
   if (unit === 'COUNT') return value >= 100 ? 50 : 1;
   return 1;
 }
@@ -235,19 +277,23 @@ export function goalState(goal: Goal, today: Day): GoalState {
   return goal.endDate !== null && goal.endDate < today ? 'over' : 'open';
 }
 
+export const measureOf = (goal: Pick<Goal, 'unit' | 'word'>): Measure => ({ unit: goal.unit ?? 'TIMES', ...(goal.word ? { word: goal.word } : null) });
+/** The routine items it is about, however many. */
+export const itemsOf = (goal: Pick<Goal, 'itemId' | 'itemIds'>): readonly string[] => goal.itemIds ?? (goal.itemId ? [goal.itemId] : []);
+
 /** How far it has come, 0 to 1. */
 export const goalProgress = (goal: Pick<Goal, 'value' | 'target'>): number => Math.min(1, goal.value / goal.target);
 
 /** "12 of 25 days", "40 of 100 pages", "2 of 5 milestones". */
-export function goalWords(goal: Pick<Goal, 'kind' | 'value' | 'target' | 'unit'>): string {
-  const noun = goal.kind === 'KEEP' ? (goal.target === 1 ? 'day' : 'days') : goal.kind === 'STEPS' ? (goal.target === 1 ? 'milestone' : 'milestones') : unitNoun(goal.unit ?? 'TIMES', goal.target);
+export function goalWords(goal: Pick<Goal, 'kind' | 'value' | 'target' | 'unit' | 'word'>): string {
+  const noun = goal.kind === 'KEEP' ? (goal.target === 1 ? 'day' : 'days') : goal.kind === 'STEPS' ? (goal.target === 1 ? 'milestone' : 'milestones') : unitNoun(measureOf(goal), goal.target);
   return `${number(goal.value)} of ${number(goal.target)} ${noun}`;
 }
 
 /** What was done of it, on its own: "18 days", "40 pages". */
-export function goalDone(goal: Pick<Goal, 'kind' | 'value' | 'unit'>): string {
+export function goalDone(goal: Pick<Goal, 'kind' | 'value' | 'unit' | 'word'>): string {
   const one = goal.value === 1;
-  const noun = goal.kind === 'KEEP' ? (one ? 'day' : 'days') : goal.kind === 'STEPS' ? (one ? 'milestone' : 'milestones') : unitNoun(goal.unit ?? 'TIMES', goal.value);
+  const noun = goal.kind === 'KEEP' ? (one ? 'day' : 'days') : goal.kind === 'STEPS' ? (one ? 'milestone' : 'milestones') : unitNoun(measureOf(goal), goal.value);
   return `${number(goal.value)} ${noun}`;
 }
 
@@ -262,7 +308,7 @@ export function nextWords(goal: Goal): string | null {
   if (!next) return null;
   if (goal.kind === 'STEPS') return `Next: ${next.title}`;
   const left = next.at - goal.value;
-  const noun = goal.kind === 'KEEP' ? (left === 1 ? 'day' : 'days') : unitNoun(goal.unit ?? 'TIMES', left);
+  const noun = goal.kind === 'KEEP' ? (left === 1 ? 'day' : 'days') : unitNoun(measureOf(goal), left);
   return `${number(left)} more ${noun} to ${markWords(next.at, goal.target)}`;
 }
 

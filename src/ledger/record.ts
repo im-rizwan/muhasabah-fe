@@ -1,5 +1,5 @@
 import type { Goal } from '@/api/routine';
-import type { DailyPrayerName, FitnessUnit, PrayerStatusName, RoutineEntry, RoutineKind, RoutinePart, RoutineSpan, RoutineUnit } from '@/api/schemas';
+import type { DailyPrayerName, FitnessUnit, PrayerStatusName, RoutineEntry, RoutineKind, RoutinePart, RoutineSpan, RoutineUnit, Sex, VersionKind } from '@/api/schemas';
 import type { Day } from '@/features/shared/dates';
 
 /**
@@ -201,6 +201,10 @@ export interface GoalRecord extends Dated {
   kind: Goal['kind'];
   title: string;
   habit: string | null;
+  /** The others it is about, beside `habit`. */
+  also?: string[];
+  /** What its unit is called, when that is a word of the person's own. */
+  word?: string;
   unit: RoutineUnit | null;
   target: number;
   start: Day;
@@ -209,12 +213,47 @@ export interface GoalRecord extends Dated {
   ended: Day | null;
   steps: Goal['steps'];
 }
+/** What is asked, without when. */
+export type PlanSize = Omit<RoutineSpan, 'startDate' | 'endDate' | 'excused' | 'versionId'>;
+
+/** What a version says of one habit, by the habit's id. One that is as usual has none (or one that was dropped). */
+export interface VersionItem extends Dated {
+  /** null: left out. */
+  plan: PlanSize | null;
+  /** It was added for this version: outside it, there is no such habit. */
+  only?: true;
+}
+/** Another way the routine can be for a while: Ramadan, travel, a hard week, or the person's own. */
+export interface VersionRecord extends Archivable {
+  kind: VersionKind;
+  name: string;
+  items: VersionItem[];
+}
+/** The days a version is on, both included. */
+export interface SwitchRow extends Dated {
+  version: string;
+  start: Day;
+  end: Day;
+  /** What the version said on these days, once it was changed after them. */
+  held?: VersionItem[];
+}
+/** Days nothing is asked on. It never says why. */
+export interface ExcusedRow extends Dated {
+  start: Day;
+  end: Day | null;
+}
+export interface CalendarRecord {
+  switches: SwitchRow[];
+  excused: ExcusedRow[];
+}
+
 /** About the person. The email and the account itself stay with the server. */
 export interface ProfileRecord {
   changed: number;
   name: string | null;
   age: number | null;
   born: Day | null;
+  sex?: Sex | null;
   timeAhead: boolean;
   city: string | null;
   country: string | null;

@@ -2,7 +2,7 @@ import type { Goal, RoutineItem } from '@/api/routine';
 import type { InsightArea, RangeInsights } from '@/api/rhythm';
 import type { IconName } from '@/components/ui/Icon';
 import type { PresenceLevel } from '@/components/ui/RhythmCalendar';
-import { spanOn } from '@/features/routine/credit';
+import { latestSpan, spanOn } from '@/features/routine/credit';
 import { ICON_OF, markWords, number } from '@/features/routine/logic';
 import { areaInfo, AREAS } from './areas';
 import { eachDay, longDay, weekday, type Day } from './dates';
@@ -117,8 +117,8 @@ function rowOrBlank(ctx: ShowContext, id: string): RoutineRow | null {
   const row = rowOf(ctx.data, id);
   if (row) return row;
   const item = ctx.items.find((i) => i.id === id);
-  const span = item?.spans[item.spans.length - 1];
-  return item && span ? { id, name: item.name, kind: item.kind, unit: span.unit, planned: 0, kept: 0, amount: 0, keptDays: [], partDays: [] } : null;
+  const span = item && latestSpan(item);
+  return item && span ? { id, name: item.name, kind: item.kind, unit: span.unit, ...(span.word ? { word: span.word } : null), planned: 0, kept: 0, amount: 0, keptDays: [], partDays: [] } : null;
 }
 
 /** The parts of a choice, each with a row of its own in the week and the lists. */
@@ -218,6 +218,7 @@ export function nameDay(state: DayState, thing: Thing, today: Day): string {
 /** Whether a thing in the routine fell on a day, by the server's rule: today counts once it is kept. */
 function plannedOn(item: RoutineItem | undefined, row: RoutineRow, day: Day, today: Day): boolean {
   if (!item) return row.keptDays.includes(day);
+  if (row.askedDays && spanOn(item, day)?.perWeek) return row.askedDays.includes(day);
   const span = spanOn(item, day);
   if (!span || !span.days.includes(weekday(day))) return false;
   return day < today || row.keptDays.includes(day);

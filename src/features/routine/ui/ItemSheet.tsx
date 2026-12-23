@@ -15,7 +15,7 @@ import { makeStyles } from '@/theme';
 import type { RoutineUnit } from '@/api/routine';
 import { CountRow, SheetCaption } from '@/features/shared/FormParts';
 import { draftProblem, NAME_MAX, STEPS_MAX, type ItemDraft } from '../draft';
-import { amountWords, daysWords, EVERY_DAY, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, SIZES, stepOf, unitNoun, UNITS_OF } from '../logic';
+import { amountWords, COUNT, daysWords, EVERY_DAY, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, SIZES, stepOf, unitNoun, UNITS_OF } from '../logic';
 import { anyWords, ANY_OF, PERIODS, STARTERS } from '../starters';
 import { WeekdayPicker } from './WeekdayPicker';
 
@@ -28,9 +28,13 @@ const UNIT_LABEL: Record<RoutineUnit, string> = {
   RAKAHS: 'Rakahs',
   STEPS: 'A list',
   TIMES: 'Done or not',
+  KM: 'Kilometres',
+  LAPS: 'Laps',
+  REPS: 'Repetitions',
+  WALKED: 'Steps',
 };
 /** Where each unit starts when it's chosen. */
-const FIRST_SIZE: Record<RoutineUnit, number> = { PRAYERS: 5, VERSES: 5, PAGES: 1, MINUTES: 10, COUNT: 33, RAKAHS: 2, STEPS: 1, TIMES: 1 };
+const FIRST_SIZE: Record<RoutineUnit, number> = { PRAYERS: 5, VERSES: 5, PAGES: 1, MINUTES: 10, COUNT: 33, RAKAHS: 2, STEPS: 1, TIMES: 1, KM: 2, LAPS: 10, REPS: 20, WALKED: 5000 };
 
 /** A name one like it could have. */
 const exampleOf = (d: ItemDraft) => (d.unit === 'STEPS' ? 'My morning adhkar' : (STARTERS.find((s) => s.example && s.kind === d.kind && s.unit !== 'STEPS')?.example ?? 'Read before bed'));
@@ -170,7 +174,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
                 <ListRow
                   key={s.id}
                   title={s.name}
-                  subtitle={amountWords('COUNT', s.count)}
+                  subtitle={amountWords(COUNT, s.count)}
                   onPress={() => onEditStep(i)}
                   divider={i > 0}
                 />
@@ -183,12 +187,12 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
             <>
               <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Common sizes">
                 {sizes.map((n) => (
-                  <Chip key={n} selected={draft.target === n} onChange={() => set({ target: n })} accessibilityLabel={amountWords(draft.unit, n)}>
+                  <Chip key={n} selected={draft.target === n} onChange={() => set({ target: n })} accessibilityLabel={amountWords(draft, n)}>
                     {String(n)}
                   </Chip>
                 ))}
               </View>
-              <CountRow label={amountWords(draft.unit, draft.target)} caption="Each time. Press the number to type it">
+              <CountRow label={amountWords(draft, draft.target)} caption="Each time. Press the number to type it">
                 <Stepper
                   label={UNIT_LABEL[draft.unit]}
                   value={draft.target}
@@ -197,8 +201,8 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
                   min={1}
                   max={MAX_SIZE}
                   typed
-                  unit={unitNoun(draft.unit, 1)}
-                  unitPlural={unitNoun(draft.unit, 2)}
+                  unit={unitNoun(draft, 1)}
+                  unitPlural={unitNoun(draft, 2)}
                 />
               </CountRow>
             </>
@@ -374,7 +378,7 @@ export function StepSheet({ visible, draft, onDraft, types, onSave, onRemove, on
             </Chip>
           ))}
         </View>
-        <CountRow label={amountWords('COUNT', draft.count)}>
+        <CountRow label={amountWords(COUNT, draft.count)}>
           <Stepper label="Times" value={draft.count} min={1} max={MAX_SIZE} typed onChange={(count) => onDraft({ ...draft, count })} />
         </CountRow>
       </Group>

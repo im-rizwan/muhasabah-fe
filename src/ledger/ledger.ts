@@ -1,6 +1,7 @@
 import type { Day } from '@/features/shared/dates';
 import { BUILT_IN, LIST_NAMES, LISTS, type ListName } from './catalogue';
-import type { DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, ProfileRecord, SkillRecord } from './record';
+import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, ProfileRecord, SkillRecord, VersionRecord } from './record';
+import { calendarOf, spansOf, type Calendar } from './calendar';
 
 export interface Change {
   name: string;
@@ -102,8 +103,10 @@ export class Ledger {
   readonly holds = new Records<HoldRecord>('hold', this.note, bare);
   readonly habits = new Records<HabitRecord>('habit', this.note);
   readonly goals = new Records<GoalRecord>('goal', this.note, bare);
+  readonly versions = new Records<VersionRecord>('version', this.note);
+  readonly calendar = new Records<CalendarRecord>('calendar', this.note);
   readonly about = new Records<ProfileRecord>('profile', this.note);
-  private readonly kinds: Record<string, Records<any>> = { day: this.days, list: this.lists, skill: this.skills, intention: this.intentions, hold: this.holds, habit: this.habits, goal: this.goals, profile: this.about };
+  private readonly kinds: Record<string, Records<any>> = { day: this.days, list: this.lists, skill: this.skills, intention: this.intentions, hold: this.holds, habit: this.habits, goal: this.goals, version: this.versions, calendar: this.calendar, profile: this.about };
 
   /** Which day each entry is on. */
   private readonly whereabouts = new Map<string, Day>();
@@ -301,6 +304,18 @@ export class Ledger {
     const mine = this.skills.any(id) ?? this.intentions.any(id);
     return mine && { id, name: mine.name, isDefault: false };
   }
+
+  private counted: { version: number; calendar: Calendar } | null = null;
+  /** The versions, when each is on, and the excused days. */
+  when(): Calendar {
+    if (this.counted?.version !== this.version) this.counted = { version: this.version, calendar: calendarOf(this.calendar.get('me'), this.versions.values()) };
+    return this.counted.calendar;
+  }
+  /** A habit as it is on each day, the versions and excused days worked in. */
+  real = <T extends HabitRecord>(habit: T): T => {
+    const spans = spansOf(habit, this.when());
+    return spans === habit.spans ? habit : { ...habit, spans: spans as T['spans'] };
+  };
 
   profile = (): ProfileRecord => this.about.get('me') ?? NOBODY;
 }

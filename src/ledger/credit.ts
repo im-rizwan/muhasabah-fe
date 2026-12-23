@@ -1,7 +1,9 @@
 import type { Day } from '@/features/shared/dates';
 import { spanOn } from '@/features/routine/credit';
 import { weekday } from '@/features/rhythm/dates';
-import type { DayRecord, HabitPlan, RoutineSpan, Tick } from './record';
+import type { FitnessUnit, RoutineUnit } from '@/api/schemas';
+import type { DayRecord, HabitPlan, RoutineSpan, SleepEntry, Tick } from './record';
+import { askedOf, weekOf } from './calendar';
 
 /**
  * How a habit's day is counted, from the day's own record. A habit is done by
@@ -28,6 +30,11 @@ const sum = <T>(rows: readonly T[] | undefined, n: (row: T) => number): number =
 };
 const count = <T>(rows: readonly T[] | undefined, is: (row: T) => boolean): number => sum(rows, (r) => (is(r) ? 1 : 0));
 
+/** The unit of a movement log that a habit's own unit is. */
+const MOVED_IN: Partial<Record<RoutineUnit, FitnessUnit>> = { MINUTES: 'minutes', KM: 'km', LAPS: 'laps', REPS: 'reps', WALKED: 'steps' };
+/** Minutes from going to bed to getting up. */
+const slept = (s: SleepEntry) => Math.max(0, Math.round((Date.parse(s.up) - Date.parse(s.bed)) / 60_000));
+
 /** How much of it was logged outside the routine that day, in the span's own unit. */
 function loggedAmount({ kind, refId }: HabitPlan, span: RoutineSpan, day: DayRecord): number {
   const mine = (id: string) => refId === null || id === refId;
@@ -53,11 +60,22 @@ function loggedAmount({ kind, refId }: HabitPlan, span: RoutineSpan, day: DayRec
     case 'CHARITY':
       return count(day.charity, (c) => mine(c.type));
     case 'STUDY':
-      return span.unit === 'MINUTES' ? sum(day.study, (s) => (mine(s.subject) ? s.minutes : 0)) : count(day.study, (s) => mine(s.subject));
-    case 'MOVEMENT':
-      return span.unit === 'MINUTES'
-        ? sum(day.movement, (m) => (mine(m.activity) && m.unit === 'minutes' ? m.quantity : 0))
-        : count(day.movement, (m) => mine(m.activity));
+      if (span.unit === 'MINUTES') return sum(day.study, (s) => (mine(s.subject) ? s.minutes : 0));
+      return span.unit === 'TIMES' ? count(day.study, (s) => mine(s.subject)) : 0;
+    case 'MOVEMENT': {
+      const measured = MOVED_IN[span.unit];
+      if (measured) return sum(day.movement, (m) => (mine(m.activity) && m.unit === measured ? m.quantity : 0));
+      return span.unit === 'TIMES' ? count(day.movement, (m) => mine(m.activity)) : 0;
+    }
+    case 'SLEEP':
+      return span.unit === 'MINUTES' ? sum(day.sleep, slept) : (day.sleep?.length ?? 0);
+    // How much was eaten or drunk is in the person's words there, and progress is no amount: only that it was logged can be told
+    case 'FOOD':
+      return span.unit === 'TIMES' ? count(day.food, (f) => mine(f.food)) : 0;
+    case 'SKILL':
+      return span.unit === 'TIMES' ? count(day.skills, (s) => mine(s.skill)) : 0;
+    case 'CARE':
+      return count(day.fitrah, (f) => f.practices.some(mine));
     default:
       return 0;
   }
@@ -75,6 +93,10 @@ export function loggedAsItself({ kind, refId }: HabitPlan, day: DayRecord): bool
       return !!day.charity?.some((c) => mine(c.type));
     case 'STUDY':
       return !!day.study?.some((s) => mine(s.subject));
+    case 'FOOD':
+      return !!day.food?.some((f) => mine(f.food));
+    case 'CARE':
+      return !!day.fitrah?.some((f) => f.practices.some(mine));
     default:
       return false;
   }
@@ -89,6 +111,18 @@ const NOTHING: DayRecord = {};
 export function creditOf(habit: HabitPlan, day: Day, record: DayRecord | undefined, tick: Tick | undefined): Credit | null {
   const span = spanOn(habit, day);
   return span && creditIn(habit, span, weekday(day), record, tick);
+}
+
+/** The same for something asked so many times a week: whether the day counts as asked hangs on the rest of its week. */
+export function creditInWeek(habit: HabitPlan, span: RoutineSpan, day: Day, on: number, recordOf: (day: Day) => DayRecord | undefined): Credit {
+  const at = (d: Day, s: RoutineSpan) => {
+    const record = recordOf(d);
+    return creditIn(habit, s, on, record, record?.ticks?.[habit.id]);
+  };
+  const credit = at(day, span);
+  if (!span.perWeek || span.excused) return credit;
+  const week = weekOf(habit.spans, day, (d) => at(d, spanOn(habit, d)!).kept)!;
+  return { ...credit, planned: askedOf(week, credit.kept) };
 }
 
 /** The same with its span and day of the week already found: a year of days asks for thousands of these. */

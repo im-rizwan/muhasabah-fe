@@ -92,7 +92,7 @@ export function nextSteps({ data, days, before, beforeWords, items, goals, today
         key: `lighter-${row.id}`,
         icon: ICON_OF[item.kind],
         title: `Make “${item.name}” lighter`,
-        words: `Done on ${row.kept} of ${row.planned} days. ${amountWords(span.unit, smaller)} instead of ${amountWords(span.unit, span.target)} may be easier to keep.`,
+        words: `Done on ${row.kept} of ${row.planned} days. ${amountWords(span, smaller)} instead of ${amountWords(span, span.target)} may be easier to keep.`,
         itemId: item.id,
       };
     });
@@ -140,7 +140,7 @@ export function nextSteps({ data, days, before, beforeWords, items, goals, today
       key: `grow-${row.id}`,
       icon: ICON_OF[item.kind],
       title: `Grow “${item.name}”`,
-      words: `Done on ${row.kept} of ${row.planned} days. You could go from ${amountWords(span.unit, span.target)} to ${amountWords(span.unit, nextSize(span.unit, span.target, 'up')!)}.`,
+      words: `Done on ${row.kept} of ${row.planned} days. You could go from ${amountWords(span, span.target)} to ${amountWords(span, nextSize(span.unit, span.target, 'up')!)}.`,
       itemId: item.id,
     }));
 

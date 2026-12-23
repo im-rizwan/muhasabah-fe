@@ -37,7 +37,7 @@ describe('a plan over time (the server’s own rules)', () => {
 });
 
 it('puts amounts and days in words', () => {
-  expect([amountWords('PAGES', 1), amountWords('COUNT', 1000), amountWords('STEPS', 4)]).toEqual(['1 page', '1,000 times', '4 adhkar']);
+  expect([amountWords({ unit: 'PAGES' }, 1), amountWords({ unit: 'COUNT' }, 1000), amountWords({ unit: 'STEPS' }, 4)]).toEqual(['1 page', '1,000 times', '4 adhkar']);
   expect([daysWords(ALL), daysWords([1, 4]), daysWords([5]), daysWords([1, 2, 3, 4, 5]), daysWords([0, 1, 3])]).toEqual(['Every day', 'Mondays and Thursdays', 'Fridays', 'Monday to Friday', 'Mon, Wed, Sun']);
   const s = { ...span('', null, 20), unit: 'MINUTES' as const };
   expect([0, 5, 20, 45].map((amount) => progressWords({ span: s, amount, target: 20 }))).toEqual(['20 minutes', '5 of 20 minutes', '20 minutes', '45 minutes']);

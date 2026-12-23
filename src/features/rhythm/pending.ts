@@ -123,6 +123,10 @@ const AREA_OF_KIND: Record<RoutineKind, InsightArea> = {
   CHARITY: 'charity',
   STUDY: 'study',
   MOVEMENT: 'health',
+  SLEEP: 'health',
+  FOOD: 'health',
+  CARE: 'health',
+  SKILL: 'skills',
   CUSTOM: 'tasks',
 };
 
