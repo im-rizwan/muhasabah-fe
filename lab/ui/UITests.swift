@@ -77,7 +77,7 @@ final class UITests: XCTestCase {
     let asr = banner("Have you prayed Asr", 320)
     check("Asr came by itself, app closed", asr != nil); shot("asr-banner")
     hold("Have you prayed Asr", "Prayed"); Thread.sleep(forTimeInterval: 1.5); shot("asr-buttons")
-    check("Prayed can be pressed", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
+    check("Prayed can be pressed", press("Prayed")); say("taken after: " + ask("left free") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
     let sent = ask("sent wait"); say("sent: " + sent)
     check("the server got it once, without the app on screen", sent.components(separatedBy: "POST /tracking/prayers/daily").count == 2 && sent.contains("ASR") && app.state != .runningForeground, "app state \(app.state.rawValue)")
     check("the phone let go of the answer", ask("taps") == "0")
