@@ -50,7 +50,7 @@ it('makes one key for a new account, and another phone gets in with the code', a
   const { account, phone, held, code } = await setUp();
   await phone.log('one', held);
   const other = new Device(account, 'phone');
-  expect(await other.door().come()).toEqual({ is: 'locked' });
+  expect(await other.door().come()).toMatchObject({ is: 'locked' });
   expect(await other.door().withRecoveryCode(code.replace(/.$/, (c) => (c === '0' ? '1' : '0')))).toEqual({ ok: false, why: 'mistake' });
   expect(other.text).toBeNull();
   const got = await other.door().withRecoveryCode(code.toLowerCase());
@@ -90,7 +90,7 @@ it('gives way when another phone was first', async () => {
   expect([first.status, second.status].sort()).toEqual(['fulfilled', 'rejected']);
   const loser = first.status === 'rejected' ? a : b;
   expect(loser.text).toBeNull();
-  expect(await loser.door().come()).toEqual({ is: 'locked' });
+  expect(await loser.door().come()).toMatchObject({ is: 'locked' });
 });
 
 it('asks a browser for the code before anything is locked, and never keeps the account key there', async () => {

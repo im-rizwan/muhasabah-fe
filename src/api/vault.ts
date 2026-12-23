@@ -35,11 +35,25 @@ export interface NoVault {
   erased: string | null;
 }
 
+export interface Waits {
+  /** When everything will be erased, or the account deleted. */
+  removalDue: string | null;
+  kind?: 'vault' | 'account';
+  /** When the account goes to another email address. */
+  emailChangeDue: string | null;
+}
+
 export interface VaultApi {
   read(): Promise<VaultState | NoVault>;
   write(vault: VaultWrite, writeToken?: string): Promise<VaultState>;
   /** Erases everything: at once with the token, after 14 days without. Null when it was at once. */
   remove(writeToken?: string): Promise<{ removalDue: string } | null>;
+  /** The password, given again: needed within five minutes before a new key or code, a code for another device, and erasing. */
+  confirm(password: string): Promise<void>;
+  /** What someone asked for that waits, because they didn't have the key. Also for a device that is signed out. */
+  waits(vaultId: string, writeToken: string): Promise<Waits>;
+  /** Stops all of it. */
+  stop(vaultId: string, writeToken: string): Promise<void>;
   leave(id: string, box: string, writeToken: string): Promise<{ expiresAt: string }>;
   /** Null when the code is unknown, used or too old. */
   collect(id: string): Promise<string | null>;
@@ -47,9 +61,9 @@ export interface VaultApi {
   records(writeToken: string): VaultServer;
 }
 
-async function call<T>(method: string, path: string, { data, token, headers }: { data?: unknown; token?: string; headers?: Record<string, string> } = {}): Promise<T> {
+async function call<T>(method: string, path: string, { data, token, headers, signedOut }: { data?: unknown; token?: string; headers?: Record<string, string>; signedOut?: true } = {}): Promise<T> {
   try {
-    const answer = await http.request<{ data?: T } | undefined>({ method, url: `${BASE}${path}`, headers: { ...headers, ...(token ? { 'Vault-Write-Token': token } : null) }, ...(data !== undefined ? { data } : null) });
+    const answer = await http.request<{ data?: T } | undefined>({ method, url: `${BASE}${path}`, ...(signedOut ? { skipAuth: true } : null), headers: { ...headers, ...(token ? { 'Vault-Write-Token': token } : null) }, ...(data !== undefined ? { data } : null) });
     return answer.data?.data as T;
   } catch (error) {
     throw toApiError(error);
@@ -69,6 +83,9 @@ export const vaultApi: VaultApi = {
   },
   write: (vault, token) => call('PUT', '/vault', { data: vault, token }),
   remove: async (token) => (await call<{ removalDue: string } | undefined>('POST', '/vault/removal', { token })) ?? null,
+  confirm: async (password) => void (await call('POST', '/confirm', { data: { password } })),
+  waits: (vaultId, token) => call('GET', '/vault/removal', { token, headers: { 'Vault-Id': vaultId }, signedOut: true }),
+  stop: async (vaultId, token) => void (await call('DELETE', '/vault/removal', { token, headers: { 'Vault-Id': vaultId }, signedOut: true })),
   leave: (id, box, token) => call('POST', '/transfers', { data: { id, box }, token }),
   collect: async (id) => {
     try {

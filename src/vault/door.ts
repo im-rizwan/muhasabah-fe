@@ -24,8 +24,8 @@ export type Doorway =
    * So the person has to have the code before anything is locked with the key.
    */
   | { is: 'new'; held: Held; code: string }
-  /** There is a vault, and this device has no key to it. */
-  | { is: 'locked' }
+  /** There is a vault, and this device has no key to it. `removalDue`: when it will be erased, because someone without the key asked. */
+  | { is: 'locked'; removalDue?: string | null }
   /** This device had the key, and the vault was erased since. */
   | { is: 'erased'; at: string | null; held: Held };
 
@@ -60,7 +60,7 @@ export class Door {
     if (held && held.vaultId === vault.vaultId) return { is: 'open', held: await this.settled(held) };
     // Another device was first. What was made here never locked anything that is on the server
     if (held) await this.store.clear();
-    return { is: 'locked' };
+    return { is: 'locked', removalDue: vault.removalDue };
   }
 
   /** A browser's first key: they typed the code back, so the key can be used. */

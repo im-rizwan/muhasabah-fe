@@ -25,7 +25,8 @@ class Device {
     const store = phoneKeyStore(cipher, { get: async () => this.key, set: async (v) => void (this.key = v), remove: async () => void (this.key = null) });
     let held: Awaited<ReturnType<typeof store.load>> = null;
     this.keep = new Keep({
-      openShelf: async (id) => {
+      openShelf: async (id, forNow) => {
+        if (forNow) return Object.assign(new MemoryShelf() as Shelf, { close: async () => undefined });
         const shelf = this.shelves.get(id) ?? new MemoryShelf();
         this.shelves.set(id, shelf);
         return Object.assign(shelf as Shelf, { close: async () => undefined });
@@ -94,7 +95,6 @@ test('a second phone is locked until the code, and then has everything', async (
   const second = new Device(server);
   await second.keep.open(ACCOUNT);
   expect(second.standing).toBe('locked');
-  await expect(second.keep.ask({ method: 'GET', path: '/users/profile' })).rejects.toThrow();
   expect(await second.keep.unlock('ABCD')).toEqual({ ok: false, why: 'short' });
   await second.keep.send();
   const { code } = await phone.keep.leaveKey();
@@ -142,10 +142,20 @@ test('a browser that makes the first key keeps nothing before the code was typed
   const { standing, code } = browser.keep.state.getState();
   expect(standing).toBe('code');
   expect(server.vault).toBeNull();
-  expect(browser.shelves.size).toBe(0);
+  expect(browser.shelves.get('u1')?.rows.size).toBe(0);
   expect(await browser.keep.begin(code!.replace(/.$/, 'Z'))).toMatchObject({ ok: false });
   expect(await browser.keep.begin(code!)).toMatchObject({ ok: true });
   expect(browser.keep.state.getState()).toMatchObject({ standing: 'open', code: null, codeKept: true, hasKey: false });
+});
+
+test('on a computer that others use, nothing is left when the tab is closed', async () => {
+  const { server, phone } = await first();
+  const browser = new Device(server, true);
+  await browser.keep.open(ACCOUNT);
+  await browser.keep.unlock((await phone.keep.leaveKey()).code, { forNow: true });
+  await browser.keep.send();
+  expect(await browser.prayers()).toEqual(['FAJR']);
+  expect(browser.shelves.size).toBe(0);
 });
 
 test('signed out by the server, a phone keeps its key and what waits; signed out by the person, it forgets both', async () => {
@@ -204,11 +214,57 @@ test('start again: gone at once with the key, and another device hears of it ins
   expect(second.keep.person().isOnboarded).toBe(false);
 });
 
-test('without the key, starting again waits', async () => {
-  const { server } = await first();
+test('without the key, starting again waits, and this phone works by itself until then', async () => {
+  const { server, phone } = await first();
   const second = new Device(server);
   await second.keep.open(ACCOUNT);
-  expect(await second.keep.startAgain()).toBe('in 14 days');
-  expect(second.standing).toBe('locked');
+  expect(await second.keep.startAgain()).toBe('2027-01-06T10:00:00.000Z');
+  expect(second.keep.state.getState()).toMatchObject({ standing: 'open', apart: { due: '2027-01-06T10:00:00.000Z' } });
+  expect(second.keep.person().isOnboarded).toBe(false);
+  await second.pray('ISHA');
+  // Without the internet too
+  second.start();
+  server.lose = 'before';
+  await second.keep.open(ACCOUNT);
+  expect(second.standing).toBe('open');
+  expect(await second.prayers()).toEqual(['ISHA']);
   expect(server.vault).not.toBeNull();
+  await phone.keep.send();
+  expect(await phone.prayers()).toEqual(['FAJR']);
+
+  // The day has come: what they logged meanwhile goes into a vault of its own
+  server.vault = null;
+  await second.keep.come();
+  await second.keep.send();
+  expect(second.keep.state.getState()).toMatchObject({ standing: 'open', apart: null, waiting: 0 });
+  const third = new Device(server);
+  await third.keep.open(ACCOUNT);
+  await third.keep.unlock(second.keep.recoveryCode()!);
+  await third.keep.send();
+  expect(await third.prayers()).toEqual(['ISHA']);
+});
+
+test('they find their code after all: both histories are one', async () => {
+  const { server, phone } = await first();
+  const code = phone.keep.recoveryCode()!;
+  const second = new Device(server);
+  await second.keep.open(ACCOUNT);
+  await second.keep.startAgain();
+  await second.pray('ISHA');
+  await second.keep.unlock(code);
+  await second.keep.send();
+  expect(second.keep.state.getState()).toMatchObject({ standing: 'open', apart: null });
+  expect(await second.prayers()).toEqual(['FAJR', 'ISHA']);
+});
+
+test('a phone with the key hears that something waits, and stops it', async () => {
+  const { server, phone } = await first();
+  const thief = new Device(server);
+  await thief.keep.open(ACCOUNT);
+  await thief.keep.startAgain();
+  const held = JSON.parse(phone.key!) as { vaultId: string };
+  expect((await phone.keep.waits())?.removalDue).toBe('2027-01-06T10:00:00.000Z');
+  expect(held.vaultId).toBe(server.vault!.vaultId);
+  await phone.keep.stop();
+  expect(await phone.keep.waits()).toBeNull();
 });

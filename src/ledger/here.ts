@@ -43,7 +43,8 @@ export function watchKeep(): void {
   if (watching) return;
   watching = true;
   const go = () => {
-    if (keep.state.getState().standing === 'asking') void keep.come();
+    const { standing, apart } = keep.state.getState();
+    if (standing === 'asking' || apart) void keep.come();
     else void keep.send();
   };
   onReconnect(go);
