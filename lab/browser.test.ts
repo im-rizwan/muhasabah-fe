@@ -177,10 +177,15 @@ it('signs in, shows a code, takes it back, and opens', async () => {
   const begun = await a.lab('begin');
   codes.push(begun.code);
   expect(begun).toMatchObject({ ok: true });
-  await a.lab('onboard');
+  await a.lab('onboard', 'qzname');
   await a.lab('add', added('qz-one'));
   expect(await all(a)).toEqual(expected);
+  // From the first page on, as after a normal sign-in
+  await a.load();
+  expect(await all(a)).toEqual(expected);
+  await sleep(1500);
   await a.picture('02-open');
+  console.info(await a.run('return location.pathname'));
 });
 
 it('a second tab opens by itself, and each sees what the other added', async () => {

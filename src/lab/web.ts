@@ -12,7 +12,7 @@ const lab = {
     const { code } = keep.state.getState();
     return { code, ...(await keep.begin(code!)) };
   },
-  onboard: () => request('POST /users/onboarding', { body: { displayName: 'qzname', age: 35, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 } } as never).then(() => true),
+  onboard: (displayName: string) => request('POST /users/onboarding', { body: { displayName, age: 35, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 } } as never).then(() => true),
   add: (name: string) => request('POST /customization/intentions' as never, { body: { name } } as never).then(() => true),
   names: intentions,
   send: () => keep.send().then(() => lab.state()),
