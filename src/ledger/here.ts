@@ -1,0 +1,67 @@
+import { AppState, Platform } from 'react-native';
+import { setKeeper } from '@/api/client';
+import { queryClient } from '@/api/query-client';
+import { vaultApi } from '@/api/vault';
+import { onServerAwake } from '@/api/wake';
+import { deviceCipher } from '@/vault/device-cipher';
+import { keyStore } from '@/vault/key-store';
+import type { Cipher } from '@/vault/format';
+import type { KeyStore } from '@/vault/held';
+import { onReconnect } from '@/sync/connection';
+import { Keep } from './keep';
+import { MemoryShelf } from './ledger';
+import { openShelf, removeShelf } from './shelf';
+import { WORLD } from './world';
+
+/** The records of whoever is signed in on this device. */
+const listeners = new Set<() => void>();
+/** Records came from another device, or the person's own details may have changed. */
+export const onRecords = (listener: () => void): (() => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+
+export const keep = new Keep({
+  openShelf: async (userId, forNow) => (forNow ? Object.assign(new MemoryShelf(), { close: async () => undefined }) : openShelf(userId)),
+  removeShelf,
+  cipher: deviceCipher,
+  keyStore: keyStore as (cipher: Cipher, userId: string) => KeyStore,
+  api: vaultApi,
+  world: WORLD,
+  changed: () => {
+    for (const listener of listeners) listener();
+    void queryClient.invalidateQueries();
+  },
+});
+setKeeper((asked) => keep.ask(asked));
+
+/** While the app is in front: what another device did is fetched this often. */
+const LOOK_MS = 60_000;
+let watching = false;
+/** Sends and fetches when the app comes to the front, leaves it, and when the server can be reached again. Once, for as long as the app runs. */
+export function watchKeep(): void {
+  if (watching) return;
+  watching = true;
+  const go = () => {
+    if (keep.state.getState().standing === 'asking') void keep.come();
+    else void keep.send();
+  };
+  onReconnect(go);
+  onServerAwake(go);
+  let looking: ReturnType<typeof setInterval> | null = null;
+  const look = (on: boolean) => {
+    if (looking) clearInterval(looking);
+    looking = on ? setInterval(() => !stale() && go(), LOOK_MS) : null;
+  };
+  AppState.addEventListener('change', (next) => {
+    look(next === 'active');
+    go();
+  });
+  look(AppState.currentState !== 'background');
+}
+
+/** A page left open all day must not keep the server awake: nobody has touched it for a while. */
+const LEFT_ALONE_MS = 5 * 60_000;
+let touched = Date.now();
+if (Platform.OS === 'web' && typeof window !== 'undefined') for (const event of ['pointerdown', 'keydown'] as const) window.addEventListener(event, () => (touched = Date.now()), { passive: true });
+const stale = () => Platform.OS === 'web' && Date.now() - touched > LEFT_ALONE_MS;

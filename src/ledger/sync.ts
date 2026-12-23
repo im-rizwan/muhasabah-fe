@@ -142,6 +142,15 @@ interface Now {
   records: Record<string, object>;
 }
 
+/**
+ * Every so many days all the days since the last time are written once more, in
+ * one request. Until then their revisions tell on which days the app was
+ * opened, and someone may well open it less on days they don't pray. After it
+ * they all have the same one. So a copy of the server shows some weeks of that
+ * at most, not years.
+ */
+export const SWEEP_DAYS = 28;
+
 const KNOWN = '~known/';
 const WHERE = '~where';
 const NOW = 'now/me';
@@ -152,14 +161,22 @@ export const ALWAYS_AGAIN = ['calendar/me'];
 const NEIGHBOURS = 60;
 /** After a long time away, days that were missed get a box too, up to this many. */
 const MOST_MISSED = 62;
-/** Today's changes are never in the smallest box: it would show how many there are. */
-const NOW_SIZE: BoxSize = 16384;
+/** Never in the smallest box. Today's changes would show how many there are, and the calendar would outgrow it only for some people. */
+const ROOMY: BoxSize = 16384;
 /** Changes in one request, and their size: 1 MB with some room around the boxes. */
 const MOST_CHANGES = 250;
 const MOST_BYTES = 900_000;
 /** Another device's change can come in between a read and a save. More than this many times in a row is no coincidence. */
 const MOST_ROUNDS = 20;
 
+/** Days since 1970, and back. */
+const numberOf = (day: Day) => Date.parse(`${day}T00:00:00Z`) / 86_400_000;
+/** The last day of writing everything once more, up to this one. Not the same day for everybody, and it never moves. */
+export function sweepBefore(vaultId: string, day: Day): Day {
+  const n = numberOf(day);
+  const [a, b] = sha256(utf8(vaultId.toLowerCase()));
+  return addDays(day, -((((n - (a! * 256 + b!)) % SWEEP_DAYS) + SWEEP_DAYS) % SWEEP_DAYS));
+}
 const hashOf = (contents: unknown) => toBase64(sha256(utf8(plainText(contents)))).slice(0, 22);
 const kindOf = (name: string) => name.slice(0, name.indexOf('/'));
 
@@ -201,6 +218,7 @@ export function boxesOf(name: string, record: object, room = ROOM): [name: strin
 
 /** A quiet day in a smaller box than the busy ones around it would stand out. */
 function boxSizeOf(ledger: Ledger, name: string): BoxSize {
+  if (ALWAYS_AGAIN.includes(name)) return ROOMY;
   if (!name.startsWith('day/')) return BOX_SIZES[0];
   const day = name.slice(4) as Day;
   let size: BoxSize = BOX_SIZES[0];
@@ -252,7 +270,13 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       return null;
     }
     try {
-      return await openRecord(cipher, pair, placeOf(id ?? (await recordId(cipher, pair.ids, NOW)), number), fromBase64(box));
+      const sealed = await openRecord(cipher, pair, placeOf(id ?? (await recordId(cipher, pair.ids, NOW)), number), fromBase64(box));
+      if (id && sealed.n === NOW) {
+        // The box with today's changes, given out as a record: no honest server does
+        result.broken += 1;
+        return null;
+      }
+      return sealed;
     } catch (error) {
       if (!(error instanceof CannotOpen)) throw error;
       result[error.why === 'newer' ? 'newer' : 'broken'] += 1;
@@ -314,6 +338,8 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
   const takeNow = (now: VaultNow | null) =>
     ledger.turn(async () => {
       if (!now) {
+        // Records, and nothing that says what they are: something is held back
+        if (rowsNow().count) result.gaps = true;
         where = { ...where!, now: nowhere() };
         return ledger.save([kept()]);
       }
@@ -433,13 +459,21 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
 
   // ── Once a day ─────────────────────────────────────────────────────────────
 
-  /** Which records are written: what changed, and always the same ones besides, whether they did or not. */
+  /** Which records are written besides what changed: always the same ones, whether they did or not. */
   const daily = (day: Day): Set<string> => {
     const { since, first } = where!;
     const from = [since && since < addDays(day, -DAYS_AGAIN) ? since : addDays(day, -DAYS_AGAIN), addDays(day, -MOST_MISSED)].sort().at(-1)!;
     const names = new Set(ALWAYS_AGAIN);
     // Before there is a first day there is nothing to be like
     for (let d = !first ? day : first > from ? first : from; d < day; d = addDays(d, 1)) names.add(`day/${d}`);
+    if (since && sweepBefore(vaultId, day) > since) {
+      // The last ones of the time before were written again on the days after it
+      const again = addDays(sweepBefore(vaultId, since), -DAYS_AGAIN);
+      for (const box of ledger.aside.keys()) {
+        const name = box.startsWith(`${KNOWN}day/`) ? recordOf(box.slice(KNOWN.length)) : '';
+        if (name && name.slice(4) >= again && name.slice(4) < day) names.add(name);
+      }
+    }
     return names;
   };
 
@@ -448,7 +482,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
     const always = daily(day);
     const waitingFor = await ledger.turn(async () => {
       const boxes: { box: string; contents: object; base: number; c: number; size: BoxSize; parts?: number }[] = [];
-      for (const name of new Set([...always, ...(await changed())])) {
+      for (const name of new Set([...[...always].sort(), ...(await changed())])) {
         // Today isn't over: its changes wait for tomorrow, unless there are too many of them
         if (!all && name === `day/${day}`) continue;
         const parts = boxesOf(name, ledger.record(name) ?? {});
@@ -535,7 +569,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       // Too much for one box and no room for the records: it stays here until there is
       if ((hash === where!.now.hash && where!.now.key === keyNumber) || !fits(now)) return null;
       const c = where!.now.c + 1;
-      const { box } = await lockedBox(NOW, now, c, NOW_SIZE);
+      const { box } = await lockedBox(NOW, now, c, ROOMY);
       return { base: where!.now.tag, box, now, hash, c };
     });
     if (!sending) return result;

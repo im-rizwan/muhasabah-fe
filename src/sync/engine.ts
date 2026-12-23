@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
-import { http } from '@/api/client';
+import { answersHere, dispatch, http } from '@/api/client';
 import type { Envelope } from '@/api/types';
 import { onServerAwake } from '@/api/wake';
 import { queryClient } from '@/api/query-client';
@@ -38,10 +38,11 @@ const storage = createKeyValueStorage('muhasabah.sync');
 export const outbox = new Outbox({
   storage,
   queryClient,
-  canSend: isReachable,
+  // A write goes to this device's own records first, with or without internet
+  canSend: () => answersHere() || isReachable(),
   currentOwner: () => (ownerResolver ? ownerResolver() : undefined),
   send: async ({ method, path, body, idempotencyKey, signal }) => {
-    const res = await http.request<Envelope<unknown>>({
+    const res = await dispatch<Envelope<unknown>>({
       method,
       url: path,
       data: body,

@@ -4,9 +4,10 @@ import type { Change, Shelf } from './ledger';
 
 /**
  * Rows in the browser's IndexedDB. Each is locked, its name too, with keys the
- * browser made, which a page can use but never read out. So a copy of the
- * browser's files holds nothing readable. A page that is open can read the
- * rows, as it has to.
+ * browser made, which a page can use but never read out: a harmful page can't
+ * take them along. It's no protection against someone who has the computer or
+ * a copy of its disk, because the browser keeps those keys there too. A page
+ * that is open can read the rows, as it has to.
  *
  * A browser may clear all this by itself (Safari after seven days without a
  * visit), so nothing here is ever the only copy: `keep.ts` sends it on before

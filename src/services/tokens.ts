@@ -77,7 +77,7 @@ function parseUser(raw: string | null): User | null {
   if (!raw) return null;
   try {
     const user = JSON.parse(raw) as Partial<User> | null;
-    if (!user || typeof user.id !== 'string' || typeof user.email !== 'string' || typeof user.isOnboarded !== 'boolean') return null;
+    if (!user || typeof user.id !== 'string' || typeof user.email !== 'string') return null;
     return user as User;
   } catch {
     return null;
@@ -97,7 +97,7 @@ export const sessionUserStore = {
     await writes;
     return parseUser(await secureStorage.get(SESSION_USER_KEY));
   },
-  set(user: User): Promise<void> {
+  set(user: Partial<User>): Promise<void> {
     return persist(() => secureStorage.set(SESSION_USER_KEY, JSON.stringify(user)));
   },
 };

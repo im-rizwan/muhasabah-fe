@@ -1,4 +1,3 @@
-import type { AxiosRequestConfig } from 'axios';
 import { Config } from '@/constants/config';
 import { CursorAhead, type NowSaved, type VaultPage, type VaultSaved, type VaultServer } from '@/ledger/sync';
 import { http } from './client';
@@ -48,10 +47,9 @@ export interface VaultApi {
   records(writeToken: string): VaultServer;
 }
 
-async function call<T>(method: string, path: string, { data, token, ...config }: { data?: unknown; token?: string } & AxiosRequestConfig = {}): Promise<T> {
+async function call<T>(method: string, path: string, { data, token, headers }: { data?: unknown; token?: string; headers?: Record<string, string> } = {}): Promise<T> {
   try {
-    const headers = token ? { 'Vault-Write-Token': token } : {};
-    const answer = await http.request<{ data?: T } | undefined>({ ...config, method, url: `${BASE}${path}`, headers, ...(data !== undefined ? { data } : null) });
+    const answer = await http.request<{ data?: T } | undefined>({ method, url: `${BASE}${path}`, headers: { ...headers, ...(token ? { 'Vault-Write-Token': token } : null) }, ...(data !== undefined ? { data } : null) });
     return answer.data?.data as T;
   } catch (error) {
     throw toApiError(error);
@@ -59,7 +57,7 @@ async function call<T>(method: string, path: string, { data, token, ...config }:
 }
 const isCode = (error: unknown, ...codes: string[]): error is ApiError => isApiError(error) && codes.includes(error.code);
 
-/** An id is never part of an address: those end up in logs. */
+/** No id, cursor or tag is ever part of an address: those end up in the hosting company's logs, each with its exact time. */
 export const vaultApi: VaultApi = {
   read: async () => {
     try {
@@ -84,7 +82,7 @@ export const vaultApi: VaultApi = {
   records: (token) => ({
     read: async (after, now) => {
       try {
-        return await call<VaultPage>('GET', '/records', { params: { after, ...(now ? { now } : null) } });
+        return await call<VaultPage>('GET', '/records', { headers: { 'Vault-After': after, ...(now ? { 'Vault-Now': now } : null) } });
       } catch (error) {
         throw isCode(error, 'CURSOR_AHEAD') ? new CursorAhead() : error;
       }

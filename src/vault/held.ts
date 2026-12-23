@@ -22,8 +22,10 @@ export interface Held<Key = unknown> {
   recoveryWrap: string;
   /** Made here, and not confirmed by the server yet: it may turn out that another device was first. */
   waiting?: true;
-  /** A phone's: every account key it has had, by number, and the code that was shown. */
-  account?: { keys: Record<number, string>; code: string | null };
+  /** A phone's: every account key it has had, by number. The recovery code is never kept: a new one can be made. */
+  account?: { keys: Record<number, string> };
+  /** A browser's: the vault this one takes the place of, until the server has let go of it (`Door.replace`). */
+  instead?: Held<Key>;
   /** When the person showed that they have the code, in ms. */
   codeKept?: number;
   /** When the code was first shown. */
@@ -33,6 +35,8 @@ export interface Held<Key = unknown> {
 export interface KeyStore<Key = unknown> {
   /** Whether this device may keep the account key: a phone, not a browser. */
   readonly keepsAccountKey: boolean;
+  /** A browser's: nothing is written, and the key is gone when the tab is closed. */
+  forNow?: boolean;
   load(): Promise<Held<Key> | null>;
   save(held: Held<Key>): Promise<void>;
   clear(): Promise<void>;
@@ -54,7 +58,6 @@ interface Written {
   recoveryWrap: string;
   waiting?: true;
   keys: Record<number, string>;
-  code: string | null;
   codeKept?: number;
   codeShown?: number;
 }
@@ -66,17 +69,17 @@ export function phoneKeyStore<Key>(cipher: Cipher<Key>, text: { get(): Promise<s
     load: async () => {
       const kept = await text.get();
       if (!kept) return null;
-      const { keys, code, previous, ...rest } = JSON.parse(kept) as Written;
+      const { keys, previous, ...rest } = JSON.parse(kept) as Written;
       const from = (n: number) => madeFrom(cipher, fromBase64(keys[n]!));
       const pair = async (n: number) => {
         const { records, ids } = await from(n);
         return { records, ids };
       };
-      return { ...rest, ...(await from(rest.keyNumber)), ...(previous ? { previous: await pair(previous) } : null), account: { keys, code } };
+      return { ...rest, ...(await from(rest.keyNumber)), ...(previous ? { previous: await pair(previous) } : null), account: { keys } };
     },
     save: async ({ vaultId, keyNumber, previous, recoveryWrap, waiting, account, codeKept, codeShown }) => {
       if (!account?.keys[keyNumber]) throw new Error('A phone keeps the account key');
-      const written: Written = { vaultId, keyNumber, recoveryWrap, keys: account.keys, code: account.code, ...(previous ? { previous: Math.max(...Object.keys(account.keys).map(Number).filter((n) => n < keyNumber)) } : null), ...(waiting ? { waiting } : null), ...(codeKept ? { codeKept } : null), ...(codeShown ? { codeShown } : null) };
+      const written: Written = { vaultId, keyNumber, recoveryWrap, keys: account.keys, ...(previous ? { previous: Math.max(...Object.keys(account.keys).map(Number).filter((n) => n < keyNumber)) } : null), ...(waiting ? { waiting } : null), ...(codeKept ? { codeKept } : null), ...(codeShown ? { codeShown } : null) };
       await text.set(JSON.stringify(written));
       if ((await text.get()) !== JSON.stringify(written)) throw new Error('The key could not be kept');
     },

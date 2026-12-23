@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { authApi } from '@/api/auth';
+import { keep } from '@/ledger/here';
 import { hasCode } from '@/api/errors';
 import { queryClient } from '@/api/query-client';
 import type { Session } from '@/api/types';
@@ -53,6 +54,8 @@ export default function Devices() {
   const signOutEverywhere = async () => {
     setSigningOutAll(true);
     try {
+      // While this session still counts: what waits on this device goes with it otherwise
+      await keep.send();
       await authApi.logoutAll();
       await useAuthStore.getState().signOut({ reason: 'everywhere', local: true });
     } catch (e) {

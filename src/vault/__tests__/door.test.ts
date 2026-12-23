@@ -43,7 +43,7 @@ const setUp = async () => {
   const phone = new Device(account, 'phone');
   const door = phone.door();
   const held = opened(await door.come());
-  return { account, phone, door, held, code: door.codeOf(held)! };
+  return { account, phone, door, held, code: door.code()! };
 };
 
 it('makes one key for a new account, and another phone gets in with the code', async () => {
@@ -108,7 +108,7 @@ it('asks a browser for the code before anything is locked, and never keeps the a
   const begun = await door.begin(way.held, way.code);
   expect(begun.ok).toBe(true);
   expect(account.vault).toMatchObject({ vaultId: way.held.vaultId });
-  expect(door.codeOf(web.kept!)).toBeNull();
+  expect(door.code()).toBeNull();
   // What it stores: two keys that can't be read out or made into others, and the token
   for (const key of [web.kept!.records, web.kept!.ids] as CryptoKey[]) {
     expect(key.extractable).toBe(false);
@@ -147,13 +147,53 @@ it('makes a new code: the server knows only that one', async () => {
   const { account, door, held, code } = await setUp();
   account.lose = 'before';
   await expect(door.newCode(held)).rejects.toThrow();
-  // It didn't get through, so the old one still counts, and this phone still shows that one
-  expect(door.codeOf((await door.kept())!)).toBe(code);
+  // Nobody can tell whether it got through, so the phone asks them about their code again. The old one still counts
+  expect((await door.kept())!.codeKept).toBeUndefined();
+  expect(await door.codeKept(held, code)).toMatchObject({ ok: true });
   const next = await door.newCode(held);
   const other = new Device(account, 'phone');
   expect(await other.door().withRecoveryCode(code)).toEqual({ ok: false, why: 'wrong' });
-  expect(await other.door().withRecoveryCode(door.codeOf(next)!)).toMatchObject({ ok: true });
+  expect(await other.door().withRecoveryCode(door.code()!)).toMatchObject({ ok: true });
   expect(next.codeKept).toBeUndefined();
+});
+
+it('never keeps the code, on a phone either', async () => {
+  const { phone, held, code } = await setUp();
+  expect(phone.text).not.toContain(code);
+  expect(phone.door().code()).toBeNull();
+  expect(Object.keys(held.account!)).toEqual(['keys']);
+});
+
+it.each([null, 'before', 'after'] as const)('gives someone with only a browser a new code, and every entry with it (answer lost: %s)', async (when) => {
+  const account = new FakeAccount();
+  const web = new Device(account, 'browser');
+  let door = web.door();
+  const way = await door.come();
+  if (way.is !== 'new') throw new Error('Not new');
+  await door.begin(way.held, way.code);
+  const old = web.kept!;
+  await web.log('one', old);
+  door = web.door();
+  const { held, code } = await door.another();
+  expect(await door.replace(old, held, way.code)).toEqual({ ok: false, why: 'wrong' });
+  expect(web.kept).toBe(old);
+  if (when) {
+    // At the erasing, the most dangerous moment
+    const { remove } = account.api;
+    account.api.remove = (token) => {
+      account.lose = when;
+      return remove(token);
+    };
+    await expect(door.replace(old, held, code)).rejects.toThrow('NETWORK_ERROR');
+    account.api.remove = remove;
+    expect((await web.run(opened(await web.door().come()))).words).toEqual(['one']);
+  } else expect(await door.replace(old, held, code)).toMatchObject({ ok: true });
+  expect((await web.run(web.kept!)).words).toEqual(['one']);
+  expect(web.kept!.instead).toBeUndefined();
+  const phone = new Device(account, 'phone');
+  expect(await phone.door().withRecoveryCode(way.code)).toMatchObject({ ok: false });
+  const got = await phone.door().withRecoveryCode(code);
+  expect(got.ok && (await phone.run(got.held)).words).toEqual(['one']);
 });
 
 it('locks everything with a new key, and the old key and code open nothing more', async () => {
@@ -170,7 +210,7 @@ it('locks everything with a new key, and the old key and code open nothing more'
   expect([...account.records.rows.values()].every((r) => r.keyNumber === 2)).toBe(true);
   expect(await new Device(account, 'phone').door().withRecoveryCode(code)).toEqual({ ok: false, why: 'wrong' });
   const other = new Device(account, 'phone');
-  const got = await other.door().withRecoveryCode(door.codeOf(now)!);
+  const got = await other.door().withRecoveryCode(door.code()!);
   expect(got.ok && (await other.run(got.held)).words).toEqual(['one', 'two']);
   // The thief's phone still has key 1 and its session: the server takes nothing from it, and it learns nothing
   await expect(phone.run(held)).rejects.toThrow();
@@ -211,7 +251,7 @@ it('puts a restored server right: the same vault, or the newer key', async () =>
   expect(account.seen.slice(seen).map((s) => (JSON.parse(s) as string[])[0])).toEqual(['GET /vault', 'PUT /vault']);
   now = await phone.door().ended(back, (await phone.run(back)).result);
   const other = new Device(account, 'phone');
-  const got = await other.door().withRecoveryCode(door.codeOf(now)!);
+  const got = await other.door().withRecoveryCode(door.code()!);
   expect(got.ok && (await other.run(got.held)).words).toEqual(['one', 'two']);
 
   account.restore(empty);
@@ -238,6 +278,6 @@ it('never sends a key, a code or anything one could be made from', async () => {
   const now = await door.newKey(held);
   await phone.door().ended(now, (await phone.log('two', now)).result);
   const all = account.seen.join('\n');
-  const secrets = [...Object.values(now.account!.keys), code, door.codeOf(now)!, transfer.code, ...[code, transfer.code].map((c) => c.replace(/-/g, '')), held.token, now.token];
+  const secrets = [...Object.values(now.account!.keys), code, door.code()!, transfer.code, ...[code, transfer.code].map((c) => c.replace(/-/g, '')), held.token, now.token];
   for (const secret of secrets) expect(all).not.toContain(secret);
 });

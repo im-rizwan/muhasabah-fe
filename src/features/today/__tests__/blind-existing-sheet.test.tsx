@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { http } from '@/api/client';
+import { __serverAnswersForTests, http } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { intentionsApi } from '@/api/intentions';
 import { prayerTimesApi } from '@/api/prayer-times';
@@ -14,6 +14,8 @@ import { markReachable, markUnreachable } from '@/sync/connection';
 import { TodayScreen } from '../TodayScreen';
 import { keptMessage } from '../mutations';
 import { CONFIG, currentToast, dayLog, mockRoutine, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES } from '../test-utils';
+
+__serverAnswersForTests();
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({

@@ -5,7 +5,7 @@ import { webCipher } from '@/vault/webCipher';
 import { FakeVault } from '../__testutils__/vaultServer';
 import { Ledger, MemoryShelf } from '../ledger';
 import type { DayRecord } from '../record';
-import { sync, type VaultKeys } from '../sync';
+import { sweepBefore, sync, type VaultKeys } from '../sync';
 
 /**
  * One stolen copy of the database, with nothing opened: can someone tell which
@@ -43,7 +43,7 @@ function lifeOf(r: () => number): Life {
 }
 
 /** A year of someone: syncing after every single thing they log, and opening the app on quiet days too. */
-async function live(seed: number, wordy: boolean) {
+async function live(seed: number, { wordy = false, opens = () => true }: { wordy?: boolean; opens?: (excused: boolean, chance: number) => boolean } = {}) {
   const r = rng(seed);
   const life = lifeOf(r);
   const account = webcrypto.getRandomValues(new Uint8Array(32));
@@ -54,8 +54,9 @@ async function live(seed: number, wordy: boolean) {
   for (let n = 0; n < DAYS; n++) {
     const day = dayAt(n);
     const run = () => sync(ledger, keys, vault.server, () => day);
-    await run();
     const excused = life.away.has(n);
+    if (!opens(excused, r())) continue;
+    await run();
     // Straight into the day, and prayers as anything else: how much is logged matters here, not what
     const log = async (on: string) => {
       clock += 1;
@@ -76,6 +77,8 @@ async function live(seed: number, wordy: boolean) {
       await run();
     }
   }
+  // The calendar is as large for everybody, from the first day
+  expect(fromBase64(vault.rows.get(idForServer(await recordId(cipher, keys.ids as CryptoKey, 'calendar/me')))!.box)).toHaveLength(16384);
   return { life, vault, ids: await Promise.all(Array.from({ length: DAYS }, async (_, n) => idForServer(await recordId(cipher, keys.ids as CryptoKey, `day/${dayAt(n)}/1`)))) };
 }
 
@@ -93,29 +96,43 @@ const hits = (starts: number[], found: number[]) => starts.filter((s) => found.s
 
 it.each([false, true])('a stolen copy shows nothing of quiet days (long notes: %s)', async (wordy) => {
   let starts = 0;
-  const right = { gaps: 0, sizes: 0 };
+  let right = 0;
+  let usualRevisions: string | undefined;
   for (let seed = 1; seed <= 4; seed++) {
-    const { life, vault, ids } = await live(seed, wordy);
+    const { life, vault, ids } = await live(seed, { wordy });
     // The days that are far enough back to have been written for the last time, and after the first busy week
     const rows = ids.map((id) => vault.rows.get(id));
     const last = DAYS - 10;
     for (let n = 0; n < last; n++) expect(rows[n]).toBeDefined();
     const revisions = rows.slice(0, last).map((row) => row!.revision);
-    const gaps = revisions.map((x, n) => (n ? x - revisions[n - 1]! : 1));
+    // One save a day, whatever was logged, and the sweeps on their own days: the same for everybody
+    usualRevisions ??= revisions.join();
+    expect(revisions.join()).toBe(usualRevisions);
     const sizes = rows.slice(0, last).map((row) => fromBase64(row!.box).length);
     const real = life.starts.filter((s) => s < last - 8 && s > 7);
     starts += real.length;
-    right.gaps += hits(real, guesses(gaps));
-    right.sizes += hits(real, guesses(sizes));
-    // One save a day, whatever was logged: every gap is the same
-    expect(new Set(gaps.slice(1))).toEqual(new Set([1]));
+    right += hits(real, guesses(sizes));
     // From the first day that needed a larger box on, every box is as large as that
     const usual = wordy ? 16384 : 4096;
     expect(sizes.indexOf(usual)).toBeLessThan(30);
     expect(new Set(sizes.slice(sizes.indexOf(usual)))).toEqual(new Set([usual]));
   }
   expect(starts).toBeGreaterThan(15);
-  expect(right).toEqual({ gaps: 0, sizes: 0 });
+  expect(right).toBe(0);
+}, 240_000);
+
+it('opening the app less on quiet days leaves a trace of five weeks at most', async () => {
+  for (let seed = 1; seed <= 2; seed++) {
+    // The review's people: they open it on 95 of 100 usual days and 30 of 100 excused ones
+    const { vault, ids } = await live(seed, { opens: (excused, chance) => chance < (excused ? 0.3 : 0.95) });
+    const revisions = ids.map((id) => vault.rows.get(id)?.revision);
+    // From the last sweep back, days come in blocks of one revision, whatever was opened in between
+    const line = Date.parse(sweepBefore(VAULT, dayAt(DAYS - 1)));
+    const older = revisions.filter((x, n) => x !== undefined && Date.parse(dayAt(n)) < line - 8 * 86_400_000);
+    const lines = new Set(older.map((_, n) => sweepBefore(VAULT, dayAt(n + 8))));
+    expect(older.length).toBeGreaterThan(150);
+    expect(new Set(older).size).toBeLessThanOrEqual(lines.size);
+  }
 }, 240_000);
 
 it('finds nearly all of them when every change is saved as it is made, so the guess itself works', () => {

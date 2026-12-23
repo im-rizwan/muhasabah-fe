@@ -1,7 +1,7 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Linking } from 'react-native';
-import { http } from '@/api/client';
+import { __serverAnswersForTests, http } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { healthApi } from '@/api/health';
 import { listsApi, type CustomItem } from '@/api/lists';
@@ -22,6 +22,8 @@ import { ConnectionScreen } from '../ConnectionScreen';
 import { saveProfile, beforeOf } from '../mutations';
 import { GEOCODE_WAIT_MS, LOCATE_WAIT_MS, ProfileScreen } from '../ProfileScreen';
 import { SettingsHubScreen } from '../SettingsHubScreen';
+
+__serverAnswersForTests();
 
 jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual('react');

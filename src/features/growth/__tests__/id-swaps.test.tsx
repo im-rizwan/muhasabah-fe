@@ -2,7 +2,7 @@ import 'react-native-gesture-handler/jestSetup';
 import type { AxiosRequestConfig } from 'axios';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { rhythmApi } from '@/api/rhythm';
-import { http } from '@/api/client';
+import { __serverAnswersForTests, http } from '@/api/client';
 import { growthApi } from '@/api/growth';
 import { intentionsApi, type Intention } from '@/api/intentions';
 import { useToastStore } from '@/components/ui/Toast';
@@ -14,6 +14,8 @@ import { createSkill } from '../study/mutations';
 import { SkillDetailScreen } from '../study/ui/SkillDetailScreen';
 import { StudySection } from '../study/ui/StudySection';
 import { clearCache, page, renderSection } from '../__testutils__/render';
+
+__serverAnswersForTests();
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');

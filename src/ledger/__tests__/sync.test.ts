@@ -1,5 +1,5 @@
 import { webcrypto } from 'node:crypto';
-import { idKey, recordKey } from '@/vault/format';
+import { idForServer, idKey, recordId, recordKey } from '@/vault/format';
 import { webCipher } from '@/vault/webCipher';
 import { FakeVault } from '../__testutils__/vaultServer';
 import { Ledger, MemoryShelf } from '../ledger';
@@ -286,6 +286,28 @@ describe('a server that lies, or was restored', () => {
       await sync(fresh.ledger, fresh.keys, { ...vault.server, saveNow: async () => ({ status: 'saved', tag: 'x', generation: vault.generation }) }, () => '2026-12-21').then((r) => Object.assign(result, r));
       expect(result.gaps).toBe(true);
     }
+  });
+
+  it('hides the box with today’s changes from a new device: it notices', async () => {
+    const { phone, vault } = await pair();
+    await phone.do('POST', '/tracking/dhikr', dhikr(1));
+    await phone.sync();
+    clock += DAY;
+    await phone.do('POST', '/tracking/dhikr', dhikr(2));
+    await phone.sync();
+    const fresh = await new Device('new', phone.keys, { ...vault.server, read: async (after, tag) => ({ ...(await vault.server.read(after, tag)), now: null }) }).open();
+    expect(await sync(fresh.ledger, fresh.keys, { ...fresh.server, saveNow: async () => ({ status: 'saved', tag: 'x', generation: vault.generation }) }, () => '2026-12-21')).toMatchObject({ gaps: true });
+  });
+
+  it('gives that box out as a record: it is not taken in', async () => {
+    const { phone, web, vault } = await pair();
+    await phone.do('POST', '/tracking/dhikr', dhikr(1));
+    await both(phone, web);
+    const id = idForServer(await recordId(phone.keys.cipher, phone.keys.ids, 'now/me'));
+    vault.rows.set(id, { id, revision: 5000, keyNumber: 1, box: vault.now!.box });
+    (vault as unknown as { revision: number }).revision = 5000;
+    expect(await web.sync()).toMatchObject({ broken: 1 });
+    expect([...web.ledger.aside.keys()].filter((name) => name.includes('now/me'))).toEqual([]);
   });
 
   it('gives a box that does not open: it is written over with what is here', async () => {

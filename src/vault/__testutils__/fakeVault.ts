@@ -18,6 +18,8 @@ export class FakeAccount {
   /** Everything that was ever sent, as text. */
   readonly seen: string[] = [];
   lose: 'before' | 'after' | null = null;
+  /** Nothing about records gets through. */
+  offline = false;
 
   private async asked<T>(what: string, body: unknown, work: () => T): Promise<T> {
     this.seen.push(JSON.stringify([what, body]));
@@ -27,6 +29,9 @@ export class FakeAccount {
     const answer = work();
     if (lose === 'after') throw new Refused('NETWORK_ERROR');
     return JSON.parse(JSON.stringify(answer ?? null)) as T;
+  }
+  private through() {
+    if (this.offline) throw new Refused('NETWORK_ERROR');
   }
   private known(token: string | undefined) {
     if (!token || !this.vault || tokenHash(fromBase64(token)) !== this.vault.writeTokenHash) throw new Refused('WRITE_TOKEN_REFUSED');
@@ -74,13 +79,18 @@ export class FakeAccount {
     collect: (id) => this.asked('POST /transfers/collect', { id }, () => this.transfers.get(id) ?? null),
     collected: (id) => this.asked('POST /transfers/done', { id }, () => void this.transfers.delete(id)),
     records: (token) => ({
-      read: (after, now) => this.records.server.read(after, now),
+      read: async (after, now) => {
+        this.through();
+        return this.records.server.read(after, now);
+      },
       save: async (changes) => {
+        this.through();
         this.known(token);
         this.seen.push(JSON.stringify(changes));
         return this.records.server.save(changes);
       },
       saveNow: async (now) => {
+        this.through();
         this.known(token);
         this.seen.push(JSON.stringify(now));
         return this.records.server.saveNow(now);
