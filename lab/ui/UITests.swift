@@ -95,7 +95,8 @@ final class UITests: XCTestCase {
   /// The same with what the app really keeps: the locked entries, its own key, and a server out of reach (src/lab/kept.ts).
   func testZKept() {
     ask("forget"); open("data=kept"); Thread.sleep(forTimeInterval: 12)
-    let begun = ask("sent"); check("signed in, a key made, entries locked and sent", begun.contains("\nREADY") || begun.hasPrefix("READY"), String(begun.suffix(300)))
+    let begun = ask("sent"); check("signed in, a key made, entries locked and sent", begun.contains("\nREADY") || begun.hasPrefix("READY"), String(begun.prefix(1500)))
+    open("data=kept"); Thread.sleep(forTimeInterval: 4)
     let on = app.buttons["Turn on reminders"].firstMatch
     if on.waitForExistence(timeout: 5) { on.tap() }
     let allow = phone.buttons["Allow"].firstMatch; if allow.waitForExistence(timeout: 3) { allow.tap() }

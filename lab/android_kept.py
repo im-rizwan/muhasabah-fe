@@ -96,12 +96,14 @@ def answered(kind, words, shot_name):
 adb('root'); time.sleep(4); adb('wait-for-device')
 shell('settings put global auto_time 0; settings put global auto_time_zone 0; cmd alarm set-timezone Asia/Kolkata; setprop persist.sys.timezone Asia/Kolkata; settings put system screen_off_timeout 1800000')
 shell(f'am force-stop {APP}; pm clear {APP}; cmd uimode night no'); clock(dt.datetime(2026, 12, 14, 14, 0)); shell('logcat -c')
-start('data=kept'); check('signed in, a key made, entries locked and sent', until('READY', 60) == 'READY', ' | '.join(lab_log())[:900]); time.sleep(5); shot('kept-today')
+start('data=kept'); check('signed in, a key made, entries locked and sent', until('READY', 60) == 'READY', ' | '.join(lab_log())[:900]); time.sleep(3)
+# Opened again: signed in, with the server out of reach from here on
+shell(f'am force-stop {APP}'); start('data=kept'); time.sleep(4); shot('kept-today')
 tap('Turn on reminders'); time.sleep(2); tap('Allow', 3); time.sleep(3)
 for _ in range(25):
     if items(): break
     time.sleep(1)
-check('a plan was made from the locked entries', len(items()) > 40, str(len(items()))); nothing_readable('after the first start')
+check('a plan was made from the locked entries', len(items()) > 40, str(len(items()))); shot('kept-planned'); nothing_readable('after the first start')
 
 close_app(); answered('ASR', 'Have you prayed Asr', 'kept-asr'); nothing_readable('after an answer'); close_app()
 

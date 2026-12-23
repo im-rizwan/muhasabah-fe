@@ -30,7 +30,7 @@ export function installKept(): boolean {
   };
   http.defaults.adapter = adapter;
   void welcomeFlag.markSeen();
-  if (!begun) setTimeout(() => void begin().then(() => labSay('READY'), (e) => labSay(`NOT READY ${String((e as Error)?.stack ?? e).slice(0, 900)}`)), 1500);
+  if (!begun) setTimeout(() => void begin().then(() => labSay('READY'), (e) => labSay(`NOT READY ${String((e as Error)?.stack ?? e).slice(0, 1400)}`)), 1500);
   labSay(`kept, ${begun ? 'out of reach' : 'first start'}`);
   return true;
 }
