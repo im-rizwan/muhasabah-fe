@@ -8,7 +8,8 @@ import type { Desk } from './desk';
 const iso = (ms: number) => new Date(ms).toISOString();
 /** Built-in items have no day of their own; the server's rows have one, so these do. */
 const SINCE = '2026-01-01T00:00:00.000Z';
-const archivedAt = (item: { archived?: number }) => (item.archived === undefined ? null : iso(item.archived));
+/** One that was deleted here while another device was using it reads as put away. */
+const archivedAt = ({ archived, dropped }: { archived?: number; dropped?: number }) => ((archived ?? dropped) === undefined ? null : iso((archived ?? dropped)!));
 
 export const choiceRow = (name: ChoiceName, id: string) => {
   const found = CHOICES[name].find((c) => c.id === id);
@@ -34,7 +35,7 @@ export function builtInRows(list: ListName): ListRow[] {
   }));
 }
 export function listRow(desk: Desk, list: ListName, id: string): ListRow | null {
-  const own = desk.ledger.own(list).find((i) => i.id === id);
+  const own = desk.ledger.item(list, id);
   return own ? ownRow(desk, list, own) : (builtInRows(list).find((i) => i.id === id) ?? null);
 }
 
@@ -42,8 +43,8 @@ export function listRow(desk: Desk, list: ListName, id: string): ListRow | null 
 export const putAway = (field: string, label: string, id: string) => new Refusal(422, `This ${label} is archived; unarchive it to log with it`, 'ITEM_ARCHIVED', { field, id });
 
 export function usable(desk: Desk, list: ListName, id: string, field: string, label: string, refusal: string, kept?: string): void {
-  const own = desk.ledger.own(list).find((i) => i.id === id);
-  if (own) {
+  const own = desk.ledger.item(list, id);
+  if (own && (own.dropped === undefined || id === kept)) {
     if (own.archived !== undefined && id !== kept) throw putAway(field, label, id);
     return;
   }
@@ -56,7 +57,7 @@ export const topicRowOf = (skillId: string, t: TopicRecord) => ({ id: t.id, skil
 export const intentionRowOf = (desk: Desk, i: { id: string; name: string; at: number; changed: number; archived?: number }) => ({ id: i.id, userId: desk.userId, name: i.name, isActive: true, archivedAt: archivedAt(i), createdAt: iso(i.at), updatedAt: iso(i.changed) });
 
 export const skillRow = (desk: Desk, id: string) => {
-  const skill = desk.ledger.skills.get(id);
+  const skill = desk.ledger.skills.any(id);
   return skill ? skillRowOf(desk, skill) : null;
 };
 export function topicRow(desk: Desk, id: string) {
@@ -67,11 +68,11 @@ export function topicRow(desk: Desk, id: string) {
   return null;
 }
 export const intentionRow = (desk: Desk, id: string) => {
-  const intention = desk.ledger.intentions.get(id);
+  const intention = desk.ledger.intentions.any(id);
   return intention ? intentionRowOf(desk, intention) : null;
 };
 export function ownIntention(desk: Desk, id: string, kept?: string): void {
-  const intention = desk.ledger.intentions.get(id);
+  const intention = id === kept ? desk.ledger.intentions.any(id) : desk.ledger.intentions.get(id);
   if (!intention) throw wrong('Intention not found or not owned by user');
   if (intention.archived !== undefined && id !== kept) throw putAway('intentionId', 'intention', id);
 }

@@ -9,33 +9,58 @@ export interface Shelf {
   save(changes: { name: string; json: string | null }[]): Promise<void>;
 }
 
+/** What every record that can be deleted has. */
+interface Droppable {
+  changed?: number;
+  dropped?: number;
+}
+/** Deleted ones are kept on the shelf, but nothing here shows them unless it asks for `all`. */
+const here = <T extends object>(thing: T | undefined): T | undefined => (thing && (thing as Droppable).dropped === undefined ? thing : undefined);
+export const present = <T extends Droppable>(things: readonly T[]): T[] => things.filter((t) => t.dropped === undefined);
+
 /** One kind of record, by what comes after its kind in the name. Every change is noted, to be saved. */
-export class Records<T> {
+export class Records<T extends object> {
   private readonly held = new Map<string, T>();
   constructor(
     readonly kind: string,
     private readonly changed: (name: string) => void,
+    /** What stays of one that is deleted. */
+    private readonly left: (value: T) => Partial<T> = (value) => value,
   ) {}
-  get = (id: string): T | undefined => this.held.get(id);
-  values = (): T[] => [...this.held.values()];
+  get = (id: string): T | undefined => here(this.held.get(id));
+  values = (): T[] => [...this.held.values()].filter((v) => here(v));
+  /** Deleted ones too. */
+  any = (id: string): T | undefined => this.held.get(id);
   ids = (): string[] => [...this.held.keys()];
   set(id: string, value: T): void {
-    this.held.set(id, value);
+    // Time never runs backwards for one thing, even when this device's clock does
+    this.held.set(id, after(value, this.held.get(id)));
     this.changed(`${this.kind}/${id}`);
   }
-  delete(id: string): void {
-    if (this.held.delete(id)) this.changed(`${this.kind}/${id}`);
+  drop(id: string, when: number): void {
+    const value = this.get(id);
+    if (value) this.set(id, { ...this.left(value), changed: when, dropped: when } as unknown as T);
   }
-  /** As read from the shelf: nothing to save. */
+  /** As read from the shelf, or as it came from another device: not a change of this one's. */
   put(id: string, value: T): void {
     this.held.set(id, value);
   }
+}
+
+/** A changed version of a thing, later than the one before whatever the clock says. */
+function after<T extends object>(value: T, before: object | undefined): T {
+  const was = (before as Droppable | undefined)?.changed;
+  const is = (value as Droppable).changed;
+  return was !== undefined && is !== undefined && is <= was && value !== before ? { ...value, changed: was + 1 } : value;
 }
 
 /** The areas of a day that hold a list of entries, and the entry each holds. */
 export type AreaKey = Exclude<keyof DayRecord, 'ticks' | 'gone'>;
 export const AREA_KEYS: readonly AreaKey[] = ['prayers', 'otherPrayers', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'movement', 'food', 'sleep', 'fitrah', 'tasks'];
 export type EntryOf<K extends AreaKey> = NonNullable<DayRecord[K]>[number];
+
+/** Nobody names one of these, so nothing of it needs to stay. */
+const bare = <T extends { id: string; at: number }>({ id, at }: T) => ({ id, at }) as Partial<T>;
 
 /**
  * Everything one person keeps on this device, in memory. Records are never
@@ -55,9 +80,9 @@ export class Ledger {
   readonly lists = new Records<ListRecord>('list', this.note);
   readonly skills = new Records<SkillRecord>('skill', this.note);
   readonly intentions = new Records<IntentionRecord>('intention', this.note);
-  readonly holds = new Records<HoldRecord>('hold', this.note);
+  readonly holds = new Records<HoldRecord>('hold', this.note, bare);
   readonly habits = new Records<HabitRecord>('habit', this.note);
-  readonly goals = new Records<GoalRecord>('goal', this.note);
+  readonly goals = new Records<GoalRecord>('goal', this.note, bare);
   readonly about = new Records<ProfileRecord>('profile', this.note);
   private readonly kinds: Record<string, Records<any>> = { day: this.days, list: this.lists, skill: this.skills, intention: this.intentions, hold: this.holds, habit: this.habits, goal: this.goals, profile: this.about };
 
@@ -90,7 +115,7 @@ export class Ledger {
       await this.shelf.save(
         names.map((name) => {
           const cut = name.indexOf('/');
-          const value = this.kinds[name.slice(0, cut)]!.get(name.slice(cut + 1));
+          const value = this.kinds[name.slice(0, cut)]!.any(name.slice(cut + 1));
           return { name, json: value === undefined ? null : JSON.stringify(value) };
         }),
       );
@@ -131,26 +156,31 @@ export class Ledger {
     const record = this.days.get(day) ?? {};
     const rows = (record[key] ?? []) as EntryOf<K>[];
     const at = rows.findIndex((e) => e.id === entry.id);
+    entry = after(entry, at < 0 ? removedAt(record, entry.id) : rows[at]);
     const next: DayRecord = { ...record, [key]: at < 0 ? [...rows, entry] : rows.map((e, i) => (i === at ? entry : e)) };
     if (next.gone?.[entry.id] !== undefined) next.gone = without(next.gone, entry.id);
     this.days.set(day, next);
     this.whereabouts.set(entry.id, day);
   }
 
-  remove(key: AreaKey, id: string, when: number): void {
+  remove(key: AreaKey, id: string, asked: number): void {
     const day = this.whereabouts.get(id);
     const record = day === undefined ? undefined : this.days.get(day);
     if (!record) return;
     const rows = (record[key] as { id: string }[]).filter((e) => e.id !== id);
+    const when = Math.max(asked, (record[key] as { id: string; changed: number }[]).find((e) => e.id === id)?.changed ?? 0);
     this.days.set(day!, { ...(rows.length ? { ...record, [key]: rows } : without(record, key)), gone: { ...record.gone, [id]: when } });
     this.whereabouts.delete(id);
   }
 
   /** What was ticked for a habit that day; null clears it. */
-  tick(habit: string, day: Day, tick: NonNullable<DayRecord['ticks']>[string] | null, when: number): void {
+  tick(habit: string, day: Day, tick: NonNullable<DayRecord['ticks']>[string] | null, asked: number): void {
     const record = this.days.get(day) ?? {};
     const mark = `tick/${habit}`;
+    const was = record.ticks?.[habit];
+    const when = Math.max(asked, was?.changed ?? 0);
     if (tick) {
+      tick = after(tick, was ?? removedAt(record, mark));
       this.days.set(day, { ...record, ticks: { ...record.ticks, [habit]: tick }, ...(record.gone?.[mark] !== undefined ? { gone: without(record.gone, mark) } : null) });
     } else if (record.ticks?.[habit]) {
       const ticks = without(record.ticks, habit);
@@ -160,20 +190,26 @@ export class Ledger {
 
   // ── Lists ──────────────────────────────────────────────────────────────────
 
-  own = (list: ListName): OwnItem[] => this.lists.get(LISTS[list].key)?.items ?? [];
-  setOwn(list: ListName, items: OwnItem[]): void {
-    this.lists.set(LISTS[list].key, { items });
+  /** The person's own items in a list. */
+  own = (list: ListName): OwnItem[] => present(this.lists.get(LISTS[list].key)?.items ?? []);
+  setOwn(list: ListName, item: OwnItem): void {
+    const { key } = LISTS[list];
+    const { items = [], ...rest } = this.lists.get(key) ?? {};
+    this.lists.set(key, { ...rest, items: put(items, item) });
   }
 
-  /** What an id from any list is called. */
+  /** What an id from any list is called, also one that was deleted while another device was using it. */
+  item(list: ListName, id: string): OwnItem | undefined {
+    return this.lists.get(LISTS[list].key)?.items?.find((i) => i.id === id);
+  }
   named(id: string): Named | undefined {
     for (const list of LIST_NAMES) {
       const item: Named | undefined = BUILT_IN[list].find((i) => i.id === id);
       if (item) return item;
-      const own = this.own(list).find((i) => i.id === id);
+      const own = this.item(list, id);
       if (own) return { id, name: own.name, isDefault: false };
     }
-    const mine = this.skills.get(id) ?? this.intentions.get(id);
+    const mine = this.skills.any(id) ?? this.intentions.any(id);
     return mine && { id, name: mine.name, isDefault: false };
   }
 
@@ -182,6 +218,14 @@ export class Ledger {
 
 /** Before anything is known. */
 export const NOBODY: ProfileRecord = { changed: 0, name: null, age: null, born: null, timeAhead: false, city: null, country: null, latitude: null, longitude: null, timezone: null, onboarded: false, times: null };
+
+/** A row put in its place: at the end when it's new. */
+export const put = <T extends { id: string }>(rows: readonly T[], row: T): T[] => {
+  const at = rows.findIndex((r) => r.id === row.id);
+  return at < 0 ? [...rows, row] : rows.map((r, i) => (i === at ? after(row, r) : r));
+};
+/** An entry removed from a day and made again has to be later than its removal. */
+const removedAt = (record: DayRecord, mark: string) => (record.gone?.[mark] === undefined ? undefined : { changed: record.gone[mark] });
 
 export function without<T extends object, K extends keyof T>(from: T, key: K): Omit<T, K> {
   const { [key]: _gone, ...rest } = from;

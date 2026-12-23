@@ -4,6 +4,8 @@ import type { Day } from '@/features/shared/dates';
 import type { ListName } from '../catalogue';
 import { creditOf } from '../credit';
 import { goalView, type GoalPlan } from '../goals';
+import { without } from '../ledger';
+import { plainText } from '../merge';
 import type { GoalRecord, HabitRecord, RoutineKind, RoutineSpan, Tick } from '../record';
 import { gone, made, notFound, ok, Refusal, route, wrong, type Route } from './answers';
 import * as is from './checks';
@@ -135,8 +137,13 @@ export function routineRoutes(desk: Desk): Route[] {
   };
   /** Changes a habit and answers it. */
   const change = (id: string, by: (h: HabitRecord) => HabitRecord) => {
+    const was = habit(id);
+    const { spans, ...next } = by(was);
     const now = desk.now();
-    ledger.habits.set(id, { ...by(habit(id)), changed: now });
+    // Its size has a time of its own, so only that changes with it
+    const resized = spans !== was.spans;
+    const other = plainText(next) !== plainText(without(was, 'spans'));
+    ledger.habits.set(id, { ...next, spans, ...(resized ? { spansAt: Math.max(now, was.spansAt + 1) } : null), ...(other ? { changed: now } : null) });
     return ok(habitView(habit(id)), 'Routine item updated successfully');
   };
   const inRoutine = (h: HabitRecord): HabitRecord => {
@@ -192,7 +199,7 @@ export function routineRoutes(desk: Desk): Route[] {
       if (others.length >= MAX_HABITS || ledger.habits.values().length >= MAX_KEPT_HABITS) throw full();
       if (kind === 'PRAYERS' && others.some((h) => h.kind === 'PRAYERS')) throw prayersTwice();
       const now = desk.now();
-      ledger.habits.set(id, { id, kind, name, refId: LIST_OF[kind] ? refId : null, part, order: Math.max(-1, ...others.map((h) => h.order)) + 1, at: now, changed: now, spans: [{ ...planOf(plan), startDate, endDate: null }] });
+      ledger.habits.set(id, { id, kind, name, refId: LIST_OF[kind] ? refId : null, part, order: Math.max(-1, ...others.map((h) => h.order)) + 1, at: now, changed: now, spansAt: now, orderAt: now, spans: [{ ...planOf(plan), startDate, endDate: null }] });
       return made(habitView(habit(id)), 'Added to your routine');
     }),
     route('PUT /routine/order', { body: order }, ({ body }) => {
@@ -200,7 +207,7 @@ export function routineRoutes(desk: Desk): Route[] {
       const named = (body.ids as string[]).filter((id) => ledger.habits.get(id));
       [...named, ...before.map((h) => h.id).filter((id) => !named.includes(id))].forEach((id, i) => {
         const h = habit(id);
-        if (h.order !== i) ledger.habits.set(id, { ...h, order: i, changed: desk.now() });
+        if (h.order !== i) ledger.habits.set(id, { ...h, order: i, orderAt: Math.max(desk.now(), h.orderAt + 1) });
       });
       return ok(inOrder().map(habitView), 'Routine order saved successfully');
     }),
@@ -234,7 +241,7 @@ export function routineRoutes(desk: Desk): Route[] {
     route('DELETE /routine/items/{id}', { path: is.withId }, ({ path }) => {
       const { id } = habit(path.id!);
       if (ledger.days.values().some((d) => d.ticks?.[id]) || ledger.goals.values().some((g) => g.habit === id)) throw new Refusal(409, 'This has days or goals on it. Take it out of your routine instead; its days are kept.', 'ITEM_IN_USE');
-      ledger.habits.delete(id);
+      ledger.habits.drop(id, desk.now());
       return gone;
     }),
     // What was ticked on a day, as a whole. With `raise` a day that already holds more keeps it
@@ -302,7 +309,7 @@ export function routineRoutes(desk: Desk): Route[] {
       return ok(setGoal({ ...g, steps: g.steps.map((s) => (s.id === path.stepId ? { ...s, doneOn: body.doneOn } : s)) }), 'Milestone saved successfully');
     }),
     route('DELETE /routine/goals/{id}', { path: is.withId }, ({ path }) => {
-      ledger.goals.delete(goal(path.id!).id);
+      ledger.goals.drop(goal(path.id!).id, desk.now());
       return gone;
     }),
   ];

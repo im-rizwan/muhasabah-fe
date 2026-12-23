@@ -166,7 +166,7 @@ const AREAS: Area[] = [
     // The topic it ends up with, also when only the skill changed: it can't be another skill's
     rule: ({ ledger }, next, was) => {
       if (next.topic === undefined) return;
-      const topic = ledger.skills.get(next.skill)?.topics.find((t) => t.id === next.topic);
+      const topic = ledger.skills.get(next.skill)?.topics.find((t) => t.id === next.topic && (t.dropped === undefined || t.id === was?.topic));
       if (!topic) throw wrong('Skill topic does not belong to the specified skill');
       if (topic.archived !== undefined && topic.id !== was?.topic) throw putAway('skillTopicId', 'skill topic', topic.id);
     },
@@ -329,7 +329,7 @@ function routesOf(desk: Desk, area: Area): Route[] {
     }),
     route(`DELETE ${at}/{id}`, { path: is.withId }, ({ path }) => {
       own(path.id!);
-      if (area.key === 'holds') ledger.holds.delete(path.id!);
+      if (area.key === 'holds') ledger.holds.drop(path.id!, desk.now());
       else ledger.remove(area.key, path.id!, desk.now());
       return gone;
     }),

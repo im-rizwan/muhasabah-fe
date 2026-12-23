@@ -104,7 +104,7 @@ export interface DayRecord {
   ticks?: Record<string, Tick>;
   /**
    * Entries taken off this day and when, in ms, by their id (`tick/<habit>` for
-   * a tick). Another device may still have them: the later of the two wins.
+   * a tick). Another device may still have them: the later of the two wins (merge.ts).
    */
   gone?: Record<string, number>;
 }
@@ -150,6 +150,11 @@ interface Dated {
   id: string;
   at: number;
   changed: number;
+  /**
+   * When the person deleted it. What is left stays, so another device doesn't
+   * bring it back, and an entry made there meanwhile still has a name.
+   */
+  dropped?: number;
 }
 interface Archivable extends Dated {
   /** When it was put away; its entries keep its name. */
@@ -185,9 +190,12 @@ export interface HoldRecord extends Dated {
   day: Day;
   notes?: string;
 }
+/** A size and a place in the list have times of their own, so changing one on a phone and the name on another keeps both. */
 export interface HabitRecord extends HabitPlan, Archivable {
+  spansAt: number;
   part: RoutinePart;
   order: number;
+  orderAt: number;
 }
 export interface GoalRecord extends Dated {
   kind: Goal['kind'];

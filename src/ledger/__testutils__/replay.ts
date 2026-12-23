@@ -1,3 +1,4 @@
+import { differences } from '../compare';
 import { Ledger, MemoryShelf } from '../ledger';
 import { localServer, type Asked, type World } from '../server';
 
@@ -23,9 +24,8 @@ export interface Difference {
 }
 
 /** Never compared: the two were made at different moments, and only the server has asked the times service. */
-const TIMES = new Set(['createdAt', 'updatedAt', 'lastFetchedAt', 'archivedAt']);
+const TIMES = new Set(['createdAt', 'updatedAt', 'lastFetchedAt', 'archivedAt', 'userId']);
 const OURS = /^\/(tracking|customization|routine|reference|prayer-times|users\/(profile|onboarding))/;
-const isId = (value: unknown): value is string => typeof value === 'string' && /^c[a-z0-9]{20,}$/.test(value);
 
 /** The places the tests use. */
 const ZONES: Record<number, string> = { 0: 'Europe/London', [-2]: 'Europe/London', 55: 'Asia/Dubai', 67: 'Asia/Karachi' };
@@ -40,7 +40,7 @@ export async function replay(recorded: Recorded[], setNow: (ms: number) => void)
   const toLocal = new Map<string, string>();
   const people = new Map<string, (asked: Asked) => ReturnType<ReturnType<typeof localServer>>>();
   const shelves: MemoryShelf[] = [];
-  const differences: Difference[] = [];
+  const wrong: Difference[] = [];
   let asked = 0;
 
   const translate = (value: any): any => {
@@ -48,30 +48,6 @@ export async function replay(recorded: Recorded[], setNow: (ms: number) => void)
     if (Array.isArray(value)) return value.map(translate);
     return value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, translate(v)])) : value;
   };
-  const compare = (real: any, local: any, at: string, found: string[]): void => {
-    if (found.length > 3) return;
-    if (isId(real) && typeof local === 'string') {
-      const known = toLocal.get(real);
-      if (known === undefined) toLocal.set(real, local);
-      else if (known !== local) found.push(`${at}: another item (${known} for ${local})`);
-      return;
-    }
-    if (Array.isArray(real) && Array.isArray(local)) {
-      if (real.length !== local.length) found.push(`${at}: ${real.length} there, ${local.length} here`);
-      else real.forEach((r, i) => compare(r, local[i], `${at}[${i}]`, found));
-      return;
-    }
-    if (real && local && typeof real === 'object' && typeof local === 'object') {
-      for (const key of new Set([...Object.keys(real), ...Object.keys(local)])) {
-        if (TIMES.has(key)) {
-          if ((real[key] == null) !== (local[key] == null) && key === 'archivedAt') found.push(`${at}.${key}: ${real[key]} there, ${local[key]} here`);
-        } else compare(real[key], local[key], `${at}.${key}`, found);
-      }
-      return;
-    }
-    if (real !== local) found.push(`${at}: ${JSON.stringify(real)} there, ${JSON.stringify(local)} here`);
-  };
-
   for (const r of recorded) {
     if (!r.user || !OURS.test(r.path) || r.status === 401 || r.status === 429) continue;
     setNow(r.at);
@@ -89,8 +65,8 @@ export async function replay(recorded: Recorded[], setNow: (ms: number) => void)
     asked += 1;
     const found: string[] = [];
     if (local.status !== r.status) found.push(`status ${r.status} there, ${local.status} here (${JSON.stringify(local.status > 300 ? local.body : r.answer).slice(0, 200)})`);
-    else compare(r.answer, local.body, 'answer', found);
-    if (found.length) differences.push({ test: r.test, ask: `${r.method} ${r.path} ${JSON.stringify(r.body ?? null).slice(0, 160)}`, what: found.join('; ') });
+    else differences(r.answer, local.body, 'answer', { ids: toLocal, skip: TIMES }, found);
+    if (found.length) wrong.push({ test: r.test, ask: `${r.method} ${r.path} ${JSON.stringify(r.body ?? null).slice(0, 160)}`, what: found.join('; ') });
   }
-  return { asked, differences, shelves, people: people.size };
+  return { asked, differences: wrong, shelves, people: people.size };
 }

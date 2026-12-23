@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LIST_NAMES, LISTS, type ListName } from '../catalogue';
-import type { Ledger } from '../ledger';
+import { present, put, type Ledger } from '../ledger';
 import type { IntentionRecord, OwnItem, SkillRecord, TopicRecord } from '../record';
 import { gone, made, notFound, ok, Refusal, route, type Route } from './answers';
 import * as is from './checks';
@@ -19,6 +19,7 @@ interface Thing {
   at: number;
   changed: number;
   archived?: number;
+  dropped?: number;
 }
 interface Drawer<T extends Thing> {
   /** What one is called in an answer. */
@@ -28,7 +29,7 @@ interface Drawer<T extends Thing> {
   /** Built-in rows beside them, which can't be changed. */
   fixed: () => { id: string; name: string; isActive?: unknown }[];
   set: (thing: T) => void;
-  drop: (id: string) => void;
+  drop: (thing: T, when: number) => void;
   row: (thing: T) => Record<string, unknown>;
   uses: Map<string, number>;
   /** What stands in the way of deleting one, when it isn't only its own uses. */
@@ -93,10 +94,10 @@ function setArchived<T extends Thing>(desk: Desk, drawer: Drawer<T>, thing: T, a
   }
   return ok(drawer.row(drawer.all().find((t) => t.id === thing.id)!), `${drawer.one} ${archived ? 'archived' : 'unarchived'} successfully`);
 }
-function removed<T extends Thing>(drawer: Drawer<T>, thing: T) {
+function removed<T extends Thing>(desk: Desk, drawer: Drawer<T>, thing: T) {
   const usageCount = drawer.blocked?.(thing) ?? drawer.uses.get(thing.id) ?? 0;
   if (usageCount) throw new Refusal(409, 'Cannot delete: item is referenced in existing tracking logs', 'ITEM_IN_USE', { usageCount, canArchive: thing.archived === undefined });
-  drawer.drop(thing.id);
+  drawer.drop(thing, desk.now());
   return gone;
 }
 
@@ -147,7 +148,7 @@ function routesOf<T extends Thing>(
     }),
     route(`DELETE ${one}`, { path }, ({ path }) => {
       const drawer = open(path);
-      return removed(drawer, mine(drawer, path[idName]!));
+      return removed(desk, drawer, mine(drawer, path[idName]!));
     }),
     ...(['archive', 'unarchive'] as const).map((what) =>
       route(`POST ${one}/${what}`, { path }, ({ path }) => {
@@ -169,8 +170,8 @@ export function listRoutes(desk: Desk): Route[] {
     one: LISTS[list].label, many: PLURAL[list],
     all: () => [...ledger.own(list)],
     fixed: () => builtInRows(list),
-    set: (item) => ledger.setOwn(list, ledger.own(list).some((i) => i.id === item.id) ? ledger.own(list).map((i) => (i.id === item.id ? item : i)) : [...ledger.own(list), item]),
-    drop: (id) => ledger.setOwn(list, ledger.own(list).filter((i) => i.id !== id)),
+    set: (item) => ledger.setOwn(list, item),
+    drop: (item, when) => ledger.setOwn(list, { ...item, changed: when, dropped: when }),
     row: (item) => ownRow(desk, list, item),
     uses: usesIn(ledger).items,
   });
@@ -178,23 +179,23 @@ export function listRoutes(desk: Desk): Route[] {
     const { items } = usesIn(ledger);
     return {
       one: 'Skill', many: 'Skills', all: ledger.skills.values, fixed: () => [],
-      set: (s) => ledger.skills.set(s.id, s), drop: ledger.skills.delete.bind(ledger.skills), row: (s) => skillRowOf(desk, s), uses: items,
+      set: (s) => ledger.skills.set(s.id, s), drop: (s, when) => ledger.skills.drop(s.id, when), row: (s) => skillRowOf(desk, s), uses: items,
     };
   };
   const topics = ({ skillId }: Record<string, string>): Drawer<TopicRecord> => {
     const skill = () => ledger.skills.get(skillId!);
     if (!skill()) throw notFound('Skill');
-    const put = (list: TopicRecord[]) => ledger.skills.set(skillId!, { ...skill()!, topics: list });
+    const set = (topic: TopicRecord) => ledger.skills.set(skillId!, { ...skill()!, topics: put(skill()!.topics, topic) });
     return {
-      one: 'Skill topic', many: 'Skill topics', all: () => [...skill()!.topics], fixed: () => [],
-      set: (t) => put(skill()!.topics.some((x) => x.id === t.id) ? skill()!.topics.map((x) => (x.id === t.id ? t : x)) : [...skill()!.topics, t]),
-      drop: (id) => put(skill()!.topics.filter((t) => t.id !== id)),
+      one: 'Skill topic', many: 'Skill topics', all: () => present(skill()!.topics), fixed: () => [],
+      set,
+      drop: (t, when) => set({ ...t, changed: when, dropped: when }),
       row: (t) => topicRowOf(skillId!, t), uses: usesIn(ledger).topics,
     };
   };
   const intentions = (): Drawer<IntentionRecord> => ({
     one: 'Intention', many: 'Intentions', all: ledger.intentions.values, fixed: () => [],
-    set: (i) => ledger.intentions.set(i.id, i), drop: ledger.intentions.delete.bind(ledger.intentions), row: (i) => intentionRowOf(desk, i), uses: usesIn(ledger).intentions,
+    set: (i) => ledger.intentions.set(i.id, i), drop: (i, when) => ledger.intentions.drop(i.id, when), row: (i) => intentionRowOf(desk, i), uses: usesIn(ledger).intentions,
   });
 
   return [

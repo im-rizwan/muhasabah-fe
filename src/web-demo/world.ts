@@ -70,7 +70,7 @@ const made = (prefix: string, n: number) => `cdemo${prefix}${String(n).padStart(
 export class World {
   readonly ledger = new Ledger(new MemoryShelf());
   private readonly ask: (asked: Asked) => Promise<Answered>;
-  private readonly joined: string;
+  readonly joined: string;
   private next = 1;
 
   constructor(
@@ -107,7 +107,7 @@ export class World {
     const at = midnight(this.joined);
     for (const [list, names] of Object.entries(LONG_ITEMS) as [ListName, string[]][]) {
       const items = names.map((name) => ({ id: this.id('it'), name, at, changed: at, ...(list === 'other-prayer-types' ? { rakahs: true } : null) }));
-      this.ledger.setOwn(list, items);
+      for (const item of items) this.ledger.setOwn(list, item);
       items.forEach((item, i) => (this.own[`${list}/${i}`] = item.id));
     }
   }
@@ -243,7 +243,7 @@ export class World {
       const start = addDays(today, -from);
       const at = midnight(start) + 8 * 3_600_000;
       const first: RoutineSpan = { startDate: start, endDate: null, unit: 'TIMES', target: 1, days: ALL, prayers: [], steps: [], ...plan };
-      const habit: HabitRecord = { id: this.id('ha'), kind, name, refId, part, order: order++, at, changed: at, spans: spans?.(first) ?? [first] };
+      const habit: HabitRecord = { id: this.id('ha'), kind, name, refId, part, order: order++, at, changed: at, spansAt: at, orderAt: at, spans: spans?.(first) ?? [first] };
       ledger.habits.set(habit.id, habit);
       return habit;
     };
@@ -334,15 +334,19 @@ export class World {
     }
   }
 
+  /** Without the wait. */
+  direct: AxiosAdapter = (config) => this.answered(config);
   adapter: AxiosAdapter = async (config) => {
     // A short, believable wait, so pressed and saving states can be seen
     await new Promise((r) => setTimeout(r, 90));
-    return localAdapter(this.ask, async (onward) => {
+    return this.answered(config);
+  };
+  private answered: AxiosAdapter = (config) =>
+    localAdapter(this.ask, async (onward) => {
       const { method, path, body } = askedOf(onward);
       if (path === '/health') return delivered(onward, { status: 200, body: { status: 'ok' } });
       if (path === '/health/db') return delivered(onward, { status: 200, body: { status: 'ok', database: 'connected' } });
       const data = await this.played(`${method} ${path}`, (body ?? {}) as Row);
       return delivered(onward, data === null && method === 'DELETE' ? { status: 204, body: null } : { status: method === 'POST' ? 201 : 200, body: { success: true, data } });
     })(config);
-  };
 }
