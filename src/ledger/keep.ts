@@ -204,7 +204,7 @@ export class Keep {
       this.held = way.held;
       this.set({ standing: 'code', code: way.code });
     } else if (way.is === 'locked' && this.state.getState().apart) this.set({ apart: { due: way.removalDue ?? null } });
-    else if (way.is === 'erased' && this.ledger?.aside.has(ERASING)) await this.over();
+    else if (way.is === 'erased' && this.ledger?.aside.get(ERASING) === '1') await this.over();
     else {
       this.told();
       this.set({ standing: way.is === 'erased' ? 'erased' : 'locked', code: null });
@@ -282,7 +282,8 @@ export class Keep {
       await Promise.race([this.send(), new Promise((resolve) => (timer = setTimeout(resolve, LAST_TRY_MS)))]);
       clearTimeout(timer);
     }
-    const unsent = !!ledger && !!store && waiting(ledger).length > 0 && this.state.getState().standing !== 'erased';
+    // Asked of the shelf: another tab may have logged something that this one hasn't seen
+    const unsent = !!ledger && !!store && (await ledger.turn(async () => waiting(ledger).length)) > 0;
     await this.close();
     if (unsent && !losing) return false;
     await store?.clear();
@@ -296,6 +297,9 @@ export class Keep {
     const { answer, visit } = this;
     if (!answer) throw new Error('Nothing is open on this device');
     const answered = await answer(asked);
+    const { ledger } = this;
+    // Logged after they asked to erase everything, and before anyone knew whether that went through: not part of it
+    if (asked.method !== 'GET' && answered.status < 400 && ledger?.aside.get(ERASING) === '1') await ledger.turn(() => ledger.save([{ name: ERASING, json: '2' }]));
     if (visit === this.visit && asked.method !== 'GET' && answered.status < 400) {
       this.told();
       this.soon();
@@ -623,6 +627,8 @@ export class Keep {
   async carryOn(): Promise<void> {
     const { store, state } = this;
     if (!store || state.getState().standing !== 'erased') return;
+    const { ledger } = this;
+    if (ledger?.aside.has(ERASING)) await ledger.turn(() => ledger.save([{ name: ERASING, json: null }]));
     await store.clear();
     this.held = null;
     this.set({ standing: 'asking' });

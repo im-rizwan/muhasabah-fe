@@ -592,6 +592,22 @@ describe('erased', () => {
     expect(server.vault).not.toBeNull();
   });
 
+  it('32: what was logged after asking, and before anyone knew that it went through, is not part of it', async () => {
+    const { server, phone } = await phoneWith('one');
+    server.cut = { what: 'POST /vault/removal', when: 'after' };
+    await expect(phone.keep.startAgain()).rejects.toThrow('NETWORK_ERROR');
+    server.offline = true;
+    await phone.add('my two');
+    await phone.again();
+    server.offline = false;
+    await phone.keep.send();
+    expect(phone.state).toMatchObject({ standing: 'erased', waiting: 1 });
+    await phone.keep.carryOn();
+    await phone.keep.send();
+    expect(phone.standing).toBe('open');
+    expect(await phone.has()).toEqual(['one', 'two']);
+  });
+
   it.each([true, false])('on another device: this one says how much was never sent, and may keep it all (a new vault there: %s)', async (begun) => {
     const { server, phone, code } = await phoneWith('one');
     const second = await other(server, code);

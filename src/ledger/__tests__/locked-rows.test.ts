@@ -4,6 +4,7 @@ import { idKey, recordKey } from '@/vault/format';
 import { webCipher } from '@/vault/webCipher';
 import { FakeIndexedDB, FakeLocks } from '../__testutils__/fakeIndexedDB';
 import { Ledger } from '../ledger';
+import { waiting } from '../sync';
 import { openShelf, removeShelf, type Browser } from '../locked-rows';
 
 const crypto = webcrypto as unknown as Crypto;
@@ -42,6 +43,18 @@ it('lets two tabs change the same day without losing either', async () => {
   await Promise.all([log(a, '1'), log(b, '2'), log(a, '3'), log(b, '4')]);
   const seen = await Ledger.open(await openShelf('u1', parts));
   expect(seen.days.get('2026-12-23')?.dhikr?.map((d) => d.id).sort()).toEqual(['1', '2', '3', '4']);
+});
+
+it('knows what another tab logged and could not send, before one signs out', async () => {
+  const { parts } = browser();
+  const [a, b] = [await Ledger.open(await openShelf('u1', parts)), await Ledger.open(await openShelf('u1', parts))];
+  await a.turn(async () => {
+    a.intentions.set('a', intention('a'));
+    await a.save();
+  });
+  // Memory says nothing of it yet. `Keep.leave` asks like this
+  expect(waiting(b)).toEqual([]);
+  expect(await b.turn(async () => waiting(b))).toEqual(['intention/a']);
 });
 
 it('keeps all of a change or none of it, and tries again', async () => {

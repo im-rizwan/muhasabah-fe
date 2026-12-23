@@ -10,8 +10,8 @@ import { records } from './words';
 const DAY = 86_400_000;
 /** After this long without having typed it back, one reminder on Today. */
 const REMIND_AFTER = 7 * DAY;
-/** The nightly copy, and time for the week's copy to follow it. */
-const COPIED_AFTER = 1.5 * DAY;
+/** A copy follows within hours, or with the nightly one where there was one already that day. */
+const COPIED_AFTER = 1.2 * DAY;
 
 export type KeyNeed = 'leaving' | 'password' | 'elsewhere' | 'full' | 'unused' | 'changing' | 'copy' | 'restored' | 'damaged' | 'check';
 type At = 'today' | 'recovery';
@@ -78,8 +78,8 @@ export function KeyNeedNotice({ at = 'today' }: { at?: At }) {
         );
       case 'copy':
         return (
-          <Notice icon="clock" title="Stay signed in here until tomorrow">
-            Our nightly copy doesn’t know your new code yet.
+          <Notice icon="clock" title="Stay signed in here for a day">
+            Our safety copy doesn’t know your new code yet.
           </Notice>
         );
       case 'restored':

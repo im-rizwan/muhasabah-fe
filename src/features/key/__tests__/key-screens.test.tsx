@@ -128,8 +128,8 @@ it.each([false, true])('someone may have seen it: says what happens, and everyth
   expect([server.vault!.keyNumber, server.signedOut]).toEqual([2, 1]);
   expect([await opens(server, code), await opens(server, fresh)]).toEqual([false, true]);
   // In a browser the nightly copy has to catch up first
-  if (browser) await find('Stay signed in here until tomorrow');
-  else expect(screen.queryByText('Stay signed in here until tomorrow')).toBeNull();
+  if (browser) await find('Stay signed in here for a day');
+  else expect(screen.queryByText('Stay signed in here for a day')).toBeNull();
 });
 
 it('leaving the new code without typing it back changes nothing', async () => {
