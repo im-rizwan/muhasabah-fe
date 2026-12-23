@@ -1,0 +1,44 @@
+== start 1
+START android 34
+PASS text goes to bytes and back, and what is no text is refused 0 ms
+PASS random numbers differ 62 ms
+PASS the four keys of an account key 18 ms
+PASS the ids of records (16) 38 ms
+PASS every box as the second program made it, and opened again (8) 3007 ms
+PASS boxes that must be refused (12) 82 ms
+PASS wrapped keys 60 ms
+PASS a year of boxes opened (opening took 1107 ms) 4306 ms
+PASS small storage stays on the phone (first start) 1 ms
+PASS the whole of it: made, logged, sent, closed, opened again (0 from the last start) 4100 ms
+END
+readable in the log: 0
+== start 2
+START android 34
+PASS text goes to bytes and back, and what is no text is refused 0 ms
+PASS random numbers differ 47 ms
+PASS the four keys of an account key 10 ms
+PASS the ids of records (16) 43 ms
+PASS every box as the second program made it, and opened again (8) 613 ms
+PASS boxes that must be refused (12) 143 ms
+PASS wrapped keys 56 ms
+PASS a year of boxes opened (opening took 1619 ms) 5235 ms
+PASS small storage stays on the phone (it was there from the last start) 0 ms
+FAIL the whole of it: made, logged, sent, closed, opened again: [3,false] is not [2,false]
+END
+readable in the log: 0
+== files
+PASS nothing readable in 29 files
+  data/data/com.muhasabah.app/files/SQLite/muhasabah-lab-user.db 8192 locked
+  data/data/com.muhasabah.app/files/SQLite/muhasabah-lab-user.db-wal 20632 locked
+  data/data/com.muhasabah.app/files/mmkv/lab.locked 4096 locked
+  data/data/com.muhasabah.app/files/mmkv/lab.locked.crc 4096 locked
+  data/data/com.muhasabah.app/files/mmkv/muhasabah.sync.locked 4096 locked
+  data/data/com.muhasabah.app/files/mmkv/muhasabah.sync.locked.crc 4096 locked
+  data/data/com.muhasabah.app/files/mmkv/prayer-times.locked 4096 locked
+  data/data/com.muhasabah.app/files/mmkv/prayer-times.locked.crc 4096 locked
+  data/data/com.muhasabah.app/files/mmkv/reference.locked 4096 locked
+  data/data/com.muhasabah.app/files/mmkv/reference.locked.crc 4096 locked
+  data/data/com.muhasabah.app/files/mmkv/reminders.locked 4096 locked
+  data/data/com.muhasabah.app/files/mmkv/reminders.locked.crc 4096 locked
+  data/data/com.muhasabah.app/files/mmkv/worship-lists.locked 32768 locked
+  data/data/com.muhasabah.app/files/mmkv/worship-lists.locked.crc 4096 locked
