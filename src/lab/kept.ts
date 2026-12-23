@@ -52,7 +52,7 @@ async function begin(): Promise<void> {
   if (standing === 'code' && code) {
     const begun = await keep.begin(code);
     if (!(begun as { ok: boolean }).ok) throw new Error(JSON.stringify(begun));
-  } else if (standing !== 'open') throw new Error(`it stands at ${standing}`);
+  } else if (standing !== 'open') throw new Error(`it stands at ${standing}, failed ${keep.state.getState().failed}, ${String((keep as unknown as { trouble: Error | null }).trouble?.stack ?? (keep as unknown as { trouble: unknown }).trouble).slice(0, 900)}, visit ${(keep as unknown as { visit: number }).visit}`);
   await request('POST /users/onboarding', { body: { displayName: 'qzname', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 } } as never);
   await request('PUT /prayer-times/config', { body: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', asrMethod: 'HANAFI' } } as never);
   await request('POST /routine/items', { body: { kind: 'CUSTOM', name: 'qzhabit', startDate: '2026-12-14', unit: 'TIMES', target: 1, days: [0, 1, 2, 3, 4, 5, 6], part: 'EVENING' } } as never);
