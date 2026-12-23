@@ -1,0 +1,23 @@
+plan -> 168 reminders
+before 2026-12-14/ASR 240 -> 2026-12-14T16:27, now 2026-12-14 16:23:00.650846
+pending -> PendingNotifications.plist 61434
+forget -> ok
+left -> saved at 5.1 s, taken at 34.1 s
+sent -> 
+taps -> 0
+before 2026-12-14/MAGHRIB 240 -> 2026-12-14T18:29, now 2026-12-14 18:25:00.408461
+pending -> PendingNotifications.plist 58590
+forget -> ok
+nudge -> 2026-12-14T19:07
+sent -> 
+before nudge 240 -> 2026-12-14T19:07, now 2026-12-14 19:03:00.302467
+pending -> PendingNotifications.plist 58043
+forget -> ok
+left -> saved at 4.2 s, taken at 15.7 s
+sent -> 
+before 2026-12-14/ISHA 240 -> 2026-12-14T20:17, now 2026-12-14 20:13:00.267600
+pending -> PendingNotifications.plist 55660
+forget -> ok
+before 2026-12-14/evening 240 -> 2026-12-14T21:00, now 2026-12-14 20:56:00.209040
+pending -> PendingNotifications.plist 52803
+forget -> ok
