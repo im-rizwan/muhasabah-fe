@@ -70,6 +70,7 @@ final class UITests: XCTestCase {
     let sent = ask("sent"); say("sent: " + sent)
     check("the server got it once, without the app on screen", sent.components(separatedBy: "POST /tracking/prayers/daily").count == 2 && sent.contains("ASR") && app.state != .runningForeground, "app state \(app.state.rawValue)")
     check("the phone let go of the answer", ask("taps") == "0")
+    let files = ask("locked"); check("what is kept is locked", files.hasPrefix("locked: plan.locked") && files.contains("state.locked"), files)
 
     due("2026-12-14/MAGHRIB")
     let maghrib = banner("Have you prayed Maghrib", 200); check("Maghrib came", maghrib != nil)

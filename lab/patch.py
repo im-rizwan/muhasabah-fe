@@ -2,9 +2,16 @@
 from pathlib import Path
 def sub(p, a, b):
     s = Path(p).read_text(); assert a in s, (p, a); Path(p).write_text(s.replace(a, b, 1))
-sub('index.ts', "import '@/features/reminders/background';", "import '@/web-demo/install';\nimport '@/features/reminders/background';")
+sub('index.ts', "  require('@/features/reminders/background');", "  require('@/web-demo/install');\n  require('@/features/reminders/background');")
 sub('src/web-demo/demo-core.ts', '  pinClock(state);\n', '  void pinClock;\n')
-sub('src/web-demo/world.ts', "    if (data === null && method === 'DELETE')", "    if (method !== 'GET') {\n      const line = `${method} ${url} ${JSON.stringify(body)}`;\n      if (Platform.OS === 'ios') Settings.set({ lab: `${Settings.get('lab') ?? ''}${line}\\n` });\n      else console.log(`[lab] ${line}`);\n    }\n    if (data === null && method === 'DELETE')")
+sub('src/web-demo/world.ts', '  private answered: AxiosAdapter = (config) =>\n    localAdapter(', """  private answered: AxiosAdapter = (config) => {
+    if (config.method !== 'get') {
+      const line = `${(config.method ?? '').toUpperCase()} ${config.url} ${typeof config.data === 'string' ? config.data : JSON.stringify(config.data)}`;
+      if (Platform.OS === 'ios') Settings.set({ lab: `${Settings.get('lab') ?? ''}${line}\\n` });
+      else console.log(`[lab] ${line}`);
+    }
+    return localAdapter(""")
+sub('src/web-demo/world.ts', '    })(config);\n', '    })(config);\n  };\n')
 sub('src/web-demo/world.ts', '/**', "import { Platform, Settings } from 'react-native';\n/**")
 # Where the time goes after an answer: marks from Swift and from JS, and a heartbeat of the main thread
 M = 'modules/reminders/ios/'
@@ -31,5 +38,18 @@ sub(B, "import { native } from '../../../modules/reminders';", "import { native 
 S = 'src/features/reminders/send.ts'
 sub(S, "  const { status, user } = await session();", "  native?.mark?.('send: session');\n  const { status, user } = await session();\n  native?.mark?.(`send: ${status}`);")
 sub(S, "  await takeAnswers(user.id);", "  await takeAnswers(user.id);\n  native?.mark?.('send: taken');")
-sub(S, "  await within(outbox.flush(), SEND_FOR_MS);", "  await within(outbox.flush(), SEND_FOR_MS);\n  native?.mark?.('send: flushed');")
+W = "  await within(outbox.flush().then(() => keep.send()), SEND_FOR_MS);"
+sub(S, W, W + "\n  native?.mark?.('send: flushed');")
 sub(S, "import { takeAnswers } from './answers';", "import { native } from '../../../modules/reminders';\nimport { takeAnswers } from './answers';")
+
+# The files are locked now, so the lab keeps a readable copy of its own to look at. Only here, never in the app
+K = 'modules/reminders/android/src/main/java/com/muhasabah/reminders/ReminderStore.kt'
+sub(K, '  private val prefs = context', '  private val lab = context.getSharedPreferences("lab.copy", Context.MODE_PRIVATE)\n  private val prefs = context')
+sub(K, '  private fun write(name: String, value: JSONObject?) {\n', '  private fun write(name: String, value: JSONObject?) {\n    lab.edit().putString(name, value?.toString()).commit()\n')
+sub(M + 'ReminderStore.swift', '    unsaved[name] = nil\n    let url', """    unsaved[name] = nil
+    let copies = folder.deletingLastPathComponent().appendingPathComponent("lab", isDirectory: true)
+    try? FileManager.default.createDirectory(at: copies, withIntermediateDirectories: true)
+    try? JSONSerialization.data(withJSONObject: value ?? [:]).write(to: copies.appendingPathComponent("\\(name).json"), options: .atomic)
+    let url""")
+sub(M + 'ReminderStore.swift', "couldn't lock \\(name)\")", "couldn't lock \\(name)\"); labMark(\"not locked: \\(name)\")")
+sub(M + 'ReminderLock.swift', '    return added == errSecSuccess ? made : nil', '    labMark("key made: \\(added)")\n    return added == errSecSuccess ? made : nil')

@@ -7,7 +7,7 @@ BOX = []
 def data(name):
     if not BOX: BOX.append(run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip())
     box = BOX[0]
-    f = Path(box) / 'Library/Application Support/reminders' / name
+    f = Path(box) / 'Library/Application Support/lab' / name
     return json.loads(f.read_text()) if f.exists() else {}
 def answer(cmd):
     what, *rest = cmd.split()
@@ -32,6 +32,10 @@ def answer(cmd):
             if seen is not None and not waiting: return f'saved at {seen:.1f} s, taken at {time.monotonic() - t0:.1f} s'
             time.sleep(.2)
         return f'saved at {seen}, never taken in 90 s'
+    if what == 'locked':
+        box = Path(run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip()) / 'Library/Application Support/reminders'
+        files = sorted(box.glob('*')); bad = [f.name for f in files if any(w in f.read_bytes() for w in (b'ASR', b'Asr', b'Quran', b'items', b'taps', b'title'))]
+        return ('readable: ' + ', '.join(bad)) if bad or not files else 'locked: ' + ', '.join(f'{f.name} {f.stat().st_size}' for f in files)
     if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
     if what == 'forget': run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'delete', APP, 'lab'); return 'ok'

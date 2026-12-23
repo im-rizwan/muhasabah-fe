@@ -36,7 +36,7 @@ def tap(words, tries=8):
     return bool(at)
 def texts(): return [t for t, *_ in nodes()]
 def pref(key):
-    raw = shell(f'cat /data/data/{APP}/shared_prefs/muhasabah.reminders.xml')
+    raw = shell(f'cat /data/data/{APP}/shared_prefs/lab.copy.xml')
     m = re.search(rf'<string name="{key}">(.*?)</string>', raw, re.S)
     return json.loads(html.unescape(m.group(1))) if m else {}
 def clock(d): shell(d.strftime('date %m%d%H%M%Y.%S')); print('clock', shell('date').strip(), flush=True)
@@ -86,6 +86,11 @@ for _ in range(25):
 print(shell(f'ls -la /data/data/{APP}/shared_prefs; dumpsys package {APP} | grep -i POST_NOTIF')); check('a plan was made', len(plan) > 90, str(len(plan)))
 Path('shots/plan.json').write_text(json.dumps(pref('plan'), indent=1, ensure_ascii=False))
 check('an alarm is set', alarm())
+LOCKED = f'/data/data/{APP}/shared_prefs/muhasabah.reminders.locked.xml'
+def is_locked():
+    raw = shell(f'cat {LOCKED}'); bad = [w for w in ('ASR', 'Asr', 'Quran', 'items', 'taps', 'title', '2026-') if w in raw]
+    check('what is kept is locked', 'name="plan"' in raw and 'name="state"' in raw and not bad, f'{len(raw)} characters {bad}')
+is_locked(); check('and there is no readable copy from before', 'No such file' in shell(f'ls /data/data/{APP}/shared_prefs/muhasabah.reminders.xml 2>&1'))
 
 shell('logcat -c'); close_app()
 
@@ -152,6 +157,24 @@ for _ in range(60):
 time.sleep(25); adb('root'); time.sleep(3); adb('wait-for-device'); shell('settings put global auto_time 0; cmd alarm set-timezone Asia/Kolkata'); clock(DAY + dt.timedelta(days=1)); time.sleep(4); adb('wait-for-device'); shell('input keyevent MENU')
 check('alarms are set again after a restart', alarm()); print(shell('dumpsys alarm | grep -i muhasabah')[:1500])
 check('without the app being opened', True, 'pid ' + (pid() or 'none'))
+shell('logcat -c')
+def ahead(kind): return next(i for i in sorted(items().values(), key=lambda i: i['at']) if i['id'].endswith('/' + kind) and i['at'] > nownow().strftime('%Y-%m-%dT%H:%M'))
+nxt = ahead('ASR'); clock(when(nxt) - dt.timedelta(seconds=15))
+took = wait_for('Have you prayed Asr', 240); check('after the restart Asr came, app never opened', took is not None, str(took)); shade(); shot('after-restart')
+if not find('Prayed', 2): tap('Expand', 2)
+tap('Prayed'); time.sleep(25); print('\n'.join(lab_log()))
+check('and its answer reached the server', len([l for l in lab_log() if l.startswith('POST /tracking/prayers/daily') and 'ASR' in l]) == 1, ' | '.join(lab_log())[:200])
+is_locked(); collapse()
+# The phone can't open the plan any more, as after its key store lost the key
+nxt = ahead('MAGHRIB'); shell('input keyevent HOME; am kill ' + APP); time.sleep(3)
+raw = shell(f'cat {LOCKED}'); Path('/tmp/spoilt.xml').write_text(re.sub(r'(name="plan">).{8}', r'\1AAAAAAAA', raw))
+adb('push', '/tmp/spoilt.xml', '/data/local/tmp/spoilt.xml'); shell(f'cat /data/local/tmp/spoilt.xml > {LOCKED}')
+check('the plan is spoilt', 'name="plan">AAAAAAAA' in shell(f'cat {LOCKED}') and not pid(), pid())
+clock(when(nxt) - dt.timedelta(seconds=15))
+took = wait_for('A moment for you', 240); check('a reminder still comes, and names nothing', took is not None and 'Maghrib' not in posted(), posted()[:300]); shade(); shot('without-its-plan'); collapse()
+check('and the phone is asked again later', alarm())
+start('data=rich'); time.sleep(4); is_locked()
+nxt = ahead('ISHA'); close_app(); clock(when(nxt) + dt.timedelta(seconds=2)); check('once the app was opened, they have their words again', wait_for('Have you prayed Isha', 60) is not None); collapse()
 
 # The pages
 start('data=rich&go=%2Fsettings%2Freminders'); shot('settings')
