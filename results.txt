@@ -1,0 +1,49 @@
+  console.info
+    chrome 159.0.8154.58
+
+      at Object.info (lab/browser.test.ts:163:11)
+
+  console.info
+    /today
+
+      at Object.info (lab/browser.test.ts:188:11)
+
+  console.info
+    sending beside a tab that stands still took 30002, 16, 15 ms
+
+      at Object.info (lab/browser.test.ts:264:11)
+
+  console.info
+    {"stores":{"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about":2,"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/rows":55,"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key":1},"localStorage":["muhasabah.accessToken","muhasabah.lastActiveAt","muhasabah.lastEmail","muhasabah.lastKept","muhasabah.refreshToken","muhasabah.sessionUser"],"sessionStorage":[],"cookie":"","caches":[]}
+
+      at Object.info (lab/browser.test.ts:297:11)
+
+  console.info
+    242 files, 5 of IndexedDB
+
+      at Object.info (lab/browser.test.ts:316:13)
+
+  console.info
+    left after signing out: [[],["muhasabah.lastActiveAt","muhasabah.lastEmail"]]
+
+      at Object.info (lab/browser.test.ts:330:11)
+
+PASS lab/browser.test.ts (63.78 s)
+  ✓ signs in, shows a code, takes it back, and opens (4010 ms)
+  ✓ a second tab opens by itself, and each sees what the other added (1184 ms)
+  ✓ both add and send at the same time (1619 ms)
+  ✓ reloaded in the middle of a request: before the server had it, and it never gets there (825 ms)
+  ✓ reloaded in the middle of a request: before the server had it, and it gets there later (643 ms)
+  ✓ reloaded in the middle of a request: when the server had it and its answer was on the way (689 ms)
+  ✓ a tab closed in the middle of a request (1264 ms)
+  ✓ a tab that stands still in the middle of a request holds the other up once, not each time (31573 ms)
+  ✓ a new code, which in a browser is a new key: the other tab goes on by itself (392 ms)
+  ✓ nothing readable is in what the browser keeps, nor in what left it (76 ms)
+  ✓ nothing readable is in the browser’s files on the disk, and it all opens again after a restart of the browser (7648 ms)
+  ✓ signing out takes the entries and the key off this browser (1617 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        63.884 s
+Ran all test suites.
