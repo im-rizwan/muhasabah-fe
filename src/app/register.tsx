@@ -53,12 +53,7 @@ export default function Register() {
     }
   });
 
-  const link = (label: string, url: string) =>
-    url ? (
-      <InlineLink onPress={() => Linking.openURL(url).catch(() => undefined)}>{label}</InlineLink>
-    ) : (
-      label
-    );
+  const link = (label: string, url: string) => <InlineLink onPress={() => Linking.openURL(url).catch(() => undefined)}>{label}</InlineLink>;
 
   return (
     <AuthScreen
@@ -123,9 +118,12 @@ export default function Register() {
       <Button variant="primary" size="lg" block loading={formState.isSubmitting} onPress={onSubmit}>
         {formState.isSubmitting ? 'Creating your account' : 'Create account'}
       </Button>
-      <Text variant="caption" color="inkMuted" align="center">
-        By continuing, you agree to the {link('Terms', Config.termsUrl)} and {link('Privacy Policy', Config.privacyUrl)}.
-      </Text>
+      {/* Nobody can agree to a page that isn't there: the line comes with both pages (backend-plan/BEFORE-LAUNCH.md) */}
+      {Config.termsUrl && Config.privacyUrl ? (
+        <Text variant="caption" color="inkMuted" align="center">
+          By continuing, you agree to the {link('Terms', Config.termsUrl)} and {link('Privacy Policy', Config.privacyUrl)}.
+        </Text>
+      ) : null}
     </AuthScreen>
   );
 }
