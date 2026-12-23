@@ -99,6 +99,10 @@ it('a tab that fell asleep while it was sending holds up nobody for long', async
   expect(b.state).toMatchObject({ waiting: 0, failed: false, missing: 0 });
   await phone.keep.send();
   expect(await phone.has()).toEqual(['a', 'b', 'one']);
+  // The same turn isn't waited for twice: no time passes here
+  await b.add('my c');
+  await b.keep.send();
+  expect(b.state).toMatchObject({ waiting: 0, failed: false });
 });
 
 it('two tabs that send at the same time, with a day that begins between them', async () => {
