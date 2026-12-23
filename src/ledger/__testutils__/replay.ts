@@ -23,11 +23,13 @@ export interface Difference {
 }
 
 /** Never compared: the two were made at different moments, and only the server has asked the times service. */
-const TIMES = new Set(['createdAt', 'updatedAt', 'lastFetchedAt', 'archivedAt', 'lastLoginAt']);
+const TIMES = new Set(['createdAt', 'updatedAt', 'lastFetchedAt', 'archivedAt']);
 const OURS = /^\/(tracking|customization|routine|reference|prayer-times|users\/(profile|onboarding))/;
 const isId = (value: unknown): value is string => typeof value === 'string' && /^c[a-z0-9]{20,}$/.test(value);
 
-const WORLD: World = { zoneOf: () => 'UTC', times: () => ({ fajr: '05:00', sunrise: '06:30', zuhr: '12:15', asr: '15:30', maghrib: '18:00', isha: '19:30' }) };
+/** The places the tests use. */
+const ZONES: Record<number, string> = { 0: 'Europe/London', [-2]: 'Europe/London', 55: 'Asia/Dubai', 67: 'Asia/Karachi' };
+const WORLD: World = { zoneOf: (_latitude, longitude) => ZONES[Math.round(longitude)] ?? 'UTC', times: () => ({ fajr: '05:00', sunrise: '06:30', zuhr: '12:15', asr: '15:30', maghrib: '18:00', isha: '19:30' }) };
 
 /**
  * Asks this app's own server everything the real one was asked, in the same

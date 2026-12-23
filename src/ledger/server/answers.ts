@@ -10,7 +10,7 @@ import type { ZodError, ZodType } from 'zod';
  * answers. `__tests__/replay.test.ts` holds it to that, with what the server's
  * own 700 tests asked and got.
  */
-export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
+export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface Asked {
   method: Method;

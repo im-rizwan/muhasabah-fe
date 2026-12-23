@@ -148,7 +148,7 @@ export function profileRoutes(desk: Desk, world: World): Route[] {
       setTimes({ ...base, automatic, method: automatic || !was ? (sent.apiMethod ?? 'MWL') : null, own: automatic ? null : sent.manualTimes! });
       return ok(config(), 'Prayer time configuration updated successfully');
     }),
-    route('PUT /prayer-times/adjustments', { body: adjustments }, ({ body }) => {
+    route('PATCH /prayer-times/adjustments', { body: adjustments }, ({ body }) => {
       const t = times('Prayer times configuration not found. Please configure first.');
       if (!t.automatic) throw wrong('Adjustments can only be applied in automatic prayer time mode.');
       setTimes({ ...t, adjust: each((k) => body[`${k}Adjustment`] ?? t.adjust[k]) });

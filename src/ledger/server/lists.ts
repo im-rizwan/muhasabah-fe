@@ -108,8 +108,9 @@ function routesOf<T extends Thing>(
   desk: Desk,
   at: `/${string}`,
   open: (path: Record<string, string>) => Drawer<T>,
-  { idName = 'id', path = is.withId, longest = 100, create, update, fresh, changes }: {
+  { idName = 'id', edit = 'PUT', path = is.withId, longest = 100, create, update, fresh, changes }: {
     idName?: string;
+    edit?: 'PUT' | 'PATCH';
     path?: z.ZodType;
     longest?: number;
     create?: z.ZodType;
@@ -137,7 +138,7 @@ function routesOf<T extends Thing>(
       }
       return made(drawer.row(drawer.all().find((t) => t.id === id)!), `${drawer.one} created successfully`);
     }),
-    route(`PUT ${one}`, { path, body: update ?? name }, ({ path, body }) => {
+    route(`${edit} ${one}`, { path, body: update ?? name }, ({ path, body }) => {
       const drawer = open(path);
       const thing = mine(drawer, path[idName]!);
       nameFree(drawer, body.name, thing.id);
@@ -210,6 +211,7 @@ export function listRoutes(desk: Desk): Route[] {
     ...routesOf(desk, '/customization/skills', skills, { fresh: () => ({ topics: [] }) }),
     ...routesOf(desk, '/customization/skills/{skillId}/topics', topics, {
       idName: 'topicId',
+      edit: 'PATCH',
       path: z.object({ skillId: is.id, topicId: is.id }),
       update: z.object({ name: is.text(2, 100).optional(), isPending: z.boolean().optional() }),
       fresh: () => ({ pending: true }),

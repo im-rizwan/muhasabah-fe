@@ -117,9 +117,11 @@ export class Ledger {
     const found: { day: Day; entry: EntryOf<K> }[] = [];
     for (const day of this.days.ids()) {
       if ((from && day < from) || (to && day > to)) continue;
-      for (const entry of (this.days.get(day)![key] ?? []) as EntryOf<K>[]) found.push({ day, entry });
+      // Backwards, so of two made in the same moment the later one is first
+      const rows = (this.days.get(day)![key] ?? []) as EntryOf<K>[];
+      for (let i = rows.length - 1; i >= 0; i--) found.push({ day, entry: rows[i]! });
     }
-    return found.sort((a, b) => (a.day !== b.day ? (a.day < b.day ? 1 : -1) : b.entry.at - a.entry.at || (a.entry.id < b.entry.id ? 1 : -1)));
+    return found.sort((a, b) => (a.day !== b.day ? (a.day < b.day ? 1 : -1) : b.entry.at - a.entry.at));
   }
 
   /** Puts an entry on a day: a new one at the end, a changed one where it was. */

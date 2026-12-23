@@ -246,7 +246,8 @@ const listed = (ledger: Ledger, area: Area, from?: Day, to?: Day): { day: Day; e
         .values()
         .filter((h) => holdTouches(h, from, to))
         .map((h) => ({ day: h.day, entry: h as unknown as Kept }))
-        .sort((a, b) => (a.day !== b.day ? (a.day < b.day ? 1 : -1) : b.entry.at - a.entry.at || (a.entry.id < b.entry.id ? 1 : -1)));
+        .reverse()
+        .sort((a, b) => (a.day !== b.day ? (a.day < b.day ? 1 : -1) : b.entry.at - a.entry.at));
 
 const isoDay = (day: Day) => `${day}T00:00:00.000Z`;
 
