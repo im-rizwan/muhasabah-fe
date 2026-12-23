@@ -205,6 +205,8 @@ export interface GoalRecord extends Dated {
   also?: string[];
   /** What its unit is called, when that is a word of the person's own. */
   word?: string;
+  /** Of the days it stood still, those its last day was moved for already. */
+  movedFor?: number;
   unit: RoutineUnit | null;
   target: number;
   start: Day;
@@ -241,6 +243,8 @@ export interface SwitchRow extends Dated {
 export interface ExcusedRow extends Dated {
   start: Day;
   end: Day | null;
+  /** Asked after some days whether they're still wanted, and they were: not asked again. */
+  wanted?: true;
 }
 export interface CalendarRecord {
   switches: SwitchRow[];

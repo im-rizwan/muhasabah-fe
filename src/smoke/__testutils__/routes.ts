@@ -75,6 +75,7 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/growth/intentions.tsx', url: '/growth/intentions', access: 'signedIn', title: 'Your intentions', lands: '/plan/intentions' },
   { file: './(app)/growth/tasks.tsx', url: '/growth/tasks', access: 'signedIn', title: 'Tasks', lands: '/plan/tasks' },
   { file: './(app)/plan/intentions.tsx', url: '/plan/intentions', access: 'signedIn', title: 'Your intentions' },
+  { file: './(app)/plan/excused.tsx', url: '/plan/excused', access: 'signedIn', title: 'Excused days' },
   { file: './(app)/plan/start.tsx', url: '/plan/start', access: 'signedIn', title: 'Start small' },
   { file: './(app)/plan/tasks.tsx', url: '/plan/tasks', access: 'signedIn', title: 'Tasks' },
   {

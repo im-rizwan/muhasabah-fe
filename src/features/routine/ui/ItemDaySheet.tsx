@@ -11,7 +11,7 @@ import type { RoutineItem } from '@/api/routine';
 import { CountRow, SheetCaption } from '@/features/shared/FormParts';
 import { countHaptic, DhikrCounter } from '@/features/worship/ui/DhikrCounter';
 import type { DayCredit } from '../credit';
-import { amountWords, COUNT, isSimple, MAX_SIZE, number, progressWords, stepOf, unitNoun } from '../logic';
+import { amountWords, COUNT, isSimple, MAX_SIZE, number, progressWords, sizeLabel, stepOf, unitNoun } from '../logic';
 
 /** What a day holds for an item, as it is being changed: on top of what was logged elsewhere. */
 export interface DayTick {
@@ -115,7 +115,8 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
   const markAll = () => (list ? change({ amount: 0, steps: span.steps.map((s) => s.id) }) : setAmount(Math.max(amount, span.target)));
   const clear = () => change({ amount: 0, steps: [] });
   const counted = span.unit === 'COUNT' && item.kind === 'DHIKR';
-  const step = stepOf(span.unit, 0);
+  const night = item.kind === 'SLEEP' && span.unit === 'MINUTES';
+  const step = night ? 15 : stepOf(span.unit, 0);
   const own = list ? tick.steps.length : tick.amount;
 
   return (
@@ -189,7 +190,7 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
           </View>
         </>
       ) : isSimple(span) ? null : (
-        <CountRow label={amountWords(span, amount)} caption={logged > 0 ? `${amountWords(span, logged)} logged already` : `Your size: ${number(span.target)}`}>
+        <CountRow label={amountWords(span, amount)} caption={logged > 0 ? `${amountWords(span, logged)} logged already` : `Your size: ${night ? amountWords(span, span.target) : number(span.target)}`}>
           <Stepper
             label={unitNoun(span, 2)}
             value={amount}
@@ -200,6 +201,7 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
             unitPlural={unitNoun(span, 2)}
             onChange={setAmount}
             typed
+            format={night ? (n) => (n ? sizeLabel('SLEEP', n) : '0') : undefined}
           />
         </CountRow>
       )}

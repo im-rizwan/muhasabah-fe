@@ -100,6 +100,12 @@ export function progressWords({ span, amount, target }: Pick<DayCredit, 'span' |
   return amountWords(span, amount);
 }
 
+/** "1 of 3 this week", "3 times this week" once it's reached. */
+export function weekWords({ week }: Pick<DayCredit, 'week'>): string | null {
+  if (!week) return null;
+  return week.done < week.of ? `${week.done} of ${week.of} this week` : `${week.done} ${week.done === 1 ? 'time' : 'times'} this week`;
+}
+
 export const PART_WORDS: Record<RoutinePart, string> = { MORNING: 'Morning', DAY: 'Daytime', EVENING: 'Evening', ANY: 'Any time' };
 export const PARTS: readonly RoutinePart[] = ['MORNING', 'DAY', 'EVENING', 'ANY'];
 
@@ -150,7 +156,8 @@ export function byPart(a: RoutineItem, b: RoutineItem): number {
 
 /**
  * What the routine holds on a day: everything planned for it, and anything
- * done though it wasn't. The five prayers are left out: they have a card of
+ * done though it wasn't. What is asked so many times a week is there every
+ * day of it, and on an excused day everything still can be done. The five prayers are left out: they have a card of
  * their own, and are logged there.
  */
 export function routineOn(items: readonly RoutineItem[] | undefined, day: Day, summary: DaySummary | undefined): DayItem[] {
@@ -160,7 +167,7 @@ export function routineOn(items: readonly RoutineItem[] | undefined, day: Day, s
     .sort(byPart)
     .flatMap((item) => {
       const credit = creditDay(item, day, summary);
-      return credit && (credit.planned || credit.amount > 0) ? [{ item, credit }] : [];
+      return credit && (credit.planned || credit.amount > 0 || credit.week || (credit.span.excused && credit.span.days.includes(fromDay(day).getDay()))) ? [{ item, credit }] : [];
     });
 }
 
@@ -171,7 +178,9 @@ export interface RoutineDaySplit {
 
 /** "3 of 5": the things done, of the things in the routine that day. */
 export function doneOf(rows: readonly DayItem[]): RoutineDaySplit {
-  return { done: rows.filter((r) => r.credit.kept).length, of: rows.length };
+  // What the week has enough of already, and an excused day's, is there to do and not waited for
+  const asked = rows.filter((r) => r.credit.planned || r.credit.kept);
+  return { done: asked.filter((r) => r.credit.kept).length, of: asked.length };
 }
 
 /** Taken up and not paused or taken out: it has a day ahead of it. */
@@ -222,6 +231,13 @@ export const SIZES: Partial<Record<RoutineUnit, readonly number[]>> = {
   RAKAHS: [2, 3, 4, 8],
 };
 
+/** The sizes to choose from: nights are longer than the other minutes. */
+export const sizesOf = (kind: RoutineKind, unit: RoutineUnit): readonly number[] | undefined => (kind === 'SLEEP' && unit === 'MINUTES' ? NIGHTS : unit === 'COUNT' && COUNTED_SMALL.includes(kind) ? [1, 2, 3, 5, 8, 10] : SIZES[unit]);
+const NIGHTS = [360, 420, 450, 480, 540];
+const COUNTED_SMALL: readonly RoutineKind[] = ['FOOD', 'SKILL'];
+/** What one is called on a small button: "30", and "7 h" or "7 h 30" for a night. */
+export const sizeLabel = (kind: RoutineKind, n: number): string => (kind === 'SLEEP' && n >= 60 ? `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60}` : ''}` : number(n));
+
 /** How much one press of the stepper changes it: 1 page, 5 minutes. Any other amount can be typed. */
 export function stepOf(unit: RoutineUnit, value: number): number {
   if (unit === 'MINUTES') return value >= HOURS_FROM ? 15 : value >= 5 ? 5 : 1;
@@ -253,8 +269,9 @@ export function milestonesAt(target: number): number[] {
   return [...new Set([0.25, 0.5, 0.75, 1].map((q) => Math.ceil(target * q)))];
 }
 
-/** How many days of the week it falls on between two days, both included. */
-export function plannedDays(days: readonly number[], start: Day, end: Day): number {
+/** How many days it is asked on between two days, both included. */
+export function plannedDays({ days, perWeek }: Pick<RoutineSpan, 'days' | 'perWeek'>, start: Day, end: Day): number {
+  if (perWeek) return Math.round(((Math.round((fromDay(end).getTime() - fromDay(start).getTime()) / 86_400_000) + 1) * perWeek) / 7);
   let n = 0;
   for (let d = start; d <= end; d = shiftDay(d, 1)) if (days.includes(fromDay(d).getDay())) n += 1;
   return n;

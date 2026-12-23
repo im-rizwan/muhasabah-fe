@@ -98,6 +98,7 @@ export default function Where() {
     const input = {
       displayName: s.displayName,
       ...(age !== undefined ? { age } : {}),
+      ...(s.sex || s.saved ? { sex: s.sex } : {}),
       city: values.city,
       country: values.country,
       ...(coords ? { latitude: round(coords.latitude), longitude: round(coords.longitude) } : {}),

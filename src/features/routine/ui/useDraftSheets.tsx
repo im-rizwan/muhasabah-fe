@@ -1,4 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState, type ReactNode } from 'react';
+import { growthApi, skillKeys } from '@/api/growth';
 import { uuid } from '@/utils/uuid';
 import { ChoiceSheet } from '@/features/growth/shared/ChoiceSheet';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
@@ -34,7 +36,8 @@ export function useDraftSheets(flow: Flow, readLists: boolean) {
   );
   const list = useList(LIST_OF[draft.kind] ?? 'dhikr-types', readLists);
   const dhikrTypes = useList('dhikr-types', readLists);
-  const types = useMemo(() => (LIST_OF[draft.kind] ? (list.data ?? []) : []), [draft.kind, list.data]);
+  const skills = useQuery({ queryKey: skillKeys.list, queryFn: () => growthApi.skills(true), enabled: readLists && draft.kind === 'SKILL' });
+  const types = useMemo(() => (draft.kind === 'SKILL' ? (skills.data ?? []) : LIST_OF[draft.kind] ? (list.data ?? []) : []), [draft.kind, list.data, skills.data]);
   const nameOf = (id: string | null) => (id ? (types.find((t) => resolve(t.id) === id)?.name ?? null) : null);
 
   function chooseRef(value: string) {

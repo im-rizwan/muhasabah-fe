@@ -133,5 +133,5 @@ export function creditIn(habit: HabitPlan, span: RoutineSpan, on: number, record
       ? count(span.steps, (s) => !!tick?.steps.includes(s.id) || (s.refId !== null && dhikrOf(logs, s.refId) >= s.count))
       : // An amount ticked in another unit (pages before, minutes now) doesn't add up
         loggedAmount(habit, span, logs) + (tick?.unit === span.unit ? tick.amount : 0);
-  return { amount, target: span.target, planned: span.days.includes(on), kept: amount >= span.target };
+  return { amount, target: span.target, planned: !span.excused && span.days.includes(on), kept: amount >= span.target };
 }

@@ -24,6 +24,11 @@ import { TaskList } from '@/features/growth/intentions/ui/TaskList';
 import { usePlan } from '@/features/growth/intentions/ui/usePlan';
 import { routineKeys } from '@/api/routine';
 import { useFirstDay } from '@/features/rhythm/queries';
+import { changeExcused } from '@/features/routine/mutations';
+import { EXCUSED_HREF } from '@/features/routine/routes';
+import { aboutToday, askStill, excusedOn } from '@/features/routine/versions';
+import { shortDay } from '@/features/routine/words';
+import { useOfflineMutation } from '@/sync';
 import { goalsForToday } from '@/features/routine/logic';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { AheadLine } from '@/features/ahead/ui/AheadCard';
@@ -44,7 +49,7 @@ import { hijriLabel } from '@/features/shared/hijri';
 import { LoadError, useHeldError } from '@/features/shared/LoadError';
 import { MoreSheet } from './MoreSheet';
 import { usePrayerLogging } from './PrayerSheets';
-import { buildArc, buildDay, nextOpen, rowWords } from './prayers';
+import { buildArc, buildDay, fridayPrayer, nextOpen, rowWords } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDaySummary, useQuietDays } from './queries';
 import { useTodayColumns } from './dashboard';
@@ -128,11 +133,11 @@ export function TodayScreen() {
         day: today,
         times: timesOk ?? null,
         logs: summary.data ? (summary.data.dailyPrayers ?? []) : pendingLogs,
-        friday,
+        friday: friday ? fridayPrayer(user?.sex) : null,
         now,
         statusNames: statuses.nameOf,
       }),
-    [today, timesOk, summary.data, pendingLogs, friday, now, statuses.nameOf]
+    [today, timesOk, summary.data, pendingLogs, friday, user?.sex, now, statuses.nameOf]
   );
   const arc = useMemo(() => (timesOk ? buildArc(prayers, now, timesOk.tomorrowFajr) : null), [prayers, now, timesOk]);
   const logging = usePrayerLogging(today, prayers, 'Today', logs === 'known');
@@ -153,7 +158,8 @@ export function TodayScreen() {
   const carried = useMemo(() => stillToDo(recent, statusRefs), [recent, statusRefs]);
   const routineDay = useDayForRoutine(today, summary.data);
   const routine = useRoutineSheets(today, summary.data);
-  const goals = useGoalSheets({ onAddToRoutine: routine.add });
+  const goals = useGoalSheets({ onAddToRoutine: () => routine.add() });
+  const changeExcusedM = useOfflineMutation(changeExcused);
   const go = (target: LogTarget) => {
     // Planned right here; the others open their own log sheet
     if (target === 'task') plan.addTask();
@@ -236,10 +242,25 @@ export function TodayScreen() {
   );
   // Nothing to say until the device knows whether there is a routine
   const hasRoutine = routine.items.some((r) => !r.archivedAt);
+  const about = aboutToday(routine.calendar, today);
+  const excused = excusedOn(routine.calendar, today);
+  const still = askStill(excused, today) ? excused : null;
   const routineBlock = () =>
     !routine.known ? null : (
       <Enter index={i++}>
-        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} canAdd /> : <StartSmallCard />}
+        {still ? (
+          <Notice
+            icon="sleep"
+            title={`Your excused days have been on since ${shortDay(still.startDate, today)}`}
+            actionLabel="Keep them on"
+            onAction={() => changeExcusedM.mutate({ id: still.id, wanted: true }, { toast: null })}
+            secondaryLabel="Choose their last day"
+            onSecondary={() => router.push(EXCUSED_HREF)}
+          >
+            Are they still what you need? Either answer is fine.
+          </Notice>
+        ) : null}
+        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} about={about && { ...about, onPress: () => router.push(about.href) }} canAdd /> : <StartSmallCard />}
         <AheadLine />
       </Enter>
     );
@@ -304,7 +325,9 @@ export function TodayScreen() {
         ) : friday ? (
           <Enter index={i++}>
             <ReturnBanner tone="sacred" icon="moon" title="It’s Jumu’ah">
-              Surah Al-Kahf, salawat on the Prophet ﷺ, and an early start for the masjid, if you’d like.
+              {user?.sex === 'FEMALE'
+                ? 'Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.'
+                : 'Surah Al-Kahf, salawat on the Prophet ﷺ, and an early start for the masjid, if you’d like.'}
             </ReturnBanner>
           </Enter>
         ) : null}

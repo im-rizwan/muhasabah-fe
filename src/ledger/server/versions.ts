@@ -59,7 +59,7 @@ export function versionRoutes(desk: Desk): Route[] {
         .sort((a, b) => a.at - b.at)
         .map((v) => ({ id: v.id, kind: v.kind, name: v.name, createdAt: iso(v.at), items: present(v.items).filter((i) => ledger.habits.get(i.id)).map((i) => ({ itemId: i.id, plan: i.plan, only: !!i.only })) })),
       switches: when.switches.map((s) => ({ id: s.id, versionId: s.version, startDate: s.start, endDate: s.end })),
-      excused: when.excused.map((e) => ({ id: e.id, startDate: e.start, endDate: e.end })),
+      excused: when.excused.map((e) => ({ id: e.id, startDate: e.start, endDate: e.end, wanted: !!e.wanted })),
     };
   };
   const rowOf = <T extends { id: string; dropped?: number }>(rows: readonly T[], id: string, what: string): T => {
@@ -103,7 +103,8 @@ export function versionRoutes(desk: Desk): Route[] {
       const habit = ledger.habits.get(path.itemId!);
       if (!habit) throw notFound('Routine item');
       if (habit.kind === 'PRAYERS') throw new Refusal(400, 'The five prayers are in every version', 'PRAYERS_IN_EVERY_VERSION');
-      const only = version.items.some((i) => i.id === habit.id && i.only && i.dropped === undefined);
+      // Taken out and put back (Undo) it is still only there, unless it has joined the routine since
+      const only = version.items.some((i) => i.id === habit.id && i.only && (i.dropped === undefined || habit.spans[habit.spans.length - 1]!.endDate !== null));
       const now = desk.now();
       if (body.as === 'SAME' || (body.as === 'OUT' && only)) setVersionItem(desk, version, null, body.from, habit.id);
       else {
@@ -156,10 +157,12 @@ export function versionRoutes(desk: Desk): Route[] {
       setExcused(near ? { ...near, start: near.start < body.startDate ? near.start : body.startDate, end: null, changed: Math.max(now, near.changed + 1) } : { id, at: now, changed: now, start: body.startDate, end: null });
       return made(view(), 'Saved');
     }),
-    route('PUT /routine/excused/{id}', { path: is.withId, body: z.object({ endDate: is.day('endDate').nullable() }) }, ({ path, body }) => {
+    route('PUT /routine/excused/{id}', { path: is.withId, body: z.object({ endDate: is.day('endDate').nullable().optional(), wanted: z.literal(true).optional() }) }, ({ path, body }) => {
       const row = rowOf(calendar(desk).excused, path.id!, 'Excused days');
       const changed = Math.max(desk.now(), row.changed + 1);
-      setExcused(body.endDate !== null && body.endDate < row.start ? { ...row, changed, dropped: changed } : { ...row, end: body.endDate, changed });
+      const end = body.endDate === undefined ? row.end : body.endDate;
+      // Ended before they began: they never were
+      setExcused(end !== null && end < row.start ? { ...row, changed, dropped: changed } : { ...row, end, changed, ...(body.wanted ? { wanted: true as const } : null) });
       return ok(view());
     }),
   ];

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState, type ReactNode } from 'react';
-import type { RoutineItem } from '@/api/routine';
+import type { RoutineItem, RoutineVersion } from '@/api/routine';
 import { trackingSummaryApi, trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import type { CustomItem } from '@/api/lists';
 import { useOfflineMutation } from '@/sync';
@@ -8,8 +8,8 @@ import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { longDay, shiftDay, today, type Day } from '@/features/shared/dates';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { creditDay, entryOf, latestSpan, type DayCredit } from '../credit';
-import { cleanName, countsByName, draftOfItem, draftOfStarter, planOf, samePlan } from '../draft';
-import { byPart, isPaused, type DayItem } from '../logic';
+import { cleanName, countsByName, draftOfItem, draftOfStarter, planOf, samePlan, type ItemDraft } from '../draft';
+import { byPart, isPaused, planWords, type DayItem } from '../logic';
 import {
   archiveItem,
   orderItems,
@@ -19,11 +19,13 @@ import {
   removeItem,
   resumeItem,
   setDay,
+  setInVersion,
   unarchiveItem,
   updateItem,
 } from '../mutations';
-import { useRoutine } from '../queries';
+import { useCalendar, useRoutine } from '../queries';
 import type { Starter } from '../starters';
+import { itemAs, itemIn, versionOn, type ItemAs } from '../versions';
 import { useAddFromDraft } from '../useAddFromDraft';
 import { useDayForRoutine } from '../useDayForRoutine';
 import { AddSheet } from './AddSheet';
@@ -69,6 +71,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
   const archiveM = useOfflineMutation(archiveItem);
   const unarchiveM = useOfflineMutation(unarchiveItem);
   const removeM = useOfflineMutation(removeItem);
+  const inVersionM = useOfflineMutation(setInVersion);
   const removeGoalM = useOfflineMutation(removeGoal);
   const orderM = useOfflineMutation(orderItems);
 
@@ -115,6 +118,15 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
 
   // ── Adding and changing ────────────────────────────────────────────────────
 
+  const calendar = useCalendar();
+  /** The version that is on today. */
+  const onNow = versionOn(calendar.data, now);
+  /** The version whose size is being changed, rather than the usual one. */
+  const [within, setWithin] = useState<{ id: string; as: ItemAs } | null>(null);
+  /** The version a new thing can be kept to, and whether it is. */
+  const [onlyIn, setOnlyIn] = useState<{ id: string; only: boolean } | null>(null);
+  const versionOf = (id: string | undefined) => (id ? calendar.data?.versions.find((v) => resolve(v.id) === resolve(id)) : undefined);
+
   const { draft, setDraft, dhikrTypes, sheets: draftSheets } = useDraftSheets(flow, readLists);
   const editing = draft.id ? (items.find((i) => resolve(i.id) === draft.id) ?? null) : null;
 
@@ -124,10 +136,17 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
   const todayUnknown = !!editing && todayAnswer === undefined;
   const tomorrow = shiftDay(now, 1);
   const changeFrom = doneToday || todayUnknown ? tomorrow : now;
+  const version = editing && within ? versionOf(within.id) : undefined;
+  const inNow = !!version && version.id === onNow?.version.id;
+  const only = !!version && !!editing && !!itemIn(version, editing.id)?.only;
   // The server keeps a day already done when something is paused, so that can start today
   const stopFrom = doneToday ? tomorrow : now;
 
-  function add() {
+  /** `to`: a version it is kept to; else it can be kept to the one that is on. */
+  function add(to?: RoutineVersion) {
+    const which = to ?? onNow?.version;
+    setOnlyIn(which ? { id: which.id, only: !!to } : null);
+    setWithin(null);
     flow.show('add');
   }
 
@@ -136,8 +155,29 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     flow.swap('item');
   }
 
+  /** While a version is on, a size is changed in it: the usual one is a press further. */
   function edit(item: RoutineItem) {
-    setDraft(draftOfItem(item));
+    if (onNow && item.kind !== 'PRAYERS' && !item.archivedAt && latestSpan(item).endDate === null) return editIn(item, onNow.version);
+    const home = versionOf(item.onlyIn);
+    if (home) return editIn(item, home);
+    editUsual(item);
+  }
+
+  function editUsual(item: RoutineItem) {
+    setWithin(null);
+    open(draftOfItem(item));
+  }
+
+  function editIn(item: RoutineItem, v: RoutineVersion) {
+    // One kept to another version is changed there
+    const home = item.onlyIn && resolve(item.onlyIn) !== resolve(v.id) ? versionOf(item.onlyIn) : v;
+    if (!home) return editUsual(item);
+    setWithin({ id: home.id, as: itemAs(home, item.id) });
+    open(draftOfItem(item, itemIn(home, item.id)?.plan ?? undefined));
+  }
+
+  function open(next: ItemDraft) {
+    setDraft(next);
     if (flow.open) flow.swap('item');
     else flow.show('item');
   }
@@ -146,9 +186,11 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     flow.close();
     if (!editing) {
       const start = today();
-      const { itemId, goalId, undoRef } = fromDraft.add(draft, items, start, {
+      const home = onlyIn?.only ? versionOf(onlyIn.id) : undefined;
+      const { itemId, goalId, undoRef } = fromDraft.add(home ? { ...draft, period: 'none' } : draft, items, start, {
+        onlyIn: home && resolve(home.id),
         toast: {
-          message: `“${cleanName(draft.name)}” is in your routine`,
+          message: home ? `“${cleanName(draft.name)}” is in ${home.name}` : `“${cleanName(draft.name)}” is in your routine`,
           action: 'Undo',
           onAction: () => {
             if (goalId) removeGoalM.mutate({ id: goalId }, { toast: null });
@@ -159,6 +201,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
       });
       return;
     }
+    if (version) return saveIn(editing, version);
     const id = resolve(editing.id);
     const before = draftOfItem(editing);
     const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part };
@@ -186,6 +229,31 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     // One toast for all of the writes, on the last of them
     if (planChanged) setPlan(plan, { toast });
     else updateItemM.mutate(words, { toast });
+  }
+
+  function saveIn(item: RoutineItem, v: RoutineVersion) {
+    const id = resolve(item.id);
+    const was = itemIn(v, item.id);
+    const wasPlan = was ? was.plan : ('SAME' as const);
+    const plan = only || within!.as === 'OWN' ? planOf(draft) : within!.as === 'OUT' ? null : ('SAME' as const);
+    // Only what is on today can change today
+    const from = inNow ? changeFrom : now;
+    const words = { id, name: cleanName(draft.name), refId: draft.refId, part: draft.part };
+    const before = { id, name: item.name, refId: item.refId, part: item.part };
+    const wordsChanged = only && (countsByName(draft) || JSON.stringify(words) !== JSON.stringify(before));
+    const planChanged = typeof plan === 'object' && plan && was?.plan ? !samePlan(plan, planOf(draftOfItem(item, was.plan))) : plan !== wasPlan;
+    if (!wordsChanged && !planChanged) return;
+    const ref = wordsChanged ? fromDraft.refOf(draft) : null;
+    if (ref) updateItemM.mutate({ ...words, refId: ref.refId }, { toast: planChanged ? null : { message: 'Changes saved', offline: 'Changes saved' } });
+    if (!planChanged) return;
+    const set = (p: typeof plan, options: Parameters<typeof inVersionM.mutate>[1]) => inVersionM.mutate({ id: resolve(v.id), itemId: id, from, plan: p }, options);
+    const undo = () => {
+      if (wordsChanged) updateItemM.mutate(before, { toast: null });
+      ref?.undo?.();
+      set(was?.plan ? planOf(draftOfItem(item, was.plan)) : wasPlan, { toast: null });
+    };
+    const message = inNow && from === tomorrow ? 'Saved. It starts tomorrow' : `Saved in ${v.name}`;
+    set(plan, { toast: { message, offline: message, keepUndo: true, action: 'Undo', onAction: undo } });
   }
 
   function pauseOrResume() {
@@ -221,6 +289,8 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
             unarchiveM.mutate({ id, from: wasPaused ? tomorrow : from }, { toast: null });
             // It was paused before: bringing it back would start it again
             if (wasPaused) pauseM.mutate({ id, from: tomorrow }, { toast: null });
+            const there = only && version ? itemIn(version, editing.id)?.plan : null;
+            if (there && version) inVersionM.mutate({ id: resolve(version.id), itemId: id, from, plan: planOf(draftOfItem(editing, there)) }, { toast: null });
           },
         },
       }
@@ -254,13 +324,22 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
       <AddSheet readAhead={!onlyWhenOpen} visible={flow.is('add')} items={items} onChoose={choose} onClose={flow.close} onClosed={flow.onClosed} />
       {draftSheets({
         savedName: editing?.name ?? '',
-        note: !editing || latestSpan(editing).endDate !== null ? undefined : doneToday ? 'Today’s is done already, so a new size starts tomorrow.' : todayUnknown && todays.fetchStatus !== 'fetching' ? 'A new size starts tomorrow.' : undefined,
-        place: place >= 0 && among.length > 1 ? { at: place + 1, of: among.length } : undefined,
+        note: !editing || (version ? !inNow : latestSpan(editing).endDate !== null) ? undefined : doneToday ? 'Today’s is done already, so a new size starts tomorrow.' : todayUnknown && todays.fetchStatus !== 'fetching' ? 'A new size starts tomorrow.' : undefined,
+        place: !version && place >= 0 && among.length > 1 ? { at: place + 1, of: among.length } : undefined,
         onMove: moveItem,
+        version: version && editing ? {
+          name: version.name,
+          only,
+          as: within!.as,
+          onAs: (as) => setWithin({ id: version.id, as }),
+          usual: planWords(editing),
+          onUsual: only ? undefined : () => editUsual(editing),
+          onTakeOut: only ? takeOut : undefined,
+        } : undefined,
+        onlyIn: !editing && onlyIn && versionOf(onlyIn.id) ? { name: versionOf(onlyIn.id)!.name, value: onlyIn.only, onChange: (value) => setOnlyIn({ ...onlyIn, only: value }) } : undefined,
         onSave: saveItem,
         paused: !!editing && latestSpan(editing).endDate !== null,
-        onPause: pauseOrResume,
-        onArchive: takeOut,
+        ...(version ? null : { onPause: pauseOrResume, onArchive: takeOut }),
       })}
       <ItemDaySheet
         // A sheet left open past midnight: its count goes to the day it was made on, and the new day starts afresh
@@ -279,7 +358,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     </>
   );
 
-  return { items, known: routine.data !== undefined, routine, toggle, openDay, add, edit, bringBack, sheets };
+  return { items, known: routine.data !== undefined, routine, toggle, openDay, add, edit, editIn, bringBack, sheets, calendar: calendar.data, onNow };
 }
 
 export type RoutineSheets = ReturnType<typeof useRoutineSheets>;

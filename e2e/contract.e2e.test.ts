@@ -747,7 +747,7 @@ describe('The routine and goals', () => {
     await expect(send(routineWrites.setDay, { itemId: item.id, date: day, amount: 1, unit: 'PAGES', steps: [], raise: true, total: 1, kind: 'QURAN' })).resolves.toMatchObject({ amount: 1 });
     await send(routineWrites.planItem, { id: item.id, from: day, ...plan, target: 3 });
 
-    const goal = await send(routineWrites.createGoal, { kind: 'STEPS', title: 'Memorise Al-Mulk', itemId: null, unit: null, target: 2, startDate: day, endDate: null, steps: [{ id: 'one', title: 'Verses 1 to 5', doneOn: null }, { id: 'two', title: 'Verses 6 to 11', doneOn: null }], createdAt: midnight(day) });
+    const goal = await send(routineWrites.createGoal, { kind: 'STEPS', title: 'Memorise Al-Mulk', itemIds: [], unit: null, target: 2, startDate: day, endDate: null, steps: [{ id: 'one', title: 'Verses 1 to 5', doneOn: null }, { id: 'two', title: 'Verses 6 to 11', doneOn: null }], createdAt: midnight(day) });
     await expect(send(routineWrites.setGoalStep, { id: goal.id, stepId: goal.steps[0].id, doneOn: day })).resolves.toMatchObject({ value: 1 });
     await expect(send(routineWrites.endGoal, { id: goal.id, endedOn: day })).resolves.toMatchObject({ endedOn: day });
     await expect(send(routineWrites.updateGoal, { id: goal.id, kind: 'STEPS', title: 'Memorise Surah Al-Mulk', target: 2, endDate: null, steps: goal.steps })).resolves.toMatchObject({ title: 'Memorise Surah Al-Mulk' });

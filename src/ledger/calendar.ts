@@ -1,4 +1,4 @@
-import { addDays, weekday } from '@/features/rhythm/dates';
+import { addDays, weekStart } from '@/features/rhythm/dates';
 import type { Day } from '@/features/shared/dates';
 import { plainText } from './merge';
 import type { CalendarRecord, ExcusedRow, HabitPlan, PlanSize, RoutineSpan, SwitchRow, VersionItem, VersionRecord } from './record';
@@ -71,7 +71,7 @@ function planOn(habit: HabitPlan, calendar: Calendar, day: Day): Omit<RoutineSpa
   }
   if (!plan) return null;
   const excused = calendar.excused.some((e) => e.start <= day && (e.end === null || e.end >= day));
-  return { ...plan, ...(versionId ? { versionId } : null), ...(excused ? { days: [], excused: true as const } : null) };
+  return { ...plan, ...(versionId ? { versionId } : null), ...(excused ? { excused: true as const } : null) };
 }
 
 /** Why a habit that has a size asks for nothing on a day: it's excused, or its version leaves it out. */
@@ -81,9 +81,6 @@ export function restsOn(habit: HabitPlan, calendar: Calendar, day: Day): boolean
 }
 
 // ── So many times a week ─────────────────────────────────────────────────────
-
-/** The Monday of a day's week. */
-export const mondayOf = (day: Day): Day => addDays(day, -((weekday(day) + 6) % 7));
 
 /**
  * On how many days it is asked of a week that has only so many days for it:
@@ -104,7 +101,7 @@ export interface Week {
 export function weekOf(spans: readonly RoutineSpan[], day: Day, keptOn: (day: Day) => boolean): Week | null {
   const perWeek = spans.find((s) => covers(s, day))?.perWeek;
   if (!perWeek) return null;
-  const monday = mondayOf(day);
+  const monday = weekStart(day);
   const week = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(monday, n)).filter((d) => spans.some((s) => covers(s, d) && s.perWeek === perWeek && !s.excused));
   return { before: week.filter((d) => d < day && keptOn(d)).length, of: shareOf(perWeek, week.length), after: week.filter((d) => d > day).length };
 }

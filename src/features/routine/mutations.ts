@@ -1,9 +1,9 @@
 import type { QueryKey } from '@tanstack/react-query';
 import { write } from '@/api/endpoint';
 import { rhythmKeys } from '@/api/rhythm';
-import { routineKeys, type Goal, type GoalStep, type RoutineEntry, type RoutineItem, type RoutineKind, type RoutinePart, type RoutineSpan, type RoutineUnit } from '@/api/routine';
+import { routineKeys, type Goal, type GoalStep, type RoutineCalendar, type RoutineEntry, type RoutineItem, type RoutineKind, type RoutinePart, type RoutineSpan, type RoutineUnit, type VersionKind } from '@/api/routine';
 import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
-import type { Day } from '@/features/shared/dates';
+import { shiftDay, type Day } from '@/features/shared/dates';
 import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
 import { milestonesAt, pauseFrom, planFrom, resumeFrom } from './logic';
 
@@ -18,11 +18,16 @@ const goals = (old: unknown, change: (list: Goal[]) => Goal[]): unknown => (Arra
 const onItem = (id: string, change: (item: RoutineItem) => RoutineItem) => (old: unknown) => items(old, (list) => list.map((i) => (i.id === id ? change(i) : i)));
 const onGoal = (id: string, change: (goal: Goal) => Goal) => (old: unknown) => goals(old, (list) => list.map((g) => (g.id === id ? change(g) : g)));
 
+/** Its usual size follows the change at once; what a version makes of it comes with the answer. */
+const usually = (item: RoutineItem): RoutineItem => (item.usual ? { ...item, usual: item.spans[item.spans.length - 1]! } : item);
+
 /** What a routine change touches: the list, how far each goal has come, and Rhythm's numbers. */
 const refresh = (): QueryKey[] => [routineKeys.items, routineKeys.goals, rhythmKeys.all];
 
 /** What it asks for, as every write of a plan carries it. */
-export type Plan = Pick<RoutineSpan, 'unit' | 'target' | 'days' | 'prayers' | 'steps'>;
+export type Plan = Pick<RoutineSpan, 'unit' | 'target' | 'days' | 'prayers' | 'steps' | 'perWeek' | 'word'>;
+
+const sizeOf = ({ unit, target, days, prayers, steps, perWeek, word }: Plan): Plan => ({ unit, target, days, prayers, steps, ...(perWeek ? { perWeek } : null), ...(word ? { word } : null) });
 
 const planBody = (p: Plan) => ({
   unit: p.unit,
@@ -30,6 +35,8 @@ const planBody = (p: Plan) => ({
   days: p.days,
   ...(p.prayers.length ? { prayers: p.prayers } : {}),
   ...(p.steps.length ? { steps: p.steps } : {}),
+  ...(p.perWeek ? { perWeek: p.perWeek } : {}),
+  ...(p.word ? { word: p.word } : {}),
 });
 
 // ── Items ─────────────────────────────────────────────────────────────────────
@@ -41,6 +48,8 @@ export interface CreateItemVars extends Plan {
   part: RoutinePart;
   startDate: Day;
   sortOrder: number;
+  /** Asked only while this version is on. */
+  onlyIn?: string;
   /** For the row shown before the server answers. */
   createdAt: string;
 }
@@ -49,7 +58,7 @@ export const createItem = defineOfflineMutation<CreateItemVars, RoutineItem>({
   key: 'routine.item.create',
   request: (v, ctx) => ({
     ...write('POST /routine/items', {
-      body: { kind: v.kind, name: v.name, ...(v.refId ? { refId: v.refId } : {}), part: v.part, startDate: v.startDate, ...planBody(v) },
+      body: { kind: v.kind, name: v.name, ...(v.refId ? { refId: v.refId } : {}), part: v.part, startDate: v.startDate, ...(v.onlyIn ? { onlyIn: v.onlyIn } : {}), ...planBody(v) },
     }),
     clientId: ctx.clientId,
   }),
@@ -69,12 +78,13 @@ export const createItem = defineOfflineMutation<CreateItemVars, RoutineItem>({
             sortOrder: v.sortOrder,
             archivedAt: null,
             createdAt: v.createdAt,
-            spans: [{ startDate: v.startDate, endDate: null, unit: v.unit, target: v.target, days: v.days, prayers: v.prayers, steps: v.steps }],
+            spans: [{ startDate: v.startDate, endDate: v.onlyIn ? shiftDay(v.startDate, -1) : null, ...sizeOf(v) }],
+            ...(v.onlyIn ? { onlyIn: v.onlyIn } : null),
           },
         ]),
     },
   ],
-  invalidate: refresh,
+  invalidate: (v) => (v.onlyIn ? refreshAll() : refresh()),
 });
 
 export interface UpdateItemVars {
@@ -98,7 +108,7 @@ export const planItem = defineOfflineMutation<Plan & { id: string; from: Day }, 
   optimistic: [
     {
       queryKey: () => routineKeys.items,
-      update: (old, { id, from, unit, target, days, prayers, steps }) => onItem(id, (i) => ({ ...i, spans: planFrom(i.spans, from, { unit, target, days, prayers, steps }) }))(old),
+      update: (old, v) => onItem(v.id, (i) => usually({ ...i, spans: planFrom(i.spans, v.from, sizeOf(v)) }))(old),
     },
   ],
   invalidate: refresh,
@@ -113,7 +123,7 @@ export interface FromVars {
 const spansFrom = (change: (spans: RoutineSpan[], from: Day) => RoutineSpan[], archivedAt?: (old: string | null) => string | null): OptimisticUpdate<FromVars>[] => [
   {
     queryKey: () => routineKeys.items,
-    update: (old, v) => onItem(v.id, (i) => ({ ...i, spans: change(i.spans, v.from), archivedAt: archivedAt ? archivedAt(i.archivedAt) : i.archivedAt }))(old),
+    update: (old, v) => onItem(v.id, (i) => usually({ ...i, spans: change(i.spans, v.from), archivedAt: archivedAt ? archivedAt(i.archivedAt) : i.archivedAt }))(old),
   },
 ];
 
@@ -212,8 +222,9 @@ export const setDay = defineOfflineMutation<SetDayVars, RoutineEntry>({
 export interface CreateGoalVars {
   kind: Goal['kind'];
   title: string;
-  itemId: string | null;
+  itemIds: string[];
   unit: RoutineUnit | null;
+  word?: string;
   target: number;
   startDate: Day;
   endDate: Day | null;
@@ -225,7 +236,9 @@ const goalRow = (v: CreateGoalVars, id: string): Goal => ({
   id,
   kind: v.kind,
   title: v.title,
-  itemId: v.itemId,
+  itemId: v.itemIds[0] ?? null,
+  ...(v.itemIds.length > 1 ? { itemIds: v.itemIds } : null),
+  ...(v.word ? { word: v.word } : null),
   unit: v.unit,
   target: v.target,
   startDate: v.startDate,
@@ -256,7 +269,7 @@ export const createGoal = defineOfflineMutation<CreateGoalVars, Goal>({
         title: v.title,
         startDate: v.startDate,
         ...(v.endDate ? { endDate: v.endDate } : {}),
-        ...(v.kind === 'STEPS' ? { steps: v.steps } : { itemId: v.itemId!, target: v.target }),
+        ...(v.kind === 'STEPS' ? { steps: v.steps } : { itemIds: v.itemIds, target: v.target }),
       },
     }),
     clientId: ctx.clientId,
@@ -275,6 +288,14 @@ export interface UpdateGoalVars {
   endDate: Day | null;
   steps: GoalStep[];
 }
+
+/** Its last day is moved by the days it stood still. */
+export const moveGoalEnd = defineOfflineMutation<{ id: string; endDate: Day; movedFor: number }, Goal>({
+  key: 'routine.goal.move',
+  request: ({ id, ...body }) => write('PUT /routine/goals/{id}', { path: { id }, body }),
+  optimistic: [{ queryKey: () => routineKeys.goals, update: (old, v) => onGoal(v.id, ({ pausedDays: _paused, ...g }) => ({ ...g, endDate: v.endDate }))(old) }],
+  invalidate: () => [routineKeys.goals],
+});
 
 export const updateGoal = defineOfflineMutation<UpdateGoalVars, Goal>({
   key: 'routine.goal.update',
@@ -323,4 +344,101 @@ export const removeGoal = defineOfflineMutation<{ id: string }>({
   request: (v) => write('DELETE /routine/goals/{id}', { path: { id: v.id } }),
   optimistic: [{ queryKey: () => routineKeys.goals, update: (old, v) => goals(old, (list) => list.filter((g) => g.id !== v.id)) }],
   invalidate: () => [routineKeys.goals],
+});
+
+// ── Versions and excused days ─────────────────────────────────────────────────
+
+/** They change what every day asks, so all that is counted is read again. */
+const refreshAll = (): QueryKey[] => [routineKeys.calendar, ...refresh(), trackingSummaryKeys.all];
+const calendar = (change: (c: RoutineCalendar) => RoutineCalendar) => (old: unknown): unknown => (old ? change(old as RoutineCalendar) : old);
+
+export const createVersion = defineOfflineMutation<{ kind: VersionKind; name: string; createdAt: string }, RoutineCalendar>({
+  key: 'routine.version.create',
+  request: ({ kind, name }, ctx) => ({ ...write('POST /routine/versions', { body: { kind, name } }), clientId: ctx.clientId }),
+  optimistic: [
+    {
+      queryKey: () => routineKeys.calendar,
+      update: (old, v, ctx) => calendar((c) => ({ ...c, versions: [...c.versions.filter((x) => x.id !== ctx.clientId), { id: ctx.clientId, ...v, items: [] }] }))(old),
+    },
+  ],
+  invalidate: () => [routineKeys.calendar],
+});
+
+export const renameVersion = defineOfflineMutation<{ id: string; name: string }, RoutineCalendar>({
+  key: 'routine.version.rename',
+  request: (v) => write('PUT /routine/versions/{id}', { path: { id: v.id }, body: { name: v.name } }),
+  optimistic: [{ queryKey: () => routineKeys.calendar, update: (old, v) => calendar((c) => ({ ...c, versions: c.versions.map((x) => (x.id === v.id ? { ...x, name: v.name } : x)) }))(old) }],
+  invalidate: () => [routineKeys.calendar],
+});
+
+export const removeVersion = defineOfflineMutation<{ id: string }, RoutineCalendar>({
+  key: 'routine.version.remove',
+  request: (v) => write('DELETE /routine/versions/{id}', { path: { id: v.id } }),
+  optimistic: [{ queryKey: () => routineKeys.calendar, update: (old, v) => calendar((c) => ({ ...c, versions: c.versions.filter((x) => x.id !== v.id) }))(old) }],
+  invalidate: refreshAll,
+});
+
+/** What a version makes of a habit, from a day on: as usual, left out, or its own size. */
+export const setInVersion = defineOfflineMutation<{ id: string; itemId: string; from: Day; plan: Plan | null | 'SAME' }, RoutineCalendar>({
+  key: 'routine.version.item',
+  request: ({ id, itemId, from, plan }) =>
+    write('PUT /routine/versions/{id}/items/{itemId}', { path: { id, itemId }, body: plan === 'SAME' ? { as: 'SAME', from } : plan ? { as: 'OWN', from, ...planBody(plan) } : { as: 'OUT', from } }),
+  optimistic: [
+    {
+      queryKey: () => routineKeys.calendar,
+      update: (old, { id, itemId, plan }) =>
+        calendar((c) => ({
+          ...c,
+          versions: c.versions.map((x) => {
+            if (x.id !== id) return x;
+            const was = x.items.find((i) => i.itemId === itemId);
+            const rest = x.items.filter((i) => i.itemId !== itemId);
+            return { ...x, items: plan === 'SAME' ? rest : [...rest, { itemId, plan, only: was?.only ?? false }] };
+          }),
+        }))(old),
+    },
+  ],
+  invalidate: refreshAll,
+});
+
+export const switchOn = defineOfflineMutation<{ versionId: string; startDate: Day; endDate: Day }, RoutineCalendar>({
+  key: 'routine.switch.on',
+  request: (body, ctx) => ({ ...write('POST /routine/switches', { body }), clientId: ctx.clientId }),
+  optimistic: [{ queryKey: () => routineKeys.calendar, update: (old, v, ctx) => calendar((c) => ({ ...c, switches: [...c.switches.filter((s) => s.id !== ctx.clientId), { id: ctx.clientId, ...v }] }))(old) }],
+  invalidate: refreshAll,
+});
+
+/** Other days for it. A last day before its first takes it off. */
+export const moveSwitch = defineOfflineMutation<{ id: string; startDate?: Day; endDate: Day }, RoutineCalendar>({
+  key: 'routine.switch.move',
+  request: ({ id, ...body }) => write('PUT /routine/switches/{id}', { path: { id }, body }),
+  optimistic: [
+    {
+      queryKey: () => routineKeys.calendar,
+      update: (old, { id, ...days }) => calendar((c) => ({ ...c, switches: c.switches.map((s) => (s.id === id ? { ...s, ...days } : s)).filter((s) => s.endDate >= s.startDate) }))(old),
+    },
+  ],
+  invalidate: refreshAll,
+});
+
+export const startExcused = defineOfflineMutation<{ startDate: Day }, RoutineCalendar>({
+  key: 'routine.excused.start',
+  request: (body, ctx) => ({ ...write('POST /routine/excused', { body }), clientId: ctx.clientId }),
+  optimistic: [
+    { queryKey: () => routineKeys.calendar, update: (old, v, ctx) => calendar((c) => ({ ...c, excused: [...c.excused.filter((e) => e.id !== ctx.clientId), { id: ctx.clientId, startDate: v.startDate, endDate: null, wanted: false }] }))(old) },
+  ],
+  invalidate: refreshAll,
+});
+
+/** Their last day (one before the first takes them off), or that they are still wanted. */
+export const changeExcused = defineOfflineMutation<{ id: string; endDate?: Day | null; wanted?: true }, RoutineCalendar>({
+  key: 'routine.excused.change',
+  request: ({ id, ...body }) => write('PUT /routine/excused/{id}', { path: { id }, body }),
+  optimistic: [
+    {
+      queryKey: () => routineKeys.calendar,
+      update: (old, { id, ...change }) => calendar((c) => ({ ...c, excused: c.excused.map((e) => (e.id === id ? { ...e, ...change } : e)).filter((e) => e.endDate === null || e.endDate >= e.startDate) }))(old),
+    },
+  ],
+  invalidate: refreshAll,
 });

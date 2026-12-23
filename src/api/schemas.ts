@@ -555,7 +555,8 @@ export type RoutineVersion = z.infer<typeof routineVersion>;
 /** From when to when a version is on. They never overlap. */
 export const routineSwitch = z.object({ id, versionId: id, startDate: day, endDate: day });
 export type RoutineSwitch = z.infer<typeof routineSwitch>;
-export const excusedDays = z.object({ id, startDate: day, endDate: day.nullable() });
+/** `wanted`: asked after some days whether they're still wanted, and they were. */
+export const excusedDays = z.object({ id, startDate: day, endDate: day.nullable(), wanted: z.boolean() });
 export type ExcusedDays = z.infer<typeof excusedDays>;
 export const routineCalendar = z.object({ versions: z.array(routineVersion), switches: z.array(routineSwitch), excused: z.array(excusedDays) });
 export type RoutineCalendar = z.infer<typeof routineCalendar>;

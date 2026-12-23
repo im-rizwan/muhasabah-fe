@@ -8,7 +8,7 @@ import { without } from '../ledger';
 import { plainText } from '../merge';
 import { routineKind, routinePart, routineUnit } from '@/api/schemas';
 import { UNITS_OF } from '@/features/routine/logic';
-import type { GoalRecord, HabitRecord, PlanSize, RoutineKind, RoutineSpan, Tick } from '../record';
+import type { GoalRecord, HabitRecord, RoutineKind, RoutineSpan, Tick } from '../record';
 import { habitName, localId, MAX_TARGET, planFields, planOf, settled, uniqueIds, type Plan } from './plans';
 import { setVersionItem, versionIn } from './versions';
 import { gone, made, notFound, ok, Refusal, route, wrong, type Route } from './answers';
@@ -60,6 +60,7 @@ const newGoal = z
   .refine((b) => b.kind !== 'STEPS' || b.steps.length > 0, { message: 'Add at least one milestone', path: ['steps'] })
   .refine((b) => b.kind !== 'KEEP' || !b.endDate || (b.target ?? 0) <= goalDays(b.startDate, b.endDate), { message: 'There are fewer days than that before the end date', path: ['target'] });
 const goalChange = z.object({
+  movedFor: z.number().int().min(0).max(MAX_GOAL_DAYS).optional(),
   title: is.text(1, 120).optional(),
   target: goalTarget.optional(),
   endDate: is.day('endDate').nullable().optional(),
@@ -137,7 +138,9 @@ export function routineRoutes(desk: Desk): Route[] {
   };
   const viewed = (g: GoalRecord) => {
     const usual = [g.habit, ...(g.also ?? [])].flatMap((id) => (id === null ? [] : (ledger.habits.get(id) ?? [])));
-    return goalView(planOfGoal(g), { usual, real: usual.map(ledger.real), calendar: ledger.when() }, ledger.days.get, iso(desk.now()).slice(0, 10));
+    const { pausedDays = 0, ...view } = goalView(planOfGoal(g), { usual, real: usual.map(ledger.real), calendar: ledger.when() }, ledger.days.get, iso(desk.now()).slice(0, 10));
+    const still = pausedDays - (g.movedFor ?? 0);
+    return { ...view, ...(still > 0 ? { pausedDays: still } : null) };
   };
   const setGoal = (g: GoalRecord) => {
     ledger.goals.set(g.id, { ...g, changed: desk.now() });
@@ -266,7 +269,7 @@ export function routineRoutes(desk: Desk): Route[] {
       const target = own ? g.target : (sent.target ?? g.target);
       if (g.kind === 'KEEP' && end && target > goalDays(g.start, end)) throw wrong('There are fewer days than that before the end date', 'GOAL_TOO_FEW_DAYS');
       const steps = own && sent.steps ? sent.steps.map((s) => ({ ...s, doneOn: s.doneOn === undefined ? (g.steps.find((was) => was.id === s.id)?.doneOn ?? null) : s.doneOn })) : g.steps;
-      return ok(setGoal({ ...g, title: sent.title ?? g.title, end: end ?? null, steps, target: own ? steps.length : target }), 'Goal updated successfully');
+      return ok(setGoal({ ...g, title: sent.title ?? g.title, end: end ?? null, steps, ...(sent.movedFor ? { movedFor: (g.movedFor ?? 0) + sent.movedFor } : null), target: own ? steps.length : target }), 'Goal updated successfully');
     }),
     route('PUT /routine/goals/{id}/end', { path: is.withId, body: z.object({ endedOn: is.pastDay('endedOn').nullable() }) }, ({ path, body }) => ok(setGoal({ ...goal(path.id!), ended: body.endedOn }), 'Goal updated successfully')),
     route('PUT /routine/goals/{id}/steps/{stepId}', { path: z.object({ id: is.id, stepId: localId }), body: z.object({ doneOn: is.loggedDay.nullable() }) }, ({ path, body }) => {

@@ -311,7 +311,7 @@ export class Keep {
   person() {
     const account = this.account!;
     const p = this.ledger?.profile() ?? NOBODY;
-    return { ...account, displayName: p.name, age: p.age, birthDate: p.born && `${p.born}T00:00:00.000Z`, timeAhead: p.timeAhead, city: p.city, country: p.country, isOnboarded: p.onboarded, latitude: p.latitude, longitude: p.longitude, timezone: p.timezone, ...(p.changed ? { updatedAt: new Date(p.changed).toISOString() } : null) };
+    return { ...account, displayName: p.name, age: p.age, birthDate: p.born && `${p.born}T00:00:00.000Z`, sex: p.sex ?? null, timeAhead: p.timeAhead, city: p.city, country: p.country, isOnboarded: p.onboarded, latitude: p.latitude, longitude: p.longitude, timezone: p.timezone, ...(p.changed ? { updatedAt: new Date(p.changed).toISOString() } : null) };
   }
 
   // ── Exchanging with the server ─────────────────────────────────────────────

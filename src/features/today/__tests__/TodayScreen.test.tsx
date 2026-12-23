@@ -231,7 +231,7 @@ describe('TD-Today', () => {
 
   it('never says there’s still time for Fajr when sunrise isn’t known (times typed in by hand)', () => {
     const at = (hour: number) => new Date(2026, 11, 14, hour, 30);
-    const fajr = (now: Date, sunrise: string | null) => rowWords(buildDay({ day: '2026-12-14', times: TIMES, logs: [], friday: false, now }), now, sunrise)[0];
+    const fajr = (now: Date, sunrise: string | null) => rowWords(buildDay({ day: '2026-12-14', times: TIMES, logs: [], friday: null, now }), now, sunrise)[0];
     expect(fajr(at(10), null)).toEqual({ due: false });
     expect(fajr(at(6), null)).toEqual({ due: false });
     expect(fajr(at(6), '06:55')).toEqual({ due: true, note: 'Now, until 6:55' });

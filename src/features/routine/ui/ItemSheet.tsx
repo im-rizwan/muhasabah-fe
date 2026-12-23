@@ -12,11 +12,12 @@ import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { makeStyles } from '@/theme';
-import type { RoutineUnit } from '@/api/routine';
+import type { RoutineKind, RoutineUnit } from '@/api/routine';
 import { CountRow, SheetCaption } from '@/features/shared/FormParts';
-import { draftProblem, NAME_MAX, STEPS_MAX, type ItemDraft } from '../draft';
-import { amountWords, COUNT, daysWords, EVERY_DAY, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, SIZES, stepOf, unitNoun, UNITS_OF } from '../logic';
-import { anyWords, ANY_OF, PERIODS, STARTERS } from '../starters';
+import { draftProblem, NAME_MAX, STEPS_MAX, WORD_MAX, type ItemDraft } from '../draft';
+import { amountWords, COUNT, daysWords, EVERY_DAY, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, sizeLabel, sizesOf, stepOf, unitNoun, UNITS_OF, weeklyWords } from '../logic';
+import { anyWords, ANY_OF, countsLogs, PERIODS, STARTERS } from '../starters';
+import type { ItemAs } from '../versions';
 import { WeekdayPicker } from './WeekdayPicker';
 
 const UNIT_LABEL: Record<RoutineUnit, string> = {
@@ -33,11 +34,35 @@ const UNIT_LABEL: Record<RoutineUnit, string> = {
   REPS: 'Repetitions',
   WALKED: 'Steps',
 };
+/** Kinds whose count can be called by a word of the person's own. */
+const WORDED: readonly RoutineKind[] = ['CUSTOM', 'FOOD', 'SKILL'];
+const HOW_OFTEN = [
+  { value: 'days' as const, label: 'On set days' },
+  { value: 'week' as const, label: 'Times a week' },
+];
 /** Where each unit starts when it's chosen. */
 const FIRST_SIZE: Record<RoutineUnit, number> = { PRAYERS: 5, VERSES: 5, PAGES: 1, MINUTES: 10, COUNT: 33, RAKAHS: 2, STEPS: 1, TIMES: 1, KM: 2, LAPS: 10, REPS: 20, WALKED: 5000 };
 
 /** A name one like it could have. */
 const exampleOf = (d: ItemDraft) => (d.unit === 'STEPS' ? 'My morning adhkar' : (STARTERS.find((s) => s.example && s.kind === d.kind && s.unit !== 'STEPS')?.example ?? 'Read before bed'));
+
+/** What a version makes of the thing: its size and days there, never its name. */
+export interface InVersion {
+  name: string;
+  /** Asked only while the version is on, so its name and time are changed here too. */
+  only: boolean;
+  as: ItemAs;
+  onAs: (as: ItemAs) => void;
+  /** Its usual size, in words, and changing that instead. */
+  usual: string;
+  onUsual?: () => void;
+  onTakeOut?: () => void;
+}
+const AS: { value: ItemAs; label: string }[] = [
+  { value: 'SAME', label: 'As usual' },
+  { value: 'OWN', label: 'Its own' },
+  { value: 'OUT', label: 'Left out' },
+];
 
 export interface ItemSheetProps {
   visible: boolean;
@@ -55,6 +80,9 @@ export interface ItemSheetProps {
   onSave: () => void;
   /** Setting it up on the first page, where all of them are saved together and "Try it for" is asked once. */
   inList?: { onLeaveOut?: () => void };
+  version?: InVersion;
+  /** Adding while there is a version to keep it to. */
+  onlyIn?: { name: string; value: boolean; onChange: (only: boolean) => void };
   paused?: boolean;
   onPause?: () => void;
   onArchive?: () => void;
@@ -66,7 +94,7 @@ export interface ItemSheetProps {
 }
 
 /** Adding something to the routine, or changing its size, days or name. */
-export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, onChooseRef, onAddStep, onEditStep, onSave, inList, paused, onPause, onArchive, place, onMove, onClose, onClosed }: ItemSheetProps) {
+export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, onChooseRef, onAddStep, onEditStep, onSave, inList, version, onlyIn, paused, onPause, onArchive, place, onMove, onClose, onClosed }: ItemSheetProps) {
   const styles = useStyles();
   const [tried, setTried] = useState(false);
   useEffect(() => {
@@ -74,17 +102,22 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
   }, [visible]);
   const editing = draft.id !== null;
   const problem = tried ? draftProblem(draft) : null;
+  // Only a thing that lives in one version has its name and time there; the others are changed in the routine
+  const words = !version || version.only;
+  const sized = !version || version.as === 'OWN';
   const set = (part: Partial<ItemDraft>) => onDraft({ ...draft, ...part });
 
   const units = UNITS_OF[draft.kind];
-  const sizes = SIZES[draft.unit];
-  const step = stepOf(draft.unit, draft.target);
+  const sizes = sizesOf(draft.kind, draft.unit);
+  const night = draft.kind === 'SLEEP' && draft.unit === 'MINUTES';
+  const step = night ? 15 : stepOf(draft.unit, draft.target);
+  const choose = (unit: RoutineUnit) => unit !== draft.unit && set({ unit, target: draft.kind === 'SLEEP' && unit === 'MINUTES' ? 420 : draft.kind === 'FOOD' && unit === 'COUNT' ? 8 : FIRST_SIZE[unit] });
 
   // Its buttons stay on screen while it slides away: a second press then does nothing
   const once = (action: () => void) => () => {
     if (visible) action();
   };
-  const save = once(() => (draftProblem(draft) ? setTried(true) : onSave()));
+  const save = once(() => (sized && draftProblem(draft) ? setTried(true) : onSave()));
 
   return (
     <Sheet
@@ -105,6 +138,16 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
               Leave it out
             </Button>
           ) : null}
+          {version?.onUsual ? (
+            <Button variant="quiet" size="lg" block onPress={once(version.onUsual)}>
+              Change its usual size
+            </Button>
+          ) : null}
+          {version?.onTakeOut ? (
+            <Button variant="quiet" size="lg" block onPress={once(version.onTakeOut)}>
+              {`Take it out of ${version.name}`}
+            </Button>
+          ) : null}
           {editing && onPause ? (
             <Button variant="quiet" size="lg" block onPress={once(onPause)}>
               {paused ? 'Take it up again' : draft.kind === 'PRAYERS' ? 'Stop counting them for now' : 'Pause it for now'}
@@ -119,6 +162,15 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
       }
     >
       {note ? <SheetCaption>{note}</SheetCaption> : null}
+      {version && !version.only ? (
+        <Group title={`In ${version.name}`}>
+          <SegmentedControl block label={`In ${version.name}`} options={AS} value={version.as} onChange={version.onAs} />
+          <Text variant="caption" color="inkMuted">
+            {version.as === 'SAME' ? version.usual : version.as === 'OUT' ? 'It isn’t asked then, and a goal that is only about it waits.' : `Your usual: ${version.usual}`}
+          </Text>
+        </Group>
+      ) : null}
+      {words ? (
       <TextField
         label="What to call it"
         value={draft.name}
@@ -128,8 +180,9 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
         autoCapitalize="sentences"
         error={problem?.field === 'name' ? problem.message : undefined}
       />
+      ) : null}
 
-      {draft.kind === 'PRAYERS' ? (
+      {!sized ? null : draft.kind === 'PRAYERS' ? (
         <Group title="Which prayers" error={problem?.field === 'prayers' ? problem.message : undefined}>
           <View style={styles.chips}>
             {FIVE.map((p) => (
@@ -152,8 +205,8 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
             units.length > 3 ? (
               <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Counted in">
                 {units.map((u) => (
-                  <Chip key={u} selected={draft.unit === u} onChange={() => u !== draft.unit && set({ unit: u, target: FIRST_SIZE[u] })}>
-                    {UNIT_LABEL[u]}
+                  <Chip key={u} selected={draft.unit === u} onChange={() => choose(u)}>
+                    {u === 'COUNT' && WORDED.includes(draft.kind) ? 'My own count' : UNIT_LABEL[u]}
                   </Chip>
                 ))}
               </View>
@@ -161,9 +214,9 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
               <SegmentedControl
                 block
                 label="Counted in"
-                options={units.map((u) => ({ value: u, label: UNIT_LABEL[u] }))}
+                options={units.map((u) => ({ value: u, label: u === 'MINUTES' && draft.kind === 'SLEEP' ? 'Hours' : UNIT_LABEL[u] }))}
                 value={draft.unit}
-                onChange={(unit) => unit !== draft.unit && set({ unit, target: FIRST_SIZE[unit] })}
+                onChange={choose}
               />
             )
           ) : null}
@@ -185,22 +238,34 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
             </View>
           ) : sizes ? (
             <>
+              {draft.unit === 'COUNT' && WORDED.includes(draft.kind) ? (
+                <TextField
+                  label="What you count"
+                  value={draft.word ?? ''}
+                  onChangeText={(word) => set({ word: word || undefined })}
+                  placeholder={draft.kind === 'FOOD' ? 'glasses' : draft.kind === 'SKILL' ? 'words' : 'chapters'}
+                  maxLength={WORD_MAX}
+                  autoCapitalize="none"
+                  error={problem?.field === 'word' ? problem.message : undefined}
+                />
+              ) : null}
               <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Common sizes">
                 {sizes.map((n) => (
                   <Chip key={n} selected={draft.target === n} onChange={() => set({ target: n })} accessibilityLabel={amountWords(draft, n)}>
-                    {String(n)}
+                    {sizeLabel(draft.kind, n)}
                   </Chip>
                 ))}
               </View>
-              <CountRow label={amountWords(draft, draft.target)} caption="Each time. Press the number to type it">
+              <CountRow label={amountWords(draft, draft.target)} caption={night ? 'Each night' : 'Each time. Press the number to type it'}>
                 <Stepper
-                  label={UNIT_LABEL[draft.unit]}
+                  label={night ? 'Sleep' : UNIT_LABEL[draft.unit]}
                   value={draft.target}
                   onChange={(target) => set({ target })}
                   step={step}
-                  min={1}
-                  max={MAX_SIZE}
+                  min={night ? 60 : 1}
+                  max={night ? 900 : MAX_SIZE}
                   typed
+                  format={night ? (n) => sizeLabel('SLEEP', n) : undefined}
                   unit={unitNoun(draft, 1)}
                   unitPlural={unitNoun(draft, 2)}
                 />
@@ -214,23 +279,47 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
         </Group>
       )}
 
-      {ANY_OF[draft.kind] && draft.unit !== 'STEPS' ? (
+      {words && ANY_OF[draft.kind] && draft.unit !== 'STEPS' && countsLogs(draft) ? (
         <SelectField label="Counts by itself when you log" value={refName ?? anyWords(draft)} onPress={onChooseRef} />
       ) : null}
 
       {/* The five prayers are every day's */}
-      {draft.kind === 'PRAYERS' ? null : (
-      <Group title="On which days" note={draft.days.length ? daysWords(draft.days) : undefined} error={problem?.field === 'days' ? problem.message : undefined}>
-        <WeekdayPicker label="On which days" days={draft.days} onChange={(days) => set({ days })} />
-        {draft.days.length < 7 ? (
-          <Button variant="quiet" size="sm" onPress={() => set({ days: [...EVERY_DAY] })}>
-            Every day
-          </Button>
-        ) : null}
+      {!sized || draft.kind === 'PRAYERS' ? null : (
+      <Group title="How often" note={draft.perWeek ? weeklyWords(draft.perWeek) : draft.days.length ? daysWords(draft.days) : undefined} error={problem?.field === 'days' ? problem.message : undefined}>
+        <SegmentedControl
+          block
+          label="How often"
+          options={HOW_OFTEN}
+          value={draft.perWeek ? 'week' : 'days'}
+          onChange={(how) => set({ perWeek: how === 'week' ? (draft.perWeek ?? 3) : undefined, ...(draft.days.length ? null : { days: [...EVERY_DAY] }) })}
+        />
+        {draft.perWeek ? (
+          <>
+            <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Times a week">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <Chip key={n} selected={draft.perWeek === n} onChange={() => set({ perWeek: n })} accessibilityLabel={weeklyWords(n)}>
+                  {String(n)}
+                </Chip>
+              ))}
+            </View>
+            <Text variant="caption" color="inkMuted">
+              On whichever days suit you. A week begins on Monday.
+            </Text>
+          </>
+        ) : (
+          <>
+            <WeekdayPicker label="On which days" days={draft.days} onChange={(days) => set({ days })} />
+            {draft.days.length < 7 ? (
+              <Button variant="quiet" size="sm" onPress={() => set({ days: [...EVERY_DAY] })}>
+                Every day
+              </Button>
+            ) : null}
+          </>
+        )}
       </Group>
       )}
 
-      {draft.kind === 'PRAYERS' ? null : (
+      {!words || draft.kind === 'PRAYERS' ? null : (
         <Group title="When">
           <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="When">
             {PARTS.map((p) => (
@@ -248,7 +337,20 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
         </CountRow>
       ) : null}
 
-      {editing || inList ? null : (
+      {onlyIn && !editing && draft.kind !== 'PRAYERS' ? (
+        <Group title="Keep it">
+          <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Keep it">
+            <Chip selected={!onlyIn.value} onChange={() => onlyIn.onChange(false)}>
+              All the time
+            </Chip>
+            <Chip selected={onlyIn.value} onChange={() => onlyIn.onChange(true)}>
+              {`Only in ${onlyIn.name}`}
+            </Chip>
+          </View>
+        </Group>
+      ) : null}
+
+      {editing || inList || onlyIn?.value ? null : (
         <Group title="Try it for">
           <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Try it for">
             {PERIODS.map((p) => (

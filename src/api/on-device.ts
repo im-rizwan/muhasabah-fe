@@ -58,7 +58,7 @@ export interface OnDevice {
   'POST /routine/goals': { kind: GoalKind; title: string; itemId?: string; itemIds?: string[]; target?: number; startDate: string; endDate?: string | null; steps?: GoalStep[] };
   'PUT /routine/goals/{id}/end': { endedOn: string | null };
   'PUT /routine/goals/{id}/steps/{stepId}': { doneOn: string | null };
-  'PUT /routine/goals/{id}': { title?: string; target?: number; endDate?: string | null; steps?: GoalStep[] };
+  'PUT /routine/goals/{id}': { /** The days it stood still that its last day was moved for. */ movedFor?: number; title?: string; target?: number; endDate?: string | null; steps?: GoalStep[] };
 
   /** The versions, when each is on, and the excused days. */
   'GET /routine/calendar': undefined;
@@ -72,6 +72,6 @@ export interface OnDevice {
   'DELETE /routine/switches/{id}': undefined;
   'POST /routine/excused': { startDate: string };
   /** The last of them; before the first takes them all back. */
-  'PUT /routine/excused/{id}': { endDate: string | null };
+  'PUT /routine/excused/{id}': { endDate?: string | null; wanted?: true };
 }
 

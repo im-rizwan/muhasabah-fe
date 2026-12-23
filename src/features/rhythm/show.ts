@@ -3,7 +3,7 @@ import type { InsightArea, RangeInsights } from '@/api/rhythm';
 import type { IconName } from '@/components/ui/Icon';
 import type { PresenceLevel } from '@/components/ui/RhythmCalendar';
 import { latestSpan, spanOn } from '@/features/routine/credit';
-import { ICON_OF, markWords, number } from '@/features/routine/logic';
+import { ICON_OF, itemsOf, markWords, number } from '@/features/routine/logic';
 import { areaInfo, AREAS } from './areas';
 import { eachDay, longDay, weekday, type Day } from './dates';
 import type { Range } from './ranges';
@@ -131,8 +131,8 @@ export function partsOf(show: Show, ctx: ShowContext): Thing[] {
     case 'goal': {
       const goal = ctx.goals.find((g) => g.id === show.id);
       if (!goal) return [];
-      const row = goal.itemId ? rowOrBlank(ctx, goal.itemId) : null;
-      return [row ? itemThing(row) : milestoneThing(goal)];
+      const rows = itemsOf(goal).flatMap((id) => rowOrBlank(ctx, id) ?? []);
+      return rows.length ? rows.map(itemThing) : [milestoneThing(goal)];
     }
     case 'mix':
       return [
@@ -194,7 +194,8 @@ export const onlyArea = (show: Show): InsightArea | null => (show.kind === 'mix'
 /** The one thing from the routine shown on its own, or behind a goal. */
 export function onlyItem(show: Show, goals: readonly Goal[]): string | null {
   if (show.kind === 'mix') return show.items.length === 1 && show.areas.length === 0 ? show.items[0]! : null;
-  return show.kind === 'goal' ? (goals.find((g) => g.id === show.id)?.itemId ?? null) : null;
+  const goal = show.kind === 'goal' ? goals.find((g) => g.id === show.id) : undefined;
+  return goal && itemsOf(goal).length === 1 ? itemsOf(goal)[0]! : null;
 }
 
 /** Every day of a range, shaded for a thing. */
@@ -220,7 +221,7 @@ function plannedOn(item: RoutineItem | undefined, row: RoutineRow, day: Day, tod
   if (!item) return row.keptDays.includes(day);
   if (row.askedDays && spanOn(item, day)?.perWeek) return row.askedDays.includes(day);
   const span = spanOn(item, day);
-  if (!span || !span.days.includes(weekday(day))) return false;
+  if (!span || span.excused || !span.days.includes(weekday(day))) return false;
   return day < today || row.keptDays.includes(day);
 }
 
