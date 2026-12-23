@@ -3,10 +3,12 @@ import { addDays } from '@/features/rhythm/dates';
 import type { Day } from '@/features/shared/dates';
 import type { ListName } from '../catalogue';
 import { creditOf } from '../credit';
+import { sizeAlone } from '../gifts';
 import { goalView, type GoalPlan } from '../goals';
 import { present, put, without } from '../ledger';
 import { plainText } from '../merge';
 import { routineKind, routinePart } from '@/api/schemas';
+import { spanOn } from '@/features/routine/credit';
 import { UNITS_OF } from '@/features/routine/logic';
 import type { GoalRecord, HabitRecord, MovedRow, RoutineKind, RoutineSpan, Tick } from '../record';
 import { habitName, localId, MAX_TARGET, planFields, planOf, settled, uniqueIds, type Plan } from './plans';
@@ -244,7 +246,10 @@ export function routineRoutes(desk: Desk): Route[] {
       // What the day asked: how much, of what, and in which version
       tick = { ...tick, of: span.target, ...(span.word ? { word: span.word } : null), ...(span.versionId ? { version: span.versionId } : null) };
       const now = desk.now();
+      const planned = spanOn(ledger.planned(h), date);
       ledger.tick(h.id, date, tick.amount === 0 && !tick.steps.length ? null : { ...tick, changed: now }, now);
+      // The day has a size of its own (gifts.ts): it goes on in that
+      if (spanOn({ spans }, date) && plainText(planned && sizeAlone(planned)) !== plainText(sizeAlone(span))) ledger.hold(h.id, date, sizeAlone(span), ledger.days.get(date)?.ticks?.[h.id]?.changed ?? now);
       return ok({ itemId: h.id, date, unit: tick.unit, amount: tick.amount, steps: tick.steps }, 'Day saved successfully');
     }),
     route('DELETE /routine/items/{id}/days/{date}', { path: dayPath }, ({ path }) => {

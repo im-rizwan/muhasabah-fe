@@ -26,18 +26,19 @@ export function asDone(habit: HabitPlan, spans: readonly RoutineSpan[], calendar
   for (const day of days) {
     const record = recordOf(day)!;
     const tick = record.ticks?.[habit.id];
-    const held = record.sizes?.[habit.id]?.plan;
+    const held = record.sizes?.[habit.id];
     if (!tick && !held && !items.length) continue;
     const span = spanOn({ spans: spans as RoutineSpan[] }, day);
     const usual = spanOn({ spans: habit.spans as RoutineSpan[] }, day);
-    let plan: PlanSize | undefined | null = held;
-    if (!held) {
+    let plan: PlanSize | undefined | null;
+    // What was said last of the day holds. One that was ticked in something else can't have been done at the size written down
+    if (held && (!tick || ((tick.changed ?? 0) <= held.changed && fits(tick, held.plan)))) plan = held.plan;
+    else {
       // Ticked in the plan that is there still, a change of that plan's size is the person's own
       if (span && (!tick || tick.of === undefined || tick.version === span.versionId)) continue;
       plan = tick ? sizeOf(tick, [usual, ...habit.spans, ...items.flatMap((i) => [i.plan, ...(i.before ?? []).map((b) => b.plan)])]) : usual;
     }
-    // Written down for what was done then. All of that taken back, it was ticked anew as the day asks now
-    if (!plan || (held && span && tick && !fits(tick, held) && fits(tick, span))) continue;
+    if (!plan) continue;
     const was = creditIn(habit, plan as RoutineSpan, weekday(day), record, tick);
     if (was.amount <= 0 || (span && sameThing(plan, span) && (!was.kept || creditIn(habit, span, weekday(day), record, tick).kept))) continue;
     done.set(day, { ...sizeAlone(plan), startDate: day, endDate: day, ...(!span || span.excused ? { excused: true as const } : null) });

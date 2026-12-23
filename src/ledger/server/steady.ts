@@ -41,8 +41,10 @@ export function steady<A, R>({ ledger, now }: Desk, change: (asked: A) => R): (a
       const is = planned(id, day);
       if (!habit || plainText(is && sizeAlone(is)) === plainText(plan && sizeAlone(plan))) continue;
       const record = ledger.days.get(day);
-      if (is && sameThing(is, was.span) && (!was.kept || creditIn(habit, is, weekday(day), record, record?.ticks?.[id]).kept)) continue;
-      ledger.hold(id, day, sizeAlone(was.span), now());
+      const goesOn = is && sameThing(is, was.span) && (!was.kept || creditIn(habit, is, weekday(day), record, record?.ticks?.[id]).kept);
+      // The day goes on at its new size. One written down before is over, and must not come back
+      if (!goesOn) ledger.hold(id, day, sizeAlone(was.span), now());
+      else if (record?.sizes?.[id]) ledger.hold(id, day, sizeAlone(is), now());
     }
     return answer;
   };
