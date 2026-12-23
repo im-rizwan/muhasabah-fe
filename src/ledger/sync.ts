@@ -27,7 +27,6 @@ import { settle } from './settle';
  */
 
 interface KeyPair<Key> {
-  keyNumber: number;
   records: Key;
   ids: Key;
 }
@@ -35,6 +34,7 @@ interface KeyPair<Key> {
 export interface VaultKeys<Key = unknown> extends KeyPair<Key> {
   cipher: Cipher<Key>;
   vaultId: string;
+  keyNumber: number;
   /** Those before these, only while a key change is under way. */
   previous?: KeyPair<Key>;
 }
@@ -245,7 +245,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
   /** Opens a box, whichever of the two keys it was locked with. Null when there's nothing in it for this app. */
   const opened = async (id: Uint8Array | null, number: number, box: string): Promise<Sealed | null> => {
     if (number > keyNumber) throw new NewerKey();
-    const pair = number === keyNumber ? keys : number === keys.previous?.keyNumber ? keys.previous : null;
+    const pair = number === keyNumber ? keys : keys.previous;
     if (!pair) {
       // The key was replaced because someone else may have it, so they can have made this too
       result.retired += 1;

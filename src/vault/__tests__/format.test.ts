@@ -26,12 +26,12 @@ import {
   recordId,
   recordKey,
   type Sealed,
+  tokenHash,
   unwrap,
   wrap,
   type WrapFor,
   wrapKey,
   writeToken,
-  writeTokenHash,
 } from '../format';
 import { webCipher } from '../webCipher';
 
@@ -68,7 +68,7 @@ describe('keys', () => {
     expect(toBase64(idKey(from))).toBe(key.idKey);
     expect(toBase64(wrapKey(from))).toBe(key.wrapKey);
     expect(toBase64(writeToken(from))).toBe(key.writeToken);
-    expect(writeTokenHash(from)).toBe(key.writeTokenHash);
+    expect(tokenHash(writeToken(from))).toBe(key.writeTokenHash);
   });
 
   it.each(values.recordIds)('names $name with key $keyNumber', async ({ keyNumber, name, id }) => {

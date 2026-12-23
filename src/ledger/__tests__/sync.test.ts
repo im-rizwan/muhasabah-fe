@@ -12,8 +12,8 @@ import { WORLD } from '../world';
 const cipher = webCipher(webcrypto as unknown as Crypto);
 const VAULT = '7d444840-9dc0-11d1-b245-5ffdce74fad2';
 const accountKey = (n: number) => new Uint8Array(32).fill(n);
-const pairFor = async (keyNumber: number) => ({ keyNumber, records: await cipher.key(recordKey(accountKey(keyNumber))), ids: await cipher.macKey(idKey(accountKey(keyNumber))) });
-const keysFor = async (vaultId = VAULT, keyNumber = 1): Promise<VaultKeys> => ({ cipher: cipher as VaultKeys['cipher'], vaultId, ...(await pairFor(keyNumber)) });
+const pairFor = async (keyNumber: number) => ({ records: await cipher.key(recordKey(accountKey(keyNumber))), ids: await cipher.macKey(idKey(accountKey(keyNumber))) });
+const keysFor = async (vaultId = VAULT, keyNumber = 1): Promise<VaultKeys> => ({ cipher: cipher as VaultKeys['cipher'], vaultId, keyNumber, ...(await pairFor(keyNumber)) });
 
 const DAY = 86_400_000;
 const START = Date.parse('2026-12-20T08:00:00.000Z');

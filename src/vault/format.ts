@@ -65,7 +65,7 @@ export const recordKey = (accountKey: Uint8Array): Uint8Array => derived(account
 export const idKey = (accountKey: Uint8Array): Uint8Array => derived(accountKey, 'ids');
 export const wrapKey = (accountKey: Uint8Array): Uint8Array => derived(accountKey, 'wrap');
 export const writeToken = (accountKey: Uint8Array): Uint8Array => derived(accountKey, 'write');
-export const writeTokenHash = (accountKey: Uint8Array): string => toBase64(sha256(writeToken(accountKey)));
+export const tokenHash = (token: Uint8Array): string => toBase64(sha256(token));
 
 /**
  * What the server calls a record: worked out from its name with the id key, so
