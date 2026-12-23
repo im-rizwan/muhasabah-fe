@@ -5,7 +5,7 @@ import { memory } from './memory';
 import { schedule } from './schedule';
 import { readSettings } from './settings';
 
-/** Well inside the time either phone gives (40 s on Android, about 20 s on iPhone). */
+/** Well inside the time either phone gives (40 s on Android, about 30 s on iPhone). */
 const SEND_FOR_MS = 15_000;
 
 const within = (work: Promise<unknown>, ms: number) => {

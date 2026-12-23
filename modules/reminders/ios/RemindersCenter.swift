@@ -10,8 +10,6 @@ final class RemindersCenter: NSObject, UNUserNotificationCenterDelegate {
   var onAnswer: (() -> Void)?
 
   private var task: UIBackgroundTaskIdentifier = .invalid
-  /** Long enough to send an answer, well inside what iOS allows. */
-  private let sendingTime: TimeInterval = 20
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
     let info = response.notification.request.content.userInfo
@@ -48,11 +46,13 @@ final class RemindersCenter: NSObject, UNUserNotificationCenterDelegate {
     completionHandler(Reminders.stillWanted(info["asShown"] as? String) ? [.banner, .list] : [])
   }
 
-  /** Asks iOS for a few seconds more, so the answer can be sent as well as saved. */
+  /**
+   Asks iOS for time, so the answer can be sent as well as saved. The app says when it's done
+   (`finished`), usually within two or three seconds; a slow start may use all that iOS gives, about 30.
+   */
   private func stayAwake() {
     guard task == .invalid else { return }
     task = UIApplication.shared.beginBackgroundTask(withName: "Send a reminder's answer") { [weak self] in self?.rest() }
-    DispatchQueue.main.asyncAfter(deadline: .now() + sendingTime) { [weak self] in self?.rest() }
   }
 
   func rest() {
