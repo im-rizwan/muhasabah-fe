@@ -15,8 +15,10 @@ import { useRoutine } from '@/features/routine/queries';
 import { longDay, shiftDay, today } from '@/features/shared/dates';
 import { PRAYER_LABEL, SLOTS } from '@/features/today/prayers';
 import { makeStyles } from '@/theme';
-import { canRemind, openBattery, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
+import { habitTimes } from '../habits';
+import { canRemind, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
 import { useReminderSettings } from '../settings';
+import { listed } from '../words';
 import { ElsewhereNotice, useElsewhere } from './ElsewhereNotice';
 import { LOCK_SCREEN_OPTIONS } from './options';
 import { useTurnOn } from './useTurnOn';
@@ -58,8 +60,10 @@ export function RemindersScreen() {
   const paused = settings.on && settings.pausedUntil !== null && settings.pausedUntil > day;
   const habits = (routine.data ?? []).filter((i) => i.kind !== 'PRAYERS' && !i.archivedAt && !isPaused(i, day)).sort(byPart);
 
+  const times = habitTimes(settings.habits);
+
   function setHabit(id: string, at: string | null) {
-    const { [id]: _was, ...rest } = settings.habits;
+    const { [id]: _was, ...rest } = times;
     change({ habits: at ? { ...rest, [id]: at } : rest });
   }
 
@@ -72,6 +76,10 @@ export function RemindersScreen() {
       {trouble === 'blocked' ? (
         <Notice icon="bell" title="Your phone isn’t showing them" actionLabel="Open phone settings" onAction={openPhoneSettings}>
           Notifications are off for Muhasabah. Allow them and your reminders will come.
+        </Notice>
+      ) : trouble === 'some' ? (
+        <Notice icon="bell" title="Your phone leaves some of them out" actionLabel="Open phone settings" onAction={openPhoneSettings}>
+          {`${listed(blockedKinds(status))}: switched off in your phone’s notification settings.`}
         </Notice>
       ) : trouble === 'late' ? (
         <Notice icon="clock" title="Your phone is holding them back" actionLabel="Open app settings" onAction={openBattery}>
@@ -110,7 +118,7 @@ export function RemindersScreen() {
               </Text>
               <ListGroup>
                 {habits.map((habit) => {
-                  const at = settings.habits[habit.id];
+                  const at = times[habit.id];
                   return (
                     <SwitchRow key={habit.id} label={habit.name} checked={!!at} onChange={(on) => setHabit(habit.id, on ? FIRST_TIME : null)}>
                       {at ? <TimeField label={`${habit.name}, at`} value={at} onChange={(next) => setHabit(habit.id, next)} /> : null}

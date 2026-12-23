@@ -66,7 +66,7 @@ enum Reminders {
       turn += 1
       withOurs { pending, shown in
         center.removePendingNotificationRequests(withIdentifiers: pending)
-        center.removeDeliveredNotifications(withIdentifiers: shown)
+        center.removeDeliveredNotifications(withIdentifiers: shown.map(\.request.identifier))
       }
     }
   }
@@ -88,13 +88,15 @@ enum Reminders {
   }
 
   /** A button was pressed: on disk first, then the rest are set again. Calls `done` once iOS may forget about it. */
-  static func answer(_ itemId: String, action: String, asShown: String?, done: @escaping () -> Void) {
+  static func answer(_ itemId: String, action: String, asShown: String?, done finish: @escaping () -> Void) {
+    // UIKit takes its answer back on the main thread only
+    let done = { DispatchQueue.main.async(execute: finish) }
     queue.async {
       var state = ReminderStore.state
       let now = Date()
       state.engagedOn = WallClock.day(now)
-      // As it was when it was shown, if a later plan no longer has it: an answer always counts
-      let item = find(itemId, state) ?? asShown.flatMap { (try? JSONSerialization.jsonObject(with: Data($0.utf8))) as? JSON }
+      // The question that was read is the one answered, whatever a later plan has in its place
+      let item = asRead(asShown) ?? find(itemId, state)
       let about = item?["about"] as? [String] ?? []
       state.taps.append([
         "id": UUID().uuidString,
@@ -119,12 +121,12 @@ enum Reminders {
   }
 
   /** One that comes while the app is open: not if it was logged a moment ago. */
-  static func stillWanted(_ itemId: String) -> Bool {
-    queue.sync {
-      let state = ReminderStore.state
-      guard let item = find(itemId, state) else { return false }
-      return !isSettled(item, state)
-    }
+  static func stillWanted(_ asShown: String?) -> Bool {
+    queue.sync { asRead(asShown).map { !isSettled($0, ReminderStore.state) } ?? false }
+  }
+
+  private static func asRead(_ raw: String?) -> JSON? {
+    raw.flatMap { (try? JSONSerialization.jsonObject(with: Data($0.utf8))) as? JSON }
   }
 
   // MARK: - The plan
@@ -191,7 +193,6 @@ enum Reminders {
 
     let wanted = upcoming(plan, state, now).prefix(most).compactMap { request(withChanges($0, state), plan) }
     let ids = Set(wanted.map(\.identifier))
-    let known = all(plan, state)
     turn += 1
     let mine = turn
     withOurs { pending, shown in
@@ -200,25 +201,26 @@ enum Reminders {
         return
       }
       center.removePendingNotificationRequests(withIdentifiers: pending.filter { !ids.contains($0) })
-      center.removeDeliveredNotifications(withIdentifiers: shown.filter { id in
-        guard let item = known.first(where: { prefix + ($0["id"] as? String ?? "") == id }) else { return true }
+      // Judged by what each one asked, since the plan may have something else in its place by now
+      center.removeDeliveredNotifications(withIdentifiers: shown.filter { one in
+        guard let item = asRead(one.request.content.userInfo["asShown"] as? String) else { return true }
         return isSettled(item, state) || (WallClock.date(item["gone"] as? String) ?? .distantPast) <= now
-      })
+      }.map(\.request.identifier))
       // Adding one with the same id replaces it, so there is never a moment with none set
       let group = DispatchGroup()
       for request in wanted {
         group.enter()
         center.add(request) { _ in group.leave() }
       }
-      group.notify(queue: .main) { done?() }
+      group.notify(queue: queue) { done?() }
     }
   }
 
-  private static func withOurs(_ use: @escaping (_ pending: [String], _ shown: [String]) -> Void) {
+  private static func withOurs(_ use: @escaping (_ pending: [String], _ shown: [UNNotification]) -> Void) {
     center.getPendingNotificationRequests { pending in
       center.getDeliveredNotifications { shown in
         queue.async {
-          use(pending.map(\.identifier).filter { $0.hasPrefix(prefix) }, shown.map(\.request.identifier).filter { $0.hasPrefix(prefix) })
+          use(pending.map(\.identifier).filter { $0.hasPrefix(prefix) }, shown.filter { $0.request.identifier.hasPrefix(prefix) })
         }
       }
     }

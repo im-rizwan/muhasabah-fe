@@ -12,7 +12,7 @@ import { logsBySlot, STATUS_TO_API, type Slot } from '@/features/today/prayers';
 import { outbox } from '@/sync';
 import { native } from '../../../modules/reminders';
 import { memory, type SavedAnswer } from './memory';
-import type { ActionId, HabitTap, TapData } from './plan';
+import { prayerKey, type ActionId, type HabitTap, type TapData } from './plan';
 
 /** An answer given on a reminder, as the phone's own part keeps it until the app has it. */
 export interface Tap {
@@ -33,12 +33,19 @@ type Outcome = 'saved' | 'wait';
 
 const LOGS: readonly Tap['action'][] = ['prayed', 'jumuah', 'dhuhr'];
 
-const cachedDay = (date: Day) => queryClient.getQueryData<DaySummary>(trackingSummaryKeys.day(date));
+/** The day as the app has it open, or, with the app closed, as it last was. */
+function dayOf(date: Day, userId: string): DaySummary | undefined {
+  const kept = memory.basis(userId)?.today;
+  return queryClient.getQueryData<DaySummary>(trackingSummaryKeys.day(date)) ?? (kept?.date === date ? kept : undefined);
+}
+
+const itemsOf = (userId: string): readonly RoutineItem[] => queryClient.getQueryData<RoutineItem[]>(routineKeys.items) ?? memory.basis(userId)?.routine ?? [];
 
 /** The prayer is logged already, as far as this phone knows: that log says more than a tap does, and is kept. */
-function isLogged(date: Day, slot: Slot): boolean {
+function isLogged(date: Day, slot: Slot, userId: string): boolean {
+  if (memory.basis(userId)?.done.includes(prayerKey(date, slot))) return true;
   const page = queryClient.getQueryData<Paginated<DailyPrayerLog>>(trackingPrayerKeys.daily(date));
-  const known = [...(cachedDay(date)?.dailyPrayers ?? []), ...(page?.items ?? [])];
+  const known = [...(dayOf(date, userId)?.dailyPrayers ?? []), ...(page?.items ?? [])];
   return !!logsBySlot(known, date)[slot];
 }
 
@@ -50,7 +57,7 @@ function settled(tap: Tap, userId: string): Outcome {
 
 function logPrayer(tap: Tap, data: Extract<TapData, { kind: 'prayer' }>, userId: string): Outcome {
   const { date, slot, friday } = data;
-  if (isLogged(date, slot)) return settled(tap, userId);
+  if (isLogged(date, slot, userId)) return settled(tap, userId);
   const status = savedStatuses()?.find((s) => s.name === STATUS_TO_API.prayed);
   // The statuses have never reached this phone: the answer stays where it is until they do
   if (!status) return 'wait';
@@ -63,12 +70,12 @@ function logPrayer(tap: Tap, data: Extract<TapData, { kind: 'prayer' }>, userId:
 
 function logHabits(tap: Tap, data: Extract<TapData, { kind: 'habits' }>, userId: string): Outcome {
   const { date } = data;
-  const summary = cachedDay(date);
-  const items = queryClient.getQueryData<RoutineItem[]>(routineKeys.items);
+  const summary = dayOf(date, userId);
+  const items = itemsOf(userId);
   const before: Extract<SavedAnswer, { kind: 'habits' }>['items'] = [];
   for (const habit of data.items) {
     const id = outbox.serverIdOf(habit.id);
-    const item = items?.find((i) => outbox.serverIdOf(i.id) === id);
+    const item = items.find((i) => outbox.serverIdOf(i.id) === id);
     const credit = item && summary ? creditDay(item, date, summary) : null;
     if (credit?.kept) continue;
     const was = entryOf(summary, id);
@@ -107,7 +114,7 @@ export function saveAnswer(tap: Tap, userId: string): Outcome {
   if (tap.owner !== userId) return 'saved';
   if (tap.action === 'undo') {
     memory.settle(userId, tap.about ?? [], false);
-    const items = queryClient.getQueryData<RoutineItem[]>(routineKeys.items) ?? memory.basis(userId)?.routine ?? [];
+    const items = itemsOf(userId);
     return takeBack(tap, userId, (id) => items.find((i) => outbox.serverIdOf(i.id) === id));
   }
   // Saved before, and the app stopped before the phone could be told

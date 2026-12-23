@@ -56,6 +56,18 @@ it('starts the session if the app wasn’t running, saves the answer, plans agai
   expect(flush).toHaveBeenCalled();
 });
 
+it('finds a habit’s own time again after the habit has got its id from the server', async () => {
+  const walk = { id: 'srv-w', kind: 'CUSTOM', name: 'Walk', refId: null, part: 'ANY', sortOrder: 0, archivedAt: null, createdAt: '2026-01-01T00:00:00.000Z', spans: [{ startDate: '2026-01-01', endDate: null, unit: 'TIMES', target: 1, days: [0, 1, 2, 3, 4, 5, 6], prayers: [], steps: [] }] };
+  memory.setBasis('me', { ...memory.basis('me')!, routine: [walk] as never });
+  useReminderSettings.getState().change({ habits: { 'local-w': '18:00' } });
+  jest.spyOn(outbox, 'serverIdOf').mockImplementation((id) => (id === 'local-w' ? 'srv-w' : id));
+  useAuthStore.setState({ status: 'signedIn', user: USER });
+  await sendAnswers();
+  const own = mockPhone.plans[0]!.plan.items.filter((i) => i.id.endsWith('/habit/srv-w')) as unknown as { at: string }[];
+  expect(own.length).toBeGreaterThan(15);
+  expect(own[0]!.at.slice(11)).toBe('18:00');
+});
+
 it('leaves the answer with the phone when nobody is signed in', async () => {
   useAuthStore.setState({ status: 'signedOut', user: null });
   await sendAnswers();

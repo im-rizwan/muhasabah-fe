@@ -63,6 +63,10 @@ internal class ReminderState(val json: JSONObject) {
   val shown: JSONObject
     get() = json.optJSONObject("shown") ?: JSONObject().also { json.put("shown", it) }
 
+  /** The questions now in the list, as they were shown: id → the item. The plan may say something else by now. */
+  val showing: JSONObject
+    get() = json.optJSONObject("showing") ?: JSONObject().also { json.put("showing", it) }
+
   /** The gentle second askings, made by "Not yet". */
   var nudges: JSONArray
     get() = json.optJSONArray("nudges") ?: JSONArray()

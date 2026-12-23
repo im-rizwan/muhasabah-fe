@@ -77,7 +77,7 @@ internal object Reminders {
     synchronized(lock) {
       val store = ReminderStore(context)
       val state = store.state()
-      (store.plan?.optJSONArray("items")?.objects().orEmpty() + state.nudges.objects()).forEach { ReminderNotifications.cancel(context, it.optString("id")) }
+      (state.showing.keys().asSequence() + state.shown.keys().asSequence()).toSet().forEach { ReminderNotifications.cancel(context, it) }
       alarms(context).forEach { (manager, intent) -> manager.cancel(intent) }
       store.clear()
     }
@@ -100,8 +100,8 @@ internal object Reminders {
     synchronized(lock) {
       val store = ReminderStore(context)
       val state = store.state()
-      // As it was when it was shown, if a later plan no longer has it: an answer always counts
-      val item = find(store, state, itemId) ?: asShown?.let { runCatching { JSONObject(it) }.getOrNull() }
+      // The question that was read is the one answered, whatever a later plan has in its place
+      val item = asRead(asShown) ?: find(store, state, itemId)
       if (item == null) {
         ReminderNotifications.cancel(context, itemId)
         return
@@ -110,7 +110,7 @@ internal object Reminders {
       state.engagedOn = WallClock.day(now)
       val about = item.optJSONArray("about") ?: JSONArray()
       // Pressed twice before the first press was drawn: one answer
-      if (settles(action) && about.length() > 0 && about.strings().all { state.settled.optBoolean(it) }) return
+      if (settles(action) && isSettled(item, state)) return
       val tap = JSONObject()
         .put("id", UUID.randomUUID().toString())
         .put("item", itemId)
@@ -122,8 +122,10 @@ internal object Reminders {
       state.taps = state.taps.put(tap)
       if (settles(action)) about.strings().forEach { state.settled.put(it, true) }
       if (action == NOT_YET) nudgeFor(item, now)?.let { nudge -> state.nudges = JSONArray(state.nudges.objects().filter { it.optString("id") != nudge.optString("id") }).put(nudge) }
+      state.showing.remove(itemId)
+      state.shown.put(itemId, now)
       store.save(state)
-  
+
       val said = item.optJSONObject("said")?.optString(action).orEmpty()
       if (said.isNotEmpty()) ReminderNotifications.confirm(context, store.plan, item, said, tap.optString("id"))
       else ReminderNotifications.cancel(context, itemId)
@@ -138,7 +140,7 @@ internal object Reminders {
       val state = store.state()
       val waiting = state.taps.objects()
       val tap = waiting.firstOrNull { it.optString("id") == tapId }
-      val item = find(store, state, itemId) ?: asShown?.let { runCatching { JSONObject(it) }.getOrNull() }
+      val item = asRead(asShown) ?: find(store, state, itemId)
       (item?.optJSONArray("about") ?: tap?.optJSONArray("about"))?.strings()?.forEach { state.settled.remove(it) }
       state.taps = if (tap != null) {
         JSONArray(waiting.filter { it !== tap })
@@ -146,6 +148,7 @@ internal object Reminders {
         // The app already has it: it takes the log back
         state.taps.put(JSONObject().put("id", UUID.randomUUID().toString()).put("item", itemId).put("action", UNDO).put("of", tapId).put("about", item?.optJSONArray("about") ?: JSONArray()).put("at", System.currentTimeMillis()).put("owner", store.plan?.optString("owner").orEmpty()))
       }
+      if (item != null) state.showing.put(itemId, item)
       store.save(state)
       if (item != null) ReminderNotifications.show(context, store.plan, item, quiet = true) else ReminderNotifications.cancel(context, itemId)
     }
@@ -164,16 +167,12 @@ internal object Reminders {
       val plan = store.plan ?: return
       val state = store.state()
       val now = System.currentTimeMillis()
+      takeAway(context, state, now)
       var latest: Int? = null
       for (item in all(plan, state)) {
         val id = item.optString("id")
         val at = WallClock.millis(item.optString("at")) ?: continue
-        if (isSettled(item, state)) {
-          // Logged in the app meanwhile. One just answered here is saying so itself
-          if (state.shown.has(id) && !ReminderNotifications.isConfirming(context, id)) ReminderNotifications.cancel(context, id)
-          continue
-        }
-        if (state.shown.has(id) || at > now || !isAllowed(item, state)) continue
+        if (isSettled(item, state) || state.shown.has(id) || at > now || !isAllowed(item, state)) continue
         val until = WallClock.millis(item.optString("until")) ?: at
         // From before reminders were turned on, or before this one was: passed over without a word
         if (item.optString("at") < plan.optString("since")) {
@@ -181,7 +180,11 @@ internal object Reminders {
           continue
         }
         // Android may bring any alarm a window late, so one planned for the last moment isn't lost to that
-        if (now <= until + WINDOW_MS) ReminderNotifications.show(context, plan, withChanges(item, state), quiet = false)
+        if (now <= until + WINDOW_MS) {
+          val said = withChanges(item, state)
+          ReminderNotifications.show(context, plan, said, quiet = false)
+          state.showing.put(id, said)
+        }
         // One planned for before the plan was made was never late
         if (byAlarm && at >= plan.optLong("madeAt")) latest = maxOf(latest ?: 0, ((now - at) / 60_000).toInt())
         state.shown.put(id, now)
@@ -193,6 +196,18 @@ internal object Reminders {
       schedule(context, nextAt(plan, state, now))
     }
   }
+
+  /** Questions the app has the answer to by now, and any whose time in the list is over. */
+  private fun takeAway(context: Context, state: ReminderState, now: Long) {
+    for (id in state.showing.keys().asSequence().toList()) {
+      val item = state.showing.optJSONObject(id) ?: continue
+      if (!isSettled(item, state) && (WallClock.millis(item.optString("gone")) ?: 0) > now) continue
+      ReminderNotifications.cancel(context, id)
+      state.showing.remove(id)
+    }
+  }
+
+  private fun asRead(raw: String?): JSONObject? = raw?.let { runCatching { JSONObject(it) }.getOrNull() }
 
   private fun all(plan: JSONObject, state: ReminderState): List<JSONObject> = plan.optJSONArray("items")?.objects().orEmpty() + state.nudges.objects()
 

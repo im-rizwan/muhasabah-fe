@@ -15,7 +15,6 @@ import org.json.JSONObject
 internal object ReminderNotifications {
   private const val NOTIFICATION = 1
   private const val CONFIRM_MS = 8_000L
-  private const val CONFIRMING = "muhasabah.confirming"
 
   /** The kinds of reminder, as the phone's own settings list them. Named in the plan, so the words stay in one place. */
   fun createChannels(context: Context, plan: JSONObject) {
@@ -54,21 +53,16 @@ internal object ReminderNotifications {
   /** "Asr logged", with Undo, for a few seconds in the reminder's place. */
   fun confirm(context: Context, plan: JSONObject?, item: JSONObject, words: String, tapId: String) {
     val id = item.optString("id")
+    // Before Android 8 nothing leaves the list by itself, and an Undo that stays could take back a log days later
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return cancel(context, id)
     val builder = base(context, plan, item, words, "")
       .setSilent(true)
       .setTimeoutAfter(CONFIRM_MS)
       .addAction(0, plan?.optString("undo").orEmpty().ifEmpty { "Undo" }, send(context, ReminderReceiver.UNDO, item, tapId))
-    builder.extras.putBoolean(CONFIRMING, true)
     post(context, id, builder)
   }
 
   fun cancel(context: Context, id: String) = NotificationManagerCompat.from(context).cancel(id, NOTIFICATION)
-
-  fun isConfirming(context: Context, id: String): Boolean = try {
-    context.getSystemService(NotificationManager::class.java).activeNotifications.any { it.tag == id && it.notification.extras.getBoolean(CONFIRMING) }
-  } catch (_: RuntimeException) {
-    false
-  }
 
   private fun base(context: Context, plan: JSONObject?, item: JSONObject, title: String, body: String): NotificationCompat.Builder {
     val channel = item.optString("channel")

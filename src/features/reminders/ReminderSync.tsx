@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import { trackingPrayerKeys, trackingPrayersApi } from '@/api/tracking-prayers';
 import type { User } from '@/api/types';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
 import { useRoutine } from '@/features/routine/queries';
@@ -8,13 +10,14 @@ import { shiftDay } from '@/features/shared/dates';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { usePendingLogs } from '@/features/today/DayPrayers';
 import { localDay } from '@/features/today/date';
+import { logsBySlot, type Slot } from '@/features/today/prayers';
 import { useDaySummary } from '@/features/today/queries';
 import { useNow } from '@/features/today/useNow';
 import { useAuthStore } from '@/store/auth';
 import { native } from '../../../modules/reminders';
 import { takeAnswers } from './answers';
 import { memory, type Basis } from './memory';
-import { doneOn } from './plan';
+import { doneOn, prayerKey } from './plan';
 import { placeOf, schedule, unschedule } from './schedule';
 import { forgetSettings, useReminderSettings } from './settings';
 
@@ -64,6 +67,12 @@ function Planner({ user }: { user: User }) {
   const onDay = useDayForRoutine(day, summary.data);
   const today = useMemo(() => (known ? onDay : { ...onDay, dailyPrayers: pendingPrayers }), [known, onDay, pendingPrayers]);
 
+  // Last night's Isha may be asked about in the morning, and logged since: read again until noon
+  const yesterday = shiftDay(day, -1);
+  const last = useQuery({ queryKey: trackingPrayerKeys.daily(yesterday), queryFn: () => trackingPrayersApi.daily(yesterday), enabled: now.getHours() < 12 });
+  const lastPending = usePendingLogs(yesterday, last.data !== undefined);
+  const lastLogs = last.data?.items ?? lastPending;
+
   // Opening the app counts as an answer, and so does coming back to it
   useEffect(() => {
     const here = () => {
@@ -78,9 +87,9 @@ function Planner({ user }: { user: User }) {
   const basis = useMemo((): Basis => {
     const before = memory.basis(user.id);
     const items = routine.data ?? before?.routine ?? [];
-    const yesterday = shiftDay(day, -1);
-    // What this phone knew is kept where the day can't be read now, and yesterday's either way
-    const kept = (before?.done ?? []).filter((key) => (known ? key.startsWith(yesterday) : key.slice(0, 10) >= yesterday));
+    // What this phone knew is kept where a day can't be read now, and yesterday's habits either way
+    const kept = (before?.done ?? []).filter((key) => (key.startsWith(yesterday) ? !last.data || key.includes('/habit/') : !known && key > yesterday));
+    const lastNight = (Object.keys(logsBySlot(lastLogs, yesterday)) as Slot[]).map((slot) => prayerKey(yesterday, slot));
     return {
       place: placeOf(user),
       config: config.data ?? before?.config ?? null,
@@ -88,9 +97,9 @@ function Planner({ user }: { user: User }) {
       routine: items,
       // Kept on the phone, so only what a habit is counted from
       today: { ...today, skills: [], nutrition: [], sleep: [], fitrahPractices: [], tasks: [], intentions: [] },
-      done: [...new Set([...kept, ...doneOn(day, today, items)])],
+      done: [...new Set([...kept, ...lastNight, ...doneOn(day, today, items)])],
     };
-  }, [user, day, known, today, routine.data, config.data, times.data]);
+  }, [user, day, yesterday, known, today, last.data, lastLogs, routine.data, config.data, times.data]);
 
   const latest = useRef({ user, settings, basis });
   latest.current = { user, settings, basis };

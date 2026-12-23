@@ -83,6 +83,12 @@ describe('a prayer', () => {
     expect(waiting()).toEqual([]);
     expect(mockTaps.list).toEqual([]);
   });
+  it('is left alone when the phone knew it was logged, with the app closed', async () => {
+    memory.setBasis(ME, basis({ done: [`${DAY}/ASR`] }));
+    asr();
+    await takeAnswers(ME);
+    expect(waiting()).toEqual([]);
+  });
   it('waits with the phone while this device has never had the statuses, and isn’t lost', async () => {
     mockStatuses.list = undefined;
     asr();
@@ -127,6 +133,14 @@ describe('habits', () => {
   it('go back with Undo to what they held before, not to nothing', async () => {
     queryClient.setQueryData(routineKeys.items, [QURAN]);
     queryClient.setQueryData(trackingSummaryKeys.day(DAY), day({ routine: [{ itemId: 'q', date: DAY, amount: 1, unit: 'PAGES', steps: [] }] }));
+    const tap = press({ action: 'done', data: { kind: 'habits', date: DAY, items: [TAP_QURAN] } });
+    await takeAnswers(ME);
+    press({ action: 'undo', of: tap.id });
+    await takeAnswers(ME);
+    expect(waiting().at(-1)!.vars).toMatchObject({ itemId: 'q', amount: 1, raise: false });
+  });
+  it('go back to what the phone last knew when the app was closed all along', async () => {
+    memory.setBasis(ME, basis({ today: day({ routine: [{ itemId: 'q', date: DAY, amount: 1, unit: 'PAGES', steps: [] }] }) }));
     const tap = press({ action: 'done', data: { kind: 'habits', date: DAY, items: [TAP_QURAN] } });
     await takeAnswers(ME);
     press({ action: 'undo', of: tap.id });

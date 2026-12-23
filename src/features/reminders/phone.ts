@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, PermissionsAndroid, Platform } from 'react-native';
 import { native, type RemindersStatus } from '../../../modules/reminders';
+import { CHANNELS } from './words';
 
 /** Reminders can come from this device at all: the phone app, not the web. */
 export const canRemind = native !== null;
@@ -9,12 +10,16 @@ export const canRemind = native !== null;
 /** Enough late ones that it's the phone's doing and not a single long sleep. */
 const LATE_OFTEN = 3;
 
-/** What stands between the settings and a reminder: nothing, the phone's own switch, or battery saving. */
-export type PhoneTrouble = 'blocked' | 'late' | null;
+/** What stands between the settings and a reminder: nothing, the phone's own switch for all or some of them, or battery saving. */
+export type PhoneTrouble = 'blocked' | 'some' | 'late' | null;
+
+/** The kinds switched off in the phone's settings, as it names them there. */
+export const blockedKinds = (status: RemindersStatus | null): string[] => CHANNELS.filter((c) => status?.blockedChannels?.includes(c.id)).map((c) => c.name);
 
 export function troubleOf(status: RemindersStatus | null): PhoneTrouble {
   if (!status) return null;
-  if (!status.allowed || status.blockedChannels?.includes('prayers')) return 'blocked';
+  if (!status.allowed) return 'blocked';
+  if (blockedKinds(status).length) return 'some';
   return status.late >= LATE_OFTEN ? 'late' : null;
 }
 
