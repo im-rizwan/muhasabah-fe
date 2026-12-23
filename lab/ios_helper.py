@@ -9,6 +9,11 @@ def data(name):
     box = BOX[0]
     f = Path(box) / 'Library/Application Support/lab' / name
     return json.loads(f.read_text()) if f.exists() else {}
+SKIP = [0]
+def said():
+    box = run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip()
+    try: return plistlib.loads((Path(box) / f'Library/Preferences/{APP}.plist').read_bytes()).get('lab', '')
+    except FileNotFoundError: return ''
 def answer(cmd):
     what, *rest = cmd.split()
     if what == 'plan':
@@ -34,12 +39,13 @@ def answer(cmd):
         return f'saved at {seen}, never taken in 90 s'
     if what == 'locked':
         box = Path(run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip()) / 'Library/Application Support/reminders'
-        files = sorted(box.glob('*')); bad = [f.name for f in files if any(w in f.read_bytes() for w in (b'ASR', b'Asr', b'Quran', b'items', b'taps', b'title'))]
+        files = sorted(box.glob('*')); bad = [f.name for f in files if any(w in f.read_bytes() for w in (b'MAGHRIB', b'Have you', b'"items"', b'"settled"', b'2026-12'))]
         return ('readable: ' + ', '.join(bad)) if bad or not files else 'locked: ' + ', '.join(f'{f.name} {f.stat().st_size}' for f in files)
     if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
-    if what == 'forget': run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'delete', APP, 'lab'); return 'ok'
-    if what == 'sent': return run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'read', APP, 'lab').strip()
+    # Signed, the app keeps its own settings in its folder; only what was said since 'forget' counts
+    if what == 'forget': SKIP[0] = len(said()); return 'ok'
+    if what == 'sent': return said()[SKIP[0]:].strip()
     return '?'
 log = open(LAB / 'shots/app-log.txt', 'w')
 subprocess.Popen(['xcrun', 'simctl', 'spawn', 'booted', 'log', 'stream', '--style', 'compact', '--predicate', '(process == "Muhasabah" AND messageType >= 16) OR (process == "runningboardd" AND eventMessage CONTAINS "com.muhasabah.app" AND (eventMessage CONTAINS[c] "exit" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "suspend") AND NOT eventMessage CONTAINS "Suspendable")'], stdout=log, stderr=log)

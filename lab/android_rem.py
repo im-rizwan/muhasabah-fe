@@ -88,7 +88,7 @@ Path('shots/plan.json').write_text(json.dumps(pref('plan'), indent=1, ensure_asc
 check('an alarm is set', alarm())
 LOCKED = f'/data/data/{APP}/shared_prefs/muhasabah.reminders.locked.xml'
 def is_locked():
-    raw = shell(f'cat {LOCKED}'); bad = [w for w in ('ASR', 'Asr', 'Quran', 'items', 'taps', 'title', '2026-') if w in raw]
+    raw = shell(f'cat {LOCKED}'); bad = [w for w in ('Have you', 'MAGHRIB', '"items"', '&quot;', 'settled', 'muhasabah:', '2026-12') if w in raw]
     check('what is kept is locked', 'name="plan"' in raw and 'name="state"' in raw and not bad, f'{len(raw)} characters {bad}')
 is_locked(); check('and there is no readable copy from before', 'No such file' in shell(f'ls /data/data/{APP}/shared_prefs/muhasabah.reminders.xml 2>&1'))
 

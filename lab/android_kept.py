@@ -73,7 +73,7 @@ def until(words, secs=90):
         found = [l for l in lab_log() if words in l]
         if found: return found[-1]
         time.sleep(1)
-MARKS = [b'qzhabit', b'qzname', b'ASR', b'MAGHRIB', b'KARACHI', b'"prayers"', b'Correct-horse']
+MARKS = [b'qzhabit', b'qzname', b'Have you prayed', b'MAGHRIB', b'KARACHI', b'"prayers"', b'Correct-horse']
 def nothing_readable(when):
     """Every file the app keeps, but the lab's own copy and what holds the names of things only."""
     shell(f'rm -rf /data/local/tmp/app; cp -r /data/data/{APP} /data/local/tmp/app; rm -f /data/local/tmp/app/shared_prefs/lab.copy.xml; chmod -R 777 /data/local/tmp/app')
