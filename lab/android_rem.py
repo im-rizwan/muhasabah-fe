@@ -82,7 +82,7 @@ tap('Turn on reminders'); time.sleep(2); shot('android-asks')
 tap('Allow'); time.sleep(3); shot('today-after')
 for _ in range(25):
     plan = items()
-    if plan: break
+    if len(plan) > 90: break  # the first one is made before the prayer settings have loaded
     time.sleep(1)
 print(shell(f'ls -la /data/data/{APP}/shared_prefs; dumpsys package {APP} | grep -i POST_NOTIF')); check('a plan was made', len(plan) > 90, str(len(plan)))
 Path('shots/plan.json').write_text(json.dumps(pref('plan'), indent=1, ensure_ascii=False))
