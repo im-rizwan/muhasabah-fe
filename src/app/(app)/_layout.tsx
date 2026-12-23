@@ -1,4 +1,5 @@
 import { Redirect, Stack } from 'expo-router';
+import { useGate } from '@/features/key/home';
 import { ReminderSync } from '@/features/reminders/ReminderSync';
 import { useAuthStore } from '@/store/auth';
 import { useSyncEngine } from '@/sync';
@@ -24,8 +25,11 @@ export default function SignedInLayout() {
   const userId = useAuthStore((s) => (s.status === 'signedIn' ? s.user?.id : null));
   // Sends writes saved on this device, in order, while this person is signed in
   useSyncEngine(userId);
+  const gate = useGate();
   if (status === 'booting') return <Redirect href="/" />;
   if (status === 'signedOut') return <Redirect href="/sign-in" />;
+  // Their entries aren't open on this device (any more)
+  if (gate) return <Redirect href={gate} />;
   return (
     <>
       <Stack

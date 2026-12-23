@@ -33,6 +33,7 @@ export const savePrayerConfig = defineOfflineMutation<PrayerConfigBody, PrayerTi
             ...config,
             calculationMode: 'AUTOMATIC',
             apiMethod: v.apiMethod,
+            asrMethod: v.asrMethod ?? config.asrMethod,
             manualFajr: null,
             manualZuhr: null,
             manualAsr: null,

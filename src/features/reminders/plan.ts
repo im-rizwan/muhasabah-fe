@@ -168,15 +168,15 @@ export function minutesIn(date: Date, zone: string | null): number {
 
 function calculated(day: Day, { place, config }: Pick<PlanInput, 'place' | 'config'>): Record<PrayerName | 'sunrise', number> | null {
   if (!config?.apiMethod || place.latitude === null || place.longitude === null) return null;
-  const at = calculateDay(place.latitude, place.longitude, config.apiMethod, parseDay(day));
+  const at = calculateDay(place.latitude, place.longitude, { apiMethod: config.apiMethod, asrMethod: config.asrMethod }, parseDay(day));
   return Object.fromEntries(Object.entries(at).map(([name, date]) => [name, Number.isNaN(date.getTime()) ? NaN : minutesIn(date, place.timezone)])) as Record<PrayerName | 'sunrise', number>;
 }
 
 /** The short way round the clock from one time to another. */
 const shiftBetween = (from: number, to: number) => ((((to - from) % DAY) + DAY + DAY / 2) % DAY) - DAY / 2;
 
-/** More than this between the phone's times and the server's is another method or place, not a correction. */
-const MOST_CORRECTION = 60;
+/** More than this between the phone's times and the server's is another method, Asr or place, not a correction. */
+const MOST_CORRECTION = 20;
 
 /**
  * A day's times. The server only gives today's, so the days ahead are worked

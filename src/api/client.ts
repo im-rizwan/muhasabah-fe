@@ -9,6 +9,8 @@ import { responseContract, type AppRoute, type Data } from './responses';
 import type { ApiPath, AuthTokens, Envelope } from './types';
 import { storedTokens, withRefreshLock } from './refresh-lock';
 import { checkResponse } from './validation';
+import { answeredHere, askedOf, delivered } from '@/ledger/server/adapter';
+import type { Answered, Asked } from '@/ledger/server';
 import { isServerCold, noteServerAnswered, shouldWaitForWake, waitForWake, watchRequest, type PingResult } from './wake';
 
 declare module 'axios' {
@@ -60,6 +62,62 @@ refreshHttp.interceptors.response.use(
     throw error;
   }
 );
+
+// ---------------------------------------------------------------------------
+// What this device answers itself
+// ---------------------------------------------------------------------------
+
+/**
+ * Everything a person logs is kept on their device and answered from there
+ * (ledger/keep.ts). The server only ever gets locked boxes (api/vault.ts), so
+ * no request on one of those paths may reach it: `http` refuses to send one.
+ */
+let keeper: ((asked: Asked) => Promise<Answered>) | null = null;
+/** Off only for tests and the test copy, whose own adapter answers everything. */
+let hereOnly = true;
+export function setKeeper(ask: typeof keeper): void {
+  keeper = ask;
+}
+/** Whether records are answered from this device: always, in a real build. */
+export const answersHere = (): boolean => hereOnly;
+
+const local = axios.create({
+  headers: baseHeaders,
+  adapter: async (config) => {
+    if (!keeper) throw new Error('Nothing is open on this device');
+    return delivered(config, await keeper(askedOf(config)));
+  },
+});
+local.interceptors.response.use((response) => {
+  checkResponse(response.config.method, response.config.url, response.status, response.data);
+  return response;
+});
+/** Without the server's address and version, however the address was written. */
+const pathOf = (config: AxiosRequestConfig) => String(config.url ?? '').split('?')[0]!.replace(/^https?:\/\/[^/]+(\/.*?\/v\d+(?=\/)|\/v\d+(?=\/))?/, '');
+/** Any request of the app: answered here, or sent on. */
+export const dispatch = <T>(config: AxiosRequestConfig): Promise<AxiosResponse<T>> => (hereOnly && answeredHere(pathOf(config)) ? local : http).request<T>(config);
+
+/**
+ * All that may leave: signing in, the email address, whether the server is
+ * awake, and the locked copy. Named here one by one, so that anything new, or
+ * an address written in a way nobody thought of, stays on the device.
+ */
+const SERVER = new URL(Config.apiUrl);
+const V1 = SERVER.pathname.replace(/\/$/, '');
+const LEAVES = [`${V1}/auth/`, `${V1}/users/email/`, `${V1.replace(/\/v1$/, '')}/v2/`];
+const mayLeave = (config: AxiosRequestConfig): boolean => {
+  try {
+    // As axios puts it together, and read the way a server would
+    const { origin, pathname, search } = new URL(http.getUri(config));
+    return origin === SERVER.origin && !search && !/%|\/\/|\\/.test(pathname) && (pathname === `${V1}/health` || LEAVES.some((start) => pathname.startsWith(start)));
+  } catch {
+    return false;
+  }
+};
+http.interceptors.request.use((config) => {
+  if (hereOnly && !mayLeave(config)) throw new ApiError(500, 'NEVER_LEAVES', 'This is kept on the device');
+  return config;
+});
 
 // ---------------------------------------------------------------------------
 // Session expiry hand-off
@@ -411,7 +469,7 @@ export function request<R extends AppRoute>(route: R, ...[options]: OptionsArg<R
 
 async function send<T>(config: AxiosRequestConfig & { url: Path }, read: (res: AxiosResponse) => T): Promise<T> {
   try {
-    return read(await http.request(config));
+    return read(await dispatch(config));
   } catch (error) {
     throw toApiError(error);
   }
@@ -420,8 +478,14 @@ async function send<T>(config: AxiosRequestConfig & { url: Path }, read: (res: A
 /** For calls that need no session: register, sign-in, codes, resets. */
 export const PUBLIC: AxiosRequestConfig = { skipAuth: true };
 
+/** Tests only: `http` is a stand-in for the old server, which answered everything. */
+export function __serverAnswersForTests(): void {
+  hereOnly = false;
+}
+
 /** Tests only: route both instances through a fake adapter. */
 export function __setAdapterForTests(adapter: AxiosRequestConfig['adapter']): void {
+  hereOnly = false;
   http.defaults.adapter = adapter;
   refreshHttp.defaults.adapter = adapter;
 }

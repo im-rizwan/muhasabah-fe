@@ -8,9 +8,11 @@ import { IconButton } from '@/components/ui/IconButton';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import { YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
+import { RECOVERY_HREF } from '@/features/key/home';
 import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, REMINDERS_HREF } from '@/features/navigation';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
 import { useRemindersLine } from '@/features/reminders/line';
+import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { useSyncStatus } from '@/sync';
 import { makeStyles, size as sizes } from '@/theme';
@@ -39,6 +41,7 @@ export function SettingsHubScreen() {
   // The day's times this device already has (no fetch of its own): their source says the mode before the settings load
   const times = useTodayTimes(false);
   const sync = useSyncStatus();
+  const { standing, codeKept, apart } = keep.state();
   const reminders = useRemindersLine();
 
   // The email stands in only when there is no name yet; initials are only ever the name's
@@ -84,7 +87,8 @@ export function SettingsHubScreen() {
         <ListRow icon="clock" title="Prayer times" subtitle={prayerLine} chevron onPress={() => router.push('/prayer-times')} />
         <ListRow icon="bell" title="Reminders" subtitle={reminders} chevron onPress={() => router.push(REMINDERS_HREF)} />
         <ListRow icon="tasks" title="Your lists" subtitle="Places you pray, dhikr, fasts, food and more" chevron onPress={() => router.push(YOUR_LISTS_HREF)} />
-        <ListRow icon="lock" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
+        <ListRow icon="mail" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
+        {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? 'You started again on this device' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
       </ListGroup>
     </ScrollView>

@@ -20,7 +20,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.muhasabah.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "We use this only to work out your prayer times. It stays on your account and is never shown to anyone."
+        "NSLocationWhenInUseUsageDescription": "We use this only to work out your prayer times. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it."
       },
       "icon": {
         "light": "./assets/icon.png",
@@ -59,13 +59,19 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
       "expo-font",
       "expo-localization",
       "@react-native-community/datetimepicker",
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "We use this only to work out your prayer times. It stays on your account and is never shown to anyone.",
+          "locationWhenInUsePermission": "We use this only to work out your prayer times. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }

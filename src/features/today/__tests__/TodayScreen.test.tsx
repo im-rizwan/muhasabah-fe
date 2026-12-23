@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { http } from '@/api/client';
+import { __serverAnswersForTests, http } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { prayerTimesApi } from '@/api/prayer-times';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
@@ -19,6 +19,8 @@ import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
 import { currentToast, dayLog, mockRoutine, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
 import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
+
+__serverAnswersForTests();
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -84,7 +86,8 @@ function serve(answer: (method: string, path: string, body: unknown) => unknown)
   const sent: string[] = [];
   jest.spyOn(http, 'request').mockImplementation(async (config) => {
     // (the first day there is to look back on is read once, for the day pickers)
-    if (!String(config.url).endsWith('/first-day')) sent.push(`${String(config.method).toUpperCase()} ${config.url}`);
+    if (String(config.url).endsWith('/first-day')) return { data: { success: true, data: { date: null } } } as never;
+    sent.push(`${String(config.method).toUpperCase()} ${config.url}`);
     return { data: { success: true, data: answer(String(config.method).toUpperCase(), String(config.url), config.data) } } as never;
   });
   // Writes are stamped with, and sent for, the account signed in

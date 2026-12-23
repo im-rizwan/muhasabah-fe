@@ -12,7 +12,7 @@ import { fallbackNotice } from './fallback-errors';
 export type SignInOutcome =
   | { kind: 'wrong' } // 27: INVALID_CREDENTIALS
   | { kind: 'unverified' } // 29: EMAIL_NOT_VERIFIED (only after the right password)
-  | { kind: 'limited' } // 31: PASSWORD_RESET_REQUIRED (5th wrong password; a code was emailed)
+  | { kind: 'limited' } // 31: PASSWORD_RESET_REQUIRED (5th wrong password; the person asks for a code, or waits 15 minutes)
   | { kind: 'deactivated' } // 32: ACCOUNT_DEACTIVATED
   | { kind: 'other'; error: unknown };
 
@@ -56,7 +56,7 @@ export function SignInNotice({ outcome, email, onResetPassword }: SignInNoticePr
     case 'limited':
       return (
         <Notice icon="lock" title="Let’s make sure it’s you">
-          After a few wrong passwords, we email a 6‑digit code to check it’s you. Enter it to choose a new password, and you’ll be signed straight in.
+          That was a few wrong passwords in a row. We can email you a 6‑digit code to choose a new one, or you can try your password again in 15 minutes.
         </Notice>
       );
     case 'deactivated':

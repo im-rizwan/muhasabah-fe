@@ -80,7 +80,7 @@ export const responses = {
   'PUT /auth/password': data(s.authResponse),
   'GET /auth/sessions': data(z.array(s.session)),
   'DELETE /auth/sessions/{id}': data(s.noData),
-  'GET /auth/session': data(s.user),
+  'GET /auth/session': data(s.account),
   'POST /auth/delete-account/initiate': data(s.messageResponse),
   'POST /auth/delete-account/confirm': data(s.messageResponse),
 
@@ -207,6 +207,8 @@ type Mismatches = { [R in AppRoute]: ContractMismatch<Data<R>, SpecData<R>, `${R
  * backend so its spec catches up.
  */
 type KnownSpecGaps =
+  // Worked out on the device, which has been its own server for this since the entries are locked
+  | 'GET /prayer-times/config data.asrMethod: not in the spec'
   // GET /customization/other-prayer-types documents its own item shape, without the fields every list has
   | 'GET /customization/other-prayer-types data[].userId: not in the spec'
   | 'GET /customization/other-prayer-types data[].usageCount: not in the spec'

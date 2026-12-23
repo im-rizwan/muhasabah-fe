@@ -5,6 +5,7 @@ const ACCESS_KEY = 'muhasabah.accessToken';
 const REFRESH_KEY = 'muhasabah.refreshToken';
 const LAST_EMAIL_KEY = 'muhasabah.lastEmail';
 const LAST_ACTIVE_KEY = 'muhasabah.lastActiveAt';
+const LAST_KEPT_KEY = 'muhasabah.lastKept';
 const SESSION_USER_KEY = 'muhasabah.sessionUser';
 
 /**
@@ -77,7 +78,7 @@ function parseUser(raw: string | null): User | null {
   if (!raw) return null;
   try {
     const user = JSON.parse(raw) as Partial<User> | null;
-    if (!user || typeof user.id !== 'string' || typeof user.email !== 'string' || typeof user.isOnboarded !== 'boolean') return null;
+    if (!user || typeof user.id !== 'string' || typeof user.email !== 'string') return null;
     return user as User;
   } catch {
     return null;
@@ -97,7 +98,7 @@ export const sessionUserStore = {
     await writes;
     return parseUser(await secureStorage.get(SESSION_USER_KEY));
   },
-  set(user: User): Promise<void> {
+  set(user: Partial<User>): Promise<void> {
     return persist(() => secureStorage.set(SESSION_USER_KEY, JSON.stringify(user)));
   },
 };
@@ -110,6 +111,13 @@ export const lastEmailStore = {
   get: () => secureStorage.get(LAST_EMAIL_KEY),
   set: (email: string) => secureStorage.set(LAST_EMAIL_KEY, email),
   clear: () => secureStorage.remove(LAST_EMAIL_KEY),
+};
+
+/** Whose entries this device still holds, locked, also after the server signed it out. Only an id. */
+export const lastKeptStore = {
+  get: () => secureStorage.get(LAST_KEPT_KEY),
+  set: (userId: string) => secureStorage.set(LAST_KEPT_KEY, userId),
+  clear: () => secureStorage.remove(LAST_KEPT_KEY),
 };
 
 /**
