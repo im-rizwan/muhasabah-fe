@@ -38,17 +38,32 @@ function hosts(type: string | ((n: Host) => boolean)): Host[] {
   return found;
 }
 
+/** Whether anything was drawn in it: an unopened tab holds only empty wrappers. */
+const hasWords = (n: Host | string): boolean => typeof n === 'string' || !!n.children?.some(hasWords);
+
 /** The app's own floating capsule (TabBar), found by its role (tabbar on iOS, which jest runs as). */
 function capsules(): Host[] {
   return hosts((n) => n.props.accessibilityRole === 'tabbar');
 }
+
+type Asked = { selectedScreenKey: string; baseProvenance: number };
+const asked = () => hosts('RNSTabsHostIOS')[0]?.props.navStateRequest as Asked;
+/** Which of the five the system bar was told to show. */
+const openTab = () => hosts('RNSTabsScreenIOS').findIndex((t) => t.props.screenKey === asked().selectedScreenKey);
+/** What iOS reports when a finger lands on a tab. */
+const pressTab = (index: number) =>
+  act(async () =>
+    fireEvent(hosts('RNSTabsHostIOS')[0] as never, 'tabSelected', {
+      nativeEvent: { selectedScreenKey: hosts('RNSTabsScreenIOS')[index]?.props.screenKey, provenance: asked().baseProvenance + 1, isRepeated: false, hasTriggeredSpecialEffect: false, actionOrigin: 'user' },
+    })
+  );
 
 const TODAY_TITLE = 'Good afternoon, Aisha';
 
 /** Opens the app and waits until the bar has been laid out again with its icons in (SystemTabs), so no test ends in between. */
 async function openOnGlass(path: string) {
   await openApp(path);
-  await waitFor(() => expect(hosts('RNSBottomTabs').every((bar) => bar.props.tabBarTintColor === '#2c5d5b')).toBe(true), { timeout: 5000 });
+  await waitFor(() => expect(hosts('RNSTabsHostIOS').every((bar) => bar.props.tabBarTintColor === '#2c5d5b')).toBe(true), { timeout: 5000 });
 }
 
 describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
@@ -60,10 +75,10 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await setUp();
     await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
-    const [bar] = hosts('RNSBottomTabs');
+    const [bar] = hosts('RNSTabsHostIOS');
     expect(bar).toBeDefined();
     expect(bar?.props).toMatchObject({ tabBarMinimizeBehavior: 'never', tabBarTintColor: '#2c5d5b' });
-    const tabs = hosts('RNSBottomTabsScreen');
+    const tabs = hosts('RNSTabsScreenIOS');
     // TabScreen pads for the status bar itself: iOS must not add it a second time
     expect(tabs.every((t) => t.props.overrideScrollViewContentInsetAdjustmentBehavior === false)).toBe(true);
     expect(tabs.map((t) => t.props.title)).toEqual(['Today', 'Plan', 'Worship', 'Growth', 'Rhythm']);
@@ -75,7 +90,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
       expect.stringContaining('tab-icons/intention.png'),
       expect.stringContaining('tab-icons/rhythm.png'),
     ]);
-    expect(tabs.map((t) => t.props.isFocused)).toEqual([true, false, false, false, false]);
+    expect(openTab()).toBe(0);
     // The capsule isn't drawn
     expect(capsules()).toHaveLength(0);
   }, SMOKE_TEST_TIMEOUT_MS);
@@ -85,10 +100,9 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
     // The system bar holds all five tabs, but only Today has drawn anything
-    expect(hosts('RNSBottomTabsScreen').map((t) => (t.children?.length ?? 0) > 0)).toEqual([true, false, false, false, false]);
+    expect(hosts('RNSTabsScreenIOS').map(hasWords)).toEqual([true, false, false, false, false]);
     expect(screen.queryByRole('header', { name: 'Worship' })).toBeNull();
-    const worship = hosts('RNSBottomTabsScreen')[2];
-    await act(async () => fireEvent(hosts('RNSBottomTabs')[0] as never, 'nativeFocusChange', { nativeEvent: { tabKey: worship?.props.tabKey } }));
+    await pressTab(2);
     await waitFor(() => expect(screen.getByRole('header', { name: 'Worship' })).toBeTruthy());
     // Today stays as it was
     expect(screen.getByText(TODAY_TITLE)).toBeTruthy();
@@ -98,10 +112,9 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await setUp();
     await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
-    const worship = hosts('RNSBottomTabsScreen')[2];
-    await act(async () => fireEvent(hosts('RNSBottomTabs')[0] as never, 'nativeFocusChange', { nativeEvent: { tabKey: worship?.props.tabKey } }));
+    await pressTab(2);
     await waitFor(() => expect(pathname()).toBe('/worship'));
-    await waitFor(() => expect(hosts('RNSBottomTabsScreen').map((t) => t.props.isFocused)).toEqual([false, false, true, false, false]));
+    await waitFor(() => expect(openTab()).toBe(2));
   }, SMOKE_TEST_TIMEOUT_MS);
 
   it.each([
@@ -113,8 +126,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await setUp();
     await openOnGlass(href);
     await waitFor(() => expect(pathname()).toBe(href.split('?')[0]));
-    const focused = hosts('RNSBottomTabsScreen').map((t) => t.props.isFocused);
-    expect(focused.indexOf(true)).toBe(index);
+    expect(openTab()).toBe(index);
   }, SMOKE_TEST_TIMEOUT_MS);
 
   it("opens a sheet as Apple's sheet, and its flow carries on once the sheet has gone", async () => {
@@ -164,7 +176,7 @@ describe('Android, iPad and older iPhones: unchanged', () => {
     await setUp();
     await openApp('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
-    expect(hosts('RNSBottomTabs')).toHaveLength(0);
+    expect(hosts('RNSTabsHostIOS')).toHaveLength(0);
     const [capsule] = capsules();
     expect(capsules()).toHaveLength(1);
     for (const name of ['Today', 'Plan', 'Worship', 'Growth', 'Rhythm']) expect(within(capsule as never).getByText(name)).toBeTruthy();

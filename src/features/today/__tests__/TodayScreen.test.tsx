@@ -293,7 +293,7 @@ describe('TD-Today', () => {
   });
 
   it('TD-Prayer-detail: Done stays enabled with a note too long, and sends nothing (GR-Study-note-error)', async () => {
-    const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+    const nativeFocus = jest.requireActual('@react-native/jest-preset/jest/MockNativeMethods').default.focus as jest.Mock;
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
     await renderScreen(<TodayScreen />);
     await screen.findByText('Asr at 15:42');
