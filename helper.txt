@@ -1,0 +1,8 @@
+plan -> 0 reminders
+before 2026-12-14/ASR 180 -> not planned
+pending -> nothing found
+forget -> ok
+left -> saved at None, never taken in 90 s
+sent -> 
+taps -> 0
+short -> 1

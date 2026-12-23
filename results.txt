@@ -1,0 +1,12 @@
+FAIL iPhone asks its own question
+plan: 0 reminders
+clock: not planned
+waiting with iOS: nothing found
+PASS the app is closed (1)
+FAIL Asr came by itself, app closed
+not in the banner any more: from the list
+FAIL Prayed can be pressed
+taken after: saved at None, never taken in 90 s, app state 1
+sent: 
+FAIL the server got it once, without the app on screen (app state 1)
+PASS the phone let go of the answer
