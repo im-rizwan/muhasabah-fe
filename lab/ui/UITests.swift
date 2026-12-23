@@ -89,7 +89,7 @@ final class UITests: XCTestCase {
     let nudge = ask("nudge"); check("Not yet makes one nudge, and logs nothing", nudge.hasPrefix("2026-12-14T") && ask("sent").isEmpty, nudge)
     due("nudge")
     let still = banner("still time for Maghrib", 320); check("the nudge came", still != nil); shot("maghrib-nudge")
-    hold("still time for Maghrib", "Prayed"); check("and can be answered", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
+    hold("still time for Maghrib", "Prayed"); check("and can be answered", press("Prayed")); say("taken after: " + ask("left free") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
     let second = ask("sent wait"); say("sent: " + second); check("Maghrib reached the server", second.contains("MAGHRIB"))
 
     due("2026-12-14/ISHA"); _ = banner("Have you prayed Isha", 320)

@@ -28,7 +28,7 @@ def answer(cmd):
         t0, seen, freed, notes = time.monotonic(), None, set(), []
         while time.monotonic() - t0 < 90:
             # A Mac gives a closed simulator app its lowest priority, behind all of the simulator's own work. A phone has no such crowd: lifted here
-            for pid in set(run('pgrep', '-x', 'Muhasabah').split()) - freed:
+            for pid in (set(run('pgrep', '-x', 'Muhasabah').split()) - freed) if rest else ():
                 was = run('ps', '-o', 'pri=,nice=,%cpu=', '-p', pid).split()
                 out = subprocess.run(['sudo', '-n', 'taskpolicy', '-B', '-t', '0', '-l', '0', '-p', pid], capture_output=True, text=True).stderr.strip()
                 subprocess.run(['sudo', '-n', 'renice', '-20', '-p', pid], capture_output=True)
