@@ -1,0 +1,56 @@
+  console.info
+    chrome 159.0.8154.58
+
+      at Object.info (lab/browser.test.ts:171:11)
+
+  console.info
+    /today
+
+      at Object.info (lab/browser.test.ts:196:11)
+
+  console.info
+    sending beside a tab that stands still took 30005, 13, 12 ms
+
+      at Object.info (lab/browser.test.ts:276:11)
+
+  console.info
+    {"rows":{"lab-planted/s":8,"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about":2,"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/rows":55,"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key":1},"pieces":572,"keys":[{"extractable":false,"out":[],"type":"AES-GCM","where":"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about"},{"extractable":false,"out":[],"type":"HMAC","where":"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about"},{"extractable":false,"out":[],"type":"AES-GCM","where":"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key"},{"extractable":false,"out":[],"type":"HMAC","where":"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key"},{"extractable":false,"out":[],"type":"AES-GCM","where":"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key"}],"localStorage":["muhasabah.lastEmail","muhasabah.lastActiveAt","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.lastKept","lab-planted","muhasabah.sessionUser"],"caches":[]}
+
+      at Object.info (lab/browser.test.ts:392:11)
+
+  console.info
+    244 files, 5 of IndexedDB. Planted: [["-string",["/Default/IndexedDB/http_localhost_8123.indexeddb.leveldb/000003.log: qzplanted-word-string"]],["-bytes",["/Default/IndexedDB/http_localhost_8123.indexeddb.leveldb/000003.log: qzplanted-word-bytes"]],["-utf16",["/Default/IndexedDB/http_localhost_8123.indexeddb.leveldb/000003.log: qzplanted-word-utf16"]],["-b64-0",["/Default/IndexedDB/http_localhost_8123.indexeddb.leveldb/000003.log: qzplanted-word-b64-0"]],["-b64-1",["/Default/IndexedDB/http_localhost_8123.indexeddb.leveldb/000003.log: qzplanted-word-b64-1"]],["-b64-2",["/Default/IndexedDB/http_localhost_8123.indexeddb.leveldb/000003.log: qzplanted-word-b64-2"]],["-name",["/Default/IndexedDB/http_localhost_8123.indexeddb.leveldb/000003.log: qzplanted-word-name"]],["-local",["/Default/Local Storage/leveldb/000003.log: qzplanted-word-local"]]]
+
+      at Object.info (lab/browser.test.ts:413:13)
+
+  console.info
+    left after signing out: [{},["muhasabah.lastEmail","muhasabah.lastActiveAt"]]
+
+      at Object.info (lab/browser.test.ts:431:11)
+
+  console.info
+    only for now: [{"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key":0},["muhasabah.lastEmail","muhasabah.lastActiveAt","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.lastKept","muhasabah.sessionUser"]]
+
+      at Object.info (lab/browser.test.ts:444:11)
+
+PASS lab/browser.test.ts (68.429 s)
+  ✓ signs in, shows a code, takes it back, and opens (3384 ms)
+  ✓ a second tab opens by itself, and each sees what the other added (899 ms)
+  ✓ both add and send at the same time (1203 ms)
+  ✓ reloaded in the middle of a request: before the server had it, and it never gets there (490 ms)
+  ✓ reloaded in the middle of a request: before the server had it, and it gets there later (526 ms)
+  ✓ reloaded in the middle of a request: when the server had it and its answer was on the way (505 ms)
+  ✓ a tab closed in the middle of a request (943 ms)
+  ✓ a tab that stands still in the middle of a request holds the other up once, not each time (31510 ms)
+  ✓ a new code, which in a browser is a new key: the other tab goes on by itself (288 ms)
+  ✓ the search finds what was put there readable on purpose, in every place and shape (132 ms)
+  ✓ nothing readable is in what the browser keeps, nor in what left it, and no key can be taken out (56 ms)
+  ✓ nothing readable is in the browser’s files on the disk, and it all opens again after a restart of the browser (8770 ms)
+  ✓ signing out takes the entries and the key off this browser (1629 ms)
+  ✓ “Only until I close this tab”: the browser keeps nothing of it, and asks for the code again (575 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        68.494 s
+Ran all test suites.
