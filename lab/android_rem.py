@@ -1,4 +1,5 @@
 """Real reminders on an emulator: turned on in the app, shown by the phone's clock, answered with the app closed."""
+# Run again whenever index.ts or the app's start changes: an answer starts the app there too
 import html, json, re, subprocess, time, datetime as dt, xml.etree.ElementTree as ET
 from pathlib import Path
 APP = 'com.muhasabah.app'
