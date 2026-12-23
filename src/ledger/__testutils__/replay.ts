@@ -24,7 +24,8 @@ export interface Difference {
 }
 
 /** Never compared: the two were made at different moments, and only the server has asked the times service. */
-const TIMES = new Set(['createdAt', 'updatedAt', 'lastFetchedAt', 'archivedAt', 'userId']);
+/** Fields that can't be the same, and those that came after the server's last day. */
+const SINCE = new Set(['createdAt', 'updatedAt', 'lastFetchedAt', 'archivedAt', 'userId', 'asrMethod', 'usual', 'pausedDays', 'askedDays', 'weeks', 'sex']);
 const OURS = /^\/(tracking|customization|routine|reference|prayer-times|users\/(profile|onboarding))/;
 
 /** The places the tests use. */
@@ -65,7 +66,7 @@ export async function replay(recorded: Recorded[], setNow: (ms: number) => void)
     asked += 1;
     const found: string[] = [];
     if (local.status !== r.status) found.push(`status ${r.status} there, ${local.status} here (${JSON.stringify(local.status > 300 ? local.body : r.answer).slice(0, 200)})`);
-    else differences(r.answer, local.body, 'answer', { ids: toLocal, skip: TIMES }, found);
+    else differences(r.answer, local.body, 'answer', { ids: toLocal, skip: SINCE }, found);
     if (found.length) wrong.push({ test: r.test, ask: `${r.method} ${r.path} ${JSON.stringify(r.body ?? null).slice(0, 160)}`, what: found.join('; ') });
   }
   return { asked, differences: wrong, shelves, people: people.size };

@@ -59,15 +59,14 @@ export async function locate(): Promise<LocateResult> {
     // 1 is PERMISSION_DENIED
     return { ok: false, reason: (error as { code?: number }).code === 1 ? 'denied' : 'unavailable' };
   }
-  const { latitude, longitude } = coords;
+  // The city and prayer times need about a kilometre of precision, so nothing more precise is kept or sent
+  const latitude = Math.round(coords.latitude * 100) / 100;
+  const longitude = Math.round(coords.longitude * 100) / 100;
   let city: string | null = null;
   let country: string | null = null;
   let countryCode: string | null = null;
   try {
-    // The city needs about a kilometre of precision, so the lookup gets no more than that
-    const lat = Math.round(latitude * 100) / 100;
-    const lon = Math.round(longitude * 100) / 100;
-    const data = (await getJson(`${REVERSE_URL}?latitude=${lat}&longitude=${lon}&localityLanguage=en`)) as Record<string, unknown>;
+    const data = (await getJson(`${REVERSE_URL}?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`)) as Record<string, unknown>;
     city = text(data.city) ?? text(data.locality) ?? text(data.principalSubdivision);
     country = text(data.countryName);
     countryCode = text(data.countryCode);

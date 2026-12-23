@@ -51,6 +51,7 @@ const done = <T>(request: IDBRequest<T>): Promise<T> =>
 
 export function browserKeyStore(userId: string, { indexedDB, crypto }: { indexedDB: IDBFactory; crypto: Crypto } = globalThis): KeyStore<CryptoKey> {
   const cipher = webCipher(crypto);
+  /** Only for "until I close this tab". Otherwise another tab may have saved a newer one, so the browser's own is read each time. */
   let memory: Held<CryptoKey> | null = null;
   const within = async <T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
     const opening = indexedDB.open(nameOf(userId), 1);
@@ -73,10 +74,10 @@ export function browserKeyStore(userId: string, { indexedDB, crypto }: { indexed
     keepsAccountKey: false,
     forNow: false,
     load: async () => {
-      if (memory) return memory;
+      if (store.forNow && memory) return memory;
       const row = (await within('readonly', (s) => s.get('held'))) as Row | undefined;
       if (!row) return null;
-      return (memory = together(row.pairs, JSON.parse(fromUtf8(await cipher.open(row.lock, row.nonce, row.note, TIE))) as Note));
+      return together(row.pairs, JSON.parse(fromUtf8(await cipher.open(row.lock, row.nonce, row.note, TIE))) as Note);
     },
     save: async (held) => {
       const { pairs, note } = apart(held);

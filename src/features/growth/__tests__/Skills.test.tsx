@@ -103,7 +103,7 @@ describe('A skill', () => {
   });
 
   it('keeps Save enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
-    const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+    const nativeFocus = jest.requireActual('@react-native/jest-preset/jest/MockNativeMethods').default.focus as jest.Mock;
     serve([arabic], entries);
     await renderSection(<SkillDetailScreen id="k1" />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Say how it’s going' }));

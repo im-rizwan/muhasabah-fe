@@ -149,11 +149,16 @@ export const calculationMode = z.enum(['AUTOMATIC', 'MANUAL']);
 export type CalculationMode = z.infer<typeof calculationMode>;
 export const calculationMethod = z.enum(['MWL', 'ISNA', 'EGYPT', 'MAKKAH', 'KARACHI', 'TEHRAN']);
 export type CalculationMethod = z.infer<typeof calculationMethod>;
+/** When Asr begins: the usual, earlier time, or the Hanafi one. */
+export const asrMethod = z.enum(['STANDARD', 'HANAFI']);
+export type AsrMethod = z.infer<typeof asrMethod>;
 
 export const prayerTimesConfig = z.object({
   id,
   calculationMode,
   apiMethod: calculationMethod.nullable(),
+  /** Null until it was chosen, which counts as the usual one. */
+  asrMethod: asrMethod.nullable(),
   manualFajr: clockTime.nullable(),
   manualZuhr: clockTime.nullable(),
   manualAsr: clockTime.nullable(),

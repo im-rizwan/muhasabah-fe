@@ -135,5 +135,6 @@ export const vaultApi: VaultApi = {
     },
     save: (changes, line) => call<VaultSaved>('POST', '/records', { data: { ...(line === undefined ? null : { line }), changes }, token }),
     saveNow: (now) => call<NowSaved>('PUT', '/now', { data: now, token }),
+    olderNows: async () => (await call<{ copies: { keyNumber: number; box: string }[] }>('POST', '/records/older', { data: { now: true } })).copies,
   }),
 };

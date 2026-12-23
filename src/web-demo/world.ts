@@ -97,7 +97,7 @@ export class World {
     this.ledger.about.set('me', {
       changed: at, name: long ? 'Abdurrahman Muhammad Al-Husseini ibn Yusuf' : u.displayName, age: u.age, born: u.birthDate?.slice(0, 10) ?? null, timeAhead: !!u.timeAhead,
       city: long ? 'Thiruvananthapuram' : u.city, country: long ? 'United Kingdom of Great Britain and Northern Ireland' : u.country, latitude: u.latitude, longitude: u.longitude, timezone: u.timezone, onboarded: u.isOnboarded,
-      times: { id: 'cdemotimes', at, changed: at, automatic: true, method: 'KARACHI', own: null, adjust: { fajr: 0, zuhr: 0, asr: 0, maghrib: 0, isha: 0 } },
+      times: { id: 'cdemotimes', at, changed: at, automatic: true, method: 'KARACHI', asr: 'HANAFI', own: null, adjust: { fajr: 0, zuhr: 0, asr: 0, maghrib: 0, isha: 0 } },
     });
   }
 

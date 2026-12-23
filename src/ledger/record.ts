@@ -231,6 +231,8 @@ export interface TimesRecord {
   changed: number;
   /** How they are worked out, or null when the person typed their own. */
   method: string | null;
+  /** Which Asr: 'STANDARD', 'HANAFI', or null until it was chosen. */
+  asr: string | null;
   automatic: boolean;
   own: Record<PrayerKey, string> | null;
   /** Minutes added to each. */

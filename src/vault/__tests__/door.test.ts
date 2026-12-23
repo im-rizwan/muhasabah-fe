@@ -15,11 +15,13 @@ class Device {
   text: string | null = null;
   kept: Held | null = null;
   readonly shelf = new MemoryShelf();
-  constructor(readonly account: FakeAccount, readonly kind: 'phone' | 'browser') {}
-  readonly store: KeyStore = (() =>
-    this.kind === 'phone'
-      ? phoneKeyStore(cipher, { get: async () => this.text, set: async (v) => void (this.text = v), remove: async () => void (this.text = null) })
-      : { keepsAccountKey: false, load: async () => this.kept, save: async (h: Held) => void (this.kept = h), clear: async () => void (this.kept = null) })();
+  readonly store: KeyStore;
+  constructor(readonly account: FakeAccount, kind: 'phone' | 'browser') {
+    this.store =
+      kind === 'phone'
+        ? phoneKeyStore(cipher, { get: async () => this.text, set: async (v) => void (this.text = v), remove: async () => void (this.text = null) })
+        : { keepsAccountKey: false, load: async () => this.kept, save: async (h: Held) => void (this.kept = h), clear: async () => void (this.kept = null) };
+  }
   /** As after closing the app: only what was kept is left. */
   door = () => new Door(cipher, this.store, this.account.api, () => 1);
   async log(word: string, held: Held) {

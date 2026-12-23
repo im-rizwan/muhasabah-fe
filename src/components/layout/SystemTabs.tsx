@@ -40,7 +40,8 @@ export function SystemTabs() {
     <NativeTabs tintColor={laidOut ? theme.colors.accent : withAlpha(theme.colors.accent, ALMOST_OPAQUE)} minimizeBehavior="never">
       {TABS.map((tab) => (
         <NativeTabs.Trigger key={tab.id} name={tab.id} disableAutomaticContentInsets>
-          <NativeTabs.Trigger.Icon src={TAB_TEMPLATE_ICONS[tab.icon]} />
+          {/* Without the mode named, only the open tab's icon would take a colour, and the bar would draw them all in the files' own */}
+          <NativeTabs.Trigger.Icon src={TAB_TEMPLATE_ICONS[tab.icon]} renderingMode="template" />
           <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       ))}

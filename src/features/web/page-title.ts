@@ -40,6 +40,7 @@ const EXACT: Record<string, string> = {
   '/way-back': 'The way back',
   '/prayer-times': 'Prayer times',
   '/prayer-times/method': 'Calculation method',
+  '/prayer-times/asr': 'Asr',
   '/prayer-times/adjust': 'Adjust prayer times',
 };
 

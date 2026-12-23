@@ -22,6 +22,7 @@ const config: PrayerTimesConfig = {
   id: 'c',
   calculationMode: 'AUTOMATIC',
   apiMethod: 'KARACHI',
+  asrMethod: null,
   manualFajr: null,
   manualZuhr: null,
   manualAsr: null,

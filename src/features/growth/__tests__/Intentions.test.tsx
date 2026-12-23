@@ -107,7 +107,7 @@ describe('Plan › Intentions', () => {
   });
 
   it('keeps Add task enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
-    const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+    const nativeFocus = jest.requireActual('@react-native/jest-preset/jest/MockNativeMethods').default.focus as jest.Mock;
     serve({ intentions: [gentle], tasks: [] });
     await renderSection(<TasksSection />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Add a task' }));

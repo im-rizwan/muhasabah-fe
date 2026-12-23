@@ -21,7 +21,7 @@ jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => tr
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 
 /** The mocked TextInput's focus(), shared by every input under Jest. */
-const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+const nativeFocus = jest.requireActual('@react-native/jest-preset/jest/MockNativeMethods').default.focus as jest.Mock;
 
 const fastTypes = [
   { id: 'mt', name: 'Monday or Thursday', isDefault: true },

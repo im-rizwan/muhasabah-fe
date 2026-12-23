@@ -11,7 +11,8 @@ module.exports = {
   displayName: 'web',
   setupFiles: ['<rootDir>/jest.web.setup.js'],
   // Stylesheets that libraries import on the web (expo-router's native tabs) mean nothing to jsdom
-  moduleNameMapper: { ...(base.moduleNameMapper ?? {}), '\\.css$': '<rootDir>/jest.web.style-stub.js' },
+  // The presets now point react-native at its web build while compiling, which jest.requireActual never sees
+  moduleNameMapper: { ...(base.moduleNameMapper ?? {}), '^react-native$': 'react-native-web', '\\.css$': '<rootDir>/jest.web.style-stub.js' },
   // The phone config skips *.web.test files; here they are the point
   testPathIgnorePatterns: base.testPathIgnorePatterns.filter((p) => !p.includes('web')),
   // A file's first page draws the whole app once: a busy CI machine can take longer than Jest's 5 s

@@ -129,7 +129,7 @@ export default function Where() {
         steps={{ count: 7, filled: 4, label: 'Step 4 of 7' }}
         overline="Step 4 of 7 · Where you are"
         title="Where are you based?"
-        body="We use this only to work out your prayer times. It stays on your account and is never shown to anyone."
+        body="We use this only to work out your prayer times. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it."
         footer={
           <>
             <Button variant="primary" size="lg" block loading={formState.isSubmitting} onPress={onContinue}>

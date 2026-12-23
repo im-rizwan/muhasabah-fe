@@ -13,6 +13,8 @@ export interface Shelf {
   save(changes: Change[]): Promise<void>;
   /** Where others may use the same rows (a browser's tabs): does something while they wait. */
   alone?<T>(work: () => Promise<T>): Promise<T>;
+  /** The same for a whole exchange with the server, which takes many turns. */
+  oneTab?<T>(work: () => Promise<T>): Promise<T>;
   /** Whether someone else saved since this one last read or saved. */
   stale?(): Promise<boolean>;
 }

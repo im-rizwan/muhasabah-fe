@@ -73,12 +73,14 @@ export interface RowChange {
   keyNumber: number;
   box: string;
 }
-/** The three requests the syncing makes. `read` throws `CursorAhead` when the server doesn't know the cursor. */
+/** The requests the syncing makes. `read` throws `CursorAhead` when the server doesn't know the cursor. */
 export interface VaultServer {
   read(after: string, nowTag: string | null): Promise<VaultPage>;
   /** `line`: everything since the line before is written for the last time, in one request or more. Each says which line it is. */
   save(changes: RowChange[], line?: number): Promise<VaultSaved>;
   saveNow(now: { base: string | null; keyNumber: number; box: string }): Promise<NowSaved>;
+  /** What the server kept of Now when it was replaced, newest first. Of a restored server's under an older key too. */
+  olderNows(): Promise<{ keyNumber: number; box: string }[]>;
 }
 export class CursorAhead extends Error {}
 /** The server answered for another vault than the one these keys are for. Nothing was taken in or sent. */
@@ -289,6 +291,13 @@ export function waiting(ledger: Ledger): string[] {
 export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer, today: () => Day): Promise<SyncResult> {
   const result: SyncResult = { sent: 0, received: 0, full: false, newer: 0, opened: 0, broken: 0, damaged: 0, older: 0, retired: 0, restored: 0, missing: 0 };
   const { cipher, vaultId, keyNumber } = keys;
+  /** In a browser another tab may have a newer key by now, and the rows are that key's: this one has to get it first. */
+  const turn = <T>(work: () => Promise<T>): Promise<T> =>
+    ledger.turn(async () => {
+      const there = read<Where>(ledger, WHERE);
+      if (there?.vaultId === vaultId && there.key > keyNumber) throw new NewerKey();
+      return work();
+    });
   const known = (box: string): Known => {
     const k = read<Known>(ledger, KNOWN + box);
     // A box locked with an earlier key is another box
@@ -297,7 +306,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
   const remember = (box: string, k: Known): Change => ({ name: KNOWN + box, json: JSON.stringify(k) });
   const mark = (name: string): Change => ({ name: UNSETTLED + name, json: '1' });
   const nowhere = (): Where['now'] => ({ tag: null, c: 0, hash: '', key: keyNumber, names: {} });
-  let where = read<Where>(ledger, WHERE);
+  let where = await turn(async () => read<Where>(ledger, WHERE));
   const kept = (): Change => ({ name: WHERE, json: JSON.stringify(where) });
   /** Made by a newer app: not this one's to write over. */
   const leave = new Set<string>();
@@ -351,7 +360,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
 
   /** Records from the server. `asked` says which box an id is, for those this device tried to save. */
   const takeIn = (records: VaultRecord[], beside: () => Change[] = () => [], asked?: Map<string, string>) =>
-    ledger.turn(async () => {
+    turn(async () => {
       const changes: Change[] = [];
       const days = new Set<Day>();
       for (const r of records) {
@@ -388,7 +397,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
 
   /** The box with today's changes, as another device left it. */
   const takeNow = (now: VaultNow | null) =>
-    ledger.turn(async () => {
+    turn(async () => {
       if (!now) {
         // Records, and nothing that says what they are: something is held back
         where = { ...where!, now: nowhere(), ...(rowsHere().count ? { lost: true } : null) };
@@ -477,7 +486,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
    * reading, and what is missing there is sent back.
    */
   const startOver = (generation: string) =>
-    ledger.turn(async () => {
+    turn(async () => {
       const same = where?.vaultId === vaultId && where.key === keyNumber;
       where = { cursor: '0', generation, vaultId, key: keyNumber, now: { ...nowhere(), c: same ? where!.now.c : 0 }, claim: null, since: where?.since ?? null, first: where?.first ?? null, ...(same && where!.whole ? { whole: true } : null) };
       const boxes: Change[] = [];
@@ -492,19 +501,24 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
     });
 
   const pull = async (): Promise<void> => {
-    if (where?.vaultId !== vaultId || where.key !== keyNumber) await startOver('');
+    // The rows are another vault's or key's. They stay as they are until the server has said that this one is the present
+    let anew = where?.vaultId !== vaultId || where.key !== keyNumber;
     for (;;) {
       let page: VaultPage;
       try {
-        page = await server.read(where!.cursor, where!.now.tag);
+        page = await (anew ? server.read('0', null) : server.read(where!.cursor, where!.now.tag));
       } catch (error) {
-        if (!(error instanceof CursorAhead) || where!.cursor === '0') throw error;
+        if (!(error instanceof CursorAhead) || anew || where!.cursor === '0') throw error;
         await startOver('');
         continue;
       }
       if (page.vaultId !== vaultId) throw new OtherVault();
       if (page.keyNumber < keyNumber) throw new OlderKey();
       if (page.keyNumber > keyNumber) throw new NewerKey();
+      if (anew) {
+        await startOver('');
+        anew = false;
+      }
       if (where!.generation && page.generation !== where!.generation) {
         const fromTheStart = where!.cursor === '0' && !where!.now.tag;
         await startOver(page.generation);
@@ -523,6 +537,11 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
     }
   };
 
+  /** Every Now under an older key: the one that is there, or, where a device that couldn't read it has written over it, what the server kept of it. */
+  const olderNows = async (now: VaultPage['now'] | null): Promise<Pick<VaultNow, 'keyNumber' | 'box'>[]> => {
+    const present = now && 'box' in now && now.keyNumber < keyNumber ? [now] : [];
+    return [...present, ...(await server.olderNows())].filter((n) => n.keyNumber < keyNumber);
+  };
   /**
    * The server was brought back from a copy, and has records under the key
    * before this one. A device that has once read everything has more than that
@@ -537,8 +556,8 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       const some = [...ledger.aside.keys()].some((name) => name.startsWith(OLDER));
       const now = !!where!.now.tag && !present;
       if (!some && !now) return;
-      if (present && !missing()) return ledger.turn(() => ledger.save([...ledger.aside.keys()].filter((name) => name.startsWith(OLDER)).map((name) => ({ name, json: null }))));
-      await ledger.turn(async () => {
+      if (present && !missing()) return turn(() => ledger.save([...ledger.aside.keys()].filter((name) => name.startsWith(OLDER)).map((name) => ({ name, json: null }))));
+      await turn(async () => {
         where = { ...where!, older: { claim: 0, now, read: false } };
         await ledger.save([kept()]);
       });
@@ -550,7 +569,8 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
     for (let after = '0'; ; ) {
       const page = await server.read(after, null);
       after = page.cursor;
-      await ledger.turn(async () => {
+      const nows = page.more ? [] : await olderNows(page.now ?? null);
+      await turn(async () => {
         const changes: Change[] = [];
         const days = new Set<Day>();
         for (const r of page.records) {
@@ -565,14 +585,19 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
         }
         if (!page.more) {
           let claim = 0;
-          const { now } = page;
-          if (now && now.tag && 'box' in now && now.keyNumber < keyNumber) without ||= !keys.before![now.keyNumber];
-          const sealed = now && 'box' in now && now.keyNumber < keyNumber ? await opened(null, now.keyNumber, now.box, true) : null;
-          if (sealed?.n === NOW) {
+          // Four copies of it at most, and any of them may have what the others don't. Together they are one box that is missing
+          let some = false;
+          for (const { keyNumber: number, box } of nows) {
+            without ||= !keys.before![number];
+            const sealed = await opened(null, number, box, true);
+            if (sealed?.n !== NOW) continue;
             const { since, first, rows, records } = sealed.d as unknown as Now;
             for (const [name, contents] of Object.entries(records)) changes.push(...join(name, contents, days), mark(name));
-            claim = rows.count;
+            claim = Math.max(claim, rows.count);
             where = { ...where!, since: where!.since ?? since, first: !where!.first || first < where!.first ? first : where!.first };
+            some = true;
+          }
+          if (some) {
             result.restored += 1;
             found += 1;
           }
@@ -643,7 +668,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       owed = 0;
       return all;
     };
-    const waitingFor = await ledger.turn(async () => {
+    const waitingFor = await turn(async () => {
       const boxes: { box: string; contents: object; base: number; c: number; size: BoxSize; parts?: number }[] = [];
       for (const name of new Set([...[...always].sort(), ...(await changed())])) {
         const gone = goneFromThere().filter((box) => recordOf(box) === name);
@@ -679,7 +704,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       // Restored in between: nothing it says about revisions counts until everything is read again
       if (answer.generation !== where!.generation) return false;
       const conflicts: VaultRecord[] = [];
-      await ledger.turn(async () => {
+      await turn(async () => {
         const saved: Change[] = [];
         for (const r of answer.results) {
           const b = boxes.get(r.id);
@@ -701,7 +726,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       // Tried again the next time, until there is room
       if (result.full) return true;
     }
-    await ledger.turn(async () => {
+    await turn(async () => {
       where = { ...where!, since: day };
       await ledger.save([kept()]);
     });
@@ -723,13 +748,13 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
     // A day that begins while this runs is for the next round
     const day = today();
     const due = (!!where!.since && day > where!.since) || goneFromThere().length > 0;
-    const waits = await ledger.turn(() => nowOf(day));
+    const waits = await turn(() => nowOf(day));
     const all = !fits(waits);
     if ((due || all) && !result.full && !(await tidy(day, all))) {
       await pull();
       continue;
     }
-    const sending = await ledger.turn(async () => {
+    const sending = await turn(async () => {
       const now = await nowOf(day);
       const hash = hashOf(now);
       // Too much for one box and no room for the records: it stays here until there is
@@ -743,7 +768,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       result.newer = marked(NEWER);
       result.missing = missing();
       if (!result.missing && !where!.whole) {
-        await ledger.turn(async () => {
+        await turn(async () => {
           const { older: _done, ...rest } = where!;
           where = { ...rest, whole: true };
           await ledger.save([...[...ledger.aside.keys()].filter((name) => name.startsWith(OLDER)).map((name) => ({ name, json: null })), kept()]);
@@ -756,7 +781,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       await pull();
       continue;
     }
-    await ledger.turn(async () => {
+    await turn(async () => {
       const { now, hash, c } = sending;
       const names = Object.fromEntries(Object.entries(now.records).map(([name, contents]) => [name, hashOf(contents)]));
       where = { ...where!, since: now.since, first: now.first, now: { tag: saved.tag, c, hash, key: keyNumber, names } };
@@ -852,6 +877,12 @@ export const hasRead = (ledger: Ledger, keyNumber: number): boolean => {
   const where = read<Where>(ledger, WHERE);
   return !!where?.whole && where.key === keyNumber;
 };
+/** The key this device was just given is of a lower number than its rows: the person typed it for a server that went back. The next `sync` begins anew with it. */
+export const lowered = (ledger: Ledger, vaultId: string, keyNumber: number): Promise<void> =>
+  ledger.turn(async () => {
+    const where = read<Where>(ledger, WHERE);
+    if (where?.vaultId === vaultId && where.key > keyNumber) await ledger.save([{ name: WHERE, json: JSON.stringify({ ...where, key: 0, whole: undefined }) }]);
+  });
 /** The next `sync` reads the server from the beginning. */
 export const readAgain = (ledger: Ledger): Promise<void> =>
   ledger.turn(async () => {

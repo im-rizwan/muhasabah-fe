@@ -113,6 +113,7 @@ const CONFIG = {
   id: 'cfg-1',
   calculationMode: 'AUTOMATIC' as const,
   apiMethod: 'KARACHI' as const,
+  asrMethod: null,
   manualFajr: null,
   manualZuhr: null,
   manualAsr: null,

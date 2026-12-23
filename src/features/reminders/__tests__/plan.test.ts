@@ -1,11 +1,15 @@
 import type { PrayerTimesConfig, TodayPrayerTimes } from '@/api/prayer-times';
 import type { RoutineItem, RoutineSpan } from '@/api/routine';
 import type { DaySummary } from '@/api/tracking-summary';
-import { makePlan, PLAN_DAYS, wallClock, type PlanInput, type PlanItem } from '../plan';
+import { toMinutes } from '@/features/prayer-times/time';
+import { timesForDay } from '@/features/today/SalahDay';
+import { WORLD } from '@/ledger/world';
+import { makePlan, PLAN_DAYS, timesOn, wallClock, type PlanInput, type PlanItem } from '../plan';
 import { DEFAULTS, type ReminderSettings } from '../settings';
 import { ALL_DONE, CHANNELS, EVENING, FEW_OPEN, GOING_QUIET, HOPE } from '../words';
 
 jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => ({ getString: () => undefined, set: () => undefined, remove: () => undefined }) }));
+jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 
 /** Tuesday 22 December 2026, 14:00. */
@@ -14,7 +18,7 @@ const TODAY = '2026-12-22';
 const FRIDAY = '2026-12-25';
 
 const CONFIG = {
-  id: 'c', calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', manualFajr: null, manualZuhr: null, manualAsr: null, manualMaghrib: null, manualIsha: null,
+  id: 'c', calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', asrMethod: null, manualFajr: null, manualZuhr: null, manualAsr: null, manualMaghrib: null, manualIsha: null,
   fajrAdjustment: 0, zuhrAdjustment: 0, asrAdjustment: 0, maghribAdjustment: 0, ishaAdjustment: 0, lastFetchedAt: null,
 } as PrayerTimesConfig;
 const TIMES = { date: TODAY, fajr: '05:45', zuhr: '12:21', asr: '15:03', maghrib: '17:30', isha: '18:56', sunrise: '07:10', tomorrowFajr: '05:46', jumuah: null, timezone: 'Asia/Kolkata', stale: false, source: 'API' } as TodayPrayerTimes;
@@ -219,4 +223,22 @@ it('gives the phone things it can carry out: every id once, in range, with a kno
 it('never blames, counts what was missed, or frightens', () => {
   const { items } = plan({ routine: [QURAN, WALK, CALL] });
   expect(JSON.stringify(items)).not.toMatch(/haven’t|haven't|missed|forg[eo]t|last chance|streak|hurry|!/i);
+});
+
+describe('the Hanafi Asr', () => {
+  const HANAFI = { ...CONFIG, asrMethod: 'HANAFI', asrAdjustment: 5 } as PrayerTimesConfig;
+  const place = { latitude: 18.52, longitude: 73.86, timezone: 'Asia/Kolkata' };
+  /** The day's Asr as every page shows it: the same place in the code works them all out. */
+  const shown = (day: string) => toMinutes(WORLD.times(place, { apiMethod: 'KARACHI', asrMethod: 'HANAFI' }, day).asr) + 5;
+
+  it.each(['2026-12-23', '2026-12-24', '2027-03-20', '2027-06-21'])('is what the reminder goes by on %s, as on the screen and for a past day', (day) => {
+    const at = timesOn(day, { place, config: HANAFI, times: null })!.asr;
+    expect(Math.abs(at - shown(day))).toBeLessThan(1);
+    expect(toMinutes(timesForDay(day, HANAFI, place)!.asr)).toBe(shown(day));
+  });
+
+  it('doesn’t take times worked out before the choice for a correction', () => {
+    const before = { ...WORLD.times(place, { apiMethod: 'KARACHI', asrMethod: 'STANDARD' }, '2026-12-23'), date: '2026-12-23', source: 'API' } as TodayPrayerTimes;
+    expect(Math.abs(timesOn('2026-12-24', { place, config: HANAFI, times: before })!.asr - shown('2026-12-24'))).toBeLessThan(1);
+  });
 });
