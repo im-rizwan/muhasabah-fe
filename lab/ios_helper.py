@@ -40,7 +40,13 @@ def answer(cmd):
             time.sleep(.2)
         return f'saved at {seen}, never taken in 90 s; {"; ".join(notes)}; load {run("uptime").split("averages:")[-1].strip()}'
     if what == 'short': return '0'
-    if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
+    if what == 'nudge':
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < 60:
+            at = next((n['at'] for n in data('state.json').get('nudges', [])), None)
+            if at: time.sleep(8); return at
+            time.sleep(.5)
+        return 'none'
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
     # What reached the fake server, as the app itself wrote it down at that moment
     if what == 'forget': MARKS.append(len((LAB / 'shots/marks.txt').read_text())); return 'ok'
