@@ -61,7 +61,7 @@ function weeksOf(ledger: Ledger, date: Day) {
       const record = ledger.days.get(day);
       return !!creditOf({ ...h, spans }, day, record, record?.ticks?.[h.id])?.kept;
     });
-    return week ? [{ itemId: h.id, before: week.before, of: week.of }] : [];
+    return week ? [{ itemId: h.id, before: week.before, of: week.of, after: week.after }] : [];
   });
   return weeks.length ? { weeks } : null;
 }

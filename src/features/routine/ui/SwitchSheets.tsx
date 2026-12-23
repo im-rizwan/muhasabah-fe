@@ -8,8 +8,8 @@ import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { ChipGroup, SheetCaption } from '@/features/shared/FormParts';
 import { dayWithToday, fromDay, shiftDay, today as todayOf, type Day } from '@/features/shared/dates';
 import type { useSheetFlow } from '@/features/shared/useSheetFlow';
-import type { RoutineSwitch, VersionKind } from '@/api/routine';
-import { ramadan } from '../versions';
+import type { RoutineCalendar, RoutineSwitch, VersionKind } from '@/api/routine';
+import { ramadan, versionOn } from '../versions';
 import { shortDay } from '../words';
 
 /** Its days, first and last. */
@@ -26,15 +26,12 @@ const LENGTHS = [
 ];
 const LONGEST = 366;
 const daysBetween = (a: Day, b: Day) => differenceInCalendarDays(fromDay(b), fromDay(a));
-/** Offered as a first day this long before Ramadan. */
-const RAMADAN_SOON = 90;
 
 /** What a version starts with when it's turned on: Ramadan's own days, else a week from today. */
 export function firstDates(kind: VersionKind, today: Day): Dates {
   if (kind === 'RAMADAN') {
     const month = ramadan(today);
-    if (daysBetween(today, month.startDate) <= RAMADAN_SOON) return { startDate: month.startDate > today ? month.startDate : today, endDate: month.endDate };
-    return { startDate: today, endDate: shiftDay(today, 29) };
+    return { startDate: month.startDate > today ? month.startDate : today, endDate: month.endDate };
   }
   return { startDate: today, endDate: shiftDay(today, 6) };
 }
@@ -45,11 +42,12 @@ export interface SwitchSheetsProps {
   kind: VersionKind;
   /** The days it has already; null: it's being turned on. */
   row: RoutineSwitch | null;
+  calendar: RoutineCalendar | undefined;
   onSave: (dates: Dates) => void;
 }
 
 /** From when to when a version is on. It always has a last day, so the usual routine comes back by itself. */
-export function SwitchSheets({ flow, name, kind, row, onSave }: SwitchSheetsProps) {
+export function SwitchSheets({ flow, name, kind, row, calendar, onSave }: SwitchSheetsProps) {
   const today = todayOf();
   const [dates, setDates] = useState<Dates>(() => row ?? firstDates(kind, today));
   // Afresh each time it's opened, not on the way back from choosing a day
@@ -66,6 +64,8 @@ export function SwitchSheets({ flow, name, kind, row, onSave }: SwitchSheetsProp
     const inMonth = month && startDate >= month.startDate && startDate <= month.endDate;
     setDates({ startDate, endDate: inMonth ? month.endDate : shiftDay(startDate, length - 1) });
   };
+  // Another version may be on by then, under this one
+  const then = versionOn(calendar && { ...calendar, switches: calendar.switches.filter((s) => s.id !== row?.id) }, shiftDay(dates.endDate, 1))?.version.name ?? 'your usual routine';
   const byRamadan = !!month && dates.startDate <= month.endDate && dates.endDate >= month.startDate;
 
   return (
@@ -105,7 +105,7 @@ export function SwitchSheets({ flow, name, kind, row, onSave }: SwitchSheetsProp
         <SheetCaption>
           {byRamadan
             ? 'These are Ramadan’s days in a calculated calendar. Where you live it may begin or end a day apart, so change them when you know.'
-            : 'The day after, your usual routine is back. You can end it sooner.'}
+            : `The day after, ${then} is back. You can end it sooner.`}
         </SheetCaption>
       </Sheet>
       <DayPickerSheet
@@ -134,7 +134,7 @@ export function SwitchSheets({ flow, name, kind, row, onSave }: SwitchSheetsProp
         min={dates.startDate > today ? dates.startDate : today}
         max={shiftDay(dates.startDate, LONGEST - 1)}
         shortcuts={month && month.endDate >= dates.startDate && month.endDate >= today ? [{ label: 'Ramadan’s last', day: month.endDate }] : []}
-        note="The day after, your usual routine is back."
+        note={`The day after, ${then} is back.`}
         onChoose={(day) => {
           setDates({ ...dates, endDate: day });
           flow.swap('dates');

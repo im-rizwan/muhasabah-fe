@@ -24,7 +24,7 @@ import { byPart, ICON_OF } from '../logic';
 import { moveSwitch, removeVersion, renameVersion, switchOn } from '../mutations';
 import { useCalendar } from '../queries';
 import { ROUTINE_HREF } from '../routes';
-import { inVersionWords, itemIn, nextOf, versionOn, whenOn } from '../versions';
+import { inVersionWords, itemIn, nextOf, versionOn, whenOn, without } from '../versions';
 import { shortDay } from '../words';
 import { SwitchSheets, type Dates } from './SwitchSheets';
 import { useRoutineSheets } from './useRoutineSheets';
@@ -71,6 +71,10 @@ function Version({ version }: { version: RoutineVersion }) {
   const row = sheets.calendar ? nextOf(sheets.calendar, version.id, day) : null;
   const begun = !!row && row.startDate <= day;
   const other = versionOn(sheets.calendar, day);
+  /** Another was turned on over it. */
+  const covered = begun && !!other && other.version.id !== version.id;
+  /** What there is once it's off: another version that is on then, or the usual. */
+  const instead = row && begun && !covered ? without(sheets.calendar, row, day) : null;
   const items = [...sheets.items].sort(byPart).filter((i) => !i.archivedAt);
   const usual = items.filter((i) => !i.onlyIn && latestSpan(i).endDate === null);
   const only = items.filter((i) => itemIn(version, i.id)?.only);
@@ -91,23 +95,22 @@ function Version({ version }: { version: RoutineVersion }) {
       moveM.mutate({ id: resolve(row.id), ...(begun ? null : { startDate: dates.startDate }), endDate: dates.endDate }, { toast: { message: `${version.name} is on until ${shortDay(dates.endDate, day)}`, offline: 'Its days are saved' } });
       return;
     }
-    const message = dates.startDate === day ? `${version.name} is on. Your usual is back after ${shortDay(dates.endDate, day)}` : `${version.name} turns on ${shortDay(dates.startDate, day)}`;
+    const then = versionOn(sheets.calendar, shiftDay(dates.endDate, 1))?.version.name ?? 'Your usual';
+    const message = dates.startDate === day ? `${version.name} is on. ${then} is back after ${shortDay(dates.endDate, day)}` : `${version.name} turns on ${shortDay(dates.startDate, day)}`;
     switchM.mutate({ versionId: resolve(version.id), ...dates }, { toast: { message, offline: message } });
   }
 
   /** Off from today, or never on when it hasn't begun. */
   function turnOff() {
     if (!row) return;
-    moveM.mutate(
-      { id: resolve(row.id), endDate: shiftDay(begun ? day : row.startDate, -1) },
-      { toast: { message: begun ? 'Your usual routine is back' : `${version.name} won’t turn on`, offline: begun ? 'Your usual routine is back' : `${version.name} won’t turn on` } }
-    );
+    const message = covered ? `${version.name} is off` : !begun ? `${version.name} won’t turn on` : instead ? `${instead} is back` : 'Your usual routine is back';
+    moveM.mutate({ id: resolve(row.id), endDate: shiftDay(begun ? day : row.startDate, -1) }, { toast: { message, offline: message } });
   }
 
   function remove() {
     flow.close();
     back();
-    removeM.mutate({ id: resolve(version.id) }, { toast: null });
+    removeM.mutate({ id: resolve(version.id), from: day }, { toast: null });
     toast.show({ message: `${version.name} is removed. The days it was on stay as they were`, icon: 'check' });
   }
 
@@ -116,8 +119,8 @@ function Version({ version }: { version: RoutineVersion }) {
       <SettingsScreen backLabel="Plan" onBack={back} title={version.name} body="Change only what should be different. The rest stays as usual.">
         {row ? (
           <ListGroup title="When it’s on">
-            <ListRow icon="clock" title={whenOn(row, day)} subtitle="Change its days" chevron onPress={() => flow.show('dates')} />
-            <ListRow icon="today" title={begun ? 'Go back to my usual now' : 'Don’t turn it on'} tone="action" onPress={turnOff} />
+            <ListRow icon="clock" title={whenOn(row, day, other)} subtitle="Change its days" chevron onPress={() => flow.show('dates')} />
+            <ListRow icon="today" title={covered ? 'Turn it off' : !begun ? 'Don’t turn it on' : instead ? `Go back to ${instead} now` : 'Go back to my usual now'} tone="action" onPress={turnOff} />
           </ListGroup>
         ) : (
           <View>
@@ -156,7 +159,7 @@ function Version({ version }: { version: RoutineVersion }) {
         </ListGroup>
       </SettingsScreen>
 
-      <SwitchSheets flow={flow} name={version.name} kind={version.kind} row={row} onSave={save} />
+      <SwitchSheets flow={flow} name={version.name} kind={version.kind} row={row} calendar={sheets.calendar} onSave={save} />
       <NameSheet
         visible={flow.is('rename')}
         title="Change its name"
@@ -189,7 +192,7 @@ function Version({ version }: { version: RoutineVersion }) {
           </>
         }
       >
-        <SheetLead>{begun ? 'Your usual routine is back from today. The days it was on stay as they were.' : 'The days it was on stay as they were.'}</SheetLead>
+        <SheetLead>{begun && !covered ? `${instead ?? 'Your usual routine'} is back from today. The days it was on stay as they were.` : 'The days it was on stay as they were.'}</SheetLead>
       </Sheet>
       {sheets.sheets}
     </>

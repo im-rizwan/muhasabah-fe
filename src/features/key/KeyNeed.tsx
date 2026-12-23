@@ -32,7 +32,8 @@ export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
 }
 export const useKeyNeed = (at: At): KeyNeed | null => keep.state((s) => keyNeed(s, at, Date.now()));
 
-export function KeyNeedNotice({ at = 'today' }: { at?: At }) {
+/** `onNewKey`: asks for a new key, the only thing that lets go of what never got here. */
+export function KeyNeedNotice({ at = 'today', onNewKey }: { at?: At; onNewKey?: () => void }) {
   const need = useKeyNeed(at);
   const { leaving, damaged, missing } = keep.state();
   const confirmed = useConfirmed();
@@ -102,8 +103,8 @@ export function KeyNeedNotice({ at = 'today' }: { at?: At }) {
         );
       case 'missing':
         return (
-          <Notice icon="alert" title={`${records(missing)} never got here`}>
-            {`Another device of yours may have ${missing === 1 ? 'it' : 'them'}: open Muhasabah there while it’s connected. If you have no other device, a new code lets you go on without ${missing === 1 ? 'it' : 'them'}.`}
+          <Notice icon="alert" title={`${records(missing)} never got here`} {...(onNewKey ? { actionLabel: 'Make a new key', onAction: onNewKey } : null)}>
+            {`Another device of yours may have ${missing === 1 ? 'it' : 'them'}: open Muhasabah there while it’s connected. If you have no other device, a new key lets you go on without ${missing === 1 ? 'it' : 'them'}.`}
           </Notice>
         );
       case 'check':

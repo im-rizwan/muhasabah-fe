@@ -83,7 +83,7 @@ const planOfGoal = (g: GoalRecord): GoalPlan => ({ id: g.id, kind: g.kind, title
 
 export function routineRoutes(desk: Desk): Route[] {
   const { ledger } = desk;
-  const habitView = (h: HabitRecord) => viewOf(h, ledger.real(h), ledger.when().versions.find((v) => v.items.some((i) => i.id === h.id && i.only && i.dropped === undefined))?.id);
+  const habitView = (h: HabitRecord) => viewOf(h, ledger.real(h), ledger.versions.values().find((v) => v.items.some((i) => i.id === h.id && i.only && i.dropped === undefined))?.id);
   const inOrder = () => ledger.habits.values().sort((a, b) => a.order - b.order || a.at - b.at);
   const active = () => ledger.habits.values().filter((h) => h.archived === undefined);
   const habit = (id: string): HabitRecord => {

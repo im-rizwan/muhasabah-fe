@@ -189,7 +189,7 @@ export function SystemSheet({ visible, title, children, actions, onClose, onClos
 
 const useStyles = makeStyles((t) => ({
   // Takes no room where it's rendered; the sheet itself is presented by the system
-  host: { ...StyleSheet.absoluteFillObject },
+  host: { ...StyleSheet.absoluteFill },
   // Sized by its content (no flex), so the system can fit the sheet to it
   gestureRoot: { flexGrow: 0 },
   sheet: {

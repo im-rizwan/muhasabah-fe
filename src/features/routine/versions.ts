@@ -29,7 +29,7 @@ export const VERSION_KINDS: readonly VersionInfo[] = [
 ];
 export const iconOf = (kind: VersionKind): IconName => VERSION_KINDS.find((k) => k.kind === kind)!.icon;
 
-/** The switch that covers a day, with its version. */
+/** The version that is on, with its days. Of two over the same day, the one turned on last: it's first in the list. */
 export function versionOn(calendar: RoutineCalendar | undefined, day: Day): { version: RoutineVersion; row: RoutineSwitch } | null {
   const row = calendar?.switches.find((s) => s.startDate <= day && s.endDate >= day);
   const version = row && calendar?.versions.find((v) => v.id === row.versionId);
@@ -38,12 +38,20 @@ export function versionOn(calendar: RoutineCalendar | undefined, day: Day): { ve
 
 /** When a version is on now, or is next: the first of its switches that isn't over. */
 export function nextOf(calendar: RoutineCalendar, versionId: string, today: Day): RoutineSwitch | null {
+  const on = versionOn(calendar, today);
+  if (on?.version.id === versionId) return on.row;
   return calendar.switches.filter((s) => s.versionId === versionId && s.endDate >= today).sort((a, b) => (a.startDate < b.startDate ? -1 : 1))[0] ?? null;
 }
 
-/** "On until 8 March", "From 8 February to 9 March", or that it isn't. */
-export function whenOn(row: RoutineSwitch | null, today: Day): string {
+/** What the routine is on a day without one of the switches: the name of another version that is on then, or null for the usual. */
+export function without(calendar: RoutineCalendar | undefined, row: RoutineSwitch, day: Day): string | null {
+  return versionOn(calendar && { ...calendar, switches: calendar.switches.filter((s) => s.id !== row.id) }, day)?.version.name ?? null;
+}
+
+/** "On until 8 March", "From 8 February to 9 March", or that it isn't. With another turned on over it: that one's last day. */
+export function whenOn(row: RoutineSwitch | null, today: Day, over?: { version: RoutineVersion; row: RoutineSwitch } | null): string {
   if (!row) return 'Not on';
+  if (row.startDate <= today && over && over.version.id !== row.versionId) return over.row.endDate < row.endDate ? `Back after ${over.version.name}, on ${shortDay(shiftDay(over.row.endDate, 1), today)}` : `${over.version.name} is on in its place`;
   if (row.startDate <= today) return row.endDate === today ? 'On, today is its last day' : `On until ${shortDay(row.endDate, today)}`;
   return `From ${shortDay(row.startDate, today)} to ${shortDay(row.endDate, today)}`;
 }

@@ -29,16 +29,51 @@ internal class ReminderStore(context: Context) {
   }
 
   var plan: JSONObject?
-    get() = read(PLAN)
-    set(value) = write(PLAN, value)
+    get() = unsavedPlan ?: prefs.getString(PLAN, null)?.let { opened(PLAN, it) }
+    /** What can't be locked is never written. It's kept in memory instead, for as long as Android lets the app live. */
+    set(value) {
+      val locked = value?.let { ReminderLock.lock(PLAN, it.toString()) }
+      if (value != null && locked == null) Log.w("reminders", "couldn't lock $PLAN")
+      unsavedPlan = value.takeIf { locked == null }
+      prefs.edit().putString(PLAN, locked).putBoolean(ON, value != null).commit()
+    }
 
-  fun state(): ReminderState = ReminderState(read(STATE) ?: JSONObject())
+  /** What happened so far. What the phone can't open just now is told apart from "nothing yet", so that nothing is written over it. */
+  fun state(): ReminderState {
+    unsavedState?.let { return it }
+    val box = prefs.getString(STATE, null)
+    val json = box?.let { opened(STATE, it) }
+    val state = ReminderState(json ?: JSONObject(), box.takeIf { json == null })
+    for (old in aside()) {
+      state.join(opened(STATE, old) ?: continue)
+      state.joined.add(old)
+    }
+    return state
+  }
 
-  fun save(state: ReminderState) = write(STATE, state.json)
+  /** What couldn't be opened is put aside until it can: answers the app hasn't taken yet may be in it. */
+  fun save(state: ReminderState) {
+    val locked = ReminderLock.lock(STATE, state.json.toString())
+    val aside = (if (locked == null) aside() else aside() - state.joined.toSet()) + listOfNotNull(state.unopened)
+    prefs.edit().apply {
+      if (aside.isEmpty()) remove(ASIDE) else putString(ASIDE, JSONArray(aside).toString())
+      if (locked != null) putString(STATE, locked) else if (state.unopened != null) remove(STATE)
+    }.commit()
+    state.unopened = null
+    if (locked == null) Log.w("reminders", "couldn't lock $STATE")
+    unsavedState = state.takeIf { locked == null }
+  }
+
+  private fun aside(): List<String> = try {
+    prefs.getString(ASIDE, null)?.let { JSONArray(it).strings() } ?: emptyList()
+  } catch (_: Exception) {
+    emptyList()
+  }
 
   fun clear() {
-    unsaved.clear()
-    prefs.edit().remove(PLAN).remove(STATE).remove(ON).remove(PLAIN_AT).commit()
+    unsavedPlan = null
+    unsavedState = null
+    prefs.edit().remove(PLAN).remove(STATE).remove(ASIDE).remove(ON).remove(PLAIN_AT).commit()
   }
 
   /** Reminders are on, though the plan can't be read: the phone lost its key, or never had one. */
@@ -51,20 +86,8 @@ internal class ReminderStore(context: Context) {
       prefs.edit().putLong(PLAIN_AT, value).commit()
     }
 
-  private fun read(name: String): JSONObject? = unsaved[name] ?: parse(prefs.getString(name, null)?.let { ReminderLock.open(name, it) })
-
-  /** What can't be locked is never written. It's kept in memory instead, for as long as Android lets the app live. */
-  private fun write(name: String, value: JSONObject?) {
-    val locked = value?.let { ReminderLock.lock(name, it.toString()) }
-    if (value != null && locked == null) {
-      Log.w("reminders", "couldn't lock $name")
-      unsaved[name] = value
-    } else unsaved.remove(name)
-    prefs.edit().putString(name, locked).apply { if (name == PLAN) putBoolean(ON, value != null) }.commit()
-  }
-
-  private fun parse(raw: String?): JSONObject? = try {
-    raw?.let { JSONObject(it) }
+  private fun opened(name: String, box: String): JSONObject? = try {
+    ReminderLock.open(name, box)?.let { JSONObject(it) }
   } catch (_: Exception) {
     null
   }
@@ -74,14 +97,29 @@ internal class ReminderStore(context: Context) {
     const val CLEANED = "cleaned"
     const val ON = "on"
     const val PLAIN_AT = "plainAt"
-    val unsaved = java.util.concurrent.ConcurrentHashMap<String, JSONObject>()
+    @Volatile var unsavedPlan: JSONObject? = null
+    @Volatile var unsavedState: ReminderState? = null
     const val PLAN = "plan"
     const val STATE = "state"
+    const val ASIDE = "aside"
   }
 }
 
-/** Everything that changes between two plans. */
-internal class ReminderState(val json: JSONObject) {
+/** Everything that changes between two plans. `unopened`: what is kept, when the phone couldn't open it. `joined`: what had been put aside and is in here again. */
+internal class ReminderState(val json: JSONObject, var unopened: String? = null) {
+  val joined = mutableListOf<String>()
+
+  /** One from before, which couldn't be opened then: its answers come first, and what was done or shown stays so. */
+  fun join(was: JSONObject) {
+    val here = taps.objects().map { it.optString("id") }.toSet()
+    val before = (was.optJSONArray("taps") ?: JSONArray()).objects().filter { it.optString("id") !in here }
+    if (before.isNotEmpty()) taps = JSONArray(before + taps.objects())
+    for ((name, mine) in listOf("settled" to settled, "shown" to shown)) {
+      val old = was.optJSONObject(name) ?: continue
+      for (key in old.keys()) if (!mine.has(key)) mine.put(key, old.get(key))
+    }
+  }
+
   /** Answers the app hasn't taken yet, oldest first. */
   var taps: JSONArray
     get() = json.optJSONArray("taps") ?: JSONArray()

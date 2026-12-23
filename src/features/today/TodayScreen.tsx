@@ -185,7 +185,8 @@ export function TodayScreen() {
   useShortcut('l', () => due && logging.log(due, 'prayed'), !!due);
   if (loadingFirst) return showLoader ? <TodayLoading /> : <View style={styles.blank} />;
 
-  const returning = quiet && logs === 'known' && !loggedAnything(summary.data);
+  // Nobody comes back from days nothing was asked on
+  const returning = quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
   const offer = returning ? nextOpen(prayers) : null;
   const rows = alsoTodayRows(summary.data);
   const name = firstName(user?.displayName);

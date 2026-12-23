@@ -2,6 +2,7 @@ import type { InsightArea, RangeInsights } from '@/api/rhythm';
 import { insightArea } from '@/api/schemas';
 import { eachDay, weekday } from '@/features/rhythm/dates';
 import { spanOn } from '@/features/routine/credit';
+import { sameWord } from './words';
 import type { Day } from '@/features/shared/dates';
 import { creditIn, creditInWeek, dhikrOf, loggedAsItself, slotOf } from './credit';
 import type { DayRecord, HabitPlan, HoldPlan, Named, PrayerEntry, RoutineKind, SkillPlan } from './record';
@@ -350,7 +351,7 @@ export function rangeInsights(book: Book, start: Day, end: Day, today: Day | nul
       }
       if (!span) continue;
       const credit = span.perWeek ? creditInWeek(habit, span, day, on, book.day) : creditIn(habit, span, on, record, tick);
-      if (span.unit === h.unitNow?.unit && span.word === h.unitNow.word) h.total += credit.amount;
+      if (span.unit === h.unitNow?.unit && sameWord(span.word, h.unitNow.word)) h.total += credit.amount;
       if (credit.kept) h.keptDays.push(day);
       else if (credit.amount > 0) h.partDays.push(day);
       if (credit.planned && (credit.kept || today === null || day < today)) {

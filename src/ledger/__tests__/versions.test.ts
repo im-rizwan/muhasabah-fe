@@ -80,7 +80,7 @@ describe('a version of the routine', () => {
     await p.say(v, read, { as: 'OUT' });
     await p.send('PUT', `/routine/items/${read}/plan`, { from: p.today, unit: 'PAGES', target: 7 });
     expect(sizes(await p.item(read), '2027-02-03', '2027-02-21')).toBe('5 20 20 20 20 20 20 10 10 out out out out out out out out out 7');
-    await p.send('DELETE', `/routine/versions/${v}`);
+    await p.send('DELETE', `/routine/versions/${v}`, { from: p.today });
     expect(sizes(await p.item(read), '2027-02-03', '2027-02-14')).toBe('5 20 20 20 20 20 20 10 10 7 7 7');
     expect(sizes(await p.item(read), '2027-02-03', '2027-02-09')).toBe(before);
     expect((await p.calendar()).versions).toEqual([]);
@@ -94,11 +94,12 @@ describe('a version of the routine', () => {
     await p.say(travel, read, { ...OWN, target: 2 });
     await p.turnOn(ramadan, '2027-02-08', '2027-02-14');
     const { switches } = await p.turnOn(travel, '2027-02-10', '2027-02-11');
-    expect(switches.map((s) => [s.startDate, s.endDate])).toEqual([['2027-02-08', '2027-02-09'], ['2027-02-10', '2027-02-11'], ['2027-02-12', '2027-02-14']]);
+    // The one turned on last comes first, and is the one that is on
+    expect(switches.map((s) => [s.startDate, s.endDate])).toEqual([['2027-02-10', '2027-02-11'], ['2027-02-08', '2027-02-14']]);
     expect(sizes(await p.item(read), '2027-02-07', '2027-02-15')).toBe('5 20 20 2 2 20 20 20 5');
-    // Home early
-    await p.send('PUT', `/routine/switches/${switches[1]!.id}`, { endDate: '2027-02-10' });
-    expect(sizes(await p.item(read), '2027-02-07', '2027-02-15')).toBe('5 20 20 2 5 20 20 20 5');
+    // Home early: Ramadan is there again at once
+    await p.send('PUT', `/routine/switches/${switches[0]!.id}`, { endDate: '2027-02-10' });
+    expect(sizes(await p.item(read), '2027-02-07', '2027-02-15')).toBe('5 20 20 2 20 20 20 20 5');
   });
 
   it('keeps the five prayers in every version, whole', async () => {
