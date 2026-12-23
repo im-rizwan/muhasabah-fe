@@ -1,8 +1,7 @@
 import { hkdf } from '@noble/hashes/hkdf';
-import { hmac } from '@noble/hashes/hmac';
 import { sha256 } from '@noble/hashes/sha2';
 
-import { fromBase64, joined, readU32, sameBytes, toBase64, toBase64Url, u32, utf8, uuidBytes } from './bytes';
+import { fromBase64, fromUtf8, joined, readU32, sameBytes, toBase64, toBase64Url, u32, utf8, uuidBytes } from './bytes';
 
 /**
  * How an entry is locked. One format, written down with test values in
@@ -12,7 +11,8 @@ import { fromBase64, joined, readU32, sameBytes, toBase64, toBase64Url, u32, utf
  *
  * A change here is a change for every record there is. The first byte says
  * which format a box has, and an app that meets a number it doesn't know
- * leaves the record alone.
+ * leaves the record alone. Another format has labels of its own (`v2`), so
+ * that no key is ever used for two.
  */
 export const FORMAT = 1;
 
@@ -38,6 +38,10 @@ export interface Cipher<Key = unknown> {
   /** Throws when the key, the nonce, the bytes or what they're tied to isn't what it was. */
   open(key: Key, nonce: Uint8Array, locked: Uint8Array, tied: Uint8Array): Promise<Uint8Array>;
   random(length: number): Uint8Array;
+  /** A key for `mac`, which can't be read back out where the device allows that. */
+  macKey(raw: Uint8Array): Promise<Key>;
+  /** HMAC-SHA-256. */
+  mac(key: Key, bytes: Uint8Array): Promise<Uint8Array>;
 }
 
 /** A box this app can't open. `newer`: it was made by a newer app, so nothing is wrong with it. */
@@ -52,8 +56,13 @@ export class CannotOpen extends Error {
 export const derived = (from: Uint8Array, purpose: string, length = 32): Uint8Array =>
   hkdf(sha256, from, undefined, utf8(`muhasabah/v1/${purpose}`), length);
 
-/** The three things an account key is used for. The server only ever learns the hash of the third. */
+/**
+ * The four things an account key is used for. The server only ever learns the
+ * hash of the last. A browser keeps the first two, in a form nobody can read
+ * out, and the last; never the account key or the wrap key.
+ */
 export const recordKey = (accountKey: Uint8Array): Uint8Array => derived(accountKey, 'records');
+export const idKey = (accountKey: Uint8Array): Uint8Array => derived(accountKey, 'ids');
 export const wrapKey = (accountKey: Uint8Array): Uint8Array => derived(accountKey, 'wrap');
 export const writeToken = (accountKey: Uint8Array): Uint8Array => derived(accountKey, 'write');
 export const writeTokenHash = (accountKey: Uint8Array): string => toBase64(sha256(writeToken(accountKey)));
@@ -63,8 +72,16 @@ export const writeTokenHash = (accountKey: Uint8Array): string => toBase64(sha25
  * two phones without internet make the same record for the same day, and
  * nobody else can tell which day it is.
  */
-export const recordId = (idKey: Uint8Array, name: string): Uint8Array =>
-  hmac(sha256, idKey, utf8(name)).slice(0, 16);
+export async function recordId<Key>(cipher: Cipher<Key>, ids: Key, name: string): Promise<Uint8Array> {
+  if (!isName(name)) throw new RangeError('Not a name a record can have');
+  return (await cipher.mac(ids, utf8(name))).slice(0, 16);
+}
+/**
+ * A kind and an id in plain letters, and for a day its date and part. Written
+ * one way only: another alphabet's digits or the same letter spelt otherwise
+ * would give the same thing two records.
+ */
+export const isName = (name: string): boolean => /^(day\/\d{4}-\d{2}-\d{2}\/[1-9]\d{0,2}|(?!day\/)[a-z]+\/[a-zA-Z0-9.-]{1,64})$/.test(name);
 
 /** Which part of a day: 1, and 2 on for the rare day that outgrows its box. */
 export const dayName = (day: string, part = 1): string => `day/${day}/${part}`;
@@ -87,7 +104,7 @@ async function boxed<Key>(cipher: Cipher<Key>, key: Key, plain: Uint8Array, tied
 }
 
 async function unboxed<Key>(cipher: Cipher<Key>, key: Key, box: Uint8Array, tied: Uint8Array): Promise<Uint8Array> {
-  if (box.length < AROUND) throw new CannotOpen('broken');
+  if (box.length <= AROUND) throw new CannotOpen('broken');
   if (box[0] !== FORMAT) throw new CannotOpen(box[0] > FORMAT ? 'newer' : 'broken');
   try {
     return await cipher.open(key, box.subarray(1, 1 + NONCE), box.subarray(1 + NONCE), tied);
@@ -96,22 +113,31 @@ async function unboxed<Key>(cipher: Cipher<Key>, key: Key, box: Uint8Array, tied
   }
 }
 
-/** What is inside a record's box. */
+/**
+ * What is inside a record's box. Another name than the id belongs to, a
+ * counter that isn't a whole number from 1, or no contents: not a record.
+ */
 export interface Sealed {
   /** The record's name. It has to give the id it came under. */
   n: string;
   /** Goes up with every change, so a device notices when it's handed an old copy. */
   c: number;
-  /** What it holds, or null once the whole thing was removed. */
-  d: Record<string, unknown> | null;
+  /** What it holds. Something removed leaves its id and when, never nothing at all. */
+  d: Record<string, unknown>;
+  /** Of a day's first part: how many parts there are, so a missing one is noticed. */
+  p?: number;
   /** A field a newer app added is kept and sent back as it was. */
   [other: string]: unknown;
 }
 
+export type BoxSize = (typeof BOX_SIZES)[number];
+/** The box that so much JSON needs, or undefined when it's more than one can hold. */
+export const sizeFor = (jsonBytes: number, atLeast: BoxSize = BOX_SIZES[0]): BoxSize | undefined => BOX_SIZES.find((box) => box >= atLeast && jsonBytes + 4 + AROUND <= box);
+
 /** Null when it doesn't fit in the biggest box, and has to go on in another part. */
-export function padded(text: string): Uint8Array | null {
+export function padded(text: string, atLeast?: BoxSize): Uint8Array | null {
   const bytes = utf8(text);
-  const size = BOX_SIZES.find((box) => bytes.length + 4 + AROUND <= box);
+  const size = sizeFor(bytes.length, atLeast);
   if (!size) return null;
   const plain = new Uint8Array(size - AROUND);
   plain.set(u32(bytes.length));
@@ -119,10 +145,16 @@ export function padded(text: string): Uint8Array | null {
   return plain;
 }
 
+/** What was filled up. Refuses a length that can't be, and anything but zeros after it: no app writes that. */
 export function unpadded(plain: Uint8Array): string {
   const length = plain.length < 4 ? -1 : readU32(plain);
   if (length < 0 || length > plain.length - 4) throw new CannotOpen('broken');
-  return new TextDecoder().decode(plain.subarray(4, 4 + length));
+  for (let i = 4 + length; i < plain.length; i++) if (plain[i] !== 0) throw new CannotOpen('broken');
+  try {
+    return fromUtf8(plain.subarray(4, 4 + length));
+  } catch {
+    throw new CannotOpen('broken');
+  }
 }
 
 /** Locks a record. Throws a RangeError when it's more than one box can hold. */
@@ -130,31 +162,37 @@ export async function lockRecord<Key>(
   cipher: Cipher<Key>,
   key: Key,
   place: RecordPlace,
-  sealed: Sealed
+  sealed: Sealed,
+  atLeast?: BoxSize
 ): Promise<Uint8Array> {
-  const plain = padded(JSON.stringify(sealed));
+  const plain = padded(JSON.stringify(sealed), atLeast);
   if (!plain) throw new RangeError('More than one box can hold');
   return boxed(cipher, key, plain, recordTie(place));
 }
 
+/** Opens a record, and makes sure it is the one that belongs under this id. */
 export async function openRecord<Key>(
   cipher: Cipher<Key>,
-  key: Key,
+  keys: { records: Key; ids: Key },
   place: RecordPlace,
   box: Uint8Array
 ): Promise<Sealed> {
-  const text = unpadded(await unboxed(cipher, key, box, recordTie(place)));
+  if (box[0] === FORMAT && !(BOX_SIZES as readonly number[]).includes(box.length)) throw new CannotOpen('broken');
+  const text = unpadded(await unboxed(cipher, keys.records, box, recordTie(place)));
+  let sealed: Partial<Sealed> | null;
   try {
-    const sealed = JSON.parse(text) as Sealed;
-    if (typeof sealed.n === 'string' && Number.isInteger(sealed.c) && typeof sealed.d === 'object') return sealed;
+    sealed = JSON.parse(text) as Partial<Sealed> | null;
   } catch {
-    // Falls through: it opened, but there's no record in it.
+    throw new CannotOpen('broken');
   }
-  throw new CannotOpen('broken');
+  const { n, c, d } = sealed ?? {};
+  const isRecord = typeof n === 'string' && isName(n) && Number.isSafeInteger(c) && c! >= 1 && typeof d === 'object' && d !== null && !Array.isArray(d);
+  if (!isRecord || !sameBytes(await recordId(cipher, keys.ids, n), place.id)) throw new CannotOpen('broken');
+  return sealed as Sealed;
 }
 
 /** What a wrapped key is for. One can't be passed off as another. */
-export type WrapFor = 'recovery-wrap' | 'id-wrap' | 'previous-wrap' | 'transfer-wrap';
+export type WrapFor = 'recovery-wrap' | 'previous-wrap' | 'transfer-wrap';
 
 const wrapTie = (what: WrapFor, vaultId: string, keyNumber: number): Uint8Array =>
   tiedTo(what, uuidBytes(vaultId), u32(keyNumber));
@@ -162,7 +200,7 @@ const wrapTie = (what: WrapFor, vaultId: string, keyNumber: number): Uint8Array 
 /**
  * A 32 byte key locked with another. `keyNumber` is the account key's: the one
  * inside for `recovery-wrap` and `transfer-wrap`, the one that locks for
- * `id-wrap` and `previous-wrap`.
+ * `previous-wrap`.
  */
 export async function wrap(
   cipher: Cipher,
@@ -188,9 +226,5 @@ export async function unwrap(
   if (secret.length !== 32) throw new CannotOpen('broken');
   return secret;
 }
-
-/** Whether what came under an id is the record that id belongs to. */
-export const belongs = (idKey: Uint8Array, id: Uint8Array, sealed: Sealed): boolean =>
-  sameBytes(recordId(idKey, sealed.n), id);
 
 export const idForServer = (id: Uint8Array): string => toBase64Url(id);

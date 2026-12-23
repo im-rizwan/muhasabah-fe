@@ -17,6 +17,8 @@ export function webCipher(crypto: Crypto = globalThis.crypto): Cipher<CryptoKey>
       new Uint8Array(await crypto.subtle.encrypt(way(nonce, tied), key, plain as BufferSource)),
     open: async (key, nonce, locked, tied) =>
       new Uint8Array(await crypto.subtle.decrypt(way(nonce, tied), key, locked as BufferSource)),
+    macKey: (raw) => crypto.subtle.importKey('raw', raw as BufferSource, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
+    mac: async (key, bytes) => new Uint8Array(await crypto.subtle.sign('HMAC', key, bytes as BufferSource)),
     random: (length) => crypto.getRandomValues(new Uint8Array(length)),
   };
 }

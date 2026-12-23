@@ -1,5 +1,7 @@
 /** Bytes and text, the few ways the locked format needs them. */
 
+/** Throws on bytes that aren't text. */
+export const fromUtf8 = (bytes: Uint8Array): string => new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 export const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
 
 export function joined(...parts: readonly Uint8Array[]): Uint8Array {

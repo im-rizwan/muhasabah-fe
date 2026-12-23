@@ -12,11 +12,13 @@ import {
   transferKey,
 } from '../codes';
 import {
-  belongs,
+  type BoxSize,
   CannotOpen,
   type Cipher,
   dayName,
   idForServer,
+  idKey,
+  isName,
   lockRecord,
   MOST_IN_A_BOX,
   openRecord,
@@ -52,22 +54,32 @@ const hexSha = async (bytes: Uint8Array): Promise<string> =>
     .join('');
 
 const { vaultId } = values;
-const idKey = fromBase64(values.idKey);
 const accountKey = (number: number): Uint8Array =>
   fromBase64(values.keys.find((key) => key.keyNumber === number)!.accountKey);
 
+const idsOf = (number: number) => real.macKey(idKey(accountKey(number)));
+const idOf = async (name: string, number = 1) => recordId(real, await idsOf(number), name);
+const keysOf = async (number: number) => ({ records: await real.key(recordKey(accountKey(number))), ids: await idsOf(number) });
+
 describe('keys', () => {
-  it.each(values.keys)('makes the three keys of account key $keyNumber', (key) => {
+  it.each(values.keys)('makes the four keys of account key $keyNumber', (key) => {
     const from = fromBase64(key.accountKey);
     expect(toBase64(recordKey(from))).toBe(key.recordKey);
+    expect(toBase64(idKey(from))).toBe(key.idKey);
     expect(toBase64(wrapKey(from))).toBe(key.wrapKey);
     expect(toBase64(writeToken(from))).toBe(key.writeToken);
     expect(writeTokenHash(from)).toBe(key.writeTokenHash);
   });
 
-  it.each(values.recordIds)('names $name', ({ name, id }) => {
-    expect(idForServer(recordId(idKey, name))).toBe(id);
+  it.each(values.recordIds)('names $name with key $keyNumber', async ({ keyNumber, name, id }) => {
+    expect(isName(name)).toBe(true);
+    expect(idForServer(await idOf(name, keyNumber))).toBe(id);
     expect(toBase64Url(fromBase64Url(id))).toBe(id);
+  });
+
+  it.each(values.refusedNames)('refuses the name "%s"', async (name) => {
+    expect(isName(name)).toBe(false);
+    await expect(idOf(name)).rejects.toThrow(RangeError);
   });
 
   it('names a day and its parts', () => {
@@ -81,20 +93,21 @@ describe('records', () => {
     'json' in value && value.json
       ? (JSON.parse(value.json) as Sealed)
       : { n: value.name, c: 1, d: { pad: 'a'.repeat((value as { letters: number }).letters) } };
-  const placeOf = (value: Value) => ({ vaultId, id: recordId(idKey, value.name), keyNumber: value.keyNumber });
+  const placeOf = (value: Pick<Value, 'id' | 'keyNumber'>) => ({ vaultId, id: fromBase64Url(value.id), keyNumber: value.keyNumber });
 
   it.each(values.records)('$note', async (value) => {
     const cipher = withNonce(value.nonce);
-    const key = await cipher.key(recordKey(accountKey(value.keyNumber)));
-    const box = await lockRecord(cipher, key, placeOf(value), sealedOf(value));
+    const keys = await keysOf(value.keyNumber);
+    const box = await lockRecord(cipher, keys.records, placeOf(value), sealedOf(value), (value as { atLeast?: BoxSize }).atLeast);
 
     expect(box.length).toBe(value.boxBytes);
     expect(await hexSha(box)).toBe(value.boxSha256);
     if ('box' in value) expect(toBase64(box)).toBe(value.box);
-    const opened = await openRecord(cipher, key, placeOf(value), box);
-    expect(opened).toEqual(sealedOf(value));
-    expect(belongs(idKey, recordId(idKey, value.name), opened)).toBe(true);
-    expect(belongs(idKey, recordId(idKey, 'profile'), { ...opened, n: 'day/2020-01-01/1' })).toBe(false);
+    expect(await openRecord(cipher, keys, placeOf(value), box)).toEqual(sealedOf(value));
+  });
+
+  it.each(values.refusedInside)('refuses one that opens but holds: $note', async (value) => {
+    await expect(openRecord(real, await keysOf(1), placeOf(value), fromBase64(value.box))).rejects.toMatchObject({ why: 'broken' });
   });
 
   it('never locks twice the same way', async () => {
@@ -108,13 +121,13 @@ describe('records', () => {
     const [value] = values.records;
     const box = fromBase64(value.box!);
     const place = placeOf(value);
-    const key = await real.key(recordKey(accountKey(1)));
+    const key = await keysOf(1);
     const refused = (work: Promise<unknown>) => expect(work).rejects.toMatchObject({ why: 'broken' });
 
-    await refused(openRecord(real, key, { ...place, id: recordId(idKey, 'day/2026-12-21/1') }, box));
+    await refused(openRecord(real, key, { ...place, id: await idOf('day/2026-12-21/1') }, box));
     await refused(openRecord(real, key, { ...place, keyNumber: 2 }, box));
     await refused(openRecord(real, key, { ...place, vaultId: '6f1c2d3e-4a5b-4c6d-8e7f-90a1b2c3d4e6' }, box));
-    await refused(openRecord(real, await real.key(recordKey(accountKey(2))), place, box));
+    await refused(openRecord(real, await keysOf(2), place, box));
     await refused(openRecord(real, key, place, box.subarray(0, 20)));
     await refused(openRecord(real, key, place, box.subarray(0, box.length - 1)));
     for (const at of [1, 13, 2000, box.length - 1]) {
@@ -126,15 +139,6 @@ describe('records', () => {
     newer[0] = 2;
     await expect(openRecord(real, key, place, newer)).rejects.toMatchObject({ why: 'newer' });
     await expect(openRecord(real, key, place, newer)).rejects.toBeInstanceOf(CannotOpen);
-  });
-
-  it("doesn't take something that isn't a record, even when it opens", async () => {
-    const [value] = values.records;
-    const key = await real.key(recordKey(accountKey(1)));
-    for (const wrong of ['3', '{"n":4,"c":1,"d":{}}', '{"n":"a","c":1.5,"d":{}}', '{"n":"a","c":1,"d":4}']) {
-      const box = await lockRecord(real, key, placeOf(value), JSON.parse(wrong) as Sealed);
-      await expect(openRecord(real, key, placeOf(value), box)).rejects.toMatchObject({ why: 'broken' });
-    }
   });
 
   it('says so when a day needs a second part', async () => {
@@ -156,7 +160,7 @@ describe('wrapped keys', () => {
     expect(await wrap(withNonce(value.nonce), what, withKey, secret, vaultId, value.keyNumber)).toBe(value.box);
     expect(toBase64(await unwrap(real as Cipher, what, withKey, value.box, vaultId, value.keyNumber))).toBe(value.secret);
     // Not for another purpose, and not under another number.
-    const other = what === 'id-wrap' ? 'previous-wrap' : 'id-wrap';
+    const other = what === 'recovery-wrap' ? 'previous-wrap' : 'recovery-wrap';
     await expect(unwrap(real as Cipher, other, withKey, value.box, vaultId, value.keyNumber)).rejects.toThrow(CannotOpen);
     await expect(unwrap(real as Cipher, what, withKey, value.box, vaultId, value.keyNumber + 1)).rejects.toThrow(CannotOpen);
   });
@@ -173,7 +177,7 @@ describe('codes', () => {
       const read = readRecoveryCode(typed);
       expect(read.ok && toBase64(read.bytes)).toBe(recovery.bytes);
     }
-    expect(toBase64(recoveryKey(fromBase64(recovery.bytes)))).toBe(recovery.key);
+    expect(toBase64(recoveryKey(fromBase64(recovery.bytes), vaultId))).toBe(recovery.key);
     expect(recovery.refused.map((typed) => readRecoveryCode(typed).ok)).toEqual(recovery.refused.map(() => false));
   });
 
@@ -190,8 +194,8 @@ describe('codes', () => {
     expect(transferCode(bytes)).toBe(transfer.code);
     const read = readTransferCode(transfer.code.toLowerCase());
     expect(read.ok && toBase64(read.bytes)).toBe(transfer.bytes);
-    expect(idForServer(transferId(bytes))).toBe(transfer.id);
-    expect(toBase64(transferKey(bytes))).toBe(transfer.key);
+    expect(idForServer(transferId(bytes, vaultId))).toBe(transfer.id);
+    expect(toBase64(transferKey(bytes, vaultId))).toBe(transfer.key);
     expect(transfer.refused.map((typed) => readTransferCode(typed).ok)).toEqual(transfer.refused.map(() => false));
   });
 

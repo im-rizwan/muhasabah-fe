@@ -18,8 +18,10 @@ export interface Shelf {
 }
 /** Names that start with this aren't a person's records, but what the syncing has to remember of them. */
 const ASIDE = '~';
-/** A record changed on this device and not sent yet. */
-export const UNSENT = '~unsent/';
+/** A record that isn't on the server yet as it is here, other than among today's changes (sync.ts). */
+export const UNSETTLED = '~unsettled/';
+/** A record of a kind only a newer app knows: kept, sent and joined like any other, but not used. */
+export const STRANGE = '~strange/';
 
 /** What every record that can be deleted has. */
 interface Droppable {
@@ -120,6 +122,8 @@ export class Ledger {
     this.aside.clear();
     this.whereabouts.clear();
     for (const records of Object.values(this.kinds)) records.clear();
+    // One that was strange to the app before this version: first, so the record itself wins once there is one
+    for (const { name, json } of rows) if (name.startsWith(STRANGE) && this.knows(name.slice(STRANGE.length))) this.receive(name.slice(STRANGE.length), JSON.parse(json) as object);
     for (const { name, json } of rows) {
       if (name.startsWith(ASIDE)) {
         this.aside.set(name, json);
@@ -127,7 +131,6 @@ export class Ledger {
       }
       const cut = name.indexOf('/');
       const records = this.kinds[name.slice(0, cut)];
-      // A kind only a newer app knows stays on the shelf, untouched
       if (!records) continue;
       const id = name.slice(cut + 1);
       const value: unknown = JSON.parse(json);
@@ -154,7 +157,7 @@ export class Ledger {
   async save(beside: Change[] = []): Promise<void> {
     if (!this.dirty.size && !beside.length) return;
     const names = [...this.dirty];
-    const changes: Change[] = [...names.flatMap((name) => [{ name, json: JSON.stringify(this.record(name)) }, { name: UNSENT + name, json: '1' }]), ...beside];
+    const changes: Change[] = [...names.flatMap((name) => [{ name, json: JSON.stringify(this.record(name)) }, { name: UNSETTLED + name, json: '1' }]), ...beside];
     this.dirty.clear();
     try {
       await this.shelf.save(changes);
@@ -169,14 +172,20 @@ export class Ledger {
     }
   }
 
-  /** A record by its whole name, deleted ones too. Undefined for one this app doesn't know or hasn't got. */
+  /** A record by its whole name, deleted ones and strange ones too. */
   record(name: string): object | undefined {
     const cut = name.indexOf('/');
-    return this.kinds[name.slice(0, cut)]?.any(name.slice(cut + 1));
+    const records = this.kinds[name.slice(0, cut)];
+    if (records) return records.any(name.slice(cut + 1));
+    const strange = this.aside.get(STRANGE + name);
+    return strange === undefined ? undefined : (JSON.parse(strange) as object);
   }
   /** Records changed on this device since the last save. */
   changedNames = (): string[] => [...this.dirty];
-  names = (): string[] => Object.entries(this.kinds).flatMap(([kind, records]) => records.ids().map((id) => `${kind}/${id}`));
+  names = (): string[] => [
+    ...Object.entries(this.kinds).flatMap(([kind, records]) => records.ids().map((id) => `${kind}/${id}`)),
+    ...[...this.aside.keys()].filter((name) => name.startsWith(STRANGE) && !this.knows(name.slice(STRANGE.length))).map((name) => name.slice(STRANGE.length)),
+  ];
   knows = (name: string): boolean => name.slice(0, name.indexOf('/')) in this.kinds;
   /** A record as it came from another device, already made one with this device's. The caller keeps it. */
   receive(name: string, value: object): void {

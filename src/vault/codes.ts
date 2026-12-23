@@ -65,7 +65,8 @@ function read(kind: Kind, typed: string): Typed {
 /** From 16 random bytes: seven groups of four. */
 export const recoveryCode = (random: Uint8Array): string => written(RECOVERY, random);
 export const readRecoveryCode = (typed: string): Typed => read(RECOVERY, typed);
-export const recoveryKey = (bytes: Uint8Array): Uint8Array => derived(bytes, 'recovery');
+/** Tied to the vault, as the transfer's are: a guess against one vault is no guess against another. */
+export const recoveryKey = (bytes: Uint8Array, vaultId: string): Uint8Array => derived(bytes, `recovery/${vaultId.toLowerCase()}`);
 
 /** From 13 random bytes, of which the last four bits aren't used. */
 export function transferCode(random: Uint8Array): string {
@@ -78,5 +79,5 @@ export function transferBytes(random: Uint8Array): Uint8Array {
 }
 export const readTransferCode = (typed: string): Typed => read(TRANSFER, typed);
 /** Where the server keeps it, and what locks it. Neither gives away the other. */
-export const transferId = (bytes: Uint8Array): Uint8Array => derived(bytes, 'transfer-id', 16);
-export const transferKey = (bytes: Uint8Array): Uint8Array => derived(bytes, 'transfer-box');
+export const transferId = (bytes: Uint8Array, vaultId: string): Uint8Array => derived(bytes, `transfer-id/${vaultId.toLowerCase()}`, 16);
+export const transferKey = (bytes: Uint8Array, vaultId: string): Uint8Array => derived(bytes, `transfer-box/${vaultId.toLowerCase()}`);

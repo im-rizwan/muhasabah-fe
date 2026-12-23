@@ -1,20 +1,21 @@
 import { webcrypto } from 'node:crypto';
-import { recordKey } from '@/vault/format';
+import { idKey, recordKey } from '@/vault/format';
 import { webCipher } from '@/vault/webCipher';
 import { FakeVault } from '../__testutils__/vaultServer';
-import { Ledger, MemoryShelf, UNSENT } from '../ledger';
-import { plainText } from '../merge';
+import { Ledger, MemoryShelf } from '../ledger';
+import { merged, plainText } from '../merge';
 import type { DayRecord } from '../record';
 import { localServer } from '../server';
-import { boxesOf, OtherVault, sync, type VaultKeys, type VaultServer } from '../sync';
-import { merged } from '../merge';
+import { boxesOf, NewerKey, OlderKey, OtherVault, sync, waiting, type VaultKeys, type VaultServer } from '../sync';
 import { WORLD } from '../world';
 
 const cipher = webCipher(webcrypto as unknown as Crypto);
 const VAULT = '7d444840-9dc0-11d1-b245-5ffdce74fad2';
-const accountKey = new Uint8Array(32).fill(7);
-const keysFor = async (vaultId = VAULT): Promise<VaultKeys> => ({ cipher: cipher as VaultKeys['cipher'], vaultId, keyNumber: 1, records: await cipher.key(recordKey(accountKey)), idKey: new Uint8Array(32).fill(9) });
+const accountKey = (n: number) => new Uint8Array(32).fill(n);
+const pairFor = async (keyNumber: number) => ({ keyNumber, records: await cipher.key(recordKey(accountKey(keyNumber))), ids: await cipher.macKey(idKey(accountKey(keyNumber))) });
+const keysFor = async (vaultId = VAULT, keyNumber = 1): Promise<VaultKeys> => ({ cipher: cipher as VaultKeys['cipher'], vaultId, ...(await pairFor(keyNumber)) });
 
+const DAY = 86_400_000;
 const START = Date.parse('2026-12-20T08:00:00.000Z');
 let clock = START;
 beforeEach(() => {
@@ -23,11 +24,13 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
+class Dropped extends Error {}
+
 /** One of a person's devices: its own storage, and a clock that may be wrong. */
 class Device {
   ledger!: Ledger;
   private ask!: ReturnType<typeof localServer>;
-  constructor(readonly name: string, readonly keys: VaultKeys, readonly server: VaultServer, readonly skew = 0, readonly shelf = new MemoryShelf()) {}
+  constructor(readonly name: string, public keys: VaultKeys, readonly server: VaultServer, readonly skew = 0, readonly shelf = new MemoryShelf()) {}
   now = () => clock + this.skew;
   async open() {
     this.ledger = await Ledger.open(this.shelf);
@@ -40,12 +43,12 @@ class Device {
     if (answer.status >= 400) throw new Error(`${method} ${path}: ${JSON.stringify(answer.body)}`);
     return (answer.body as { data?: unknown } | null)?.data;
   }
-  sync = (server = this.server) => sync(this.ledger, this.keys, server, this.now);
+  sync = (server = this.server) => sync(this.ledger, this.keys, server, () => new Date(this.now()).toISOString().slice(0, 10));
   state = () => Object.fromEntries(this.ledger.names().sort().map((n) => [n, plainText(this.ledger.record(n))]));
-  waiting = () => [...this.ledger.aside.keys()].filter((n) => n.startsWith(UNSENT));
+  waiting = () => waiting(this.ledger);
 }
 async function pair(skew = 0) {
-  const vault = new FakeVault(VAULT, () => clock);
+  const vault = new FakeVault(VAULT);
   const keys = await keysFor();
   return { vault, keys, phone: await new Device('phone', keys, vault.server).open(), web: await new Device('web', keys, vault.server, skew).open() };
 }
@@ -59,7 +62,7 @@ it('brings what one device logged to the other, and sends nothing twice', async 
   const { phone, web, vault } = await pair();
   await phone.do('POST', '/tracking/dhikr', dhikr(33));
   await phone.do('POST', '/customization/dhikr-types', { name: 'My own' });
-  expect(await phone.sync()).toMatchObject({ sent: 2 });
+  expect(await phone.sync()).toMatchObject({ sent: 1 });
   expect(phone.waiting()).toEqual([]);
   expect(await web.sync()).toMatchObject({ received: 2, sent: 0 });
   expect(web.state()).toEqual(phone.state());
@@ -139,7 +142,7 @@ it('sends back what a restored server has lost, and nothing is lost on the way',
 it('takes nothing in from another vault, and sends nothing to it', async () => {
   const { phone } = await pair();
   await phone.do('POST', '/tracking/dhikr', dhikr(1));
-  const other = new FakeVault('00000000-0000-4000-8000-000000000000', () => clock);
+  const other = new FakeVault('00000000-0000-4000-8000-000000000000');
   await expect(phone.sync(other.server)).rejects.toThrow(OtherVault);
   expect(other.seen).toEqual([]);
   expect(phone.waiting()).toHaveLength(1);
@@ -147,14 +150,17 @@ it('takes nothing in from another vault, and sends nothing to it', async () => {
 
 it('keeps going when the server is full, and says so', async () => {
   const { phone, vault } = await pair();
-  vault.room = 1;
+  vault.room = 0;
   await phone.do('POST', '/tracking/dhikr', dhikr(1));
-  await phone.do('POST', '/tracking/dhikr', dhikr(2, '2026-12-19'));
-  expect(await phone.sync()).toMatchObject({ sent: 1, full: true });
-  expect(phone.waiting()).not.toEqual([]);
-  vault.room = Infinity;
-  expect(await phone.sync()).toMatchObject({ sent: 1, full: false });
+  await phone.sync();
+  clock += DAY;
+  await phone.do('POST', '/tracking/dhikr', dhikr(2, '2026-12-21'));
+  // The records don't fit any more, but today's box still takes everything
+  expect(await phone.sync()).toMatchObject({ full: true });
   expect(phone.waiting()).toEqual([]);
+  vault.room = Infinity;
+  expect(await phone.sync()).toMatchObject({ full: false });
+  expect(vault.size).toBeGreaterThan(0);
 });
 
 it('goes on in a second box on a day that outgrows the first', async () => {
@@ -162,7 +168,8 @@ it('goes on in a second box on a day that outgrows the first', async () => {
   for (let i = 1; i <= 160; i++) await phone.do('POST', '/tracking/dhikr', { ...dhikr(i), notes: 'a'.repeat(500) });
   await phone.do('POST', '/tracking/quran', { surahNumber: 2, quranActivityTypeId: 'RECITATION', versesCount: 5, date: '2026-12-20' });
   await both(phone, web);
-  expect(vault.size).toBe(2);
+  // Two for the day, and the one that is always there
+  expect(vault.size).toBe(3);
   expect(web.state()).toEqual(phone.state());
   await web.do('DELETE', `/tracking/dhikr/${web.ledger.days.get('2026-12-20')!.dhikr![3]!.id}`);
   await both(web, phone);
@@ -178,17 +185,127 @@ it('never shows the server anything it can read', async () => {
   await phone.do('POST', '/customization/dhikr-types', { name: 'Very private words' });
   await phone.do('POST', '/tracking/dhikr', { ...dhikr(33), notes: 'nobody may read this' });
   await phone.sync();
+  clock += DAY;
+  await phone.sync();
   const all = vault.seen.join('');
-  const boxes = (JSON.parse(vault.seen[0]!) as { box: string }[]).map((c) => Buffer.from(c.box, 'base64').toString('latin1')).join('');
-  for (const words of ['private', 'nobody', 'dhikr', 'subhanallah', '2026-12-20', 'day/', 'list/']) {
+  const boxes = [...vault.rows.values(), vault.now!].map((r) => Buffer.from(r.box, 'base64').toString('latin1')).join('');
+  for (const words of ['private', 'nobody', 'dhikr', 'subhanallah', '2026-12-20', 'day/', 'list/', 'now/']) {
     expect(all).not.toContain(words);
     expect(boxes).not.toContain(words);
   }
-  expect(Object.keys(JSON.parse(vault.seen[0]!)[0]).sort()).toEqual(['base', 'box', 'id', 'keyNumber']);
+  const keys = vault.seen.flatMap((body) => [JSON.parse(body)].flat().map((sent) => Object.keys(sent as object).sort().join()));
+  expect(new Set(keys)).toEqual(new Set(['base,box,keyNumber', 'base,box,id,keyNumber']));
+});
+
+describe('a server that lies, or was restored', () => {
+  it('gets nothing locked with an old key once this device has a newer one', async () => {
+    const { phone, vault, keys } = await pair();
+    await phone.do('POST', '/tracking/dhikr', dhikr(1));
+    await phone.sync();
+    phone.keys = { ...(await keysFor(VAULT, 2)), previous: await pairFor(1) };
+    vault.turnKey(2);
+    await phone.sync();
+    vault.turnKey(1);
+    await phone.do('POST', '/tracking/dhikr', dhikr(2));
+    const before = vault.seen.length;
+    await expect(phone.sync()).rejects.toThrow(OlderKey);
+    expect(vault.seen).toHaveLength(before);
+    expect(phone.waiting()).toHaveLength(1);
+    // And one that still has the old key is told to get the new one
+    vault.turnKey(2);
+    await expect(new Device('old', keys, vault.server).open().then((d) => d.sync())).rejects.toThrow(NewerKey);
+  });
+
+  it('changes the key with nothing lost, and takes in nothing locked with the old one afterwards', async () => {
+    const { phone, web, vault } = await pair();
+    for (let i = 0; i < 12; i++) await phone.do('POST', '/tracking/dhikr', dhikr(i + 1, `2026-12-${8 + i}`.replace('-8', '-08').replace('-9', '-09')));
+    await both(phone, web);
+    clock += DAY;
+    await both(phone, web);
+    const old = [...vault.rows.values()];
+    phone.keys = { ...(await keysFor(VAULT, 2)), previous: await pairFor(1) };
+    vault.turnKey(2);
+    // Something the other device had not sent when the key changed
+    await web.do('POST', '/tracking/dhikr', dhikr(77));
+    await phone.sync();
+    expect([...vault.rows.values()].filter((r) => r.keyNumber === 2).length).toBeGreaterThanOrEqual(12);
+    web.keys = phone.keys;
+    await both(web, phone);
+    vault.endTurn();
+    phone.keys = await keysFor(VAULT, 2);
+    web.keys = phone.keys;
+    await both(phone, web);
+    expect(web.state()).toEqual(phone.state());
+    const fresh = await new Device('new', phone.keys, vault.server).open();
+    expect(await fresh.sync()).toMatchObject({ broken: 0, retired: 0, gaps: false });
+    expect(fresh.state()).toEqual(phone.state());
+    expect(counts(fresh)).toContain(77);
+    // Whoever has the old key can still make records with it
+    for (const row of old) vault.rows.set(row.id, { ...row, revision: 5000 });
+    (vault as unknown as { revision: number }).revision = 5000;
+    const state = phone.state();
+    expect(await phone.sync()).toMatchObject({ retired: old.length, received: 0 });
+    expect(phone.state()).toEqual(state);
+  });
+
+  it('swaps in the box it had refused, with the same counter: joined, and noticed', async () => {
+    const { phone, web, vault } = await pair();
+    await phone.do('POST', '/tracking/dhikr', dhikr(1));
+    await both(phone, web);
+    clock += DAY;
+    await both(phone, web);
+    const before = vault.copy();
+    await phone.do('POST', '/tracking/dhikr', dhikr(2));
+    clock += DAY;
+    await phone.sync();
+    const refused = new FakeVault(VAULT);
+    Object.assign(refused, { rows: before.rows, now: before.now, revision: before.revision, generation: vault.generation });
+    await web.do('POST', '/tracking/dhikr', dhikr(3));
+    await web.sync(refused.server);
+    // What the web locked from the same version, under a revision the phone hasn't seen
+    vault.rows = new Map([...refused.rows].map(([id, row]) => [id, { ...row, revision: 5000 }]));
+    (vault as unknown as { revision: number }).revision = 5000;
+    const result = await phone.sync();
+    expect(result.older).toBeGreaterThan(0);
+    expect(counts(phone)).toEqual([1, 2, 3]);
+  });
+
+  it('holds back a record, or the second part of a long day: a new device notices', async () => {
+    const { phone, vault } = await pair();
+    for (let i = 1; i <= 160; i++) await phone.do('POST', '/tracking/dhikr', { ...dhikr(i), notes: 'a'.repeat(500) });
+    await phone.sync();
+    clock += DAY;
+    await phone.sync();
+    const all = vault.copy();
+    expect(await (await new Device('new', phone.keys, vault.server).open()).sync()).toMatchObject({ gaps: false });
+    for (const id of all.rows.keys()) {
+      vault.rows = new Map(all.rows);
+      vault.rows.delete(id);
+      const fresh = await new Device('new', phone.keys, { ...vault.server, save: async () => Promise.reject(new Dropped()), saveNow: async () => Promise.reject(new Dropped()) }).open();
+      const result: { gaps?: boolean } = {};
+      await sync(fresh.ledger, fresh.keys, { ...vault.server, saveNow: async () => ({ status: 'saved', tag: 'x', generation: vault.generation }) }, () => '2026-12-21').then((r) => Object.assign(result, r));
+      expect(result.gaps).toBe(true);
+    }
+  });
+
+  it('gives a box that does not open: it is written over with what is here', async () => {
+    const { phone, web, vault } = await pair();
+    await phone.do('POST', '/tracking/dhikr', dhikr(1));
+    await both(phone, web);
+    clock += DAY;
+    await both(phone, web);
+    for (const [id, row] of vault.rows) vault.rows.set(id, { ...row, revision: 5000, box: row.box.replace(/^(.{40})./, '$1_').replace('_', row.box[40] === 'A' ? 'B' : 'A') });
+    (vault as unknown as { revision: number }).revision = 5000;
+    expect((await phone.sync()).broken).toBeGreaterThan(0);
+    clock += DAY;
+    await both(phone, web);
+    const fresh = await new Device('new', phone.keys, vault.server).open();
+    expect(await fresh.sync()).toMatchObject({ broken: 0 });
+    expect(fresh.state()).toEqual(phone.state());
+  });
 });
 
 /** The network drops a request before or after the server got it. */
-class Dropped extends Error {}
 const shaky = (server: VaultServer, r: () => number): VaultServer => {
   const maybe = async <T>(work: () => Promise<T>): Promise<T> => {
     if (r() < 0.12) throw new Dropped('before');
@@ -196,7 +313,7 @@ const shaky = (server: VaultServer, r: () => number): VaultServer => {
     if (r() < 0.12) throw new Dropped('after');
     return answer;
   };
-  return { read: (after) => maybe(() => server.read(after)), save: (changes) => maybe(() => server.save(changes)) };
+  return { read: (after, tag) => maybe(() => server.read(after, tag)), save: (changes) => maybe(() => server.save(changes)), saveNow: (now) => maybe(() => server.saveNow(now)) };
 };
 const rng = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -209,20 +326,21 @@ it.each(Array.from({ length: 60 }, (_, i) => i + 1))('loses nothing over a hard 
   const r = rng(seed * 104_729);
   const int = (n: number) => Math.floor(r() * n);
   const pick = <T,>(xs: readonly T[]) => xs[int(xs.length)]!;
-  const vault = new FakeVault(VAULT, () => clock);
+  const vault = new FakeVault(VAULT);
   const keys = await keysFor();
   let devices = await Promise.all([0, 40_000, -90_000].map((skew, i) => new Device(`d${i}`, keys, vault.server, skew).open()));
   const made = new Map<string, number>();
   const removed = new Set<string>();
   const items: string[] = ['dhikr.subhanallah'];
   let backup = vault.copy();
-  const days = ['2026-12-18', '2026-12-19', '2026-12-20'];
+  const days = ['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-14', '2026-12-01'];
 
   for (let step = 0; step < 120; step++) {
     const i = int(devices.length);
     const d = devices[i]!;
     const mine = d.ledger.entries('dhikr');
     const known = items.filter((id) => id.includes('.') || d.ledger.own('dhikr-types').some((x) => x.id === id && x.archived === undefined));
+    if (r() < 0.06) clock += pick([2, 9, 26, 70]) * 3_600_000;
     switch (int(12)) {
       case 0: case 1: case 2: {
         const count = 1 + int(500);

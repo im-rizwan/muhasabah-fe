@@ -1,4 +1,4 @@
-import { heldTo, merged, plainText } from '../merge';
+import { merged, plainText } from '../merge';
 
 const rng = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -62,9 +62,4 @@ it('keeps a new name from one phone and a new size from another', () => {
 });
 it('never drops what a newer app added to a day', () => {
   expect(merged<Json>({ dhikr: [entry('a', 1)] }, { moods: [entry('m', 1)], weather: 'rain' })).toEqual({ dhikr: [entry('a', 1)], moods: [entry('m', 1)], weather: 'rain' });
-});
-it('holds a clock that is far ahead to the server’s time', () => {
-  const d = { dhikr: [entry('a', 900), entry('b', 3)], gone: { c: 900 }, ticks: { h: { amount: 1, changed: 900 } }, order: 1, orderAt: 900 };
-  expect(heldTo(d, 10)).toEqual({ dhikr: [entry('a', 10), entry('b', 3)], gone: { c: 10 }, ticks: { h: { amount: 1, changed: 10 } }, order: 1, orderAt: 10 });
-  expect(heldTo(d, 1000)).toBe(d);
 });

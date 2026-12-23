@@ -89,20 +89,3 @@ export function merged<T extends object>(first: T, second: T): T {
   if (Object.keys(gone).length) result.gone = sorted(Object.entries(gone));
   return result as T;
 }
-
-/** Holds every time in a record to at most `latest`: a phone whose clock is far ahead would win every time. */
-export function heldTo<T>(value: T, latest: number): T {
-  if (Array.isArray(value)) return value.map((v) => heldTo(v, latest)) as T;
-  if (!isObject(value)) return value;
-  let next: Json | null = null;
-  for (const [key, v] of Object.entries(value)) {
-    const held =
-      (key === 'changed' || (key.endsWith('At') && key.slice(0, -2) in value)) && typeof v === 'number'
-        ? Math.min(v, latest)
-        : key === 'gone' && isObject(v)
-          ? Object.fromEntries(Object.entries(v).map(([id, when]) => [id, Math.min(when, latest)]))
-          : heldTo(v, latest);
-    if (held !== v && plainText(held) !== plainText(v)) next = { ...(next ?? value), [key]: held };
-  }
-  return (next ?? value) as T;
-}
