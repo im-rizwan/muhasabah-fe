@@ -200,7 +200,11 @@ export function routineRoutes(desk: Desk): Route[] {
           if (h.kind === 'PRAYERS' && others.some((o) => o.kind === 'PRAYERS')) throw prayersTwice();
           if (others.length >= MAX_HABITS) throw full();
         }
-        const { archived: _was, ...rest } = resumed(h, body.from);
+        // It was only ever in a version: it is there again, and not in the usual routine
+        const [first, ...later] = h.spans;
+        const only = !later.length && first!.endDate !== null && first!.endDate < first!.startDate && ledger.versions.values().some((v) => v.items.some((i) => i.id === h.id && i.only && i.plan));
+        if (only) for (const v of ledger.versions.values()) for (const i of v.items) if (i.id === h.id && i.only && i.plan && i.dropped !== undefined) setVersionItem(desk, v, { id: h.id, at: i.at, changed: desk.now(), plan: i.plan, only: true }, body.from);
+        const { archived: _was, ...rest } = only ? h : resumed(h, body.from);
         return rest;
       }),
     ),

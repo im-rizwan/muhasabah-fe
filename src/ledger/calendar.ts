@@ -26,9 +26,22 @@ export interface Calendar {
 const live = <T extends { dropped?: number }>(rows: readonly T[] | undefined): T[] => (rows ?? []).filter((r) => r.dropped === undefined);
 export const calendarOf = (record: CalendarRecord | undefined, versions: readonly VersionRecord[]): Calendar => ({
   versions,
-  switches: live(record?.switches).filter((s) => s.start <= s.end).sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1)),
+  switches: live(record?.switches)
+    // Turned on here while another device removed it: it ended on the day it was removed
+    .map((s) => cutAt(s, versions.find((v) => v.id === s.version)))
+    .filter((s) => s.start <= s.end)
+    .sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1)),
   excused: live(record?.excused).sort((a, b) => (a.start < b.start ? -1 : 1)),
 });
+
+const cutAt = (s: SwitchRow, version: VersionRecord | undefined): SwitchRow =>
+  version?.dropped !== undefined && version.removed !== undefined && s.end >= version.removed ? { ...s, end: addDays(version.removed, -1) } : s;
+
+/** The version that is on. */
+export const versionOf = (calendar: Calendar, day: Day): VersionRecord | undefined => {
+  const on = calendar.switches.find((s) => s.start <= day && s.end >= day);
+  return on && calendar.versions.find((v) => v.id === on.version);
+};
 
 /** What a version said of a habit on a day: a size, null for left out, undefined for as usual. */
 export function saidOn(item: VersionItem | undefined, day: Day): PlanSize | null | undefined {
@@ -70,12 +83,12 @@ function planOn(habit: HabitPlan, calendar: Calendar, day: Day): Omit<RoutineSpa
   const { startDate: _start, endDate: _end, ...usual } = habit.spans.find((s) => covers(s, day)) ?? { startDate: null };
   let plan: PlanSize | null = _start === null ? null : (usual as PlanSize);
   let versionId: string | undefined;
-  const on = habit.kind === 'PRAYERS' ? undefined : calendar.switches.find((s) => s.start <= day && s.end >= day);
-  const item = on && calendar.versions.find((v) => v.id === on.version)?.items.find((i) => i.id === habit.id);
+  const on = habit.kind === 'PRAYERS' ? undefined : versionOf(calendar, day);
+  const item = on?.items.find((i) => i.id === habit.id);
   const said = saidOn(item, day);
   if (said !== undefined && (plan || item!.only)) {
     plan = said;
-    versionId = on!.version;
+    versionId = on!.id;
   }
   if (!plan) return null;
   return { ...plan, ...(versionId ? { versionId } : null), ...(isExcused(calendar, day) ? { excused: true as const } : null) };
@@ -98,21 +111,34 @@ export const shareOf = (perWeek: number, days: number): number => Math.min(days,
 export interface Week {
   /** On how many days of this week it was done before the day. */
   before: number;
-  /** On how many it is asked. */
+  /** On how many it is asked, for the page. */
   of: number;
-  /** Days left for it after the day. */
+  /** On how many as far as the day itself could know: what lay ahead of it was still a whole week. */
+  due: number;
+  /** Days of the week after the day. */
   after: number;
 }
 
-/** Where a habit that is asked so many times a week stands on a day of it. */
+/**
+ * Where a habit that is asked so many times a week stands on a day of it. What
+ * comes after the day (excused days from Friday on, Travel, a pause) never
+ * changes whether the day itself was asked.
+ */
 export function weekOf(spans: readonly RoutineSpan[], day: Day, keptOn: (day: Day) => boolean): Week | null {
   const perWeek = spans.find((s) => covers(s, day))?.perWeek;
   if (!perWeek) return null;
   const monday = weekStart(day);
-  // What was done earlier in the week counts, also at the size it had then
-  const week = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(monday, n)).filter((d) => spans.some((s) => covers(s, d) && !s.excused));
-  return { before: week.filter((d) => d < day && keptOn(d)).length, of: shareOf(perWeek, week.length), after: week.filter((d) => d > day).length };
+  const week = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(monday, n));
+  const asks = (d: Day) => spans.some((s) => covers(s, d) && !s.excused);
+  const inPlan = (d: Day) => spans.some((s) => covers(s, d));
+  return {
+    // Whatever was done earlier in the week counts, also at another size, or on an excused day
+    before: week.filter((d) => d < day && inPlan(d) && keptOn(d)).length,
+    of: shareOf(perWeek, week.filter(asks).length),
+    due: shareOf(perWeek, week.filter((d) => d > day || asks(d)).length),
+    after: week.filter((d) => d > day).length,
+  };
 }
 
 /** Whether a day of such a week counts as asked: it was done and still needed (or the first of a week too short to ask any), or it went by and what is left of the week is too short. */
-export const askedOf = ({ before, of, after }: Week, kept: boolean): boolean => (kept ? before < Math.max(of, 1) : after < of - before);
+export const askedOf = ({ before, due, after }: Omit<Week, 'of'>, kept: boolean): boolean => (kept ? before < Math.max(due, 1) : after < due - before);

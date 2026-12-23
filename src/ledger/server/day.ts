@@ -55,13 +55,12 @@ export function firstDay(ledger: Ledger): Day | null {
 /** Where the week stands for what is asked so many times a week. */
 function weeksOf(ledger: Ledger, date: Day) {
   const weeks = ledger.habits.values().flatMap((h) => {
-    if (h.archived !== undefined) return [];
     const { spans } = ledger.real(h);
     const week = weekOf(spans, date, (day) => {
       const record = ledger.days.get(day);
       return !!creditOf({ ...h, spans }, day, record, record?.ticks?.[h.id])?.kept;
     });
-    return week ? [{ itemId: h.id, before: week.before, of: week.of, after: week.after }] : [];
+    return week ? [{ itemId: h.id, before: week.before, of: week.of, due: week.due, after: week.after }] : [];
   });
   return weeks.length ? { weeks } : null;
 }

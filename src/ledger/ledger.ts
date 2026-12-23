@@ -2,6 +2,7 @@ import type { Day } from '@/features/shared/dates';
 import { BUILT_IN, LIST_NAMES, LISTS, type ListName } from './catalogue';
 import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, ProfileRecord, SkillRecord, VersionRecord } from './record';
 import { calendarOf, spansOf, type Calendar } from './calendar';
+import { withGifts } from './gifts';
 
 export interface Change {
   name: string;
@@ -313,10 +314,16 @@ export class Ledger {
     if (this.counted?.version !== this.version) this.counted = { version: this.version, calendar: calendarOf(this.calendar.get('me'), this.versions.ids().map((id) => this.versions.any(id)!)) };
     return this.counted.calendar;
   }
+  private readonly worked = new WeakMap<HabitRecord, { version: number; habit: HabitRecord }>();
   /** A habit as it is on each day, the versions and excused days worked in. */
   real = <T extends HabitRecord>(habit: T): T => {
-    const spans = spansOf(habit, this.when());
-    return spans === habit.spans ? habit : { ...habit, spans: spans as T['spans'] };
+    const calendar = this.when();
+    const known = this.worked.get(habit);
+    if (known?.version === this.version) return known.habit as T;
+    const spans = withGifts(habit, spansOf(habit, calendar), calendar, this.days.ids(), this.days.get);
+    const real = spans === habit.spans ? habit : { ...habit, spans: spans as T['spans'] };
+    this.worked.set(habit, { version: this.version, habit: real });
+    return real;
   };
 
   profile = (): ProfileRecord => this.about.get('me') ?? NOBODY;

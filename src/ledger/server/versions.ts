@@ -19,7 +19,8 @@ const MAX_VERSIONS = 20;
 const MAX_ROWS = 1000;
 const MOST_DAYS = 366;
 
-const calendar = (desk: Desk): CalendarRecord => desk.ledger.calendar.get('me') ?? { switches: [], excused: [] };
+/** An empty list isn't kept when two devices' records become one. */
+const calendar = (desk: Desk): CalendarRecord => ({ switches: [], excused: [], ...desk.ledger.calendar.get('me') });
 const setSwitches = (desk: Desk, switches: SwitchRow[]) => desk.ledger.calendar.set('me', { ...calendar(desk), switches });
 /** When a row is changed: later than it was, whatever the clock says. */
 const nowFor = (desk: Desk, row: { changed: number }) => Math.max(desk.now(), row.changed + 1);
@@ -38,8 +39,8 @@ export function setVersionItem(desk: Desk, version: VersionRecord, item: Version
   const until = addDays(from, -1);
   const said = saidOn(was, until);
   const before = (was?.before ?? []).filter((b) => b.until < until);
-  // Only what it said while it was on has to be remembered
-  if (present(calendar(desk).switches).some((s) => s.version === version.id && s.start < from) && plainText({ said }) !== plainText({ said: item?.plan })) before.push({ until, ...(said === undefined ? null : { plan: said }) });
+  // Also when it isn't on as far as this device knows: another may have turned it on
+  if (until >= addDays(new Date(version.at).toISOString().slice(0, 10), -1) && plainText({ said }) !== plainText({ said: item?.plan })) before.push({ until, ...(said === undefined ? null : { plan: said }) });
   const now = Math.max(desk.now(), (was?.changed ?? 0) + 1);
   const next: VersionItem = { ...(item ? { ...item, at: was?.at ?? item.at, changed: now } : { ...was!, changed: now, dropped: now }) };
   delete next.before;
@@ -103,6 +104,7 @@ export function versionRoutes(desk: Desk): Route[] {
     route('DELETE /routine/versions/{id}', { path: is.withId, body: z.object({ from: is.changeDay }) }, ({ path, body: { from } }) => {
       const version = versionIn(desk, path.id!);
       setSwitches(desk, calendar(desk).switches.map((r) => (r.version === version.id && r.dropped === undefined && r.end >= from ? endedOn(r, addDays(from, -1)) : r)));
+      ledger.versions.set(version.id, { ...version, removed: from });
       ledger.versions.drop(version.id, desk.now());
       // What was only in it goes with it, with its days
       for (const { id } of present(version.items).filter((i) => i.only)) {
@@ -170,11 +172,13 @@ export function versionRoutes(desk: Desk): Route[] {
     route('PUT /routine/excused/{id}', { path: is.withId, body: z.object({ endDate: is.day('endDate').nullable().optional(), wanted: z.literal(true).optional() }) }, ({ path, body }) => {
       const { excused } = calendar(desk);
       // Taken off and put back (Undo): the same days are there again
-      const { dropped: _was, ...row } = excused.find((e) => e.id === path.id) ?? rowOf(excused, path.id!, 'Excused days');
+      const { dropped: was, ...row } = excused.find((e) => e.id === path.id) ?? rowOf(excused, path.id!, 'Excused days');
+      // "Still wanted", said on another device to days that were taken off meanwhile, doesn't bring them back
+      if (was !== undefined && body.endDate === undefined) return ok(view());
       const end = body.endDate === undefined ? row.end : body.endDate;
       const next = (e: ExcusedRow) => (end !== null ? endedOn(e, end) : { ...e, end, changed: nowFor(desk, e) });
-      // Begun on two devices and still open on both: they end as one
-      const open = end === null || row.end !== null ? [] : present(excused).filter((e) => e.id !== row.id && e.end === null);
+      // Begun on two devices: they end as one
+      const open = end === null ? [] : present(excused).filter((e) => e.id !== row.id && (e.end === null || (e.end > end && e.end >= row.start)) && (row.end === null || e.start <= row.end));
       setExcused([{ ...next(row), ...(body.wanted ? { wanted: true as const } : null) }, ...open.map(next)]);
       return ok(view());
     }),

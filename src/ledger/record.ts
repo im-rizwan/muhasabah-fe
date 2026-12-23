@@ -232,6 +232,8 @@ export interface VersionRecord extends Archivable {
   kind: VersionKind;
   name: string;
   items: VersionItem[];
+  /** With `dropped`: the first day without it. Missing on one that was made on two devices and became the other. */
+  removed?: Day;
 }
 /** The days a version is on, both included. Of two on the same day, the one turned on later (`at`) is. */
 export interface SwitchRow extends Dated {

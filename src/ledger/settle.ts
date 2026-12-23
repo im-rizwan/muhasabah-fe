@@ -16,6 +16,7 @@ export function settle(ledger: Ledger, days: Iterable<Day>): void {
   oneDayEach(ledger, touched);
   for (const day of touched) onePlaceEach(ledger, day);
   onePrayerHabit(ledger);
+  oneOfEachKind(ledger);
   keepWhatIsUsed(ledger);
 }
 
@@ -85,6 +86,26 @@ function onePrayerHabit(ledger: Ledger): void {
       const [habit, ...also] = [...new Set([g.habit!, ...(g.also ?? [])].map((id) => (id === h.id ? first!.id : id)))];
       ledger.goals.set(g.id, { ...without(g, 'also'), habit: habit!, ...(also.length ? { also } : null), changed: g.changed + 1 });
     }
+  }
+}
+
+/** Ramadan, travel and a hard week are there once. Made on two devices, the one made first stays, with what the other says and the days it was on. */
+function oneOfEachKind(ledger: Ledger): void {
+  for (const kind of ['RAMADAN', 'TRAVEL', 'HARD'] as const) {
+    const all = () => ledger.versions.ids().map((id) => ledger.versions.any(id)!).filter((v) => v.kind === kind).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+    const [first, ...others] = all().filter((v) => v.dropped === undefined);
+    if (!first) continue;
+    if (others.length) {
+      // What was said last of a habit holds
+      const items = new Map(first.items.map((i) => [i.id, i]));
+      for (const item of others.flatMap((v) => v.items)) if ((items.get(item.id)?.changed ?? -1) < item.changed) items.set(item.id, item);
+      ledger.versions.set(first.id, { ...first, items: [...items.values()].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)) });
+      for (const other of others) ledger.versions.set(other.id, { ...other, dropped: other.changed + 1, changed: other.changed + 1 });
+    }
+    // Also one turned on somewhere before it was known there that it became the other
+    const gone = new Set(all().flatMap((v) => (v.dropped !== undefined && v.removed === undefined ? [v.id] : [])));
+    const record = ledger.calendar.get('me');
+    if (record?.switches?.some((s) => gone.has(s.version))) ledger.calendar.set('me', { ...record, switches: record.switches.map((s) => (gone.has(s.version) ? { ...s, version: first.id, changed: s.changed + 1 } : s)) });
   }
 }
 
