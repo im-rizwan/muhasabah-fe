@@ -1,0 +1,605 @@
+getpwuid_r did not find a match for uid 501
+Filtering the log data using "(process == "Muhasabah" AND logType >= 16) OR (process == "runningboardd" AND composedMessage CONTAINS "com.muhasabah.app" AND (composedMessage CONTAINS[c] "exit" OR composedMessage CONTAINS[c] "terminat" OR composedMessage CONTAINS[c] "suspend") AND (NOT composedMessage CONTAINS "Suspendable"))"
+Timestamp               Ty Process[PID:TID]
+2026-12-14 14:08:58.684 Df runningboardd[2324:d922] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x6000026233c0> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c4a8e0> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c49c80> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c4aaf0> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c49110> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xf6617d8391532a3b>: 2147483647
+	"MachServices" => <dictionary: 0x600002620600> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xf6617d83eeacd5c5>: 1
+	"UserName" => <string: 0x600000c4b330> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x6000026202a0> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c4abb0> { length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c4b0c0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c4b5a0> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c48450> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c48e70> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c4bc30> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c4bd20> { length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c49a40> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c4be70> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c4b3f0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x600002620360> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x600002621680> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x600002620480> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xf6617d83eeacd5c6>: 2
+				"EAI" => <string: 0x600000c4b4b0> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xf6617d83eeacd5c5>: 1
+	"Label" => <string: 0x600000c49320> { length = 51, contents = "UIKitApplication:com.muhasabah.app[54c0][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xf6617d83eeacd5c7>: 3
+	"ProgramArguments" => <array: 0x600000c4b5d0> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c4b450> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c4a850> { length = 5, contents = "-demo" }
+		2: <string: 0x600000c49dd0> { length = 70, contents = "muhasabah://demo?data=typical&account=new&go=%2Fonboarding%2Freminders" }
+	}
+	"Program" => <string: 0x600000c4b000> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 14:08:59.077 Df runningboardd[2324:d137] [com.apple.runningboard:ttl] Assertion 2324-2321-1051 (target:[app<com.muhasabah.app((null))>:19586]) will be created as inactive as originator process has not exited
+2026-12-14 14:09:01.733 Df runningboardd[2324:d137] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:19586] from originator [app<com.muhasabah.app((null))>:19586] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:2324-19586-1052 target:19586 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:09:02.840 Df runningboardd[2324:d137] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:19586] from originator [app<com.muhasabah.app((null))>:19586] with description <RBSAssertionDescriptor| "Shared Background Assertion 1 for com.muhasabah.app" ID:2324-19586-1054 target:19586 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:09:05.512 E  Muhasabah[19586:df4b] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-14 14:09:05.512 E  Muhasabah[19586:df4b] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-14 14:09:05.512 E  Muhasabah[19586:df4b] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-14 14:09:05.513 F  Muhasabah[19586:df4b] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-14 14:09:05.650 E  Muhasabah[19586:df4b] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 14:09:07.033 Df runningboardd[2324:d91f] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:19586] from originator [app<com.muhasabah.app((null))>:19586] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:2324-19586-1065 target:19586 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:09:15.829 Df runningboardd[2324:d922] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:19035] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 14:09:15.830 Df runningboardd[2324:d922] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 14:09:15.830 Df runningboardd[2324:d922] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:19586] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 14:09:15.830 Df runningboardd[2324:d922] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:19586] terminate_with_reason() success
+2026-12-14 14:09:15.875 Df runningboardd[2324:d921] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:19586] termination reported by launchd (15, 0, 9)
+2026-12-14 14:09:15.877 Df runningboardd[2324:d921] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:19586]
+2026-12-14 14:09:15.884 Df runningboardd[2324:d921] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:2321] that process [app<com.muhasabah.app((null))>:19586] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 14:09:16.883 Df runningboardd[2324:d137] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x6000026212c0> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c14ba0> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c17090> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c17c00> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c16a30> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xf6617d8391532a3b>: 2147483647
+	"MachServices" => <dictionary: 0x600002620600> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xf6617d83eeacd5c5>: 1
+	"UserName" => <string: 0x600000c150e0> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x6000026207e0> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c14ff0> { length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c14cc0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c17f30> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c16640> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c16160> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c16940> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c164c0> { length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c169a0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c14a80> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c16130> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x600002622460> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x600002623ea0> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x6000026209c0> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xf6617d83eeacd5c6>: 2
+				"EAI" => <string: 0x600000c17ba0> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xf6617d83eeacd5c5>: 1
+	"Label" => <string: 0x600000c17ed0> { length = 51, contents = "UIKitApplication:com.muhasabah.app[93c5][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xf6617d83eeacd5c7>: 3
+	"ProgramArguments" => <array: 0x600000c170c0> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c16af0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c17b70> { length = 5, contents = "-demo" }
+		2: <string: 0x600000c17030> { length = 26, contents = "muhasabah://demo?data=rich" }
+	}
+	"Program" => <string: 0x600000c17390> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 14:09:17.043 Df runningboardd[2324:d921] [com.apple.runningboard:ttl] Assertion 2324-2321-1080 (target:[app<com.muhasabah.app((null))>:20006]) will be created as inactive as originator process has not exited
+2026-12-14 14:09:18.292 Df runningboardd[2324:d921] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:20006] from originator [app<com.muhasabah.app((null))>:20006] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:2324-20006-1081 target:20006 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:09:21.523 E  Muhasabah[20006:e40f] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-14 14:09:21.523 E  Muhasabah[20006:e40f] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-14 14:09:21.523 E  Muhasabah[20006:e40f] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-14 14:09:21.524 F  Muhasabah[20006:e40f] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-14 14:09:21.594 E  Muhasabah[20006:e40f] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 14:09:21.934 Df runningboardd[2324:d922] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:20006] from originator [app<com.muhasabah.app((null))>:20006] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:2324-20006-1088 target:20006 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:09:34.259 E  Muhasabah[20006:e40f] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: Muhasabah
+2026-12-14 14:09:35.105 Df runningboardd[2324:d137] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:20006] from originator [app<com.muhasabah.app((null))>:20006] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:2324-20006-1105 target:20006 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 16:24:00.575 Df runningboardd[2324:e6b0] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:19035] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 16:24:00.576 Df runningboardd[2324:e6b0] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 16:24:00.576 Df runningboardd[2324:e6b0] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:20006] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 16:24:00.576 Df runningboardd[2324:e6b0] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:20006] terminate_with_reason() success
+2026-12-14 16:24:00.631 Df runningboardd[2324:f01b] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:20006] termination reported by launchd (15, 0, 9)
+2026-12-14 16:24:00.632 Df runningboardd[2324:f01b] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:20006]
+2026-12-14 16:24:00.634 Df runningboardd[2324:f027] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:2321] that process [app<com.muhasabah.app((null))>:20006] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 16:24:01.602 Df runningboardd[2324:e6b0] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x600002623ba0> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c55170> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c55da0> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c55260> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c54db0> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xf6617d8391532a3b>: 2147483647
+	"MachServices" => <dictionary: 0x600002620120> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xf6617d83eeacd5c5>: 1
+	"UserName" => <string: 0x600000c578a0> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x600002622100> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c54960> { length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c54750> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c54540> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c55680> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c55d40> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c546f0> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c54c90> { length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c567f0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c54780> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c57c00> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x600002623300> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x600002623840> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x600002623960> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xf6617d83eeacd5c6>: 2
+				"EAI" => <string: 0x600000c55050> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xf6617d83eeacd5c5>: 1
+	"Label" => <string: 0x600000c564f0> { length = 51, contents = "UIKitApplication:com.muhasabah.app[8570][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xf6617d83eeacd5c7>: 3
+	"ProgramArguments" => <array: 0x600000c555f0> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c576f0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c56160> { length = 5, contents = "-demo" }
+		2: <string: 0x600000c553e0> { length = 26, contents = "muhasabah://demo?data=rich" }
+	}
+	"Program" => <string: 0x600000c565b0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 16:24:01.789 Df runningboardd[2324:f028] [com.apple.runningboard:ttl] Assertion 2324-2321-1109 (target:[app<com.muhasabah.app((null))>:21293]) will be created as inactive as originator process has not exited
+2026-12-14 16:24:02.852 Df runningboardd[2324:f028] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:21293] from originator [app<com.muhasabah.app((null))>:21293] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:2324-21293-1110 target:21293 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 16:24:06.322 E  Muhasabah[21293:f07f] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-14 16:24:06.322 E  Muhasabah[21293:f07f] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-14 16:24:06.322 E  Muhasabah[21293:f07f] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-14 16:24:06.323 F  Muhasabah[21293:f07f] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-14 16:24:06.393 E  Muhasabah[21293:f07f] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 16:24:06.700 Df runningboardd[2324:f029] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:21293] from originator [app<com.muhasabah.app((null))>:21293] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:2324-21293-1117 target:21293 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 16:24:24.050 E  Muhasabah[21293:f07f] [com.apple.RemoteTextInput:RTILog] -[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = dismissAutoFillPanel, customInfoType = UIUserInteractionRemoteInputOperations
+2026-12-14 16:24:25.231 Df runningboardd[2324:e6b0] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:19035] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 16:24:25.240 Df runningboardd[2324:f4ce] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 16:24:25.246 Df runningboardd[2324:f4ce] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:21293] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 16:24:25.246 Df runningboardd[2324:f4ce] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:21293] terminate_with_reason() success
+2026-12-14 16:24:25.800 Df runningboardd[2324:e6b0] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:21293] termination reported by launchd (15, 0, 9)
+2026-12-14 16:24:25.802 Df runningboardd[2324:e6b0] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:21293]
+2026-12-14 16:24:25.804 Df runningboardd[2324:f4cf] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:2321] that process [app<com.muhasabah.app((null))>:21293] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 16:27:09.463 Df runningboardd[2324:13c7d] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x60000261d7a0> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c239f0> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c22d00> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c23750> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c22bb0> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xf6617d8391532a3b>: 2147483647
+	"MachServices" => <dictionary: 0x60000261d680> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xf6617d83eeacd5c7>: 3
+	"UserName" => <string: 0x600000c23270> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x60000261fa80> { count = 3, transaction: 0, voucher = 0x0, contents =
+		"TMPDIR" => <string: 0x600000c23b70> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A/tmp" }
+		"HOME" => <string: 0x600000c22f40> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c23780> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x60000261cf60> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x60000261d620> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x60000261fcc0> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xf6617d83eeacd5c6>: 2
+				"EAI" => <string: 0x600000c20390> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xf6617d83eeacd5c5>: 1
+	"Label" => <string: 0x600000c229a0> { length = 51, contents = "UIKitApplication:com.muhasabah.app[3c59][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xf6617d83eeacd5c7>: 3
+	"ProgramArguments" => <array: 0x600000c235d0> { count = 1, capacity = 8, contents =
+		0: <string: 0x600000c21fb0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+	}
+	"Program" => <string: 0x600000c23db0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 16:27:09.691 Df runningboardd[2324:137a5] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:29573] from originator [osservice<com.apple.SpringBoard>:2321] with description <RBSAssertionDescriptor| "background notification action" ID:2324-2321-1162 target:29573 attributes:[
+	<RBSLegacyAttribute| requestedReason:NotificationAction reason:NotificationAction flags:( PreventTaskSuspend PreventThrottleDownUI )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 16:27:10.849 Df runningboardd[2324:13cb3] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:29573] from originator [app<com.muhasabah.app((null))>:29573] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:2324-29573-1163 target:29573 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 16:27:10.875 Df runningboardd[2324:13cb3] [com.apple.runningboard:ttl] Assertion 2324-2321-1164 (target:[app<com.muhasabah.app((null))>:29573]) will be created as inactive as originator process has not exited
+2026-12-14 16:27:14.813 Df runningboardd[2324:13c7d] [com.apple.runningboard:monitor] Calculated state for app<com.muhasabah.app((null))>: running-suspended (role: None) (endowments: (null))
+2026-12-14 16:27:14.814 Df runningboardd[2324:13c7c] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:29573] Suspending task.
+2026-12-14 16:27:14.839 E  runningboardd[2324:13c7c] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:29573] pid_suspend() failed with error 1: Operation not permitted
+2026-12-14 18:26:23.128 Df runningboardd[2324:1409a] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:19035] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 18:26:23.128 Df runningboardd[2324:1409a] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 18:26:23.129 Df runningboardd[2324:1409a] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:29573] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 18:26:23.129 Df runningboardd[2324:1409a] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:29573] terminate_with_reason() success
+2026-12-14 18:26:23.269 Df runningboardd[2324:1409a] [com.apple.runningboard:assertion] ignoring [app<com.muhasabah.app((null))>:29573] as candidate for concrete target as it is terminating
+2026-12-14 18:26:23.890 Df runningboardd[2324:1409a] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:29573] termination reported by launchd (15, 0, 9)
+2026-12-14 18:26:23.894 Df runningboardd[2324:1409a] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:29573]
+2026-12-14 18:26:23.899 Df runningboardd[2324:1463f] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:2321] that process [app<com.muhasabah.app((null))>:29573] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 18:29:06.361 Df runningboardd[2324:19131] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x600002617c00> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c01380> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c06c40> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c026a0> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c00a50> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xf6617d8391532a3b>: 2147483647
+	"MachServices" => <dictionary: 0x600002616d00> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xf6617d83eeacd5c7>: 3
+	"UserName" => <string: 0x600000c01980> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x6000026156e0> { count = 3, transaction: 0, voucher = 0x0, contents =
+		"TMPDIR" => <string: 0x600000c012f0> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A/tmp" }
+		"HOME" => <string: 0x600000c047e0> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c02bb0> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x6000026164c0> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x600002616220> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x6000026161c0> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xf6617d83eeacd5c6>: 2
+				"EAI" => <string: 0x600000c041b0> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xf6617d83eeacd5c5>: 1
+	"Label" => <string: 0x600000c04030> { length = 51, contents = "UIKitApplication:com.muhasabah.app[e881][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xf6617d83eeacd5c7>: 3
+	"ProgramArguments" => <array: 0x600000c06160> { count = 1, capacity = 8, contents =
+		0: <string: 0x600000c06a00> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+	}
+	"Program" => <string: 0x600000c056e0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 18:29:06.557 Df runningboardd[2324:19133] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:38429] from originator [osservice<com.apple.SpringBoard>:2321] with description <RBSAssertionDescriptor| "background notification action" ID:2324-2321-1178 target:38429 attributes:[
+	<RBSLegacyAttribute| requestedReason:NotificationAction reason:NotificationAction flags:( PreventTaskSuspend PreventThrottleDownUI )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 18:29:07.929 Df runningboardd[2324:19133] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:38429] from originator [app<com.muhasabah.app((null))>:38429] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:2324-38429-1179 target:38429 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 18:29:07.964 Df runningboardd[2324:19132] [com.apple.runningboard:ttl] Assertion 2324-2321-1180 (target:[app<com.muhasabah.app((null))>:38429]) will be created as inactive as originator process has not exited
+2026-12-14 18:29:09.178 Df runningboardd[2324:19132] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:38429] from originator [app<com.muhasabah.app((null))>:38429] with description <RBSAssertionDescriptor| "Shared Background Assertion 1 for com.muhasabah.app" ID:2324-38429-1182 target:38429 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 18:29:13.972 Df runningboardd[2324:19133] [com.apple.runningboard:monitor] Calculated state for app<com.muhasabah.app((null))>: running-suspended (role: None) (endowments: (null))
+2026-12-14 18:29:13.973 Df runningboardd[2324:162cf] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:38429] Suspending task.
+2026-12-14 18:29:13.989 E  runningboardd[2324:162cf] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:38429] pid_suspend() failed with error 1: Operation not permitted
+2026-12-14 19:04:26.064 Df runningboardd[2324:19d61] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:38429] from originator [app<com.muhasabah.app((null))>:38429] with description <RBSAssertionDescriptor| "Shared Background Assertion 2 for com.muhasabah.app" ID:2324-38429-1188 target:38429 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 19:04:26.190 Df runningboardd[2324:19cfe] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:19035] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 19:04:26.223 Df runningboardd[2324:19cfe] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 19:04:26.223 Df runningboardd[2324:19cfe] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:38429] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 19:04:26.223 Df runningboardd[2324:19cfe] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:38429] terminate_with_reason() success
+2026-12-14 19:04:26.823 Df runningboardd[2324:197e3] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:38429] termination reported by launchd (15, 0, 9)
+2026-12-14 19:04:26.827 Df runningboardd[2324:197e3] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:38429]
+2026-12-14 19:04:26.831 Df runningboardd[2324:19d79] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:2321] that process [app<com.muhasabah.app((null))>:38429] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 19:07:07.579 Df runningboardd[2324:1de45] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x600002616d00> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c0eaf0> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c0c4b0> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c0fd50> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c0cb10> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xf6617d8391532a3b>: 2147483647
+	"MachServices" => <dictionary: 0x600002616f40> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xf6617d83eeacd5c7>: 3
+	"UserName" => <string: 0x600000c0c210> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x6000026163a0> { count = 3, transaction: 0, voucher = 0x0, contents =
+		"TMPDIR" => <string: 0x600000c0e220> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A/tmp" }
+		"HOME" => <string: 0x600000c0e7c0> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c0ef10> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x600002614a80> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x600002617c00> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x600002616e20> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xf6617d83eeacd5c6>: 2
+				"EAI" => <string: 0x600000c0c360> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xf6617d83eeacd5c5>: 1
+	"Label" => <string: 0x600000c0d5f0> { length = 51, contents = "UIKitApplication:com.muhasabah.app[94be][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xf6617d83eeacd5c7>: 3
+	"ProgramArguments" => <array: 0x600000c0cba0> { count = 1, capacity = 8, contents =
+		0: <string: 0x600000c0e5e0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+	}
+	"Program" => <string: 0x600000c0c6c0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 19:07:07.780 Df runningboardd[2324:1de48] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:46573] from originator [osservice<com.apple.SpringBoard>:2321] with description <RBSAssertionDescriptor| "background notification action" ID:2324-2321-1201 target:46573 attributes:[
+	<RBSLegacyAttribute| requestedReason:NotificationAction reason:NotificationAction flags:( PreventTaskSuspend PreventThrottleDownUI )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 19:07:09.101 Df runningboardd[2324:1de45] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:46573] from originator [app<com.muhasabah.app((null))>:46573] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:2324-46573-1202 target:46573 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 19:07:09.134 Df runningboardd[2324:1de45] [com.apple.runningboard:ttl] Assertion 2324-2321-1203 (target:[app<com.muhasabah.app((null))>:46573]) will be created as inactive as originator process has not exited
+2026-12-14 19:07:10.409 Df runningboardd[2324:1ccde] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:46573] from originator [app<com.muhasabah.app((null))>:46573] with description <RBSAssertionDescriptor| "Shared Background Assertion 1 for com.muhasabah.app" ID:2324-46573-1205 target:46573 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 19:07:10.544 E  Muhasabah[46573:1df3c] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-14 19:07:15.145 Df runningboardd[2324:1de69] [com.apple.runningboard:monitor] Calculated state for app<com.muhasabah.app((null))>: running-suspended (role: None) (endowments: (null))
+2026-12-14 19:07:15.146 Df runningboardd[2324:1de69] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:46573] Suspending task.
+2026-12-14 19:07:15.162 E  runningboardd[2324:1de69] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:46573] pid_suspend() failed with error 1: Operation not permitted
+2026-12-14 20:14:02.249 E  Muhasabah[46573:1df49] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-14 20:14:25.591 Df runningboardd[2324:1e504] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:19035] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 20:14:25.633 Df runningboardd[2324:1e5ad] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 20:14:25.635 Df runningboardd[2324:1e5ad] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:46573] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 20:14:25.635 Df runningboardd[2324:1e5ad] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:46573] terminate_with_reason() success
+2026-12-14 20:14:25.864 Df runningboardd[2324:1e944] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:46573] termination reported by launchd (15, 0, 9)
+2026-12-14 20:14:25.873 Df runningboardd[2324:1e944] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:46573]
+2026-12-14 20:14:25.886 Df runningboardd[2324:1e945] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:2321] that process [app<com.muhasabah.app((null))>:46573] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 20:57:00.407 Df runningboardd[2324:22be1] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x600002620960> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c54f00> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c57fc0> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c56d90> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c56790> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xf6617d8391532a3b>: 2147483647
+	"MachServices" => <dictionary: 0x600002623a80> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xf6617d83eeacd5c5>: 1
+	"UserName" => <string: 0x600000c54d80> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x600002620ea0> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c56760> { length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c552c0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c558f0> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c54b10> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c56e80> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c55f80> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c55170> { length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c55b00> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c56fa0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c564f0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x600002623360> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x6000026230c0> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x600002620360> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xf6617d83eeacd5c6>: 2
+				"EAI" => <string: 0x600000c55050> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xf6617d83eeacd5c5>: 1
+	"Label" => <string: 0x600000c556b0> { length = 51, contents = "UIKitApplication:com.muhasabah.app[30e4][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xf6617d83eeacd5c7>: 3
+	"ProgramArguments" => <array: 0x600000c56820> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c57150> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c56b20> { length = 5, contents = "-demo" }
+		2: <string: 0x600000c57570> { length = 26, contents = "muhasabah://demo?data=rich" }
+	}
+	"Program" => <string: 0x600000c55110> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 20:57:00.651 Df runningboardd[2324:22be2] [com.apple.runningboard:ttl] Assertion 2324-2321-1218 (target:[app<com.muhasabah.app((null))>:54668]) will be created as inactive as originator process has not exited
+2026-12-14 20:57:02.278 Df runningboardd[2324:22bdf] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:54668] from originator [app<com.muhasabah.app((null))>:54668] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:2324-54668-1219 target:54668 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 20:57:04.059 E  Muhasabah[54668:22c4b] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-14 20:57:06.498 E  Muhasabah[54668:22c4b] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-14 20:57:07.481 E  Muhasabah[54668:22bf0] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-14 20:57:07.482 E  Muhasabah[54668:22bf0] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-14 20:57:07.482 E  Muhasabah[54668:22bf0] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-14 20:57:07.483 F  Muhasabah[54668:22bf0] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-14 20:57:07.663 E  Muhasabah[54668:22bf0] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 20:57:08.189 Df runningboardd[2324:22be2] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:54668] from originator [app<com.muhasabah.app((null))>:54668] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:2324-54668-1226 target:54668 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 20:57:59.038 E  Muhasabah[54668:22bf0] [com.apple.RemoteTextInput:RTILog] -[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  perform input operation requires a valid sessionID. inputModality = Keyboard, inputOperation = dismissAutoFillPanel, customInfoType = UIUserInteractionRemoteInputOperations
+2026-12-14 20:58:00.311 Df runningboardd[2324:22bdf] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:19035] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 20:58:00.317 Df runningboardd[2324:22bdf] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 20:58:00.336 Df runningboardd[2324:22bdf] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:54668] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 20:58:00.336 Df runningboardd[2324:22bdf] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:54668] terminate_with_reason() success
+2026-12-14 20:58:00.348 Df runningboardd[2324:2345b] [com.apple.runningboard:assertion] ignoring [app<com.muhasabah.app((null))>:54668] as candidate for concrete target as it is terminating
+2026-12-14 20:58:00.392 Df runningboardd[2324:2345b] [com.apple.runningboard:assertion] ignoring [app<com.muhasabah.app((null))>:54668] as candidate for concrete target as it is terminating
+2026-12-14 20:58:01.248 Df runningboardd[2324:2345b] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:54668] termination reported by launchd (15, 0, 9)
+2026-12-14 20:58:01.252 Df runningboardd[2324:2345b] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:54668]
+2026-12-14 20:58:01.259 Df runningboardd[2324:2348e] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:2321] that process [app<com.muhasabah.app((null))>:54668] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 21:00:26.280 Df runningboardd[2324:23ec0] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x60000261d080> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c45890> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c45410> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c45aa0> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c472d0> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xf6617d8391532a3b>: 2147483647
+	"MachServices" => <dictionary: 0x60000261e0a0> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xf6617d83eeacd5c5>: 1
+	"UserName" => <string: 0x600000c45620> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x60000261ea60> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c459b0> { length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c46ca0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c455f0> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c45950> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c44120> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c44f30> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c47630> { length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c45440> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c45560> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c45e30> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x60000261f120> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x60000261f300> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x60000261f900> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xf6617d83eeacd5c6>: 2
+				"EAI" => <string: 0x600000c44630> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xf6617d83eeacd5c5>: 1
+	"Label" => <string: 0x600000c45c80> { length = 51, contents = "UIKitApplication:com.muhasabah.app[ba4e][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xf6617d83eeacd5c7>: 3
+	"ProgramArguments" => <array: 0x600000c47030> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c452c0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c46250> { length = 5, contents = "-demo" }
+		2: <string: 0x600000c45980> { length = 53, contents = "muhasabah://demo?data=rich&go=%2Fsettings%2Freminders" }
+	}
+	"Program" => <string: 0x600000c45260> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 21:00:27.141 Df runningboardd[2324:26206] [com.apple.runningboard:ttl] Assertion 2324-2321-1283 (target:[app<com.muhasabah.app((null))>:60730]) will be created as inactive as originator process has not exited
+2026-12-14 21:00:29.900 Df runningboardd[2324:2620b] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:60730] from originator [app<com.muhasabah.app((null))>:60730] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:2324-60730-1284 target:60730 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 21:00:37.487 E  Muhasabah[60730:2643f] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-14 21:00:37.487 E  Muhasabah[60730:2643f] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-14 21:00:37.487 E  Muhasabah[60730:2643f] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-14 21:00:37.489 F  Muhasabah[60730:2643f] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-14 21:00:37.666 E  Muhasabah[60730:2643f] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 21:00:38.195 Df runningboardd[2324:26423] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:60730] from originator [app<com.muhasabah.app((null))>:60730] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:2324-60730-1291 target:60730 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 21:00:59.187 Df runningboardd[2324:26423] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:19035] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 21:00:59.187 Df runningboardd[2324:26423] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 21:00:59.188 Df runningboardd[2324:26423] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:60730] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 21:00:59.189 Df runningboardd[2324:26423] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:60730] terminate_with_reason() success
+2026-12-14 21:00:59.251 Df runningboardd[2324:268d2] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:60730] termination reported by launchd (15, 0, 9)
+2026-12-14 21:00:59.252 Df runningboardd[2324:268d2] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:60730]
+2026-12-14 21:00:59.259 Df runningboardd[2324:26ce0] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:2321] that process [app<com.muhasabah.app((null))>:60730] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 21:01:00.296 Df runningboardd[2324:26ce0] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x60000261d6e0> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c37300> { length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x7ff840004ec0>: false
+	"_ManagedBy" => <string: 0x600000c37420> { length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x7ff840004ea0>: true
+	"CFBundleIdentifier" => <string: 0x600000c32160> { length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c349f0> { length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xf6617d8391532a3b>: 2147483647
+	"MachServices" => <dictionary: 0x60000261d080> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x7ff840004ec0>: false
+	"InitialTaskRole" => <int64: 0xf6617d83eeacd5c5>: 1
+	"UserName" => <string: 0x600000c375a0> { length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x60000261d2c0> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c37630> { length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c34ea0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c357d0> { length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c345d0> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c37660> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c36ac0> { length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Data/Application/CDE1C493-1AB4-4542-96BB-069DC46B3F9A" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c356e0> { length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c34d80> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c35260> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c35b30> { length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x60000261d4a0> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x60000261e520> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x7ff840004ea0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x60000261d7a0> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xf6617d83eeacd5c6>: 2
+				"EAI" => <string: 0x600000c36130> { length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x7ff840004ea0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xf6617d83eeacd5c5>: 1
+	"Label" => <string: 0x600000c37cf0> { length = 51, contents = "UIKitApplication:com.muhasabah.app[2868][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x7ff840004ea0>: true
+	"_LaunchType" => <int64: 0xf6617d83eeacd5c7>: 3
+	"ProgramArguments" => <array: 0x600000c348a0> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c36520> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c36880> { length = 5, contents = "-demo" }
+		2: <string: 0x600000c34ab0> { length = 41, contents = "muhasabah://demo?data=rich&go=%2Fway-back" }
+	}
+	"Program" => <string: 0x600000c350b0> { length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Bundle/Application/CF5A4B28-F1C8-4EB2-865E-B63734F431C9/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 21:01:00.650 Df runningboardd[2324:26423] [com.apple.runningboard:ttl] Assertion 2324-2321-1307 (target:[app<com.muhasabah.app((null))>:61740]) will be created as inactive as originator process has not exited
+2026-12-14 21:01:02.208 Df runningboardd[2324:268d2] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:61740] from originator [app<com.muhasabah.app((null))>:61740] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:2324-61740-1308 target:61740 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 21:01:08.389 E  Muhasabah[61740:26d41] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-14 21:01:08.389 E  Muhasabah[61740:26d41] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-14 21:01:08.389 E  Muhasabah[61740:26d41] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-14 21:01:08.390 F  Muhasabah[61740:26d41] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-14 21:01:08.526 E  Muhasabah[61740:26d41] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 21:01:08.990 Df runningboardd[2324:26423] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:61740] from originator [app<com.muhasabah.app((null))>:61740] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:2324-61740-1315 target:61740 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>

@@ -1,0 +1,44 @@
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+before 2026-12-14/ASR 180 -> 2026-12-14T16:27, now 2026-12-14 16:24:00.278801
+pending -> PendingNotifications.plist 61434
+forget -> ok
+left free -> saved at 2.4 s, taken at 4.5 s; priority 12 0 38.8 -> 46 -20 47.2 ; load 18.03 47.52 52.96
+sent wait -> 1797265634.5719628 js server got: POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"r-PRAYED_ON_TIME","date":"2026-12-14"}
+taps -> 0
+short -> 0
+before 2026-12-14/MAGHRIB 180 -> 2026-12-14T18:29, now 2026-12-14 18:26:00.143253
+pending -> PendingNotifications.plist 58590
+forget -> ok
+nudge -> 2026-12-14T19:07
+sent -> 
+before nudge 180 -> 2026-12-14T19:07, now 2026-12-14 19:04:00.164540
+pending -> PendingNotifications.plist 58043
+forget -> ok
+left free -> saved at 2.7 s, taken at 6.8 s; priority 23 0 36.0 -> 14 -20 70.9 ; load 11.51 22.13 38.34
+sent wait -> 1797275234.841455 js server got: POST /tracking/prayers/daily {"prayerName":"MAGHRIB","prayerStatusId":"r-PRAYED_ON_TIME","date":"2026-12-14"}
+before 2026-12-14/ISHA 180 -> 2026-12-14T20:17, now 2026-12-14 20:14:00.201546
+pending -> PendingNotifications.plist 55660
+forget -> ok
+before 2026-12-14/evening 180 -> 2026-12-14T21:00, now 2026-12-14 20:57:00.200714
+pending -> PendingNotifications.plist 52803
+forget -> ok
