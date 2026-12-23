@@ -113,23 +113,41 @@ export async function openShelf(userId: string, { indexedDB, crypto, locks }: Br
 
 /** Longer than a slow exchange. A phone's browser can put a tab to sleep in the middle of one, and it would hold the others up for as long. */
 const PATIENCE = 30_000;
-/** One tab after the other. One that waited too long goes on: it only takes more requests then (sync.ts never writes over a newer key's rows). */
-async function inTurn<T>(locks: Pick<LockManager, 'request'>, name: string, work: () => Promise<T>): Promise<T> {
-  const waiting = new AbortController();
-  const timer = setTimeout(() => waiting.abort(), PATIENCE);
-  let begun = false;
-  try {
-    return (await locks.request(name, { signal: waiting.signal }, () => {
-      begun = true;
-      clearTimeout(timer);
-      return work();
-    })) as T;
-  } catch (error) {
-    if (begun || !waiting.signal.aborted) throw error;
-    return work();
-  } finally {
-    clearTimeout(timer);
+/** The turns some tab fell asleep in, by the browser's locks, with the last of this tab's own work: they aren't waited for again, and this tab still does one thing at a time. */
+const asleep = new WeakMap<object, Map<string, Promise<unknown>>>();
+/**
+ * One tab after the other. One that waited too long goes on: it only takes more requests then (sync.ts never
+ * writes over a newer key's rows). Its place in the line stays, so it learns when the sleeping turn has ended.
+ */
+function inTurn<T>(locks: Pick<LockManager, 'request'>, name: string, work: () => Promise<T>): Promise<T> {
+  const turns = asleep.get(locks) ?? new Map<string, Promise<unknown>>();
+  asleep.set(locks, turns);
+  const before = turns.get(name);
+  if (before) {
+    const mine = before.then(work);
+    turns.set(name, mine.catch(() => undefined));
+    return mine;
   }
+  return new Promise<T>((resolve, reject) => {
+    let begun = false;
+    const goOn = () => {
+      begun = true;
+      return work().then(resolve, reject);
+    };
+    const timer = setTimeout(() => {
+      turns.set(name, goOn());
+    }, PATIENCE);
+    locks
+      .request(name, async () => {
+        clearTimeout(timer);
+        if (begun) turns.delete(name);
+        else await goOn();
+      })
+      .catch((error: unknown) => {
+        clearTimeout(timer);
+        if (!begun) reject(error);
+      });
+  });
 }
 
 export async function removeShelf(userId: string, { indexedDB }: Pick<Browser, 'indexedDB'> = browser()): Promise<void> {
