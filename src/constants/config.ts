@@ -23,7 +23,7 @@ export const Config = {
   sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
   /**
    * Links in "By continuing, you agree to the Terms and Privacy Policy"
-   * (screen 07). Shown as plain words until set.
+   * (screen 07). The line isn't shown until both are set.
    */
   termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? '',
   privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? '',

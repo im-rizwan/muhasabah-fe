@@ -17,7 +17,7 @@ export async function schedule(user: User, settings: ReminderSettings, basis: Ba
   const done = basis.done.filter((key) => key.slice(0, 10) >= since);
   const skipped = memory.skipped(user.id, since);
   const today = basis.today?.date === localDay(now) ? basis.today : null;
-  const plan = makePlan({ ...basis, now, owner: user.id, settings: { ...settings, habits: habitTimes(settings.habits) }, today, done, skipped });
+  const plan = makePlan({ ...basis, now, owner: user.id, settings: { ...settings, habits: habitTimes(settings.habits) }, today, done, skipped, excused: (day) => !!basis.excusedDays?.some((e) => e.startDate <= day && (e.endDate === null || e.endDate >= day)) });
   const settled = [...done, ...skipped];
   const key = JSON.stringify([plan.owner, plan.since, plan.items, settled]);
   if (key === last) return;

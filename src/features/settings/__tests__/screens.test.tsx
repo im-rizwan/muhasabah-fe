@@ -9,6 +9,7 @@ import { prayerTimesApi } from '@/api/prayer-times';
 import { queryClient } from '@/api/query-client';
 import type { User } from '@/api/types';
 import { referenceApi, usersApi } from '@/api/users';
+import { routineApi } from '@/api/routine';
 import { __resetWakeForTests, noteServerAnswered, useServerWake } from '@/api/wake';
 import { useToastStore } from '@/components/ui/Toast';
 import { PrayerTimesScreen } from '@/features/prayer-times/PrayerTimesScreen';
@@ -86,6 +87,7 @@ function serve({ profile = AISHA as User | Error | 'never', config = CONFIG as u
   if (config instanceof Error) c.mockRejectedValue(config);
   else c.mockResolvedValue(config as typeof CONFIG);
   jest.spyOn(prayerTimesApi, 'today').mockResolvedValue(TIMES);
+  jest.spyOn(routineApi, 'calendar').mockResolvedValue({ versions: [], switches: [], excused: [] });
   jest.spyOn(listsApi, 'read').mockResolvedValue([place('d1', 'Home'), place('d2', 'Masjid'), place('d3', 'Work'), place('m1', 'Nani’s house'), place('m2', 'Office musalla'), place('m3', 'Gym'), place('m4', 'Old flat', '2026-11-01T00:00:00.000Z')]);
 }
 
@@ -266,6 +268,18 @@ describe('Profile', () => {
     expect(screen.queryByText('Age can be from 13 to 120')).toBeNull();
     expect(outbox.entries[0].body).toEqual({ displayName: 'Aisha' });
     expect(useAuthStore.getState().user).toMatchObject({ displayName: 'Aisha', age: 9 });
+  });
+
+  it('male or female is saved on its own, and can be taken back', async () => {
+    await openProfile();
+    await fireEvent.press(screen.getByLabelText('Female'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(outbox.entries).toHaveLength(1));
+    expect(outbox.entries[0].body).toEqual({ sex: 'FEMALE' });
+    expect(useAuthStore.getState().user).toMatchObject({ sex: 'FEMALE' });
+    await fireEvent.press(screen.getByLabelText('Female'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(useAuthStore.getState().user).toMatchObject({ sex: null }));
   });
 
   it('PR-Profile-saved: what changed is queued, the toast has no Undo, the account follows', async () => {
@@ -616,6 +630,9 @@ function health({ server = true as boolean | Error, data = true as boolean | Err
 }
 
 describe('Connection', () => {
+  // A server that answered just now: nothing left of an earlier test's waking
+  beforeEach(() => __resetWakeForTests({ answeredAt: Date.now() }));
+
   it('SV-Checking then SV-Status: both working, everything synced', async () => {
     health();
     useSyncStatus.setState({ lastSyncedAt: new Date(2026, 11, 14, 16, 42).getTime() });

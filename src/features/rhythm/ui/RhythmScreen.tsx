@@ -107,7 +107,7 @@ export function RhythmScreen() {
   const routineKnown = routineItems !== undefined;
   const goalList = useGoals().data;
   const items = useMemo(() => (routineItems ?? []).map((i) => ({ ...i, id: resolve(i.id) })), [routineItems, resolve]);
-  const goals = useMemo(() => (goalList ?? []).map((g) => ({ ...g, id: resolve(g.id), itemId: g.itemId && resolve(g.itemId) })), [goalList, resolve]);
+  const goals = useMemo(() => (goalList ?? []).map((g) => ({ ...g, id: resolve(g.id), itemId: g.itemId && resolve(g.itemId), ...(g.itemIds ? { itemIds: g.itemIds.map(resolve) } : null) })), [goalList, resolve]);
 
   const earlier = useMemo(() => rangeBefore(choice, range, today), [choice, range, today]);
   // Only beside a range they were here for all of: three days of November say nothing about December
@@ -158,7 +158,7 @@ export function RhythmScreen() {
 
   // The routine's and the goals' own sheets, so what to do next is done from here
   const routine = useRoutineSheets(today, undefined, { onlyWhenOpen: true });
-  const goalSheets = useGoalSheets({ onAddToRoutine: routine.add });
+  const goalSheets = useGoalSheets({ onAddToRoutine: () => routine.add() });
 
   function doNext(next: NextStep) {
     switch (next.kind) {

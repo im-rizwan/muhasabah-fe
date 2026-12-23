@@ -181,7 +181,7 @@ export const logDailyPrayer = defineOfflineMutation<LogPrayerVars, DailyPrayerLo
 export interface UpdatePrayerVars {
   date: string;
   id: string;
-  body: Omit<DailyPrayerBody, 'date' | 'prayerName'>;
+  body: Omit<DailyPrayerBody, 'date'>;
   /** For the optimistic row only. */
   statusName?: PrayerStatusName;
   location?: LogPlace | null;
@@ -199,6 +199,7 @@ export const updateDailyPrayer = defineOfflineMutation<UpdatePrayerVars, DailyPr
         next.prayerStatusId = v.body.prayerStatusId;
         next.prayerStatus = v.statusName ? { id: v.body.prayerStatusId, name: v.statusName } : null;
       }
+      if (v.body.prayerName) next.prayerName = v.body.prayerName;
       if ('prayerLocationId' in v.body) {
         next.prayerLocationId = v.body.prayerLocationId ?? null;
         next.prayerLocation = v.location ?? null;

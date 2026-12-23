@@ -1,5 +1,7 @@
 import type { Day } from '@/features/shared/dates';
+import { weekOf } from '../calendar';
 import { surah } from '../catalogue';
+import { creditOf } from '../credit';
 import { rangeInsights, type Book } from '../insights';
 import { AREA_KEYS, type Ledger } from '../ledger';
 import type { HoldPlan, Named } from '../record';
@@ -23,7 +25,7 @@ export function bookOf(ledger: Ledger): Book {
       return names.get(id);
     },
     surahName: (n) => surah(n)?.name ?? '',
-    habits: ledger.habits.values().sort((a, b) => a.order - b.order || a.at - b.at),
+    habits: ledger.habits.values().map(ledger.real).sort((a, b) => a.order - b.order || a.at - b.at),
     skills: ledger.skills
       .values()
       .sort((a, b) => a.at - b.at)
@@ -50,6 +52,20 @@ export function firstDay(ledger: Ledger): Day | null {
   return first;
 }
 
+/** Where the week stands for what is asked so many times a week. */
+function weeksOf(ledger: Ledger, date: Day) {
+  const weeks = ledger.habits.values().flatMap((h) => {
+    if (h.archived !== undefined) return [];
+    const { spans } = ledger.real(h);
+    const week = weekOf(spans, date, (day) => {
+      const record = ledger.days.get(day);
+      return !!creditOf({ ...h, spans }, day, record, record?.ticks?.[h.id])?.kept;
+    });
+    return week ? [{ itemId: h.id, before: week.before, of: week.of }] : [];
+  });
+  return weeks.length ? { weeks } : null;
+}
+
 export function dayRoutes(desk: Desk): Route[] {
   const { ledger } = desk;
   return [
@@ -61,6 +77,7 @@ export function dayRoutes(desk: Desk): Route[] {
           routine: Object.entries(ledger.days.get(date)?.ticks ?? {})
             .sort(([, a], [, b]) => (a.changed ?? 0) - (b.changed ?? 0))
             .map(([itemId, { amount, unit, steps }]) => ({ itemId, amount, unit, steps, date })),
+          ...weeksOf(ledger, date),
         },
         'Day summary retrieved successfully',
       ),

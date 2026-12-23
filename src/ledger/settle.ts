@@ -1,5 +1,6 @@
 import type { Day } from '@/features/shared/dates';
 import { addDays } from '@/features/rhythm/dates';
+import { withoutOverlaps } from './calendar';
 import { LIST_NAMES, LISTS } from './catalogue';
 import { AREA_KEYS, without, type AreaKey, type Ledger } from './ledger';
 import type { DayRecord, PrayerEntry, SleepEntry } from './record';
@@ -16,6 +17,7 @@ export function settle(ledger: Ledger, days: Iterable<Day>): void {
   oneDayEach(ledger, touched);
   for (const day of touched) onePlaceEach(ledger, day);
   onePrayerHabit(ledger);
+  oneVersionAtATime(ledger);
   keepWhatIsUsed(ledger);
 }
 
@@ -80,8 +82,18 @@ function onePrayerHabit(ledger: Ledger): void {
     const start = h.spans[0]!.startDate;
     // An empty span: it was never due, so no day counts it twice
     ledger.habits.set(h.id, { ...h, archived: h.at, changed: h.changed + 1, spans: [{ ...h.spans[0]!, endDate: addDays(start, -1) }], spansAt: h.spansAt + 1 });
-    for (const g of ledger.goals.values()) if (g.habit === h.id) ledger.goals.set(g.id, { ...g, habit: first!.id, changed: g.changed + 1 });
+    for (const g of ledger.goals.values()) {
+      if (g.habit !== h.id && !g.also?.includes(h.id)) continue;
+      const [habit, ...also] = [...new Set([g.habit!, ...(g.also ?? [])].map((id) => (id === h.id ? first!.id : id)))];
+      ledger.goals.set(g.id, { ...without(g, 'also'), habit: habit!, ...(also.length ? { also } : null), changed: g.changed + 1 });
+    }
   }
+}
+
+function oneVersionAtATime(ledger: Ledger): void {
+  const record = ledger.calendar.get('me');
+  const switches = withoutOverlaps(record?.switches ?? []);
+  if (record && switches !== record.switches) ledger.calendar.set('me', { ...record, switches: [...switches] });
 }
 
 /** Deleted on one device while another was logging with it: it becomes one that was put away, with its name. */
@@ -108,7 +120,7 @@ function keepWhatIsUsed(ledger: Ledger): void {
     for (const id of Object.keys(d.ticks ?? {})) used.add(id);
   }
   for (const h of ledger.holds.values()) used.add(h.intention);
-  for (const g of ledger.goals.values()) used.add(g.habit);
+  for (const g of ledger.goals.values()) [g.habit, ...(g.also ?? [])].forEach((id) => used.add(id));
 
   for (const { list, item } of dropped.lists) if (used.has(item.id)) ledger.setOwn(list, back(item));
   for (const s of dropped.skills) {

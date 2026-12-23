@@ -123,6 +123,10 @@ const AREA_OF_KIND: Record<RoutineKind, InsightArea> = {
   CHARITY: 'charity',
   STUDY: 'study',
   MOVEMENT: 'health',
+  SLEEP: 'health',
+  FOOD: 'health',
+  CARE: 'health',
+  SKILL: 'skills',
   CUSTOM: 'tasks',
 };
 
@@ -166,7 +170,7 @@ export function withPendingRoutine(
     const kept = amount >= span.target;
     const row = rows.get(id) ?? { id, name: item.name, kind: item.kind, unit: span.unit, planned: 0, kept: 0, amount: 0, keptDays: [], partDays: [] };
     const was = row.keptDays.includes(v.date);
-    const planned = span.days.includes(weekday(v.date));
+    const planned = !span.excused && span.days.includes(weekday(v.date));
     const change = kept === was ? 0 : kept ? 1 : -1;
     // Today counts as planned only while it is kept (the server's rule): it joins, or leaves again, with the tick
     const joins = planned && v.date === today ? change : 0;

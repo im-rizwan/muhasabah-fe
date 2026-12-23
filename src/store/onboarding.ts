@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { Sex } from '@/api/schemas';
 import type { User } from '@/api/types';
 
 export interface Located {
@@ -11,6 +12,7 @@ export interface Located {
 interface OnboardingState {
   displayName: string;
   age: string;
+  sex: Sex | null;
   city: string;
   country: string;
   /** ISO code, for the method suggestion. */
@@ -19,7 +21,7 @@ interface OnboardingState {
   /** POST /users/onboarding has succeeded; later edits use PUT /users/profile. */
   saved: boolean;
 
-  setAbout: (v: { displayName: string; age: string }) => void;
+  setAbout: (v: { displayName: string; age: string; sex: Sex | null }) => void;
   setWhere: (v: { city: string; country: string; countryCode: string | null; located: Located | null }) => void;
   markSaved: () => void;
   /** Prefill from an account that already has a profile. */
@@ -27,7 +29,7 @@ interface OnboardingState {
   reset: () => void;
 }
 
-const empty = { displayName: '', age: '', city: '', country: '', countryCode: null, located: null, saved: false };
+const empty = { displayName: '', age: '', sex: null, city: '', country: '', countryCode: null, located: null, saved: false };
 
 export const useOnboardingStore = create<OnboardingState>((set) => ({
   ...empty,
@@ -38,6 +40,7 @@ export const useOnboardingStore = create<OnboardingState>((set) => ({
     set((s) => ({
       displayName: s.displayName || user.displayName || '',
       age: s.age || (user.age ? String(user.age) : ''),
+      sex: s.sex ?? user.sex ?? null,
       city: s.city || user.city || '',
       country: s.country || user.country || '',
       located:

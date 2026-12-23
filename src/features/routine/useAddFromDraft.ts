@@ -32,10 +32,10 @@ export function useAddFromDraft() {
   }
 
   /** `after`: how many were added just before it, so they keep their order. */
-  function add(draft: ItemDraft, items: readonly RoutineItem[], day: Day, options: { after?: number; toast: ConfirmToast | null }) {
+  function add(draft: ItemDraft, items: readonly RoutineItem[], day: Day, options: { after?: number; onlyIn?: string; toast: ConfirmToast | null }) {
     const now = new Date().toISOString();
     const { refId, undo: undoRef } = refOf(draft);
-    const vars = createVars({ ...draft, refId }, items, day, now);
+    const vars = createVars({ ...draft, refId }, items, day, now, options.onlyIn);
     const { clientId: itemId } = createItemM.mutate({ ...vars, sortOrder: vars.sortOrder + (options.after ?? 0) }, { toast: options.toast });
     const goal = periodGoal(draft, itemId, day, now);
     return { itemId, goalId: goal ? createGoalM.mutate(goal, { toast: null }).clientId : null, undoRef };

@@ -1,12 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
+import { SexChoice } from '@/features/settings/SexChoice';
 import { useAuthStore } from '@/store/auth';
 import { useOnboardingStore } from '@/store/onboarding';
+import { makeStyles } from '@/theme';
 import { aboutSchema } from '@/utils/validators';
 
 interface FormIn {
@@ -24,6 +27,9 @@ export default function About() {
   const displayName = useOnboardingStore((s) => s.displayName);
   const age = useOnboardingStore((s) => s.age);
 
+  const styles = useStyles();
+  const [sex, setSex] = useState(() => useOnboardingStore.getState().sex);
+
   const { control, handleSubmit, reset } = useForm<FormIn, unknown, FormOut>({
     resolver: zodResolver(aboutSchema),
     defaultValues: { displayName, age },
@@ -36,10 +42,11 @@ export default function About() {
     useOnboardingStore.getState().fromUser(user);
     const s = useOnboardingStore.getState();
     reset({ displayName: s.displayName, age: s.age });
+    setSex(s.sex);
   }, [user, reset]);
 
   const onContinue = handleSubmit((values) => {
-    useOnboardingStore.getState().setAbout({ displayName: values.displayName, age: values.age === undefined ? '' : String(values.age) });
+    useOnboardingStore.getState().setAbout({ displayName: values.displayName, age: values.age === undefined ? '' : String(values.age), sex });
     router.push('/onboarding/where');
   });
 
@@ -98,6 +105,13 @@ export default function About() {
           />
         )}
       />
+      <View style={styles.choice}>
+        <SexChoice value={sex} onChange={setSex} />
+      </View>
     </AuthScreen>
   );
 }
+
+const useStyles = makeStyles((t) => ({
+  choice: { gap: t.space[2] },
+}));

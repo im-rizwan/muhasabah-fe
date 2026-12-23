@@ -233,7 +233,7 @@ describe('TD-Today', () => {
 
   it('never says there’s still time for Fajr when sunrise isn’t known (times typed in by hand)', () => {
     const at = (hour: number) => new Date(2026, 11, 14, hour, 30);
-    const fajr = (now: Date, sunrise: string | null) => rowWords(buildDay({ day: '2026-12-14', times: TIMES, logs: [], friday: false, now }), now, sunrise)[0];
+    const fajr = (now: Date, sunrise: string | null) => rowWords(buildDay({ day: '2026-12-14', times: TIMES, logs: [], friday: null, now }), now, sunrise)[0];
     expect(fajr(at(10), null)).toEqual({ due: false });
     expect(fajr(at(6), null)).toEqual({ due: false });
     expect(fajr(at(6), '06:55')).toEqual({ due: true, note: 'Now, until 6:55' });
@@ -390,6 +390,22 @@ describe('TD-Today', () => {
     expect(await screen.findByText('It’s Jumu’ah')).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: /^Jumu’ah: / })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Dhuhr/ })).toBeNull();
+  });
+
+  it('on a Friday a woman is asked for Dhuhr, and either can be chosen in its details', async () => {
+    at(new Date(2026, 11, 18, 13, 30));
+    signIn({ sex: 'FEMALE' });
+    mockApi({ summary: summaryOf('2026-12-18'), times: { ...TIMES, date: '2026-12-18', jumuah: '12:33' } });
+    const enqueue = jest.spyOn(outbox, 'enqueue');
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: /^Dhuhr: / })));
+    expect(lastWrite(enqueue)).toMatchObject({ prayerName: 'ZUHR', date: '2026-12-18' });
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr, / })));
+    await act(async () => fireEvent.press(await screen.findByRole('radio', { name: 'Jumu’ah' })));
+    expect(screen.getByRole('radio', { name: 'Jumu’ah' })).toBeChecked();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
+    await waitFor(() => expect(lastWrite(enqueue)).toMatchObject({ date: '2026-12-18', body: { prayerName: 'JUMMAH' } }));
   });
 
   it('prayer times not set up: a Notice that leads to Prayer times', async () => {

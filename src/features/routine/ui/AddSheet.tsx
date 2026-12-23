@@ -25,7 +25,8 @@ export interface AddSheetProps {
 export function AddSheet({ readAhead = true, visible, items, onChoose, onClose, onClosed }: AddSheetProps) {
   const dhikr = useList('dhikr-types', readAhead || visible);
   const prayers = useList('other-prayer-types', readAhead || visible);
-  const lists = [...(dhikr.data ?? []), ...(prayers.data ?? [])];
+  const food = useList('nutrition-foods', readAhead || visible);
+  const lists = [...(dhikr.data ?? []), ...(prayers.data ?? []), ...(food.data ?? [])];
   return (
     <Sheet visible={visible} title="Add to your routine" size="large" onClose={onClose} onClosed={onClosed}>
       <SheetLead>Pick one. You choose its size and days next, and small is a good size.</SheetLead>

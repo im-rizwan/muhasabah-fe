@@ -2,6 +2,7 @@ import path from 'path';
 import { addDays } from '@/features/rhythm/dates';
 import { goalView } from '../goals';
 import { rangeInsights } from '../insights';
+import type { HabitPlan } from '../record';
 import { bookOf, readTwins } from '../__testutils__/twin';
 
 /**
@@ -11,11 +12,13 @@ import { bookOf, readTwins } from '../__testutils__/twin';
  */
 const twins = readTwins(process.env.TWINS ?? path.join(__dirname, 'twins'));
 
+const only = (habits: HabitPlan[]) => ({ real: habits, usual: habits, calendar: { versions: [], switches: [], excused: [] } });
+
 it.each(twins.map((t) => [t.seed, t] as const))('person %i: every number is the server’s', (_, twin) => {
   const book = bookOf(twin);
   for (const { start, end, today, insights } of twin.answers) {
     expect({ start, end, today, ...rangeInsights(book, start, end, today) }).toEqual({ start, end, today, ...insights });
   }
-  const goals = twin.book.goals.map((g) => goalView(g, book.habits.find((h) => h.id === g.itemId), book.day, addDays(twin.latest, -1)));
+  const goals = twin.book.goals.map((g) => goalView(g, only(book.habits.filter((h) => h.id === g.itemId)), book.day, addDays(twin.latest, -1)));
   expect(goals).toEqual(twin.goals);
 });
