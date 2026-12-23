@@ -28,14 +28,10 @@ export interface LocalServerOptions {
 export function localServer({ ledger, userId, account, world, now = Date.now }: LocalServerOptions): (asked: Asked) => Promise<Answered> {
   const desk: Desk = { ledger, userId, account, now, newId };
   const answer = answerer([...dayRoutes(desk), ...logRoutes(desk), ...listRoutes(desk), ...routineRoutes(desk), ...profileRoutes(desk, world)]);
-  let before: Promise<unknown> = Promise.resolve();
-  return (asked) => {
-    const turn = before.then(async () => {
+  return (asked) =>
+    ledger.turn(async () => {
       const answered = await answer(asked);
       await ledger.save();
       return answered;
     });
-    before = turn.catch(() => undefined);
-    return turn;
-  };
 }

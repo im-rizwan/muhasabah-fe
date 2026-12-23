@@ -2,12 +2,20 @@ import type { Day } from '@/features/shared/dates';
 import { BUILT_IN, LIST_NAMES, LISTS, type ListName } from './catalogue';
 import type { DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, ProfileRecord, SkillRecord } from './record';
 
+export interface Change {
+  name: string;
+  json: string | null;
+}
 /** Where records are kept between two openings of the app: a table of names and JSON. */
 export interface Shelf {
   all(): Promise<{ name: string; json: string }[]>;
-  /** All of them or none. A null takes the record away. */
-  save(changes: { name: string; json: string | null }[]): Promise<void>;
+  /** All of them or none. A null takes the row away. */
+  save(changes: Change[]): Promise<void>;
 }
+/** Names that start with this aren't a person's records, but what the syncing has to remember of them. */
+const ASIDE = '~';
+/** A record changed on this device and not sent yet. */
+export const UNSENT = '~unsent/';
 
 /** What every record that can be deleted has. */
 interface Droppable {
@@ -69,6 +77,8 @@ const bare = <T extends { id: string; at: number }>({ id, at }: T) => ({ id, at 
  */
 export class Ledger {
   private readonly dirty = new Set<string>();
+  /** What the syncing remembers, by name. Written with `save`, in one piece with the records it is about. */
+  readonly aside = new Map<string, string>();
   private readonly note = (name: string) => {
     this.dirty.add(name);
     this.version += 1;
@@ -94,6 +104,10 @@ export class Ledger {
   static async open(shelf: Shelf): Promise<Ledger> {
     const ledger = new Ledger(shelf);
     for (const { name, json } of await shelf.all()) {
+      if (name.startsWith(ASIDE)) {
+        ledger.aside.set(name, json);
+        continue;
+      }
       const cut = name.indexOf('/');
       const records = ledger.kinds[name.slice(0, cut)];
       // A kind only a newer app knows stays on the shelf, untouched
@@ -106,27 +120,62 @@ export class Ledger {
     return ledger;
   }
 
-  /** Keeps what changed since the last time. Nothing is answered before this is done. */
-  async save(): Promise<void> {
-    if (!this.dirty.size) return;
+  private before: Promise<unknown> = Promise.resolve();
+  /** One piece of work at a time, so nothing sees another's half done. */
+  turn<T>(work: () => Promise<T>): Promise<T> {
+    const turn = this.before.then(work);
+    this.before = turn.catch(() => undefined);
+    return turn;
+  }
+
+  /** Keeps what changed since the last time, and what is given beside it. Nothing is answered before this is done. */
+  async save(beside: Change[] = []): Promise<void> {
+    if (!this.dirty.size && !beside.length) return;
     const names = [...this.dirty];
+    const changes: Change[] = [...names.flatMap((name) => [{ name, json: JSON.stringify(this.record(name)) }, { name: UNSENT + name, json: '1' }]), ...beside];
     this.dirty.clear();
     try {
-      await this.shelf.save(
-        names.map((name) => {
-          const cut = name.indexOf('/');
-          const value = this.kinds[name.slice(0, cut)]!.any(name.slice(cut + 1));
-          return { name, json: value === undefined ? null : JSON.stringify(value) };
-        }),
-      );
+      await this.shelf.save(changes);
     } catch (error) {
       for (const name of names) this.dirty.add(name);
       throw error;
     }
+    for (const { name, json } of changes) {
+      if (!name.startsWith(ASIDE)) continue;
+      if (json === null) this.aside.delete(name);
+      else this.aside.set(name, json);
+    }
+  }
+
+  /** A record by its whole name, deleted ones too. Undefined for one this app doesn't know or hasn't got. */
+  record(name: string): object | undefined {
+    const cut = name.indexOf('/');
+    return this.kinds[name.slice(0, cut)]?.any(name.slice(cut + 1));
+  }
+  /** Records changed on this device since the last save. */
+  changedNames = (): string[] => [...this.dirty];
+  names = (): string[] => Object.entries(this.kinds).flatMap(([kind, records]) => records.ids().map((id) => `${kind}/${id}`));
+  knows = (name: string): boolean => name.slice(0, name.indexOf('/')) in this.kinds;
+  /** A record as it came from another device, already made one with this device's. The caller keeps it. */
+  receive(name: string, value: object): void {
+    const cut = name.indexOf('/');
+    const id = name.slice(cut + 1);
+    const before = this.kinds[name.slice(0, cut)]!.any(id);
+    this.kinds[name.slice(0, cut)]!.put(id, value);
+    if (name.startsWith('day/')) {
+      for (const key of AREA_KEYS) for (const entry of (before as DayRecord | undefined)?.[key] ?? []) if (this.whereabouts.get(entry.id) === id) this.whereabouts.delete(entry.id);
+      this.index(id, value as DayRecord);
+    }
+    this.version += 1;
   }
 
   private index(day: Day, record: DayRecord): void {
     for (const key of AREA_KEYS) for (const entry of record[key] ?? []) this.whereabouts.set(entry.id, day);
+  }
+
+  /** After entries were taken off or put on a day by hand. */
+  reindex(days: readonly Day[]): void {
+    for (const day of days) this.index(day, this.days.get(day) ?? {});
   }
 
   // ── Entries ────────────────────────────────────────────────────────────────
@@ -236,7 +285,7 @@ export function without<T extends object, K extends keyof T>(from: T, key: K): O
 export class MemoryShelf implements Shelf {
   readonly rows = new Map<string, string>();
   all = async () => [...this.rows].map(([name, json]) => ({ name, json }));
-  save = async (changes: { name: string; json: string | null }[]) => {
+  save = async (changes: Change[]) => {
     for (const { name, json } of changes) {
       if (json === null) this.rows.delete(name);
       else this.rows.set(name, json);

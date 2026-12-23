@@ -1,0 +1,282 @@
+import { webcrypto } from 'node:crypto';
+import { recordKey } from '@/vault/format';
+import { webCipher } from '@/vault/webCipher';
+import { FakeVault } from '../__testutils__/vaultServer';
+import { Ledger, MemoryShelf, UNSENT } from '../ledger';
+import { plainText } from '../merge';
+import type { DayRecord } from '../record';
+import { localServer } from '../server';
+import { boxesOf, OtherVault, sync, type VaultKeys, type VaultServer } from '../sync';
+import { merged } from '../merge';
+import { WORLD } from '../world';
+
+const cipher = webCipher(webcrypto as unknown as Crypto);
+const VAULT = '7d444840-9dc0-11d1-b245-5ffdce74fad2';
+const accountKey = new Uint8Array(32).fill(7);
+const keysFor = async (vaultId = VAULT): Promise<VaultKeys> => ({ cipher: cipher as VaultKeys['cipher'], vaultId, keyNumber: 1, records: await cipher.key(recordKey(accountKey)), idKey: new Uint8Array(32).fill(9) });
+
+const START = Date.parse('2026-12-20T08:00:00.000Z');
+let clock = START;
+beforeEach(() => {
+  clock = START;
+  jest.spyOn(Date, 'now').mockImplementation(() => clock);
+});
+afterEach(() => jest.restoreAllMocks());
+
+/** One of a person's devices: its own storage, and a clock that may be wrong. */
+class Device {
+  ledger!: Ledger;
+  private ask!: ReturnType<typeof localServer>;
+  constructor(readonly name: string, readonly keys: VaultKeys, readonly server: VaultServer, readonly skew = 0, readonly shelf = new MemoryShelf()) {}
+  now = () => clock + this.skew;
+  async open() {
+    this.ledger = await Ledger.open(this.shelf);
+    this.ask = localServer({ ledger: this.ledger, userId: 'u', account: () => ({}), world: WORLD, now: this.now });
+    return this;
+  }
+  async do(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown, key?: string): Promise<any> {
+    clock += 1000;
+    const answer = await this.ask({ method, path, body, ...(key ? { key } : null) });
+    if (answer.status >= 400) throw new Error(`${method} ${path}: ${JSON.stringify(answer.body)}`);
+    return (answer.body as { data?: unknown } | null)?.data;
+  }
+  sync = (server = this.server) => sync(this.ledger, this.keys, server, this.now);
+  state = () => Object.fromEntries(this.ledger.names().sort().map((n) => [n, plainText(this.ledger.record(n))]));
+  waiting = () => [...this.ledger.aside.keys()].filter((n) => n.startsWith(UNSENT));
+}
+async function pair(skew = 0) {
+  const vault = new FakeVault(VAULT, () => clock);
+  const keys = await keysFor();
+  return { vault, keys, phone: await new Device('phone', keys, vault.server).open(), web: await new Device('web', keys, vault.server, skew).open() };
+}
+const dhikr = (count: number, date = '2026-12-20') => ({ dhikrTypeId: 'dhikr.subhanallah', count, date });
+const both = async (...devices: Device[]) => {
+  for (let i = 0; i < 2; i++) for (const d of devices) await d.sync();
+};
+const counts = (d: Device, day = '2026-12-20') => (d.ledger.days.get(day)?.dhikr ?? []).map((e) => e.count).sort();
+
+it('brings what one device logged to the other, and sends nothing twice', async () => {
+  const { phone, web, vault } = await pair();
+  await phone.do('POST', '/tracking/dhikr', dhikr(33));
+  await phone.do('POST', '/customization/dhikr-types', { name: 'My own' });
+  expect(await phone.sync()).toMatchObject({ sent: 2 });
+  expect(phone.waiting()).toEqual([]);
+  expect(await web.sync()).toMatchObject({ received: 2, sent: 0 });
+  expect(web.state()).toEqual(phone.state());
+  expect(await phone.sync()).toMatchObject({ sent: 0, received: 0 });
+  expect(vault.seen).toHaveLength(1);
+});
+
+it('adds up what both logged without internet', async () => {
+  const { phone, web } = await pair();
+  await phone.do('POST', '/tracking/dhikr', dhikr(33));
+  await web.do('POST', '/tracking/dhikr', dhikr(34));
+  await both(phone, web);
+  expect(counts(phone)).toEqual([33, 34]);
+  expect(web.state()).toEqual(phone.state());
+});
+
+it('keeps one Fajr, one night and one set of five prayers when both devices logged them', async () => {
+  const { phone, web } = await pair();
+  for (const [device, status, hour] of [[phone, 'PRAYED_ON_TIME', '22'], [web, 'PRAYED_LATE', '23']] as const) {
+    const id = device === phone ? status : status;
+    await device.do('POST', '/tracking/prayers/daily', { prayerName: 'FAJR', prayerStatusId: id, date: '2026-12-20' });
+    await device.do('POST', '/tracking/sleep', { bedtime: `2026-12-19T${hour}:00:00.000Z`, wakeupTime: '2026-12-20T05:00:00.000Z', date: '2026-12-20' });
+    await device.do('POST', '/routine/items', { kind: 'PRAYERS', name: 'The five prayers', unit: 'PRAYERS', target: 5, prayers: ['FAJR', 'ZUHR', 'ASR', 'MAGHRIB', 'ISHA'], startDate: '2026-12-20' });
+  }
+  await both(phone, web);
+  expect(web.state()).toEqual(phone.state());
+  const day = phone.ledger.days.get('2026-12-20')!;
+  expect(day.prayers).toMatchObject([{ status: 'PRAYED_LATE' }]);
+  expect(day.sleep).toHaveLength(1);
+  expect(phone.ledger.habits.values().filter((h) => h.archived === undefined)).toHaveLength(1);
+});
+
+it('keeps the name of something deleted on one device while the other was using it', async () => {
+  const { phone, web } = await pair();
+  const { id } = await phone.do('POST', '/customization/dhikr-types', { name: 'My own' });
+  await both(phone, web);
+  await phone.do('DELETE', `/customization/dhikr-types/${id}`);
+  await web.do('POST', '/tracking/dhikr', { ...dhikr(10), dhikrTypeId: id });
+  await both(phone, web);
+  expect(web.state()).toEqual(phone.state());
+  const [log] = (await phone.do('GET', '/tracking/dhikr')).items;
+  expect(log.dhikrType).toMatchObject({ name: 'My own', archivedAt: expect.any(String) });
+});
+
+it('does not let a clock that is a year ahead win for good', async () => {
+  const { phone, web } = await pair(365 * 86_400_000);
+  const { id } = await phone.do('POST', '/tracking/dhikr', dhikr(33));
+  await both(phone, web);
+  await web.do('PUT', `/tracking/dhikr/${id}`, { count: 40 });
+  await both(web, phone);
+  expect(counts(phone)).toEqual([40]);
+  clock += 10 * 60_000;
+  await phone.do('PUT', `/tracking/dhikr/${id}`, { count: 99 });
+  await both(phone, web);
+  expect([counts(phone), counts(web)]).toEqual([[99], [99]]);
+});
+
+it('sends back what a restored server has lost, and nothing is lost on the way', async () => {
+  const { phone, web, vault } = await pair();
+  await phone.do('POST', '/tracking/dhikr', dhikr(1));
+  await both(phone, web);
+  const yesterday = vault.copy();
+  await phone.do('POST', '/tracking/dhikr', dhikr(2));
+  await phone.do('POST', '/tracking/dhikr', dhikr(3, '2026-12-19'));
+  await both(phone, web);
+  vault.restore(yesterday);
+  await web.do('POST', '/tracking/dhikr', dhikr(4));
+  await both(web, phone);
+  expect(web.state()).toEqual(phone.state());
+  expect(counts(phone)).toEqual([1, 2, 4]);
+  // A new phone, with only what the server has
+  const fresh = await new Device('new', phone.keys, vault.server).open();
+  await fresh.sync();
+  expect(fresh.state()).toEqual(phone.state());
+});
+
+it('takes nothing in from another vault, and sends nothing to it', async () => {
+  const { phone } = await pair();
+  await phone.do('POST', '/tracking/dhikr', dhikr(1));
+  const other = new FakeVault('00000000-0000-4000-8000-000000000000', () => clock);
+  await expect(phone.sync(other.server)).rejects.toThrow(OtherVault);
+  expect(other.seen).toEqual([]);
+  expect(phone.waiting()).toHaveLength(1);
+});
+
+it('keeps going when the server is full, and says so', async () => {
+  const { phone, vault } = await pair();
+  vault.room = 1;
+  await phone.do('POST', '/tracking/dhikr', dhikr(1));
+  await phone.do('POST', '/tracking/dhikr', dhikr(2, '2026-12-19'));
+  expect(await phone.sync()).toMatchObject({ sent: 1, full: true });
+  expect(phone.waiting()).not.toEqual([]);
+  vault.room = Infinity;
+  expect(await phone.sync()).toMatchObject({ sent: 1, full: false });
+  expect(phone.waiting()).toEqual([]);
+});
+
+it('goes on in a second box on a day that outgrows the first', async () => {
+  const { phone, web, vault } = await pair();
+  for (let i = 1; i <= 160; i++) await phone.do('POST', '/tracking/dhikr', { ...dhikr(i), notes: 'a'.repeat(500) });
+  await phone.do('POST', '/tracking/quran', { surahNumber: 2, quranActivityTypeId: 'RECITATION', versesCount: 5, date: '2026-12-20' });
+  await both(phone, web);
+  expect(vault.size).toBe(2);
+  expect(web.state()).toEqual(phone.state());
+  await web.do('DELETE', `/tracking/dhikr/${web.ledger.days.get('2026-12-20')!.dhikr![3]!.id}`);
+  await both(web, phone);
+  expect(phone.state()).toEqual(web.state());
+  expect(phone.ledger.days.get('2026-12-20')!.dhikr).toHaveLength(159);
+  const record = phone.ledger.days.get('2026-12-20')!;
+  const boxes = boxesOf('day/2026-12-20', record).map(([, contents]) => contents as DayRecord);
+  expect(plainText(boxes.reduce((a, b) => merged(b, a)))).toBe(plainText(record));
+});
+
+it('never shows the server anything it can read', async () => {
+  const { phone, vault } = await pair();
+  await phone.do('POST', '/customization/dhikr-types', { name: 'Very private words' });
+  await phone.do('POST', '/tracking/dhikr', { ...dhikr(33), notes: 'nobody may read this' });
+  await phone.sync();
+  const all = vault.seen.join('');
+  const boxes = (JSON.parse(vault.seen[0]!) as { box: string }[]).map((c) => Buffer.from(c.box, 'base64').toString('latin1')).join('');
+  for (const words of ['private', 'nobody', 'dhikr', 'subhanallah', '2026-12-20', 'day/', 'list/']) {
+    expect(all).not.toContain(words);
+    expect(boxes).not.toContain(words);
+  }
+  expect(Object.keys(JSON.parse(vault.seen[0]!)[0]).sort()).toEqual(['base', 'box', 'id', 'keyNumber']);
+});
+
+/** The network drops a request before or after the server got it. */
+class Dropped extends Error {}
+const shaky = (server: VaultServer, r: () => number): VaultServer => {
+  const maybe = async <T>(work: () => Promise<T>): Promise<T> => {
+    if (r() < 0.12) throw new Dropped('before');
+    const answer = await work();
+    if (r() < 0.12) throw new Dropped('after');
+    return answer;
+  };
+  return { read: (after) => maybe(() => server.read(after)), save: (changes) => maybe(() => server.save(changes)) };
+};
+const rng = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+it.each(Array.from({ length: 60 }, (_, i) => i + 1))('loses nothing over a hard week, run %i', async (seed) => {
+  const r = rng(seed * 104_729);
+  const int = (n: number) => Math.floor(r() * n);
+  const pick = <T,>(xs: readonly T[]) => xs[int(xs.length)]!;
+  const vault = new FakeVault(VAULT, () => clock);
+  const keys = await keysFor();
+  let devices = await Promise.all([0, 40_000, -90_000].map((skew, i) => new Device(`d${i}`, keys, vault.server, skew).open()));
+  const made = new Map<string, number>();
+  const removed = new Set<string>();
+  const items: string[] = ['dhikr.subhanallah'];
+  let backup = vault.copy();
+  const days = ['2026-12-18', '2026-12-19', '2026-12-20'];
+
+  for (let step = 0; step < 120; step++) {
+    const i = int(devices.length);
+    const d = devices[i]!;
+    const mine = d.ledger.entries('dhikr');
+    const known = items.filter((id) => id.includes('.') || d.ledger.own('dhikr-types').some((x) => x.id === id && x.archived === undefined));
+    switch (int(12)) {
+      case 0: case 1: case 2: {
+        const count = 1 + int(500);
+        const log = await d.do('POST', '/tracking/dhikr', { ...dhikr(count, pick(days)), dhikrTypeId: pick(known) }, r() < 0.5 ? `k${step}` : undefined);
+        made.set(log.id, count);
+        break;
+      }
+      case 3: {
+        if (!mine.length) break;
+        const { entry } = pick(mine);
+        await d.do('PUT', `/tracking/dhikr/${entry.id}`, r() < 0.4 ? { date: pick(days) } : { count: 1 + int(500) });
+        break;
+      }
+      case 4: {
+        if (!mine.length) break;
+        const { entry } = pick(mine);
+        await d.do('DELETE', `/tracking/dhikr/${entry.id}`);
+        removed.add(entry.id);
+        break;
+      }
+      case 5:
+        await d.do('POST', '/tracking/prayers/daily', { prayerName: pick(['FAJR', 'ASR']), prayerStatusId: 'PRAYED_ON_TIME', date: pick(days) }).catch(() => undefined);
+        break;
+      case 6:
+        if (items.length < 6) items.push((await d.do('POST', '/customization/dhikr-types', { name: `Item ${step}` })).id);
+        break;
+      case 7:
+        await d.do('DELETE', `/customization/dhikr-types/${pick(items)}`).catch(() => undefined);
+        break;
+      case 8:
+        // The app is closed halfway and opened again
+        devices = await Promise.all(devices.map((x, n) => (n === i ? new Device(x.name, keys, vault.server, x.skew, x.shelf).open() : x)));
+        break;
+      case 9:
+        if (r() < 0.25) vault.restore(backup);
+        else if (r() < 0.3) backup = vault.copy();
+        break;
+      default:
+        await d.sync(shaky(vault.server, r)).catch((error: unknown) => {
+          if (!(error instanceof Dropped)) throw error;
+        });
+    }
+  }
+  await both(...devices);
+  await both(...devices);
+  const [first, ...others] = devices;
+  for (const other of others) expect(other.state()).toEqual(first!.state());
+  expect(devices.flatMap((d) => d.waiting())).toEqual([]);
+  const left = new Set(first!.ledger.entries('dhikr').map((e) => e.entry.id));
+  for (const id of made.keys()) if (!removed.has(id) && !left.has(id)) throw new Error(`Lost ${id}`);
+  // Every entry is there once, and what it names has a name
+  expect(left.size).toBe(first!.ledger.entries('dhikr').length);
+  for (const { dhikrType } of (await first!.do('GET', '/tracking/dhikr')).items) expect(dhikrType?.name).toBeTruthy();
+  const fresh = await new Device('new', keys, vault.server).open();
+  await fresh.sync();
+  expect(fresh.state()).toEqual(first!.state());
+});
