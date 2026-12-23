@@ -72,7 +72,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mac: macos-26, arch: arm64 }
+          - { mac: macos-15, arch: arm64 }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 120
     steps:
