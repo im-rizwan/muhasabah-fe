@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Asked of the person on Android 13 and later -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- Alarms are cleared by a restart, and set again after it -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- React Native holds it for the few seconds an answer takes to send with the app closed -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+  <application>
+    <receiver android:name=".ReminderReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+    </receiver>
+    <service android:name=".ReminderTaskService" android:exported="false" />
+  </application>
+</manifest>

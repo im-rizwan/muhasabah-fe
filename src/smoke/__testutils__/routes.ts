@@ -26,6 +26,8 @@ export interface SmokeRoute {
   title: string | RegExp;
   titles?: Partial<Record<State, string | RegExp>>;
   lands?: string;
+  /** On the web, where it differs (reminders only come from the phone app). */
+  web?: { lands: string; title: string };
   waitsForData?: boolean;
 }
 
@@ -47,6 +49,7 @@ export const ROUTES: SmokeRoute[] = [
   { file: './onboarding/about.tsx', url: '/onboarding/about', access: 'onboarding', title: 'A little about you' },
   { file: './onboarding/where.tsx', url: '/onboarding/where', access: 'onboarding', title: 'Where are you based?' },
   { file: './onboarding/prayer.tsx', url: '/onboarding/prayer', access: 'onboarding', title: 'How should we set your prayer times?' },
+  { file: './onboarding/reminders.tsx', url: '/onboarding/reminders', access: 'onboarding', title: 'Log without opening the app', web: { lands: '/onboarding/ahead', title: 'See your life in days?' } },
   { file: './onboarding/ahead.tsx', url: '/onboarding/ahead', access: 'onboarding', title: 'See your life in days?' },
   { file: './onboarding/start.tsx', url: '/onboarding/start', access: 'onboarding', title: 'What would you like to begin with?' },
 
@@ -90,8 +93,10 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/settings/index.tsx', url: '/settings', access: 'signedIn', title: 'Settings' },
   { file: './(app)/settings/connection.tsx', url: '/settings/connection', access: 'signedIn', title: 'Connection' },
   { file: './(app)/settings/profile.tsx', url: '/settings/profile', access: 'signedIn', title: 'Where you live' },
+  { file: './(app)/settings/reminders.tsx', url: '/settings/reminders', access: 'signedIn', title: 'Reminders' },
   { file: './(app)/settings/lists/index.tsx', url: '/settings/lists', access: 'signedIn', title: 'Your lists' },
   { file: './(app)/settings/lists/[list].tsx', url: '/settings/lists/dhikr-types', access: 'signedIn', title: 'Dhikr' },
+  { file: './(app)/way-back.tsx', url: '/way-back', access: 'signedIn', title: 'The way back is always open' },
 
   { file: './dev/components.tsx', url: '/dev/components', access: 'dev', title: 'Sign-in and security' },
 ];

@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { prayerTimesKeys } from '@/api/prayer-times';
 import { trackingSummaryKeys } from '@/api/tracking-summary';
@@ -32,6 +32,8 @@ import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
 import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
+import { ElsewhereNotice, useElsewhere } from '@/features/reminders/ui/ElsewhereNotice';
+import { ReminderOffer, useReminderOffer } from '@/features/reminders/ui/ReminderOffer';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { alsoTodayRows, loggedAnything } from './also-today';
@@ -45,27 +47,10 @@ import { buildArc, buildDay, nextOpen, rowWords } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDaySummary, useQuietDays } from './queries';
 import { useTodayColumns } from './dashboard';
+import { useNow } from './useNow';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES, QUICK_TILES, type LogTarget } from './routes';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useShortcut } from '@/components/web/shortcuts';
-
-/**
- * The device's clock, ticking each minute so open and upcoming prayers turn over by themselves,
- * and read again as the app comes back: opened in the morning after a night in the background,
- * the first tap is for today and not for yesterday.
- */
-export function useNow(intervalMs = 60_000): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), intervalMs);
-    const sub = AppState.addEventListener('change', (state) => state === 'active' && setNow(new Date()));
-    return () => {
-      clearInterval(t);
-      sub.remove();
-    };
-  }, [intervalMs]);
-  return now;
-}
 
 // PROPOSED (Today has no drawn state for these): the Prayer times page's own words, as a Notice
 const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; action: string }>> = {
@@ -151,6 +136,8 @@ export function TodayScreen() {
   const arc = useMemo(() => (timesOk ? buildArc(prayers, now, timesOk.tomorrowFajr) : null), [prayers, now, timesOk]);
   const logging = usePrayerLogging(today, prayers, 'Today', logs === 'known');
 
+  const offerReminders = useReminderOffer();
+  const elsewhere = useElsewhere();
   const [moreOpen, setMoreOpen] = useState(false);
   const pending = useRef<LogTarget | null>(null);
   const tasks = useTasksOn(today);
@@ -321,6 +308,16 @@ export function TodayScreen() {
         ) : null}
 
         {timesBlock()}
+        {elsewhere ? (
+          <Enter index={i++}>
+            <ElsewhereNotice />
+          </Enter>
+        ) : null}
+        {offerReminders && timesOk && !returning && !firstDay ? (
+          <Enter index={i++}>
+            <ReminderOffer />
+          </Enter>
+        ) : null}
         {columns ? (
           <View style={styles.grid} testID="today-columns">
             <View style={styles.column}>
