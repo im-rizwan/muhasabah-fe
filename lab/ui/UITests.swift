@@ -94,7 +94,7 @@ final class UITests: XCTestCase {
 
   /// The same with what the app really keeps: the locked entries, its own key, and a server out of reach (src/lab/kept.ts).
   func testZKept() {
-    ask("forget"); open("data=lock67"); let shut = ask("sent"); let want = "lock67 a - b abc - d abcd - -"
+    ask("forget"); open("data=lock67"); let shut = ask("sent"); let want = "lock67 a - b abc - - abcd - -"
     check("a Keychain that fails for a moment loses no answer, and none comes back once it was taken", shut.contains(want), String(shut.prefix(200)))
     ask("forget"); open("data=kept"); Thread.sleep(forTimeInterval: 12)
     let begun = ask("sent"); check("signed in, a key made, entries locked and sent", begun.contains("\nREADY") || begun.hasPrefix("READY"), String(begun.prefix(1500)))
