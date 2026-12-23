@@ -1,4 +1,5 @@
-import type { DailyPrayerName, FitnessUnit, PrayerStatusName, RoutineEntry, RoutineKind, RoutineSpan, RoutineUnit } from '@/api/schemas';
+import type { Goal } from '@/api/routine';
+import type { DailyPrayerName, FitnessUnit, PrayerStatusName, RoutineEntry, RoutineKind, RoutinePart, RoutineSpan, RoutineUnit } from '@/api/schemas';
 import type { Day } from '@/features/shared/dates';
 
 /**
@@ -84,7 +85,7 @@ export interface TaskEntry extends Entry {
   intention?: string;
 }
 /** What was ticked for a habit, by the habit's id. */
-export type Tick = Pick<RoutineEntry, 'amount' | 'unit' | 'steps'>;
+export type Tick = Pick<RoutineEntry, 'amount' | 'unit' | 'steps'> & { changed?: number };
 
 export interface DayRecord {
   prayers?: PrayerEntry[];
@@ -101,6 +102,11 @@ export interface DayRecord {
   fitrah?: FitrahEntry[];
   tasks?: TaskEntry[];
   ticks?: Record<string, Tick>;
+  /**
+   * Entries taken off this day and when, in ms, by their id (`tick/<habit>` for
+   * a tick). Another device may still have them: the later of the two wins.
+   */
+  gone?: Record<string, number>;
 }
 
 /** A row of one of the lists: what an id is called. */
@@ -137,5 +143,91 @@ export interface HoldPlan {
   /** The day it was made. */
   day: Day;
 }
+
+// ── The rest of what is kept, one record each ────────────────────────────────
+
+interface Dated {
+  id: string;
+  at: number;
+  changed: number;
+}
+interface Archivable extends Dated {
+  /** When it was put away; its entries keep its name. */
+  archived?: number;
+}
+
+/** An item the person added to one of the lists. */
+export interface OwnItem extends Archivable {
+  name: string;
+  /** Another prayer only: logged with its rakahs. */
+  rakahs?: boolean;
+}
+export interface ListRecord {
+  items: OwnItem[];
+}
+export interface TopicRecord extends Archivable {
+  name: string;
+  /** Still to learn. */
+  pending: boolean;
+}
+export interface SkillRecord extends Archivable {
+  name: string;
+  topics: TopicRecord[];
+}
+export interface IntentionRecord extends Archivable {
+  name: string;
+}
+export interface HoldRecord extends Dated {
+  intention: string;
+  start?: Day;
+  end?: Day;
+  /** The day it was made. */
+  day: Day;
+  notes?: string;
+}
+export interface HabitRecord extends HabitPlan, Archivable {
+  part: RoutinePart;
+  order: number;
+}
+export interface GoalRecord extends Dated {
+  kind: Goal['kind'];
+  title: string;
+  habit: string | null;
+  unit: RoutineUnit | null;
+  target: number;
+  start: Day;
+  end: Day | null;
+  /** The day the person let it go. */
+  ended: Day | null;
+  steps: Goal['steps'];
+}
+/** About the person. The email and the account itself stay with the server. */
+export interface ProfileRecord {
+  changed: number;
+  name: string | null;
+  age: number | null;
+  born: Day | null;
+  timeAhead: boolean;
+  city: string | null;
+  country: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  timezone: string | null;
+  onboarded: boolean;
+  /** Null until prayer times are set up. */
+  times: TimesRecord | null;
+}
+export interface TimesRecord {
+  id: string;
+  at: number;
+  changed: number;
+  /** How they are worked out, or null when the person typed their own. */
+  method: string | null;
+  automatic: boolean;
+  own: Record<PrayerKey, string> | null;
+  /** Minutes added to each. */
+  adjust: Record<PrayerKey, number>;
+}
+export type PrayerKey = 'fajr' | 'zuhr' | 'asr' | 'maghrib' | 'isha';
 
 export type { RoutineKind, RoutineSpan, RoutineUnit };

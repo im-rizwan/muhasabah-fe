@@ -1,7 +1,7 @@
 import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import type { User } from '@/api/types';
 import { matchRoute } from '@/api/validation';
-import reference from './reference.json';
+import reference from '@/ledger/reference.json';
 import { RoutineWorld } from './routine-world';
 
 /**
