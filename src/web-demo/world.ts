@@ -3,7 +3,7 @@ import type { User } from '@/api/types';
 import { creditOf } from '@/ledger/credit';
 import { BUILT_IN, surah, type ListName } from '@/ledger/catalogue';
 import { Ledger, MemoryShelf, type AreaKey, type EntryOf } from '@/ledger/ledger';
-import type { HabitRecord, RoutineSpan } from '@/ledger/record';
+import type { HabitRecord, PlanSize, RoutineSpan } from '@/ledger/record';
 import { localServer, type Answered, type Asked } from '@/ledger/server';
 import { delivered, localAdapter, askedOf } from '@/ledger/server/adapter';
 
@@ -264,6 +264,9 @@ export class World {
     const evening = seed({ kind: 'DHIKR', name: long ? 'Everything I say before I sleep, in the order my grandmother taught me' : 'Before I sleep', from: Math.min(days, 30), part: 'EVENING', unit: 'STEPS', target: 4, steps: [step('a', 'Ayat al-Kursi', 1), step('b', 'Subhanallah', 33), step('c', 'Alhamdulillah', 33), step('d', 'Allahu Akbar', 34)] });
     seed({ kind: 'FASTING', name: 'Fast', from: Math.min(days, 50), days: [1, 4] });
     const water = seed({ kind: 'CUSTOM', name: 'No phone before Fajr', from: Math.min(days, 25), part: 'MORNING' });
+    // Three times a week, a skill, and glasses of water: a routine is more than worship
+    const gym = seed({ kind: 'MOVEMENT', name: 'Gym', from: Math.min(days, 28), unit: 'MINUTES', target: 40, perWeek: 3 });
+    const glasses = seed({ kind: 'FOOD', name: 'Drink water', from: Math.min(days, 28), unit: 'COUNT', word: 'glasses', target: 8 });
     const old = seed({ kind: 'MOVEMENT', name: 'Walk', from: start, unit: 'MINUTES', target: 20, spans: (first) => [{ ...first, endDate: addDays(today, -13) }] });
     if (long) {
       for (const name of ['Call one relative I have not spoken to this month, starting with the eldest', 'Two pages of the book by my bed', 'Put something in the masjid box', 'Tidy for ten minutes']) seed({ kind: 'CUSTOM', name, from: Math.min(days, 20) });
@@ -279,6 +282,8 @@ export class World {
       if (on(evening)?.planned && rnd() < 0.75) tick(evening, day, 0, rnd() < 0.8 ? ['a', 'b', 'c', 'd'] : ['a', 'b']);
       if (on(water)?.planned && rnd() < 0.45) tick(water, day, 1);
       if (on(old)?.planned && rnd() < 0.5) tick(old, day, 20);
+      if (on(gym) && back % 3 !== 0 && rnd() < 0.6) tick(gym, day, 40);
+      if (on(glasses)?.planned) tick(glasses, day, 5 + Math.floor(rnd() * 5));
     }
     if (!quiet) {
       tick(morning, today, 1);
@@ -297,7 +302,28 @@ export class World {
       kind: 'STEPS', title: 'Memorise Surah Al-Mulk', target: 5, start: addDays(today, -30),
       steps: ['The first ten verses', 'Up to verse 20', 'To the end', 'Without looking', 'In a prayer'].map((title, i) => ({ id: `s${i}`, title, doneOn: i < 2 ? addDays(today, -20 + i * 9) : null })),
     });
+    goal({ kind: 'KEEP', title: long ? 'Everything I do for the body I was given, for as long as I am given it' : 'Look after my body for a month', habit: gym.id, also: [glasses.id], target: 20, start: addDays(today, -12), end: addDays(today, 17) });
+    this.versions({ quran, learn, gym, morning }, long);
     goal({ kind: 'KEEP', title: 'Morning adhkar for two weeks', habit: morning.id, target: 11, start: addDays(today, -44), end: addDays(today, -31) });
+  }
+
+  /** A week away that is over, and Ramadan, ready for when it comes. */
+  private versions({ quran, learn, gym }: Record<string, HabitRecord>, long: boolean) {
+    const { today, ledger } = this;
+    const at = midnight(addDays(today, -20));
+    const like = (habit: HabitRecord | undefined, plan: Partial<PlanSize> | null, only?: true) => {
+      const { startDate: _start, endDate: _end, ...size } = habit!.spans[habit!.spans.length - 1]!;
+      return { id: habit!.id, at, changed: at, plan: plan && { ...size, ...plan }, ...(only ? { only } : null) };
+    };
+    const start = addDays(today, -1);
+    const once: RoutineSpan = { startDate: start, endDate: null, unit: 'TIMES', target: 1, days: ALL, prayers: [], steps: [] };
+    const tarawih: HabitRecord = { id: this.id('ha'), kind: 'OTHER_PRAYER', name: 'Tarawih', refId: null, part: 'EVENING', order: 90, at, changed: at, spansAt: at, orderAt: at, spans: [once] };
+    ledger.habits.set(tarawih.id, tarawih);
+    const ramadan = this.id('ve');
+    ledger.versions.set(ramadan, { id: ramadan, at, changed: at, kind: 'RAMADAN', name: long ? 'Ramadan with the whole family staying' : 'Ramadan', items: [like(quran, { target: 20 }), like(learn, null), like(tarawih, {}, true)] });
+    const travel = this.id('ve');
+    ledger.versions.set(travel, { id: travel, at, changed: at, kind: 'TRAVEL', name: 'Travel', items: [like(quran, { target: 1 }), like(gym, null)] });
+    if (this.joined < addDays(today, -40)) ledger.calendar.set('me', { switches: [{ id: this.id('sw'), at, changed: at, version: travel, start: addDays(today, -11), end: addDays(today, -7) }], excused: [] });
   }
 
   // ---- Signing in, which is only played ------------------------------------
