@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Sheet } from '@/components/ui/Sheet';
 import { toast } from '@/components/ui/Toast';
-import type { RoutineVersion } from '@/api/routine';
+import type { RoutineItem, RoutineVersion } from '@/api/routine';
 import { goBackOr } from '@/features/navigation';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { SheetLead } from '@/features/shared/FormParts';
@@ -74,6 +74,17 @@ function Version({ version }: { version: RoutineVersion }) {
   const items = [...sheets.items].sort(byPart).filter((i) => !i.archivedAt);
   const usual = items.filter((i) => !i.onlyIn && latestSpan(i).endDate === null);
   const only = items.filter((i) => itemIn(version, i.id)?.only);
+  const different = usual.filter((i) => itemIn(version, i.id));
+  const same = usual.filter((i) => !itemIn(version, i.id));
+  const note = !begun && other && other.version.id !== version.id ? `${other.version.name} is on now. Only one version is on at a time.` : 'Press one to give it another size or other days, or to leave it out.';
+  const rows = (list: RoutineItem[]) =>
+    list.map((i) =>
+      i.kind === 'PRAYERS' ? (
+        <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle="In every version" />
+      ) : (
+        <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={inVersionWords(i, version)} chevron onPress={() => sheets.editIn(i, version)} />
+      )
+    );
 
   function save(dates: Dates) {
     if (row) {
@@ -116,22 +127,20 @@ function Version({ version }: { version: RoutineVersion }) {
           </View>
         )}
 
-        <ListGroup title={`Your routine in ${version.name}`} footer={!begun && other && other.version.id !== version.id ? `${other.version.name} is on now. Only one version is on at a time.` : 'Press one to give it another size, other days, or leave it out.'}>
-          {usual.map((i) =>
-            i.kind === 'PRAYERS' ? (
-              <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle="In every version" />
-            ) : (
-              <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={inVersionWords(i, version)} chevron onPress={() => sheets.editIn(i, version)} />
-            )
-          )}
-        </ListGroup>
+        {different.length ? <ListGroup title={`Different in ${version.name}`}>{rows(different)}</ListGroup> : null}
 
         <ListGroup title={`Only in ${version.name}`}>
           {[
-            ...only.map((i) => <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={inVersionWords(i, version)} chevron onPress={() => sheets.editIn(i, version)} />),
+            ...rows(only),
             <ListRow key="add" icon="plus" title="Add something" subtitle={only.length ? undefined : version.kind === 'RAMADAN' ? 'Tarawih, the fast, a khatm' : 'It’s asked only while this is on'} tone="action" onPress={() => sheets.add(version)} />,
           ]}
         </ListGroup>
+
+        {same.length ? (
+          <ListGroup title="As usual" footer={note}>
+            {rows(same)}
+          </ListGroup>
+        ) : null}
 
         <ListGroup>
           <ListRow

@@ -26,9 +26,11 @@ describe('a version of the routine', () => {
     await openApp('/plan?section=routine');
     await press(await button(/^Add another version/));
     await press(await button(/^Ramadan,/));
-    await screen.findByText('Your routine in Ramadan');
+    await screen.findByText('Only in Ramadan');
     expect(vars('routine.version.create')[0]).toMatchObject({ kind: 'RAMADAN', name: 'Ramadan' });
-    expect(await button('Quran, As usual · 2 pages · Every day · Morning')).toBeTruthy();
+    expect(await button('Quran, 2 pages · Every day · Morning')).toBeTruthy();
+    expect(screen.getByText('As usual')).toBeTruthy();
+    expect(screen.queryByText('Different in Ramadan')).toBeNull();
     // Ramadan's own days are offered, and only a press turns it on
     await press(await button('Turn it on'));
     expect(await button('Turn it on from 8 February 2027')).toBeTruthy();
@@ -68,7 +70,7 @@ describe('a version of the routine', () => {
     expect(await screen.findByText('Give it a name')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('What to call it'), '  Exams ');
     await press(await button('Add it'));
-    await screen.findByText('Your routine in Exams');
+    await screen.findByText('Only in Exams');
     expect(vars('routine.version.create')[0]).toMatchObject({ kind: 'OWN', name: 'Exams' });
     await press(await button('Remove this version'));
     await press(await button('Remove it'));
@@ -104,7 +106,7 @@ describe('excused days', () => {
     await waitFor(() => expect(calendar().excused).toMatchObject([{ startDate: DAY, endDate: DAY }]));
     await press(await button('Undo'));
     await waitFor(() => expect(calendar().excused).toMatchObject([{ startDate: DAY, endDate: null }]));
-    await press(await button(/^Take these days off/));
+    await press(await button(/^Remove these days/));
     await waitFor(() => expect(calendar().excused).toEqual([]));
     expect(await button('Start today')).toBeTruthy();
   });

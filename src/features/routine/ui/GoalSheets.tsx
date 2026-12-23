@@ -288,7 +288,7 @@ export function GoalDetailSheet({ visible, goal, items, today, onStep, onEdit, o
         ) : null}
         {items.length ? (
           <Text variant="caption" color="inkMuted">
-            {goal.kind === 'REACH' ? `Adds up from ${namesOf(items)}` : items.length === 1 ? `Counts each day you do “${items[0]!.name}”` : `Counts each day you do all of these that fall on it: ${items.map((i) => i.name).join(', ')}`}
+            {goal.kind === 'REACH' ? `Adds up from ${namesOf(items)}` : items.length === 1 ? `Counts each day you do “${items[0]!.name}”` : `A day counts when you do all of these that are asked on it: ${items.map((i) => i.name).join(', ')}`}
           </Text>
         ) : null}
       </View>
