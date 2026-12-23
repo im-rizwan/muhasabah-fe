@@ -207,6 +207,8 @@ type Mismatches = { [R in AppRoute]: ContractMismatch<Data<R>, SpecData<R>, `${R
  * backend so its spec catches up.
  */
 type KnownSpecGaps =
+  // Worked out on the device, which has been its own server for this since the entries are locked
+  | 'GET /prayer-times/config data.asrMethod: not in the spec'
   // GET /customization/other-prayer-types documents its own item shape, without the fields every list has
   | 'GET /customization/other-prayer-types data[].userId: not in the spec'
   | 'GET /customization/other-prayer-types data[].usageCount: not in the spec'

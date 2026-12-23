@@ -34,7 +34,7 @@ beforeEach(() => {
   mockPhone.plans = [];
   outbox.clear();
   memory.forget('me');
-  memory.setBasis('me', { place: { latitude: 28.61, longitude: 77.21, timezone: 'Asia/Kolkata' }, config: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', fajrAdjustment: 0, zuhrAdjustment: 0, asrAdjustment: 0, maghribAdjustment: 0, ishaAdjustment: 0 } as never, times: null, routine: [], today: null, done: [] });
+  memory.setBasis('me', { place: { latitude: 28.61, longitude: 77.21, timezone: 'Asia/Kolkata' }, config: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', asrMethod: null, fajrAdjustment: 0, zuhrAdjustment: 0, asrAdjustment: 0, maghribAdjustment: 0, ishaAdjustment: 0 } as never, times: null, routine: [], today: null, done: [] });
   useReminderSettings.setState({ userId: null, settings: DEFAULTS });
   useReminderSettings.getState().load('me');
   useReminderSettings.getState().change({ on: true, offered: true });

@@ -1,5 +1,6 @@
 import { request } from './client';
-import type { OnboardingInput, PrayerConfigInput, ProfileInput } from './types';
+import type { PrayerConfigBody } from './prayer-times';
+import type { OnboardingInput, ProfileInput } from './types';
 
 export const usersApi = {
   profile: () => request('GET /users/profile'),
@@ -30,7 +31,7 @@ export const usersApi = {
 
 export const prayerTimesApi = {
   /** AUTOMATIC needs the user's latitude and longitude saved first (400 otherwise). */
-  saveConfig: (input: PrayerConfigInput) => request('PUT /prayer-times/config', { body: input }),
+  saveConfig: (input: PrayerConfigBody) => request('PUT /prayer-times/config', { body: input }),
 };
 
 export const referenceApi = {

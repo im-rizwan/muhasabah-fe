@@ -1,5 +1,5 @@
 import { request } from './client';
-import type { CalculationMethod } from './schemas';
+import type { AsrMethod, CalculationMethod } from './schemas';
 import type { ManualTimes, PrayerName } from './types';
 
 /**
@@ -17,7 +17,7 @@ export type { PrayerTimesConfig, TodayPrayerTimes } from './schemas';
 export type Adjustments = Record<`${PrayerName}Adjustment`, number>;
 
 export type PrayerConfigBody =
-  | { calculationMode: 'AUTOMATIC'; apiMethod: CalculationMethod }
+  | { calculationMode: 'AUTOMATIC'; apiMethod: CalculationMethod; asrMethod?: AsrMethod }
   | { calculationMode: 'MANUAL'; manualTimes: ManualTimes };
 
 export const prayerTimesApi = {
