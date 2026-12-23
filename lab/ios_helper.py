@@ -3,8 +3,10 @@ import datetime as dt, json, plistlib, subprocess, time
 from pathlib import Path
 LAB, APP = Path('/tmp/lab'), 'com.muhasabah.app'
 def run(*a): return subprocess.run(a, capture_output=True, text=True).stdout
+BOX = []
 def data(name):
-    box = run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip()
+    if not BOX: BOX.append(run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip())
+    box = BOX[0]
     f = Path(box) / 'Library/Application Support/reminders' / name
     return json.loads(f.read_text()) if f.exists() else {}
 def answer(cmd):
@@ -22,19 +24,21 @@ def answer(cmd):
         base = Path(box.split('/data/')[0]) / 'data'
         return ', '.join(f'{f.name} {f.stat().st_size}' for f in base.glob('Library/UserNotifications/*/Pending*') if f.is_file()) or 'nothing found'
     if what == 'left':
-        # Seconds until the app has taken the answer, up to 60
-        t0 = time.monotonic()
-        while time.monotonic() - t0 < 60:
-            if not data('state.json').get('taps'): return f'{time.monotonic() - t0:.0f} s'
-            time.sleep(.5)
-        return 'never'
+        # Seconds until the answer is on the phone's disk, then until the app has taken it
+        t0, seen = time.monotonic(), None
+        while time.monotonic() - t0 < 90:
+            waiting = bool(data('state.json').get('taps'))
+            if waiting and seen is None: seen = time.monotonic() - t0
+            if seen is not None and not waiting: return f'saved at {seen:.1f} s, taken at {time.monotonic() - t0:.1f} s'
+            time.sleep(.2)
+        return f'saved at {seen}, never taken in 90 s'
     if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
     if what == 'forget': run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'delete', APP, 'lab'); return 'ok'
     if what == 'sent': return run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'read', APP, 'lab').strip()
     return '?'
 log = open(LAB / 'shots/app-log.txt', 'w')
-subprocess.Popen(['xcrun', 'simctl', 'spawn', 'booted', 'log', 'stream', '--style', 'compact', '--level', 'info', '--predicate', '(process == "Muhasabah" AND (subsystem == "" OR subsystem BEGINSWITH "com.facebook" OR messageType >= 16)) OR ((process == "SpringBoard" OR process == "runningboardd") AND eventMessage CONTAINS "com.muhasabah.app" AND (eventMessage CONTAINS[c] "exit" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "crash" OR eventMessage CONTAINS[c] "suspend" OR eventMessage CONTAINS[c] "launch"))'], stdout=log, stderr=log)
+subprocess.Popen(['xcrun', 'simctl', 'spawn', 'booted', 'log', 'stream', '--style', 'compact', '--predicate', '(process == "Muhasabah" AND messageType >= 16) OR (process == "runningboardd" AND eventMessage CONTAINS "com.muhasabah.app" AND (eventMessage CONTAINS[c] "exit" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "suspend") AND NOT eventMessage CONTAINS "Suspendable")'], stdout=log, stderr=log)
 while True:
     f = LAB / 'ask'
     if f.exists():

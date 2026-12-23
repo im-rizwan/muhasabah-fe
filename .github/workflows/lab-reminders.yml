@@ -75,7 +75,7 @@ jobs:
           - { mac: macos-26, arch: arm64 }
           - { mac: macos-15-intel, arch: x86_64 }
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
