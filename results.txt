@@ -1,0 +1,12 @@
+PASS the offer is on Today
+PASS iPhone asks its own question
+plan: 168 reminders
+clock: 2026-12-14T16:27, now 2026-12-14 16:24:00.358476
+waiting with iOS: PendingNotifications.plist 61434
+PASS the app is closed (1)
+PASS Asr came by itself, app closed
+PASS Prayed can be pressed
+taken after: no answer, app state 1
+sent: saved at 6.158346973999983, never taken in 90 s
+FAIL the server got it once, without the app on screen (app state 1)
+FAIL the phone let go of the answer

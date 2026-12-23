@@ -1,0 +1,27 @@
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+plan -> 168 reminders
+before 2026-12-14/ASR 180 -> 2026-12-14T16:27, now 2026-12-14 16:24:00.358476
+pending -> PendingNotifications.plist 61434
+forget -> ok
+left -> saved at 6.158346973999983, never taken in 90 s
+sent -> 
+short -> 1
