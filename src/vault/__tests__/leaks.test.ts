@@ -33,7 +33,7 @@ jest.mock('@/services/secure-storage', () => ({
 const EMAIL = 'someone@example.org';
 const PASSWORD = 'Correct-horse-9';
 /** Words only this person would write. */
-const MINE = ['Zubaydah', 'Quillfordshire', 'Zanzoria', 'qzmother', 'qzhalaqah', 'qzpaper', 'qzhabit', 'qzgoal', 'qzstep', 'qzskill', 'qztopic', 'qzlist', 'qznote', 'qzintention', 'qzfood'];
+const MINE = ['Zubaydah', 'Quillfordshire', 'Zanzoria', 'qzmother', 'qzhalaqah', 'qzpaper', 'qzhabit', 'qzgoal', 'qzstep', 'qzskill', 'qztopic', 'qzlist', 'qznote', 'qzintention', 'qzfood', 'HANAFI'];
 /** Words that would show what kind of thing a box holds, and numbers that say where or who someone is. */
 const KINDS = ['prayer', 'fajr', 'quran', 'dhikr', 'fasting', 'charity', 'sleep', 'habit', 'intention', 'displayName', 'birthDate', 'latitude', '1991-03-07', '18.5273', '73.8561', 'excused', 'calendar'];
 
@@ -115,7 +115,7 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   // One of everything
   await request('POST /users/onboarding', { body: { displayName: 'Zubaydah', age: 35, city: 'Quillfordshire', country: 'Zanzoria', latitude: 18.5273, longitude: 73.8561 } });
   await request('PUT /users/profile', { body: { birthDate: '1991-03-07', timeAhead: true } as never });
-  await request('PUT /prayer-times/config', { body: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI' } as never });
+  await request('PUT /prayer-times/config', { body: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', asrMethod: 'HANAFI' } as never });
   const add = async (path: string, body: object) => ((await request(`POST ${path}` as never, { body } as never)) as { id: string }).id;
   const [skill, intention, dhikr, food] = [await add('/customization/skills', { name: 'qzskill' }), await add('/customization/intentions', { name: 'qzintention' }), await add('/customization/dhikr-types', { name: 'qzlist' }), await add('/customization/nutrition-foods', { name: 'qzfood' })];
   await request('POST /customization/skills/{skillId}/topics' as never, { path: { skillId: skill }, body: { name: 'qztopic' } } as never);

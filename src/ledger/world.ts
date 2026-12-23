@@ -1,8 +1,7 @@
-import { CalculationMethod as Adhan, Coordinates, HighLatitudeRule, PrayerTimes } from 'adhan';
-import type { CalculationMethod } from '@/api/schemas';
 import type { Day } from '@/features/shared/dates';
 import { COUNTRIES } from './catalogue';
 import type { World } from './server/profile';
+import { sunOver, type SunRules } from './sun';
 import zones from './zones.json';
 
 /**
@@ -50,29 +49,17 @@ function deviceZone(): string | null {
   return new Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
 }
 
-const METHODS = {
-  KARACHI: Adhan.Karachi,
-  MWL: Adhan.MuslimWorldLeague,
-  ISNA: Adhan.NorthAmerica,
-  EGYPT: Adhan.Egyptian,
-  MAKKAH: Adhan.UmmAlQura,
-  TEHRAN: Adhan.Tehran,
-} satisfies Record<CalculationMethod, () => ReturnType<typeof Adhan.Karachi>>;
-
 /** "05:32" on the clock of that place. */
 function clockIn(timezone: string | null): (at: Date) => string {
   const format = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timezone ? { timeZone: timezone } : null) });
   return (at) => format.format(at);
 }
 
-export function skyTimes(at: { latitude: number; longitude: number; timezone: string | null }, method: CalculationMethod, day: Day) {
-  const params = METHODS[method]();
-  // Where the sun hardly sets in summer, as the service the server asked does it
-  params.highLatitudeRule = HighLatitudeRule.TwilightAngle;
+export function skyTimes(at: { latitude: number; longitude: number; timezone: string | null }, rules: SunRules, day: Day) {
   const [y, m, d] = day.split('-').map(Number) as [number, number, number];
-  const t = new PrayerTimes(new Coordinates(at.latitude, at.longitude), new Date(y, m - 1, d), params);
+  const t = sunOver(at.latitude, at.longitude, rules, new Date(y, m - 1, d));
   const clock = clockIn(at.timezone);
-  return { fajr: clock(t.fajr), sunrise: clock(t.sunrise), zuhr: clock(t.dhuhr), asr: clock(t.asr), maghrib: clock(t.maghrib), isha: clock(t.isha) };
+  return { fajr: clock(t.fajr), sunrise: clock(t.sunrise), zuhr: clock(t.zuhr), asr: clock(t.asr), maghrib: clock(t.maghrib), isha: clock(t.isha) };
 }
 
 export const WORLD: World = { zoneOf, times: skyTimes };

@@ -1,9 +1,10 @@
 import { z } from 'zod';
-import type { CalculationMethod } from '@/api/schemas';
+import type { AsrMethod, CalculationMethod } from '@/api/schemas';
 import { addDays, weekday } from '@/features/rhythm/dates';
 import type { Day } from '@/features/shared/dates';
 import { CHOICES, COUNTRIES, SURAHS } from '../catalogue';
 import type { PrayerKey, ProfileRecord, TimesRecord } from '../record';
+import type { SunRules } from '../sun';
 import { ok, Refusal, route, wrong, type Route } from './answers';
 import * as is from './checks';
 import type { Desk } from './desk';
@@ -43,7 +44,7 @@ const ownTimes = z.object({ fajr: clock, zuhr: clock, asr: clock, maghrib: clock
   if (minutes(t.isha) <= minutes(t.maghrib) && minutes(t.isha) >= minutes(t.fajr)) ctx.addIssue({ code: 'custom', path: ['isha'], message: 'isha must be later than maghrib, or after midnight and before fajr' });
 });
 const timesConfig = z
-  .object({ calculationMode: z.enum(['AUTOMATIC', 'MANUAL']), apiMethod: z.enum(['MWL', 'ISNA', 'EGYPT', 'MAKKAH', 'KARACHI', 'TEHRAN']).optional().nullable(), manualTimes: ownTimes.optional().nullable() })
+  .object({ calculationMode: z.enum(['AUTOMATIC', 'MANUAL']), apiMethod: z.enum(['MWL', 'ISNA', 'EGYPT', 'MAKKAH', 'KARACHI', 'TEHRAN']).optional().nullable(), asrMethod: z.enum(['STANDARD', 'HANAFI']).optional(), manualTimes: ownTimes.optional().nullable() })
   .refine((d) => (d.calculationMode === 'AUTOMATIC' ? !!d.apiMethod : !!d.manualTimes), { message: 'For AUTOMATIC mode, apiMethod is required. For MANUAL mode, manualTimes is required.' });
 const adjustment = z.number().int('Adjustment must be an integer').min(-15, 'Adjustment cannot be less than -15 minutes').max(15, 'Adjustment cannot be more than +15 minutes').optional();
 const adjustments = z.object({ fajrAdjustment: adjustment, zuhrAdjustment: adjustment, asrAdjustment: adjustment, maghribAdjustment: adjustment, ishaAdjustment: adjustment });
@@ -56,7 +57,7 @@ const shifted = (time: string, by: number) => {
 };
 
 /** The day's times somewhere, "HH:MM" in that place's own time zone. */
-export type SkyTimes = (at: { latitude: number; longitude: number; timezone: string | null }, method: CalculationMethod, day: Day) => Record<PrayerKey | 'sunrise', string>;
+export type SkyTimes = (at: { latitude: number; longitude: number; timezone: string | null }, rules: SunRules, day: Day) => Record<PrayerKey | 'sunrise', string>;
 
 /** What the phone knows of the world: the time zone of a place, and the sky over it. */
 export interface World {
@@ -96,7 +97,7 @@ export function profileRoutes(desk: Desk, world: World): Route[] {
   const config = () => {
     const t = times(NOT_SET);
     return {
-      id: t.id, userId: desk.userId, calculationMode: t.automatic ? 'AUTOMATIC' : 'MANUAL', apiMethod: t.method,
+      id: t.id, userId: desk.userId, calculationMode: t.automatic ? 'AUTOMATIC' : 'MANUAL', apiMethod: t.method, asrMethod: t.asr ?? null,
       ...Object.fromEntries(KEYS.map((k) => [`manual${upper(k)}`, t.own?.[k] ?? null])), ...Object.fromEntries(KEYS.map((k) => [`${k}Adjustment`, t.adjust[k]])),
       lastFetchedAt: null, createdAt: iso(t.at), updatedAt: iso(t.changed),
     };
@@ -111,7 +112,7 @@ export function profileRoutes(desk: Desk, world: World): Route[] {
       return answer(t.own, null, t.own.fajr, 'MANUAL');
     }
     if (latitude === null || longitude === null) throw wrong('User location not set. Please enable location access.');
-    const on = (d: Day) => world.times({ latitude, longitude, timezone }, (t.method ?? 'MWL') as CalculationMethod, d);
+    const on = (d: Day) => world.times({ latitude, longitude, timezone }, { apiMethod: (t.method ?? 'MWL') as CalculationMethod, asrMethod: t.asr as AsrMethod | null }, d);
     const sky = on(day);
     return answer(each((k) => shifted(sky[k], t.adjust[k])), sky.sunrise, shifted(on(addDays(day, 1)).fajr, t.adjust.fajr), 'API');
   };
@@ -145,7 +146,7 @@ export function profileRoutes(desk: Desk, world: World): Route[] {
       const automatic = sent.calculationMode === 'AUTOMATIC';
       if (automatic && (latitude === null || longitude === null)) throw wrong('Location is required for automatic prayer times. Please enable location access.');
       const base = was ?? { id: desk.newId(), at: desk.now(), adjust: each(() => 0) };
-      setTimes({ ...base, automatic, method: automatic || !was ? (sent.apiMethod ?? 'MWL') : null, own: automatic ? null : sent.manualTimes! });
+      setTimes({ ...base, automatic, method: automatic || !was ? (sent.apiMethod ?? 'MWL') : null, asr: sent.asrMethod ?? was?.asr ?? null, own: automatic ? null : sent.manualTimes! });
       return ok(config(), 'Prayer time configuration updated successfully');
     }),
     route('PATCH /prayer-times/adjustments', { body: adjustments }, ({ body }) => {

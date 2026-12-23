@@ -86,7 +86,8 @@ function serve(answer: (method: string, path: string, body: unknown) => unknown)
   const sent: string[] = [];
   jest.spyOn(http, 'request').mockImplementation(async (config) => {
     // (the first day there is to look back on is read once, for the day pickers)
-    if (!String(config.url).endsWith('/first-day')) sent.push(`${String(config.method).toUpperCase()} ${config.url}`);
+    if (String(config.url).endsWith('/first-day')) return { data: { success: true, data: { date: null } } } as never;
+    sent.push(`${String(config.method).toUpperCase()} ${config.url}`);
     return { data: { success: true, data: answer(String(config.method).toUpperCase(), String(config.url), config.data) } } as never;
   });
   // Writes are stamped with, and sent for, the account signed in
