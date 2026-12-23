@@ -4,6 +4,7 @@ from pathlib import Path
 LAB, APP = Path('/tmp/lab'), 'com.muhasabah.app'
 def run(*a): return subprocess.run(a, capture_output=True, text=True).stdout
 BOX = []
+MARKS = [0]
 def data(name):
     if not BOX: BOX.append(run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip())
     box = BOX[0]
@@ -41,10 +42,11 @@ def answer(cmd):
     if what == 'short': return '0'
     if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
-    if what == 'forget': run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'delete', APP, 'lab'); return 'ok'
+    # What reached the fake server, as the app itself wrote it down at that moment
+    if what == 'forget': MARKS.append(len((LAB / 'shots/marks.txt').read_text())); return 'ok'
     if what == 'sent':
         for _ in range(20 if rest else 1):
-            got = run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'read', APP, 'lab').strip()
+            got = '\n'.join(l for l in (LAB / 'shots/marks.txt').read_text()[MARKS[-1]:].splitlines() if 'server got: ' in l)
             if got: break
             time.sleep(1)
         return got

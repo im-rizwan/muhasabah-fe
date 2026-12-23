@@ -5,8 +5,8 @@ def sub(p, a, b):
 sub('index.ts', "import { answerFirst }", "import '@/web-demo/install';\nimport { answerFirst }")
 sub('index.ts', "    require('expo-router/entry');\n    return", "    (require('./modules/reminders') as typeof import('./modules/reminders')).native?.mark?.('screens');\n    require('expo-router/entry');\n    return")
 sub('src/web-demo/demo-core.ts', '  pinClock(state);\n', '  void pinClock;\n')
-sub('src/web-demo/world.ts', "    if (data === null && method === 'DELETE')", "    if (method !== 'GET') {\n      const line = `${method} ${url} ${JSON.stringify(body)}`;\n      if (Platform.OS === 'ios') Settings.set({ lab: `${Settings.get('lab') ?? ''}${line}\\n` });\n      else console.log(`[lab] ${line}`);\n    }\n    if (data === null && method === 'DELETE')")
-sub('src/web-demo/world.ts', '/**', "import { Platform, Settings } from 'react-native';\n/**")
+sub('src/web-demo/world.ts', "    if (data === null && method === 'DELETE')", "    if (method !== 'GET') {\n      const line = `${method} ${url} ${JSON.stringify(body)}`;\n      if (Platform.OS === 'ios') native?.mark?.(`server got: ${line}`);\n      else console.log(`[lab] ${line}`);\n    }\n    if (data === null && method === 'DELETE')")
+sub('src/web-demo/world.ts', '/**', "import { Platform } from 'react-native';\nimport { native } from '../../modules/reminders';\n/**")
 # Where the time goes after an answer: marks from Swift and from JS, and a heartbeat of the main thread
 M = 'modules/reminders/ios/'
 sub(M + 'ReminderStore.swift', 'typealias JSON = [String: Any]', '''typealias JSON = [String: Any]

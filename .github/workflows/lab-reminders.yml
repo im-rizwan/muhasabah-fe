@@ -104,6 +104,8 @@ jobs:
           sudo date 121414002026
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
           xcrun simctl install booted ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app
+          sudo sysctl debug.lowpri_throttle_enabled=0 || true # a Mac makes a closed app wait for its disk
+          for i in $(seq 30); do l=$(sysctl -n vm.loadavg | cut -d' ' -f2 | cut -d. -f1); echo "load $l"; [ "$l" -lt 12 ] && break; sleep 10; done
           python3 lab/ios_helper.py > /tmp/lab/shots/helper.txt 2>&1 &
           xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build 2>&1 | tail -c 300000 > /tmp/lab/shots/xcodebuild.txt || true
           sudo sntp -sS time.apple.com || sudo date -r "$((started + 900))" +%m%d%H%M%Y | xargs sudo date
