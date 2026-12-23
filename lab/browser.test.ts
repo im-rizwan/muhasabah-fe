@@ -445,7 +445,8 @@ it('“Only until I close this tab”: the browser keeps nothing of it, and asks
   expect(Object.values(kept.rows).every((n) => n === 0)).toBe(true);
   expect(kept.keys).toEqual([]);
   expect(readable(kept, [...words(), 'qz-fornow'])).toEqual([]);
-  await a.refresh();
+  // Opened again from its first page: the lab signed in beneath the sign-in screen, which stays where it is
+  await a.load();
   await a.until((s) => s.standing === 'locked');
   expect(await a.lab('unlockForNow', codes[codes.length - 1])).toMatchObject({ ok: true });
   expect(await all(a)).toEqual(expected);
