@@ -1,4 +1,4 @@
-import { Icon, Label, NativeTabs, type NativeTabTriggerProps } from 'expo-router/unstable-native-tabs';
+import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useEffect, useState } from 'react';
 import { useTheme } from '@/theme';
 import { withAlpha } from '@/utils/color';
@@ -7,12 +7,9 @@ import { TABS, TAB_TEMPLATE_ICONS } from './tabs';
 /**
  * TabScreen already pads its content by the safe area, on every platform. Left
  * alone, react-native-screens also has iOS add the same insets to each tab's
- * first scroll view, so the page starts one status bar too low. The option goes
- * through to its tab screen; expo-router's types don't list it.
- */
-const OWN_INSETS = { overrideScrollViewContentInsetAdjustmentBehavior: false } as NativeTabTriggerProps['options'];
-
-/**
+ * first scroll view, so the page starts one status bar too low: hence
+ * `disableAutomaticContentInsets` below.
+ *
  * The icons arrive a moment after iOS has laid the bar out without them, and it
  * then leaves the open tab's label cut to "Tod…" until something changes. A
  * tint nobody can tell apart from the first makes it lay the bar out again.
@@ -42,9 +39,9 @@ export function SystemTabs() {
   return (
     <NativeTabs tintColor={laidOut ? theme.colors.accent : withAlpha(theme.colors.accent, ALMOST_OPAQUE)} minimizeBehavior="never">
       {TABS.map((tab) => (
-        <NativeTabs.Trigger key={tab.id} name={tab.id} options={OWN_INSETS}>
-          <Icon src={TAB_TEMPLATE_ICONS[tab.icon]} />
-          <Label>{tab.label}</Label>
+        <NativeTabs.Trigger key={tab.id} name={tab.id} disableAutomaticContentInsets>
+          <NativeTabs.Trigger.Icon src={TAB_TEMPLATE_ICONS[tab.icon]} />
+          <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       ))}
     </NativeTabs>
