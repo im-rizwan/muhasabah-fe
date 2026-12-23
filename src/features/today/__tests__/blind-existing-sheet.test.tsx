@@ -78,7 +78,8 @@ function serveAsync(answer: (r: Req) => Promise<unknown>) {
   const sent: Req[] = [];
   jest.spyOn(http, 'request').mockImplementation(async (config) => {
     const r = { method: String(config.method).toUpperCase(), url: String(config.url), body: config.data };
-    sent.push(r);
+    // (the first day there is to look back on is read once, for the day pickers)
+    if (!String(r.url).endsWith('/first-day')) sent.push(r);
     return { data: { success: true, data: await answer(r) } } as never;
   });
   const status = useAuthStore.getState().status;

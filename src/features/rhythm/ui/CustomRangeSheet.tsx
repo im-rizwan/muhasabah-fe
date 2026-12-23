@@ -52,7 +52,7 @@ export function CustomRangeSheet({ visible, initial, today, firstDay, onApply, o
   const error = customRangeError(draft.start, draft.end);
 
   function choosePreset(preset: Preset) {
-    setDraft(preset === 'pick' ? { ...draft, preset } : presetRange(preset, today));
+    setDraft(preset === 'pick' ? { ...draft, preset } : presetRange(preset, today, firstDay));
   }
 
   function pick(which: 'from' | 'to') {
@@ -74,7 +74,7 @@ export function CustomRangeSheet({ visible, initial, today, firstDay, onApply, o
     onClose();
   }
 
-  const min = minDay(firstDay ?? today, earliestPickable(today));
+  const min = firstDay ? minDay(firstDay, today) : earliestPickable(today);
   return (
     <>
       <Sheet
@@ -88,13 +88,13 @@ export function CustomRangeSheet({ visible, initial, today, firstDay, onApply, o
           </Button>
         }
       >
-        <RadioGroup label="Show" options={presetOptions(today)} value={draft.preset} onChange={choosePreset} />
+        <RadioGroup label="Show" options={presetOptions(today, firstDay)} value={draft.preset} onChange={choosePreset} />
         <View style={styles.fields}>
           <SelectField label="From" icon="today" value={fieldDay(draft.start)} onPress={() => pick('from')} />
           <SelectField label="To" icon="today" value={fieldDay(draft.end)} error={error ?? undefined} onPress={() => pick('to')} />
         </View>
         <Text variant="caption" color="inkMuted">
-          Any dates up to today, a year or less at a time.
+          {firstDay && firstDay > earliestPickable(today) ? 'Any dates since you began.' : 'Any dates up to today, a year or less at a time.'}
         </Text>
       </Sheet>
       <DayPickerSheet

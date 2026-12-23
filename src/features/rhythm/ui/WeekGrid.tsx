@@ -41,10 +41,10 @@ export const WeekGrid = memo(function WeekGrid({ states, rows, today, words, onD
           </Text>
           {states.map((s) => {
             const level = s.kind === 'past' ? thing.level(s.day) : null;
-            const name = `${longDay(s.day, today)}, ${thing.label}: ${s.kind === 'past' ? thing.words(s.day) : s.kind === 'ahead' ? 'ahead' : 'before you began'}`;
+            const name = `${longDay(s.day, today)}, ${thing.label}: ${s.kind === 'past' ? thing.words(s.day) : 'ahead'}`;
             return (
               <View key={s.day} style={styles.col}>
-                {level === null ? (
+                {s.kind === 'before' ? null : level === null ? (
                   <View accessible accessibilityRole="image" accessibilityLabel={name} style={styles.cell}>
                     <Square level={null} style={styles.square} />
                   </View>

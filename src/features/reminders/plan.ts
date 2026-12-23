@@ -89,8 +89,8 @@ export interface PlanItem extends Said {
   changed?: Said;
   /** What replaces it for a moment after a press, by button (Android). */
   said?: Partial<Record<ActionId, string>>;
-  /** After "Not yet": minutes until the nudge, and the latest it may come. */
-  nudge?: Said & { channel: ChannelId; after: number; latest: string; said?: Partial<Record<ActionId, string>> };
+  /** After "Not yet": minutes until the nudge, the latest it may come, and when it leaves: with the time it speaks of. */
+  nudge?: Said & { channel: ChannelId; after: number; latest: string; gone: string; said?: Partial<Record<ActionId, string>> };
   url: string;
   data: TapData;
 }
@@ -307,6 +307,7 @@ function prayerItem(day: Day, ask: Asking, input: PlanInput): PlanItem {
             channel: 'nudges' as const,
             after: NUDGE_AFTER,
             latest: wallClock(day, latest),
+            gone: wallClock(day, Math.min(end, GONE_AT)),
             ...(discreet ? DISCREET : stillTime(friday ? 'Friday’s prayer' : label, slot === 'ISHA' ? null : displayTime(fromMinutes(end)))),
             // One yes and no second "Not yet": it asks nothing twice
             actions: yes,

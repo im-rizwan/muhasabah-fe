@@ -244,6 +244,13 @@ export function goalWords(goal: Pick<Goal, 'kind' | 'value' | 'target' | 'unit'>
   return `${number(goal.value)} of ${number(goal.target)} ${noun}`;
 }
 
+/** What was done of it, on its own: "18 days", "40 pages". */
+export function goalDone(goal: Pick<Goal, 'kind' | 'value' | 'unit'>): string {
+  const one = goal.value === 1;
+  const noun = goal.kind === 'KEEP' ? (one ? 'day' : 'days') : goal.kind === 'STEPS' ? (one ? 'milestone' : 'milestones') : unitNoun(goal.unit ?? 'TIMES', goal.value);
+  return `${number(goal.value)} ${noun}`;
+}
+
 /** The next milestone not reached yet. */
 export function nextMilestone(goal: Goal): Goal['milestones'][number] | null {
   return goal.milestones.find((m) => m.reachedOn === null) ?? null;

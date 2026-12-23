@@ -23,8 +23,10 @@ import { useHoldsOn, useTasksAhead, useTasksOn, useTasksRecent, useTaskStatuses 
 import { TaskList } from '@/features/growth/intentions/ui/TaskList';
 import { usePlan } from '@/features/growth/intentions/ui/usePlan';
 import { routineKeys } from '@/api/routine';
+import { useFirstDay } from '@/features/rhythm/queries';
 import { goalsForToday } from '@/features/routine/logic';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
+import { AheadLine } from '@/features/ahead/ui/AheadCard';
 import { RoutineList } from '@/features/routine/ui/RoutineList';
 import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
@@ -100,6 +102,8 @@ export function TodayScreen() {
   const accountStart = user?.createdAt ? localDay(new Date(user.createdAt)) : null;
   const firstDay = accountStart === today;
   const quiet = useQuietDays(today, accountStart);
+  // Kept on the device from here, so every "which day" knows how far back it goes
+  useFirstDay();
 
   // Back from Prayer times or another tab: pick up what changed there
   useFocusEffect(
@@ -232,7 +236,10 @@ export function TodayScreen() {
   const hasRoutine = routine.items.some((r) => !r.archivedAt);
   const routineBlock = () =>
     !routine.known ? null : (
-      <Enter index={i++}>{hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} canAdd /> : <StartSmallCard />}</Enter>
+      <Enter index={i++}>
+        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} canAdd /> : <StartSmallCard />}
+        <AheadLine />
+      </Enter>
     );
   const goalsBlock = () =>
     goalsForToday(goals.goals, today).length ? (

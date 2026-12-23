@@ -73,7 +73,7 @@ describe('after each prayer', () => {
   it('has one gentle second asking, while there is time to pray, and never in quiet hours', () => {
     const { items } = plan();
     const asr = of(items, `${TODAY}/ASR`)!;
-    expect(asr.nudge).toMatchObject({ after: 45, latest: `${TODAY}T17:05`, body: 'There’s still time for Asr, until 17:30.', channel: 'nudges' });
+    expect(asr.nudge).toMatchObject({ after: 45, latest: `${TODAY}T17:05`, gone: `${TODAY}T17:30`, body: 'There’s still time for Asr, until 17:30.', channel: 'nudges' });
     expect(buttons(asr.nudge)).toEqual(['Prayed']);
     const isha = of(items, `${TODAY}/ISHA`)!;
     expect(isha.nudge).toMatchObject({ latest: `${TODAY}T22:29`, body: 'There’s still time for Isha tonight.' });

@@ -9,6 +9,7 @@ import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
+import { AHEAD_DAYS_HREF, AHEAD_HREF } from '@/features/ahead/routes';
 import { GOALS_HREF, START_HREF } from '@/features/routine/routes';
 import { LOG_ROUTES, QUICK_TILES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
 import { paramsRead, patternOf, resolvePath, ROUTES } from '../__testutils__/routes';
@@ -112,6 +113,8 @@ function topKeys(expression: string): string[] {
 const sampleRange = { period: 'week' as const, start: '2026-12-08', through: '2026-12-14' };
 const KNOWN: Record<string, () => string[]> = {
   PROFILE_HREF: () => [String(PROFILE_HREF)],
+  AHEAD_HREF: () => [AHEAD_HREF],
+  AHEAD_DAYS_HREF: () => [AHEAD_DAYS_HREF],
   EDIT_PROFILE_HREF: () => [EDIT_PROFILE_HREF],
   CONNECTION_HREF: () => [CONNECTION_HREF],
   REMINDERS_HREF: () => [REMINDERS_HREF],

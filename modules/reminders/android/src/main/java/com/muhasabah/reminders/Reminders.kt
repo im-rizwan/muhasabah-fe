@@ -153,13 +153,18 @@ internal object Reminders {
 
   // ── The plan ──────────────────────────────────────────────────────────────
 
-  /** Shows what is due, clears what no longer matters, and sets the alarm for the next one. */
-  fun run(context: Context) {
+  /**
+   * Shows what is due, clears what no longer matters, and sets the alarm for the next one.
+   * `byAlarm`: only an alarm says how late the phone lets one come. After a restart, or a change of
+   * the clock, a late one is nobody's doing.
+   */
+  fun run(context: Context, byAlarm: Boolean = false) {
     synchronized(lock) {
       val store = ReminderStore(context)
       val plan = store.plan ?: return
       val state = store.state()
       val now = System.currentTimeMillis()
+      var latest: Int? = null
       for (item in all(plan, state)) {
         val id = item.optString("id")
         val at = WallClock.millis(item.optString("at")) ?: continue
@@ -175,13 +180,14 @@ internal object Reminders {
           state.shown.put(id, now)
           continue
         }
-        val late = ((now - at) / 60_000).toInt()
         // Android may bring any alarm a window late, so one planned for the last moment isn't lost to that
         if (now <= until + WINDOW_MS) ReminderNotifications.show(context, plan, withChanges(item, state), quiet = false)
         // One planned for before the plan was made was never late
-        if (at >= plan.optLong("madeAt")) state.delays = JSONArray((state.delays.let { d -> (0 until d.length()).map { d.optInt(it) } } + late).takeLast(DELAYS_KEPT))
+        if (byAlarm && at >= plan.optLong("madeAt")) latest = maxOf(latest ?: 0, ((now - at) / 60_000).toInt())
         state.shown.put(id, now)
       }
+      // One alarm, one delay, however many it was for
+      latest?.let { late -> state.delays = JSONArray((state.delays.let { d -> (0 until d.length()).map { d.optInt(it) } } + late).takeLast(DELAYS_KEPT)) }
       tidy(state, now)
       store.save(state)
       schedule(context, nextAt(plan, state, now))
@@ -224,7 +230,6 @@ internal object Reminders {
       .put("id", "${item.optString("id")}/nudge")
       .put("at", WallClock.of(at))
       .put("until", nudge.optString("latest"))
-      .put("gone", item.optString("gone"))
       .put("about", item.optJSONArray("about"))
       .put("data", item.optJSONObject("data"))
       .put("url", item.optString("url"))

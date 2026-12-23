@@ -35,10 +35,6 @@ export function newestLogDay(now: Date = new Date()): Day {
   return today(now);
 }
 
-export function canLogOn(day: Day, now: Date = new Date()): boolean {
-  return day >= oldestLogDay(now) && day <= newestLogDay(now);
-}
-
 function startOfDayLocal(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
@@ -113,11 +109,6 @@ export function yearToDate(now: Date = new Date()): { startDate: Day; endDate: D
 /** Monday of the week that holds `day`. */
 export function weekStart(day: Day): Day {
   return toDay(startOfWeek(fromDay(day), { weekStartsOn: 1 }));
-}
-
-/** Months a list can reach back to: logs exist for the past year at most. */
-export function oldestMonth(now: Date = new Date()): Month {
-  return monthOf(oldestLogDay(now));
 }
 
 /** The months a history shows, newest first, from the current one back. */

@@ -23,7 +23,7 @@ class ReminderReceiver : BroadcastReceiver() {
         Reminders.undo(context, item, value, asShown)
         ReminderTaskService.start(context)
       }
-      else -> Reminders.run(context)
+      else -> Reminders.run(context, byAlarm = intent.action == DUE)
     }
   }
 

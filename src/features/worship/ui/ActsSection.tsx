@@ -11,7 +11,9 @@ import { actLogOf, FAST_COPY, GIVING_COPY, type ActLog } from '../acts';
 import { groupByDay } from '../quran';
 import { DiaryList } from '@/features/shared/DiaryList';
 import { MonthHistory } from '@/features/shared/MonthHistory';
-import { canLogOn, monthOf, monthRange, oldestLogDay, oldestMonth, shiftMonth, shownMonths, today, yearToDate, type Day } from '@/features/shared/dates';
+import { monthOf, monthRange, oldestLogDay, shiftMonth, shownMonths, today, yearToDate, type Day } from '@/features/shared/dates';
+import { useFirstLogDay } from '@/features/rhythm/queries';
+import { canLogOn } from '@/features/shared/dayOne';
 import { charityMutations, fastingMutations, type ActKind, type ActVars } from '../mutations';
 import { useActCount, useActTypes, useFastingDay } from '../queries';
 import { pickerTypes } from '../salah';
@@ -166,8 +168,9 @@ export function ActsSection({ kind, startLogging, startDay, onStarted }: ActsSec
     );
   }
 
+  const oldest = useFirstLogDay();
   const prev = shiftMonth(months[months.length - 1], -1);
-  const canShowMore = prev >= oldestMonth();
+  const canShowMore = prev >= monthOf(oldest);
   const loadingMore = ranges.length > 1 && ranges[ranges.length - 1].isPending;
   const thisMonth = (current?.data as unknown[] | undefined)?.length ?? 0;
   const empty = !pending && logs.length === 0 && pastYear.data === 0;

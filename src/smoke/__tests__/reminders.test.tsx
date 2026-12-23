@@ -35,7 +35,7 @@ describe('asked once', () => {
     await setUp({ user: SMOKE_NEW_USER });
     await openApp('/onboarding/reminders');
     await press(await turnOn());
-    await waitFor(() => expect(pathname()).toBe('/onboarding/start'));
+    await waitFor(() => expect(pathname()).toBe('/onboarding/ahead'));
     expect(settings()).toMatchObject({ on: true, offered: true });
   });
 

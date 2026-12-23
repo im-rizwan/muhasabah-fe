@@ -18,10 +18,13 @@ import { RoutineWorld } from './routine-world';
  * - returning: a full autumn, then nothing for the last few days
  * - years: rich, and more than two years of it, for the past years in Rhythm
  */
-export type WorldKind = 'rich' | 'long' | 'fresh' | 'returning' | 'years';
-export const WORLDS: readonly WorldKind[] = ['rich', 'long', 'fresh', 'returning', 'years'];
+export type WorldKind = 'rich' | 'long' | 'fresh' | 'returning' | 'years' | 'week';
+export const WORLDS: readonly WorldKind[] = ['rich', 'long', 'fresh', 'returning', 'years', 'week'];
 /** How many days back each account goes. */
 const HISTORY = 74;
+/** Joined a few days ago: how a first week looks. */
+const FIRST_WEEK = 4;
+const historyOf = (kind: WorldKind) => (kind === 'years' ? YEARS : kind === 'week' ? FIRST_WEEK : HISTORY);
 const YEARS = 800;
 
 type Row = Record<string, any>;
@@ -101,7 +104,7 @@ export class World {
     readonly today: string,
     user: User,
   ) {
-    const joined = kind === 'fresh' ? today : addDays(today, -(kind === 'years' ? YEARS : HISTORY));
+    const joined = kind === 'fresh' ? today : addDays(today, -historyOf(kind));
     this.user = { ...user, createdAt: `${joined}T09:00:00.000Z`, ...(kind === 'long' ? { displayName: 'Abdurrahman Muhammad Al-Husseini ibn Yusuf', city: 'Thiruvananthapuram', country: 'United Kingdom of Great Britain and Northern Ireland' } : null) };
     this.tables = Object.fromEntries(TRACKING.map((t) => [t, []])) as unknown as Record<Table, Row[]>;
     this.lists = Object.fromEntries(
@@ -128,6 +131,8 @@ export class World {
     return (this.lists[list].find((r) => r.name === name) ?? this.lists[list][0]!).id;
   }
   private put(table: Table, day: string, row: Row) {
+    // A new account has nothing from before it began
+    if (this.kind === 'week' && day < addDays(this.today, -FIRST_WEEK)) return;
     this.tables[table].push({ id: this.id(table.replace('/', '-')), notes: null, ...row, date: iso(day) });
   }
 
@@ -148,7 +153,7 @@ export class World {
     this.intentions = intentionNames.map((name, i) => ({ id: `in-${i}`, name, archivedAt: null }));
 
     const last = this.kind === 'returning' ? 5 : 1;
-    const history = this.kind === 'years' ? YEARS : HISTORY;
+    const history = historyOf(this.kind);
     this.routine.fill(seeded(5), { long, days: history, quiet: this.kind === 'returning', istighfar: this.item('dhikr-types', 'Istighfar') });
     for (let back = history; back >= last; back--) {
       const day = addDays(this.today, -back);

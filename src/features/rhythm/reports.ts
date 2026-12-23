@@ -8,7 +8,7 @@ import { parseDay } from '@/features/today/date';
 import { levelOf as skillLevel } from '@/features/growth/study/skills';
 import { SLEEP_WORDS } from '@/features/growth/health/logic';
 import { ACTIVITY_WORDS } from '@/features/worship/quran';
-import { addDays, eachDay, minDay, monthEnd, monthName, monthStart, rangeWords, weekStart, yearOf, type Day } from './dates';
+import { addDays, eachDay, maxDay, minDay, monthEnd, monthName, monthStart, rangeWords, weekStart, yearOf, type Day } from './dates';
 import type { ReportId } from './areas';
 import type { Range } from './ranges';
 import { dayMap, type DayMap } from './shades';
@@ -236,9 +236,11 @@ export function typicalSleep(minutes: number | null): string | undefined {
   return `Usually about ${hours} ${hours === 1 ? 'hour' : 'hours'}`;
 }
 
-export function buildReport(id: ReportId, data: RangeInsights, range: Pick<Range, 'period' | 'start' | 'end' | 'through'>, today: Day): Report {
+export function buildReport(id: ReportId, data: RangeInsights, range: Pick<Range, 'period' | 'start' | 'end' | 'through'>, today: Day, firstDay: Day | null = null): Report {
   const days = dayMap(data.days);
   const phrase = rangePhrase(range, today);
+  // Its bars begin where the person did
+  const from = firstDay ? maxDay(range.start, firstDay) : range.start;
   switch (id) {
     case 'prayer': {
       const p = data.prayers;
@@ -264,8 +266,8 @@ export function buildReport(id: ReportId, data: RangeInsights, range: Pick<Range
     }
     case 'quran': {
       const q = data.quran;
-      const weekly = buckets(range.start, range.through, today);
-      const byMonth = weekly.length > 0 && eachDay(range.start, range.through).length > 7 * 7;
+      const weekly = buckets(from, range.through, today);
+      const byMonth = weekly.length > 0 && eachDay(from, range.through).length > 7 * 7;
       return {
         empty: q.days === 0,
         stats: [
@@ -354,8 +356,8 @@ export function buildReport(id: ReportId, data: RangeInsights, range: Pick<Range
     }
     case 'tasks':
     default: {
-      const weekly = buckets(range.start, range.through, today);
-      const byMonth = eachDay(range.start, range.through).length > 7 * 7;
+      const weekly = buckets(from, range.through, today);
+      const byMonth = eachDay(from, range.through).length > 7 * 7;
       const now = parseDay(today);
       return {
         empty: data.tasks.done === 0 && data.intentions.length === 0,
