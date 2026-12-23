@@ -2,7 +2,7 @@ import type { Day } from '@/features/shared/dates';
 import { BUILT_IN, LIST_NAMES, LISTS, type ListName } from './catalogue';
 import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, ProfileRecord, SkillRecord, VersionRecord } from './record';
 import { calendarOf, spansOf, type Calendar } from './calendar';
-import { withGifts } from './gifts';
+import { asDone } from './gifts';
 
 export interface Change {
   name: string;
@@ -19,6 +19,13 @@ export interface Shelf {
   oneTab?<T>(work: () => Promise<T>): Promise<T>;
   /** Whether someone else saved since this one last read or saved. */
   stale?(): Promise<boolean>;
+}
+/** This save was refused, and nothing of it kept: another tab had saved since this one read. */
+export class SavedInBetween extends Error {
+  override name = 'SavedInBetween';
+  constructor() {
+    super('Another tab saved in between');
+  }
 }
 /** Names that start with this aren't a person's records, but what the syncing has to remember of them. */
 const ASIDE = '~';
@@ -124,9 +131,12 @@ export class Ledger {
 
   /** Everything from the shelf, in place of what is held. */
   private async read(): Promise<void> {
-    const rows = await this.shelf.all();
+    // An empty row held nothing: one app before this could write it (after a refused save), and must not stop this one
+    const rows = (await this.shelf.all()).filter(({ json }) => json && json !== 'null');
     this.aside.clear();
     this.whereabouts.clear();
+    // A change whose save was refused is gone with what was held; whoever made it was told so, and makes it again
+    this.dirty.clear();
     for (const records of Object.values(this.kinds)) records.clear();
     // One that was strange to the app before this version: first, so the record itself wins once there is one
     for (const { name, json } of rows) if (name.startsWith(STRANGE) && this.knows(name.slice(STRANGE.length))) this.receive(name.slice(STRANGE.length), JSON.parse(json) as object);
@@ -171,7 +181,8 @@ export class Ledger {
   /** Keeps what changed since the last time, and what is given beside it. Nothing is answered before this is done. */
   async save(beside: Change[] = []): Promise<void> {
     if (!this.dirty.size && !beside.length) return;
-    const names = [...this.dirty];
+    // Never the name of something that isn't there
+    const names = [...this.dirty].filter((name) => this.record(name));
     const changes: Change[] = [...names.flatMap((name) => [{ name, json: JSON.stringify(this.record(name)) }, { name: UNSETTLED + name, json: '1' }]), ...beside];
     this.dirty.clear();
     try {
@@ -308,21 +319,28 @@ export class Ledger {
     return mine && { id, name: mine.name, isDefault: false };
   }
 
-  private counted: { version: number; calendar: Calendar } | null = null;
-  /** The versions, when each is on, and the excused days. */
+  private counted: { version: number; of: readonly unknown[]; calendar: Calendar } | null = null;
+  /** The versions, when each is on, and the excused days. The same object for as long as none of it changes. */
   when(): Calendar {
-    if (this.counted?.version !== this.version) this.counted = { version: this.version, calendar: calendarOf(this.calendar.get('me'), this.versions.ids().map((id) => this.versions.any(id)!)) };
+    if (this.counted?.version === this.version) return this.counted.calendar;
+    const of = [this.calendar.get('me'), ...this.versions.ids().map((id) => this.versions.any(id)!)] as const;
+    const same = this.counted?.of.length === of.length && of.every((x, i) => x === this.counted!.of[i]);
+    const [record, ...versions] = of;
+    this.counted = { version: this.version, of, calendar: same ? this.counted!.calendar : calendarOf(record, versions) };
+    this.logged = this.days.ids().filter((d) => this.days.get(d)).sort();
     return this.counted.calendar;
   }
-  private readonly worked = new WeakMap<HabitRecord, { version: number; habit: HabitRecord }>();
+  private logged: Day[] = [];
+  private readonly worked = new WeakMap<HabitRecord, { version: number; calendar: Calendar; spans: HabitRecord['spans']; habit: HabitRecord }>();
   /** A habit as it is on each day, the versions and excused days worked in. */
   real = <T extends HabitRecord>(habit: T): T => {
     const calendar = this.when();
     const known = this.worked.get(habit);
     if (known?.version === this.version) return known.habit as T;
-    const spans = withGifts(habit, spansOf(habit, calendar), calendar, this.days.ids(), this.days.get);
+    const planned = known?.calendar === calendar ? known.spans : (spansOf(habit, calendar) as T['spans']);
+    const spans = asDone(habit, planned, calendar, this.logged, this.days.get);
     const real = spans === habit.spans ? habit : { ...habit, spans: spans as T['spans'] };
-    this.worked.set(habit, { version: this.version, habit: real });
+    this.worked.set(habit, { version: this.version, calendar, spans: planned, habit: real });
     return real;
   };
 

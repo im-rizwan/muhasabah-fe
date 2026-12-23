@@ -34,8 +34,13 @@ export const calendarOf = (record: CalendarRecord | undefined, versions: readonl
   excused: live(record?.excused).sort((a, b) => (a.start < b.start ? -1 : 1)),
 });
 
-const cutAt = (s: SwitchRow, version: VersionRecord | undefined): SwitchRow =>
-  version?.dropped !== undefined && version.removed !== undefined && s.end >= version.removed ? { ...s, end: addDays(version.removed, -1) } : s;
+const cutAt = (s: SwitchRow, version: VersionRecord | undefined): SwitchRow => {
+  if (version?.dropped === undefined || version.became) return s;
+  const removed = version.removed ?? dayOf(version.dropped);
+  return s.end >= removed ? { ...s, end: addDays(removed, -1) } : s;
+};
+/** The day of a moment, in UTC: for what doesn't say its day. */
+export const dayOf = (ms: number): Day => new Date(ms).toISOString().slice(0, 10);
 
 /** The version that is on. */
 export const versionOf = (calendar: Calendar, day: Day): VersionRecord | undefined => {
@@ -127,18 +132,20 @@ export interface Week {
 export function weekOf(spans: readonly RoutineSpan[], day: Day, keptOn: (day: Day) => boolean): Week | null {
   const perWeek = spans.find((s) => covers(s, day))?.perWeek;
   if (!perWeek) return null;
-  const monday = weekStart(day);
-  const week = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(monday, n));
+  const week = weekAround(day);
   const asks = (d: Day) => spans.some((s) => covers(s, d) && !s.excused);
-  const inPlan = (d: Day) => spans.some((s) => covers(s, d));
   return {
-    // Whatever was done earlier in the week counts, also at another size, or on an excused day
-    before: week.filter((d) => d < day && inPlan(d) && keptOn(d)).length,
+    before: doneBefore(spans, day, keptOn),
     of: shareOf(perWeek, week.filter(asks).length),
     due: shareOf(perWeek, week.filter((d) => d > day || asks(d)).length),
     after: week.filter((d) => d > day).length,
   };
 }
+const weekAround = (day: Day): Day[] => [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(weekStart(day), n));
+/** On how many days of its week it was done before a day. Whatever was done counts, also at another size, or on an excused day. */
+export const doneBefore = (spans: readonly RoutineSpan[], day: Day, keptOn: (day: Day) => boolean): number => weekAround(day).filter((d) => d < day && spans.some((s) => covers(s, d)) && keptOn(d)).length;
+/** Whether some day of its week asks for so many times a week. */
+export const isWeekly = (spans: readonly RoutineSpan[], day: Day): boolean => spans.some((s) => s.perWeek && s.startDate <= addDays(weekStart(day), 6) && (s.endDate === null || s.endDate >= weekStart(day)));
 
 /** Whether a day of such a week counts as asked: it was done and still needed (or the first of a week too short to ask any), or it went by and what is left of the week is too short. */
 export const askedOf = ({ before, due, after }: Omit<Week, 'of'>, kept: boolean): boolean => (kept ? before < Math.max(due, 1) : after < due - before);

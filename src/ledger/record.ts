@@ -84,8 +84,12 @@ export interface TaskEntry extends Entry {
   priority?: string;
   intention?: string;
 }
-/** What was ticked for a habit, by the habit's id. */
-export type Tick = Pick<RoutineEntry, 'amount' | 'unit' | 'steps'> & { changed?: number };
+/**
+ * What was ticked for a habit, by the habit's id. `of`: the size the day had
+ * then, so it stays done when the day gets another one (gifts.ts). Nothing
+ * ticked and only an `of`: it was logged as itself before the size changed.
+ */
+export type Tick = Pick<RoutineEntry, 'amount' | 'unit' | 'steps'> & { of?: number; changed?: number };
 
 export interface DayRecord {
   prayers?: PrayerEntry[];
@@ -224,6 +228,8 @@ export interface VersionItem extends Dated {
   plan: PlanSize | null;
   /** It was added for this version: outside it, there is no such habit. */
   only?: true;
+  /** The first day it said anything. */
+  from?: Day;
   /** What it said on the days before it was changed, earliest first: up to and with `until`. No plan: as usual. */
   before?: { until: Day; plan?: PlanSize | null }[];
 }
@@ -232,8 +238,10 @@ export interface VersionRecord extends Archivable {
   kind: VersionKind;
   name: string;
   items: VersionItem[];
-  /** With `dropped`: the first day without it. Missing on one that was made on two devices and became the other. */
+  /** With `dropped`: the first day without it. */
   removed?: Day;
+  /** With `dropped`: it was made on two devices, and is the other one now. */
+  became?: string;
 }
 /** The days a version is on, both included. Of two on the same day, the one turned on later (`at`) is. */
 export interface SwitchRow extends Dated {
@@ -248,9 +256,22 @@ export interface ExcusedRow extends Dated {
   /** Asked after some days whether they're still wanted, and they were: not asked again. */
   wanted?: true;
 }
+/**
+ * A goal's last day, moved for the days it stood still. By the goal's id, and
+ * here, not in the goal: a goal is hardly ever written, so whoever runs the
+ * server could tell from its box when someone had been excused. This record is
+ * written every day. It counts for as long as the goal still ends on `from`.
+ */
+export interface MovedRow extends Dated {
+  from: Day;
+  end: Day;
+  /** How many days it was moved for, in all. */
+  days: number;
+}
 export interface CalendarRecord {
   switches: SwitchRow[];
   excused: ExcusedRow[];
+  moved?: MovedRow[];
 }
 
 /** About the person. The email and the account itself stay with the server. */

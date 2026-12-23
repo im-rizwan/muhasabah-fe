@@ -463,8 +463,10 @@ export function makePlan(input: PlanInput): NativePlan {
 /** Where the week stands on a day of it for what is asked so many times a week, as far as today tells. */
 function weekStands({ today, routine }: PlanInput, day: Day, item: RoutineItem) {
   const week = weekOf(item.spans, day, () => false);
-  const now = week && today && weekStart(today.date) === weekStart(day) ? routineOn(routine, today.date, today).find((r) => r.item.id === item.id)?.credit : undefined;
-  return week && { ...week, before: now?.week ? now.week.done - (day === today!.date && now.kept ? 1 : 0) : 0 };
+  if (!week || !today || weekStart(today.date) !== weekStart(day)) return week;
+  const before = today.weeks?.find((w) => w.itemId === item.id)?.before ?? 0;
+  const kept = day > today.date && routineOn(routine, today.date, today).some((r) => r.item.id === item.id && r.credit.kept);
+  return { ...week, before: before + (kept ? 1 : 0) };
 }
 
 function itemsOn(day: Day, input: PlanInput, times: DayTimes | null, next: DayTimes | null, isToday: boolean): PlanItem[] {

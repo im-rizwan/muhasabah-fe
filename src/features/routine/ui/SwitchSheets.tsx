@@ -9,7 +9,7 @@ import { ChipGroup, SheetCaption } from '@/features/shared/FormParts';
 import { dayWithToday, fromDay, shiftDay, today as todayOf, type Day } from '@/features/shared/dates';
 import type { useSheetFlow } from '@/features/shared/useSheetFlow';
 import type { RoutineCalendar, RoutineSwitch, VersionKind } from '@/api/routine';
-import { ramadan, versionOn } from '../versions';
+import { ramadan, versionOn, without } from '../versions';
 import { shortDay } from '../words';
 
 /** Its days, first and last. */
@@ -65,7 +65,7 @@ export function SwitchSheets({ flow, name, kind, row, calendar, onSave }: Switch
     setDates({ startDate, endDate: inMonth ? month.endDate : shiftDay(startDate, length - 1) });
   };
   // Another version may be on by then, under this one
-  const then = versionOn(calendar && { ...calendar, switches: calendar.switches.filter((s) => s.id !== row?.id) }, shiftDay(dates.endDate, 1))?.version.name ?? 'your usual routine';
+  const then = (row ? without(calendar, row.versionId, shiftDay(dates.endDate, 1)) : versionOn(calendar, shiftDay(dates.endDate, 1))?.version.name) ?? 'your usual routine';
   const byRamadan = !!month && dates.startDate <= month.endDate && dates.endDate >= month.startDate;
 
   return (

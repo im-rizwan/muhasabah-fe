@@ -1,10 +1,10 @@
 import type { Day } from '@/features/shared/dates';
-import { weekOf } from '../calendar';
+import { doneBefore, isWeekly, weekOf } from '../calendar';
 import { surah } from '../catalogue';
 import { creditOf } from '../credit';
 import { rangeInsights, type Book } from '../insights';
 import { AREA_KEYS, type Ledger } from '../ledger';
-import type { HoldPlan, Named } from '../record';
+import type { DayRecord, HoldPlan, Named } from '../record';
 import { ok, route, type Route } from './answers';
 import * as is from './checks';
 import type { Desk } from './desk';
@@ -52,15 +52,20 @@ export function firstDay(ledger: Ledger): Day | null {
   return first;
 }
 
+/** What was ticked. One with nothing in it only says the size its day had (record.ts). */
+const ticked = (record: DayRecord | undefined) => Object.entries(record?.ticks ?? {}).filter(([, t]) => t.amount > 0 || t.steps.length);
+
 /** Where the week stands for what is asked so many times a week. */
 function weeksOf(ledger: Ledger, date: Day) {
   const weeks = ledger.habits.values().flatMap((h) => {
     const { spans } = ledger.real(h);
-    const week = weekOf(spans, date, (day) => {
+    if (!isWeekly(spans, date)) return [];
+    const kept = (day: Day) => {
       const record = ledger.days.get(day);
       return !!creditOf({ ...h, spans }, day, record, record?.ticks?.[h.id])?.kept;
-    });
-    return week ? [{ itemId: h.id, before: week.before, of: week.of, due: week.due, after: week.after }] : [];
+    };
+    // Also on a day that isn't of such a week (Travel, excused): the rest of the week goes on from what was done
+    return [{ itemId: h.id, ...(weekOf(spans, date, kept) ?? { before: doneBefore(spans, date, kept), of: 0, due: 0, after: 0 }) }];
   });
   return weeks.length ? { weeks } : null;
 }
@@ -73,7 +78,7 @@ export function dayRoutes(desk: Desk): Route[] {
         {
           date,
           ...dayRows(desk, date),
-          routine: Object.entries(ledger.days.get(date)?.ticks ?? {})
+          routine: ticked(ledger.days.get(date))
             .sort(([, a], [, b]) => (a.changed ?? 0) - (b.changed ?? 0))
             .map(([itemId, { amount, unit, steps }]) => ({ itemId, amount, unit, steps, date })),
           ...weeksOf(ledger, date),
@@ -90,7 +95,7 @@ export function dayRoutes(desk: Desk): Route[] {
           const record = ledger.days.get(date)!;
           const counts: Record<string, number> = {};
           for (const [key, name] of SUMMARY_KEYS) if (record[key]?.length) counts[name] = record[key].length;
-          const ticks = Object.keys(record.ticks ?? {}).length;
+          const ticks = ticked(record).length;
           if (ticks) counts.routine = ticks;
           return { date, total: Object.values(counts).reduce((a, b) => a + b, 0), counts };
         })

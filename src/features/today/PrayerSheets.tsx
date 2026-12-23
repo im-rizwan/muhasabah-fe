@@ -222,7 +222,8 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
 
   const done = () => {
     if (!prayer || !draft) return close();
-    const { status } = draft;
+    // Opened right after a tap, before the tap was on the page: the prayer is logged by now, and what was chosen here belongs to that
+    const status = draft.status ?? (isLogged(prayer.status) ? prayer.status : null);
     close();
     if (!status) return;
     const id = statusId(status);

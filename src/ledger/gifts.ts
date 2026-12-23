@@ -1,38 +1,67 @@
 import type { Day } from '@/features/shared/dates';
 import { spanOn } from '@/features/routine/credit';
 import { addDays, weekday } from '@/features/rhythm/dates';
-import { saidOn, versionOf, type Calendar } from './calendar';
+import type { Calendar } from './calendar';
 import { creditIn } from './credit';
-import type { DayRecord, HabitPlan, PlanSize, RoutineSpan } from './record';
+import type { DayRecord, HabitPlan, PlanSize, RoutineSpan, Tick } from './record';
 
 /**
- * What was done on a day that turned out not to ask for it: Quran read in the
- * morning, and Travel, which leaves it out, turned on at noon; Tarawih prayed,
- * and Ramadan ended the same day. It still counts, in its goals and in Rhythm,
- * and the day asks nothing for it, as on an excused day.
+ * What was done stays done, whatever is decided about its day afterwards.
+ *
+ * - Done at the size it had, and the day got another one: five pages read, and
+ *   Ramadan with twenty turned on; pages read, and Travel in minutes. The day
+ *   keeps the size it was done at.
+ * - Done, and the day doesn't ask for it any more: Travel leaves it out, it was
+ *   paused on another phone, Ramadan ended the same day. The day asks nothing
+ *   for it, as an excused day does, and what was done counts.
  */
-export function withGifts(habit: HabitPlan, spans: readonly RoutineSpan[], calendar: Calendar, days: readonly Day[], recordOf: (day: Day) => DayRecord | undefined): readonly RoutineSpan[] {
+export function asDone(habit: HabitPlan, spans: readonly RoutineSpan[], calendar: Calendar, days: readonly Day[], recordOf: (day: Day) => DayRecord | undefined): readonly RoutineSpan[] {
   const items = calendar.versions.flatMap((v) => v.items.filter((i) => i.id === habit.id));
-  if (!items.length) return spans;
-  const only = items.some((i) => i.only);
-  const gifts: RoutineSpan[] = [];
+  const done = new Map<Day, RoutineSpan>();
   for (const day of days) {
-    if (spanOn({ spans: spans as RoutineSpan[] }, day)) continue;
-    const usual = spanOn({ spans: habit.spans as RoutineSpan[] }, day);
     const record = recordOf(day)!;
     const tick = record.ticks?.[habit.id];
-    // Only in a version, it can be logged as itself all year. That's a gift only on the day the version ended
-    const ended = only && !usual && versionItemOn(habit.id, calendar, addDays(day, -1));
-    if (!usual && !(only && (tick || ended))) continue;
-    // In the size it was ticked in: the usual one, or one that a version had
-    const sizes = [usual, ended, habit.spans[habit.spans.length - 1], ...items.map((i) => i.plan)].filter((p): p is RoutineSpan => !!p);
-    const plan = (tick && sizes.find((p) => p.unit === tick.unit)) ?? sizes[0]!;
-    if (creditIn(habit, plan, weekday(day), record, tick).amount <= 0) continue;
-    gifts.push({ ...plan, startDate: day, endDate: day, excused: true });
+    if (!tick && !items.length) continue;
+    const span = spanOn({ spans: spans as RoutineSpan[] }, day);
+    if (span && (!tick || tick.of === undefined || (tick.unit === span.unit && tick.of === span.target))) continue;
+    const usual = spanOn({ spans: habit.spans as RoutineSpan[] }, day);
+    const plan = tick ? sizeOf(tick, [usual, ...habit.spans, ...items.flatMap((i) => [i.plan, ...(i.before ?? []).map((b) => b.plan)])]) : usual;
+    if (!plan) continue;
+    const was = creditIn(habit, plan as RoutineSpan, weekday(day), record, tick);
+    if (was.amount <= 0) continue;
+    if (span) {
+      const is = creditIn(habit, span, weekday(day), record, tick);
+      if (is.kept || (!was.kept && is.amount > 0)) continue;
+    }
+    const { excused: _excused, ...size } = plan as RoutineSpan;
+    done.set(day, { ...size, startDate: day, endDate: day, ...(!span || span.excused ? { excused: true as const } : null) });
   }
-  return gifts.length ? [...spans, ...gifts].sort((a, b) => (a.startDate < b.startDate ? -1 : 1)) : spans;
+  return done.size ? withDays(spans, done) : spans;
 }
 
-function versionItemOn(habit: string, calendar: Calendar, day: Day): PlanSize | null | undefined {
-  return saidOn(versionOf(calendar, day)?.items.find((i) => i.id === habit), day);
+/** The size a day was ticked at: the plan that asked for it, or the nearest one there still is. */
+function sizeOf(tick: Tick, plans: (PlanSize | null | undefined)[]): PlanSize | undefined {
+  const same = plans.filter((p): p is PlanSize => p?.unit === tick.unit);
+  const plan = same.find((p) => p.target === tick.of) ?? same[0];
+  if (plan) return tick.of === undefined || tick.unit === 'STEPS' ? plan : { ...plan, target: tick.of };
+  return tick.of === undefined || tick.unit === 'STEPS' ? undefined : { unit: tick.unit, target: tick.of, days: [0, 1, 2, 3, 4, 5, 6], prayers: [], steps: [] };
+}
+
+/** The same spans with some days of their own in between. */
+function withDays(spans: readonly RoutineSpan[], days: ReadonlyMap<Day, RoutineSpan>): RoutineSpan[] {
+  const own = [...days.keys()].sort();
+  const cut = spans.flatMap((span) => {
+    if (span.endDate !== null && span.endDate < span.startDate) return [span];
+    const parts: RoutineSpan[] = [];
+    let from = span.startDate;
+    for (const day of own) {
+      if (day < from) continue;
+      if (span.endDate !== null && day > span.endDate) break;
+      if (day > from) parts.push({ ...span, startDate: from, endDate: addDays(day, -1) });
+      from = addDays(day, 1);
+    }
+    if (span.endDate === null || from <= span.endDate) parts.push({ ...span, startDate: from });
+    return parts;
+  });
+  return [...cut, ...days.values()].sort((a, b) => (a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : 0));
 }

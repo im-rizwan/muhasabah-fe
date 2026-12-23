@@ -60,7 +60,7 @@ export function whenOn(calendar: RoutineCalendar, row: RoutineSwitch | null, tod
   const from = row.startDate > today ? row.startDate : today;
   let first = from;
   while (first <= row.endDate && !isOn(first)) first = shiftDay(first, 1);
-  if (first > row.endDate) return `${nameOn(from)} is on in its place`;
+  if (first > row.endDate) return `${nameOn(from)} ${from > today ? 'will be' : 'is'} on in its place`;
   let last = first;
   while (isOn(shiftDay(last, 1))) last = shiftDay(last, 1);
   const next = nameOn(shiftDay(last, 1));

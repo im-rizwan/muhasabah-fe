@@ -4,16 +4,17 @@ import type { Day } from '@/features/shared/dates';
 import type { ListName } from '../catalogue';
 import { creditOf } from '../credit';
 import { goalView, type GoalPlan } from '../goals';
-import { without } from '../ledger';
+import { present, put, without } from '../ledger';
 import { plainText } from '../merge';
 import { routineKind, routinePart } from '@/api/schemas';
 import { UNITS_OF } from '@/features/routine/logic';
-import type { GoalRecord, HabitRecord, RoutineKind, RoutineSpan, Tick } from '../record';
+import type { GoalRecord, HabitRecord, MovedRow, RoutineKind, RoutineSpan, Tick } from '../record';
 import { habitName, localId, MAX_TARGET, planFields, planOf, settled, uniqueIds, type Plan } from './plans';
 import { setVersionItem, versionIn } from './versions';
 import { gone, made, notFound, ok, Refusal, route, wrong, type Route } from './answers';
 import * as is from './checks';
 import type { Desk } from './desk';
+import { steady } from './steady';
 import { listRow } from './rows';
 
 /** The routine and its goals. */
@@ -134,9 +135,20 @@ export function routineRoutes(desk: Desk): Route[] {
   const goal = (id: string): GoalRecord => {
     const found = ledger.goals.get(id);
     if (!found) throw notFound('Goal');
-    return found;
+    return asMoved(found);
   };
-  const viewed = (g: GoalRecord) => {
+  const moveOf = (g: GoalRecord) => present(ledger.calendar.get('me')?.moved ?? []).find((m) => m.id === g.id && m.from === g.end);
+  /** With its last day where it was moved to (MovedRow). A goal that is written anyway takes that with it. */
+  const asMoved = (g: GoalRecord): GoalRecord => {
+    const move = moveOf(g);
+    return move ? { ...g, end: move.end, movedFor: (g.movedFor ?? 0) + move.days } : g;
+  };
+  const move = (row: MovedRow) => {
+    const record = ledger.calendar.get('me');
+    ledger.calendar.set('me', { switches: [], excused: [], ...record, moved: put(record?.moved ?? [], row) });
+  };
+  const viewed = (kept: GoalRecord) => {
+    const g = asMoved(kept);
     const usual = [g.habit, ...(g.also ?? [])].flatMap((id) => (id === null ? [] : (ledger.habits.get(id) ?? [])));
     const { pausedDays = 0, ...view } = goalView(planOfGoal(g), { usual, real: usual.map(ledger.real), calendar: ledger.when() }, ledger.days.get, iso(desk.now()).slice(0, 10));
     const still = pausedDays - (g.movedFor ?? 0);
@@ -180,20 +192,20 @@ export function routineRoutes(desk: Desk): Route[] {
       if (body.refId) refsKnown(h.kind, [body.refId], refsOf(h));
       return change(h.id, () => ({ ...h, name: body.name ?? h.name, part: body.part ?? h.part, refId: (LIST_OF[h.kind] || h.kind === 'SKILL') && body.refId !== undefined ? body.refId : h.refId }));
     }),
-    route('PUT /routine/items/{id}/plan', { path: is.withId, body: z.object({ from: is.changeDay, ...planFields }) }, ({ path, body: { from, ...sent } }) => {
+    route('PUT /routine/items/{id}/plan', { path: is.withId, body: z.object({ from: is.changeDay, ...planFields }) }, steady(desk, ({ path, body: { from, ...sent } }) => {
       const h = habit(path.id!);
       const plan = settled(h.kind, sent as Plan);
       if (!UNITS_OF[h.kind].includes(plan.unit)) throw wrong('That unit does not fit this kind of routine', 'ROUTINE_UNIT_MISMATCH');
       refsKnown(h.kind, plan.steps.map((s) => s.refId), refsOf(h));
       return change(h.id, () => ({ ...inRoutine(h), spans: [...cutFrom(h.spans, from), { ...planOf(plan), startDate: from, endDate: null }] }));
-    }),
-    route('POST /routine/items/{id}/pause', { path: is.withId, body: fromDay }, ({ path, body }) => change(path.id!, (h) => paused(h, body.from))),
-    route('POST /routine/items/{id}/resume', { path: is.withId, body: fromDay }, ({ path, body }) => change(path.id!, (h) => resumed(inRoutine(h), body.from))),
-    route('POST /routine/items/{id}/archive', { path: is.withId, body: fromDay }, ({ path, body }) => {
+    })),
+    route('POST /routine/items/{id}/pause', { path: is.withId, body: fromDay }, steady(desk, ({ path, body }) => change(path.id!, (h) => paused(h, body.from)))),
+    route('POST /routine/items/{id}/resume', { path: is.withId, body: fromDay }, steady(desk, ({ path, body }) => change(path.id!, (h) => resumed(inRoutine(h), body.from)))),
+    route('POST /routine/items/{id}/archive', { path: is.withId, body: fromDay }, steady(desk, ({ path, body }) => {
       for (const v of ledger.versions.values()) if (v.items.some((i) => i.id === path.id && i.only && i.dropped === undefined)) setVersionItem(desk, v, null, body.from, path.id!);
       return change(path.id!, (h) => ({ ...paused(h, body.from), archived: h.archived ?? desk.now() }));
-    }),
-    route('POST /routine/items/{id}/unarchive', { path: is.withId, body: fromDay }, ({ path, body }) =>
+    })),
+    route('POST /routine/items/{id}/unarchive', { path: is.withId, body: fromDay }, steady(desk, ({ path, body }) =>
       change(path.id!, (h) => {
         if (h.archived !== undefined) {
           const others = active();
@@ -206,7 +218,7 @@ export function routineRoutes(desk: Desk): Route[] {
         if (only) for (const v of ledger.versions.values()) for (const i of v.items) if (i.id === h.id && i.only && i.plan && i.dropped !== undefined) setVersionItem(desk, v, { id: h.id, at: i.at, changed: desk.now(), plan: i.plan, only: true }, body.from);
         const { archived: _was, ...rest } = only ? h : resumed(h, body.from);
         return rest;
-      }),
+      })),
     ),
     // Only something never ticked and with no goal is deleted (Undo of adding it); the rest is put away
     route('DELETE /routine/items/{id}', { path: is.withId }, ({ path }) => {
@@ -227,9 +239,10 @@ export function routineRoutes(desk: Desk): Route[] {
       let tick: Tick = unit === 'STEPS' ? { unit, amount: 0, steps: [...new Set(body.steps as string[])] } : { unit, amount: body.amount, steps: [] };
       const was = ledger.days.get(date)?.ticks?.[h.id];
       if (body.raise && was && was.unit === unit) tick = { unit, amount: Math.max(was.amount, tick.amount), steps: [...new Set([...was.steps, ...tick.steps])] };
+      tick.of = span.target;
       const now = desk.now();
       ledger.tick(h.id, date, tick.amount === 0 && !tick.steps.length ? null : { ...tick, changed: now }, now);
-      return ok({ itemId: h.id, date, ...tick }, 'Day saved successfully');
+      return ok({ itemId: h.id, date, unit: tick.unit, amount: tick.amount, steps: tick.steps }, 'Day saved successfully');
     }),
     route('DELETE /routine/items/{id}/days/{date}', { path: dayPath }, ({ path }) => {
       ledger.tick(habit(path.id!).id, path.date!, null, desk.now());
@@ -273,7 +286,16 @@ export function routineRoutes(desk: Desk): Route[] {
       const target = own ? g.target : (sent.target ?? g.target);
       if (g.kind === 'KEEP' && end && target > goalDays(g.start, end)) throw wrong('There are fewer days than that before the end date', 'GOAL_TOO_FEW_DAYS');
       const steps = own && sent.steps ? sent.steps.map((s) => ({ ...s, doneOn: s.doneOn === undefined ? (g.steps.find((was) => was.id === s.id)?.doneOn ?? null) : s.doneOn })) : g.steps;
-      return ok(setGoal({ ...g, title: sent.title ?? g.title, end: end ?? null, steps, ...(sent.movedFor ? { movedFor: (g.movedFor ?? 0) + sent.movedFor } : null), target: own ? steps.length : target }), 'Goal updated successfully');
+      const now = desk.now();
+      const kept = ledger.goals.get(g.id)!;
+      const was = ledger.calendar.get('me')?.moved?.find((m) => m.id === g.id);
+      if (sent.movedFor && end && kept.end) {
+        move({ id: g.id, at: was?.at ?? now, changed: Math.max(now, (was?.changed ?? 0) + 1), from: kept.end, end, days: (moveOf(kept)?.days ?? 0) + sent.movedFor });
+        return ok(viewed(kept), 'Goal updated successfully');
+      }
+      // Its last day is chosen anew: an earlier move is over, also if that is the day it was moved from
+      if (was && was.dropped === undefined && sent.endDate !== undefined) move({ ...was, changed: Math.max(now, was.changed + 1), dropped: Math.max(now, was.changed + 1) });
+      return ok(setGoal({ ...g, title: sent.title ?? g.title, end: end ?? null, steps, target: own ? steps.length : target }), 'Goal updated successfully');
     }),
     route('PUT /routine/goals/{id}/end', { path: is.withId, body: z.object({ endedOn: is.pastDay('endedOn').nullable() }) }, ({ path, body }) => ok(setGoal({ ...goal(path.id!), ended: body.endedOn }), 'Goal updated successfully')),
     route('PUT /routine/goals/{id}/steps/{stepId}', { path: z.object({ id: is.id, stepId: localId }), body: z.object({ doneOn: is.loggedDay.nullable() }) }, ({ path, body }) => {

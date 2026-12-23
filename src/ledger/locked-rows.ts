@@ -1,6 +1,6 @@
 import { utf8 } from '@/vault/bytes';
 import { webCipher } from '@/vault/webCipher';
-import type { Change, Shelf } from './ledger';
+import { SavedInBetween, type Change, type Shelf } from './ledger';
 
 /**
  * Rows in the browser's IndexedDB. Each is locked, its name too, with keys the
@@ -103,7 +103,7 @@ export async function openShelf(userId: string, { indexedDB, crypto, locks }: Br
       // Tabs take turns, so this never happens, except when one went on without its turn (inTurn). What another saved is never written over
       if (locks && saves >= 0 && before !== saves) {
         tx.abort();
-        throw new Error('Another tab saved in between');
+        throw new SavedInBetween();
       }
       const count = before + 1;
       tx.objectStore('about').put(count, 'saves');
