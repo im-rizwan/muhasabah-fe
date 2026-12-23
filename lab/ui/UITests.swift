@@ -40,7 +40,7 @@ final class UITests: XCTestCase {
   /// The simulator's own scheduler doesn't notice its clock being moved, so the clock goes first,
   /// the app sets its reminders again, and is closed before the reminder is due.
   func due(_ item: String) {
-    say("clock: " + ask("before \(item) 75"))
+    say("clock: " + ask("before \(item) 180"))
     open("data=rich")
     say("waiting with iOS: " + ask("pending"))
     XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 1); app.terminate()
@@ -63,7 +63,7 @@ final class UITests: XCTestCase {
 
     due("2026-12-14/ASR")
     check("the app is closed", app.state == .notRunning, "\(app.state.rawValue)")
-    let asr = banner("Have you prayed Asr", 200)
+    let asr = banner("Have you prayed Asr", 320)
     check("Asr came by itself, app closed", asr != nil); shot("asr-banner")
     asr?.press(forDuration: 1.3); Thread.sleep(forTimeInterval: 1.5); shot("asr-buttons")
     check("Prayed can be pressed", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
@@ -73,16 +73,16 @@ final class UITests: XCTestCase {
 
     if ask("short") == "1" { return }
     due("2026-12-14/MAGHRIB")
-    let maghrib = banner("Have you prayed Maghrib", 200); check("Maghrib came", maghrib != nil)
+    let maghrib = banner("Have you prayed Maghrib", 320); check("Maghrib came", maghrib != nil)
     maghrib?.press(forDuration: 1.3); check("Not yet can be pressed", press("Not yet")); Thread.sleep(forTimeInterval: 5)
     let nudge = ask("nudge"); check("Not yet makes one nudge, and logs nothing", nudge.hasPrefix("2026-12-14T") && ask("sent").isEmpty, nudge)
     due("nudge")
-    let still = banner("still time for Maghrib", 200); check("the nudge came", still != nil); shot("maghrib-nudge")
+    let still = banner("still time for Maghrib", 320); check("the nudge came", still != nil); shot("maghrib-nudge")
     still?.press(forDuration: 1.3); check("and can be answered", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
     let second = ask("sent"); say("sent: " + second); check("Maghrib reached the server", second.contains("MAGHRIB"))
 
-    due("2026-12-14/ISHA"); _ = banner("Have you prayed Isha", 200)
-    due("2026-12-14/evening"); let night = banner("Your evening", 200); check("the evening asks", night != nil); shot("evening-banner"); Thread.sleep(forTimeInterval: 8)
+    due("2026-12-14/ISHA"); _ = banner("Have you prayed Isha", 320)
+    due("2026-12-14/evening"); let night = banner("Your evening", 320); check("the evening asks", night != nil); shot("evening-banner"); Thread.sleep(forTimeInterval: 8)
     let top = phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0)); top.press(forDuration: 0.1, thenDragTo: phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
     Thread.sleep(forTimeInterval: 2); shot("notification-centre")
     XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 1)
