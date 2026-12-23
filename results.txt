@@ -1,0 +1,43 @@
+  console.info
+    Safari 27.2
+
+      at Object.info (lab/browser.test.ts:163:11)
+
+  console.info
+    /today
+
+      at Object.info (lab/browser.test.ts:188:11)
+
+  console.info
+    sending beside a tab that stands still took 30132, 66, 41 ms
+
+      at Object.info (lab/browser.test.ts:264:11)
+
+  console.info
+    {"stores":{"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about":2,"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/rows":55,"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key":1},"localStorage":["muhasabah.lastKept","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastEmail","muhasabah.lastActiveAt"],"sessionStorage":[],"cookie":"","caches":[]}
+
+      at Object.info (lab/browser.test.ts:297:11)
+
+  console.info
+    left after signing out: [[],["muhasabah.lastActiveAt","muhasabah.lastEmail"]]
+
+      at Object.info (lab/browser.test.ts:330:11)
+
+PASS lab/browser.test.ts (103.828 s)
+  ✓ signs in, shows a code, takes it back, and opens (6839 ms)
+  ✓ a second tab opens by itself, and each sees what the other added (1737 ms)
+  ✓ both add and send at the same time (2478 ms)
+  ✓ reloaded in the middle of a request: before the server had it, and it never gets there (855 ms)
+  ✓ reloaded in the middle of a request: before the server had it, and it gets there later (870 ms)
+  ✓ reloaded in the middle of a request: when the server had it and its answer was on the way (1157 ms)
+  ✓ a tab closed in the middle of a request (1915 ms)
+  ✓ a tab that stands still in the middle of a request holds the other up once, not each time (76064 ms)
+  ✓ a new code, which in a browser is a new key: the other tab goes on by itself (1009 ms)
+  ✓ nothing readable is in what the browser keeps, nor in what left it (169 ms)
+  ✓ signing out takes the entries and the key off this browser (1978 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Snapshots:   0 total
+Time:        104.065 s
+Ran all test suites.
