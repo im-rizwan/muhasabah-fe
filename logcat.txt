@@ -1,0 +1,301 @@
+12-15 17:10:15.169   546   631 D ActivityManager: freezing 3551 com.muhasabah.app
+12-15 17:13:47.513  7092  7092 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:13:47.518  7092  7092 I AndroidRuntime: Using default boot image
+12-15 17:13:47.518  7092  7092 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:13:47.650  7092  7092 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:13:48.704  7092  7092 D AndroidRuntime: Shutting down VM
+12-15 17:13:50.298  7134  7134 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:13:50.301  7134  7134 I AndroidRuntime: Using default boot image
+12-15 17:13:50.301  7134  7134 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:13:50.364  7134  7134 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:13:51.394  7134  7134 D AndroidRuntime: Shutting down VM
+12-15 17:13:52.974  7168  7168 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:13:52.976  7168  7168 I AndroidRuntime: Using default boot image
+12-15 17:13:52.976  7168  7168 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:13:53.038  7168  7168 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:13:54.070  7168  7168 D AndroidRuntime: Shutting down VM
+12-15 17:13:55.974  7200  7200 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:13:55.977  7200  7200 I AndroidRuntime: Using default boot image
+12-15 17:13:55.977  7200  7200 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:13:56.040  7200  7200 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:13:57.076  7200  7200 D AndroidRuntime: Shutting down VM
+12-15 17:13:58.655  7221  7221 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:13:58.658  7221  7221 I AndroidRuntime: Using default boot image
+12-15 17:13:58.658  7221  7221 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:13:58.717  7221  7221 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:13:59.753  7221  7221 D AndroidRuntime: Shutting down VM
+12-15 17:14:01.355  7243  7243 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:14:01.358  7243  7243 I AndroidRuntime: Using default boot image
+12-15 17:14:01.358  7243  7243 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:14:01.416  7243  7243 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:14:02.467  7243  7243 D AndroidRuntime: Shutting down VM
+12-15 17:14:04.064  7265  7265 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:14:04.067  7265  7265 I AndroidRuntime: Using default boot image
+12-15 17:14:04.067  7265  7265 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:14:04.124  7265  7265 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:14:05.157  7265  7265 D AndroidRuntime: Shutting down VM
+12-15 17:14:06.730  7294  7294 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:14:06.732  7294  7294 I AndroidRuntime: Using default boot image
+12-15 17:14:06.732  7294  7294 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:14:06.788  7294  7294 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:14:07.827  7294  7294 D AndroidRuntime: Shutting down VM
+12-15 17:14:09.410  7315  7315 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:14:09.413  7315  7315 I AndroidRuntime: Using default boot image
+12-15 17:14:09.413  7315  7315 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:14:09.470  7315  7315 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:14:10.528  7315  7315 D AndroidRuntime: Shutting down VM
+12-15 17:14:12.103  7337  7337 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:14:12.105  7337  7337 I AndroidRuntime: Using default boot image
+12-15 17:14:12.105  7337  7337 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:14:12.160  7337  7337 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:14:13.192  7337  7337 D AndroidRuntime: Shutting down VM
+12-15 17:14:14.767  7360  7360 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 17:14:14.770  7360  7360 I AndroidRuntime: Using default boot image
+12-15 17:14:14.770  7360  7360 I AndroidRuntime: Leaving lock profiling enabled
+12-15 17:14:14.828  7360  7360 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 17:14:15.862  7360  7360 D AndroidRuntime: Shutting down VM
+12-15 17:14:44.031   546  2070 I ActivityManager: Killing 3551:com.muhasabah.app/u0a192 (adj 915): kill background
+12-15 17:14:44.050   546  2046 V ActivityManager: Got obituary of 3551:com.muhasabah.app
+12-15 18:28:45.282   546   576 I ActivityManager: Start proc 7472:com.muhasabah.app/u0a192 for broadcast {com.muhasabah.app/com.muhasabah.reminders.ReminderReceiver}
+12-15 18:28:45.332  7472  7472 I m.muhasabah.app: Using CollectorTypeCC GC.
+12-15 18:28:45.333  7472  7472 W m.muhasabah.app: Unexpected CPU variant for x86: x86_64.
+12-15 18:28:45.333  7472  7472 W m.muhasabah.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-15 18:28:45.335  7472  7472 E m.muhasabah.app: Not starting debugger since process cannot load the jdwp agent.
+12-15 18:28:45.368  7472  7472 D nativeloader: Configuring clns-6 for other apk /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/lib/x86_64:/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.muhasabah.app
+12-15 18:28:45.371  7472  7472 V GraphicsEnvironment: ANGLE GameManagerService for com.muhasabah.app: false
+12-15 18:28:45.371  7472  7472 V GraphicsEnvironment: com.muhasabah.app is not listed in per-application setting
+12-15 18:28:45.379  7472  7472 W SoLoader: Recording new base apk path: /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk
+12-15 18:28:45.379  7472  7472 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk!/lib/x86_64]]
+12-15 18:28:45.381  7472  7472 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/lib/x86_64 flags = 0]]
+12-15 18:28:45.396  7472  7472 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7a6da50
+12-15 18:28:45.396  7472  7472 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7a888c0
+12-15 18:28:45.396  7472  7472 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7a8f150
+12-15 18:28:45.402  7472  7472 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7a6da50
+12-15 18:28:45.402  7472  7472 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7a888c0
+12-15 18:28:45.402  7472  7472 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7a8f150
+12-15 18:28:45.404  7472  7472 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7a6da50
+12-15 18:28:45.404  7472  7472 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7a888c0
+12-15 18:28:45.404  7472  7472 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7a8f150
+12-15 18:28:45.411  7472  7472 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7a6da50
+12-15 18:28:45.411  7472  7472 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7a888c0
+12-15 18:28:45.411  7472  7472 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7a8f150
+12-15 18:28:50.495  7472  7558 D ProfileInstaller: Skipping profile installation for com.muhasabah.app
+12-15 18:29:15.345   546   631 D ActivityManager: freezing 7472 com.muhasabah.app
+12-15 18:32:49.275   766   809 V WindowManagerShell: Transition requested: android.os.BinderProxy@f5d791c TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=600989 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d5b4925} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{7c59afa com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-15 18:32:49.275   546  2137 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-15 18:32:49.321   546   566 D ActivityManager: sync unfroze 7472 com.muhasabah.app for 1
+12-15 18:32:49.329   546  2069 D CoreBackPreview: Window{af0627b u0 Splash Screen com.muhasabah.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a1ab32d, mPriority=0, mIsAnimationCallback=false}
+12-15 18:32:49.438   546   563 V WindowManager: Sent Transition #7 createdAt=12-15 18:32:49.269 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=600989 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{6b8f0ae Task{e938bfe #11 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{aa7ae4f com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-15 18:32:49.438   546   563 V WindowManager:     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6b8f0ae Task{e938bfe #11 type=standard A=10192:com.muhasabah.app}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x472e2b0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{9b79dc Task{817c566 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc560c15 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-15 18:32:49.810   546  1614 D CoreBackPreview: Window{8c51847 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@83bc19d, mPriority=0, mIsAnimationCallback=false}
+12-15 18:32:50.159  7472  9845 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-15 18:32:50.160  7472  9845 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-15 18:32:50.162  7472  9845 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-15 18:32:50.162  7472  9845 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-15 18:32:50.163  7472  9845 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-15 18:32:50.339  7472  9845 I ReactNativeJS: Running "main"
+12-15 18:32:50.461  7472  9846 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-15 18:32:50.461  7472  9846 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-15 18:32:50.472  7472  9845 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7a6da50
+12-15 18:32:50.472  7472  9845 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7a888c0
+12-15 18:32:50.472  7472  9845 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7a8f150
+12-15 18:32:50.473  7472  7472 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{5e1b898 V.E...... ......ID 0,0-1080,2400 #1}
+12-15 18:32:50.565   546   563 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +1s294ms
+12-15 18:32:50.632   546  2142 I ImeTracker: com.muhasabah.app:32678fab: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-15 18:32:50.632   546  2142 I ImeTracker: com.muhasabah.app:32678fab: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-15 18:32:50.663  1457  1457 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.muhasabah.app fieldId=0 fieldName=null extras=null}, false)
+12-15 18:32:50.752   546   906 D CoreBackPreview: Window{af0627b u0 Splash Screen com.muhasabah.app}: Setting back callback null
+12-15 18:32:50.752   546  2142 W InputManager-JNI: Input channel object 'af0627b Splash Screen com.muhasabah.app (client)' was disposed without first being removed with the input manager!
+12-15 18:32:52.460  7472  7484 I m.muhasabah.app: Background young concurrent copying GC freed 208846(6881KB) AllocSpace objects, 0(0B) LOS objects, 0% free, 15MB/15MB, paused 61us,75us total 144.385ms
+12-15 18:32:52.523  7472  7484 W m.muhasabah.app: Cleared Reference was only reachable from finalizer (only reported once)
+12-15 18:32:52.944  7472  7484 I m.muhasabah.app: Background concurrent copying GC freed 371089(11MB) AllocSpace objects, 1(16KB) LOS objects, 49% free, 12MB/25MB, paused 2.931ms,10us total 124.185ms
+12-15 18:32:54.387  7472  7484 I m.muhasabah.app: NativeAlloc concurrent copying GC freed 316659(10MB) AllocSpace objects, 67(5544KB) LOS objects, 49% free, 8272KB/16MB, paused 253us,34us total 105.645ms
+12-15 18:32:57.758  7472  7484 I m.muhasabah.app: NativeAlloc concurrent copying GC freed 66160(2048KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 8253KB/16MB, paused 7.690ms,11us total 79.963ms
+12-15 18:32:59.321   546   566 W ProcessStats: Tracking association SourceState{1acf9c9 com.muhasabah.app/10192 BTop #5167} whose proc state 2 is better than process ProcessState{ab1f53c com.google.android.gms.persistent/10125 pkg=com.google.android.gms} proc state 4 (14 skipped)
+12-15 18:33:01.223  7472  7484 I m.muhasabah.app: NativeAlloc concurrent copying GC freed 66108(2047KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 8269KB/16MB, paused 41us,12us total 121.457ms
+12-15 18:33:02.931  7472  7484 I m.muhasabah.app: NativeAlloc concurrent copying GC freed 68158(2100KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 8297KB/16MB, paused 922us,13us total 118.310ms
+12-15 18:33:04.158   546   563 V WindowManager:     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{9b79dc Task{817c566 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xc560c15 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{6b8f0ae Task{e938bfe #11 type=standard A=10192:com.muhasabah.app}}} m=TO_BACK f=NONE leash=Surface(name=Task=11)/@0x472e2b0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{41494f2 token=android.os.Binder@c328ffd})/@0xbbab1fb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-15 18:33:06.808   546   606 I ActivityManager: Killing 7472:com.muhasabah.app/u0a192 (adj 700): kill background
+12-15 18:33:06.809   546   574 W UsageStatsService: Unexpected activity event reported! (com.muhasabah.app/com.muhasabah.app.MainActivity event : 23 instanceId : 233713503)
+12-15 18:33:06.822   546  2142 I WindowManager: WIN DEATH: Window{8c51847 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-15 18:33:06.822   546  2046 V ActivityManager: Got obituary of 7472:com.muhasabah.app
+12-15 18:33:06.822   546  2142 W InputManager-JNI: Input channel object '8c51847 com.muhasabah.app/com.muhasabah.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-15 20:17:02.378   546   576 I ActivityManager: Start proc 9963:com.muhasabah.app/u0a192 for broadcast {com.muhasabah.app/com.muhasabah.reminders.ReminderReceiver}
+12-15 20:17:02.381  9963  9963 I m.muhasabah.app: Using CollectorTypeCC GC.
+12-15 20:17:02.382  9963  9963 W m.muhasabah.app: Unexpected CPU variant for x86: x86_64.
+12-15 20:17:02.382  9963  9963 W m.muhasabah.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-15 20:17:02.384  9963  9963 E m.muhasabah.app: Not starting debugger since process cannot load the jdwp agent.
+12-15 20:17:02.432  9963  9963 D nativeloader: Configuring clns-6 for other apk /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/lib/x86_64:/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.muhasabah.app
+12-15 20:17:02.436  9963  9963 V GraphicsEnvironment: ANGLE GameManagerService for com.muhasabah.app: false
+12-15 20:17:02.436  9963  9963 V GraphicsEnvironment: com.muhasabah.app is not listed in per-application setting
+12-15 20:17:02.445  9963  9963 W SoLoader: Recording new base apk path: /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk
+12-15 20:17:02.446  9963  9963 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk!/lib/x86_64]]
+12-15 20:17:02.450  9963  9963 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/lib/x86_64 flags = 0]]
+12-15 20:17:02.464  9963  9963 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70eaa6fa50
+12-15 20:17:02.464  9963  9963 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70eaa8a8c0
+12-15 20:17:02.464  9963  9963 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70eaa91150
+12-15 20:17:02.469  9963  9963 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70eaa6fa50
+12-15 20:17:02.469  9963  9963 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70eaa8a8c0
+12-15 20:17:02.469  9963  9963 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70eaa91150
+12-15 20:17:02.472  9963  9963 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70eaa6fa50
+12-15 20:17:02.472  9963  9963 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70eaa8a8c0
+12-15 20:17:02.472  9963  9963 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70eaa91150
+12-15 20:17:02.476  9963  9963 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70eaa6fa50
+12-15 20:17:02.476  9963  9963 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70eaa8a8c0
+12-15 20:17:02.476  9963  9963 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70eaa91150
+12-15 20:17:08.464  9963 10187 D ProfileInstaller: Skipping profile installation for com.muhasabah.app
+12-15 20:17:32.414   546   631 D ActivityManager: freezing 9963 com.muhasabah.app
+12-15 20:18:03.965   546   906 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+12-15 20:18:03.966   766   809 V WindowManagerShell: Transition requested: android.os.BinderProxy@dc9a0b7 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=615504 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@25b6024} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{80b178d com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-15 20:18:03.990   766   809 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-15 20:18:03.991   546  2241 D CoreBackPreview: Window{eee0779 u0 Splash Screen com.muhasabah.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8df11f, mPriority=0, mIsAnimationCallback=false}
+12-15 20:18:04.017   546   566 D ActivityManager: sync unfroze 9963 com.muhasabah.app for 1
+12-15 20:18:04.072   546   563 V WindowManager: Sent Transition #9 createdAt=12-15 20:18:03.962 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=615504 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{6b8f0ae Task{e938bfe #11 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{aa7ae4f com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-15 20:18:04.072   546   563 V WindowManager:     info={id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6b8f0ae Task{e938bfe #11 type=standard A=10192:com.muhasabah.app}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=11)/@0x472e2b0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{9b79dc Task{817c566 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc560c15 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-15 20:18:04.179   546  2046 D CoreBackPreview: Window{7c9516e u0 com.muhasabah.app/com.muhasabah.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3ea615d, mPriority=0, mIsAnimationCallback=false}
+12-15 20:18:04.527  9963 10760 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-15 20:18:04.527  9963 10760 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-15 20:18:04.529  9963 10760 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-15 20:18:04.534  9963 10760 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-15 20:18:04.535  9963 10760 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-15 20:18:04.725  9963 10760 I ReactNativeJS: Running "main"
+12-15 20:18:04.837  9963 10761 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-15 20:18:04.837  9963 10761 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-15 20:18:04.846  9963 10760 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70eaa6fa50
+12-15 20:18:04.846  9963 10760 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70eaa8a8c0
+12-15 20:18:04.846  9963 10760 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70eaa91150
+12-15 20:18:04.849  9963  9963 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{4fd6b2 V.E...... ......ID 0,0-1080,2400 #1}
+12-15 20:18:04.958   546   563 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +995ms
+12-15 20:18:05.031   546   906 I ImeTracker: com.muhasabah.app:ac47db87: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-15 20:18:05.031   546   906 I ImeTracker: com.muhasabah.app:ac47db87: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-15 20:18:05.033  1457  1457 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.muhasabah.app fieldId=0 fieldName=null extras=null}, false)
+12-15 20:18:05.385   546   747 D CoreBackPreview: Window{eee0779 u0 Splash Screen com.muhasabah.app}: Setting back callback null
+12-15 20:18:05.389   546   747 W InputManager-JNI: Input channel object 'eee0779 Splash Screen com.muhasabah.app (client)' was disposed without first being removed with the input manager!
+12-15 20:18:05.627  9963  9973 I m.muhasabah.app: Background concurrent copying GC freed 158223(5226KB) AllocSpace objects, 27(1732KB) LOS objects, 49% free, 11MB/23MB, paused 2.447ms,54us total 113.301ms
+12-15 20:18:07.253  9963  9973 I m.muhasabah.app: Background young concurrent copying GC freed 263429(8200KB) AllocSpace objects, 14(1328KB) LOS objects, 35% free, 12MB/19MB, paused 5.945ms,10us total 57.093ms
+12-15 20:18:07.545  9963  9973 I m.muhasabah.app: Background concurrent copying GC freed 225912(7993KB) AllocSpace objects, 77(5824KB) LOS objects, 49% free, 9806KB/19MB, paused 128us,7us total 101.455ms
+12-15 20:18:12.701   546   747 W ProcessStats: Tracking association SourceState{1acf9c9 com.muhasabah.app/10192 BTop #5436} whose proc state 2 is better than process ProcessState{ab1f53c com.google.android.gms.persistent/10125 pkg=com.google.android.gms} proc state 4 (23 skipped)
+12-15 20:18:22.462   546  2043 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 10843
+12-15 20:18:22.463   546  2043 I ActivityManager: Killing 9963:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 10843
+12-15 20:18:22.464   546  2043 W ActivityTaskManager: Force removing ActivityRecord{cbe0bb9 u0 com.muhasabah.app/.MainActivity t11 f}}: app died, no saved state
+12-15 20:18:22.468   766   809 V WindowManagerShell: Transition requested: android.os.BinderProxy@47649bb TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=0 lastActiveTime=682038 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@2768ed8} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-15 20:18:22.479   940   940 D CarrierSvcBindHelper: onHandleForceStop: [com.muhasabah.app]
+12-15 20:18:22.512   546   567 W WindowManager: Failed to deliver inset control state change to w=Window{7c9516e u0 com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-15 20:18:22.521   546  2092 V ActivityManager: Got obituary of 9963:com.muhasabah.app
+12-15 20:18:22.522   546   608 I ImeTracker: com.muhasabah.app:b4c11d67: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-15 20:18:22.525   546   608 I ImeTracker: com.muhasabah.app:b4c11d67: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-15 20:18:22.526   546  2046 I WindowManager: WIN DEATH: Window{7c9516e u0 com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-15 20:18:22.526   546  2046 W InputManager-JNI: Input channel object '7c9516e com.muhasabah.app/com.muhasabah.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-15 20:18:22.585   546   906 I ActivityTaskManager: Add Task{e938bfe #11 type=standard A=10192:com.muhasabah.app} to hidden list because adding Task{703fdec #12 type=standard A=10192:com.muhasabah.app}
+12-15 20:18:22.586   546   906 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-15 20:18:22.603   546  2137 D CoreBackPreview: Window{4290cd8 u0 Splash Screen com.muhasabah.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b1c4b16, mPriority=0, mIsAnimationCallback=false}
+12-15 20:18:22.609   546   576 I ActivityManager: Start proc 10855:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-15 20:18:22.667 10855 10855 I m.muhasabah.app: Using CollectorTypeCC GC.
+12-15 20:18:22.668 10855 10855 W m.muhasabah.app: Unexpected CPU variant for x86: x86_64.
+12-15 20:18:22.668 10855 10855 W m.muhasabah.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-15 20:18:22.670 10855 10855 E m.muhasabah.app: Not starting debugger since process cannot load the jdwp agent.
+12-15 20:18:22.684   546   567 W WindowManager: Failed to deliver inset control state change to w=Window{7c9516e u0 com.muhasabah.app/com.muhasabah.app.MainActivity EXITING}
+12-15 20:18:22.755 10855 10855 D nativeloader: Configuring clns-6 for other apk /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/lib/x86_64:/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.muhasabah.app
+12-15 20:18:22.758   546   563 V WindowManager: Sent Transition #10 createdAt=12-15 20:18:22.464 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=0 lastActiveTime=682038 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{6b8f0ae Task{e938bfe #11 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-15 20:18:22.758   546   563 V WindowManager:     info={id=10 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{d8d43fa Task{703fdec #12 type=standard A=10192:com.muhasabah.app}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=12)/@0x6f8ba1c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{6b8f0ae Task{e938bfe #11 type=standard A=10192:com.muhasabah.app}}} m=CLOSE f=NONE leash=Surface(name=Task=11)/@0x472e2b0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{41494f2 token=android.os.Binder@c328ffd})/@0xbbab1fb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-15 20:18:22.767 10855 10855 V GraphicsEnvironment: ANGLE GameManagerService for com.muhasabah.app: false
+12-15 20:18:22.767 10855 10855 V GraphicsEnvironment: com.muhasabah.app is not listed in per-application setting
+12-15 20:18:22.782 10855 10855 W SoLoader: Recording new base apk path: /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk
+12-15 20:18:22.784 10855 10855 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk!/lib/x86_64]]
+12-15 20:18:22.799 10855 10855 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/lib/x86_64 flags = 0]]
+12-15 20:18:22.838 10855 10855 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7c6ea50
+12-15 20:18:22.838 10855 10855 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7c898c0
+12-15 20:18:22.838 10855 10855 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7c90150
+12-15 20:18:22.844 10855 10855 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7c6ea50
+12-15 20:18:22.844 10855 10855 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7c898c0
+12-15 20:18:22.844 10855 10855 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7c90150
+12-15 20:18:22.853 10855 10855 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7c6ea50
+12-15 20:18:22.853 10855 10855 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7c898c0
+12-15 20:18:22.853 10855 10855 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7c90150
+12-15 20:18:22.861 10855 10855 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7c6ea50
+12-15 20:18:22.861 10855 10855 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7c898c0
+12-15 20:18:22.861 10855 10855 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7c90150
+12-15 20:18:22.938   546  2046 W WindowManager: Failed to deliver inset control state change to w=Window{7c9516e u0 com.muhasabah.app/com.muhasabah.app.MainActivity EXITING}
+12-15 20:18:22.939   546  2137 D CoreBackPreview: Window{434d1d9 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@55c9f4d, mPriority=0, mIsAnimationCallback=false}
+12-15 20:18:23.158 10855 10883 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-15 20:18:23.169 10855 10883 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-15 20:18:23.189 10855 10883 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-15 20:18:23.193 10855 10883 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-15 20:18:23.205 10855 10883 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-15 20:18:23.302   546  2043 W WindowManager: Exception thrown during dispatchAppVisibility Window{7c9516e u0 com.muhasabah.app/com.muhasabah.app.MainActivity EXITING}
+12-15 20:18:23.414   546  2137 W ProcessStats: Tracking association SourceState{1acf9c9 com.muhasabah.app/10192 BTop #5468} whose proc state 2 is better than process ProcessState{ab1f53c com.google.android.gms.persistent/10125 pkg=com.google.android.gms} proc state 4 (23 skipped)
+12-15 20:18:23.553 10855 10883 I ReactNativeJS: Running "main"
+12-15 20:18:23.673 10855 10884 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-15 20:18:23.673 10855 10884 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-15 20:18:23.683 10855 10855 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{d2cd65a V.E...... ......ID 0,0-1080,2400 #1}
+12-15 20:18:23.683 10855 10883 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7c6ea50
+12-15 20:18:23.683 10855 10883 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7c898c0
+12-15 20:18:23.683 10855 10883 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7c90150
+12-15 20:18:23.797   546   563 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +1s222ms
+12-15 20:18:23.851   546   906 I ImeTracker: com.muhasabah.app:4b46f74b: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-15 20:18:23.851   546   906 I ImeTracker: com.muhasabah.app:4b46f74b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-15 20:18:23.890  1457  1457 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.muhasabah.app fieldId=0 fieldName=null extras=null}, false)
+12-15 20:18:24.140   546   906 D CoreBackPreview: Window{4290cd8 u0 Splash Screen com.muhasabah.app}: Setting back callback null
+12-15 20:18:24.140   546   906 W InputManager-JNI: Input channel object '4290cd8 Splash Screen com.muhasabah.app (client)' was disposed without first being removed with the input manager!
+12-15 20:18:28.312 10855 10908 D ProfileInstaller: Skipping profile installation for com.muhasabah.app
+12-15 20:18:33.093  1457  1457 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.muhasabah.app fieldId=0 fieldName=null extras=null}, true)
+12-15 20:18:33.112  1457  1457 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.muhasabah.app fieldId=0 fieldName=null extras=null}, true)
+12-15 20:18:33.161   546  2046 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 10922
+12-15 20:18:33.167   546  2046 I ActivityManager: Killing 10855:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 10922
+12-15 20:18:33.184   546  2046 W ActivityTaskManager: Force removing ActivityRecord{2ae789f u0 com.muhasabah.app/.MainActivity t12 f}}: app died, no saved state
+12-15 20:18:33.217   940   940 D CarrierSvcBindHelper: onHandleForceStop: [com.muhasabah.app]
+12-15 20:18:33.245   546  2046 I ImeTracker: com.muhasabah.app:f961aaf2: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-15 20:18:33.245   546  2096 V ActivityManager: Got obituary of 10855:com.muhasabah.app
+12-15 20:18:33.245   546  2096 I WindowManager: WIN DEATH: Window{434d1d9 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-15 20:18:33.246   546  2096 W InputManager-JNI: Input channel object '434d1d9 com.muhasabah.app/com.muhasabah.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-15 20:18:33.247   546  2046 I ImeTracker: com.muhasabah.app:f961aaf2: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-15 20:18:33.316   546   906 I ActivityTaskManager: Add Task{703fdec #12 type=standard A=10192:com.muhasabah.app} to hidden list because adding Task{5a08004 #13 type=standard A=10192:com.muhasabah.app}
+12-15 20:18:33.324   546   906 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-15 20:18:33.352   546   748 D CoreBackPreview: Window{da79870 u0 Splash Screen com.muhasabah.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f30717a, mPriority=0, mIsAnimationCallback=false}
+12-15 20:18:33.355   546   576 I ActivityManager: Start proc 10941:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-15 20:18:33.409  1457  1457 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.muhasabah.app fieldId=0 fieldName=null extras=null}, true)
+12-15 20:18:33.434 10941 10941 I m.muhasabah.app: Using CollectorTypeCC GC.
+12-15 20:18:33.435 10941 10941 W m.muhasabah.app: Unexpected CPU variant for x86: x86_64.
+12-15 20:18:33.435 10941 10941 W m.muhasabah.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-15 20:18:33.473 10941 10941 E m.muhasabah.app: Not starting debugger since process cannot load the jdwp agent.
+12-15 20:18:33.592 10941 10941 D nativeloader: Configuring clns-6 for other apk /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/lib/x86_64:/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.muhasabah.app
+12-15 20:18:33.608 10941 10941 V GraphicsEnvironment: ANGLE GameManagerService for com.muhasabah.app: false
+12-15 20:18:33.608 10941 10941 V GraphicsEnvironment: com.muhasabah.app is not listed in per-application setting
+12-15 20:18:33.644 10941 10941 W SoLoader: Recording new base apk path: /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk
+12-15 20:18:33.645 10941 10941 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/base.apk!/lib/x86_64]]
+12-15 20:18:33.650 10941 10941 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~RRjLqSvNmvGGRwwa5JF6Hg==/com.muhasabah.app-HIDK9oqlPtiIj4NfkbA3iw==/lib/x86_64 flags = 0]]
+12-15 20:18:33.662 10941 10941 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7e6ea50
+12-15 20:18:33.662 10941 10941 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7e898c0
+12-15 20:18:33.662 10941 10941 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7e90150
+12-15 20:18:33.668 10941 10941 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7e6ea50
+12-15 20:18:33.668 10941 10941 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7e898c0
+12-15 20:18:33.668 10941 10941 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7e90150
+12-15 20:18:33.671 10941 10941 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7e6ea50
+12-15 20:18:33.671 10941 10941 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7e898c0
+12-15 20:18:33.671 10941 10941 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7e90150
+12-15 20:18:33.676 10941 10941 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7e6ea50
+12-15 20:18:33.676 10941 10941 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7e898c0
+12-15 20:18:33.676 10941 10941 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7e90150
+12-15 20:18:33.844   546   563 V WindowManager:     info={id=11 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6f30124 Task{5a08004 #13 type=standard A=10192:com.muhasabah.app}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=13)/@0xb0784b6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{d8d43fa Task{703fdec #12 type=standard A=10192:com.muhasabah.app}}} m=CLOSE f=NONE leash=Surface(name=Task=12)/@0x6f8ba1c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{f959ca2 Display{#0 state=ON size=1080x2400 ROTATION_0}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xf221ad sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-15 20:18:33.901   546   748 D CoreBackPreview: Window{6f24ccb u0 com.muhasabah.app/com.muhasabah.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@de5b3c1, mPriority=0, mIsAnimationCallback=false}
+12-15 20:18:34.172 10941 10970 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-15 20:18:34.173 10941 10970 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-15 20:18:34.176 10941 10970 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-15 20:18:34.177 10941 10970 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-15 20:18:34.178 10941 10970 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-15 20:18:34.449 10941 10970 I ReactNativeJS: Running "main"
+12-15 20:18:34.574 10941 10971 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-15 20:18:34.574 10941 10971 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-15 20:18:34.585 10941 10941 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{b60abfe V.E...... ......ID 0,0-1080,2400 #1}
+12-15 20:18:34.586 10941 10970 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b70e7e6ea50
+12-15 20:18:34.586 10941 10970 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b70e7e898c0
+12-15 20:18:34.586 10941 10970 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b70e7e90150
+12-15 20:18:34.698   546   563 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +1s417ms
+12-15 20:18:34.742   546  2135 I ImeTracker: com.muhasabah.app:475b2807: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-15 20:18:34.743   546  2135 I ImeTracker: com.muhasabah.app:475b2807: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-15 20:18:34.776  1457  1457 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.muhasabah.app fieldId=0 fieldName=null extras=null}, false)
+12-15 20:18:34.777   546  1354 D CoreBackPreview: Window{da79870 u0 Splash Screen com.muhasabah.app}: Setting back callback null
+12-15 20:18:34.777   546   906 W InputManager-JNI: Input channel object 'da79870 Splash Screen com.muhasabah.app (client)' was disposed without first being removed with the input manager!
+12-15 20:18:36.833 10941 10951 W m.muhasabah.app: Cleared Reference was only reachable from finalizer (only reported once)
+12-15 20:18:36.884 10941 10951 I m.muhasabah.app: Background concurrent copying GC freed 385478(11MB) AllocSpace objects, 42(3156KB) LOS objects, 49% free, 15MB/31MB, paused 2.120ms,1.794ms total 335.133ms
+12-15 20:18:39.386 10941 11004 D ProfileInstaller: Skipping profile installation for com.muhasabah.app

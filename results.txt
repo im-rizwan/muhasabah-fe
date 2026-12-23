@@ -1,0 +1,35 @@
+PASS a plan was made (168)
+PASS an alarm is set
+FAIL what is kept is locked (155526 characters ['ASR', 'Asr'])
+PASS and there is no readable copy from before
+PASS app process is gone
+PASS Asr came by itself, app closed (3 s after its time)
+PASS asked without starting the app’s own code
+PASS says "Asr logged"
+PASS the server got it once, with the app closed (POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"})
+PASS no screen of the app was opened
+PASS the phone let go of the answer
+PASS "Asr logged" left by itself
+PASS app process is gone
+PASS Maghrib came
+PASS Not yet makes one nudge (2026-12-14T19:07)
+PASS Not yet logs nothing
+PASS the nudge came
+PASS Undo brings the question back
+PASS and nothing of it stays logged
+PASS the evening asks
+PASS the evening’s answer reached the server
+PASS alarms are set again after a restart
+PASS without the app being opened (pid 3551)
+FAIL after the restart Asr came, app never opened (None)
+FAIL and its answer reached the server
+FAIL what is kept is locked (155490 characters ['Asr'])
+PASS the plan is spoilt
+FAIL a reminder still comes, and names nothing (                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and lay)
+PASS and the phone is asked again later
+FAIL what is kept is locked (157046 characters ['ASR'])
+PASS app process is gone
+FAIL once the app was opened, they have their words again
