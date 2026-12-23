@@ -31,6 +31,8 @@ internal object Reminders {
   private const val WINDOW_MS = 10 * 60_000L
   /** A nudge sooner than this would be pestering. */
   private const val NUDGE_LEAST_MS = 15 * 60_000L
+  /** A clock set right by the network moves by seconds, not by this much. */
+  private const val CLOCK_STEP_MS = 10 * 60_000L
   private const val ASK_AGAIN_MS = 60 * 60_000L
   /** Less than a day, so that it doesn't come later each time. */
   private const val PLAIN_EVERY_MS = 20 * 60 * 60_000L
@@ -170,6 +172,8 @@ internal object Reminders {
       val now = System.currentTimeMillis()
       val plan = store.plan ?: return if (store.isLost) withoutPlan(context, store, now, byAlarm) else Unit
       val state = store.state()
+      // Shown later than now: the phone's clock was ahead for a while, so what it passed over then is still to come
+      state.shown.keys().asSequence().toList().filter { state.shown.optLong(it) > now + CLOCK_STEP_MS }.forEach { state.shown.remove(it) }
       takeAway(context, state, now)
       var latest: Int? = null
       for (item in all(plan, state)) {
