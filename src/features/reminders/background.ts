@@ -22,6 +22,8 @@ if (native && Platform.OS === 'android') AppRegistry.registerHeadlessTask('Muhas
 if (native && Platform.OS === 'ios') {
   const answered = () => void run().finally(() => native?.finished?.());
   native.addListener('onAnswer', answered);
-  // Started by the answer itself: it was given before this could listen
-  if (AppState.currentState === 'background') answered();
+  // Started by the answer itself: it was given before this could listen. With the app on screen, ReminderSync takes it
+  if (AppState.currentState !== 'active') {
+    native.takeTaps().then((taps) => (taps === '[]' ? undefined : answered()), () => undefined);
+  }
 }
