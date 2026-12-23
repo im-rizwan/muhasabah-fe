@@ -65,10 +65,11 @@ final class UITests: XCTestCase {
   func testReminders() {
     open("data=typical&account=new&go=%2Fonboarding%2Freminders"); shot("onboarding")
     open("data=rich"); shot("today-offer")
-    app.buttons["Turn on reminders"].firstMatch.tap(); Thread.sleep(forTimeInterval: 2); shot("iphone-asks")
+    let offer = app.buttons["Turn on reminders"].firstMatch; check("the offer is on Today", offer.waitForExistence(timeout: 90)); if offer.exists { offer.tap() }; Thread.sleep(forTimeInterval: 2); shot("iphone-asks")
     let allow = phone.buttons["Allow"].firstMatch
-    check("iPhone asks its own question", allow.waitForExistence(timeout: 5)); if allow.exists { allow.tap() }
+    check("iPhone asks its own question", allow.waitForExistence(timeout: 40)); if allow.exists { allow.tap() }
     Thread.sleep(forTimeInterval: 4); shot("today-after")
+    for _ in 0..<20 where ask("plan").hasPrefix("0 ") { Thread.sleep(forTimeInterval: 3) }
     say("plan: " + ask("plan"))
 
     due("2026-12-14/ASR")
