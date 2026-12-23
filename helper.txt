@@ -1,0 +1,21 @@
+plan -> 168 reminders
+before 2026-12-14/ASR 75 -> 2026-12-14T16:27, now 2026-12-14 16:25:45.648815
+pending -> Categories.plist 1841, Categories.plist 20522, DeliveredNotifications.plist 135, Categories.plist 4240, PendingNotifications.plist 61434, Schedule.plist 401, DeliveredNotifications.plist 135, Categories.plist 8344, DeliveredNotifications.plist 135, DeliveredNotifications.plist 135, DeliveredNotifica
+forget -> ok
+sent -> 
+taps -> 1
+before 2026-12-14/MAGHRIB 75 -> 2026-12-14T18:29, now 2026-12-14 18:27:45.046608
+pending -> Categories.plist 1841, Categories.plist 20522, DeliveredNotifications.plist 135, Categories.plist 4240, PendingNotifications.plist 58590, Schedule.plist 401, DeliveredNotifications.plist 135, Categories.plist 8344, DeliveredNotifications.plist 135, DeliveredNotifications.plist 135, DeliveredNotifica
+forget -> ok
+nudge -> 2026-12-14T19:07
+sent -> 
+before nudge 75 -> 2026-12-14T19:07, now 2026-12-14 19:05:45.142295
+pending -> Categories.plist 1841, Categories.plist 20522, DeliveredNotifications.plist 135, Categories.plist 4240, PendingNotifications.plist 58043, Schedule.plist 401, DeliveredNotifications.plist 135, Categories.plist 8344, DeliveredNotifications.plist 135, DeliveredNotifications.plist 135, DeliveredNotifica
+forget -> ok
+sent -> 
+before 2026-12-14/ISHA 75 -> 2026-12-14T20:17, now 2026-12-14 20:15:45.170801
+pending -> Categories.plist 1841, Categories.plist 20522, DeliveredNotifications.plist 135, Categories.plist 4240, PendingNotifications.plist 55660, Schedule.plist 401, DeliveredNotifications.plist 135, Categories.plist 8344, DeliveredNotifications.plist 135, DeliveredNotifications.plist 135, DeliveredNotifica
+forget -> ok
+before 2026-12-14/evening 75 -> 2026-12-14T21:00, now 2026-12-14 20:58:45.124453
+pending -> Categories.plist 1841, Categories.plist 20522, DeliveredNotifications.plist 135, Categories.plist 4240, PendingNotifications.plist 52803, Schedule.plist 401, DeliveredNotifications.plist 6663, Categories.plist 8344, DeliveredNotifications.plist 135, DeliveredNotifications.plist 135, DeliveredNotific
+forget -> ok
