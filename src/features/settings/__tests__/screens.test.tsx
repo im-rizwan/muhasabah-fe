@@ -628,6 +628,9 @@ function health({ server = true as boolean | Error, data = true as boolean | Err
 }
 
 describe('Connection', () => {
+  // A server that answered just now: nothing left of an earlier test's waking
+  beforeEach(() => __resetWakeForTests({ answeredAt: Date.now() }));
+
   it('SV-Checking then SV-Status: both working, everything synced', async () => {
     health();
     useSyncStatus.setState({ lastSyncedAt: new Date(2026, 11, 14, 16, 42).getTime() });
