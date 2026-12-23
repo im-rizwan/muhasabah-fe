@@ -105,7 +105,7 @@ jobs:
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
           xcrun simctl install booted ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app
           python3 lab/ios_helper.py > /tmp/lab/shots/helper.txt 2>&1 &
-          xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build -quiet 2>&1 | tail -60 || true
+          xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build 2>&1 | tail -c 300000 > /tmp/lab/shots/xcodebuild.txt || true
           sudo sntp -sS time.apple.com || sudo date -r "$((started + 900))" +%m%d%H%M%Y | xargs sudo date
           cp ~/Library/Logs/DiagnosticReports/Muhasabah* /tmp/lab/shots/ 2>/dev/null || true; for f in /tmp/lab/shots/Muhasabah*; do [ -f "$f" ] && mv "$f" "$f.txt"; done; tail -c 400000 /tmp/lab/shots/app-log.txt > /tmp/lab/a && mv /tmp/lab/a /tmp/lab/shots/app-log.txt
           cat /tmp/lab/shots/results.txt; cp -r /tmp/lab/shots .

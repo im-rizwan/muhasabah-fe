@@ -46,6 +46,16 @@ final class UITests: XCTestCase {
     XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 1); app.terminate()
     ask("forget")
   }
+  /// A banner stays five seconds, less than a slow Mac needs to look at it twice: pressed where it is, else in the list of notifications.
+  func hold(_ words: String, _ button: String) {
+    phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).press(forDuration: 1.3)
+    if phone.buttons[button].firstMatch.waitForExistence(timeout: 4) { return }
+    say("not in the banner any more: from the list")
+    XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 1)
+    phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0)).press(forDuration: 0.1, thenDragTo: phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
+    Thread.sleep(forTimeInterval: 2); shot("list")
+    if let el = banner(words, 10) { el.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.3) }
+  }
   func press(_ label: String) -> Bool {
     let b = phone.buttons[label].firstMatch
     guard b.waitForExistence(timeout: 6) else { return false }
@@ -65,7 +75,7 @@ final class UITests: XCTestCase {
     check("the app is closed", app.state == .notRunning, "\(app.state.rawValue)")
     let asr = banner("Have you prayed Asr", 320)
     check("Asr came by itself, app closed", asr != nil); shot("asr-banner")
-    asr?.press(forDuration: 1.3); Thread.sleep(forTimeInterval: 1.5); shot("asr-buttons")
+    hold("Have you prayed Asr", "Prayed"); Thread.sleep(forTimeInterval: 1.5); shot("asr-buttons")
     check("Prayed can be pressed", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
     let sent = ask("sent"); say("sent: " + sent)
     check("the server got it once, without the app on screen", sent.components(separatedBy: "POST /tracking/prayers/daily").count == 2 && sent.contains("ASR") && app.state != .runningForeground, "app state \(app.state.rawValue)")
@@ -74,11 +84,11 @@ final class UITests: XCTestCase {
     if ask("short") == "1" { return }
     due("2026-12-14/MAGHRIB")
     let maghrib = banner("Have you prayed Maghrib", 320); check("Maghrib came", maghrib != nil)
-    maghrib?.press(forDuration: 1.3); check("Not yet can be pressed", press("Not yet")); Thread.sleep(forTimeInterval: 5)
+    hold("Have you prayed Maghrib", "Not yet"); check("Not yet can be pressed", press("Not yet")); Thread.sleep(forTimeInterval: 5)
     let nudge = ask("nudge"); check("Not yet makes one nudge, and logs nothing", nudge.hasPrefix("2026-12-14T") && ask("sent").isEmpty, nudge)
     due("nudge")
     let still = banner("still time for Maghrib", 320); check("the nudge came", still != nil); shot("maghrib-nudge")
-    still?.press(forDuration: 1.3); check("and can be answered", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
+    hold("still time for Maghrib", "Prayed"); check("and can be answered", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
     let second = ask("sent"); say("sent: " + second); check("Maghrib reached the server", second.contains("MAGHRIB"))
 
     due("2026-12-14/ISHA"); _ = banner("Have you prayed Isha", 320)
