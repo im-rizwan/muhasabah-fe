@@ -178,6 +178,8 @@ export interface RoutineDaySplit {
 
 /** "3 of 5": the things done, of the things in the routine that day. */
 export function doneOf(rows: readonly DayItem[]): RoutineDaySplit {
+  // Nothing was asked, so there's nothing to be done with: an excused day never says "All done"
+  if (!rows.some((r) => r.credit.planned)) return { done: 0, of: 0 };
   // What the week has enough of already, and an excused day's, is there to do and not waited for
   const asked = rows.filter((r) => r.credit.planned || r.credit.kept);
   return { done: asked.filter((r) => r.credit.kept).length, of: asked.length };

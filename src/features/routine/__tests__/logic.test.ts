@@ -1,7 +1,7 @@
 import type { Goal, RoutineItem, RoutineSpan } from '@/api/routine';
 import { draftOfStarter, draftProblem, periodGoal, planOf } from '../draft';
 import { emptyGoal, endFor, settle } from '../goalDraft';
-import { amountWords, cutSpans, daysWords, goalsForToday, goalState, goalWords, kindTarget, milestonesAt, nextSize, nextWords, pauseFrom, planFrom, progressWords, resumeFrom, routineOn, timeLeft } from '../logic';
+import { amountWords, cutSpans, daysWords, doneOf, goalsForToday, goalState, goalWords, kindTarget, milestonesAt, nextSize, nextWords, pauseFrom, planFrom, progressWords, resumeFrom, routineOn, timeLeft } from '../logic';
 import { STARTERS } from '../starters';
 
 const ALL = [0, 1, 2, 3, 4, 5, 6];
@@ -103,5 +103,15 @@ describe('what a routine starts with', () => {
   it('counts a list by its steps', () => {
     const list = draftOfStarter(STARTERS.find((s) => s.id === 'list')!);
     expect(planOf({ ...list, steps: [{ id: 'a', name: 'a', count: 1, refId: null }] })).toMatchObject({ target: 1, unit: 'STEPS' });
+  });
+});
+
+describe('how much of today is done', () => {
+  const row = (planned: boolean, kept: boolean) => ({ credit: { planned, kept } }) as Parameters<typeof doneOf>[0][number];
+  it('counts what is asked, and what was done without being asked', () => {
+    expect(doneOf([row(true, true), row(true, false), row(false, true), row(false, false)])).toEqual({ done: 2, of: 3 });
+  });
+  it('says nothing of a day nothing is asked on, whatever was done', () => {
+    expect(doneOf([row(false, true), row(false, false)])).toEqual({ done: 0, of: 0 });
   });
 });
