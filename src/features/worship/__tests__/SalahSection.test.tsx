@@ -32,7 +32,7 @@ const types: OtherPrayerType[] = [
   { id: 'is', name: 'Istikhara', isDefault: true, requiresRakahCount: false },
 ];
 /** The mocked TextInput's focus(), shared by every input under Jest. */
-const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+const nativeFocus = jest.requireActual('@react-native/jest-preset/jest/MockNativeMethods').default.focus as jest.Mock;
 
 const t = today();
 const strip = lastSevenDays();

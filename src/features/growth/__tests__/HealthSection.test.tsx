@@ -190,7 +190,7 @@ it('logs food with an amount in their own words', async () => {
 });
 
 it('keeps Save enabled with a note too long, but sends nothing (GR-Study-note-error)', async () => {
-  const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+  const nativeFocus = jest.requireActual('@react-native/jest-preset/jest/MockNativeMethods').default.focus as jest.Mock;
   serve();
   await renderSection(<HealthSection />);
   await fireEvent.press(await screen.findByRole('button', { name: 'Food' }));
