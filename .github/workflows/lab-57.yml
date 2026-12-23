@@ -1,9 +1,9 @@
 # Real reminders on an emulator and a simulator, from a preview build with the
 # fake server in it. Runs only on this branch, which is never merged.
-name: Reminders locked lab
+name: Reminders on Expo 57
 on:
   push:
-    branches: [lab-lock]
+    branches: [lab-57]
 permissions:
   contents: write
 env:
@@ -37,7 +37,7 @@ jobs:
       - run: npm ci
       - id: built
         uses: actions/cache/restore@v4
-        with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "lock-android-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
+        with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "new-android-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
       - name: Preview build
         if: steps.built.outputs.cache-matched-key == ''
         run: |
@@ -65,7 +65,7 @@ jobs:
           exit $code
       - name: Sheets
         if: always()
-        run: lab/publish.sh lock-android
+        run: lab/publish.sh new-android
   ios:
     if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     strategy:
@@ -82,7 +82,7 @@ jobs:
       - run: npm ci
       - id: built
         uses: actions/cache/restore@v4
-        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "lock-${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
+        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "new-${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
       - name: Preview build
         if: steps.built.outputs.cache-matched-key == ''
         run: |
@@ -111,4 +111,4 @@ jobs:
           cat /tmp/lab/shots/results.txt; cp -r /tmp/lab/shots .
       - name: Sheets
         if: always()
-        run: lab/publish.sh lock-${{ matrix.mac }}
+        run: lab/publish.sh new-${{ matrix.mac }}

@@ -1,0 +1,52 @@
+/* Only on the branch lab-lock, which is never merged: the app as it really keeps things (the locked ledger, the outbox, its own keys), with a server at the end of the wire that knows locked boxes only. After the first start that server is out of reach for good. */
+import { AxiosError, type AxiosAdapter } from 'axios';
+import { getLinkingURL } from 'expo-linking';
+import { Platform, Settings } from 'react-native';
+import { authApi } from '@/api/auth';
+import { http, request } from '@/api/client';
+import { keep } from '@/ledger/here';
+import { welcomeFlag } from '@/services/flags';
+import { createKeyValueStorage } from '@/services/kv-storage';
+import { useAuthStore } from '@/store/auth';
+import { FakeBackend } from '@/vault/__testutils__/backend';
+
+const store = createKeyValueStorage('lab-kept');
+export function labSay(line: string): void {
+  if (Platform.OS === 'ios') Settings.set({ lab: `${Settings.get('lab') ?? ''}${line}\n` });
+  else console.log(`[lab] ${line}`);
+}
+
+/** True when this start is one of these, so the fake data stays away. */
+export function installKept(): boolean {
+  const begun = store.getString('begun') === '1';
+  const url = Platform.OS === 'ios' ? String(Settings.get('demo') ?? '') : (getLinkingURL() ?? '');
+  if (!begun && !url.includes('data=kept')) return false;
+  const backend = new FakeBackend('lab@example.com', 'Correct-horse-9');
+  backend.offline = begun;
+  const adapter: AxiosAdapter = async (config) => {
+    if (String(config.url).includes('/health') && !backend.offline) return { status: 200, statusText: '', data: { success: true, data: { status: 'ok', database: 'connected' } }, headers: { 'content-type': 'application/json' }, config };
+    if (backend.offline) throw new AxiosError('Network Error', 'ERR_NETWORK', config);
+    return backend.adapter(config);
+  };
+  http.defaults.adapter = adapter;
+  void welcomeFlag.markSeen();
+  if (!begun) setTimeout(() => void begin().then(() => labSay('READY'), (e) => labSay(`NOT READY ${String((e as Error)?.stack ?? e).slice(0, 900)}`)), 1500);
+  labSay(`kept, ${begun ? 'out of reach' : 'first start'}`);
+  return true;
+}
+
+async function begin(): Promise<void> {
+  await useAuthStore.getState().startSession(await authApi.login('lab@example.com', 'Correct-horse-9'));
+  const { standing, code } = keep.state.getState();
+  if (standing !== 'code' || !code) throw new Error(`it stands at ${standing}`);
+  const begun = await keep.begin(code);
+  if (!(begun as { ok: boolean }).ok) throw new Error(JSON.stringify(begun));
+  await request('POST /users/onboarding', { body: { displayName: 'qzname', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 } } as never);
+  await request('PUT /prayer-times/config', { body: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', asrMethod: 'HANAFI' } } as never);
+  await request('POST /routine/items', { body: { kind: 'CUSTOM', name: 'qzhabit', startDate: '2026-12-14', unit: 'TIMES', target: 1, days: [0, 1, 2, 3, 4, 5, 6], part: 'EVENING' } } as never);
+  await keep.send();
+  const { waiting, failed } = keep.state.getState();
+  if (waiting || failed) throw new Error(`waiting ${waiting}, failed ${failed}`);
+  useAuthStore.setState({ user: keep.person() as never });
+  store.set('begun', '1');
+}

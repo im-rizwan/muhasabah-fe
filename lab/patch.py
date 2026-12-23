@@ -53,3 +53,11 @@ sub(M + 'ReminderStore.swift', '    unsaved[name] = nil\n    let url', """    un
     let url""")
 sub(M + 'ReminderStore.swift', "couldn't lock \\(name)\")", "couldn't lock \\(name)\"); labMark(\"not locked: \\(name)\")")
 sub(M + 'ReminderLock.swift', '    return added == errSecSuccess ? made : nil', '    labMark("key made: \\(added)")\n    return added == errSecSuccess ? made : nil')
+
+# The app as it really keeps things (src/lab/kept.ts): what an answer does with the app closed goes through the locked ledger
+sub('src/web-demo/demo-native.ts', "  applyDemo(stateFrom(", "  // eslint-disable-next-line @typescript-eslint/no-require-imports\n  if (!(require('@/lab/kept') as typeof import('@/lab/kept')).installKept()) applyDemo(stateFrom(")
+sub('src/ledger/here.ts', "setKeeper((asked) => keep.ask(asked));", """setKeeper(async (asked) => {
+  const answer = await keep.ask(asked);
+  if (asked.method !== 'GET') (require('@/lab/kept') as typeof import('@/lab/kept')).labSay(`kept ${asked.method} ${asked.path} ${answer.status} ${JSON.stringify(asked.body)}`);
+  return answer;
+});""")
