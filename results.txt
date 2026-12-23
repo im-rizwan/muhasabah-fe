@@ -1,0 +1,28 @@
+PASS iPhone asks its own question
+plan: 168 reminders
+clock: 2026-12-14T16:27, now 2026-12-14 16:23:01.509666
+waiting with iOS: PendingNotifications.plist 61047
+PASS the app is closed (1)
+PASS Asr came by itself, app closed
+PASS Prayed can be pressed
+taken after: saved at 0.6 s, taken at 30.2 s, app state 3
+sent: 
+FAIL the server got it once, without the app on screen (app state 3)
+PASS the phone let go of the answer
+clock: 2026-12-14T18:29, now 2026-12-14 18:25:00.146603
+waiting with iOS: PendingNotifications.plist 58248
+PASS Maghrib came
+PASS Not yet can be pressed
+PASS Not yet makes one nudge, and logs nothing (2026-12-14T19:07)
+clock: 2026-12-14T19:07, now 2026-12-14 19:03:00.507142
+waiting with iOS: PendingNotifications.plist 57753
+PASS the nudge came
+PASS and can be answered
+taken after: saved at 0.6 s, taken at 27.2 s, app state 3
+sent: 
+FAIL Maghrib reached the server
+clock: 2026-12-14T20:17, now 2026-12-14 20:13:00.502003
+waiting with iOS: PendingNotifications.plist 55363
+clock: 2026-12-14T21:00, now 2026-12-14 20:56:00.388791
+waiting with iOS: PendingNotifications.plist 52551
+PASS the evening asks
