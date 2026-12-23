@@ -40,7 +40,7 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 | # | Do | Expect |
 | --- | --- | --- |
 | A1 📸 | Launch the app (`adb shell am start -n com.muhasabah.app/.MainActivity`) | Cream splash with the arch, then the Opening screen (content-desc `Muhasabah, in Arabic`), then **Welcome**: "A quiet place to return to yourself", "Mercy, not streaks", buttons **Create account** and **I already have an account**. If the server was asleep, "Waking things up · This can take up to a minute." may show first. No red error screen. |
-| A2 | Tap **Create account** | **Create your account**, "Step 1 of 3", fields **Email** (hint `you@example.com`) and **Password**, a line "By continuing, you agree to the Terms and Privacy Policy." |
+| A2 | Tap **Create account** | **Create your account**, "Step 1 of 3", fields **Email** (hint `you@example.com`) and **Password**. No line about Terms or a Privacy Policy while neither page exists |
 | A3 📸 | Type the fresh address and a password of 8+ characters; tap **Create account** | Button reads "Creating your account", then **Check your email**, "Step 2 of 3", "We sent a 6‑digit code to <address>." |
 | A4 | Ask the person for the 6-digit code from their inbox. Type it in **Code from your email**; tap **Confirm email** | **Email confirmed** with **Continue**. (Wrong code: a calm error under the field, nothing else changes. **Send a new code** shows "New code sent".) |
 | A5 | **Continue** | **A little about you**, "Step 3 of 3", fields **What should we call you?** and **Your age (optional)** |
