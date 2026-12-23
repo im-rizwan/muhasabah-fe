@@ -37,15 +37,30 @@ internal class ReminderStore(context: Context) {
   fun save(state: ReminderState) = write(STATE, state.json)
 
   fun clear() {
-    prefs.edit().remove(PLAN).remove(STATE).commit()
+    unsaved.clear()
+    prefs.edit().remove(PLAN).remove(STATE).remove(ON).remove(PLAIN_AT).commit()
   }
 
-  private fun read(name: String): JSONObject? = parse(prefs.getString(name, null)?.let { ReminderLock.open(name, it) })
+  /** Reminders are on, though the plan can't be read: the phone lost its key, or never had one. */
+  val isLost: Boolean
+    get() = prefs.getBoolean(ON, false) && plan == null
+  /** When one last came that could only say that there is something. */
+  var plainAt: Long
+    get() = prefs.getLong(PLAIN_AT, 0)
+    set(value) {
+      prefs.edit().putLong(PLAIN_AT, value).commit()
+    }
 
-  /** What can't be locked is not written, and what was there stays: an old plan is better than a readable one. */
+  private fun read(name: String): JSONObject? = unsaved[name] ?: parse(prefs.getString(name, null)?.let { ReminderLock.open(name, it) })
+
+  /** What can't be locked is never written. It's kept in memory instead, for as long as Android lets the app live. */
   private fun write(name: String, value: JSONObject?) {
     val locked = value?.let { ReminderLock.lock(name, it.toString()) }
-    if (value != null && locked == null) Log.w("reminders", "couldn't lock $name") else prefs.edit().putString(name, locked).commit()
+    if (value != null && locked == null) {
+      Log.w("reminders", "couldn't lock $name")
+      unsaved[name] = value
+    } else unsaved.remove(name)
+    prefs.edit().putString(name, locked).apply { if (name == PLAN) putBoolean(ON, value != null) }.commit()
   }
 
   private fun parse(raw: String?): JSONObject? = try {
@@ -57,6 +72,9 @@ internal class ReminderStore(context: Context) {
   private companion object {
     const val LOCKED = "muhasabah.reminders.locked"
     const val CLEANED = "cleaned"
+    const val ON = "on"
+    const val PLAIN_AT = "plainAt"
+    val unsaved = java.util.concurrent.ConcurrentHashMap<String, JSONObject>()
     const val PLAN = "plan"
     const val STATE = "state"
   }

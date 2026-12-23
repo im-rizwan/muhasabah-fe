@@ -50,6 +50,20 @@ internal object ReminderNotifications {
     post(context, id, builder)
   }
 
+  /** Names nothing, because nothing can be read. A press opens the app. */
+  fun plain(context: Context) {
+    val channel = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) "" else context.getSystemService(NotificationManager::class.java).notificationChannels.firstOrNull { it.id != NotificationChannel.DEFAULT_CHANNEL_ID }?.id ?: return
+    val builder = NotificationCompat.Builder(context, channel)
+      .setSmallIcon(R.drawable.ic_reminder)
+      .setColor(0xFF2C5D5B.toInt())
+      .setContentTitle("Muhasabah")
+      .setContentText("A moment for you. Open the app to get your reminders back.")
+      .setCategory(NotificationCompat.CATEGORY_REMINDER)
+      .setContentIntent(open(context, JSONObject().put("url", "muhasabah:///today")))
+      .setAutoCancel(true)
+    post(context, "plain", builder)
+  }
+
   /** "Asr logged", with Undo, for a few seconds in the reminder's place. */
   fun confirm(context: Context, plan: JSONObject?, item: JSONObject, words: String, tapId: String) {
     val id = item.optString("id")

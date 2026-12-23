@@ -31,6 +31,9 @@ internal object Reminders {
   private const val WINDOW_MS = 10 * 60_000L
   /** A nudge sooner than this would be pestering. */
   private const val NUDGE_LEAST_MS = 15 * 60_000L
+  private const val ASK_AGAIN_MS = 60 * 60_000L
+  /** Less than a day, so that it doesn't come later each time. */
+  private const val PLAIN_EVERY_MS = 20 * 60 * 60_000L
 
   private val lock = Any()
 
@@ -164,9 +167,9 @@ internal object Reminders {
   fun run(context: Context, byAlarm: Boolean = false) {
     synchronized(lock) {
       val store = ReminderStore(context)
-      val plan = store.plan ?: return
-      val state = store.state()
       val now = System.currentTimeMillis()
+      val plan = store.plan ?: return if (store.isLost) withoutPlan(context, store, now, byAlarm) else Unit
+      val state = store.state()
       takeAway(context, state, now)
       var latest: Int? = null
       for (item in all(plan, state)) {
@@ -195,6 +198,19 @@ internal object Reminders {
       store.save(state)
       schedule(context, nextAt(plan, state, now))
     }
+  }
+
+  /**
+   * The phone can't open the plan (ReminderLock), and nothing of it is kept readable. The reminder that was due
+   * comes all the same, once a day at most, and says only that there is something; opening the app makes a new
+   * plan. Until then the phone is asked again every hour, since its key store can come round by itself.
+   */
+  private fun withoutPlan(context: Context, store: ReminderStore, now: Long, byAlarm: Boolean) {
+    if (byAlarm && now - store.plainAt > PLAIN_EVERY_MS) {
+      ReminderNotifications.plain(context)
+      store.plainAt = now
+    }
+    schedule(context, now + ASK_AGAIN_MS)
   }
 
   /** Questions the app has the answer to by now, and any whose time in the list is over. */

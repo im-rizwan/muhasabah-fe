@@ -21,6 +21,7 @@ enum ReminderStore {
   }
 
   static func clear() {
+    unsaved = [:]
     try? FileManager.default.removeItem(at: folder)
   }
 
@@ -34,7 +35,11 @@ enum ReminderStore {
     return base.appendingPathComponent("reminders", isDirectory: true)
   }
 
+  /** What couldn't be locked, for as long as iOS lets the app live. */
+  private static var unsaved: [String: JSON] = [:]
+
   private static func read(_ name: String) -> JSON? {
+    if let kept = unsaved[name] { return kept }
     guard let locked = try? Data(contentsOf: file(name)), let data = ReminderLock.open(locked, name) else { return nil }
     return (try? JSONSerialization.jsonObject(with: data)) as? JSON
   }
@@ -42,14 +47,17 @@ enum ReminderStore {
   private static func file(_ name: String) -> URL { folder.appendingPathComponent("\(name).locked") }
 
   private static func write(_ value: JSON?, _ name: String) {
+    unsaved[name] = nil
     let url = file(name)
     guard let value else {
       try? FileManager.default.removeItem(at: url)
       return
     }
-    // What can't be locked is not written, and what was there stays: an old plan is better than a readable one
+    // What can't be locked is never written. iOS has the next reminders by then, so they come all the same
     guard let text = try? JSONSerialization.data(withJSONObject: value), let data = ReminderLock.lock(text, name) else {
       NSLog("[reminders] couldn't lock \(name)")
+      unsaved[name] = value
+      try? FileManager.default.removeItem(at: url)
       return
     }
     do {
