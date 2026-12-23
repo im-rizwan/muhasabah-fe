@@ -73,7 +73,6 @@ jobs:
       matrix:
         include:
           - { mac: macos-26, arch: arm64 }
-          - { mac: macos-15-intel, arch: x86_64 }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 120
     steps:
@@ -83,7 +82,7 @@ jobs:
       - run: npm ci
       - id: built
         uses: actions/cache/restore@v4
-        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}", restore-keys: "${{ matrix.mac }}-" }
+        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
       - name: Preview build
         if: steps.built.outputs.cache-matched-key == ''
         run: |
