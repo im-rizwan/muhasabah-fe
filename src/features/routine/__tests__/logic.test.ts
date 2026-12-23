@@ -95,7 +95,7 @@ describe('what a routine starts with', () => {
   });
   it('comes with a goal when it is tried for a while', () => {
     const quran = draftOfStarter(STARTERS.find((s) => s.id === 'quran')!, [], 'month');
-    expect(periodGoal(quran, 'a', '2026-12-14', '')).toMatchObject({ kind: 'KEEP', itemId: 'a', target: 24, endDate: '2027-01-12' });
+    expect(periodGoal(quran, 'a', '2026-12-14', '')).toMatchObject({ kind: 'KEEP', itemIds: ['a'], target: 24, endDate: '2027-01-12' });
     const fast = draftOfStarter(STARTERS.find((s) => s.id === 'fast')!, [], 'fortnight');
     expect(periodGoal(fast, 'a', '2026-12-14', '')).toMatchObject({ target: 3 });
     expect(periodGoal({ ...quran, period: 'none' }, 'a', '2026-12-14', '')).toBeNull();

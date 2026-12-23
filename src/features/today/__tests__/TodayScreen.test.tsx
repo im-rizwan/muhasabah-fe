@@ -390,6 +390,21 @@ describe('TD-Today', () => {
     expect(screen.queryByRole('button', { name: /^Dhuhr/ })).toBeNull();
   });
 
+  it('on a Friday a woman is asked for Dhuhr, and either can be chosen in its details', async () => {
+    at(new Date(2026, 11, 18, 13, 30));
+    signIn({ sex: 'FEMALE' });
+    mockApi({ summary: summaryOf('2026-12-18'), times: { ...TIMES, date: '2026-12-18', jumuah: '12:33' } });
+    const enqueue = jest.spyOn(outbox, 'enqueue');
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: /^Dhuhr: / })));
+    expect(lastWrite(enqueue)).toMatchObject({ prayerName: 'ZUHR', date: '2026-12-18' });
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr, / })));
+    await act(async () => fireEvent.press(screen.getByText('Jumu’ah')));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
+    expect(await screen.findByRole('checkbox', { name: /^Jumu’ah: / })).toBeTruthy();
+  });
+
   it('prayer times not set up: a Notice that leads to Prayer times', async () => {
     mockApi({ times: new ApiError(404, 'NOT_FOUND', 'Not configured') });
     await renderScreen(<TodayScreen />);

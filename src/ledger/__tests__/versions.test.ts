@@ -146,7 +146,7 @@ describe('excused days', () => {
     await p.habit({});
     await p.send('POST', '/routine/excused', { startDate: START });
     const { excused } = await p.send<RoutineCalendar>('POST', '/routine/excused', { startDate: START });
-    expect(excused).toEqual([{ id: expect.any(String), startDate: START, endDate: null }]);
+    expect(excused).toEqual([{ id: expect.any(String), startDate: START, endDate: null, wanted: false }]);
     // Switched off the same day: there were none
     expect((await p.send<RoutineCalendar>('PUT', `/routine/excused/${excused[0]!.id}`, { endDate: '2027-02-02' })).excused).toEqual([]);
   });

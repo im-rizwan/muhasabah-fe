@@ -268,6 +268,18 @@ describe('Profile', () => {
     expect(useAuthStore.getState().user).toMatchObject({ displayName: 'Aisha', age: 9 });
   });
 
+  it('male or female is saved on its own, and can be taken back', async () => {
+    await openProfile();
+    await fireEvent.press(screen.getByLabelText('Female'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(outbox.entries).toHaveLength(1));
+    expect(outbox.entries[0].body).toEqual({ sex: 'FEMALE' });
+    expect(useAuthStore.getState().user).toMatchObject({ sex: 'FEMALE' });
+    await fireEvent.press(screen.getByLabelText('Female'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(useAuthStore.getState().user).toMatchObject({ sex: null }));
+  });
+
   it('PR-Profile-saved: what changed is queued, the toast has no Undo, the account follows', async () => {
     await openProfile();
     await fireEvent.changeText(screen.getByLabelText('Your name'), 'Aisha');
