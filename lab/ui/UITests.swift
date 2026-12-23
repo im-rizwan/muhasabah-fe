@@ -78,7 +78,7 @@ final class UITests: XCTestCase {
     check("Asr came by itself, app closed", asr != nil); shot("asr-banner")
     hold("Have you prayed Asr", "Prayed"); Thread.sleep(forTimeInterval: 1.5); shot("asr-buttons")
     check("Prayed can be pressed", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
-    let sent = ask("sent"); say("sent: " + sent)
+    let sent = ask("sent wait"); say("sent: " + sent)
     check("the server got it once, without the app on screen", sent.components(separatedBy: "POST /tracking/prayers/daily").count == 2 && sent.contains("ASR") && app.state != .runningForeground, "app state \(app.state.rawValue)")
     check("the phone let go of the answer", ask("taps") == "0")
 
@@ -90,7 +90,7 @@ final class UITests: XCTestCase {
     due("nudge")
     let still = banner("still time for Maghrib", 320); check("the nudge came", still != nil); shot("maghrib-nudge")
     hold("still time for Maghrib", "Prayed"); check("and can be answered", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
-    let second = ask("sent"); say("sent: " + second); check("Maghrib reached the server", second.contains("MAGHRIB"))
+    let second = ask("sent wait"); say("sent: " + second); check("Maghrib reached the server", second.contains("MAGHRIB"))
 
     due("2026-12-14/ISHA"); _ = banner("Have you prayed Isha", 320)
     due("2026-12-14/evening"); let night = banner("Your evening", 320); check("the evening asks", night != nil); shot("evening-banner"); Thread.sleep(forTimeInterval: 8)

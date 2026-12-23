@@ -4,7 +4,6 @@ from pathlib import Path
 LAB, APP = Path('/tmp/lab'), 'com.muhasabah.app'
 def run(*a): return subprocess.run(a, capture_output=True, text=True).stdout
 BOX = []
-SAMPLED = []
 def data(name):
     if not BOX: BOX.append(run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip())
     box = BOX[0]
@@ -26,21 +25,29 @@ def answer(cmd):
         return ', '.join(f'{f.name} {f.stat().st_size}' for f in base.glob('Library/UserNotifications/*/Pending*') if f.is_file()) or 'nothing found'
     if what == 'left':
         # Seconds until the answer is on the phone's disk, then until the app has taken it
-        t0, seen = time.monotonic(), None
+        t0, seen, freed, notes = time.monotonic(), None, set(), []
         while time.monotonic() - t0 < 90:
+            # A Mac gives a closed simulator app its lowest priority, behind all of the simulator's own work. A phone has no such crowd: lifted here
+            for pid in set(run('pgrep', '-x', 'Muhasabah').split()) - freed:
+                was = run('ps', '-o', 'pri=,nice=,%cpu=', '-p', pid).split()
+                out = subprocess.run(['sudo', '-n', 'taskpolicy', '-B', '-t', '0', '-l', '0', '-p', pid], capture_output=True, text=True).stderr.strip()
+                subprocess.run(['sudo', '-n', 'renice', '-20', '-p', pid], capture_output=True)
+                freed.add(pid); notes.append(f"priority {' '.join(was)} -> {' '.join(run('ps', '-o', 'pri=,nice=,%cpu=', '-p', pid).split())} {out}")
             waiting = bool(data('state.json').get('taps'))
             if waiting and seen is None: seen = time.monotonic() - t0
-            if waiting and len(SAMPLED) < 3 and time.monotonic() - t0 > seen + 3 + 6 * len(SAMPLED):
-                SAMPLED.append(1); pid = run('pgrep', '-x', 'Muhasabah').split()
-                if pid: subprocess.run(['sample', pid[-1], '1', '-mayDie', '-file', f'/tmp/lab/shots/stuck-{len(SAMPLED)}.txt'], capture_output=True)
-            if seen is not None and not waiting: return f'saved at {seen:.1f} s, taken at {time.monotonic() - t0:.1f} s'
+            if seen is not None and not waiting: return f'saved at {seen:.1f} s, taken at {time.monotonic() - t0:.1f} s; {"; ".join(notes)}; load {run("uptime").split("averages:")[-1].strip()}'
             time.sleep(.2)
-        return f'saved at {seen}, never taken in 90 s'
-    if what == 'short': return '1'
+        return f'saved at {seen}, never taken in 90 s; {"; ".join(notes)}; load {run("uptime").split("averages:")[-1].strip()}'
+    if what == 'short': return '0'
     if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
     if what == 'forget': run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'delete', APP, 'lab'); return 'ok'
-    if what == 'sent': return run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'read', APP, 'lab').strip()
+    if what == 'sent':
+        for _ in range(20 if rest else 1):
+            got = run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'read', APP, 'lab').strip()
+            if got: break
+            time.sleep(1)
+        return got
     return '?'
 log = open(LAB / 'shots/app-log.txt', 'w')
 subprocess.Popen(['xcrun', 'simctl', 'spawn', 'booted', 'log', 'stream', '--style', 'compact', '--predicate', '(process == "Muhasabah" AND messageType >= 16) OR (process == "runningboardd" AND eventMessage CONTAINS "com.muhasabah.app" AND (eventMessage CONTAINS[c] "exit" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "suspend") AND NOT eventMessage CONTAINS "Suspendable")'], stdout=log, stderr=log)
