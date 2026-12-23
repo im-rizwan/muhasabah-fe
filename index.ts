@@ -6,6 +6,7 @@ import { phoneUnlocked, startWhenOpened } from '@/services/unlocked';
 if (phoneUnlocked()) {
   // Answers given on a reminder can start the app without its screens: this has to be known first
   require('@/features/reminders/background');
+  require('@/lab/web');
   require('expo-router/entry');
 } else {
   // Nothing can be read yet, so nothing of the app runs yet
