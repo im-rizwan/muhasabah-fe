@@ -257,3 +257,14 @@ it('Ramadan is offered right on every day of six years', () => {
   expect(firstDates('RAMADAN', '2027-04-20')).toEqual({ startDate: ramadan('2027-04-20').startDate, endDate: ramadan('2027-04-20').endDate });
 });
 
+
+it('a goal in pages stands still, and says so, while a version counts minutes', async () => {
+  const p = await Person.make('2027-02-08T09:00:00Z');
+  const read = await p.habit({}, '2027-02-08');
+  const v = await p.version();
+  await p.say(v, read, { as: 'OWN', unit: 'MINUTES', target: 10 }, '2027-02-08');
+  await p.send('POST', '/routine/goals', { kind: 'REACH', title: '100 pages', itemIds: [read], target: 100, startDate: '2027-02-08' });
+  await p.turnOn(v, '2027-02-08', '2027-02-10');
+  p.at = '2027-02-12T09:00:00Z';
+  expect((await p.goals())[0]).toMatchObject({ value: 0, pausedDays: 3 });
+});
