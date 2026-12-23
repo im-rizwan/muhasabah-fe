@@ -1,0 +1,59 @@
+  console.info
+    firefox 162.0
+
+      at Object.info (lab/browser.test.ts:163:11)
+
+  console.info
+    /today
+
+      at Object.info (lab/browser.test.ts:188:11)
+
+  console.info
+    sending beside a tab that stands still took 43, 23, 24 ms
+
+      at Object.info (lab/browser.test.ts:264:11)
+
+  console.info
+    {"stores":{"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about":2,"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/rows":53,"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key":1},"localStorage":["muhasabah.accessToken","muhasabah.lastActiveAt","muhasabah.lastEmail","muhasabah.lastKept","muhasabah.refreshToken","muhasabah.sessionUser"],"sessionStorage":[],"cookie":"","caches":[]}
+
+      at Object.info (lab/browser.test.ts:297:11)
+
+  console.info
+    left after signing out: [[],["muhasabah.lastActiveAt","muhasabah.lastEmail"]]
+
+      at Object.info (lab/browser.test.ts:330:11)
+
+FAIL lab/browser.test.ts (294.22 s)
+  ✓ signs in, shows a code, takes it back, and opens (33720 ms)
+  ✕ a second tab opens by itself, and each sees what the other added (30923 ms)
+  ✓ both add and send at the same time (1837 ms)
+  ✓ reloaded in the middle of a request: before the server had it, and it never gets there (30897 ms)
+  ✓ reloaded in the middle of a request: before the server had it, and it gets there later (30993 ms)
+  ✓ reloaded in the middle of a request: when the server had it and its answer was on the way (30954 ms)
+  ✓ a tab closed in the middle of a request (31116 ms)
+  ✓ a tab that stands still in the middle of a request holds the other up once, not each time (75320 ms)
+  ✓ a new code, which in a browser is a new key: the other tab goes on by itself (490 ms)
+  ✓ nothing readable is in what the browser keeps, nor in what left it (92 ms)
+  ✓ signing out takes the entries and the key off this browser (1634 ms)
+
+  ● a second tab opens by itself, and each sees what the other added
+
+    It stayed at {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"code":null,"codeKept":true,"codeShown":1798043240795,"damaged":0,"failed":false,"full":false,"hasKey":false,"leaving":0,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":true,"sentAt":null,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+    [0m [90m 135 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 136 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m (is((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)))) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 137 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 138 |[39m   }
+     [90m 139 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 140 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/browser.test.ts:137:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 10 passed, 11 total
+Snapshots:   0 total
+Time:        294.303 s
+Ran all test suites.
