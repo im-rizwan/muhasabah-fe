@@ -85,10 +85,10 @@ it('a tab that fell asleep while it was sending holds up nobody for long', async
   const { read } = server.api;
   const records = server.api.records;
   // The answer never comes: the browser put the tab to sleep
-  server.api.records = () => ({ ...records(''), read: () => new Promise(() => undefined) });
+  const asleep = new Promise<void>((resolve) => (server.api.records = () => ({ ...records(''), read: () => (resolve(), new Promise(() => undefined)) })));
   await a.add('my a');
   void a.keep.send();
-  for (let n = 0; n < 50; n++) await new Promise((resolve) => setImmediate(resolve));
+  await asleep;
   Object.assign(server.api, { records, read });
   await b.add('my b');
   const sent = b.keep.send();
@@ -99,6 +99,10 @@ it('a tab that fell asleep while it was sending holds up nobody for long', async
   expect(b.state).toMatchObject({ waiting: 0, failed: false, missing: 0 });
   await phone.keep.send();
   expect(await phone.has()).toEqual(['a', 'b', 'one']);
+  // The same turn isn't waited for twice: no time passes here
+  await b.add('my c');
+  await b.keep.send();
+  expect(b.state).toMatchObject({ waiting: 0, failed: false });
 });
 
 it('two tabs that send at the same time, with a day that begins between them', async () => {

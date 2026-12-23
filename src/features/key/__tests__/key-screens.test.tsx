@@ -242,6 +242,15 @@ it.each([true, false])('32: erased on another device: says what never left this 
   }
 });
 
+it('lets go of what never got here with a new key, asked for in the notice itself', async () => {
+  const { device } = await having();
+  device.keep.state.setState({ missing: 2 });
+  await renderScreen(<RecoveryScreen />);
+  expect(await find('2 records never got here')).toBeTruthy();
+  await press('Make a new key');
+  expect(await find('Your old code stops working. Your other devices are signed out, and ask for the new code once.')).toBeTruthy();
+});
+
 it('says what the person can do about records that are not here, and about a server that lost the newest key', async () => {
   await having();
   const now = Date.parse('2026-12-23T10:00:00Z');
