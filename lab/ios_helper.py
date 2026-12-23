@@ -41,6 +41,12 @@ def answer(cmd):
         box = Path(run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip()) / 'Library/Application Support/reminders'
         files = sorted(box.glob('*')); bad = [f.name for f in files if any(w in f.read_bytes() for w in (b'MAGHRIB', b'Have you', b'"items"', b'"settled"', b'2026-12'))]
         return ('readable: ' + ', '.join(bad)) if bad or not files else 'locked: ' + ', '.join(f'{f.name} {f.stat().st_size}' for f in files)
+    if what == 'readable':
+        box = Path(run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip())
+        marks = (b'qzhabit', b'qzname', b'Have you prayed', b'KARACHI', b'Correct-horse')
+        files = [f for f in box.rglob('*') if f.is_file() and '/lab/' not in str(f) and 'Preferences' not in str(f) and 'Caches' not in str(f) and 'SplashBoard' not in str(f)]
+        bad = [f'{f.relative_to(box)}: {m.decode()}' for f in files for m in marks if m in f.read_bytes()]
+        return ('readable: ' + '; '.join(bad[:6])) if bad else f'locked, {len(files)} files, ' + ', '.join(f.name for f in files if f.name.startswith('muhasabah-'))
     if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
     # Signed, the app keeps its own settings in its folder; only what was said since 'forget' counts

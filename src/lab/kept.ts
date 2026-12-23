@@ -38,9 +38,11 @@ export function installKept(): boolean {
 async function begin(): Promise<void> {
   await useAuthStore.getState().startSession(await authApi.login('lab@example.com', 'Correct-horse-9'));
   const { standing, code } = keep.state.getState();
-  if (standing !== 'code' || !code) throw new Error(`it stands at ${standing}`);
-  const begun = await keep.begin(code);
-  if (!(begun as { ok: boolean }).ok) throw new Error(JSON.stringify(begun));
+  // A phone makes its key by itself and is open at once; a browser takes the code back first
+  if (standing === 'code' && code) {
+    const begun = await keep.begin(code);
+    if (!(begun as { ok: boolean }).ok) throw new Error(JSON.stringify(begun));
+  } else if (standing !== 'open') throw new Error(`it stands at ${standing}`);
   await request('POST /users/onboarding', { body: { displayName: 'qzname', age: 30, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 } } as never);
   await request('PUT /prayer-times/config', { body: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', asrMethod: 'HANAFI' } } as never);
   await request('POST /routine/items', { body: { kind: 'CUSTOM', name: 'qzhabit', startDate: '2026-12-14', unit: 'TIMES', target: 1, days: [0, 1, 2, 3, 4, 5, 6], part: 'EVENING' } } as never);

@@ -91,4 +91,24 @@ final class UITests: XCTestCase {
     for i in 2...4 { app.swipeUp(); Thread.sleep(forTimeInterval: 1.5); shot("settings-\(i)") }
     open("data=rich&go=%2Fway-back"); shot("way-back")
   }
+
+  /// The same with what the app really keeps: the locked entries, its own key, and a server out of reach (src/lab/kept.ts).
+  func testZKept() {
+    ask("forget"); open("data=kept"); Thread.sleep(forTimeInterval: 12)
+    let begun = ask("sent"); check("signed in, a key made, entries locked and sent", begun.contains("\nREADY") || begun.hasPrefix("READY"), String(begun.suffix(300)))
+    let on = app.buttons["Turn on reminders"].firstMatch
+    if on.waitForExistence(timeout: 5) { on.tap() }
+    let allow = phone.buttons["Allow"].firstMatch; if allow.waitForExistence(timeout: 3) { allow.tap() }
+    Thread.sleep(forTimeInterval: 5); shot("kept-today"); say("plan: " + ask("plan"))
+    due("2026-12-15/ASR")
+    check("the app is closed", app.state == .notRunning, "\(app.state.rawValue)")
+    let asr = banner("Have you prayed Asr", 200); check("Asr came by itself from the locked entries, app closed", asr != nil); shot("kept-asr")
+    asr?.press(forDuration: 1.3); check("Prayed can be pressed", press("Prayed")); Thread.sleep(forTimeInterval: 12)
+    let sent = ask("sent"); say("sent: " + sent)
+    check("it is kept in the locked ledger, app closed and no internet", sent.contains("kept POST /tracking/prayers/daily 201") && sent.contains("ASR") && app.state != .runningForeground, "app state \(app.state.rawValue)")
+    let files = ask("readable"); check("nothing readable in the app's files", files.hasPrefix("locked"), files)
+    open("data=kept"); shot("kept-opened")
+    let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Asr", "Prayed")).firstMatch
+    check("opened, today shows Asr as prayed", row.waitForExistence(timeout: 8))
+  }
 }
