@@ -18,6 +18,8 @@ import { warmUp } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { ToastHost } from '@/components/ui/Toast';
 import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
+import { RemovalSheet } from '@/features/key/RemovalSheet';
+import { watchKeep } from '@/ledger/here';
 import { ServerWakingHost } from '@/features/shared/server-waking';
 import { WebPageTitle } from '@/features/web/WebPageTitle';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
@@ -35,6 +37,8 @@ export default function RootLayout() {
 
   // The API sleeps when idle (free Render plan) and takes up to a minute to wake:
   // start waking it now, and whenever the app comes back, so it is up by the time it's needed
+  // What a person logs goes up and comes in whenever it can
+  useEffect(watchKeep, []);
   useEffect(() => {
     warmUp();
     const sub = AppState.addEventListener('change', (state) => {
@@ -86,6 +90,7 @@ function ThemedApp() {
       />
       <StatusBarScrim />
       <SessionExpiredSheet />
+      <RemovalSheet />
       <ServerWakingHost />
       <ToastHost />
       {/* The browser tab's title (web only) */}

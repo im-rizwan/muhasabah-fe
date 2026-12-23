@@ -1,5 +1,5 @@
 import { AppState, Platform } from 'react-native';
-import { setKeeper } from '@/api/client';
+import { answersHere, setKeeper } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { vaultApi } from '@/api/vault';
 import { onServerAwake } from '@/api/wake';
@@ -7,7 +7,8 @@ import { deviceCipher } from '@/vault/device-cipher';
 import { keyStore } from '@/vault/key-store';
 import type { Cipher } from '@/vault/format';
 import type { KeyStore } from '@/vault/held';
-import { onReconnect } from '@/sync/connection';
+import { alsoRetry } from '@/sync/engine';
+import { isReachable, onReconnect, useSyncStatus } from '@/sync/connection';
 import { Keep } from './keep';
 import { MemoryShelf } from './ledger';
 import { openShelf, removeShelf } from './shelf';
@@ -40,8 +41,16 @@ const LOOK_MS = 60_000;
 let watching = false;
 /** Sends and fetches when the app comes to the front, leaves it, and when the server can be reached again. Once, for as long as the app runs. */
 export function watchKeep(): void {
-  if (watching) return;
+  if (watching || !answersHere()) return;
   watching = true;
+  // Answers come from this device, so nothing has to wait for the internet
+  const { queries, ...rest } = queryClient.getDefaultOptions();
+  queryClient.setDefaultOptions({ ...rest, queries: { ...queries, networkMode: 'always' } });
+  keep.state.subscribe(({ waiting, sentAt, failed, sending }) => {
+    const state = !isReachable() ? 'offline' : failed ? 'error' : sending && waiting ? 'syncing' : 'online';
+    useSyncStatus.setState({ state, pendingCount: waiting, needsAttention: 0, lastSyncedAt: sentAt, storedOnDevice: true });
+  });
+  alsoRetry(() => keep.send());
   const go = () => {
     const { standing, apart } = keep.state.getState();
     if (standing === 'asking' || apart) void keep.come();

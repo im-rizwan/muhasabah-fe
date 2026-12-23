@@ -29,6 +29,8 @@ export interface VaultWrite {
   recoveryWrap: string;
   previousWrap: string | null;
   writeTokenHash: string;
+  /** At the end of a key change: how many records nobody could open, and will be gone. */
+  leaving?: number;
 }
 /** There is no vault. `erased` when one was removed on purpose, and when. */
 export interface NoVault {

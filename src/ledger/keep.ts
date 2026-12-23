@@ -50,6 +50,9 @@ export interface KeepState {
   hasKey: boolean;
   /** Records are being locked again with a new key. */
   changingKey: boolean;
+  /** The key change is waiting for the person: that many records would be gone for good, or the password is wanted again. */
+  leaving: number;
+  wantsPassword: boolean;
   /** What the last exchange found: boxes that can't be opened, records of a newer app, no room left. */
   broken: number;
   newer: number;
@@ -63,7 +66,7 @@ export interface KeepState {
    */
   apart: { due: string | null } | null;
 }
-const NOTHING: KeepState = { standing: 'closed', code: null, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, broken: 0, newer: 0, full: false, gaps: false, apart: null };
+const NOTHING: KeepState = { standing: 'closed', code: null, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, wantsPassword: false, broken: 0, newer: 0, full: false, gaps: false, apart: null };
 
 export interface KeepParts {
   /** `forNow`: nothing may stay in the browser after the tab is closed. */
@@ -337,7 +340,17 @@ export class Keep {
     const held = this.held!;
     try {
       const result = await sync(ledger, syncKeys(this.cipher!, held), this.parts.api.records(held.token), () => this.today());
-      if (held.previous && visit === this.visit) this.held = await door.ended(held, result);
+      if (held.previous && visit === this.visit) {
+        try {
+          const { held: next, leaving } = await door.ended(held, result);
+          this.held = next;
+          this.set({ leaving, wantsPassword: false });
+        } catch (error) {
+          // Longer ago than five minutes: the person finishes it in Settings
+          if (codeOf(error) !== 'CONFIRM_PASSWORD') throw error;
+          this.set({ wantsPassword: true });
+        }
+      }
       return result;
     } catch (error) {
       if (again || !disagrees(error)) throw error;
@@ -408,11 +421,12 @@ export class Keep {
     this.holds(await this.door!.newKey(this.held!));
     void this.send();
   }
-  /** Ends a key change although some boxes can't be opened by anyone: they go for good. */
+  /** Ends a key change where the person has to: the password is wanted, or boxes that nobody can open go for good (`leaving`). */
   async finishKey(): Promise<void> {
-    await this.send();
-    const { broken, newer, full, failed } = this.state.getState();
-    if (this.held && !failed) this.holds(await this.door!.ended(this.held, { broken, newer, full } as SyncResult, true));
+    const { leaving, newer, full } = this.state.getState();
+    const { held, leaving: left } = await this.door!.ended(this.held!, { damaged: leaving, newer, full } as SyncResult, leaving > 0);
+    this.holds(held);
+    this.set({ leaving: left, wantsPassword: false });
   }
   private holds(held: Held): void {
     this.held = held;
@@ -464,7 +478,8 @@ export class Keep {
   }
 }
 
+const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;
 const LONGEST_TRANSFER = 24;
 const CODES = new Set(['VAULT_NOT_FOUND', 'WRITE_TOKEN_REFUSED', 'KEY_CHANGED']);
 /** The server has another vault, another key or none, so asking again with this one is no use. */
-const disagrees = (error: unknown): boolean => error instanceof OtherVault || error instanceof NewerKey || error instanceof OlderKey || CODES.has((error as { code?: string } | null)?.code ?? '');
+const disagrees = (error: unknown): boolean => error instanceof OtherVault || error instanceof NewerKey || error instanceof OlderKey || CODES.has(codeOf(error) ?? '');

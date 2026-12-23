@@ -276,16 +276,32 @@ export class Door {
     return vault;
   }
 
-  /** Every record is there under the new key: what is left under the old one goes. */
-  async ended(held: Held, last: SyncResult, evenWithBroken = false): Promise<Held> {
-    if (!held.previous || last.full || last.newer) return held;
-    // Boxes that nobody can open would go for good, so the person says so first
-    if (last.broken && !evenWithBroken) return held;
+  /**
+   * Every record is there under the new key: what is left under the old one
+   * goes. Gives how many would be gone for good, because nobody can open them,
+   * and does nothing then until the person has agreed.
+   */
+  async ended(held: Held, last: SyncResult, evenWithDamaged = false): Promise<{ held: Held; leaving: number }> {
+    if (!held.previous || last.full || last.newer) return { held, leaving: 0 };
+    if (last.damaged && !evenWithDamaged) return { held, leaving: last.damaged };
     const vault = await this.present(held);
-    if (vault.previousWrap) await this.api.write({ replaces: vault.version, vaultId: held.vaultId, keyNumber: held.keyNumber, recoveryWrap: vault.recoveryWrap, previousWrap: null, writeTokenHash: hashOf(held.token) }, held.token);
+    if (vault.previousWrap) {
+      const end = (leaving: number) =>
+        this.api.write({ replaces: vault.version, vaultId: held.vaultId, keyNumber: held.keyNumber, recoveryWrap: vault.recoveryWrap, previousWrap: null, writeTokenHash: hashOf(held.token), ...(leaving ? { leaving } : null) }, held.token);
+      try {
+        await end(last.damaged);
+      } catch (error) {
+        // The server counts too, and it has more under the old key than under the new one
+        if (!isCode(error, 'OLD_KEY_IN_USE')) throw error;
+        const { before, there } = (error as { details?: { before: number; there: number } }).details ?? { before: 1, there: 0 };
+        const leaving = Math.max(1, last.damaged, before - there);
+        if (!evenWithDamaged) return { held, leaving };
+        await end(leaving);
+      }
+    }
     const { previous: _done, ...next } = held;
     await this.store.save(next);
-    return next;
+    return { held: next, leaving: 0 };
   }
 
   /**

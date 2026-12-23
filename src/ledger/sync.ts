@@ -61,9 +61,9 @@ export interface VaultPage {
   generation: string;
 }
 export interface VaultSaved {
-  /** One for the whole request. */
-  revision: number;
-  results: { id: string; status: 'saved' | 'conflict' | 'full'; current?: VaultRecord }[];
+  /** One for the whole request. Null when every box was there already. */
+  revision: number | null;
+  results: { id: string; status: 'saved' | 'conflict' | 'full'; revision?: number; current?: VaultRecord }[];
   generation: string;
 }
 /** On a conflict the app reads again, and gets the present one there. */
@@ -101,6 +101,8 @@ export interface SyncResult {
   newer: number;
   /** Boxes that didn't open. */
   broken: number;
+  /** Boxes with an older key that nobody could open, now or before: gone for good when a key change ends. */
+  damaged: number;
   /** Boxes older than what this device has seen, or another of the same age. Nothing is lost by them, but no honest server has them, except after a restore. */
   older: number;
   /** Records locked with a key that was replaced. They were not taken in. */
@@ -152,6 +154,8 @@ interface Now {
 export const SWEEP_DAYS = 28;
 
 const KNOWN = '~known/';
+/** A box on the server that didn't open, by its id. */
+const DAMAGED = '~damaged/';
 const WHERE = '~where';
 const NOW = 'now/me';
 /** Written again each day, changed or not: this many days back, and the record that says when someone was excused. */
@@ -244,7 +248,7 @@ export function waiting(ledger: Ledger): string[] {
 }
 
 export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer, today: () => Day): Promise<SyncResult> {
-  const result: SyncResult = { sent: 0, received: 0, full: false, newer: 0, broken: 0, older: 0, retired: 0, gaps: false };
+  const result: SyncResult = { sent: 0, received: 0, full: false, newer: 0, broken: 0, damaged: 0, older: 0, retired: 0, gaps: false };
   const { cipher, vaultId, keyNumber } = keys;
   const known = (box: string): Known => {
     const k = read<Known>(ledger, KNOWN + box);
@@ -311,7 +315,10 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       const changes: Change[] = [];
       const days = new Set<Day>();
       for (const r of records) {
+        const damaged = result.broken;
         const sealed = await opened(fromBase64Url(r.id), r.keyNumber, r.box);
+        if (result.broken > damaged) changes.push({ name: DAMAGED + r.id, json: String(r.keyNumber) });
+        else if (ledger.aside.has(DAMAGED + r.id)) changes.push({ name: DAMAGED + r.id, json: null });
         if (!sealed) {
           // One that nobody can open is written over with what is here; the server keeps the old one for a while
           const box = asked?.get(r.id);
@@ -396,7 +403,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
   const startOver = (generation: string) =>
     ledger.turn(async () => {
       where = { cursor: '0', generation, vaultId, key: keyNumber, now: nowhere(), since: where?.since ?? null, first: where?.first ?? null };
-      const boxes = [...ledger.aside.keys()].filter((name) => name.startsWith(KNOWN));
+      const boxes = [...ledger.aside.keys()].filter((name) => name.startsWith(KNOWN) || name.startsWith(DAMAGED));
       await ledger.save([...boxes.map((name) => ({ name, json: null })), ...ledger.names().map(mark), kept()]);
     });
 
@@ -519,7 +526,8 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
           const b = boxes.get(r.id);
           if (!b) continue;
           if (r.status === 'saved') {
-            saved.push(remember(b.box, { base: answer.revision, c: b.c, hash: b.hash, key: keyNumber, ...(b.p ? { p: b.p } : null) }));
+            saved.push(remember(b.box, { base: r.revision ?? answer.revision!, c: b.c, hash: b.hash, key: keyNumber, ...(b.p ? { p: b.p } : null) }));
+            if (ledger.aside.has(DAMAGED + r.id)) saved.push({ name: DAMAGED + r.id, json: null });
             result.sent += 1;
           } else if (r.status === 'full') result.full = true;
           else {
@@ -572,7 +580,10 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       const { box } = await lockedBox(NOW, now, c, ROOMY);
       return { base: where!.now.tag, box, now, hash, c };
     });
-    if (!sending) return result;
+    if (!sending) {
+      for (const [name, key] of ledger.aside) if (name.startsWith(DAMAGED) && Number(key) < keyNumber) result.damaged += 1;
+      return result;
+    }
     const saved = await server.saveNow({ base: sending.base, keyNumber, box: sending.box });
     if (saved.generation !== where!.generation || saved.status === 'conflict') {
       await pull();

@@ -4,7 +4,7 @@ import { fromBase64 } from '../bytes';
 import { tokenHash } from '../format';
 
 export class Refused extends Error {
-  constructor(readonly code: string) {
+  constructor(readonly code: string, readonly details?: Record<string, unknown>) {
     super(code);
   }
 }
@@ -44,7 +44,7 @@ export class FakeAccount {
     if (!token || !this.vault || tokenHash(fromBase64(token)) !== this.vault.writeTokenHash) throw new Refused('WRITE_TOKEN_REFUSED');
   }
   private state = (): VaultState => {
-    const { writeTokenHash: _hash, replaces: _replaces, ...rest } = this.vault!;
+    const { writeTokenHash: _hash, replaces: _replaces, leaving: _leaving, ...rest } = this.vault!;
     return { ...rest, removalDue: null, generation: this.records.generation };
   };
 
@@ -65,7 +65,14 @@ export class FakeAccount {
         if (vault.replaces !== this.vault.version || vault.vaultId !== this.vault.vaultId) throw new Refused('VAULT_CHANGED');
         if (vault.keyNumber < this.vault.keyNumber) throw new Refused('VAULT_CHANGED');
         if (vault.keyNumber > this.vault.keyNumber && this.vault.previousWrap) throw new Refused('KEY_CHANGE_UNFINISHED');
-        if (this.vault.previousWrap && !vault.previousWrap) this.records.endTurn();
+        if (this.vault.previousWrap && !vault.previousWrap) {
+          const all = [...this.records.rows.values()];
+          const before = all.filter((r) => r.keyNumber < vault.keyNumber).length;
+          const there = all.length - before;
+          // Only a net under the app, which knows what it could open
+          if (there + (vault.leaving ?? 0) < before) throw new Refused('OLD_KEY_IN_USE', { before, there });
+          this.records.endTurn();
+        }
         this.vault = { ...vault, version: this.vault.version + 1 };
         this.records.keyNumber = vault.keyNumber;
         return this.state();

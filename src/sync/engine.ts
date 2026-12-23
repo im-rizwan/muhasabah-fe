@@ -77,7 +77,8 @@ function resetSyncErrorToast(): void {
 outbox.subscribe((event) => {
   switch (event.type) {
     case 'changed':
-      useSyncStatus.setState({ pendingCount: event.pending, needsAttention: event.parked });
+      // What waits for the server is known by the records themselves (ledger/here.ts)
+      if (!answersHere()) useSyncStatus.setState({ pendingCount: event.pending, needsAttention: event.parked });
       break;
     case 'reset':
       // Nothing of the last account's status carries over
@@ -89,7 +90,7 @@ outbox.subscribe((event) => {
       break;
     case 'sent':
       if (!outbox.entries.some((e) => e.parked || e.attempts > 0)) resetSyncErrorToast();
-      useSyncStatus.setState({ lastSyncedAt: outbox.lastSyncedAt });
+      if (!answersHere()) useSyncStatus.setState({ lastSyncedAt: outbox.lastSyncedAt });
       break;
     case 'offline':
       markUnreachable();
@@ -133,6 +134,12 @@ export async function retrySync(): Promise<void> {
   resetSyncErrorToast();
   if (!isReachable() && !(await checkConnection())) return;
   await outbox.retry({ parked: true });
+  await sendRecords?.();
+}
+let sendRecords: (() => Promise<void>) | null = null;
+/** What else Retry sends: the records on this device (ledger/here.ts). */
+export function alsoRetry(send: typeof sendRecords): void {
+  sendRecords = send;
 }
 
 /**

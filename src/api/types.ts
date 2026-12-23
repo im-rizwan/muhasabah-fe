@@ -15,6 +15,7 @@ import type { errorEnvelope } from './schemas';
 
 export type { ApiPath } from './contract';
 export type {
+  AccountAnswer,
   AuthResponse,
   AuthTokens,
   CalculationMethod,

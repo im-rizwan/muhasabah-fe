@@ -188,7 +188,7 @@ describe('Settings (ST-Settings)', () => {
     serve();
     useSyncStatus.setState({ pendingCount: 2, state: 'offline' });
     await show(<SettingsHubScreen />);
-    expect(screen.getByText('2 entries waiting to sync')).toBeTruthy();
+    expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
   });
 });
 
@@ -645,9 +645,9 @@ describe('Connection', () => {
     useSyncStatus.setState({ pendingCount: 3, state: 'error' });
     await renderScreen(<ConnectionScreen />);
     // Waiting from the start (a send failed), then why once the check answers
-    expect(screen.getByText('3 entries waiting to sync')).toBeTruthy();
+    expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
     expect(await screen.findByText('Your saved data can’t be reached right now. Your entries are safe on this device, and they’ll go up by themselves when it’s back.', {}, { timeout: 2000 })).toBeTruthy();
-    expect(screen.getByText('3 entries waiting to sync')).toBeTruthy();
+    expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
     expect(screen.getByText('Working')).toBeTruthy();
     expect(screen.getByText('Waiting')).toBeTruthy();
     expect(screen.getByText(/^Not reachable since \d{1,2}:\d{2}$/)).toBeTruthy();
@@ -689,7 +689,7 @@ describe('Connection', () => {
     health({ server: new ApiError(0, 'NETWORK_ERROR', 'Network Error') });
     useSyncStatus.setState({ pendingCount: 1 });
     await renderScreen(<ConnectionScreen />);
-    expect(await screen.findByText('1 entry waiting to sync', {}, { timeout: 2000 })).toBeTruthy();
+    expect(await screen.findByText('Some entries are waiting to sync', {}, { timeout: 2000 })).toBeTruthy();
     expect(screen.getAllByText('Waiting')).toHaveLength(2);
     expect(outbox.retry).not.toHaveBeenCalled();
   });
@@ -705,7 +705,7 @@ describe('Connection', () => {
       outbox.attach('u1');
       for (let i = 0; i < 20; i += 1) await Promise.resolve();
     });
-    await waitFor(() => expect(currentToast()).toMatchObject({ message: '3 entries synced' }));
+    await waitFor(() => expect(currentToast()).toMatchObject({ message: 'Everything is synced' }));
   });
 
   it('a send that failed and waits to try again: the screen says what the Settings row says', async () => {
@@ -715,12 +715,12 @@ describe('Connection', () => {
     useSyncStatus.setState({ pendingCount: 2, needsAttention: 0, state: 'error' });
     const hub = await renderScreen(<SettingsHubScreen />);
     await settle();
-    expect(screen.getByText('2 entries waiting to sync')).toBeTruthy();
+    expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
     await act(async () => hub.unmount());
     await renderScreen(<ConnectionScreen />);
     await screen.findByRole('button', { name: 'Check again' }, { timeout: 2000 });
-    expect(screen.getByText('2 entries waiting to sync')).toBeTruthy();
-    expect(screen.queryByText('Syncing 2 entries')).toBeNull();
+    expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
+    expect(screen.queryByText('Syncing your entries')).toBeNull();
   });
 
   it('warns when waiting entries are only in memory', async () => {

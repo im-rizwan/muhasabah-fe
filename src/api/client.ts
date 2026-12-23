@@ -93,7 +93,7 @@ local.interceptors.response.use((response) => {
   return response;
 });
 /** Without the server's address and version, however the address was written. */
-const pathOf = (config: AxiosRequestConfig) => String(config.url ?? '').split('?')[0]!.replace(/^https?:\/\/[^/]+/, '').replace(/^\/v\d+(?=\/)/, '');
+const pathOf = (config: AxiosRequestConfig) => String(config.url ?? '').split('?')[0]!.replace(/^https?:\/\/[^/]+(\/.*?\/v\d+(?=\/)|\/v\d+(?=\/))?/, '');
 /** Any request of the app: answered here, or sent on. */
 export const dispatch = <T>(config: AxiosRequestConfig): Promise<AxiosResponse<T>> => (hereOnly && answeredHere(pathOf(config)) ? local : http).request<T>(config);
 

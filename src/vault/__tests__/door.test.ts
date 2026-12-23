@@ -204,7 +204,7 @@ it('locks everything with a new key, and the old key and code open nothing more'
   // Closed in the middle, and opened again
   now = (await phone.store.load())!;
   const { result } = await phone.log('two', now);
-  now = await phone.door().ended(now, result);
+  now = (await phone.door().ended(now, result)).held;
   expect(now.previous).toBeUndefined();
   expect(account.vault).toMatchObject({ keyNumber: 2, previousWrap: null });
   expect([...account.records.rows.values()].every((r) => r.keyNumber === 2)).toBe(true);
@@ -240,7 +240,7 @@ it('puts a restored server right: the same vault, or the newer key', async () =>
   await phone.log('one', held);
   const early = account.copy();
   let now = await door.newKey(held);
-  now = await door.ended(now, (await phone.log('two', now)).result);
+  now = (await door.ended(now, (await phone.log('two', now)).result)).held;
 
   account.restore(early);
   await expect(phone.run(now)).rejects.toThrow();
@@ -249,7 +249,7 @@ it('puts a restored server right: the same vault, or the newer key', async () =>
   expect(back.keyNumber).toBe(2);
   // Before it was put right, nothing but the key change went out
   expect(account.seen.slice(seen).map((s) => (JSON.parse(s) as string[])[0])).toEqual(['GET /vault', 'PUT /vault']);
-  now = await phone.door().ended(back, (await phone.run(back)).result);
+  now = (await phone.door().ended(back, (await phone.run(back)).result)).held;
   const other = new Device(account, 'phone');
   const got = await other.door().withRecoveryCode(door.code()!);
   expect(got.ok && (await other.run(got.held)).words).toEqual(['one', 'two']);
@@ -261,6 +261,20 @@ it('puts a restored server right: the same vault, or the newer key', async () =>
   expect(account.vault).toMatchObject({ vaultId: now.vaultId, keyNumber: 2 });
   expect((await phone.run(again)).words).toEqual(['one', 'two']);
   expect(account.records.now).not.toBeNull();
+});
+
+it('asks before a key change ends with a record that nobody can open', async () => {
+  const { account, phone, door, held } = await setUp();
+  await phone.log('one', held);
+  // One from before that is damaged. This phone looked at it once, long ago
+  account.records.rows.set('A'.repeat(22), { id: 'A'.repeat(22), revision: 1, keyNumber: 1, box: Buffer.alloc(4096, 1).toString('base64') });
+  await phone.run(held);
+  const now = await door.newKey(held);
+  const { result } = await phone.run(now);
+  expect(await door.ended(now, result)).toEqual({ held: now, leaving: 1 });
+  expect(account.vault!.previousWrap).not.toBeNull();
+  expect((await door.ended(now, result, true)).held.previous).toBeUndefined();
+  expect(account.vault!.previousWrap).toBeNull();
 });
 
 it('does not bring back what was erased on purpose', async () => {

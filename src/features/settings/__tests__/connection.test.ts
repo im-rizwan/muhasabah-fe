@@ -10,7 +10,6 @@ import {
   checkConnectionNow,
   connectionSummary,
   connectionView,
-  entries,
   noteOffline,
   syncedWhen,
   useConnectionCheck,
@@ -70,7 +69,7 @@ describe('what Connection says', () => {
     expect(v.headline).toEqual({
       kind: 'notice',
       icon: 'alert',
-      title: '3 entries waiting to sync',
+      title: 'Some entries are waiting to sync',
       body: 'Your saved data can’t be reached right now. Your entries are safe on this device, and they’ll go up by themselves when it’s back.',
     });
     expect(v.server).toEqual({ icon: 'check', value: 'Working' });
@@ -83,7 +82,7 @@ describe('what Connection says', () => {
 
   it('the server can’t be reached (offline): both rows wait, entries are safe', () => {
     const v = view({ server: 'unreachable', data: null, serverDownSince: at(16, 30) }, { pendingCount: 1, state: 'offline' });
-    expect(v.headline).toMatchObject({ kind: 'notice', title: '1 entry waiting to sync', body: expect.stringContaining('Your entries are safe on this device') });
+    expect(v.headline).toMatchObject({ kind: 'notice', title: 'Some entries are waiting to sync', body: expect.stringContaining('Your entries are safe on this device') });
     expect(v.server).toEqual({ icon: 'clock', value: 'Waiting', subtitle: 'Not reachable since 16:30' });
     expect(v.data).toEqual({ icon: 'clock', value: 'Waiting' });
   });
@@ -94,7 +93,7 @@ describe('what Connection says', () => {
 
   it('a server waking from its rest is calm: waking up, never an error', () => {
     const v = view({ server: 'waking', data: null }, { pendingCount: 2 });
-    expect(v.headline).toMatchObject({ kind: 'notice', icon: 'clock', title: '2 entries waiting to sync', body: expect.stringContaining('starting after a rest') });
+    expect(v.headline).toMatchObject({ kind: 'notice', icon: 'clock', title: 'Some entries are waiting to sync', body: expect.stringContaining('starting after a rest') });
     expect(v.server).toEqual({ icon: 'clock', value: 'Waking up', subtitle: 'This can take up to a minute.' });
     expect(view({ server: 'waking', data: null }).headline).toMatchObject({ title: 'Waking things up' });
     // A request waiting on the server to start counts, whatever the last check found
@@ -109,10 +108,10 @@ describe('what Connection says', () => {
   });
 
   it('entries going up, and entries the server failed again and again', () => {
-    expect(view({}, { pendingCount: 2, state: 'syncing' }).headline).toMatchObject({ kind: 'card', title: 'Syncing 2 entries' });
-    expect(view({}, { pendingCount: 2, needsAttention: 2, state: 'error' }).headline).toMatchObject({ kind: 'notice', title: '2 entries waiting to sync' });
+    expect(view({}, { pendingCount: 2, state: 'syncing' }).headline).toMatchObject({ kind: 'card', title: 'Syncing your entries' });
+    expect(view({}, { pendingCount: 2, needsAttention: 2, state: 'error' }).headline).toMatchObject({ kind: 'notice', title: 'Some entries are waiting to sync' });
     // A send failed and waits to try again, nothing parked yet: waiting, not going up right now
-    expect(view({}, { pendingCount: 2, needsAttention: 0, state: 'error' }).headline).toMatchObject({ kind: 'notice', title: '2 entries waiting to sync' });
+    expect(view({}, { pendingCount: 2, needsAttention: 0, state: 'error' }).headline).toMatchObject({ kind: 'notice', title: 'Some entries are waiting to sync' });
   });
 
   it('the Settings row and the screen say the same thing in every sync state', () => {
@@ -133,11 +132,6 @@ describe('what Connection says', () => {
     expect(view({}, { pendingCount: 0, storedOnDevice: false }).memoryOnly).toBe(false);
   });
 
-  it('counts entries', () => {
-    expect(entries(1)).toBe('1 entry');
-    expect(entries(3)).toBe('3 entries');
-  });
-
   it('says when, in the device’s clock', () => {
     expect(syncedWhen(at(16, 42), at(16, 42) + 59_000)).toBe('just now');
     expect(syncedWhen(at(9, 5), NOW)).toBe('at 9:05 today');
@@ -148,9 +142,9 @@ describe('what Connection says', () => {
   it('sums it up for the Settings row (ST-Settings: "Everything synced")', () => {
     expect(connectionSummary({ state: 'online', pendingCount: 0, needsAttention: 0 })).toBe('Everything synced');
     expect(connectionSummary({ state: 'offline', pendingCount: 0, needsAttention: 0 })).toBe('Offline · nothing waiting to sync');
-    expect(connectionSummary({ state: 'offline', pendingCount: 3, needsAttention: 0 })).toBe('3 entries waiting to sync');
-    expect(connectionSummary({ state: 'error', pendingCount: 1, needsAttention: 1 })).toBe('1 entry waiting to sync');
-    expect(connectionSummary({ state: 'syncing', pendingCount: 2, needsAttention: 0 })).toBe('Syncing 2 entries');
+    expect(connectionSummary({ state: 'offline', pendingCount: 3, needsAttention: 0 })).toBe('Some entries are waiting to sync');
+    expect(connectionSummary({ state: 'error', pendingCount: 1, needsAttention: 1 })).toBe('Some entries are waiting to sync');
+    expect(connectionSummary({ state: 'syncing', pendingCount: 2, needsAttention: 0 })).toBe('Syncing your entries');
   });
 });
 

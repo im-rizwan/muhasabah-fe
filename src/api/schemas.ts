@@ -88,8 +88,16 @@ export type User = z.infer<typeof user>;
 export const authTokens = z.object({ accessToken: z.string().min(1), refreshToken: z.string().min(1) });
 export type AuthTokens = z.infer<typeof authTokens>;
 
+/**
+ * The account as the server knows it. What a person says about themselves is
+ * kept with their entries (ledger/keep.ts), so the server has none of it; the
+ * test copy's answers still hold it.
+ */
+export const account = user.partial({ displayName: true, age: true, birthDate: true, timeAhead: true, city: true, country: true, isOnboarded: true, latitude: true, longitude: true, timezone: true });
+export type AccountAnswer = z.infer<typeof account>;
+
 /** Returned by sign-in, verify-email, reset-password and change password. */
-export const authResponse = z.object({ user, tokens: authTokens });
+export const authResponse = z.object({ user: account, tokens: authTokens });
 export type AuthResponse = z.infer<typeof authResponse>;
 
 export const messageResponse = z.object({ message: z.string() });

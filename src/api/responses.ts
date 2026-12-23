@@ -80,7 +80,7 @@ export const responses = {
   'PUT /auth/password': data(s.authResponse),
   'GET /auth/sessions': data(z.array(s.session)),
   'DELETE /auth/sessions/{id}': data(s.noData),
-  'GET /auth/session': data(s.user),
+  'GET /auth/session': data(s.account),
   'POST /auth/delete-account/initiate': data(s.messageResponse),
   'POST /auth/delete-account/confirm': data(s.messageResponse),
 
