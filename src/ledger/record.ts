@@ -85,11 +85,11 @@ export interface TaskEntry extends Entry {
   intention?: string;
 }
 /**
- * What was ticked for a habit, by the habit's id. `of`: the size the day had
- * then, so it stays done when the day gets another one (gifts.ts). Nothing
- * ticked and only an `of`: it was logged as itself before the size changed.
+ * What was ticked for a habit, by the habit's id. `of`, `word` and `version`
+ * say what the day asked then: how much, of what, and in which version. So it
+ * stays done when another device had changed what the day asks (gifts.ts).
  */
-export type Tick = Pick<RoutineEntry, 'amount' | 'unit' | 'steps'> & { of?: number; changed?: number };
+export type Tick = Pick<RoutineEntry, 'amount' | 'unit' | 'steps'> & { of?: number; word?: string; version?: string; changed?: number };
 
 export interface DayRecord {
   prayers?: PrayerEntry[];
@@ -106,6 +106,12 @@ export interface DayRecord {
   fitrah?: FitrahEntry[];
   tasks?: TaskEntry[];
   ticks?: Record<string, Tick>;
+  /**
+   * What the day asked of a habit when something was done, by the habit's id:
+   * written when a version turned on or ended would otherwise have taken from
+   * what was done (server/steady.ts).
+   */
+  sizes?: Record<string, { plan: PlanSize; changed: number }>;
   /**
    * Entries taken off this day and when, in ms, by their id (`tick/<habit>` for
    * a tick). Another device may still have them: the later of the two wins (merge.ts).

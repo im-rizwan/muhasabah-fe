@@ -65,7 +65,7 @@ export function SwitchSheets({ flow, name, kind, row, calendar, onSave }: Switch
     setDates({ startDate, endDate: inMonth ? month.endDate : shiftDay(startDate, length - 1) });
   };
   // Another version may be on by then, under this one
-  const then = (row ? without(calendar, row.versionId, shiftDay(dates.endDate, 1)) : versionOn(calendar, shiftDay(dates.endDate, 1))?.version.name) ?? 'your usual routine';
+  const then = (row ? without(calendar, row, shiftDay(dates.endDate, 1)) : versionOn(calendar, shiftDay(dates.endDate, 1))?.version.name) ?? 'your usual routine';
   const byRamadan = !!month && dates.startDate <= month.endDate && dates.endDate >= month.startDate;
 
   return (

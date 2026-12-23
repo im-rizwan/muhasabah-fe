@@ -82,7 +82,7 @@ describe('B. two devices', () => {
     const { a, b, v } = await pair();
     a.at = T('04'); await a.turnOn(v, D('04'), D('10')); b.at = T('04', '12'); await b.turnOn(v, D('04'), D('10')); sync(a, b);
     a.at = T('05'); const c = await a.calendar();
-    expect(without(c, v, D('05'))).toBeNull();
+    expect(without(c, nextOf(c, v, D('05'))!, D('05'))).toBeNull();
   });
   it('B5 excused on both, last day chosen, then an earlier one', async () => {
     const { a, b, read } = await pair();

@@ -156,7 +156,7 @@ function keepWhatIsUsed(ledger: Ledger): void {
     for (const e of d.food ?? []) used.add(e.food);
     for (const e of d.fitrah ?? []) e.practices.forEach((p) => used.add(p));
     for (const e of d.tasks ?? []) used.add(e.intention);
-    for (const id of Object.keys(d.ticks ?? {})) used.add(id);
+    for (const id of [...Object.keys(d.ticks ?? {}), ...Object.keys(d.sizes ?? {})]) used.add(id);
   }
   for (const h of ledger.holds.values()) used.add(h.intention);
   for (const g of ledger.goals.values()) [g.habit, ...(g.also ?? [])].forEach((id) => used.add(id));

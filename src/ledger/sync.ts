@@ -236,7 +236,7 @@ export function boxesOf(name: string, record: object, room = ROOM): [name: strin
   for (const [key, value] of Object.entries(record)) {
     const around = key.length + 6;
     if (Array.isArray(value)) for (const row of value) pieces.push({ at: row?.at ?? 0, mark: `${key}/${row?.id}`, cost: bytesOf(row) + around, put: (box) => void (box[key] = [...(box[key] ?? []), row]) });
-    else if (key === 'ticks' || key === 'gone') for (const [id, v] of Object.entries(value)) pieces.push({ at: 0, mark: `${key}/${id}`, cost: bytesOf({ [id]: v }) + around, put: (box) => void (box[key] = { ...box[key], [id]: v }) });
+    else if (key === 'ticks' || key === 'sizes' || key === 'gone') for (const [id, v] of Object.entries(value)) pieces.push({ at: 0, mark: `${key}/${id}`, cost: bytesOf({ [id]: v }) + around, put: (box) => void (box[key] = { ...box[key], [id]: v }) });
     else pieces.push({ at: 0, mark: key, cost: bytesOf({ [key]: value }), put: (box) => void (box[key] = value) });
   }
   for (const { cost, put } of pieces.sort((a, b) => a.at - b.at || (a.mark < b.mark ? -1 : 1))) {

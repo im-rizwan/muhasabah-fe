@@ -1,6 +1,6 @@
 import type { Day } from '@/features/shared/dates';
 import { BUILT_IN, LIST_NAMES, LISTS, type ListName } from './catalogue';
-import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, ProfileRecord, SkillRecord, VersionRecord } from './record';
+import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, PlanSize, ProfileRecord, SkillRecord, VersionRecord } from './record';
 import { calendarOf, spansOf, type Calendar } from './calendar';
 import { asDone } from './gifts';
 
@@ -83,7 +83,7 @@ function after<T extends object>(value: T, before: object | undefined): T {
 }
 
 /** The areas of a day that hold a list of entries, and the entry each holds. */
-export type AreaKey = Exclude<keyof DayRecord, 'ticks' | 'gone'>;
+export type AreaKey = Exclude<keyof DayRecord, 'ticks' | 'sizes' | 'gone'>;
 export const AREA_KEYS: readonly AreaKey[] = ['prayers', 'otherPrayers', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'movement', 'food', 'sleep', 'fitrah', 'tasks'];
 export type EntryOf<K extends AreaKey> = NonNullable<DayRecord[K]>[number];
 
@@ -137,6 +137,7 @@ export class Ledger {
     this.whereabouts.clear();
     // A change whose save was refused is gone with what was held; whoever made it was told so, and makes it again
     this.dirty.clear();
+    this.torn = false;
     for (const records of Object.values(this.kinds)) records.clear();
     // One that was strange to the app before this version: first, so the record itself wins once there is one
     for (const { name, json } of rows) if (name.startsWith(STRANGE) && this.knows(name.slice(STRANGE.length))) this.receive(name.slice(STRANGE.length), JSON.parse(json) as object);
@@ -165,12 +166,13 @@ export class Ledger {
     });
   }
 
+  private torn = false;
   private before: Promise<unknown> = Promise.resolve();
   /** One piece of work at a time, so nothing sees another's half done. */
   turn<T>(work: () => Promise<T>): Promise<T> {
     const { shelf } = this;
     const fresh = async () => {
-      if (await shelf.stale?.()) await this.read();
+      if (this.torn || (await shelf.stale?.())) await this.read();
       return work();
     };
     const turn = this.before.then(() => (shelf.alone ? shelf.alone(fresh) : fresh()));
@@ -188,7 +190,8 @@ export class Ledger {
     try {
       await this.shelf.save(changes);
     } catch (error) {
-      for (const name of names) this.dirty.add(name);
+      // What is held isn't what is kept any more. The next turn starts by reading that, and whoever was refused asks again
+      this.torn = true;
       throw error;
     }
     for (const { name, json } of changes) {
@@ -294,6 +297,12 @@ export class Ledger {
     }
   }
 
+  /** The day keeps what it asked of a habit, whatever is asked from now on. */
+  hold(habit: string, day: Day, plan: PlanSize, now: number): void {
+    const record = this.days.get(day) ?? {};
+    this.days.set(day, { ...record, sizes: { ...record.sizes, [habit]: { plan, changed: Math.max(now, (record.sizes?.[habit]?.changed ?? 0) + 1) } } });
+  }
+
   // ── Lists ──────────────────────────────────────────────────────────────────
 
   /** The person's own items in a list. */
@@ -343,6 +352,9 @@ export class Ledger {
     this.worked.set(habit, { version: this.version, calendar, spans: planned, habit: real });
     return real;
   };
+
+  /** What the plan alone asks of it, without what was done. */
+  planned = (habit: HabitRecord): HabitRecord => (this.real(habit), { ...habit, spans: this.worked.get(habit)!.spans });
 
   profile = (): ProfileRecord => this.about.get('me') ?? NOBODY;
 }

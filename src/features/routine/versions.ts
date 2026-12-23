@@ -43,9 +43,10 @@ export function nextOf(calendar: RoutineCalendar, versionId: string, today: Day)
   return calendar.switches.filter((s) => s.versionId === versionId && s.endDate >= today).sort((a, b) => (a.startDate < b.startDate ? -1 : 1))[0] ?? null;
 }
 
-/** What the routine is on a day without a version that is being ended: the name of another that is on then, or null for the usual. */
-export function without(calendar: RoutineCalendar | undefined, versionId: string, day: Day): string | null {
-  return versionOn(calendar && { ...calendar, switches: calendar.switches.filter((s) => s.versionId !== versionId) }, day)?.version.name ?? null;
+/** What the routine is on a day once a version ends: the name of another that is on then, or null for the usual. Turned on twice over the same days (on two devices), it ends as one. */
+export function without(calendar: RoutineCalendar | undefined, row: RoutineSwitch, day: Day): string | null {
+  const ends = (s: RoutineSwitch) => s.versionId === row.versionId && s.startDate <= row.endDate && s.endDate >= row.startDate;
+  return versionOn(calendar && { ...calendar, switches: calendar.switches.filter((s) => !ends(s)) }, day)?.version.name ?? null;
 }
 
 /**

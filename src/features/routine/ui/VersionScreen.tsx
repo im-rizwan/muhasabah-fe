@@ -74,7 +74,7 @@ function Version({ version }: { version: RoutineVersion }) {
   /** Another was turned on over it. */
   const covered = begun && !!other && other.version.id !== version.id;
   /** What there is once it's off: another version that is on then, or the usual. */
-  const instead = row && begun && !covered ? without(sheets.calendar, version.id, day) : null;
+  const instead = row && begun && !covered ? without(sheets.calendar, row, day) : null;
   const items = [...sheets.items].sort(byPart).filter((i) => !i.archivedAt);
   const usual = items.filter((i) => !i.onlyIn && latestSpan(i).endDate === null);
   const only = items.filter((i) => itemIn(version, i.id)?.only);
