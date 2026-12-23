@@ -1,6 +1,7 @@
 import '../__testutils__/mocks';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { PermissionsAndroid } from 'react-native';
+import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { useReminderSettings } from '@/features/reminders/settings';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
@@ -87,6 +88,16 @@ describe('in step with the day', () => {
   });
 });
 
+it('doesn’t ask in the morning about an Isha logged since', async () => {
+  jest.setSystemTime(new Date(2026, 11, 14, 6, 30));
+  await setUp();
+  jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue({ items: [{ id: 'x', prayerName: 'ISHA', prayerStatusId: 's', date: '2026-12-13T00:00:00.000Z' }], total: 1, page: 1, totalPages: 1, limit: 100 } as never);
+  await openApp('/today');
+  await act(async () => useReminderSettings.getState().change({ on: true, offered: true }));
+  await act(async () => void (await new Promise((r) => setTimeout(r, 500))));
+  expect(plans.at(-1)!.settled).toContain('2026-12-13/ISHA');
+});
+
 describe('Settings › Reminders', () => {
   const open = async () => {
     await setUp();
@@ -113,6 +124,12 @@ describe('Settings › Reminders', () => {
     await open();
     await press(await screen.findByRole('button', { name: 'Open app settings' }));
     expect(battery).toHaveBeenCalled();
+  });
+
+  it('names what is switched off in the phone’s own settings', async () => {
+    jest.spyOn(native, 'status').mockResolvedValue({ allowed: true, blockedChannels: ['evening'], late: 0, next: null });
+    await open();
+    await screen.findByText(/^Your evening and habits: switched off/);
   });
 
   it('is reached from Settings, which says whether they are on', async () => {

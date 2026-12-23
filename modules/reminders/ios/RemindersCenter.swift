@@ -39,12 +39,13 @@ final class RemindersCenter: NSObject, UNUserNotificationCenterDelegate {
   }
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-    guard let item = notification.request.content.userInfo["item"] as? String else {
+    let info = notification.request.content.userInfo
+    guard info["item"] != nil else {
       completionHandler([.banner, .list, .sound])
       return
     }
     // The app is open: it appears without a sound, and not at all if it was just logged
-    completionHandler(Reminders.stillWanted(item) ? [.banner, .list] : [])
+    completionHandler(Reminders.stillWanted(info["asShown"] as? String) ? [.banner, .list] : [])
   }
 
   /** Asks iOS for a few seconds more, so the answer can be sent as well as saved. */
