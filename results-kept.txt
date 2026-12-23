@@ -1,0 +1,19 @@
+FAIL a key store that fails for a moment loses no answer, and none comes back once it was taken (a - b abc - - abcd - -)
+PASS signed in, a key made, entries locked and sent (kept, first start | kept POST /users/onboarding 200 {"displayName":"qzname","age":30,"city":"Pune","country":"India","latitude":18.52,"longitude":73.86} | kept PUT /prayer-times/config 200 {"calculationMode":"AUTOMATIC","apiMethod":"KARACHI","asrMethod":"HANAFI"} | kept POST /routine/items 201 {"kind":"CUSTOM","name":"qzhabit","startDate":"2026-12-14","unit":"TIMES","target":1,"days":[0,1,2,3,4,5,6],"part":"EVENING"} | READY)
+PASS a plan was made from the locked entries (168)
+PASS nothing readable in the app’s files, after the first start (29 files, ['files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db', 'files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal', 'files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm'] [])
+PASS app process is gone
+PASS ASR came by itself, app closed (26.69239377975464)
+PASS ASR is kept in the locked ledger, app closed and no internet (kept POST /tracking/prayers/daily 201 {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"})
+PASS no screen of the app was opened
+PASS nothing readable in the app’s files, after an answer (29 files, ['files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db', 'files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal', 'files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm'] [])
+PASS app process is gone
+PASS restarted, and not unlocked yet
+PASS nothing of the app fell over while the phone was shut (0)
+PASS unlocked
+PASS alarms are set again, app never opened (pid 3684)
+PASS ASR came by itself, app closed (26.38100242614746)
+PASS ASR is kept in the locked ledger, app closed and no internet (kept POST /tracking/prayers/daily 201 {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"})
+PASS no screen of the app was opened
+PASS nothing readable in the app’s files, after the restart (29 files, ['files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db', 'files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal', 'files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm'] [])
+PASS opened, today shows Asr as prayed (['Asr: Prayed', 'Asr, 16:25, Prayed', 'Asr'])
