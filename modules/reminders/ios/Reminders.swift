@@ -31,6 +31,7 @@ enum Reminders {
 
   static func setPlan(_ plan: JSON, settled: [String]) {
     queue.sync {
+      ReminderStore.forgetReadable()
       var state = ReminderStore.state
       let waiting = state.taps.filter { settles($0["action"] as? String) }.flatMap { $0["about"] as? [String] ?? [] }
       state.settled = Set(settled).union(waiting)

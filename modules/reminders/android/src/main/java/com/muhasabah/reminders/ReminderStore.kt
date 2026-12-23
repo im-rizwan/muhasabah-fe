@@ -1,6 +1,7 @@
 package com.muhasabah.reminders
 
 import android.content.Context
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.ParseException
@@ -13,25 +14,53 @@ import java.util.Locale
  * What the reminders know, in the app's own storage: the plan the app wrote,
  * and what has happened since (answers waiting for the app, nudges, what was
  * shown). Every change is on disk before it is acted on (`commit`), so an
- * answer is never lost, whatever Android does to the app next.
+ * answer is never lost, whatever Android does to the app next. Both are locked
+ * (ReminderLock), because they name habits and prayers that were done.
  */
 internal class ReminderStore(context: Context) {
-  private val prefs = context.getSharedPreferences("muhasabah.reminders", Context.MODE_PRIVATE)
+  private val prefs = context.getSharedPreferences(LOCKED, Context.MODE_PRIVATE)
 
-  var plan: JSONObject?
-    get() = parse(prefs.getString(PLAN, null))
-    set(value) {
-      prefs.edit().putString(PLAN, value?.toString()).commit()
+  init {
+    // Versions before this one wrote it readable
+    if (!prefs.contains(CLEANED)) {
+      context.deleteSharedPreferences("muhasabah.reminders")
+      prefs.edit().putBoolean(CLEANED, true).commit()
     }
-
-  fun state(): ReminderState = ReminderState(parse(prefs.getString(STATE, null)) ?: JSONObject())
-
-  fun save(state: ReminderState) {
-    prefs.edit().putString(STATE, state.json.toString()).commit()
   }
 
+  var plan: JSONObject?
+    get() = read(PLAN)
+    set(value) = write(PLAN, value)
+
+  fun state(): ReminderState = ReminderState(read(STATE) ?: JSONObject())
+
+  fun save(state: ReminderState) = write(STATE, state.json)
+
   fun clear() {
-    prefs.edit().clear().commit()
+    unsaved.clear()
+    prefs.edit().remove(PLAN).remove(STATE).remove(ON).remove(PLAIN_AT).commit()
+  }
+
+  /** Reminders are on, though the plan can't be read: the phone lost its key, or never had one. */
+  val isLost: Boolean
+    get() = prefs.getBoolean(ON, false) && plan == null
+  /** When one last came that could only say that there is something. */
+  var plainAt: Long
+    get() = prefs.getLong(PLAIN_AT, 0)
+    set(value) {
+      prefs.edit().putLong(PLAIN_AT, value).commit()
+    }
+
+  private fun read(name: String): JSONObject? = unsaved[name] ?: parse(prefs.getString(name, null)?.let { ReminderLock.open(name, it) })
+
+  /** What can't be locked is never written. It's kept in memory instead, for as long as Android lets the app live. */
+  private fun write(name: String, value: JSONObject?) {
+    val locked = value?.let { ReminderLock.lock(name, it.toString()) }
+    if (value != null && locked == null) {
+      Log.w("reminders", "couldn't lock $name")
+      unsaved[name] = value
+    } else unsaved.remove(name)
+    prefs.edit().putString(name, locked).apply { if (name == PLAN) putBoolean(ON, value != null) }.commit()
   }
 
   private fun parse(raw: String?): JSONObject? = try {
@@ -41,6 +70,11 @@ internal class ReminderStore(context: Context) {
   }
 
   private companion object {
+    const val LOCKED = "muhasabah.reminders.locked"
+    const val CLEANED = "cleaned"
+    const val ON = "on"
+    const val PLAIN_AT = "plainAt"
+    val unsaved = java.util.concurrent.ConcurrentHashMap<String, JSONObject>()
     const val PLAN = "plan"
     const val STATE = "state"
   }

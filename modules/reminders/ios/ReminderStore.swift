@@ -6,21 +6,28 @@ typealias JSON = [String: Any]
  The plan the app wrote and what has happened since, as two files in the app's
  own folder. Written whole and at once before anything else is done, so an
  answer is never lost, and readable while the phone is locked (after its first
- unlock), because that is where most answers are given.
+ unlock), because that is where most answers are given. Both are locked
+ (ReminderLock), because they name habits and prayers that were done.
  */
 enum ReminderStore {
   static var plan: JSON? {
-    get { read("plan.json") }
-    set { write(newValue, "plan.json") }
+    get { read("plan") }
+    set { write(newValue, "plan") }
   }
 
   static var state: ReminderState {
-    get { ReminderState(json: read("state.json") ?? [:]) }
-    set { write(newValue.json, "state.json") }
+    get { ReminderState(json: read("state") ?? [:]) }
+    set { write(newValue.json, "state") }
   }
 
   static func clear() {
+    unsaved = [:]
     try? FileManager.default.removeItem(at: folder)
+  }
+
+  /** Versions before this one wrote them readable. */
+  static func forgetReadable() {
+    for name in ["plan.json", "state.json"] { try? FileManager.default.removeItem(at: folder.appendingPathComponent(name)) }
   }
 
   private static var folder: URL {
@@ -28,14 +35,28 @@ enum ReminderStore {
     return base.appendingPathComponent("reminders", isDirectory: true)
   }
 
+  /** What couldn't be locked, for as long as iOS lets the app live. */
+  private static var unsaved: [String: JSON] = [:]
+
   private static func read(_ name: String) -> JSON? {
-    guard let data = try? Data(contentsOf: folder.appendingPathComponent(name)) else { return nil }
+    if let kept = unsaved[name] { return kept }
+    guard let locked = try? Data(contentsOf: file(name)), let data = ReminderLock.open(locked, name) else { return nil }
     return (try? JSONSerialization.jsonObject(with: data)) as? JSON
   }
 
+  private static func file(_ name: String) -> URL { folder.appendingPathComponent("\(name).locked") }
+
   private static func write(_ value: JSON?, _ name: String) {
-    let url = folder.appendingPathComponent(name)
-    guard let value, let data = try? JSONSerialization.data(withJSONObject: value) else {
+    unsaved[name] = nil
+    let url = file(name)
+    guard let value else {
+      try? FileManager.default.removeItem(at: url)
+      return
+    }
+    // What can't be locked is never written. iOS has the next reminders by then, so they come all the same
+    guard let text = try? JSONSerialization.data(withJSONObject: value), let data = ReminderLock.lock(text, name) else {
+      NSLog("[reminders] couldn't lock \(name)")
+      unsaved[name] = value
       try? FileManager.default.removeItem(at: url)
       return
     }
