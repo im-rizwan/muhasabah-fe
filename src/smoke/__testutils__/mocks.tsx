@@ -31,6 +31,38 @@ jest.mock('@/services/kv-storage', () => {
     __wipeForTests: () => maps.forEach((m) => m.clear()),
   };
 });
+// The phone's own part of reminders, allowed and with nothing answered
+jest.mock('../../../modules/reminders', () => ({
+  native: {
+    addListener: () => ({ remove: () => undefined }),
+    setPlan: async () => undefined,
+    engaged: async () => undefined,
+    takeTaps: async () => '[]',
+    ackTaps: async () => undefined,
+    clear: async () => undefined,
+    status: async () => ({ allowed: true, late: 0, next: null }),
+    openNotificationSettings: async () => undefined,
+    openBatterySettings: async () => undefined,
+    requestPermission: async () => true,
+  },
+}));
+// The phone's light or dark setting: light, until a test turns it (scheme.ts)
+jest.mock('react-native/Libraries/Utilities/useColorScheme', () => {
+  const { useSyncExternalStore } = jest.requireActual('react');
+  let scheme = 'light';
+  const listeners = new Set<() => void>();
+  const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
+  return {
+    __esModule: true,
+    default: function useColorScheme() {
+      return useSyncExternalStore(subscribe, () => scheme);
+    },
+    turn: (next: string) => {
+      scheme = next;
+      listeners.forEach((l) => l());
+    },
+  };
+});
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 // SMOKE_GLASS=1 runs the whole suite as an iPhone on iOS 26 (Apple's own tab bar and sheets);
 // the CI job "smoke-ios-glass" does. glass.test.tsx sets it per test instead.

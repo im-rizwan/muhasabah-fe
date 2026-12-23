@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { withDay } from '@/features/shared/logDay';
 import { isListName, LIST_NAMES } from '@/api/lists';
-import { EDIT_PROFILE_HREF, PROFILE_FROM_PRAYER_TIMES_HREF, PROFILE_HREF, CONNECTION_HREF, SETTINGS_HREF } from '@/features/navigation';
+import { EDIT_PROFILE_HREF, PROFILE_FROM_PRAYER_TIMES_HREF, PROFILE_HREF, CONNECTION_HREF, REMINDERS_HREF, SETTINGS_HREF } from '@/features/navigation';
 import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
 import { ALL_INTENTIONS_HREF, PLAN_TASKS, tasksHref } from '@/features/growth/intentions/ui/usePlan';
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
@@ -10,6 +10,7 @@ import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/u
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { AHEAD_DAYS_HREF, AHEAD_HREF } from '@/features/ahead/routes';
+import { CODE_HREF, RECOVERY_HREF, UNLOCK_HREF } from '@/features/key/home';
 import { GOALS_HREF, START_HREF } from '@/features/routine/routes';
 import { LOG_ROUTES, QUICK_TILES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
 import { paramsRead, patternOf, resolvePath, ROUTES } from '../__testutils__/routes';
@@ -111,13 +112,21 @@ function topKeys(expression: string): string[] {
 
 /** Hrefs held in variables or built by helpers, by the exact argument text that uses them. */
 const sampleRange = { period: 'week' as const, start: '2026-12-08', through: '2026-12-14' };
+const HOMES = [CODE_HREF, UNLOCK_HREF, '/onboarding/about', '/today'];
 const KNOWN: Record<string, () => string[]> = {
   PROFILE_HREF: () => [String(PROFILE_HREF)],
   AHEAD_HREF: () => [AHEAD_HREF],
   AHEAD_DAYS_HREF: () => [AHEAD_DAYS_HREF],
   EDIT_PROFILE_HREF: () => [EDIT_PROFILE_HREF],
   CONNECTION_HREF: () => [CONNECTION_HREF],
+  REMINDERS_HREF: () => [REMINDERS_HREF],
   SETTINGS_HREF: () => [SETTINGS_HREF],
+  RECOVERY_HREF: () => [RECOVERY_HREF],
+  UNLOCK_HREF: () => [UNLOCK_HREF],
+  // Where someone begins: the gates of their key, setting up, or Today
+  'homeHref()': () => HOMES,
+  'homeHref(takeReturnTo())': () => HOMES,
+  "next === '/onboarding/code' ? '/onboarding/about' : next": () => HOMES,
   YOUR_LISTS_HREF: () => [YOUR_LISTS_HREF],
   PRAYER_TIMES_HREF: () => [String(PRAYER_TIMES_HREF)],
   WHERE_YOU_ARE: () => [PROFILE_FROM_PRAYER_TIMES_HREF],

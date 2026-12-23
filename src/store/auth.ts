@@ -1,13 +1,15 @@
 import { AppState } from 'react-native';
 import { create } from 'zustand';
 import { authApi } from '@/api/auth';
-import { refreshSettled, setSessionExpiredHandler } from '@/api/client';
+import { answersHere, refreshSettled, setSessionExpiredHandler } from '@/api/client';
 import { ApiError, isApiError } from '@/api/errors';
-import type { AuthResponse, User } from '@/api/types';
+import type { AccountAnswer, AuthResponse, User } from '@/api/types';
 import { queryClient } from '@/api/query-client';
 import { onServerAwake } from '@/api/wake';
 import { forgetReturnTo } from '@/features/web/return-to';
-import { lastActiveStore, lastEmailStore, SESSION_LIFETIME_MS, sessionUserStore, tokenStore } from '@/services/tokens';
+import { keep, onRecords } from '@/ledger/here';
+import type { Account } from '@/ledger/keep';
+import { lastActiveStore, lastEmailStore, lastKeptStore, SESSION_LIFETIME_MS, sessionUserStore, tokenStore } from '@/services/tokens';
 import { discardQueueOnSignOut, setSyncOwnerResolver } from '@/sync';
 import { onReconnect } from '@/sync/connection';
 
@@ -50,8 +52,12 @@ interface AuthState {
   /** Stores a new session from login, verify-email, reset or change password. */
   startSession: (response: AuthResponse) => Promise<void>;
   setUser: (user: User) => void;
-  /** Signs this device out. `everywhere` after logout-all; `local` skips the server call. */
-  signOut: (options?: { reason?: SignedOutReason; local?: boolean }) => Promise<void>;
+  /**
+   * Signs this device out. `everywhere` after logout-all; `local` skips the
+   * server call. `keepEntries`: the person didn't choose it, so this device
+   * keeps their key and entries, locked, until they sign in again.
+   */
+  signOut: (options?: { reason?: SignedOutReason; local?: boolean; keepEntries?: boolean; losing?: boolean }) => Promise<void>;
   /** After the account is deleted: forget everything, including the last email. */
   forgetAccount: () => Promise<void>;
   /** The sheet signed in again: release the requests that were waiting. */
@@ -105,10 +111,20 @@ function stopCheckingSession(): void {
   stopSessionCheck = null;
 }
 
+/** What the server knows of a person. The rest of a `User` is theirs, and is kept with their entries. */
+const accountOf = ({ id, email, isEmailVerified, lastLoginAt, isActive, createdAt, updatedAt }: AccountAnswer): Account => ({ id, email, isEmailVerified, lastLoginAt, isActive, createdAt, updatedAt });
+
 /** Keeps the account on the device (with the tokens) while it is the one signed in. */
 function keepUser(user: User): void {
   if (!tokenStore.get()) return;
-  sessionUserStore.set(user).catch(() => undefined);
+  sessionUserStore.set(answersHere() ? accountOf(user) : user).catch(() => undefined);
+}
+
+/** Opens the person's entries on this device. Gives who they are, with what they said about themselves. */
+async function opened(user: AccountAnswer): Promise<User> {
+  if (!answersHere()) return user as User;
+  await Promise.all([keep.open(accountOf(user)), lastKeptStore.set(user.id)]);
+  return keep.person();
 }
 
 /**
@@ -123,7 +139,7 @@ function keepUser(user: User): void {
  *   growing gap, and at once when the connection returns, the server wakes or
  *   the app comes to the foreground.
  */
-function keepCheckingSession(userId: string, first: Promise<User> | null): void {
+function keepCheckingSession(userId: string, first: Promise<AccountAnswer> | null): void {
   stopCheckingSession();
   let stopped = false;
   let inFlight = false;
@@ -134,15 +150,18 @@ function keepCheckingSession(userId: string, first: Promise<User> | null): void 
     const state = useAuthStore.getState();
     return !stopped && state.status === 'signedIn' && state.user?.id === userId;
   };
-  const watch = (check: Promise<User>) => {
+  const watch = (check: Promise<AccountAnswer>) => {
     inFlight = true;
     check.then(
       (user) => {
         inFlight = false;
         if (!stillOurs()) return;
         stopCheckingSession();
-        useAuthStore.setState({ user, sessionUnchecked: false });
-        keepUser(user);
+        void opened(user).then((person) => {
+          if (useAuthStore.getState().user?.id !== person.id) return;
+          useAuthStore.setState({ user: person, sessionUnchecked: false });
+          keepUser(person);
+        });
       },
       (error: unknown) => {
         inFlight = false;
@@ -237,18 +256,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Settles the launch check's outcome, so an unanswered check never surfaces as an unhandled rejection
     check.catch(() => undefined);
 
-    const signedIn = (user: User) => {
-      set({ status: 'signedIn', user, sessionUnchecked: false });
-      keepUser(user);
+    const signedIn = async (user: AccountAnswer) => {
+      const person = await opened(user);
+      if (run !== epoch) return;
+      set({ status: 'signedIn', user: person, sessionUnchecked: false });
+      keepUser(person);
     };
     const sessionEnded = async () => {
       // At launch there is nothing on screen to lose, so go to Sign in rather than the sheet
       await tokenStore.clear();
+      await keep.close();
       set({ status: 'signedOut', user: null, signedOutReason: away ? 'ended' : null });
     };
     /** Opens on the device's copy and keeps checking in the background (flows/14: the app works offline). */
-    const openOnDevice = (user: User, pending: Promise<User> | null) => {
-      set({ status: 'signedIn', user, sessionUnchecked: true });
+    const openOnDevice = async (user: AccountAnswer, pending: Promise<AccountAnswer> | null) => {
+      const person = await opened(user);
+      if (run !== epoch) return;
+      set({ status: 'signedIn', user: person, sessionUnchecked: true });
       keepCheckingSession(user.id, pending);
     };
 
@@ -258,7 +282,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Signed in, out or launched again meanwhile: that outcome wins
     if (run !== epoch) return;
     if (outcome?.ok) {
-      signedIn(outcome.value);
+      await signedIn(outcome.value);
       return;
     }
     if (outcome && isSessionRefused(outcome.error)) {
@@ -267,7 +291,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     if (kept) {
       // No answer yet (offline, timed out, the server still waking): the person's data is on this device
-      openOnDevice(kept, outcome ? null : check);
+      await openOnDevice(kept, outcome ? null : check);
       return;
     }
     const error = outcome?.error;
@@ -278,17 +302,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     epoch += 1;
     stopCheckingSession();
     await tokenStore.set(response.tokens);
-    keepUser(response.user);
     await Promise.all([lastEmailStore.set(response.user.email), lastActiveStore.set()]);
-    set({ status: 'signedIn', user: response.user, signedOutReason: null, lastEmail: response.user.email, sessionUnchecked: false });
+    const user = await opened(response.user);
+    keepUser(user);
+    set({ status: 'signedIn', user, signedOutReason: null, lastEmail: user.email, sessionUnchecked: false });
   },
 
   setUser: (user) => {
-    set({ user });
-    if (get().status === 'signedIn') keepUser(user);
+    // The server's own answers hold the account alone
+    const next = { ...get().user, ...user };
+    set({ user: next });
+    if (get().status !== 'signedIn') return;
+    keepUser(next);
+    if (answersHere()) void keep.open(accountOf(next));
   },
 
-  signOut: async ({ reason = null, local = false } = {}) => {
+  signOut: async ({ reason = null, local = false, keepEntries = false, losing = false } = {}) => {
     signingOut = true;
     epoch += 1;
     stopCheckingSession();
@@ -301,6 +330,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // Writes saved offline belong to this session: one short last try to send
       // them while it is still valid, then they are cleared (docs/ARCHITECTURE.md)
       await discardQueueOnSignOut({ tryFirst: !!tokens && !local });
+      if (keepEntries) await keep.close();
+      // What couldn't be sent stays on the device, locked, unless they said that it may go
+      else if (await keep.leave({ tryFirst: !!tokens && !local, losing })) await lastKeptStore.clear();
       if (tokens && !local) {
         // That last try may have started a refresh, which rotates the refresh token: wait for it, so
         // the logout ends the session's newest token (a refresh refused meanwhile leaves none to end).
@@ -329,6 +361,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     stopCheckingSession();
     rejectPendingReauth(get().reauth);
     await discardQueueOnSignOut({ tryFirst: false });
+    await Promise.all([keep.leave({ tryFirst: false, losing: true }), lastKeptStore.clear()]);
     await Promise.all([tokenStore.clear(), lastEmailStore.clear(), lastActiveStore.clear()]);
     queryClient.clear();
     const pending = get().reauth;
@@ -347,7 +380,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const pending = get().reauth;
     set({ reauth: null });
     pending?.reject(new ApiError(401, 'SESSION_EXPIRED', 'Signed out'));
-    await get().signOut({ local: true });
+    await get().signOut({ local: true, keepEntries: true });
   },
 
   clearSignedOutReason: () => set({ signedOutReason: null }),
@@ -374,4 +407,10 @@ setSessionExpiredHandler(() => {
 setSyncOwnerResolver(() => {
   const state = useAuthStore.getState();
   return state.status === 'signedIn' ? (state.user?.id ?? null) : null;
+});
+
+// Entries came from another device, or this one just got its key: what the person said about themselves may be new
+onRecords(() => {
+  const { status, user } = useAuthStore.getState();
+  if (status === 'signedIn' && user && answersHere()) useAuthStore.setState({ user: keep.person() });
 });

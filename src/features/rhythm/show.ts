@@ -2,8 +2,8 @@ import type { Goal, RoutineItem } from '@/api/routine';
 import type { InsightArea, RangeInsights } from '@/api/rhythm';
 import type { IconName } from '@/components/ui/Icon';
 import type { PresenceLevel } from '@/components/ui/RhythmCalendar';
-import { spanOn } from '@/features/routine/credit';
-import { ICON_OF, markWords, number } from '@/features/routine/logic';
+import { latestSpan, spanOn } from '@/features/routine/credit';
+import { ICON_OF, itemsOf, markWords, number } from '@/features/routine/logic';
 import { areaInfo, AREAS } from './areas';
 import { eachDay, longDay, weekday, type Day } from './dates';
 import type { Range } from './ranges';
@@ -117,8 +117,8 @@ function rowOrBlank(ctx: ShowContext, id: string): RoutineRow | null {
   const row = rowOf(ctx.data, id);
   if (row) return row;
   const item = ctx.items.find((i) => i.id === id);
-  const span = item?.spans[item.spans.length - 1];
-  return item && span ? { id, name: item.name, kind: item.kind, unit: span.unit, planned: 0, kept: 0, amount: 0, keptDays: [], partDays: [] } : null;
+  const span = item && latestSpan(item);
+  return item && span ? { id, name: item.name, kind: item.kind, unit: span.unit, ...(span.word ? { word: span.word } : null), planned: 0, kept: 0, amount: 0, keptDays: [], partDays: [] } : null;
 }
 
 /** The parts of a choice, each with a row of its own in the week and the lists. */
@@ -131,8 +131,8 @@ export function partsOf(show: Show, ctx: ShowContext): Thing[] {
     case 'goal': {
       const goal = ctx.goals.find((g) => g.id === show.id);
       if (!goal) return [];
-      const row = goal.itemId ? rowOrBlank(ctx, goal.itemId) : null;
-      return [row ? itemThing(row) : milestoneThing(goal)];
+      const rows = itemsOf(goal).flatMap((id) => rowOrBlank(ctx, id) ?? []);
+      return rows.length ? rows.map(itemThing) : [milestoneThing(goal)];
     }
     case 'mix':
       return [
@@ -194,7 +194,8 @@ export const onlyArea = (show: Show): InsightArea | null => (show.kind === 'mix'
 /** The one thing from the routine shown on its own, or behind a goal. */
 export function onlyItem(show: Show, goals: readonly Goal[]): string | null {
   if (show.kind === 'mix') return show.items.length === 1 && show.areas.length === 0 ? show.items[0]! : null;
-  return show.kind === 'goal' ? (goals.find((g) => g.id === show.id)?.itemId ?? null) : null;
+  const goal = show.kind === 'goal' ? goals.find((g) => g.id === show.id) : undefined;
+  return goal && itemsOf(goal).length === 1 ? itemsOf(goal)[0]! : null;
 }
 
 /** Every day of a range, shaded for a thing. */
@@ -218,8 +219,9 @@ export function nameDay(state: DayState, thing: Thing, today: Day): string {
 /** Whether a thing in the routine fell on a day, by the server's rule: today counts once it is kept. */
 function plannedOn(item: RoutineItem | undefined, row: RoutineRow, day: Day, today: Day): boolean {
   if (!item) return row.keptDays.includes(day);
+  if (row.askedDays && spanOn(item, day)?.perWeek) return row.askedDays.includes(day);
   const span = spanOn(item, day);
-  if (!span || !span.days.includes(weekday(day))) return false;
+  if (!span || span.excused || !span.days.includes(weekday(day))) return false;
   return day < today || row.keptDays.includes(day);
 }
 

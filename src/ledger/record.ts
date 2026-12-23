@@ -1,0 +1,286 @@
+import type { Goal } from '@/api/routine';
+import type { DailyPrayerName, FitnessUnit, PrayerStatusName, RoutineEntry, RoutineKind, RoutinePart, RoutineSpan, RoutineUnit, Sex, VersionKind } from '@/api/schemas';
+import type { Day } from '@/features/shared/dates';
+
+/**
+ * What this device keeps of a person's life, one record at a time: a record
+ * for each day used, and one for each thing that isn't about a day (a habit, a
+ * goal, a list). It is the readable form of what the server will only ever
+ * hold locked (routines-goals/ENCRYPTION.md, "Records").
+ *
+ * - Things are named by their id. What an id is called lives in the lists, so a
+ *   name changed today is right on last year's days too.
+ * - An area with nothing in it is left out, so an ordinary day stays small.
+ * - `at` is when an entry was made and `changed` when it last was, in ms.
+ * - A field an app doesn't know is kept and written back as it was.
+ */
+export interface Entry {
+  id: string;
+  at: number;
+  changed: number;
+  notes?: string;
+}
+
+export interface PrayerEntry extends Entry {
+  name: DailyPrayerName;
+  status: PrayerStatusName;
+  place?: string;
+  /** How present it felt, 1 to 5. */
+  felt?: number;
+}
+export interface OtherPrayerEntry extends Entry {
+  type: string;
+  rakahs?: number;
+}
+export interface QuranEntry extends Entry {
+  surah: number;
+  verses: number;
+  /** RECITATION, REVISION … */
+  how: string;
+  juz?: number;
+}
+export interface DhikrEntry extends Entry {
+  type: string;
+  count: number;
+}
+export interface TypedEntry extends Entry {
+  type: string;
+}
+export interface StudyEntry extends Entry {
+  subject: string;
+  mode: string;
+  minutes: number;
+}
+export interface SkillEntry extends Entry {
+  skill: string;
+  topic?: string;
+  /** 0 to 100. */
+  progress: number;
+}
+export interface MovementEntry extends Entry {
+  activity: string;
+  quantity: number;
+  unit?: FitnessUnit;
+  /** LOW, MEDIUM or HIGH. */
+  effort?: string;
+}
+export interface FoodEntry extends Entry {
+  food: string;
+  quantity?: string;
+}
+export interface SleepEntry extends Entry {
+  /** UTC date-times. */
+  bed: string;
+  up: string;
+  quality?: number;
+}
+export interface FitrahEntry extends Entry {
+  practices: string[];
+}
+export interface TaskEntry extends Entry {
+  title: string;
+  /** NOT_STARTED, IN_PROGRESS or COMPLETED. */
+  status?: string;
+  priority?: string;
+  intention?: string;
+}
+/** What was ticked for a habit, by the habit's id. */
+export type Tick = Pick<RoutineEntry, 'amount' | 'unit' | 'steps'> & { changed?: number };
+
+export interface DayRecord {
+  prayers?: PrayerEntry[];
+  otherPrayers?: OtherPrayerEntry[];
+  quran?: QuranEntry[];
+  dhikr?: DhikrEntry[];
+  fasting?: TypedEntry[];
+  charity?: TypedEntry[];
+  study?: StudyEntry[];
+  skills?: SkillEntry[];
+  movement?: MovementEntry[];
+  food?: FoodEntry[];
+  sleep?: SleepEntry[];
+  fitrah?: FitrahEntry[];
+  tasks?: TaskEntry[];
+  ticks?: Record<string, Tick>;
+  /**
+   * Entries taken off this day and when, in ms, by their id (`tick/<habit>` for
+   * a tick). Another device may still have them: the later of the two wins (merge.ts).
+   */
+  gone?: Record<string, number>;
+}
+
+/** A row of one of the lists: what an id is called. */
+export interface Named {
+  id: string;
+  name: string;
+  isDefault: boolean;
+}
+
+/** A habit, as the counting needs it: its spans oldest first, never overlapping. */
+export interface HabitPlan {
+  id: string;
+  kind: RoutineKind;
+  name: string;
+  refId: string | null;
+  spans: RoutineSpan[];
+}
+
+export interface SkillPlan {
+  id: string;
+  name: string;
+  archived: boolean;
+  /** When it was added, in ms. */
+  at: number;
+  /** Topics still in use: whether each is still to learn. */
+  topics: { pending: boolean }[];
+}
+
+export interface HoldPlan {
+  id: string;
+  intention: string;
+  start: Day | null;
+  end: Day | null;
+  /** The day it was made. */
+  day: Day;
+}
+
+// ── The rest of what is kept, one record each ────────────────────────────────
+
+interface Dated {
+  id: string;
+  at: number;
+  changed: number;
+  /**
+   * When the person deleted it. What is left stays, so another device doesn't
+   * bring it back, and an entry made there meanwhile still has a name.
+   */
+  dropped?: number;
+}
+interface Archivable extends Dated {
+  /** When it was put away; its entries keep its name. */
+  archived?: number;
+}
+
+/** An item the person added to one of the lists. */
+export interface OwnItem extends Archivable {
+  name: string;
+  /** Another prayer only: logged with its rakahs. */
+  rakahs?: boolean;
+}
+export interface ListRecord {
+  items: OwnItem[];
+}
+export interface TopicRecord extends Archivable {
+  name: string;
+  /** Still to learn. */
+  pending: boolean;
+}
+export interface SkillRecord extends Archivable {
+  name: string;
+  topics: TopicRecord[];
+}
+export interface IntentionRecord extends Archivable {
+  name: string;
+}
+export interface HoldRecord extends Dated {
+  intention: string;
+  start?: Day;
+  end?: Day;
+  /** The day it was made. */
+  day: Day;
+  notes?: string;
+}
+/** A size and a place in the list have times of their own, so changing one on a phone and the name on another keeps both. */
+export interface HabitRecord extends HabitPlan, Archivable {
+  spansAt: number;
+  part: RoutinePart;
+  order: number;
+  orderAt: number;
+}
+export interface GoalRecord extends Dated {
+  kind: Goal['kind'];
+  title: string;
+  habit: string | null;
+  /** The others it is about, beside `habit`. */
+  also?: string[];
+  /** What its unit is called, when that is a word of the person's own. */
+  word?: string;
+  /** Of the days it stood still, those its last day was moved for already. */
+  movedFor?: number;
+  unit: RoutineUnit | null;
+  target: number;
+  start: Day;
+  end: Day | null;
+  /** The day the person let it go. */
+  ended: Day | null;
+  steps: Goal['steps'];
+}
+/** What is asked, without when. */
+export type PlanSize = Omit<RoutineSpan, 'startDate' | 'endDate' | 'excused' | 'versionId'>;
+
+/** What a version says of one habit, by the habit's id. One that is as usual has none (or one that was dropped). */
+export interface VersionItem extends Dated {
+  /** null: left out. */
+  plan: PlanSize | null;
+  /** It was added for this version: outside it, there is no such habit. */
+  only?: true;
+}
+/** Another way the routine can be for a while: Ramadan, travel, a hard week, or the person's own. */
+export interface VersionRecord extends Archivable {
+  kind: VersionKind;
+  name: string;
+  items: VersionItem[];
+}
+/** The days a version is on, both included. */
+export interface SwitchRow extends Dated {
+  version: string;
+  start: Day;
+  end: Day;
+  /** What the version said on these days, once it was changed after them. */
+  held?: VersionItem[];
+}
+/** Days nothing is asked on. It never says why. */
+export interface ExcusedRow extends Dated {
+  start: Day;
+  end: Day | null;
+  /** Asked after some days whether they're still wanted, and they were: not asked again. */
+  wanted?: true;
+}
+export interface CalendarRecord {
+  switches: SwitchRow[];
+  excused: ExcusedRow[];
+}
+
+/** About the person. The email and the account itself stay with the server. */
+export interface ProfileRecord {
+  changed: number;
+  name: string | null;
+  age: number | null;
+  born: Day | null;
+  sex?: Sex | null;
+  timeAhead: boolean;
+  city: string | null;
+  country: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  timezone: string | null;
+  onboarded: boolean;
+  /** Null until prayer times are set up. */
+  times: TimesRecord | null;
+}
+export interface TimesRecord {
+  id: string;
+  at: number;
+  changed: number;
+  /** How they are worked out, or null when the person typed their own. */
+  method: string | null;
+  /** Which Asr: 'STANDARD', 'HANAFI', or null until it was chosen. */
+  asr: string | null;
+  automatic: boolean;
+  own: Record<PrayerKey, string> | null;
+  /** Minutes added to each. */
+  adjust: Record<PrayerKey, number>;
+}
+export type PrayerKey = 'fajr' | 'zuhr' | 'asr' | 'maghrib' | 'isha';
+
+export type { RoutineKind, RoutineSpan, RoutineUnit };

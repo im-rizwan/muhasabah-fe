@@ -11,7 +11,7 @@ How to build a release APK of Muhasabah on a Mac, install it on an Android phone
 | JS engine | Hermes (the APK holds compiled bytecode, not readable JavaScript) |
 | Signing | The template's debug key, unless you set up your own key ([section 7](#7-your-own-signing-key)) |
 
-What the release APK asks for: **location** (only when you tap "Use my current location", for prayer times; the only one the phone asks you about), **internet**, and **vibration** (haptics). Three more come with libraries and never show a prompt: **biometric** and **fingerprint** (from `expo-secure-store`, which can lock a saved value behind a fingerprint; the app doesn't use that), and **install referrer** (from `expo-application`; it can tell which store installed the app). Nothing else: notifications, storage and "draw over other apps" are blocked in `app.json`, and no notification library is installed. Android backup is off (`allowBackup: false`): your sign-in is kept in the phone's keystore and can't move to another phone, and everything you log lives on your account, so nothing is lost by it.
+What the release APK asks for: **location** (only when you tap "Use my current location", for prayer times; the phone asks you), **internet**, and **vibration** (haptics). Three more come with libraries and never show a prompt: **biometric** and **fingerprint** (from `expo-secure-store`, which can lock a saved value behind a fingerprint; the app doesn't use that), and **install referrer** (from `expo-application`; it can tell which store installed the app). [Reminders](REMINDERS.md) add **notifications** (Android 13 and later ask you, once you turn reminders on), and two that never show a prompt: starting after a restart, to set the reminders again, and a wake lock for the seconds an answer takes to send. Nothing else: storage and "draw over other apps" are blocked in `app.json`. Android backup is off (`allowBackup: false`): your sign-in is kept in the phone's keystore and can't move to another phone, and everything you log lives on your account, so nothing is lost by it.
 
 ## 1. Set up the Mac (once)
 
@@ -169,7 +169,8 @@ BT=$(ls -d "$ANDROID_HOME"/build-tools/36.*/ | tail -1)
 #     USE_BIOMETRIC, USE_FINGERPRINT (expo-secure-store's biometric library),
 #     com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE (expo-application),
 #     com.muhasabah.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION (AndroidX declares it for itself)
-#   Nothing for notifications (POST_NOTIFICATIONS, WAKE_LOCK, c2dm RECEIVE) or storage.
+#     POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, WAKE_LOCK (modules/reminders, docs/REMINDERS.md).
+#   Nothing for push messages (c2dm RECEIVE), exact alarms or storage.
 
 # no plain http allowed (prints nothing)
 "$BT"aapt2 dump xmltree --file AndroidManifest.xml "$APK" | grep -i cleartext
@@ -333,7 +334,7 @@ curl -i https://track-your-life.onrender.com/api/v1/health
 
 These live in `app.json` and `plugins/`, and `src/smoke/__tests__/release-config.static.test.ts` pins them:
 
-- **Permissions**: location while in use, internet, vibration, plus three that libraries add without a prompt (biometric and fingerprint from `expo-secure-store`, install referrer from `expo-application`). `expo-notifications` is not installed, because its Firebase library adds `WAKE_LOCK`, `ACCESS_NETWORK_STATE` and `c2dm RECEIVE` even when nothing uses it; `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` are also blocked. When prayer reminders are built, install `expo-notifications` again (`npx expo install expo-notifications`), add it to `plugins`, take those two out of `blockedPermissions`, and update the test that keeps it out. Background location is off.
+- **Permissions**: location while in use, internet, vibration, plus three that libraries add without a prompt (biometric and fingerprint from `expo-secure-store`, install referrer from `expo-application`). Reminders ([REMINDERS.md](REMINDERS.md)) add three of their own in `modules/reminders`: showing notifications (Android 13 asks the person), setting them again after a restart, and a wake lock for the seconds an answer takes to send. They ask for no exact alarms, so there is no Play declaration to make. `expo-notifications` is not installed: reminders don't use it, and its Firebase library would add `ACCESS_NETWORK_STATE` and `c2dm RECEIVE`. Background location is off.
 - **Backup**: `allowBackup: false`. Tokens live in the Android keystore (expo-secure-store) and can't be restored on another phone, so a cloud backup would only carry a stale offline queue. Phone-to-phone transfer on Android 12+ may still copy that queue; each entry belongs to the account that wrote it, and another account never sends it.
 - **Plain http**: never in release (`targetSdk` 36 blocks it by default and nothing turns it on). Development builds allow it for a local backend.
 - **Deep links**: `muhasabah://` opens the app (`muhasabah://today`, `muhasabah://worship?section=quran`). A link to a signed-in screen while signed out goes to Sign in.

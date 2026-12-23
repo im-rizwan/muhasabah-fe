@@ -45,6 +45,16 @@ function serve({ sleep = [], fitness = [] }: { sleep?: SleepLog[]; fitness?: Fit
   jest.spyOn(growthApi, 'fitrahLogs').mockResolvedValue(page([]));
 }
 
+/** Always the same day's noon: in the small hours a new night isn't last night's yet. Only Date is faked. */
+beforeAll(() => {
+  jest.useFakeTimers({
+    now: new Date(new Date().setHours(12, 0, 0, 0)),
+    advanceTimers: true,
+    doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'hrtime'],
+  });
+});
+afterAll(() => jest.useRealTimers());
+
 beforeEach(() => {
   jest.spyOn(growthApi, 'fitnessActivities').mockResolvedValue(activities);
   jest.spyOn(growthApi, 'nutritionFoods').mockResolvedValue(foods);

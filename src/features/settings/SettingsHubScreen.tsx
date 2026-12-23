@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useScreenInsets } from '@/components/layout/screen-insets';
 import { useWebColumn } from '@/components/layout/web-column';
@@ -8,12 +8,18 @@ import { IconButton } from '@/components/ui/IconButton';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import { YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
-import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr } from '@/features/navigation';
+import { RECOVERY_HREF } from '@/features/key/home';
+import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, REMINDERS_HREF } from '@/features/navigation';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
+import { useRemindersLine } from '@/features/reminders/line';
+import { useCalendar } from '@/features/routine/queries';
+import { EXCUSED_HREF } from '@/features/routine/routes';
+import { excusedWords } from '@/features/routine/versions';
+import { today } from '@/features/shared/dates';
+import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { useSyncStatus } from '@/sync';
-import { makeStyles, size as sizes, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { makeStyles, size as sizes } from '@/theme';
 import { connectionSummary } from './connection';
 import { placeLine } from './profile';
 import { useProfile } from './queries';
@@ -24,12 +30,12 @@ const PROFILE_ROW_MIN = 72;
 
 /**
  * ST-Settings: the hub behind the profile button on every tab. Who they are
- * (their profile), then Prayer times, Your lists, Account and Connection.
+ * (their profile), then Prayer times, Reminders, Your lists, Account and
+ * Connection.
  * Every row opens its real screen, and nothing is here twice.
  */
 export function SettingsHubScreen() {
   const styles = useStyles();
-  const theme = useTheme();
   const insets = useScreenInsets();
   const column = useWebColumn('reading');
   // Keeps the account (name, place) in step with the server's
@@ -39,6 +45,10 @@ export function SettingsHubScreen() {
   // The day's times this device already has (no fetch of its own): their source says the mode before the settings load
   const times = useTodayTimes(false);
   const sync = useSyncStatus();
+  const { standing, codeKept, apart } = keep.state();
+  const reminders = useRemindersLine();
+  const calendar = useCalendar();
+  const excused = calendar.data?.excused;
 
   // The email stands in only when there is no name yet; initials are only ever the name's
   const displayName = user?.displayName?.trim() ?? '';
@@ -66,7 +76,6 @@ export function SettingsHubScreen() {
         accessibilityRole="button"
         accessibilityLabel={`${name}, ${profileLine}`}
         onPress={() => router.push(EDIT_PROFILE_HREF)}
-        android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
         style={({ pressed }) => [styles.profile, pressed && styles.pressed]}
       >
         <Avatar name={displayName} size="lg" />
@@ -82,8 +91,11 @@ export function SettingsHubScreen() {
       {/* One short list: everything here is a tap away, so it needs no headings */}
       <ListGroup>
         <ListRow icon="clock" title="Prayer times" subtitle={prayerLine} chevron onPress={() => router.push('/prayer-times')} />
+        <ListRow icon="bell" title="Reminders" subtitle={reminders} chevron onPress={() => router.push(REMINDERS_HREF)} />
+        {excused && (user?.sex === 'FEMALE' || excused.length) ? <ListRow icon="sleep" title="Excused days" subtitle={excusedWords(calendar.data!, today())} chevron onPress={() => router.push(`${EXCUSED_HREF}?from=settings` as Href)} /> : null}
         <ListRow icon="tasks" title="Your lists" subtitle="Places you pray, dhikr, fasts, food and more" chevron onPress={() => router.push(YOUR_LISTS_HREF)} />
-        <ListRow icon="lock" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
+        <ListRow icon="mail" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
+        {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? 'You started again on this device' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
       </ListGroup>
     </ScrollView>

@@ -10,6 +10,9 @@ export interface Place {
 
 export type LocateResult = { ok: true; place: Place } | { ok: false; reason: 'denied' | 'unavailable' };
 
+/** Two decimals: about a kilometre. */
+const roughly = (degrees: number) => Math.round(degrees * 100) / 100;
+
 /**
  * "Use my current location" (flows.md, Step 3): ask in context, then
  * reverse-geocode the city and country and keep the coordinates. A rough
@@ -20,7 +23,10 @@ export async function locate(): Promise<LocateResult> {
     const permission = await Location.requestForegroundPermissionsAsync();
     if (permission.status !== 'granted') return { ok: false, reason: 'denied' };
     const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
-    const { latitude, longitude } = position.coords;
+    // Prayer times and the city need about a kilometre of precision, so nothing more precise is kept, or given to
+    // the phone's own lookup (Apple's or Google's)
+    const latitude = roughly(position.coords.latitude);
+    const longitude = roughly(position.coords.longitude);
     const [address] = await Location.reverseGeocodeAsync({ latitude, longitude }).catch(() => []);
     return {
       ok: true,

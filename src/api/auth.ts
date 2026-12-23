@@ -1,32 +1,59 @@
 import { PUBLIC, request, WAKE_TIMEOUT_MS } from './client';
+import { isApiError } from './errors';
 import type { AuthTokens } from './types';
 
 /**
  * /v1/auth endpoints. Screens map their errors as flows.md describes;
  * `ApiError.code` and `status` carry what's needed.
  */
+/**
+ * The number of each sign-up begun since the app was opened. The code in the
+ * email works only together with it, so nobody else's password can end up on
+ * the account. In memory alone: someone who closed the app signs in, and the
+ * right password gives the number again.
+ */
+const signUps = new Map<string, string>();
+const remember = (email: string, signUp: unknown) => {
+  if (typeof signUp === 'string') signUps.set(email.toLowerCase(), signUp);
+};
+const signUpOf = (email: string) => {
+  const signUp = signUps.get(email.toLowerCase());
+  return signUp ? { signUp } : null;
+};
+
 export const authApi = {
   /** 201. 409 when the email has an account (Notice with Sign in / Reset password). */
-  register: (email: string, password: string) =>
-    request('POST /auth/register', { body: { email, password }, config: PUBLIC }),
+  register: async (email: string, password: string) => {
+    const answer = await request('POST /auth/register', { body: { email, password }, config: PUBLIC });
+    remember(email, (answer as { signUp?: unknown }).signUp);
+    return answer;
+  },
+  /** Whether this app began a sign-up with that address since it was opened. */
+  signingUp: (email: string) => signUps.has(email.toLowerCase()),
 
-  /** 200 signs in. 422 wrong or expired code. 409 already verified. 429 too many tries. */
+  /** 200 signs in. 422 wrong or expired code, or a confirmed address. 429 too many tries. */
   verifyEmail: (email: string, otp: string) =>
-    request('POST /auth/verify-email', { body: { email, otp }, config: PUBLIC }),
+    request('POST /auth/verify-email', { body: { email, otp, ...signUpOf(email) }, config: PUBLIC }),
 
   /**
    * Always the same vague success. 429 after 5 codes in 15 minutes.
    * TODO(api-issue-42): no server cooldown; the client waits 60 s between sends.
    */
   resendVerification: (email: string) =>
-    request('POST /auth/resend-verification', { body: { email }, config: PUBLIC }),
+    request('POST /auth/resend-verification', { body: { email, ...signUpOf(email) }, config: PUBLIC }),
 
   /**
-   * 401 INVALID_CREDENTIALS | PASSWORD_RESET_REQUIRED (code emailed) |
+   * 401 INVALID_CREDENTIALS | PASSWORD_RESET_REQUIRED (no code is sent by itself) |
    * EMAIL_NOT_VERIFIED | ACCOUNT_DEACTIVATED.
    */
-  login: (email: string, password: string) =>
-    request('POST /auth/login', { body: { email, password }, config: PUBLIC }),
+  login: async (email: string, password: string) => {
+    try {
+      return await request('POST /auth/login', { body: { email, password }, config: PUBLIC });
+    } catch (error) {
+      if (isApiError(error) && error.code === 'EMAIL_NOT_VERIFIED') remember(email, error.details?.signUp);
+      throw error;
+    }
+  },
 
   /** Always succeeds vaguely (never confirms an account). 429 after 5 in 15 minutes. */
   forgotPassword: (email: string) =>

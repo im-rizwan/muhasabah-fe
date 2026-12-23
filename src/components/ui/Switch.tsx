@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { I18nManager, Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { interpolate, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { colors, makeStyles, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -93,7 +92,6 @@ export function Switch({ label, description, checked, defaultChecked = false, on
       {...spacePresses(disabled)}
       disabled={disabled}
       onPress={toggle}
-      android_ripple={disabled ? undefined : { color: withAlpha(c.accent, RIPPLE_ON_SURFACE) }}
       style={[styles.row, style]}
     >
       <View style={styles.text}>
@@ -112,7 +110,7 @@ export function Switch({ label, description, checked, defaultChecked = false, on
         </Animated.View>
       ) : (
         <Animated.View style={[styles.track, styles.iosTrack, disabled && styles.disabled, trackStyle]}>
-          <Animated.View style={[styles.iosThumb, iosThumb]} />
+          <Animated.View testID="switch-knob" style={[styles.iosThumb, iosThumb]} />
         </Animated.View>
       )}
     </Pressable>

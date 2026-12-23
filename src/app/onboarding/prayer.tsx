@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { prayerTimesApi } from '@/api/users';
-import type { CalculationMethod, ManualTimes } from '@/api/types';
+import type { AsrMethod, CalculationMethod, ManualTimes } from '@/api/types';
 import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -13,11 +13,13 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import {
+  asrOptions,
   calculateTimes,
   formatPreviewTime,
   manualFromCalculated,
   methodOptions,
   PRAYERS,
+  suggestedAsr,
   suggestedMethod,
 } from '@/features/onboarding/prayer-methods';
 import { TimeField } from '@/features/onboarding/TimeField';
@@ -38,7 +40,16 @@ export default function Prayer() {
   // Calculation needs coordinates; without them, entering times is the only way
   const [mode, setMode] = useState<Mode>(located ? 'auto' : 'manual');
   const [method, setMethod] = useState<CalculationMethod>(suggested);
-  const preview = useMemo(() => (located ? calculateTimes(located.latitude, located.longitude, method) : null), [located, method]);
+  const [asr, setAsr] = useState<AsrMethod>(() => suggestedAsr(countryCode));
+  const both = useMemo(() => {
+    const on = (asrMethod: AsrMethod) => calculateTimes(located!.latitude, located!.longitude, { apiMethod: method, asrMethod });
+    return located ? { STANDARD: on('STANDARD'), HANAFI: on('HANAFI') } : null;
+  }, [located, method]);
+  const preview = both && both[asr];
+  const asrs = useMemo(
+    () => asrOptions(suggestedAsr(countryCode), both && { STANDARD: formatPreviewTime(both.STANDARD.asr), HANAFI: formatPreviewTime(both.HANAFI.asr) }),
+    [countryCode, both]
+  );
   const [manual, setManual] = useState<ManualTimes>(() => (preview ? manualFromCalculated(preview) : MANUAL_START));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -48,10 +59,11 @@ export default function Prayer() {
     setError(null);
     try {
       await prayerTimesApi.saveConfig(
-        mode === 'auto' ? { calculationMode: 'AUTOMATIC', apiMethod: method } : { calculationMode: 'MANUAL', manualTimes: manual }
+        mode === 'auto' ? { calculationMode: 'AUTOMATIC', apiMethod: method, asrMethod: asr } : { calculationMode: 'MANUAL', manualTimes: manual }
       );
       useOnboardingStore.getState().reset();
-      router.replace('/onboarding/ahead');
+      // Part of this step, on the phone; the web goes straight on to the time ahead
+      router.replace('/onboarding/reminders');
     } catch (e) {
       setError(e);
     } finally {
@@ -108,6 +120,10 @@ export default function Prayer() {
                 ))}
               </View>
             </Card>
+            <View style={styles.methods}>
+              <SectionTitle>Asr</SectionTitle>
+              <RadioGroup label="Asr" value={asr} onChange={setAsr} options={asrs} />
+            </View>
             <View style={styles.methods}>
               <SectionTitle>Calculation method</SectionTitle>
               <RadioGroup label="Calculation method" value={method} onChange={setMethod} options={options} />

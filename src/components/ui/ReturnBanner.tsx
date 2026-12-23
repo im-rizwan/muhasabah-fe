@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { fontFace, makeStyles, size as sizes, useTheme, type Theme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -99,7 +98,6 @@ export function ReturnBanner({
           accessibilityRole="button"
           accessibilityLabel="Dismiss"
           onPress={onDismiss}
-          android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE), borderless: true }}
           style={({ pressed }) => [styles.dismiss, pressed && { backgroundColor: p.pressed }]}
         >
           <Icon name="close" rawColor={p.fg} />

@@ -28,16 +28,17 @@ it('turns Android backup off: tokens live in the keystore and cannot be restored
   expect(android.allowBackup).toBe(false);
 });
 
-it('blocks every permission the app does not use (no notifications yet, no storage, no overlay)', () => {
+it('blocks every permission the app does not use (no storage, no overlay)', () => {
   expect(android.blockedPermissions).toEqual(
     expect.arrayContaining([
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
-      'android.permission.POST_NOTIFICATIONS',
-      'android.permission.RECEIVE_BOOT_COMPLETED',
     ]),
   );
+  // Reminders (docs/REMINDERS.md) show notifications, and set them again after a restart
+  expect(android.blockedPermissions).not.toContain('android.permission.POST_NOTIFICATIONS');
+  expect(android.blockedPermissions).not.toContain('android.permission.RECEIVE_BOOT_COMPLETED');
   // Anything asked for on top of what the plugins add needs a reason
   expect(android.permissions ?? []).toEqual([]);
   // Prayer times use the location while the app is open, never in the background
@@ -46,9 +47,21 @@ it('blocks every permission the app does not use (no notifications yet, no stora
   expect(location[1].isAndroidForegroundServiceEnabled ?? false).toBe(false);
 });
 
-it('leaves expo-notifications out until reminders are built: its Firebase library would add three permissions to the APK', () => {
+it('leaves expo-notifications out: reminders are the app’s own module, and its Firebase library would add two more permissions and Google’s push service', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('expo-notifications');
+});
+
+it('asks for no exact alarm and no way round battery saving: reminders ask gently, a few minutes either way', () => {
+  const manifest = fs.readFileSync(path.join(root, 'modules/reminders/android/src/main/AndroidManifest.xml'), 'utf8');
+  const asked = [...manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]);
+  expect(asked.sort()).toEqual(['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.WAKE_LOCK']);
+});
+
+it('starts from index.ts, which hears an answer given with the app closed before any screen loads', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  expect(pkg.main).toBe('index.ts');
+  expect(fs.readFileSync(path.join(root, 'index.ts'), 'utf8')).toMatch(/reminders\/background'[^]*expo-router\/entry/);
 });
 
 it('never allows plain http in a release build', () => {

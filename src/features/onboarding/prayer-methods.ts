@@ -1,5 +1,5 @@
-import { CalculationMethod as Adhan, Coordinates, PrayerTimes } from 'adhan';
-import type { CalculationMethod, ManualTimes, PrayerName } from '@/api/types';
+import { sunOver, type SunRules } from '@/ledger/sun';
+import type { AsrMethod, CalculationMethod, ManualTimes, PrayerName } from '@/api/types';
 import type { RadioOption } from '@/components/ui/RadioGroup';
 
 /** The six methods the API accepts, worded as on screen 24. */
@@ -35,20 +35,32 @@ export function suggestedMethod(countryCode: string | null | undefined): Calcula
   return 'MWL';
 }
 
+/** Countries where the timetables most people go by give the Hanafi Asr (for a person of knowledge to look over). */
+const HANAFI = ['PK', 'IN', 'BD', 'AF'];
+
+/** Which Asr to begin with where someone lives. A suggestion only: both are always there to choose. */
+export function suggestedAsr(countryCode: string | null | undefined): AsrMethod {
+  return HANAFI.includes((countryCode ?? '').toUpperCase()) ? 'HANAFI' : 'STANDARD';
+}
+
+export const ASR_NAMES: Record<AsrMethod, string> = { STANDARD: 'Shafi’i, Maliki, Hanbali', HANAFI: 'Hanafi' };
+
+/** The two Asrs, the suggested one first and marked, each with today's time ("15:42") where it's known. */
+export function asrOptions(suggested: AsrMethod, today: Record<AsrMethod, string> | null): RadioOption<AsrMethod>[] {
+  const option = (value: AsrMethod): RadioOption<AsrMethod> => ({
+    value,
+    label: ASR_NAMES[value],
+    description: `${value === 'HANAFI' ? 'The later time' : 'The earlier time'}${today ? `, ${today[value]} today` : ''}`,
+    ...(value === suggested ? { meta: 'Suggested' } : null),
+  });
+  return suggested === 'HANAFI' ? [option('HANAFI'), option('STANDARD')] : [option('STANDARD'), option('HANAFI')];
+}
+
 /** The options with the suggestion first and marked, as on screen 24. */
 export function methodOptions(suggested: CalculationMethod): RadioOption<CalculationMethod>[] {
   const first = METHODS.find((m) => m.value === suggested)!;
   return [{ ...first, meta: 'Suggested' }, ...METHODS.filter((m) => m.value !== suggested)];
 }
-
-const ADHAN = {
-  KARACHI: () => Adhan.Karachi(),
-  MWL: () => Adhan.MuslimWorldLeague(),
-  ISNA: () => Adhan.NorthAmerica(),
-  EGYPT: () => Adhan.Egyptian(),
-  MAKKAH: () => Adhan.UmmAlQura(),
-  TEHRAN: () => Adhan.Tehran(),
-} satisfies Record<CalculationMethod, () => ReturnType<typeof Adhan.Karachi>>;
 
 /** The order and names the screens show. The API calls Dhuhr "zuhr". */
 export const PRAYERS: { key: PrayerName; label: string }[] = [
@@ -64,10 +76,13 @@ export const PRAYERS: { key: PrayerName; label: string }[] = [
  * local calculation). Uses the device's clock and time zone, the person's
  * own location being where they are.
  */
-export function calculateTimes(latitude: number, longitude: number, method: CalculationMethod, date = new Date()): Record<PrayerName, Date> {
-  const t = new PrayerTimes(new Coordinates(latitude, longitude), date, ADHAN[method]());
-  return { fajr: t.fajr, zuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha };
+export function calculateTimes(latitude: number, longitude: number, rules: SunRules, date = new Date()): Record<PrayerName, Date> {
+  const { sunrise: _sunrise, ...five } = calculateDay(latitude, longitude, rules, date);
+  return five;
 }
+
+/** A day's five times and its sunrise, where Fajr's time ends. */
+export const calculateDay: (...of: Parameters<typeof sunOver>) => Record<PrayerName | 'sunrise', Date> = sunOver;
 
 /** "5:36", "15:42": 24-hour, no leading zero, as screen 24 shows them. */
 export function formatPreviewTime(date: Date): string {

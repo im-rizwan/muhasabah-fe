@@ -3,7 +3,7 @@ import { addMonths, endOfYear } from 'date-fns';
 import { fromDay, shiftDay, toDay, type Day } from '@/features/shared/dates';
 import { latestSpan } from './credit';
 import { cleanName } from './draft';
-import { amountWords, kindTarget, plannedDays } from './logic';
+import { amountWords, itemsOf, kindTarget, plannedDays } from './logic';
 import type { CreateGoalVars } from './mutations';
 
 export const GOAL_TITLE_MAX = 120;
@@ -19,7 +19,8 @@ export type Until = 'week' | 'fortnight' | 'month' | 'quarter' | 'year' | 'none'
 export interface GoalDraft {
   id: string | null;
   kind: GoalKind;
-  itemId: string | null;
+  /** What it is about; one thing or several. None for milestones of one's own. */
+  itemIds: string[];
   title: string;
   /** The person wrote the title themselves, so it no longer follows the rest. */
   ownTitle: boolean;
@@ -83,37 +84,55 @@ export const latestEnd = (start: Day): Day => shiftDay(start, MAX_DAYS - 1);
 
 export function emptyGoal(kind: GoalKind, today: Day): GoalDraft {
   const until: Until = kind === 'KEEP' ? 'month' : 'none';
-  return { id: null, kind, itemId: null, title: '', ownTitle: false, target: kind === 'REACH' ? 100 : 1, ownTarget: false, until, endDate: endFor(until, today, null), startDate: today, steps: [] };
+  return { id: null, kind, itemIds: [], title: '', ownTitle: false, target: kind === 'REACH' ? 100 : 1, ownTarget: false, until, endDate: endFor(until, today, null), startDate: today, steps: [] };
 }
 
-/** Days the item falls on before the goal ends: the most a KEEP goal can ask for. */
-export function daysToKeep(item: RoutineItem | null, d: Pick<GoalDraft, 'startDate' | 'endDate'>): number {
-  if (!item || !d.endDate) return 1;
-  return Math.max(1, plannedDays(latestSpan(item).days, d.startDate, d.endDate));
+/** Days that something of it falls on before the goal ends: the most a KEEP goal can ask for. */
+export function daysToKeep(items: readonly RoutineItem[], d: Pick<GoalDraft, 'startDate' | 'endDate'>): number {
+  if (!items.length || !d.endDate) return 1;
+  const { startDate, endDate } = d;
+  const spans = items.map(latestSpan);
+  const fixed = [...new Set(spans.filter((s) => !s.perWeek).flatMap((s) => s.days))];
+  return Math.max(1, plannedDays({ days: fixed }, startDate, endDate), ...spans.filter((s) => s.perWeek).map((s) => plannedDays(s, startDate, endDate)));
+}
+
+/** Whether something can be part of a goal with what was chosen already: a total only adds up what is counted the same way. */
+export function fitsWith(kind: GoalKind, item: RoutineItem, chosen: readonly RoutineItem[]): boolean {
+  if (kind !== 'REACH' || !chosen.length) return true;
+  const [a, b] = [latestSpan(item), latestSpan(chosen[0]!)];
+  return a.unit === b.unit && a.word === b.word;
+}
+
+/** "Quran", "Quran and Witr", "Quran, Witr and 2 more". */
+export function namesOf(items: readonly Pick<RoutineItem, 'name'>[]): string {
+  const names = items.map((i) => i.name);
+  if (names.length <= 2) return names.join(' and ');
+  return names.length === 3 ? `${names[0]}, ${names[1]} and ${names[2]}` : `${names[0]}, ${names[1]} and ${names.length - 2} more`;
 }
 
 /** The draft with what follows from the rest filled in: a kind number of days, and a name to go with it. */
-export function settle(d: GoalDraft, item: RoutineItem | null): GoalDraft {
+export function settle(d: GoalDraft, items: readonly RoutineItem[]): GoalDraft {
   const next = { ...d };
-  if (d.kind === 'KEEP' && item) {
-    const most = daysToKeep(item, d);
-    next.target = d.ownTarget ? Math.min(d.target, most) : kindTarget(most, item.kind);
+  if (d.kind === 'KEEP' && items.length) {
+    const most = daysToKeep(items, d);
+    next.target = d.ownTarget ? Math.min(d.target, most) : kindTarget(most, items.find((i) => i.kind === 'PRAYERS')?.kind ?? items[0]!.kind);
   }
-  if (!d.ownTitle) next.title = suggestedTitle(next, item);
+  if (!d.ownTitle) next.title = suggestedTitle(next, items);
   return next;
 }
 
 const KEEP_FOR: Partial<Record<Until, string>> = { week: ' for a week', fortnight: ' for two weeks', month: ' for a month', quarter: ' for three months' };
 
-export function suggestedTitle(d: Pick<GoalDraft, 'kind' | 'target' | 'until'>, item: RoutineItem | null): string {
-  if (!item) return '';
-  if (d.kind === 'KEEP') return `${item.name}${KEEP_FOR[d.until] ?? ''}`.slice(0, GOAL_TITLE_MAX);
-  if (d.kind === 'REACH') return `${amountWords(latestSpan(item).unit, d.target)}: ${item.name}`.slice(0, GOAL_TITLE_MAX);
+export function suggestedTitle(d: Pick<GoalDraft, 'kind' | 'target' | 'until'>, items: readonly RoutineItem[]): string {
+  if (!items.length) return '';
+  const name = namesOf(items);
+  if (d.kind === 'KEEP') return `${name}${KEEP_FOR[d.until] ?? ''}`.slice(0, GOAL_TITLE_MAX);
+  if (d.kind === 'REACH') return `${amountWords(latestSpan(items[0]!), d.target)}: ${name}`.slice(0, GOAL_TITLE_MAX);
   return '';
 }
 
 export function goalProblem(d: GoalDraft): { field: 'item' | 'title' | 'steps'; message: string } | null {
-  if (d.kind !== 'STEPS' && !d.itemId) return { field: 'item', message: 'Choose what this is about' };
+  if (d.kind !== 'STEPS' && !d.itemIds.length) return { field: 'item', message: 'Choose what this is about' };
   if (!cleanName(d.title)) return { field: 'title', message: 'Give it a name' };
   if (d.kind === 'STEPS' && !d.steps.some((s) => cleanName(s.title))) return { field: 'steps', message: 'Write at least one milestone' };
   return null;
@@ -121,13 +140,14 @@ export function goalProblem(d: GoalDraft): { field: 'item' | 'title' | 'steps'; 
 
 const cleanSteps = (steps: GoalStep[]): GoalStep[] => steps.map((s) => ({ ...s, title: cleanName(s.title) })).filter((s) => s.title);
 
-export function goalVars(d: GoalDraft, item: RoutineItem | null, createdAt: string): CreateGoalVars {
+export function goalVars(d: GoalDraft, items: readonly RoutineItem[], createdAt: string): CreateGoalVars {
   const steps = d.kind === 'STEPS' ? cleanSteps(d.steps) : [];
   return {
     kind: d.kind,
     title: cleanName(d.title),
-    itemId: d.kind === 'STEPS' ? null : d.itemId,
-    unit: d.kind === 'REACH' && item ? latestSpan(item).unit : null,
+    itemIds: d.kind === 'STEPS' ? [] : d.itemIds,
+    unit: d.kind === 'REACH' && items[0] ? latestSpan(items[0]).unit : null,
+    word: d.kind === 'REACH' && items[0] ? latestSpan(items[0]).word : undefined,
     target: d.kind === 'STEPS' ? steps.length : d.target,
     startDate: d.startDate,
     endDate: d.endDate,
@@ -140,7 +160,7 @@ export function draftOfGoal(g: Goal): GoalDraft {
   return {
     id: g.id,
     kind: g.kind,
-    itemId: g.itemId,
+    itemIds: [...itemsOf(g)],
     title: g.title,
     ownTitle: true,
     target: g.target,

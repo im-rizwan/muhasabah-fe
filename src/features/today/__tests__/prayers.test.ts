@@ -32,7 +32,7 @@ describe('status words ↔ API (decided 15 Dec)', () => {
 
 describe('buildDay', () => {
   it('TD-Today: logged, open (time has come) and upcoming', () => {
-    const day = buildDay({ day: '2026-12-14', times, logs: [log('FAJR', 'PRAYED_ON_TIME')], friday: false, now: at(15, 0) });
+    const day = buildDay({ day: '2026-12-14', times, logs: [log('FAJR', 'PRAYED_ON_TIME')], friday: null, now: at(15, 0) });
     expect(day.map((p) => [p.label, p.time, p.status])).toEqual([
       ['Fajr', '5:38', 'prayed'],
       ['Dhuhr', '12:33', 'open'],
@@ -45,19 +45,19 @@ describe('buildDay', () => {
   });
 
   it('TD-Friday: the second slot is Jumu’ah and logs as JUMMAH, unless already logged as Zuhr', () => {
-    const friday = buildDay({ day: '2026-12-18', times, logs: [], friday: true, now: at(13, 0) });
+    const friday = buildDay({ day: '2026-12-18', times, logs: [], friday: 'JUMMAH', now: at(13, 0) });
     expect(friday[1]).toMatchObject({ label: 'Jumu’ah', prayerName: 'JUMMAH', arabic: 'الجمعة', status: 'open' });
-    const asZuhr = buildDay({ day: '2026-12-18', times, logs: [log('ZUHR', 'PRAYED_LATE', { date: '2026-12-18' })], friday: true, now: at(13, 0) });
+    const asZuhr = buildDay({ day: '2026-12-18', times, logs: [log('ZUHR', 'PRAYED_LATE', { date: '2026-12-18' })], friday: 'JUMMAH', now: at(13, 0) });
     expect(asZuhr[1]).toMatchObject({ label: 'Dhuhr', prayerName: 'ZUHR', status: 'later' });
   });
 
   it('a past day has nothing upcoming, and works without times', () => {
-    const day = buildDay({ day: '2026-12-10', times: null, logs: [], friday: false, now: null });
+    const day = buildDay({ day: '2026-12-10', times: null, logs: [], friday: null, now: null });
     expect(day.every((p) => p.status === 'open' && p.time === '')).toBe(true);
   });
 
   it('ignores logs from another day', () => {
-    const day = buildDay({ day: '2026-12-14', times, logs: [log('FAJR', 'MISSED', { date: '2026-12-13' })], friday: false, now: at(6, 0) });
+    const day = buildDay({ day: '2026-12-14', times, logs: [log('FAJR', 'MISSED', { date: '2026-12-13' })], friday: null, now: at(6, 0) });
     expect(day[0]!.status).toBe('open');
   });
 
@@ -68,7 +68,7 @@ describe('buildDay', () => {
 });
 
 describe('buildArc', () => {
-  const day = (now: Date) => buildDay({ day: '2026-12-14', times, logs: [], friday: false, now });
+  const day = (now: Date) => buildDay({ day: '2026-12-14', times, logs: [], friday: null, now });
 
   it('“Next” is the next prayer whose time hasn’t come (TD-Today: Asr at 15:42)', () => {
     const now = at(14, 0);
@@ -91,19 +91,19 @@ describe('buildArc', () => {
   });
 
   it('is null without times', () => {
-    const d = buildDay({ day: '2026-12-14', times: null, logs: [], friday: false, now: at(9, 0) });
+    const d = buildDay({ day: '2026-12-14', times: null, logs: [], friday: null, now: at(9, 0) });
     expect(buildArc(d, at(9, 0), null)).toBeNull();
   });
 });
 
 describe('nextOpen (TD-Return)', () => {
   it('offers the latest prayer whose time has come and isn’t logged', () => {
-    const d = buildDay({ day: '2026-12-14', times, logs: [], friday: false, now: at(16, 0) });
+    const d = buildDay({ day: '2026-12-14', times, logs: [], friday: null, now: at(16, 0) });
     expect(nextOpen(d)?.label).toBe('Asr');
   });
 
   it('offers nothing before Fajr', () => {
-    const d = buildDay({ day: '2026-12-14', times, logs: [], friday: false, now: at(4, 0) });
+    const d = buildDay({ day: '2026-12-14', times, logs: [], friday: null, now: at(4, 0) });
     expect(nextOpen(d)).toBeNull();
   });
 });

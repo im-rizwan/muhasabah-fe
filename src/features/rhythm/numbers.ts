@@ -133,7 +133,9 @@ export function kpis(show: Show, ctx: ShowContext, range: Pick<Range, 'start' | 
   if (itemId) {
     const row = rowOf(data, itemId);
     const { kept, planned } = keptBetween(ctx, itemId, from, range.through);
-    const [amount, ...unit] = row ? amountWords(row.unit, row.amount).split(' ') : ['0', 'times'];
+    const words = row ? amountWords(row, row.amount) : '0 times';
+    // "40 pages" is a number and what it counts; "12 h 30 min" stays whole
+    const [amount, ...unit] = /^\S+ h /.test(words) ? [words, 'time'] : words.split(' ');
     return [ofPlan(count('kept', kept, 'Days done', planned)), { key: 'amount', value: amount!, label: `${unit.join(' ').replace(/^./, (c) => c.toUpperCase())} in all`, compare: amount }];
   }
   const area = onlyArea(show);

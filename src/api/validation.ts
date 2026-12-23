@@ -75,7 +75,8 @@ function fail(route: string, status: number, problem: string): void {
 
 /** Checks one answer; throws a ContractError in tests when it doesn't match. */
 export function checkResponse(method: string | undefined, url: string | undefined, status: number, body: unknown): void {
-  if (mode === 'off' || !url) return;
+  // Locked boxes: whether one is right is seen by opening it (ledger/sync.ts), and vault/__tests__/leaks.test.ts lists the requests
+  if (mode === 'off' || !url || url.includes('/v2/')) return;
   const request = `${(method ?? 'get').toUpperCase()} ${url.split('?')[0]}`;
   const route = matchRoute(method ?? 'get', url);
   if (!route) return fail(request, status, 'no response contract for this route: add it to src/api/responses.ts');

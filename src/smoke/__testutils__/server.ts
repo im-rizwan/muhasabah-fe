@@ -113,6 +113,7 @@ const CONFIG = {
   id: 'cfg-1',
   calculationMode: 'AUTOMATIC' as const,
   apiMethod: 'KARACHI' as const,
+  asrMethod: null,
   manualFajr: null,
   manualZuhr: null,
   manualAsr: null,
@@ -165,6 +166,11 @@ function daySummary(date: string, full: boolean) {
 const ROUTINE_ITEM = {
   id: 'ri-1', kind: 'QURAN' as const, name: 'Quran', refId: null, part: 'MORNING' as const, sortOrder: 0, archivedAt: null, createdAt: STAMP,
   spans: [{ startDate: '2026-12-01', endDate: null, unit: 'PAGES' as const, target: 2, days: [0, 1, 2, 3, 4, 5, 6], prayers: [], steps: [] }],
+};
+/** Travel: half as much Quran. Not on, so today is as usual. */
+const VERSION = {
+  id: 'rv-1', kind: 'TRAVEL' as const, name: 'Travel', createdAt: STAMP,
+  items: [{ itemId: ROUTINE_ITEM.id, plan: { unit: 'PAGES' as const, target: 1, days: [0, 1, 2, 3, 4, 5, 6], prayers: [], steps: [] }, only: false }],
 };
 const GOAL = {
   id: 'go-1', kind: 'KEEP' as const, title: 'Quran for a month', itemId: ROUTINE_ITEM.id, unit: null, target: 25, startDate: '2026-12-01', endDate: '2026-12-30', endedOn: null, steps: [], createdAt: STAMP, value: 9, reachedOn: null,
@@ -260,6 +266,8 @@ function getAnswer(route: string, query: Query, full: boolean): unknown {
       return { date: full ? SMOKE_DAY : null };
     case 'GET /routine/items':
       return full ? [ROUTINE_ITEM] : [];
+    case 'GET /routine/calendar':
+      return { versions: full ? [VERSION] : [], switches: [], excused: [] };
     case 'GET /routine/goals':
       return full ? [GOAL] : [];
     case 'GET /tracking/prayers/daily':
@@ -322,7 +330,7 @@ function getAnswer(route: string, query: Query, full: boolean): unknown {
 }
 
 /** The ids the typical account has, for routes that take one. */
-export const SMOKE_IDS = { skill: SKILL.id, intention: INTENTION.id } as const;
+export const SMOKE_IDS = { skill: SKILL.id, intention: INTENTION.id, version: VERSION.id } as const;
 
 let mode: Mode = 'typical';
 /** Every request, as "METHOD path". */

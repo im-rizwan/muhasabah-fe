@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
-import { http } from '@/api/client';
+import { __serverAnswersForTests, http } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { LIST_NAMES, listKeys, listsApi, type CustomItem, type ListName } from '@/api/lists';
 import { useToastStore } from '@/components/ui/Toast';
@@ -11,6 +11,8 @@ import { inLogsLine, nameProblem, shownCount, splitList, usedLine } from '../log
 import { renameRefreshes } from '../mutations';
 import { ListScreen } from '../ui/ListScreen';
 import { YourListsScreen } from '../ui/YourListsScreen';
+
+__serverAnswersForTests();
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');

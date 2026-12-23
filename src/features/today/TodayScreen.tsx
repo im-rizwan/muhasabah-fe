@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { prayerTimesKeys } from '@/api/prayer-times';
 import { trackingSummaryKeys } from '@/api/tracking-summary';
@@ -24,6 +24,11 @@ import { TaskList } from '@/features/growth/intentions/ui/TaskList';
 import { usePlan } from '@/features/growth/intentions/ui/usePlan';
 import { routineKeys } from '@/api/routine';
 import { useFirstDay } from '@/features/rhythm/queries';
+import { changeExcused } from '@/features/routine/mutations';
+import { EXCUSED_HREF } from '@/features/routine/routes';
+import { aboutToday, askStill, excusedOn } from '@/features/routine/versions';
+import { shortDay } from '@/features/routine/words';
+import { useOfflineMutation } from '@/sync';
 import { goalsForToday } from '@/features/routine/logic';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { AheadLine } from '@/features/ahead/ui/AheadCard';
@@ -32,6 +37,9 @@ import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
 import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
+import { KeyNeedNotice, useKeyNeed } from '@/features/key/KeyNeed';
+import { ElsewhereNotice, useElsewhere } from '@/features/reminders/ui/ElsewhereNotice';
+import { ReminderOffer, useReminderOffer } from '@/features/reminders/ui/ReminderOffer';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { alsoTodayRows, loggedAnything } from './also-today';
@@ -41,31 +49,14 @@ import { hijriLabel } from '@/features/shared/hijri';
 import { LoadError, useHeldError } from '@/features/shared/LoadError';
 import { MoreSheet } from './MoreSheet';
 import { usePrayerLogging } from './PrayerSheets';
-import { buildArc, buildDay, nextOpen, rowWords } from './prayers';
+import { buildArc, buildDay, fridayPrayer, nextOpen, rowWords } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDaySummary, useQuietDays } from './queries';
 import { useTodayColumns } from './dashboard';
+import { useNow } from './useNow';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES, QUICK_TILES, type LogTarget } from './routes';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useShortcut } from '@/components/web/shortcuts';
-
-/**
- * The device's clock, ticking each minute so open and upcoming prayers turn over by themselves,
- * and read again as the app comes back: opened in the morning after a night in the background,
- * the first tap is for today and not for yesterday.
- */
-export function useNow(intervalMs = 60_000): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), intervalMs);
-    const sub = AppState.addEventListener('change', (state) => state === 'active' && setNow(new Date()));
-    return () => {
-      clearInterval(t);
-      sub.remove();
-    };
-  }, [intervalMs]);
-  return now;
-}
 
 // PROPOSED (Today has no drawn state for these): the Prayer times page's own words, as a Notice
 const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; action: string }>> = {
@@ -142,15 +133,18 @@ export function TodayScreen() {
         day: today,
         times: timesOk ?? null,
         logs: summary.data ? (summary.data.dailyPrayers ?? []) : pendingLogs,
-        friday,
+        friday: friday ? fridayPrayer(user?.sex) : null,
         now,
         statusNames: statuses.nameOf,
       }),
-    [today, timesOk, summary.data, pendingLogs, friday, now, statuses.nameOf]
+    [today, timesOk, summary.data, pendingLogs, friday, user?.sex, now, statuses.nameOf]
   );
   const arc = useMemo(() => (timesOk ? buildArc(prayers, now, timesOk.tomorrowFajr) : null), [prayers, now, timesOk]);
   const logging = usePrayerLogging(today, prayers, 'Today', logs === 'known');
 
+  const offerReminders = useReminderOffer();
+  const elsewhere = useElsewhere();
+  const keyNeeds = useKeyNeed('today') !== null;
   const [moreOpen, setMoreOpen] = useState(false);
   const pending = useRef<LogTarget | null>(null);
   const tasks = useTasksOn(today);
@@ -164,7 +158,8 @@ export function TodayScreen() {
   const carried = useMemo(() => stillToDo(recent, statusRefs), [recent, statusRefs]);
   const routineDay = useDayForRoutine(today, summary.data);
   const routine = useRoutineSheets(today, summary.data);
-  const goals = useGoalSheets({ onAddToRoutine: routine.add });
+  const goals = useGoalSheets({ onAddToRoutine: () => routine.add() });
+  const changeExcusedM = useOfflineMutation(changeExcused);
   const go = (target: LogTarget) => {
     // Planned right here; the others open their own log sheet
     if (target === 'task') plan.addTask();
@@ -247,10 +242,25 @@ export function TodayScreen() {
   );
   // Nothing to say until the device knows whether there is a routine
   const hasRoutine = routine.items.some((r) => !r.archivedAt);
+  const about = aboutToday(routine.calendar, today);
+  const excused = excusedOn(routine.calendar, today);
+  const still = askStill(excused, today) ? excused : null;
   const routineBlock = () =>
     !routine.known ? null : (
       <Enter index={i++}>
-        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} canAdd /> : <StartSmallCard />}
+        {still ? (
+          <Notice
+            icon="sleep"
+            title={`Your excused days have been on since ${shortDay(still.startDate, today)}`}
+            actionLabel="Keep them on"
+            onAction={() => changeExcusedM.mutate({ id: still.id, wanted: true }, { toast: null })}
+            secondaryLabel="Choose their last day"
+            onSecondary={() => router.push(EXCUSED_HREF)}
+          >
+            Are they still what you need? Either answer is fine.
+          </Notice>
+        ) : null}
+        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} about={about && { ...about, onPress: () => router.push(about.href) }} canAdd /> : <StartSmallCard />}
         <AheadLine />
       </Enter>
     );
@@ -315,12 +325,29 @@ export function TodayScreen() {
         ) : friday ? (
           <Enter index={i++}>
             <ReturnBanner tone="sacred" icon="moon" title="It’s Jumu’ah">
-              Surah Al-Kahf, salawat on the Prophet ﷺ, and an early start for the masjid, if you’d like.
+              {user?.sex === 'FEMALE'
+                ? 'Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.'
+                : 'Surah Al-Kahf, salawat on the Prophet ﷺ, and an early start for the masjid, if you’d like.'}
             </ReturnBanner>
           </Enter>
         ) : null}
 
+        {keyNeeds && !returning ? (
+          <Enter index={i++}>
+            <KeyNeedNotice />
+          </Enter>
+        ) : null}
         {timesBlock()}
+        {elsewhere ? (
+          <Enter index={i++}>
+            <ElsewhereNotice />
+          </Enter>
+        ) : null}
+        {offerReminders && timesOk && !returning && !firstDay ? (
+          <Enter index={i++}>
+            <ReminderOffer />
+          </Enter>
+        ) : null}
         {columns ? (
           <View style={styles.grid} testID="today-columns">
             <View style={styles.column}>

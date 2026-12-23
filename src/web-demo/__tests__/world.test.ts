@@ -9,7 +9,7 @@ const READS = [
   '/reference/countries', '/reference/prayer-statuses', '/reference/quran-activity-types', '/reference/fitness-intensities', '/reference/surahs', '/reference/task-statuses', '/reference/task-priorities',
   '/tracking/summary?date=2026-12-14', '/tracking/summary/days?startDate=2026-12-01&endDate=2026-12-14', '/tracking/summary/insights?startDate=2026-10-01&endDate=2026-12-14', '/tracking/summary/first-day', '/routine/items', '/routine/goals',
   ...['prayers/daily', 'prayers/other', 'quran', 'dhikr', 'fasting', 'charity', 'islamic-study', 'skills', 'sleep', 'fitness', 'nutrition', 'fitrah-practices', 'intentions', 'tasks'].map((t) => `/tracking/${t}?startDate=2026-11-01&endDate=2026-12-31&limit=100`),
-  ...['prayer-locations', 'other-prayer-types', 'dhikr-types', 'fasting-types', 'charity-types', 'islamic-study-subjects', 'study-modes', 'fitness-activities', 'nutrition-foods', 'fitrah-practices', 'skills', 'skills/sk-0/topics', 'intentions'].map((l) => `/customization/${l}?includeArchived=true`),
+  ...['prayer-locations', 'other-prayer-types', 'dhikr-types', 'fasting-types', 'charity-types', 'islamic-study-subjects', 'study-modes', 'fitness-activities', 'nutrition-foods', 'fitrah-practices', 'skills', 'intentions'].map((l) => `/customization/${l}?includeArchived=true`),
 ];
 
 describe.each(WORLDS)('the %s account', (kind) => {
@@ -22,6 +22,10 @@ describe.each(WORLDS)('the %s account', (kind) => {
       const res = await http.get(url!, { params: Object.fromEntries(new URLSearchParams(query)) });
       expect(() => checkResponse('GET', url, res.status, res.data)).not.toThrow();
     }
+    const skill = (await http.get('/customization/skills')).data.data[0];
+    if (!skill) return;
+    const topics = await http.get(`/customization/skills/${skill.id}/topics`);
+    expect(() => checkResponse('GET', `/customization/skills/${skill.id}/topics`, topics.status, topics.data)).not.toThrow();
   }, 30_000);
 });
 
@@ -29,11 +33,11 @@ it('keeps what is written: a prayer logged, changed and cleared', async () => {
   const world = new World('fresh', SMOKE_DAY, SMOKE_USER);
   const http = create({ adapter: world.adapter });
   const day = async () => (await http.get('/tracking/summary', { params: { date: SMOKE_DAY } })).data.data.dailyPrayers;
-  const made = await http.post('/tracking/prayers/daily', { prayerName: 'FAJR', prayerStatusId: 'r-PRAYED_ON_TIME', date: SMOKE_DAY });
+  const made = await http.post('/tracking/prayers/daily', { prayerName: 'FAJR', prayerStatusId: 'PRAYED_ON_TIME', date: SMOKE_DAY });
   checkResponse('POST', '/tracking/prayers/daily', made.status, made.data);
   expect(await day()).toHaveLength(1);
   const id = made.data.data.id;
-  const put = await http.put(`/tracking/prayers/daily/${id}`, { prayerStatusId: 'r-QADA' });
+  const put = await http.put(`/tracking/prayers/daily/${id}`, { prayerStatusId: 'QADA' });
   checkResponse('PUT', `/tracking/prayers/daily/${id}`, put.status, put.data);
   expect((await day())[0].prayerStatus.name).toBe('QADA');
   const gone = await http.delete(`/tracking/prayers/daily/${id}`);

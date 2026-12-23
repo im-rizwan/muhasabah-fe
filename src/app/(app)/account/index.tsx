@@ -3,11 +3,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Avatar } from '@/components/ui/Avatar';
-import { Button } from '@/components/ui/Button';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
-import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { useSessions } from '@/features/account/sessions';
+import { SignOutSheet } from '@/features/key/SignOutSheet';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { thisDeviceName } from '@/services/user-agent';
 import { useAuthStore } from '@/store/auth';
@@ -19,13 +18,7 @@ export default function Account() {
   const user = useAuthStore((s) => s.user);
   const sessions = useSessions();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
   const device = thisDeviceName();
-
-  const signOut = async () => {
-    setSigningOut(true);
-    await useAuthStore.getState().signOut();
-  };
 
   return (
     <>
@@ -61,27 +54,7 @@ export default function Account() {
         </ListGroup>
       </SettingsScreen>
 
-      <Sheet
-        visible={confirmSignOut}
-        title={`Sign out of this ${device}?`}
-        onClose={signingOut ? undefined : () => setConfirmSignOut(false)}
-        actions={
-          <>
-            <Button variant="primary" size="lg" block loading={signingOut} onPress={signOut}>
-              {signingOut ? 'Signing out' : 'Sign out'}
-            </Button>
-            {signingOut ? null : (
-              <Button size="lg" block onPress={() => setConfirmSignOut(false)}>
-                Cancel
-              </Button>
-            )}
-          </>
-        }
-      >
-        <Text color="inkMuted">
-          Everything you’ve logged is saved to your account. You’ll need your email and password to sign back in here. Your other devices stay signed in.
-        </Text>
-      </Sheet>
+      <SignOutSheet visible={confirmSignOut} onClose={() => setConfirmSignOut(false)} />
     </>
   );
 }

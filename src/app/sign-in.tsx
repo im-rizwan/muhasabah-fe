@@ -14,6 +14,7 @@ import { TextField } from '@/components/ui/TextField';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { SignInNotice, signInOutcome, type SignInOutcome } from '@/features/auth/sign-in-outcome';
 import { goBackOr } from '@/features/navigation';
+import { homeHref } from '@/features/key/home';
 import { takeReturnTo } from '@/features/web/return-to';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
@@ -58,8 +59,7 @@ export default function SignIn() {
       const res = await authApi.login(values.email, values.password);
       await useAuthStore.getState().startSession(res);
       // The page a web visitor opened before signing in (return-to.ts); empty on the phone
-      const back = takeReturnTo();
-      router.replace(res.user.isOnboarded ? (back ?? '/today') : '/onboarding/about');
+      router.replace(homeHref(takeReturnTo()));
     } catch (error) {
       setOutcome(signInOutcome(error));
     }
@@ -74,6 +74,21 @@ export default function SignIn() {
     try {
       await authApi.resendVerification(email.trim().toLowerCase());
       router.push({ pathname: '/verify', params: { email: email.trim().toLowerCase() } });
+    } catch (error) {
+      setCodeError(error);
+    } finally {
+      setSendingCode(false);
+    }
+  };
+
+  // Screen 31: no code comes by itself, so that a stranger's guesses don't fill someone's mailbox
+  const sendResetCode = async () => {
+    setSendingCode(true);
+    setCodeError(null);
+    const to = email.trim().toLowerCase();
+    try {
+      await authApi.forgotPassword(to);
+      router.push({ pathname: '/reset-code', params: { email: to, from: 'limited' } });
     } catch (error) {
       setCodeError(error);
     } finally {
@@ -144,17 +159,19 @@ export default function SignIn() {
       />
 
       {limited ? (
-        // Screen 31: password sign-in is refused until the emailed code is used
+        // Screen 31: password sign-in is refused for 15 minutes, or until a code from the email is used
         <>
           <SignInNotice outcome={{ kind: 'limited' }} email={email} onResetPassword={toForgot} />
           <Button
             variant="primary"
             size="lg"
             block
-            onPress={() => router.push({ pathname: '/reset-code', params: { email: email.trim().toLowerCase(), from: 'limited' } })}
+            loading={sendingCode}
+            onPress={sendResetCode}
           >
-            Enter the code
+            {sendingCode ? 'Sending code' : 'Email me a code'}
           </Button>
+          {codeError ? <Notice {...fallbackNotice(codeError)} /> : null}
           <View style={styles.center}>
             <Button
               variant="quiet"

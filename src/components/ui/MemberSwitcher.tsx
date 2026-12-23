@@ -1,6 +1,5 @@
 import { Platform, Pressable, View } from 'react-native';
-import { makeStyles, useTheme } from '@/theme';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
+import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Avatar, type AvatarTone } from './Avatar';
 import { Text } from './Text';
@@ -39,7 +38,6 @@ const RING_GAP = 2;
  */
 export function MemberSwitcher(props: MemberSwitcherProps) {
   const { members, value, defaultValue, onChange, label } = props;
-  const theme = useTheme();
   const styles = useStyles();
   // Passing `value` at all makes it controlled, so `value={undefined}` shows no one chosen.
   const controlled = 'value' in props;
@@ -74,8 +72,7 @@ export function MemberSwitcher(props: MemberSwitcherProps) {
             {...ariaChecked(on)}
             accessibilityLabel={m.role ? `${m.name}, ${m.role}` : m.name}
             onPress={() => choose(m.id)}
-            android_ripple={{ color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE) }}
-            style={[styles.member, on && styles.memberOn]}
+            style={({ pressed }) => [styles.member, pressed && styles.pressed, on && styles.memberOn]}
           >
             <View style={[styles.ring, on && styles.ringOn]}>
               <Avatar name={m.name} tone={m.tone} />
@@ -108,6 +105,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.md,
     overflow: 'hidden',
   },
+  pressed: { backgroundColor: t.colors.surfaceSunken },
   memberOn: { backgroundColor: t.colors.surface, borderColor: t.colors.line },
   // The ring is drawn outside the avatar (box-shadow on the web) without moving layout.
   ring: {

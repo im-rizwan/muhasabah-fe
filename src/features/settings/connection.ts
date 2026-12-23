@@ -99,9 +99,6 @@ export function __resetConnectionCheckForTests(): void {
 // What the screen says
 // ---------------------------------------------------------------------------
 
-/** "3 entries", "1 entry" (the design's word for logs waiting to sync). */
-export const entries = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
-
 const EXPLAIN = 'What you log is saved on this device first, then sent to your account.';
 const SAFE = 'Your entries are safe on this device, and they’ll go up by themselves when it’s back.';
 // PROPOSED: the design draws a waiting row only for the saved data (SV-Database-down)
@@ -177,7 +174,8 @@ export function connectionView({ check, sync, waking, now = Date.now() }: Connec
   // Can't be reached without the server: waiting with it (no time of its own), or still checking
   const dataRow = serverUp || server === null ? partRow(data, check.dataDownSince) : { icon: 'clock' as const, value: 'Waiting' };
 
-  const waitingTitle = `${entries(pending)} waiting to sync`;
+  // Not how many: a day's entries go up together
+  const waitingTitle = 'Some entries are waiting to sync';
   let headline: Headline;
   if (server === 'waking') {
     headline = {
@@ -213,7 +211,7 @@ export function connectionView({ check, sync, waking, now = Date.now() }: Connec
     };
   } else if (pending) {
     // PROPOSED: writes going up right now
-    headline = { kind: 'card', title: `Syncing ${entries(pending)}`, body: EXPLAIN };
+    headline = { kind: 'card', title: 'Syncing your entries', body: EXPLAIN };
   } else {
     const when = sync.lastSyncedAt === null ? null : syncedWhen(sync.lastSyncedAt, now);
     headline = { kind: 'card', title: 'Everything is synced', body: when ? `Last synced ${when}. ${EXPLAIN}` : EXPLAIN };
@@ -227,6 +225,6 @@ export function connectionSummary(sync: Pick<SyncStatus, 'state' | 'pendingCount
   const n = sync.pendingCount;
   // PROPOSED: the design draws only the synced state
   if (!n) return sync.state === 'offline' ? 'Offline · nothing waiting to sync' : 'Everything synced';
-  if (sync.state === 'offline' || sync.state === 'error' || sync.needsAttention) return `${entries(n)} waiting to sync`;
-  return `Syncing ${entries(n)}`;
+  if (sync.state === 'offline' || sync.state === 'error' || sync.needsAttention) return 'Some entries are waiting to sync';
+  return 'Syncing your entries';
 }

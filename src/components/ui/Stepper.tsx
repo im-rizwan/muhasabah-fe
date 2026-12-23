@@ -3,7 +3,6 @@ import { AccessibilityInfo, Platform, Pressable, TextInput, useWindowDimensions,
 import Svg, { Path } from 'react-native-svg';
 import { makeStyles, size as sizes, typography, useTheme } from '@/theme';
 import { decorativeSvgProps } from '@/utils/a11y';
-import { RIPPLE_ON_SURFACE, withAlpha } from '@/utils/color';
 import { plainDigits } from '@/utils/digits';
 import { haptics } from '@/utils/haptics';
 import { Icon } from './Icon';
@@ -29,6 +28,8 @@ export interface StepperProps {
   unitPlural?: string;
   /** Shown after the value: "min". */
   suffix?: string;
+  /** The value in words of its own ("7 h 30 min"); it can't be typed then. */
+  format?: (value: number) => string;
   /** Button names, "fewer" (or "less" for steps over one) and "more" by default; "earlier" / "later" for times. */
   lessWord?: string;
   moreWord?: string;
@@ -79,6 +80,7 @@ export function Stepper({
   unit,
   unitPlural,
   suffix,
+  format,
   lessWord,
   moreWord = 'more',
   signed = false,
@@ -93,9 +95,9 @@ export function Stepper({
   const unitFor = (n: number) => (unit ? ` ${Math.abs(n) === 1 ? unit : (unitPlural ?? `${unit}s`)}` : '');
   const amount = `${step === 1 ? 'one' : String(step)}${unitFor(step)}`;
   const less = lessWord ?? (step === 1 ? 'fewer' : 'less');
-  const shown = formatStepperValue(v, signed, suffix);
+  const shown = format ? format(v) : formatStepperValue(v, signed, suffix);
   // Read out with the spoken unit ("15 minutes"), falling back to the suffix.
-  const spoken = (n: number) => `${signed && n > 0 ? '+' : ''}${n}${unit ? unitFor(n) : suffix ? ` ${suffix}` : ''}`;
+  const spoken = (n: number) => format ? format(n) : `${signed && n > 0 ? '+' : ''}${n}${unit ? unitFor(n) : suffix ? ` ${suffix}` : ''}`;
   const changed = signed && v !== 0;
 
   const go = (next: number) => {
@@ -116,7 +118,6 @@ export function Stepper({
         accessibilityState={{ disabled: off }}
         disabled={off}
         onPress={() => go(next)}
-        android_ripple={off ? undefined : { color: withAlpha(theme.colors.accent, RIPPLE_ON_SURFACE), borderless: true }}
         style={styles.button}
       >
         {({ pressed }) => (
@@ -131,7 +132,7 @@ export function Stepper({
   return (
     <View accessibilityLabel={label} role="group" style={[styles.row, style]}>
       {button('less')}
-      {typed && !disabled ? (
+      {typed && !disabled && !format ? (
         <TypedValue label={label} value={v} onChange={setV} min={min} max={max} suffix={suffix} hint={spoken(v)} />
       ) : (
         <Text
