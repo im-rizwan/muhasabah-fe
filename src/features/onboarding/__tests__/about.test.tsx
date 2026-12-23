@@ -87,4 +87,16 @@ describe('About you (screens 19–20): minimum age 13', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/where');
     expect(useOnboardingStore.getState().age).toBe('');
   });
+
+  it('asks male or female once, and goes on without it', async () => {
+    await renderScreen(<About />);
+    await fireEvent.press(screen.getByLabelText('Female'));
+    await fillAndContinue('');
+    expect(useOnboardingStore.getState().sex).toBe('FEMALE');
+    // Pressed again, it's taken back
+    await fireEvent.press(screen.getByLabelText('Female'));
+    await fillAndContinue('');
+    expect(useOnboardingStore.getState().sex).toBeNull();
+    expect(mockRouter.push).toHaveBeenCalledTimes(2);
+  });
 });

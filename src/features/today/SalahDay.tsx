@@ -12,7 +12,7 @@ import { makeStyles } from '@/theme';
 import { isFriday, localDay, longDay } from './date';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { usePrayerLogging } from './PrayerSheets';
-import { buildDay, rowWords } from './prayers';
+import { buildDay, fridayPrayer, rowWords } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDailyPrayers } from './queries';
 
@@ -78,12 +78,12 @@ export function SalahDay({ day, onSheetOpenChange, heading }: SalahDayProps) {
         day,
         times,
         logs: logs.data ?? pendingLogs,
-        friday: isFriday(day),
+        friday: isFriday(day) ? fridayPrayer(user?.sex) : null,
         // A past day has nothing upcoming: every prayer not logged is open
         now: isToday ? new Date() : null,
         statusNames: statuses.nameOf,
       }),
-    [day, times, logs.data, pendingLogs, isToday, statuses.nameOf]
+    [day, times, logs.data, pendingLogs, isToday, user?.sex, statuses.nameOf]
   );
   const title = longDay(day);
   const logging = usePrayerLogging(day, prayers, isToday ? 'Today' : title, state === 'known');

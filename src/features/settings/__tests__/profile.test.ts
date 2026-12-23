@@ -25,9 +25,9 @@ const form = (patch: Partial<ProfileForm> = {}): ProfileForm => ({ ...formOf(use
 
 describe('the profile form', () => {
   it('starts from the account, an unknown age as an empty field', () => {
-    expect(formOf(user)).toEqual({ displayName: 'Āʼishah Rahman', age: '29', city: 'Pune', country: 'India' });
-    expect(formOf({ ...user, age: null, city: null, displayName: null })).toEqual({ displayName: '', age: '', city: '', country: 'India' });
-    expect(formOf(null)).toEqual({ displayName: '', age: '', city: '', country: '' });
+    expect(formOf(user)).toEqual({ displayName: 'Āʼishah Rahman', age: '29', city: 'Pune', country: 'India', sex: null });
+    expect(formOf({ ...user, age: null, city: null, displayName: null })).toEqual({ displayName: '', age: '', city: '', country: 'India', sex: null });
+    expect(formOf(null)).toEqual({ displayName: '', age: '', city: '', country: '', sex: null });
   });
 
   it('checks the name and age as the backend does, in this page’s words (PR-Profile-errors)', () => {

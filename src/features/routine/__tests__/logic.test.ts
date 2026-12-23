@@ -1,7 +1,7 @@
 import type { Goal, RoutineItem, RoutineSpan } from '@/api/routine';
 import { draftOfStarter, draftProblem, periodGoal, planOf } from '../draft';
 import { emptyGoal, endFor, settle } from '../goalDraft';
-import { amountWords, cutSpans, daysWords, goalsForToday, goalState, goalWords, kindTarget, milestonesAt, nextSize, nextWords, pauseFrom, planFrom, progressWords, resumeFrom, routineOn, timeLeft } from '../logic';
+import { amountWords, cutSpans, daysWords, doneOf, goalsForToday, goalState, goalWords, kindTarget, milestonesAt, nextSize, nextWords, pauseFrom, planFrom, progressWords, resumeFrom, routineOn, timeLeft } from '../logic';
 import { STARTERS } from '../starters';
 
 const ALL = [0, 1, 2, 3, 4, 5, 6];
@@ -37,7 +37,7 @@ describe('a plan over time (the server’s own rules)', () => {
 });
 
 it('puts amounts and days in words', () => {
-  expect([amountWords('PAGES', 1), amountWords('COUNT', 1000), amountWords('STEPS', 4)]).toEqual(['1 page', '1,000 times', '4 adhkar']);
+  expect([amountWords({ unit: 'PAGES' }, 1), amountWords({ unit: 'COUNT' }, 1000), amountWords({ unit: 'STEPS' }, 4)]).toEqual(['1 page', '1,000 times', '4 adhkar']);
   expect([daysWords(ALL), daysWords([1, 4]), daysWords([5]), daysWords([1, 2, 3, 4, 5]), daysWords([0, 1, 3])]).toEqual(['Every day', 'Mondays and Thursdays', 'Fridays', 'Monday to Friday', 'Mon, Wed, Sun']);
   const s = { ...span('', null, 20), unit: 'MINUTES' as const };
   expect([0, 5, 20, 45].map((amount) => progressWords({ span: s, amount, target: 20 }))).toEqual(['20 minutes', '5 of 20 minutes', '20 minutes', '45 minutes']);
@@ -80,9 +80,9 @@ describe('goals', () => {
   });
   it('fills in the number of days and the name until the person changes them', () => {
     const quran = item({});
-    const d = settle({ ...emptyGoal('KEEP', '2026-12-14'), itemId: 'a' }, quran);
+    const d = settle({ ...emptyGoal('KEEP', '2026-12-14'), itemIds: ['a'] }, [quran]);
     expect([d.title, d.target, d.endDate]).toEqual(['Quran for a month', 24, '2027-01-12']);
-    expect(settle({ ...d, title: 'Mine', ownTitle: true, target: 30, ownTarget: true, endDate: endFor('week', d.startDate, null) }, quran)).toMatchObject({ title: 'Mine', target: 7 });
+    expect(settle({ ...d, title: 'Mine', ownTitle: true, target: 30, ownTarget: true, endDate: endFor('week', d.startDate, null) }, [quran])).toMatchObject({ title: 'Mine', target: 7 });
   });
 });
 
@@ -95,7 +95,7 @@ describe('what a routine starts with', () => {
   });
   it('comes with a goal when it is tried for a while', () => {
     const quran = draftOfStarter(STARTERS.find((s) => s.id === 'quran')!, [], 'month');
-    expect(periodGoal(quran, 'a', '2026-12-14', '')).toMatchObject({ kind: 'KEEP', itemId: 'a', target: 24, endDate: '2027-01-12' });
+    expect(periodGoal(quran, 'a', '2026-12-14', '')).toMatchObject({ kind: 'KEEP', itemIds: ['a'], target: 24, endDate: '2027-01-12' });
     const fast = draftOfStarter(STARTERS.find((s) => s.id === 'fast')!, [], 'fortnight');
     expect(periodGoal(fast, 'a', '2026-12-14', '')).toMatchObject({ target: 3 });
     expect(periodGoal({ ...quran, period: 'none' }, 'a', '2026-12-14', '')).toBeNull();
@@ -103,5 +103,15 @@ describe('what a routine starts with', () => {
   it('counts a list by its steps', () => {
     const list = draftOfStarter(STARTERS.find((s) => s.id === 'list')!);
     expect(planOf({ ...list, steps: [{ id: 'a', name: 'a', count: 1, refId: null }] })).toMatchObject({ target: 1, unit: 'STEPS' });
+  });
+});
+
+describe('how much of today is done', () => {
+  const row = (planned: boolean, kept: boolean) => ({ credit: { planned, kept } }) as Parameters<typeof doneOf>[0][number];
+  it('counts what is asked, and what was done without being asked', () => {
+    expect(doneOf([row(true, true), row(true, false), row(false, true), row(false, false)])).toEqual({ done: 2, of: 3 });
+  });
+  it('says nothing of a day nothing is asked on, whatever was done', () => {
+    expect(doneOf([row(false, true), row(false, false)])).toEqual({ done: 0, of: 0 });
   });
 });

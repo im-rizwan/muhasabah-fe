@@ -13,6 +13,9 @@ import { useDaySummary } from '@/features/today/queries';
 import { latestSpan } from '../credit';
 import { byPart, ICON_OF, planWords } from '../logic';
 import { START_HREF } from '../routes';
+import { itemAs, nowWords } from '../versions';
+
+import { VersionsGroup } from './VersionsGroup';
 import { useRoutineSheets } from './useRoutineSheets';
 
 /**
@@ -38,9 +41,13 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
   if (pending) return showSkeleton ? <SectionSkeleton rows={5} /> : null;
 
   const all = [...sheets.items].sort(byPart);
-  const kept = all.filter((i) => !i.archivedAt);
-  const paused = kept.filter((i) => latestSpan(i).endDate !== null);
-  const active = kept.filter((i) => latestSpan(i).endDate === null);
+  // A thing kept to one version shows here only while that is on, and on the version's own page
+  const kept = all.filter((i) => !i.archivedAt && (!i.onlyIn || i.onlyIn === sheets.onNow?.version.id));
+  const paused = kept.filter((i) => !i.onlyIn && latestSpan(i).endDate !== null);
+  const now = kept.filter((i) => i.onlyIn || latestSpan(i).endDate === null);
+  const on = sheets.onNow?.version;
+  const leftOut = on ? now.filter((i) => itemAs(on, i.id) === 'OUT') : [];
+  const active = now.filter((i) => !leftOut.includes(i));
   const out = all.filter((i) => i.archivedAt);
 
   if (!kept.length) {
@@ -60,12 +67,20 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
 
   return (
     <>
-      <ListGroup title="In your routine" footer="Everything here shows on Today, on its days.">
+      <ListGroup title={on ? `Your routine, in ${on.name}` : 'In your routine'} footer="Everything here shows on Today, on its days.">
         {[
-          ...active.map((i) => <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={planWords(i)} onPress={() => sheets.edit(i)} />),
-          <ListRow key="add" icon="plus" title="Add to your routine" tone="action" onPress={sheets.add} />,
+          ...active.map((i) => <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={on ? nowWords(i, day) : planWords(i)} onPress={() => sheets.edit(i)} />),
+          <ListRow key="add" icon="plus" title="Add to your routine" tone="action" onPress={() => sheets.add()} />,
         ]}
       </ListGroup>
+      {on && leftOut.length ? (
+        <ListGroup title={`Left out of ${on.name}`}>
+          {leftOut.map((i) => (
+            <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={`Your usual: ${planWords(i)}`} onPress={() => sheets.edit(i)} />
+          ))}
+        </ListGroup>
+      ) : null}
+      {sheets.calendar ? <VersionsGroup calendar={sheets.calendar} /> : null}
       {paused.length ? (
         <ListGroup title="Paused">
           {paused.map((i) => (

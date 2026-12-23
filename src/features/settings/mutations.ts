@@ -9,7 +9,7 @@ import { defineOfflineMutation } from '@/sync';
 import { applyProfile, movesPlace, type ProfileBody } from './profile';
 
 /** The account fields a profile save changes, as they were before it (to put back if the server refuses it). */
-export type ProfileBefore = Pick<User, 'displayName' | 'age' | 'city' | 'country' | 'latitude' | 'longitude' | 'timezone' | 'birthDate' | 'timeAhead'>;
+export type ProfileBefore = Pick<User, 'displayName' | 'age' | 'city' | 'country' | 'latitude' | 'longitude' | 'timezone' | 'birthDate' | 'sex' | 'timeAhead'>;
 
 export interface SaveProfileVars {
   /** Whose profile: the device's account copy is only touched while they are the one signed in. */
@@ -27,6 +27,7 @@ export const beforeOf = (user: User): ProfileBefore => ({
   longitude: user.longitude,
   timezone: user.timezone,
   birthDate: user.birthDate,
+  sex: user.sex,
   timeAhead: user.timeAhead,
 });
 

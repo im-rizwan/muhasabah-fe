@@ -17,40 +17,48 @@ import javax.crypto.spec.GCMParameterSpec
  */
 internal object ReminderLock {
   private const val STORE = "AndroidKeyStore"
-  private const val ALIAS = "muhasabah.reminders"
+  /** The second is made when the phone can't use the first. No key is ever deleted: something locked with it may still be waiting to be read. */
+  private val KEYS = listOf("muhasabah.reminders", "muhasabah.reminders.2")
   private const val WAY = "AES/GCM/NoPadding"
   private const val NONCE = 12
 
-  /** Null when the phone can't: its key store fails now and then, so it is asked again, and then for a new key. */
+  /** Null when the phone can't. Its key store fails now and then, so each key is asked twice. The number of the key goes in front. */
   @Synchronized
-  fun lock(name: String, text: String): String? = trying { seal(name, text) } ?: trying { seal(name, text) } ?: run {
-    trying { KeyStore.getInstance(STORE).apply { load(null) }.deleteEntry(ALIAS) }
-    trying { seal(name, text) }
+  fun lock(name: String, text: String): String? {
+    for ((n, alias) in KEYS.withIndex()) {
+      val box = trying { seal(alias, name, text) } ?: trying { seal(alias, name, text) }
+      if (box != null) return "$n.$box"
+    }
+    return null
   }
 
-  /** Null for what this phone's key didn't lock. */
+  /** Null for what this phone's keys didn't lock, and when they can't be used just now. */
   @Synchronized
-  fun open(name: String, locked: String): String? = trying { unseal(name, locked) } ?: trying { unseal(name, locked) }
+  fun open(name: String, locked: String): String? {
+    val alias = locked.substringBefore('.').toIntOrNull()?.let { KEYS.getOrNull(it) } ?: return null
+    val box = locked.substringAfter('.')
+    return trying { unseal(alias, name, box) } ?: trying { unseal(alias, name, box) }
+  }
 
-  private fun seal(name: String, text: String): String {
-    val cipher = Cipher.getInstance(WAY).apply { init(Cipher.ENCRYPT_MODE, key()) }
+  private fun seal(alias: String, name: String, text: String): String {
+    val cipher = Cipher.getInstance(WAY).apply { init(Cipher.ENCRYPT_MODE, key(alias) ?: made(alias)) }
     cipher.updateAAD(name.toByteArray())
     return Base64.encodeToString(cipher.iv + cipher.doFinal(text.toByteArray()), Base64.NO_WRAP)
   }
 
-  private fun unseal(name: String, locked: String): String {
+  private fun unseal(alias: String, name: String, locked: String): String {
     val bytes = Base64.decode(locked, Base64.NO_WRAP)
-    val cipher = Cipher.getInstance(WAY).apply { init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes, 0, NONCE)) }
+    val cipher = Cipher.getInstance(WAY).apply { init(Cipher.DECRYPT_MODE, key(alias), GCMParameterSpec(128, bytes, 0, NONCE)) }
     cipher.updateAAD(name.toByteArray())
     return String(cipher.doFinal(bytes, NONCE, bytes.size - NONCE))
   }
 
-  private fun key(): SecretKey {
-    val store = KeyStore.getInstance(STORE).apply { load(null) }
-    (store.getKey(ALIAS, null) as SecretKey?)?.let { return it }
-    return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, STORE).run {
+  private fun key(alias: String): SecretKey? = KeyStore.getInstance(STORE).apply { load(null) }.getKey(alias, null) as SecretKey?
+
+  private fun made(alias: String): SecretKey =
+    KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, STORE).run {
       init(
-        KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+        KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
           .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
           .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
           .setKeySize(256)
@@ -58,7 +66,6 @@ internal object ReminderLock {
       )
       generateKey()
     }
-  }
 
   private fun <T> trying(work: () -> T): T? = try {
     work()

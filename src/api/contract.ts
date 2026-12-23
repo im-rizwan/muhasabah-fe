@@ -10,6 +10,7 @@
  * against every real answer in development and tests.
  */
 import type { paths } from './generated/schema';
+import type { OnDevice } from './on-device';
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -18,10 +19,11 @@ export type ApiPath = keyof paths extends infer P ? (P extends `/v1${infer Rest}
 
 type Operation<P extends ApiPath, M extends Method> = paths[`/v1${P}`][Lowercase<M>];
 
-/** Every operation in the spec: `'GET /tracking/quran'`, `'DELETE /auth/sessions/{id}'`, … */
-export type Route = {
+type SpecRoute = {
   [P in ApiPath]: { [M in Method]: Operation<P, M> extends object ? `${M} ${P}` : never }[Method];
 }[ApiPath];
+/** Every operation: the spec's (`'GET /tracking/quran'`, `'DELETE /auth/sessions/{id}'`, …) and those the app answers itself. */
+export type Route = SpecRoute | keyof OnDevice;
 
 export type RouteMethod<R extends Route> = R extends `${infer M extends Method} ${string}` ? M : never;
 export type RoutePath<R extends Route> = R extends `${Method} ${infer P extends ApiPath}` ? P : never;
@@ -29,8 +31,9 @@ export type RoutePath<R extends Route> = R extends `${Method} ${infer P extends 
 type OperationOf<R extends Route> = NonNullable<Operation<RoutePath<R>, RouteMethod<R>>>;
 type Parameters<R extends Route> = OperationOf<R> extends { parameters: infer A } ? A : never;
 
+type ParamsIn<P extends string> = P extends `${string}{${infer Name}}${infer Rest}` ? Name | ParamsIn<Rest> : never;
 /** `{ id: string }` for `'/tracking/quran/{id}'`; `undefined` for a path without parameters. */
-export type PathParams<R extends Route> = Parameters<R> extends { path: infer A } ? (A extends object ? A : undefined) : undefined;
+export type PathParams<R extends Route> = R extends keyof OnDevice ? ([ParamsIn<R>] extends [never] ? undefined : Record<ParamsIn<R>, string>) : Parameters<R> extends { path: infer A } ? (A extends object ? A : undefined) : undefined;
 
 /** The query the spec allows (`undefined` when it takes none). */
 export type Query<R extends Route> = Parameters<R> extends { query?: infer Q } ? (Q extends object ? Q : undefined) : undefined;
@@ -38,7 +41,9 @@ export type Query<R extends Route> = Parameters<R> extends { query?: infer Q } ?
 type RequestBodyOf<R extends Route> = OperationOf<R> extends { requestBody?: infer RB } ? NonNullable<RB> : never;
 
 /** The JSON body the spec describes for this operation (`undefined` when it takes none). */
-export type Body<R extends Route> = [RequestBodyOf<R>] extends [never]
+export type Body<R extends Route> = R extends keyof OnDevice
+  ? OnDevice[R]
+  : [RequestBodyOf<R>] extends [never]
   ? undefined
   : RequestBodyOf<R> extends { content: { 'application/json': infer B } }
     ? B
@@ -53,7 +58,7 @@ type SuccessContent<R extends Route> = OperationOf<R> extends { responses: infer
  * `{ success, data }` envelope, or the whole body for the few answers
  * without one (/health). `unknown` when the spec gives no schema.
  */
-export type SpecData<R extends Route> = [SuccessContent<R>] extends [never]
+export type SpecData<R extends Route> = R extends keyof OnDevice ? unknown : [SuccessContent<R>] extends [never]
   ? unknown
   : SuccessContent<R> extends { data?: infer D }
     ? D

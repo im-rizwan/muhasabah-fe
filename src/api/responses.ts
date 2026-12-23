@@ -126,6 +126,16 @@ export const responses = {
   'POST /routine/items/{id}/archive': data(s.routineItem),
   'POST /routine/items/{id}/unarchive': data(s.routineItem),
   'PUT /routine/items/{id}/days/{date}': data(s.routineEntry),
+  'GET /routine/calendar': data(s.routineCalendar),
+  'POST /routine/versions': data(s.routineCalendar),
+  'PUT /routine/versions/{id}': data(s.routineCalendar),
+  'DELETE /routine/versions/{id}': data(s.routineCalendar),
+  'PUT /routine/versions/{id}/items/{itemId}': data(s.routineCalendar),
+  'POST /routine/switches': data(s.routineCalendar),
+  'PUT /routine/switches/{id}': data(s.routineCalendar),
+  'DELETE /routine/switches/{id}': data(s.routineCalendar),
+  'POST /routine/excused': data(s.routineCalendar),
+  'PUT /routine/excused/{id}': data(s.routineCalendar),
   'GET /routine/goals': data(z.array(s.goal)),
   'POST /routine/goals': data(s.goal),
   'PUT /routine/goals/{id}': data(s.goal),
@@ -207,8 +217,12 @@ type Mismatches = { [R in AppRoute]: ContractMismatch<Data<R>, SpecData<R>, `${R
  * backend so its spec catches up.
  */
 type KnownSpecGaps =
-  // Worked out on the device, which has been its own server for this since the entries are locked
-  | 'GET /prayer-times/config data.asrMethod: not in the spec'
+  // Only ever kept on the device; the server's own answers never hold it
+  | 'POST /auth/verify-email data.user.sex: not in the spec'
+  | 'POST /auth/login data.user.sex: not in the spec'
+  | 'POST /auth/reset-password data.user.sex: not in the spec'
+  | 'PUT /auth/password data.user.sex: not in the spec'
+  | 'GET /auth/session data.sex: not in the spec'
   // GET /customization/other-prayer-types documents its own item shape, without the fields every list has
   | 'GET /customization/other-prayer-types data[].userId: not in the spec'
   | 'GET /customization/other-prayer-types data[].usageCount: not in the spec'

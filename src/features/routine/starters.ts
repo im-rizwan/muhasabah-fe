@@ -14,6 +14,8 @@ export interface Starter {
   kind: RoutineKind;
   unit: RoutineUnit;
   target: number;
+  /** What a count is called. */
+  word?: string;
   part: RoutinePart;
   days: readonly number[];
   prayers?: readonly FivePrayer[];
@@ -63,7 +65,12 @@ export const STARTER_GROUPS: readonly StarterGroup[] = [
     starters: [
       { ...base, id: 'move', title: 'Move', first: true, hint: '15 minutes a day', kind: 'MOVEMENT', unit: 'MINUTES', target: 15 },
       { ...base, id: 'workout-own', title: 'A workout of my own', hint: 'Gym, a run, a sport', kind: 'MOVEMENT', unit: 'MINUTES', target: 30, own: true, named: true, example: 'Gym' },
+      { ...base, id: 'sleep', title: 'Sleep', hint: '7 hours a night', kind: 'SLEEP', unit: 'MINUTES', target: 420 },
+      { ...base, id: 'water', title: 'Drink water', hint: '8 glasses a day', kind: 'FOOD', unit: 'COUNT', word: 'glasses', target: 8, refName: 'Water' },
+      { ...base, id: 'food-own', title: 'Food of my own', hint: 'Fruit, vegetables, no sugar', kind: 'FOOD', unit: 'TIMES', own: true, named: true, example: 'Eat fruit' },
+      { ...base, id: 'care', title: 'Keep clean and groomed', hint: 'Fridays', kind: 'CARE', unit: 'TIMES', days: [5] },
       { ...base, id: 'study', title: 'Learn', first: true, hint: '10 minutes a day', kind: 'STUDY', unit: 'MINUTES', target: 10 },
+      { ...base, id: 'skill-own', title: 'Practise a skill', hint: 'A language, writing, a craft', kind: 'SKILL', unit: 'MINUTES', target: 15, own: true, example: 'Practise Arabic' },
     ],
   },
   {
@@ -71,7 +78,7 @@ export const STARTER_GROUPS: readonly StarterGroup[] = [
     starters: [
       { ...base, id: 'fast', title: 'Fast', hint: 'Mondays and Thursdays', kind: 'FASTING', unit: 'TIMES', days: [1, 4] },
       { ...base, id: 'charity', title: 'Give something', hint: 'Fridays', kind: 'CHARITY', unit: 'TIMES', days: [5] },
-      { ...base, id: 'own', title: 'Something of my own', hint: 'Any habit, with its own amount and days', kind: 'CUSTOM', unit: 'TIMES', own: true, example: 'Read before bed' },
+      { ...base, id: 'own', title: 'Something of my own', hint: 'Any habit, counted your own way', kind: 'CUSTOM', unit: 'TIMES', own: true, example: 'Read before bed' },
     ],
   },
 ];
@@ -90,6 +97,8 @@ export const LIST_OF: Partial<Record<RoutineKind, ListName>> = {
   CHARITY: 'charity-types',
   STUDY: 'islamic-study-subjects',
   MOVEMENT: 'fitness-activities',
+  FOOD: 'nutrition-foods',
+  CARE: 'fitrah-practices',
 };
 
 /** The words for "it counts whichever one you log". */
@@ -100,6 +109,9 @@ export const ANY_OF: Partial<Record<RoutineKind, string>> = {
   CHARITY: 'Any giving',
   STUDY: 'Any subject',
   MOVEMENT: 'Any movement',
+  FOOD: 'Any food or drink',
+  SKILL: 'Any skill',
+  CARE: 'Any of your grooming',
 };
 
 /** The words for "it counts by the name you gave it". */
@@ -110,6 +122,8 @@ export const NEW_REF: Partial<Record<RoutineKind, string>> = {
   CHARITY: 'Its own name, added to your giving',
   STUDY: 'Its own name, added to your subjects',
   MOVEMENT: 'Its own name, added to your movement',
+  FOOD: 'Its own name, added to your food',
+  CARE: 'Its own name, added to your grooming',
 };
 
 /**
@@ -117,7 +131,12 @@ export const NEW_REF: Partial<Record<RoutineKind, string>> = {
  * or not, and no one dhikr says which: those count when they're ticked (credit.ts).
  */
 export const anyWords = (d: { kind: RoutineKind; unit: RoutineUnit }): string | undefined =>
-  d.kind === 'DHIKR' && d.unit === 'TIMES' ? 'Only when you tick it' : ANY_OF[d.kind];
+  (d.kind === 'DHIKR' && d.unit === 'TIMES') || !countsLogs(d) ? 'Only when you tick it' : ANY_OF[d.kind];
+
+/** Food is logged in the person's own words, and a skill by its progress: an amount can't be told from those, only that it was done. */
+export function countsLogs({ kind, unit }: { kind: RoutineKind; unit: RoutineUnit }): boolean {
+  return !((kind === 'FOOD' || kind === 'SKILL') && unit !== 'TIMES') && !(kind === 'STUDY' && unit === 'PAGES');
+}
 
 /** For how long to try it: a goal with a last day, or no end. */
 export type Period = 'none' | 'week' | 'fortnight' | 'month';

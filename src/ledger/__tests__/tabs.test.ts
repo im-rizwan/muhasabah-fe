@@ -1,6 +1,7 @@
 import { FakeAccount } from '@/vault/__testutils__/fakeVault';
 import { clock, DAY_MS, Device, today } from '../__testutils__/device';
 import { browser, tab } from '../__testutils__/tab';
+import { leavePage, openShelf, showPage } from '../locked-rows';
 
 /** The app open in more than one tab of a browser: one set of rows and one key, and each tab with its own memory. */
 const START = clock.now;
@@ -117,4 +118,73 @@ it('two tabs that send at the same time, with a day that begins between them', a
     expect(t.state).toMatchObject({ missing: 0, waiting: 0, failed: false });
     expect(await t.has()).toHaveLength(13);
   }
+});
+
+it('68: a page that is being left gives its turn to the next one, and begins nothing more', async () => {
+  const { server, a, b } = await twoTabs();
+  const records = server.api.records;
+  let answer = () => undefined as void;
+  // The page goes while its request is out, as in a reload
+  const out = new Promise<void>((resolve) => (server.api.records = (token) => {
+    const real = records(token);
+    return { ...real, read: (...asked: Parameters<typeof real.read>) => (resolve(), new Promise((go) => (answer = () => go(real.read(...asked))))) };
+  }));
+  await a.add('my a');
+  const leaving = a.keep.send();
+  await out;
+  Object.assign(server.api, { records });
+  leavePage();
+  const late = a.keep.send();
+  let begun = false;
+  void late.then(() => (begun = true));
+  // The next page is another one: here it shares this module, so it is shown at once
+  showPage();
+  await b.add('my b');
+  await b.keep.send();
+  expect(b.state).toMatchObject({ waiting: 0, failed: false, missing: 0 });
+  // Shown again by the Back button, it goes on where it was
+  answer();
+  await leaving;
+  await late;
+  expect(begun).toBe(true);
+  await a.keep.send();
+  expect(a.state).toMatchObject({ waiting: 0, failed: false, missing: 0 });
+  expect(await a.has()).toEqual(['a', 'b', 'one']);
+});
+
+it('68: nothing begins on a page that was left', async () => {
+  const shelf = await openShelf('u9', browser());
+  const seen: string[] = [];
+  leavePage();
+  const waits = shelf.alone!(async () => void seen.push('work'));
+  for (let n = 0; n < 20; n++) await new Promise((resolve) => setImmediate(resolve));
+  expect(seen).toEqual([]);
+  showPage();
+  await waits;
+  expect(seen).toEqual(['work']);
+});
+
+it('68: a tab that died with the rows in its hands holds up nobody for long, and nothing is written over', async () => {
+  const parts = browser();
+  const [one, two, three] = [await openShelf('u9', parts), await openShelf('u9', parts), await openShelf('u9', parts)];
+  for (const shelf of [one, two, three]) await shelf.all();
+  let wake = () => undefined as void;
+  const sleeping = one.alone!(async () => {
+    await new Promise<void>((resolve) => (wake = resolve));
+    await one.save([{ name: 'x', json: '"old"' }]);
+  });
+  const goOn = (shelf: typeof two, json: string) =>
+    shelf.alone!(async () => {
+      if (await shelf.stale!()) await shelf.all();
+      await shelf.save([{ name: 'x', json }]);
+    });
+  // Two that go on take turns among themselves
+  const both = Promise.all([goOn(two, '"two"'), goOn(three, '"three"')]);
+  await jest.advanceTimersByTimeAsync(11_000);
+  await both;
+  const kept = (await two.all())[0]!.json;
+  expect(['"two"', '"three"']).toContain(kept);
+  wake();
+  await expect(sleeping).rejects.toThrow('in between');
+  expect(await two.all()).toEqual([{ name: 'x', json: kept }]);
 });

@@ -9,6 +9,7 @@ import { listRoutes } from './lists';
 import { logRoutes } from './logs';
 import { profileRoutes, type World } from './profile';
 import { routineRoutes } from './routine';
+import { versionRoutes } from './versions';
 
 export type { Answered, Asked, World };
 
@@ -27,7 +28,7 @@ export interface LocalServerOptions {
 /** Answers one person's requests from their records. One at a time, and nothing is answered before it is kept. */
 export function localServer({ ledger, userId, account, world, now = Date.now }: LocalServerOptions): (asked: Asked) => Promise<Answered> {
   const desk: Desk = { ledger, userId, account, now, newId };
-  const answer = answerer([...dayRoutes(desk), ...logRoutes(desk), ...listRoutes(desk), ...routineRoutes(desk), ...profileRoutes(desk, world)]);
+  const answer = answerer([...dayRoutes(desk), ...logRoutes(desk), ...listRoutes(desk), ...routineRoutes(desk), ...versionRoutes(desk), ...profileRoutes(desk, world)]);
   return (asked) =>
     ledger.turn(async () => {
       const answered = await answer(asked);
