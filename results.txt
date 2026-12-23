@@ -1,0 +1,50 @@
+  console.info
+    Safari 27.2
+
+      at Object.info (lab/browser.test.ts:171:11)
+
+  console.info
+    /today
+
+      at Object.info (lab/browser.test.ts:196:11)
+
+  console.info
+    sending beside a tab that stands still took 30159, 74, 38 ms
+
+      at Object.info (lab/browser.test.ts:276:11)
+
+  console.info
+    {"rows":{"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key":1,"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about":2,"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/rows":55,"lab-planted/s":8},"pieces":572,"keys":[{"out":[],"type":"AES-GCM","extractable":false,"where":"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about"},{"out":[],"type":"HMAC","extractable":false,"where":"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about"},{"out":[],"type":"AES-GCM","extractable":false,"where":"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key"},{"out":[],"type":"HMAC","extractable":false,"where":"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key"},{"out":[],"type":"AES-GCM","extractable":false,"where":"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key"}],"localStorage":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","lab-planted","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"],"caches":[]}
+
+      at Object.info (lab/browser.test.ts:392:11)
+
+  console.info
+    left after signing out: [{},["muhasabah.lastActiveAt","muhasabah.lastEmail"]]
+
+      at Object.info (lab/browser.test.ts:431:11)
+
+  console.info
+    only for now: [{"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key":0},["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]]
+
+      at Object.info (lab/browser.test.ts:444:11)
+
+PASS lab/browser.test.ts (115.957 s)
+  ✓ signs in, shows a code, takes it back, and opens (9806 ms)
+  ✓ a second tab opens by itself, and each sees what the other added (2564 ms)
+  ✓ both add and send at the same time (3344 ms)
+  ✓ reloaded in the middle of a request: before the server had it, and it never gets there (1483 ms)
+  ✓ reloaded in the middle of a request: before the server had it, and it gets there later (1152 ms)
+  ✓ reloaded in the middle of a request: when the server had it and its answer was on the way (1250 ms)
+  ✓ a tab closed in the middle of a request (2402 ms)
+  ✓ a tab that stands still in the middle of a request holds the other up once, not each time (75926 ms)
+  ✓ a new code, which in a browser is a new key: the other tab goes on by itself (1158 ms)
+  ✓ the search finds what was put there readable on purpose, in every place and shape (246 ms)
+  ✓ nothing readable is in what the browser keeps, nor in what left it, and no key can be taken out (101 ms)
+  ✓ signing out takes the entries and the key off this browser (2044 ms)
+  ✓ “Only until I close this tab”: the browser keeps nothing of it, and asks for the code again (1100 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        116.192 s
+Ran all test suites.
