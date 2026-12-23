@@ -370,7 +370,7 @@ const shaky = (server: VaultServer, r: () => number): VaultServer => {
     if (r() < 0.12) throw new Dropped('after');
     return answer;
   };
-  return { read: (after, tag) => maybe(() => server.read(after, tag)), save: (changes) => maybe(() => server.save(changes)), saveNow: (now) => maybe(() => server.saveNow(now)) };
+  return { read: (after, tag) => maybe(() => server.read(after, tag)), save: (changes) => maybe(() => server.save(changes)), saveNow: (now) => maybe(() => server.saveNow(now)), olderNows: () => maybe(() => server.olderNows()) };
 };
 const rng = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;

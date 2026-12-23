@@ -7,7 +7,7 @@ import { ACCOUNT, clock, DAY_MS, Device } from '@/ledger/__testutils__/device';
 import type { Keep } from '@/ledger/keep';
 import { useAuthStore } from '@/store/auth';
 import { FakeAccount } from '@/vault/__testutils__/fakeVault';
-import { KeyNeedNotice } from '../KeyNeed';
+import { keyNeed, KeyNeedNotice } from '../KeyNeed';
 import { RecoveryScreen } from '../RecoveryScreen';
 import { SignOutSheet } from '../SignOutSheet';
 
@@ -240,4 +240,14 @@ it.each([true, false])('32: erased on another device: says what never left this 
     await press('Clear it');
     expect(await second.has()).toEqual([]);
   }
+});
+
+it('says what the person can do about records that are not here, and about a server that lost the newest key', async () => {
+  await having();
+  const now = Date.parse('2026-12-23T10:00:00Z');
+  const state = { ...(mockHere.keep as unknown as Keep).state.getState(), standing: 'open' as const, codeKept: true };
+  expect(keyNeed({ ...state, missing: 2 }, 'recovery', now)).toBe('missing');
+  expect(keyNeed({ ...state, missing: 2 }, 'today', now)).toBeNull();
+  expect(keyNeed({ ...state, leaving: 3 }, 'today', now)).toBe('leaving');
+  expect(keyNeed({ ...state, leaving: 3, behind: 'here' }, 'today', now)).toBe('theirs');
 });

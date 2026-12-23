@@ -8,6 +8,8 @@ import { Lacking } from '../keep';
  * the ways the third round of the security review found to lose entries, each
  * with its number there.
  */
+// Some go through weeks, one day after the other
+jest.setTimeout(30_000);
 const START = clock.now;
 beforeEach(() => {
   jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
@@ -485,6 +487,98 @@ describe('a server that was brought back from a copy', () => {
     expect(await (await other(server, fresh)).has()).toEqual(['one', 'two']);
   });
 
+  it('54: after a total loss, the others went on with the older key and have more: the newest device gets in when the person says so', async () => {
+    const { server, phone, code } = await phoneWith('one');
+    const web = await other(server, code, true);
+    const copy = server.copy();
+    const fresh = await web.keep.another('code');
+    await web.keep.agree(fresh);
+    await web.add('my two');
+    await web.keep.send();
+    server.offline = true;
+    await web.add('my unsent');
+    server.restore(copy, { all: true });
+    server.offline = false;
+    // The phone doesn't know that there ever was another key
+    for (const day of Array.from({ length: 9 }, (_, n) => `2026-12-1${n}`)) await phone.pray('FAJR', day);
+    for (let day = 0; day < 2; day++, clock.now += DAY_MS) {
+      await phone.pray('FAJR', today());
+      await phone.keep.send();
+    }
+    server.password = 'secret';
+    await web.keep.send();
+    expect(web.state).toMatchObject({ standing: 'open', behind: 'here', wantsPassword: true });
+    await web.keep.confirm('secret');
+    await web.keep.goOn();
+    // There's more than this device has. It says how much, and leaves it to the person
+    expect(web.state.leaving).toBeGreaterThan(0);
+    await web.keep.goOn();
+    expect(web.state).toMatchObject({ standing: 'open', behind: null, wantsPassword: false, leaving: 0, waiting: 0, failed: false });
+    await phone.keep.send();
+    expect(phone.standing).toBe('locked');
+    await phone.keep.unlock(fresh);
+    await phone.keep.send();
+    await web.keep.send();
+    for (const device of [phone, web]) {
+      expect(await device.has()).toEqual(['one', 'two', 'unsent']);
+      expect(await device.prayers()).toHaveLength(11);
+      expect(device.state.missing).toBe(0);
+    }
+  });
+
+  it('56: an entry that is only in the older Now, which a new device wrote over: a device with the older key brings it back', async () => {
+    const { server, phone, code } = await phoneWith('one');
+    const web = await other(server, code, true);
+    const tablet = await other(server, code);
+    clock.now += 60_000;
+    await phone.add('my late');
+    await phone.keep.send();
+    const copy = server.copy();
+    await web.keep.send();
+    const fresh = await web.keep.another('code');
+    await web.keep.agree(fresh);
+    server.restore(copy);
+    // The phone and the browser are gone
+    const next = await other(server, fresh);
+    await next.add('my new');
+    for (let day = 0; day < 40; day++, clock.now += DAY_MS) await next.keep.send();
+    expect(next.state.missing).toBeGreaterThan(0);
+    await tablet.keep.send();
+    await tablet.keep.unlock(fresh);
+    await tablet.keep.send();
+    expect(await tablet.has()).toEqual(['late', 'new', 'one']);
+    expect(tablet.state.missing).toBe(0);
+    await next.keep.send();
+    expect(await next.has()).toEqual(['late', 'new', 'one']);
+    expect(next.state.missing).toBe(0);
+  });
+
+  it('56: what is really gone does not stand in the way of a new key', async () => {
+    const { server, phone, code } = await phoneWith('one');
+    const web = await other(server, code, true);
+    await phone.add('my late');
+    await phone.keep.send();
+    const copy = server.copy();
+    await web.keep.send();
+    const fresh = await web.keep.another('code');
+    await web.keep.agree(fresh);
+    server.restore(copy);
+    const next = await other(server, fresh);
+    await next.add('my new');
+    for (let day = 0; day < 3; day++, clock.now += DAY_MS) await next.keep.send();
+    const lacking = await next.keep.another('key').catch((e: unknown) => e);
+    expect(lacking).toBeInstanceOf(Lacking);
+    const { count } = lacking as Lacking;
+    expect(count).toBe(next.state.missing);
+    const last = await next.keep.another('key', { without: count });
+    await next.keep.agree(last);
+    expect(next.state).toMatchObject({ missing: 0, changingKey: false, leaving: 0 });
+    expect(server.vault).toMatchObject({ keyNumber: 3 });
+    const after = await other(server, last);
+    expect(after.state.missing).toBe(0);
+    expect(await after.has()).toEqual(['new']);
+  });
+
   it('a wrap that is not of this account leads nowhere', async () => {
     const { server, phone } = await phoneWith('one');
     const copy = server.copy();
@@ -590,6 +684,22 @@ describe('erased', () => {
     expect(phone.standing).toBe('open');
     expect(await phone.has()).toEqual([]);
     expect(server.vault).not.toBeNull();
+  });
+
+  it('55: this device asked for it and that never arrived: once the vault is seen to be there, nothing is taken for granted', async () => {
+    const { server, phone, code } = await phoneWith('one');
+    const tablet = await other(server, code);
+    server.cut = { what: 'POST /vault/removal', when: 'before' };
+    await expect(phone.keep.startAgain()).rejects.toThrow('NETWORK_ERROR');
+    await phone.keep.send();
+    expect(await phone.has()).toEqual(['one']);
+    // Weeks later, from another device
+    clock.now += 20 * DAY_MS;
+    await tablet.keep.startAgain();
+    await phone.keep.send();
+    expect(phone.standing).toBe('erased');
+    await phone.keep.carryOn();
+    expect(await phone.has()).toEqual(['one']);
   });
 
   it('32: what was logged after asking, and before anyone knew that it went through, is not part of it', async () => {

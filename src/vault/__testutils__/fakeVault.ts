@@ -177,6 +177,10 @@ export class FakeAccount {
         this.seen.push(JSON.stringify(now));
         return this.records.server.saveNow(now);
       },
+      olderNows: async () => {
+        this.through();
+        return this.records.server.olderNows();
+      },
     }),
   };
 
