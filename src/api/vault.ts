@@ -18,18 +18,35 @@ export interface VaultState {
   keyNumber: number;
   recoveryWrap: string;
   previousWrap: string | null;
+  /** After a restore: the way from this key down to that of the records there, `keyNumber` being the key that locks each. */
+  earlierWraps?: { keyNumber: number; previousWrap: string }[];
   removalDue: string | null;
   generation: string;
 }
+/** What a device says of a vault it makes or changes. */
 export interface VaultWrite {
-  /** The version it changes, or null for the first. */
-  replaces: number | null;
   vaultId: string;
   keyNumber: number;
   recoveryWrap: string;
   previousWrap: string | null;
   writeTokenHash: string;
-  /** At the end of a key change: how many records nobody could open, and will be gone. */
+}
+/** A change that is to get ready beside the vault. The password is asked for here, so everything that will count is in it. */
+export interface VaultNext extends Omit<VaultWrite, 'vaultId'> {
+  id: string;
+  /** Someone else may have one of the person's devices. */
+  signOutOthers: boolean;
+}
+/** Puts it in place, all in one step. For a new code alone only its id. */
+export interface VaultTake {
+  next: string;
+  records?: number;
+  /** Of what this device made ready, box for box: a slow request may have left an older one (FORMAT.md, "The check of a new key"). */
+  check?: string;
+  now?: string;
+  after?: string;
+  nowTag?: string | null;
+  /** How many records the person agreed to go on without. */
   leaving?: number;
 }
 /** There is no vault. `erased` when one was removed on purpose, and when. */
@@ -40,14 +57,21 @@ export interface NoVault {
 export interface Waits {
   /** When everything will be erased, or the account deleted. */
   removalDue: string | null;
-  kind?: 'vault' | 'account';
+  /** `put_back`: an earlier vault takes the place of this one, with its earlier code. */
+  kind?: 'vault' | 'account' | 'put_back';
   /** When the account goes to another email address. */
   emailChangeDue: string | null;
 }
 
 export interface VaultApi {
   read(): Promise<VaultState | NoVault>;
-  write(vault: VaultWrite, writeToken?: string): Promise<VaultState>;
+  /** The first one, or one that the server lost. Never over another. */
+  write(vault: VaultWrite): Promise<VaultState>;
+  /** The same id again changes nothing; another takes its place. */
+  begin(next: VaultNext, writeToken: string): Promise<void>;
+  /** Boxes locked with the new key. */
+  ready(next: string, changes: { id: string; box: string }[], writeToken: string): Promise<void>;
+  take(take: VaultTake, writeToken: string): Promise<VaultState>;
   /** Erases everything: at once with the token, after 14 days without. Null when it was at once. */
   remove(writeToken?: string): Promise<{ removalDue: string } | null>;
   /** The password, given again: needed within five minutes before a new key or code, a code for another device, and erasing. */
@@ -83,7 +107,10 @@ export const vaultApi: VaultApi = {
       return { erased: (error.details?.lastRemovalAt as string | null | undefined) ?? null };
     }
   },
-  write: (vault, token) => call('PUT', '/vault', { data: vault, token }),
+  write: (vault) => call('PUT', '/vault', { data: vault }),
+  begin: async (next, token) => void (await call('POST', '/next', { data: next, token })),
+  ready: async (next, changes, token) => void (await call('POST', '/next/records', { data: { next, changes }, token })),
+  take: (take, token) => call('POST', '/next/take', { data: take, token }),
   remove: async (token) => (await call<{ removalDue: string } | undefined>('POST', '/vault/removal', { token })) ?? null,
   confirm: async (password) => void (await call('POST', '/confirm', { data: { password } })),
   waits: (vaultId, token) => call('GET', '/vault/removal', { token, headers: { 'Vault-Id': vaultId }, signedOut: true }),
@@ -106,7 +133,7 @@ export const vaultApi: VaultApi = {
         throw isCode(error, 'CURSOR_AHEAD') ? new CursorAhead() : error;
       }
     },
-    save: (changes) => call<VaultSaved>('POST', '/records', { data: { changes }, token }),
+    save: (changes, line) => call<VaultSaved>('POST', '/records', { data: { ...(line === undefined ? null : { line }), changes }, token }),
     saveNow: (now) => call<NowSaved>('PUT', '/now', { data: now, token }),
   }),
 };

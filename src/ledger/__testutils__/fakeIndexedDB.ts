@@ -1,11 +1,14 @@
 /**
  * As much of IndexedDB as the app uses, with the rules that trip people up:
  * a transaction closes as soon as nothing is asked of it for a turn, a
- * failed one keeps nothing, and what is stored is a copy. `dump` is what
+ * failed one keeps nothing, two that write to one store take turns, and what
+ * is stored is a copy. `dump` is what
  * someone with the browser's files would see.
  */
 type Rows = Map<string, unknown>;
 interface Store {
+  /** Those that write to it, or want to: only the first may go on. */
+  writers: Transaction[];
   keyPath: string | null;
   rows: Rows;
 }
@@ -74,7 +77,7 @@ class Database {
   onversionchange: (() => void) | null = null;
   private closed = false;
   constructor(private readonly at: FakeIndexedDB, readonly stores: Map<string, Store>, private readonly left: () => void) {}
-  createObjectStore = (name: string, { keyPath = null }: { keyPath?: string | null } = {}) => void this.stores.set(name, { keyPath, rows: new Map() });
+  createObjectStore = (name: string, { keyPath = null }: { keyPath?: string | null } = {}) => void this.stores.set(name, { keyPath, rows: new Map(), writers: [] });
   transaction(names: string | string[], mode: string = 'readonly') {
     if (this.closed) throw new Error('InvalidStateError');
     return new Transaction(this.at, this.stores, new Set([names].flat()), mode === 'readwrite');
@@ -94,9 +97,14 @@ class Transaction {
   private readonly before = new Map<string, Rows>();
   private over = false;
   constructor(private readonly at: FakeIndexedDB, private readonly stores: Map<string, Store>, private readonly names: Set<string>, private readonly writes: boolean) {
-    for (const name of names) this.before.set(name, new Map(stores.get(name)!.rows));
-    setImmediate(this.step);
+    if (writes) for (const name of names) stores.get(name)!.writers.push(this);
+    setImmediate(this.begin);
   }
+  private readonly begin = () => {
+    if (this.writes && [...this.names].some((name) => this.stores.get(name)!.writers[0] !== this)) return void setImmediate(this.begin);
+    for (const name of this.names) this.before.set(name, new Map(this.stores.get(name)!.rows));
+    this.step();
+  };
   private readonly step = () => {
     const work = this.asked.shift();
     if (work) {
@@ -106,6 +114,7 @@ class Transaction {
       return;
     }
     this.over = true;
+    if (this.writes) for (const name of this.names) this.stores.get(name)!.writers.shift();
     if (this.writes && this.at.failNext) {
       this.at.failNext = false;
       for (const [name, rows] of this.before) this.stores.get(name)!.rows = rows;

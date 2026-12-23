@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { authApi } from '@/api/auth';
+import { changes } from '@/features/key/words';
 import { keep } from '@/ledger/here';
 import { hasCode } from '@/api/errors';
 import { queryClient } from '@/api/query-client';
@@ -34,6 +35,7 @@ export default function Devices() {
   const [confirmAll, setConfirmAll] = useState(false);
   const [signingOutAll, setSigningOutAll] = useState(false);
   const device = thisDeviceName();
+  const unsent = keep.state((k) => k.waiting);
 
   const remove = async (s: Session) => {
     setRemoving(s.id);
@@ -142,6 +144,11 @@ export default function Devices() {
         <Text color="inkMuted">
           This signs you out right away on every device, including this {device} and any you’ve lost or shared. Nothing you’ve logged is deleted.
         </Text>
+        {unsent ? (
+          <Notice icon="clock" title={`${changes(unsent)} couldn’t be sent yet`}>
+            {`On this ${device} they stay locked until you sign in here again.`}
+          </Notice>
+        ) : null}
       </Sheet>
     </>
   );

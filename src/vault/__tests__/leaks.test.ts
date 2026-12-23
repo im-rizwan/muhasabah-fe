@@ -44,11 +44,14 @@ const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
   'POST /v1/auth/logout': { body: ['refreshToken'] },
   'GET /v1/auth/session': {},
   'GET /v2/vault': {},
-  'PUT /v2/vault': { body: ['replaces', 'vaultId', 'keyNumber', 'recoveryWrap', 'previousWrap', 'writeTokenHash'], headers: ['vault-write-token'] },
+  'PUT /v2/vault': { body: ['vaultId', 'keyNumber', 'recoveryWrap', 'previousWrap', 'writeTokenHash'] },
+  'POST /v2/next': { body: ['id', 'keyNumber', 'recoveryWrap', 'previousWrap', 'writeTokenHash', 'signOutOthers'], headers: ['vault-write-token'] },
+  'POST /v2/next/records': { body: ['next', 'changes'], headers: ['vault-write-token'] },
+  'POST /v2/next/take': { body: ['next', 'records', 'check', 'now', 'after', 'nowTag', 'leaving'], headers: ['vault-write-token'] },
   'POST /v2/confirm': { body: ['password'] },
   'POST /v2/vault/removal': { headers: ['vault-write-token'] },
   'GET /v2/records': { headers: ['vault-after', 'vault-now'] },
-  'POST /v2/records': { body: ['changes'], headers: ['vault-write-token'] },
+  'POST /v2/records': { body: ['changes', 'line'], headers: ['vault-write-token'] },
   'PUT /v2/now': { body: ['base', 'keyNumber', 'box'], headers: ['vault-write-token'] },
   'POST /v2/transfers': { body: ['id', 'box'], headers: ['vault-write-token'] },
   'POST /v2/transfers/collect': { body: ['id'] },
@@ -69,6 +72,12 @@ function check({ method, url, headers, body }: Sent): void {
   if (pathname === '/v2/records' && method === 'POST') {
     for (const change of (body as { changes: Record<string, unknown>[] }).changes) {
       expect(Object.keys(change).sort()).toEqual(['base', 'box', 'id', 'keyNumber']);
+      expect(BOXES).toContain(Buffer.from(change.box as string, 'base64').length);
+    }
+  }
+  if (pathname === '/v2/next/records') {
+    for (const change of (body as { changes: Record<string, unknown>[] }).changes) {
+      expect(Object.keys(change).sort()).toEqual(['box', 'id']);
       expect(BOXES).toContain(Buffer.from(change.box as string, 'base64').length);
     }
   }
@@ -135,12 +144,14 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   // A refused request, whose message might go somewhere
   await expect(log('tasks', { title: '' })).rejects.toThrow();
 
-  // Another code, which in a browser means another vault
+  // Another code, which in a browser means another key
   await keep.send();
-  await keep.newCode();
-  codes.push(keep.recoveryCode()!);
-  await expect(keep.replace(codes[1]!)).rejects.toMatchObject({ code: 'CONFIRM_PASSWORD' });
+  backend.account.confirmed = false;
+  await expect(keep.another('code')).rejects.toMatchObject({ code: 'CONFIRM_PASSWORD' });
   await keep.confirm(PASSWORD);
+  codes.push(await keep.another('code'));
+  expect(await keep.agree(codes[1]!)).toMatchObject({ ok: true });
+  expect(keep.state.getState()).toMatchObject({ changingKey: false, waiting: 0 });
   await useAuthStore.getState().signOut({ local: true, keepEntries: true });
   await useAuthStore.getState().startSession(await authApi.login(EMAIL, PASSWORD));
   await keep.send();
@@ -151,7 +162,11 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   expect(backend.sent.length).toBeGreaterThan(15);
   backend.sent.forEach(check);
   const secrets = [...codes, ...codes.map((c) => c.replace(/-/g, '')), ...codes.flatMap((c) => c.split('-').slice(0, 4).map((_, i, all) => all.slice(i, i + 2).join('-'))).filter((c) => c.length > 8)];
-  const sent = JSON.stringify(backend.sent);
+  // A locked box is a million random letters, in which a short word turns up by chance. So a word is looked for in its bytes
+  const boxes: string[] = [];
+  const sent = JSON.stringify(backend.sent, (_, value: unknown) => (typeof value === 'string' && value.length > 5000 ? `box ${boxes.push(Buffer.from(value, 'base64').toString('latin1'))}` : value));
+  expect(boxes.length).toBeGreaterThan(10);
+  absent(boxes.join('\n'), [...MINE, ...KINDS, ...secrets], 'a box');
   absent(sent, [...MINE, ...KINDS, ...secrets], 'a request');
   absent(console_.join('\n'), [...MINE, ...KINDS.slice(-7), ...secrets, PASSWORD, EMAIL], 'the console');
   // ── What stays in the browser's files ──
@@ -169,6 +184,11 @@ it('the search itself finds a word however it is hidden', () => {
 it('a request about entries can’t be sent, even by mistake', async () => {
   const backend = new FakeBackend(EMAIL, PASSWORD);
   http.defaults.adapter = backend.adapter;
-  for (const url of ['/tracking/dhikr', '/users/profile', 'https://example.org/v1/routine/goals', 'https://example.org/api/v1/routine/goals', '/customization/skills?x=1']) await expect(http.request({ method: 'POST', url, data: { notes: 'qznote' } })).rejects.toMatchObject({ code: 'NEVER_LEAVES' });
+  const urls = [
+    '/tracking/dhikr', '/users/profile', 'https://example.org/v1/routine/goals', 'https://example.org/api/v1/routine/goals', '/customization/skills?x=1',
+    // The review's other ways to write one, and addresses that don't exist yet
+    '/v1/tracking/dhikr', '//tracking', '/Tracking', 'tracking/dhikr', '/habits', '/auth/../tracking/dhikr', '/auth/%2e%2e/tracking', '/auth//x', '/v2/../v1/tracking', 'https://example.org/api/v1/auth/login', '/auth/login?notes=qznote', '/users/emails', '/health/x', '/authx',
+  ];
+  for (const url of urls) await expect(http.request({ method: 'POST', url, data: { notes: 'qznote' } })).rejects.toMatchObject({ code: 'NEVER_LEAVES' });
   expect(backend.sent).toEqual([]);
 });

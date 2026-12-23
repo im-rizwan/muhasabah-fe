@@ -1,6 +1,7 @@
-import { Redirect, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Redirect, router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
+import { isApiError } from '@/api/errors';
 import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
 import { Loader } from '@/components/ui/Loader';
@@ -11,7 +12,8 @@ import { Text } from '@/components/ui/Text';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { CodeField } from '@/features/key/CodeField';
 import { homeHref } from '@/features/key/home';
-import { WHY } from '@/features/key/words';
+import { SignOutSheet } from '@/features/key/SignOutSheet';
+import { changes, WHY } from '@/features/key/words';
 import { takeReturnTo } from '@/features/web/return-to';
 import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
@@ -33,19 +35,27 @@ export default function Unlock() {
 }
 
 function Onward() {
-  useEffect(() => router.replace(homeHref(takeReturnTo())), []);
+  // Once the navigator is there: this page can be the first one that a browser opens
+  useFocusEffect(useCallback(() => router.replace(homeHref(takeReturnTo())), []));
   return null;
 }
 
-const signOut = () => {
-  void useAuthStore
-    .getState()
-    .signOut()
-    .then(() => router.replace('/sign-in'));
-};
+/** Straight away when nothing would be lost by it, and otherwise after asking. */
+function useSignOut() {
+  const [asking, setAsking] = useState(false);
+  const signOut = () => {
+    if (keep.state.getState().waiting) return setAsking(true);
+    void useAuthStore
+      .getState()
+      .signOut()
+      .then(() => router.replace('/sign-in'));
+  };
+  return { signOut, sheet: <SignOutSheet visible={asking} onClose={() => setAsking(false)} /> };
+}
 
 function Waiting({ failed, fetching }: { failed: boolean; fetching: boolean }) {
   const styles = useStyles();
+  const { signOut, sheet } = useSignOut();
   const again = () => void (fetching ? keep.send() : keep.come());
   // While it can't be reached, quietly again
   useEffect(() => {
@@ -63,7 +73,9 @@ function Waiting({ failed, fetching }: { failed: boolean; fetching: boolean }) {
         </Button>
       }
     >
-      {failed ? (
+      {failed && isApiError(keep.trouble) && keep.trouble.code === 'SERVER_FULL' ? (
+        <Notice {...fallbackNotice(keep.trouble)} />
+      ) : failed ? (
         <Notice icon="globe" title="Muhasabah can’t be reached right now" actionLabel="Try again" onAction={again}>
           It goes on by itself once there’s a connection.
         </Notice>
@@ -72,6 +84,7 @@ function Waiting({ failed, fetching }: { failed: boolean; fetching: boolean }) {
           <Loader size={28} />
         </View>
       )}
+      {sheet}
     </AuthScreen>
   );
 }
@@ -141,6 +154,7 @@ function Locked({ back }: { back: boolean }) {
 function StartAgain({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<unknown>(null);
+  const { signOut, sheet } = useSignOut();
   const start = async () => {
     setBusy(true);
     setTrouble(null);
@@ -176,31 +190,68 @@ function StartAgain({ visible, onClose }: { visible: boolean; onClose: () => voi
         are erased only after 14 days. If you find your code before then, you get everything back.
       </Text>
       {trouble ? <Notice {...fallbackNotice(trouble)} /> : null}
+      {sheet}
     </Sheet>
   );
 }
 
+/**
+ * The vault was erased, and not from here. What this device has is the
+ * person's own, and may be the last copy: nothing of it goes unless they say so.
+ */
 function Erased() {
-  const [busy, setBusy] = useState(false);
-  const go = async () => {
-    setBusy(true);
-    await keep.over();
-    setBusy(false);
+  const { waiting } = keep.state();
+  const [busy, setBusy] = useState<'keep' | 'clear' | null>(null);
+  const [clearing, setClearing] = useState(false);
+  const go = (what: 'keep' | 'clear') => async () => {
+    setBusy(what);
+    await (what === 'keep' ? keep.carryOn() : keep.over());
+    setBusy(null);
   };
   return (
-    <AuthScreen
-      title="Your entries were erased"
-      body="Someone started again on another of your devices. What this device still holds belongs to the time before."
-      footer={
-        <Button variant="primary" size="lg" block loading={busy} onPress={() => void go()}>
-          Clear this device and go on
-        </Button>
-      }
-    >
-      <Notice icon="alert" title="Wasn’t that you?">
-        Change your password before you go on. Until you clear this device, its copy stays here.
-      </Notice>
-    </AuthScreen>
+    <>
+      <AuthScreen
+        title="Your account was started again"
+        body="That happened on another device, and the entries we kept for you were erased. This device still has its copy."
+        footer={
+          <>
+            <Button variant="primary" size="lg" block loading={busy === 'keep'} onPress={() => void go('keep')()}>
+              Keep these entries
+            </Button>
+            <Button variant="quiet" size="lg" block onPress={() => setClearing(true)}>
+              Clear this device
+            </Button>
+          </>
+        }
+      >
+        <Text color="inkMuted">Keep them, and they join what you’ve logged since. If you made a new recovery code, you’ll be asked for it.</Text>
+        {waiting ? (
+          <Notice icon="clock" title={`${changes(waiting)} never left this device`}>
+            Clearing it would lose them for good.
+          </Notice>
+        ) : null}
+        <Notice icon="alert" title="Wasn’t that you?">
+          Change your password first.
+        </Notice>
+      </AuthScreen>
+      <Sheet
+        visible={clearing}
+        title="Clear this device?"
+        onClose={busy ? undefined : () => setClearing(false)}
+        actions={
+          <>
+            <Button variant="secondary" size="lg" block loading={busy === 'clear'} onPress={() => void go('clear')()}>
+              Clear it
+            </Button>
+            <Button variant="primary" size="lg" block onPress={() => setClearing(false)}>
+              Go back
+            </Button>
+          </>
+        }
+      >
+        <Text color="inkMuted">This may be the last copy of your earlier entries. Nobody can bring them back afterwards, and we can’t either.</Text>
+      </Sheet>
+    </>
   );
 }
 

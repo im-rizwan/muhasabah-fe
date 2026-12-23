@@ -14,3 +14,8 @@ export const WHY: Record<Why, string> = {
 
 /** "6 January", the day something waits for. */
 export const dayOf = (at: string): string => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+
+/** "One change", "4 changes": things on this device that the server doesn't have. */
+export const changes = (n: number): string => (n === 1 ? 'One change' : `${n} changes`);
+/** "One record", "12 records": a record is about a day of entries. */
+export const records = (n: number): string => (n === 1 ? 'One record' : `${n} records`);

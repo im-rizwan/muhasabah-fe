@@ -23,7 +23,8 @@ import { isProd, prodAccountProblem, prodPaceMs } from './target';
  */
 const send = (config: InternalAxiosRequestConfig): Promise<AxiosResponse> =>
   new Promise((resolve, reject) => {
-    const url = new URL((config.baseURL ?? '') + (config.url ?? ''));
+    // The vault's requests give the whole address (api/vault.ts)
+    const url = new URL(/^https?:/.test(config.url ?? '') ? config.url! : (config.baseURL ?? '') + (config.url ?? ''));
     // Query parameters (axios's `params`), which the browser build would have serialised
     for (const [k, v] of Object.entries((config.params ?? {}) as Record<string, unknown>)) {
       if (v !== undefined && v !== null) url.searchParams.append(k, String(v));

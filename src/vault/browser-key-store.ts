@@ -1,5 +1,5 @@
 import { fromUtf8, utf8 } from './bytes';
-import type { Held, KeyStore } from './held';
+import type { Held, KeyStore, Next } from './held';
 import { webCipher } from './webCipher';
 
 /**
@@ -13,14 +13,33 @@ interface Pair {
   records: CryptoKey;
   ids: CryptoKey;
 }
-interface Row extends Pair {
-  previous?: Pair;
-  instead?: Pair;
+/** What there is of a vault besides its two keys goes in the note; the pairs are in the order of `pairsOf`. */
+interface Row {
+  pairs: Pair[];
   /** Locks the note. */
   lock: CryptoKey;
   nonce: Uint8Array;
   note: Uint8Array;
 }
+/** Takes the keys out of what is remembered and leaves their place in the list instead. */
+function apart(held: Held<CryptoKey>): { pairs: Pair[]; note: unknown } {
+  const pairs: Pair[] = [];
+  const put = ({ records, ids }: Pair) => pairs.push({ records, ids }) - 1;
+  const of = ({ records, ids, before, next, old, account, ...rest }: Held<CryptoKey>): object => {
+    if (account) throw new Error('A browser never keeps the account key');
+    return { ...rest, pair: put({ records, ids }), ...(before ? { before: Object.fromEntries(Object.entries(before).map(([number, pair]) => [number, put(pair)])) } : null), ...(next ? { next: { ...next, held: of(next.held) } } : null), ...(old ? { old: of(old) } : null) };
+  };
+  const note = of(held);
+  return { pairs, note };
+}
+type Note = Omit<Held<CryptoKey>, 'records' | 'ids' | 'before' | 'next' | 'old'> & { pair: number; before?: Record<number, number>; next?: Omit<Next, 'held'> & { held: Note }; old?: Note };
+const together = (pairs: Pair[], { pair, before, next, old, ...rest }: Note): Held<CryptoKey> => ({
+  ...rest,
+  ...pairs[pair]!,
+  ...(before ? { before: Object.fromEntries(Object.entries(before).map(([number, at]) => [number, pairs[at]!])) } : null),
+  ...(next ? { next: { ...next, held: together(pairs, next.held) } } : null),
+  ...(old ? { old: together(pairs, old) } : null),
+});
 const nameOf = (userId: string) => `muhasabah-key-${userId}`;
 const TIE = utf8('muhasabah browser key note');
 
@@ -57,19 +76,14 @@ export function browserKeyStore(userId: string, { indexedDB, crypto }: { indexed
       if (memory) return memory;
       const row = (await within('readonly', (s) => s.get('held'))) as Row | undefined;
       if (!row) return null;
-      const note = JSON.parse(fromUtf8(await cipher.open(row.lock, row.nonce, row.note, TIE))) as Omit<Held<CryptoKey>, keyof Pair | 'previous' | 'instead'> & { instead?: Omit<Held<CryptoKey>, keyof Pair> };
-      const { instead, ...rest } = note;
-      return (memory = { ...rest, records: row.records, ids: row.ids, ...(row.previous ? { previous: row.previous } : null), ...(instead ? { instead: { ...instead, ...row.instead! } } : null) });
+      return (memory = together(row.pairs, JSON.parse(fromUtf8(await cipher.open(row.lock, row.nonce, row.note, TIE))) as Note));
     },
     save: async (held) => {
-      if (held.account) throw new Error('A browser never keeps the account key');
+      const { pairs, note } = apart(held);
       if (!store.forNow) {
-        const { records, ids, previous, instead, ...rest } = held;
-        // Of the one it takes the place of only what is needed to let go of it
-        const note = { ...rest, ...(instead ? { instead: { vaultId: instead.vaultId, keyNumber: instead.keyNumber, token: instead.token, recoveryWrap: instead.recoveryWrap } } : null) };
         const lock = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
         const nonce = cipher.random(12);
-        const row: Row = { records, ids, ...(previous ? { previous } : null), ...(instead ? { instead: { records: instead.records, ids: instead.ids } } : null), lock, nonce, note: await cipher.lock(lock, nonce, utf8(JSON.stringify(note)), TIE) };
+        const row: Row = { pairs, lock, nonce, note: await cipher.lock(lock, nonce, utf8(JSON.stringify(note)), TIE) };
         await within('readwrite', (s) => s.put(row, 'held'));
       }
       memory = held;

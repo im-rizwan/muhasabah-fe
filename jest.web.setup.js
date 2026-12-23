@@ -1,3 +1,7 @@
+// Every browser has these; jsdom doesn't
+const { TextDecoder, TextEncoder } = require('util');
+Object.assign(globalThis, { TextDecoder: globalThis.TextDecoder ?? TextDecoder, TextEncoder: globalThis.TextEncoder ?? TextEncoder });
+
 /**
  * Browser features jsdom lacks, so the web build's code can run under Jest.
  * `matchMedia` answers "no" (no reduced motion, light scheme) unless a test

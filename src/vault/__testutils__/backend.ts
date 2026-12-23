@@ -10,7 +10,7 @@ export interface Sent {
   headers: Record<string, string>;
   body: unknown;
 }
-const STATUS: Record<string, number> = { VAULT_NOT_FOUND: 404, TRANSFER_NOT_FOUND: 404, WRITE_TOKEN_REFUSED: 403, CONFIRM_PASSWORD: 403, INVALID_PASSWORD: 403, UNAUTHORIZED: 401, INVALID_CREDENTIALS: 401 };
+const STATUS: Record<string, number> = { VAULT_NOT_FOUND: 404, TRANSFER_NOT_FOUND: 404, WRITE_TOKEN_WRONG: 403, KEY_REPLACED: 403, NEXT_NOT_FOUND: 404, CONFIRM_PASSWORD: 403, INVALID_PASSWORD: 403, UNAUTHORIZED: 401, INVALID_CREDENTIALS: 401 };
 
 /**
  * The new server as ENCRYPTION.md describes it, at the end of the wire: signing
@@ -67,7 +67,13 @@ export class FakeBackend {
         return vault;
       }
       case 'PUT /v2/vault':
-        return api.write(body, token);
+        return api.write(body);
+      case 'POST /v2/next':
+        return api.begin(body, token!);
+      case 'POST /v2/next/records':
+        return api.ready(body.next, body.changes, token!);
+      case 'POST /v2/next/take':
+        return api.take(body, token!);
       case 'POST /v2/confirm':
         return api.confirm(body.password);
       case 'POST /v2/vault/removal':
@@ -79,7 +85,7 @@ export class FakeBackend {
       case 'GET /v2/records':
         return api.records(token ?? '').read(header('Vault-After') ?? '0', header('Vault-Now') ?? null);
       case 'POST /v2/records':
-        return api.records(token!).save(body.changes);
+        return api.records(token!).save(body.changes, body.line);
       case 'PUT /v2/now':
         return api.records(token!).saveNow(body);
       case 'POST /v2/transfers':

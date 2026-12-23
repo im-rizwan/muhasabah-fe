@@ -23,7 +23,7 @@ interface Form {
   password: string;
 }
 
-type Failure = { kind: 'exists' } | { kind: 'other'; error: unknown } | null;
+type Failure = { error: unknown } | null;
 
 /** Screens 07–10: Create account (POST /auth/register). */
 export default function Register() {
@@ -43,14 +43,13 @@ export default function Register() {
       await authApi.register(values.email, values.password);
       router.push({ pathname: '/verify', params: { email: values.email } });
     } catch (error) {
-      if (isApiError(error) && error.isConflict) return setFailure({ kind: 'exists' });
       if (isApiError(error) && error.isUnprocessable) {
         // Server-side validation: same placement as the client's (flows.md, Step 1)
         if (/email/i.test(error.message)) setError('email', { message: messages.emailIncomplete });
         if (/password/i.test(error.message)) setError('password', { message: messages.passwordRules });
         return;
       }
-      setFailure({ kind: 'other', error });
+      setFailure({ error });
     }
   });
 
@@ -120,18 +119,7 @@ export default function Register() {
           />
         )}
       />
-      {failure?.kind === 'exists' ? (
-        <Notice
-          tone="danger"
-          title="There’s already an account with this email."
-          actionLabel="Sign in instead"
-          onAction={() => router.replace({ pathname: '/sign-in', params: { email } })}
-          secondaryLabel="Reset password"
-          onSecondary={() => router.push({ pathname: '/forgot', params: { email } })}
-        />
-      ) : failure?.kind === 'other' ? (
-        <Notice {...fallbackNotice(failure.error)} />
-      ) : null}
+      {failure ? <Notice {...fallbackNotice(failure.error)} /> : null}
       <Button variant="primary" size="lg" block loading={formState.isSubmitting} onPress={onSubmit}>
         {formState.isSubmitting ? 'Creating your account' : 'Create account'}
       </Button>
