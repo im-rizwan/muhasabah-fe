@@ -36,6 +36,14 @@ export function fallbackNotice(error: unknown): Pick<NoticeProps, 'tone' | 'icon
       children: 'That was a short while ago. Do it on that device, or write to us if it wasn’t you.',
     };
   }
+  if (isApiError(error) && error.code === 'SERVER_FULL') {
+    return {
+      tone: 'neutral',
+      icon: 'clock',
+      title: 'We have no room for new people right now',
+      children: 'Your account is ready. We’re making room, so please open Muhasabah again tomorrow.',
+    };
+  }
   if (isWakingError(error)) {
     // The server was asleep and is still starting (features/shared/server-waking.tsx): calm, never "went wrong"
     return {

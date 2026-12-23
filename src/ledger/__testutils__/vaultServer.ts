@@ -10,8 +10,10 @@ export interface OlderCopies {
   /** From before the last replacement, and what that was at the last seventh daily request. */
   last?: string;
   seventh?: string;
-  /** What a line replaced, for the two newest lines. */
+  /** What a line replaced. */
   lines: Map<number, string>;
+  /** The line that was in force when the two above were made. Copies go with their line, but for the two newest. */
+  line?: number;
 }
 const ROUND = 1000;
 const roundAfter = (revision: number) => (Math.floor(revision / ROUND) + 1) * ROUND;
@@ -51,8 +53,13 @@ export class FakeVault {
       const revision = begins ? roundAfter(this.revision) : this.revision + 1;
       if (begins) {
         this.line = line;
-        const kept = [...new Set([...this.older.values()].flatMap((o) => [...o.lines.keys()]))].sort((a, b) => b - a)[0];
-        for (const o of this.older.values()) for (const n of o.lines.keys()) if (n !== kept) o.lines.delete(n);
+        const kept = Math.max(...[...this.older.values()].flatMap((o) => [...o.lines.keys(), ...(o.last === undefined ? [] : [o.line!])]));
+        for (const [id, o] of this.older) {
+          for (const n of o.lines.keys()) if (n < kept) o.lines.delete(n);
+          if (o.last !== undefined && o.line! < kept) delete o.last;
+          if (o.last === undefined) delete o.seventh;
+          if (!o.lines.size && o.last === undefined) this.older.delete(id);
+        }
         // The line's records of a restored server go, once there's a Now under the present key
         if (this.now?.keyNumber === this.keyNumber) for (const [id, row] of this.rows) if (row.keyNumber < this.keyNumber) this.rows.delete(id);
       }
@@ -67,6 +74,7 @@ export class FakeVault {
           else {
             if ((revision % ROUND) % 7 === 0 && copies.last) copies.seventh = copies.last;
             copies.last = row.box;
+            copies.line = this.line;
           }
           this.older.set(id, copies);
         }

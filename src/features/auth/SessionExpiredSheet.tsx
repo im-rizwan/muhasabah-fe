@@ -52,9 +52,9 @@ export function SessionExpiredSheet() {
     }
   };
 
-  const leaveTo = async (pathname: '/forgot' | '/reset-code') => {
+  const leaveTo = async (pathname: '/forgot') => {
     await useAuthStore.getState().abandonReauth();
-    router.replace({ pathname, params: pathname === '/reset-code' ? { email, from: 'limited' } : { email } });
+    router.replace({ pathname, params: { email } });
   };
 
   return (
@@ -63,8 +63,8 @@ export function SessionExpiredSheet() {
       title="Please sign in again"
       actions={
         outcome?.kind === 'limited' ? (
-          <Button variant="primary" size="lg" block onPress={() => leaveTo('/reset-code')}>
-            Enter the code
+          <Button variant="primary" size="lg" block onPress={() => leaveTo('/forgot')}>
+            Get a code
           </Button>
         ) : (
           <>

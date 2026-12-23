@@ -81,6 +81,21 @@ export default function SignIn() {
     }
   };
 
+  // Screen 31: no code comes by itself, so that a stranger's guesses don't fill someone's mailbox
+  const sendResetCode = async () => {
+    setSendingCode(true);
+    setCodeError(null);
+    const to = email.trim().toLowerCase();
+    try {
+      await authApi.forgotPassword(to);
+      router.push({ pathname: '/reset-code', params: { email: to, from: 'limited' } });
+    } catch (error) {
+      setCodeError(error);
+    } finally {
+      setSendingCode(false);
+    }
+  };
+
   const ended = reason === 'ended' || reason === 'everywhere';
   const limited = outcome?.kind === 'limited';
 
@@ -144,17 +159,19 @@ export default function SignIn() {
       />
 
       {limited ? (
-        // Screen 31: password sign-in is refused until the emailed code is used
+        // Screen 31: password sign-in is refused for 15 minutes, or until a code from the email is used
         <>
           <SignInNotice outcome={{ kind: 'limited' }} email={email} onResetPassword={toForgot} />
           <Button
             variant="primary"
             size="lg"
             block
-            onPress={() => router.push({ pathname: '/reset-code', params: { email: email.trim().toLowerCase(), from: 'limited' } })}
+            loading={sendingCode}
+            onPress={sendResetCode}
           >
-            Enter the code
+            {sendingCode ? 'Sending code' : 'Email me a code'}
           </Button>
+          {codeError ? <Notice {...fallbackNotice(codeError)} /> : null}
           <View style={styles.center}>
             <Button
               variant="quiet"

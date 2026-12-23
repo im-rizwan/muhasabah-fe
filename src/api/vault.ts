@@ -57,7 +57,8 @@ export interface NoVault {
 export interface Waits {
   /** When everything will be erased, or the account deleted. */
   removalDue: string | null;
-  kind?: 'vault' | 'account';
+  /** `put_back`: an earlier vault takes the place of this one, with its earlier code. */
+  kind?: 'vault' | 'account' | 'put_back';
   /** When the account goes to another email address. */
   emailChangeDue: string | null;
 }

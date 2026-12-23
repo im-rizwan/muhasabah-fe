@@ -1,6 +1,7 @@
-import { Redirect, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Redirect, router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
+import { isApiError } from '@/api/errors';
 import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
 import { Loader } from '@/components/ui/Loader';
@@ -34,7 +35,8 @@ export default function Unlock() {
 }
 
 function Onward() {
-  useEffect(() => router.replace(homeHref(takeReturnTo())), []);
+  // Once the navigator is there: this page can be the first one that a browser opens
+  useFocusEffect(useCallback(() => router.replace(homeHref(takeReturnTo())), []));
   return null;
 }
 
@@ -71,7 +73,9 @@ function Waiting({ failed, fetching }: { failed: boolean; fetching: boolean }) {
         </Button>
       }
     >
-      {failed ? (
+      {failed && isApiError(keep.trouble) && keep.trouble.code === 'SERVER_FULL' ? (
+        <Notice {...fallbackNotice(keep.trouble)} />
+      ) : failed ? (
         <Notice icon="globe" title="Muhasabah can’t be reached right now" actionLabel="Try again" onAction={again}>
           It goes on by itself once there’s a connection.
         </Notice>

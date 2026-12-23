@@ -189,8 +189,10 @@ export class Keep {
         if (error instanceof Taken) return { is: 'locked' } as const;
         throw error;
       });
-    } catch {
-      if (visit === this.visit) this.set({ failed: true });
+    } catch (error) {
+      if (visit !== this.visit) return;
+      this.trouble = error;
+      this.set({ failed: true });
       return;
     }
     if (visit === this.visit) await this.through(way);
@@ -326,7 +328,7 @@ export class Keep {
   }
 
   /** Why the last exchange failed. */
-  private trouble: unknown = null;
+  trouble: unknown = null;
   private running: Promise<void> | null = null;
   private more = false;
   /** Sends and fetches. One at a time; asked while one runs, it runs once more after it. Never throws. */

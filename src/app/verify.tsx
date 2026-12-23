@@ -65,7 +65,11 @@ export default function Verify() {
       await useAuthStore.getState().startSession(res);
       router.replace('/onboarding/verified');
     } catch (e) {
-      if (isApiError(e) && e.isUnprocessable) setError(messages.codeWrong);
+      if (isApiError(e) && e.isUnprocessable) {
+        // The page was loaded again meanwhile: the way back is their password (api/auth.ts)
+        if (!authApi.signingUp(email)) router.replace({ pathname: '/sign-in', params: { email } });
+        else setError(messages.codeWrong);
+      }
       else if (isApiError(e) && e.isRateLimited) setPausedUntil(minutesFrom(e, 15));
       else setBanner({ kind: 'other', error: e });
     } finally {

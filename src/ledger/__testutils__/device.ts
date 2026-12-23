@@ -65,15 +65,15 @@ export class Device {
     await this.keep.open(ACCOUNT);
     return this;
   }
-  ask = async (method: Asked['method'], path: string, body?: unknown) => {
-    const { status, body: answer } = await this.keep.ask({ method, path, body });
+  ask = async (method: Asked['method'], path: string, body?: unknown, query?: Asked['query']) => {
+    const { status, body: answer } = await this.keep.ask({ method, path, body, query });
     if (status >= 400) throw new Error(JSON.stringify(answer));
     return answer as { data: any };
   };
   /** Something to look for later: a list of their own, which has no day. */
   add = async (name: string) => void (await this.ask('POST', '/customization/intentions', { name }));
   has = async (): Promise<string[]> => ((await this.ask('GET', '/customization/intentions')).data as { name: string; isSystem?: boolean; userId?: string | null }[]).filter((i) => i.name.startsWith('my ')).map((i) => i.name.slice(3)).sort();
-  prayers = async () => ((await this.ask('GET', '/tracking/prayers/daily')).data.items as { prayerName: string }[]).map((p) => p.prayerName).sort();
+  prayers = async () => ((await this.ask('GET', '/tracking/prayers/daily', undefined, { limit: 100 })).data.items as { prayerName: string }[]).map((p) => p.prayerName).sort();
   pray = (prayerName: string, date = '2026-12-23') => this.ask('POST', '/tracking/prayers/daily', { prayerName, prayerStatusId: 'PRAYED_ON_TIME', date });
   get state() {
     return this.keep.state.getState();

@@ -15,6 +15,8 @@ import { dayOf } from './words';
 
 function words(waits: Waits): { title: string; body: string } {
   if (waits.removalDue && waits.kind === 'account') return { title: `Your account will be deleted on ${dayOf(waits.removalDue)}`, body: 'Someone who signed in without your code asked for this. Everything you’ve logged would be gone.' };
+  // What support put back at someone's request: with it, the code from then would count again
+  if (waits.kind === 'put_back') return { title: `An earlier copy takes over on ${dayOf(waits.removalDue!)}`, body: 'Someone wrote to us and asked for it. Your earlier recovery code would count again, and not the one you have now.' };
   if (waits.removalDue) return { title: `Your entries will be erased on ${dayOf(waits.removalDue)}`, body: 'Someone who signed in without your code asked to start again.' };
   return { title: `Your account gets another email on ${dayOf(waits.emailChangeDue!)}`, body: 'Someone who signed in without your code asked for this.' };
 }

@@ -493,9 +493,14 @@ describe('a server that was brought back from a copy', () => {
     await phone.keep.agree(fresh);
     server.journal = server.journal.map((w) => ({ ...w, previousWrap: server.vault!.recoveryWrap }));
     server.restore(copy);
-    const next = await other(server, fresh);
-    expect(next.standing).toBe('open');
-    expect(next.state.missing).toBeGreaterThan(0);
+    expect(await opens(server, fresh)).toBe(true);
+    for (let n = 0; n < 2; n++) {
+      const next = await other(server, fresh);
+      expect(next.standing).toBe('open');
+      expect(next.state.missing).toBeGreaterThan(0);
+      await next.keep.send();
+      expect(next.state.missing).toBeGreaterThan(0);
+    }
   });
 
   it('puts the same vault in place again when the server lost it', async () => {

@@ -142,8 +142,8 @@ interface Where {
   /** This device has once read everything there was under this key. So it takes in nothing under an older one. */
   whole?: true;
   /** A restored server has records under the key before, and what is there under this one isn't everything. */
-  /** `tried`: the key numbers this device had when it last read them, and some were under yet another. */
-  older?: { claim: number; now: boolean; read: boolean; tried?: string };
+  /** `said`: so many of them another device could not read. `tried`: the key numbers this device had when it last read them, and some were under yet another. */
+  older?: { claim: number; now: boolean; read: boolean; said?: number; tried?: string };
   /** The day the records were last put in order, and the first day there ever was. */
   since: Day | null;
   first: Day | null;
@@ -407,7 +407,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
         }
         const { lost: _found, older: was, ...rest } = where!;
         // Written by a device that has everything: then what is under the key before isn't needed any more
-        const before = rows.older && !rest.whole ? { ...rest, older: was ?? { claim: 0, now: false, read: false } } : rest;
+        const before = rows.older && !rest.whole ? { ...rest, older: { ...(was ?? { claim: 0, now: false, read: false }), said: rows.older } } : rest;
         if (!rows.older) for (const name of ledger.aside.keys()) if (name.startsWith(OLDER)) changes.push({ name, json: null });
         where = {
           ...before,
@@ -447,9 +447,11 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
   /** A restored server's boxes under the key before that nobody here could read. */
   const missingOlder = (): number => {
     if (!where?.older) return 0;
-    const { claim, now, read } = where.older;
+    const { claim, now, read, said = 0 } = where.older;
     const marks = [...ledger.aside].filter(([name]) => name.startsWith(OLDER));
-    return Math.max(claim, marks.length) - marks.filter(([, json]) => json === '1').length + (now && !read ? 1 : 0);
+    const here = Math.max(claim, marks.length) - marks.filter(([, json]) => json === '1').length + (now && !read ? 1 : 0);
+    // The box that said what there was may be gone, written over by a device that couldn't read it
+    return read ? here : Math.max(here, said);
   };
   const marked = (kind: string) => [...ledger.aside.keys()].filter((name) => name.startsWith(kind)).length;
   const damaged = () => marked(DAMAGED);
@@ -544,6 +546,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
     const have = Object.keys(keys.before ?? {}).join();
     if (where!.older!.read || !have || where!.older!.tried === have) return;
     let without = false;
+    let found = 0;
     for (let after = '0'; ; ) {
       const page = await server.read(after, null);
       after = page.cursor;
@@ -558,6 +561,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
           const name = recordOf(sealed.n);
           changes.push(...join(name, sealed.d, days), mark(name), { name: OLDER + r.id, json: '1' });
           result.restored += 1;
+          found += 1;
         }
         if (!page.more) {
           let claim = 0;
@@ -570,7 +574,10 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
             claim = rows.count;
             where = { ...where!, since: where!.since ?? since, first: !where!.first || first < where!.first ? first : where!.first };
             result.restored += 1;
+            found += 1;
           }
+          const lacks = Math.max(0, (where!.older!.said ?? 0) - found);
+          if (lacks) claim = Math.max(claim, lacks + [...ledger.aside].filter(([name, json]) => name.startsWith(OLDER) && json === '1').length + changes.filter((change) => change.name.startsWith(OLDER)).length);
           where = { ...where!, older: without ? { ...where!.older!, tried: have } : { claim, now: false, read: true } };
           changes.push(kept());
         }

@@ -19,8 +19,7 @@ type Banner = 'sent' | 'resent' | 'deactivated' | { error: unknown } | null;
 
 /**
  * Screens 35–37: Enter your reset code (POST /auth/verify-reset-otp).
- * Also reached from Sign in after too many wrong passwords (31), when the
- * code was emailed with the 5th try.
+ * Also reached from Sign in after too many wrong passwords (31).
  */
 export default function ResetCode() {
   const { email = '' } = useLocalSearchParams<{ email: string; from?: string }>();
