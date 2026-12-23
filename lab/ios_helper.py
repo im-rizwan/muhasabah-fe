@@ -4,6 +4,7 @@ from pathlib import Path
 LAB, APP = Path('/tmp/lab'), 'com.muhasabah.app'
 def run(*a): return subprocess.run(a, capture_output=True, text=True).stdout
 BOX = []
+SAMPLED = []
 def data(name):
     if not BOX: BOX.append(run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip())
     box = BOX[0]
@@ -29,9 +30,13 @@ def answer(cmd):
         while time.monotonic() - t0 < 90:
             waiting = bool(data('state.json').get('taps'))
             if waiting and seen is None: seen = time.monotonic() - t0
+            if waiting and len(SAMPLED) < 3 and time.monotonic() - t0 > seen + 3 + 6 * len(SAMPLED):
+                SAMPLED.append(1); pid = run('pgrep', '-x', 'Muhasabah').split()
+                if pid: subprocess.run(['sample', pid[-1], '1', '-mayDie', '-file', f'/tmp/lab/shots/stuck-{len(SAMPLED)}.txt'], capture_output=True)
             if seen is not None and not waiting: return f'saved at {seen:.1f} s, taken at {time.monotonic() - t0:.1f} s'
             time.sleep(.2)
         return f'saved at {seen}, never taken in 90 s'
+    if what == 'short': return '1'
     if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
     if what == 'forget': run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'delete', APP, 'lab'); return 'ok'

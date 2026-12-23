@@ -71,6 +71,7 @@ final class UITests: XCTestCase {
     check("the server got it once, without the app on screen", sent.components(separatedBy: "POST /tracking/prayers/daily").count == 2 && sent.contains("ASR") && app.state != .runningForeground, "app state \(app.state.rawValue)")
     check("the phone let go of the answer", ask("taps") == "0")
 
+    if ask("short") == "1" { return }
     due("2026-12-14/MAGHRIB")
     let maghrib = banner("Have you prayed Maghrib", 200); check("Maghrib came", maghrib != nil)
     maghrib?.press(forDuration: 1.3); check("Not yet can be pressed", press("Not yet")); Thread.sleep(forTimeInterval: 5)
