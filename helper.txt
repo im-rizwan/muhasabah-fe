@@ -1,0 +1,39 @@
+plan -> 168 reminders
+before 2026-12-14/ASR 75 -> 2026-12-14T16:27, now 2026-12-14 16:25:45.542479
+pending -> PendingNotifications.plist 62387
+forget -> ok
+left -> saved at 0.9039731659997869, never taken in 90 s
+sent -> 
+taps -> 1
+locked -> locked: plan.locked 120058, state.locked 391
+before 2026-12-14/MAGHRIB 75 -> 2026-12-14T18:29, now 2026-12-14 18:27:45.413796
+pending -> PendingNotifications.plist 59532
+forget -> ok
+nudge -> 2026-12-14T19:07
+sent -> POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+before nudge 75 -> 2026-12-14T19:07, now 2026-12-14 19:05:45.242744
+pending -> PendingNotifications.plist 58993
+forget -> ok
+left -> saved at 0.4 s, taken at 34.6 s
+sent -> 
+before 2026-12-14/ISHA 75 -> 2026-12-14T20:17, now 2026-12-14 20:15:46.469986
+pending -> PendingNotifications.plist 56603
+forget -> ok
+before 2026-12-14/evening 75 -> 2026-12-14T21:00, now 2026-12-14 20:58:46.221591
+pending -> PendingNotifications.plist 53739
+forget -> ok
+forget -> ok
+sent -> lock67 a - b abc - - abcd - -
+forget -> ok
+sent -> kept, first start
+NOT READY Error: it stands at asking
+    at ?anon_0_begin (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:166428:52)
+    at next (native)
+    at anonymous (address at InternalBytecode.js:1:8987)
+    at step (address at In
+plan -> 168 reminders
+before 2026-12-15/ASR 75 -> 2026-12-15T17:10, now 2026-12-15 17:08:45.717459
+pending -> PendingNotifications.plist 59517
+forget -> ok
+sent -> kept, out of reach
+readable -> locked, 24 files, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal
