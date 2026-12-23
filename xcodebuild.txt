@@ -1,0 +1,47 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination id=F745E27E-1E61-4B8F-AD2F-9FCBF8AE6D18 -derivedDataPath /tmp/lab/build
+
+2026-12-14 14:07:07.482981+0000 Presses-Runner[66575:182788] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-14 14:07:22.289.
+Test Suite 'Presses.xctest' started at 2026-12-14 14:07:22.291.
+Test Suite 'UITests' started at 2026-12-14 14:07:22.292.
+Test Case '-[Presses.UITests testReminders]' started.
+    t =     0.00s Start Test at 2026-12-14 14:07:22.297
+    t =     1.31s Set Up
+    t =     1.31s Terminate com.muhasabah.app:0
+    t =     1.32s Open com.muhasabah.app
+    t =     1.32s     Launch com.muhasabah.app
+    t =     4.17s         Setting up automation session
+    t =    17.53s         Wait for com.muhasabah.app to idle
+    t =    30.38s Terminate com.muhasabah.app:67124
+    t =    31.46s Open com.muhasabah.app
+    t =    31.46s     Launch com.muhasabah.app
+    t =    32.11s         Setting up automation session
+    t =    35.58s         Wait for com.muhasabah.app to idle
+    t =    48.78s Waiting 90.0s for "Turn on reminders" Button to exist
+    t =    49.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Turn on reminders" Button`
+    t =    49.81s         Checking existence of `"Turn on reminders" Button`
+/Users/runner/work/muhasabah-fe/muhasabah-fe/lab/ui/UITests.swift:68: error: -[Presses.UITests testReminders] : Failed to get matching snapshots: Timed out while evaluating UI query.
+    t =   118.43s         Capturing element debug description
+    t =   118.44s Tear Down
+Test Case '-[Presses.UITests testReminders]' failed (122.458 seconds).
+Test Suite 'UITests' failed at 2026-12-14 14:09:24.752.
+	 Executed 1 test, with 1 failure (0 unexpected) in 122.458 (122.461) seconds
+Test Suite 'Presses.xctest' failed at 2026-12-14 14:09:24.754.
+	 Executed 1 test, with 1 failure (0 unexpected) in 122.458 (122.463) seconds
+Test Suite 'All tests' failed at 2026-12-14 14:09:24.756.
+	 Executed 1 test, with 1 failure (0 unexpected) in 122.458 (122.466) seconds
+2026-12-14 14:12:16.291 xcodebuild[65733:180351] [MT] IDETestOperationsObserverDebug: 323.100 elapsed -- Testing started completed.
+2026-12-14 14:12:16.292 xcodebuild[65733:180351] [MT] IDETestOperationsObserverDebug: 0.006 sec, +0.006 sec -- start
+2026-12-14 14:12:16.292 xcodebuild[65733:180351] [MT] IDETestOperationsObserverDebug: 323.100 sec, +323.094 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/lab/build/Logs/Test/Test-Presses-2026.12.14_14-06-52-+0000.xcresult
+
+Failing tests:
+	UITests.testReminders()
+
+** TEST EXECUTE FAILED **
+
+Testing started
