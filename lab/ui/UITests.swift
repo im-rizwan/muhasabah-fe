@@ -21,7 +21,7 @@ final class UITests: XCTestCase {
   @discardableResult func ask(_ command: String) -> String {
     try? FileManager.default.removeItem(atPath: "/tmp/lab/answer")
     try? command.write(toFile: "/tmp/lab/ask", atomically: true, encoding: .utf8)
-    for _ in 0..<100 {
+    for _ in 0..<230 {
       if let a = try? String(contentsOfFile: "/tmp/lab/answer", encoding: .utf8) { return a }
       Thread.sleep(forTimeInterval: 0.3)
     }
@@ -30,7 +30,7 @@ final class UITests: XCTestCase {
   func open(_ query: String) {
     app.terminate()
     app.launchArguments = ["-demo", "muhasabah://demo?\(query)"]
-    app.launch(); Thread.sleep(forTimeInterval: 7)
+    app.launch(); Thread.sleep(forTimeInterval: 11)
   }
   func banner(_ words: String, _ wait: TimeInterval) -> XCUIElement? {
     let match = NSPredicate(format: "label CONTAINS[c] %@", words)
@@ -40,7 +40,7 @@ final class UITests: XCTestCase {
   /// The simulator's own scheduler doesn't notice its clock being moved, so the clock goes first,
   /// the app sets its reminders again, and is closed before the reminder is due.
   func due(_ item: String) {
-    say("clock: " + ask("before \(item) 75"))
+    say("clock: " + ask("before \(item) 80"))
     open("data=rich"); Thread.sleep(forTimeInterval: 2)
     say("waiting with iOS: " + ask("pending"))
     XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 1); app.terminate()
@@ -66,7 +66,7 @@ final class UITests: XCTestCase {
     let asr = banner("Have you prayed Asr", 120)
     check("Asr came by itself, app closed", asr != nil); shot("asr-banner")
     asr?.press(forDuration: 1.3); Thread.sleep(forTimeInterval: 1.5); shot("asr-buttons")
-    check("Prayed can be pressed", press("Prayed")); Thread.sleep(forTimeInterval: 16)
+    check("Prayed can be pressed", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
     let sent = ask("sent"); say("sent: " + sent)
     check("the server got it once, without the app on screen", sent.components(separatedBy: "POST /tracking/prayers/daily").count == 2 && sent.contains("ASR") && app.state != .runningForeground, "app state \(app.state.rawValue)")
     check("the phone let go of the answer", ask("taps") == "0")
@@ -77,7 +77,7 @@ final class UITests: XCTestCase {
     let nudge = ask("nudge"); check("Not yet makes one nudge, and logs nothing", nudge.hasPrefix("2026-12-14T") && ask("sent").isEmpty, nudge)
     due("nudge")
     let still = banner("still time for Maghrib", 120); check("the nudge came", still != nil); shot("maghrib-nudge")
-    still?.press(forDuration: 1.3); check("and can be answered", press("Prayed")); Thread.sleep(forTimeInterval: 14)
+    still?.press(forDuration: 1.3); check("and can be answered", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
     let second = ask("sent"); say("sent: " + second); check("Maghrib reached the server", second.contains("MAGHRIB"))
 
     due("2026-12-14/ISHA"); _ = banner("Have you prayed Isha", 120)

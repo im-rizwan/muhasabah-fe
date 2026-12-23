@@ -20,12 +20,21 @@ def answer(cmd):
     if what == 'pending':
         box = run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip()
         base = Path(box.split('/data/')[0]) / 'data'
-        return ', '.join(f'{f.name} {f.stat().st_size}' for f in base.glob('Library/UserNotifications/*/*') if f.is_file()) or 'nothing found'
+        return ', '.join(f'{f.name} {f.stat().st_size}' for f in base.glob('Library/UserNotifications/*/Pending*') if f.is_file()) or 'nothing found'
+    if what == 'left':
+        # Seconds until the app has taken the answer, up to 60
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < 60:
+            if not data('state.json').get('taps'): return f'{time.monotonic() - t0:.0f} s'
+            time.sleep(.5)
+        return 'never'
     if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
     if what == 'forget': run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'delete', APP, 'lab'); return 'ok'
     if what == 'sent': return run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'read', APP, 'lab').strip()
     return '?'
+log = open(LAB / 'shots/app-log.txt', 'w')
+subprocess.Popen(['xcrun', 'simctl', 'spawn', 'booted', 'log', 'stream', '--style', 'compact', '--level', 'info', '--predicate', '(process == "Muhasabah" AND (subsystem == "" OR subsystem BEGINSWITH "com.facebook" OR messageType >= 16)) OR ((process == "SpringBoard" OR process == "runningboardd") AND eventMessage CONTAINS "com.muhasabah.app" AND (eventMessage CONTAINS[c] "exit" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "crash" OR eventMessage CONTAINS[c] "suspend" OR eventMessage CONTAINS[c] "launch"))'], stdout=log, stderr=log)
 while True:
     f = LAB / 'ask'
     if f.exists():
