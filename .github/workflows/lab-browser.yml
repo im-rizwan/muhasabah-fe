@@ -46,9 +46,9 @@ jobs:
         env:
           DRIVER: http://localhost:9515
           BROWSER: ${{ matrix.browser }}
-          PROFILE: ${{ matrix.browser == 'chrome' && '/tmp/profile' || '' }}
+          PROFILE: ${{ matrix.browser != 'safari' && '/tmp/profile' || '' }}
         run: |
-          mkdir -p shots; code=0
+          mkdir -p shots; [ -z "$PROFILE" ] || mkdir -p "$PROFILE"; code=0
           npx jest -c lab/jest.browser.js --runInBand > shots/results.txt 2>&1 || code=$?
           cat shots/results.txt; tail -40 /tmp/driver.log; exit $code
       - name: Sheets

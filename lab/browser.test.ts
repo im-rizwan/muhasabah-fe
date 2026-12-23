@@ -19,6 +19,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // ── The server ────────────────────────────────────────────────────────────────
 
 type Hold = { when: 'before' | 'after'; what: string; caught: () => void; until: Promise<'answer' | 'cut'> };
+/** What the test itself sent readable, on purpose. */
+const planted: string[] = [];
 let hold: Hold | null = null;
 /** Catches the next such request: `before` the server does anything with it, or `after`, before its answer leaves. */
 function catchNext(what: string, when: Hold['when']) {
@@ -38,6 +40,12 @@ const web = http.createServer(async (req, res) => {
     return void fs.createReadStream(file).pipe(res);
   }
   const json = (status: number, body: unknown) => void (res.writeHead(status, { 'content-type': 'application/json' }), res.end(JSON.stringify(body)));
+  if (url.pathname === '/api/v2/planted') {
+    let text = '';
+    for await (const part of req) text += part;
+    planted.push(text);
+    return json(200, {});
+  }
   if (url.pathname.includes('/health')) return json(200, { success: true, data: { status: 'ok', database: 'connected' } });
   let body = '';
   for await (const part of req) body += part;
@@ -80,7 +88,7 @@ async function wd<T = any>(method: string, at: string, body?: object): Promise<T
 }
 const CAPS: Record<string, object> = {
   chrome: { browserName: 'chrome', 'goog:chromeOptions': { args: ['--headless=new', '--no-sandbox', '--window-size=900,900', ...(PROFILE ? [`--user-data-dir=${PROFILE}`] : [])] } },
-  firefox: { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless'] } },
+  firefox: { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless', ...(PROFILE ? ['-profile', PROFILE] : [])] } },
   safari: { browserName: 'safari' },
 };
 async function openBrowser() {
@@ -189,9 +197,11 @@ it('signs in, shows a code, takes it back, and opens', async () => {
 });
 
 it('a second tab opens by itself, and each sees what the other added', async () => {
+  const from = Date.now();
   b = await Tab.open();
   await b.settled();
   expect(await b.lab('names')).toEqual(expected);
+  expect(Date.now() - from).toBeLessThan(15_000);
   await b.lab('add', added('qz-two'));
   expect(await all(b)).toEqual(expected);
   expect(await all(a)).toEqual(expected);
@@ -218,7 +228,7 @@ it.each([
   ['when the server had it and its answer was on the way', 'after', 'cut'],
 ] as const)('reloaded in the middle of a request: %s', async (_, when, how) => {
   const name = added(`qz-reload-${when}-${how}`);
-  const held = catchNext('PUT /api/v2/now', when);
+  const held = catchNext('PUT /api/v2/now', when), from = Date.now();
   await a.start('add', name);
   await a.start('send');
   await Promise.race([held.caught, sleep(20_000).then(() => Promise.reject(new Error('nothing was sent')))]);
@@ -228,6 +238,8 @@ it.each([
   expect(await all(a)).toEqual(expected);
   expect(await a.lab('state')).toMatchObject(clean);
   expect(await all(b)).toEqual(expected);
+  // Nobody waits for the page that went away
+  expect(Date.now() - from).toBeLessThan(15_000);
 });
 
 it('a tab closed in the middle of a request', async () => {
@@ -262,6 +274,8 @@ it('a tab that stands still in the middle of a request holds the other up once, 
     times.push(Date.now() - from);
   }
   console.info(`sending beside a tab that stands still took ${times.join(', ')} ms`);
+  // Less, and the other tab wasn't standing still at all
+  expect(times[0]).toBeGreaterThan(25_000);
   expect(times[0]).toBeLessThan(40_000);
   expect(Math.max(...times.slice(1))).toBeLessThan(5_000);
   expect(await b.lab('names')).toEqual(expected);
@@ -286,24 +300,105 @@ it('a new code, which in a browser is a new key: the other tab goes on by itself
   for (const tab of [a, b]) expect(await tab.lab('state')).toMatchObject(clean);
 });
 
-const MINE = ['qz', 'Pune', 'India', '18.52', '73.86', 'intention', 'displayName'];
 const secrets = () => [...codes, ...codes.map((c) => c.replace(/-/g, '')), PASSWORD];
-/** A word as it might stand in bytes: plain, UTF-16, base64 at any of three offsets, hex. A short one is left plain, or chance finds it. */
-const shapes = (w: string) => [w, Buffer.from(w, 'utf16le').toString('latin1'), ...(w.length > 5 ? [Buffer.from(w).toString('hex'), ...[0, 1, 2].map((n) => Buffer.concat([Buffer.alloc(n), Buffer.from(w)]).toString('base64').slice(n ? n + 1 : 0, -4))] : [])];
-const found = (text: string, words: string[]) => words.filter((w) => shapes(w).some((s) => s.length > 4 && text.includes(s)));
+const words = () => ['qz-one', 'qzname', 'qz-asleep', ...secrets()];
+/** A word as it might stand in bytes: plain, UTF-16, hex, and base64 at each of its three places in it, as much of it as only the word decides. */
+const shapes = (w: string) => {
+  const inBase64 = [0, 1, 2].map((n) => {
+    const whole = Buffer.concat([Buffer.alloc(n), Buffer.from(w)]);
+    return whole.toString('base64').slice(Math.ceil((n * 8) / 6), Math.floor((whole.length * 8) / 6));
+  });
+  return [w, Buffer.from(w, 'utf16le').toString('latin1'), Buffer.from(w).toString('hex'), ...inBase64, ...inBase64.map((t) => t.replace(/\+/g, '-').replace(/\//g, '_'))];
+};
+const found = (bytes: Buffer, wanted: string[]) => {
+  const text = bytes.toString('latin1');
+  return wanted.filter((w) => shapes(w).some((s) => text.includes(s)));
+};
+/** A file, with what is packed in it (Snappy, as the browsers' databases do) opened too: from every place where a packed piece may begin. */
+function unpacked(file: Buffer): Buffer {
+  const all = [file];
+  for (let at = 0; at < file.length - 8; at++) {
+    const piece = snappy(file, at);
+    if (piece) all.push(piece.bytes), (at = piece.end - 1);
+  }
+  return all.length > 1 ? Buffer.concat(all) : file;
+}
+const opened_ = new Map<string, Buffer>();
+const unpackedOnce = (f: string) => opened_.get(f) ?? (opened_.set(f, unpacked(fs.readFileSync(f))), opened_.get(f)!);
+function snappy(b: Buffer, from: number): { bytes: Buffer; end: number } | null {
+  let at = from, size = 0, shift = 0;
+  for (;;) {
+    const v = b[at++];
+    if (v === undefined || shift > 21) return null;
+    size |= (v & 127) << shift;
+    shift += 7;
+    if (v < 128) break;
+  }
+  if (size < 48 || size > 500_000 || (b[at]! & 3) !== 0) return null;
+  const out = Buffer.allocUnsafe(size);
+  let n = 0;
+  while (n < size) {
+    const tag = b[at++];
+    if (tag === undefined) return null;
+    if ((tag & 3) === 0) {
+      let len = tag >> 2;
+      if (len > 59) {
+        const more = len - 59;
+        if (more > 3 || at + more > b.length) return null;
+        len = b.readUIntLE(at, more);
+        at += more;
+      }
+      len += 1;
+      if (n + len > size || at + len > b.length) return null;
+      b.copy(out, n, at, at + len);
+      n += len;
+      at += len;
+    } else {
+      const kind = tag & 3, len = kind === 1 ? ((tag >> 2) & 7) + 4 : (tag >> 2) + 1, wide = kind === 1 ? 1 : kind === 2 ? 2 : 4;
+      if (at + wide > b.length) return null;
+      const back = kind === 1 ? ((tag >> 5) << 8) | b[at]! : b.readUIntLE(at, wide);
+      at += wide;
+      if (!back || back > n || n + len > size) return null;
+      for (let i = 0; i < len; i++) out[n + i] = out[n + i - back]!;
+      n += len;
+    }
+  }
+  return { bytes: out, end: at };
+}
+const PLANTED = 'qzplanted-word';
+type Kept = { rows: Record<string, number>; pieces: { where: string; bytes: string }[]; keys: { where: string; type: string; extractable: boolean; out: string[] }[]; caches: string[]; localStorage: string[] };
+/** What stands readable, by where. */
+const readable = (kept: Kept, wanted: string[]) => [...new Set(kept.pieces.flatMap(({ where, bytes }) => found(Buffer.from(bytes, 'base64'), wanted).map((w) => `${where}: ${w}`)))];
+/** What was sent, as it stood on the wire and with what is base64 in it opened too. */
+const wire = () => Buffer.from(backend.sent.map((s: Sent) => JSON.stringify(s)).join('\n'));
+const opened = () => {
+  const boxes: Buffer[] = [];
+  JSON.stringify(backend.sent, (_, v: unknown) => (typeof v === 'string' && v.length > 20 && boxes.push(Buffer.from(v, 'base64')), v));
+  return Buffer.concat(boxes);
+};
 
-it('nothing readable is in what the browser keeps, nor in what left it', async () => {
-  const kept = await a.lab('kept');
-  console.info(JSON.stringify({ stores: Object.fromEntries(Object.entries(kept.databases).map(([k, v]: any) => [k, v.keys.length])), localStorage: Object.keys(kept.localStorage), sessionStorage: Object.keys(kept.sessionStorage), cookie: kept.cookie, caches: kept.caches }));
-  const words = ['qz-one', 'qzname', 'qz-asleep', ...MINE.slice(5), ...secrets()];
-  expect(Object.keys(kept.databases).length).toBeGreaterThan(0);
-  expect(found(JSON.stringify(kept.databases), words)).toEqual([]);
-  expect(found(JSON.stringify([kept.localStorage, kept.sessionStorage, kept.cookie]), words)).toEqual([]);
-  expect(JSON.stringify(kept.databases)).not.toContain('"extractable":true');
-  // As bytes, not as base64, where a short word turns up by chance
-  const sent = backend.sent.map((s: Sent) => JSON.stringify(s, (_, v: unknown) => (typeof v === 'string' && v.length > 5000 ? Buffer.from(v, 'base64').toString('latin1') : v))).join('\n');
+it('the search finds what was put there readable on purpose, in every place and shape', async () => {
+  await a.lab('plant', PLANTED);
+  const kept: Kept = await a.lab('kept');
+  const of = (end: string) => readable(kept, [`${PLANTED}${end}`]);
+  for (const end of ['-string', '-bytes', '-utf16', '-b64-0', '-b64-1', '-b64-2', '-b64-3', '-name']) expect([end, of(end)]).toEqual([end, ['lab-planted/s: ' + PLANTED + end]]);
+  expect(of('-local')).toEqual(['localStorage: ' + PLANTED + '-local']);
+  expect(of('-session')).toEqual(['sessionStorage: ' + PLANTED + '-session']);
+  expect(found(Buffer.from(planted.join('\n')), [`${PLANTED}-sent`])).toEqual([`${PLANTED}-sent`]);
+});
+
+it('nothing readable is in what the browser keeps, nor in what left it, and no key can be taken out', async () => {
+  const kept: Kept = await a.lab('kept');
+  console.info(JSON.stringify({ rows: kept.rows, pieces: kept.pieces.length, keys: kept.keys, localStorage: kept.localStorage, caches: kept.caches }));
+  expect(Object.keys(kept.rows).filter((n) => n.startsWith('muhasabah-')).length).toBe(3);
+  expect(readable(kept, words())).toEqual([]);
+  // Two for the rows here, the two of the vault, and the one that locks the note beside them
+  expect(kept.keys.length).toBeGreaterThanOrEqual(5);
+  for (const key of kept.keys) expect(key).toMatchObject({ extractable: false, out: [] });
+  expect(kept.caches).toEqual([]);
   expect(backend.sent.length).toBeGreaterThan(20);
-  expect(found(sent, ['qz-one', 'qzname', 'qz-asleep', ...codes, ...codes.map((c) => c.replace(/-/g, ''))])).toEqual([]);
+  expect(found(wire(), [...codes, ...codes.map((c) => c.replace(/-/g, '')), 'qz-one', 'qzname', 'qz-asleep'])).toEqual([]);
+  expect(found(opened(), words().filter((w) => w !== PASSWORD))).toEqual([]);
 });
 
 if (PROFILE)
@@ -312,21 +407,46 @@ if (PROFILE)
     await wd('DELETE', session);
     await sleep(2000);
     const files = (fs.readdirSync(PROFILE, { recursive: true }) as string[]).map((f) => path.join(PROFILE, f)).filter((f) => fs.statSync(f, { throwIfNoEntry: false })?.isFile());
-    const bad = files.flatMap((f) => found(fs.readFileSync(f).toString('latin1'), ['qz-one', 'qzname', 'qz-asleep', ...secrets()]).map((w) => `${f.slice(PROFILE.length)}: ${w}`));
-    console.info(`${files.length} files, ${files.filter((f) => /IndexedDB/.test(f)).length} of IndexedDB`);
+    const inFiles = (wanted: string[]) => files.flatMap((f) => found(/IndexedDB|idb|storage/i.test(f.slice(PROFILE.length)) ? unpackedOnce(f) : fs.readFileSync(f), wanted).map((w) => `${f.slice(PROFILE.length)}: ${w}`));
+    const bad = inFiles(words());
+    const plants = ['-string', '-bytes', '-utf16', '-b64-0', '-b64-1', '-b64-2', '-name', '-local'].map((end) => [end, inFiles([PLANTED + end])] as const);
+    console.info(`${files.length} files, ${files.filter((f) => /IndexedDB|idb/.test(f)).length} of IndexedDB. Planted: ${JSON.stringify(plants)}`);
+    // The search works here too: each word planted on purpose is found
+    expect(plants.filter(([, where]) => !where.length)).toEqual([]);
     expect(bad).toEqual([]);
     await openBrowser();
     a = new Tab(await wd('GET', `${session}/window`));
     await a.load();
     expect(await all(a)).toEqual(expected);
+    await a.lab('unplant');
     b = await Tab.open();
   });
 
 it('signing out takes the entries and the key off this browser', async () => {
+  await a.lab('unplant');
   await b.close();
   await a.lab('signOut');
   await sleep(1500);
-  const kept = await a.lab('kept');
-  console.info(`left after signing out: ${JSON.stringify([Object.entries(kept.databases).map(([k, v]: any) => [k, v.keys.length]), Object.keys(kept.localStorage)])}`);
-  expect(Object.values(kept.databases).every((v: any) => v.keys.length === 0)).toBe(true);
+  const kept: Kept = await a.lab('kept');
+  console.info(`left after signing out: ${JSON.stringify([kept.rows, kept.localStorage])}`);
+  expect(Object.values(kept.rows).every((n) => n === 0)).toBe(true);
+  expect(kept.keys).toEqual([]);
+});
+
+it('“Only until I close this tab”: the browser keeps nothing of it, and asks for the code again', async () => {
+  await a.lab('signIn', EMAIL, PASSWORD);
+  await a.until((s) => s.standing === 'locked');
+  expect(await a.lab('unlockForNow', codes[codes.length - 1])).toMatchObject({ ok: true });
+  expect(await all(a)).toEqual(expected);
+  await a.lab('add', added('qz-fornow'));
+  expect(await all(a)).toEqual(expected);
+  const kept: Kept = await a.lab('kept');
+  console.info(`only for now: ${JSON.stringify([kept.rows, kept.localStorage])}`);
+  expect(Object.values(kept.rows).every((n) => n === 0)).toBe(true);
+  expect(kept.keys).toEqual([]);
+  expect(readable(kept, [...words(), 'qz-fornow'])).toEqual([]);
+  await a.refresh();
+  await a.until((s) => s.standing === 'locked');
+  expect(await a.lab('unlockForNow', codes[codes.length - 1])).toMatchObject({ ok: true });
+  expect(await all(a)).toEqual(expected);
 });
