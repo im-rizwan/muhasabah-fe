@@ -5,6 +5,7 @@ import { ApiError } from '@/api/errors';
 import { prayerTimesApi } from '@/api/prayer-times';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { intentionsApi, taskKeys, type IntentionHold, type Task } from '@/api/intentions';
+import { rhythmApi } from '@/api/rhythm';
 import { trackingSummaryApi, trackingSummaryKeys } from '@/api/tracking-summary';
 import { queryClient } from '@/api/query-client';
 import { timesCache } from '@/features/prayer-times/device-cache';
@@ -61,6 +62,7 @@ const TASK_STATUSES = [
 
 function mockApi({ summary = summaryOf('2026-12-14'), times = TIMES as unknown, tasks = [] as Task[], holds = [] as IntentionHold[] } = {}) {
   mockRoutine();
+  jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
   jest.spyOn(intentionsApi, 'tasks').mockResolvedValue({ items: tasks, total: tasks.length, ...PAGE });
   jest.spyOn(intentionsApi, 'holds').mockResolvedValue({ items: holds, total: holds.length, ...PAGE });
   jest.spyOn(intentionsApi, 'intentions').mockResolvedValue([]);
