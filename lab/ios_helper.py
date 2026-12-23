@@ -16,7 +16,11 @@ def answer(cmd):
         item = next((i for i in items if i['id'] == rest[0] or (rest[0] == 'nudge' and i['id'].endswith('/nudge'))), None)
         if not item: return 'not planned'
         at = dt.datetime.strptime(item['at'], '%Y-%m-%dT%H:%M') - dt.timedelta(seconds=int(rest[1]))
-        subprocess.run(['sudo', 'date', at.strftime('%m%d%H%M%Y.%S')], capture_output=True); return f'{item["at"]}, now {dt.datetime.now()}'
+        subprocess.run(['sudo', '-n', 'date', at.strftime('%m%d%H%M%Y.%S')], capture_output=True); return f'{item["at"]}, now {dt.datetime.now()}'
+    if what == 'pending':
+        box = run('xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data').strip()
+        base = Path(box.split('/data/')[0]) / 'data'
+        return ', '.join(f'{f.name} {f.stat().st_size}' for f in base.glob('Library/UserNotifications/*/*') if f.is_file()) or 'nothing found'
     if what == 'nudge': return next((n['at'] for n in data('state.json').get('nudges', [])), 'none')
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
     if what == 'forget': run('xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'delete', APP, 'lab'); return 'ok'
