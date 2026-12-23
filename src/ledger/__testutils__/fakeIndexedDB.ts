@@ -149,9 +149,17 @@ class Transaction {
 /** Tabs take turns by name. */
 export class FakeLocks {
   private readonly last = new Map<string, Promise<unknown>>();
-  request = <T>(name: string, work: () => Promise<T>): Promise<T> => {
-    const turn = (this.last.get(name) ?? Promise.resolve()).then(work);
+  request = <T>(name: string, ...rest: [work: () => Promise<T>] | [options: { signal?: AbortSignal }, work: () => Promise<T>]): Promise<T> => {
+    const [{ signal }, work] = rest.length === 1 ? [{} as { signal?: AbortSignal }, rest[0]] : rest;
+    let granted = false;
+    const turn = (this.last.get(name) ?? Promise.resolve()).then(() => {
+      granted = true;
+      if (signal?.aborted) throw new Error('AbortError');
+      return work();
+    });
     this.last.set(name, turn.catch(() => undefined));
-    return turn;
+    if (!signal) return turn;
+    const givenUp = new Promise<never>((_, reject) => signal.addEventListener('abort', () => !granted && reject(new Error('AbortError'))));
+    return Promise.race([turn, givenUp]);
   };
 }

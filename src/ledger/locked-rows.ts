@@ -105,9 +105,31 @@ export async function openShelf(userId: string, { indexedDB, crypto, locks }: Br
       saves = count;
     },
     alone: locks ? (work) => locks.request(nameOf(userId), work) as ReturnType<typeof work> : undefined,
+    oneTab: locks ? (work) => inTurn(locks, `${nameOf(userId)}/sending`, work) : undefined,
     stale: async () => ((await done(db.transaction('about').objectStore('about').get('saves') as IDBRequest<number | undefined>)) ?? 0) !== saves,
     close: async () => db.close(),
   };
+}
+
+/** Longer than a slow exchange. A phone's browser can put a tab to sleep in the middle of one, and it would hold the others up for as long. */
+const PATIENCE = 30_000;
+/** One tab after the other. One that waited too long goes on: it only takes more requests then (sync.ts never writes over a newer key's rows). */
+async function inTurn<T>(locks: Pick<LockManager, 'request'>, name: string, work: () => Promise<T>): Promise<T> {
+  const waiting = new AbortController();
+  const timer = setTimeout(() => waiting.abort(), PATIENCE);
+  let begun = false;
+  try {
+    return (await locks.request(name, { signal: waiting.signal }, () => {
+      begun = true;
+      clearTimeout(timer);
+      return work();
+    })) as T;
+  } catch (error) {
+    if (begun || !waiting.signal.aborted) throw error;
+    return work();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function removeShelf(userId: string, { indexedDB }: Pick<Browser, 'indexedDB'> = browser()): Promise<void> {

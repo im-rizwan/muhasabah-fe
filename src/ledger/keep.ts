@@ -7,7 +7,7 @@ import { syncKeys, type Held, type KeyStore } from '@/vault/held';
 import { Ledger, NOBODY, type Change, type Shelf } from './ledger';
 import { localServer, type Answered, type Asked, type World } from './server';
 import { dayIn } from './server/profile';
-import { forgetReady, hasRead, madeIt, makeReady, NewerKey, OlderKey, OtherVault, readAgain, readPast, sync, waiting, type SyncResult } from './sync';
+import { forgetReady, hasRead, madeIt, lowered, makeReady, NewerKey, OlderKey, OtherVault, readAgain, readPast, sync, waiting, type SyncResult } from './sync';
 
 /** What the server knows about a person, all of it. */
 export interface Account {
@@ -120,7 +120,7 @@ export class Keep {
   private door: Door | null = null;
   private held: Held | null = null;
   private ledger: Ledger | null = null;
-  private shelf: { close(): Promise<void> } | null = null;
+  private shelf: (Pick<Shelf, 'oneTab'> & { close(): Promise<void> }) | null = null;
   private inMemory = false;
   private answer: ((asked: Asked) => Promise<Answered>) | null = null;
   /** Goes up at every sign-in and sign-out: work that ends after one of them changes nothing. */
@@ -228,6 +228,7 @@ export class Keep {
       if (unsent) await now.take(rows);
     }
     const ledger = this.ledger ?? (await this.openLedger());
+    await lowered(ledger, held.vaultId, held.keyNumber);
     const marks: Change[] = [];
     // The first device there is has nothing to fetch
     if (held.codeShown && !ledger.aside.has(HERE)) marks.push({ name: HERE, json: '1' });
@@ -358,9 +359,15 @@ export class Keep {
     this.timer = null;
     this.set({ sending: true });
     try {
-      const result = await this.exchanged(ledger, door);
+      const result = await this.oneTab(async () => {
+        if (visit !== this.visit) return null;
+        await this.latest();
+        return this.exchanged(ledger, door);
+      });
       if (visit !== this.visit || !result) return;
       this.failures = 0;
+      // They asked to erase everything and never heard back. The vault is there, so that didn't arrive, and later it isn't theirs to assume
+      if (ledger.aside.has(ERASING)) await ledger.turn(() => ledger.save([{ name: ERASING, json: null }]));
       if (this.state.getState().standing !== 'open' || !ledger.aside.has(HERE)) {
         await ledger.turn(() => ledger.save([{ name: HERE, json: '1' }]));
         if (visit !== this.visit) return;
@@ -382,6 +389,20 @@ export class Keep {
     } finally {
       if (visit === this.visit) this.set({ sending: false });
     }
+  }
+
+  /** Of a browser's tabs one at a time, so that none works with a key or a cursor that another has just replaced. */
+  private oneTab<T>(work: () => Promise<T>): Promise<T> {
+    const { shelf } = this;
+    return shelf?.oneTab ? shelf.oneTab(work) : work();
+  }
+  /** What another tab did meanwhile: a newer key, or one that gets ready, and the rows. */
+  private async latest(): Promise<void> {
+    const { held, store, ledger, visit } = this;
+    if (!held || !store || store.keepsAccountKey) return;
+    const kept = await store.load();
+    await ledger?.turn(async () => undefined);
+    if (visit === this.visit && kept && !kept.waiting && kept.vaultId === held.vaultId && kept.keyNumber >= held.keyNumber) this.holds(kept);
   }
 
   /** Null when this device can't go on without the person. */
@@ -476,10 +497,11 @@ export class Keep {
       const now = this.held!;
       const seen = await readPast(this.parts.api.records(held.token));
       const ready = await makeReady(ledger, syncKeys(this.cipher!, now), now.next!.id, (changes) => door.ready(now, changes, over), this.today());
-      this.holds(await door.takePlace(now, { ...ready, ...seen }, 0, over));
+      this.holds(await door.takePlace(now, { ...ready, ...seen }, this.without, over));
+      this.without = 0;
       await forgetReady(ledger);
       await readAgain(ledger);
-      this.set({ behind: null, wantsPassword: false });
+      this.set({ behind: null, wantsPassword: false, leaving: 0 });
     } catch (error) {
       const unused = error instanceof Unused || codeOf(error) === 'NEXT_NOT_FOUND';
       if (codeOf(error) === 'CONFIRM_PASSWORD' || unused) {
@@ -513,9 +535,12 @@ export class Keep {
   /** The recovery code, right after it was made. This device doesn't keep it. */
   recoveryCode = (): string | null => this.door?.code() ?? null;
   async codeKept(typed: string): Promise<Tried> {
-    const tried = await this.door!.codeKept(this.held!, typed);
-    if (tried.ok) this.holds(tried.held);
-    return tried;
+    return this.oneTab(async () => {
+      await this.latest();
+      const tried = await this.door!.codeKept(this.held!, typed);
+      if (tried.ok) this.holds(tried.held);
+      return tried;
+    });
   }
   confirm = (password: string) => this.parts.api.confirm(password);
   leaveKey = () => this.door!.leaveKey(this.held!);
@@ -542,10 +567,17 @@ export class Keep {
   async agree(typed: string): Promise<Tried> {
     if (this.running) await this.running;
     try {
-      const tried = await this.door!.agree(this.held!, typed);
-      if (tried.ok) {
-        this.holds(tried.held);
-        if (tried.held.next) await this.send();
+      const tried = await this.oneTab(async () => {
+        await this.latest();
+        const answer = await this.door!.agree(this.held!, typed);
+        if (answer.ok) this.holds(answer.held);
+        return answer;
+      });
+      const made = tried.ok ? tried.held.next?.held.token : undefined;
+      if (made) {
+        await this.send();
+        // Another tab made one at the same moment, and that is the one that counts
+        if (this.held && this.held.token !== made && this.held.next?.held.token !== made) this.set({ unused: true });
       }
       return tried;
     } catch (error) {
@@ -567,8 +599,11 @@ export class Keep {
     const { ledger, door } = this;
     if (this.running) await this.running;
     if (!door || !ledger || !this.held) return;
-    this.holds(await door.stay(this.held));
-    await forgetReady(ledger);
+    await this.oneTab(async () => {
+      await this.latest();
+      this.holds(await door.stay(this.held!));
+      await forgetReady(ledger);
+    });
     this.without = 0;
     this.set({ leaving: 0 });
   }

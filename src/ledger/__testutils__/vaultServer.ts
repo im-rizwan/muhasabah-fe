@@ -24,6 +24,8 @@ export class FakeVault {
   revision = 0;
   line = 0;
   readonly older = new Map<string, OlderCopies>();
+  /** Nows under an older number that a restored server had, and that were replaced since. */
+  nowOlder: { keyNumber: number; box: string }[] = [];
   private tags = 0;
   generation = 'g0';
   keyNumber = 1;
@@ -61,7 +63,10 @@ export class FakeVault {
           if (!o.lines.size && o.last === undefined) this.older.delete(id);
         }
         // The line's records of a restored server go, once there's a Now under the present key
-        if (this.now?.keyNumber === this.keyNumber) for (const [id, row] of this.rows) if (row.keyNumber < this.keyNumber) this.rows.delete(id);
+        if (this.now?.keyNumber === this.keyNumber) {
+          for (const [id, row] of this.rows) if (row.keyNumber < this.keyNumber) this.rows.delete(id);
+          this.nowOlder = [];
+        }
       }
       const results = changes.map(({ id, base, keyNumber, box }) => {
         if (!(BOX_SIZES as readonly number[]).includes(fromBase64(box).length) || !/^[\w-]{22}$/.test(id) || keyNumber !== this.keyNumber) throw new Error('422');
@@ -88,9 +93,11 @@ export class FakeVault {
       this.seen.push(JSON.stringify({ base, keyNumber, box }));
       if (keyNumber !== this.keyNumber) throw new Error('422');
       if ((this.now?.tag ?? null) !== base) return { status: 'conflict', generation: this.generation };
+      if (this.now && this.now.keyNumber < keyNumber) this.nowOlder.unshift({ keyNumber: this.now.keyNumber, box: this.now.box });
       this.now = { tag: `t${(this.tags += 1)}`, keyNumber, box };
       return { status: 'saved', tag: this.now.tag, generation: this.generation };
     },
+    olderNows: async () => this.nowOlder,
   };
   get size() {
     return this.rows.size;
@@ -103,6 +110,7 @@ export class FakeVault {
     this.rows = new Map([...boxes].map(([id, box]) => [id, { id, revision: this.revision, keyNumber, box }]));
     this.now = { tag: `t${(this.tags += 1)}`, keyNumber, box: now };
     this.older.clear();
+    this.nowOlder = [];
   }
 
   copy = () => ({ rows: new Map(this.rows), now: this.now, revision: this.revision, keyNumber: this.keyNumber });
