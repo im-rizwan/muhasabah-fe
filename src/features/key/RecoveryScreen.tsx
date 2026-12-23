@@ -76,7 +76,7 @@ export function RecoveryScreen() {
         title="Recovery code"
         body="It opens your entries on a new device when you don’t have this one. We don’t have it, and neither does this device."
       >
-        <KeyNeedNotice at="recovery" />
+        <KeyNeedNotice at="recovery" onNewKey={changingKey ? undefined : () => setAsking('key')} />
         {confirmed.failed ? <Notice {...fallbackNotice(confirmed.failed)} /> : null}
 
         <ListGroup>
