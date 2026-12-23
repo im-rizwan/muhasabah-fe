@@ -60,7 +60,7 @@ export type SkyTimes = (at: { latitude: number; longitude: number; timezone: str
 
 /** What the phone knows of the world: the time zone of a place, and the sky over it. */
 export interface World {
-  zoneOf: (latitude: number, longitude: number) => string;
+  zoneOf: (latitude: number, longitude: number, country: string | null) => string;
   times: SkyTimes;
 }
 
@@ -85,7 +85,7 @@ export function profileRoutes(desk: Desk, world: World): Route[] {
     };
   };
   const set = (change: Partial<ProfileRecord>) => ledger.about.set('me', { ...ledger.profile(), ...change, changed: desk.now() });
-  const placed = (latitude: number | undefined, longitude: number | undefined): Partial<ProfileRecord> => (latitude === undefined || longitude === undefined ? {} : { latitude, longitude, timezone: world.zoneOf(latitude, longitude) });
+  const placed = (latitude: number | undefined, longitude: number | undefined, country: string | null): Partial<ProfileRecord> => (latitude === undefined || longitude === undefined ? {} : { latitude, longitude, timezone: world.zoneOf(latitude, longitude, country) });
 
   const NOT_SET = 'Prayer times not configured. Please enable prayer times with location access.';
   const times = (missing: string): TimesRecord => {
@@ -126,7 +126,7 @@ export function profileRoutes(desk: Desk, world: World): Route[] {
         ...(sent.displayName !== undefined ? { name: sent.displayName } : null), ...(sent.age !== undefined ? { age: sent.age } : null), ...(sent.birthDate !== undefined ? { born: sent.birthDate } : null),
         ...(sent.timeAhead !== undefined ? { timeAhead: sent.timeAhead } : null), ...(sent.city !== undefined ? { city: sent.city } : null), ...(sent.country !== undefined ? { country: sent.country } : null),
         // A new city without its coordinates would keep the old one's, and the times with it
-        ...(sent.latitude === undefined && moved ? { latitude: null, longitude: null, timezone: null } : placed(sent.latitude, sent.longitude)),
+        ...(sent.latitude === undefined && moved ? { latitude: null, longitude: null, timezone: null } : placed(sent.latitude, sent.longitude, sent.country ?? p.country)),
       });
       return ok(view(), 'Profile updated successfully');
     }),
@@ -134,7 +134,7 @@ export function profileRoutes(desk: Desk, world: World): Route[] {
     route('POST /users/onboarding', { body: onboarding }, ({ body }) => {
       const sent = body as z.infer<typeof onboarding>;
       if (ledger.profile().onboarded) throw new Refusal(409, 'User has already completed onboarding');
-      set({ name: sent.displayName, ...(sent.age !== undefined ? { age: sent.age } : null), city: sent.city, country: sent.country, onboarded: true, ...placed(sent.latitude, sent.longitude) });
+      set({ name: sent.displayName, ...(sent.age !== undefined ? { age: sent.age } : null), city: sent.city, country: sent.country, onboarded: true, ...placed(sent.latitude, sent.longitude, sent.country) });
       return ok(view(), 'Onboarding completed successfully');
     }),
 
