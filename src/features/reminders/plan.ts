@@ -1,3 +1,4 @@
+import { differenceInCalendarDays } from 'date-fns';
 import type { PrayerTimesConfig, TodayPrayerTimes } from '@/api/prayer-times';
 import type { RoutineItem, RoutineKind, RoutineUnit } from '@/api/routine';
 import type { DaySummary } from '@/api/tracking-summary';
@@ -7,6 +8,7 @@ import { adjustmentsOf, manualTimesOf } from '@/features/prayer-times/mutations'
 import { displayTime, FIVE, fromMinutes, toMinutes } from '@/features/prayer-times/time';
 import { routineOn, type DayItem } from '@/features/routine/logic';
 import { fromDay, shiftDay, weekStart, type Day } from '@/features/shared/dates';
+import { askedOf } from '@/ledger/calendar';
 import { isFriday, localDay, parseDay } from '@/features/today/date';
 import { logsBySlot, PRAYER_LABEL, SLOTS, type Slot } from '@/features/today/prayers';
 import type { ReminderSettings } from './settings';
@@ -464,6 +466,14 @@ function weekDone({ today, routine }: PlanInput, day: Day): string[] {
   return routineOn(routine, today.date, today).flatMap(({ item, credit: { week } }) => (week && week.done >= week.of ? [item.id] : []));
 }
 
+/** Whether what is asked so many times a week has to be done on this day to still reach it, as far as today tells. */
+function isNeeded({ today, routine }: PlanInput, day: Day, { item, credit }: DayItem): boolean {
+  const monday = weekStart(day);
+  const now = today && weekStart(today.date) === monday ? routineOn(routine, today.date, today).find((r) => r.item.id === item.id)?.credit.week : undefined;
+  const after = differenceInCalendarDays(fromDay(shiftDay(monday, 6)), fromDay(day));
+  return askedOf({ before: now ? now.done : 0, of: now ? now.of : credit.span.perWeek!, after }, false);
+}
+
 function itemsOn(day: Day, input: PlanInput, times: DayTimes | null, next: DayTimes | null, isToday: boolean): PlanItem[] {
   const { settings } = input;
   const out: PlanItem[] = [];
@@ -472,10 +482,12 @@ function itemsOn(day: Day, input: PlanInput, times: DayTimes | null, next: DayTi
 
   // What this week has enough of already isn't asked about on the rest of its days
   const enough = isToday ? [] : weekDone(input, day);
-  const planned = routineOn(input.routine, day, isToday ? (input.today ?? undefined) : undefined).filter((r) => r.credit.planned && !enough.includes(r.item.id));
+  const wanted = routineOn(input.routine, day, isToday ? (input.today ?? undefined) : undefined).filter((r) => (r.credit.planned || (r.credit.week && r.credit.week.done < r.credit.week.of)) && !enough.includes(r.item.id));
+  // The evening asks after what is so many times a week only once the week gets too short for it; a reminder of its own comes on every day that is left
+  const planned = wanted.filter((r) => !r.credit.span.perWeek || isNeeded(input, day, r));
   const isDone = (r: DayItem) => r.credit.kept || input.done.includes(habitKey(day, r.item.id));
   const open = planned.filter((r) => !isDone(r) && !input.skipped.includes(habitKey(day, r.item.id)));
-  const own = open.filter((r) => settings.habits[r.item.id]);
+  const own = wanted.filter((r) => settings.habits[r.item.id] && !isDone(r) && !input.skipped.includes(habitKey(day, r.item.id)));
   out.push(...own.map((r) => habitItem(day, toMinutes(settings.habits[r.item.id]), r, input)));
 
   if (settings.evening.on) {

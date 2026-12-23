@@ -552,13 +552,13 @@ export const routineVersion = z.object({
   items: z.array(z.object({ itemId: id, plan: planOfVersion.nullable(), only: z.boolean() })),
 });
 export type RoutineVersion = z.infer<typeof routineVersion>;
-/** From when to when a version is on. They never overlap. */
+/** From when to when a version is on. The one turned on last is first, and of two on the same day it is the one that is on. */
 export const routineSwitch = z.object({ id, versionId: id, startDate: day, endDate: day });
 export type RoutineSwitch = z.infer<typeof routineSwitch>;
 /** `wanted`: asked after some days whether they're still wanted, and they were. */
 export const excusedDays = z.object({ id, startDate: day, endDate: day.nullable(), wanted: z.boolean() });
 export type ExcusedDays = z.infer<typeof excusedDays>;
-export const routineCalendar = z.object({ versions: z.array(routineVersion), switches: z.array(routineSwitch), excused: z.array(excusedDays) });
+export const routineCalendar = z.object({ versions: z.array(routineVersion), switches: z.array(routineSwitch), excused: z.array(excusedDays), /** Of what was just added. */ id: id.optional() });
 export type RoutineCalendar = z.infer<typeof routineCalendar>;
 
 /** Something to aim for. value, reachedOn and the milestones are worked out by the server from what was logged. */
@@ -617,7 +617,7 @@ export const daySummary = z.object({
   /** What was ticked in the routine. */
   routine: z.array(routineEntry).optional(),
   /** For what is asked so many times a week: on how many days of this one it was done before this day, and on how many it is asked. */
-  weeks: z.array(z.object({ itemId: id, before: z.number().int().nonnegative(), of: z.number().int().nonnegative() })).optional(),
+  weeks: z.array(z.object({ itemId: id, before: z.number().int().nonnegative(), of: z.number().int().nonnegative(), after: z.number().int().nonnegative().optional() })).optional(),
 });
 export type DaySummary = z.infer<typeof daySummary>;
 

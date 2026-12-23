@@ -1,6 +1,5 @@
 import type { Day } from '@/features/shared/dates';
 import { addDays } from '@/features/rhythm/dates';
-import { withoutOverlaps } from './calendar';
 import { LIST_NAMES, LISTS } from './catalogue';
 import { AREA_KEYS, without, type AreaKey, type Ledger } from './ledger';
 import type { DayRecord, PrayerEntry, SleepEntry } from './record';
@@ -17,7 +16,6 @@ export function settle(ledger: Ledger, days: Iterable<Day>): void {
   oneDayEach(ledger, touched);
   for (const day of touched) onePlaceEach(ledger, day);
   onePrayerHabit(ledger);
-  oneVersionAtATime(ledger);
   keepWhatIsUsed(ledger);
 }
 
@@ -88,12 +86,6 @@ function onePrayerHabit(ledger: Ledger): void {
       ledger.goals.set(g.id, { ...without(g, 'also'), habit: habit!, ...(also.length ? { also } : null), changed: g.changed + 1 });
     }
   }
-}
-
-function oneVersionAtATime(ledger: Ledger): void {
-  const record = ledger.calendar.get('me');
-  const switches = withoutOverlaps(record?.switches ?? []);
-  if (record && switches !== record.switches) ledger.calendar.set('me', { ...record, switches: [...switches] });
 }
 
 /** Deleted on one device while another was logging with it: it becomes one that was put away, with its name. */
