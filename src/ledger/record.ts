@@ -224,6 +224,8 @@ export interface VersionItem extends Dated {
   plan: PlanSize | null;
   /** It was added for this version: outside it, there is no such habit. */
   only?: true;
+  /** What it said on the days before it was changed, earliest first: up to and with `until`. No plan: as usual. */
+  before?: { until: Day; plan?: PlanSize | null }[];
 }
 /** Another way the routine can be for a while: Ramadan, travel, a hard week, or the person's own. */
 export interface VersionRecord extends Archivable {
@@ -231,13 +233,11 @@ export interface VersionRecord extends Archivable {
   name: string;
   items: VersionItem[];
 }
-/** The days a version is on, both included. */
+/** The days a version is on, both included. Of two on the same day, the one turned on later (`at`) is. */
 export interface SwitchRow extends Dated {
   version: string;
   start: Day;
   end: Day;
-  /** What the version said on these days, once it was changed after them. */
-  held?: VersionItem[];
 }
 /** Days nothing is asked on. It never says why. */
 export interface ExcusedRow extends Dated {

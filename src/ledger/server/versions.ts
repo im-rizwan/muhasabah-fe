@@ -2,7 +2,9 @@ import { z } from 'zod';
 import { versionKind } from '@/api/schemas';
 import { addDays } from '@/features/rhythm/dates';
 import type { Day } from '@/features/shared/dates';
-import { heldUntil, withSwitch, type Stamp } from '../calendar';
+import { UNITS_OF } from '@/features/routine/logic';
+import { saidOn } from '../calendar';
+import { plainText } from '../merge';
 import { present, put } from '../ledger';
 import type { CalendarRecord, ExcusedRow, PlanSize, SwitchRow, VersionItem, VersionRecord } from '../record';
 import { made, notFound, ok, Refusal, route, wrong, type Route } from './answers';
@@ -19,7 +21,8 @@ const MOST_DAYS = 366;
 
 const calendar = (desk: Desk): CalendarRecord => desk.ledger.calendar.get('me') ?? { switches: [], excused: [] };
 const setSwitches = (desk: Desk, switches: SwitchRow[]) => desk.ledger.calendar.set('me', { ...calendar(desk), switches });
-const stampOf = (desk: Desk): Stamp => ({ now: (row) => Math.max(desk.now(), row.changed + 1), newId: () => desk.newId() });
+/** When a row is changed: later than it was, whatever the clock says. */
+const nowFor = (desk: Desk, row: { changed: number }) => Math.max(desk.now(), row.changed + 1);
 
 export function versionIn(desk: Desk, id: string): VersionRecord {
   const found = desk.ledger.versions.get(id);
@@ -30,11 +33,17 @@ export function versionIn(desk: Desk, id: string): VersionRecord {
 /** Changes what a version says of a habit from a day on; null: the habit is as usual again. The days before keep what it said then. */
 export function setVersionItem(desk: Desk, version: VersionRecord, item: VersionItem | null, from: Day, id = item!.id): void {
   const { ledger } = desk;
-  setSwitches(desk, heldUntil(calendar(desk).switches, version, from, stampOf(desk)));
   const was = version.items.find((i) => i.id === id);
   if (!item && !was) return;
+  const until = addDays(from, -1);
+  const said = saidOn(was, until);
+  const before = (was?.before ?? []).filter((b) => b.until < until);
+  // Only what it said while it was on has to be remembered
+  if (present(calendar(desk).switches).some((s) => s.version === version.id && s.start < from) && plainText({ said }) !== plainText({ said: item?.plan })) before.push({ until, ...(said === undefined ? null : { plan: said }) });
   const now = Math.max(desk.now(), (was?.changed ?? 0) + 1);
-  const next: VersionItem = item ? { ...item, at: was?.at ?? item.at, changed: now } : { ...was!, changed: now, dropped: now };
+  const next: VersionItem = { ...(item ? { ...item, at: was?.at ?? item.at, changed: now } : { ...was!, changed: now, dropped: now }) };
+  delete next.before;
+  if (before.length) next.before = before;
   // One that comes back after it was taken off is there again
   const items = was ? version.items.map((i) => (i.id === id ? next : i)) : put(version.items, next);
   ledger.versions.set(version.id, { ...version, items });
@@ -50,7 +59,6 @@ const someDay = (name: string) => is.day(name).refine(forward, `${name} is too f
 export function versionRoutes(desk: Desk): Route[] {
   const { ledger } = desk;
   const iso = (ms: number) => new Date(ms).toISOString();
-  const today = () => iso(desk.now()).slice(0, 10);
   const view = () => {
     const when = ledger.when();
     return {
@@ -71,7 +79,9 @@ export function versionRoutes(desk: Desk): Route[] {
     if (end < start) throw wrong('The last day is before the first', 'SWITCH_ENDS_BEFORE_START');
     if (daysIn(start, end) > MOST_DAYS) throw wrong('That is longer than a year', 'SWITCH_TOO_LONG');
   };
-  const setExcused = (row: ExcusedRow) => ledger.calendar.set('me', { ...calendar(desk), excused: put(calendar(desk).excused, row) });
+  const setExcused = (rows: ExcusedRow[]) => ledger.calendar.set('me', { ...calendar(desk), excused: rows.reduce<ExcusedRow[]>(put, calendar(desk).excused) });
+  /** With another last day. Ended before it began: it never was. */
+  const endedOn = <T extends SwitchRow | ExcusedRow>(row: T, end: Day): T => ({ ...row, end, changed: nowFor(desk, row), ...(end < row.start ? { end: row.end, dropped: nowFor(desk, row) } : null) });
 
   return [
     route('GET /routine/calendar', {}, () => ok(view())),
@@ -79,23 +89,26 @@ export function versionRoutes(desk: Desk): Route[] {
       const id = desk.newId(key);
       // Ramadan is one: asked for again, it is the one there is
       const there = ledger.versions.get(id) ?? (body.kind === 'OWN' ? undefined : ledger.versions.values().find((v) => v.kind === body.kind));
-      if (there) return made(view(), 'Saved');
+      if (there) return made({ ...view(), id: there.id }, 'Saved');
       if (ledger.versions.values().length >= MAX_VERSIONS) throw wrong(`There can be up to ${MAX_VERSIONS} versions`, 'VERSIONS_FULL');
       const now = desk.now();
       ledger.versions.set(id, { id, kind: body.kind, name: body.name, at: now, changed: now, items: [] });
-      return made(view(), 'Saved');
+      return made({ ...view(), id }, 'Saved');
     }),
     route('PUT /routine/versions/{id}', { path: is.withId, body: named }, ({ path, body }) => {
       ledger.versions.set(path.id!, { ...versionIn(desk, path.id!), name: body.name, changed: desk.now() });
       return ok(view());
     }),
-    route('DELETE /routine/versions/{id}', { path: is.withId }, ({ path }) => {
+    // The days it was on stay as they were: what it said then is kept with it
+    route('DELETE /routine/versions/{id}', { path: is.withId, body: z.object({ from: is.changeDay }) }, ({ path, body: { from } }) => {
       const version = versionIn(desk, path.id!);
-      const from = today();
-      const { now } = stampOf(desk);
-      const rows = heldUntil(calendar(desk).switches, version, from, stampOf(desk));
-      setSwitches(desk, rows.map((r) => (r.version === version.id && r.dropped === undefined && r.start >= from ? { ...r, changed: now(r), dropped: now(r) } : r)));
+      setSwitches(desk, calendar(desk).switches.map((r) => (r.version === version.id && r.dropped === undefined && r.end >= from ? endedOn(r, addDays(from, -1)) : r)));
       ledger.versions.drop(version.id, desk.now());
+      // What was only in it goes with it, with its days
+      for (const { id } of present(version.items).filter((i) => i.only)) {
+        const h = ledger.habits.get(id);
+        if (h && h.archived === undefined && !(h.spans[h.spans.length - 1]!.endDate === null)) ledger.habits.set(id, { ...h, archived: desk.now(), changed: desk.now() });
+      }
       return ok(view());
     }),
     route('PUT /routine/versions/{id}/items/{itemId}', { path: itemPath, body: itemBody }, ({ path, body }) => {
@@ -104,6 +117,7 @@ export function versionRoutes(desk: Desk): Route[] {
       if (!habit) throw notFound('Routine item');
       if (habit.kind === 'PRAYERS') throw new Refusal(400, 'The five prayers are in every version', 'PRAYERS_IN_EVERY_VERSION');
       // Taken out and put back (Undo) it is still only there, unless it has joined the routine since
+      if (body.as === 'OWN' && !UNITS_OF[habit.kind].includes(body.unit)) throw wrong('That unit does not fit this kind of routine', 'ROUTINE_UNIT_MISMATCH');
       const only = version.items.some((i) => i.id === habit.id && i.only && (i.dropped === undefined || habit.spans[habit.spans.length - 1]!.endDate !== null));
       const now = desk.now();
       if (body.as === 'SAME' || (body.as === 'OUT' && only)) setVersionItem(desk, version, null, body.from, habit.id);
@@ -117,31 +131,27 @@ export function versionRoutes(desk: Desk): Route[] {
     route('POST /routine/switches', { body: z.object({ versionId: is.id, startDate: someDay('startDate'), endDate: someDay('endDate') }) }, ({ body, key }) => {
       const id = desk.newId(key);
       const { switches } = calendar(desk);
-      if (switches.some((s) => s.id === id)) return made(view(), 'Saved');
+      if (switches.some((s) => s.id === id)) return made({ ...view(), id }, 'Saved');
       fits(body.startDate, body.endDate);
       if (switches.length >= MAX_ROWS) throw wrong('There are too many to add another', 'SWITCHES_FULL');
       const now = desk.now();
-      setSwitches(desk, withSwitch(switches, { id, at: now, changed: now, version: versionIn(desk, body.versionId).id, start: body.startDate, end: body.endDate }, stampOf(desk)));
-      return made(view(), 'Saved');
+      setSwitches(desk, [...switches, { id, at: now, changed: now, version: versionIn(desk, body.versionId).id, start: body.startDate, end: body.endDate }]);
+      return made({ ...view(), id }, 'Saved');
     }),
     route('PUT /routine/switches/{id}', { path: is.withId, body: z.object({ startDate: someDay('startDate').optional(), endDate: someDay('endDate') }) }, ({ path, body }) => {
       const { switches } = calendar(desk);
       const row = rowOf(switches, path.id!, 'Switch');
       const start = body.startDate ?? row.start;
-      const changed = stampOf(desk).now(row);
-      // Ended before it began: it never was
-      if (body.endDate < start) setSwitches(desk, switches.map((s) => (s === row ? { ...row, changed, dropped: changed } : s)));
-      else {
-        fits(start, body.endDate);
-        setSwitches(desk, withSwitch(switches, { ...row, start, end: body.endDate, changed }, stampOf(desk)));
-      }
+      if (body.endDate >= start) fits(start, body.endDate);
+      // Turned on twice over the same days (on two devices): it ends as one
+      const same = (s: SwitchRow) => s !== row && s.dropped === undefined && s.version === row.version && s.start <= row.end && s.end >= row.start && s.end > body.endDate;
+      setSwitches(desk, switches.map((s) => (s === row ? endedOn({ ...row, start }, body.endDate) : same(s) ? endedOn(s, body.endDate) : s)));
       return ok(view());
     }),
     route('DELETE /routine/switches/{id}', { path: is.withId }, ({ path }) => {
       const { switches } = calendar(desk);
       const row = rowOf(switches, path.id!, 'Switch');
-      const changed = stampOf(desk).now(row);
-      setSwitches(desk, switches.map((s) => (s === row ? { ...row, changed, dropped: changed } : s)));
+      setSwitches(desk, switches.map((s) => (s === row ? endedOn(row, addDays(row.start, -1)) : s)));
       return ok(view());
     }),
 
@@ -149,20 +159,23 @@ export function versionRoutes(desk: Desk): Route[] {
       const id = desk.newId(key);
       const { excused } = calendar(desk);
       // Already on: a second switch-on changes nothing
-      if (present(excused).some((e) => e.id === id || e.end === null)) return made(view(), 'Saved');
+      const on = present(excused).find((e) => e.id === id || e.end === null);
+      if (on) return made({ ...view(), id: on.id }, 'Saved');
       if (excused.length >= MAX_ROWS) throw wrong('There are too many to add another', 'EXCUSED_FULL');
       const now = desk.now();
-      // Taken up again the day after it ended (or before): one stretch
-      const near = present(excused).find((e) => e.end !== null && e.end >= addDays(body.startDate, -1));
-      setExcused(near ? { ...near, start: near.start < body.startDate ? near.start : body.startDate, end: null, changed: Math.max(now, near.changed + 1) } : { id, at: now, changed: now, start: body.startDate, end: null });
-      return made(view(), 'Saved');
+      // Always days of their own, so that taking them off again takes nothing else along
+      setExcused([{ id, at: now, changed: now, start: body.startDate, end: null }]);
+      return made({ ...view(), id }, 'Saved');
     }),
     route('PUT /routine/excused/{id}', { path: is.withId, body: z.object({ endDate: is.day('endDate').nullable().optional(), wanted: z.literal(true).optional() }) }, ({ path, body }) => {
-      const row = rowOf(calendar(desk).excused, path.id!, 'Excused days');
-      const changed = Math.max(desk.now(), row.changed + 1);
+      const { excused } = calendar(desk);
+      // Taken off and put back (Undo): the same days are there again
+      const { dropped: _was, ...row } = excused.find((e) => e.id === path.id) ?? rowOf(excused, path.id!, 'Excused days');
       const end = body.endDate === undefined ? row.end : body.endDate;
-      // Ended before they began: they never were
-      setExcused(end !== null && end < row.start ? { ...row, changed, dropped: changed } : { ...row, end, changed, ...(body.wanted ? { wanted: true as const } : null) });
+      const next = (e: ExcusedRow) => (end !== null ? endedOn(e, end) : { ...e, end, changed: nowFor(desk, e) });
+      // Begun on two devices and still open on both: they end as one
+      const open = end === null || row.end !== null ? [] : present(excused).filter((e) => e.id !== row.id && e.end === null);
+      setExcused([{ ...next(row), ...(body.wanted ? { wanted: true as const } : null) }, ...open.map(next)]);
       return ok(view());
     }),
   ];

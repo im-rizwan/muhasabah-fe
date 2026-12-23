@@ -310,7 +310,7 @@ export class Ledger {
   private counted: { version: number; calendar: Calendar } | null = null;
   /** The versions, when each is on, and the excused days. */
   when(): Calendar {
-    if (this.counted?.version !== this.version) this.counted = { version: this.version, calendar: calendarOf(this.calendar.get('me'), this.versions.values()) };
+    if (this.counted?.version !== this.version) this.counted = { version: this.version, calendar: calendarOf(this.calendar.get('me'), this.versions.ids().map((id) => this.versions.any(id)!)) };
     return this.counted.calendar;
   }
   /** A habit as it is on each day, the versions and excused days worked in. */

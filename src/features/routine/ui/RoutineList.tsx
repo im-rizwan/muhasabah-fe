@@ -8,6 +8,8 @@ import { Text } from '@/components/ui/Text';
 import type { DaySummary } from '@/api/tracking-summary';
 import type { Day } from '@/features/shared/dates';
 import { makeStyles } from '@/theme';
+import { weekStart } from '@/features/rhythm/dates';
+import { today as todayOf } from '@/features/shared/dates';
 import { doneOf, isSimple, PART_WORDS, progressWords, routineOn, weekWords, type DayItem } from '../logic';
 import type { RoutineSheets } from './useRoutineSheets';
 
@@ -37,13 +39,14 @@ export function RoutineList({ day, summary, sheets, title = 'Your routine', abou
   if (of > 0 && !allDone) wasOpen.current = true;
 
   if (!rows.length && !canAdd) return null;
+  const thisWeek = weekStart(day) === weekStart(todayOf());
   return (
     <View style={styles.section}>
       <SectionTitle note={of === 0 ? undefined : allDone ? 'All done' : `${done} of ${of} done`}>{title}</SectionTitle>
       <View style={styles.card} accessibilityRole="list" accessibilityLabel={title}>
         {about ? <ListRow icon={about.icon} title={about.title} subtitle={about.subtitle} chevron onPress={about.onPress} /> : null}
         {rows.map((row, i) => (
-          <RoutineRow key={row.item.id} row={row} divider={i > 0 || !!about} onMark={() => sheets.toggle(row)} onPress={() => sheets.openDay(row.item)} />
+          <RoutineRow key={row.item.id} row={row} thisWeek={thisWeek} divider={i > 0 || !!about} onMark={() => sheets.toggle(row)} onPress={() => sheets.openDay(row.item)} />
         ))}
         {canAdd ? <ListRow icon="plus" title={rows.length ? 'Add to your routine' : 'Add something small'} tone="action" onPress={() => sheets.add()} divider={rows.length > 0 || !!about} /> : null}
       </View>
@@ -56,11 +59,11 @@ export function RoutineList({ day, summary, sheets, title = 'Your routine', abou
   );
 }
 
-function RoutineRow({ row: { item, credit }, divider, onMark, onPress }: { row: DayItem; divider: boolean; onMark: () => void; onPress: () => void }) {
+function RoutineRow({ row: { item, credit }, thisWeek, divider, onMark, onPress }: { row: DayItem; thisWeek: boolean; divider: boolean; onMark: () => void; onPress: () => void }) {
   const styles = useStyles();
   const { span, amount, target, kept } = credit;
   const progress = progressWords(credit);
-  const about = [progress, weekWords(credit), item.part === 'ANY' ? null : PART_WORDS[item.part]].filter(Boolean).join(' · ');
+  const about = [progress, weekWords(credit, thisWeek), item.part === 'ANY' ? null : PART_WORDS[item.part]].filter(Boolean).join(' · ');
   const said = isSimple(span) ? (kept ? 'Done' : 'Not yet') : kept ? `Done, ${progress}` : amount > 0 ? progress! : `Not yet, ${progress}`;
   return (
     <CheckRow

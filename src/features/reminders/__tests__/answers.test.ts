@@ -4,6 +4,7 @@
  * promises tested: nothing pressed is lost, nothing is logged twice, and what
  * was logged another way is never overwritten.
  */
+import { useAuthStore } from '@/store/auth';
 import { queryClient } from '@/api/query-client';
 import { routineKeys, type RoutineItem } from '@/api/routine';
 import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
@@ -160,4 +161,18 @@ it('never puts one person’s answer into another’s log', async () => {
   await takeAnswers(ME);
   expect(waiting()).toEqual([]);
   expect(mockTaps.list).toEqual([]);
+});
+
+it('Done on a Friday, on a reminder that names nothing: Dhuhr for a woman, Jumu’ah for a man, and what was pressed when it was named', async () => {
+  const friday = (sex: 'FEMALE' | 'MALE', action: ActionId) => {
+    useAuthStore.setState({ user: { ...useAuthStore.getState().user, id: ME, sex } as never });
+    press({ action, about: ['2026-12-25/ZUHR'], data: { kind: 'prayer', date: '2026-12-25', slot: 'ZUHR', friday: true } });
+  };
+  for (const [sex, action, prayerName] of [['FEMALE', 'prayed', 'ZUHR'], ['MALE', 'prayed', 'JUMMAH'], ['FEMALE', 'jumuah', 'JUMMAH'], ['MALE', 'dhuhr', 'ZUHR']] as const) {
+    outbox.clear();
+    memory.setBasis(ME, basis());
+    friday(sex, action);
+    await takeAnswers(ME);
+    expect(waiting().map((e) => e.vars.prayerName)).toEqual([prayerName]);
+  }
 });

@@ -64,7 +64,7 @@ export interface OnDevice {
   'GET /routine/calendar': undefined;
   'POST /routine/versions': { kind: VersionKind; name: string };
   'PUT /routine/versions/{id}': { name: string };
-  'DELETE /routine/versions/{id}': undefined;
+  'DELETE /routine/versions/{id}': { from: string };
   /** What a version says of one habit: nothing of its own, left out, or another size. */
   'PUT /routine/versions/{id}/items/{itemId}': { from: string; as: 'SAME' | 'OUT' } | ({ from: string; as: 'OWN' } & PlanBody);
   'POST /routine/switches': { versionId: string; startDate: string; endDate: string };

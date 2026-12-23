@@ -60,9 +60,13 @@ export interface Measure {
   word?: string;
 }
 
+/** They end in an s and are one: a lesson in Arabic, Turkish or German among them. */
+const ONE_ALREADY = ['dars', 'ders', 'kurs', 'series', 'species'];
 /** One of what they wrote as many: "glasses" is "glass", "cups" is "cup". Anything else stays as it is. */
 export function oneOf(word: string): string {
-  if (/(s|x|z|ch|sh)es$/i.test(word)) return word.slice(0, -2);
+  if (ONE_ALREADY.includes(word.toLowerCase())) return word;
+  if (/(ss|x|zz|ch|sh)es$/i.test(word)) return word.slice(0, -2);
+  if (/(calor|cook|mov|smooth|brown|self|vegg)ies$/i.test(word)) return word.slice(0, -1);
   if (/[^aeiou]ies$/i.test(word)) return `${word.slice(0, -3)}y`;
   return /[^su]s$/i.test(word) ? word.slice(0, -1) : word;
 }
@@ -100,10 +104,11 @@ export function progressWords({ span, amount, target }: Pick<DayCredit, 'span' |
   return amountWords(span, amount);
 }
 
-/** "1 of 3 this week", "3 times this week" once it's reached. */
-export function weekWords({ week }: Pick<DayCredit, 'week'>): string | null {
-  if (!week) return null;
-  return week.done < week.of ? `${week.done} of ${week.of} this week` : `${week.done} ${week.done === 1 ? 'time' : 'times'} this week`;
+/** "1 of 3 this week", "3 times this week" once it's reached. Nothing on a week too short to ask any. */
+export function weekWords({ week }: Pick<DayCredit, 'week'>, thisWeek = true): string | null {
+  if (!week || (!week.of && !week.done)) return null;
+  const which = thisWeek ? 'this week' : 'that week';
+  return week.done < week.of ? `${week.done} of ${week.of} ${which}` : `${week.done} ${week.done === 1 ? 'time' : 'times'} ${which}`;
 }
 
 export const PART_WORDS: Record<RoutinePart, string> = { MORNING: 'Morning', DAY: 'Daytime', EVENING: 'Evening', ANY: 'Any time' };
@@ -180,8 +185,8 @@ export interface RoutineDaySplit {
 export function doneOf(rows: readonly DayItem[]): RoutineDaySplit {
   // Nothing was asked, so there's nothing to be done with: an excused day never says "All done"
   if (!rows.some((r) => r.credit.planned)) return { done: 0, of: 0 };
-  // What the week has enough of already, and an excused day's, is there to do and not waited for
-  const asked = rows.filter((r) => r.credit.planned || r.credit.kept);
+  // What the week has enough of or still has days for, and an excused day's, is there to do and not waited for (as Rhythm counts it)
+  const asked = rows.filter((r) => r.credit.planned);
   return { done: asked.filter((r) => r.credit.kept).length, of: asked.length };
 }
 
