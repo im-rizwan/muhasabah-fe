@@ -39,14 +39,14 @@ jobs:
         uses: actions/cache/restore@v4
         with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "android-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
       - name: Preview build
-        if: steps.built.outputs.cache-hit != 'true'
+        if: steps.built.outputs.cache-matched-key == ''
         run: |
           node scripts/preview-hook.mjs on && python3 lab/patch.py
           npx expo prebuild --platform android --clean
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --console=plain -q
       - uses: actions/cache/save@v4
-        if: steps.built.outputs.cache-hit != 'true'
-        with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "android-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
+        if: steps.built.outputs.cache-matched-key == ''
+        with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "${{ steps.built.outputs.cache-primary-key }}" }
       - name: Emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -83,16 +83,16 @@ jobs:
       - run: npm ci
       - id: built
         uses: actions/cache/restore@v4
-        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
+        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}", restore-keys: "${{ matrix.mac }}-" }
       - name: Preview build
-        if: steps.built.outputs.cache-hit != 'true'
+        if: steps.built.outputs.cache-matched-key == ''
         run: |
           node scripts/preview-hook.mjs on && python3 lab/patch.py
           npx expo prebuild --platform ios --clean
           cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch ${{ matrix.arch }} -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
       - uses: actions/cache/save@v4
-        if: steps.built.outputs.cache-hit != 'true'
-        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
+        if: steps.built.outputs.cache-matched-key == ''
+        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "${{ steps.built.outputs.cache-primary-key }}" }
       - name: Presses
         run: |
           export GEM_PATH="$(gem env gempath 2>/dev/null)"
