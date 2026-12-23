@@ -61,6 +61,7 @@ jobs:
           adb shell settings put global animator_duration_scale 0
           adb shell settings put secure immersive_mode_confirmations confirmed
           code=0; python3 lab/android_rem.py || code=$?
+          python3 lab/android_kept.py || code=$?
           adb logcat -d | grep -iE 'muhasabah|ReactNative|AndroidRuntime' | tail -400 > shots/logcat.txt
           exit $code
       - name: Sheets
