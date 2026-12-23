@@ -96,7 +96,7 @@ jobs:
         run: |
           export GEM_PATH="$(gem env gempath 2>/dev/null)"
           ruby lab/ui/project.rb || "$(dirname "$(readlink -f "$(command -v pod)")")/../libexec/bin/ruby" lab/ui/project.rb || { head -20 "$(command -v pod)"; GEM_HOME=$(ls -d /opt/homebrew/Cellar/cocoapods/*/libexec | tail -1) ruby lab/ui/project.rb; }
-          mkdir -p /tmp/lab/shots; touch /tmp/lab/shots/results.txt
+          mkdir -p /tmp/lab/shots; touch /tmp/lab/shots/results.txt /tmp/lab/shots/marks.txt
           id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | head -1 | grep -oE '[0-9A-F-]{36}')
           sudo systemsetup -setusingnetworktime off || true; sudo systemsetup -settimezone Asia/Kolkata || true
           xcodebuild build-for-testing -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build -quiet
