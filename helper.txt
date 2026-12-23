@@ -1,0 +1,37 @@
+plan -> 168 reminders
+before 2026-12-14/ASR 75 -> 2026-12-14T16:27, now 2026-12-14 16:25:47.099310
+pending -> PendingNotifications.plist 62015
+forget -> ok
+left -> saved at 4.3386603339999965, never taken in 90 s
+sent -> 
+taps -> 1
+locked -> locked: plan.locked 116275, state.locked 391
+before 2026-12-14/MAGHRIB 75 -> 2026-12-14T18:29, now 2026-12-14 18:27:46.264241
+pending -> PendingNotifications.plist 59160
+forget -> ok
+nudge -> 2026-12-14T19:07
+sent -> 
+before nudge 75 -> 2026-12-14T19:07, now 2026-12-14 19:05:45.282982
+pending -> PendingNotifications.plist 58621
+forget -> ok
+left -> saved at 2.2008222080000905, never taken in 90 s
+sent -> 
+before 2026-12-14/ISHA 75 -> 2026-12-14T20:17, now 2026-12-14 20:15:46.437817
+pending -> PendingNotifications.plist 56231
+forget -> ok
+before 2026-12-14/evening 75 -> 2026-12-14T21:00, now 2026-12-14 20:58:46.488622
+pending -> PendingNotifications.plist 53367
+forget -> ok
+forget -> ok
+sent -> kept, first start
+NOT READY Error: it stands at asking
+    at ?anon_0_begin (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:165080:52)
+    at next (native)
+    at anonymous (address at InternalBytecode.js:1:8987)
+    at step (address at In
+plan -> 168 reminders
+before 2026-12-15/ASR 75 -> 2026-12-15T16:27, now 2026-12-15 16:25:46.629879
+pending -> PendingNotifications.plist 62156
+forget -> ok
+sent -> 
+readable -> locked, 19 files, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal

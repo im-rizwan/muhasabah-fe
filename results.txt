@@ -1,0 +1,45 @@
+PASS iPhone asks its own question
+plan: 168 reminders
+clock: 2026-12-14T16:27, now 2026-12-14 16:25:47.099310
+waiting with iOS: PendingNotifications.plist 62015
+PASS the app is closed (1)
+PASS Asr came by itself, app closed
+PASS Prayed can be pressed
+taken after: saved at 4.3386603339999965, never taken in 90 s, app state 1
+sent: 
+FAIL the server got it once, without the app on screen (app state 1)
+FAIL the phone let go of the answer
+PASS what is kept is locked (locked: plan.locked 116275, state.locked 391)
+clock: 2026-12-14T18:29, now 2026-12-14 18:27:46.264241
+waiting with iOS: PendingNotifications.plist 59160
+PASS Maghrib came
+PASS Not yet can be pressed
+PASS Not yet makes one nudge, and logs nothing (2026-12-14T19:07)
+clock: 2026-12-14T19:07, now 2026-12-14 19:05:45.282982
+waiting with iOS: PendingNotifications.plist 58621
+PASS the nudge came
+PASS and can be answered
+taken after: saved at 2.2008222080000905, never taken in 90 s, app state 1
+sent: 
+FAIL Maghrib reached the server
+clock: 2026-12-14T20:17, now 2026-12-14 20:15:46.437817
+waiting with iOS: PendingNotifications.plist 56231
+clock: 2026-12-14T21:00, now 2026-12-14 20:58:46.488622
+waiting with iOS: PendingNotifications.plist 53367
+PASS the evening asks
+FAIL signed in, a key made, entries locked and sent (   at next (native)
+    at anonymous (address at InternalBytecode.js:1:8987)
+    at step (address at InternalBytecode.js:1:6731)
+    at anonymous (address at InternalBytecode.js:1:7890)
+    at tryCallOne (address at InternalBytecode.js:1:1296)
+    at anonymous (address at InternalBytecode.js:1:4984))
+plan: 168 reminders
+clock: 2026-12-15T16:27, now 2026-12-15 16:25:46.629879
+waiting with iOS: PendingNotifications.plist 62156
+PASS the app is closed (1)
+PASS Asr came by itself from the locked entries, app closed
+PASS Prayed can be pressed
+sent: 
+FAIL it is kept in the locked ledger, app closed and no internet (app state 1)
+PASS nothing readable in the app's files (locked, 19 files, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal)
+PASS opened, today shows Asr as prayed
