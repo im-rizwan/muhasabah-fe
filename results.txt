@@ -1,0 +1,21 @@
+PASS a plan was made (168)
+PASS an alarm is set
+PASS app process is gone
+PASS Asr came by itself, app closed (2 s after its time)
+PASS asked without starting the app’s own code
+PASS says "Asr logged"
+PASS the server got it once, with the app closed (POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"r-PRAYED_ON_TIME","date":"2026-12-14"})
+PASS no screen of the app was opened
+PASS the phone let go of the answer
+PASS "Asr logged" left by itself
+PASS app process is gone
+PASS Maghrib came
+PASS Not yet makes one nudge (2026-12-14T19:07)
+PASS Not yet logs nothing
+PASS the nudge came
+PASS Undo brings the question back
+PASS and nothing of it stays logged
+PASS the evening asks
+PASS the evening’s answer reached the server
+PASS alarms are set again after a restart
+PASS without the app being opened (pid 3666)
