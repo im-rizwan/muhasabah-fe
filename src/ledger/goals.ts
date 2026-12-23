@@ -44,7 +44,8 @@ export function goalView(goal: GoalPlan, { real, usual, calendar }: GoalHabits, 
         return span ? [{ span, credit: span.perWeek ? creditInWeek(habit, span, day, on, dayOf) : creditIn(habit, span, on, dayOf(day), dayOf(day)?.ticks?.[habit.id]) }] : [];
       });
       // A day it was done on all the same is no day it stood still
-      if (day <= today && !rows.some((r) => r.credit.kept) && usual.some((h) => restsOn(h, calendar, day)) && usual.every((h) => restsOn(h, calendar, day) || !spanOn(h, day))) paused += 1;
+      const still = usual.map((h, i) => restsOn(h, calendar, day) || (goal.kind === 'REACH' && inOtherUnit(real[i]!, day, goal)));
+      if (day <= today && !rows.some((r) => r.credit.kept) && still.some(Boolean) && usual.every((h, i) => still[i] || !spanOn(h, day))) paused += 1;
       const asked = rows.filter((r) => r.credit.planned);
       const more =
         goal.kind === 'KEEP'
@@ -64,6 +65,12 @@ export function goalView(goal: GoalPlan, { real, usual, calendar }: GoalHabits, 
   }
   const milestones = marks.map((at) => ({ at, title: null, reachedOn: reached.get(at) ?? null }));
   return { ...goal, value, reachedOn: lastOf(milestones), milestones, ...(paused ? { pausedDays: paused } : null) };
+}
+
+/** A version that counts something else (minutes, for a goal in pages) leaves a goal where it is. */
+function inOtherUnit(habit: HabitPlan, day: Day, goal: GoalPlan): boolean {
+  const span = spanOn(habit, day);
+  return !!span?.versionId && span.unit !== goal.unit;
 }
 
 /** The day the last of them was reached, once all are. */

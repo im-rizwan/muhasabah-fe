@@ -108,8 +108,8 @@ describe('what a routine starts with', () => {
 
 describe('how much of today is done', () => {
   const row = (planned: boolean, kept: boolean) => ({ credit: { planned, kept } }) as Parameters<typeof doneOf>[0][number];
-  it('counts what is asked, and what was done without being asked', () => {
-    expect(doneOf([row(true, true), row(true, false), row(false, true), row(false, false)])).toEqual({ done: 2, of: 3 });
+  it('counts what is asked, as Rhythm does: something extra is a gift, not a part of the sum', () => {
+    expect(doneOf([row(true, true), row(true, false), row(false, true), row(false, false)])).toEqual({ done: 1, of: 2 });
   });
   it('says nothing of a day nothing is asked on, whatever was done', () => {
     expect(doneOf([row(false, true), row(false, false)])).toEqual({ done: 0, of: 0 });

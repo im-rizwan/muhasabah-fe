@@ -6,7 +6,7 @@ import { creditOf } from '../credit';
 import { goalView, type GoalPlan } from '../goals';
 import { without } from '../ledger';
 import { plainText } from '../merge';
-import { routineKind, routinePart, routineUnit } from '@/api/schemas';
+import { routineKind, routinePart } from '@/api/schemas';
 import { UNITS_OF } from '@/features/routine/logic';
 import type { GoalRecord, HabitRecord, RoutineKind, RoutineSpan, Tick } from '../record';
 import { habitName, localId, MAX_TARGET, planFields, planOf, settled, uniqueIds, type Plan } from './plans';
