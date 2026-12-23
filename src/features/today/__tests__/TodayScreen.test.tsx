@@ -405,7 +405,7 @@ describe('TD-Today', () => {
     await act(async () => fireEvent.press(await screen.findByRole('radio', { name: 'Jumu’ah' })));
     expect(screen.getByRole('radio', { name: 'Jumu’ah' })).toBeChecked();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
-    expect(lastWrite(enqueue)).toMatchObject({ date: '2026-12-18', body: { prayerName: 'JUMMAH' } });
+    await waitFor(() => expect(lastWrite(enqueue)).toMatchObject({ date: '2026-12-18', body: { prayerName: 'JUMMAH' } }));
   });
 
   it('prayer times not set up: a Notice that leads to Prayer times', async () => {

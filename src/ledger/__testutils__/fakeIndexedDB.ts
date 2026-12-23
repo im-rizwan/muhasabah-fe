@@ -106,6 +106,7 @@ class Transaction {
     this.step();
   };
   private readonly step = () => {
+    if (this.over) return;
     const work = this.asked.shift();
     if (work) {
       work();
@@ -121,6 +122,12 @@ class Transaction {
       this.error = new Error('QuotaExceededError');
       this.onabort?.();
     } else this.oncomplete?.();
+  };
+  abort = () => {
+    this.over = true;
+    this.asked.length = 0;
+    for (const [name, rows] of this.before) this.stores.get(name)!.rows = rows;
+    if (this.writes) for (const name of this.names) this.stores.get(name)!.writers.shift();
   };
   objectStore(name: string) {
     if (!this.names.has(name)) throw new Error('NotFoundError');
