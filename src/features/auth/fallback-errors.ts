@@ -20,6 +20,22 @@ export function fallbackNotice(error: unknown): Pick<NoticeProps, 'tone' | 'icon
       children: wait ? `To keep your account safe, you can try again in ${minutesPhrase(wait)}.` : 'To keep your account safe, please wait a little and try again.',
     };
   }
+  if (isApiError(error) && error.code === 'EMAIL_LIMIT') {
+    return {
+      tone: 'neutral',
+      icon: 'clock',
+      title: 'We can’t send any more emails today',
+      children: 'Please try again tomorrow. Nothing you entered has been lost.',
+    };
+  }
+  if (isApiError(error) && error.code === 'REMOVAL_HELD') {
+    return {
+      tone: 'neutral',
+      icon: 'lock',
+      title: 'Another device of yours stopped this',
+      children: 'That was a short while ago. Do it on that device, or write to us if it wasn’t you.',
+    };
+  }
   if (isWakingError(error)) {
     // The server was asleep and is still starting (features/shared/server-waking.tsx): calm, never "went wrong"
     return {

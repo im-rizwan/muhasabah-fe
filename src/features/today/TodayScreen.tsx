@@ -32,6 +32,7 @@ import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
 import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
+import { KeyNeedNotice, useKeyNeed } from '@/features/key/KeyNeed';
 import { ElsewhereNotice, useElsewhere } from '@/features/reminders/ui/ElsewhereNotice';
 import { ReminderOffer, useReminderOffer } from '@/features/reminders/ui/ReminderOffer';
 import { useAuthStore } from '@/store/auth';
@@ -138,6 +139,7 @@ export function TodayScreen() {
 
   const offerReminders = useReminderOffer();
   const elsewhere = useElsewhere();
+  const keyNeeds = useKeyNeed('today') !== null;
   const [moreOpen, setMoreOpen] = useState(false);
   const pending = useRef<LogTarget | null>(null);
   const tasks = useTasksOn(today);
@@ -307,6 +309,11 @@ export function TodayScreen() {
           </Enter>
         ) : null}
 
+        {keyNeeds && !returning ? (
+          <Enter index={i++}>
+            <KeyNeedNotice />
+          </Enter>
+        ) : null}
         {timesBlock()}
         {elsewhere ? (
           <Enter index={i++}>

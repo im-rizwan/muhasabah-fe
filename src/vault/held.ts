@@ -16,20 +16,35 @@ export interface Held<Key = unknown> {
   ids: Key;
   /** Sent with every change, so the server knows that this device has the key. */
   token: string;
-  /** The keys before, while records locked with them are left. */
-  previous?: { records: Key; ids: Key };
   /** The account key locked with the recovery code, as the server has it: sent again if the server loses it. */
   recoveryWrap: string;
+  /** The account key before this one, locked with this one, for the same reason. */
+  previousWrap?: string;
   /** Made here, and not confirmed by the server yet: it may turn out that another device was first. */
   waiting?: true;
-  /** A phone's: every account key it has had, by number. The recovery code is never kept: a new one can be made. */
-  account?: { keys: Record<number, string> };
-  /** A browser's: the vault this one takes the place of, until the server has let go of it (`Door.replace`). */
-  instead?: Held<Key>;
+  /** A phone's: the account key, and those of lower numbers until `sure`. The recovery code is never kept: a new one can be made. */
+  account?: { key: string; before?: Record<number, string> };
+  /** The keys of lower numbers, until `sure`: a restored server may still have records for them. */
+  before?: Record<number, { records: Key; ids: Key }>;
+  /** The write tokens of earlier numbers. They show a server that names one of them that this device is one of theirs, and open nothing. */
+  earlier?: Record<number, string>;
+  /** A new key that is getting ready. This one stays in use until the server has taken the other. */
+  next?: Next<Key>;
+  /** What this device used before, until this key has opened everything (`Door.sure`). No answer of the server's is a reason to throw a key away. */
+  old?: Omit<Held<Key>, 'old' | 'before'>;
   /** When the person showed that they have the code, in ms. */
   codeKept?: number;
   /** When the code was first shown. */
   codeShown?: number;
+}
+
+export interface Next<Key = unknown> {
+  /** What the server knows it by. */
+  id: string;
+  /** This device's own key again, for a server that names an older one; otherwise a new one. */
+  held: Omit<Held<Key>, 'next' | 'before' | 'old'>;
+  /** The server doesn't know of it any more. It goes once the present key has opened the vault again. */
+  unused?: true;
 }
 
 export interface KeyStore<Key = unknown> {
@@ -47,41 +62,42 @@ export async function madeFrom<Key>(cipher: Cipher<Key>, accountKey: Uint8Array)
   return { records: await cipher.key(recordKey(accountKey)), ids: await cipher.macKey(idKey(accountKey)), token: toBase64(writeToken(accountKey)) };
 }
 
-export const syncKeys = <Key>(cipher: Cipher<Key>, { vaultId, keyNumber, records, ids, previous }: Held<Key>): VaultKeys<Key> => ({ cipher, vaultId, keyNumber, records, ids, ...(previous ? { previous } : null) });
+export const syncKeys = <Key>(cipher: Cipher<Key>, { vaultId, keyNumber, records, ids, before }: Held<Key>): VaultKeys<Key> => ({ cipher, vaultId, keyNumber, records, ids, ...(before ? { before } : null) });
 
 /** What a phone writes down: no key that can be made again from another. */
-interface Written {
-  vaultId: string;
-  keyNumber: number;
-  /** The number of the key before, while records locked with it are left. */
-  previous?: number;
-  recoveryWrap: string;
-  waiting?: true;
-  keys: Record<number, string>;
-  codeKept?: number;
-  codeShown?: number;
-}
+type Written = Omit<Held, 'records' | 'ids' | 'token' | 'before' | 'next' | 'old'> & { next?: Omit<Next, 'held'> & { held: Written }; old?: Written };
 
 /** A phone's: one line of text in the Keychain or Keystore. */
 export function phoneKeyStore<Key>(cipher: Cipher<Key>, text: { get(): Promise<string | null>; set(value: string): Promise<void>; remove(): Promise<void> }): KeyStore<Key> {
+  const read = async ({ next, old, ...rest }: Written): Promise<Held<Key>> => {
+    const { key, before } = rest.account!;
+    const made: NonNullable<Held<Key>['before']> = {};
+    for (const [number, one] of Object.entries(before ?? {})) {
+      const { records, ids } = await madeFrom(cipher, fromBase64(one));
+      made[Number(number)] = { records, ids };
+    }
+    return {
+      ...rest,
+      ...(await madeFrom(cipher, fromBase64(key))),
+      ...(before ? { before: made } : null),
+      ...(next ? { next: { ...next, held: await read(next.held) } } : null),
+      ...(old ? { old: await read(old) } : null),
+    };
+  };
+  const written = ({ records: _records, ids: _ids, token: _token, before: _before, next, old, ...rest }: Held<Key>): Written => {
+    if (!rest.account) throw new Error('A phone keeps the account key');
+    return { ...rest, ...(next ? { next: { ...next, held: written(next.held) } } : null), ...(old ? { old: written(old) } : null) };
+  };
   return {
     keepsAccountKey: true,
     load: async () => {
       const kept = await text.get();
-      if (!kept) return null;
-      const { keys, previous, ...rest } = JSON.parse(kept) as Written;
-      const from = (n: number) => madeFrom(cipher, fromBase64(keys[n]!));
-      const pair = async (n: number) => {
-        const { records, ids } = await from(n);
-        return { records, ids };
-      };
-      return { ...rest, ...(await from(rest.keyNumber)), ...(previous ? { previous: await pair(previous) } : null), account: { keys } };
+      return kept ? read(JSON.parse(kept) as Written) : null;
     },
-    save: async ({ vaultId, keyNumber, previous, recoveryWrap, waiting, account, codeKept, codeShown }) => {
-      if (!account?.keys[keyNumber]) throw new Error('A phone keeps the account key');
-      const written: Written = { vaultId, keyNumber, recoveryWrap, keys: account.keys, ...(previous ? { previous: Math.max(...Object.keys(account.keys).map(Number).filter((n) => n < keyNumber)) } : null), ...(waiting ? { waiting } : null), ...(codeKept ? { codeKept } : null), ...(codeShown ? { codeShown } : null) };
-      await text.set(JSON.stringify(written));
-      if ((await text.get()) !== JSON.stringify(written)) throw new Error('The key could not be kept');
+    save: async (held) => {
+      const line = JSON.stringify(written(held));
+      await text.set(line);
+      if ((await text.get()) !== line) throw new Error('The key could not be kept');
     },
     clear: text.remove,
   };

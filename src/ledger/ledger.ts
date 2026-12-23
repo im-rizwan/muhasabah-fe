@@ -140,6 +140,15 @@ export class Ledger {
     this.version += 1;
   }
 
+  /** All of it, to go to another shelf. */
+  rows = (): Promise<{ name: string; json: string }[]> => this.shelf.all();
+  async take(rows: Change[]): Promise<void> {
+    await this.turn(async () => {
+      await this.shelf.save(rows);
+      await this.read();
+    });
+  }
+
   private before: Promise<unknown> = Promise.resolve();
   /** One piece of work at a time, so nothing sees another's half done. */
   turn<T>(work: () => Promise<T>): Promise<T> {

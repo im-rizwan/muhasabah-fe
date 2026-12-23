@@ -1,5 +1,7 @@
 import { webcrypto } from 'node:crypto';
 
+import { sha256 } from '@noble/hashes/sha2';
+import { checkOf } from '@/ledger/sync';
 import { fromBase64, fromBase64Url, toBase64, toBase64Url } from '../bytes';
 import {
   readRecoveryCode,
@@ -219,4 +221,11 @@ describe('codes', () => {
     // One in 1,024 gets past the check, and then the key doesn't open anything.
     expect(missed / tried).toBeLessThan(0.02);
   });
+});
+
+it('the check of a new key goes by the bytes of the ids, not by their text', () => {
+  const { boxes, check, ofNone } = values.nextCheck;
+  const made = boxes.map(({ id, fill }) => ({ id: fromBase64Url(id), hash: sha256(new Uint8Array(4096).fill(fill).fill(1, 0, 1)) }));
+  expect(checkOf(made)).toBe(check);
+  expect(checkOf([])).toBe(ofNone);
 });

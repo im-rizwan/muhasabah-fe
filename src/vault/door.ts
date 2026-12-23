@@ -1,10 +1,10 @@
 import type { VaultApi, VaultState } from '@/api/vault';
-import { NewerKey, OlderKey, OtherVault, type SyncResult } from '@/ledger/sync';
+import { NewerKey, OlderKey, OtherVault, type Ready } from '@/ledger/sync';
 import { uuid } from '@/utils/uuid';
-import { fromBase64, toBase64 } from './bytes';
+import { fromBase64, toBase64, toBase64Url } from './bytes';
 import { readRecoveryCode, readTransferCode, recoveryCode, recoveryKey, transferBytes, transferCode, transferId, transferKey } from './codes';
 import { CannotOpen, idForServer, unwrap, wrap, wrapKey, tokenHash, type Cipher } from './format';
-import { madeFrom, type Held, type KeyStore } from './held';
+import { madeFrom, type Held, type KeyStore, type Next } from './held';
 
 /**
  * How a device gets to an account's key, and what it does with it: makes it
@@ -14,7 +14,10 @@ import { madeFrom, type Held, type KeyStore } from './held';
  * (ENCRYPTION.md, "Never a second key"):
  * - A key is made only when the server says there's no vault, and it's kept on
  *   the device before the server hears of it.
- * - Nothing that stands in for a key goes before the new one was tried.
+ * - A new key or code changes nothing until the person has typed the code back,
+ *   and the vault takes a new key whole or not at all.
+ * - A key is this device's only if the vault holds the very lock made here. The
+ *   number alone says nothing: another device may have made one too.
  */
 export type Doorway =
   /** This device has the key. */
@@ -27,7 +30,9 @@ export type Doorway =
   /** There is a vault, and this device has no key to it. `removalDue`: when it will be erased, because someone without the key asked. */
   | { is: 'locked'; removalDue?: string | null }
   /** This device had the key, and the vault was erased since. */
-  | { is: 'erased'; at: string | null; held: Held };
+  | { is: 'erased'; at: string | null; held: Held }
+  /** The server was restored from before this device's key, or says so: it names the number `over`. */
+  | { is: 'behind'; held: Held; over: number };
 
 export type Tried = { ok: true; held: Held } | { ok: false; why: 'short' | 'long' | 'character' | 'mistake' | 'wrong' | 'used' };
 
@@ -49,13 +54,12 @@ export class Door {
   async come(): Promise<Doorway> {
     const held = await this.store.load();
     if (held && !held.waiting) return { is: 'open', held };
-    if (held?.instead) return { is: 'open', held: await this.swapped(held) };
     const vault = await this.api.read();
     if (!isVault(vault)) {
       if (this.store.keepsAccountKey || held?.codeKept) return { is: 'open', held: await this.setUp(held) };
       // Made again if the page was closed before they had the code: nothing was locked with that one
-      const made = await this.made(uuid().toLowerCase(), 1);
-      return { is: 'new', held: made, code: this.fresh! };
+      const { held: made, code } = await this.made(uuid().toLowerCase(), 1);
+      return { is: 'new', held: made, code };
     }
     if (held && held.vaultId === vault.vaultId) return { is: 'open', held: await this.settled(held) };
     // Another device was first. What was made here never locked anything that is on the server
@@ -79,44 +83,29 @@ export class Door {
     return accountKey && (await madeFrom(this.cipher, accountKey)).token === held.token ? null : { ok: false, why: 'wrong' };
   }
 
-  /**
-   * A new code for someone who only has this browser. It has no account key to
-   * lock with another code, but it does have every entry. So it makes a new
-   * vault, and once the person has typed its code back, that one takes the
-   * place of the old one and everything is sent again.
-   */
-  async another(): Promise<{ held: Held; code: string }> {
-    const held = await this.made(uuid().toLowerCase(), 1);
-    return { held, code: this.fresh! };
-  }
-  async replace(old: Held, by: Held, typed: string): Promise<Tried> {
-    const wrong = await this.typedBack(by, typed);
-    if (wrong) return wrong;
-    // With the old one beside it: whatever goes wrong from here on, one of the two is right
-    const next: Held = { ...by, codeKept: this.now(), waiting: true, instead: old };
-    await this.store.save(next);
-    this.fresh = null;
-    return { ok: true, held: await this.swapped(next) };
-  }
-  private async swapped({ instead, ...next }: Held): Promise<Held> {
-    const vault = await this.api.read();
-    if (isVault(vault) && vault.vaultId === instead!.vaultId) await this.api.remove(instead!.token);
-    return this.setUp(next);
-  }
-
   private async settled({ waiting: _was, ...held }: Held): Promise<Held> {
     await this.store.save(held);
     return held;
   }
 
   /** Makes the account's first key, or goes on with one whose answer never came. */
+  private async first(): Promise<Held> {
+    const { held, code } = await this.made(uuid().toLowerCase(), 1);
+    this.fresh = code;
+    return held;
+  }
   private async setUp(waiting: Held | null): Promise<Held> {
-    const made = waiting ?? (await this.made(uuid().toLowerCase(), 1));
+    const made = waiting ?? (await this.first());
     // Before the server knows: if the answer is lost, this device still has it
     if (!waiting) await this.store.save({ ...made, waiting: true });
     try {
-      await this.api.write({ replaces: null, vaultId: made.vaultId, keyNumber: 1, recoveryWrap: made.recoveryWrap, previousWrap: null, writeTokenHash: hashOf(made.token) });
+      await this.api.write(told(made));
     } catch (error) {
+      if (isCode(error, 'VAULT_REMOVED')) {
+        // It had gone through, and was erased since: that number is used up for good
+        await this.store.clear();
+        return this.setUp(null);
+      }
       if (!isCode(error, 'VAULT_EXISTS')) throw error;
       const there = await this.api.read();
       if (!isVault(there) || there.vaultId !== made.vaultId) {
@@ -130,19 +119,19 @@ export class Door {
   /** A code made just now. It is in memory alone, until the person has it or the app is closed. */
   private fresh: string | null = null;
 
-  private async made(vaultId: string, keyNumber: number, before?: Held): Promise<Held> {
+  private async made(vaultId: string, keyNumber: number, before?: Held): Promise<{ held: Held; code: string }> {
     const accountKey = this.cipher.random(32);
     const code = recoveryCode(this.cipher.random(16));
-    this.fresh = code;
-    return {
+    const held: Held = {
       vaultId,
       keyNumber,
       ...(await madeFrom(this.cipher, accountKey)),
       recoveryWrap: await this.wrapped(accountKey, code, vaultId, keyNumber),
       codeShown: this.now(),
-      ...(before ? { previous: { records: before.records, ids: before.ids } } : null),
-      ...(this.store.keepsAccountKey ? { account: { keys: { ...before?.account?.keys, [keyNumber]: toBase64(accountKey) } } } : null),
+      ...(before?.account ? { previousWrap: await wrap(this.cipher, 'previous-wrap', wrapKey(accountKey), fromBase64(before.account.key), vaultId, keyNumber) } : null),
+      ...(this.store.keepsAccountKey ? { account: { key: toBase64(accountKey) } } : null),
     };
+    return { held, code };
   }
   private wrapped(accountKey: Uint8Array, code: string, vaultId: string, keyNumber: number): Promise<string> {
     const typed = readRecoveryCode(code);
@@ -203,19 +192,50 @@ export class Door {
     return { ok: true, held };
   }
 
+  /**
+   * The account keys before this one, each locked with the one after it. A
+   * restored server hands out more than one. A wrap that doesn't open isn't
+   * this account's, whoever put it there, and the way ends there.
+   */
+  private async wayBack({ vaultId, keyNumber, previousWrap, earlierWraps }: VaultState, accountKey: Uint8Array): Promise<{ number: number; key: Uint8Array }[]> {
+    const wraps = [...(previousWrap ? [{ keyNumber, previousWrap }] : []), ...(earlierWraps ?? [])];
+    const found: { number: number; key: Uint8Array }[] = [];
+    let key: Uint8Array | null = accountKey;
+    for (let number = keyNumber; key; number--) {
+      const with_: Uint8Array = wrapKey(key);
+      key = null;
+      for (const one of wraps) if (!key && one.keyNumber === number) key = await unwrap(this.cipher, 'previous-wrap', with_, one.previousWrap, vaultId, number).catch(() => null);
+      if (key) found.push({ number: number - 1, key });
+    }
+    return found;
+  }
   private async entered(vault: VaultState, accountKey: Uint8Array, code: string | null): Promise<Held> {
     const { vaultId, keyNumber, recoveryWrap, previousWrap } = vault;
-    const before = previousWrap ? await unwrap(this.cipher, 'previous-wrap', wrapKey(accountKey), previousWrap, vaultId, keyNumber) : null;
-    const made = await madeFrom(this.cipher, accountKey);
+    // What was here before stays beside it until this key has opened everything
+    const { old, before: _before, ...had } = (await this.store.load()) ?? ({} as Partial<Held>);
+    const mine = had.vaultId === vaultId ? (had as Omit<Held, 'old' | 'before'>) : null;
+    const lower = mine && mine.keyNumber < keyNumber ? mine : null;
+    const earlier: Record<number, string> = { ...mine?.earlier, ...(lower ? { [lower.keyNumber]: lower.token } : null) };
+    const before: NonNullable<Held['before']> = lower ? { [lower.keyNumber]: { records: lower.records, ids: lower.ids } } : {};
+    const keys: Record<number, string> = lower?.account ? { [lower.keyNumber]: lower.account.key } : {};
+    for (const { number, key } of await this.wayBack(vault, accountKey)) {
+      const { token, ...pair } = await madeFrom(this.cipher, key);
+      earlier[number] = token;
+      before[number] = pair;
+      keys[number] = toBase64(key);
+    }
     const held: Held = {
       vaultId,
       keyNumber,
-      ...made,
+      ...(await madeFrom(this.cipher, accountKey)),
       recoveryWrap,
-      ...(before ? { previous: await pairOf(this.cipher, before) } : null),
+      ...(previousWrap ? { previousWrap } : null),
+      ...(Object.keys(earlier).length ? { earlier } : null),
+      ...(Object.keys(before).length ? { before } : null),
+      ...(mine ? { old: mine } : old ? { old } : null),
       // One who typed it has it
       ...(code ? { codeKept: this.now() } : null),
-      ...(this.store.keepsAccountKey ? { account: { keys: { [keyNumber]: toBase64(accountKey), ...(before ? { [keyNumber - 1]: toBase64(before) } : null) } } } : null),
+      ...(this.store.keepsAccountKey ? { account: { key: toBase64(accountKey), ...(Object.keys(keys).length ? { before: keys } : null) } } : null),
     };
     await this.store.save(held);
     return held;
@@ -230,46 +250,148 @@ export class Door {
     return { code: transferCode(bytes), expiresAt };
   }
   private accountKeyOf(held: Held): Uint8Array {
-    const key = held.account?.keys[held.keyNumber];
-    if (!key) throw new Error('Only a phone can do this');
-    return fromBase64(key);
+    if (!held.account) throw new Error('Only a phone can do this');
+    return fromBase64(held.account.key);
   }
 
   // ── Changing it ────────────────────────────────────────────────────────────
 
-  /** "I lost my code". Whoever has the old one and an old copy of the server's could still use it: the screen says so. */
-  async newCode(held: Held): Promise<Held> {
-    const code = recoveryCode(this.cipher.random(16));
-    const recoveryWrap = await this.wrapped(this.accountKeyOf(held), code, held.vaultId, held.keyNumber);
-    const vault = await this.present(held);
-    const { codeKept: _was, ...rest } = held;
-    // If the answer is lost, nobody can tell which code counts. So from here on this device says that they have none
-    await this.store.save(rest);
-    await this.api.write({ replaces: vault.version, vaultId: held.vaultId, keyNumber: held.keyNumber, recoveryWrap, previousWrap: vault.previousWrap, writeTokenHash: hashOf(held.token) }, held.token);
-    const next = { ...rest, recoveryWrap, codeShown: this.now() };
-    await this.store.save(next);
-    this.fresh = code;
-    return next;
+  /** Another code, or another key and its code. The server knows of it, and nobody uses it. In memory alone. */
+  private coming: { what: 'code' | 'key'; id: string; held: Held; code: string } | null = null;
+
+  /**
+   * "I lost my code" (`code`) and "someone may have my key or my code" (`key`).
+   * Gives a code, and changes nothing: that is for `agree`, once the person has
+   * typed it back. The password is asked for here, before they write it down.
+   * A browser has no account key to lock with another code, but it has every
+   * entry, so there it is always another key.
+   */
+  async another(held: Held, what: 'code' | 'key', signOutOthers = false): Promise<string> {
+    const id = this.nextId();
+    let coming: NonNullable<Door['coming']>;
+    if (what === 'code' && held.account) {
+      const code = recoveryCode(this.cipher.random(16));
+      coming = { what, id, code, held: { ...held, recoveryWrap: await this.wrapped(fromBase64(held.account.key), code, held.vaultId, held.keyNumber), codeShown: this.now() } };
+    } else coming = { what: 'key', id, ...(await this.made(held.vaultId, held.keyNumber + 1, held)) };
+    await this.api.begin({ id, signOutOthers, ...asked(coming.held) }, held.token);
+    this.coming = coming;
+    return coming.code;
+  }
+  private nextId = () => toBase64Url(this.cipher.random(16));
+
+  /** They typed it back. From here on it counts (`code`), or gets ready beside the present one (`key`). Can be tried again after a failure. */
+  async agree(held: Held, typed: string): Promise<Tried> {
+    const { coming } = this;
+    if (!coming) throw new Unused();
+    const wrong = await this.typedBack(coming.held, typed);
+    if (wrong) return wrong;
+    const made = { ...coming.held, codeKept: this.now() };
+    let next: Held;
+    if (coming.what === 'code') next = await this.recoded(held, coming.id, made);
+    else {
+      const { before: _before, old: _old, ...plain } = made;
+      next = { ...held, next: { id: coming.id, held: plain } };
+      await this.store.save(next);
+    }
+    this.coming = null;
+    return { ok: true, held: next };
+  }
+  private async recoded(held: Held, id: string, made: Held): Promise<Held> {
+    const { codeKept: _was, ...unsure } = held;
+    // If the answer is lost, nobody can tell which code counts. So until then this device says that they have none
+    await this.store.save(unsure);
+    try {
+      await this.api.take({ next: id }, held.token);
+    } catch (error) {
+      if (!gone(error)) throw error;
+      const vault = await this.present(held);
+      if (vault.recoveryWrap !== made.recoveryWrap) {
+        this.coming = null;
+        await this.store.save(held);
+        throw new Unused();
+      }
+    }
+    await this.store.save(made);
+    return made;
+  }
+  /** They thought better of it, before it was typed back or after: the present key and code go on counting. */
+  async stay(held: Held): Promise<Held> {
+    this.coming = null;
+    if (!held.next) return held;
+    const now: Held = { ...held, next: { ...held.next, unused: true } };
+    await this.store.save(now);
+    return now;
   }
 
-  /** "Someone may have my key or my code". Everything has to be locked again after this; `ended` when that is done. */
-  async newKey(held: Held): Promise<Held> {
-    if (held.previous) throw new Error('A key change is still under way');
-    const old = this.accountKeyOf(held);
-    const next = await this.made(held.vaultId, held.keyNumber + 1, held);
-    // Kept first. If the server never hears of it, `caughtUp` tells it, or finds that this device is back at the old one
-    await this.store.save({ ...next, waiting: true });
-    const vault = await this.present(held);
-    await this.sendKey(next, old, vault.version, held.token);
-    return this.settled(next);
+  /** The server names an older number than this device's (`over`): this device's own key gets ready again, to take the place of what is there. */
+  async again(held: Held, over: number): Promise<Held> {
+    const token = held.earlier?.[over];
+    if (!token) throw new OlderKey();
+    const { before: _before, old: _old, next: _next, ...plain } = held;
+    const id = this.nextId();
+    await this.api.begin({ id, signOutOthers: false, ...asked(held) }, token);
+    const now: Held = { ...held, next: { id, held: plain } };
+    await this.store.save(now);
+    return now;
   }
-  private async sendKey(next: Held, before: Uint8Array, version: number, token: string): Promise<void> {
-    const previousWrap = await wrap(this.cipher, 'previous-wrap', wrapKey(this.accountKeyOf(next)), before, next.vaultId, next.keyNumber);
-    await this.api.write({ replaces: version, vaultId: next.vaultId, keyNumber: next.keyNumber, recoveryWrap: next.recoveryWrap, previousWrap, writeTokenHash: hashOf(next.token) }, token);
+  /** Boxes that are to take the place of the vault's. */
+  ready = (held: Held, changes: { id: string; box: string }[], over?: number) => this.api.ready(held.next!.id, changes, this.tokenFor(held, over));
+  /**
+   * Everything is ready: the new key takes the place of the old one, in one
+   * step on the server. `Unused` when the server no longer knows of it.
+   */
+  async takePlace(held: Held, ready: Ready, leaving: number, over?: number): Promise<Held> {
+    const { id, held: next } = held.next!;
+    try {
+      await this.api.take({ next: id, ...ready, leaving }, this.tokenFor(held, over));
+    } catch (error) {
+      if (!gone(error)) throw error;
+      const vault = await this.api.read();
+      if (isVault(vault) && (await this.isOurs(vault, next))) return this.taken(held);
+      throw new Unused();
+    }
+    return this.taken(held);
+  }
+  private tokenFor(held: Held, over = held.keyNumber): string {
+    const token = over === held.keyNumber ? held.token : held.earlier?.[over];
+    if (!token) throw new OlderKey();
+    return token;
+  }
+  /**
+   * Whether the vault has this very key. The number says nothing, because
+   * another device may have made one too, and the code may be a newer one. So
+   * the server compares the token. Whatever it says, no key is thrown away for it.
+   */
+  private async isOurs(vault: VaultState, next: Next['held']): Promise<boolean> {
+    if (vault.vaultId !== next.vaultId || vault.keyNumber !== next.keyNumber) return false;
+    if (vault.recoveryWrap === next.recoveryWrap) return true;
+    try {
+      await this.api.waits(next.vaultId, next.token);
+      return true;
+    } catch (error) {
+      if (refuses(error)) return false;
+      throw error;
+    }
+  }
+  private async taken({ next, before: _before, old: _old, ...held }: Held): Promise<Held> {
+    const made = next!.held;
+    const newer = made.keyNumber > held.keyNumber;
+    const earlier = { ...held.earlier, ...(newer ? { [held.keyNumber]: held.token } : null) };
+    const now: Held = { ...made, ...(Object.keys(earlier).length ? { earlier } : null), ...(newer ? { old: held } : null) };
+    await this.store.save(now);
+    return now;
+  }
+  /** This key has opened the vault, and everything there was is here. Now what was kept beside it can go. */
+  async sure(held: Held): Promise<Held> {
+    if (!held.old && !held.before && !held.next?.unused) return held;
+    const { old: _old, before: _before, next, ...now } = held;
+    const settled: Held = { ...now, ...(next && !next.unused ? { next } : null), ...(now.account ? { account: { key: now.account.key } } : null) };
+    await this.store.save(settled);
+    return settled;
   }
   private async present(held: Held): Promise<VaultState> {
     const vault = await this.api.read();
-    if (!isVault(vault)) throw new Error('The vault is gone');
+    if (!isVault(vault)) throw new Gone();
     if (vault.vaultId !== held.vaultId) throw new OtherVault();
     if (vault.keyNumber > held.keyNumber) throw new NewerKey();
     if (vault.keyNumber < held.keyNumber) throw new OlderKey();
@@ -277,58 +399,30 @@ export class Door {
   }
 
   /**
-   * Every record is there under the new key: what is left under the old one
-   * goes. Gives how many would be gone for good, because nobody can open them,
-   * and does nothing then until the person has agreed.
-   */
-  async ended(held: Held, last: SyncResult, evenWithDamaged = false): Promise<{ held: Held; leaving: number }> {
-    if (!held.previous || last.full || last.newer) return { held, leaving: 0 };
-    if (last.damaged && !evenWithDamaged) return { held, leaving: last.damaged };
-    const vault = await this.present(held);
-    if (vault.previousWrap) {
-      const end = (leaving: number) =>
-        this.api.write({ replaces: vault.version, vaultId: held.vaultId, keyNumber: held.keyNumber, recoveryWrap: vault.recoveryWrap, previousWrap: null, writeTokenHash: hashOf(held.token), ...(leaving ? { leaving } : null) }, held.token);
-      try {
-        await end(last.damaged);
-      } catch (error) {
-        // The server counts too, and it has more under the old key than under the new one
-        if (!isCode(error, 'OLD_KEY_IN_USE')) throw error;
-        const { before, there } = (error as { details?: { before: number; there: number } }).details ?? { before: 1, there: 0 };
-        const leaving = Math.max(1, last.damaged, before - there);
-        if (!evenWithDamaged) return { held, leaving };
-        await end(leaving);
-      }
-    }
-    const { previous: _done, ...next } = held;
-    await this.store.save(next);
-    return { held: next, leaving: 0 };
-  }
-
-  /**
    * The server and this device disagree about the vault. Puts it right where
-   * that can be done without a person, and says how it stands.
+   * that can be done without a person, and says how it stands. `refused`: the
+   * server doesn't take this device for one that has the key.
    */
-  async caughtUp(held: Held): Promise<Doorway> {
+  async caughtUp(held: Held, refused = false): Promise<Doorway> {
     const vault = await this.api.read();
     if (!isVault(vault)) {
       if (vault.erased) return { is: 'erased', at: vault.erased, held };
       // Lost when the server was restored: the same vault again, with the same key
-      if (held.keyNumber > 1 && !held.account) throw new OlderKey();
-      await this.api.write({ replaces: null, vaultId: held.vaultId, keyNumber: held.keyNumber, recoveryWrap: held.recoveryWrap, previousWrap: null, writeTokenHash: hashOf(held.token) });
+      try {
+        await this.api.write(told(held));
+      } catch (error) {
+        if (isCode(error, 'VAULT_REMOVED')) return { is: 'erased', at: null, held };
+        throw error;
+      }
       return { is: 'open', held: await this.settled(held) };
     }
-    // Erased and begun again: what is here belongs to the vault that is gone, and must not get into the new one
+    // Erased and begun again: what is here belongs to the vault that is gone, and must not get into the new one unasked
     if (vault.vaultId !== held.vaultId) return { is: 'erased', at: null, held };
-    if (vault.keyNumber > held.keyNumber) return { is: 'locked' };
-    if (vault.keyNumber < held.keyNumber) {
-      // An old copy. This device goes back to nothing: it tells the server about its key again, and sends nothing before
-      const before = held.account?.keys[vault.keyNumber];
-      if (!before) throw new OlderKey();
-      const old = fromBase64(before);
-      await this.sendKey(held, old, vault.version, (await madeFrom(this.cipher, old)).token);
-      const next = { ...held, previous: await pairOf(this.cipher, old) };
-      return { is: 'open', held: await this.settled(next) };
-    }
+    if (held.next && (await this.isOurs(vault, held.next.held))) return { is: 'open', held: await this.taken(held) };
+    // Another device was first with a new key. What is here stays until that one has opened the vault
+    if (vault.keyNumber > held.keyNumber || (refused && vault.keyNumber === held.keyNumber)) return { is: 'locked' };
+    // Nothing goes out and nothing comes in before this device has put its own in the place of it
+    if (vault.keyNumber < held.keyNumber) return { is: 'behind', held, over: vault.keyNumber };
     return { is: 'open', held: held.waiting ? await this.settled(held) : held };
   }
 
@@ -338,9 +432,17 @@ export class Door {
 
 /** Another device set the vault up at the same moment. */
 export class Taken extends Error {}
+class Gone extends Error {
+  readonly code = 'VAULT_NOT_FOUND';
+}
 
-const pairOf = async (cipher: Cipher, accountKey: Uint8Array) => {
-  const { records, ids } = await madeFrom(cipher, accountKey);
-  return { records, ids };
-};
+/** A change that the server doesn't know (any more): another device began one, it took too long, or the vault was changed meanwhile. The code just written down isn't used. */
+export class Unused extends Error {
+  readonly code = 'NEXT_NOT_FOUND';
+}
+const gone = (error: unknown) => isCode(error, 'NEXT_NOT_FOUND') || isCode(error, 'VAULT_CHANGED');
+/** The two answers that say: not the key of this vault. Being signed out, a limit or no connection say nothing about it. */
+export const refuses = (error: unknown) => isCode(error, 'WRITE_TOKEN_WRONG') || isCode(error, 'KEY_REPLACED');
 const hashOf = (token: string) => tokenHash(fromBase64(token));
+const asked = ({ keyNumber, recoveryWrap, previousWrap, token }: Held) => ({ keyNumber, recoveryWrap, previousWrap: previousWrap ?? null, writeTokenHash: hashOf(token) });
+const told = (held: Held) => ({ vaultId: held.vaultId, ...asked(held) });

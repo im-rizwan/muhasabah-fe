@@ -73,13 +73,13 @@ describe('the key in a browser', () => {
     const account = new Uint8Array(32).fill(n);
     return { records: (await cipher.key(recordKey(account))) as CryptoKey, ids: (await cipher.macKey(idKey(account))) as CryptoKey };
   };
-  const held = async () => ({ vaultId: '7d444840-9dc0-11d1-b245-5ffdce74fad2', keyNumber: 2, ...(await pair(2)), previous: await pair(1), token: 'VE9LRU4=', recoveryWrap: 'V1JBUA==', codeKept: 5 });
+  const held = async () => ({ vaultId: '7d444840-9dc0-11d1-b245-5ffdce74fad2', keyNumber: 2, ...(await pair(2)), before: { 1: await pair(1) }, earlier: { 1: 'QUxURVI=' }, token: 'VE9LRU4=', recoveryWrap: 'V1JBUA==', codeKept: 5 });
 
   it('comes back after the page was closed, and shows nothing in the files', async () => {
     const { files, parts } = browser();
     const kept = await held();
     await browserKeyStore('u1', parts).save(kept);
-    expect(files.dump()).not.toMatch(/7d444840|VE9LRU4|V1JBUA/);
+    expect(files.dump()).not.toMatch(/7d444840|VE9LRU4|V1JBUA|QUxURVI/);
     expect(files.dump()).not.toMatch(/"extractable":true/);
     expect(await browserKeyStore('u1', parts).load()).toEqual(kept);
     const store = browserKeyStore('u1', parts);
@@ -88,13 +88,13 @@ describe('the key in a browser', () => {
     expect(files.dump()).not.toContain('AES-GCM');
   });
 
-  it('remembers the vault that a new one takes the place of', async () => {
-    const { parts } = browser();
-    const { previous: _none, ...old } = await held();
-    const next = { ...(await held()), vaultId: '7d444840-9dc0-11d1-b245-5ffdce74fad3', waiting: true as const, instead: old };
-    await browserKeyStore('u1', parts).save(next);
-    const { codeKept: _not, ...rest } = old;
-    expect(await browserKeyStore('u1', parts).load()).toEqual({ ...next, instead: rest });
+  it('remembers the key that is getting ready, and the one from before', async () => {
+    const { files, parts } = browser();
+    const { before: _none, ...plain } = await held();
+    const kept = { ...(await held()), next: { id: 'NEXTID', unused: true as const, held: { ...plain, keyNumber: 3, ...(await pair(3)) } }, old: { ...plain, keyNumber: 1, ...(await pair(1)) } };
+    await browserKeyStore('u1', parts).save(kept);
+    expect(await browserKeyStore('u1', parts).load()).toEqual(kept);
+    expect(files.dump()).not.toMatch(/NEXTID|"extractable":true/);
   });
 
   it('writes nothing for a computer that others use, and never takes an account key', async () => {
@@ -104,6 +104,6 @@ describe('the key in a browser', () => {
     await store.save(await held());
     expect(files.databases.size).toBe(0);
     expect(await store.load()).not.toBeNull();
-    await expect(store.save({ ...(await held()), account: { keys: { 2: 'x' } } })).rejects.toThrow('never keeps');
+    await expect(store.save({ ...(await held()), account: { key: 'x' } })).rejects.toThrow('never keeps');
   });
 });

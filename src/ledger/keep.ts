@@ -1,13 +1,13 @@
 import { create } from 'zustand';
 import type { VaultApi, Waits } from '@/api/vault';
 import type { Day } from '@/features/shared/dates';
-import { Door, Taken, type Doorway, type Tried } from '@/vault/door';
+import { Door, refuses, Taken, Unused, type Doorway, type Tried } from '@/vault/door';
 import type { Cipher } from '@/vault/format';
 import { syncKeys, type Held, type KeyStore } from '@/vault/held';
 import { Ledger, NOBODY, type Change, type Shelf } from './ledger';
 import { localServer, type Answered, type Asked, type World } from './server';
 import { dayIn } from './server/profile';
-import { NewerKey, OlderKey, OtherVault, sync, waiting, type SyncResult } from './sync';
+import { forgetReady, hasRead, madeIt, makeReady, NewerKey, OlderKey, OtherVault, readAgain, readPast, sync, waiting, type SyncResult } from './sync';
 
 /** What the server knows about a person, all of it. */
 export interface Account {
@@ -48,17 +48,25 @@ export interface KeepState {
   codeShown: number | null;
   /** This device can show the code, make one for another device and change the key: a phone. */
   hasKey: boolean;
-  /** Records are being locked again with a new key. */
+  /** A new key is getting ready beside the present one. Until it has taken its place, the code from before counts. */
   changingKey: boolean;
-  /** The key change is waiting for the person: that many records would be gone for good, or the password is wanted again. */
+  /** It waits for the person: that many records would be left behind. */
   leaving: number;
+  /** The code they were last given isn't used: another device made one meanwhile, or it took too long. */
+  unused: boolean;
+  /** In a browser that made a new key: the server's copies don't know the new code yet. When it was made, in ms. */
+  newKeyAt: number | null;
+  /** The server names an older key than this device's. `here`: this device can put it right, with the password. */
+  behind: 'here' | 'elsewhere' | null;
   wantsPassword: boolean;
-  /** What the last exchange found: boxes that can't be opened, records of a newer app, no room left. */
-  broken: number;
+  /** What isn't here, of what is on the server: held back, in boxes that nobody can open, or made by a newer app. */
+  missing: number;
+  damaged: number;
   newer: number;
+  /** No room left on the server. */
   full: boolean;
-  /** The server holds something back, twice in a row. */
-  gaps: boolean;
+  /** The server was brought back from a copy, and this device has added what was there. */
+  restored: boolean;
   /**
    * They started again without a code. The earlier entries are erased on
    * `due` (null: a device with the key stopped it). Until then this device
@@ -66,7 +74,7 @@ export interface KeepState {
    */
   apart: { due: string | null } | null;
 }
-const NOTHING: KeepState = { standing: 'closed', code: null, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, wantsPassword: false, broken: 0, newer: 0, full: false, gaps: false, apart: null };
+const NOTHING: KeepState = { standing: 'closed', code: null, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
 
 export interface KeepParts {
   /** `forNow`: nothing may stay in the browser after the tab is closed. */
@@ -86,11 +94,17 @@ export interface KeepParts {
 const HERE = '~here';
 /** Kept beside them too: they started again on this device, and wait for the earlier vault to be erased. */
 const APART = '~apart';
+/** This device asked for everything to be erased. If the answer is lost, it knows who did it. */
+const ERASING = '~erasing';
+/** When this browser made a new key, in ms. */
+const NEW_KEY = '~newkey';
 /** A few taps go together, and not every phone sends in the same second after a prayer time. */
 const SOON = { least: 1_000, most: 3_000 };
 /** After a failure: again by itself after this long, and at once when the connection comes back. */
 const AGAIN = [5_000, 15_000, 60_000, 300_000];
 const LAST_TRY_MS = 4_000;
+/** Another device can send something while a new key gets ready. More often than this in a row, it waits for the next time. */
+const MOST_TRIES = 6;
 
 /**
  * One person's records on this device while they're signed in: opens them,
@@ -113,7 +127,10 @@ export class Keep {
   private visit = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private failures = 0;
-  private gaps = false;
+  /** How many records the person has agreed to go on without. */
+  private without = 0;
+  /** Records from before a sign-in "only until I close this tab", still in the browser because they weren't sent. */
+  private leftover: string | null = null;
   private readonly now: () => number;
 
   constructor(private readonly parts: KeepParts) {
@@ -161,6 +178,8 @@ export class Keep {
   async come(): Promise<void> {
     const { standing, apart } = this.state.getState();
     if (!this.door || !(standing === 'asking' || standing === 'locked' || apart)) return;
+    // It has a key, only not the present one. The next exchange says whether that is still so
+    if (this.held && standing === 'locked') return this.send();
     const { visit, door } = this;
     this.set({ failed: false });
     let way: Doorway;
@@ -183,7 +202,11 @@ export class Keep {
       this.held = way.held;
       this.set({ standing: 'code', code: way.code });
     } else if (way.is === 'locked' && this.state.getState().apart) this.set({ apart: { due: way.removalDue ?? null } });
-    else this.set({ standing: way.is === 'erased' ? 'erased' : 'locked', code: null });
+    else if (way.is === 'erased' && this.ledger?.aside.has(ERASING)) await this.over();
+    else {
+      this.told();
+      this.set({ standing: way.is === 'erased' ? 'erased' : 'locked', code: null });
+    }
   }
 
   /** The key is here. `made`: this device made it, so there's nothing to wait for. */
@@ -191,10 +214,16 @@ export class Keep {
     const { visit } = this;
     this.held = held;
     if (this.store?.forNow && !this.inMemory) {
-      const { ledger, shelf } = this;
+      const { ledger, shelf, account } = this;
+      const unsent = ledger ? waiting(ledger).length : 0;
+      const rows = ledger ? await ledger.turn(() => ledger.rows()) : [];
       this.ledger = null;
       await ledger?.turn(async () => shelf?.close());
-      await this.parts.removeShelf(this.account!.id);
+      // What was logged here before goes along. It leaves the browser once it's sent
+      if (unsent) this.leftover = account!.id;
+      else await this.parts.removeShelf(account!.id);
+      const now = await this.openLedger();
+      if (unsent) await now.take(rows);
     }
     const ledger = this.ledger ?? (await this.openLedger());
     const marks: Change[] = [];
@@ -230,24 +259,33 @@ export class Keep {
     if (this.timer) clearTimeout(this.timer);
     const { shelf, ledger } = this;
     this.timer = this.account = this.cipher = this.store = this.door = this.held = this.ledger = this.shelf = this.answer = null;
-    this.failures = 0;
+    this.failures = this.without = 0;
+    this.leftover = null;
     this.state.setState(NOTHING, true);
     // After whatever is being written
     await ledger?.turn(async () => shelf?.close());
   }
 
-  /** The person signs out: one short last try to send, then this device forgets the key and the records. */
-  async leave({ tryFirst }: { tryFirst: boolean }): Promise<void> {
-    const { account, store } = this;
-    if (!account) return;
+  /**
+   * The person signs out: one short last try to send, then this device forgets
+   * the key and the records. False when something couldn't be sent, and nobody
+   * said that it may be lost (`losing`): then everything stays, as it does for
+   * a device that the server signed out.
+   */
+  async leave({ tryFirst, losing = false }: { tryFirst: boolean; losing?: boolean }): Promise<boolean> {
+    const { account, store, ledger } = this;
+    if (!account) return true;
     if (tryFirst && this.held && this.state.getState().waiting) {
       let timer: ReturnType<typeof setTimeout> | undefined;
       await Promise.race([this.send(), new Promise((resolve) => (timer = setTimeout(resolve, LAST_TRY_MS)))]);
       clearTimeout(timer);
     }
+    const unsent = !!ledger && !!store && waiting(ledger).length > 0 && this.state.getState().standing !== 'erased';
     await this.close();
+    if (unsent && !losing) return false;
     await store?.clear();
     await this.parts.removeShelf(account.id);
+    return true;
   }
 
   // ── Answering the app ──────────────────────────────────────────────────────
@@ -276,7 +314,8 @@ export class Keep {
     const { held, ledger } = this;
     this.set({
       waiting: ledger ? waiting(ledger).length : 0,
-      codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? null, hasKey: !!held?.account, changingKey: !!held?.previous,
+      codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? null, hasKey: !!held?.account, changingKey: !!held?.next && !held.next.unused,
+      newKeyAt: Number(ledger?.aside.get(NEW_KEY)) || null,
     });
   }
 
@@ -286,6 +325,8 @@ export class Keep {
     this.timer = setTimeout(() => void this.send(), ms);
   }
 
+  /** Why the last exchange failed. */
+  private trouble: unknown = null;
   private running: Promise<void> | null = null;
   private more = false;
   /** Sends and fetches. One at a time; asked while one runs, it runs once more after it. Never throws. */
@@ -314,18 +355,21 @@ export class Keep {
       const result = await this.exchanged(ledger, door);
       if (visit !== this.visit || !result) return;
       this.failures = 0;
-      const { gaps } = this;
-      this.gaps = result.gaps;
-      if (this.state.getState().standing === 'arriving' || !ledger.aside.has(HERE)) {
+      if (this.state.getState().standing !== 'open' || !ledger.aside.has(HERE)) {
         await ledger.turn(() => ledger.save([{ name: HERE, json: '1' }]));
         if (visit !== this.visit) return;
         this.set({ standing: 'open' });
       }
       this.told();
-      this.set({ failed: false, gaps: result.gaps && gaps, full: result.full, newer: result.newer, broken: result.broken, ...(this.state.getState().waiting ? null : { sentAt: this.now() }) });
+      this.set({ failed: false, behind: null, missing: result.missing, damaged: result.damaged, newer: result.newer, full: result.full, ...(result.restored ? { restored: true } : null), ...(this.state.getState().waiting ? null : { sentAt: this.now() }) });
+      if (this.leftover && !this.state.getState().waiting) {
+        await this.parts.removeShelf(this.leftover);
+        this.leftover = null;
+      }
       if (result.received) this.parts.changed();
-    } catch {
+    } catch (error) {
       if (visit !== this.visit) return;
+      this.trouble = error;
       this.told();
       this.set({ failed: true });
       this.soon(AGAIN[Math.min(this.failures++, AGAIN.length - 1)]);
@@ -335,34 +379,111 @@ export class Keep {
   }
 
   /** Null when this device can't go on without the person. */
-  private async exchanged(ledger: Ledger, door: Door, again = false): Promise<SyncResult | null> {
+  private async exchanged(ledger: Ledger, door: Door, tries = 0): Promise<SyncResult | null> {
     const { visit } = this;
     const held = this.held!;
+    let result: SyncResult;
     try {
-      const result = await sync(ledger, syncKeys(this.cipher!, held), this.parts.api.records(held.token), () => this.today());
-      if (held.previous && visit === this.visit) {
-        try {
-          const { held: next, leaving } = await door.ended(held, result);
-          this.held = next;
-          this.set({ leaving, wantsPassword: false });
-        } catch (error) {
-          // Longer ago than five minutes: the person finishes it in Settings
-          if (codeOf(error) !== 'CONFIRM_PASSWORD') throw error;
-          this.set({ wantsPassword: true });
-        }
-      }
-      return result;
+      result = await this.synced(ledger, held);
+      // Again, so that nothing of its own looks like another device's
+      if (result.sent && this.state.getState().changingKey) result = { ...(await this.synced(ledger, held)), sent: result.sent };
     } catch (error) {
-      if (again || !disagrees(error)) throw error;
-      const way = await door.caughtUp(held);
+      if (tries >= MOST_TRIES || !disagrees(error)) throw error;
+      const way = await door.caughtUp(held, refuses(error));
       if (visit !== this.visit) return null;
+      if (way.is === 'behind') return this.putBack(ledger, door, way.over, tries);
       if (way.is !== 'open') {
         await this.through(way);
         return null;
       }
-      this.held = way.held;
-      return this.exchanged(ledger, door, true);
+      // The answer to the last step was lost, and it had gone through
+      if (way.held.keyNumber > held.keyNumber) await this.moved(ledger, way.held);
+      else this.holds(way.held);
+      return this.exchanged(ledger, door, tries + 1);
     }
+    if (visit !== this.visit) return null;
+    if (result.opened && hasRead(ledger, held.keyNumber)) this.holds(await door.sure(this.held!));
+    const { next } = this.held!;
+    if (!next || next.unused) return result;
+
+    const leaving = result.missing + result.damaged + result.newer;
+    if (leaving > this.without) {
+      this.set({ leaving });
+      return result;
+    }
+    const keys = syncKeys(this.cipher!, next.held as Held);
+    try {
+      const ready = await makeReady(ledger, keys, next.id, (changes) => door.ready(held, changes), this.today());
+      const now = await door.takePlace(held, ready, leaving);
+      if (visit !== this.visit) return null;
+      await this.moved(ledger, now);
+    } catch (error) {
+      if (!(await this.stopped(ledger, door, error, tries))) return result;
+    }
+    return this.exchanged(ledger, door, tries + 1);
+  }
+  private synced = (ledger: Ledger, held: Held) => sync(ledger, syncKeys(this.cipher!, held), this.parts.api.records(held.token), this.today);
+
+  /** The new key is in place. This device made it, so it has everything. */
+  private async moved(ledger: Ledger, now: Held): Promise<void> {
+    await madeIt(ledger, now.vaultId, now.keyNumber);
+    if (!now.account) await ledger.turn(() => ledger.save([{ name: NEW_KEY, json: String(this.now()) }]));
+    this.without = 0;
+    this.set({ leaving: 0, unused: false });
+    this.holds(now);
+  }
+  /** A new key didn't take its place. Nothing has changed on the server. True: it's worth trying again now. */
+  private async stopped(ledger: Ledger, door: Door, error: unknown, tries: number): Promise<boolean> {
+    const code = codeOf(error);
+    if (error instanceof Unused || code === 'NEXT_NOT_FOUND') {
+      this.holds(await door.stay(this.held!));
+      await forgetReady(ledger);
+      this.set({ unused: true, leaving: 0 });
+      return false;
+    }
+    if (code === 'RECORDS_MISSING') {
+      const { present, there } = (error as { details?: { present: number; there: number } }).details ?? { present: 1, there: 0 };
+      this.set({ leaving: Math.max(1, present - there) });
+      return false;
+    }
+    if (code === 'VAULT_FULL') {
+      this.set({ full: true });
+      return false;
+    }
+    if (code === 'NEXT_CHANGED') await forgetReady(ledger);
+    else if (code !== 'RECORDS_CHANGED' && code !== 'CURSOR_AHEAD') throw error;
+    return tries < MOST_TRIES;
+  }
+
+  /**
+   * The server names an older key: an old copy, by accident or on purpose.
+   * Nothing is sent or taken in. A device that has everything makes its own key
+   * ready again and puts it in place. That needs the password.
+   */
+  private async putBack(ledger: Ledger, door: Door, over: number, tries: number): Promise<SyncResult | null> {
+    const held = this.held!;
+    const can = hasRead(ledger, held.keyNumber) && !!held.earlier?.[over];
+    this.set({ behind: can ? 'here' : 'elsewhere' });
+    if (!can) return null;
+    try {
+      if (held.next?.held.keyNumber !== held.keyNumber || held.next.unused) this.holds(await door.again(held, over));
+      const now = this.held!;
+      const seen = await readPast(this.parts.api.records(held.token));
+      const ready = await makeReady(ledger, syncKeys(this.cipher!, now), now.next!.id, (changes) => door.ready(now, changes, over), this.today());
+      this.holds(await door.takePlace(now, { ...ready, ...seen }, 0, over));
+      await forgetReady(ledger);
+      await readAgain(ledger);
+      this.set({ behind: null, wantsPassword: false });
+    } catch (error) {
+      const unused = error instanceof Unused || codeOf(error) === 'NEXT_NOT_FOUND';
+      if (codeOf(error) === 'CONFIRM_PASSWORD' || unused) {
+        if (unused) this.holds(await door.stay(this.held!));
+        this.set({ wantsPassword: true });
+        return null;
+      }
+      if (!(await this.stopped(ledger, door, error, tries))) return null;
+    }
+    return this.exchanged(ledger, door, tries + 1);
   }
   private today = (): Day => dayIn(this.ledger?.profile().timezone ?? null, this.now());
 
@@ -392,41 +513,58 @@ export class Keep {
   }
   confirm = (password: string) => this.parts.api.confirm(password);
   leaveKey = () => this.door!.leaveKey(this.held!);
-  /** Another recovery code. A phone locks the key with it. A browser can't, so it gives one to type back in `replace`. */
-  async newCode(): Promise<void> {
+  /**
+   * "I lost my code" (`code`) and "someone may have it, or one of my devices"
+   * (`key`). Gives a code to write down, and changes nothing before `agree`.
+   * Everything has to be here for a new key: `without` is how many records the
+   * person agreed to leave behind, and `Lacking` says that there are more.
+   */
+  async another(what: 'code' | 'key', { signOutOthers = false, without = 0 } = {}): Promise<string> {
+    if (what === 'key' || !this.held!.account) {
+      await this.send();
+      const { failed, missing, damaged, newer, standing } = this.state.getState();
+      if (failed || standing !== 'open') throw this.trouble ?? new Error('The server could not be reached');
+      const leaving = missing + damaged + newer;
+      if (leaving > without) throw new Lacking(leaving);
+      this.without = leaving;
+    }
+    const code = await this.door!.another(this.held!, what, signOutOthers);
+    this.set({ unused: false });
+    return code;
+  }
+  /** They typed it back. A new key then gets ready and takes the place of the old one, now or when there's a connection. */
+  async agree(typed: string): Promise<Tried> {
+    if (this.running) await this.running;
     try {
-      if (this.held!.account) this.holds(await this.door!.newCode(this.held!));
-      else this.other = (await this.door!.another()).held;
+      const tried = await this.door!.agree(this.held!, typed);
+      if (tried.ok) {
+        this.holds(tried.held);
+        if (tried.held.next) await this.send();
+      }
+      return tried;
     } catch (error) {
       const kept = await this.door!.kept();
       if (kept) this.holds(kept);
+      if (error instanceof Unused) this.set({ unused: true });
       throw error;
     }
   }
-  private other: Held | null = null;
-  /** A browser: they typed the new code back. Everything goes up again, into a vault with that code. */
-  async replace(typed: string): Promise<Tried> {
-    if (this.running) await this.running;
-    const tried = await this.door!.replace(this.held!, this.other!, typed);
-    if (tried.ok) {
-      this.other = null;
-      this.holds(tried.held);
-      await this.send();
-    }
-    return tried;
-  }
-  async newKey(): Promise<void> {
-    // Everything that waits goes under the old key first, so that less has to be joined later
+  /** The person says how a change that waits for them goes on: without the records that aren't here, or with their password. */
+  async goOn(): Promise<void> {
+    this.without = Math.max(this.without, this.state.getState().leaving);
+    this.set({ leaving: 0, wantsPassword: false });
     await this.send();
-    this.holds(await this.door!.newKey(this.held!));
-    void this.send();
+    if (this.state.getState().wantsPassword) throw Object.assign(new Error('The password first'), { code: 'CONFIRM_PASSWORD' });
   }
-  /** Ends a key change where the person has to: the password is wanted, or boxes that nobody can open go for good (`leaving`). */
-  async finishKey(): Promise<void> {
-    const { leaving, newer, full } = this.state.getState();
-    const { held, leaving: left } = await this.door!.ended(this.held!, { damaged: leaving, newer, full } as SyncResult, leaving > 0);
-    this.holds(held);
-    this.set({ leaving: left, wantsPassword: false });
+  /** They thought better of it. The key and the code from before go on counting. */
+  async stay(): Promise<void> {
+    const { ledger, door } = this;
+    if (this.running) await this.running;
+    if (!door || !ledger || !this.held) return;
+    this.holds(await door.stay(this.held));
+    await forgetReady(ledger);
+    this.without = 0;
+    this.set({ leaving: 0 });
   }
   private holds(held: Held): void {
     this.held = held;
@@ -456,8 +594,16 @@ export class Keep {
    * a wait without it. Gives the day it will happen, or null when it's done.
    */
   async startAgain(): Promise<string | null> {
-    const { ledger } = this;
-    const waits = await this.parts.api.remove(this.held?.token);
+    const { ledger, held } = this;
+    if (held) await ledger!.turn(() => ledger!.save([{ name: ERASING, json: '1' }]));
+    let waits;
+    try {
+      waits = await this.parts.api.remove(held?.token);
+    } catch (error) {
+      // It said no. Without an answer nobody can tell, and the next exchange finds out
+      if (held && isAnswer(error)) await ledger!.turn(() => ledger!.save([{ name: ERASING, json: null }]));
+      throw error;
+    }
     if (waits) {
       await ledger!.turn(() => ledger!.save([{ name: APART, json: '1' }]));
       this.set({ standing: 'open', apart: { due: waits.removalDue } });
@@ -466,6 +612,19 @@ export class Keep {
     }
     await this.over();
     return null;
+  }
+  /**
+   * Someone erased the vault on another device, and this one still has a
+   * history. The person wants to keep it: it goes into the vault there is now,
+   * once this device has the key to that, or into a new one.
+   */
+  async carryOn(): Promise<void> {
+    const { store, state } = this;
+    if (!store || state.getState().standing !== 'erased') return;
+    await store.clear();
+    this.held = null;
+    this.set({ standing: 'asking' });
+    await this.come();
   }
   /** What was erased goes from this device too, and it begins as a new one. */
   async over(): Promise<void> {
@@ -478,8 +637,16 @@ export class Keep {
   }
 }
 
+/** A new key can't take these many records along, because they aren't here. */
+export class Lacking extends Error {
+  constructor(readonly count: number) {
+    super(`${count} records are not here`);
+  }
+}
+/** The server answered, whatever it said. */
+const isAnswer = (error: unknown) => !['NETWORK_ERROR', 'TIMEOUT', 'CANCELLED', 'UNKNOWN', undefined].includes(codeOf(error)) && ((error as { status?: number }).status ?? 400) < 500;
 const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;
 const LONGEST_TRANSFER = 24;
-const CODES = new Set(['VAULT_NOT_FOUND', 'WRITE_TOKEN_REFUSED', 'KEY_CHANGED']);
+const CODES = new Set(['VAULT_NOT_FOUND', 'WRITE_TOKEN_WRONG', 'KEY_REPLACED', 'KEY_CHANGED']);
 /** The server has another vault, another key or none, so asking again with this one is no use. */
 const disagrees = (error: unknown): boolean => error instanceof OtherVault || error instanceof NewerKey || error instanceof OlderKey || CODES.has(codeOf(error) ?? '');

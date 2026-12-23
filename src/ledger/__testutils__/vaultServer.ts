@@ -6,10 +6,22 @@ import { CursorAhead, type VaultNow, type VaultRecord, type VaultServer } from '
  * The part of `/v2` the syncing uses, as routines-goals/ENCRYPTION.md
  * describes it. `rows` and `now` are what a stolen copy of the database holds.
  */
+export interface OlderCopies {
+  /** From before the last replacement, and what that was at the last seventh daily request. */
+  last?: string;
+  seventh?: string;
+  /** What a line replaced, for the two newest lines. */
+  lines: Map<number, string>;
+}
+const ROUND = 1000;
+const roundAfter = (revision: number) => (Math.floor(revision / ROUND) + 1) * ROUND;
+
 export class FakeVault {
   rows = new Map<string, VaultRecord>();
   now: VaultNow | null = null;
-  private revision = 0;
+  revision = 0;
+  line = 0;
+  readonly older = new Map<string, OlderCopies>();
   private tags = 0;
   generation = 'g0';
   keyNumber = 1;
@@ -33,14 +45,31 @@ export class FakeVault {
       const now = this.now && this.now.tag === nowTag ? { tag: nowTag } : this.now;
       return { vaultId: this.vaultId, keyNumber: this.keyNumber, records, cursor: String(last), more, ...(more ? null : { now }), generation: this.generation };
     },
-    save: async (changes) => {
+    save: async (changes, line) => {
       this.seen.push(JSON.stringify(changes));
-      const revision = this.revision + 1;
+      const begins = line !== undefined && line > this.line;
+      const revision = begins ? roundAfter(this.revision) : this.revision + 1;
+      if (begins) {
+        this.line = line;
+        const kept = [...new Set([...this.older.values()].flatMap((o) => [...o.lines.keys()]))].sort((a, b) => b - a)[0];
+        for (const o of this.older.values()) for (const n of o.lines.keys()) if (n !== kept) o.lines.delete(n);
+        // The line's records of a restored server go, once there's a Now under the present key
+        if (this.now?.keyNumber === this.keyNumber) for (const [id, row] of this.rows) if (row.keyNumber < this.keyNumber) this.rows.delete(id);
+      }
       const results = changes.map(({ id, base, keyNumber, box }) => {
         if (!(BOX_SIZES as readonly number[]).includes(fromBase64(box).length) || !/^[\w-]{22}$/.test(id) || keyNumber !== this.keyNumber) throw new Error('422');
         const row = this.rows.get(id);
         if ((row?.revision ?? 0) !== base) return { id, status: 'conflict' as const, ...(row ? { current: row } : null) };
         if (!row && this.rows.size >= this.room) return { id, status: 'full' as const };
+        if (row) {
+          const copies: OlderCopies = this.older.get(id) ?? { lines: new Map() };
+          if (line !== undefined && line === this.line) copies.lines.set(line, row.box);
+          else {
+            if ((revision % ROUND) % 7 === 0 && copies.last) copies.seventh = copies.last;
+            copies.last = row.box;
+          }
+          this.older.set(id, copies);
+        }
         this.rows.set(id, { id, revision, keyNumber, box });
         this.revision = revision;
         return { id, status: 'saved' as const };
@@ -59,6 +88,15 @@ export class FakeVault {
     return this.rows.size;
   }
 
+  /** A new key's boxes take the place of everything, in one step. */
+  replaceAll(boxes: Map<string, string>, keyNumber: number, now: string) {
+    this.revision = roundAfter(this.revision);
+    this.keyNumber = keyNumber;
+    this.rows = new Map([...boxes].map(([id, box]) => [id, { id, revision: this.revision, keyNumber, box }]));
+    this.now = { tag: `t${(this.tags += 1)}`, keyNumber, box: now };
+    this.older.clear();
+  }
+
   copy = () => ({ rows: new Map(this.rows), now: this.now, revision: this.revision, keyNumber: this.keyNumber });
   /** Back to an older copy, as after a disaster: another generation, and revisions well past any it gave out since. */
   restore({ rows, now, revision, keyNumber }: ReturnType<FakeVault['copy']>) {
@@ -67,13 +105,5 @@ export class FakeVault {
     this.keyNumber = keyNumber;
     this.revision = Math.max(this.revision, revision) + 1000;
     this.generation = `g${this.revision}`;
-  }
-  /** A key change begins: only the new number is taken from now on. */
-  turnKey(keyNumber: number) {
-    this.keyNumber = keyNumber;
-  }
-  /** And ends: what is still locked with the old one goes. */
-  endTurn() {
-    for (const [id, row] of this.rows) if (row.keyNumber !== this.keyNumber) this.rows.delete(id);
   }
 }

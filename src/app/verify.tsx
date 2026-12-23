@@ -67,10 +67,7 @@ export default function Verify() {
     } catch (e) {
       if (isApiError(e) && e.isUnprocessable) setError(messages.codeWrong);
       else if (isApiError(e) && e.isRateLimited) setPausedUntil(minutesFrom(e, 15));
-      else if (isApiError(e) && e.isConflict) {
-        // Already verified (flows.md): go to Sign in with a note
-        router.replace({ pathname: '/sign-in', params: { email, note: 'verified' } });
-      } else setBanner({ kind: 'other', error: e });
+      else setBanner({ kind: 'other', error: e });
     } finally {
       setVerifying(false);
     }
@@ -95,14 +92,14 @@ export default function Verify() {
 
   const body = (
     <>
-      We sent a 6‑digit code to <Strong>{email}</Strong>.{' '}
+      We’ve written to <Strong>{email}</Strong>. The email has a 6‑digit code.{' '}
       <InlineLink onPress={() => goBackOr({ pathname: '/register', params: { email } })}>Change email</InlineLink>
     </>
   );
 
   const footer = (
     <Text variant="caption" color="inkMuted" align="center">
-      Can’t find it? Check spam or promotions. The email comes from Muhasabah.
+      Can’t find it? Check spam or promotions. The email comes from Muhasabah. If you already have an account, it tells you how to get back in.
     </Text>
   );
 

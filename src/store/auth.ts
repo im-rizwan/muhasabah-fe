@@ -57,7 +57,7 @@ interface AuthState {
    * server call. `keepEntries`: the person didn't choose it, so this device
    * keeps their key and entries, locked, until they sign in again.
    */
-  signOut: (options?: { reason?: SignedOutReason; local?: boolean; keepEntries?: boolean }) => Promise<void>;
+  signOut: (options?: { reason?: SignedOutReason; local?: boolean; keepEntries?: boolean; losing?: boolean }) => Promise<void>;
   /** After the account is deleted: forget everything, including the last email. */
   forgetAccount: () => Promise<void>;
   /** The sheet signed in again: release the requests that were waiting. */
@@ -317,7 +317,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (answersHere()) void keep.open(accountOf(next));
   },
 
-  signOut: async ({ reason = null, local = false, keepEntries = false } = {}) => {
+  signOut: async ({ reason = null, local = false, keepEntries = false, losing = false } = {}) => {
     signingOut = true;
     epoch += 1;
     stopCheckingSession();
@@ -331,7 +331,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // them while it is still valid, then they are cleared (docs/ARCHITECTURE.md)
       await discardQueueOnSignOut({ tryFirst: !!tokens && !local });
       if (keepEntries) await keep.close();
-      else await Promise.all([keep.leave({ tryFirst: !!tokens && !local }), lastKeptStore.clear()]);
+      // What couldn't be sent stays on the device, locked, unless they said that it may go
+      else if (await keep.leave({ tryFirst: !!tokens && !local, losing })) await lastKeptStore.clear();
       if (tokens && !local) {
         // That last try may have started a refresh, which rotates the refresh token: wait for it, so
         // the logout ends the session's newest token (a refresh refused meanwhile leaves none to end).
@@ -360,7 +361,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     stopCheckingSession();
     rejectPendingReauth(get().reauth);
     await discardQueueOnSignOut({ tryFirst: false });
-    await Promise.all([keep.leave({ tryFirst: false }), lastKeptStore.clear()]);
+    await Promise.all([keep.leave({ tryFirst: false, losing: true }), lastKeptStore.clear()]);
     await Promise.all([tokenStore.clear(), lastEmailStore.clear(), lastActiveStore.clear()]);
     queryClient.clear();
     const pending = get().reauth;
