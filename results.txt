@@ -1,0 +1,43 @@
+== start 1
+START ios 26.2
+PASS text goes to bytes and back, and what is no text is refused 1 ms
+PASS random numbers differ 2 ms
+PASS the four keys of an account key 7 ms
+PASS the ids of records (16) 13 ms
+PASS every box as the second program made it, and opened again (8) 312 ms
+PASS boxes that must be refused (12) 28 ms
+PASS wrapped keys 11 ms
+PASS a year of boxes opened (opening took 219 ms) 613 ms
+PASS small storage stays on the phone (first start) 0 ms
+PASS the whole of it: made, logged, sent, closed, opened again (0 from the last start) 2310 ms
+END
+
+== start 2
+START ios 26.2
+PASS text goes to bytes and back, and what is no text is refused 0 ms
+PASS random numbers differ 10 ms
+PASS the four keys of an account key 5 ms
+PASS the ids of records (16) 13 ms
+PASS every box as the second program made it, and opened again (8) 226 ms
+PASS boxes that must be refused (12) 37 ms
+PASS wrapped keys 3 ms
+PASS a year of boxes opened (opening took 211 ms) 430 ms
+PASS small storage stays on the phone (it was there from the last start) 0 ms
+PASS the whole of it: made, logged, sent, closed, opened again (1 from the last start) 2272 ms
+END
+
+== files
+PASS nothing readable in 18 files
+  Documents/SQLite/muhasabah-lab-user.db 8192 locked
+  Documents/mmkv/lab.locked 16384 locked
+  Documents/mmkv/lab.locked.crc 16384 locked
+  Documents/mmkv/muhasabah.sync.locked 16384 locked
+  Documents/mmkv/muhasabah.sync.locked.crc 16384 locked
+  Documents/mmkv/prayer-times.locked 16384 locked
+  Documents/mmkv/prayer-times.locked.crc 16384 locked
+  Documents/mmkv/reference.locked 16384 locked
+  Documents/mmkv/reference.locked.crc 16384 locked
+  Documents/mmkv/reminders.locked 16384 locked
+  Documents/mmkv/reminders.locked.crc 16384 locked
+  Documents/mmkv/worship-lists.locked 32768 locked
+  Documents/mmkv/worship-lists.locked.crc 16384 locked
