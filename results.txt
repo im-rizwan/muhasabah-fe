@@ -1,0 +1,142 @@
+  console.info
+    Safari 27.2
+
+      at Object.info (lab/browser.test.ts:163:11)
+
+  console.info
+    {"stores":{"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about":2,"muhasabah-3f1c7f6e-1111-4222-8333-444455556666/rows":43,"muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key":1},"localStorage":["muhasabah.lastKept","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastEmail","muhasabah.lastActiveAt"],"sessionStorage":[],"cookie":"","caches":[]}
+
+      at Object.info (lab/browser.test.ts:292:11)
+
+  console.info
+    left after signing out: [[["muhasabah-3f1c7f6e-1111-4222-8333-444455556666/about",2],["muhasabah-3f1c7f6e-1111-4222-8333-444455556666/rows",43],["muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666/key",1]],["muhasabah.lastActiveAt","muhasabah.lastEmail"]]
+
+      at Object.info (lab/browser.test.ts:325:11)
+
+FAIL lab/browser.test.ts (415.23 s)
+  ✓ signs in, shows a code, takes it back, and opens (6551 ms)
+  ✓ a second tab opens by itself, and each sees what the other added (2405 ms)
+  ✓ both add and send at the same time (2408 ms)
+  ✕ reloaded in the middle of a request: before the server had it, and it never gets there (31620 ms)
+  ✕ reloaded in the middle of a request: before the server had it, and it gets there later (20043 ms)
+  ✕ reloaded in the middle of a request: when the server had it and its answer was on the way (20039 ms)
+  ✕ a tab closed in the middle of a request (32858 ms)
+  ✕ a tab that stands still in the middle of a request holds the other up once, not each time (180099 ms)
+  ✕ a new code, which in a browser is a new key: the other tab goes on by itself (106246 ms)
+  ✓ nothing readable is in what the browser keeps, nor in what left it (137 ms)
+  ✕ signing out takes the entries and the key off this browser (1677 ms)
+
+  ● reloaded in the middle of a request: before the server had it, and it never gets there
+
+    The app never started
+
+    [0m [90m 113 |[39m       [36mawait[39m sleep([35m250[39m)[33m;[39m
+     [90m 114 |[39m     }
+    [31m[1m>[22m[39m[90m 115 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m'The app never started'[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 116 |[39m   }
+     [90m 117 |[39m   [36masync[39m run[33m<[39m[33mT[39m [33m=[39m any[33m>[39m(script[33m:[39m string[33m,[39m args[33m:[39m unknown[] [33m=[39m [])[33m:[39m [33mPromise[39m[33m<[39m[33mT[39m[33m>[39m {
+     [90m 118 |[39m     [36mawait[39m [36mthis[39m[33m.[39mat()[33m;[39m[0m
+
+      at Tab.<anonymous> (lab/browser.test.ts:115:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● reloaded in the middle of a request: before the server had it, and it gets there later
+
+    nothing was sent
+
+    [0m [90m 217 |[39m   [36mawait[39m a[33m.[39mstart([32m'add'[39m[33m,[39m name)[33m;[39m
+     [90m 218 |[39m   [36mawait[39m a[33m.[39mstart([32m'send'[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 219 |[39m   [36mawait[39m [33mPromise[39m[33m.[39mrace([held[33m.[39mcaught[33m,[39m sleep([35m20[39m_000)[33m.[39mthen(() [33m=>[39m [33mPromise[39m[33m.[39mreject([36mnew[39m [33mError[39m([32m'nothing was sent'[39m)))])[33m;[39m
+     [90m     |[39m                                                                            [31m[1m^[22m[39m
+     [90m 220 |[39m   [36mif[39m (how [33m===[39m [32m'answer'[39m) setTimeout(() [33m=>[39m held[33m.[39mrelease([32m'answer'[39m)[33m,[39m [35m1500[39m)[33m;[39m
+     [90m 221 |[39m   [36mawait[39m a[33m.[39mrefresh()[33m;[39m
+     [90m 222 |[39m   held[33m.[39mrelease(how)[33m;[39m[0m
+
+      at lab/browser.test.ts:219:76
+
+  ● reloaded in the middle of a request: when the server had it and its answer was on the way
+
+    nothing was sent
+
+    [0m [90m 217 |[39m   [36mawait[39m a[33m.[39mstart([32m'add'[39m[33m,[39m name)[33m;[39m
+     [90m 218 |[39m   [36mawait[39m a[33m.[39mstart([32m'send'[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 219 |[39m   [36mawait[39m [33mPromise[39m[33m.[39mrace([held[33m.[39mcaught[33m,[39m sleep([35m20[39m_000)[33m.[39mthen(() [33m=>[39m [33mPromise[39m[33m.[39mreject([36mnew[39m [33mError[39m([32m'nothing was sent'[39m)))])[33m;[39m
+     [90m     |[39m                                                                            [31m[1m^[22m[39m
+     [90m 220 |[39m   [36mif[39m (how [33m===[39m [32m'answer'[39m) setTimeout(() [33m=>[39m held[33m.[39mrelease([32m'answer'[39m)[33m,[39m [35m1500[39m)[33m;[39m
+     [90m 221 |[39m   [36mawait[39m a[33m.[39mrefresh()[33m;[39m
+     [90m 222 |[39m   held[33m.[39mrelease(how)[33m;[39m[0m
+
+      at lab/browser.test.ts:219:76
+
+  ● a tab closed in the middle of a request
+
+    It stayed at {"changingKey":false,"code":null,"full":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"auth":"booting","restored":false,"missing":0,"apart":null,"codeShown":null,"wantsPassword":false,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null}
+
+    [0m [90m 135 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 136 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m (is((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)))) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 137 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 138 |[39m   }
+     [90m 139 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 140 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/browser.test.ts:137:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a tab that stands still in the middle of a request holds the other up once, not each time
+
+    thrown: "Exceeded timeout of 180000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 241 |[39m })[33m;[39m
+     [90m 242 |[39m
+    [31m[1m>[22m[39m[90m 243 |[39m it([32m'a tab that stands still in the middle of a request holds the other up once, not each time'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m [31m[1m^[22m[39m
+     [90m 244 |[39m   [36mconst[39m held [33m=[39m catchNext([32m'PUT /api/v2/now'[39m[33m,[39m [32m'after'[39m)[33m;[39m
+     [90m 245 |[39m   [36mawait[39m a[33m.[39mstart([32m'add'[39m[33m,[39m added([32m'qz-asleep'[39m))[33m;[39m
+     [90m 246 |[39m   [36mawait[39m a[33m.[39mstart([32m'send'[39m)[33m;[39m[0m
+
+      at Object.it (lab/browser.test.ts:243:1)
+
+  ● a new code, which in a browser is a new key: the other tab goes on by itself
+
+    It stayed at {"changingKey":false,"code":null,"full":false,"sending":false,"failed":true,"standing":"open","sentAt":1798032524920,"unused":false,"waiting":1,"newKeyAt":1798032524852,"newer":0,"auth":"signedIn","restored":false,"missing":0,"apart":null,"codeShown":1798032524655,"wantsPassword":false,"damaged":0,"codeKept":true,"leaving":0,"hasKey":false,"behind":null}
+
+    [0m [90m 135 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 136 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m (is((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)))) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 137 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 138 |[39m   }
+     [90m 139 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 140 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/browser.test.ts:137:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● signing out takes the entries and the key off this browser
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    [0m [90m 324 |[39m   [36mconst[39m kept [33m=[39m [36mawait[39m a[33m.[39mlab([32m'kept'[39m)[33m;[39m
+     [90m 325 |[39m   console[33m.[39minfo([32m`left after signing out: ${JSON.stringify([Object.entries(kept.databases).map(([k, v]: any) => [k, v.keys.length]), Object.keys(kept.localStorage)])}`[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 326 |[39m   expect([33mObject[39m[33m.[39mvalues(kept[33m.[39mdatabases)[33m.[39mevery((v[33m:[39m any) [33m=>[39m v[33m.[39mkeys[33m.[39mlength [33m===[39m [35m0[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m     |[39m                                                                                [31m[1m^[22m[39m
+     [90m 327 |[39m })[33m;[39m
+     [90m 328 |[39m[0m
+
+      at Object.toBe (lab/browser.test.ts:326:80)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 4 passed, 11 total
+Snapshots:   0 total
+Time:        415.476 s
+Ran all test suites.
