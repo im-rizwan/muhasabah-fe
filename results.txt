@@ -1,0 +1,61 @@
+PASS iPhone asks its own question
+plan: 168 reminders
+clock: 2026-12-14T16:27, now 2026-12-14 16:25:46.607167
+waiting with iOS: PendingNotifications.plist 62387
+PASS the app is closed (1)
+PASS Asr came by itself, app closed
+PASS Prayed can be pressed
+taken after: saved at 2.6 s, taken at 35.3 s, app state 1
+sent: 
+FAIL the server got it once, without the app on screen (app state 1)
+PASS the phone let go of the answer
+PASS what is kept is locked (locked: plan.locked 120058, state.locked 162)
+clock: 2026-12-14T18:29, now 2026-12-14 18:27:45.724501
+waiting with iOS: PendingNotifications.plist 59532
+PASS Maghrib came
+PASS Not yet can be pressed
+FAIL Not yet makes one nudge, and logs nothing (none)
+clock: not planned
+waiting with iOS: PendingNotifications.plist 58985
+FAIL the nudge came
+FAIL and can be answered
+taken after: saved at None, never taken in 90 s, app state 1
+sent: 
+FAIL Maghrib reached the server
+clock: 2026-12-14T20:17, now 2026-12-14 20:15:45.766836
+waiting with iOS: PendingNotifications.plist 56603
+clock: 2026-12-14T21:00, now 2026-12-14 20:58:46.086509
+waiting with iOS: PendingNotifications.plist 53739
+PASS the evening asks
+PASS a Keychain that fails for a moment loses no answer, and none comes back once it was taken (lock67 a - b abc - - abcd - -)
+FAIL signed in, a key made, entries locked and sent (kept, first start
+NOT READY Error: it stands at asking, failed false, ApiError: GET /v2/vault without a session: Bearer access-demo
+    at toApiError (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:107408:12)
+    at ?anon_0_ (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:101790:92)
+    at next (native)
+    at anonymous (address at InternalBytecode.js:1:6832)
+    at step (address at InternalBytecode.js:1:6731)
+    at anonymous (address at InternalBytecode.js:1:3996)
+    at tryCallTwo (address at InternalBytecode.js:1:1329)
+    at Promise (address at InternalBytecode.js:1:1440)
+    at spawn (address at InternalBytecode.js:1:906)
+    at anonymous (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:101770:6)
+    at tryCallOne (address at InternalBytecode.js:1:1296)
+    at anonymous (, visit 2
+    at ?anon_0_begin (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:166428:52)
+    at next (native)
+    at anonymous (address at InternalBytecode.js:1:8987)
+    at step (address at InternalBytecode.js:1:6731)
+    at anonymous (address at InternalBytecode.js:1:7890)
+    at tryCallOne (address at InternalBytecode.js:1:1296)
+    at anonymous (address at InternalBytecode.js:1:4984))
+plan: 168 reminders
+clock: 2026-12-15T17:10, now 2026-12-15 17:08:45.506326
+waiting with iOS: PendingNotifications.plist 59517
+PASS the app is closed (1)
+PASS Asr came by itself from the locked entries, app closed
+PASS Prayed can be pressed
+sent: 
+FAIL it is kept in the locked ledger, app closed and no internet (app state 3)
+PASS nothing readable in the app's files (locked, 26 files, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal)
+PASS opened, today shows Asr as prayed

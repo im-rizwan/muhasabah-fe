@@ -1,0 +1,36 @@
+plan -> 168 reminders
+before 2026-12-14/ASR 75 -> 2026-12-14T16:27, now 2026-12-14 16:25:46.607167
+pending -> PendingNotifications.plist 62387
+forget -> ok
+left -> saved at 2.6 s, taken at 35.3 s
+sent -> 
+taps -> 0
+locked -> locked: plan.locked 120058, state.locked 162
+before 2026-12-14/MAGHRIB 75 -> 2026-12-14T18:29, now 2026-12-14 18:27:45.724501
+pending -> PendingNotifications.plist 59532
+forget -> ok
+nudge -> none
+before nudge 75 -> not planned
+pending -> PendingNotifications.plist 58985
+forget -> ok
+left -> saved at None, never taken in 90 s
+sent -> 
+before 2026-12-14/ISHA 75 -> 2026-12-14T20:17, now 2026-12-14 20:15:45.766836
+pending -> PendingNotifications.plist 56603
+forget -> ok
+before 2026-12-14/evening 75 -> 2026-12-14T21:00, now 2026-12-14 20:58:46.086509
+pending -> PendingNotifications.plist 53739
+forget -> ok
+forget -> ok
+sent -> lock67 a - b abc - - abcd - -
+forget -> ok
+sent -> kept, first start
+NOT READY Error: it stands at asking, failed false, ApiError: GET /v2/vault without a session: Bearer access-demo
+    at toApiError (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:107408:12)
+    at ?anon_0_ (/Users/runner
+plan -> 168 reminders
+before 2026-12-15/ASR 75 -> 2026-12-15T17:10, now 2026-12-15 17:08:45.506326
+pending -> PendingNotifications.plist 59517
+forget -> ok
+sent -> 
+readable -> locked, 26 files, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal

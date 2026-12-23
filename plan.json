@@ -1,0 +1,7365 @@
+{
+ "since": "2026-12-14T21:02",
+ "v": 1,
+ "undo": "Undo",
+ "hidden": {
+  "title": "Muhasabah",
+  "body": "A moment for you"
+ },
+ "owner": "3f1c7f6e-1111-4222-8333-444455556666",
+ "items": [
+  {
+   "id": "2026-12-14/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-15T04:00",
+   "about": [
+    "2026-12-14/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-14T07:28",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-14"
+   },
+   "until": "2026-12-14T11:28",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-14/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-15T04:00",
+   "about": [
+    "2026-12-14/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-14T13:15",
+   "nudge": {
+    "latest": "2026-12-14T15:59",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:24.",
+    "gone": "2026-12-14T16:24",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-14"
+   },
+   "until": "2026-12-14T16:23",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-14/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-15T04:00",
+   "about": [
+    "2026-12-14/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-14T17:09",
+   "nudge": {
+    "latest": "2026-12-14T17:35",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:00.",
+    "gone": "2026-12-14T18:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-14"
+   },
+   "until": "2026-12-14T17:59",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-14/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-15T04:00",
+   "about": [
+    "2026-12-14/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-14T18:25",
+   "nudge": {
+    "latest": "2026-12-14T18:53",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:18.",
+    "gone": "2026-12-14T19:18",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-14"
+   },
+   "until": "2026-12-14T19:17",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-14/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-15T04:00",
+   "about": [
+    "2026-12-14/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-14T20:03",
+   "nudge": {
+    "latest": "2026-12-14T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-15T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-14"
+   },
+   "until": "2026-12-14T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-14/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-15T04:00",
+   "about": [
+    "2026-12-14/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-14T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-14",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-14T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "You can start from exactly where you are.",
+   "id": "2026-12-14/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-15T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-14T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-14T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-14/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-15T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-14T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-14T22:29"
+  },
+  {
+   "id": "2026-12-15/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-16T04:00",
+   "about": [
+    "2026-12-15/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-15T07:29",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-15"
+   },
+   "until": "2026-12-15T11:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-15/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-16T04:00",
+   "about": [
+    "2026-12-15/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-15T13:16",
+   "nudge": {
+    "latest": "2026-12-15T16:00",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:25.",
+    "gone": "2026-12-15T16:25",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-15"
+   },
+   "until": "2026-12-15T16:24",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-15/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-16T04:00",
+   "about": [
+    "2026-12-15/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-15T17:10",
+   "nudge": {
+    "latest": "2026-12-15T17:35",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:00.",
+    "gone": "2026-12-15T18:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-15"
+   },
+   "until": "2026-12-15T17:59",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-15/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-16T04:00",
+   "about": [
+    "2026-12-15/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-15T18:25",
+   "nudge": {
+    "latest": "2026-12-15T18:53",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:18.",
+    "gone": "2026-12-15T19:18",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-15"
+   },
+   "until": "2026-12-15T19:17",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-15/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-16T04:00",
+   "about": [
+    "2026-12-15/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-15T20:03",
+   "nudge": {
+    "latest": "2026-12-15T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-16T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-15"
+   },
+   "until": "2026-12-15T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-15/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-16T04:00",
+   "about": [
+    "2026-12-15/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-15T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-15",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-15T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "What are you thankful for today?",
+   "id": "2026-12-15/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-16T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-15T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-15T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-15/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-16T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-15T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-15T22:29"
+  },
+  {
+   "id": "2026-12-16/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-17T04:00",
+   "about": [
+    "2026-12-16/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-16T07:29",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-16"
+   },
+   "until": "2026-12-16T11:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-16/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-17T04:00",
+   "about": [
+    "2026-12-16/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-16T13:16",
+   "nudge": {
+    "latest": "2026-12-16T16:00",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:25.",
+    "gone": "2026-12-16T16:25",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-16"
+   },
+   "until": "2026-12-16T16:24",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-16/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-17T04:00",
+   "about": [
+    "2026-12-16/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-16T17:10",
+   "nudge": {
+    "latest": "2026-12-16T17:36",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:01.",
+    "gone": "2026-12-16T18:01",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-16"
+   },
+   "until": "2026-12-16T18:00",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-16/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-17T04:00",
+   "about": [
+    "2026-12-16/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-16T18:26",
+   "nudge": {
+    "latest": "2026-12-16T18:54",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:19.",
+    "gone": "2026-12-16T19:19",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-16"
+   },
+   "until": "2026-12-16T19:18",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-16/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-17T04:00",
+   "about": [
+    "2026-12-16/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-16T20:04",
+   "nudge": {
+    "latest": "2026-12-16T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-17T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-16"
+   },
+   "until": "2026-12-16T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-16/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-17T04:00",
+   "about": [
+    "2026-12-16/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-16T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-16",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-16T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "You are always welcome back, whatever today held.",
+   "id": "2026-12-16/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-17T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-16T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-16T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-16/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-17T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-16T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-16T22:29"
+  },
+  {
+   "id": "2026-12-17/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-18T04:00",
+   "about": [
+    "2026-12-17/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-17T07:30",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-17"
+   },
+   "until": "2026-12-17T11:30",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-17/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-18T04:00",
+   "about": [
+    "2026-12-17/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-17T13:17",
+   "nudge": {
+    "latest": "2026-12-17T16:00",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:25.",
+    "gone": "2026-12-17T16:25",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-17"
+   },
+   "until": "2026-12-17T16:24",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-17/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-18T04:00",
+   "about": [
+    "2026-12-17/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-17T17:10",
+   "nudge": {
+    "latest": "2026-12-17T17:36",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:01.",
+    "gone": "2026-12-17T18:01",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-17"
+   },
+   "until": "2026-12-17T18:00",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-17/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-18T04:00",
+   "about": [
+    "2026-12-17/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-17T18:26",
+   "nudge": {
+    "latest": "2026-12-17T18:54",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:19.",
+    "gone": "2026-12-17T19:19",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-17"
+   },
+   "until": "2026-12-17T19:18",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-17/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-18T04:00",
+   "about": [
+    "2026-12-17/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-17T20:04",
+   "nudge": {
+    "latest": "2026-12-17T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-18T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-17"
+   },
+   "until": "2026-12-17T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-17/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-18T04:00",
+   "about": [
+    "2026-12-17/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-17T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-17",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-17T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "The day isn’t over, and the way back is always open.",
+   "id": "2026-12-17/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-18T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-17T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-17T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-17/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-18T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-17T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-17T22:29"
+  },
+  {
+   "id": "2026-12-18/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-19T04:00",
+   "about": [
+    "2026-12-18/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-18T07:30",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-18"
+   },
+   "until": "2026-12-18T11:30",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-18/ZUHR",
+   "body": "Have you prayed Jumu’ah or Dhuhr?",
+   "actions": [
+    {
+     "id": "jumuah",
+     "title": "Jumu’ah"
+    },
+    {
+     "id": "dhuhr",
+     "title": "Dhuhr"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-19T04:00",
+   "about": [
+    "2026-12-18/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Friday prayer",
+   "at": "2026-12-18T13:32",
+   "nudge": {
+    "latest": "2026-12-18T16:01",
+    "channel": "nudges",
+    "title": "Friday’s prayer",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Jumu’ah logged"
+    },
+    "body": "There’s still time for Friday’s prayer, until 16:26.",
+    "gone": "2026-12-18T16:26",
+    "actions": [
+     {
+      "id": "jumuah",
+      "title": "Jumu’ah"
+     },
+     {
+      "id": "dhuhr",
+      "title": "Dhuhr"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": true,
+    "date": "2026-12-18"
+   },
+   "until": "2026-12-18T16:25",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Jumu’ah logged"
+   }
+  },
+  {
+   "id": "2026-12-18/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-19T04:00",
+   "about": [
+    "2026-12-18/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-18T17:11",
+   "nudge": {
+    "latest": "2026-12-18T17:37",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:02.",
+    "gone": "2026-12-18T18:02",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-18"
+   },
+   "until": "2026-12-18T18:01",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-18/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-19T04:00",
+   "about": [
+    "2026-12-18/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-18T18:27",
+   "nudge": {
+    "latest": "2026-12-18T18:55",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:20.",
+    "gone": "2026-12-18T19:20",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-18"
+   },
+   "until": "2026-12-18T19:19",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-18/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-19T04:00",
+   "about": [
+    "2026-12-18/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-18T20:05",
+   "nudge": {
+    "latest": "2026-12-18T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-19T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-18"
+   },
+   "until": "2026-12-18T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-18/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-19T04:00",
+   "about": [
+    "2026-12-18/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-18T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-18",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-18T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "However today went, you can turn back to Allah tonight.",
+   "id": "2026-12-18/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-19T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-18T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-18T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-18/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-19T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-18T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-18T22:29"
+  },
+  {
+   "id": "2026-12-19/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-20T04:00",
+   "about": [
+    "2026-12-19/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-19T07:31",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-19"
+   },
+   "until": "2026-12-19T11:31",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-19/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-20T04:00",
+   "about": [
+    "2026-12-19/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-19T13:18",
+   "nudge": {
+    "latest": "2026-12-19T16:01",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:26.",
+    "gone": "2026-12-19T16:26",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-19"
+   },
+   "until": "2026-12-19T16:25",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-19/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-20T04:00",
+   "about": [
+    "2026-12-19/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-19T17:11",
+   "nudge": {
+    "latest": "2026-12-19T17:37",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:02.",
+    "gone": "2026-12-19T18:02",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-19"
+   },
+   "until": "2026-12-19T18:01",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-19/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-20T04:00",
+   "about": [
+    "2026-12-19/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-19T18:27",
+   "nudge": {
+    "latest": "2026-12-19T18:55",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:20.",
+    "gone": "2026-12-19T19:20",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-19"
+   },
+   "until": "2026-12-19T19:19",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-19/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-20T04:00",
+   "about": [
+    "2026-12-19/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-19T20:05",
+   "nudge": {
+    "latest": "2026-12-19T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-20T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-19"
+   },
+   "until": "2026-12-19T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-19/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-20T04:00",
+   "about": [
+    "2026-12-19/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-19T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-19",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-19T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "It’s never too late to begin again.",
+   "id": "2026-12-19/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-20T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-19T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-19T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-19/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-20T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-19T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-19T22:29"
+  },
+  {
+   "id": "2026-12-20/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-21T04:00",
+   "about": [
+    "2026-12-20/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-20T07:31",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-20"
+   },
+   "until": "2026-12-20T11:31",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-20/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-21T04:00",
+   "about": [
+    "2026-12-20/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-20T13:18",
+   "nudge": {
+    "latest": "2026-12-20T16:02",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:27.",
+    "gone": "2026-12-20T16:27",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-20"
+   },
+   "until": "2026-12-20T16:26",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-20/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-21T04:00",
+   "about": [
+    "2026-12-20/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-20T17:12",
+   "nudge": {
+    "latest": "2026-12-20T17:38",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:03.",
+    "gone": "2026-12-20T18:03",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-20"
+   },
+   "until": "2026-12-20T18:02",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-20/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-21T04:00",
+   "about": [
+    "2026-12-20/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-20T18:28",
+   "nudge": {
+    "latest": "2026-12-20T18:56",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:21.",
+    "gone": "2026-12-20T19:21",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-20"
+   },
+   "until": "2026-12-20T19:20",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-20/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-21T04:00",
+   "about": [
+    "2026-12-20/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-20T20:06",
+   "nudge": {
+    "latest": "2026-12-20T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-21T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-20"
+   },
+   "until": "2026-12-20T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-20/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-21T04:00",
+   "about": [
+    "2026-12-20/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-20T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-20",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-20T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "One small good deed still counts tonight.",
+   "id": "2026-12-20/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-21T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-20T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-20T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-20/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-21T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-20T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-20T22:29"
+  },
+  {
+   "id": "2026-12-21/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-22T04:00",
+   "about": [
+    "2026-12-21/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-21T07:32",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-21"
+   },
+   "until": "2026-12-21T11:32",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-21/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-22T04:00",
+   "about": [
+    "2026-12-21/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-21T13:19",
+   "nudge": {
+    "latest": "2026-12-21T16:02",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:27.",
+    "gone": "2026-12-21T16:27",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-21"
+   },
+   "until": "2026-12-21T16:26",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-21/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-22T04:00",
+   "about": [
+    "2026-12-21/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-21T17:12",
+   "nudge": {
+    "latest": "2026-12-21T17:38",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:03.",
+    "gone": "2026-12-21T18:03",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-21"
+   },
+   "until": "2026-12-21T18:02",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-21/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-22T04:00",
+   "about": [
+    "2026-12-21/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-21T18:28",
+   "nudge": {
+    "latest": "2026-12-21T18:56",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:21.",
+    "gone": "2026-12-21T19:21",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-21"
+   },
+   "until": "2026-12-21T19:20",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-21/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-22T04:00",
+   "about": [
+    "2026-12-21/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-21T20:06",
+   "nudge": {
+    "latest": "2026-12-21T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-22T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-21"
+   },
+   "until": "2026-12-21T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-21/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-22T04:00",
+   "about": [
+    "2026-12-21/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-21T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-21",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-21T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "You can start from exactly where you are.",
+   "id": "2026-12-21/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-22T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-21T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-21T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-21/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-22T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-21T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-21T22:29"
+  },
+  {
+   "id": "2026-12-22/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-23T04:00",
+   "about": [
+    "2026-12-22/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-22T07:32",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-22"
+   },
+   "until": "2026-12-22T11:32",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-22/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-23T04:00",
+   "about": [
+    "2026-12-22/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-22T13:19",
+   "nudge": {
+    "latest": "2026-12-22T16:03",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:28.",
+    "gone": "2026-12-22T16:28",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-22"
+   },
+   "until": "2026-12-22T16:27",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-22/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-23T04:00",
+   "about": [
+    "2026-12-22/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-22T17:13",
+   "nudge": {
+    "latest": "2026-12-22T17:39",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:04.",
+    "gone": "2026-12-22T18:04",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-22"
+   },
+   "until": "2026-12-22T18:03",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-22/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-23T04:00",
+   "about": [
+    "2026-12-22/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-22T18:29",
+   "nudge": {
+    "latest": "2026-12-22T18:57",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:22.",
+    "gone": "2026-12-22T19:22",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-22"
+   },
+   "until": "2026-12-22T19:21",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-22/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-23T04:00",
+   "about": [
+    "2026-12-22/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-22T20:07",
+   "nudge": {
+    "latest": "2026-12-22T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-23T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-22"
+   },
+   "until": "2026-12-22T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-22/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-23T04:00",
+   "about": [
+    "2026-12-22/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-22T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-22",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-22T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "What are you thankful for today?",
+   "id": "2026-12-22/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-23T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-22T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-22T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-22/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-23T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-22T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-22T22:29"
+  },
+  {
+   "id": "2026-12-23/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-24T04:00",
+   "about": [
+    "2026-12-23/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-23T07:33",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-23"
+   },
+   "until": "2026-12-23T11:33",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-23/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-24T04:00",
+   "about": [
+    "2026-12-23/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-23T13:20",
+   "nudge": {
+    "latest": "2026-12-23T16:03",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:28.",
+    "gone": "2026-12-23T16:28",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-23"
+   },
+   "until": "2026-12-23T16:27",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-23/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-24T04:00",
+   "about": [
+    "2026-12-23/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-23T17:13",
+   "nudge": {
+    "latest": "2026-12-23T17:39",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:04.",
+    "gone": "2026-12-23T18:04",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-23"
+   },
+   "until": "2026-12-23T18:03",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-23/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-24T04:00",
+   "about": [
+    "2026-12-23/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-23T18:29",
+   "nudge": {
+    "latest": "2026-12-23T18:57",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:22.",
+    "gone": "2026-12-23T19:22",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-23"
+   },
+   "until": "2026-12-23T19:21",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-23/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-24T04:00",
+   "about": [
+    "2026-12-23/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-23T20:07",
+   "nudge": {
+    "latest": "2026-12-23T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-24T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-23"
+   },
+   "until": "2026-12-23T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-23/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-24T04:00",
+   "about": [
+    "2026-12-23/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-23T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-23",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-23T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "You are always welcome back, whatever today held.",
+   "id": "2026-12-23/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-24T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-23T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-23T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-23/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-24T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-23T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-23T22:29"
+  },
+  {
+   "id": "2026-12-24/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-25T04:00",
+   "about": [
+    "2026-12-24/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-24T07:33",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-24"
+   },
+   "until": "2026-12-24T11:33",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-24/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-25T04:00",
+   "about": [
+    "2026-12-24/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-24T13:20",
+   "nudge": {
+    "latest": "2026-12-24T16:04",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:29.",
+    "gone": "2026-12-24T16:29",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-24"
+   },
+   "until": "2026-12-24T16:28",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-24/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-25T04:00",
+   "about": [
+    "2026-12-24/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-24T17:14",
+   "nudge": {
+    "latest": "2026-12-24T17:40",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:05.",
+    "gone": "2026-12-24T18:05",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-24"
+   },
+   "until": "2026-12-24T18:04",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-24/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-25T04:00",
+   "about": [
+    "2026-12-24/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-24T18:30",
+   "nudge": {
+    "latest": "2026-12-24T18:58",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:23.",
+    "gone": "2026-12-24T19:23",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-24"
+   },
+   "until": "2026-12-24T19:22",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-24/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-25T04:00",
+   "about": [
+    "2026-12-24/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-24T20:08",
+   "nudge": {
+    "latest": "2026-12-24T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-25T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-24"
+   },
+   "until": "2026-12-24T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-24/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-25T04:00",
+   "about": [
+    "2026-12-24/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-24T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-24",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-24T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "The day isn’t over, and the way back is always open.",
+   "id": "2026-12-24/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-25T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-24T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-24T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-24/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-25T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-24T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-24T22:29"
+  },
+  {
+   "id": "2026-12-25/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-26T04:00",
+   "about": [
+    "2026-12-25/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-25T07:34",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-25"
+   },
+   "until": "2026-12-25T11:34",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-25/ZUHR",
+   "body": "Have you prayed Jumu’ah or Dhuhr?",
+   "actions": [
+    {
+     "id": "jumuah",
+     "title": "Jumu’ah"
+    },
+    {
+     "id": "dhuhr",
+     "title": "Dhuhr"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-26T04:00",
+   "about": [
+    "2026-12-25/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Friday prayer",
+   "at": "2026-12-25T13:36",
+   "nudge": {
+    "latest": "2026-12-25T16:04",
+    "channel": "nudges",
+    "title": "Friday’s prayer",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Jumu’ah logged"
+    },
+    "body": "There’s still time for Friday’s prayer, until 16:29.",
+    "gone": "2026-12-25T16:29",
+    "actions": [
+     {
+      "id": "jumuah",
+      "title": "Jumu’ah"
+     },
+     {
+      "id": "dhuhr",
+      "title": "Dhuhr"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": true,
+    "date": "2026-12-25"
+   },
+   "until": "2026-12-25T16:28",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Jumu’ah logged"
+   }
+  },
+  {
+   "id": "2026-12-25/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-26T04:00",
+   "about": [
+    "2026-12-25/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-25T17:14",
+   "nudge": {
+    "latest": "2026-12-25T17:40",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:05.",
+    "gone": "2026-12-25T18:05",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-25"
+   },
+   "until": "2026-12-25T18:04",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-25/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-26T04:00",
+   "about": [
+    "2026-12-25/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-25T18:30",
+   "nudge": {
+    "latest": "2026-12-25T18:58",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:23.",
+    "gone": "2026-12-25T19:23",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-25"
+   },
+   "until": "2026-12-25T19:22",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-25/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-26T04:00",
+   "about": [
+    "2026-12-25/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-25T20:08",
+   "nudge": {
+    "latest": "2026-12-25T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-26T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-25"
+   },
+   "until": "2026-12-25T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-25/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-26T04:00",
+   "about": [
+    "2026-12-25/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-25T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-25",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-25T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "However today went, you can turn back to Allah tonight.",
+   "id": "2026-12-25/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-26T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-25T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-25T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-25/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-26T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-25T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-25T22:29"
+  },
+  {
+   "id": "2026-12-26/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-27T04:00",
+   "about": [
+    "2026-12-26/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-26T07:34",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-26"
+   },
+   "until": "2026-12-26T11:34",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-26/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-27T04:00",
+   "about": [
+    "2026-12-26/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-26T13:21",
+   "nudge": {
+    "latest": "2026-12-26T16:05",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:30.",
+    "gone": "2026-12-26T16:30",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-26"
+   },
+   "until": "2026-12-26T16:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-26/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-27T04:00",
+   "about": [
+    "2026-12-26/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-26T17:15",
+   "nudge": {
+    "latest": "2026-12-26T17:41",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:06.",
+    "gone": "2026-12-26T18:06",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-26"
+   },
+   "until": "2026-12-26T18:05",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-26/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-27T04:00",
+   "about": [
+    "2026-12-26/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-26T18:31",
+   "nudge": {
+    "latest": "2026-12-26T18:59",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:24.",
+    "gone": "2026-12-26T19:24",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-26"
+   },
+   "until": "2026-12-26T19:23",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-26/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-27T04:00",
+   "about": [
+    "2026-12-26/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-26T20:09",
+   "nudge": {
+    "latest": "2026-12-26T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-27T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-26"
+   },
+   "until": "2026-12-26T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-26/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-27T04:00",
+   "about": [
+    "2026-12-26/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-26T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-26",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-26T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "It’s never too late to begin again.",
+   "id": "2026-12-26/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-27T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-26T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-26T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-26/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-27T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-26T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-26T22:29"
+  },
+  {
+   "id": "2026-12-27/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-28T04:00",
+   "about": [
+    "2026-12-27/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-27T07:35",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-27"
+   },
+   "until": "2026-12-27T11:35",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-27/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-28T04:00",
+   "about": [
+    "2026-12-27/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-27T13:22",
+   "nudge": {
+    "latest": "2026-12-27T16:05",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:30.",
+    "gone": "2026-12-27T16:30",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-27"
+   },
+   "until": "2026-12-27T16:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-27/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-28T04:00",
+   "about": [
+    "2026-12-27/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-27T17:15",
+   "nudge": {
+    "latest": "2026-12-27T17:41",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:06.",
+    "gone": "2026-12-27T18:06",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-27"
+   },
+   "until": "2026-12-27T18:05",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-27/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-28T04:00",
+   "about": [
+    "2026-12-27/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-27T18:31",
+   "nudge": {
+    "latest": "2026-12-27T18:59",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:24.",
+    "gone": "2026-12-27T19:24",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-27"
+   },
+   "until": "2026-12-27T19:23",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-27/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-28T04:00",
+   "about": [
+    "2026-12-27/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-27T20:09",
+   "nudge": {
+    "latest": "2026-12-27T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-28T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-27"
+   },
+   "until": "2026-12-27T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-27/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-28T04:00",
+   "about": [
+    "2026-12-27/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-27T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-27",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-27T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "One small good deed still counts tonight.",
+   "id": "2026-12-27/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-28T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-27T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-27T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-27/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-28T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-27T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-27T22:29"
+  },
+  {
+   "id": "2026-12-28/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-29T04:00",
+   "about": [
+    "2026-12-28/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-28T07:35",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-28"
+   },
+   "until": "2026-12-28T11:35",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-28/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-29T04:00",
+   "about": [
+    "2026-12-28/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-28T13:22",
+   "nudge": {
+    "latest": "2026-12-28T16:06",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:31.",
+    "gone": "2026-12-28T16:31",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-28"
+   },
+   "until": "2026-12-28T16:30",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-28/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-29T04:00",
+   "about": [
+    "2026-12-28/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-28T17:16",
+   "nudge": {
+    "latest": "2026-12-28T17:42",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:07.",
+    "gone": "2026-12-28T18:07",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-28"
+   },
+   "until": "2026-12-28T18:06",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-28/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-29T04:00",
+   "about": [
+    "2026-12-28/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-28T18:32",
+   "nudge": {
+    "latest": "2026-12-28T19:00",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:25.",
+    "gone": "2026-12-28T19:25",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-28"
+   },
+   "until": "2026-12-28T19:24",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-28/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-29T04:00",
+   "about": [
+    "2026-12-28/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-28T20:10",
+   "nudge": {
+    "latest": "2026-12-28T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-29T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-28"
+   },
+   "until": "2026-12-28T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-28/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-29T04:00",
+   "about": [
+    "2026-12-28/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-28T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-28",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-28T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "You can start from exactly where you are.",
+   "id": "2026-12-28/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-29T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-28T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-28T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-28/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-29T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-28T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-28T22:29"
+  },
+  {
+   "id": "2026-12-29/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-30T04:00",
+   "about": [
+    "2026-12-29/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-29T07:36",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-29"
+   },
+   "until": "2026-12-29T11:36",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-29/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-30T04:00",
+   "about": [
+    "2026-12-29/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-29T13:22",
+   "nudge": {
+    "latest": "2026-12-29T16:07",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:32.",
+    "gone": "2026-12-29T16:32",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-29"
+   },
+   "until": "2026-12-29T16:31",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-29/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-30T04:00",
+   "about": [
+    "2026-12-29/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-29T17:17",
+   "nudge": {
+    "latest": "2026-12-29T17:42",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:07.",
+    "gone": "2026-12-29T18:07",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-29"
+   },
+   "until": "2026-12-29T18:06",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-29/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-30T04:00",
+   "about": [
+    "2026-12-29/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-29T18:32",
+   "nudge": {
+    "latest": "2026-12-29T19:00",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:25.",
+    "gone": "2026-12-29T19:25",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-29"
+   },
+   "until": "2026-12-29T19:24",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-29/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-30T04:00",
+   "about": [
+    "2026-12-29/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-29T20:10",
+   "nudge": {
+    "latest": "2026-12-29T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-30T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-29"
+   },
+   "until": "2026-12-29T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-29/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-30T04:00",
+   "about": [
+    "2026-12-29/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-29T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-29",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-29T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "What are you thankful for today?",
+   "id": "2026-12-29/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-30T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-29T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-29T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-29/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-30T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-29T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-29T22:29"
+  },
+  {
+   "id": "2026-12-30/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-31T04:00",
+   "about": [
+    "2026-12-30/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-30T07:36",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-30"
+   },
+   "until": "2026-12-30T11:36",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-30/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-31T04:00",
+   "about": [
+    "2026-12-30/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-30T13:23",
+   "nudge": {
+    "latest": "2026-12-30T16:07",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:32.",
+    "gone": "2026-12-30T16:32",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-30"
+   },
+   "until": "2026-12-30T16:31",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-30/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-31T04:00",
+   "about": [
+    "2026-12-30/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-30T17:17",
+   "nudge": {
+    "latest": "2026-12-30T17:43",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:08.",
+    "gone": "2026-12-30T18:08",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-30"
+   },
+   "until": "2026-12-30T18:07",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-30/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-31T04:00",
+   "about": [
+    "2026-12-30/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-30T18:33",
+   "nudge": {
+    "latest": "2026-12-30T19:01",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:26.",
+    "gone": "2026-12-30T19:26",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-30"
+   },
+   "until": "2026-12-30T19:25",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-30/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2026-12-31T04:00",
+   "about": [
+    "2026-12-30/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-30T20:11",
+   "nudge": {
+    "latest": "2026-12-30T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2026-12-31T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-30"
+   },
+   "until": "2026-12-30T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-30/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2026-12-31T04:00",
+   "about": [
+    "2026-12-30/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-30T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-30",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-30T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "You are always welcome back, whatever today held.",
+   "id": "2026-12-30/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-31T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-30T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-30T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-30/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2026-12-31T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-30T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-30T22:29"
+  },
+  {
+   "id": "2026-12-31/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-01T04:00",
+   "about": [
+    "2026-12-31/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2026-12-31T07:36",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-31"
+   },
+   "until": "2026-12-31T11:36",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2026-12-31/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-01T04:00",
+   "about": [
+    "2026-12-31/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2026-12-31T13:23",
+   "nudge": {
+    "latest": "2026-12-31T16:08",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:33.",
+    "gone": "2026-12-31T16:33",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-31"
+   },
+   "until": "2026-12-31T16:32",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2026-12-31/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-01T04:00",
+   "about": [
+    "2026-12-31/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2026-12-31T17:18",
+   "nudge": {
+    "latest": "2026-12-31T17:44",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:09.",
+    "gone": "2026-12-31T18:09",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-31"
+   },
+   "until": "2026-12-31T18:08",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2026-12-31/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-01T04:00",
+   "about": [
+    "2026-12-31/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2026-12-31T18:34",
+   "nudge": {
+    "latest": "2026-12-31T19:01",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:26.",
+    "gone": "2026-12-31T19:26",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-31"
+   },
+   "until": "2026-12-31T19:25",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2026-12-31/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-01T04:00",
+   "about": [
+    "2026-12-31/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2026-12-31T20:11",
+   "nudge": {
+    "latest": "2026-12-31T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2027-01-01T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2026-12-31"
+   },
+   "until": "2026-12-31T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2026-12-31/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2027-01-01T04:00",
+   "about": [
+    "2026-12-31/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2026-12-31T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2026-12-31",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2026-12-31T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "The day isn’t over, and the way back is always open.",
+   "id": "2026-12-31/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2027-01-01T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2026-12-31T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-31T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2026-12-31/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2027-01-01T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2026-12-31T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2026-12-31T22:29"
+  },
+  {
+   "id": "2027-01-01/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-02T04:00",
+   "about": [
+    "2027-01-01/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2027-01-01T07:37",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-01"
+   },
+   "until": "2027-01-01T11:37",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2027-01-01/ZUHR",
+   "body": "Have you prayed Jumu’ah or Dhuhr?",
+   "actions": [
+    {
+     "id": "jumuah",
+     "title": "Jumu’ah"
+    },
+    {
+     "id": "dhuhr",
+     "title": "Dhuhr"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-02T04:00",
+   "about": [
+    "2027-01-01/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Friday prayer",
+   "at": "2027-01-01T13:39",
+   "nudge": {
+    "latest": "2027-01-01T16:08",
+    "channel": "nudges",
+    "title": "Friday’s prayer",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Jumu’ah logged"
+    },
+    "body": "There’s still time for Friday’s prayer, until 16:33.",
+    "gone": "2027-01-01T16:33",
+    "actions": [
+     {
+      "id": "jumuah",
+      "title": "Jumu’ah"
+     },
+     {
+      "id": "dhuhr",
+      "title": "Dhuhr"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": true,
+    "date": "2027-01-01"
+   },
+   "until": "2027-01-01T16:32",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Jumu’ah logged"
+   }
+  },
+  {
+   "id": "2027-01-01/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-02T04:00",
+   "about": [
+    "2027-01-01/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2027-01-01T17:18",
+   "nudge": {
+    "latest": "2027-01-01T17:44",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:09.",
+    "gone": "2027-01-01T18:09",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-01"
+   },
+   "until": "2027-01-01T18:08",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2027-01-01/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-02T04:00",
+   "about": [
+    "2027-01-01/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2027-01-01T18:34",
+   "nudge": {
+    "latest": "2027-01-01T19:02",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:27.",
+    "gone": "2027-01-01T19:27",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-01"
+   },
+   "until": "2027-01-01T19:26",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2027-01-01/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-02T04:00",
+   "about": [
+    "2027-01-01/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2027-01-01T20:12",
+   "nudge": {
+    "latest": "2027-01-01T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2027-01-02T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-01"
+   },
+   "until": "2027-01-01T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2027-01-01/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2027-01-02T04:00",
+   "about": [
+    "2027-01-01/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2027-01-01T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2027-01-01",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2027-01-01T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "However today went, you can turn back to Allah tonight.",
+   "id": "2027-01-01/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2027-01-02T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2027-01-01T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2027-01-01T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2027-01-01/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2027-01-02T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2027-01-01T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2027-01-01T22:29"
+  },
+  {
+   "id": "2027-01-02/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-03T04:00",
+   "about": [
+    "2027-01-02/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2027-01-02T07:37",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-02"
+   },
+   "until": "2027-01-02T11:37",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2027-01-02/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-03T04:00",
+   "about": [
+    "2027-01-02/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2027-01-02T13:24",
+   "nudge": {
+    "latest": "2027-01-02T16:09",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:34.",
+    "gone": "2027-01-02T16:34",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-02"
+   },
+   "until": "2027-01-02T16:33",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2027-01-02/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-03T04:00",
+   "about": [
+    "2027-01-02/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2027-01-02T17:19",
+   "nudge": {
+    "latest": "2027-01-02T17:45",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:10.",
+    "gone": "2027-01-02T18:10",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-02"
+   },
+   "until": "2027-01-02T18:09",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2027-01-02/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-03T04:00",
+   "about": [
+    "2027-01-02/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2027-01-02T18:35",
+   "nudge": {
+    "latest": "2027-01-02T19:03",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:28.",
+    "gone": "2027-01-02T19:28",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-02"
+   },
+   "until": "2027-01-02T19:27",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2027-01-02/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-03T04:00",
+   "about": [
+    "2027-01-02/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2027-01-02T20:13",
+   "nudge": {
+    "latest": "2027-01-02T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2027-01-03T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-02"
+   },
+   "until": "2027-01-02T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2027-01-02/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2027-01-03T04:00",
+   "about": [
+    "2027-01-02/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2027-01-02T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2027-01-02",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2027-01-02T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "It’s never too late to begin again.",
+   "id": "2027-01-02/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2027-01-03T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2027-01-02T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2027-01-02T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2027-01-02/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2027-01-03T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2027-01-02T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2027-01-02T22:29"
+  },
+  {
+   "id": "2027-01-03/FAJR",
+   "body": "Did you pray Fajr this morning?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-04T04:00",
+   "about": [
+    "2027-01-03/FAJR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Fajr",
+   "at": "2027-01-03T07:37",
+   "data": {
+    "slot": "FAJR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-03"
+   },
+   "until": "2027-01-03T11:37",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Fajr logged"
+   }
+  },
+  {
+   "id": "2027-01-03/ZUHR",
+   "body": "Have you prayed Dhuhr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-04T04:00",
+   "about": [
+    "2027-01-03/ZUHR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Dhuhr",
+   "at": "2027-01-03T13:25",
+   "nudge": {
+    "latest": "2027-01-03T16:10",
+    "channel": "nudges",
+    "title": "Dhuhr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Dhuhr logged"
+    },
+    "body": "There’s still time for Dhuhr, until 16:35.",
+    "gone": "2027-01-03T16:35",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ZUHR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-03"
+   },
+   "until": "2027-01-03T16:34",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Dhuhr logged"
+   }
+  },
+  {
+   "id": "2027-01-03/ASR",
+   "body": "Have you prayed Asr?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-04T04:00",
+   "about": [
+    "2027-01-03/ASR"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Asr",
+   "at": "2027-01-03T17:20",
+   "nudge": {
+    "latest": "2027-01-03T17:45",
+    "channel": "nudges",
+    "title": "Asr",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Asr logged"
+    },
+    "body": "There’s still time for Asr, until 18:10.",
+    "gone": "2027-01-03T18:10",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ASR",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-03"
+   },
+   "until": "2027-01-03T18:09",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Asr logged"
+   }
+  },
+  {
+   "id": "2027-01-03/MAGHRIB",
+   "body": "Have you prayed Maghrib?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-04T04:00",
+   "about": [
+    "2027-01-03/MAGHRIB"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Maghrib",
+   "at": "2027-01-03T18:35",
+   "nudge": {
+    "latest": "2027-01-03T19:03",
+    "channel": "nudges",
+    "title": "Maghrib",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Maghrib logged"
+    },
+    "body": "There’s still time for Maghrib, until 19:28.",
+    "gone": "2027-01-03T19:28",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "MAGHRIB",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-03"
+   },
+   "until": "2027-01-03T19:27",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Maghrib logged"
+   }
+  },
+  {
+   "id": "2027-01-03/ISHA",
+   "body": "Have you prayed Isha?",
+   "actions": [
+    {
+     "id": "prayed",
+     "title": "Prayed"
+    },
+    {
+     "id": "notyet",
+     "title": "Not yet"
+    }
+   ],
+   "channel": "prayers",
+   "gone": "2027-01-04T04:00",
+   "about": [
+    "2027-01-03/ISHA"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Isha",
+   "at": "2027-01-03T20:13",
+   "nudge": {
+    "latest": "2027-01-03T22:29",
+    "channel": "nudges",
+    "title": "Isha",
+    "after": 45,
+    "said": {
+     "dhuhr": "Dhuhr logged",
+     "jumuah": "Jumu’ah logged",
+     "prayed": "Isha logged"
+    },
+    "body": "There’s still time for Isha tonight.",
+    "gone": "2027-01-04T04:00",
+    "actions": [
+     {
+      "id": "prayed",
+      "title": "Prayed"
+     }
+    ]
+   },
+   "data": {
+    "slot": "ISHA",
+    "kind": "prayer",
+    "friday": false,
+    "date": "2027-01-03"
+   },
+   "until": "2027-01-03T22:29",
+   "said": {
+    "dhuhr": "Dhuhr logged",
+    "jumuah": "Jumu’ah logged",
+    "prayed": "Isha logged"
+   }
+  },
+  {
+   "id": "2027-01-03/evening",
+   "body": "qzhabit. Is it done?",
+   "actions": [
+    {
+     "id": "done",
+     "title": "Done"
+    },
+    {
+     "id": "skip",
+     "title": "Not today"
+    }
+   ],
+   "channel": "evening",
+   "gone": "2027-01-04T04:00",
+   "about": [
+    "2027-01-03/habit/cbfa6fe1eda984ee987abb02e"
+   ],
+   "url": "muhasabah:///today",
+   "away": [
+    0,
+    2
+   ],
+   "title": "Your evening",
+   "at": "2027-01-03T21:00",
+   "data": {
+    "kind": "habits",
+    "date": "2027-01-03",
+    "items": [
+     {
+      "id": "cbfa6fe1eda984ee987abb02e",
+      "kind": "CUSTOM",
+      "steps": [],
+      "logged": 0,
+      "unit": "TIMES",
+      "target": 1
+     }
+    ]
+   },
+   "until": "2027-01-03T22:29",
+   "said": {
+    "done": "qzhabit logged"
+   }
+  },
+  {
+   "body": "One small good deed still counts tonight.",
+   "id": "2027-01-03/hope",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2027-01-04T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    3,
+    9
+   ],
+   "title": "Your evening",
+   "at": "2027-01-03T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2027-01-03T22:29"
+  },
+  {
+   "body": "We’ll be quiet now. Whenever you come back, it’s never too late.",
+   "id": "2027-01-03/last",
+   "actions": [],
+   "channel": "evening",
+   "gone": "2027-01-04T04:00",
+   "about": [],
+   "url": "muhasabah:///way-back",
+   "away": [
+    10,
+    10
+   ],
+   "title": "Your evening",
+   "at": "2027-01-03T21:00",
+   "data": {
+    "kind": "none"
+   },
+   "until": "2027-01-03T22:29"
+  }
+ ],
+ "channels": [
+  {
+   "headsUp": true,
+   "id": "prayers",
+   "name": "Prayers",
+   "description": "Asks once after each prayer, with buttons to answer"
+  },
+  {
+   "headsUp": true,
+   "id": "evening",
+   "name": "Your evening and habits",
+   "description": "What is left of your routine"
+  },
+  {
+   "headsUp": false,
+   "id": "nudges",
+   "name": "Gentle second asking",
+   "description": "Once, after you press Not yet"
+  }
+ ],
+ "madeAt": 1797282131389
+}
