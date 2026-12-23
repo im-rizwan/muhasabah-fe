@@ -63,7 +63,9 @@ export function ExcusedScreen({ from }: { from?: 'settings' } = {}) {
   }
 
   function takeOff(row: ExcusedDays) {
-    changeM.mutate({ id: resolve(row.id), endDate: shiftDay(row.startDate, -1) }, { toast: { message: 'Those days are as any other', offline: 'Those days are as any other' } });
+    const message = 'Those days are as any other';
+    const undo = () => changeM.mutate({ id: resolve(row.id), endDate: row.endDate, back: row }, { toast: null });
+    changeM.mutate({ id: resolve(row.id), endDate: shiftDay(row.startDate, -1) }, { toast: { message, offline: message, keepUndo: true, action: 'Undo', onAction: undo } });
   }
 
   const choose = (row: ExcusedDays | null, sheet: 'end' | 'earlier') => {

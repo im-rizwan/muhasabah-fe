@@ -405,7 +405,10 @@ describe('TD-Today', () => {
     await act(async () => fireEvent.press(await screen.findByRole('radio', { name: 'Jumu’ah' })));
     expect(screen.getByRole('radio', { name: 'Jumu’ah' })).toBeChecked();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
-    await waitFor(() => expect(lastWrite(enqueue)).toMatchObject({ date: '2026-12-18', body: { prayerName: 'JUMMAH' } }));
+    // A change of the log, or the log itself once the day was read again: the made-up server here keeps nothing
+    const last = lastWrite(enqueue) as { prayerName?: string; body?: { prayerName?: string } };
+    expect(last).toMatchObject({ date: '2026-12-18' });
+    expect(last.body?.prayerName ?? last.prayerName).toBe('JUMMAH');
   });
 
   it('prayer times not set up: a Notice that leads to Prayer times', async () => {

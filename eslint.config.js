@@ -5,6 +5,11 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
+    // Advice for the React Compiler, new with Expo 57's rules. The app doesn't use it, and these say nothing of a fault without it.
+    // The two rules of hooks from before (rules-of-hooks, exhaustive-deps) stay as they were
+    rules: Object.fromEntries(['set-state-in-effect', 'refs', 'immutability', 'purity', 'use-memo', 'globals', 'incompatible-library'].map((rule) => [`react-hooks/${rule}`, 'off'])),
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-syntax': [

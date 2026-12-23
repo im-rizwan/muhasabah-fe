@@ -1,7 +1,7 @@
 import type { QueryKey } from '@tanstack/react-query';
 import { write } from '@/api/endpoint';
 import { rhythmKeys } from '@/api/rhythm';
-import { routineKeys, type Goal, type GoalStep, type RoutineCalendar, type RoutineEntry, type RoutineItem, type RoutineKind, type RoutinePart, type RoutineSpan, type RoutineUnit, type VersionKind } from '@/api/routine';
+import { routineKeys, type ExcusedDays, type Goal, type GoalStep, type RoutineCalendar, type RoutineEntry, type RoutineItem, type RoutineKind, type RoutinePart, type RoutineSpan, type RoutineUnit, type VersionKind } from '@/api/routine';
 import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
@@ -371,9 +371,10 @@ export const renameVersion = defineOfflineMutation<{ id: string; name: string },
   invalidate: () => [routineKeys.calendar],
 });
 
-export const removeVersion = defineOfflineMutation<{ id: string }, RoutineCalendar>({
+/** `from`: the first day without it. */
+export const removeVersion = defineOfflineMutation<{ id: string; from: Day }, RoutineCalendar>({
   key: 'routine.version.remove',
-  request: (v) => write('DELETE /routine/versions/{id}', { path: { id: v.id } }),
+  request: (v) => write('DELETE /routine/versions/{id}', { path: { id: v.id }, body: { from: v.from } }),
   optimistic: [{ queryKey: () => routineKeys.calendar, update: (old, v) => calendar((c) => ({ ...c, versions: c.versions.filter((x) => x.id !== v.id) }))(old) }],
   invalidate: refreshAll,
 });
@@ -404,7 +405,7 @@ export const setInVersion = defineOfflineMutation<{ id: string; itemId: string; 
 export const switchOn = defineOfflineMutation<{ versionId: string; startDate: Day; endDate: Day }, RoutineCalendar>({
   key: 'routine.switch.on',
   request: (body, ctx) => ({ ...write('POST /routine/switches', { body }), clientId: ctx.clientId }),
-  optimistic: [{ queryKey: () => routineKeys.calendar, update: (old, v, ctx) => calendar((c) => ({ ...c, switches: [...c.switches.filter((s) => s.id !== ctx.clientId), { id: ctx.clientId, ...v }] }))(old) }],
+  optimistic: [{ queryKey: () => routineKeys.calendar, update: (old, v, ctx) => calendar((c) => ({ ...c, switches: [{ id: ctx.clientId, ...v }, ...c.switches.filter((s) => s.id !== ctx.clientId)] }))(old) }],
   invalidate: refreshAll,
 });
 
@@ -431,13 +432,13 @@ export const startExcused = defineOfflineMutation<{ startDate: Day }, RoutineCal
 });
 
 /** Their last day (one before the first takes them off), or that they are still wanted. */
-export const changeExcused = defineOfflineMutation<{ id: string; endDate?: Day | null; wanted?: true }, RoutineCalendar>({
+export const changeExcused = defineOfflineMutation<{ id: string; endDate?: Day | null; wanted?: true; /** Taken off a moment ago: put back as they were. */ back?: ExcusedDays }, RoutineCalendar>({
   key: 'routine.excused.change',
-  request: ({ id, ...body }) => write('PUT /routine/excused/{id}', { path: { id }, body }),
+  request: ({ id, back: _back, ...body }) => write('PUT /routine/excused/{id}', { path: { id }, body }),
   optimistic: [
     {
       queryKey: () => routineKeys.calendar,
-      update: (old, { id, ...change }) => calendar((c) => ({ ...c, excused: c.excused.map((e) => (e.id === id ? { ...e, ...change } : e)).filter((e) => e.endDate === null || e.endDate >= e.startDate) }))(old),
+      update: (old, { id, back, ...change }) => calendar((c) => ({ ...c, excused: (back && !c.excused.some((e) => e.id === id) ? [...c.excused, { ...back, id }] : c.excused).map((e) => (e.id === id ? { ...e, ...change } : e)).filter((e) => e.endDate === null || e.endDate >= e.startDate) }))(old),
     },
   ],
   invalidate: refreshAll,

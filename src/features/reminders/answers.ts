@@ -8,7 +8,8 @@ import { shiftDay, type Day } from '@/features/shared/dates';
 import { savedStatuses } from '@/features/shared/prayer-statuses';
 import { localDay } from '@/features/today/date';
 import { clearDailyPrayer, logDailyPrayer } from '@/features/today/mutations';
-import { logsBySlot, STATUS_TO_API, type Slot } from '@/features/today/prayers';
+import { fridayPrayer, logsBySlot, STATUS_TO_API, type Slot } from '@/features/today/prayers';
+import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { native } from '../../../modules/reminders';
 import { memory, type SavedAnswer } from './memory';
@@ -61,7 +62,7 @@ function logPrayer(tap: Tap, data: Extract<TapData, { kind: 'prayer' }>, userId:
   const status = savedStatuses()?.find((s) => s.name === STATUS_TO_API.prayed);
   // The statuses have never reached this phone: the answer stays where it is until they do
   if (!status) return 'wait';
-  const prayerName = tap.action === 'dhuhr' ? 'ZUHR' : friday ? 'JUMMAH' : slot;
+  const prayerName = tap.action === 'dhuhr' ? 'ZUHR' : tap.action === 'jumuah' ? 'JUMMAH' : friday ? fridayPrayer(useAuthStore.getState().user?.sex) : slot;
   // Blind: if another device logged it first, that log is kept as it is
   const { clientId } = outbox.enqueue(logDailyPrayer, { date, prayerName, prayerStatusId: status.id, statusName: status.name, blind: true });
   memory.addAnswer(userId, { tap: tap.id, kind: 'prayer', date, clientId });

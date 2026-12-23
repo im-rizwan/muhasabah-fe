@@ -6,7 +6,7 @@ import { creditOf } from '../credit';
 import { goalView, type GoalPlan } from '../goals';
 import { without } from '../ledger';
 import { plainText } from '../merge';
-import { routineKind, routinePart, routineUnit } from '@/api/schemas';
+import { routineKind, routinePart } from '@/api/schemas';
 import { UNITS_OF } from '@/features/routine/logic';
 import type { GoalRecord, HabitRecord, RoutineKind, RoutineSpan, Tick } from '../record';
 import { habitName, localId, MAX_TARGET, planFields, planOf, settled, uniqueIds, type Plan } from './plans';
@@ -83,7 +83,7 @@ const planOfGoal = (g: GoalRecord): GoalPlan => ({ id: g.id, kind: g.kind, title
 
 export function routineRoutes(desk: Desk): Route[] {
   const { ledger } = desk;
-  const habitView = (h: HabitRecord) => viewOf(h, ledger.real(h), ledger.when().versions.find((v) => v.items.some((i) => i.id === h.id && i.only && i.dropped === undefined))?.id);
+  const habitView = (h: HabitRecord) => viewOf(h, ledger.real(h), ledger.versions.values().find((v) => v.items.some((i) => i.id === h.id && i.only && i.dropped === undefined))?.id);
   const inOrder = () => ledger.habits.values().sort((a, b) => a.order - b.order || a.at - b.at);
   const active = () => ledger.habits.values().filter((h) => h.archived === undefined);
   const habit = (id: string): HabitRecord => {

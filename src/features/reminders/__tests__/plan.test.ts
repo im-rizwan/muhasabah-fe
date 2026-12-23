@@ -168,6 +168,13 @@ describe('the evening', () => {
     // Isha asks at 20:55, so 21:00 moves to 21:15
     expect(clock(of(items, `${TODAY}/evening`))).toBe('21:15');
   });
+  it('asks after what is so many times a week only once the week gets too short for it; at a time of its own, on every day that is left', () => {
+    const gym = { ...WALK, spans: [{ ...WALK.spans[0]!, perWeek: 3 }] };
+    const evenings = (items: ReturnType<typeof plan>['items']) => items.filter((i) => i.id.endsWith('/evening') && i.id < '2026-12-28' && JSON.stringify(i).includes('Walk')).map((i) => i.id.slice(8, 10));
+    // Tuesday 22 December: from Friday on, every day that is left is needed for three
+    expect(evenings(plan({ routine: [gym] }).items)).toEqual(['25', '26', '27']);
+    expect(plan({ routine: [gym] }, { habits: { w: '17:00' } }).items.filter((i) => i.id.endsWith('/habit/w') && i.id < '2026-12-28')).toHaveLength(6);
+  });
   it('leaves a habit with its own time out of the evening', () => {
     const { items } = plan({ routine: [QURAN, WALK] }, { habits: { q: '06:15' } });
     expect(of(items, '2026-12-23/habit/q')).toMatchObject({ at: '2026-12-23T06:15', title: 'Quran' });
