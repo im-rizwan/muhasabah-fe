@@ -1,0 +1,29 @@
+PASS the offer is on Today
+PASS iPhone asks its own question
+plan: 168 reminders
+clock: 2026-12-14T16:27, now 2026-12-14 16:24:00.852337
+waiting with iOS: PendingNotifications.plist 61619
+PASS the app is closed (1)
+PASS Asr came by itself, app closed
+PASS Prayed can be pressed
+taken after: saved at 1.730080166000107, never taken in 90 s; ; load 168.49 290.30 236.45, app state 1
+sent: 
+FAIL the server got it once, without the app on screen (app state 1)
+FAIL the phone let go of the answer
+clock: 2026-12-14T18:29, now 2026-12-14 18:26:00.259235
+waiting with iOS: PendingNotifications.plist 58768
+PASS Maghrib came
+PASS Not yet can be pressed
+PASS Not yet makes one nudge, and logs nothing (2026-12-14T19:07)
+clock: 2026-12-14T19:07, now 2026-12-14 19:04:00.504976
+waiting with iOS: PendingNotifications.plist 58221
+PASS the nudge came
+PASS and can be answered
+taken after: saved at 0.8 s, taken at 3.7 s; priority 31 0 110.9 -> 4 -20 89.1 ; load 64.43 158.99 194.79, app state 3
+sent: 1797275243.054246 js server got: POST /tracking/prayers/daily {"prayerName":"MAGHRIB","prayerStatusId":"r-PRAYED_ON_TIME","date":"2026-12-14"}
+PASS Maghrib reached the server
+clock: 2026-12-14T20:17, now 2026-12-14 20:14:01.008062
+waiting with iOS: PendingNotifications.plist 55831
+clock: 2026-12-14T21:00, now 2026-12-14 20:57:01.030217
+waiting with iOS: PendingNotifications.plist 52967
+PASS the evening asks
