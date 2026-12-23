@@ -61,6 +61,12 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
       "expo-font",
       "expo-localization",
       "@react-native-community/datetimepicker",

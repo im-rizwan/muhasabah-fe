@@ -36,23 +36,10 @@ export interface BuiltIn extends Named {
 /** "Monday or Thursday" is `fast.monday-or-thursday`. Written out in catalogue.test.ts, so a new name can't move a key. */
 const keyOf = (list: ListName, name: string) => `${LISTS[list].key}.${name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')}`;
 
-/** Offered in the first release and not since. An old entry may still name one. */
-const RETIRED: Partial<Record<ListName, string[]>> = {
-  'prayer-locations': ['Home (Jamaah)'],
-  'other-prayer-types': ['Eid'],
-  'islamic-study-subjects': ['Fiqh', 'Islamic History'],
-  'study-modes': ['Online Course'],
-  'fitness-activities': ['Horse Riding'],
-  'fitrah-practices': ['Ghusl'],
-};
-
 export const BUILT_IN: Record<ListName, readonly BuiltIn[]> = Object.fromEntries(
   LIST_NAMES.map((list) => [
     list,
-    [
-      ...(reference.lists as Record<string, { name: string; arabicText?: string; requiresRakahCount?: boolean }[]>)[LISTS[list].model]!.map((item) => ({ ...item, id: keyOf(list, item.name), isDefault: true })),
-      ...(RETIRED[list] ?? []).map((name) => ({ id: keyOf(list, name), name, isDefault: true, retired: true })),
-    ],
+    (reference.lists as Record<string, { name: string; arabicText?: string; requiresRakahCount?: boolean }[]>)[LISTS[list].model]!.map((item) => ({ ...item, id: keyOf(list, item.name), isDefault: true })),
   ]),
 ) as unknown as Record<ListName, readonly BuiltIn[]>;
 

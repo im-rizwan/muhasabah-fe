@@ -11,6 +11,10 @@ export interface Shelf {
   all(): Promise<{ name: string; json: string }[]>;
   /** All of them or none. A null takes the row away. */
   save(changes: Change[]): Promise<void>;
+  /** Where others may use the same rows (a browser's tabs): does something while they wait. */
+  alone?<T>(work: () => Promise<T>): Promise<T>;
+  /** Whether someone else saved since this one last read or saved. */
+  stale?(): Promise<boolean>;
 }
 /** Names that start with this aren't a person's records, but what the syncing has to remember of them. */
 const ASIDE = '~';
@@ -48,6 +52,9 @@ export class Records<T extends object> {
   drop(id: string, when: number): void {
     const value = this.get(id);
     if (value) this.set(id, { ...this.left(value), changed: when, dropped: when } as unknown as T);
+  }
+  clear(): void {
+    this.held.clear();
   }
   /** As read from the shelf, or as it came from another device: not a change of this one's. */
   put(id: string, value: T): void {
@@ -103,27 +110,42 @@ export class Ledger {
 
   static async open(shelf: Shelf): Promise<Ledger> {
     const ledger = new Ledger(shelf);
-    for (const { name, json } of await shelf.all()) {
+    await ledger.read();
+    return ledger;
+  }
+
+  /** Everything from the shelf, in place of what is held. */
+  private async read(): Promise<void> {
+    const rows = await this.shelf.all();
+    this.aside.clear();
+    this.whereabouts.clear();
+    for (const records of Object.values(this.kinds)) records.clear();
+    for (const { name, json } of rows) {
       if (name.startsWith(ASIDE)) {
-        ledger.aside.set(name, json);
+        this.aside.set(name, json);
         continue;
       }
       const cut = name.indexOf('/');
-      const records = ledger.kinds[name.slice(0, cut)];
+      const records = this.kinds[name.slice(0, cut)];
       // A kind only a newer app knows stays on the shelf, untouched
       if (!records) continue;
       const id = name.slice(cut + 1);
       const value: unknown = JSON.parse(json);
       records.put(id, value);
-      if (records === ledger.days) ledger.index(id, value as DayRecord);
+      if (records === this.days) this.index(id, value as DayRecord);
     }
-    return ledger;
+    this.version += 1;
   }
 
   private before: Promise<unknown> = Promise.resolve();
   /** One piece of work at a time, so nothing sees another's half done. */
   turn<T>(work: () => Promise<T>): Promise<T> {
-    const turn = this.before.then(work);
+    const { shelf } = this;
+    const fresh = async () => {
+      if (await shelf.stale?.()) await this.read();
+      return work();
+    };
+    const turn = this.before.then(() => (shelf.alone ? shelf.alone(fresh) : fresh()));
     this.before = turn.catch(() => undefined);
     return turn;
   }

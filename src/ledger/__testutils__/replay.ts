@@ -1,4 +1,4 @@
-import { differences } from '../compare';
+import { differences } from './compare';
 import { Ledger, MemoryShelf } from '../ledger';
 import { localServer, type Asked, type World } from '../server';
 

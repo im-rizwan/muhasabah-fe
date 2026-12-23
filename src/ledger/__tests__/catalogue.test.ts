@@ -6,7 +6,7 @@ import { BUILT_IN, LIST_NAMES, SURAHS } from '../catalogue';
  * name keeps its key, and one that isn't offered any more is `retired`.
  */
 it('keeps every key as it was first used', () => {
-  expect(LIST_NAMES.flatMap((list) => BUILT_IN[list].filter((i) => !i.retired).map((i) => i.id))).toEqual([
+  expect(LIST_NAMES.flatMap((list) => BUILT_IN[list].map((i) => i.id))).toEqual([
     'place.home', 'place.masjid', 'place.work',
     'prayer.sunnah', 'prayer.witr', 'prayer.duha', 'prayer.tahajjud', 'prayer.istikhara',
     'dhikr.subhanallah', 'dhikr.alhamdulillah', 'dhikr.allahu-akbar', 'dhikr.istighfar', 'dhikr.salawat',
@@ -18,10 +18,6 @@ it('keeps every key as it was first used', () => {
     'food.dates', 'food.honey', 'food.water', 'food.black-seed', 'food.olive-oil', 'food.milk',
     'fitrah.miswak', 'fitrah.clipping-nails', 'fitrah.trimming-the-moustache', 'fitrah.removing-underarm-hair', 'fitrah.removing-pubic-hair',
   ]);
-});
-
-it('still knows what the first release offered', () => {
-  expect(LIST_NAMES.flatMap((list) => BUILT_IN[list].filter((i) => i.retired).map((i) => i.id))).toEqual(['place.home-jamaah', 'prayer.eid', 'subject.fiqh', 'subject.islamic-history', 'mode.online-course', 'activity.horse-riding', 'fitrah.ghusl']);
 });
 
 it('has the whole Quran', () => {
