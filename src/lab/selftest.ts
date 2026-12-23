@@ -147,9 +147,10 @@ export async function selftest(): Promise<void> {
     const after = ((await ask(keep, 'GET', '/customization/intentions')) as { name: string }[]).filter((i) => i.name.startsWith(MARK)).length;
     equal(after, before + 1);
     if (server.seen.join().includes(MARK)) throw new Error('readable on the server');
+    const number = server.vault!.keyNumber;
     const fresh = await keep.another('key');
     equal(((await keep.agree(fresh)) as { ok: boolean }).ok, true);
-    equal([server.vault!.keyNumber, keep.state.getState().changingKey], [2, false]);
+    equal([server.vault!.keyNumber, keep.state.getState().changingKey], [number + 1, false]);
     await keep.close();
     return `${before} from the last start`;
   });
