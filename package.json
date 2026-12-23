@@ -91,8 +91,9 @@
       "/e2e/",
       "\\.web\\.test\\.tsx?$"
     ],
+    "resolver": "react-native-worklets/jest/resolver.js",
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|zustand)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|standard-navigation|zustand)"
     ]
   }
 }
