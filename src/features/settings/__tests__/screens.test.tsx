@@ -268,6 +268,18 @@ describe('Profile', () => {
     expect(useAuthStore.getState().user).toMatchObject({ displayName: 'Aisha', age: 9 });
   });
 
+  it('male or female is saved on its own, and can be taken back', async () => {
+    await openProfile();
+    await fireEvent.press(screen.getByLabelText('Female'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(outbox.entries).toHaveLength(1));
+    expect(outbox.entries[0].body).toEqual({ sex: 'FEMALE' });
+    expect(useAuthStore.getState().user).toMatchObject({ sex: 'FEMALE' });
+    await fireEvent.press(screen.getByLabelText('Female'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(useAuthStore.getState().user).toMatchObject({ sex: null }));
+  });
+
   it('PR-Profile-saved: what changed is queued, the toast has no Undo, the account follows', async () => {
     await openProfile();
     await fireEvent.changeText(screen.getByLabelText('Your name'), 'Aisha');
@@ -616,6 +628,9 @@ function health({ server = true as boolean | Error, data = true as boolean | Err
 }
 
 describe('Connection', () => {
+  // A server that answered just now: nothing left of an earlier test's waking
+  beforeEach(() => __resetWakeForTests({ answeredAt: Date.now() }));
+
   it('SV-Checking then SV-Status: both working, everything synced', async () => {
     health();
     useSyncStatus.setState({ lastSyncedAt: new Date(2026, 11, 14, 16, 42).getTime() });

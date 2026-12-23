@@ -24,7 +24,7 @@ export function GoalsSection({ startLogging, onStarted }: GrowthSectionProps) {
   const styles = useStyles();
   const summary = useDaySummary(day);
   const routine = useRoutineSheets(day, summary.data);
-  const goals = useGoalSheets({ onAddToRoutine: routine.add });
+  const goals = useGoalSheets({ onAddToRoutine: () => routine.add() });
   const { pending, error } = sectionLoad([goals.query]);
   const showSkeleton = useDelayed(pending);
 

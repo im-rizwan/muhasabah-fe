@@ -24,6 +24,7 @@ import { useServerWaking } from '@/features/shared/server-waking';
 import { geocode, locate, type LocateResult } from '@/services/location';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles, size as sizes, space, useTheme } from '@/theme';
+import { SexChoice } from './SexChoice';
 import { CitySheet, CountrySheet } from './PlaceSheets';
 import { formOf, placeChanged, profileBody, profileErrors, tidy, type Coordinates, type ProfileErrors, type ProfileForm } from './profile';
 import { useProfile, useSaveProfile } from './queries';
@@ -263,6 +264,10 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
           />
         </View>
 
+        <View style={styles.choice}>
+          <SexChoice value={form.sex} onChange={(sex) => edit({ sex })} />
+        </View>
+
         <View style={styles.group}>
           <SectionTitle>Where you live</SectionTitle>
           <SelectField label="Country" icon="globe" value={form.country || undefined} placeholder="Choose your country" onPress={() => setSheet('country')} />
@@ -337,6 +342,7 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
 
 const useStyles = makeStyles((t) => ({
   group: { gap: t.space[4] },
+  choice: { gap: t.space[2] },
   skeleton: { gap: t.space[2] },
   here: { alignSelf: 'center' },
   actions: { gap: t.space[2], paddingBottom: t.space[6] },

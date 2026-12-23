@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { trackingPrayerKeys, trackingPrayersApi } from '@/api/tracking-prayers';
+import type { RoutineKind } from '@/api/routine';
 import type { User } from '@/api/types';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
-import { useRoutine } from '@/features/routine/queries';
+import { useCalendar, useRoutine } from '@/features/routine/queries';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
 import { shiftDay } from '@/features/shared/dates';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
@@ -59,6 +60,7 @@ function Planner({ user }: { user: User }) {
   const config = usePrayerTimesConfig();
   const times = useTodayTimes();
   const routine = useRoutine();
+  const calendar = useCalendar();
   // An answer is logged with a status, so it has to be on the phone before the first one
   usePrayerStatuses();
   const summary = useDaySummary(day);
@@ -90,16 +92,21 @@ function Planner({ user }: { user: User }) {
     // What this phone knew is kept where a day can't be read now, and yesterday's habits either way
     const kept = (before?.done ?? []).filter((key) => (key.startsWith(yesterday) ? !last.data || key.includes('/habit/') : !known && key > yesterday));
     const lastNight = (Object.keys(logsBySlot(lastLogs, yesterday)) as Slot[]).map((slot) => prayerKey(yesterday, slot));
+    const about = (kind: RoutineKind) => items.some((i) => i.kind === kind && !i.archivedAt);
     return {
       place: placeOf(user),
       config: config.data ?? before?.config ?? null,
       times: times.data ?? before?.times ?? null,
       routine: items,
       // Kept on the phone, so only what a habit is counted from
-      today: { ...today, skills: [], nutrition: [], sleep: [], fitrahPractices: [], tasks: [], intentions: [] },
+      today: {
+        ...today, tasks: [], intentions: [],
+        skills: about('SKILL') ? today.skills : [], nutrition: about('FOOD') ? today.nutrition : [], sleep: about('SLEEP') ? today.sleep : [], fitrahPractices: about('CARE') ? today.fitrahPractices : [],
+      },
+      excusedDays: calendar.data?.excused ?? before?.excusedDays ?? [],
       done: [...new Set([...kept, ...lastNight, ...doneOn(day, today, items)])],
     };
-  }, [user, day, yesterday, known, today, last.data, lastLogs, routine.data, config.data, times.data]);
+  }, [user, day, yesterday, known, today, last.data, lastLogs, routine.data, calendar.data, config.data, times.data]);
 
   const latest = useRef({ user, settings, basis });
   latest.current = { user, settings, basis };

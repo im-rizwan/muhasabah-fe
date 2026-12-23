@@ -116,6 +116,7 @@ export function signIn(user: Partial<User> = {}) {
 export function mockRoutine({ items = [] as RoutineItem[], goals = [] as Goal[] } = {}) {
   jest.spyOn(routineApi, 'items').mockResolvedValue(items);
   jest.spyOn(routineApi, 'goals').mockResolvedValue(goals);
+  jest.spyOn(routineApi, 'calendar').mockResolvedValue({ versions: [], switches: [], excused: [] });
   jest.spyOn(listsApi, 'read').mockResolvedValue([]);
 }
 

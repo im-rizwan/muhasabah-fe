@@ -3,7 +3,7 @@ import { insightArea } from '@/api/schemas';
 import { eachDay, weekday } from '@/features/rhythm/dates';
 import { spanOn } from '@/features/routine/credit';
 import type { Day } from '@/features/shared/dates';
-import { creditIn, dhikrOf, loggedAsItself, slotOf } from './credit';
+import { creditIn, creditInWeek, dhikrOf, loggedAsItself, slotOf } from './credit';
 import type { DayRecord, HabitPlan, HoldPlan, Named, PrayerEntry, RoutineKind, SkillPlan } from './record';
 
 /**
@@ -49,6 +49,10 @@ const AREA_OF: Record<RoutineKind, InsightArea> = {
   CHARITY: 'charity',
   STUDY: 'study',
   MOVEMENT: 'health',
+  SLEEP: 'health',
+  FOOD: 'health',
+  CARE: 'health',
+  SKILL: 'skills',
   CUSTOM: 'tasks',
 };
 
@@ -166,7 +170,8 @@ export function rangeInsights(book: Book, start: Day, end: Day, today: Day | nul
     name: { id: habit.refId ?? habit.id, name: habit.name, isDefault: false },
     from: habit.spans[0]?.startDate ?? '9',
     // A total is in one unit, the newest: pages from before a change to minutes are left out of it
-    unitNow: habit.spans.filter((s) => s.startDate <= end).pop()?.unit,
+    unitNow: habit.spans.filter((s) => s.startDate <= end).pop(),
+    askedDays: [] as Day[],
     keptDays: [] as Day[],
     partDays: [] as Day[],
     planned: 0,
@@ -334,17 +339,24 @@ export function rangeInsights(book: Book, start: Day, end: Day, today: Day | nul
               moved.add(h.name, day, amount, h.rank);
             }
             break;
+          case 'FOOD':
+            if (!twice) foods.add(h.name, day, 1, h.rank);
+            break;
+          case 'CARE':
+            if (!twice) fitrah.add(h.name, day, 1, h.rank);
+            break;
           default:
         }
       }
       if (!span) continue;
-      const credit = creditIn(habit, span, on, record, tick);
-      if (span.unit === h.unitNow) h.total += credit.amount;
+      const credit = span.perWeek ? creditInWeek(habit, span, day, on, book.day) : creditIn(habit, span, on, record, tick);
+      if (span.unit === h.unitNow?.unit && span.word === h.unitNow.word) h.total += credit.amount;
       if (credit.kept) h.keptDays.push(day);
       else if (credit.amount > 0) h.partDays.push(day);
       if (credit.planned && (credit.kept || today === null || day < today)) {
         planned += 1;
         h.planned += 1;
+        if (span.perWeek) h.askedDays.push(day);
         if (credit.kept) {
           kept += 1;
           h.kept += 1;
@@ -372,7 +384,7 @@ export function rangeInsights(book: Book, start: Day, end: Day, today: Day | nul
 
   const items = habits
     .filter((h) => h.planned || h.keptDays.length || h.partDays.length)
-    .map((h) => ({ id: h.habit.id, name: h.habit.name, kind: h.habit.kind, unit: h.unitNow!, planned: h.planned, kept: h.kept, amount: h.total, keptDays: h.keptDays, partDays: h.partDays }));
+    .map((h) => ({ id: h.habit.id, name: h.habit.name, kind: h.habit.kind, unit: h.unitNow!.unit, ...(h.unitNow!.word ? { word: h.unitNow!.word } : null), planned: h.planned, kept: h.kept, amount: h.total, keptDays: h.keptDays, partDays: h.partDays, ...(h.habit.spans.some((s) => s.perWeek) ? { askedDays: h.askedDays } : null) }));
   const counts = (t: Tally) => t.list().map(({ id, name, count }) => ({ id, name, count }));
   const minutes = (t: Tally) => t.list().map(({ id, name, count }) => ({ id, name, minutes: count }));
   const daysOf = (t: Tally) => t.list('days').map(({ id, name, isDefault, days }) => ({ id, name, isDefault, days }));

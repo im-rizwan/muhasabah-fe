@@ -6,7 +6,7 @@ import { calculateDay } from '@/features/onboarding/prayer-methods';
 import { adjustmentsOf, manualTimesOf } from '@/features/prayer-times/mutations';
 import { displayTime, FIVE, fromMinutes, toMinutes } from '@/features/prayer-times/time';
 import { routineOn, type DayItem } from '@/features/routine/logic';
-import { fromDay, shiftDay, type Day } from '@/features/shared/dates';
+import { fromDay, shiftDay, weekStart, type Day } from '@/features/shared/dates';
 import { isFriday, localDay, parseDay } from '@/features/today/date';
 import { logsBySlot, PRAYER_LABEL, SLOTS, type Slot } from '@/features/today/prayers';
 import type { ReminderSettings } from './settings';
@@ -458,13 +458,21 @@ export function makePlan(input: PlanInput): NativePlan {
   };
 }
 
+/** Habits asked so many times a week that are done for the week of `day`, as far as today tells. */
+function weekDone({ today, routine }: PlanInput, day: Day): string[] {
+  if (!today || weekStart(day) !== weekStart(today.date)) return [];
+  return routineOn(routine, today.date, today).flatMap(({ item, credit: { week } }) => (week && week.done >= week.of ? [item.id] : []));
+}
+
 function itemsOn(day: Day, input: PlanInput, times: DayTimes | null, next: DayTimes | null, isToday: boolean): PlanItem[] {
   const { settings } = input;
   const out: PlanItem[] = [];
   const askings = times ? askingsOn(times, next?.fajr ?? times.fajr, isFriday(day), settings.quiet).filter((a) => settings.prayers[a.slot]) : [];
   out.push(...askings.map((a) => prayerItem(day, a, input)));
 
-  const planned = routineOn(input.routine, day, isToday ? (input.today ?? undefined) : undefined).filter((r) => r.credit.planned);
+  // What this week has enough of already isn't asked about on the rest of its days
+  const enough = isToday ? [] : weekDone(input, day);
+  const planned = routineOn(input.routine, day, isToday ? (input.today ?? undefined) : undefined).filter((r) => r.credit.planned && !enough.includes(r.item.id));
   const isDone = (r: DayItem) => r.credit.kept || input.done.includes(habitKey(day, r.item.id));
   const open = planned.filter((r) => !isDone(r) && !input.skipped.includes(habitKey(day, r.item.id)));
   const own = open.filter((r) => settings.habits[r.item.id]);

@@ -10,22 +10,30 @@ export type {
   Goal,
   GoalKind,
   GoalStep,
+  RoutineCalendar,
   RoutineEntry,
   RoutineItem,
   RoutineKind,
   RoutinePart,
   RoutineSpan,
   RoutineStep,
+  RoutineSwitch,
   RoutineUnit,
+  RoutineVersion,
+  VersionKind,
+  ExcusedDays,
 } from './schemas';
 
 export const routineApi = {
   /** Every item, the ones taken out included, in the order they show. */
   items: () => request('GET /routine/items'),
   goals: () => request('GET /routine/goals'),
+  /** The versions, when each is on, and the excused days. */
+  calendar: () => request('GET /routine/calendar'),
 };
 
 export const routineKeys = {
   items: ['routine', 'items'] as const,
   goals: ['routine', 'goals'] as const,
+  calendar: ['routine', 'calendar'] as const,
 };

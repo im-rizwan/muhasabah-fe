@@ -22,6 +22,7 @@ const displayName = z
   .regex(NAME, 'Display name can only contain letters, spaces, hyphens, and apostrophes')
   .transform(oneSpace);
 const place = (what: string) => z.string().trim().min(2, `${what} must be at least 2 characters`).max(100, `${what} must be at most 100 characters`).transform(oneSpace);
+const sex = z.enum(['MALE', 'FEMALE']);
 const AGE = 'Age must be between 13 and 120';
 const age = z.number().int('Age must be a whole number').min(13, AGE).max(120, AGE);
 const between = (name: string, most: number) => z.number().min(-most, `${name} must be between -${most} and ${most}`).max(most, `${name} must be between -${most} and ${most}`);
@@ -29,9 +30,9 @@ const where = { latitude: between('Latitude', 90).optional(), longitude: between
 const together = (d: { latitude?: number; longitude?: number }) => (d.latitude === undefined) === (d.longitude === undefined);
 const bothOrNone = { message: 'latitude and longitude must be provided together', path: ['latitude'] };
 const profileChange = z
-  .object({ displayName: displayName.optional(), age: age.nullable().optional(), birthDate: is.birthDay.nullable().optional(), timeAhead: z.boolean().optional(), city: place('City').optional(), country: place('Country').optional(), ...where })
+  .object({ displayName: displayName.optional(), age: age.nullable().optional(), birthDate: is.birthDay.nullable().optional(), sex: sex.nullable().optional(), timeAhead: z.boolean().optional(), city: place('City').optional(), country: place('Country').optional(), ...where })
   .refine(together, bothOrNone);
-const onboarding = z.object({ displayName, age: age.optional(), city: place('City'), country: place('Country'), ...where }).refine(together, bothOrNone);
+const onboarding = z.object({ displayName, age: age.optional(), sex: sex.nullable().optional(), city: place('City'), country: place('Country'), ...where }).refine(together, bothOrNone);
 
 const KEYS: readonly PrayerKey[] = ['fajr', 'zuhr', 'asr', 'maghrib', 'isha'];
 const each = <T>(of: (key: PrayerKey) => T) => Object.fromEntries(KEYS.map((k) => [k, of(k)])) as Record<PrayerKey, T>;
@@ -81,7 +82,7 @@ export function profileRoutes(desk: Desk, world: World): Route[] {
     const p = ledger.profile();
     const account = desk.account();
     return {
-      ...account, displayName: p.name, age: p.age, birthDate: p.born && `${p.born}T00:00:00.000Z`, timeAhead: p.timeAhead, city: p.city, country: p.country, isOnboarded: p.onboarded,
+      ...account, displayName: p.name, age: p.age, birthDate: p.born && `${p.born}T00:00:00.000Z`, sex: p.sex ?? null, timeAhead: p.timeAhead, city: p.city, country: p.country, isOnboarded: p.onboarded,
       latitude: p.latitude, longitude: p.longitude, timezone: p.timezone, ...(p.changed ? { updatedAt: iso(p.changed) } : null),
     };
   };
@@ -124,7 +125,7 @@ export function profileRoutes(desk: Desk, world: World): Route[] {
       const sent = body as z.infer<typeof profileChange>;
       const moved = (sent.city !== undefined && sent.city !== p.city) || (sent.country !== undefined && sent.country !== p.country);
       set({
-        ...(sent.displayName !== undefined ? { name: sent.displayName } : null), ...(sent.age !== undefined ? { age: sent.age } : null), ...(sent.birthDate !== undefined ? { born: sent.birthDate } : null),
+        ...(sent.displayName !== undefined ? { name: sent.displayName } : null), ...(sent.age !== undefined ? { age: sent.age } : null), ...(sent.birthDate !== undefined ? { born: sent.birthDate } : null), ...(sent.sex !== undefined ? { sex: sent.sex } : null),
         ...(sent.timeAhead !== undefined ? { timeAhead: sent.timeAhead } : null), ...(sent.city !== undefined ? { city: sent.city } : null), ...(sent.country !== undefined ? { country: sent.country } : null),
         // A new city without its coordinates would keep the old one's, and the times with it
         ...(sent.latitude === undefined && moved ? { latitude: null, longitude: null, timezone: null } : placed(sent.latitude, sent.longitude, sent.country ?? p.country)),
@@ -135,7 +136,7 @@ export function profileRoutes(desk: Desk, world: World): Route[] {
     route('POST /users/onboarding', { body: onboarding }, ({ body }) => {
       const sent = body as z.infer<typeof onboarding>;
       if (ledger.profile().onboarded) throw new Refusal(409, 'User has already completed onboarding');
-      set({ name: sent.displayName, ...(sent.age !== undefined ? { age: sent.age } : null), city: sent.city, country: sent.country, onboarded: true, ...placed(sent.latitude, sent.longitude, sent.country) });
+      set({ name: sent.displayName, ...(sent.age !== undefined ? { age: sent.age } : null), ...(sent.sex ? { sex: sent.sex } : null), city: sent.city, country: sent.country, onboarded: true, ...placed(sent.latitude, sent.longitude, sent.country) });
       return ok(view(), 'Onboarding completed successfully');
     }),
 

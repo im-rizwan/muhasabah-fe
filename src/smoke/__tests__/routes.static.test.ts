@@ -11,7 +11,7 @@ import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { AHEAD_DAYS_HREF, AHEAD_HREF } from '@/features/ahead/routes';
 import { CODE_HREF, RECOVERY_HREF, UNLOCK_HREF } from '@/features/key/home';
-import { GOALS_HREF, START_HREF } from '@/features/routine/routes';
+import { EXCUSED_HREF, GOALS_HREF, ROUTINE_HREF, START_HREF, versionHref } from '@/features/routine/routes';
 import { LOG_ROUTES, QUICK_TILES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
 import { paramsRead, patternOf, resolvePath, ROUTES } from '../__testutils__/routes';
 
@@ -140,6 +140,14 @@ const KNOWN: Record<string, () => string[]> = {
   'tasksHref()': () => [tasksHref()],
   'tasksHref(resolve(intention.id))': () => [tasksHref('in-1')],
   'skillHref(s.id)': () => [skillHref('sk-1')],
+  ROUTINE_HREF: () => [String(ROUTINE_HREF)],
+  EXCUSED_HREF: () => [String(EXCUSED_HREF)],
+  '`${EXCUSED_HREF}?from=settings` as Href': () => [`${String(EXCUSED_HREF)}?from=settings`],
+  'from ? SETTINGS_HREF : ROUTINE_HREF': () => [String(SETTINGS_HREF), String(ROUTINE_HREF)],
+  'versionHref(clientId)': () => [String(versionHref('rv-1'))],
+  'versionHref(v.id)': () => [String(versionHref('rv-1'))],
+  // Today, on a day a version or excused days are on (aboutToday)
+  'about.href': () => [String(EXCUSED_HREF), String(versionHref('rv-1'))],
   'listHref(c.list)': () => LIST_NAMES.map(listHref),
   '`${listHref(\'prayer-locations\')}?from=settings`': () => [`${listHref('prayer-locations')}?from=settings`],
   'reportHref(report, range)': () => REPORT_IDS.map((r) => String(reportHref(r, sampleRange))),

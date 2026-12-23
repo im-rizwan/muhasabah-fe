@@ -30,6 +30,11 @@ export function useGoals() {
   return useQuery({ queryKey: routineKeys.goals, ...copied('routine-goals', routineKeys.goals, routineApi.goals) });
 }
 
+/** The versions of the routine, when each is on, and the excused days. */
+export function useCalendar() {
+  return useQuery({ queryKey: routineKeys.calendar, ...copied('routine-calendar', routineKeys.calendar, routineApi.calendar) });
+}
+
 // A goal moves when the thing itself is logged (a prayer, pages, a fast), not only when it is
 // ticked: once such logs are sent, the goals on screen are read again.
 let logged = false;

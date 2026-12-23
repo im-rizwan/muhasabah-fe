@@ -1,0 +1,77 @@
+import type { AsrMethod, CalculationMethod, FivePrayer, GoalKind, GoalStep, RoutineKind, RoutinePart, RoutineStep, RoutineUnit, Sex, VersionKind } from './schemas';
+
+/**
+ * What the app asks of itself and the old spec doesn't know. Entries and
+ * everything made of them never leave the device readable, so the server
+ * inside the app (src/ledger/server) answers these, and what they take is
+ * written down here. What they answer is in responses.ts, like the rest.
+ *
+ * A route the spec has too is here when it takes or answers more by now.
+ */
+export interface PlanBody {
+  unit: RoutineUnit;
+  target: number;
+  days?: number[];
+  prayers?: FivePrayer[];
+  steps?: RoutineStep[];
+  /** So many times a week, on whichever days. */
+  perWeek?: number;
+  /** What a count is called: "glasses". */
+  word?: string;
+}
+
+interface AboutBody {
+  age?: number | null;
+  latitude?: number;
+  longitude?: number;
+  birthDate?: string | null;
+  timeAhead?: boolean;
+  sex?: Sex | null;
+}
+
+export interface OnDevice {
+  'GET /users/profile': undefined;
+  'PUT /users/profile': AboutBody & { displayName?: string; city?: string; country?: string };
+  'POST /users/onboarding': AboutBody & { displayName: string; city: string; country: string };
+  'GET /prayer-times/config': undefined;
+  'PUT /prayer-times/config': {
+    calculationMode: 'AUTOMATIC' | 'MANUAL';
+    apiMethod?: CalculationMethod;
+    asrMethod?: AsrMethod;
+    manualTimes?: Record<'fajr' | 'zuhr' | 'asr' | 'maghrib' | 'isha', string>;
+  };
+  'GET /tracking/summary': undefined;
+  'GET /tracking/summary/insights': undefined;
+
+  'GET /routine/items': undefined;
+  'POST /routine/items': PlanBody & { kind: RoutineKind; name: string; refId?: string; part?: RoutinePart; startDate: string; onlyIn?: string };
+  'PUT /routine/order': { ids: string[] };
+  'PUT /routine/items/{id}': { name?: string; refId?: string | null; part?: RoutinePart };
+  'PUT /routine/items/{id}/plan': PlanBody & { from: string };
+  'POST /routine/items/{id}/pause': { from: string };
+  'POST /routine/items/{id}/resume': { from: string };
+  'POST /routine/items/{id}/archive': { from: string };
+  'POST /routine/items/{id}/unarchive': { from: string };
+  'PUT /routine/items/{id}/days/{date}': { amount?: number; steps?: string[]; raise?: boolean };
+
+  'GET /routine/goals': undefined;
+  'POST /routine/goals': { kind: GoalKind; title: string; itemId?: string; itemIds?: string[]; target?: number; startDate: string; endDate?: string | null; steps?: GoalStep[] };
+  'PUT /routine/goals/{id}/end': { endedOn: string | null };
+  'PUT /routine/goals/{id}/steps/{stepId}': { doneOn: string | null };
+  'PUT /routine/goals/{id}': { /** The days it stood still that its last day was moved for. */ movedFor?: number; title?: string; target?: number; endDate?: string | null; steps?: GoalStep[] };
+
+  /** The versions, when each is on, and the excused days. */
+  'GET /routine/calendar': undefined;
+  'POST /routine/versions': { kind: VersionKind; name: string };
+  'PUT /routine/versions/{id}': { name: string };
+  'DELETE /routine/versions/{id}': undefined;
+  /** What a version says of one habit: nothing of its own, left out, or another size. */
+  'PUT /routine/versions/{id}/items/{itemId}': { from: string; as: 'SAME' | 'OUT' } | ({ from: string; as: 'OWN' } & PlanBody);
+  'POST /routine/switches': { versionId: string; startDate: string; endDate: string };
+  'PUT /routine/switches/{id}': { startDate?: string; endDate: string };
+  'DELETE /routine/switches/{id}': undefined;
+  'POST /routine/excused': { startDate: string };
+  /** The last of them; before the first takes them all back. */
+  'PUT /routine/excused/{id}': { endDate?: string | null; wanted?: true };
+}
+

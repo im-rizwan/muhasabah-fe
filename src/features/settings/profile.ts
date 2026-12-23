@@ -1,3 +1,4 @@
+import type { Sex } from '@/api/schemas';
 import type { ProfileInput, User } from '@/api/types';
 import { AGE_MAX, AGE_MIN, messages } from '@/utils/validators';
 
@@ -12,6 +13,7 @@ export interface ProfileForm {
   displayName: string;
   /** Digits as typed; empty for none. */
   age: string;
+  sex: Sex | null;
   city: string;
   country: string;
 }
@@ -46,10 +48,11 @@ export { AGE_MAX, AGE_MIN };
 /** Spaces trimmed and folded, as the API stores names and places. */
 export const tidy = (value: string) => value.trim().replace(/\s+/g, ' ');
 
-export function formOf(user: Pick<User, 'displayName' | 'age' | 'city' | 'country'> | null | undefined): ProfileForm {
+export function formOf(user: Pick<User, 'displayName' | 'age' | 'sex' | 'city' | 'country'> | null | undefined): ProfileForm {
   return {
     displayName: user?.displayName ?? '',
     age: user?.age == null ? '' : String(user.age),
+    sex: user?.sex ?? null,
     city: user?.city ?? '',
     country: user?.country ?? '',
   };
@@ -103,6 +106,7 @@ export function profileBody(saved: User, form: ProfileForm, coords: Coordinates 
   if (name !== (saved.displayName ?? '')) body.displayName = name;
   const age = ageOf(form.age);
   if (age !== saved.age) body.age = age;
+  if (form.sex !== (saved.sex ?? null)) body.sex = form.sex;
   const city = tidy(form.city);
   const country = tidy(form.country);
   const moved = city !== (saved.city ?? '') || country !== (saved.country ?? '');
@@ -135,6 +139,7 @@ export function applyProfile(user: User, body: ProfileBody): User {
   const next: User = { ...user };
   if (body.displayName !== undefined) next.displayName = body.displayName;
   if (body.age !== undefined) next.age = body.age;
+  if (body.sex !== undefined) next.sex = body.sex;
   if (body.birthDate !== undefined) next.birthDate = body.birthDate && `${body.birthDate}T00:00:00.000Z`;
   if (body.timeAhead !== undefined) next.timeAhead = body.timeAhead;
   const placeMoves =

@@ -6,7 +6,11 @@ import { creditOf } from '../credit';
 import { goalView, type GoalPlan } from '../goals';
 import { without } from '../ledger';
 import { plainText } from '../merge';
+import { routineKind, routinePart, routineUnit } from '@/api/schemas';
+import { UNITS_OF } from '@/features/routine/logic';
 import type { GoalRecord, HabitRecord, RoutineKind, RoutineSpan, Tick } from '../record';
+import { habitName, localId, MAX_TARGET, planFields, planOf, settled, uniqueIds, type Plan } from './plans';
+import { setVersionItem, versionIn } from './versions';
 import { gone, made, notFound, ok, Refusal, route, wrong, type Route } from './answers';
 import * as is from './checks';
 import type { Desk } from './desk';
@@ -20,53 +24,15 @@ const MAX_HABITS = 60;
 const MAX_KEPT_HABITS = 300;
 const MAX_GOALS = 200;
 const MAX_GOAL_DAYS = 366;
-const MAX_TARGET = 100_000;
+const MAX_GOAL_HABITS = 20;
 
-const KINDS = ['PRAYERS', 'QURAN', 'DHIKR', 'OTHER_PRAYER', 'FASTING', 'CHARITY', 'STUDY', 'MOVEMENT', 'CUSTOM'] as const;
-const UNITS = ['PRAYERS', 'VERSES', 'PAGES', 'MINUTES', 'COUNT', 'RAKAHS', 'STEPS', 'TIMES'] as const;
-const PARTS = ['MORNING', 'DAY', 'EVENING', 'ANY'] as const;
-const FIVE = ['FAJR', 'ZUHR', 'ASR', 'MAGHRIB', 'ISHA'] as const;
-const UNITS_OF: Record<RoutineKind, readonly (typeof UNITS)[number][]> = {
-  PRAYERS: ['PRAYERS'],
-  QURAN: ['PAGES', 'VERSES', 'MINUTES', 'TIMES'],
-  DHIKR: ['COUNT', 'STEPS', 'TIMES'],
-  OTHER_PRAYER: ['RAKAHS', 'TIMES'],
-  FASTING: ['TIMES'],
-  CHARITY: ['TIMES'],
-  STUDY: ['MINUTES', 'TIMES'],
-  MOVEMENT: ['MINUTES', 'TIMES'],
-  CUSTOM: ['TIMES', 'MINUTES', 'COUNT', 'PAGES'],
-};
 /** The list a habit's thing comes from. The prayers, Quran and the person's own words have none. */
-const LIST_OF: Partial<Record<RoutineKind, ListName>> = { DHIKR: 'dhikr-types', OTHER_PRAYER: 'other-prayer-types', FASTING: 'fasting-types', CHARITY: 'charity-types', STUDY: 'islamic-study-subjects', MOVEMENT: 'fitness-activities' };
+const LIST_OF: Partial<Record<RoutineKind, ListName>> = { DHIKR: 'dhikr-types', OTHER_PRAYER: 'other-prayer-types', FASTING: 'fasting-types', CHARITY: 'charity-types', STUDY: 'islamic-study-subjects', MOVEMENT: 'fitness-activities', FOOD: 'nutrition-foods', CARE: 'fitrah-practices' };
 
 // ── Checks ───────────────────────────────────────────────────────────────────
 
-const localId = z.string().trim().min(1).max(64);
-const uniqueIds = (rows: { id: string }[]) => new Set(rows.map((r) => r.id)).size === rows.length;
-const habitName = is.text(1, 80);
-const planFields = {
-  unit: z.enum(UNITS),
-  target: z.number().int().min(1).max(MAX_TARGET),
-  days: z
-    .array(z.number().int().min(0).max(6))
-    .min(1, 'Choose at least one day')
-    .max(7)
-    .default([0, 1, 2, 3, 4, 5, 6])
-    .transform((d) => [...new Set(d)].sort((a, b) => a - b)),
-  prayers: z
-    .array(z.enum(FIVE))
-    .max(5)
-    .default([])
-    .transform((p) => FIVE.filter((x) => p.includes(x))),
-  steps: z
-    .array(z.object({ id: localId, name: habitName, count: z.number().int().min(1).max(MAX_TARGET), refId: is.id.nullable().default(null) }))
-    .max(20)
-    .refine(uniqueIds, 'Each step needs its own id')
-    .default([]),
-};
-const newHabit = z.object({ kind: z.enum(KINDS), name: habitName, refId: is.id.nullable().optional(), part: z.enum(PARTS).optional(), startDate: is.loggedDay, ...planFields }).refine((b) => UNITS_OF[b.kind].includes(b.unit), { message: 'That unit does not fit this kind of routine', path: ['unit'] });
-const habitChange = z.object({ name: habitName.optional(), refId: is.id.nullable().optional(), part: z.enum(PARTS).optional() });
+const newHabit = z.object({ kind: routineKind, name: habitName, refId: is.id.nullable().optional(), part: routinePart.optional(), startDate: is.loggedDay, onlyIn: is.id.optional(), ...planFields }).refine((b) => UNITS_OF[b.kind].includes(b.unit), { message: 'That unit does not fit this kind of routine', path: ['unit'] });
+const habitChange = z.object({ name: habitName.optional(), refId: is.id.nullable().optional(), part: routinePart.optional() });
 const fromDay = z.object({ from: is.changeDay });
 const order = z.object({ ids: z.array(is.id).min(1).max(100).refine((ids) => new Set(ids).size === ids.length, 'Each item can appear once') });
 const dayPath = z.object({ id: is.id, date: is.loggedDay });
@@ -80,6 +46,7 @@ const newGoal = z
     kind: z.enum(['KEEP', 'REACH', 'STEPS']),
     title: is.text(1, 120),
     itemId: is.id.optional(),
+    itemIds: z.array(is.id).min(1).max(MAX_GOAL_HABITS).refine((ids) => new Set(ids).size === ids.length, 'Each item can appear once').optional(),
     target: goalTarget.optional(),
     startDate: is.pastDay('startDate'),
     endDate: is.day('endDate').nullable().optional(),
@@ -87,11 +54,13 @@ const newGoal = z
   })
   .refine((b) => !b.endDate || b.endDate >= b.startDate, { message: 'endDate must be on or after startDate', path: ['endDate'] })
   .refine((b) => goalDays(b.startDate, b.endDate) <= MAX_GOAL_DAYS, { message: `A goal can run for at most ${MAX_GOAL_DAYS} days`, path: ['endDate'] })
-  .refine((b) => b.kind === 'STEPS' || !!b.itemId, { message: 'Choose the routine item this goal is about', path: ['itemId'] })
+  .transform((b) => ({ ...b, itemIds: b.itemIds ?? (b.itemId ? [b.itemId] : []) }))
+  .refine((b) => b.kind === 'STEPS' || b.itemIds.length > 0, { message: 'Choose the routine item this goal is about', path: ['itemId'] })
   .refine((b) => b.kind === 'STEPS' || !!b.target, { message: 'Choose how much to aim for', path: ['target'] })
   .refine((b) => b.kind !== 'STEPS' || b.steps.length > 0, { message: 'Add at least one milestone', path: ['steps'] })
   .refine((b) => b.kind !== 'KEEP' || !b.endDate || (b.target ?? 0) <= goalDays(b.startDate, b.endDate), { message: 'There are fewer days than that before the end date', path: ['target'] });
 const goalChange = z.object({
+  movedFor: z.number().int().min(0).max(MAX_GOAL_DAYS).optional(),
   title: is.text(1, 120).optional(),
   target: goalTarget.optional(),
   endDate: is.day('endDate').nullable().optional(),
@@ -99,35 +68,22 @@ const goalChange = z.object({
   steps: z.array(z.object({ ...milestone, doneOn: is.pastDay('doneOn').nullable().optional() })).min(1, 'Add at least one milestone').max(30).refine(uniqueIds, 'Each milestone needs its own id').optional(),
 });
 
-// ── What a plan says ─────────────────────────────────────────────────────────
-
-type Plan = Omit<RoutineSpan, 'startDate' | 'endDate'>;
-const planOf = ({ unit, target, days, prayers, steps }: Plan): Plan => ({ unit, target, days, prayers, steps });
-
-/** Makes a plan agree with itself: the prayers count by how many were chosen, a list by its steps. */
-function settled(kind: RoutineKind, plan: Plan): Plan {
-  if (kind === 'PRAYERS') {
-    if (!plan.prayers.length) throw wrong('Choose at least one prayer', 'ROUTINE_PRAYERS_REQUIRED');
-    return { ...plan, unit: 'PRAYERS', target: plan.prayers.length, steps: [] };
-  }
-  if (plan.unit === 'STEPS') {
-    if (!plan.steps.length) throw wrong('Add at least one step', 'ROUTINE_STEPS_REQUIRED');
-    return { ...plan, target: plan.steps.length, prayers: [] };
-  }
-  return { ...plan, prayers: [], steps: [] };
-}
-
 /** Clears the way for a plan from a day on: later spans go, the one under way ends the day before. */
 const cutFrom = (spans: readonly RoutineSpan[], from: Day): RoutineSpan[] => spans.filter((s) => s.startDate < from).map((s) => (s.endDate === null || s.endDate >= from ? { ...s, endDate: addDays(from, -1) } : s));
 
 const iso = (ms: number) => new Date(ms).toISOString();
-const habitView = (h: HabitRecord) => ({ id: h.id, kind: h.kind, name: h.name, refId: h.refId, part: h.part, sortOrder: h.order, archivedAt: h.archived === undefined ? null : iso(h.archived), createdAt: iso(h.at), spans: h.spans });
+/** `real`: the same habit with the versions and excused days worked into its spans. */
+const viewOf = (h: HabitRecord, real: HabitRecord, onlyIn: string | undefined) => ({
+  id: h.id, kind: h.kind, name: h.name, refId: h.refId, part: h.part, sortOrder: h.order, archivedAt: h.archived === undefined ? null : iso(h.archived), createdAt: iso(h.at), spans: real.spans,
+  ...(real.spans === h.spans ? null : { usual: h.spans[h.spans.length - 1]! }), ...(onlyIn ? { onlyIn } : null),
+});
 const full = () => wrong(`A routine can hold up to ${MAX_HABITS} things`, 'ROUTINE_FULL');
 const prayersTwice = () => new Refusal(409, 'The five prayers are already in your routine', 'ROUTINE_PRAYERS_EXIST');
-const planOfGoal = (g: GoalRecord): GoalPlan => ({ id: g.id, kind: g.kind, title: g.title, itemId: g.habit, unit: g.unit, target: g.target, startDate: g.start, endDate: g.end, endedOn: g.ended, steps: g.steps, createdAt: iso(g.at) });
+const planOfGoal = (g: GoalRecord): GoalPlan => ({ id: g.id, kind: g.kind, title: g.title, itemId: g.habit, ...(g.also ? { itemIds: [g.habit!, ...g.also] } : null), unit: g.unit, ...(g.word ? { word: g.word } : null), target: g.target, startDate: g.start, endDate: g.end, endedOn: g.ended, steps: g.steps, createdAt: iso(g.at) });
 
 export function routineRoutes(desk: Desk): Route[] {
   const { ledger } = desk;
+  const habitView = (h: HabitRecord) => viewOf(h, ledger.real(h), ledger.when().versions.find((v) => v.items.some((i) => i.id === h.id && i.only && i.dropped === undefined))?.id);
   const inOrder = () => ledger.habits.values().sort((a, b) => a.order - b.order || a.at - b.at);
   const active = () => ledger.habits.values().filter((h) => h.archived === undefined);
   const habit = (id: string): HabitRecord => {
@@ -153,12 +109,12 @@ export function routineRoutes(desk: Desk): Route[] {
   /** What a plan stands for must be in the person's lists. What it already stands for may have been deleted since, and stays. */
   const refsKnown = (kind: RoutineKind, refs: (string | null | undefined)[], known: readonly (string | null)[] = []) => {
     const list = LIST_OF[kind];
-    if (list && refs.some((id) => id && !known.includes(id) && !listRow(desk, list, id))) throw wrong('That list item was not found', 'ROUTINE_REF_NOT_FOUND');
+    if (kind === 'SKILL' ? refs.some((id) => id && !known.includes(id) && !ledger.skills.get(id)) : list && refs.some((id) => id && !known.includes(id) && !listRow(desk, list, id))) throw wrong('That list item was not found', 'ROUTINE_REF_NOT_FOUND');
   };
   const refsOf = (h: HabitRecord) => [h.refId, ...h.spans.flatMap((s) => s.steps.map((step) => step.refId))];
   const doneOn = (h: HabitRecord, day: Day) => {
     const record = ledger.days.get(day);
-    return (creditOf(h, day, record, record?.ticks?.[h.id])?.amount ?? 0) > 0;
+    return (creditOf(ledger.real(h), day, record, record?.ticks?.[h.id])?.amount ?? 0) > 0;
   };
   /** Ends the plan the day before, or that day if something was done on it. */
   const paused = (h: HabitRecord, asked: Day): HabitRecord => {
@@ -180,7 +136,12 @@ export function routineRoutes(desk: Desk): Route[] {
     if (!found) throw notFound('Goal');
     return found;
   };
-  const viewed = (g: GoalRecord) => goalView(planOfGoal(g), g.habit === null ? undefined : ledger.habits.get(g.habit), ledger.days.get, iso(desk.now()).slice(0, 10));
+  const viewed = (g: GoalRecord) => {
+    const usual = [g.habit, ...(g.also ?? [])].flatMap((id) => (id === null ? [] : (ledger.habits.get(id) ?? [])));
+    const { pausedDays = 0, ...view } = goalView(planOfGoal(g), { usual, real: usual.map(ledger.real), calendar: ledger.when() }, ledger.days.get, iso(desk.now()).slice(0, 10));
+    const still = pausedDays - (g.movedFor ?? 0);
+    return { ...view, ...(still > 0 ? { pausedDays: still } : null) };
+  };
   const setGoal = (g: GoalRecord) => {
     ledger.goals.set(g.id, { ...g, changed: desk.now() });
     return viewed(goal(g.id));
@@ -189,7 +150,7 @@ export function routineRoutes(desk: Desk): Route[] {
   return [
     route('GET /routine/items', {}, () => ok(inOrder().map(habitView), 'Routine retrieved successfully')),
     route('POST /routine/items', { body: newHabit }, ({ body, key }) => {
-      const { kind, name, refId = null, part = 'ANY', startDate, ...sent } = body as z.infer<typeof newHabit>;
+      const { kind, name, refId = null, part = 'ANY', startDate, onlyIn, ...sent } = body as z.infer<typeof newHabit>;
       const id = desk.newId(key);
       const already = key ? ledger.habits.get(id) : undefined;
       if (already) return made(habitView(already), 'Added to your routine');
@@ -198,8 +159,11 @@ export function routineRoutes(desk: Desk): Route[] {
       const others = active();
       if (others.length >= MAX_HABITS || ledger.habits.values().length >= MAX_KEPT_HABITS) throw full();
       if (kind === 'PRAYERS' && others.some((h) => h.kind === 'PRAYERS')) throw prayersTwice();
+      const version = onlyIn ? versionIn(desk, onlyIn) : null;
       const now = desk.now();
-      ledger.habits.set(id, { id, kind, name, refId: LIST_OF[kind] ? refId : null, part, order: Math.max(-1, ...others.map((h) => h.order)) + 1, at: now, changed: now, spansAt: now, orderAt: now, spans: [{ ...planOf(plan), startDate, endDate: null }] });
+      ledger.habits.set(id, { id, kind, name, refId: LIST_OF[kind] || kind === 'SKILL' ? refId : null, part, order: Math.max(-1, ...others.map((h) => h.order)) + 1, at: now, changed: now, spansAt: now, orderAt: now, spans: [{ ...planOf(plan), startDate, endDate: version ? addDays(startDate, -1) : null }] });
+      // Only in a version: outside it an empty span keeps the size, for when it's wanted every day
+      if (version) setVersionItem(desk, version, { id, at: now, changed: now, plan: planOf(plan), only: true }, startDate);
       return made(habitView(habit(id)), 'Added to your routine');
     }),
     route('PUT /routine/order', { body: order }, ({ body }) => {
@@ -214,7 +178,7 @@ export function routineRoutes(desk: Desk): Route[] {
     route('PUT /routine/items/{id}', { path: is.withId, body: habitChange }, ({ path, body }) => {
       const h = habit(path.id!);
       if (body.refId) refsKnown(h.kind, [body.refId], refsOf(h));
-      return change(h.id, () => ({ ...h, name: body.name ?? h.name, part: body.part ?? h.part, refId: LIST_OF[h.kind] && body.refId !== undefined ? body.refId : h.refId }));
+      return change(h.id, () => ({ ...h, name: body.name ?? h.name, part: body.part ?? h.part, refId: (LIST_OF[h.kind] || h.kind === 'SKILL') && body.refId !== undefined ? body.refId : h.refId }));
     }),
     route('PUT /routine/items/{id}/plan', { path: is.withId, body: z.object({ from: is.changeDay, ...planFields }) }, ({ path, body: { from, ...sent } }) => {
       const h = habit(path.id!);
@@ -225,7 +189,10 @@ export function routineRoutes(desk: Desk): Route[] {
     }),
     route('POST /routine/items/{id}/pause', { path: is.withId, body: fromDay }, ({ path, body }) => change(path.id!, (h) => paused(h, body.from))),
     route('POST /routine/items/{id}/resume', { path: is.withId, body: fromDay }, ({ path, body }) => change(path.id!, (h) => resumed(inRoutine(h), body.from))),
-    route('POST /routine/items/{id}/archive', { path: is.withId, body: fromDay }, ({ path, body }) => change(path.id!, (h) => ({ ...paused(h, body.from), archived: h.archived ?? desk.now() }))),
+    route('POST /routine/items/{id}/archive', { path: is.withId, body: fromDay }, ({ path, body }) => {
+      for (const v of ledger.versions.values()) if (v.items.some((i) => i.id === path.id && i.only && i.dropped === undefined)) setVersionItem(desk, v, null, body.from, path.id!);
+      return change(path.id!, (h) => ({ ...paused(h, body.from), archived: h.archived ?? desk.now() }));
+    }),
     route('POST /routine/items/{id}/unarchive', { path: is.withId, body: fromDay }, ({ path, body }) =>
       change(path.id!, (h) => {
         if (h.archived !== undefined) {
@@ -240,7 +207,7 @@ export function routineRoutes(desk: Desk): Route[] {
     // Only something never ticked and with no goal is deleted (Undo of adding it); the rest is put away
     route('DELETE /routine/items/{id}', { path: is.withId }, ({ path }) => {
       const { id } = habit(path.id!);
-      if (ledger.days.values().some((d) => d.ticks?.[id]) || ledger.goals.values().some((g) => g.habit === id)) throw new Refusal(409, 'This has days or goals on it. Take it out of your routine instead; its days are kept.', 'ITEM_IN_USE');
+      if (ledger.days.values().some((d) => d.ticks?.[id]) || ledger.goals.values().some((g) => g.habit === id || g.also?.includes(id))) throw new Refusal(409, 'This has days or goals on it. Take it out of your routine instead; its days are kept.', 'ITEM_IN_USE');
       ledger.habits.drop(id, desk.now());
       return gone;
     }),
@@ -250,7 +217,8 @@ export function routineRoutes(desk: Desk): Route[] {
       const date = path.date!;
       if (h.kind === 'PRAYERS') throw wrong('The five prayers are logged as prayers, one by one', 'ROUTINE_PRAYERS_ARE_LOGGED');
       // The plan of that day; for a day before it began or while paused, the nearest one
-      const span = h.spans.find((s) => s.startDate <= date && (s.endDate === null || s.endDate >= date)) ?? h.spans.find((s) => s.startDate > date) ?? h.spans[h.spans.length - 1]!;
+      const { spans } = ledger.real(h);
+      const span = spans.find((s) => s.startDate <= date && (s.endDate === null || s.endDate >= date)) ?? spans.find((s) => s.startDate > date) ?? spans[spans.length - 1] ?? h.spans[h.spans.length - 1]!;
       const { unit } = span;
       let tick: Tick = unit === 'STEPS' ? { unit, amount: 0, steps: [...new Set(body.steps as string[])] } : { unit, amount: body.amount, steps: [] };
       const was = ledger.days.get(date)?.ticks?.[h.id];
@@ -276,17 +244,18 @@ export function routineRoutes(desk: Desk): Route[] {
       if (ledger.goals.values().length >= MAX_GOALS) throw wrong('There are too many goals to add another', 'GOALS_FULL');
       const own = sent.kind === 'STEPS';
       let unit: GoalRecord['unit'] = null;
-      if (!own) {
-        const h = habit(sent.itemId!);
-        if (sent.kind === 'REACH') {
-          unit = h.spans[h.spans.length - 1]?.unit ?? null;
-          if (!unit || unit === 'STEPS' || unit === 'TIMES') throw wrong('A total needs something that is counted, such as pages or minutes', 'GOAL_NEEDS_AMOUNT');
-        }
+      let word: string | undefined;
+      const about = own ? [] : sent.itemIds.map(habit);
+      if (sent.kind === 'REACH') {
+        const sizes = about.map((h) => h.spans[h.spans.length - 1]!);
+        ({ unit, word } = sizes[0]!);
+        if (unit === 'STEPS' || unit === 'TIMES') throw wrong('A total needs something that is counted, such as pages or minutes', 'GOAL_NEEDS_AMOUNT');
+        if (sizes.some((s) => s.unit !== unit || s.word !== word)) throw wrong('A total needs everything in it to be counted the same way', 'GOAL_UNITS_DIFFER');
       }
       const now = desk.now();
       const steps = own ? sent.steps : [];
       return made(
-        setGoal({ id, kind: sent.kind, title: sent.title, habit: own ? null : sent.itemId!, unit, target: own ? steps.length : sent.target!, start: sent.startDate, end: sent.endDate ?? null, ended: null, steps, at: now, changed: now }),
+        setGoal({ id, kind: sent.kind, title: sent.title, habit: about[0]?.id ?? null, ...(about.length > 1 ? { also: about.slice(1).map((h) => h.id) } : null), unit, ...(word ? { word } : null), target: own ? steps.length : sent.target!, start: sent.startDate, end: sent.endDate ?? null, ended: null, steps, at: now, changed: now }),
         'Goal created successfully',
       );
     }),
@@ -300,7 +269,7 @@ export function routineRoutes(desk: Desk): Route[] {
       const target = own ? g.target : (sent.target ?? g.target);
       if (g.kind === 'KEEP' && end && target > goalDays(g.start, end)) throw wrong('There are fewer days than that before the end date', 'GOAL_TOO_FEW_DAYS');
       const steps = own && sent.steps ? sent.steps.map((s) => ({ ...s, doneOn: s.doneOn === undefined ? (g.steps.find((was) => was.id === s.id)?.doneOn ?? null) : s.doneOn })) : g.steps;
-      return ok(setGoal({ ...g, title: sent.title ?? g.title, end: end ?? null, steps, target: own ? steps.length : target }), 'Goal updated successfully');
+      return ok(setGoal({ ...g, title: sent.title ?? g.title, end: end ?? null, steps, ...(sent.movedFor ? { movedFor: (g.movedFor ?? 0) + sent.movedFor } : null), target: own ? steps.length : target }), 'Goal updated successfully');
     }),
     route('PUT /routine/goals/{id}/end', { path: is.withId, body: z.object({ endedOn: is.pastDay('endedOn').nullable() }) }, ({ path, body }) => ok(setGoal({ ...goal(path.id!), ended: body.endedOn }), 'Goal updated successfully')),
     route('PUT /routine/goals/{id}/steps/{stepId}', { path: z.object({ id: is.id, stepId: localId }), body: z.object({ doneOn: is.loggedDay.nullable() }) }, ({ path, body }) => {
