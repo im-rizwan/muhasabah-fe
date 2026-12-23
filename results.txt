@@ -1,0 +1,6 @@
+PASS iPhone asks its own question
+plan: 168 reminders
+clock: 2026-12-14T16:27, now 2026-12-14 16:24:01.176915
+waiting with iOS: PendingNotifications.plist 61434
+PASS the app is closed (1)
+PASS Asr came by itself, app closed
