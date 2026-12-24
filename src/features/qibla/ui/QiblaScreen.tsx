@@ -149,7 +149,7 @@ function InWords({ q }: { q: QiblaNow }) {
     words = (
       <>
         <Arch />
-        <Text variant="display" align="center" tabular>
+        <Text variant="display" align="center" style={styles.degrees}>
           {inDegrees(q.bearing)}
         </Text>
         <Text variant="title2" align="center">
@@ -243,5 +243,7 @@ const useStyles = makeStyles((t) => ({
   foot: { gap: t.space[1], alignItems: 'center' },
   middle: { alignSelf: 'center' },
   big: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: t.space[3] },
+  // The degrees are the answer here, so they're larger than any title
+  degrees: { fontSize: 64, lineHeight: 76 },
   card: { alignSelf: 'stretch', gap: t.space[3] },
 }));
