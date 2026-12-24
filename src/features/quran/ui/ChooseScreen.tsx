@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { memo, useMemo, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
 import { useScreenInsets } from '@/components/layout/screen-insets';
 import { useWebColumn } from '@/components/layout/web-column';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -65,6 +65,7 @@ export function ChooseScreen() {
   const styles = useStyles();
   const router = useRouter();
   const insets = useScreenInsets();
+  const { fontScale } = useWindowDimensions();
   const column = useWebColumn('reading');
   const [by, setBy] = useState<By>('surahs');
   const [typed, setTyped] = useState('');
@@ -74,7 +75,7 @@ export function ChooseScreen() {
     <View style={styles.screen}>
       <QuranBar title="Quran" onBack={() => goBackOr('/worship?section=quran')} />
       <View style={[styles.top, column.container]}>
-        <SearchField label="A surah, a verse or any words" placeholder="A surah, 2:255, or any words" value={typed} onChangeText={setTyped} onSubmitEditing={() => typed.trim() && places[0] && go(places[0])} />
+        <SearchField label="A surah, a verse or any words" placeholder={fontScale > 1.3 ? 'A surah or words' : 'A surah, 2:255, or any words'} value={typed} onChangeText={setTyped} onSubmitEditing={() => typed.trim() && places[0] && go(places[0])} />
         {typed.trim() ? null : <SegmentedControl label="Choose by" options={[...BY]} value={by} onChange={setBy} block />}
       </View>
       <FlatList

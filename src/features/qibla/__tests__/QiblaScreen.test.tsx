@@ -18,6 +18,7 @@ const mockPhone = {
   handlers: null as CompassHandlers | null,
   starts: [] as object[],
   stops: 0,
+  slow: 0,
 };
 const mockPush = jest.fn();
 jest.mock('@/services/compass', () => ({
@@ -32,7 +33,10 @@ jest.mock('@/services/compass', () => ({
 jest.mock('@/services/here', () => ({
   accessNow: async () => mockPhone.access,
   askAccess: async () => (mockPhone.access = mockPhone.afterAsking),
-  whereAmI: async (exact?: boolean) => (exact ? mockPhone.exact : mockPhone.here),
+  whereAmI: async (exact?: boolean) => {
+    if (mockPhone.slow) await new Promise((r) => setTimeout(r, mockPhone.slow));
+    return exact ? mockPhone.exact : mockPhone.here;
+  },
 }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), router: { canGoBack: () => true, back: jest.fn() }, useFocusEffect: (f: () => void) => jest.requireActual<typeof import('react')>('react').useEffect(f, [f]) }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
@@ -47,7 +51,7 @@ const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockI
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
-  Object.assign(mockPhone, { needsPermission: true, has: true, access: 'granted', afterAsking: 'granted', here: { latitude: 18.52, longitude: 73.86, metres: 50 }, exact: null, handlers: null, starts: [], stops: 0 });
+  Object.assign(mockPhone, { needsPermission: true, has: true, access: 'granted', afterAsking: 'granted', here: { latitude: 18.52, longitude: 73.86, metres: 50 }, exact: null, handlers: null, starts: [], stops: 0, slow: 0 });
   useAuthStore.setState({ user: { city: 'Pune', latitude: 18.52, longitude: 73.86 } as never });
 });
 afterEach(() => jest.useRealTimers());
@@ -177,6 +181,20 @@ it('a place known only to a country or worse is no place: never "close to the Ka
   await open();
   hides('You’re close to the Kaaba', 'From where you are');
   shows('From Pune, your saved city', '281°', /couldn’t tell exactly where it is/, 'Try again');
+});
+
+it('a phone that takes its time: the saved city turns meanwhile, and says so', async () => {
+  Object.assign(mockPhone, { slow: 9000, here: { latitude: 51.5, longitude: -0.12, metres: 50 } });
+  await open();
+  await pass(1000);
+  hides(/Pune/, '281°');
+  await pass(1500);
+  shows('From Pune, until your phone finds you', '281°, a little north of west');
+  await point(236);
+  shows('Turn right');
+  await pass(7000);
+  shows('From where you are', /^119°/);
+  hides(/Pune/);
 });
 
 it('with no place at all it asks for one', async () => {

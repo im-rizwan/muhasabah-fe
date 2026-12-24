@@ -17,6 +17,8 @@ export interface QiblaNow {
   access: Access | null;
   /** Reading the phone's place. */
   looking: boolean;
+  /** Nothing to show yet: the phone's place is still coming, and there is no saved city or it may come any moment. */
+  waiting: boolean;
   /** It was allowed, and couldn't say. */
   missed: boolean;
   /** Where the direction is from. */
@@ -39,6 +41,8 @@ export interface QiblaNow {
 const QUIET_MS = 6000;
 // Passing a chair leg isn't a weak compass, and one good second doesn't mend one
 const SETTLE_MS = 1000;
+/** With a saved city there is something to show: someone waits for the phone's place no longer than this. */
+const PATIENT_MS = 2000;
 /** About the time between two readings, so the dial glides from one to the next. */
 const GLIDE_MS = 90;
 
@@ -72,6 +76,7 @@ export function useQibla(): QiblaNow {
   const [here, setHere] = useState<Here | null>(null);
   const [looking, setLooking] = useState(false);
   const [missed, setMissed] = useState(false);
+  const [patient, setPatient] = useState(true);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -123,11 +128,20 @@ export function useQibla(): QiblaNow {
   const saved = user?.latitude != null && user.longitude != null ? { latitude: user.latitude, longitude: user.longitude, metres: CITY_M } : null;
   const place = here ?? saved;
   const near = !!place && tooNear(place, place.metres);
+  useEffect(() => {
+    if (!looking) return undefined;
+    const timer = setTimeout(() => setPatient(false), PATIENT_MS);
+    return () => {
+      clearTimeout(timer);
+      setPatient(true);
+    };
+  }, [looking]);
+  const waiting = access === null || (looking && !here && (patient || !saved));
   const bearing = place && !near ? qiblaFrom(place) : null;
 
   // ---- The compass
   const allowed = HAS_COMPASS && (!COMPASS_NEEDS_PERMISSION || access === 'granted');
-  const listen = inFront && allowed && bearing !== null && access !== null && !looking;
+  const listen = inFront && allowed && bearing !== null && !waiting;
   const [compass, setCompass] = useState<CompassState>('starting');
   const [aim, setAim] = useState<{ turn: Turn; left: number } | null>(null);
   const heading = useSharedValue(0);
@@ -190,6 +204,7 @@ export function useQibla(): QiblaNow {
   return {
     access,
     looking,
+    waiting,
     missed,
     from: here ? 'here' : saved ? 'saved' : null,
     city: user?.city ?? null,
