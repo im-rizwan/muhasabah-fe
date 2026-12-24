@@ -54,7 +54,7 @@ export function Logo({ size = 28, wordmark = true, mono = false, label = 'Muhasa
           <Path d={ONE_COLOUR} fill={theme.colors.ink} />
         ) : (
           <>
-            <Path d={BACK} fill={TEAL.back} />
+            <Path testID="logo-back" d={BACK} fill={TEAL.back} />
             <Path d={PAGES} fill={TEAL.pages} />
             <Path d={COVER} fill={TEAL.cover} />
             <Path d={SHADE} fill={TEAL.shade} fillOpacity={0.6} />
