@@ -1,5 +1,5 @@
 import type { Day } from '@/features/shared/dates';
-import { weekOf } from '../calendar';
+import { doneBefore, isWeekly, weekOf } from '../calendar';
 import { surah } from '../catalogue';
 import { creditOf } from '../credit';
 import { rangeInsights, type Book } from '../insights';
@@ -55,13 +55,14 @@ export function firstDay(ledger: Ledger): Day | null {
 /** Where the week stands for what is asked so many times a week. */
 function weeksOf(ledger: Ledger, date: Day) {
   const weeks = ledger.habits.values().flatMap((h) => {
-    if (h.archived !== undefined) return [];
     const { spans } = ledger.real(h);
-    const week = weekOf(spans, date, (day) => {
+    if (!isWeekly(spans, date)) return [];
+    const kept = (day: Day) => {
       const record = ledger.days.get(day);
       return !!creditOf({ ...h, spans }, day, record, record?.ticks?.[h.id])?.kept;
-    });
-    return week ? [{ itemId: h.id, before: week.before, of: week.of, after: week.after }] : [];
+    };
+    // Also on a day that isn't of such a week (Travel, excused): the rest of the week goes on from what was done
+    return [{ itemId: h.id, ...(weekOf(spans, date, kept) ?? { before: doneBefore(spans, date, kept), of: 0, due: 0, after: 0 }) }];
   });
   return weeks.length ? { weeks } : null;
 }

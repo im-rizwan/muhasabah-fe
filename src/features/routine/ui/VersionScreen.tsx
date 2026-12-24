@@ -119,7 +119,7 @@ function Version({ version }: { version: RoutineVersion }) {
       <SettingsScreen backLabel="Plan" onBack={back} title={version.name} body="Change only what should be different. The rest stays as usual.">
         {row ? (
           <ListGroup title="When it’s on">
-            <ListRow icon="clock" title={whenOn(row, day, other)} subtitle="Change its days" chevron onPress={() => flow.show('dates')} />
+            <ListRow icon="clock" title={whenOn(sheets.calendar!, row, day)} subtitle="Change its days" chevron onPress={() => flow.show('dates')} />
             <ListRow icon="today" title={covered ? 'Turn it off' : !begun ? 'Don’t turn it on' : instead ? `Go back to ${instead} now` : 'Go back to my usual now'} tone="action" onPress={turnOff} />
           </ListGroup>
         ) : (

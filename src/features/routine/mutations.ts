@@ -214,7 +214,8 @@ export const setDay = defineOfflineMutation<SetDayVars, RoutineEntry>({
       },
     },
   ],
-  invalidate: (v) => [trackingSummaryKeys.day(v.date), routineKeys.goals, rhythmKeys.all],
+  // The items too: a day keeps the size it was done at
+  invalidate: (v) => [trackingSummaryKeys.day(v.date), routineKeys.items, routineKeys.goals, rhythmKeys.all],
 });
 
 // ── Goals ─────────────────────────────────────────────────────────────────────

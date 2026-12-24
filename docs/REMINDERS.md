@@ -21,7 +21,7 @@ The app plans again whenever a log, the routine, the times or a setting changes 
 ## An answer
 
 1. A button is pressed. The phone's part writes the answer to disk, then shows "Asr logged" with Undo (Android) or takes the reminder away (iPhone).
-2. The phone gives the app's code a few seconds without a screen: `background.ts`, then `send.ts`.
+2. The phone gives the app's code a few seconds without a screen: `background.ts`, then `send.ts`. An iPhone allows about 30, so there `index.ts` holds the screens back until the answer is sent or someone opens the app.
 3. `takeAnswers` puts it in the outbox, the same queue every other log uses, and only then does the phone let go of it.
 4. The outbox sends it, now or whenever there's a connection.
 

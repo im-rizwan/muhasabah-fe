@@ -64,7 +64,12 @@ it('keeps all of a change or none of it, and tries again', async () => {
   files.failNext = true;
   await expect(ledger.save()).rejects.toThrow('QuotaExceeded');
   expect((await Ledger.open(await openShelf('u1', parts))).intentions.get('a')).toBeUndefined();
-  await ledger.save();
+  // What is held is read again first, so nothing that wasn't kept stays in sight; whoever was refused asks again
+  await ledger.turn(async () => {
+    expect(ledger.intentions.get('a')).toBeUndefined();
+    ledger.intentions.set('a', intention('a'));
+    await ledger.save();
+  });
   expect((await Ledger.open(await openShelf('u1', parts))).intentions.get('a')?.name).toBe('a');
 });
 

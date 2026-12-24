@@ -29,10 +29,16 @@ export interface LocalServerOptions {
 export function localServer({ ledger, userId, account, world, now = Date.now }: LocalServerOptions): (asked: Asked) => Promise<Answered> {
   const desk: Desk = { ledger, userId, account, now, newId };
   const answer = answerer([...dayRoutes(desk), ...logRoutes(desk), ...listRoutes(desk), ...routineRoutes(desk), ...versionRoutes(desk), ...profileRoutes(desk, world)]);
-  return (asked) =>
+  const once = (asked: Asked) =>
     ledger.turn(async () => {
       const answered = await answer(asked);
       await ledger.save();
       return answered;
+    });
+  return (asked) =>
+    once(asked).catch((error: unknown) => {
+      // The turn starts by reading what the other tab saved. Asked twice, a new thing has the same id
+      if ((error as Error | null)?.name === 'SavedInBetween') return once(asked);
+      throw error;
     });
 }

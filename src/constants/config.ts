@@ -1,10 +1,10 @@
 /**
- * The live API on Render (track-your-life). A release build, made locally
+ * The live API on Render (muhasabah-api, the Go server). A release build, made locally
  * with Gradle or on EAS, talks to it unless EXPO_PUBLIC_API_URL says
  * otherwise. Free plan: it sleeps when idle and takes up to a minute to wake
  * (api/wake.ts).
  */
-export const PRODUCTION_API_URL = 'https://track-your-life.onrender.com/api/v1';
+export const PRODUCTION_API_URL = 'https://muhasabah-api.onrender.com/api/v1';
 
 /**
  * Expo inlines every `process.env.EXPO_PUBLIC_*` below into the JavaScript
