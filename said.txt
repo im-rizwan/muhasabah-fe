@@ -1,0 +1,242 @@
+shot worship-quran
+== PASS the doors are there
+shot fatihah
+== PASS Al-Fatihah opens at its first verse (['Al-Fatihah, verse 1', 'Al-Fatihah, verse 2', 'Al-Fatihah, verse 3', 'Al-Fatihah, verse 4'])
+== PASS the credit is there
+shot scrolled
+== PASS scrolling goes on into later verses (['Al-Baqarah, verse 1', 'Al-Baqarah, verse 2', 'Al-Baqarah, verse 3', 'Al-Baqarah, verse 4'])
+shot mid-fling
+shot after-flings
+== PASS long flings end on verses, not on nothing (['Al-Baqarah, verse 37', 'Al-Baqarah, verse 38'])
+shot mulk-13
+== FAIL opens at 67:13 exactly ([('Al-Mulk, verse 10', [53, 610, 934, 658]), ('Al-Mulk, verse 11', [53, 1284, 934, 1332])])
+shot pulled-down
+== PASS verses above can be reached (['Al-Mulk, verse 9', 'Al-Mulk, verse 10', 'Al-Mulk, verse 11'])
+shot far-above
+== PASS nothing moves by itself afterwards ([('At-Talaq, verse 3', [53, 299, 934, 325]), ('At-Talaq, verse 4', [53, 1224, 934, 1272])] [('At-Talaq, verse 3', [53, 299, 934, 325]), ('At-Talaq, verse 4', [53, 1224, 934, 1272])])
+== PASS ten pulls up are ten screens, no jump to another surah (['At-Talaq, verse 3', 'At-Talaq, verse 4', 'At-Talaq, verse 5'])
+shot verse-sheet
+shot bookmarked
+== PASS the verse says that it is bookmarked
+shot note-sheet
+shot note-with-keyboard
+== PASS Save note is above the keyboard
+shot note-saved
+shot looks
+== FAIL press "Arabic size, 1 larger" (How it looks | How it looks | Close | إِنَّ ٱلَّذِينَ يَخۡشَوۡنَ رَبَّهُم بِٱلۡغَيۡبِ لَهُم مَّغۡفِرَةٞ وَأَجۡرٞ كَبِيرٞ ١٢ | Indeed, those who fear their Lord unseen will have forgiveness and great reward. | 67:12 · English translation, Noor International Center, V1.1.2 · QuranEnc.com | Arabic size)
+== FAIL press "Arabic size, 1 larger" (How it looks | How it looks | Close | إِنَّ ٱلَّذِينَ يَخۡشَوۡنَ رَبَّهُم بِٱلۡغَيۡبِ لَهُم مَّغۡفِرَةٞ وَأَجۡرٞ كَبِيرٞ ١٢ | Indeed, those who fear their Lord unseen will have forgiveness and great reward. | 67:12 · English translation, Noor International Center, V1.1.2 · QuranEnc.com | Arabic size)
+shot looks-larger
+shot looks-arabic-alone
+shot arabic-alone
+== PASS the reader is still at Al-Mulk
+shot arabic-alone-on
+shot translated-again
+shot read-sheet
+== PASS Back asks what was read
+== PASS and says the pages
+shot logged
+== PASS it is back where it began, with the place
+shot bookmarks
+shot choose
+shot choose-juz
+shot typed-mulk
+shot typed-2-255
+shot ayat-al-kursi
+== FAIL 2:255 opens there ([('Al-Baqarah, verse 256', [53, 883, 934, 931])])
+== FAIL press "Clear" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Main | Today | Today | Plan | Plan | Worship | Worship | Growth | Growth | Rhythm | Rhythm)
+shot typed-mercy
+shot search-words
+== FAIL words are searched
+shot qibla-saved-city
+Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location
+== PASS the compass module answers
+== PASS Pune’s direction is said (Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location)
+turn 0:0:0 KO: unknown sensor name: rotation, run 'sensor status' to get available sensors.
+ allows you to record and playback physical model state changes
+
+available sub-commands:
+    record-gt        start recording ground truth of the physical model's 6dof poses
+    stop             stop recording ground truth
+
+KO:  bad sub-command
+
+shot qibla-turned-0_0_0
+Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location
+turn 0:0:90 KO: unknown sensor name: rotation, run 'sensor status' to get available sensors.
+ allows you to record and playback physical model state changes
+
+available sub-commands:
+    record-gt        start recording ground truth of the physical model's 6dof poses
+    stop             stop recording ground truth
+
+KO:  bad sub-command
+
+shot qibla-turned-0_0_90
+Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location
+turn 0:0:180 KO: unknown sensor name: rotation, run 'sensor status' to get available sensors.
+ allows you to record and playback physical model state changes
+
+available sub-commands:
+    record-gt        start recording ground truth of the physical model's 6dof poses
+    stop             stop recording ground truth
+
+KO:  bad sub-command
+
+shot qibla-turned-0_0_180
+Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location
+turn 0:0:79 KO: unknown sensor name: rotation, run 'sensor status' to get available sensors.
+ allows you to record and playback physical model state changes
+
+available sub-commands:
+    record-gt        start recording ground truth of the physical model's 6dof poses
+    stop             stop recording ground truth
+
+KO:  bad sub-command
+
+shot qibla-turned-0_0_79
+
+turn 0:0:-79 KO: unknown sensor name: rotation, run 'sensor status' to get available sensors.
+ allows you to record and playback physical model state changes
+
+available sub-commands:
+    record-gt        start recording ground truth of the physical model's 6dof poses
+    stop             stop recording ground truth
+
+KO:  bad sub-command
+
+shot qibla-turned-0_0_-79
+
+turn 0:0:281 KO: unknown sensor name: rotation, run 'sensor status' to get available sensors.
+ allows you to record and playback physical model state changes
+
+available sub-commands:
+    record-gt        start recording ground truth of the physical model's 6dof poses
+    stop             stop recording ground truth
+
+KO:  bad sub-command
+
+shot qibla-turned-0_0_281
+Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location
+acceleration: enabled.
+gyroscope: enabled.
+magnetic-field: enabled.
+orientation: enabled.
+temperature: enabled.
+proximity: enabled.
+light: enabled.
+pressure: enabled.
+humidity: enabled.
+magnetic-field-uncalibrated: enabled.
+gyroscope-uncalibrated: enabled.
+hinge-angle0: disabled.
+hinge-angle1: disabled.
+hinge-angle2: disabled.
+heart-rate: disabled.
+rgbc-light: disabled.
+wrist-tilt: disabled.
+acceleration-uncalibrated: enabled.
+heading: disabled.
+OK
+ allows you to request the emulator sensors
+
+available sub-commands:
+   sensor status           list all sensors and their status.
+   sensor get              get sensor values
+   sensor set              set sensor values
+
+OK
+ Android console commands:
+    help|h|?
+    help-verbose
+    ping
+    automation
+    event
+    geo
+    gsm
+    cdma
+    crash
+    crash-on-exit
+    kill
+    restart
+    network
+    grpc
+    power
+    quit|exit
+    redir
+    sms
+    avd
+    qemu
+    sensor
+    physics
+    finger
+    debug
+    rotate
+    screenrecord
+    fold
+    unfold
+    posture
+    multidisplay
+    icebox
+    nodraw
+    resize-display
+    virtualscene-image
+    proxy
+    phonenumber
+
+Try 'help-verbose' for more description
+Try 'help <command>' for command-specific help
+OK
+
+OK
+
+shot qibla-field-north
+north
+OK
+
+shot qibla-field-east
+east | Close | Qibla | From Pune, your saved city | Turn left. 169 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 169° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location
+OK
+
+shot qibla-field-west
+west
+OK
+
+shot qibla-field-magnet
+magnet | Close | Qibla | From Pune, your saved city | The compass is weak here. Move away from metal, then turn your phone in a figure of eight | The compass is weak here | Move away from metal, then turn your phone in a figure of eight | 281°, a little north of west | You can also use this direction with a map or another compass. | Use my location | Use my location
+shot qibla-asks
+shot qibla-from-here
+shot reader
+shot doors
+shot choose
+shot qibla
+shot reader
+shot doors
+shot choose
+shot qibla
+shot today
+shot verse-sheet
+shot note
+== FAIL press "How it looks" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Log without opening the app | The phone asks “Have you prayed Asr?”, and one tap logs it. Six a day at most, none about what’s already logged. | Turn on reminders | Turn on reminders | Not now | Not now | Salah to)
+shot looks
+  Native Heap    77611    77528        0        0    80728    89304    80920     4241
+         Native Heap:    77528                          80728
+            Graphics:        0                              0
+           TOTAL PSS:   230337            TOTAL RSS:   358076      TOTAL SWAP (KB):        0
+
+shot after-forty-flings
+           TOTAL PSS:   230818            TOTAL RSS:   359328      TOTAL SWAP (KB):        0
+ Total frames rendered: 284
+Janky frames: 259 (91.20%)
+Janky frames (legacy): 279 (98.24%)
+50th percentile: 97ms
+90th percentile: 150ms
+95th percentile: 250ms
+99th percentile: 850ms
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+
+== PASS the app is still running (TOTAL PSS:   230818            TOTAL RSS:   359328      TOTAL SWAP (KB):        0)
+== PASS nothing crashed
+== PASS no errors from the app’s code

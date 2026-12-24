@@ -1,0 +1,26 @@
+PASS the doors are there
+PASS Al-Fatihah opens at its first verse (['Al-Fatihah, verse 1', 'Al-Fatihah, verse 2', 'Al-Fatihah, verse 3', 'Al-Fatihah, verse 4'])
+PASS the credit is there
+PASS scrolling goes on into later verses (['Al-Baqarah, verse 1', 'Al-Baqarah, verse 2', 'Al-Baqarah, verse 3', 'Al-Baqarah, verse 4'])
+PASS long flings end on verses, not on nothing (['Al-Baqarah, verse 37', 'Al-Baqarah, verse 38'])
+FAIL opens at 67:13 exactly ([('Al-Mulk, verse 10', [53, 610, 934, 658]), ('Al-Mulk, verse 11', [53, 1284, 934, 1332])])
+PASS verses above can be reached (['Al-Mulk, verse 9', 'Al-Mulk, verse 10', 'Al-Mulk, verse 11'])
+PASS nothing moves by itself afterwards ([('At-Talaq, verse 3', [53, 299, 934, 325]), ('At-Talaq, verse 4', [53, 1224, 934, 1272])] [('At-Talaq, verse 3', [53, 299, 934, 325]), ('At-Talaq, verse 4', [53, 1224, 934, 1272])])
+PASS ten pulls up are ten screens, no jump to another surah (['At-Talaq, verse 3', 'At-Talaq, verse 4', 'At-Talaq, verse 5'])
+PASS the verse says that it is bookmarked
+PASS Save note is above the keyboard
+FAIL press "Arabic size, 1 larger" (How it looks | How it looks | Close | إِنَّ ٱلَّذِينَ يَخۡشَوۡنَ رَبَّهُم بِٱلۡغَيۡبِ لَهُم مَّغۡفِرَةٞ وَأَجۡرٞ كَبِيرٞ ١٢ | Indeed, those who fear their Lord unseen will have forgiveness and great reward. | 67:12 · English translation, Noor International Center, V1.1.2 · QuranEnc.com | Arabic size)
+FAIL press "Arabic size, 1 larger" (How it looks | How it looks | Close | إِنَّ ٱلَّذِينَ يَخۡشَوۡنَ رَبَّهُم بِٱلۡغَيۡبِ لَهُم مَّغۡفِرَةٞ وَأَجۡرٞ كَبِيرٞ ١٢ | Indeed, those who fear their Lord unseen will have forgiveness and great reward. | 67:12 · English translation, Noor International Center, V1.1.2 · QuranEnc.com | Arabic size)
+PASS the reader is still at Al-Mulk
+PASS Back asks what was read
+PASS and says the pages
+PASS it is back where it began, with the place
+FAIL 2:255 opens there ([('Al-Baqarah, verse 256', [53, 883, 934, 931])])
+FAIL press "Clear" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Main | Today | Today | Plan | Plan | Worship | Worship | Growth | Growth | Rhythm | Rhythm)
+FAIL words are searched
+PASS the compass module answers
+PASS Pune’s direction is said (Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location)
+FAIL press "How it looks" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Log without opening the app | The phone asks “Have you prayed Asr?”, and one tap logs it. Six a day at most, none about what’s already logged. | Turn on reminders | Turn on reminders | Not now | Not now | Salah to)
+PASS the app is still running (TOTAL PSS:   230818            TOTAL RSS:   359328      TOTAL SWAP (KB):        0)
+PASS nothing crashed
+PASS no errors from the app’s code
