@@ -21,7 +21,9 @@ test('a new account on a phone: open at once, and what is logged arrives locked'
   expect(phone.standing).toBe('open');
   expect(phone.keep.state.getState()).toMatchObject({ waiting: 0, sentAt: NOW, hasKey: true, failed: false });
   expect(phone.keep.person()).toMatchObject({ id: 'u1', email: 'a@b.c', displayName: 'Ayesha', isOnboarded: true, city: 'Pune' });
-  expect(server.seen.join()).not.toMatch(/Ayesha|Pune|FAJR/);
+  // A box is thousands of random letters, in which "Pune" turns up by chance: looked for in its bytes
+  const seen = server.seen.join().replace(/[A-Za-z0-9+/]{200,}=*/g, (box) => Buffer.from(box, 'base64').toString('latin1'));
+  expect(seen).not.toMatch(/Ayesha|Pune|FAJR/);
 });
 
 test('without internet everything still works, also after a restart, and is sent later', async () => {
