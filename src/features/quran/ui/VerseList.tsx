@@ -1,8 +1,8 @@
 import { memo, useCallback, useRef, useState } from 'react';
 import { ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { indexOf } from '@/quran/places';
-import { FIRST, inSight, nextSpan, type Span } from '../span';
-import { unit, unitCount, unitOf, units, type Unit } from '../units';
+import { footFor, inSight, nextSpan, type Span } from '../span';
+import { FIRST, MORE, unit, unitCount, unitOf, units, type Unit } from '../units';
 import { UnitView, type Shown } from './UnitView';
 
 export interface VerseListProps {
@@ -29,13 +29,15 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
   const count = unitCount(mode);
   const [span, setSpan] = useState<Span>(() => {
     const at = unitOf(mode, start);
-    return [at, Math.min(count, at + FIRST)];
+    return [at, Math.min(count, at + FIRST[mode])];
   });
-  const now = useRef({ span, heights: new Map<number, number>(), top: 0, window: 0, content: 0, scrolled: NaN, moving: false, said: '' });
+  const [foot, setFoot] = useState(0);
+  const now = useRef({ span, opened: span[0], foot, heights: new Map<number, number>(), top: 0, window: 0, content: 0, scrolled: NaN, moving: false, said: '' });
   const n = now.current;
   // More above, or less: the phone moves the list along, and only its next word on where it stands is true again
   if (n.span[0] !== span[0]) Object.assign(n, { moving: true, scrolled: NaN });
   n.span = span;
+  n.foot = foot;
   const say = useRef(onSeen);
   say.current = onSeen;
 
@@ -49,11 +51,15 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
     }
     if (!n.window) return;
     // What it last said may be from before the latest pieces were laid out
-    const height = heights.reduce((sum: number, h) => sum + h, topInset + bottomInset);
+    const height = heights.reduce((sum: number, h) => sum + h, topInset + bottomInset + n.foot);
     const is = (said: number) => Math.abs(height - said) <= 2 + heights.length / 10;
     if (!is(n.content) || (n.moving && !is(n.scrolled))) return;
     n.moving = false;
-    const at = { span: n.span, heights, top: n.top - topInset, window: n.window, count };
+    if (to === count && from <= n.opened) {
+      const room = footFor(heights.slice(n.opened - from).reduce((sum, h) => sum + h, 0), n.window - topInset, bottomInset);
+      if (room > n.foot) return setFoot(room);
+    }
+    const at = { span: n.span, heights, top: n.top - topInset, window: n.window, count, more: MORE[mode], foot: n.foot };
     const seen = inSight(at);
     if (seen && n.said !== String(seen)) {
       n.said = String(seen);
@@ -93,7 +99,7 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
         n.content = height;
         look();
       }}
-      contentContainerStyle={{ paddingTop: topInset, paddingBottom: bottomInset }}
+      contentContainerStyle={{ paddingTop: topInset, paddingBottom: bottomInset + foot }}
     >
       {units(mode, ...span).map((u) => (
         <Piece key={u.at} at={u.at} unit={u} shown={shown} onHeight={onHeight} />

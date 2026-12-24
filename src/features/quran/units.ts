@@ -21,6 +21,10 @@ const PAGE_UNITS: readonly number[] = [
   ...new Set([...Array.from({ length: PAGE_COUNT }, (_, i) => indexOf(pageStart(i + 1))), ...Array.from({ length: SURAH_COUNT }, (_, i) => indexOf({ surah: i + 1, verse: 1 }))]),
 ].sort((a, b) => a - b);
 
+/** How many to lay out at first, and to add at a time. A page of Arabic is as long as a dozen verses. */
+export const FIRST = { verses: 8, pages: 3 } as const;
+export const MORE = { verses: 12, pages: 2 } as const;
+
 export const unitCount = (mode: Mode): number => (mode === 'verses' ? VERSE_COUNT : PAGE_UNITS.length);
 
 export function unit(mode: Mode, at: number): Unit {
