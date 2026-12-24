@@ -60,7 +60,8 @@ describe('the font', () => {
     const using = (what: string) => files.filter((f) => !f.includes('__tests__') && !f.endsWith('.generated.ts') && readFileSync(f, 'utf8').includes(what)).map((f) => path.relative(ROOT, f));
     expect(using('data/arabic.generated')).toEqual(['src/quran/text.ts']);
     expect(using('KFGQPC-Hafs-18')).toEqual(['src/quran/font.ts']);
-    expect(using('.arabic(')).toEqual([]);
+    // The words reach a screen through one file, which has their font
+    expect(using('.arabic(')).toEqual(['src/quran/Ayah.tsx']);
   });
 });
 

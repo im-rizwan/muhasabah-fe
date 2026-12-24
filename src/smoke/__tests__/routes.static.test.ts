@@ -7,6 +7,7 @@ import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsSc
 import { ALL_INTENTIONS_HREF, PLAN_TASKS, tasksHref } from '@/features/growth/intentions/ui/usePlan';
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
+import { CHOOSE_HREF, readHref, searchHref } from '@/features/quran/routes';
 import { QIBLA_HREF } from '@/features/qibla/routes';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
@@ -114,6 +115,7 @@ function topKeys(expression: string): string[] {
 /** Hrefs held in variables or built by helpers, by the exact argument text that uses them. */
 const sampleRange = { period: 'week' as const, start: '2026-12-08', through: '2026-12-14' };
 const HOMES = [CODE_HREF, UNLOCK_HREF, '/onboarding/about', '/today'];
+const asText = ({ pathname, params }: { pathname: string; params: Record<string, string> }) => `${pathname}?${new URLSearchParams(params)}`;
 const KNOWN: Record<string, () => string[]> = {
   PROFILE_HREF: () => [String(PROFILE_HREF)],
   AHEAD_HREF: () => [AHEAD_HREF],
@@ -142,6 +144,10 @@ const KNOWN: Record<string, () => string[]> = {
   'tasksHref(resolve(intention.id))': () => [tasksHref('in-1')],
   'skillHref(s.id)': () => [skillHref('sk-1')],
   QIBLA_HREF: () => [QIBLA_HREF],
+  CHOOSE_HREF: () => [CHOOSE_HREF],
+  'readHref(p.to)': () => [asText(readHref({ surah: 2, verse: 255 }))],
+  'readHref(item)': () => [asText(readHref({ surah: 2, verse: 255 }))],
+  'searchHref(p.words!)': () => [asText(searchHref('refuge'))],
   ROUTINE_HREF: () => [String(ROUTINE_HREF)],
   EXCUSED_HREF: () => [String(EXCUSED_HREF)],
   '`${EXCUSED_HREF}?from=settings` as Href': () => [`${String(EXCUSED_HREF)}?from=settings`],
