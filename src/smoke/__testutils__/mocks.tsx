@@ -31,6 +31,21 @@ jest.mock('@/services/kv-storage', () => {
     __wipeForTests: () => maps.forEach((m) => m.clear()),
   };
 });
+// The phone's own part of reminders, allowed and with nothing answered
+jest.mock('../../../modules/reminders', () => ({
+  native: {
+    addListener: () => ({ remove: () => undefined }),
+    setPlan: async () => undefined,
+    engaged: async () => undefined,
+    takeTaps: async () => '[]',
+    ackTaps: async () => undefined,
+    clear: async () => undefined,
+    status: async () => ({ allowed: true, late: 0, next: null }),
+    openNotificationSettings: async () => undefined,
+    openBatterySettings: async () => undefined,
+    requestPermission: async () => true,
+  },
+}));
 // The phone's light or dark setting: light, until a test turns it (scheme.ts)
 jest.mock('react-native/Libraries/Utilities/useColorScheme', () => {
   const { useSyncExternalStore } = jest.requireActual('react');

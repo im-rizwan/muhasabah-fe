@@ -34,7 +34,7 @@ export function walkWebRoutes(states: readonly State[], widths: readonly number[
             const account = route.access === 'public' || state === 'signedOut' ? 'signedOut' : route.access === 'start' ? 'booting' : 'signedIn';
             await setUp({ server, account, user: route.access === 'onboarding' ? SMOKE_NEW_USER : undefined });
             await openWeb(route.url, width);
-            const { lands, text } = expectationOf(route, state);
+            const { lands, text } = expectationOf({ ...route, ...route.web }, state);
             await waitFor(() => expect(pathname()).toBe(lands), { timeout: 4000 });
             expect((await screen.findAllByText(text, {}, { timeout: 4000 })).length).toBeGreaterThan(0);
             expect(screen.queryByText(CRASHED)).toBeNull();

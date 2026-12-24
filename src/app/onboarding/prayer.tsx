@@ -51,7 +51,8 @@ export default function Prayer() {
         mode === 'auto' ? { calculationMode: 'AUTOMATIC', apiMethod: method } : { calculationMode: 'MANUAL', manualTimes: manual }
       );
       useOnboardingStore.getState().reset();
-      router.replace('/onboarding/ahead');
+      // Part of this step, on the phone; the web goes straight on to the time ahead
+      router.replace('/onboarding/reminders');
     } catch (e) {
       setError(e);
     } finally {

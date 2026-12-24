@@ -27,6 +27,9 @@ export const PROFILE_FROM_PRAYER_TIMES_HREF = `${EDIT_PROFILE_HREF}?from=prayer-
 /** Settings › Connection (SV-Status). */
 export const CONNECTION_HREF = '/settings/connection' as const;
 
+/** Settings › Reminders. */
+export const REMINDERS_HREF = '/settings/reminders' as const;
+
 /**
  * Where the profile button in the tab screens' top bar goes (TabBar README:
  * Settings and Family live behind it): Settings.

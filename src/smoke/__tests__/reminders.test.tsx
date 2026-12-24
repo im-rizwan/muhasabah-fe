@@ -1,0 +1,150 @@
+import '../__testutils__/mocks';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { PermissionsAndroid } from 'react-native';
+import { trackingPrayersApi } from '@/api/tracking-prayers';
+import { useReminderSettings } from '@/features/reminders/settings';
+import { useAuthStore } from '@/store/auth';
+import { outbox } from '@/sync';
+import { openApp, pathname, press, settle, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
+import { SMOKE_NEW_USER } from '../__testutils__/server';
+
+/** Reminders in the real app: asked for once, set in Settings, and in step with what is logged. */
+const { native } = jest.requireMock<{ native: Record<string, (...args: unknown[]) => Promise<unknown>> }>('../../../modules/reminders');
+let plans: { items: { id: string; about: string[] }[]; settled: string[] }[] = [];
+let cleared = 0;
+
+beforeEach(() => {
+  useSmokeClock();
+  plans = [];
+  cleared = 0;
+  jest.spyOn(native, 'setPlan').mockImplementation(async (plan, settled) => void plans.push({ ...JSON.parse(plan as string), settled: settled as string[] }));
+  jest.spyOn(native, 'clear').mockImplementation(async () => void (cleared += 1));
+  jest.spyOn(native, 'requestPermission').mockResolvedValue(true);
+  jest.spyOn(PermissionsAndroid, 'request').mockResolvedValue('granted');
+});
+afterEach(async () => {
+  await tearDown();
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
+
+const settings = () => useReminderSettings.getState().settings;
+const turnOn = () => screen.findByRole('button', { name: 'Turn on reminders' });
+
+describe('asked once', () => {
+  it('in the first steps, after the prayer times, and goes on whatever the answer', async () => {
+    await setUp({ user: SMOKE_NEW_USER });
+    await openApp('/onboarding/reminders');
+    await press(await turnOn());
+    await waitFor(() => expect(pathname()).toBe('/onboarding/ahead'));
+    expect(settings()).toMatchObject({ on: true, offered: true });
+  });
+
+  it('on Today for someone who already had the app; "Not now" is the last they hear of it', async () => {
+    await setUp();
+    await openApp('/today');
+    await turnOn();
+    await press(screen.getByRole('button', { name: 'Not now' }));
+    expect(screen.queryByRole('button', { name: 'Turn on reminders' })).toBeNull();
+    expect(settings()).toMatchObject({ on: false, offered: true });
+    expect(plans).toEqual([]);
+  });
+
+  it('keeps the choice when the phone says no, and shows in Settings what to do', async () => {
+    jest.spyOn(native, 'requestPermission').mockResolvedValue(false);
+    jest.spyOn(PermissionsAndroid, 'request').mockResolvedValue('denied');
+    jest.spyOn(native, 'status').mockResolvedValue({ allowed: false, late: 0, next: null });
+    const open = jest.spyOn(native, 'openNotificationSettings');
+    await setUp();
+    await openApp('/settings/reminders');
+    await press(await screen.findByRole('switch', { name: 'Reminders' }));
+    await press(await screen.findByRole('button', { name: 'Open phone settings' }));
+    expect(open).toHaveBeenCalled();
+  });
+});
+
+describe('in step with the day', () => {
+  it('plans the weeks ahead when turned on, and tells the phone the moment a prayer is logged', async () => {
+    await setUp({ server: 'empty' });
+    await openApp('/today');
+    await act(async () => useReminderSettings.getState().change({ on: true, offered: true }));
+    await act(async () => void (await new Promise((r) => setTimeout(r, 500))));
+    expect(plans.at(-1)!.items.length).toBeGreaterThan(80);
+    expect(plans.at(-1)!.settled).toEqual([]);
+    await press(await screen.findByRole('checkbox', { name: /^Dhuhr: / }));
+    await act(async () => void (await new Promise((r) => setTimeout(r, 500))));
+    expect(plans.at(-1)!.settled).toEqual(['2026-12-14/ZUHR']);
+    expect(outbox.entries.map((e) => (e.vars as { prayerName: string }).prayerName)).toEqual(['ZUHR']);
+  });
+
+  it('takes every reminder away on signing out, and forgets what they were made from', async () => {
+    await setUp();
+    await openApp('/today');
+    await press(await turnOn());
+    const before = cleared;
+    await act(async () => void useAuthStore.setState({ status: 'signedOut', user: null }));
+    await settle();
+    expect(cleared).toBeGreaterThan(before);
+  });
+});
+
+it('doesn’t ask in the morning about an Isha logged since', async () => {
+  jest.setSystemTime(new Date(2026, 11, 14, 6, 30));
+  await setUp();
+  jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue({ items: [{ id: 'x', prayerName: 'ISHA', prayerStatusId: 's', date: '2026-12-13T00:00:00.000Z' }], total: 1, page: 1, totalPages: 1, limit: 100 } as never);
+  await openApp('/today');
+  await act(async () => useReminderSettings.getState().change({ on: true, offered: true }));
+  await act(async () => void (await new Promise((r) => setTimeout(r, 500))));
+  expect(plans.at(-1)!.settled).toContain('2026-12-13/ISHA');
+});
+
+describe('Settings › Reminders', () => {
+  const open = async () => {
+    await setUp();
+    await openApp('/settings/reminders');
+    await press(await screen.findByRole('switch', { name: 'Reminders' }));
+    await screen.findByText('After each prayer');
+  };
+
+  it('has a switch for each prayer and habit, pausing, and what a reminder says', async () => {
+    await open();
+    await press(screen.getByRole('switch', { name: 'Asr' }));
+    expect(settings().prayers).toMatchObject({ ASR: false, ZUHR: true });
+    await press(screen.getByRole('radio', { name: /Keep it private/ }));
+    expect(settings().discreet).toBe(true);
+    await press(screen.getByRole('button', { name: 'Pause all for a week' }));
+    expect(settings().pausedUntil).toBe('2026-12-21');
+    await press(await screen.findByRole('button', { name: 'Turn back on' }));
+    expect(settings().pausedUntil).toBeNull();
+  });
+
+  it('says how to help when the phone keeps holding them back', async () => {
+    jest.spyOn(native, 'status').mockResolvedValue({ allowed: true, late: 4, next: null });
+    const battery = jest.spyOn(native, 'openBatterySettings');
+    await open();
+    await press(await screen.findByRole('button', { name: 'Open app settings' }));
+    expect(battery).toHaveBeenCalled();
+  });
+
+  it('names what is switched off in the phone’s own settings', async () => {
+    jest.spyOn(native, 'status').mockResolvedValue({ allowed: true, blockedChannels: ['evening'], late: 0, next: null });
+    await open();
+    await screen.findByText(/^Your evening and habits: switched off/);
+  });
+
+  it('is reached from Settings, which says whether they are on', async () => {
+    await setUp();
+    await openApp('/settings');
+    await fireEvent.press(await screen.findByRole('button', { name: /^Reminders/ }));
+    await waitFor(() => expect(pathname()).toBe('/settings/reminders'));
+  });
+});
+
+it('opens the verse behind an encouragement, whole, with one thing to do', async () => {
+  await setUp();
+  await openApp('/way-back');
+  await screen.findByText(/Quran 39:53/);
+  await press(screen.getByRole('button', { name: 'Begin with today' }));
+  await waitFor(() => expect(pathname()).toBe('/today'));
+});
+
