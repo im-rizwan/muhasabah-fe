@@ -29,7 +29,7 @@ Paste this file into the session, or say: "Follow docs/MOBILE_MCP_TEST_PLAN.md s
    ```
 
 4. Have an email inbox you can read for the sign-up code. Use a fresh address for this run, e.g. Gmail's plus form `yourname+muhasabahdemo1@gmail.com` (the code goes to your normal inbox). Claude cannot read the code itself: when step A4 needs it, ask the person and wait.
-5. Is the server asleep? `curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" https://track-your-life.onrender.com/api/v1/health`. Over 10 seconds means it was asleep (and is now awake). Section J tests the cold start on purpose.
+5. Is the server asleep? `curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" https://muhasabah-api.onrender.com/api/v1/health`. Over 10 seconds means it was asleep (and is now awake). Section J tests the cold start on purpose.
 
 Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED** (couldn't get there), **SKIP** (with why).
 

@@ -43,17 +43,31 @@ export function nextOf(calendar: RoutineCalendar, versionId: string, today: Day)
   return calendar.switches.filter((s) => s.versionId === versionId && s.endDate >= today).sort((a, b) => (a.startDate < b.startDate ? -1 : 1))[0] ?? null;
 }
 
-/** What the routine is on a day without one of the switches: the name of another version that is on then, or null for the usual. */
+/** What the routine is on a day once a version ends: the name of another that is on then, or null for the usual. Turned on twice over the same days (on two devices), it ends as one. */
 export function without(calendar: RoutineCalendar | undefined, row: RoutineSwitch, day: Day): string | null {
-  return versionOn(calendar && { ...calendar, switches: calendar.switches.filter((s) => s.id !== row.id) }, day)?.version.name ?? null;
+  const ends = (s: RoutineSwitch) => s.versionId === row.versionId && s.startDate <= row.endDate && s.endDate >= row.startDate;
+  return versionOn(calendar && { ...calendar, switches: calendar.switches.filter((s) => !ends(s)) }, day)?.version.name ?? null;
 }
 
-/** "On until 8 March", "From 8 February to 9 March", or that it isn't. With another turned on over it: that one's last day. */
-export function whenOn(row: RoutineSwitch | null, today: Day, over?: { version: RoutineVersion; row: RoutineSwitch } | null): string {
+/**
+ * "On until 8 March", "From 8 February to 9 March", "Back after Travel, on 17
+ * February", or that it isn't: the days it really is on, with what was turned
+ * on over it.
+ */
+export function whenOn(calendar: RoutineCalendar, row: RoutineSwitch | null, today: Day): string {
   if (!row) return 'Not on';
-  if (row.startDate <= today && over && over.version.id !== row.versionId) return over.row.endDate < row.endDate ? `Back after ${over.version.name}, on ${shortDay(shiftDay(over.row.endDate, 1), today)}` : `${over.version.name} is on in its place`;
-  if (row.startDate <= today) return row.endDate === today ? 'On, today is its last day' : `On until ${shortDay(row.endDate, today)}`;
-  return `From ${shortDay(row.startDate, today)} to ${shortDay(row.endDate, today)}`;
+  const nameOn = (day: Day) => versionOn(calendar, day)?.version.name;
+  const isOn = (day: Day) => versionOn(calendar, day)?.version.id === row.versionId;
+  const from = row.startDate > today ? row.startDate : today;
+  let first = from;
+  while (first <= row.endDate && !isOn(first)) first = shiftDay(first, 1);
+  if (first > row.endDate) return `${nameOn(from)} ${from > today ? 'will be' : 'is'} on in its place`;
+  let last = first;
+  while (isOn(shiftDay(last, 1))) last = shiftDay(last, 1);
+  const next = nameOn(shiftDay(last, 1));
+  const then = next ? `, then ${next}` : '';
+  if (first > today) return row.startDate <= today ? `Back after ${nameOn(shiftDay(first, -1))}, on ${shortDay(first, today)}` : `From ${shortDay(first, today)} to ${shortDay(last, today)}`;
+  return last === today ? (next ? `On today${then}` : 'On, today is its last day') : `On until ${shortDay(last, today)}${then}`;
 }
 
 export type ItemAs = 'SAME' | 'OWN' | 'OUT';
@@ -89,7 +103,7 @@ export function ramadan(today: Day): { startDate: Day; endDate: Day } {
 export function aboutToday(calendar: RoutineCalendar | undefined, day: Day): { icon: IconName; title: string; subtitle: string; href: Href } | null {
   if (excusedOn(calendar, day)) return { icon: 'sleep', title: 'Excused days', subtitle: 'Nothing is asked of you. What you do still counts', href: EXCUSED_HREF };
   const on = versionOn(calendar, day);
-  return on && { icon: iconOf(on.version.kind), title: on.version.name, subtitle: whenOn(on.row, day), href: versionHref(on.version.id) };
+  return on && { icon: iconOf(on.version.kind), title: on.version.name, subtitle: whenOn(calendar!, on.row, day), href: versionHref(on.version.id) };
 }
 
 // ── Excused days ──────────────────────────────────────────────────────────────

@@ -399,16 +399,19 @@ describe('TD-Today', () => {
     const enqueue = jest.spyOn(outbox, 'enqueue');
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.')).toBeTruthy();
+    // Read again after the tap, the day has it: the server here is made up and would otherwise say that nothing was logged
+    mockApi({ summary: summaryOf('2026-12-18', { dailyPrayers: [dayLog('ZUHR', 's-on')] }), times: { ...TIMES, date: '2026-12-18', jumuah: '12:33' } });
     await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: /^Dhuhr: / })));
     expect(lastWrite(enqueue)).toMatchObject({ prayerName: 'ZUHR', date: '2026-12-18' });
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr, / })));
     await act(async () => fireEvent.press(await screen.findByRole('radio', { name: 'Jumu’ah' })));
     expect(screen.getByRole('radio', { name: 'Jumu’ah' })).toBeChecked();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
-    // A change of the log, or the log itself once the day was read again: the made-up server here keeps nothing
-    const last = lastWrite(enqueue) as { prayerName?: string; body?: { prayerName?: string } };
-    expect(last).toMatchObject({ date: '2026-12-18' });
-    expect(last.body?.prayerName ?? last.prayerName).toBe('JUMMAH');
+    await waitFor(() => {
+      const last = lastWrite(enqueue) as { prayerName?: string; body?: { prayerName?: string } };
+      expect(last).toMatchObject({ date: '2026-12-18' });
+      expect(last.body?.prayerName ?? last.prayerName).toBe('JUMMAH');
+    });
   });
 
   it('prayer times not set up: a Notice that leads to Prayer times', async () => {

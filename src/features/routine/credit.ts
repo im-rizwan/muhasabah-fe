@@ -127,7 +127,7 @@ export function creditDay(item: RoutineItem, day: Day, summary: DaySummary | und
   const kept = amount >= span.target;
   const credit = { span, amount, logged, target: span.target, steps, kept };
   const week = span.perWeek && !span.excused ? summary?.weeks?.find((w) => w.itemId === item.id) : undefined;
-  if (week) return { ...credit, planned: askedOf({ after: 6, ...week }, kept), week: { done: week.before + (kept ? 1 : 0), of: week.of } };
+  if (week) return { ...credit, planned: askedOf({ after: 6, due: week.of, ...week }, kept), week: { done: week.before + (kept ? 1 : 0), of: week.of } };
   return { ...credit, planned: !span.excused && span.days.includes(fromDay(day).getDay()) };
 }
 

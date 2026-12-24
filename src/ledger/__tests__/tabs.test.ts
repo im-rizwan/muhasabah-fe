@@ -188,3 +188,68 @@ it('68: a tab that died with the rows in its hands holds up nobody for long, and
   await expect(sleeping).rejects.toThrow('in between');
   expect(await two.all()).toEqual([{ name: 'x', json: kept }]);
 });
+
+/** 75. A tab whose save is refused, or fails, leaves nothing half done for the next save to write down. */
+describe('75: a save that did not go through', () => {
+  type Rows = { save: (changes: unknown[]) => Promise<void> };
+  const shelfOf = (d: Device) => (d.keep as unknown as { ledger: { shelf: Rows } }).ledger.shelf;
+  const rowsOf = async (d: Device) => (d.keep as unknown as { ledger: { rows(): Promise<{ name: string; json: string | null }[]> } }).ledger.rows();
+  const settle = async (...tabs: Device[]) => {
+    for (let i = 0; i < 3; i++) for (const t of tabs) await t.keep.send();
+  };
+
+  it('refused, because the other tab saved in between: it is asked once more by itself, and kept', async () => {
+    const { phone, a, b } = await twoTabs();
+    const shelf = shelfOf(a);
+    const save = shelf.save;
+    // Asleep in the middle of its save, and the other goes on without its turn
+    shelf.save = async (changes) => {
+      shelf.save = save;
+      const { ledger } = b.keep as unknown as { ledger: { intentions: { set(id: string, v: object): void }; save(): Promise<void> } };
+      ledger.intentions.set('cfromb0001', { id: 'cfromb0001', name: 'my from-b', at: 1, changed: 1 });
+      await ledger.save();
+      return save(changes);
+    };
+    await a.add('my from-a');
+    await settle(a, b);
+    for (const t of [a, b]) expect(t.state).toMatchObject({ failed: false, waiting: 0 });
+    expect(await a.has()).toEqual(['from-a', 'from-b', 'one']);
+    expect(await b.has()).toEqual(['from-a', 'from-b', 'one']);
+    await phone.keep.send();
+    expect(await phone.has()).toEqual(['from-a', 'from-b', 'one']);
+  });
+
+  it('failed, because the disk is full, and then the other tab saved: nothing empty is written, and both go on sending', async () => {
+    const { a, b } = await twoTabs();
+    const shelf = shelfOf(a);
+    const save = shelf.save;
+    shelf.save = async () => {
+      throw new Error('QuotaExceededError');
+    };
+    await expect(a.add('my lost')).rejects.toThrow('Quota');
+    shelf.save = save;
+    await b.add('my from-b');
+    await a.add('my later');
+    await settle(a, b);
+    for (const t of [a, b]) expect(t.state).toMatchObject({ failed: false, waiting: 0 });
+    expect((await rowsOf(a)).filter((r) => !r.json || r.json === 'null')).toEqual([]);
+    expect(await b.has()).toEqual(['from-b', 'later', 'one']);
+  });
+
+  it('a browser that already has such an empty row sends again, and signs out', async () => {
+    const { server, parts, a, b } = await twoTabs();
+    await b.add('my before');
+    await shelfOf(b).save([{ name: 'intention/cghost0001', json: undefined }, { name: '~unsettled/intention/cghost0001', json: '1' }]);
+    expect((await rowsOf(b)).some((r) => !r.json)).toBe(true);
+    await b.add('my from-b');
+    await settle(b, a);
+    for (const t of [a, b]) expect(t.state).toMatchObject({ failed: false, waiting: 0 });
+    await a.keep.close();
+    await b.keep.close();
+    const c = await tab(server, parts);
+    await settle(c);
+    expect(c.state).toMatchObject({ standing: 'open', failed: false, waiting: 0 });
+    expect(await c.has()).toEqual(['before', 'from-b', 'one']);
+    expect(await c.keep.leave({ tryFirst: true })).toBe(true);
+  });
+});

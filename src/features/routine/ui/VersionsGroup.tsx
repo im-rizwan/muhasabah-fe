@@ -13,7 +13,7 @@ import { useAuthStore } from '@/store/auth';
 import { cleanName } from '../draft';
 import { createVersion } from '../mutations';
 import { EXCUSED_HREF, versionHref } from '../routes';
-import { excusedWords, iconOf, nextOf, VERSION_KINDS, versionOn, whenOn } from '../versions';
+import { excusedWords, iconOf, nextOf, VERSION_KINDS, whenOn } from '../versions';
 
 export const VERSION_NAME_MAX = 40;
 
@@ -42,7 +42,7 @@ export function VersionsGroup({ calendar }: { calendar: RoutineCalendar }) {
     <>
       <ListGroup title="When life is different" footer="Your routine at other sizes, for the days you choose. Then it goes back to your usual by itself.">
         {[
-          ...calendar.versions.map((v) => <ListRow key={v.id} icon={iconOf(v.kind)} title={v.name} subtitle={whenOn(nextOf(calendar, v.id, day), day, versionOn(calendar, day))} chevron onPress={() => router.push(versionHref(v.id))} />),
+          ...calendar.versions.map((v) => <ListRow key={v.id} icon={iconOf(v.kind)} title={v.name} subtitle={whenOn(calendar, nextOf(calendar, v.id, day), day)} chevron onPress={() => router.push(versionHref(v.id))} />),
           ...(showExcused ? [<ListRow key="excused" icon="sleep" title="Excused days" subtitle={excusedWords(calendar, day)} chevron onPress={() => router.push(EXCUSED_HREF)} />] : []),
           <ListRow key="add" icon="plus" title={calendar.versions.length ? 'Add another version' : 'Add a version'} subtitle={calendar.versions.length ? undefined : 'Ramadan, travel, a hard week'} tone="action" onPress={() => flow.show('kind')} />,
         ]}

@@ -617,7 +617,7 @@ export const daySummary = z.object({
   /** What was ticked in the routine. */
   routine: z.array(routineEntry).optional(),
   /** For what is asked so many times a week: on how many days of this one it was done before this day, and on how many it is asked. */
-  weeks: z.array(z.object({ itemId: id, before: z.number().int().nonnegative(), of: z.number().int().nonnegative(), after: z.number().int().nonnegative().optional() })).optional(),
+  weeks: z.array(z.object({ itemId: id, before: z.number().int().nonnegative(), of: z.number().int().nonnegative(), due: z.number().int().nonnegative().optional(), after: z.number().int().nonnegative().optional() })).optional(),
 });
 export type DaySummary = z.infer<typeof daySummary>;
 

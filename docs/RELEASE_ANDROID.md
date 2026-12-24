@@ -5,7 +5,7 @@ How to build a release APK of Muhasabah on a Mac, install it on an Android phone
 | | |
 | --- | --- |
 | App id | `com.muhasabah.app` (version `1.0.0`, versionCode `1`, from `app.json`) |
-| Live API | `https://track-your-life.onrender.com/api/v1` (Render, free plan). A release build uses it unless a `.env` file says otherwise. |
+| Live API | `https://muhasabah-api.onrender.com/api/v1` (Render, free plan). A release build uses it unless a `.env` file says otherwise. |
 | Toolchain | Node 20, **JDK 17**, Android SDK Platform 36, Build-Tools 36.0.0, NDK 27.1.12297006, CMake 3.22.1, Gradle 8.14.3 (downloaded by the wrapper) |
 | Phones | Android 7.0 (API 24) and newer; built for Android 16 (API 36) |
 | JS engine | Hermes (the APK holds compiled bytecode, not readable JavaScript) |
@@ -307,7 +307,7 @@ A crash at start shows under `AndroidRuntime` with `FATAL EXCEPTION`. Release bu
 **"Waking things up" for a long time.** Normal for up to a minute after a quiet spell. Check the server from the Mac:
 
 ```sh
-curl -i https://track-your-life.onrender.com/api/v1/health
+curl -i https://muhasabah-api.onrender.com/api/v1/health
 ```
 
 `200` means it's up (pull to refresh or reopen the app). The first request after a sleep can itself take 40 seconds or so. Anything other than `200` after a minute: look at the service in the Render dashboard.

@@ -2,7 +2,8 @@ import type { Day } from '@/features/shared/dates';
 import { addDays } from '@/features/rhythm/dates';
 import { LIST_NAMES, LISTS } from './catalogue';
 import { AREA_KEYS, without, type AreaKey, type Ledger } from './ledger';
-import type { DayRecord, PrayerEntry, SleepEntry } from './record';
+import { dayOf, saidOn } from './calendar';
+import type { DayRecord, PrayerEntry, SleepEntry, VersionItem } from './record';
 
 /**
  * Two devices can each do something allowed that isn't allowed together: log
@@ -16,6 +17,7 @@ export function settle(ledger: Ledger, days: Iterable<Day>): void {
   oneDayEach(ledger, touched);
   for (const day of touched) onePlaceEach(ledger, day);
   onePrayerHabit(ledger);
+  oneOfEachKind(ledger);
   keepWhatIsUsed(ledger);
 }
 
@@ -86,6 +88,51 @@ function onePrayerHabit(ledger: Ledger): void {
       ledger.goals.set(g.id, { ...without(g, 'also'), habit: habit!, ...(also.length ? { also } : null), changed: g.changed + 1 });
     }
   }
+}
+
+/** Ramadan, travel and a hard week are there once. Made on two devices, the one made first stays, with what the other says and the days it was on. */
+function oneOfEachKind(ledger: Ledger): void {
+  const all = () => ledger.versions.ids().map((id) => ledger.versions.any(id)!).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  for (const kind of ['RAMADAN', 'TRAVEL', 'HARD'] as const) {
+    const [first, ...others] = all().filter((v) => v.kind === kind && v.dropped === undefined);
+    for (const other of others) {
+      ledger.versions.set(first!.id, { ...ledger.versions.any(first!.id)!, items: itemsOfBoth(ledger.versions.any(first!.id)!.items, other.items) });
+      ledger.versions.set(other.id, { ...other, dropped: other.changed + 1, changed: other.changed + 1, became: first!.id });
+    }
+  }
+  // A device that didn't know yet that one had become the other may have changed it, or turned it on
+  const became = new Map(all().flatMap((v) => (v.dropped !== undefined && v.became ? [[v.id, v.became] as const] : [])));
+  if (!became.size) return;
+  const now = (id: string): string => {
+    let to = id;
+    for (let i = 0; i < became.size && became.has(to); i++) to = became.get(to)!;
+    return to;
+  };
+  for (const id of became.keys()) {
+    const [from, to] = [ledger.versions.any(id)!, ledger.versions.any(now(id))];
+    if (!to || to.id === id) continue;
+    const newer = from.items.filter((i) => (to.items.find((x) => x.id === i.id)?.changed ?? -1) < i.changed);
+    if (newer.length) ledger.versions.set(to.id, { ...to, items: itemsOfBoth(to.items, newer) });
+  }
+  const record = ledger.calendar.get('me');
+  if (record?.switches?.some((s) => became.has(s.version))) ledger.calendar.set('me', { ...record, switches: record.switches.map((s) => (became.has(s.version) ? { ...s, version: now(s.version), changed: s.changed + 1 } : s)) });
+}
+
+/** What two of a kind say of each habit: what was said last holds, and before the day it was first said, what the other said. */
+function itemsOfBoth(a: readonly VersionItem[], b: readonly VersionItem[]): VersionItem[] {
+  const items = new Map(a.map((i) => [i.id, i]));
+  for (const item of b) {
+    const mine = items.get(item.id);
+    items.set(item.id, !mine ? item : mine.changed < item.changed ? inTime(mine, item) : inTime(item, mine));
+  }
+  return [...items.values()].sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1));
+}
+function inTime(was: VersionItem, is: VersionItem): VersionItem {
+  const until = addDays(is.from ?? dayOf(is.at), -1);
+  const said = saidOn(was, until);
+  const before = [...(was.before ?? []).filter((x) => x.until < until), { until, ...(said === undefined ? null : { plan: said }) }, ...(is.before ?? []).filter((x) => x.until > until)];
+  const from = [was.from, is.from].filter((d) => d !== undefined).sort()[0];
+  return { ...is, before, ...(from ? { from } : null) };
 }
 
 /** Deleted on one device while another was logging with it: it becomes one that was put away, with its name. */

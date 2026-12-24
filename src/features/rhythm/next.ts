@@ -80,7 +80,11 @@ export function nextSteps({ data, days, before, beforeWords, items, goals, today
     return [{ kind: 'start', key: 'start', icon: 'plus', title: 'Choose a small daily routine', words: 'One to three things you could keep even on a hard day.' }];
   }
   // Excused days ask for nothing, so nothing is held against them
-  const isExcused = (day: Day) => current.some((i) => spanOn(i, day)?.excused);
+  const isExcused = (day: Day) => {
+    // All of them: one alone is something that was done though a version left it out
+    const on = current.flatMap((i) => spanOn(i, day) ?? []);
+    return on.length > 0 && on.every((s) => s.excused);
+  };
   const passed = gone - eachDay(firstDay ? maxDay(data.startDate, firstDay) : data.startDate, minDay(data.endDate, today)).filter(isExcused).length;
   const rows = (data.routine?.items ?? []).flatMap((row) => {
     const item = current.find((i) => i.id === row.id);

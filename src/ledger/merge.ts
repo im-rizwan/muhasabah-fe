@@ -9,7 +9,7 @@
  * | In a record | Is |
  * | --- | --- |
  * | A list of rows with an `id` and a `changed` | A thing each |
- * | `ticks` | A thing for each habit |
+ * | `ticks`, `sizes` | A thing for each habit |
  * | `gone` | When things were removed, by their id |
  * | A part with a `changed` of its own | A thing |
  * | `x` beside `xAt` | A thing, changed at `xAt`. Both are there from the start |
@@ -67,9 +67,9 @@ export function merged<T extends object>(first: T, second: T): T {
   for (const key of keys) {
     const [x, y] = [a[key], b[key]];
     if (key === 'gone' || (!alone && !areRows(x) && !areRows(y) && (Array.isArray(x) || Array.isArray(y)))) continue;
-    if (key === 'ticks') {
-      const ticks = pooled(Object.entries(x ?? {}), Object.entries(y ?? {}), 'tick/');
-      if (ticks.length) result.ticks = sorted(ticks);
+    if (key === 'ticks' || key === 'sizes') {
+      const things = pooled(Object.entries(x ?? {}), Object.entries(y ?? {}), `${key.slice(0, -1)}/`);
+      if (things.length) result[key] = sorted(things);
     } else if (areRows(x) || areRows(y)) {
       const pairs = (rows: Row[] = []) => rows.map((r): [string, Row] => [r.id, r]);
       const rows = pooled(pairs(x), pairs(y)).map(([, r]) => r);
