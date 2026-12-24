@@ -1,0 +1,473 @@
+1797257003.262569 launched, state 1
+1797257003.263412 main thread 0, state 1
+1797257003.264977 launched done
+1797257004.282671 main thread 1, state 0
+1797257005.2999 main thread 2, state 0
+1797257006.347005 main thread 3, state 0
+1797257007.392921 main thread 4, state 0
+1797257008.010312 module made
+1797257008.3825521 js background.ts, state active
+1797257008.3862472 js microtask
+1797257008.386858 js timer 0
+1797257008.4246778 main thread 5, state 0
+1797257008.517202 js timer 100
+1797257010.3098788 main thread 6, state 0
+1797257011.331178 main thread 7, state 0
+1797257012.375519 main thread 8, state 0
+1797257013.4253712 main thread 9, state 0
+1797257014.461629 main thread 10, state 0
+1797257017.5747318 launched, state 1
+1797257017.576517 main thread 0, state 1
+1797257017.577173 launched done
+1797257018.582748 main thread 1, state 0
+1797257019.5869231 main thread 2, state 0
+1797257020.609779 main thread 3, state 0
+1797257021.659706 main thread 4, state 0
+1797257022.536502 module made
+1797257022.706691 main thread 5, state 0
+1797257022.815294 js background.ts, state active
+1797257022.816231 js microtask
+1797257022.816639 js timer 0
+1797257022.926159 js timer 100
+1797257023.890788 main thread 6, state 0
+1797257024.94788 main thread 7, state 0
+1797257025.995185 main thread 8, state 0
+1797257027.04495 main thread 9, state 0
+1797257028.097528 main thread 10, state 0
+1797257029.1473699 main thread 11, state 0
+1797257030.187149 main thread 12, state 1
+1797257031.217107 main thread 13, state 1
+1797257032.267091 main thread 14, state 1
+1797257033.3126411 main thread 15, state 1
+1797257034.367113 main thread 16, state 1
+1797257034.6647558 key made: 0
+1797257035.420145 main thread 17, state 0
+1797257036.461798 main thread 18, state 0
+1797257037.496239 main thread 19, state 0
+1797257038.5453758 main thread 20, state 0
+1797257039.595889 main thread 21, state 0
+1797257040.6476688 main thread 22, state 0
+1797257041.7138438 main thread 23, state 0
+1797257042.7626271 main thread 24, state 0
+1797257043.816428 main thread 25, state 0
+1797265545.765153 main thread 26, state 0
+1797265552.104302 launched, state 1
+1797265552.1051211 main thread 0, state 1
+1797265552.122548 launched done
+1797265553.116636 main thread 1, state 0
+1797265554.143211 main thread 2, state 0
+1797265555.189877 main thread 3, state 0
+1797265556.224846 main thread 4, state 0
+1797265556.88791 module made
+1797265557.2748299 main thread 5, state 0
+1797265557.319614 js background.ts, state active
+1797265557.3213902 js microtask
+1797265557.3218641 js timer 0
+1797265557.4511762 js timer 100
+1797265558.3365412 main thread 6, state 0
+1797265559.384362 main thread 7, state 0
+1797265560.427956 main thread 8, state 0
+1797265561.460285 main thread 9, state 0
+1797265562.510488 main thread 10, state 0
+1797265563.560604 main thread 11, state 0
+1797265564.613905 main thread 12, state 0
+1797265565.663919 main thread 13, state 0
+1797265566.723969 main thread 14, state 1
+1797265643.1035209 launched, state 2
+1797265643.10603 main thread 0, state 2
+1797265643.138263 launched done
+1797265643.144816 answer pressed
+1797265646.305114 main thread 1, state 2
+1797265649.060992 main thread 2, state 2
+1797265650.364433 main thread 3, state 2
+1797265665.4785771 answer done, listening: false
+1797265671.8210711 main thread 4, state 2
+1797265672.8654819 main thread 5, state 2
+1797265673.2582932 module made
+1797272871.15242 launched, state 1
+1797272871.153033 main thread 0, state 1
+1797272871.196495 launched done
+1797272872.155565 main thread 1, state 0
+1797272873.175308 main thread 2, state 0
+1797272874.2274609 main thread 3, state 0
+1797272875.275023 main thread 4, state 0
+1797272875.700039 module made
+1797272876.221408 js background.ts, state active
+1797272876.229265 js microtask
+1797272876.230219 js timer 0
+1797272876.2847872 main thread 5, state 0
+1797272876.4121861 js timer 100
+1797272877.424724 main thread 6, state 0
+1797272878.481718 main thread 7, state 0
+1797272879.5475922 main thread 8, state 0
+1797272880.593962 main thread 9, state 0
+1797272881.643547 main thread 10, state 0
+1797272882.68904 main thread 11, state 0
+1797272883.7398992 main thread 12, state 0
+1797272884.772979 main thread 13, state 0
+1797272885.8232079 main thread 14, state 0
+1797272886.872936 main thread 15, state 0
+1797272887.922725 main thread 16, state 0
+1797272888.9726949 main thread 17, state 0
+1797272890.033969 main thread 18, state 1
+1797272950.300751 launched, state 2
+1797272950.30234 main thread 0, state 2
+1797272950.364624 launched done
+1797272950.365487 answer pressed
+1797272951.812675 main thread 1, state 2
+1797272951.996026 answer done, listening: false
+1797272977.9577389 main thread 2, state 2
+1797272978.968584 main thread 3, state 2
+1797272980.020289 main thread 4, state 2
+1797272981.070262 main thread 5, state 2
+1797272981.701963 module made
+1797272982.2369928 js background.ts, state background
+1797272982.250145 js microtask
+1797272982.2517262 js timer 0
+1797272982.2695398 main thread 6, state 2
+1797272982.3053 js send: session
+1797272982.339188 js timer 100
+1797272982.416956 js send: signedIn
+1797275150.654556 launched, state 1
+1797275150.655205 main thread 0, state 1
+1797275150.678424 launched done
+1797275151.6557798 main thread 1, state 0
+1797275152.695142 main thread 2, state 0
+1797275153.736041 main thread 3, state 0
+1797275154.7765942 main thread 4, state 0
+1797275155.237804 module made
+1797275155.523611 js background.ts, state active
+1797275155.526133 js microtask
+1797275155.527169 js timer 0
+1797275155.6844869 js timer 100
+1797275156.8022928 main thread 5, state 0
+1797275157.823031 main thread 6, state 0
+1797275158.8731909 main thread 7, state 0
+1797275159.926955 main thread 8, state 0
+1797275160.9745831 main thread 9, state 0
+1797275162.009437 main thread 10, state 0
+1797275163.057961 main thread 11, state 0
+1797275164.091607 main thread 12, state 0
+1797275165.142087 main thread 13, state 0
+1797275166.173161 main thread 14, state 0
+1797275167.2235951 main thread 15, state 1
+1797275229.50498 launched, state 2
+1797275229.5064569 main thread 0, state 2
+1797275229.5391169 launched done
+1797275229.540084 answer pressed
+1797275230.904377 main thread 1, state 2
+1797275231.1306782 answer done, listening: false
+1797275246.502616 main thread 2, state 2
+1797275256.537049 main thread 3, state 2
+1797275257.570601 main thread 4, state 2
+1797275258.620666 main thread 5, state 2
+1797275258.900522 module made
+1797275259.283422 js background.ts, state background
+1797275259.2893028 js microtask
+1797275259.289948 js timer 0
+1797275259.312974 js send: session
+1797275259.387425 js timer 100
+1797275259.43749 js send: signedIn
+1797275259.471911 js send: taken
+1797275259.6707392 main thread 6, state 2
+1797275259.741945 js send: flushed
+1797275259.743208 js finished
+1797275261.119761 main thread 7, state 2
+1797275262.173872 main thread 8, state 2
+1797279349.45735 launched, state 1
+1797279349.458211 main thread 0, state 1
+1797279349.473161 launched done
+1797279350.459324 main thread 1, state 0
+1797279351.508564 main thread 2, state 0
+1797279352.5485501 main thread 3, state 0
+1797279353.417831 module made
+1797279353.593148 main thread 4, state 0
+1797279353.69701 js background.ts, state active
+1797279353.697906 js microtask
+1797279353.698302 js timer 0
+1797279353.808937 js timer 100
+1797279354.79474 main thread 5, state 0
+1797279355.881593 main thread 6, state 0
+1797279356.9336538 main thread 7, state 0
+1797279357.9851031 main thread 8, state 0
+1797279359.031558 main thread 9, state 0
+1797279360.079678 main thread 10, state 0
+1797279361.113186 main thread 11, state 0
+1797279362.172127 main thread 12, state 0
+1797279363.218301 main thread 13, state 1
+1797281930.312423 launched, state 1
+1797281930.313171 main thread 0, state 1
+1797281930.338129 launched done
+1797281931.4134068 main thread 1, state 0
+1797281932.4323611 main thread 2, state 0
+1797281933.47066 main thread 3, state 0
+1797281934.5124831 main thread 4, state 0
+1797281935.554017 main thread 5, state 0
+1797281935.718439 module made
+1797281936.325763 js background.ts, state active
+1797281936.328219 js microtask
+1797281936.3292341 js timer 0
+1797281936.5010219 js timer 100
+1797281937.653167 main thread 6, state 0
+1797281938.758084 main thread 7, state 0
+1797281939.824728 main thread 8, state 0
+1797281940.8705091 main thread 9, state 0
+1797281941.917809 main thread 10, state 0
+1797281942.96637 main thread 11, state 0
+1797281943.999841 main thread 12, state 0
+1797281945.051042 main thread 13, state 0
+1797281946.103904 main thread 14, state 0
+1797281947.163878 main thread 15, state 1
+1797281948.2250729 main thread 16, state 1
+1797282022.7413568 launched, state 1
+1797282022.745151 main thread 0, state 1
+1797282022.79209 launched done
+1797282023.888319 main thread 1, state 0
+1797282024.8927798 main thread 2, state 0
+1797282025.909068 main thread 3, state 0
+1797282026.957973 main thread 4, state 0
+1797282027.796902 module made
+1797282027.969244 main thread 5, state 0
+1797282028.4125361 js background.ts, state active
+1797282028.41626 js microtask
+1797282028.417719 js timer 0
+1797282028.528698 js timer 100
+1797282029.814527 main thread 6, state 0
+1797282030.8887758 main thread 7, state 0
+1797282031.935032 main thread 8, state 0
+1797282032.979815 main thread 9, state 0
+1797282034.0307841 main thread 10, state 0
+1797282035.0643868 main thread 11, state 0
+1797282036.098232 main thread 12, state 0
+1797282037.1472511 main thread 13, state 0
+1797282038.198138 main thread 14, state 0
+1797282039.239622 main thread 15, state 0
+1797282040.282731 main thread 16, state 0
+1797282041.332457 main thread 17, state 0
+1797282042.3631701 main thread 18, state 0
+1797282043.399158 main thread 19, state 0
+1797282044.449007 main thread 20, state 0
+1797282045.49656 main thread 21, state 0
+1797282048.570513 launched, state 1
+1797282048.570894 main thread 0, state 1
+1797282048.587582 launched done
+1797282049.606615 main thread 1, state 0
+1797282050.614948 main thread 2, state 0
+1797282051.627308 main thread 3, state 0
+1797282052.637189 main thread 4, state 0
+1797282053.678743 main thread 5, state 0
+1797282054.720453 main thread 6, state 0
+1797282055.1881418 module made
+1797282055.606174 js background.ts, state active
+1797282055.607387 js microtask
+1797282055.607864 js timer 0
+1797282055.729846 main thread 7, state 0
+1797282055.741239 js timer 100
+1797282056.7519379 main thread 8, state 0
+1797282057.799152 main thread 9, state 0
+1797282058.849113 main thread 10, state 0
+1797282059.897859 main thread 11, state 0
+1797282060.94636 main thread 12, state 0
+1797282061.980002 main thread 13, state 0
+1797282063.031523 main thread 14, state 0
+1797282064.08045 main thread 15, state 0
+1797282065.097165 main thread 16, state 0
+1797282066.1480598 main thread 17, state 0
+1797282067.198196 main thread 18, state 0
+1797282071.225384 launched, state 1
+1797282071.225853 main thread 0, state 1
+1797282071.2497501 launched done
+1797282072.2309299 main thread 1, state 0
+1797282073.245551 main thread 2, state 0
+1797282074.2621279 main thread 3, state 0
+1797282075.30231 main thread 4, state 0
+1797282075.893637 module made
+1797282076.1535401 not locked: state
+1797282076.183629 js background.ts, state active
+1797282076.184988 js microtask
+1797282076.185571 js timer 0
+1797282076.2892199 js timer 100
+1797282076.903508 main thread 5, state 0
+1797282077.936383 main thread 6, state 0
+1797282078.982784 main thread 7, state 0
+1797282080.0176911 main thread 8, state 0
+1797282081.0667028 main thread 9, state 0
+1797282082.121422 main thread 10, state 0
+1797282083.149045 main thread 11, state 0
+1797282084.188678 main thread 12, state 0
+1797282085.201208 main thread 13, state 0
+1797282086.251313 main thread 14, state 0
+1797282089.54327 launched, state 1
+1797282089.543963 main thread 0, state 1
+1797282089.580157 launched done
+1797282090.557493 main thread 1, state 0
+1797282091.6023412 main thread 2, state 0
+1797282092.6370559 main thread 3, state 0
+1797282093.598647 module made
+1797282093.679048 main thread 4, state 0
+1797282093.8045468 js background.ts, state active
+1797282093.805595 js microtask
+1797282093.8072429 js timer 0
+1797282093.97416 js timer 100
+1797282094.72267 main thread 5, state 0
+1797282095.765812 main thread 6, state 0
+1797282096.8123941 main thread 7, state 0
+1797282097.8455648 main thread 8, state 0
+1797282098.8954802 main thread 9, state 0
+1797282099.9454699 main thread 10, state 0
+1797282100.99547 main thread 11, state 0
+1797282102.045423 main thread 12, state 0
+1797282103.095413 main thread 13, state 0
+1797282104.145421 main thread 14, state 0
+1797282105.178739 main thread 15, state 0
+1797282106.2287369 main thread 16, state 0
+1797282107.262241 main thread 17, state 0
+1797282108.312207 main thread 18, state 0
+1797282109.345423 main thread 19, state 0
+1797282110.395494 main thread 20, state 0
+1797282111.445444 main thread 21, state 0
+1797282112.4954228 main thread 22, state 0
+1797282113.546671 main thread 23, state 0
+1797282114.597337 main thread 24, state 0
+1797282115.649135 main thread 25, state 0
+1797282116.6789951 main thread 26, state 0
+1797282117.6955209 main thread 27, state 0
+1797282118.745415 main thread 28, state 0
+1797282119.795399 main thread 29, state 0
+1797282120.8465571 main thread 30, state 0
+1797282121.8954592 main thread 31, state 0
+1797282122.9288568 main thread 32, state 0
+1797282123.978778 main thread 33, state 0
+1797282125.028733 main thread 34, state 0
+1797282126.0621939 main thread 35, state 0
+1797282127.112109 main thread 36, state 0
+1797282128.1622 main thread 37, state 0
+1797282129.195524 main thread 38, state 0
+1797282134.185533 launched, state 1
+1797282134.1868649 main thread 0, state 1
+1797282134.209319 launched done
+1797282135.214571 main thread 1, state 0
+1797282136.2433 main thread 2, state 0
+1797282137.270776 main thread 3, state 0
+1797282138.3205152 main thread 4, state 0
+1797282138.918693 module made
+1797282139.165625 js background.ts, state active
+1797282139.166342 js microtask
+1797282139.1666641 js timer 0
+1797282139.278836 js timer 100
+1797282139.844771 main thread 5, state 0
+1797282140.889199 main thread 6, state 0
+1797282141.957761 main thread 7, state 0
+1797282142.999133 main thread 8, state 0
+1797282144.048818 main thread 9, state 0
+1797282145.1008 main thread 10, state 0
+1797282148.54336 launched, state 1
+1797282148.5440679 main thread 0, state 1
+1797282148.544925 launched done
+1797282149.561955 main thread 1, state 0
+1797282150.595381 main thread 2, state 0
+1797282151.643949 main thread 3, state 0
+1797282152.277168 module made
+1797282152.477727 js background.ts, state active
+1797282152.4783711 js microtask
+1797282152.478668 js timer 0
+1797282152.6936421 main thread 4, state 0
+1797282153.048895 js timer 100
+1797282153.718463 main thread 5, state 0
+1797282154.7726169 main thread 6, state 0
+1797282155.814707 main thread 7, state 0
+1797282156.846077 main thread 8, state 0
+1797282157.8962731 main thread 9, state 0
+1797282158.9467921 main thread 10, state 0
+1797282159.9961948 main thread 11, state 0
+1797282161.0305018 main thread 12, state 0
+1797282162.0794601 main thread 13, state 0
+1797282163.11346 main thread 14, state 0
+1797282164.1757479 main thread 15, state 0
+1797282165.218905 main thread 16, state 0
+1797282166.263145 main thread 17, state 0
+1797282167.315462 main thread 18, state 0
+1797282168.363224 main thread 19, state 0
+1797282169.396371 main thread 20, state 0
+1797282170.446406 main thread 21, state 0
+1797282171.48047 main thread 22, state 0
+1797282172.531911 main thread 23, state 0
+1797354525.005136 main thread 24, state 0
+1797354526.052096 main thread 25, state 0
+1797354527.101677 main thread 26, state 0
+1797354528.1523619 main thread 27, state 0
+1797354531.89153 launched, state 1
+1797354531.89263 main thread 0, state 1
+1797354531.9104152 launched done
+1797354532.899286 main thread 1, state 0
+1797354533.902324 main thread 2, state 0
+1797354534.950242 main thread 3, state 0
+1797354535.975016 main thread 4, state 0
+1797354537.017081 main thread 5, state 0
+1797354537.673512 module made
+1797354537.976506 js background.ts, state active
+1797354537.97713 js microtask
+1797354537.9774408 js timer 0
+1797354538.067059 main thread 6, state 0
+1797354538.1234698 js timer 100
+1797354539.1085 main thread 7, state 0
+1797354540.240687 main thread 8, state 0
+1797354541.272521 main thread 9, state 0
+1797354542.322284 main thread 10, state 0
+1797354543.377321 main thread 11, state 0
+1797354544.42491 main thread 12, state 0
+1797354545.475502 main thread 13, state 0
+1797354546.522939 main thread 14, state 0
+1797354547.573275 main thread 15, state 0
+1797354548.626093 main thread 16, state 0
+1797354549.672406 main thread 17, state 0
+1797354550.693644 main thread 18, state 0
+1797354551.7433062 main thread 19, state 1
+1797354611.271939 launched, state 2
+1797354611.273931 main thread 0, state 2
+1797354611.2988648 launched done
+1797354611.2994509 answer pressed
+1797354616.731935 main thread 1, state 2
+1797354616.85203 answer done, listening: false
+1797354617.899108 main thread 2, state 2
+1797354619.573515 main thread 3, state 2
+1797354620.8018842 main thread 4, state 2
+1797354624.1672668 main thread 5, state 2
+1797354640.03202 main thread 6, state 2
+1797354681.964961 launched, state 1
+1797354681.96978 main thread 0, state 1
+1797354681.987132 launched done
+1797354682.9872289 main thread 1, state 0
+1797354683.99945 main thread 2, state 0
+1797354685.015503 main thread 3, state 0
+1797354686.0566878 main thread 4, state 0
+1797354687.057672 main thread 5, state 0
+1797354687.920672 module made
+1797354688.077585 main thread 6, state 0
+1797354688.583905 js background.ts, state active
+1797354688.5901551 js microtask
+1797354688.59284 js timer 0
+1797354688.71071 js timer 100
+1797354690.448252 main thread 7, state 0
+1797354691.515363 main thread 8, state 0
+1797354692.5597758 main thread 9, state 0
+1797354693.61201 main thread 10, state 0
+1797354694.660018 main thread 11, state 0
+1797354695.7104201 main thread 12, state 0
+1797354696.75628 main thread 13, state 0
+1797354697.810287 main thread 14, state 0
+1797354698.862286 main thread 15, state 0
+1797354699.908461 main thread 16, state 0
+1797354700.9575691 main thread 17, state 0
+1797354702.007815 main thread 18, state 0
+1797354703.0581121 main thread 19, state 0
+1797354704.1139169 main thread 20, state 0
+1797354705.160631 main thread 21, state 0
+1797354706.2072759 main thread 22, state 0
+1797354707.254493 main thread 23, state 0
+1797354708.272891 main thread 24, state 0
+1797354709.329035 main thread 25, state 0
+1798084561.008939 main thread 26, state 0
+1798084562.059871 main thread 27, state 0
+1798084563.092778 main thread 28, state 0
+1798084564.140074 main thread 29, state 0
