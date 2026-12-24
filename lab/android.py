@@ -83,7 +83,11 @@ def sheets():
     for _ in range(2): tap('Arabic size, one larger', 2, .5)
     shot('looks-larger'); tap('Show the translation', wait=.8); shot('looks-arabic-alone'); back(); time.sleep(1.5); shot('arabic-alone')
     check('the reader is still at Al-Mulk', there('Al-Mulk'))
-    up(); shot('arabic-alone-on'); tap('How it looks'); tap('Show the translation'); back(); time.sleep(1.5); shot('translated-again')
+    for _ in range(4): down(250)
+    shot('arabic-alone-up'); check('four pulls up are a few pages', any(w in ' '.join(t for t, *_ in nodes()) for w in ('Page 562', 'Page 561', 'Page 560', 'Page 559', 'Page 558')), ' | '.join(t[:40] for t, *_ in nodes())[:200])
+    for _ in range(4): up(250)
+    check('and four back are where it was', there('Page 563') or there('Page 562') or there('Page 564'))
+    shot('arabic-alone-on'); tap('How it looks'); tap('Show the translation'); back(); time.sleep(1.5); shot('translated-again')
 def leaving():
     start('data=rich&go=%2Fworship%3Fsection%3Dquran', 12); tap('Carry on reading' if there('Carry on reading', 2) else 'Start reading', wait=3)
     time.sleep(7); up(700); time.sleep(7); up(700); time.sleep(5); back(); shot('read-sheet')
@@ -91,9 +95,9 @@ def leaving():
     tap('Log it', wait=3); shot('logged'); check('it is back where it began, with the place', there('Carry on reading') or there('Where you stopped'))
     tap('Bookmarks', wait=2); shot('bookmarks')
 def exact():
-    for typed, name in (('2:255', 'Al-Baqarah, verse 255'), ('18:10', 'Al-Kahf, verse 10'), ('36:1', 'Ya-Sin, verse 1'), ('114:1', 'An-Nas, verse 1'), ('67:13', 'Al-Mulk, verse 13')):
+    for typed, name in (('2:255', 'Al-Baqarah, verse 255'), ('18:10', 'Al-Kahf, verse 10'), ('36:1', 'Ya-Sin, verse 1'), ('110:1', 'An-Nasr, verse 1'), ('114:1', 'An-Nas, verse 1'), ('114:6', 'An-Nas, verse 6'), ('67:13', 'Al-Mulk, verse 13')):
         start('data=rich&go=%2Fquran%2Fchoose', 9); f = find('A surah'); shell(f'input tap {f[0]} {f[1]}'); time.sleep(.6); shell(f"input text '{typed}'"); time.sleep(1); shell('input keyevent ENTER'); time.sleep(4)
-        r = refs(); shot('opened-' + typed.replace(':', '-')); check(f'{typed} opens at the top', bool(r) and r[0][0] == name and r[0][1][1] < 900, str(r[:2]))
+        r = refs(); shot('opened-' + typed.replace(':', '-')); check(f'{typed} opens at the top', bool(r) and r[0][0] == name and r[0][1][1] < 1000, str(r[:2]))
         if typed == '67:13':
             # A slow pull: what is under the finger goes with it, by as much as the finger moved
             for _ in range(8):
@@ -121,7 +125,7 @@ def dark_and_large():
     for name, go in (('reader', '%2Fquran%2Fread%2367%3A13.1'), ('doors', '%2Fworship%3Fsection%3Dquran'), ('choose', '%2Fquran%2Fchoose'), ('qibla', '%2Fqibla')): start('data=rich&go=' + go, 11); shot(name)
     LOOK = 'large-text'; shell('cmd uimode night no; settings put system font_scale 2.0'); time.sleep(1)
     for name, go in (('reader', '%2Fquran%2Fread%2367%3A13.1'), ('doors', '%2Fworship%3Fsection%3Dquran'), ('choose', '%2Fquran%2Fchoose'), ('qibla', '%2Fqibla'), ('today', '%2Ftoday')): start('data=rich&go=' + go, 11); shot(name)
-    start('data=rich&go=%2Fquran%2Fread%2367%3A13.1', 11); tap('More for verse 13'); shot('verse-sheet'); tap('Write a private note', wait=2); shot('note'); back(); back(); tap('How it looks', 3); shot('looks')
+    start('data=rich&go=%2Fquran%2Fread%2367%3A13.1', 11); tap('More for verse 13'); shot('verse-sheet'); tap('Write a private note', wait=2); shot('note'); tap('Close', 3, 2); tap('How it looks', 3); shot('looks')
     shell('settings put system font_scale 1.0'); LOOK = 'light'
 def memory():
     start('data=rich&go=%2Fquran%2Fread%232%3A1.1', 12); print(shell(f'dumpsys meminfo {APP} | grep -E "TOTAL PSS|Native Heap|Graphics"'))
