@@ -1,0 +1,73 @@
+import XCTest
+
+/// The Quran reader and the Qibla on a simulator, pressed as a person would.
+final class UITests: XCTestCase {
+  let app = XCUIApplication(bundleIdentifier: "com.muhasabah.app")
+  var number = 0
+  override func setUp() { continueAfterFailure = true }
+  func shot(_ name: String) {
+    number += 1
+    try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: String(format: "/tmp/lab/shots/light-%02d-%@.png", number, name)))
+  }
+  func say(_ line: String) {
+    let h = FileHandle(forWritingAtPath: "/tmp/lab/shots/results.txt")!
+    h.seekToEndOfFile(); h.write((line + "\n").data(using: .utf8)!); h.closeFile()
+  }
+  func check(_ what: String, _ ok: Bool, _ extra: String = "") { say((ok ? "PASS " : "FAIL ") + what + (extra.isEmpty ? "" : " (\(extra))")) }
+  func open(_ go: String, _ wait: TimeInterval = 9) {
+    app.terminate(); app.launchArguments = ["-demo", "muhasabah://demo?data=rich&go=\(go)"]; app.launch(); Thread.sleep(forTimeInterval: wait)
+  }
+  func any(_ start: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", start)).firstMatch }
+  @discardableResult func press(_ label: String, _ wait: TimeInterval = 1.3) -> Bool {
+    let exact = app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+    let e = exact.waitForExistence(timeout: 4) ? exact : any(label)
+    guard e.waitForExistence(timeout: 3) else { check("press \"\(label)\"", false); return false }
+    e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); Thread.sleep(forTimeInterval: wait); return true
+  }
+  func drag(_ from: CGFloat, _ to: CGFloat, slow: Bool = false) {
+    let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from)), b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to))
+    a.press(forDuration: 0.05, thenDragTo: b, withVelocity: slow ? .slow : .fast, thenHoldForDuration: slow ? 0.3 : 0); Thread.sleep(forTimeInterval: 0.6)
+  }
+  /// The verses in sight, from the top: "Al-Mulk, verse 13@210"
+  func refs() -> [String] {
+    app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", ".+, verse [0-9]+(, bookmarked)?")).allElementsBoundByIndex.filter { $0.frame.minY > 40 && $0.frame.maxY < 860 }.sorted { $0.frame.minY < $1.frame.minY }.map { "\($0.label)@\(Int($0.frame.minY))" }
+  }
+
+  func test1Reading() {
+    open("%2Fworship%3Fsection%3Dquran", 14); shot("worship-quran")
+    press("Start reading", 3); shot("fatihah"); check("Al-Fatihah opens at its first verse", refs().first?.hasPrefix("Al-Fatihah, verse 1@") ?? false, refs().joined(separator: " "))
+    for _ in 0..<3 { drag(0.8, 0.3) }; shot("scrolled"); check("scrolling goes on", !(refs().first?.hasPrefix("Al-Fatihah, verse 1@") ?? true), refs().joined(separator: " "))
+    for _ in 0..<8 { drag(0.85, 0.1) }; shot("after-flings"); check("flings end on verses", !refs().isEmpty, refs().joined(separator: " "))
+
+    open("%2Fquran%2Fread%2367%3A13.1"); shot("mulk-13"); check("opens at 67:13 exactly", refs().first?.hasPrefix("Al-Mulk, verse 13@") ?? false, refs().joined(separator: " "))
+    drag(0.3, 0.7, slow: true); shot("pulled-down"); say("after one slow pull: " + refs().joined(separator: " "))
+    for _ in 0..<8 { drag(0.3, 0.8) }; Thread.sleep(forTimeInterval: 1.5); shot("far-above"); let a = refs(); Thread.sleep(forTimeInterval: 2); let b = refs()
+    check("nothing moves by itself afterwards", a == b && !a.isEmpty, a.joined(separator: " ")); check("no jump to another surah", ["Al-Mulk", "At-Tahrim", "At-Talaq"].contains { a.first?.hasPrefix($0) ?? false }, a.first ?? "none")
+  }
+  func test2Sheets() {
+    open("%2Fquran%2Fread%2367%3A13.1"); press("More for verse 13"); shot("verse-sheet"); press("Bookmark"); shot("bookmarked"); check("the verse says so", any("Al-Mulk, verse 13, bookmarked").waitForExistence(timeout: 4))
+    Thread.sleep(forTimeInterval: 4); press("More for verse 13"); press("Write a private note", 2.5); shot("note-sheet")
+    let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+    if field.waitForExistence(timeout: 4) { field.tap(); Thread.sleep(forTimeInterval: 1); field.typeText("He knows what I hide.") } else { check("the note's field", false) }
+    shot("note-with-keyboard"); check("Save note can be pressed above the keyboard", app.buttons["Save note"].firstMatch.isHittable); press("Save note", 2); shot("note-saved")
+    press("How it looks"); shot("looks"); press("Show the translation"); shot("looks-arabic-alone"); press("Close"); shot("arabic-alone")
+    if any("Done").exists { press("Done") }
+    open("%2Fworship%3Fsection%3Dquran", 11); press(any("Carry on reading").exists ? "Carry on reading" : "Start reading", 3)
+    Thread.sleep(forTimeInterval: 7); drag(0.8, 0.4); Thread.sleep(forTimeInterval: 7); drag(0.8, 0.4); Thread.sleep(forTimeInterval: 5)
+    press("Back", 2); shot("read-sheet"); check("leaving asks what was read", any("You read").exists); press("Log it", 3); shot("logged"); check("the place is kept", any("Carry on reading").exists)
+    press("Carry on reading", 3); Thread.sleep(forTimeInterval: 8); drag(0.8, 0.4); Thread.sleep(forTimeInterval: 8)
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))); Thread.sleep(forTimeInterval: 2); shot("swiped-back"); say("after the swipe, asked at the foot: \(any("You read").exists)")
+    open("%2Fquran%2Fbookmarks"); shot("bookmarks")
+  }
+  func test3Choosing() {
+    open("%2Fquran%2Fchoose"); shot("choose"); press("Juz"); shot("choose-juz")
+    let f = app.textFields.firstMatch; f.tap(); f.typeText("mulk"); Thread.sleep(forTimeInterval: 1); shot("typed-mulk"); press("Clear"); f.tap(); f.typeText("2:255\n"); Thread.sleep(forTimeInterval: 3); shot("ayat-al-kursi"); check("2:255 opens there", refs().first?.contains("verse 255@") ?? false, refs().joined(separator: " "))
+    open("%2Fquran%2Fsearch"); let s = app.textFields.firstMatch; s.tap(); s.typeText("mercy"); Thread.sleep(forTimeInterval: 2); shot("search-words"); check("verses are found", any("Al-").exists)
+  }
+  func test4Qibla() {
+    open("%2Fqibla"); shot("qibla-saved-city"); if press("Use my location", 3) { shot("qibla-asks")
+      let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard"), allow = phone.buttons["Allow While Using App"].firstMatch
+      check("iPhone asks its own question", allow.waitForExistence(timeout: 6)); shot("iphone-asks"); if allow.exists { allow.tap() }; Thread.sleep(forTimeInterval: 5); shot("qibla-from-here"); check("from where they are", any("From where you are").exists) }
+    open("%2Ftoday"); shot("today")
+  }
+}
