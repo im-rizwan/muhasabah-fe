@@ -1,0 +1,35 @@
+PASS the page lets the app talk to the new server
+PASS the page no longer names the old server
+PASS the address of the page holds no email
+PASS signs up, and the emailed code confirms the address
+PASS a recovery code is shown
+PASS typed back, it is taken
+PASS getting started ends on Today, with the name
+PASS Fajr logged on Today, and still there after a reload
+PASS Settings, Connection: everything is synced, and both parts are working
+PASS a second browser signs in and is asked for the code first
+PASS with the recovery code it shows the name and Fajr from the first
+PASS the excused days open, and the address says only /plan
+PASS back leads to Settings
+PASS a reload there opens Plan
+PASS the address doesn’t say which log is open
+PASS choosing a surah, time 1: no number in the address
+PASS choosing a surah, time 2: no number in the address
+PASS "Sign out instead" asks first
+PASS the email changes at once, and the new one is shown after a reload too
+PASS the account is deleted
+PASS signing in afterwards is refused
+PASS the server deleted it at once: 200, and not 202 for later
+PASS it showed that it has the key: the header Vault-Write-Token
+PASS nothing of the account is left in the database
+PASS the server got no readable name
+PASS the server got no readable city
+PASS the recovery code is in nothing that either browser sent, whole or without its dashes
+PASS and nothing with FAJR
+PASS and nothing with PRAYED
+PASS and nothing with latitude
+PASS and nothing with KARACHI
+PASS and nothing with FEMALE
+PASS and nothing with xcused
+PASS no page was asked for with the email in its address
+PASS nothing was blocked or failed
