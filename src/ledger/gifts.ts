@@ -37,8 +37,8 @@ export function asDone(habit: HabitPlan, spans: readonly RoutineSpan[], calendar
       plan = held.plan;
       if (span ? sameSize(plan, span) : done(plan).amount <= 0) continue;
     } else {
-      // Ticked in the plan that is there still, a change of that plan's size is the person's own
-      if (span && (!tick || tick.of === undefined || tick.version === span.versionId)) continue;
+      // Ticked in the usual plan that is there still, a change of that plan's size is the person's own
+      if (span && (!tick || tick.of === undefined || (!tick.version && !span.versionId))) continue;
       const usual = spanOn({ spans: habit.spans as RoutineSpan[] }, day);
       plan = tick ? sizeOf(tick, [usual, ...habit.spans, ...items.flatMap((i) => [i.plan, ...(i.before ?? []).map((b) => b.plan)])]) : usual;
       if (!plan) continue;

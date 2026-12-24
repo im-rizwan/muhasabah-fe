@@ -137,7 +137,7 @@ export class Ledger {
     this.whereabouts.clear();
     // A change whose save was refused is gone with what was held; whoever made it was told so, and makes it again
     this.dirty.clear();
-    this.torn = false;
+    this.torn = true;
     for (const records of Object.values(this.kinds)) records.clear();
     // One that was strange to the app before this version: first, so the record itself wins once there is one
     for (const { name, json } of rows) if (name.startsWith(STRANGE) && this.knows(name.slice(STRANGE.length))) this.receive(name.slice(STRANGE.length), JSON.parse(json) as object);
@@ -154,6 +154,7 @@ export class Ledger {
       records.put(id, value);
       if (records === this.days) this.index(id, value as DayRecord);
     }
+    this.torn = false;
     this.version += 1;
   }
 
