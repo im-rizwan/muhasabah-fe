@@ -1,7 +1,9 @@
 import { Redirect, router } from 'expo-router';
 import { useRef, useState } from 'react';
+import { authApi } from '@/api/auth';
 import { isApiError } from '@/api/errors';
 import { usersApi } from '@/api/users';
+import { DoneScreen } from '@/components/layout/DoneScreen';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
@@ -10,12 +12,14 @@ import { Strong, Text } from '@/components/ui/Text';
 import { InlineLink } from '@/components/ui/TextLink';
 import { toast } from '@/components/ui/Toast';
 import { useEmailChangeStore } from '@/features/account/email-change';
-import { fallbackNotice } from '@/features/auth/fallback-errors';
+import { fallbackNotice, keyReplaced } from '@/features/auth/fallback-errors';
+import { dayOf } from '@/features/key/words';
 import { formatSeconds, useCodeTimer } from '@/hooks/useCodeTimer';
+import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { messages } from '@/utils/validators';
 
-/** Screens 69–71: Check your new inbox (POST /users/email/confirm). */
+/** Screens 69–71: Check your new inbox (POST /users/email/confirm). On a device without the key the change waits 14 days. */
 export default function EmailCode() {
   const { newEmail, password, sentAt } = useEmailChangeStore();
   const otp = useRef<OTPInputHandle>(null);
@@ -26,8 +30,16 @@ export default function EmailCode() {
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
   const [resent, setResent] = useState(false);
+  const [due, setDue] = useState<string | null>(null);
+  const current = useAuthStore((s) => s.user?.email ?? '');
 
   if (!newEmail) return <Redirect href="/account/email" />;
+
+  const leave = () => {
+    useEmailChangeStore.getState().clear();
+    if (router.canDismiss()) router.dismissTo('/account');
+    else router.replace('/account');
+  };
 
   const confirm = async (value: string) => {
     if (confirming) return;
@@ -39,20 +51,24 @@ export default function EmailCode() {
     setError(null);
     setConfirming(true);
     try {
-      await usersApi.confirmEmailChange(value);
-      const user = await usersApi.profile().catch(() => null);
+      const later = await usersApi.confirmEmailChange(value, await keep.proof());
+      if (later) {
+        setDue(later);
+        return;
+      }
+      // The account is the server's to tell; what the person said about themselves is on this device
+      const account = await authApi.session().catch(() => null);
       const store = useAuthStore.getState();
-      if (user) store.setUser(user);
-      else if (store.user) store.setUser({ ...store.user, email: newEmail });
-      useEmailChangeStore.getState().clear();
+      if (store.user) store.setUser({ ...store.user, ...account, email: newEmail });
       toast.show({ message: `Your email is now ${newEmail}. Use it next time you sign in.` });
-      if (router.canDismiss()) router.dismissTo('/account');
-      else router.replace('/account');
+      leave();
     } catch (e) {
       setConfirming(false);
       if (isApiError(e) && e.isUnprocessable) setCodeError(messages.codeWrong);
       else if (isApiError(e) && e.isConflict) setError({ conflict: true });
       else setError(e);
+      // Finding that out leads to where the newest code goes
+      if (keyReplaced(e)) void keep.send();
     }
   };
 
@@ -75,6 +91,25 @@ export default function EmailCode() {
 
   const change = () => router.back();
   const conflict = typeof error === 'object' && error !== null && 'conflict' in error;
+
+  if (due) {
+    return (
+      <DoneScreen
+        icon="clock"
+        title={`Your email changes on ${dayOf(due)}`}
+        body={
+          <>
+            This device can’t open your earlier entries, so we wait 14 days and write to <Strong>{current}</Strong> first. Until then, that’s still the email you sign in with. A device that can open them can stop the change.
+          </>
+        }
+        footer={
+          <Button variant="primary" size="lg" block onPress={leave}>
+            Done
+          </Button>
+        }
+      />
+    );
+  }
 
   return (
     <SettingsScreen
@@ -116,7 +151,7 @@ export default function EmailCode() {
       </Button>
       {confirming ? null : (
         <Text variant="caption" color="inkMuted" align="center">
-          Codes last 10 minutes.{' '}
+          If that address already has an account, the email says so and has no code. Codes last 10 minutes.{' '}
           {sending ? (
             'Sending code'
           ) : timer.resendIn > 0 ? (

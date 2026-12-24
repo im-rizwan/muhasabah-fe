@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { authApi } from '@/api/auth';
-import { changes } from '@/features/key/words';
-import { keep } from '@/ledger/here';
 import { hasCode } from '@/api/errors';
 import { queryClient } from '@/api/query-client';
 import type { Session } from '@/api/types';
@@ -12,15 +10,14 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Loader } from '@/components/ui/Loader';
 import { Notice } from '@/components/ui/Notice';
-import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { toast } from '@/components/ui/Toast';
 import { deviceIcon, lastActive, sortSessions } from '@/features/account/devices';
 import { useSessions } from '@/features/account/sessions';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
+import { SignOutSheet } from '@/features/key/SignOutSheet';
 import { goBackOr } from '@/features/navigation';
 import { thisDeviceName } from '@/services/user-agent';
-import { useAuthStore } from '@/store/auth';
 import { makeStyles, size as sizes } from '@/theme';
 
 // Screen 50: the icon disc is 40 across, holding a 20pt icon
@@ -33,9 +30,7 @@ export default function Devices() {
   const [removing, setRemoving] = useState<string | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
   const [confirmAll, setConfirmAll] = useState(false);
-  const [signingOutAll, setSigningOutAll] = useState(false);
   const device = thisDeviceName();
-  const unsent = keep.state((k) => k.waiting);
 
   const remove = async (s: Session) => {
     setRemoving(s.id);
@@ -50,20 +45,6 @@ export default function Devices() {
       queryClient.setQueryData<Session[]>(queryKeys.sessions, (list) => list?.filter((x) => x.id !== s.id));
       void queryClient.invalidateQueries({ queryKey: queryKeys.sessions });
       setRemoving(null);
-    }
-  };
-
-  const signOutEverywhere = async () => {
-    setSigningOutAll(true);
-    try {
-      // While this session still counts: what waits on this device goes with it otherwise
-      await keep.send();
-      await authApi.logoutAll();
-      await useAuthStore.getState().signOut({ reason: 'everywhere', local: true });
-    } catch (e) {
-      setSigningOutAll(false);
-      setConfirmAll(false);
-      setActionError(e);
     }
   };
 
@@ -119,37 +100,12 @@ export default function Devices() {
             Sign out everywhere
           </Button>
           <Text variant="caption" color="inkMuted" align="center">
-            Includes this {device}. Nothing you’ve logged is deleted.
+            Includes this {device}. To open your entries again you’ll need your recovery code.
           </Text>
         </View>
       </SettingsScreen>
 
-      <Sheet
-        visible={confirmAll}
-        title="Sign out everywhere?"
-        onClose={signingOutAll ? undefined : () => setConfirmAll(false)}
-        actions={
-          <>
-            <Button variant="primary" size="lg" block loading={signingOutAll} onPress={signOutEverywhere}>
-              {signingOutAll ? 'Signing out' : 'Sign out everywhere'}
-            </Button>
-            {signingOutAll ? null : (
-              <Button size="lg" block onPress={() => setConfirmAll(false)}>
-                Cancel
-              </Button>
-            )}
-          </>
-        }
-      >
-        <Text color="inkMuted">
-          This signs you out right away on every device, including this {device} and any you’ve lost or shared. Nothing you’ve logged is deleted.
-        </Text>
-        {unsent ? (
-          <Notice icon="clock" title={`${changes(unsent)} couldn’t be sent yet`}>
-            {`On this ${device} they stay locked until you sign in here again.`}
-          </Notice>
-        ) : null}
-      </Sheet>
+      <SignOutSheet everywhere visible={confirmAll} onClose={() => setConfirmAll(false)} />
     </>
   );
 }

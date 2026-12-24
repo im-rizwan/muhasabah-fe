@@ -31,7 +31,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#2c5d5b"
+        "backgroundImage": "./assets/adaptive-icon-background.png",
+        "backgroundColor": "#f8f6f1"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.muhasabah.app",

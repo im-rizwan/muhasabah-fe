@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { authApi } from '@/api/auth';
 import { hasCode, isApiError } from '@/api/errors';
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { OTPInput, type OTPInputHandle } from '@/components/ui/OTPInput';
 import { Strong, Text } from '@/components/ui/Text';
+import { carriedEmail } from '@/features/auth/carried-email';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { ResendRow } from '@/features/auth/ResendRow';
 import { SignInNotice } from '@/features/auth/sign-in-outcome';
@@ -22,7 +23,7 @@ type Banner = 'sent' | 'resent' | 'deactivated' | { error: unknown } | null;
  * Also reached from Sign in after too many wrong passwords (31).
  */
 export default function ResetCode() {
-  const { email = '' } = useLocalSearchParams<{ email: string; from?: string }>();
+  const [email] = useState(carriedEmail);
   const otp = useRef<OTPInputHandle>(null);
   const timer = useCodeTimer();
   const [code, setCode] = useState('');
@@ -69,10 +70,13 @@ export default function ResetCode() {
     }
   };
 
+  // Reloaded: the address isn't known any more
+  if (!email) return <Redirect href="/forgot" />;
+
   return (
     <AuthScreen
       navLabel="Reset password"
-      onBack={() => goBackOr({ pathname: '/forgot', params: { email } })}
+      onBack={() => goBackOr('/forgot')}
       overline="Reset password · 1 of 2"
       title="Enter your code"
       body={

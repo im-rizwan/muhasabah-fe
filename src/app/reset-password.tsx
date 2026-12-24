@@ -8,6 +8,7 @@ import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { PasswordField } from '@/components/ui/PasswordField';
+import { carryEmail } from '@/features/auth/carried-email';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { useWaitUntil } from '@/hooks/useCodeTimer';
 import { useAuthStore } from '@/store/auth';
@@ -32,7 +33,8 @@ export default function ResetPassword() {
 
   const startAgain = () => {
     useResetStore.getState().clear();
-    router.replace({ pathname: '/forgot', params: { email } });
+    carryEmail(email);
+    router.replace('/forgot');
   };
 
   const onSubmit = handleSubmit(async ({ password: newPassword }) => {
@@ -71,7 +73,10 @@ export default function ResetPassword() {
   return (
     <AuthScreen
       navLabel="Reset password"
-      onBack={() => router.replace({ pathname: '/reset-code', params: { email } })}
+      onBack={() => {
+        carryEmail(email);
+        router.replace('/reset-code');
+      }}
       overline="Reset password · 2 of 2"
       title="Choose a new password"
       body="You’ll use it to sign in on all your devices. Saving it signs you in here and signs you out everywhere else."

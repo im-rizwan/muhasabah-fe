@@ -8,6 +8,7 @@ import { __setAdapterForTests } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { __resetWakeForTests } from '@/api/wake';
 import { useToastStore } from '@/components/ui/Toast';
+import { carryEmail } from '@/features/auth/carried-email';
 import { DEFAULTS, useReminderSettings } from '@/features/reminders/settings';
 import { __resetRhythmCopiesForTests } from '@/features/rhythm/queries';
 import { __resetConnectionCheckForTests } from '@/features/settings/connection';
@@ -52,6 +53,8 @@ export async function setUp({ account = 'signedIn', server = 'typical', user = S
   // The one quiet retry after a failed load (query-client.ts) still happens, without its 1 s wait
   queryClient.setDefaultOptions({ ...queryClient.getDefaultOptions(), queries: { ...queryClient.getDefaultOptions().queries, retryDelay: 0 } });
   outbox.clear();
+  // Typed on the screen before
+  carryEmail('aisha@example.com');
   useReminderSettings.setState({ userId: null, settings: DEFAULTS });
   useToastStore.setState({ current: null } as never);
   // A cold server (waking) is one that hasn't answered this run

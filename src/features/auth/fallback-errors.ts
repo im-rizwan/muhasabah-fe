@@ -3,6 +3,9 @@ import { minutesPhrase } from '@/hooks/useCodeTimer';
 import type { NoticeProps } from '@/components/ui/Notice';
 import { isWakingError, WAKING_NOTICE } from '@/features/shared/server-waking';
 
+/** Another key took the place of the one on this device. */
+export const keyReplaced = (error: unknown): boolean => isApiError(error) && ['KEY_REPLACED', 'WRITE_TOKEN_WRONG'].includes(error.code);
+
 /**
  * Notices for failures the auth designs don't draw: no connection, a server
  * error, or a limit on a screen without its own limit state. Screens map
@@ -34,6 +37,14 @@ export function fallbackNotice(error: unknown): Pick<NoticeProps, 'tone' | 'icon
       icon: 'lock',
       title: 'Another device of yours stopped this',
       children: 'That was a short while ago. Do it on that device, or write to us if it wasn’t you.',
+    };
+  }
+  if (keyReplaced(error)) {
+    return {
+      tone: 'neutral',
+      icon: 'lock',
+      title: 'Your recovery code was changed on another device',
+      children: 'Open your entries here with the newest one first, then try again. Nothing has changed.',
     };
   }
   if (isApiError(error) && error.code === 'SERVER_FULL') {

@@ -612,6 +612,11 @@ export class Keep {
     this.told();
   }
 
+  /** What shows the server that this device has the key. Undefined without it: then deleting the account, or another email, waits. */
+  async proof(): Promise<string | undefined> {
+    await this.latest();
+    return this.held?.token;
+  }
   /** What someone without the key asked for, and that waits. Works signed out too, with the key this device still has (`guard`). */
   async waits(): Promise<Waits | null> {
     const { held } = this;

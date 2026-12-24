@@ -38,6 +38,8 @@ function leftFrom(scheme: Scheme): string[] {
     if (node.type === 'RNSScreenStackHeaderConfig' && node.props.hidden) continue;
     // The iPhone switch has a light knob in the dark too, as Apple's own
     if (node.props.testID === 'switch-knob') continue;
+    // The logo keeps its own colours, and one of them is the light theme's accent
+    if (node.props.testID === 'logo-back') continue;
     for (const [prop, value] of Object.entries(node.props)) {
       if (prop !== 'children') look(value, `${String(node.type)}${label ? ` "${label}"` : ''}.${prop}`);
     }

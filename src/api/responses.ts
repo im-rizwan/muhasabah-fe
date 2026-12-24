@@ -82,7 +82,7 @@ export const responses = {
   'DELETE /auth/sessions/{id}': data(s.noData),
   'GET /auth/session': data(s.account),
   'POST /auth/delete-account/initiate': data(s.messageResponse),
-  'POST /auth/delete-account/confirm': data(s.messageResponse),
+  'POST /auth/delete-account/confirm': data(s.deletionResponse),
 
   // Users
   'GET /users/profile': data(s.user),
@@ -90,7 +90,7 @@ export const responses = {
   'POST /users/onboarding': data(s.user),
   'GET /users/onboarding/status': data(s.onboardingStatus),
   'POST /users/email/request': data(s.messageResponse),
-  'POST /users/email/confirm': data(s.messageResponse),
+  'POST /users/email/confirm': data(s.emailChangeResponse),
 
   // Prayer times
   'GET /prayer-times/config': data(s.prayerTimesConfig),
@@ -217,6 +217,9 @@ type Mismatches = { [R in AppRoute]: ContractMismatch<Data<R>, SpecData<R>, `${R
  * backend so its spec catches up.
  */
 type KnownSpecGaps =
+  // Only the new server lets them wait
+  | 'POST /auth/delete-account/confirm data.removalDue: not in the spec'
+  | 'POST /users/email/confirm data.changeDue: not in the spec'
   // Only ever kept on the device; the server's own answers never hold it
   | 'POST /auth/verify-email data.user.sex: not in the spec'
   | 'POST /auth/login data.user.sex: not in the spec'

@@ -30,8 +30,8 @@ function leftFrom(scheme: Scheme): string[] {
   const names = namesOf(scheme);
   const rules = classRules();
   const left = new Set<string>();
-  // The switch has a light knob in the dark too, as on iPhone
-  for (const el of Array.from(document.body.querySelectorAll('*:not([data-testid="switch-knob"])'))) {
+  // The switch has a light knob in the dark too, as on iPhone, and the logo keeps its own colours
+  for (const el of Array.from(document.body.querySelectorAll('*:not([data-testid="switch-knob"], [data-testid="logo-back"])'))) {
     const said = [...COLOURED.map((a) => el.getAttribute(a) ?? ''), ...Array.from(el.classList, (c) => rules.get(c) ?? '')];
     const label = el.getAttribute('aria-label') ?? el.getAttribute('data-testid');
     for (const text of said) {

@@ -45,11 +45,11 @@ export default function Account() {
           />
         </ListGroup>
 
-        <ListGroup footer="Signing out never deletes anything. Your logs and reflections stay with your account.">
+        <ListGroup footer="Your entries stay with your account. To open them again after signing out, you’ll need your recovery code or another device.">
           <ListRow title={`Sign out of this ${device}`} chevron onPress={() => setConfirmSignOut(true)} />
         </ListGroup>
 
-        <ListGroup footer="Immediately and permanently removes your account and everything you’ve logged.">
+        <ListGroup footer="Permanently removes your account and everything you’ve logged.">
           <ListRow title="Delete account" tone="danger" chevron onPress={() => router.push('/account/delete')} />
         </ListGroup>
       </SettingsScreen>
