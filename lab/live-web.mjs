@@ -124,6 +124,13 @@ try {
   await b.until('Fajr on the second browser', async () => /true$/.test(await b.run(`const e = [...document.querySelectorAll('[role=checkbox]')].find((e) => /^Fajr/.test(e.getAttribute('aria-label') || '')); return String(e && e.getAttribute('aria-checked'))`)));
   check('with the recovery code it shows the name and Fajr from the first', true); await sleep(1500); await b.picture('open');
 
+  const where = () => a.run('return location.pathname + location.search');
+  await a.go('/plan/excused'); await a.see('Excused days', 45_000); await sleep(800); await a.picture('excused');
+  check('the excused days have no address of their own', (await where()) === '/plan', await where());
+  await a.run('location.reload()'); await sleep(2500); await a.until('Plan', async () => (await a.path()) === '/plan' && (await a.run('return document.title')).startsWith('Plan')); check('and a reload there opens Plan', true);
+  await a.go('/worship?section=quran&log=1'); await a.see('Log reading', 45_000); await sleep(1500); check('nor does the address say which log is open', !/log=/.test(await where()), await where()); await a.picture('log-reading');
+  await a.go('/account/delete'); await a.press('any', 'Sign out instead'); await a.see('Do you still have your recovery code?').catch(() => undefined); await a.picture('sign-out-instead');
+  check('"Sign out instead" asks first', (await a.text()).includes('you’ll need your email, your password, and your recovery code'));
   let last = first, email = EMAIL;
   if (EMAIL2) {
     await a.go('/account/email'); await a.type('New email', EMAIL2); await a.type('Current password', PASSWORD); await a.press('button', 'Send code'); await a.see('Check your new inbox', 60_000);
