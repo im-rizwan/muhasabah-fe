@@ -90,6 +90,7 @@ try {
   await a.go('/register');
   await a.type('Email', EMAIL); await a.type('Password', PASSWORD); await a.picture('sign-up');
   await a.press('button', 'Create account'); await a.see('Check your email', 90_000); await a.picture('check-email');
+  check('the address of the page holds no email', !/@|%40|email=/i.test(await a.run('return location.href')));
   const first = await code('sign-up');
   await a.type('Code from your email', first);
   await a.see('Email confirmed'); check('signs up, and the emailed code confirms the address', true);
@@ -150,6 +151,7 @@ try {
     say(`hosts: ${hosts.join(', ')}; requests to the server: ${toServer.length}`);
     for (const [what, value] of Object.entries(WORDS)) check(`the server got no readable ${what}`, toServer.length > 0 && !toServer.some((s) => inside(value)(`${s.url} ${s.body ?? ''}`)));
     for (const w of ['FAJR', 'PRAYED', 'latitude', 'KARACHI']) check(`and nothing with ${w}`, !toServer.some((s) => (s.body ?? '').includes(w)));
+    check('no page was asked for with the email in its address', !sent.some((s) => [EMAIL, EMAIL2].some((e) => e && (s.url.includes(e) || s.url.includes(encodeURIComponent(e))))));
     check('nothing was blocked or failed', !sent.some((s) => s.failed && !/ABORTED/.test(s.failed)), sent.filter((s) => s.failed && !/ABORTED/.test(s.failed)).map((s) => `${s.url.slice(0, 80)} ${s.failed}`).slice(0, 4).join('; '));
     let text = JSON.stringify(sent.map(({ id, ...s }) => ({ ...s, ...(s.body ? { body: (() => { try { return JSON.parse(s.body, (k, v) => (/token$/i.test(k) && typeof v === 'string' ? `<${k}, ${v.length} characters>` : k === 'signUp' ? '<sign-up number>' : v)); } catch { return s.body; } })() } : null) })), null, 1);
     for (const [k, v] of secrets) text = text.replaceAll(k, v).replaceAll(encodeURIComponent(k), v);
