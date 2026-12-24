@@ -1,0 +1,15 @@
+PASS the page lets the app talk to the new server
+PASS the page no longer names the old server
+PASS signs up, and the emailed code confirms the address
+PASS a recovery code is shown
+PASS typed back, it is taken
+PASS getting started ends on Today, with the name
+PASS Fajr logged on Today, and still there after a reload
+FAIL it stopped: chrome waited for "Everything synced" and saw: Skip to content Today Plan Worship Growth Rhythm Settings Settings Connection Your saved data can’t be reached right now Anything you log is saved on this device, and goes up by itself when it’s back. Muhasabah server Working Your saved data Not reachable since 16:26 Waiting Check again
+PASS the server got no readable name
+PASS the server got no readable city
+PASS and nothing with FAJR
+PASS and nothing with PRAYED
+PASS and nothing with latitude
+PASS and nothing with KARACHI
+PASS nothing was blocked or failed
