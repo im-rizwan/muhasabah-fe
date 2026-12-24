@@ -18,6 +18,7 @@ import { useQibla, type QiblaNow } from '../useQibla';
 import { Arch, Dial } from './Dial';
 
 const TURN_TITLE: Record<Turn, string> = { right: 'Turn right', left: 'Turn left', facing: 'You’re facing the Qibla' };
+const DEVICE = Platform.OS === 'web' ? 'browser' : 'phone';
 const DIAL_MAX = 330;
 const DIAL_MIN = 220;
 /** Room for the words around the dial, at the usual text size. */
@@ -170,7 +171,7 @@ function InWords({ q }: { q: QiblaNow }) {
         </Text>
         <Text color="inkMuted" align="center">
           {q.from === 'here'
-            ? 'Your phone can’t place you exactly enough to give a direction this near. Follow the signs and the people around you.'
+            ? `Your ${DEVICE} can’t place you exactly enough to give a direction this near. Follow the signs and the people around you.`
             : 'This near, a saved city isn’t exact enough to give a direction. Your phone’s own place is.'}
         </Text>
       </>
@@ -224,7 +225,7 @@ function askFor(q: QiblaNow): { words: string; action?: string } | null {
     if (web) return { words: 'The app on a phone turns with you. Here, your location gives the direction from exactly where you are. It isn’t sent to us or kept.', action: 'Use my location' };
     return { words: q.bearing === null ? 'It stays on this phone.' : 'To turn with your phone, the compass needs your location. It stays on this phone.', action: 'Use my location' };
   }
-  if (q.missed || (q.near && q.from === 'here')) return { words: 'Your phone couldn’t tell exactly where it is. Near a window or outside it finds out sooner.', action: 'Try again' };
+  if (q.missed || (q.near && q.from === 'here')) return { words: `Your ${DEVICE} couldn’t tell exactly where ${web ? 'you are' : 'it is. Near a window or outside it finds out sooner'}.`, action: 'Try again' };
   if (q.compass === 'quiet') return { words: 'The compass isn’t answering. Turn your phone a little, or use this direction with a map.' };
   return web ? { words: 'The app on a phone turns with you. Here, use this direction with a map or a compass.' } : { words: 'This phone has no compass the app can use. You can use this direction with a map or another compass.' };
 }
