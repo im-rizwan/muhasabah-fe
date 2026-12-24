@@ -20,8 +20,10 @@ const STATUS: Record<string, number> = { VAULT_NOT_FOUND: 404, TRANSFER_NOT_FOUN
 export class FakeBackend {
   readonly sent: Sent[] = [];
   offline = false;
+  deleted = false;
+  private newEmail = '';
   readonly account = new FakeAccount();
-  constructor(readonly email: string, readonly password: string) {
+  constructor(public email: string, readonly password: string) {
     this.account.password = password;
   }
   readonly user = { id: '3f1c7f6e-1111-4222-8333-444455556666', email: '', isEmailVerified: true, lastLoginAt: null, isActive: true, createdAt: '2026-12-01T09:00:00.000Z', updatedAt: '2026-12-01T09:00:00.000Z' };
@@ -58,9 +60,30 @@ export class FakeBackend {
       case 'POST /v1/auth/logout':
         return { message: 'ok' };
     }
+    // At once with the key; without it both wait
+    const has = async () => {
+      const vault = await api.read();
+      if (!('vaultId' in vault)) return true;
+      if (token) await api.waits(vault.vaultId, token);
+      return !!token;
+    };
+    const DUE = '2027-01-06T10:00:00.000Z';
     const reading = what === 'DELETE /v2/vault/removal' || what === 'GET /v2/vault/removal';
     if (!reading && header('Authorization') !== 'Bearer access') throw new Error(`${what} without a session: ${header('Authorization')}`);
     switch (what) {
+      case 'POST /v1/users/email/request':
+        this.newEmail = body.newEmail;
+        return { message: 'sent' };
+      case 'POST /v1/users/email/confirm':
+        if (!(await has())) return { message: 'waiting', changeDue: DUE };
+        this.email = this.newEmail;
+        return { message: 'changed' };
+      case 'POST /v1/auth/delete-account/initiate':
+        return { message: 'sent' };
+      case 'POST /v1/auth/delete-account/confirm':
+        if (!(await has())) return { message: 'waiting', removalDue: DUE };
+        this.deleted = true;
+        return { message: 'deleted' };
       case 'GET /v2/vault': {
         const vault = await api.read();
         if (!('vaultId' in vault)) throw new Refused('VAULT_NOT_FOUND');

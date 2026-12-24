@@ -37,8 +37,8 @@ export const ROUTES: SmokeRoute[] = [
   { file: './sign-in.tsx', url: '/sign-in', access: 'public', title: 'Welcome back' },
   { file: './register.tsx', url: '/register', access: 'public', title: 'Create your account' },
   { file: './forgot.tsx', url: '/forgot', access: 'public', title: 'Reset your password' },
-  { file: './verify.tsx', url: '/verify?email=aisha%40example.com', access: 'public', title: 'Check your email' },
-  { file: './reset-code.tsx', url: '/reset-code?email=aisha%40example.com', access: 'public', title: 'Enter your code' },
+  { file: './verify.tsx', url: '/verify', access: 'public', title: 'Check your email' },
+  { file: './reset-code.tsx', url: '/reset-code', access: 'public', title: 'Enter your code' },
   // Opened without a confirmed code (none in this state), it sends the person back to ask for one
   { file: './reset-password.tsx', url: '/reset-password', access: 'public', title: 'Reset your password', lands: '/forgot' },
   { file: './reset-done.tsx', url: '/reset-done', access: 'public', title: 'Password changed' },

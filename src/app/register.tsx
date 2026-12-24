@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -12,6 +12,7 @@ import { PasswordField } from '@/components/ui/PasswordField';
 import { Text } from '@/components/ui/Text';
 import { InlineLink } from '@/components/ui/TextLink';
 import { TextField } from '@/components/ui/TextField';
+import { carriedEmail, carryEmail } from '@/features/auth/carried-email';
 import { Config } from '@/constants/config';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { goBackOr } from '@/features/navigation';
@@ -27,11 +28,10 @@ type Failure = { error: unknown } | null;
 
 /** Screens 07–10: Create account (POST /auth/register). */
 export default function Register() {
-  const params = useLocalSearchParams<{ email?: string }>();
   const [failure, setFailure] = useState<Failure>(null);
   const { control, handleSubmit, watch, setError, formState } = useForm<Form>({
     resolver: zodResolver(registerSchema) as never,
-    defaultValues: { email: params.email ?? '', password: '' },
+    defaultValues: { email: carriedEmail(), password: '' },
     reValidateMode: 'onSubmit',
   });
   const password = watch('password');
@@ -41,7 +41,8 @@ export default function Register() {
     setFailure(null);
     try {
       await authApi.register(values.email, values.password);
-      router.push({ pathname: '/verify', params: { email: values.email } });
+      carryEmail(values.email);
+      router.push('/verify');
     } catch (error) {
       if (isApiError(error) && error.isUnprocessable) {
         // Server-side validation: same placement as the client's (flows.md, Step 1)
@@ -52,6 +53,11 @@ export default function Register() {
       setFailure({ error });
     }
   });
+
+  const toSignIn = () => {
+    carryEmail(email);
+    router.replace('/sign-in');
+  };
 
   const link = (label: string, url: string) => <InlineLink onPress={() => Linking.openURL(url).catch(() => undefined)}>{label}</InlineLink>;
 
@@ -66,7 +72,7 @@ export default function Register() {
       footer={
         <Text color="inkMuted" align="center">
           Already have an account?{' '}
-          <InlineLink strong onPress={() => router.replace({ pathname: '/sign-in', params: { email } })}>
+          <InlineLink strong onPress={toSignIn}>
             Sign in
           </InlineLink>
         </Text>

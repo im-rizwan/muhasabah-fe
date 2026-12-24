@@ -1,19 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The reed pen (design-handoff logo), white on nothing as Android asks of a notification's icon -->
+<!-- The closed journal (design-handoff logo, one colour), white on nothing as Android asks of a notification's icon -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="38.2"
-    android:viewportHeight="38.2">
-  <group android:translateX="-6.1" android:translateY="-4.7">
-    <group android:rotation="40" android:pivotX="24" android:pivotY="24">
-      <path
-          android:fillColor="#FFFFFFFF"
-          android:fillType="evenOdd"
-          android:pathData="M22 3h4a1.5 1.5 0 0 1 1.5 1.5V32L21.5 41.5 20.5 30V4.5A1.5 1.5 0 0 1 22 3zM20.5 11.2h7v1.6h-7zM20.5 20.6h7v1.6h-7zM22.6 31.5h.8v6.6h-.8z" />
-    </group>
+    android:viewportWidth="82"
+    android:viewportHeight="82">
+  <group android:translateX="-9" android:translateY="-9.8">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M11 38.6C18 35 28 35.6 37 39.6C28 38.2 19 38.8 11 41.4Z" />
+        android:pathData="M37 14L58.12 42.76A8 8 0 0 1 58.12 52.24L37 81H27A4 4 0 0 1 23 77V18A4 4 0 0 1 27 14ZM40.47 14H73A4 4 0 0 1 77 18V77A4 4 0 0 1 73 81H40.47L60.38 53.89A10.8 10.8 0 0 0 60.38 41.11ZM23 83.6H77A4 4 0 0 1 73 87.6H27A4 4 0 0 1 23 83.6Z" />
   </group>
 </vector>

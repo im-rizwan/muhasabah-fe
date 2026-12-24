@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { toast } from '@/components/ui/Toast';
+import { carryEmail } from '@/features/auth/carried-email';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { goBackOr } from '@/features/navigation';
 import { minutesPhrase, useWaitUntil } from '@/hooks/useCodeTimer';
@@ -56,6 +57,11 @@ export default function ChangePassword() {
       else setError(e);
     }
   });
+
+  const toForgot = () => {
+    carryEmail(email);
+    router.push('/forgot');
+  };
 
   const busy = formState.isSubmitting;
 
@@ -116,7 +122,7 @@ export default function ChangePassword() {
         {limited ? `Try again in ${minutesPhrase(limit.minutes)}` : busy ? 'Saving' : 'Save new password'}
       </Button>
       <View style={styles.center}>
-        <Button variant="quiet" onPress={() => router.push({ pathname: '/forgot', params: { email } })}>
+        <Button variant="quiet" onPress={toForgot}>
           Forgot your current password?
         </Button>
       </View>

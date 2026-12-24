@@ -19,7 +19,7 @@ export default function Goodbye() {
     <DoneScreen
       art={<Motif variant="return" align="center" height={MOTIF_HEIGHT} />}
       title="Your account has been deleted"
-      body="Everything has been removed. Thank you for the time you spent here. May your path be blessed, and the door is always open if you return."
+      body="Your entries are gone from our server and from this device. The locked backups go within 8 days, and another phone or browser you used may still hold its own copy. Thank you for the time you spent here. May your path be blessed, and the door is always open if you return."
       footer={
         <Button size="lg" block onPress={() => router.replace('/welcome')}>
           Close
