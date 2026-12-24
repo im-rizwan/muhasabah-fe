@@ -1,0 +1,26 @@
+PASS the page lets the app talk to the new server
+PASS the page no longer names the old server
+PASS the address of the page holds no email
+PASS signs up, and the emailed code confirms the address
+PASS a recovery code is shown
+PASS typed back, it is taken
+PASS getting started ends on Today, with the name
+PASS Fajr logged on Today, and still there after a reload
+PASS Settings, Connection: everything is synced, and both parts are working
+PASS a second browser signs in and is asked for the code first
+PASS with the recovery code it shows the name and Fajr from the first
+PASS the excused days open, and the address says only /plan
+PASS back leads to Settings
+PASS a reload there opens Plan
+PASS the address doesn’t say which log is open
+FAIL it stopped: chrome waited for "any Surah*" and saw: Skip to content Today Plan Worship Growth Rhythm Settings Worship Salah Quran Dhikr Fasts Giving Your time with the Quran gathers here Reading, memorising, revising or listening. Log a few verses or a whole surah, whenever you like. Log reading
+PASS the server got no readable name
+PASS the server got no readable city
+PASS and nothing with FAJR
+PASS and nothing with PRAYED
+PASS and nothing with latitude
+PASS and nothing with KARACHI
+PASS and nothing with FEMALE
+PASS and nothing with xcused
+PASS no page was asked for with the email in its address
+PASS nothing was blocked or failed
