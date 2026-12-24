@@ -1,0 +1,122 @@
+shot worship-quran
+== PASS the doors are there
+shot fatihah
+== PASS Al-Fatihah opens at its first verse (['Al-Fatihah, verse 1', 'Al-Fatihah, verse 2', 'Al-Fatihah, verse 3', 'Al-Fatihah, verse 4'])
+== PASS the credit is there
+shot scrolled
+== PASS scrolling goes on into later verses (['Al-Baqarah, verse 2', 'Al-Baqarah, verse 3', 'Al-Baqarah, verse 4', 'Al-Baqarah, verse 5'])
+shot mid-fling
+shot after-flings
+== PASS long flings end on verses, not on nothing (['Al-Baqarah, verse 59', 'Al-Baqarah, verse 60'])
+shot opened-2-255
+== PASS 2:255 opens at the top ([('Al-Baqarah, verse 255', [53, 341, 934, 389]), ('Al-Baqarah, verse 256', [53, 2318, 934, 2366])])
+shot opened-18-10
+== PASS 18:10 opens at the top ([('Al-Kahf, verse 10', [53, 341, 934, 389]), ('Al-Kahf, verse 11', [53, 1015, 934, 1063])])
+shot opened-36-1
+== FAIL 36:1 opens at the top ([('Ya-Sin, verse 1', [53, 901, 934, 949]), ('Ya-Sin, verse 2', [53, 1301, 934, 1349])])
+shot opened-114-1
+== FAIL 114:1 opens at the top ([('Al-Masad, verse 3', [53, 341, 934, 389]), ('Al-Masad, verse 4', [53, 741, 934, 789])])
+shot opened-67-13
+== PASS 67:13 opens at the top ([('Al-Mulk, verse 13', [53, 341, 934, 389]), ('Al-Mulk, verse 14', [53, 949, 934, 997])])
+== PASS a slow pull moves the verses by as much ([468, 468, 468])
+== PASS a slow pull moves the verses by as much ([499, 499, 499])
+== PASS a slow pull moves the verses by as much ([490, 490])
+== PASS a slow pull moves the verses by as much ([483, 483, 483])
+== PASS a slow pull moves the verses by as much ([497, 497, 497])
+== PASS a slow pull moves the verses by as much ([504, 504, 504])
+== PASS a slow pull moves the verses by as much ([463, 463])
+== PASS a slow pull moves the verses by as much ([497, 497])
+shot mulk-13
+== PASS opens at 67:13 exactly ([('Al-Mulk, verse 13', [53, 341, 934, 389]), ('Al-Mulk, verse 14', [53, 949, 934, 997])])
+shot pulled-down
+== PASS verses above can be reached (['Al-Mulk, verse 11', 'Al-Mulk, verse 12', 'Al-Mulk, verse 13', 'Al-Mulk, verse 14'])
+shot far-above
+== PASS nothing moves by itself afterwards ([('At-Tahrim, verse 1', [53, 1580, 934, 1628]), ('At-Tahrim, verse 2', [53, 2320, 934, 2368])] [('At-Tahrim, verse 1', [53, 1580, 934, 1628]), ('At-Tahrim, verse 2', [53, 2320, 934, 2368])])
+== PASS ten pulls up are ten screens, no jump to another surah (['At-Tahrim, verse 1', 'At-Tahrim, verse 2'])
+shot verse-sheet
+shot bookmarked
+== PASS the verse says that it is bookmarked
+shot note-sheet
+shot note-with-keyboard
+== PASS Save note is above the keyboard
+shot note-saved
+shot looks
+shot looks-larger
+shot looks-arabic-alone
+shot arabic-alone
+== FAIL the reader is still at Al-Mulk
+shot arabic-alone-on
+== FAIL press "Show the translation" (How it looks | How it looks | Close | وَإِذۡ نَجَّيۡنَٰكُم مِّنۡ ءَالِ فِرۡعَوۡنَ يَسُومُونَكُمۡ سُوٓءَ ٱلۡعَذَابِ يُذَبِّحُونَ أَبۡنَآءَكُمۡ وَيَسۡتَحۡيُونَ نِسَآءَكُمۡۚ وَفِي ذَٰلِكُم بَلَآءٞ مِّن رَّبِّكُمۡ عَظِيمٞ ٤٩ | 2:49 | Arabic size | Arabic size, one smaller | Arabic size: 5 | 5 | Arabi)
+shot translated-again
+shot read-sheet
+== PASS Back asks what was read
+== PASS and says the pages
+shot logged
+== PASS it is back where it began, with the place
+shot bookmarks
+shot choose
+shot choose-juz
+shot typed-mulk
+shot search-words
+== PASS words are searched
+shot qibla-saved-city
+
+== PASS the compass module answers
+== PASS Pune’s direction is said (Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location)
+OK
+
+shot qibla-field-north
+north
+OK
+
+shot qibla-field-east
+east
+OK
+
+shot qibla-field-west
+west
+OK
+
+shot qibla-field-magnet
+magnet | Close | Qibla | From Pune, your saved city | The compass is weak here. Move away from metal, then turn your phone in a figure of eight | The compass is weak here | Move away from metal, then turn your phone in a figure of eight | 281°, a little north of west | You can also use this direction with a map or another compass. | Use my location | Use my location
+shot qibla-asks
+shot qibla-meanwhile
+shot qibla-from-here
+== FAIL the phone’s own place is used (Close | Qibla | From Pune, your saved city | The compass is weak here. Move away from metal, then turn your phone in a figure of eight | The compass is weak here | Move away from metal, then turn your)
+shot reader
+shot doors
+shot choose
+shot qibla
+shot reader
+shot doors
+shot choose
+shot qibla
+shot today
+== FAIL press "More for verse 13" (Back | Al-Baqarah, Page 7 · Juz 1 | Al-Baqarah | Page 7 · Juz 1 | How it looks | قُلۡنَا ٱهۡبِطُواْ مِنۡهَا جَمِيعٗاۖ فَإِمَّا يَأۡتِيَنَّكُم مِّنِّي هُدٗى فَمَن تَبِعَ هُدَايَ فَلَا خَوۡفٌ عَلَيۡهِمۡ وَلَا هُمۡ يَحۡزَنُونَ ٣٨ وَٱلَّذِينَ كَفَرُواْ وَكَذَّبُواْ بِـَٔايَٰتِنَآ أُوْلَٰٓئِكَ أَصۡحَٰبُ)
+shot verse-sheet
+== FAIL press "Write a private note" (Back | Al-Baqarah, Page 7 · Juz 1 | Al-Baqarah | Page 7 · Juz 1 | How it looks | قُلۡنَا ٱهۡبِطُواْ مِنۡهَا جَمِيعٗاۖ فَإِمَّا يَأۡتِيَنَّكُم مِّنِّي هُدٗى فَمَن تَبِعَ هُدَايَ فَلَا خَوۡفٌ عَلَيۡهِمۡ وَلَا هُمۡ يَحۡزَنُونَ ٣٨ وَٱلَّذِينَ كَفَرُواْ وَكَذَّبُواْ بِـَٔايَٰتِنَآ أُوْلَٰٓئِكَ أَصۡحَٰبُ)
+shot note
+== FAIL press "How it looks" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Log without opening the app | The phone asks “Have you prayed Asr?”, and one tap logs it. Six a day at most, none about what’s already logged. | Turn on reminders | Turn on reminders | Not now | Not now | Salah to)
+shot looks
+  Native Heap    69573    69492        0        0    72724    81768    70930     6434
+         Native Heap:    69492                          72724
+            Graphics:        0                              0
+           TOTAL PSS:   195656            TOTAL RSS:   323200      TOTAL SWAP (KB):        0
+
+shot after-forty-flings
+           TOTAL PSS:   217148            TOTAL RSS:   345308      TOTAL SWAP (KB):        0
+ Total frames rendered: 358
+Janky frames: 295 (82.40%)
+Janky frames (legacy): 349 (97.49%)
+50th percentile: 77ms
+90th percentile: 150ms
+95th percentile: 200ms
+99th percentile: 800ms
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+
+== PASS the app is still running (TOTAL PSS:   217148            TOTAL RSS:   345308      TOTAL SWAP (KB):        0)
+== PASS nothing crashed
+== PASS no errors from the app’s code
