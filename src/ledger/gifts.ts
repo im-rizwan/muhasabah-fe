@@ -3,53 +3,59 @@ import { spanOn } from '@/features/routine/credit';
 import { addDays, weekday } from '@/features/rhythm/dates';
 import type { Calendar } from './calendar';
 import { creditIn } from './credit';
+import { plainText } from './merge';
 import { sameWord } from './words';
 import type { DayRecord, HabitPlan, PlanSize, RoutineSpan, Tick } from './record';
 
 /**
  * What was done stays done, whatever is decided about its day afterwards.
  *
- * - Done, and the day got another size: five pages read, and Ramadan with
- *   twenty turned on; pages read, and Travel in minutes. The day keeps the size
- *   it was done at. One that isn't done yet, and is counted in the same thing,
- *   goes on at the new size.
- * - Done, and the day doesn't ask for it any more: Travel leaves it out, it was
- *   paused on another phone, Ramadan ended the same day. The day asks nothing
- *   for it, as an excused day does, and what was done counts.
- *
- * What the day asked is known from its record: written down at the change
- * (`sizes`), or with the tick, for a change on a device that hadn't seen it.
+ * - Once something was done on a day, a version turned on, changed or ended
+ *   that day settles what the day asks, and it is written down (`sizes`,
+ *   server/steady.ts). It stays so for the rest of the day, whatever is ticked,
+ *   unticked or logged on it.
+ * - Ticked on a device that hadn't seen such a change, the tick says what the
+ *   day asked. Done at that size, or in something else than the day counts now,
+ *   the day keeps it.
+ * - Done on a day that doesn't ask for it any more (Travel leaves it out, it was
+ *   paused on another phone, Ramadan ended): the day asks nothing for it, as an
+ *   excused day does, and what was done counts.
  */
 export function asDone(habit: HabitPlan, spans: readonly RoutineSpan[], calendar: Calendar, days: readonly Day[], recordOf: (day: Day) => DayRecord | undefined): readonly RoutineSpan[] {
   const items = calendar.versions.flatMap((v) => v.items.filter((i) => i.id === habit.id));
-  const done = new Map<Day, RoutineSpan>();
+  const own = new Map<Day, RoutineSpan>();
   for (const day of days) {
     const record = recordOf(day)!;
     const tick = record.ticks?.[habit.id];
     const held = record.sizes?.[habit.id];
     if (!tick && !held && !items.length) continue;
     const span = spanOn({ spans: spans as RoutineSpan[] }, day);
-    const usual = spanOn({ spans: habit.spans as RoutineSpan[] }, day);
+    const done = (plan: PlanSize) => creditIn(habit, plan as RoutineSpan, weekday(day), record, tick);
     let plan: PlanSize | undefined | null;
-    // What was said last of the day holds. One that was ticked in something else can't have been done at the size written down
-    if (held && (!tick || ((tick.changed ?? 0) <= held.changed && fits(tick, held.plan)))) plan = held.plan;
-    else {
+    // What was said last holds, and a tick can say the same. One in something else can't have been done at the size written down
+    if (held && (!tick || (fits(tick, held.plan) && ((tick.changed ?? 0) <= held.changed || tick.of === held.plan.target)))) {
+      plan = held.plan;
+      if (span ? sameSize(plan, span) : done(plan).amount <= 0) continue;
+    } else {
       // Ticked in the plan that is there still, a change of that plan's size is the person's own
       if (span && (!tick || tick.of === undefined || tick.version === span.versionId)) continue;
+      const usual = spanOn({ spans: habit.spans as RoutineSpan[] }, day);
       plan = tick ? sizeOf(tick, [usual, ...habit.spans, ...items.flatMap((i) => [i.plan, ...(i.before ?? []).map((b) => b.plan)])]) : usual;
+      if (!plan) continue;
+      const was = done(plan);
+      if (was.amount <= 0 || (span && sameThing(plan, span) && (!was.kept || done(span).kept))) continue;
     }
-    if (!plan) continue;
-    const was = creditIn(habit, plan as RoutineSpan, weekday(day), record, tick);
-    if (was.amount <= 0 || (span && sameThing(plan, span) && (!was.kept || creditIn(habit, span, weekday(day), record, tick).kept))) continue;
-    done.set(day, { ...sizeAlone(plan), startDate: day, endDate: day, ...(!span || span.excused ? { excused: true as const } : null) });
+    own.set(day, { ...sizeAlone(plan), startDate: day, endDate: day, ...(!span || span.excused ? { excused: true as const } : null) });
   }
-  return done.size ? withDays(spans, done) : spans;
+  return own.size ? withDays(spans, own) : spans;
 }
 
 /** Whether two sizes count the same thing. A list is its steps. */
 export const sameThing = (a: PlanSize, b: PlanSize): boolean =>
   a.unit === b.unit && sameWord(a.word, b.word) && (a.unit !== 'STEPS' || (a.steps.length === b.steps.length && a.steps.every((s) => b.steps.some((t) => t.id === s.id))));
 const fits = (tick: Tick, plan: PlanSize) => tick.unit === plan.unit && sameWord(tick.word, plan.word) && tick.steps.every((id) => plan.steps.some((s) => s.id === id));
+
+export const sameSize = (a: PlanSize, b: PlanSize): boolean => plainText(sizeAlone(a)) === plainText(sizeAlone(b));
 
 /** A plan's size without its days and where it came from. */
 export function sizeAlone(plan: PlanSize): PlanSize {

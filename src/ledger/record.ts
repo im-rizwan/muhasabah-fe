@@ -107,9 +107,9 @@ export interface DayRecord {
   tasks?: TaskEntry[];
   ticks?: Record<string, Tick>;
   /**
-   * What the day asked of a habit when something was done, by the habit's id:
-   * written when a version turned on or ended would otherwise have taken from
-   * what was done (server/steady.ts).
+   * What the day asks of a habit, by the habit's id: settled when a version was
+   * turned on, changed or ended after something was done on it
+   * (server/steady.ts).
    */
   sizes?: Record<string, { plan: PlanSize; changed: number }>;
   /**

@@ -97,9 +97,9 @@ it('A7c moved on both, renamed on one in between, more excused days: nothing is 
   await edit(a, g, { title: 'y' }); await moveEnd(b, g, '25', 2); sync(a, b); expect(text(a)).toBe(text(b));
   expect(await seen(a, g)).toMatchObject({ title: 'y', endDate: D('25') });
 });
-it('A9 the log that a zero tick stood for is taken away: nothing of it is left', async () => {
+it('A9 the log is taken away: the day keeps its size, and counts as no day with something on it', async () => {
   const p = await Person.make(T('08')); const h = await p.habit(VERSES, D('08')); const v = await p.version('TRAVEL', 'Travel'); await p.say(v, h, MIN, D('08')); const log = await read(p, '08'); await p.turnOn(v, D('08'), D('12'));
-  await p.send('DELETE', `/tracking/quran/${log.id}`); expect(await sizes(p, h, '08', '09')).toBe('10 10');
+  await p.send('DELETE', `/tracking/quran/${log.id}`); expect(await sizes(p, h, '08', '09')).toBe('5 10');
   expect(await p.send('GET', '/tracking/summary/first-day')).toEqual({ date: null });
 });
 it('A10 after a zero tick, minutes are ticked on the day the version is on', async () => {

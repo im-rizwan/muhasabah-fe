@@ -36,12 +36,13 @@ describe('verses in the Quran log, no tick', () => {
     expect(await seen()).toEqual({ value: 7, kept: true });
     expect(await sizes(p, read, '08', '09')).toBe('5 5');
   });
-  it('writes nothing more down when the day stays as it was', async () => {
-    const { p, read, v } = await start();
-    const was = plainText(p.ledger.record(`day/${D('08')}`));
-    await p.say(v, read, { as: 'OWN', unit: 'VERSES', target: 3 }, D('08'));
+  it('nothing done, nothing written down', async () => {
+    const p = await Person.make(T('08'));
+    const read = await p.habit({ kind: 'QURAN', unit: 'VERSES', target: 5 }, D('01'));
+    const v = await p.version();
     await p.turnOn(v, D('08'), D('12'));
-    expect(plainText(p.ledger.record(`day/${D('08')}`))).toBe(was);
+    await p.say(v, read, { as: 'OWN', unit: 'VERSES', target: 20 }, D('08'));
+    expect(p.ledger.record(`day/${D('08')}`)).toBeUndefined();
   });
 });
 
@@ -55,7 +56,7 @@ describe('ticks', () => {
     await p.turnOn(v, D('08'), D('12'));
     expect(creditDay(await p.item(read), D('08'), await p.day(D('08')))).toMatchObject({ amount: 2, target: 20, kept: false });
   });
-  it('unticked, the day asks for the new size', async () => {
+  it('unticked, the day keeps the size it was settled at, so that Undo is Undo', async () => {
     const p = await Person.make(T('08'));
     const read = await p.habit({}, D('01'));
     const v = await p.version();
@@ -66,7 +67,7 @@ describe('ticks', () => {
     await p.tick(read, D('08'), 6);
     expect(await sizes(p, read, '07', '09')).toBe('5 5 20');
     await p.tick(read, D('08'), 0);
-    expect(await sizes(p, read, '07', '09')).toBe('5 20 20');
+    expect(await sizes(p, read, '07', '09')).toBe('5 5 20');
   });
 });
 

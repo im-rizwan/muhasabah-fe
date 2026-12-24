@@ -3,7 +3,7 @@ import { addDays } from '@/features/rhythm/dates';
 import type { Day } from '@/features/shared/dates';
 import type { ListName } from '../catalogue';
 import { creditOf } from '../credit';
-import { sizeAlone } from '../gifts';
+import { sameSize, sizeAlone } from '../gifts';
 import { goalView, type GoalPlan } from '../goals';
 import { present, put, without } from '../ledger';
 import { plainText } from '../merge';
@@ -201,7 +201,13 @@ export function routineRoutes(desk: Desk): Route[] {
       const plan = settled(h.kind, sent as Plan);
       if (!UNITS_OF[h.kind].includes(plan.unit)) throw wrong('That unit does not fit this kind of routine', 'ROUTINE_UNIT_MISMATCH');
       refsKnown(h.kind, plan.steps.map((s) => s.refId), refsOf(h));
-      return change(h.id, () => ({ ...inRoutine(h), spans: [...cutFrom(h.spans, from), { ...planOf(plan), startDate: from, endDate: null }] }));
+      change(h.id, () => ({ ...inRoutine(h), spans: [...cutFrom(h.spans, from), { ...planOf(plan), startDate: from, endDate: null }] }));
+      // Another size from this day on is what the person asked for, also where a day had one of its own
+      for (const day of ledger.days.ids()) {
+        const is = day >= from && ledger.days.get(day)?.sizes?.[h.id] && spanOn(ledger.planned(habit(h.id)), day);
+        if (is) ledger.hold(h.id, day, sizeAlone(is), desk.now());
+      }
+      return ok(habitView(habit(h.id)), 'Routine item updated successfully');
     }),
     route('POST /routine/items/{id}/pause', { path: is.withId, body: fromDay }, ({ path, body }) => change(path.id!, (h) => paused(h, body.from))),
     route('POST /routine/items/{id}/resume', { path: is.withId, body: fromDay }, ({ path, body }) => change(path.id!, (h) => resumed(inRoutine(h), body.from))),
@@ -249,7 +255,7 @@ export function routineRoutes(desk: Desk): Route[] {
       const planned = spanOn(ledger.planned(h), date);
       ledger.tick(h.id, date, tick.amount === 0 && !tick.steps.length ? null : { ...tick, changed: now }, now);
       // The day has a size of its own (gifts.ts): it goes on in that
-      if (spanOn({ spans }, date) && plainText(planned && sizeAlone(planned)) !== plainText(sizeAlone(span))) ledger.hold(h.id, date, sizeAlone(span), ledger.days.get(date)?.ticks?.[h.id]?.changed ?? now);
+      if (spanOn({ spans }, date) && !(planned && sameSize(planned, span))) ledger.hold(h.id, date, sizeAlone(span), ledger.days.get(date)?.ticks?.[h.id]?.changed ?? now);
       return ok({ itemId: h.id, date, unit: tick.unit, amount: tick.amount, steps: tick.steps }, 'Day saved successfully');
     }),
     route('DELETE /routine/items/{id}/days/{date}', { path: dayPath }, ({ path }) => {

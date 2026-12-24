@@ -35,11 +35,11 @@ describe('E1 a size held in the morning comes back when the day asks more by now
     const { p, h, r } = await setUp(); await set(p, h, '08', { amount: 3 }); await p.send('POST', `/routine/items/${h}/archive`, { from: D('08') }); await p.send('POST', `/routine/items/${h}/unarchive`, { from: D('08') }); await p.turnOn(r, D('08'), D('20'));
     await set(p, h, '08', { amount: 6, raise: true }); expect(await page(p, h, '08')).toMatchObject({ amount: 6, target: 20, kept: false });
   });
-  it('5 of 5, Ramadan 20 on, unticked (0 of 20), counted up to 6', async () => {
+  it('5 of 5, Ramadan 20 on, unticked, counted up to 6: the day stays at 5', async () => {
     const { p, h, r } = await setUp(); await set(p, h, '08', { amount: 5 }); await p.turnOn(r, D('08'), D('20')); expect(await page(p, h, '08')).toMatchObject({ amount: 5, target: 5 });
-    await set(p, h, '08', { amount: 0 }); expect(await page(p, h, '08')).toMatchObject({ amount: 0, target: 20 });
-    await set(p, h, '08', { amount: 3, raise: true }); expect(await page(p, h, '08')).toMatchObject({ amount: 3, target: 20 });
-    await set(p, h, '08', { amount: 6, raise: true }); expect(await page(p, h, '08')).toMatchObject({ amount: 6, target: 20, kept: false });
+    await set(p, h, '08', { amount: 0 }); expect(await page(p, h, '08')).toMatchObject({ amount: 0, target: 5 });
+    await set(p, h, '08', { amount: 3, raise: true }); expect(await page(p, h, '08')).toMatchObject({ amount: 3, target: 5 });
+    await set(p, h, '08', { amount: 6, raise: true }); expect(await page(p, h, '08')).toMatchObject({ amount: 6, target: 5, kept: true });
   });
 });
 describe('E2 a held size hides what the tick itself says', () => {
@@ -47,7 +47,7 @@ describe('E2 a held size hides what the tick itself says', () => {
     const a = await Person.make(T('08', '08')); const h = await a.habit(VERSES, D('01')); const t = await a.version('TRAVEL', 'Travel'); await a.say(t, h, MIN, D('08')); const r = await a.version(); await a.say(r, h, { as: 'OUT' }, D('08')); const g = await goal(a, h, 'KEEP', 10);
     const b = await Person.make(T('08', '08'), 'b'); join(b, all(a));
     a.at = T('08', '09'); const log = await read(a, '08', 3); await a.turnOn(t, D('08'), D('12')); await a.send('DELETE', `/tracking/quran/${log.id}`); await set(a, h, '08', { amount: 10 });
-    expect(await page(a, h, '08')).toMatchObject({ amount: 10, target: 10, kept: true }); expect(await value(a, g)).toBe(1);
+    expect(await page(a, h, '08')).toMatchObject({ amount: 10, target: 5, kept: true }); expect(await value(a, g)).toBe(1);
     b.at = T('08', '11'); await b.turnOn(r, D('08'), D('12')); sync(a, b); expect(text(a)).toBe(text(b));
     expect(await value(a, g)).toBe(1);
   });
@@ -83,12 +83,11 @@ describe('E4 goals moved', () => {
 describe('E5 lists', () => {
   const step = (x: string) => ({ id: `step-${x}`, name: x, count: 1, refId: null });
   const LIST = (...xs: string[]) => ({ unit: 'STEPS', target: xs.length, steps: xs.map(step) });
-  it('b of (a b c), Travel (a x) on, b unticked, then a ticked: the list on the page stays (a x)', async () => {
+  it('b of (a b c), Travel (a x) on, b unticked, then a ticked: the list on the page stays (a b c) all day', async () => {
     const p = await Person.make(T('08')); const h = await p.habit({ kind: 'DHIKR', name: 'Adhkar', ...LIST('a', 'b', 'c') }, D('01')); const t = await p.version('TRAVEL', 'Travel'); await p.say(t, h, { as: 'OWN', ...LIST('a', 'x') }, D('08'));
-    await set(p, h, '08', { steps: ['step-b'] }); await p.turnOn(t, D('08'), D('12')); expect((await page(p, h, '08'))!.span.steps.map((s) => s.name)).toEqual(['a', 'b', 'c']);
-    await set(p, h, '08', { steps: [] }); expect((await page(p, h, '08'))!.span.steps.map((s) => s.name)).toEqual(['a', 'x']);
-    await set(p, h, '08', { steps: ['step-a'], raise: true }); expect((await page(p, h, '08'))!.span.steps.map((s) => s.name)).toEqual(['a', 'x']);
-    await set(p, h, '08', { steps: ['step-a', 'step-x'], raise: true }); expect(await page(p, h, '08')).toMatchObject({ amount: 2, target: 2, kept: true });
+    await set(p, h, '08', { steps: ['step-b'] }); await p.turnOn(t, D('08'), D('12'));
+    for (const steps of [['step-b'], [], ['step-a']]) { await set(p, h, '08', { steps }); expect((await page(p, h, '08'))!.span.steps.map((s) => s.name)).toEqual(['a', 'b', 'c']); }
+    expect((await page(p, h, '09'))!.span.steps.map((s) => s.name)).toEqual(['a', 'x']);
   });
 });
 describe('E6 boxes', () => {
