@@ -223,4 +223,10 @@ test('where someone is reading waits for the next thing they do: it is no save o
   await place(4);
   await phone.keep.send();
   expect([phone.state.waiting, phone.keep.onlyPlace]).toEqual([0, false]);
+  // An iPhone says "inactive" and then "background" as someone leaves, and "active" as they come back: one save in all
+  await place(5);
+  const saved = server.seen.length;
+  await Promise.all([phone.keep.send(), phone.keep.send()]);
+  await phone.keep.send();
+  expect(server.seen.length).toBe(saved + 1);
 });
