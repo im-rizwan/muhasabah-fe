@@ -1,0 +1,32 @@
+# Builds the release APK and the web app from exactly the reviewed commit. Runs only on this branch, which is never merged. Publishes nothing.
+name: Release build
+on:
+  push:
+    branches: [lab-release]
+permissions:
+  contents: read
+env:
+  REVIEWED: 6047205ad9ab1d6714f42eba8bb154078010b7e5
+  EXPO_NO_TELEMETRY: 1
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.REVIEWED }}' }
+      - run: test "$(git rev-parse HEAD)" = "$REVIEWED" && test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: npm ci
+      - run: npx expo prebuild --platform android --clean
+      - name: Nothing of the source was changed
+        run: git status --porcelain | tee /dev/stderr | (! grep -v '^??')
+      - run: cd android && ./gradlew assembleRelease --console=plain -q
+      - run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "muhasabah-1.0.0-${REVIEWED:0:7}-release.apk"
+          sha256sum muhasabah-*.apk; ls -l muhasabah-*.apk
+          $(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1) verify --print-certs muhasabah-*.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: 'muhasabah-*.apk', retention-days: 1, compression-level: 0, if-no-files-found: error }
