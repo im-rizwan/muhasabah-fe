@@ -1,0 +1,153 @@
+// The finished web app, as a person uses it, once from sign-up to goodbye: Chrome is the first browser, Firefox the second.
+//   BASE=<web app> API=<server> EMAIL=… OUT=<folder> CODE_CMD='prints the newest code for $1 (sign-up | delete), or nothing' node lab/live-web.mjs
+// It prints no key, no password, no code and no address. What the app sent goes to OUT/sent.json with those taken out.
+import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+const { BASE, API, EMAIL, OUT, CODE_CMD, CHROME = 'http://localhost:9515', FIREFOX = 'http://localhost:9516' } = process.env;
+fs.mkdirSync(OUT, { recursive: true });
+const PASSWORD = `Made-up@${randomBytes(9).toString('hex')}`, WORDS = { name: 'Qzname', city: 'Pune' };
+const secrets = new Map([[EMAIL, '<email>'], [EMAIL.toLowerCase(), '<email>'], [PASSWORD, '<password>']]);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), results = [];
+const say = (t) => { let s = String(t); for (const [k, v] of secrets) s = s.replaceAll(k, v); console.log(`${new Date().toISOString().slice(11, 19)}  ${s}`); };
+const check = (what, right, extra = '') => { results.push([right, what]); say(`${right ? 'PASS' : 'FAIL'} ${what}${extra ? ` (${extra})` : ''}`); return right; };
+
+class Browser {
+  static async open(name, driver, capabilities) {
+    const b = Object.assign(new Browser(), { name, driver, shots: 0 });
+    const made = await b.wd('POST', '/session', { capabilities: { alwaysMatch: { ...capabilities, timeouts: { script: 60_000, pageLoad: 90_000 } } } });
+    b.at = `/session/${made.sessionId}`; say(`${name}: ${made.capabilities.browserName} ${made.capabilities.browserVersion}`); return b;
+  }
+  async wd(method, at, body) {
+    const answer = await fetch(`${this.driver}${at}`, { method, headers: { 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : null) });
+    const { value } = await answer.json();
+    if (!answer.ok) throw new Error(`${this.name} ${method} ${at.split('/').slice(3).join('/')}: ${value?.error} ${String(value?.message).slice(0, 300)}`);
+    return value;
+  }
+  run = (script, ...args) => this.wd('POST', `${this.at}/execute/sync`, { script, args });
+  go = (path) => this.wd('POST', `${this.at}/url`, { url: BASE + path });
+  text = () => this.run('return document.body.innerText').catch(() => '');
+  path = () => this.run('return location.pathname');
+  async picture(name) { fs.writeFileSync(`${OUT}/${this.name}-${String((this.shots += 1)).padStart(2, '0')}-${name}.png`, Buffer.from(await this.wd('GET', `${this.at}/screenshot`), 'base64')); }
+  async until(what, is, ms = 45_000) {
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(250)) { const got = await is().catch(() => null); if (got) return got; }
+    await this.picture('stuck').catch(() => undefined);
+    throw new Error(`${this.name} waited for "${what}" and saw: ${(await this.text()).replace(/\s+/g, ' ').slice(0, 500)}`);
+  }
+  see = (words, ms) => this.until(words, async () => (await this.text()).includes(words), ms);
+  /** The one that's drawn on top, by its role and what it's called. */
+  find = (role, name) => this.run(`const [role, name] = arguments, starts = name.endsWith('*'), want = name.replace(/\\*$/, '');
+    const called = (e) => (e.getAttribute('aria-label') || e.innerText || '').trim().replace(/\\s+/g, ' ');
+    const all = [...document.querySelectorAll(role === 'field' ? 'input,textarea' : role === 'any' ? '[role],a,button' : '[role=' + role + ']' + (role === 'button' ? ',button' : ''))]
+      .filter((e) => (starts ? called(e).startsWith(want) : called(e) === want) && !e.closest('[aria-hidden=true],[inert]') && e.getAttribute('aria-disabled') !== 'true');
+    return all.findLast((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }) || null;`, role, name);
+  async press(role, name, ms) {
+    await this.until(`${role} ${name}`, async () => {
+      const e = await this.find(role, name); if (!e) return false;
+      await this.wd('POST', `${this.at}/element/${Object.values(e)[0]}/click`, {}); return true;
+    }, ms);
+    await sleep(400);
+  }
+  async type(name, words) {
+    const e = await this.until(`field ${name}`, () => this.find('field', name));
+    await this.wd('POST', `${this.at}/element/${Object.values(e)[0]}/value`, { text: words });
+    await sleep(200);
+  }
+  close = () => this.wd('DELETE', this.at).catch(() => undefined);
+}
+
+async function code(what, after) {
+  say(`waiting for the code: ${what}`);
+  for (const end = Date.now() + 9 * 60_000; Date.now() < end; await sleep(4000)) {
+    let got = ''; try { got = execFileSync('bash', ['-c', CODE_CMD, 'code', what], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* not there yet */ }
+    if (/^\d{6}$/.test(got) && got !== after) { secrets.set(got, '<code>'); return got; }
+  }
+  throw new Error(`No code came: ${what}`);
+}
+
+// ── What Chrome sent, and what came back ──────────────────────────────────────
+const sent = [];
+async function gather(b) {
+  for (const { message } of await b.wd('POST', `${b.at}/se/log`, { type: 'performance' })) {
+    const { method, params } = JSON.parse(message).message;
+    if (method === 'Network.requestWillBeSent') sent.push({ id: params.requestId, method: params.request.method, url: params.request.url, headers: Object.keys(params.request.headers), body: params.request.postData });
+    if (method === 'Network.responseReceived') { const mine = sent.findLast((s) => s.id === params.requestId); if (mine) mine.status = params.response.status; }
+    if (method === 'Network.loadingFailed') { const mine = sent.findLast((s) => s.id === params.requestId); if (mine) mine.failed = `${params.errorText} ${params.blockedReason ?? ''}`.trim(); }
+  }
+}
+const inside = (value) => {
+  // The words as they stand, in base64 at each of its three turns, and as hex
+  const forms = [value, ...[0, 1, 2].map((n) => Buffer.from(`${' '.repeat(n)}${value}`).toString('base64').slice(n ? 4 : 0).replace(/.{0,3}=*$/, '')), Buffer.from(value).toString('hex')];
+  return (text) => forms.some((f) => f.length > 3 && text.toLowerCase().includes(f.toLowerCase()));
+};
+
+let a, b;
+try {
+  const page = await fetch(BASE), policy = page.headers.get('content-security-policy') ?? '';
+  check('the page lets the app talk to the new server', policy.includes(API), policy.match(/connect-src[^;]*/)?.[0]);
+  check('the page no longer names the old server', !policy.includes('track-your-life'));
+  a = await Browser.open('chrome', CHROME, { browserName: 'chrome', 'goog:loggingPrefs': { performance: 'ALL', browser: 'ALL' }, 'goog:chromeOptions': { args: ['--headless=new', '--no-sandbox', '--window-size=1000,1000'] } });
+  await a.go('/register');
+  await a.type('Email', EMAIL); await a.type('Password', PASSWORD); await a.picture('sign-up');
+  await a.press('button', 'Create account'); await a.see('Check your email', 90_000); await a.picture('check-email');
+  const first = await code('sign-up');
+  await a.type('Code from your email', first);
+  await a.see('Email confirmed'); check('signs up, and the emailed code confirms the address', true);
+  await a.press('button', 'Continue'); await a.see('Keep this code safe', 60_000);
+  const recovery = (await a.run(`const e = [...document.querySelectorAll('[aria-label^="Muhasabah recovery code"]')].pop(); return e.innerText`)).trim().split(/\s+/).join('-');
+  secrets.set(recovery, '<recovery code>'); check('a recovery code is shown', /^[0-9A-Z]{4,}(-[0-9A-Z]{4,})+$/.test(recovery), `${recovery.split('-').length} groups`);
+  await a.press('button', 'I’ve kept it'); await a.see('Now type it here'); await a.type('Recovery code', recovery); await a.press('button', 'Continue');
+  await a.see('A little about you'); check('typed back, it is taken', true);
+  await a.type('What should we call you?', WORDS.name); await a.press('button', 'Continue');
+  await a.see('Where are you based?'); await a.type('City', WORDS.city);
+  await a.press('any', 'Country*'); await a.type('Search', 'India'); await sleep(800); await a.press('radio', 'India').catch(() => a.press('any', 'India*')); await sleep(800); await a.picture('where');
+  await a.press('button', 'Continue'); await a.see('How should we set your prayer times?', 60_000); await a.picture('prayer-times');
+  await a.press('button', 'Continue'); await a.see('See your life in days?', 60_000);
+  await a.press('button', 'Skip for now'); await a.see('What would you like to begin with?'); await a.press('button', 'Skip for now');
+  await a.see(WORDS.name, 60_000); await a.until('Today', async () => (await a.path()) === '/today'); await sleep(1500); await a.picture('today');
+  check('getting started ends on Today, with the name', true);
+
+  const fajr = () => a.run(`const e = [...document.querySelectorAll('[role=checkbox]')].find((e) => /^Fajr/.test(e.getAttribute('aria-label') || '')); return e ? e.getAttribute('aria-label') + ' ' + e.getAttribute('aria-checked') : ''`);
+  say(`before: ${await fajr()}`); await a.press('checkbox', 'Fajr*');
+  await a.until('Fajr is logged', async () => /true$/.test(await fajr()));
+  await sleep(4000); await gather(a);
+  await a.go('/today'); await a.see(WORDS.name, 60_000); await a.until('Fajr is still logged', async () => /true$/.test(await fajr()));
+  check('Fajr logged on Today, and still there after a reload', true, await fajr()); await sleep(2500); await a.picture('reloaded');
+  await a.go('/settings/connection'); await a.see('Everything synced', 45_000); check('Settings says that everything is synced', true); await a.picture('connection');
+
+  b = await Browser.open('firefox', FIREFOX, { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless', '--width=1000', '--height=1000'] } });
+  await b.go('/sign-in'); await b.type('Email', EMAIL); await b.type('Password', PASSWORD); await b.press('button', 'Sign in');
+  await b.see('Open your entries', 60_000); check('a second browser signs in and is asked for the code first', !(await b.text()).includes(WORDS.name)); await b.picture('asks-for-the-code');
+  await b.type('Code', recovery); await b.press('button', 'Open'); await b.see(WORDS.name, 60_000);
+  await b.until('Fajr on the second browser', async () => /true$/.test(await b.run(`const e = [...document.querySelectorAll('[role=checkbox]')].find((e) => /^Fajr/.test(e.getAttribute('aria-label') || '')); return String(e && e.getAttribute('aria-checked'))`)));
+  check('with the recovery code it shows the name and Fajr from the first', true); await sleep(1500); await b.picture('open');
+
+  await a.go('/account/delete/confirm'); await a.type('Your password', PASSWORD); await a.press('button', 'Send confirmation code'); await a.see('Last check', 60_000);
+  const second = await code('delete', first);
+  await a.type('Code from your email', second); await a.picture('delete');
+  // The last digit may send it already; the button is the person's own way
+  await a.press('button', 'Delete my account permanently', 5000).catch(() => undefined);
+  await a.see('Your account has been deleted', 60_000); check('the account is deleted', true); await a.picture('goodbye');
+  const again = await fetch(`${API}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: PASSWORD }) });
+  check('signing in afterwards is refused', again.status === 401, String(again.status));
+} catch (error) {
+  check(`it stopped: ${error.message}`, false);
+} finally {
+  if (a) {
+    await gather(a).catch((e) => check(`what was sent could not be read: ${e.message}`, false));
+    const toServer = sent.filter((s) => s.url.startsWith(API)), hosts = [...new Set(sent.map((s) => { try { return new URL(s.url).host || s.url.slice(0, 20); } catch { return s.url.slice(0, 20); } }))];
+    say(`hosts: ${hosts.join(', ')}; requests to the server: ${toServer.length}`);
+    for (const [what, value] of Object.entries(WORDS)) check(`the server got no readable ${what}`, toServer.length > 0 && !toServer.some((s) => inside(value)(`${s.url} ${s.body ?? ''}`)));
+    for (const w of ['FAJR', 'PRAYED', 'latitude', 'KARACHI']) check(`and nothing with ${w}`, !toServer.some((s) => (s.body ?? '').includes(w)));
+    check('nothing was blocked or failed', !sent.some((s) => s.failed && !/ABORTED/.test(s.failed)), sent.filter((s) => s.failed && !/ABORTED/.test(s.failed)).map((s) => `${s.url.slice(0, 80)} ${s.failed}`).slice(0, 4).join('; '));
+    let text = JSON.stringify(sent.map(({ id, ...s }) => ({ ...s, ...(s.body ? { body: (() => { try { return JSON.parse(s.body, (k, v) => (/token$/i.test(k) && typeof v === 'string' ? `<${k}, ${v.length} characters>` : k === 'signUp' ? '<sign-up number>' : v)); } catch { return s.body; } })() } : null) })), null, 1);
+    for (const [k, v] of secrets) text = text.replaceAll(k, v).replaceAll(encodeURIComponent(k), v);
+    fs.writeFileSync(`${OUT}/sent.json`, text);
+    const log = await a.wd('POST', `${a.at}/se/log`, { type: 'browser' }).catch(() => []); for (const l of log.slice(0, 12)) say(`console ${l.level}: ${l.message.slice(0, 220)}`);
+    await a.close();
+  }
+  if (b) await b.close();
+  const bad = results.filter(([ok]) => !ok); say(`${results.length - bad.length} of ${results.length} passed`);
+  fs.writeFileSync(`${OUT}/results.txt`, results.map(([ok, w]) => { let s = `${ok ? 'PASS' : 'FAIL'} ${w}`; for (const [k, v] of secrets) s = s.replaceAll(k, v); return s; }).join('\n'));
+  process.exitCode = bad.length ? 1 : 0;
+}

@@ -1,0 +1,49 @@
+# A try of the live test on this computer alone: the finished web app, the real server's program, a made-up address. Never merged.
+name: Live test, tried
+on:
+  push:
+    branches: [lab-live]
+permissions:
+  contents: write
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5433:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: im-rizwan/track-your-life, ref: go-server, path: backend }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: backend/server/go.mod, cache-dependency-path: backend/server/go.sum }
+      - run: npm ci
+      - run: EXPO_PUBLIC_API_URL=http://localhost:3611/api/v1 npx expo export --platform web --output-dir dist
+      - run: mkdir ../programs && cd backend/server && CGO_ENABLED=0 go build -o ../../../programs/ ./cmd/server ./cmd/migrate
+      - name: The try
+        env:
+          MODE: test
+          STRICT_LIMITS: 'false'
+          DISABLE_EMAIL: 'true'
+          EMAILS_PER_MONTH: '0'
+          JWT_SECRET: e2e-e2e-e2e-e2e-e2e-e2e-e2e-e2e-e2e-e2e-
+          JWT_REFRESH_SECRET: e2f-e2f-e2f-e2f-e2f-e2f-e2f-e2f-e2f-e2f-
+          CORS_ORIGIN: http://localhost:8123
+          DATABASE_URL: postgresql://postgres@localhost:5433/live_test
+          TZ: Asia/Kolkata
+        run: |
+          psql -q postgresql://postgres@localhost:5433/postgres -c 'CREATE DATABASE live_test'
+          ../programs/migrate; PORT=3611 ../programs/server > /tmp/server.log 2>&1 &
+          node lab/serve.mjs & "$CHROMEWEBDRIVER/chromedriver" --port=9515 > /tmp/chrome.log 2>&1 & "$GECKOWEBDRIVER/geckodriver" --port 9516 > /tmp/gecko.log 2>&1 &
+          for u in localhost:3611/health localhost:8123 localhost:9515/status localhost:9516/status; do for i in $(seq 40); do curl -sf $u > /dev/null && break; sleep 1; done; done
+          code=0; BASE=http://localhost:8123 API=http://localhost:3611 EMAIL=made-up@example.com OUT=shots CODE_CMD="psql -At $DATABASE_URL -c 'SELECT code_hash FROM accounts.code ORDER BY created_at DESC LIMIT 1'" node lab/live-web.mjs || code=$?
+          for f in shots/*.png; do mv "$f" "shots/light-$(basename $f)"; done; tail -30 /tmp/server.log | cut -c1-300; exit $code
+      - if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: lab/publish.sh live
