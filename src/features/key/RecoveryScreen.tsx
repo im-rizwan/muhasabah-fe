@@ -58,7 +58,7 @@ export function RecoveryScreen() {
     return (
       <SettingsScreen backLabel="Settings" onBack={() => goBackOr(SETTINGS_HREF)} title="Recovery code" body="You started again on this device. What you log stays here for now.">
         <Notice icon="clock" title={apart.due ? `Your earlier entries are erased on ${dayOf(apart.due)}` : 'Your earlier entries are still there'} actionLabel="I found my code" onAction={() => router.push(UNLOCK_HREF)}>
-          Until then your code still opens them, and nothing you logged since is lost.
+          Until then your code still opens them. If you also asked to delete your account, everything you logged since goes with it that day.
         </Notice>
       </SettingsScreen>
     );
