@@ -47,6 +47,8 @@ export function installKept(): boolean {
 
 async function begin(): Promise<void> {
   await useAuthStore.getState().startSession(await authApi.login('lab@example.com', 'Correct-horse-9'));
+  // The start may still be asking the server from before the sign-in, and then asks again by itself
+  for (let i = 0; i < 40 && keep.state.getState().standing === 'asking'; i++) await new Promise((r) => setTimeout(r, 250));
   const { standing, code } = keep.state.getState();
   // A phone makes its key by itself and is open at once; a browser takes the code back first
   if (standing === 'code' && code) {
