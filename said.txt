@@ -1,0 +1,125 @@
+shot worship-quran
+== PASS the doors are there
+shot fatihah
+== PASS Al-Fatihah opens at its first verse (['Al-Fatihah, verse 1', 'Al-Fatihah, verse 2', 'Al-Fatihah, verse 3', 'Al-Fatihah, verse 4'])
+== PASS the credit is there
+shot scrolled
+== PASS scrolling goes on into later verses (['Al-Baqarah, verse 1', 'Al-Baqarah, verse 2', 'Al-Baqarah, verse 3', 'Al-Baqarah, verse 4'])
+shot mid-fling
+shot after-flings
+== PASS long flings end on verses, not on nothing (['Al-Baqarah, verse 55', 'Al-Baqarah, verse 56', 'Al-Baqarah, verse 57'])
+shot opened-2-255
+== FAIL 2:255 opens at the top ([('Al-Baqarah, verse 243', [53, 341, 934, 389]), ('Al-Baqarah, verse 244', [53, 1431, 934, 1479])])
+shot opened-18-10
+== PASS 18:10 opens at the top ([('Al-Kahf, verse 10', [53, 341, 934, 389]), ('Al-Kahf, verse 11', [53, 1015, 934, 1063])])
+shot opened-36-1
+== PASS 36:1 opens at the top ([('Ya-Sin, verse 1', [53, 901, 934, 949]), ('Ya-Sin, verse 2', [53, 1301, 934, 1349])])
+shot opened-110-1
+== PASS 110:1 opens at the top ([('An-Nasr, verse 1', [53, 902, 934, 950]), ('An-Nasr, verse 2', [53, 1367, 934, 1415])])
+shot opened-114-1
+== PASS 114:1 opens at the top ([('An-Nas, verse 1', [53, 901, 934, 949]), ('An-Nas, verse 2', [53, 1300, 934, 1348])])
+shot opened-114-6
+== PASS 114:6 opens at the top ([('An-Nas, verse 6', [53, 341, 934, 389])])
+shot opened-67-13
+== PASS 67:13 opens at the top ([('Al-Mulk, verse 13', [53, 341, 934, 389]), ('Al-Mulk, verse 14', [53, 949, 934, 997])])
+== PASS a slow pull moves the verses by as much ([474, 474, 474])
+== PASS a slow pull moves the verses by as much ([506, 506, 506])
+== PASS a slow pull moves the verses by as much ([498, 498])
+== PASS a slow pull moves the verses by as much ([494, 494, 494])
+== PASS a slow pull moves the verses by as much ([482, 482, 482])
+== PASS a slow pull moves the verses by as much ([464, 464, 464])
+== PASS a slow pull moves the verses by as much ([496, 496])
+== PASS a slow pull moves the verses by as much ([465, 465])
+shot mulk-13
+== PASS opens at 67:13 exactly ([('Al-Mulk, verse 13', [53, 341, 934, 389]), ('Al-Mulk, verse 14', [53, 949, 934, 997])])
+shot pulled-down
+== PASS verses above can be reached (['Al-Mulk, verse 11', 'Al-Mulk, verse 12', 'Al-Mulk, verse 13', 'Al-Mulk, verse 14'])
+shot far-above
+== PASS nothing moves by itself afterwards ([('At-Talaq, verse 12', [53, 822, 934, 870])] [('At-Talaq, verse 12', [53, 822, 934, 870])])
+== PASS ten pulls up are ten screens, no jump to another surah (['At-Talaq, verse 12'])
+shot verse-sheet
+shot bookmarked
+== PASS the verse says that it is bookmarked
+shot note-sheet
+shot note-with-keyboard
+== PASS Save note is above the keyboard
+shot note-saved
+shot looks
+shot looks-larger
+shot looks-arabic-alone
+shot arabic-alone
+== PASS the reader is still at Al-Mulk
+shot arabic-alone-up
+== PASS four pulls up are a few pages (Back | Al-Mulk, Page 562 · Juz 29 | Al-Mulk | Page 562 · Juz 29 | How it looks | تَبَٰرَكَ ٱلَّذِي بِيَدِهِ ٱلۡمُلۡكُ وَه |  ٱلَّذِي خَلَقَ ٱلۡمَوۡتَ وَٱلۡحَيَوٰةَ  |  ٱلَّذِي خَلَقَ سَبۡعَ سَمَٰوَٰتٖ)
+== PASS and four back are where it was
+shot arabic-alone-on
+shot translated-again
+shot read-sheet
+== PASS Back asks what was read
+== PASS and says the pages
+shot logged
+== PASS it is back where it began, with the place
+shot bookmarks
+shot choose
+shot choose-juz
+shot typed-mulk
+shot search-words
+== PASS words are searched
+shot qibla-saved-city
+Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location
+== PASS the compass module answers
+== PASS Pune’s direction is said (Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location)
+OK
+
+shot qibla-field-north
+north | Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location
+OK
+
+shot qibla-field-east
+east
+OK
+
+shot qibla-field-west
+west
+OK
+
+shot qibla-field-magnet
+magnet | Close | Qibla | From Pune, your saved city | The compass is weak here. Move away from metal, then turn your phone in a figure of eight | The compass is weak here | Move away from metal, then turn your phone in a figure of eight | 281°, a little north of west | You can also use this direction with a map or another compass. | Use my location | Use my location
+shot qibla-asks
+shot qibla-meanwhile
+shot qibla-from-here
+== PASS the phone’s own place is used (Close | Qibla | From where you are | The compass is weak here. Move away from metal, then turn your phone in a figure of eight | The compass is weak here | Move away from metal, then turn your phone i)
+shot reader
+shot doors
+shot choose
+shot qibla
+shot reader
+shot doors
+shot choose
+shot qibla
+shot today
+shot verse-sheet
+shot note
+shot looks
+  Native Heap    79214    79132        0        0    82336    91796    83131     4036
+         Native Heap:    79132                          82336
+            Graphics:        0                              0
+           TOTAL PSS:   207289            TOTAL RSS:   335224      TOTAL SWAP (KB):        0
+
+shot after-forty-flings
+           TOTAL PSS:   230315            TOTAL RSS:   358992      TOTAL SWAP (KB):        0
+ Total frames rendered: 364
+Janky frames: 307 (84.34%)
+Janky frames (legacy): 354 (97.25%)
+50th percentile: 81ms
+90th percentile: 121ms
+95th percentile: 150ms
+99th percentile: 450ms
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+
+== PASS the app is still running (TOTAL PSS:   230315            TOTAL RSS:   358992      TOTAL SWAP (KB):        0)
+== PASS nothing crashed
+== PASS no errors from the app’s code
