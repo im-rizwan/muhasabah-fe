@@ -1,0 +1,20 @@
+PASS the page lets the app talk to the new server
+PASS the page no longer names the old server
+PASS the address of the page holds no email
+PASS signs up, and the emailed code confirms the address
+PASS a recovery code is shown
+PASS typed back, it is taken
+PASS getting started ends on Today, with the name
+PASS Fajr logged on Today, and still there after a reload
+PASS Settings, Connection: everything is synced, and both parts are working
+PASS a second browser signs in and is asked for the code first
+PASS with the recovery code it shows the name and Fajr from the first
+FAIL it stopped: chrome waited for "Excused days" and saw: Skip to content Today Plan Worship Growth Rhythm Settings Plan Routine Tasks Goals Intentions Start small Choose one to three things to do most days. They wait for you on Today, and you can grow them when they’ve settled in. Choose a routine
+PASS the server got no readable name
+PASS the server got no readable city
+PASS and nothing with FAJR
+PASS and nothing with PRAYED
+PASS and nothing with latitude
+PASS and nothing with KARACHI
+PASS no page was asked for with the email in its address
+PASS nothing was blocked or failed
