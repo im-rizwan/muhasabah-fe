@@ -182,3 +182,35 @@ describe('a reading that knows its verses', () => {
     expect(creditDay(await p.item(habit), D('08'), await p.day(D('08')))).toMatchObject({ amount: 0 });
   });
 });
+
+it('three devices, in any order: nothing is lost, all end the same, and what an app doesn’t know stays', async () => {
+  let seed = 7;
+  const roll = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+  for (let round = 0; round < 12; round++) {
+    const people = [await Person.make(T('08')), await Person.make(T('08'), 'b'), await Person.make(T('08'), 'c')];
+    // From an app newer than this one: a list, and a field of a row
+    const later = { day: D('08'), mood: [{ id: 'cmood00001', at: 1, changed: 1, felt: 4 }] };
+    people[0]!.ledger.days.set(later.day, { mood: later.mood, marks: [{ id: 'cmark00001', at: 1, changed: 1, surah: 1, verse: 1, colour: 'green' }] } as never);
+    for (let n = 0; n < 40; n++) {
+      const day = String(8 + Math.floor(n / 8)).padStart(2, '0');
+      const p = people[roll(3)]!;
+      p.at = T(day, String(6 + (n % 8)).padStart(2, '0'));
+      const verse = 2 + roll(6);
+      const places = (await kept(p)).places;
+      switch (roll(6)) {
+        case 0: await place(p, 67, verse, day, places[roll(places.length + 1)]?.id); break;
+        case 1: await mark(p, `67:${verse}`, day, roll(3) > 0); break;
+        case 2: await write(p, `67:${verse}`, roll(4) ? `note ${n}` : '', day); break;
+        case 3: await read(p, { versesCount: verse, fromVerse: 1, toVerse: verse }, day); break;
+        default: { const [a, b] = [p, people[roll(3)]!]; if (a !== b) sync(a, b); }
+      }
+    }
+    for (let i = 0; i < 2; i++) { sync(people[0]!, people[1]!); sync(people[1]!, people[2]!); sync(people[0]!, people[2]!); }
+    expect(new Set(people.map(text)).size).toBe(1);
+    const now = await kept(people[1]!);
+    expect(new Set(refs(now.marks)).size).toBe(now.marks.length);
+    expect(new Set(refs(now.notes)).size).toBe(now.notes.length);
+    expect(new Set(now.places.map((x) => x.id)).size).toBe(now.places.length);
+    expect(people[1]!.ledger.days.get(later.day)).toMatchObject({ mood: later.mood, marks: expect.arrayContaining([expect.objectContaining({ colour: 'green' })]) });
+  }
+});
