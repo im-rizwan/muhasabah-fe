@@ -29,7 +29,7 @@ export function steady<A, R>({ ledger, now }: Desk, change: (asked: A) => R): (a
         const { id } = habit;
         const span = spanOn(ledger.real(habit), day);
         const done = span && credit(habit, span, day);
-        return span && done && (done.amount > 0 || ledger.days.get(day)!.sizes?.[id]) ? [{ id, day, span, done, plan: planned(id, day) }] : [];
+        return (done && done.amount > 0) || ledger.days.get(day)!.sizes?.[id] ? [{ id, day, span, done, plan: planned(id, day) }] : [];
       }),
     );
     const answer = change(asked);
@@ -37,7 +37,12 @@ export function steady<A, R>({ ledger, now }: Desk, change: (asked: A) => R): (a
       const habit = ledger.habits.get(id);
       const is = planned(id, day);
       if (!habit || (is && plan ? sameSize(is, plan) : is === plan)) continue;
-      const goesOn = is && (done.amount <= 0 || (sameThing(is, span) && (!done.kept || credit(habit, is, day).kept)));
+      if (!span || !done || done.amount <= 0) {
+        // Nothing to keep: it goes on as the day asks now
+        if (is) ledger.hold(id, day, sizeAlone(is), now());
+        continue;
+      }
+      const goesOn = is && sameThing(is, span) && (!done.kept || credit(habit, is, day).kept);
       ledger.hold(id, day, sizeAlone(goesOn ? is : span), now());
     }
     return answer;

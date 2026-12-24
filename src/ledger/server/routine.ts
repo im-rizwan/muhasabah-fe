@@ -10,7 +10,7 @@ import { plainText } from '../merge';
 import { routineKind, routinePart } from '@/api/schemas';
 import { spanOn } from '@/features/routine/credit';
 import { UNITS_OF } from '@/features/routine/logic';
-import type { GoalRecord, HabitRecord, MovedRow, RoutineKind, RoutineSpan, Tick } from '../record';
+import type { GoalRecord, HabitRecord, MovedRow, PlanSize, RoutineKind, RoutineSpan, Tick } from '../record';
 import { habitName, localId, MAX_TARGET, planFields, planOf, settled, uniqueIds, type Plan } from './plans';
 import { setVersionItem, versionIn } from './versions';
 import { gone, made, notFound, ok, Refusal, route, wrong, type Route } from './answers';
@@ -209,13 +209,13 @@ export function routineRoutes(desk: Desk): Route[] {
       }
       return ok(habitView(habit(h.id)), 'Routine item updated successfully');
     }),
-    route('POST /routine/items/{id}/pause', { path: is.withId, body: fromDay }, ({ path, body }) => change(path.id!, (h) => paused(h, body.from))),
-    route('POST /routine/items/{id}/resume', { path: is.withId, body: fromDay }, ({ path, body }) => change(path.id!, (h) => resumed(inRoutine(h), body.from))),
+    route('POST /routine/items/{id}/pause', { path: is.withId, body: fromDay }, steady(desk, ({ path, body }) => change(path.id!, (h) => paused(h, body.from)))),
+    route('POST /routine/items/{id}/resume', { path: is.withId, body: fromDay }, steady(desk, ({ path, body }) => change(path.id!, (h) => resumed(inRoutine(h), body.from)))),
     route('POST /routine/items/{id}/archive', { path: is.withId, body: fromDay }, steady(desk, ({ path, body }) => {
       for (const v of ledger.versions.values()) if (v.items.some((i) => i.id === path.id && i.only && i.dropped === undefined)) setVersionItem(desk, v, null, body.from, path.id!);
       return change(path.id!, (h) => ({ ...paused(h, body.from), archived: h.archived ?? desk.now() }));
     })),
-    route('POST /routine/items/{id}/unarchive', { path: is.withId, body: fromDay }, ({ path, body }) =>
+    route('POST /routine/items/{id}/unarchive', { path: is.withId, body: fromDay }, steady(desk, ({ path, body }) =>
       change(path.id!, (h) => {
         if (h.archived !== undefined) {
           const others = active();
@@ -228,7 +228,7 @@ export function routineRoutes(desk: Desk): Route[] {
         if (only) for (const v of ledger.versions.values()) for (const i of v.items) if (i.id === h.id && i.only && i.plan && i.dropped !== undefined) setVersionItem(desk, v, { id: h.id, at: i.at, changed: desk.now(), plan: i.plan, only: true }, body.from);
         const { archived: _was, ...rest } = only ? h : resumed(h, body.from);
         return rest;
-      }),
+      })),
     ),
     // Only something never ticked and with no goal is deleted (Undo of adding it); the rest is put away
     route('DELETE /routine/items/{id}', { path: is.withId }, ({ path }) => {
@@ -242,9 +242,10 @@ export function routineRoutes(desk: Desk): Route[] {
       const h = habit(path.id!);
       const date = path.date!;
       if (h.kind === 'PRAYERS') throw wrong('The five prayers are logged as prayers, one by one', 'ROUTINE_PRAYERS_ARE_LOGGED');
-      // The plan of that day; for a day before it began or while paused, the nearest one
+      // The plan of that day, or the one it was settled at; for a day before it began or while paused, the nearest one
       const { spans } = ledger.real(h);
-      const span = spans.find((s) => s.startDate <= date && (s.endDate === null || s.endDate >= date)) ?? spans.find((s) => s.startDate > date) ?? spans[spans.length - 1] ?? h.spans[h.spans.length - 1]!;
+      const own = ledger.days.get(date)?.sizes?.[h.id]?.plan;
+      const span: PlanSize & { versionId?: string } = spans.find((s) => s.startDate <= date && (s.endDate === null || s.endDate >= date)) ?? own ?? spans.find((s) => s.startDate > date) ?? spans[spans.length - 1] ?? h.spans[h.spans.length - 1]!;
       const { unit } = span;
       let tick: Tick = unit === 'STEPS' ? { unit, amount: 0, steps: [...new Set(body.steps as string[])] } : { unit, amount: body.amount, steps: [] };
       const was = ledger.days.get(date)?.ticks?.[h.id];

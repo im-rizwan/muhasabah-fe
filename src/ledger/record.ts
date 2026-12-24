@@ -109,9 +109,9 @@ export interface DayRecord {
   /**
    * What the day asks of a habit, by the habit's id: settled when a version was
    * turned on, changed or ended after something was done on it
-   * (server/steady.ts).
+   * (server/steady.ts). `tick`: which tick was seen then, by its `changed`.
    */
-  sizes?: Record<string, { plan: PlanSize; changed: number }>;
+  sizes?: Record<string, { plan: PlanSize; tick?: number; changed: number }>;
   /**
    * Entries taken off this day and when, in ms, by their id (`tick/<habit>` for
    * a tick). Another device may still have them: the later of the two wins (merge.ts).

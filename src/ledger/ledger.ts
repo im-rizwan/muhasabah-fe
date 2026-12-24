@@ -300,7 +300,7 @@ export class Ledger {
   /** The day keeps what it asked of a habit, whatever is asked from now on. */
   hold(habit: string, day: Day, plan: PlanSize, now: number): void {
     const record = this.days.get(day) ?? {};
-    this.days.set(day, { ...record, sizes: { ...record.sizes, [habit]: { plan, changed: Math.max(now, (record.sizes?.[habit]?.changed ?? 0) + 1) } } });
+    this.days.set(day, { ...record, sizes: { ...record.sizes, [habit]: { plan, ...(record.ticks?.[habit]?.changed === undefined ? null : { tick: record.ticks[habit]!.changed }), changed: Math.max(now, (record.sizes?.[habit]?.changed ?? 0) + 1) } } });
   }
 
   // ── Lists ──────────────────────────────────────────────────────────────────

@@ -32,8 +32,8 @@ export function asDone(habit: HabitPlan, spans: readonly RoutineSpan[], calendar
     const span = spanOn({ spans: spans as RoutineSpan[] }, day);
     const done = (plan: PlanSize) => creditIn(habit, plan as RoutineSpan, weekday(day), record, tick);
     let plan: PlanSize | undefined | null;
-    // What was said last holds, and a tick can say the same. One in something else can't have been done at the size written down
-    if (held && (!tick || (fits(tick, held.plan) && ((tick.changed ?? 0) <= held.changed || tick.of === held.plan.target)))) {
+    // Settled with this very tick in sight, or the tick says the same. One from a device that hadn't seen it speaks for itself
+    if (held && (!tick || (fits(tick, held.plan) && (tick.changed === held.tick || tick.of === held.plan.target)))) {
       plan = held.plan;
       if (span ? sameSize(plan, span) : done(plan).amount <= 0) continue;
     } else {
