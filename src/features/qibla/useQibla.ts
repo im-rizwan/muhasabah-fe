@@ -88,7 +88,8 @@ export function useQibla(): QiblaNow {
   const look = useCallback(async () => {
     setLooking(true);
     setMissed(false);
-    let place = await whereAmI();
+    // Networks around tell it sooner; where there are none, the satellites do
+    let place = (await whereAmI()) ?? (await whereAmI(true));
     // Beside Makkah a street makes a difference
     if (place && tooNear(place, place.metres)) place = (await whereAmI(true)) ?? place;
     if (!alive.current) return;
