@@ -1,0 +1,45 @@
+PASS iPhone asks its own question
+plan: 168 reminders
+clock: 2026-12-14T16:27, now 2026-12-14 16:25:45.661047
+waiting with iOS: PendingNotifications.plist 62387
+PASS the app is closed (1)
+PASS Asr came by itself, app closed
+PASS Prayed can be pressed
+taken after: saved at 2.7 s, taken at 34.6 s, app state 1
+sent: POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+PASS the server got it once, without the app on screen (app state 1)
+PASS the phone let go of the answer
+PASS what is kept is locked (locked: plan.locked 120058, state.locked 162)
+clock: 2026-12-14T18:29, now 2026-12-14 18:27:46.258859
+waiting with iOS: PendingNotifications.plist 59532
+PASS Maghrib came
+PASS Not yet can be pressed
+PASS Not yet makes one nudge, and logs nothing (2026-12-14T19:07)
+clock: 2026-12-14T19:07, now 2026-12-14 19:05:45.836689
+waiting with iOS: PendingNotifications.plist 58993
+PASS the nudge came
+PASS and can be answered
+taken after: saved at 1.521253583999851, never taken in 90 s, app state 3
+sent: 
+FAIL Maghrib reached the server
+clock: 2026-12-14T20:17, now 2026-12-14 20:15:46.651244
+waiting with iOS: PendingNotifications.plist 56603
+clock: 2026-12-14T21:00, now 2026-12-14 20:58:46.547601
+waiting with iOS: PendingNotifications.plist 53739
+PASS the evening asks
+PASS a Keychain that fails for a moment loses no answer, and none comes back once it was taken (lock67 a - b abc - - abcd - -)
+PASS signed in, a key made, entries locked and sent (kept, first start
+kept POST /users/onboarding 200 {"displayName":"qzname","age":30,"city":"Pune","country":"India","latitude":18.52,"longitude":73.86}
+kept PUT /prayer-times/config 200 {"calculationMode":"AUTOMATIC","apiMethod":"KARACHI","asrMethod":"HANAFI"}
+kept POST /routine/items 201 {"kind":"CUSTOM","name":"qzhabit","startDate":"2026-12-14","unit":"TIMES","target":1,"days":[0,1,2,3,4,5,6],"part":"EVENING"}
+READY)
+plan: 168 reminders
+clock: 2026-12-15T17:10, now 2026-12-15 17:08:47.415159
+waiting with iOS: PendingNotifications.plist 59517
+PASS the app is closed (1)
+PASS Asr came by itself from the locked entries, app closed
+PASS Prayed can be pressed
+sent: 
+FAIL it is kept in the locked ledger, app closed and no internet (app state 1)
+PASS nothing readable in the app's files (locked, 22 files, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal)
+PASS opened, today shows Asr as prayed
