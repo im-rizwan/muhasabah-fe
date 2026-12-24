@@ -43,6 +43,8 @@ const HREFS = [
   '/growth?section=skills',
   '/growth?section=health&log=sleep',
   '/quran/surah?current=18',
+  '/quran/read#2:255.3',
+  '/quran/search#who%20created',
 ];
 
 const CRASHED = 'Something went wrong on this screen';

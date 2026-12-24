@@ -33,6 +33,10 @@ import { goalsForToday } from '@/features/routine/logic';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { AheadLine } from '@/features/ahead/ui/AheadCard';
 import { QiblaButton } from '@/features/qibla/ui/QiblaButton';
+import { readHref } from '@/features/quran/routes';
+import { useQuranKept } from '@/features/worship/queries';
+import { spanWords } from '@/features/worship/quran';
+import { surah as surahOf } from '@/ledger/catalogue';
 import { RoutineList } from '@/features/routine/ui/RoutineList';
 import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
@@ -159,6 +163,7 @@ export function TodayScreen() {
   const carried = useMemo(() => stillToDo(recent, statusRefs), [recent, statusRefs]);
   const routineDay = useDayForRoutine(today, summary.data);
   const routine = useRoutineSheets(today, summary.data);
+  const kept = useQuranKept();
   const goals = useGoalSheets({ onAddToRoutine: () => routine.add() });
   const changeExcusedM = useOfflineMutation(changeExcused);
   const go = (target: LogTarget) => {
@@ -242,6 +247,8 @@ export function TodayScreen() {
       </View>
     </Enter>
   );
+  const place = kept.data?.places[0];
+  const reading = place ? { words: `Carry on from ${spanWords(surahOf(place.surah)!.name, place.verse, place.verse)}`, onPress: () => router.push(readHref(place)) } : null;
   // Nothing to say until the device knows whether there is a routine
   const hasRoutine = routine.items.some((r) => !r.archivedAt);
   const about = aboutToday(routine.calendar, today);
@@ -262,7 +269,7 @@ export function TodayScreen() {
             Are they still what you need? Either answer is fine.
           </Notice>
         ) : null}
-        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} about={about && { ...about, onPress: () => router.push(about.href) }} canAdd /> : <StartSmallCard />}
+        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} about={about && { ...about, onPress: () => router.push(about.href) }} canAdd reading={reading} /> : <StartSmallCard />}
         <AheadLine />
       </Enter>
     );

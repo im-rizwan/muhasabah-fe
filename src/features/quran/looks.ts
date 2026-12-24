@@ -43,3 +43,8 @@ export const useLooks = create<{ looks: Looks; change: (to: Partial<Looks>) => v
     store().set(KEY, JSON.stringify(looks));
   },
 }));
+
+/** A verse on a card or in a sheet: small, and the same whatever someone reads in. */
+export const NOTE_SIZE = { arabic: ARABIC_SIZES[1]!, words: WORD_SIZES[1]! } as const;
+/** As the records take it (ledger/server/quran.ts). */
+export const VERSE_NOTE_MAX = 2000;

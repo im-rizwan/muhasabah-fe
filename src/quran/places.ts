@@ -48,6 +48,9 @@ export const juzStart = (juz: number): VerseRef => verseAt(JUZ[juz - 1]!);
 /** "67:14", as verses are named everywhere. */
 export const refText = ({ surah, verse }: VerseRef): string => `${surah}:${verse}`;
 
+/** The pages of a reading; none when it isn't known which verses it was. */
+export const pagesRead = (surah: number, span: { from: number; to: number } | null): number => (span ? pagesOf(surah, span.from, span.to) : 0);
+
 /** A verse typed as "2:255", "2 255" or "2.255"; null when it isn't one, or there is no such verse. */
 export function parseRef(typed: string): VerseRef | null {
   const m = /^\s*(\d{1,3})\s*[:. ]\s*(\d{1,3})\s*$/.exec(typed);
@@ -55,3 +58,27 @@ export function parseRef(typed: string): VerseRef | null {
   const ref = { surah: Number(m[1]), verse: Number(m[2]) };
   return isVerse(ref) ? ref : null;
 }
+
+/** The verses of a page or a juz, by index: from the first, up to and without the one after it. */
+const pageSpan = (page: number): readonly [number, number] => [PAGES[page - 1]!, PAGES[page] ?? VERSE_COUNT];
+
+/**
+ * How many pages these verses are, counted by verse: 13 of a page's 26 are half of it. Halves of different readings make
+ * a whole one, so this isn't rounded; `wholePages` does that, once, over a day.
+ */
+export function pagesOf(surah: number, from: number, to: number): number {
+  const first = indexOf({ surah, verse: from });
+  const end = indexOf({ surah, verse: to }) + 1;
+  let pages = 0;
+  for (let page = pageOf({ surah, verse: from }); page <= PAGE_COUNT; page++) {
+    const [start, next] = pageSpan(page);
+    if (start >= end) break;
+    pages += (Math.min(end, next) - Math.max(first, start)) / (next - start);
+  }
+  return pages;
+}
+/** Thirds and sevenths of a page add up to a whole one, whatever a computer makes of them. */
+export const wholePages = (pages: number): number => Math.floor(pages + 1e-6);
+
+/** A reading with its verses, when they are known. An app from before they were could change the count alone: then only the count holds. */
+export const spanOf = (verses: number, from: number | null | undefined, to: number | null | undefined): { from: number; to: number } | null => (from && to && to - from + 1 === verses ? { from, to } : null);

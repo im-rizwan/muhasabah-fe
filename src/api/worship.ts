@@ -7,7 +7,7 @@
  * ("2026-12-14T00:00:00.000Z"); the day is the first 10 characters (see `dayOf`).
  */
 import { request } from './client';
-import type { Query } from './contract';
+import type { Body, Query } from './contract';
 import type { ListItem, Paginated } from './schemas';
 
 export type {
@@ -19,7 +19,9 @@ export type {
   OtherPrayerLog,
   OtherPrayerType,
   Paginated,
+  QuranKept,
   QuranLog,
+  QuranPlace,
   ReferenceRow,
   Surah,
 } from './schemas';
@@ -56,6 +58,8 @@ export const worshipApi = {
   // Quran
   quranLogs: (p: ListParams) => request('GET /tracking/quran', { query: p }),
   surahs: () => request('GET /reference/surahs'),
+  quranKept: () => request('GET /quran/kept'),
+  saveQuranPlace: (body: Body<'PUT /quran/place'>) => request('PUT /quran/place', { body }),
   quranActivityTypes: () => request('GET /reference/quran-activity-types'),
 
   // Dhikr
@@ -99,6 +103,8 @@ export const quranKeys = {
   range: (startDate: string, endDate: string) => ['quran', 'range', startDate, endDate] as const,
   /** How many readings a range holds (the list's total). */
   count: (startDate: string, endDate: string) => ['quran', 'count', startDate, endDate] as const,
+  /** Places, bookmarks and notes. */
+  kept: ['quran', 'kept'] as const,
   surahs: ['reference', 'surahs'] as const,
   activityTypes: ['reference', 'quran-activity-types'] as const,
 };

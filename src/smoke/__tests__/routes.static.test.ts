@@ -7,7 +7,7 @@ import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsSc
 import { ALL_INTENTIONS_HREF, PLAN_TASKS, tasksHref } from '@/features/growth/intentions/ui/usePlan';
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
-import { CHOOSE_HREF, readHref, searchHref } from '@/features/quran/routes';
+import { BOOKMARKS_HREF, CHOOSE_HREF, QURAN_HOME, readHref, SEARCH_HREF, searchHref } from '@/features/quran/routes';
 import { QIBLA_HREF } from '@/features/qibla/routes';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
@@ -56,12 +56,13 @@ const sources = walk(SRC).filter((f) => !f.startsWith(path.join(SRC, 'api')));
 
 /** Checks one href: the route exists, dynamic values are valid, and every search param is one the route reads. */
 function problemsWith(href: string, extraParams: string[] = []): string[] {
-  const [rawPath, query = ''] = href.split('?');
+  const [address, hash] = href.split('#') as [string, string?];
+  const [rawPath, query = ''] = address.split('?') as [string, string?];
   const pathname = rawPath.replace(/\$\{[^}]*\}/g, 'x');
   const hit = resolvePath(routeFiles, pathname);
   if (!hit) return [`${href}: no route file for ${pathname}`];
   const read = paramsRead(hit.file);
-  const keys = [...new URLSearchParams(query.replace(/\$\{[^}]*\}/g, 'x')).keys(), ...extraParams];
+  const keys = [...new URLSearchParams(query.replace(/\$\{[^}]*\}/g, 'x')).keys(), ...(hash ? ['#'] : []), ...extraParams];
   const out: string[] = [];
   for (const key of keys) if (!read.has(key)) out.push(`${href}: ${hit.file} doesn't read the param "${key}" (it reads ${[...read].join(', ') || 'none'})`);
   if (hit.file.includes('[list]') && hit.params.list !== 'x' && !isListName(hit.params.list)) out.push(`${href}: "${hit.params.list}" is not a list`);
@@ -115,7 +116,7 @@ function topKeys(expression: string): string[] {
 /** Hrefs held in variables or built by helpers, by the exact argument text that uses them. */
 const sampleRange = { period: 'week' as const, start: '2026-12-08', through: '2026-12-14' };
 const HOMES = [CODE_HREF, UNLOCK_HREF, '/onboarding/about', '/today'];
-const asText = ({ pathname, params }: { pathname: string; params: Record<string, string> }) => `${pathname}?${new URLSearchParams(params)}`;
+const asText = ({ pathname, params }: { pathname: string; params: Record<string, string> }) => (Object.keys(params).join() === '#' ? `${pathname}#${params['#']}` : `${pathname}?${new URLSearchParams(params)}`);
 const KNOWN: Record<string, () => string[]> = {
   PROFILE_HREF: () => [String(PROFILE_HREF)],
   AHEAD_HREF: () => [AHEAD_HREF],
@@ -145,6 +146,11 @@ const KNOWN: Record<string, () => string[]> = {
   'skillHref(s.id)': () => [skillHref('sk-1')],
   QIBLA_HREF: () => [QIBLA_HREF],
   CHOOSE_HREF: () => [CHOOSE_HREF],
+  QURAN_HOME: () => [QURAN_HOME],
+  't.href': () => [CHOOSE_HREF, BOOKMARKS_HREF, SEARCH_HREF],
+  'readHref(at)': () => [asText(readHref({ surah: 1, verse: 1 }))],
+  'readHref(ref)': () => [asText(readHref({ surah: 2, verse: 255 }))],
+  'readHref(place)': () => [asText(readHref({ surah: 2, verse: 255 }))],
   'readHref(p.to)': () => [asText(readHref({ surah: 2, verse: 255 }))],
   'readHref(item)': () => [asText(readHref({ surah: 2, verse: 255 }))],
   'searchHref(p.words!)': () => [asText(searchHref('refuge'))],
@@ -198,7 +204,7 @@ describe('the route inventory', () => {
   it('opens each listed route at a url that resolves to that route file', () => {
     for (const r of ROUTES) {
       if (r.file.includes('+not-found')) continue;
-      expect([r.url, resolvePath(routeFiles, r.url.split('?')[0])?.file]).toEqual([r.url, r.file]);
+      expect([r.url, resolvePath(routeFiles, r.url.split(/[?#]/)[0]!)?.file]).toEqual([r.url, r.file]);
     }
   });
 

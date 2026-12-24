@@ -1,22 +1,38 @@
 import 'react-native-gesture-handler/jestSetup';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Share } from 'react-native';
+import { BackHandler, Share } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { ReactElement } from 'react';
+import { queryClient } from '@/api/query-client';
+import { trackingSummaryApi } from '@/api/tracking-summary';
+import { worshipApi, type QuranKept } from '@/api/worship';
+import { useToastStore } from '@/components/ui/Toast';
+import { today } from '@/features/shared/dates';
+import { outbox } from '@/sync';
+import { useAuthStore } from '@/store/auth';
 import { ARABIC } from '@/quran/data/arabic.generated';
 import { ENGLISH } from '@/quran/data/english.generated';
 import { QURAN_FONT } from '@/quran/font';
 import { indexOf, SURAH_COUNT, VERSE_COUNT, versesIn } from '@/quran/places';
 import { ThemeProvider } from '@/theme';
 import { ARABIC_SIZES, readLooks, useLooks, WORD_SIZES } from '../looks';
+import { Reading } from '../reading';
 import { placeWords, unit, unitCount, unitOf } from '../units';
+import { BookmarksScreen } from '../ui/BookmarksScreen';
 import { ChooseScreen, placesFor } from '../ui/ChooseScreen';
 import { ReaderScreen } from '../ui/ReaderScreen';
 import { SearchScreen } from '../ui/SearchScreen';
+import { useVisit } from '../useReading';
+import { verseOf, wordsOf } from '../routes';
 
 const mockRouter = { push: jest.fn(), dismissTo: jest.fn() };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, router: { canGoBack: () => true, back: jest.fn() } }));
+const mockBack = jest.fn();
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
+  return { useRouter: () => mockRouter, router: { canGoBack: () => true, back: () => mockBack() }, useFocusEffect: (cb: () => void) => useEffect(cb, [cb]) };
+});
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
@@ -27,16 +43,33 @@ jest.mock('@/services/kv-storage', () => {
 
 const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 const settle = (ms = 30) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
+const Ready = ({ children }: { children: ReactElement }) => <SafeAreaProvider initialMetrics={METRICS}><ThemeProvider override="light"><QueryClientProvider client={queryClient}>{children}</QueryClientProvider></ThemeProvider></SafeAreaProvider>;
 async function open(ui: ReactElement) {
-  await render(<SafeAreaProvider initialMetrics={METRICS}><ThemeProvider override="light">{ui}</ThemeProvider></SafeAreaProvider>);
+  await render(<Ready>{ui}</Ready>);
   await settle();
 }
 const arabic = (surah: number, verse: number) => ARABIC[surah - 1]!.split('\n')[verse - 1]!;
 const english = (surah: number, verse: number) => ENGLISH[surah - 1]!.split('\n')[verse - 1]!;
 const reach = (what: 'onStartReached' | 'onEndReached') => act(async () => screen.getByTestId('verses').props[what]({ distanceFromStart: 0, distanceFromEnd: 0 }));
 
+// Its garbage collection would keep jest from ending
+afterEach(() => queryClient.clear());
+
+let kept: QuranKept;
+const written: [string, unknown][] = [];
 beforeEach(() => {
   jest.clearAllMocks();
+  queryClient.clear();
+  kept = { places: [], marks: [], notes: [] };
+  written.length = 0;
+  jest.spyOn(worshipApi, 'quranKept').mockImplementation(async () => kept);
+  jest.spyOn(worshipApi, 'saveQuranPlace').mockImplementation(async ({ surah, verse, date, id = 'p' }) => ({ id, surah, verse, date, changed: 1 }));
+  jest.spyOn(trackingSummaryApi, 'day').mockRejectedValue(new Error('not here'));
+  jest.spyOn(outbox, 'enqueue').mockImplementation(((d: { key: string }, v: unknown) => {
+    written.push([d.key, v]);
+    return { clientId: `c${written.length}`, entryId: 'e', method: 'PUT' };
+  }) as never);
+  useToastStore.setState({ current: null });
   useLooks.setState({ looks: readLooks(undefined) });
 });
 
@@ -60,7 +93,7 @@ describe('what the list is made of', () => {
 
 describe('reading', () => {
   it('opens a surah with its name, the bismillah, the credit, and each verse word for word in its own font', async () => {
-    await open(<ReaderScreen at={{ surah: 67, verse: 1 }} />);
+    await open(<ReaderScreen at={{ surah: 67, verse: 1 }} visit={new Reading()} />);
     expect(screen.getByLabelText('Al-Mulk, Page 562 · Juz 29')).toBeTruthy();
     expect(screen.getByText('English translation, Noor International Center\nV1.1.2 · QuranEnc.com')).toBeTruthy();
     // The words of 1:1 and nothing of its number
@@ -71,7 +104,7 @@ describe('reading', () => {
   });
 
   it('opens at the verse asked for, and what comes before is added above it', async () => {
-    await open(<ReaderScreen at={{ surah: 2, verse: 255 }} />);
+    await open(<ReaderScreen at={{ surah: 2, verse: 255 }} visit={new Reading()} />);
     const first = () => screen.getByTestId('verses').props.data[0];
     expect(first()).toMatchObject({ surah: 2, from: 255 });
     expect(screen.getByLabelText('Al-Baqarah, Page 42 · Juz 3')).toBeTruthy();
@@ -81,13 +114,13 @@ describe('reading', () => {
   });
 
   it('runs on into the next surah, and stops at the Quran’s beginning and end', async () => {
-    await open(<ReaderScreen at={{ surah: 113, verse: 5 }} />);
+    await open(<ReaderScreen at={{ surah: 113, verse: 5 }} visit={new Reading()} />);
     const data = () => screen.getByTestId('verses').props.data;
     expect(data().map((u: { surah: number; from: number }) => `${u.surah}:${u.from}`)).toEqual(['113:5', '114:1', '114:2', '114:3', '114:4', '114:5', '114:6']);
     await reach('onEndReached');
     expect(data()).toHaveLength(7);
     await screen.unmount();
-    await open(<ReaderScreen at={{ surah: 1, verse: 1 }} />);
+    await open(<ReaderScreen at={{ surah: 1, verse: 1 }} visit={new Reading()} />);
     await reach('onStartReached');
     expect(data()[0]).toMatchObject({ at: 0 });
     // Al-Fatihah's first verse is the bismillah: it isn't there twice
@@ -95,19 +128,19 @@ describe('reading', () => {
   });
 
   it('a verse that isn’t there opens the beginning', async () => {
-    await open(<ReaderScreen at={{ surah: 67, verse: 99 }} />);
+    await open(<ReaderScreen at={{ surah: 67, verse: 99 }} visit={new Reading()} />);
     expect(screen.getByLabelText('Al-Fatihah, Page 1 · Juz 1')).toBeTruthy();
   });
 
   it('the bar follows what is in sight', async () => {
-    await open(<ReaderScreen at={{ surah: 67, verse: 1 }} />);
+    await open(<ReaderScreen at={{ surah: 67, verse: 1 }} visit={new Reading()} />);
     const list = screen.getByTestId('verses');
     await act(async () => list.props.onViewableItemsChanged({ viewableItems: [{ item: unit('verses', indexOf({ surah: 68, verse: 1 })) }], changed: [] }));
     expect(screen.getByLabelText('Al-Qalam, Page 564 · Juz 29')).toBeTruthy();
   });
 
   it('counts the translator’s footnotes from 1 in each verse, and opens them word for word', async () => {
-    await open(<ReaderScreen at={{ surah: 6, verse: 103 }} />);
+    await open(<ReaderScreen at={{ surah: 6, verse: 103 }} visit={new Reading()} />);
     await fireEvent.press(screen.getAllByLabelText('Footnote 2')[0]!);
     await settle();
     expect(screen.getByText(/^Perceptive of the most precise and unapparent matters/)).toBeTruthy();
@@ -116,7 +149,7 @@ describe('reading', () => {
 
   it('copies and shares a verse whole: both languages, its footnotes and where it is from', async () => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
-    await open(<ReaderScreen at={{ surah: 112, verse: 1 }} />);
+    await open(<ReaderScreen at={{ surah: 112, verse: 1 }} visit={new Reading()} />);
     await fireEvent.press(screen.getByLabelText('More for verse 1'));
     await settle();
     expect(screen.getByText('Al-Ikhlas, verse 1')).toBeTruthy();
@@ -135,7 +168,7 @@ describe('reading', () => {
 
   it('the Arabic alone runs on as a page does, and a press on a verse opens it', async () => {
     useLooks.setState({ looks: { arabic: 3, words: 2, translated: false } });
-    await open(<ReaderScreen at={{ surah: 67, verse: 13 }} />);
+    await open(<ReaderScreen at={{ surah: 67, verse: 13 }} visit={new Reading()} />);
     // Page 563 begins with 67:13
     expect(screen.getByTestId('verses').props.data[0]).toMatchObject({ surah: 67, from: 13, to: 26, opens: false });
     expect(screen.queryByText(english(67, 13))).toBeNull();
@@ -145,9 +178,178 @@ describe('reading', () => {
   });
 });
 
+/** Reads for so many seconds with these verses in sight. */
+async function reads(seconds: number, surah: number, from: number, to: number) {
+  await act(async () => screen.getByTestId('verses').props.onViewableItemsChanged({ viewableItems: Array.from({ length: to - from + 1 }, (_, i) => ({ item: unit('verses', indexOf({ surah, verse: from + i })) })), changed: [] }));
+  await act(async () => jest.advanceTimersByTime(seconds * 1000));
+}
+
+describe('leaving', () => {
+  beforeEach(() => jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] }));
+  afterEach(() => jest.useRealTimers());
+  const start = async (verse = 1) => {
+    await render(<Ready><ReaderScreen at={{ surah: 67, verse }} visit={new Reading()} /></Ready>);
+    await act(async () => jest.advanceTimersByTimeAsync(50));
+  };
+  const back = async () => {
+    await fireEvent.press(screen.getByLabelText('Back'));
+    await act(async () => jest.advanceTimersByTimeAsync(50));
+  };
+
+  it('after a look it just goes', async () => {
+    await start();
+    await reads(5, 67, 1, 3);
+    await back();
+    expect(mockBack).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Log it')).toBeNull();
+  });
+
+  it('asks what was read, logs exactly that, and the place goes on to the next verse', async () => {
+    await start();
+    for (let v = 1; v <= 13; v++) await reads(3, 67, v, v + 2);
+    await back();
+    expect(mockBack).not.toHaveBeenCalled();
+    expect(screen.getByText('You read Al-Mulk 1 to 15')).toBeTruthy();
+    expect(screen.getByText('15 verses, on pages 562 and 563.')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('To verse, one earlier'));
+    expect(screen.getByText('You read Al-Mulk 1 to 14')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Memorising'));
+    await fireEvent.press(screen.getByText('Log it'));
+    await act(async () => jest.advanceTimersByTimeAsync(600));
+    expect(written).toEqual([['worship.quran.log', expect.objectContaining({ surahNumber: 67, fromVerse: 1, toVerse: 14, versesCount: 14, quranActivityTypeId: 'MEMORIZATION', date: today() })]]);
+    expect(worshipApi.saveQuranPlace).toHaveBeenLastCalledWith({ surah: 67, verse: 15, date: today(), id: 'p' });
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('“Not now” logs nothing and goes, and so does Android’s own Back', async () => {
+    const press: Parameters<typeof BackHandler.addEventListener>[1][] = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, f) => {
+      press.push(f);
+      return { remove: () => undefined };
+    });
+    await start();
+    await reads(20, 67, 1, 3);
+    await act(async () => void press[press.length - 1]!({} as never));
+    expect(screen.getByText('You read Al-Mulk 1 to 3')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Not now'));
+    await act(async () => jest.advanceTimersByTimeAsync(600));
+    expect(written).toEqual([]);
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('nothing counts while a sheet lies over the page', async () => {
+    await start();
+    await fireEvent.press(screen.getByLabelText('How it looks'));
+    await reads(60, 67, 1, 3);
+    await fireEvent.press(screen.getByLabelText('Close'));
+    await act(async () => jest.advanceTimersByTimeAsync(600));
+    await back();
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('left by a swipe or the browser, the next screen offers it at its foot', async () => {
+    useAuthStore.setState({ status: 'signedIn' });
+    function Route() {
+      return <ReaderScreen at={{ surah: 67, verse: 1 }} visit={useVisit()} />;
+    }
+    await render(<Ready><Route /></Ready>);
+    await act(async () => jest.advanceTimersByTimeAsync(50));
+    await reads(20, 67, 1, 3);
+    await screen.unmount();
+    const toast = useToastStore.getState().current!;
+    expect(toast).toMatchObject({ message: 'You read Al-Mulk 1 to 3', action: 'Log it' });
+    toast.onAction!();
+    expect(written).toEqual([['worship.quran.log', expect.objectContaining({ fromVerse: 1, toVerse: 3, quranActivityTypeId: 'RECITATION' })]]);
+    useAuthStore.setState({ status: 'signedOut' });
+  });
+});
+
+describe('keeping a verse', () => {
+  it('bookmarks it, and shows that it is', async () => {
+    kept.marks = [{ surah: 67, verse: 2, date: '2026-12-14', at: 1 }];
+    await open(<ReaderScreen at={{ surah: 67, verse: 1 }} visit={new Reading()} />);
+    expect(screen.getByLabelText('Al-Mulk, verse 2, bookmarked')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('More for verse 1'));
+    await settle();
+    await fireEvent.press(screen.getByText('Bookmark'));
+    expect(written).toEqual([['worship.quran.mark', { surah: 67, verse: 1, on: true, date: today() }]]);
+    expect(useToastStore.getState().current).toMatchObject({ message: 'Al-Mulk 67:1 bookmarked', action: 'Undo' });
+    await settle(400);
+    await fireEvent.press(screen.getByLabelText('More for verse 2'));
+    await settle();
+    await fireEvent.press(screen.getByText('Take the bookmark off'));
+    expect(written[1]).toEqual(['worship.quran.mark', { surah: 67, verse: 2, on: false, date: today() }]);
+  });
+
+  it('takes a private note, with the verse above it, and stops one that is too long', async () => {
+    await open(<ReaderScreen at={{ surah: 67, verse: 13 }} visit={new Reading()} />);
+    await fireEvent.press(screen.getByLabelText('More for verse 13'));
+    await settle();
+    await fireEvent.press(screen.getByText('Write a private note'));
+    await settle(600);
+    expect(screen.getByText('Al-Mulk 67:13')).toBeTruthy();
+    expect(screen.getByText('Only you can see this.')).toBeTruthy();
+    expect(screen.getAllByText(arabic(67, 13))).toHaveLength(2);
+    const field = screen.getByPlaceholderText('What it says to you today');
+    await fireEvent.changeText(field, 'x'.repeat(2001));
+    await fireEvent.press(screen.getByText('Save note'));
+    expect(screen.getByText('A note can be up to 2,000 characters. This one is 2,001.')).toBeTruthy();
+    expect(written).toEqual([]);
+    await fireEvent.changeText(field, ' Before I speak today. ');
+    await fireEvent.press(screen.getByText('Save note'));
+    expect(written).toEqual([['worship.quran.note', { surah: 67, verse: 13, text: 'Before I speak today.', date: today() }]]);
+  });
+
+  it('a note that is there opens to be read, changed or deleted, with an Undo', async () => {
+    kept.notes = [{ surah: 67, verse: 13, date: '2026-12-14', at: 1, text: 'Before I speak.' }];
+    await open(<ReaderScreen at={{ surah: 67, verse: 13 }} visit={new Reading()} />);
+    await fireEvent.press(screen.getByLabelText('More for verse 13'));
+    await settle();
+    await fireEvent.press(screen.getByText('Read or change your note'));
+    await settle(600);
+    expect(screen.getByDisplayValue('Before I speak.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Delete this note'));
+    expect(written).toEqual([['worship.quran.note', { surah: 67, verse: 13, text: '', date: today() }]]);
+    useToastStore.getState().current!.onAction!();
+    expect(written[1]).toEqual(['worship.quran.note', { surah: 67, verse: 13, text: 'Before I speak.', date: today() }]);
+  });
+});
+
+describe('bookmarks', () => {
+  it('a card for each verse, the notes with them, and where they were before', async () => {
+    kept = {
+      places: [{ id: 'a', surah: 67, verse: 16, date: '2026-12-14', changed: 3 }, { id: 'b', surah: 36, verse: 12, date: '2026-12-12', changed: 2 }],
+      marks: [{ surah: 67, verse: 12, date: '2026-12-13', at: 1 }, { surah: 67, verse: 15, date: '2026-12-14', at: 2 }],
+      notes: [{ surah: 67, verse: 15, date: '2026-12-14', at: 2, text: 'Walk to work tomorrow.' }, { surah: 2, verse: 286, date: '2025-11-02', at: 0, text: 'Read this again.' }],
+    };
+    await open(<BookmarksScreen />);
+    const names = () => screen.getByTestId('kept').props.data.map((v: { surah: number; verse: number }) => `${v.surah}:${v.verse}`);
+    expect(names()).toEqual(['67:15', '67:12', '2:286']);
+    expect(screen.getByText('Your note, 2 November 2025')).toBeTruthy();
+    expect(screen.getByText('Ya-Sin, verse 12')).toBeTruthy();
+    // Where they are now is on the page they came from
+    expect(screen.queryByText('Al-Mulk, verse 16')).toBeNull();
+    await fireEvent.press(screen.getByText('Notes'));
+    expect(names()).toEqual(['67:15', '2:286']);
+    await fireEvent.press(screen.getAllByText('Bookmarks')[1]!);
+    expect(names()).toEqual(['67:15', '67:12']);
+    await fireEvent.press(screen.getByText('Al-Mulk 67:12'));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^67:12\./) } });
+  });
+  it('says how to begin when there are none', async () => {
+    await open(<BookmarksScreen />);
+    expect(screen.getByText('No bookmarks yet')).toBeTruthy();
+  });
+});
+
+it('an address says the verse or the words after its #, whatever stands there', () => {
+  expect([verseOf('67:13.4'), verseOf('2:255'), verseOf('67:99.1'), verseOf('x'), verseOf(undefined)]).toEqual([{ surah: 67, verse: 13 }, { surah: 2, verse: 255 }, null, null, null]);
+  expect([wordsOf('who%20created'), wordsOf('100%'), wordsOf(undefined)]).toEqual(['who created', '', '']);
+});
+
 describe('how it looks', () => {
   it('changes at once, and the reader begins again where it was', async () => {
-    await open(<ReaderScreen at={{ surah: 67, verse: 13 }} />);
+    await open(<ReaderScreen at={{ surah: 67, verse: 13 }} visit={new Reading()} />);
     await fireEvent.press(screen.getByLabelText('How it looks'));
     await settle();
     await fireEvent.press(screen.getByLabelText('Arabic size, one larger'));
@@ -184,14 +386,14 @@ describe('choosing a place', () => {
   it('opens the reader there', async () => {
     await open(<ChooseScreen />);
     await fireEvent.press(screen.getByLabelText('2, Al-Baqarah, The Cow · 286 verses'));
-    expect(mockRouter.dismissTo).toHaveBeenCalledWith({ pathname: '/quran/read', params: expect.objectContaining({ surah: '2', verse: '1' }) });
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^2:1\.\d+$/) } });
     await fireEvent.press(screen.getByText('Juz'));
     await settle();
     await fireEvent.press(screen.getByLabelText("Juz 4, Al-'Imran, verse 93 · Page 62"));
-    expect(mockRouter.dismissTo).toHaveBeenLastCalledWith({ pathname: '/quran/read', params: expect.objectContaining({ surah: '3', verse: '93' }) });
+    expect(mockRouter.dismissTo).toHaveBeenLastCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^3:93\.\d+$/) } });
     await fireEvent.changeText(screen.getByLabelText('A surah, a verse or any words'), 'refuge');
     await fireEvent.press(screen.getByText('Search the verses for “refuge”'));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/quran/search', params: { q: 'refuge' } });
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/quran/search', params: { '#': 'refuge' } });
   });
 });
 
@@ -201,7 +403,7 @@ describe('searching', () => {
     expect(screen.getByText('2 verses')).toBeTruthy();
     expect([screen.getByText(arabic(6, 103)), screen.getByText(arabic(67, 14)), screen.getByText('Page 141')]).toHaveLength(3);
     await fireEvent.press(screen.getByText('Al-Mulk 67:14'));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/quran/read', params: expect.objectContaining({ surah: '67', verse: '14' }) });
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^67:14\./) } });
     await fireEvent.changeText(screen.getByLabelText('Words to look for'), 'zzzz');
     await settle();
     expect(screen.getByText('No verse has “zzzz”. Try fewer words, or another spelling.')).toBeTruthy();

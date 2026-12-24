@@ -24,6 +24,7 @@ const EXACT: Record<string, string> = {
   '/rhythm/ahead-days': 'Every day',
   '/qibla': 'Qibla',
   '/quran/read': 'Quran',
+  '/quran/bookmarks': 'Bookmarks',
   '/quran/choose': 'Quran',
   '/quran/search': 'Search the Quran',
   '/quran/surah': 'Choose a surah',

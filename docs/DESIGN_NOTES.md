@@ -56,6 +56,16 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **Nobody types a verse.** `scripts/quran/pack.mjs` copies whole verses from the publishers' files and stops at anything unexpected; tests keep a fingerprint of every text and of the font.
 - **Two juz begin a verse from where King Fahd's list puts them** (the 4th at 3:93, the 11th at 9:93): the mark in their own text stands there, and so do printed copies and Tanzil.
 
+## Reading, and what is kept of it
+
+- **The app offers, and never assumes.** Once a second the reader looks at which verses are in sight. Leaving, it asks "You read Al-Mulk 1 to 15" when something stayed for a quarter of a minute, and logs only what someone agrees to. A page being open isn't reading. After a swipe or a browser's Back, which nothing can hold up, the same offer stands at the foot of the next screen.
+- **A tap never moves the place, reading does.** Two seconds in the reading that goes on, ten somewhere new. A new place never takes the old one away: "Where you were before" has the last five.
+- **Pages are counted by verse, and only whole ones.** Halves of two readings make a page; nine tenths of one doesn't. A reading logged by hand says how many verses and not which, so it fills no pages, as before.
+- **The Quran habit on Today opens the place** once someone has read here, and until it is done for the day. For someone who reads from a mushaf, and for a day that is done, the row opens its count, as every habit does.
+- **"Log by hand" is quiet** (the picture has it beside "This week"), because reading here logs itself with one press. With nothing in the list it is a button.
+- **Bookmarks, notes and places count for nothing.** They are no log, no first day and nothing in Rhythm.
+- **The verse and the words of a search stand after the # of an address,** which a browser doesn't send: a reload tells the web host nothing of what someone reads.
+
 ## Across the app
 
 ### Offline: what takes something away or changes it keeps its Undo (PROPOSED)

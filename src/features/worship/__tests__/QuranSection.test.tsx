@@ -47,6 +47,7 @@ function serve(logs: QuranLog[]) {
 
 beforeEach(() => {
   jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
+  jest.spyOn(worshipApi, 'quranKept').mockResolvedValue({ places: [], marks: [], notes: [] });
   jest.spyOn(worshipApi, 'surahs').mockResolvedValue(surahs);
   jest.spyOn(worshipApi, 'quranActivityTypes').mockResolvedValue(activities);
 });
@@ -64,7 +65,7 @@ it('shows the empty state with one action (QR-Empty)', async () => {
   serve([]);
   await renderSection(<QuranSection />);
   expect(await screen.findByText('Your time with the Quran gathers here')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Log reading' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Log by hand' })).toBeTruthy();
 });
 
 it('keeps older readings in reach: no empty state for someone who read six weeks ago (review-m3 note 3)', async () => {
@@ -83,7 +84,7 @@ it('offline on a cold start: says so, and still logs with the surahs and activit
   await renderSection(<QuranSection />);
   expect(await screen.findByText(LOAD_ERROR_COPY.offline)).toBeTruthy();
   expect(screen.queryByText('Loading')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Log reading' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Log by hand' }));
   expect(screen.getByRole('togglebutton', { name: 'Reading' }).props.accessibilityState).toMatchObject({ checked: true });
   expect(worshipApi.quranLogs).not.toHaveBeenCalled();
 });
@@ -104,7 +105,7 @@ it('shows cumulative figures for the Hijri month and the readings by day (QR-Hom
 it('goes to Choose a surah with the form kept, and saves the reading with Undo (QR-Log, QR-Logged)', async () => {
   serve([]);
   const view = await renderSection(<QuranSection />);
-  await fireEvent.press(await screen.findByRole('button', { name: 'Log reading' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Log by hand' }));
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   await fireEvent.press(screen.getByLabelText('Surah'));
   // The sheet closes, then the chooser opens; the form waits on the device
@@ -136,6 +137,39 @@ it('edits and clears a reading (QR-Edit)', async () => {
   await fireEvent.press(await screen.findByRole('button', { name: /Al-Mulk/ }));
   await fireEvent.press(screen.getByRole('button', { name: 'Clear this log' }));
   expect(outbox.entries[1]).toMatchObject({ method: 'DELETE', path: '/tracking/quran/b' });
+});
+
+it('begins with where they stopped, and the ways in (picture 02)', async () => {
+  serve([]);
+  jest.spyOn(worshipApi, 'quranKept').mockResolvedValue({ places: [{ id: 'a', surah: 67, verse: 16, date: t, changed: 2 }, { id: 'b', surah: 18, verse: 10, date: t, changed: 1 }], marks: [], notes: [] });
+  await renderSection(<QuranSection />);
+  expect(await screen.findByText('Al-Mulk, verse 16')).toBeTruthy();
+  expect(screen.getByText('Page 563 · Juz 29')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Carry on reading' }));
+  expect(router.push).toHaveBeenLastCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^67:16\./) } });
+  for (const [name, href] of [['Surahs', '/quran/choose'], ['Bookmarks', '/quran/bookmarks'], ['Search', '/quran/search']] as const) {
+    await fireEvent.press(screen.getByRole('button', { name }));
+    expect(router.push).toHaveBeenLastCalledWith(href);
+  }
+});
+
+it('for someone who hasn’t read here yet, it begins at the beginning', async () => {
+  serve([]);
+  await renderSection(<QuranSection />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Start reading' }));
+  expect(router.push).toHaveBeenLastCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^1:1\./) } });
+});
+
+it('a reading that knows its verses says them, and is changed from verse to verse', async () => {
+  serve([{ id: 'x1', surahNumber: 67, surahName: 'Al-Mulk', quranActivityTypeId: 'r', versesCount: 15, fromVerse: 1, toVerse: 15, juzzNumber: 29, date: t, notes: null }]);
+  const enqueue = jest.spyOn(outbox, 'enqueue');
+  await renderSection(<QuranSection />);
+  await fireEvent.press(await screen.findByText('Al-Mulk 1 to 15'));
+  expect(await screen.findByLabelText('From verse, one later')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('From verse, one later'));
+  await fireEvent.press(screen.getByLabelText('To verse, one later'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+  expect(enqueue).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: 'x1', fromVerse: 2, toVerse: 16, versesCount: 15, juzzNumber: 29 }));
 });
 
 it('searches the surahs by name or number (QR-Surah)', async () => {

@@ -1,10 +1,26 @@
 import type { Href } from 'expo-router';
-import type { VerseRef } from '@/quran/places';
+import { parseRef, refText, type VerseRef } from '@/quran/places';
 
+export const QURAN_HOME = '/worship?section=quran' as const;
 export const CHOOSE_HREF = '/quran/choose' as const;
 export const SEARCH_HREF = '/quran/search' as const;
+export const BOOKMARKS_HREF = '/quran/bookmarks' as const;
 
+/*
+ * What someone reads and looks for stands after the # of an address. A browser never sends that part anywhere, so a page
+ * that is loaded again doesn't tell the web host which verse it was, or which words.
+ */
 let opened = 0;
-/** The reader at a verse. `n` tells two openings of the same verse apart, so choosing it again goes back to it. */
-export const readHref = ({ surah, verse }: VerseRef) => ({ pathname: '/quran/read', params: { surah: String(surah), verse: String(verse), n: String(++opened) } }) satisfies Href;
-export const searchHref = (q: string) => ({ pathname: SEARCH_HREF, params: { q } }) satisfies Href;
+/** The reader at a verse: "/quran/read#67:13.4". The last number tells two openings of a verse apart, so choosing it again goes back to it. */
+export const readHref = (ref: VerseRef) => ({ pathname: '/quran/read', params: { '#': `${refText(ref)}.${++opened}` } }) satisfies Href;
+export const searchHref = (q: string) => ({ pathname: SEARCH_HREF, params: { '#': encodeURIComponent(q) } }) satisfies Href;
+
+/** The verse of such an address; null when it names none. */
+export const verseOf = (hash: string | undefined): VerseRef | null => parseRef((hash ?? '').replace(/\.\d+$/, ''));
+export function wordsOf(hash: string | undefined): string {
+  try {
+    return decodeURIComponent(hash ?? '');
+  } catch {
+    return '';
+  }
+}

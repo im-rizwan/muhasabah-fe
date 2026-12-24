@@ -1,8 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
+import { wordsOf } from '@/features/quran/routes';
 import { SearchScreen } from '@/features/quran/ui/SearchScreen';
 
-/** Verses by their words (/quran/search?q=refuge). */
+/** Verses by their words (/quran/search#refuge). */
 export default function SearchRoute() {
-  const { q } = useLocalSearchParams<{ q?: string }>();
-  return <SearchScreen first={q ?? ''} />;
+  const { '#': hash } = useLocalSearchParams<{ '#'?: string }>();
+  return <SearchScreen first={wordsOf(hash)} />;
 }

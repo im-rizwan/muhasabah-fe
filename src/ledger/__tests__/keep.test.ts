@@ -200,3 +200,27 @@ test('a phone with the key hears that something waits, and stops it', async () =
   await phone.keep.stop();
   expect(await phone.keep.waits()).toBeNull();
 });
+
+test('where someone is reading waits for the next thing they do: it is no save of its own', async () => {
+  const { server, phone } = await first();
+  const place = (verse: number) => phone.ask('PUT', '/quran/place', { surah: 67, verse, date: '2026-12-23' });
+  const seen = server.seen.length;
+  await place(1);
+  expect(phone.keep.onlyPlace).toBe(true);
+  await place(2);
+  await jest.advanceTimersByTimeAsync(10_000);
+  expect([server.seen.length, phone.state.waiting, phone.keep.onlyPlace]).toEqual([seen, 1, true]);
+  // The next thing takes it along
+  await phone.pray('ASR');
+  expect(phone.keep.onlyPlace).toBe(false);
+  await place(3);
+  expect(phone.keep.onlyPlace).toBe(false);
+  await jest.advanceTimersByTimeAsync(5_000);
+  await phone.keep.send();
+  expect(phone.state.waiting).toBe(0);
+  expect(server.seen.length).toBeGreaterThan(seen);
+  // And so does leaving the app, which sends whatever waits
+  await place(4);
+  await phone.keep.send();
+  expect([phone.state.waiting, phone.keep.onlyPlace]).toEqual([0, false]);
+});

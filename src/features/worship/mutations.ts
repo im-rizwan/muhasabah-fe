@@ -18,11 +18,13 @@ import {
   type ListItem,
   type ListName,
   type OtherPrayerLog,
+  type QuranKept,
   type QuranLog,
   type ReferenceRow,
 } from '@/api/worship';
 import { write } from '@/api/endpoint';
 import { defineOfflineMutation, type OptimisticUpdate } from '@/sync';
+import { refText, type VerseRef } from '@/quran/places';
 import { hijriMonthSoFar, monthOf, monthRange, today, type Day } from '@/features/shared/dates';
 
 // ── Cache helpers (pure and idempotent: replace by id, never append twice) ──
@@ -247,9 +249,14 @@ export interface QuranVars {
   quranActivityTypeId: string;
   activity?: ReferenceRow;
   versesCount: number;
+  /** The first and last verse, when they are known: `versesCount` is how many that is. */
+  fromVerse?: number | null;
+  toVerse?: number | null;
   juzzNumber: number | null;
   notes?: string | null;
 }
+
+const versesOf = (v: QuranVars) => (v.fromVerse && v.toVerse ? { fromVerse: v.fromVerse, toVerse: v.toVerse } : {});
 
 function quranRow(v: QuranVars, id: string): QuranLog {
   return {
@@ -259,6 +266,7 @@ function quranRow(v: QuranVars, id: string): QuranLog {
     quranActivityTypeId: v.quranActivityTypeId,
     quranActivityType: v.activity,
     versesCount: v.versesCount,
+    ...versesOf(v),
     juzzNumber: v.juzzNumber,
     date: v.date,
     notes: v.notes ?? null,
@@ -284,6 +292,7 @@ export const logQuran = defineOfflineMutation<QuranVars, QuranLog>({
         surahNumber: v.surahNumber,
         quranActivityTypeId: v.quranActivityTypeId,
         versesCount: v.versesCount,
+        ...versesOf(v),
         juzzNumber: v.juzzNumber ?? undefined,
         date: v.date,
         notes: note(v.notes),
@@ -304,6 +313,7 @@ export const updateQuran = defineOfflineMutation<QuranVars & { id: string }, Qur
         surahNumber: v.surahNumber,
         quranActivityTypeId: v.quranActivityTypeId,
         versesCount: v.versesCount,
+        ...versesOf(v),
         juzzNumber: v.juzzNumber,
         ...movedDate(v),
       },
@@ -317,6 +327,44 @@ export const clearQuran = defineOfflineMutation<{ id: string; date: Day }>({
   request: (v) => write('DELETE /tracking/quran/{id}', { path: { id: v.id } }),
   optimistic: rangeUpdates<{ id: string; date: Day }, QuranLog>(quranKeys.range, () => null, (v) => v.id, true),
   invalidate: quranInvalidate,
+});
+
+const keptIn = (change: (kept: QuranKept) => QuranKept) => (old: unknown) => (old ? change(old as QuranKept) : old);
+const isAt = (v: VerseRef) => (m: VerseRef) => m.surah === v.surah && m.verse === v.verse;
+
+/** A bookmark on a verse, or none. */
+export const markVerse = defineOfflineMutation<VerseRef & { on: boolean; date: Day }>({
+  key: 'worship.quran.mark',
+  request: (v) => write('PUT /quran/marks/{verse}', { path: { verse: refText(v) }, body: { on: v.on, date: v.date } }),
+  optimistic: [
+    {
+      queryKey: () => quranKeys.kept,
+      update: (old, v) =>
+        keptIn((k) => {
+          const others = k.marks.filter((m) => !isAt(v)(m));
+          return { ...k, marks: v.on ? (k.marks.some(isAt(v)) ? k.marks : [{ surah: v.surah, verse: v.verse, date: v.date, at: Date.now() }, ...others]) : others };
+        })(old),
+    },
+  ],
+  invalidate: () => [quranKeys.kept],
+});
+
+/** What someone writes about a verse. Nothing written takes the note away. */
+export const noteVerse = defineOfflineMutation<VerseRef & { text: string; date: Day }>({
+  key: 'worship.quran.note',
+  request: (v) => write('PUT /quran/notes/{verse}', { path: { verse: refText(v) }, body: { text: v.text, date: v.date } }),
+  optimistic: [
+    {
+      queryKey: () => quranKeys.kept,
+      update: (old, v) =>
+        keptIn((k) => {
+          const was = k.notes.find(isAt(v));
+          if (!v.text) return { ...k, notes: k.notes.filter((n) => n !== was) };
+          return { ...k, notes: was ? k.notes.map((n) => (n === was ? { ...n, text: v.text } : n)) : [{ surah: v.surah, verse: v.verse, date: v.date, at: Date.now(), text: v.text }, ...k.notes] };
+        })(old),
+    },
+  ],
+  invalidate: () => [quranKeys.kept],
 });
 
 // ── Dhikr ─────────────────────────────────────────────────────────────────────
