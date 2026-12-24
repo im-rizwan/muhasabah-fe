@@ -49,7 +49,7 @@ export default function Account() {
           <ListRow title={`Sign out of this ${device}`} chevron onPress={() => setConfirmSignOut(true)} />
         </ListGroup>
 
-        <ListGroup footer="Immediately and permanently removes your account and everything you’ve logged.">
+        <ListGroup footer="Permanently removes your account and everything you’ve logged.">
           <ListRow title="Delete account" tone="danger" chevron onPress={() => router.push('/account/delete')} />
         </ListGroup>
       </SettingsScreen>

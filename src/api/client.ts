@@ -98,18 +98,20 @@ const pathOf = (config: AxiosRequestConfig) => String(config.url ?? '').split('?
 export const dispatch = <T>(config: AxiosRequestConfig): Promise<AxiosResponse<T>> => (hereOnly && answeredHere(pathOf(config)) ? local : http).request<T>(config);
 
 /**
- * All that may leave: signing in, the email address, whether the server is
- * awake, and the locked copy. Named here one by one, so that anything new, or
- * an address written in a way nobody thought of, stays on the device.
+ * All that may leave: signing in, the email address, whether the server and
+ * its database are awake, and the locked copy. Named here one by one, so that
+ * anything new, or an address written in a way nobody thought of, stays on
+ * the device.
  */
 const SERVER = new URL(Config.apiUrl);
 const V1 = SERVER.pathname.replace(/\/$/, '');
+const EXACT = [`${V1}/health`, `${V1}/health/db`];
 const LEAVES = [`${V1}/auth/`, `${V1}/users/email/`, `${V1.replace(/\/v1$/, '')}/v2/`];
 const mayLeave = (config: AxiosRequestConfig): boolean => {
   try {
     // As axios puts it together, and read the way a server would
     const { origin, pathname, search } = new URL(http.getUri(config));
-    return origin === SERVER.origin && !search && !/%|\/\/|\\/.test(pathname) && (pathname === `${V1}/health` || LEAVES.some((start) => pathname.startsWith(start)));
+    return origin === SERVER.origin && !search && !/%|\/\/|\\/.test(pathname) && (EXACT.includes(pathname) || LEAVES.some((start) => pathname.startsWith(start)));
   } catch {
     return false;
   }

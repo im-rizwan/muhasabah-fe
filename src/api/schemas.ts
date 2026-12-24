@@ -105,6 +105,9 @@ export type AuthResponse = z.infer<typeof authResponse>;
 
 export const messageResponse = z.object({ message: z.string() });
 export type MessageResponse = z.infer<typeof messageResponse>;
+/** Both wait 14 days when the device can't show that it has the key; then the day is here. */
+export const deletionResponse = messageResponse.extend({ removalDue: z.string().optional() });
+export const emailChangeResponse = messageResponse.extend({ changeDue: z.string().optional() });
 
 export const registerResponse = z.object({ email: z.string(), message: z.string() });
 export type RegisterResponse = z.infer<typeof registerResponse>;

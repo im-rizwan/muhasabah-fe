@@ -3,7 +3,9 @@ import { copyFileSync, chmodSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { authApi } from '@/api/auth';
-import { __setAdapterForTests, setSessionExpiredHandler } from '@/api/client';
+import { http, setSessionExpiredHandler } from '@/api/client';
+import { healthApi } from '@/api/health';
+import { usersApi } from '@/api/users';
 import { vaultApi, type VaultApi } from '@/api/vault';
 import { clock, DAY_MS, Device, today } from '@/ledger/__testutils__/device';
 import { tokenStore } from '@/services/tokens';
@@ -138,7 +140,8 @@ real('the app against the real server', () => {
     }
     const made = run('backup', ['key']);
     keys = { public: /age1\S+/.exec(made)![0], secret: /AGE-SECRET-KEY-\S+/.exec(made)![0] };
-    __setAdapterForTests(nodeHttpAdapter);
+    // Not `__setAdapterForTests`: what may leave the device is checked here as in the real app
+    http.defaults.adapter = nodeHttpAdapter;
     setSessionExpiredHandler(null);
     const first = fresh();
     run('migrate', [], { ...SECRETS, DATABASE_URL: at(first) });
@@ -300,6 +303,110 @@ real('the app against the real server', () => {
     await phone.keep.stop();
     expect(await phone.keep.waits()).toBeNull();
     await expect((await device()).keep.startAgain()).rejects.toMatchObject({ code: 'REMOVAL_HELD' });
+  });
+
+  /** The code in the last email. */
+  const mailed = (purpose: string) => sql(`SELECT code_hash FROM accounts.code WHERE user_id = '${user}' AND purpose = '${purpose}' ORDER BY created_at DESC LIMIT 1`);
+  const address = () => sql(`SELECT email FROM accounts.account WHERE id = '${user}'`);
+  const deletion = async (phone?: Device) => {
+    await authApi.initiateDeletion(PASSWORD);
+    return authApi.confirmDeletion(mailed('ACCOUNT_DELETION'), await phone?.keep.proof());
+  };
+  const anotherEmail = async (email: string, phone?: Device) => {
+    await usersApi.requestEmailChange(email, PASSWORD);
+    return usersApi.confirmEmailChange(mailed('EMAIL_CHANGE'), await phone?.keep.proof());
+  };
+  const inTwoWeeks = (due: string | null) => expect(Math.abs(new Date(due!).getTime() - Date.now() - 14 * DAY_MS)).toBeLessThan(DAY_MS);
+
+  it('deletes the account at once, with everything in it, on a device with the key', async () => {
+    const { phone } = await phoneWith('one');
+    expect(await deletion(phone)).toBeNull();
+    expect(address()).toBe('');
+    expect(sql(`SELECT count(*) FROM vault.vault WHERE user_id = '${user}'`)).toBe('0');
+    expect(records()).toBe('');
+    expect(sql(`SELECT count(*) FROM accounts.session WHERE user_id = '${user}'`)).toBe('0');
+  });
+
+  it('without the key it says when the account will be deleted, and it is still there', async () => {
+    const { email, phone } = await phoneWith('one');
+    const without = await device();
+    await without.keep.startAgain();
+    expect(await without.keep.proof()).toBeUndefined();
+    inTwoWeeks(await deletion(without));
+    expect(address()).toBe(email);
+    expect(await phone.keep.waits()).toMatchObject({ kind: 'account' });
+    await phone.keep.stop();
+    await expect(deletion(without)).rejects.toMatchObject({ code: 'REMOVAL_HELD' });
+    expect(address()).toBe(email);
+  });
+
+  it('another email: at once with the key, and without it the old one counts until the day it says', async () => {
+    const { email, phone } = await phoneWith('one');
+    const [second, third] = [`second.${email}`, `third.${email}`];
+    expect(await anotherEmail(second, phone)).toBeNull();
+    expect(address()).toBe(second);
+    expect((await authApi.session()).email).toBe(second);
+    const without = await device();
+    inTwoWeeks(await anotherEmail(third, without));
+    expect(address()).toBe(second);
+    expect(await phone.keep.waits()).toMatchObject({ emailChangeDue: expect.any(String) });
+  });
+
+  it('a key that was replaced on another device does neither, and the code is not used up', async () => {
+    const { email, phone, code } = await phoneWith('one');
+    const second = await other(code);
+    await second.keep.confirm(PASSWORD);
+    await second.keep.agree(await second.keep.another('key'));
+    await expect(deletion(phone)).rejects.toMatchObject({ code: 'KEY_REPLACED' });
+    expect(address()).toBe(email);
+    expect(await authApi.confirmDeletion(mailed('ACCOUNT_DELETION'), await second.keep.proof())).toBeNull();
+    expect(address()).toBe('');
+  });
+
+  it('what the app says about signing in and out, passwords and codes is so', async () => {
+    const { email } = await phoneWith('one');
+    const refused = async (promise: Promise<unknown>) => promise.then(() => 'taken', (e: { code: string; status: number }) => `${e.status} ${e.code}`);
+    const sessions = async () => (await authApi.sessions()).map((s) => s.current);
+    // Another device is signed out by its name, and by a new password
+    await signIn(email);
+    const others = (await authApi.sessions()).filter((s) => !s.current);
+    await authApi.revokeSession(others[0]!.id);
+    expect((await authApi.sessions()).some((s) => s.id === others[0]!.id)).toBe(false);
+    expect(await refused(authApi.revokeSession(others[0]!.id))).toBe('404 SESSION_NOT_FOUND');
+    expect(await refused(authApi.changePassword('Wrong-dawn24', 'Quiet-dusk25'))).toBe('403 INVALID_PASSWORD');
+    expect(await refused(authApi.changePassword(PASSWORD, PASSWORD))).toBe('422 PASSWORD_UNCHANGED');
+    await tokenStore.set((await authApi.changePassword(PASSWORD, 'Quiet-dusk25')).tokens);
+    expect(await sessions()).toEqual([true]);
+    // A new password by email signs in here and out everywhere else
+    await authApi.forgotPassword(email);
+    const { resetToken } = await authApi.verifyResetOtp(email, mailed('PASSWORD_RESET'));
+    await tokenStore.set((await authApi.resetPassword(resetToken, PASSWORD)).tokens);
+    expect(await sessions()).toEqual([true]);
+    // An address that has an account: the same answer, and an email without a code
+    const taken = `taken.${email}`;
+    await authApi.register(taken, PASSWORD);
+    await authApi.verifyEmail(taken, sql(`SELECT code_hash FROM accounts.code c JOIN accounts.account a ON a.id = c.user_id WHERE a.email = '${taken}'`));
+    await usersApi.requestEmailChange(taken, PASSWORD);
+    expect(mailed('EMAIL_CHANGE')).toBe('');
+    await authApi.register(email, PASSWORD);
+    expect(await refused(authApi.verifyEmail(email, '123456'))).toMatch(/^422/);
+    // Five wrong passwords, then not even the right one
+    for (let n = 0; n < 4; n++) expect(await refused(authApi.login(email, 'Wrong-dawn24'))).toBe('401 INVALID_CREDENTIALS');
+    expect(await refused(authApi.login(email, 'Wrong-dawn24'))).toBe('401 PASSWORD_RESET_REQUIRED');
+    expect(await refused(authApi.login(email, PASSWORD))).toBe('401 PASSWORD_RESET_REQUIRED');
+    // This device, and then every one
+    await signIn(taken);
+    const here = (await authApi.sessions()).length;
+    await authApi.logout(tokenStore.get()!.refreshToken);
+    await signIn(taken);
+    expect((await authApi.sessions()).length).toBe(here);
+    await authApi.logoutAll();
+    expect(sql(`SELECT count(*) FROM accounts.session s JOIN accounts.account a ON a.id = s.user_id WHERE a.email = '${taken}'`)).toBe('0');
+  });
+
+  it('what Settings, Connection asks', async () => {
+    expect(await healthApi.server()).toMatchObject({ status: 'ok' });
+    expect(await healthApi.data()).toMatchObject({ database: 'connected' });
   });
 
   describe('brought back from a copy', () => {

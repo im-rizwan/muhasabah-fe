@@ -1,6 +1,7 @@
 import { PUBLIC, request, WAKE_TIMEOUT_MS } from './client';
 import { isApiError } from './errors';
 import type { AuthTokens } from './types';
+import { withKey } from './vault';
 
 /**
  * /v1/auth endpoints. Screens map their errors as flows.md describes;
@@ -100,8 +101,12 @@ export const authApi = {
   initiateDeletion: (password: string) =>
     request('POST /auth/delete-account/initiate', { body: { password } }),
 
-  /** Deletes immediately. 422 wrong or expired code. */
-  confirmDeletion: (otp: string) => request('POST /auth/delete-account/confirm', { body: { otp } }),
+  /**
+   * Deletes immediately with the key (`keep.proof`), and gives null. Without it,
+   * the day it will happen. 422 wrong or expired code, 409 REMOVAL_HELD.
+   */
+  confirmDeletion: async (otp: string, writeToken?: string) =>
+    (await request('POST /auth/delete-account/confirm', { body: { otp }, config: withKey(writeToken) })).removalDue ?? null,
 };
 
 export type { AuthTokens };

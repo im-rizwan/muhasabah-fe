@@ -87,9 +87,16 @@ export interface VaultApi {
   records(writeToken: string): VaultServer;
 }
 
+/**
+ * Shows the server that this device has the key. With it, deleting the account
+ * and changing its email happen at once. Without it they wait 14 days, and the
+ * answer says until when.
+ */
+export const withKey = (writeToken: string | undefined) => (writeToken ? { headers: { 'Vault-Write-Token': writeToken } } : undefined);
+
 async function call<T>(method: string, path: string, { data, token, headers, signedOut }: { data?: unknown; token?: string; headers?: Record<string, string>; signedOut?: true } = {}): Promise<T> {
   try {
-    const answer = await http.request<{ data?: T } | undefined>({ method, url: `${BASE}${path}`, ...(signedOut ? { skipAuth: true } : null), headers: { ...headers, ...(token ? { 'Vault-Write-Token': token } : null) }, ...(data !== undefined ? { data } : null) });
+    const answer = await http.request<{ data?: T } | undefined>({ method, url: `${BASE}${path}`, ...(signedOut ? { skipAuth: true } : null), headers: { ...headers, ...withKey(token)?.headers }, ...(data !== undefined ? { data } : null) });
     return answer.data?.data as T;
   } catch (error) {
     throw toApiError(error);

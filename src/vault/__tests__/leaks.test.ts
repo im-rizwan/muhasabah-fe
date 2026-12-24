@@ -1,7 +1,12 @@
 import { webcrypto } from 'node:crypto';
+import { AxiosError, type AxiosRequestConfig } from 'axios';
 import { http, request } from '@/api/client';
 import { authApi } from '@/api/auth';
+import { usersApi } from '@/api/users';
+import { responses } from '@/api/responses';
+import { checkConnectionNow, useConnectionCheck } from '@/features/settings/connection';
 import { keep } from '@/ledger/here';
+import { answeredHere } from '@/ledger/server/adapter';
 import { FakeIndexedDB, FakeLocks } from '@/ledger/__testutils__/fakeIndexedDB';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
@@ -43,6 +48,10 @@ const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
   'POST /v1/auth/login': { body: ['email', 'password'] },
   'POST /v1/auth/logout': { body: ['refreshToken'] },
   'GET /v1/auth/session': {},
+  'POST /v1/users/email/request': { body: ['newEmail', 'password'] },
+  'POST /v1/users/email/confirm': { body: ['otp'], headers: ['vault-write-token'] },
+  'GET /v1/health': {},
+  'GET /v1/health/db': {},
   'GET /v2/vault': {},
   'PUT /v2/vault': { body: ['vaultId', 'keyNumber', 'recoveryWrap', 'previousWrap', 'writeTokenHash'] },
   'POST /v2/next': { body: ['id', 'keyNumber', 'recoveryWrap', 'previousWrap', 'writeTokenHash', 'signOutOthers'], headers: ['vault-write-token'] },
@@ -160,6 +169,9 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   codes.push(await keep.another('code'));
   expect(await keep.agree(codes[1]!)).toMatchObject({ ok: true });
   expect(keep.state.getState()).toMatchObject({ changingKey: false, waiting: 0 });
+  // Another email, at once because this browser has the key
+  await usersApi.requestEmailChange(EMAIL, PASSWORD);
+  expect(await usersApi.confirmEmailChange('123456', await keep.proof())).toBeNull();
   await useAuthStore.getState().signOut({ local: true, keepEntries: true });
   await useAuthStore.getState().startSession(await authApi.login(EMAIL, PASSWORD));
   await keep.send();
@@ -198,8 +210,37 @@ it('a request about entries can’t be sent, even by mistake', async () => {
   const urls = [
     '/tracking/dhikr', '/users/profile', 'https://example.org/v1/routine/goals', 'https://example.org/api/v1/routine/goals', '/customization/skills?x=1',
     // The review's other ways to write one, and addresses that don't exist yet
-    '/v1/tracking/dhikr', '//tracking', '/Tracking', 'tracking/dhikr', '/habits', '/auth/../tracking/dhikr', '/auth/%2e%2e/tracking', '/auth//x', '/v2/../v1/tracking', 'https://example.org/api/v1/auth/login', '/auth/login?notes=qznote', '/users/emails', '/health/x', '/authx',
+    '/v1/tracking/dhikr', '//tracking', '/Tracking', 'tracking/dhikr', '/habits', '/auth/../tracking/dhikr', '/auth/%2e%2e/tracking', '/auth//x', '/v2/../v1/tracking', 'https://example.org/api/v1/auth/login', '/auth/login?notes=qznote', '/users/emails', '/health/x', '/health/db/x', '/health/db?day=1', '/healthdb', '/authx',
   ];
   for (const url of urls) await expect(http.request({ method: 'POST', url, data: { notes: 'qznote' } })).rejects.toMatchObject({ code: 'NEVER_LEAVES' });
   expect(backend.sent).toEqual([]);
+});
+
+it('Settings, Connection may ask whether the server and its database are well, and says nothing by it', async () => {
+  const sent: AxiosRequestConfig[] = [];
+  http.defaults.adapter = async (config) => {
+    sent.push(config);
+    return { status: 200, statusText: '', data: { status: 'ok', database: 'connected' }, headers: { 'content-type': 'application/json' }, config };
+  };
+  await checkConnectionNow();
+  expect(useConnectionCheck.getState()).toMatchObject({ server: 'working', data: 'working' });
+  expect(sent.map((c) => [c.method, new URL(http.getUri(c)).pathname, c.data])).toEqual([
+    ['get', expect.stringMatching(/\/v1\/health$/), undefined],
+    ['get', expect.stringMatching(/\/v1\/health\/db$/), undefined],
+  ]);
+});
+
+it('every address of the contract is answered on the device or may leave: none is asked for in vain', async () => {
+  // Off the device is as far as they get here
+  http.defaults.adapter = async (config) => {
+    const response = { status: 400, statusText: '', data: { success: false, error: { code: 'LEFT', message: 'left' } }, headers: { 'content-type': 'application/json' }, config };
+    throw new AxiosError('left', 'LEFT', config, undefined, response);
+  };
+  for (const route of Object.keys(responses)) {
+    const [method, path] = route.split(' ') as [string, string];
+    const url = path.replace(/\{\w+\}/g, 'abc');
+    if (answeredHere(url)) continue;
+    const code = await http.request({ method, url, skipAuth: true }).then(() => null, (e: { code?: string }) => e.code);
+    expect([route, code]).not.toEqual([route, 'NEVER_LEAVES']);
+  }
 });
