@@ -31,7 +31,11 @@ export interface VerseSheetProps {
 }
 
 /** What can be done with a verse (picture 05). */
-export function VerseSheet({ visible, verse, quran, marked, noted, onMark, onWrite, onClose, onClosed }: VerseSheetProps) {
+export function VerseSheet({ visible, verse, quran, marked: isMarked, noted, onMark, onWrite, onClose, onClosed }: VerseSheetProps) {
+  // On its way out it goes on saying what was pressed
+  const said = useRef(isMarked);
+  if (visible) said.current = isMarked;
+  const marked = said.current;
   const text = () => verseToShare(quran, verse);
   return (
     <Sheet visible={visible} title={`${surahOf(verse.surah)?.name}, verse ${verse.verse}`} onClose={onClose} onClosed={onClosed}>

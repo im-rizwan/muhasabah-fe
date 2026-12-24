@@ -1,3 +1,4 @@
+import { pieces } from '@/features/quran/__testutils__/list';
 import '../__testutils__/mocks';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
@@ -11,7 +12,7 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 const button = (name: string | RegExp) => screen.findByRole('button', { name });
-const verse = async (surah: number, from: number) => waitFor(() => expect(screen.getAllByTestId('verses').at(-1)!.props.data[0]).toMatchObject({ surah, from }));
+const verse = async (surah: number, from: number) => waitFor(() => expect(pieces('verses')[0]).toMatchObject({ surah, from }));
 
 it('from Worship to the place, to another surah, to a verse found by its words, and back', async () => {
   await setUp({ server: 'typical' });

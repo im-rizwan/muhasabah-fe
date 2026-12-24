@@ -27,7 +27,7 @@ const CHECK = 44;
 const EIGHT = 'M60 30C48 8 12 6 12 30s36 22 48 0 48-24 48 0-36 22-48 0z';
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const fromWords = (q: QiblaNow) => (q.from === 'here' ? 'From where you are' : q.from === 'saved' ? (q.city ? `From ${q.city}, your saved city` : 'From your saved place') : null);
+const fromWords = (q: QiblaNow) => (q.looking && q.from === 'saved' ? `From ${q.city ?? 'your saved place'}, until your ${DEVICE} finds you` : q.from === 'here' ? 'From where you are' : q.from === 'saved' ? (q.city ? `From ${q.city}, your saved city` : 'From your saved place') : null);
 
 /**
  * The Qibla (screens 14 to 18): a dial that turns with the phone, and the same in words. It shows a direction to turn
@@ -38,7 +38,7 @@ export function QiblaScreen() {
   const insets = useScreenInsets();
   const column = useWebColumn('reading');
   const q = useQibla();
-  const waiting = q.access === null || (q.looking && q.from !== 'here');
+  const { waiting } = q;
   const loader = useDelayed(waiting);
   const from = fromWords(q);
 

@@ -18,6 +18,7 @@ import { QURAN_FONT } from '@/quran/font';
 import { indexOf, SURAH_COUNT, VERSE_COUNT, versesIn } from '@/quran/places';
 import { ThemeProvider } from '@/theme';
 import { ARABIC_SIZES, readLooks, useLooks, WORD_SIZES } from '../looks';
+import { layOut, pieces, see } from '../__testutils__/list';
 import { Reading } from '../reading';
 import { placeWords, unit, unitCount, unitOf } from '../units';
 import { BookmarksScreen } from '../ui/BookmarksScreen';
@@ -50,7 +51,6 @@ async function open(ui: ReactElement) {
 }
 const arabic = (surah: number, verse: number) => ARABIC[surah - 1]!.split('\n')[verse - 1]!;
 const english = (surah: number, verse: number) => ENGLISH[surah - 1]!.split('\n')[verse - 1]!;
-const reach = (what: 'onStartReached' | 'onEndReached') => act(async () => screen.getByTestId('verses').props[what]({ distanceFromStart: 0, distanceFromEnd: 0 }));
 
 // Its garbage collection would keep jest from ending
 afterEach(() => queryClient.clear());
@@ -105,26 +105,29 @@ describe('reading', () => {
 
   it('opens at the verse asked for, and what comes before is added above it', async () => {
     await open(<ReaderScreen at={{ surah: 2, verse: 255 }} visit={new Reading()} />);
-    const first = () => screen.getByTestId('verses').props.data[0];
-    expect(first()).toMatchObject({ surah: 2, from: 255 });
+    expect(pieces('verses')[0]).toMatchObject({ surah: 2, from: 255 });
     expect(screen.getByLabelText('Al-Baqarah, Page 42 · Juz 3')).toBeTruthy();
-    await reach('onStartReached');
-    expect(first()).toMatchObject({ surah: 2, from: 243 });
+    await layOut(600);
+    // Three windows of verses above, and 2:255 is still the first in sight
+    expect(pieces('verses')[0]).toMatchObject({ surah: 2, from: 243 });
+    expect(screen.getByLabelText('Al-Baqarah, Page 42 · Juz 3')).toBeTruthy();
     expect(screen.getByTestId('verses').props.maintainVisibleContentPosition).toEqual({ minIndexForVisible: 0 });
   });
 
   it('runs on into the next surah, and stops at the Quran’s beginning and end', async () => {
     await open(<ReaderScreen at={{ surah: 113, verse: 5 }} visit={new Reading()} />);
-    const data = () => screen.getByTestId('verses').props.data;
-    expect(data().map((u: { surah: number; from: number }) => `${u.surah}:${u.from}`)).toEqual(['113:5', '114:1', '114:2', '114:3', '114:4', '114:5', '114:6']);
-    await reach('onEndReached');
-    expect(data()).toHaveLength(7);
+    const said = () => pieces('verses').map((u) => `${u.surah}:${u.from}`);
+    const end = ['113:5', '114:1', '114:2', '114:3', '114:4', '114:5', '114:6'];
+    expect(said()).toEqual(end);
+    await layOut(600);
+    expect(said().slice(-7)).toEqual(end);
     await screen.unmount();
     await open(<ReaderScreen at={{ surah: 1, verse: 1 }} visit={new Reading()} />);
-    await reach('onStartReached');
-    expect(data()[0]).toMatchObject({ at: 0 });
-    // Al-Fatihah's first verse is the bismillah: it isn't there twice
-    expect(screen.queryByText(arabic(1, 1).split('\u00a0')[0]!)).toBeNull();
+    await layOut(600);
+    expect(pieces('verses')[0]).toMatchObject({ at: 0 });
+    // Al-Fatihah's first verse is the bismillah: it isn't there twice. The one that is there opens Al-Baqarah
+    expect(pieces('verses').filter((u) => u.opens)).toHaveLength(2);
+    expect(screen.getAllByText(arabic(1, 1).split('\u00a0')[0]!)).toHaveLength(1);
   });
 
   it('a verse that isn’t there opens the beginning', async () => {
@@ -134,8 +137,7 @@ describe('reading', () => {
 
   it('the bar follows what is in sight', async () => {
     await open(<ReaderScreen at={{ surah: 67, verse: 1 }} visit={new Reading()} />);
-    const list = screen.getByTestId('verses');
-    await act(async () => list.props.onViewableItemsChanged({ viewableItems: [{ item: unit('verses', indexOf({ surah: 68, verse: 1 })) }], changed: [] }));
+    await see({ surah: 68, verse: 1 });
     expect(screen.getByLabelText('Al-Qalam, Page 564 · Juz 29')).toBeTruthy();
   });
 
@@ -150,7 +152,7 @@ describe('reading', () => {
   it('copies and shares a verse whole: both languages, its footnotes and where it is from', async () => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
     await open(<ReaderScreen at={{ surah: 112, verse: 1 }} visit={new Reading()} />);
-    await fireEvent.press(screen.getByLabelText('More for verse 1'));
+    await fireEvent.press(screen.getAllByLabelText('More for verse 1')[0]!);
     await settle();
     expect(screen.getByText('Al-Ikhlas, verse 1')).toBeTruthy();
     await fireEvent.press(screen.getByText('Copy'));
@@ -160,7 +162,7 @@ describe('reading', () => {
     expect(note).toMatch(/^\[2011\] Alone, without another/);
     expect(from).toBe('Al-Ikhlas 112:1\nEnglish translation, Noor International Center, V1.1.2 · QuranEnc.com');
     await settle(400);
-    await fireEvent.press(screen.getByLabelText('More for verse 1'));
+    await fireEvent.press(screen.getAllByLabelText('More for verse 1')[0]!);
     await settle();
     await fireEvent.press(screen.getByText('Share'));
     expect(share).toHaveBeenCalledWith({ message: copied });
@@ -170,7 +172,7 @@ describe('reading', () => {
     useLooks.setState({ looks: { arabic: 3, words: 2, translated: false } });
     await open(<ReaderScreen at={{ surah: 67, verse: 13 }} visit={new Reading()} />);
     // Page 563 begins with 67:13
-    expect(screen.getByTestId('verses').props.data[0]).toMatchObject({ surah: 67, from: 13, to: 26, opens: false });
+    expect(pieces('pages')[0]).toMatchObject({ surah: 67, from: 13, to: 26, opens: false });
     expect(screen.queryByText(english(67, 13))).toBeNull();
     await fireEvent.press(screen.getByText(` ${arabic(67, 14)}`));
     await settle();
@@ -180,7 +182,7 @@ describe('reading', () => {
 
 /** Reads for so many seconds with these verses in sight. */
 async function reads(seconds: number, surah: number, from: number, to: number) {
-  await act(async () => screen.getByTestId('verses').props.onViewableItemsChanged({ viewableItems: Array.from({ length: to - from + 1 }, (_, i) => ({ item: unit('verses', indexOf({ surah, verse: from + i })) })), changed: [] }));
+  await see({ surah, verse: from }, to - from + 1);
   await act(async () => jest.advanceTimersByTime(seconds * 1000));
 }
 
@@ -269,7 +271,7 @@ describe('keeping a verse', () => {
     kept.marks = [{ surah: 67, verse: 2, date: '2026-12-14', at: 1 }];
     await open(<ReaderScreen at={{ surah: 67, verse: 1 }} visit={new Reading()} />);
     expect(screen.getByLabelText('Al-Mulk, verse 2, bookmarked')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('More for verse 1'));
+    await fireEvent.press(screen.getAllByLabelText('More for verse 1')[0]!);
     await settle();
     await fireEvent.press(screen.getByText('Bookmark'));
     expect(written).toEqual([['worship.quran.mark', { surah: 67, verse: 1, on: true, date: today() }]]);
@@ -358,7 +360,7 @@ describe('how it looks', () => {
     expect(useLooks.getState().looks.translated).toBe(false);
     await fireEvent.press(screen.getByLabelText('Close'));
     await settle(400);
-    expect(screen.getByTestId('verses').props.data[0]).toMatchObject({ surah: 67, from: 13, to: 26 });
+    expect(pieces('pages')[0]).toMatchObject({ surah: 67, from: 13, to: 26 });
   });
 
   it('what was kept is read back, and anything odd in it is left out', () => {
