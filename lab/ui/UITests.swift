@@ -44,7 +44,20 @@ final class UITests: XCTestCase {
     open("data=rich")
     say("waiting with iOS: " + ask("pending"))
     XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 1); app.terminate()
+    let late = ask("now"); if late.contains("POST /tracking/prayers") { say("FAIL sent before it was asked: " + late) }
     ask("forget")
+  }
+  /// What decides: each answer given with the app closed is there once the app is opened, exactly once, and still once after another start.
+  func once(_ name: String, _ prayer: String, _ day: String, _ query: String, opens: Bool = true) {
+    let closed = ask("count \(prayer) \(day) 0"); if opens { open(query) }
+    let first = ask("count \(prayer) \(day) 60"), left = ask("taps"); shot("once-\(prayer)-\(day)")
+    open(query); let again = ask("count \(prayer) \(day) 1")
+    check("ONCE \(name): opened, the answer is there exactly once", first == "1" && left == "0", "with the app closed \(closed), after opening \(first), still waiting \(left)")
+    check("ONCE \(name): and after one more start", again == "1", again); say("all of it: " + ask("now"))
+  }
+  func today(_ name: String) {
+    let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", name, "Prayed"))
+    check("today shows \(name) as prayed", row.firstMatch.waitForExistence(timeout: 12))
   }
   func press(_ label: String) -> Bool {
     let b = phone.buttons[label].firstMatch
@@ -72,7 +85,9 @@ final class UITests: XCTestCase {
     check("the phone let go of the answer", ask("taps") == "0")
     let files = ask("locked"); check("what is kept is locked", files.hasPrefix("locked: plan.locked") && files.contains("state.locked"), files)
 
-    due("2026-12-14/MAGHRIB")
+    once("Asr", "ASR", "2026-12-14", "data=rich")
+
+    ask("forget"); due("2026-12-14/MAGHRIB")
     let maghrib = banner("Have you prayed Maghrib", 320); check("Maghrib came", maghrib != nil)
     maghrib?.press(forDuration: 1.3); check("Not yet can be pressed", press("Not yet")); Thread.sleep(forTimeInterval: 5)
     let nudge = ask("nudge"); check("Not yet makes one nudge, and logs nothing", nudge.hasPrefix("2026-12-14T") && ask("sent").isEmpty, nudge)
@@ -80,6 +95,7 @@ final class UITests: XCTestCase {
     let still = banner("still time for Maghrib", 320); check("the nudge came", still != nil); shot("maghrib-nudge")
     still?.press(forDuration: 1.3); check("and can be answered", press("Prayed")); say("taken after: " + ask("left") + ", app state \(app.state.rawValue)"); Thread.sleep(forTimeInterval: 6)
     let second = ask("sent"); say("sent: " + second); check("Maghrib reached the server", second.contains("MAGHRIB"))
+    once("Maghrib, from the nudge", "MAGHRIB", "2026-12-14", "data=rich"); ask("forget")
 
     due("2026-12-14/ISHA"); _ = banner("Have you prayed Isha", 320)
     due("2026-12-14/evening"); let night = banner("Your evening", 320); check("the evening asks", night != nil); shot("evening-banner"); Thread.sleep(forTimeInterval: 8)
@@ -111,8 +127,18 @@ final class UITests: XCTestCase {
     let sent = ask("sent"); say("sent: " + sent)
     check("it is kept in the locked ledger, app closed and no internet", sent.contains("kept POST /tracking/prayers/daily 201") && sent.contains("ASR") && app.state != .runningForeground, "app state \(app.state.rawValue)")
     let files = ask("readable"); check("nothing readable in the app's files", files.hasPrefix("locked"), files)
-    open("data=kept"); shot("kept-opened")
-    let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Asr", "Prayed")).firstMatch
-    check("opened, today shows Asr as prayed", row.waitForExistence(timeout: 8))
+    once("Asr, locked entries", "ASR", "2026-12-15", "data=kept"); today("Asr"); shot("kept-opened"); ask("forget")
+
+    due("2026-12-15/MAGHRIB")
+    let maghrib = banner("Have you prayed Maghrib", 320); check("Maghrib came", maghrib != nil)
+    maghrib?.press(forDuration: 1.3); check("Prayed can be pressed", press("Prayed")); Thread.sleep(forTimeInterval: 45)
+    once("Maghrib, locked entries", "MAGHRIB", "2026-12-15", "data=kept"); today("Maghrib"); ask("forget")
+
+    // The person opens the app at the very moment the answer is being taken
+    due("2026-12-15/ISHA")
+    let isha = banner("Have you prayed Isha", 320); check("Isha came", isha != nil)
+    isha?.press(forDuration: 1.3); check("Prayed can be pressed", press("Prayed")); app.activate()
+    once("Isha, opened at once", "ISHA", "2026-12-15", "data=kept", opens: false); today("Isha"); today("Maghrib"); today("Asr"); shot("kept-all")
+    let after = ask("readable"); check("nothing readable in the app's files at the end", after.hasPrefix("locked"), after)
   }
 }

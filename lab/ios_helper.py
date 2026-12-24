@@ -61,7 +61,25 @@ def answer(cmd):
             if said()[SKIP[0]:].strip(): break
             time.sleep(1)
         return said()[SKIP[0]:].strip()
+    if what == 'now': return said()[SKIP[0]:].strip()
+    if what == 'count':
+        # How often this answer reached the server or the ledger since 'forget': waits for the first, then a while for a second
+        prayer, day, wait = rest; t0 = time.monotonic()
+        def times(): return sum('POST /tracking/prayers/daily' in l and prayer in l and day in l for l in said()[SKIP[0]:].splitlines())
+        while time.monotonic() - t0 < int(wait) and not times(): time.sleep(1)
+        if int(wait): time.sleep(10)
+        return str(times())
     return '?'
+def watch(pid):
+    # What the Mac gives the app: its processor time beside the clock on the wall, and who else is asking
+    t0 = time.monotonic()
+    with open(LAB / 'shots/cpu.txt', 'a') as f:
+        while time.monotonic() - t0 < 75:
+            got = run('ps', '-o', 'pri=,state=,%cpu=,time=', '-p', pid).split()
+            if not got: f.write(f'{time.time():.1f} {pid} gone after {time.monotonic() - t0:.1f} s\n'); return
+            busy = sorted((l.split(None, 1) for l in run('ps', '-Ao', '%cpu=,comm=').splitlines() if l.strip()), key=lambda x: -float(x[0]))[:4]
+            f.write(f"{time.time():.1f} {pid} wall {time.monotonic() - t0:.1f} pri/state/cpu/time {' '.join(got)} load {run('sysctl', '-n', 'vm.loadavg').split()[1]} | {', '.join(c + ' ' + n.strip().split('/')[-1][:24] for c, n in busy)}\n"); f.flush()
+            time.sleep(1)
 def lift():
     # A Mac gives a closed simulator app its lowest priority, behind all of the simulator's own work. A phone has no such crowd: lifted here
     freed = set()
@@ -69,6 +87,7 @@ def lift():
         for pid in set(run('pgrep', '-x', 'Muhasabah').split()) - freed:
             subprocess.run(['sudo', '-n', 'taskpolicy', '-B', '-t', '0', '-l', '0', '-p', pid], capture_output=True)
             subprocess.run(['sudo', '-n', 'renice', '-20', '-p', pid], capture_output=True); freed.add(pid)
+            threading.Thread(target=watch, args=(pid,), daemon=True).start()
         time.sleep(.2)
 threading.Thread(target=lift, daemon=True).start()
 log = open(LAB / 'shots/app-log.txt', 'w')
