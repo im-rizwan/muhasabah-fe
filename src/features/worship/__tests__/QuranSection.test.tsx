@@ -110,7 +110,7 @@ it('goes to Choose a surah with the form kept, and saves the reading with Undo (
   await fireEvent.press(screen.getByLabelText('Surah'));
   // The sheet closes, then the chooser opens; the form waits on the device
   expect(useQuranDraft.getState().parked).toMatchObject({ activityId: 'r', verses: 10 });
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith({ pathname: '/quran/surah', params: {} }));
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith('/quran/surah'));
   useQuranDraft.getState().chooseSurah(18);
   // Back from the chooser: the section takes the form again (a fresh mount stands in for regaining focus)
   await view.rerender(wrap(<QuranSection key="back" />));

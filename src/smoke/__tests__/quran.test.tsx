@@ -47,3 +47,15 @@ it('a bookmark opens its verse', async () => {
   await verse(67, 15);
   expect(outbox.pendingCount).toBe(0);
 });
+
+it('without a verse in its address the reader goes on from the place', async () => {
+  await setUp({ server: 'typical' });
+  await openApp('/quran/read');
+  await verse(67, 16);
+});
+
+it('and begins at the beginning for someone new', async () => {
+  await setUp({ server: 'empty' });
+  await openApp('/quran/read');
+  await verse(1, 1);
+});

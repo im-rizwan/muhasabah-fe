@@ -64,7 +64,7 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **The Quran habit on Today opens the place** once someone has read here, and until it is done for the day. For someone who reads from a mushaf, and for a day that is done, the row opens its count, as every habit does.
 - **"Log by hand" is quiet** (the picture has it beside "This week"), because reading here logs itself with one press. With nothing in the list it is a button.
 - **Bookmarks, notes and places count for nothing.** They are no log, no first day and nothing in Rhythm.
-- **The verse and the words of a search stand after the # of an address,** which a browser doesn't send: a reload tells the web host nothing of what someone reads.
+- **The verse and the words of a search stand after the # of an address,** which a browser never sends, and the address bar leaves it out: neither the web host nor the browser's history holds what someone reads. A reload goes on from the place.
 
 ## Across the app
 

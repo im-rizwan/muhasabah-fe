@@ -8,7 +8,8 @@ export const BOOKMARKS_HREF = '/quran/bookmarks' as const;
 
 /*
  * What someone reads and looks for stands after the # of an address. A browser never sends that part anywhere, so a page
- * that is loaded again doesn't tell the web host which verse it was, or which words.
+ * that is loaded again doesn't tell the web host which verse it was, or which words. The address bar doesn't show it
+ * either (features/web/quiet-address.web.ts).
  */
 let opened = 0;
 /** The reader at a verse: "/quran/read#67:13.4". The last number tells two openings of a verse apart, so choosing it again goes back to it. */
