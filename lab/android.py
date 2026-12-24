@@ -80,7 +80,7 @@ def sheets():
     shell("input text 'He%sknows%swhat%sI%shide.'"); time.sleep(1.5); shot('note-with-keyboard')
     check('Save note is above the keyboard', there('Save note')); tap('Save note', wait=1.5); shot('note-saved')
     tap('How it looks', wait=1.5); shot('looks')
-    for _ in range(2): tap('Arabic size, 1 larger', 2, .5) or tap('Arabic size', 2, .5)
+    for _ in range(2): tap('Arabic size, one larger', 2, .5)
     shot('looks-larger'); tap('Show the translation', wait=.8); shot('looks-arabic-alone'); back(); time.sleep(1.5); shot('arabic-alone')
     check('the reader is still at Al-Mulk', there('Al-Mulk'))
     up(); shot('arabic-alone-on'); tap('How it looks'); tap('Show the translation'); back(); time.sleep(1.5); shot('translated-again')
@@ -90,31 +90,31 @@ def leaving():
     check('Back asks what was read', there('You read')); check('and says the pages', there('on page') or there('verses,'))
     tap('Log it', wait=3); shot('logged'); check('it is back where it began, with the place', there('Carry on reading') or there('Where you stopped'))
     tap('Bookmarks', wait=2); shot('bookmarks')
+def exact():
+    for typed, name in (('2:255', 'Al-Baqarah, verse 255'), ('18:10', 'Al-Kahf, verse 10'), ('36:1', 'Ya-Sin, verse 1'), ('114:1', 'An-Nas, verse 1'), ('67:13', 'Al-Mulk, verse 13')):
+        start('data=rich&go=%2Fquran%2Fchoose', 9); f = find('A surah'); shell(f'input tap {f[0]} {f[1]}'); time.sleep(.6); shell(f"input text '{typed}'"); time.sleep(1); shell('input keyevent ENTER'); time.sleep(4)
+        r = refs(); shot('opened-' + typed.replace(':', '-')); check(f'{typed} opens at the top', bool(r) and r[0][0] == name and r[0][1][1] < 900, str(r[:2]))
+        if typed == '67:13':
+            # A slow pull: what is under the finger goes with it, by as much as the finger moved
+            for _ in range(8):
+                a = dict((k, b[1]) for k, b in refs()); shell('input swipe 540 900 540 1400 900'); time.sleep(1.5); b = dict((k, v[1]) for k, v in refs())
+                both = [b[k] - a[k] for k in a if k in b]; check('a slow pull moves the verses by as much', bool(both) and all(300 < d < 620 for d in both), str(both))
 def choosing():
     start('data=rich&go=%2Fquran%2Fchoose', 12); shot('choose'); tap('Juz', wait=1); shot('choose-juz')
-    for typed in ('mulk', '2:255', 'mercy'):
-        f = find('A surah'); shell(f'input tap {f[0]} {f[1]}') if f else None; time.sleep(.8)
-        shell(f"input text '{typed}'"); time.sleep(1.5); shot('typed-' + typed.replace(':', '-'))
-        if typed == '2:255':
-            shell('input keyevent ENTER'); time.sleep(3); shot('ayat-al-kursi'); r = refs(); check('2:255 opens there', bool(r) and r[0][0].endswith('verse 255') or there('verse 255', 2), str(r[:1])); back(); time.sleep(1)
-            if there('Not now', 2): tap('Not now')
-        if typed != 'mercy': tap('Clear', 3)
-    shell('input keyevent ENTER'); time.sleep(2.5); shot('search-words'); check('words are searched', there('verses') or there('verse'))
+    f = find('A surah'); shell(f'input tap {f[0]} {f[1]}'); time.sleep(.6); shell("input text 'mulk'"); time.sleep(1.5); shot('typed-mulk')
+    start('data=rich&go=%2Fquran%2Fsearch', 11); f = find('Words'); shell(f'input tap {f[0]} {f[1]}'); time.sleep(.8); shell("input text 'mercy'"); time.sleep(2.5); shot('search-words'); check('words are searched', there('144 verses'))
 def qibla():
     shell(f'pm revoke {APP} android.permission.ACCESS_FINE_LOCATION; pm revoke {APP} android.permission.ACCESS_COARSE_LOCATION')
     start('data=rich&go=%2Fqibla', 12); shot('qibla-saved-city'); print(*(t for t, *_ in nodes()), sep=' | ')
     check('the compass module answers', not there('has no compass', 2))
     check('Pune’s direction is said', there('281°', 3) or there('°, ', 2), ' | '.join(t for t, *_ in nodes())[:300])
-    for m in ('0:0:0', '0:0:90', '0:0:180', '0:0:79', '0:0:-79', '0:0:281'):
-        print('turn', m, adb('emu', 'sensor', 'set', 'rotation', m).decode(), adb('emu', 'physics', 'set', 'rotation', m).decode()); time.sleep(2.5)
-        shot('qibla-turned-' + m.replace(':', '_')); print(*(t for t, *_ in nodes()), sep=' | ', flush=True)
-    print(adb('emu', 'sensor', 'status').decode(), adb('emu', 'help', 'sensor').decode(), adb('emu', 'help').decode())
     # The earth's own field at Pune, flat on a table, the phone's top to the north and then to the east (microtesla)
     for name, field in (('north', '0:38:-20'), ('east', '-38:0:-20'), ('west', '38:0:-20'), ('magnet', '0:300:-200')):
         adb('emu', 'sensor', 'set', 'acceleration', '0:0:9.81'); print(adb('emu', 'sensor', 'set', 'magnetic-field', field).decode()); time.sleep(4)
         shot('qibla-field-' + name); print(name, *(t for t, *_ in nodes()), sep=' | ', flush=True)
-    adb('emu', 'geo', 'fix', '80.27', '13.08')
-    if tap('Use my location', 2, 2): shot('qibla-asks'); tap('While using the app', 4, 5); shot('qibla-from-here')
+    if tap('Use my location', 2, 2): shot('qibla-asks'); tap('While using the app', 4, 3); shot('qibla-meanwhile')
+    for _ in range(4): adb('emu', 'geo', 'fix', '80.27', '13.08'); time.sleep(3)
+    shot('qibla-from-here'); check('the phone’s own place is used', there('From where you are', 3), ' | '.join(t for t, *_ in nodes())[:200])
 def dark_and_large():
     global LOOK
     LOOK = 'dark'; shell('cmd uimode night yes'); time.sleep(1)
@@ -128,7 +128,7 @@ def memory():
     for _ in range(40): shell('input swipe 540 1800 540 300 80'); time.sleep(.1)
     time.sleep(2); shot('after-forty-flings'); m = shell(f'dumpsys meminfo {APP} | grep "TOTAL PSS"'); print(m, shell(f'dumpsys gfxinfo {APP} | grep -E "Total frames|Janky|percentile"')); check('the app is still running', bool(shell(f'pidof {APP}').strip()), m.strip())
 
-for f in (doors, read_on, verse_sheet, sheets, leaving, choosing, qibla, dark_and_large, memory): section(f)
+for f in (doors, read_on, exact, verse_sheet, sheets, leaving, choosing, qibla, dark_and_large, memory): section(f)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])
 Path('shots/results.txt').write_text('\n'.join(results) + '\n'); raise SystemExit(any(r.startswith('FAIL') for r in results))
