@@ -84,53 +84,41 @@ jobs:
         run: npm run api:check
 
   e2e:
-    name: End-to-end against the backend
+    name: End-to-end against the server
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        # As at Neon. The tests make and drop their own databases in it
+        image: postgres:17-alpine
         env:
-          POSTGRES_USER: test_user
-          POSTGRES_PASSWORD: test_password
-          POSTGRES_DB: muhasabah_test
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports: ['5433:5432']
         options: >-
-          --health-cmd "pg_isready -U test_user -d muhasabah_test"
+          --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           repository: im-rizwan/track-your-life
-          ref: ${{ vars.BACKEND_REF || 'main' }}
+          ref: ${{ vars.SERVER_REF || 'go-server' }}
           path: backend
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/server/go.mod
+          cache-dependency-path: backend/server/go.sum
       - name: Install app
         run: npm ci
-      - name: Start the backend in test mode
-        working-directory: backend
-        run: |
-          npm ci
-          set -a && . tests/.env.test && set +a
-          npx prisma generate
-          npx prisma migrate deploy
-          npx prisma db seed
-          nohup npx tsx src/server.ts > ../backend.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://localhost:3001/api/v1/health && exit 0; sleep 1; done
-          cat ../backend.log; exit 1
-      - name: The backend's openapi.yaml matches its code
-        working-directory: backend
-        run: |
-          set -a && . tests/.env.test && set +a
-          npx tsx ../scripts/backend-spec-check.mjs
-      - name: Generated schema matches this backend
-        run: npm run api:check -- backend/openapi.yaml
+      - name: Build the server's programs
+        working-directory: backend/server
+        run: mkdir ../../server-programs && CGO_ENABLED=0 go build -o ../../server-programs/ ./cmd/server ./cmd/migrate ./cmd/backup
+      # The app's own keys, records and requests, two devices, new keys and a restore from a copy
       - name: End-to-end tests
         env:
-          E2E_DATABASE_URL: postgresql://test_user:test_password@localhost:5433/muhasabah_test
-        run: npm run test:e2e
-      - name: Backend log
-        if: failure()
-        run: cat backend.log
+          VAULT_SERVER: ${{ github.workspace }}/server-programs
+          VAULT_PG: postgresql://postgres@localhost:5433
+        run: npm run test:e2e -- e2e/vault
