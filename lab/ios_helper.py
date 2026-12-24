@@ -55,7 +55,12 @@ def answer(cmd):
     if what == 'taps': return str(len(data('state.json').get('taps', [])))
     # Signed, the app keeps its own settings in its folder; only what was said since 'forget' counts
     if what == 'forget': SKIP[0] = len(said()); return 'ok'
-    if what == 'sent': return said()[SKIP[0]:].strip()
+    if what == 'sent':
+        # Sent a moment after the phone let go of the answer
+        for _ in range(20):
+            if said()[SKIP[0]:].strip(): break
+            time.sleep(1)
+        return said()[SKIP[0]:].strip()
     return '?'
 log = open(LAB / 'shots/app-log.txt', 'w')
 subprocess.Popen(['xcrun', 'simctl', 'spawn', 'booted', 'log', 'stream', '--style', 'compact', '--predicate', '(process == "Muhasabah" AND messageType >= 16) OR (process == "runningboardd" AND eventMessage CONTAINS "com.muhasabah.app" AND (eventMessage CONTAINS[c] "exit" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "suspend") AND NOT eventMessage CONTAINS "Suspendable")'], stdout=log, stderr=log)

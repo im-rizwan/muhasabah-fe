@@ -96,7 +96,7 @@ final class UITests: XCTestCase {
   func testZKept() {
     ask("forget"); open("data=lock67"); let shut = ask("sent"); let want = "lock67 a - b abc - - abcd - -"
     check("a Keychain that fails for a moment loses no answer, and none comes back once it was taken", shut.contains(want), String(shut.prefix(200)))
-    ask("forget"); open("data=kept"); Thread.sleep(forTimeInterval: 12)
+    ask("forget"); open("data=kept"); Thread.sleep(forTimeInterval: 25)
     let begun = ask("sent"); check("signed in, a key made, entries locked and sent", begun.contains("\nREADY") || begun.hasPrefix("READY"), String(begun.prefix(1500)))
     open("data=kept"); shot("kept-today")
     open("data=kept&go=%2Fsettings%2Freminders"); Thread.sleep(forTimeInterval: 3); shot("kept-settings")
@@ -107,7 +107,7 @@ final class UITests: XCTestCase {
     due("2026-12-15/ASR")
     check("the app is closed", app.state == .notRunning, "\(app.state.rawValue)")
     let asr = banner("Have you prayed Asr", 200); check("Asr came by itself from the locked entries, app closed", asr != nil); shot("kept-asr")
-    asr?.press(forDuration: 1.3); check("Prayed can be pressed", press("Prayed")); Thread.sleep(forTimeInterval: 12)
+    asr?.press(forDuration: 1.3); check("Prayed can be pressed", press("Prayed")); Thread.sleep(forTimeInterval: 35)
     let sent = ask("sent"); say("sent: " + sent)
     check("it is kept in the locked ledger, app closed and no internet", sent.contains("kept POST /tracking/prayers/daily 201") && sent.contains("ASR") && app.state != .runningForeground, "app state \(app.state.rawValue)")
     let files = ask("readable"); check("nothing readable in the app's files", files.hasPrefix("locked"), files)

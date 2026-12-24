@@ -2,7 +2,7 @@
 from pathlib import Path
 def sub(p, a, b):
     s = Path(p).read_text(); assert a in s, (p, a); Path(p).write_text(s.replace(a, b, 1))
-sub('index.ts', "  require('@/features/reminders/background');", "  require('@/web-demo/install');\n  require('@/features/reminders/background');")
+sub('index.ts', "  const { answerFirst } =", "  require('@/web-demo/install');\n  const { answerFirst } =")
 sub('src/web-demo/demo-core.ts', '  pinClock(state);\n', '  void pinClock;\n')
 sub('src/web-demo/world.ts', '  private answered: AxiosAdapter = (config) =>\n    localAdapter(', """  private answered: AxiosAdapter = (config) => {
     if (config.method !== 'get') {
