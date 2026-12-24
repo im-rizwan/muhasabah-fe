@@ -334,7 +334,7 @@ describe('bookmarks', () => {
     await fireEvent.press(screen.getAllByText('Bookmarks')[1]!);
     expect(names()).toEqual(['67:15', '67:12']);
     await fireEvent.press(screen.getByText('Al-Mulk 67:12'));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^67:12\./) } });
+    expect(mockRouter.push).toHaveBeenCalledWith(expect.stringMatching(/^\/quran\/read#67:12\./));
   });
   it('says how to begin when there are none', async () => {
     await open(<BookmarksScreen />);
@@ -386,14 +386,14 @@ describe('choosing a place', () => {
   it('opens the reader there', async () => {
     await open(<ChooseScreen />);
     await fireEvent.press(screen.getByLabelText('2, Al-Baqarah, The Cow · 286 verses'));
-    expect(mockRouter.dismissTo).toHaveBeenCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^2:1\.\d+$/) } });
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith(expect.stringMatching(/^\/quran\/read#2:1\./));
     await fireEvent.press(screen.getByText('Juz'));
     await settle();
     await fireEvent.press(screen.getByLabelText("Juz 4, Al-'Imran, verse 93 · Page 62"));
-    expect(mockRouter.dismissTo).toHaveBeenLastCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^3:93\.\d+$/) } });
+    expect(mockRouter.dismissTo).toHaveBeenLastCalledWith(expect.stringMatching(/^\/quran\/read#3:93\./));
     await fireEvent.changeText(screen.getByLabelText('A surah, a verse or any words'), 'refuge');
     await fireEvent.press(screen.getByText('Search the verses for “refuge”'));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/quran/search', params: { '#': 'refuge' } });
+    expect(mockRouter.push).toHaveBeenCalledWith('/quran/search#refuge');
   });
 });
 
@@ -403,7 +403,7 @@ describe('searching', () => {
     expect(screen.getByText('2 verses')).toBeTruthy();
     expect([screen.getByText(arabic(6, 103)), screen.getByText(arabic(67, 14)), screen.getByText('Page 141')]).toHaveLength(3);
     await fireEvent.press(screen.getByText('Al-Mulk 67:14'));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^67:14\./) } });
+    expect(mockRouter.push).toHaveBeenCalledWith(expect.stringMatching(/^\/quran\/read#67:14\./));
     await fireEvent.changeText(screen.getByLabelText('Words to look for'), 'zzzz');
     await settle();
     expect(screen.getByText('No verse has “zzzz”. Try fewer words, or another spelling.')).toBeTruthy();

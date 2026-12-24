@@ -116,7 +116,6 @@ function topKeys(expression: string): string[] {
 /** Hrefs held in variables or built by helpers, by the exact argument text that uses them. */
 const sampleRange = { period: 'week' as const, start: '2026-12-08', through: '2026-12-14' };
 const HOMES = [CODE_HREF, UNLOCK_HREF, '/onboarding/about', '/today'];
-const asText = ({ pathname, params }: { pathname: string; params: Record<string, string> }) => (Object.keys(params).join() === '#' ? `${pathname}#${params['#']}` : `${pathname}?${new URLSearchParams(params)}`);
 const KNOWN: Record<string, () => string[]> = {
   PROFILE_HREF: () => [String(PROFILE_HREF)],
   AHEAD_HREF: () => [AHEAD_HREF],
@@ -148,12 +147,12 @@ const KNOWN: Record<string, () => string[]> = {
   CHOOSE_HREF: () => [CHOOSE_HREF],
   QURAN_HOME: () => [QURAN_HOME],
   't.href': () => [CHOOSE_HREF, BOOKMARKS_HREF, SEARCH_HREF],
-  'readHref(at)': () => [asText(readHref({ surah: 1, verse: 1 }))],
-  'readHref(ref)': () => [asText(readHref({ surah: 2, verse: 255 }))],
-  'readHref(place)': () => [asText(readHref({ surah: 2, verse: 255 }))],
-  'readHref(p.to)': () => [asText(readHref({ surah: 2, verse: 255 }))],
-  'readHref(item)': () => [asText(readHref({ surah: 2, verse: 255 }))],
-  'searchHref(p.words!)': () => [asText(searchHref('refuge'))],
+  'readHref(at)': () => [readHref({ surah: 1, verse: 1 })],
+  'readHref(ref)': () => [readHref({ surah: 2, verse: 255 })],
+  'readHref(place)': () => [readHref({ surah: 2, verse: 255 })],
+  'readHref(p.to)': () => [readHref({ surah: 2, verse: 255 })],
+  'readHref(item)': () => [readHref({ surah: 2, verse: 255 })],
+  'searchHref(p.words!)': () => [searchHref('refuge')],
   ROUTINE_HREF: () => [String(ROUTINE_HREF)],
   EXCUSED_HREF: () => [String(EXCUSED_HREF)],
   '`${EXCUSED_HREF}?from=settings` as Href': () => [`${String(EXCUSED_HREF)}?from=settings`],

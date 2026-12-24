@@ -63,7 +63,7 @@ describe.each([...new Set(HREFS)])('%s', (href) => {
   it('opens its own screen cleanly', async () => {
     await setUp();
     await openApp(href);
-    await waitFor(() => expect(pathname()).toBe(href.split('?')[0]));
+    await waitFor(() => expect(pathname()).toBe(href.split(/[?#]/)[0]));
     expect(await visibleWords()).toBeGreaterThan(0);
     expect(screen.queryByText(CRASHED)).toBeNull();
     expect(unanswered).toEqual([]);

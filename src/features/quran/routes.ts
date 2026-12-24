@@ -12,8 +12,8 @@ export const BOOKMARKS_HREF = '/quran/bookmarks' as const;
  */
 let opened = 0;
 /** The reader at a verse: "/quran/read#67:13.4". The last number tells two openings of a verse apart, so choosing it again goes back to it. */
-export const readHref = (ref: VerseRef) => ({ pathname: '/quran/read', params: { '#': `${refText(ref)}.${++opened}` } }) satisfies Href;
-export const searchHref = (q: string) => ({ pathname: SEARCH_HREF, params: { '#': encodeURIComponent(q) } }) satisfies Href;
+export const readHref = (ref: VerseRef) => `/quran/read#${refText(ref)}.${++opened}` satisfies Href;
+export const searchHref = (q: string) => `${SEARCH_HREF}#${encodeURIComponent(q)}` satisfies Href;
 
 /** The verse of such an address; null when it names none. */
 export const verseOf = (hash: string | undefined): VerseRef | null => parseRef((hash ?? '').replace(/\.\d+$/, ''));

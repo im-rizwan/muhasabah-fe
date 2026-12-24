@@ -146,7 +146,7 @@ it('begins with where they stopped, and the ways in (picture 02)', async () => {
   expect(await screen.findByText('Al-Mulk, verse 16')).toBeTruthy();
   expect(screen.getByText('Page 563 · Juz 29')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Carry on reading' }));
-  expect(router.push).toHaveBeenLastCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^67:16\./) } });
+  expect(router.push).toHaveBeenLastCalledWith(expect.stringMatching(/^\/quran\/read#67:16\./));
   for (const [name, href] of [['Surahs', '/quran/choose'], ['Bookmarks', '/quran/bookmarks'], ['Search', '/quran/search']] as const) {
     await fireEvent.press(screen.getByRole('button', { name }));
     expect(router.push).toHaveBeenLastCalledWith(href);
@@ -157,7 +157,7 @@ it('for someone who hasn’t read here yet, it begins at the beginning', async (
   serve([]);
   await renderSection(<QuranSection />);
   await fireEvent.press(await screen.findByRole('button', { name: 'Start reading' }));
-  expect(router.push).toHaveBeenLastCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^1:1\./) } });
+  expect(router.push).toHaveBeenLastCalledWith(expect.stringMatching(/^\/quran\/read#1:1\./));
 });
 
 it('a reading that knows its verses says them, and is changed from verse to verse', async () => {

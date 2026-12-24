@@ -709,7 +709,7 @@ describe('a Quran habit', () => {
   it('goes on from where they stopped, with a press on its words (picture 01)', async () => {
     await show([PLACE]);
     await fireEvent.press(await screen.findByText('1 page · Carry on from Al-Mulk 1'));
-    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/quran/read', params: { '#': expect.stringMatching(/^67:1\./) } });
+    expect(mockPush).toHaveBeenLastCalledWith(expect.stringMatching(/^\/quran\/read#67:1\./));
   });
   it('is as it was for someone who doesn’t read here', async () => {
     await show([]);
