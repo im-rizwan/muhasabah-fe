@@ -23,10 +23,18 @@ jobs:
       - run: npx expo prebuild --platform android --clean
       - name: Nothing of the source was changed
         run: git status --porcelain | tee /dev/stderr | (! grep -v '^??')
-      - run: cd android && ./gradlew assembleRelease --console=plain -q
+      - run: cd android && ./gradlew assembleRelease --console=plain -q -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - run: |
           cp android/app/build/outputs/apk/release/app-release.apk "muhasabah-1.0.0-${REVIEWED:0:7}-release.apk"
           sha256sum muhasabah-*.apk; ls -l muhasabah-*.apk
           $(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1) verify --print-certs muhasabah-*.apk
+      - name: What is in the file
+        run: |
+          apk=$(ls muhasabah-*.apk); b=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          $b/aapt2 dump badging $apk | grep -E "^package|sdkVersion|targetSdk|application-label:|debuggable|native-code"
+          $b/aapt2 dump permissions $apk; $b/aapt2 dump xmltree $apk --file AndroidManifest.xml | grep -iE "allowBackup|debuggable|cleartext|extractNative" || true
+          unzip -lv $apk | sort -k3 -rn | head -45
+          unzip -p $apk assets/index.android.bundle > /tmp/b; head -c 8 /tmp/b | xxd
+          for w in muhasabah-api.onrender.com track-your-life.onrender.com access-demo web-demo qzhabit "end-to-end"; do echo "$w: $(grep -aoF "$w" /tmp/b | wc -l)"; done
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: 'muhasabah-*.apk', retention-days: 1, compression-level: 0, if-no-files-found: error }
