@@ -19,9 +19,26 @@ const run = async () => {
 
 if (native && Platform.OS === 'android') AppRegistry.registerHeadlessTask('MuhasabahReminders', () => run);
 
+/** On an iPhone that an answer started: settles once the answer is dealt with or someone opens the app. Otherwise null, and nothing waits. */
+export let answerFirst: Promise<void> | null = null;
+
 if (native && Platform.OS === 'ios') {
-  const answered = () => void run().finally(() => native?.finished?.());
+  let dealtWith = () => {};
+  const answered = () =>
+    void run().finally(() => {
+      native?.finished?.();
+      dealtWith();
+    });
   native.addListener('onAnswer', answered);
+  if (AppState.currentState === 'background') {
+    answerFirst = new Promise((resolve) => {
+      const opened = AppState.addEventListener('change', (state) => state !== 'background' && dealtWith());
+      dealtWith = () => {
+        opened.remove();
+        resolve();
+      };
+    });
+  }
   // Started by the answer itself: it was given before this could listen. With the app on screen, ReminderSync takes it
   if (AppState.currentState !== 'active') {
     native.takeTaps().then((taps) => (taps === '[]' ? undefined : answered()), () => undefined);
