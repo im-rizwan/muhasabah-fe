@@ -1,0 +1,16 @@
+PASS Al-Fatihah opens at its first verse (Al-Fatihah, verse 1@293 Al-Fatihah, verse 1@293 Al-Fatihah, verse 2@470 Al-Fatihah, verse 2@470 Al-Fatihah, verse 3@622 Al-Fatihah, verse 3@622 Al-Fatihah, verse 4@774 Al-Fatihah, verse 4@774)
+PASS scrolling goes on (Al-Baqarah, verse 4@180 Al-Baqarah, verse 4@180 Al-Baqarah, verse 5@461 Al-Baqarah, verse 5@461 Al-Baqarah, verse 6@692 Al-Baqarah, verse 6@692)
+PASS flings end on verses (Al-Baqarah, verse 27@554 Al-Baqarah, verse 27@554)
+PASS opens at 67:13 exactly (Al-Mulk, verse 13@143 Al-Mulk, verse 13@143 Al-Mulk, verse 14@374 Al-Mulk, verse 14@374 Al-Mulk, verse 15@551 Al-Mulk, verse 15@551 Al-Mulk, verse 16@807 Al-Mulk, verse 16@807)
+after one slow pull: Al-Mulk, verse 12@251 Al-Mulk, verse 12@251 Al-Mulk, verse 13@482 Al-Mulk, verse 13@482 Al-Mulk, verse 14@713 Al-Mulk, verse 14@713
+PASS nothing moves by itself afterwards (At-Tahrim, verse 7@322 At-Tahrim, verse 7@322 At-Tahrim, verse 8@578 At-Tahrim, verse 8@578)
+PASS no jump to another surah (At-Tahrim, verse 7@322)
+PASS the verse says so
+PASS Save note can be pressed above the keyboard
+PASS leaving asks what was read
+PASS the place is kept
+after the swipe, asked at the foot: true
+FAIL 2:255 opens there
+PASS verses are found
+PASS iPhone asks its own question
+PASS from where they are
