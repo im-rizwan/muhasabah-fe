@@ -171,6 +171,14 @@ it('beside it, it asks for the best the phone has, and else says to follow the p
   shows('You’re facing the Qibla');
 });
 
+it('a place known only to a country or worse is no place: never "close to the Kaaba"', async () => {
+  mockPhone.has = false;
+  mockPhone.here = mockPhone.exact = { latitude: 20, longitude: 77, metres: 900_000 };
+  await open();
+  hides('You’re close to the Kaaba', 'From where you are');
+  shows('From Pune, your saved city', '281°', /couldn’t tell exactly where it is/, 'Try again');
+});
+
 it('with no place at all it asks for one', async () => {
   useAuthStore.setState({ user: { city: null, latitude: null, longitude: null } as never });
   mockPhone.access = 'ask';

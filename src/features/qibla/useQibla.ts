@@ -87,6 +87,8 @@ export function useQibla(): QiblaNow {
     // Beside Makkah a street makes a difference
     if (place && tooNear(place, place.metres)) place = (await whereAmI(true)) ?? place;
     if (!alive.current) return;
+    // A computer may know only the country it is in. That is no place, and says nothing about being near the Kaaba
+    if (place && place.metres > CITY_M && tooNear(place, place.metres)) place = null;
     if (place) setHere(place);
     else setMissed(true);
     setLooking(false);
