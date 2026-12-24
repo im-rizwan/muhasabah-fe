@@ -1,7 +1,7 @@
 import type { InsightArea, RangeInsights } from '@/api/rhythm';
 import type { Goal, RoutineItem, RoutineKind, RoutineSpan } from '@/api/routine';
 import type { IconName } from '@/components/ui/Icon';
-import { latestSpan } from '@/features/routine/credit';
+import { latestSpan, spanOn } from '@/features/routine/credit';
 import { amountWords, goalState, ICON_OF, isPaused, nextMilestone, nextSize, nextWords } from '@/features/routine/logic';
 import { areaInfo, AREAS } from './areas';
 import { eachDay, maxDay, minDay, weekday, type Day } from './dates';
@@ -43,13 +43,19 @@ const share = (r: Pick<RoutineRow, 'kept' | 'planned'>) => r.kept / r.planned;
 
 const areaDays = (days: readonly InsightDay[], area: InsightArea) => days.filter((d) => d.areas.includes(area)).length;
 
-/** Kept of planned at the size it has now: days at another size say nothing about this one, and nothing is asked of days before day one. */
-function sinceSize({ data, firstDay, today }: Pick<NextInput, 'data' | 'firstDay' | 'today'>, row: RoutineRow, span: RoutineSpan): Pick<RoutineRow, 'kept' | 'planned'> {
+/** Kept of asked at the size it has now: days at another size say nothing about this one, and on excused days, left out ones and before day one nothing was asked. */
+function sinceSize({ data, firstDay, today }: Pick<NextInput, 'data' | 'firstDay' | 'today'>, row: RoutineRow, item: RoutineItem, usual: RoutineSpan): Pick<RoutineRow, 'kept' | 'planned'> {
   const kept = new Set(row.keptDays);
-  const from = maxDay(data.startDate, span.startDate);
-  const planned = eachDay(firstDay ? maxDay(from, firstDay) : from, minDay(data.endDate, today)).filter((d) => span.days.includes(weekday(d)) && (d < today || kept.has(d)));
+  const asked = usual.perWeek ? new Set(row.askedDays) : null;
+  const planned = eachDay(firstDay ? maxDay(data.startDate, firstDay) : data.startDate, minDay(data.endDate, today)).filter((d) => {
+    const span = spanOn(item, d);
+    if (!span || span.excused || span.unit !== usual.unit || span.target !== usual.target || span.perWeek !== usual.perWeek) return false;
+    return (asked ? asked.has(d) : span.days.includes(weekday(d))) && (d < today || kept.has(d));
+  });
   return { kept: planned.filter((d) => kept.has(d)).length, planned: planned.length };
 }
+/** "Done on 6 of 14 days", or of 6 times for what is asked so many times a week. */
+const doneWords = ({ kept, planned }: Pick<RoutineRow, 'kept' | 'planned'>, { perWeek }: RoutineSpan) => (perWeek ? `Done ${kept} of ${planned} times.` : `Done on ${kept} of ${planned} days.`);
 
 export interface NextInput {
   data: RangeInsights;
@@ -68,16 +74,23 @@ export interface NextInput {
   passed: number;
 }
 
-export function nextSteps({ data, days, before, beforeWords, items, goals, today, firstDay, passed }: NextInput): NextStep[] {
+export function nextSteps({ data, days, before, beforeWords, items, goals, today, firstDay, passed: gone }: NextInput): NextStep[] {
   const current = items.filter((i) => !i.archivedAt && !isPaused(i, today));
   if (current.length === 0) {
     return [{ kind: 'start', key: 'start', icon: 'plus', title: 'Choose a small daily routine', words: 'One to three things you could keep even on a hard day.' }];
   }
+  // Excused days ask for nothing, so nothing is held against them
+  const isExcused = (day: Day) => {
+    // All of them: one alone is something that was done though a version left it out
+    const on = current.flatMap((i) => spanOn(i, day) ?? []);
+    return on.length > 0 && on.every((s) => s.excused);
+  };
+  const passed = gone - eachDay(firstDay ? maxDay(data.startDate, firstDay) : data.startDate, minDay(data.endDate, today)).filter(isExcused).length;
   const rows = (data.routine?.items ?? []).flatMap((row) => {
     const item = current.find((i) => i.id === row.id);
     if (!item) return [];
     const span = latestSpan(item);
-    return [{ row: { ...row, ...sinceSize({ data, firstDay, today }, row, span) }, item, span }];
+    return [{ row: { ...row, ...sinceSize({ data, firstDay, today }, row, item, span) }, item, span }];
   });
 
   const hard = rows
@@ -92,7 +105,7 @@ export function nextSteps({ data, days, before, beforeWords, items, goals, today
         key: `lighter-${row.id}`,
         icon: ICON_OF[item.kind],
         title: `Make “${item.name}” lighter`,
-        words: `Done on ${row.kept} of ${row.planned} days. ${amountWords(span.unit, smaller)} instead of ${amountWords(span.unit, span.target)} may be easier to keep.`,
+        words: `${doneWords(row, span)} ${amountWords(span, smaller)} instead of ${amountWords(span, span.target)} may be easier to keep.`,
         itemId: item.id,
       };
     });
@@ -140,9 +153,9 @@ export function nextSteps({ data, days, before, beforeWords, items, goals, today
       key: `grow-${row.id}`,
       icon: ICON_OF[item.kind],
       title: `Grow “${item.name}”`,
-      words: `Done on ${row.kept} of ${row.planned} days. You could go from ${amountWords(span.unit, span.target)} to ${amountWords(span.unit, nextSize(span.unit, span.target, 'up')!)}.`,
+      words: `${doneWords(row, span)} You could go from ${amountWords(span, span.target)} to ${amountWords(span, nextSize(span.unit, span.target, 'up')!)}.`,
       itemId: item.id,
     }));
 
-  return [...prayer, ...hard, ...close, ...quiet, ...grow].slice(0, SHOWN);
+  return (isExcused(today) ? close : [...prayer, ...hard, ...close, ...quiet, ...grow]).slice(0, SHOWN);
 }

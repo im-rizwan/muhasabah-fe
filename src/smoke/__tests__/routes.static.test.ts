@@ -10,7 +10,8 @@ import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/u
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { AHEAD_DAYS_HREF, AHEAD_HREF } from '@/features/ahead/routes';
-import { GOALS_HREF, START_HREF } from '@/features/routine/routes';
+import { CODE_HREF, RECOVERY_HREF, UNLOCK_HREF } from '@/features/key/home';
+import { EXCUSED_HREF, GOALS_HREF, ROUTINE_HREF, START_HREF, versionHref } from '@/features/routine/routes';
 import { LOG_ROUTES, QUICK_TILES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
 import { paramsRead, patternOf, resolvePath, ROUTES } from '../__testutils__/routes';
 
@@ -111,6 +112,7 @@ function topKeys(expression: string): string[] {
 
 /** Hrefs held in variables or built by helpers, by the exact argument text that uses them. */
 const sampleRange = { period: 'week' as const, start: '2026-12-08', through: '2026-12-14' };
+const HOMES = [CODE_HREF, UNLOCK_HREF, '/onboarding/about', '/today'];
 const KNOWN: Record<string, () => string[]> = {
   PROFILE_HREF: () => [String(PROFILE_HREF)],
   AHEAD_HREF: () => [AHEAD_HREF],
@@ -119,6 +121,12 @@ const KNOWN: Record<string, () => string[]> = {
   CONNECTION_HREF: () => [CONNECTION_HREF],
   REMINDERS_HREF: () => [REMINDERS_HREF],
   SETTINGS_HREF: () => [SETTINGS_HREF],
+  RECOVERY_HREF: () => [RECOVERY_HREF],
+  UNLOCK_HREF: () => [UNLOCK_HREF],
+  // Where someone begins: the gates of their key, setting up, or Today
+  'homeHref()': () => HOMES,
+  'homeHref(takeReturnTo())': () => HOMES,
+  "next === '/onboarding/code' ? '/onboarding/about' : next": () => HOMES,
   YOUR_LISTS_HREF: () => [YOUR_LISTS_HREF],
   PRAYER_TIMES_HREF: () => [String(PRAYER_TIMES_HREF)],
   WHERE_YOU_ARE: () => [PROFILE_FROM_PRAYER_TIMES_HREF],
@@ -132,6 +140,14 @@ const KNOWN: Record<string, () => string[]> = {
   'tasksHref()': () => [tasksHref()],
   'tasksHref(resolve(intention.id))': () => [tasksHref('in-1')],
   'skillHref(s.id)': () => [skillHref('sk-1')],
+  ROUTINE_HREF: () => [String(ROUTINE_HREF)],
+  EXCUSED_HREF: () => [String(EXCUSED_HREF)],
+  '`${EXCUSED_HREF}?from=settings` as Href': () => [`${String(EXCUSED_HREF)}?from=settings`],
+  'from ? SETTINGS_HREF : ROUTINE_HREF': () => [String(SETTINGS_HREF), String(ROUTINE_HREF)],
+  'versionHref(clientId)': () => [String(versionHref('rv-1'))],
+  'versionHref(v.id)': () => [String(versionHref('rv-1'))],
+  // Today, on a day a version or excused days are on (aboutToday)
+  'about.href': () => [String(EXCUSED_HREF), String(versionHref('rv-1'))],
   'listHref(c.list)': () => LIST_NAMES.map(listHref),
   '`${listHref(\'prayer-locations\')}?from=settings`': () => [`${listHref('prayer-locations')}?from=settings`],
   'reportHref(report, range)': () => REPORT_IDS.map((r) => String(reportHref(r, sampleRange))),

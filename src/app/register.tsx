@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -12,6 +12,7 @@ import { PasswordField } from '@/components/ui/PasswordField';
 import { Text } from '@/components/ui/Text';
 import { InlineLink } from '@/components/ui/TextLink';
 import { TextField } from '@/components/ui/TextField';
+import { carriedEmail, carryEmail } from '@/features/auth/carried-email';
 import { Config } from '@/constants/config';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { goBackOr } from '@/features/navigation';
@@ -23,15 +24,14 @@ interface Form {
   password: string;
 }
 
-type Failure = { kind: 'exists' } | { kind: 'other'; error: unknown } | null;
+type Failure = { error: unknown } | null;
 
 /** Screens 07–10: Create account (POST /auth/register). */
 export default function Register() {
-  const params = useLocalSearchParams<{ email?: string }>();
   const [failure, setFailure] = useState<Failure>(null);
   const { control, handleSubmit, watch, setError, formState } = useForm<Form>({
     resolver: zodResolver(registerSchema) as never,
-    defaultValues: { email: params.email ?? '', password: '' },
+    defaultValues: { email: carriedEmail(), password: '' },
     reValidateMode: 'onSubmit',
   });
   const password = watch('password');
@@ -41,25 +41,25 @@ export default function Register() {
     setFailure(null);
     try {
       await authApi.register(values.email, values.password);
-      router.push({ pathname: '/verify', params: { email: values.email } });
+      carryEmail(values.email);
+      router.push('/verify');
     } catch (error) {
-      if (isApiError(error) && error.isConflict) return setFailure({ kind: 'exists' });
       if (isApiError(error) && error.isUnprocessable) {
         // Server-side validation: same placement as the client's (flows.md, Step 1)
         if (/email/i.test(error.message)) setError('email', { message: messages.emailIncomplete });
         if (/password/i.test(error.message)) setError('password', { message: messages.passwordRules });
         return;
       }
-      setFailure({ kind: 'other', error });
+      setFailure({ error });
     }
   });
 
-  const link = (label: string, url: string) =>
-    url ? (
-      <InlineLink onPress={() => Linking.openURL(url).catch(() => undefined)}>{label}</InlineLink>
-    ) : (
-      label
-    );
+  const toSignIn = () => {
+    carryEmail(email);
+    router.replace('/sign-in');
+  };
+
+  const link = (label: string, url: string) => <InlineLink onPress={() => Linking.openURL(url).catch(() => undefined)}>{label}</InlineLink>;
 
   return (
     <AuthScreen
@@ -72,7 +72,7 @@ export default function Register() {
       footer={
         <Text color="inkMuted" align="center">
           Already have an account?{' '}
-          <InlineLink strong onPress={() => router.replace({ pathname: '/sign-in', params: { email } })}>
+          <InlineLink strong onPress={toSignIn}>
             Sign in
           </InlineLink>
         </Text>
@@ -120,24 +120,16 @@ export default function Register() {
           />
         )}
       />
-      {failure?.kind === 'exists' ? (
-        <Notice
-          tone="danger"
-          title="There’s already an account with this email."
-          actionLabel="Sign in instead"
-          onAction={() => router.replace({ pathname: '/sign-in', params: { email } })}
-          secondaryLabel="Reset password"
-          onSecondary={() => router.push({ pathname: '/forgot', params: { email } })}
-        />
-      ) : failure?.kind === 'other' ? (
-        <Notice {...fallbackNotice(failure.error)} />
-      ) : null}
+      {failure ? <Notice {...fallbackNotice(failure.error)} /> : null}
       <Button variant="primary" size="lg" block loading={formState.isSubmitting} onPress={onSubmit}>
         {formState.isSubmitting ? 'Creating your account' : 'Create account'}
       </Button>
-      <Text variant="caption" color="inkMuted" align="center">
-        By continuing, you agree to the {link('Terms', Config.termsUrl)} and {link('Privacy Policy', Config.privacyUrl)}.
-      </Text>
+      {/* Nobody can agree to a page that isn't there: the line comes with both pages (backend-plan/BEFORE-LAUNCH.md) */}
+      {Config.termsUrl && Config.privacyUrl ? (
+        <Text variant="caption" color="inkMuted" align="center">
+          By continuing, you agree to the {link('Terms', Config.termsUrl)} and {link('Privacy Policy', Config.privacyUrl)}.
+        </Text>
+      ) : null}
     </AuthScreen>
   );
 }

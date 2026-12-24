@@ -1,5 +1,5 @@
 import { AxiosError, type AxiosAdapter } from 'axios';
-import { __setAdapterForTests } from '@/api/client';
+import { __serverAnswersForTests, __setAdapterForTests } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { prayerTimesKeys } from '@/api/prayer-times';
 import { queryClient } from '@/api/query-client';
@@ -13,6 +13,8 @@ import { useToastStore } from '@/components/ui/Toast';
 import { outbox, setSyncOwnerResolver, SYNC_MESSAGES } from '@/sync';
 import { markReachable } from '@/sync/connection';
 import { beforeOf, saveProfile, type SaveProfileVars } from '../mutations';
+
+__serverAnswersForTests();
 
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 jest.mock('@/services/secure-storage', () => ({

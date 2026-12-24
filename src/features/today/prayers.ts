@@ -1,3 +1,4 @@
+import type { Sex } from '@/api/schemas';
 import type { TodayPrayerTimes } from '@/api/prayer-times';
 import type { DailyPrayerLog, DailyPrayerName, PrayerStatusName } from '@/api/tracking-prayers';
 import type { PrayerName } from '@/api/types';
@@ -72,7 +73,7 @@ export function statusOfLog(log: DailyPrayerLog, statusNames?: Record<string, Pr
 
 export interface DayPrayer {
   slot: Slot;
-  /** What a new log for this slot sends: JUMMAH on a Friday, else the slot. */
+  /** What a new log for this slot sends: on a Friday, Jumu'ah or Dhuhr (fridayPrayer), else the slot. */
   prayerName: DailyPrayerName;
   label: string;
   arabic: string;
@@ -82,14 +83,20 @@ export interface DayPrayer {
   time: string;
   status: PrayerStatus;
   log: DailyPrayerLog | null;
+  /** Friday's midday prayer: it can be Jumu'ah or Dhuhr. */
+  friday?: true;
 }
+
+/** What a Friday's midday prayer is taken to be until they say: a woman is asked for Dhuhr, and either can be chosen. */
+export const fridayPrayer = (sex: Sex | null | undefined): 'JUMMAH' | 'ZUHR' => (sex === 'FEMALE' ? 'ZUHR' : 'JUMMAH');
 
 export interface BuildDayInput {
   day: string;
   /** The day's times, or null when they aren't known (not set up, offline on first open). */
   times: Pick<TodayPrayerTimes, PrayerName> | null;
   logs: DailyPrayerLog[];
-  friday: boolean;
+  /** On a Friday, what its midday prayer is until it's logged; null on other days. */
+  friday: 'JUMMAH' | 'ZUHR' | null;
   /** The device's time for today; null for a past day, where every unlogged prayer is open. */
   now: Date | null;
   statusNames?: Record<string, PrayerStatusName>;
@@ -110,14 +117,14 @@ export function buildDay({ day, times, logs, friday, now, statusNames }: BuildDa
   const nowMin = now ? nowMinutes(now) : null;
   return SLOTS.map(({ slot, key }) => {
     const log = bySlot[slot] ?? null;
-    // On a Friday the slot is Jumu'ah, unless it was logged as Zuhr
-    const prayerName: DailyPrayerName = slot === 'ZUHR' && friday ? (log?.prayerName ?? 'JUMMAH') : slot;
+    const midday = slot === 'ZUHR' && friday !== null;
+    const prayerName: DailyPrayerName = midday ? (log?.prayerName ?? friday) : slot;
     const at = times?.[key] ?? null;
     let status: PrayerStatus;
     if (log) status = statusOfLog(log, statusNames);
     else if (nowMin === null || at === null) status = 'open';
     else status = nowMin >= toMinutes(at) ? 'open' : 'upcoming';
-    return { slot, prayerName, label: PRAYER_LABEL[prayerName], arabic: ARABIC[prayerName], at, time: displayTime(at), status, log };
+    return { slot, prayerName, label: PRAYER_LABEL[prayerName], arabic: ARABIC[prayerName], at, time: displayTime(at), status, log, ...(midday ? { friday: true as const } : null) };
   });
 }
 

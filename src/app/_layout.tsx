@@ -1,6 +1,7 @@
 // The web's fake-data test copy, when the build asks for it (nothing on the phone or in the real web build)
 import '@/web-demo/install';
 // Keeps the web app's open tabs on one session (nothing on the phone)
+import '@/features/web/quiet-address';
 import '@/features/web/session-sync';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
@@ -18,6 +19,8 @@ import { warmUp } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { ToastHost } from '@/components/ui/Toast';
 import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
+import { RemovalSheet } from '@/features/key/RemovalSheet';
+import { watchKeep } from '@/ledger/here';
 import { ServerWakingHost } from '@/features/shared/server-waking';
 import { WebPageTitle } from '@/features/web/WebPageTitle';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
@@ -35,6 +38,8 @@ export default function RootLayout() {
 
   // The API sleeps when idle (free Render plan) and takes up to a minute to wake:
   // start waking it now, and whenever the app comes back, so it is up by the time it's needed
+  // What a person logs goes up and comes in whenever it can
+  useEffect(watchKeep, []);
   useEffect(() => {
     warmUp();
     const sub = AppState.addEventListener('change', (state) => {
@@ -86,6 +91,7 @@ function ThemedApp() {
       />
       <StatusBarScrim />
       <SessionExpiredSheet />
+      <RemovalSheet />
       <ServerWakingHost />
       <ToastHost />
       {/* The browser tab's title (web only) */}

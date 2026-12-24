@@ -1,12 +1,13 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import type { DailyPrayerLog, PrayerStatusName } from '@/api/tracking-prayers';
+import type { DailyPrayerLog, DailyPrayerName, PrayerStatusName } from '@/api/tracking-prayers';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Notice } from '@/components/ui/Notice';
 import { RadioGroup, type RadioOption } from '@/components/ui/RadioGroup';
 import { Rating } from '@/components/ui/Rating';
 import { SectionTitle } from '@/components/ui/SectionTitle';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
@@ -24,7 +25,7 @@ import {
   type LogPrayerVars,
   type UpdatePrayerVars,
 } from './mutations';
-import { isLogged, STATUS_TO_API, type DayPrayer, type LoggedStatus } from './prayers';
+import { isLogged, PRAYER_LABEL, STATUS_TO_API, type DayPrayer, type LoggedStatus } from './prayers';
 import { NoteField, useNoteGuard } from '@/features/shared/FormParts';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { usePrayerLocations } from './queries';
@@ -36,6 +37,8 @@ const STATUS_OPTIONS: RadioOption<LoggedStatus>[] = [
   { value: 'missed', label: 'Not prayed', description: 'Make it up when you can' },
   { value: 'madeUp', label: 'Made up', description: 'A missed prayer, prayed after its time' },
 ];
+
+const FRIDAY = (['JUMMAH', 'ZUHR'] as const).map((value) => ({ value, label: PRAYER_LABEL[value] }));
 
 /** "Dhuhr logged as prayed" (TD-Logged). The other three are PROPOSED in the same words. */
 const LOGGED_AS: Record<LoggedStatus, string> = {
@@ -58,6 +61,8 @@ const PLACE_MAX = 100;
 
 interface Draft {
   status: LoggedStatus | null;
+  /** Jumu'ah or Dhuhr, on a Friday. */
+  name?: DailyPrayerName;
   location: LogPlace | null;
   rating: number | null;
   note: string;
@@ -72,6 +77,7 @@ function draftOf(prayer: DayPrayer): Draft {
   const log = prayer.log;
   return {
     status: isLogged(prayer.status) ? prayer.status : null,
+    ...(prayer.friday ? { name: prayer.prayerName } : null),
     location: log?.prayerLocationId ? placeOf(log.prayerLocationId, log.prayerLocation) : null,
     rating: log?.khushuRating ?? null,
     note: log?.notes ?? '',
@@ -216,7 +222,8 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
 
   const done = () => {
     if (!prayer || !draft) return close();
-    const { status } = draft;
+    // Opened right after a tap, before the tap was on the page: the prayer is logged by now, and what was chosen here belongs to that
+    const status = draft.status ?? (isLogged(prayer.status) ? prayer.status : null);
     close();
     if (!status) return;
     const id = statusId(status);
@@ -226,9 +233,11 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     const location = missed ? null : draft.location;
     const rating = missed ? null : draft.rating;
     const note = draft.note.trim();
+    const prayerName = draft.name ?? prayer.prayerName;
+    const label = PRAYER_LABEL[prayerName];
     if (!prayer.log) {
       create(
-        prayer,
+        { ...prayer, prayerName },
         {
           prayerStatusId: id,
           statusName,
@@ -236,7 +245,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
           ...(rating ? { khushuRating: rating } : {}),
           ...(note ? { notes: note } : {}),
         },
-        loggedToast(prayer.label, status)
+        loggedToast(label, status)
       );
       return;
     }
@@ -245,6 +254,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     const before = prayer.log;
     const base: Partial<DailyPrayerLog> = openedWith.current ?? {};
     const body: UpdatePrayerVars['body'] = {};
+    if (draft.name && base.prayerName !== prayerName && before.prayerName !== prayerName) body.prayerName = prayerName;
     if (base.prayerStatusId !== id) body.prayerStatusId = id;
     if ((base.prayerLocationId ?? null) !== (location?.id ?? null)) body.prayerLocationId = location?.id ?? null;
     if ((base.khushuRating ?? null) !== rating) body.khushuRating = rating;
@@ -259,6 +269,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     const beforeStatus = isLogged(prayer.status) ? STATUS_TO_API[prayer.status] : undefined;
     const beforeLocation = before.prayerLocationId ? { id: before.prayerLocationId, name: before.prayerLocation?.name ?? '' } : null;
     const undo: UpdatePrayerVars['body'] = {};
+    if (body.prayerName) undo.prayerName = before.prayerName;
     if ('prayerStatusId' in body) undo.prayerStatusId = before.prayerStatusId;
     if ('prayerLocationId' in body) undo.prayerLocationId = before.prayerLocationId ?? null;
     if ('khushuRating' in body) undo.khushuRating = before.khushuRating ?? null;
@@ -268,7 +279,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
       {
         toast: {
           // A changed status reads as a log; details alone are PROPOSED "Dhuhr saved"
-          ...(body.prayerStatusId ? loggedToast(prayer.label, status) : { message: `${prayer.label} saved`, keepUndo: true }),
+          ...(body.prayerStatusId ? loggedToast(label, status) : { message: `${label} saved`, keepUndo: true }),
           action: 'Undo',
           onAction: () => updateM.mutate({ date: day, id: before.id, body: undo, statusName: beforeStatus, location: beforeLocation }, { toast: null }),
         },
@@ -372,7 +383,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
   return (
     <Sheet
       visible={visible}
-      title={prayer?.label ?? ''}
+      title={d.name ? PRAYER_LABEL[d.name] : (prayer?.label ?? '')}
       size="large"
       onClose={onClose}
       onClosed={onClosed}
@@ -392,6 +403,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
       <Text variant="caption" color="inkMuted" style={styles.subtitle}>
         {`${at} · everything here is optional`}
       </Text>
+      {d.name ? <SegmentedControl block label="Which prayer" options={FRIDAY} value={d.name === 'ZUHR' ? 'ZUHR' : 'JUMMAH'} onChange={(name) => onDraft({ ...d, name })} /> : null}
       <RadioGroup label="How it went" value={d.status} onChange={(status) => onDraft({ ...d, status })} options={STATUS_OPTIONS} />
       {notPrayed ? (
         <Notice icon="clock">When you make it up, change this to Made up. There’s no time limit.</Notice>

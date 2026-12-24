@@ -29,7 +29,8 @@ it('signs this tab out, without calling the server, when another tab signs out',
   const signOut = jest.fn(async () => undefined);
   useAuthStore.setState({ status: 'signedIn', signOut } as never);
   onStorageChange({ key: 'muhasabah.refreshToken', storageArea: localStorage });
-  expect(signOut).toHaveBeenCalledWith({ local: true });
+  // It wasn't done here, so what this tab couldn't send yet stays, locked
+  expect(signOut).toHaveBeenCalledWith({ local: true, keepEntries: true });
 });
 
 it('ignores other keys and other storage', () => {
@@ -40,13 +41,14 @@ it('ignores other keys and other storage', () => {
   expect(signOut).not.toHaveBeenCalled();
 });
 
-it('keeps writes saved offline in the browser, so they survive a reload', () => {
+it('writes nothing about a person’s day in the browser’s readable storage, and removes what earlier versions left there', () => {
+  localStorage.setItem('outbox-test\\queue', '[1]');
   const { createKeyValueStorage } = jest.requireActual('@/services/kv-storage') as typeof import('@/services/kv-storage');
   const store = createKeyValueStorage('outbox-test');
-  expect(store.persistent).toBe(true);
-  store.set('queue', '[1]');
-  const again = createKeyValueStorage('outbox-test');
-  expect(again.getString('queue')).toBe('[1]');
+  expect(store.persistent).toBe(false);
+  expect(localStorage.getItem('outbox-test\\queue')).toBeNull();
+  store.set('queue', '[2]');
+  expect(JSON.stringify(localStorage)).not.toContain('[2]');
 });
 
 describe('a refresh in two tabs at once', () => {

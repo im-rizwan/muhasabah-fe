@@ -29,7 +29,7 @@ Paste this file into the session, or say: "Follow docs/MOBILE_MCP_TEST_PLAN.md s
    ```
 
 4. Have an email inbox you can read for the sign-up code. Use a fresh address for this run, e.g. Gmail's plus form `yourname+muhasabahdemo1@gmail.com` (the code goes to your normal inbox). Claude cannot read the code itself: when step A4 needs it, ask the person and wait.
-5. Is the server asleep? `curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" https://track-your-life.onrender.com/api/v1/health`. Over 10 seconds means it was asleep (and is now awake). Section J tests the cold start on purpose.
+5. Is the server asleep? `curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" https://muhasabah-api.onrender.com/api/v1/health`. Over 10 seconds means it was asleep (and is now awake). Section J tests the cold start on purpose.
 
 Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED** (couldn't get there), **SKIP** (with why).
 
@@ -40,7 +40,7 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 | # | Do | Expect |
 | --- | --- | --- |
 | A1 📸 | Launch the app (`adb shell am start -n com.muhasabah.app/.MainActivity`) | Cream splash with the arch, then the Opening screen (content-desc `Muhasabah, in Arabic`), then **Welcome**: "A quiet place to return to yourself", "Mercy, not streaks", buttons **Create account** and **I already have an account**. If the server was asleep, "Waking things up · This can take up to a minute." may show first. No red error screen. |
-| A2 | Tap **Create account** | **Create your account**, "Step 1 of 3", fields **Email** (hint `you@example.com`) and **Password**, a line "By continuing, you agree to the Terms and Privacy Policy." |
+| A2 | Tap **Create account** | **Create your account**, "Step 1 of 3", fields **Email** (hint `you@example.com`) and **Password**. No line about Terms or a Privacy Policy while neither page exists |
 | A3 📸 | Type the fresh address and a password of 8+ characters; tap **Create account** | Button reads "Creating your account", then **Check your email**, "Step 2 of 3", "We sent a 6‑digit code to <address>." |
 | A4 | Ask the person for the 6-digit code from their inbox. Type it in **Code from your email**; tap **Confirm email** | **Email confirmed** with **Continue**. (Wrong code: a calm error under the field, nothing else changes. **Send a new code** shows "New code sent".) |
 | A5 | **Continue** | **A little about you**, "Step 3 of 3", fields **What should we call you?** and **Your age (optional)** |

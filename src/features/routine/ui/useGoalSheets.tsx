@@ -2,18 +2,18 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { Goal, GoalKind, RoutineItem } from '@/api/routine';
 import { useOfflineMutation } from '@/sync';
 import { uuid } from '@/utils/uuid';
-import { ChoiceSheet } from '@/features/growth/shared/ChoiceSheet';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { shiftDay, today, type Day } from '@/features/shared/dates';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import { latestSpan } from '../credit';
+import { itemsOf } from '../logic';
 import { draftOfGoal, emptyGoal, endFor, goalVars, isCounted, latestEnd, settle, type GoalDraft } from '../goalDraft';
-import { createGoal, endGoal, removeGoal, setGoalStep, updateGoal } from '../mutations';
+import { createGoal, endGoal, moveGoalEnd, removeGoal, setGoalStep, updateGoal } from '../mutations';
 import { useGoals, useRoutine } from '../queries';
 import { GoalDetailSheet, GoalKindSheet, GoalSheet } from './GoalSheets';
 
-type SheetName = 'kind' | 'goal' | 'item' | 'until' | 'detail';
+type SheetName = 'kind' | 'goal' | 'until' | 'detail';
 
 /** Setting, changing and looking at goals, from any screen. `onAddToRoutine` opens the routine's own sheet. */
 export function useGoalSheets({ onAddToRoutine }: { onAddToRoutine: () => void }) {
@@ -30,18 +30,19 @@ export function useGoalSheets({ onAddToRoutine }: { onAddToRoutine: () => void }
   const endM = useOfflineMutation(endGoal);
   const stepM = useOfflineMutation(setGoalStep);
   const removeM = useOfflineMutation(removeGoal);
+  const moveM = useOfflineMutation(moveGoalEnd);
 
-  const itemOf = (id: string | null): RoutineItem | null => (id ? (items.find((i) => resolve(i.id) === resolve(id)) ?? null) : null);
+  const itemsIn = (ids: readonly string[]): RoutineItem[] => ids.flatMap((id) => items.find((i) => resolve(i.id) === resolve(id)) ?? []);
 
   const [draft, setDraftState] = useState<GoalDraft>(() => emptyGoal('KEEP', now));
   const [openedId, setOpenedId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const opened = openedId ? (goals.find((g) => resolve(g.id) === resolve(openedId)) ?? null) : null;
-  const item = itemOf(draft.itemId);
+  const about = itemsIn(draft.itemIds);
 
   const setDraft = (d: GoalDraft) => {
     const endDate = d.until === 'date' ? d.endDate : endFor(d.until, d.startDate, null);
-    setDraftState(settle({ ...d, endDate }, itemOf(d.itemId)));
+    setDraftState(settle({ ...d, endDate }, itemsIn(d.itemIds)));
   };
 
   const choices = (kind: GoalKind) => items.filter((i) => !i.archivedAt && (kind === 'KEEP' || isCounted(latestSpan(i).unit)));
@@ -54,13 +55,13 @@ export function useGoalSheets({ onAddToRoutine }: { onAddToRoutine: () => void }
     const only = choices(kind);
     const first = emptyGoal(kind, now);
     if (kind === 'STEPS') first.steps = [{ id: uuid(), title: '', doneOn: null }];
-    setDraft({ ...first, itemId: kind !== 'STEPS' && only.length === 1 ? only[0]!.id : null });
+    setDraft({ ...first, itemIds: kind !== 'STEPS' && only.length === 1 ? [only[0]!.id] : [] });
     flow.swap('goal');
   }
 
   /** A goal about one thing already chosen ("Keep this up for a month"). */
   function addFor(target: RoutineItem) {
-    setDraft({ ...emptyGoal('KEEP', now), itemId: target.id });
+    setDraft({ ...emptyGoal('KEEP', now), itemIds: [target.id] });
     flow.show('goal');
   }
 
@@ -71,7 +72,7 @@ export function useGoalSheets({ onAddToRoutine }: { onAddToRoutine: () => void }
 
   function save() {
     flow.close();
-    const vars = goalVars({ ...draft, itemId: draft.itemId && resolve(draft.itemId) }, item, new Date().toISOString());
+    const vars = goalVars({ ...draft, itemIds: draft.itemIds.map(resolve) }, about, new Date().toISOString());
     if (draft.id && opened) {
       const id = resolve(draft.id);
       const before = draftOfGoal(opened);
@@ -137,7 +138,7 @@ export function useGoalSheets({ onAddToRoutine }: { onAddToRoutine: () => void }
           message: 'Goal deleted',
           action: 'Undo',
           onAction: () => {
-            const { clientId } = createM.mutate(goalVars(draftOfGoal(goal), itemOf(goal.itemId), goal.createdAt), { toast: null });
+            const { clientId } = createM.mutate(goalVars(draftOfGoal(goal), itemsIn(itemsOf(goal)), goal.createdAt), { toast: null });
             // One let go before comes back let go
             if (goal.endedOn) endM.mutate({ id: clientId, endedOn: goal.endedOn }, { toast: null });
           },
@@ -152,15 +153,16 @@ export function useGoalSheets({ onAddToRoutine }: { onAddToRoutine: () => void }
       <GoalKindSheet visible={flow.is('kind')} onChoose={chooseKind} onClose={flow.close} onClosed={flow.onClosed} />
       <GoalSheet
         visible={flow.is('goal')}
-        draft={draft}
+        // By the ids the list has now: one added a moment ago gets its own while this is open
+        draft={{ ...draft, itemIds: about.map((i) => i.id) }}
         onDraft={setDraft}
-        item={item}
+        items={about}
+        choices={choices(draft.kind)}
         nothingToChoose={draft.id === null && choices(draft.kind).length === 0}
         onAddToRoutine={() => {
           setAdding(true);
           flow.close();
         }}
-        onChooseItem={() => flow.swap('item')}
         onPickDay={() => flow.swap('until')}
         onSave={save}
         onClose={flow.close}
@@ -171,18 +173,6 @@ export function useGoalSheets({ onAddToRoutine }: { onAddToRoutine: () => void }
             onAddToRoutine();
           } else flow.onClosed();
         }}
-      />
-      <ChoiceSheet
-        visible={flow.is('item')}
-        title="What it’s about"
-        options={choices(draft.kind).map((i) => ({ value: resolve(i.id), label: i.name }))}
-        value={draft.itemId ? resolve(draft.itemId) : ''}
-        onChoose={(id) => {
-          if (id) setDraft({ ...draft, itemId: id });
-          flow.swap('goal');
-        }}
-        onClose={() => flow.swap('goal')}
-        onClosed={flow.onClosed}
       />
       <DayPickerSheet
         visible={flow.is('until')}
@@ -202,7 +192,7 @@ export function useGoalSheets({ onAddToRoutine }: { onAddToRoutine: () => void }
       <GoalDetailSheet
         visible={flow.is('detail')}
         goal={opened}
-        item={itemOf(opened?.itemId ?? null)}
+        items={opened ? itemsIn(itemsOf(opened)) : []}
         today={now}
         onStep={(stepId, done) => opened && stepM.mutate({ id: resolve(opened.id), stepId, doneOn: done ? now : null })}
         onEdit={() => {
@@ -213,6 +203,7 @@ export function useGoalSheets({ onAddToRoutine }: { onAddToRoutine: () => void }
         onAgain={again}
         onEnd={letGo}
         onRemove={remove}
+        onMoveEnd={(endDate) => opened?.pausedDays && moveM.mutate({ id: resolve(opened.id), endDate, movedFor: opened.pausedDays }, { toast: { message: 'Its last day has moved' } })}
         onClose={flow.close}
         onClosed={flow.onClosed}
       />

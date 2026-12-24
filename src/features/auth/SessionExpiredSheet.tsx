@@ -9,6 +9,7 @@ import { TextField } from '@/components/ui/TextField';
 import { thisDeviceName } from '@/services/user-agent';
 import { useAuthStore } from '@/store/auth';
 import { messages } from '@/utils/validators';
+import { carryEmail } from './carried-email';
 import { SignInNotice, signInOutcome, type SignInOutcome } from './sign-in-outcome';
 
 /**
@@ -52,9 +53,10 @@ export function SessionExpiredSheet() {
     }
   };
 
-  const leaveTo = async (pathname: '/forgot' | '/reset-code') => {
+  const toForgot = async () => {
     await useAuthStore.getState().abandonReauth();
-    router.replace({ pathname, params: pathname === '/reset-code' ? { email, from: 'limited' } : { email } });
+    carryEmail(email);
+    router.replace('/forgot');
   };
 
   return (
@@ -63,15 +65,15 @@ export function SessionExpiredSheet() {
       title="Please sign in again"
       actions={
         outcome?.kind === 'limited' ? (
-          <Button variant="primary" size="lg" block onPress={() => leaveTo('/reset-code')}>
-            Enter the code
+          <Button variant="primary" size="lg" block onPress={() => toForgot()}>
+            Get a code
           </Button>
         ) : (
           <>
             <Button variant="primary" size="lg" block loading={busy} onPress={signIn}>
               {busy ? 'Signing in' : 'Sign in'}
             </Button>
-            <Button variant="quiet" size="lg" block onPress={() => leaveTo('/forgot')}>
+            <Button variant="quiet" size="lg" block onPress={() => toForgot()}>
               Forgot password?
             </Button>
           </>
@@ -98,7 +100,7 @@ export function SessionExpiredSheet() {
           onSubmitEditing={signIn}
         />
       )}
-      {outcome ? <SignInNotice outcome={outcome} email={email} onResetPassword={() => leaveTo('/forgot')} /> : null}
+      {outcome ? <SignInNotice outcome={outcome} email={email} onResetPassword={() => toForgot()} /> : null}
     </Sheet>
   );
 }

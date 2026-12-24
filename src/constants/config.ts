@@ -1,10 +1,10 @@
 /**
- * The live API on Render (track-your-life). A release build, made locally
+ * The live API on Render (muhasabah-api, the Go server). A release build, made locally
  * with Gradle or on EAS, talks to it unless EXPO_PUBLIC_API_URL says
  * otherwise. Free plan: it sleeps when idle and takes up to a minute to wake
  * (api/wake.ts).
  */
-export const PRODUCTION_API_URL = 'https://track-your-life.onrender.com/api/v1';
+export const PRODUCTION_API_URL = 'https://muhasabah-api.onrender.com/api/v1';
 
 /**
  * Expo inlines every `process.env.EXPO_PUBLIC_*` below into the JavaScript
@@ -23,7 +23,7 @@ export const Config = {
   sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
   /**
    * Links in "By continuing, you agree to the Terms and Privacy Policy"
-   * (screen 07). Shown as plain words until set.
+   * (screen 07). The line isn't shown until both are set.
    */
   termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? '',
   privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? '',

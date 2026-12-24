@@ -19,7 +19,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { goBackOr, PROFILE_FROM_PRAYER_TIMES_HREF, SETTINGS_HREF } from '@/features/navigation';
-import { methodOptions } from '@/features/onboarding/prayer-methods';
+import { ASR_NAMES, methodOptions } from '@/features/onboarding/prayer-methods';
 import { LoadError } from '@/features/shared/LoadError';
 import { isWakingError } from '@/features/shared/server-waking';
 import { localDay } from '@/features/today/date';
@@ -43,7 +43,7 @@ import {
   serviceDownBody,
 } from './state';
 import { clockOf, FIVE } from './time';
-import { useSuggestedMethod } from './useSuggestedMethod';
+import { useSuggestedAsr, useSuggestedMethod } from './useSuggestedMethod';
 import { TAP } from '@/utils/pointer';
 
 // Phones update the times by pulling the page down; the web has a button for it
@@ -75,6 +75,7 @@ export function PrayerTimesScreen() {
   const times = useTodayTimes();
   const save = useOfflineMutation(savePrayerConfig);
   const suggested = useSuggestedMethod();
+  const suggestedAsr = useSuggestedAsr();
 
   const [localMode, setLocalMode] = useState<CalculationMode | null>(null);
   const [manual, setManual] = useState<Manual>(EMPTY_MANUAL);
@@ -125,7 +126,7 @@ export function PrayerTimesScreen() {
         setLocalMode('AUTOMATIC');
         return;
       }
-      save.mutate({ calculationMode: 'AUTOMATIC', apiMethod: methodForSwitch(config.data?.apiMethod, suggested) }, { toast: null });
+      save.mutate({ calculationMode: 'AUTOMATIC', apiMethod: methodForSwitch(config.data?.apiMethod, suggested), asrMethod: config.data?.asrMethod ?? suggestedAsr }, { toast: null });
       setLocalMode(null);
       return;
     }
@@ -350,6 +351,7 @@ export function PrayerTimesScreen() {
                   chevron
                   onPress={() => router.push('/prayer-times/method')}
                 />
+                <ListRow icon="salah" title="Asr" subtitle={ASR_NAMES[config.data?.asrMethod ?? 'STANDARD']} chevron onPress={() => router.push('/prayer-times/asr')} />
                 <ListRow icon="location" title="Location" value={place || undefined} chevron onPress={() => router.push(WHERE_YOU_ARE)} />
               </ListGroup>
               <ListGroup footer="Nudge any prayer by up to 15 minutes, for example to match your masjid’s jamaat.">

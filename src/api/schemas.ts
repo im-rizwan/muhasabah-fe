@@ -59,6 +59,7 @@ export const noData = z.null();
 // Auth and users
 // ---------------------------------------------------------------------------
 
+export type Sex = 'MALE' | 'FEMALE';
 export const user = z.object({
   id,
   email: z.string(),
@@ -69,6 +70,8 @@ export const user = z.object({
   // Both may be missing from an account kept on the device by an earlier version
   /** Midnight UTC of the date of birth, given only for the time ahead; null otherwise. */
   birthDate: dateTime.nullable().optional(),
+  /** Asked once and never needed: which things are offered first. */
+  sex: z.enum(['MALE', 'FEMALE']).nullable().optional(),
   /** The time ahead shows on Rhythm: off until the person turns it on. */
   timeAhead: z.boolean().optional(),
   city: z.string().nullable(),
@@ -88,12 +91,23 @@ export type User = z.infer<typeof user>;
 export const authTokens = z.object({ accessToken: z.string().min(1), refreshToken: z.string().min(1) });
 export type AuthTokens = z.infer<typeof authTokens>;
 
+/**
+ * The account as the server knows it. What a person says about themselves is
+ * kept with their entries (ledger/keep.ts), so the server has none of it; the
+ * test copy's answers still hold it.
+ */
+export const account = user.partial({ displayName: true, age: true, birthDate: true, timeAhead: true, city: true, country: true, isOnboarded: true, latitude: true, longitude: true, timezone: true });
+export type AccountAnswer = z.infer<typeof account>;
+
 /** Returned by sign-in, verify-email, reset-password and change password. */
-export const authResponse = z.object({ user, tokens: authTokens });
+export const authResponse = z.object({ user: account, tokens: authTokens });
 export type AuthResponse = z.infer<typeof authResponse>;
 
 export const messageResponse = z.object({ message: z.string() });
 export type MessageResponse = z.infer<typeof messageResponse>;
+/** Both wait 14 days when the device can't show that it has the key; then the day is here. */
+export const deletionResponse = messageResponse.extend({ removalDue: z.string().optional() });
+export const emailChangeResponse = messageResponse.extend({ changeDue: z.string().optional() });
 
 export const registerResponse = z.object({ email: z.string(), message: z.string() });
 export type RegisterResponse = z.infer<typeof registerResponse>;
@@ -141,11 +155,16 @@ export const calculationMode = z.enum(['AUTOMATIC', 'MANUAL']);
 export type CalculationMode = z.infer<typeof calculationMode>;
 export const calculationMethod = z.enum(['MWL', 'ISNA', 'EGYPT', 'MAKKAH', 'KARACHI', 'TEHRAN']);
 export type CalculationMethod = z.infer<typeof calculationMethod>;
+/** When Asr begins: the usual, earlier time, or the Hanafi one. */
+export const asrMethod = z.enum(['STANDARD', 'HANAFI']);
+export type AsrMethod = z.infer<typeof asrMethod>;
 
 export const prayerTimesConfig = z.object({
   id,
   calculationMode,
   apiMethod: calculationMethod.nullable(),
+  /** Null until it was chosen, which counts as the usual one. */
+  asrMethod: asrMethod.nullable(),
   manualFajr: clockTime.nullable(),
   manualZuhr: clockTime.nullable(),
   manualAsr: clockTime.nullable(),
@@ -461,9 +480,9 @@ export type Task = z.infer<typeof task>;
 // Routine and goals
 // ---------------------------------------------------------------------------
 
-export const routineKind = z.enum(['PRAYERS', 'QURAN', 'DHIKR', 'OTHER_PRAYER', 'FASTING', 'CHARITY', 'STUDY', 'MOVEMENT', 'CUSTOM']);
+export const routineKind = z.enum(['PRAYERS', 'QURAN', 'DHIKR', 'OTHER_PRAYER', 'FASTING', 'CHARITY', 'STUDY', 'MOVEMENT', 'SLEEP', 'FOOD', 'SKILL', 'CARE', 'CUSTOM']);
 export type RoutineKind = z.infer<typeof routineKind>;
-export const routineUnit = z.enum(['PRAYERS', 'VERSES', 'PAGES', 'MINUTES', 'COUNT', 'RAKAHS', 'STEPS', 'TIMES']);
+export const routineUnit = z.enum(['PRAYERS', 'VERSES', 'PAGES', 'MINUTES', 'COUNT', 'RAKAHS', 'STEPS', 'TIMES', 'KM', 'LAPS', 'REPS', 'WALKED']);
 export type RoutineUnit = z.infer<typeof routineUnit>;
 export const routinePart = z.enum(['MORNING', 'DAY', 'EVENING', 'ANY']);
 export type RoutinePart = z.infer<typeof routinePart>;
@@ -484,6 +503,14 @@ export const routineSpan = z.object({
   days: z.array(z.number().int().min(0).max(6)),
   prayers: z.array(fivePrayer),
   steps: z.array(routineStep),
+  /** So many times a week, on whichever days; `days` is then every day. */
+  perWeek: z.number().int().min(1).max(6).optional(),
+  /** What a count is called: "glasses". */
+  word: z.string().optional(),
+  /** An excused day: it can be done, and nothing is asked. */
+  excused: z.literal(true).optional(),
+  /** The version of the routine this comes from; the usual one has none. */
+  versionId: id.optional(),
 });
 export type RoutineSpan = z.infer<typeof routineSpan>;
 
@@ -497,8 +524,12 @@ export const routineItem = z.object({
   sortOrder: z.number().int(),
   archivedAt: dateTime.nullable(),
   createdAt: dateTime,
-  /** Oldest first; they never overlap. */
+  /** What it asks for day by day, oldest first, with the versions and the excused days worked in; they never overlap. */
   spans: z.array(routineSpan),
+  /** The size it has when no version is on, or had when it was paused or taken out (then with a last day). */
+  usual: routineSpan.optional(),
+  /** It is only in this version. */
+  onlyIn: id.optional(),
 });
 export type RoutineItem = z.infer<typeof routineItem>;
 
@@ -511,13 +542,39 @@ export type GoalKind = z.infer<typeof goalKind>;
 export const goalStep = z.object({ id, title: z.string(), doneOn: day.nullable() });
 export type GoalStep = z.infer<typeof goalStep>;
 
+export const versionKind = z.enum(['RAMADAN', 'TRAVEL', 'HARD', 'OWN']);
+export type VersionKind = z.infer<typeof versionKind>;
+const planOfVersion = routineSpan.omit({ startDate: true, endDate: true, excused: true, versionId: true });
+/** Another way the routine can be for a while. Only what is different from the usual one is in it. */
+export const routineVersion = z.object({
+  id,
+  kind: versionKind,
+  name: z.string(),
+  createdAt: dateTime,
+  /** `plan` null: left out of this version. */
+  items: z.array(z.object({ itemId: id, plan: planOfVersion.nullable(), only: z.boolean() })),
+});
+export type RoutineVersion = z.infer<typeof routineVersion>;
+/** From when to when a version is on. The one turned on last is first, and of two on the same day it is the one that is on. */
+export const routineSwitch = z.object({ id, versionId: id, startDate: day, endDate: day });
+export type RoutineSwitch = z.infer<typeof routineSwitch>;
+/** `wanted`: asked after some days whether they're still wanted, and they were. */
+export const excusedDays = z.object({ id, startDate: day, endDate: day.nullable(), wanted: z.boolean() });
+export type ExcusedDays = z.infer<typeof excusedDays>;
+export const routineCalendar = z.object({ versions: z.array(routineVersion), switches: z.array(routineSwitch), excused: z.array(excusedDays), /** Of what was just added. */ id: id.optional() });
+export type RoutineCalendar = z.infer<typeof routineCalendar>;
+
 /** Something to aim for. value, reachedOn and the milestones are worked out by the server from what was logged. */
 export const goal = z.object({
   id,
   kind: goalKind,
   title: z.string(),
   itemId: id.nullable(),
+  /** All it is about, when that is more than one. */
+  itemIds: z.array(id).optional(),
   unit: routineUnit.nullable(),
+  /** What its unit is called, when that is a word of the person's own. */
+  word: z.string().optional(),
   target: z.number().int().positive(),
   startDate: day,
   endDate: day.nullable(),
@@ -527,6 +584,8 @@ export const goal = z.object({
   value: z.number().int().nonnegative(),
   reachedOn: day.nullable(),
   milestones: z.array(z.object({ at: z.number().int().positive(), title: z.string().nullable(), reachedOn: day.nullable() })),
+  /** Days it stood still: everything it is about was left out of a version, or excused. */
+  pausedDays: z.number().int().nonnegative().optional(),
 });
 export type Goal = z.infer<typeof goal>;
 
@@ -560,6 +619,8 @@ export const daySummary = z.object({
   intentions: z.array(z.object({ id, intentionId: id, intention: named.nullable().optional() })),
   /** What was ticked in the routine. */
   routine: z.array(routineEntry).optional(),
+  /** For what is asked so many times a week: on how many days of this one it was done before this day, and on how many it is asked. */
+  weeks: z.array(z.object({ itemId: id, before: z.number().int().nonnegative(), of: z.number().int().nonnegative(), due: z.number().int().nonnegative().optional(), after: z.number().int().nonnegative().optional() })).optional(),
 });
 export type DaySummary = z.infer<typeof daySummary>;
 
@@ -668,6 +729,7 @@ export const rangeInsights = z.object({
           name: z.string(),
           kind: routineKind,
           unit: routineUnit,
+          word: z.string().optional(),
           planned: count,
           /** Planned days that reached their size. */
           kept: count,
@@ -675,6 +737,8 @@ export const rangeInsights = z.object({
           amount: count,
           keptDays: z.array(day),
           partDays: z.array(day),
+          /** For what is asked so many times a week: the days it counted as asked. */
+          askedDays: z.array(day).optional(),
         }),
       ),
     })

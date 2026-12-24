@@ -1,9 +1,13 @@
+import { sha256 } from '@noble/hashes/sha2';
 import type { MMKV } from 'react-native-mmkv';
+import { deviceKey } from './device-key';
 
 /**
- * Fast synchronous key-value storage on the device (MMKV), for app data that
- * isn't secret: the offline queue, sync times. Tokens and the last email stay
- * in the keychain (secure-storage.ts).
+ * Fast synchronous key-value storage on the device (MMKV): the queue, and
+ * small copies for a quick start. What it holds says something about a
+ * person's day, and a phone's backup may take the file along, so it is locked
+ * with the phone's own key (device-key.ts). Tokens and the last email stay in
+ * the keychain (secure-storage.ts). The web has its own version.
  *
  * MMKV needs its native module (a development or store build). It is loaded
  * lazily because importing it throws where that module is missing (Expo Go,
@@ -30,12 +34,17 @@ export function memoryStorage(): KeyValueStorage {
   };
 }
 
+/** 32 characters, the most it takes: another key than the database's, from the same one. */
+const fileKey = (): string => [...sha256(new TextEncoder().encode(`muhasabah files ${deviceKey()}`))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+
 export function createKeyValueStorage(id: string): KeyValueStorage {
   let mmkv: MMKV;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
-    mmkv = createMMKV({ id });
+    const { createMMKV, deleteMMKV, existsMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
+    // Of versions before this one, which wrote it readable
+    if (existsMMKV(id)) deleteMMKV(id);
+    mmkv = createMMKV({ id: `${id}.locked`, encryptionKey: fileKey(), encryptionType: 'AES-256' });
   } catch (error) {
     if (__DEV__) console.warn(`[storage] MMKV unavailable for "${id}", keeping data in memory only`, error);
     return memoryStorage();

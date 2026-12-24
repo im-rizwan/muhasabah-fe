@@ -3,16 +3,16 @@ import { View } from 'react-native';
 import type { PrayerTimesConfig } from '@/api/prayer-times';
 import type { PrayerName } from '@/api/types';
 import { SectionTitle } from '@/components/ui/SectionTitle';
-import { calculateTimes, toHHMM } from '@/features/onboarding/prayer-methods';
 import { adjustmentsOf, manualTimesOf } from '@/features/prayer-times/mutations';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
 import { FIVE, shiftTime } from '@/features/prayer-times/time';
+import { skyTimes } from '@/ledger/world';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
-import { isFriday, localDay, longDay, parseDay } from './date';
+import { isFriday, localDay, longDay } from './date';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { usePrayerLogging } from './PrayerSheets';
-import { buildDay, rowWords } from './prayers';
+import { buildDay, fridayPrayer, rowWords } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDailyPrayers } from './queries';
 
@@ -21,13 +21,12 @@ type Times = Record<PrayerName, string>;
 /**
  * A past day's five times. The API only gives today's, so: hand-entered times
  * repeat every day; calculated ones are worked out on the device for that
- * date with the same method and the person's adjustments (they can differ
- * from the server's by a minute). Null when neither is possible.
+ * date with the same method, Asr and adjustments as today's. Null when neither is possible.
  */
 export function timesForDay(
   day: string,
   config: PrayerTimesConfig | undefined,
-  location: { latitude: number | null; longitude: number | null } | null | undefined
+  location: { latitude: number | null; longitude: number | null; timezone?: string | null } | null | undefined
 ): Times | null {
   if (!config) return null;
   if (config.calculationMode === 'MANUAL') {
@@ -35,9 +34,10 @@ export function timesForDay(
     return FIVE.every(({ key }) => manual[key]) ? (manual as Times) : null;
   }
   if (!config.apiMethod || location?.latitude == null || location.longitude == null) return null;
-  const calculated = calculateTimes(location.latitude, location.longitude, config.apiMethod, parseDay(day));
+  const { latitude, longitude, timezone = null } = location;
+  const calculated = skyTimes({ latitude, longitude, timezone }, { apiMethod: config.apiMethod, asrMethod: config.asrMethod }, day);
   const adj = adjustmentsOf(config);
-  return Object.fromEntries(FIVE.map(({ key }) => [key, shiftTime(toHHMM(calculated[key]), adj[key])])) as Times;
+  return Object.fromEntries(FIVE.map(({ key }) => [key, shiftTime(calculated[key], adj[key])])) as Times;
 }
 
 export interface SalahDayProps {
@@ -78,12 +78,12 @@ export function SalahDay({ day, onSheetOpenChange, heading }: SalahDayProps) {
         day,
         times,
         logs: logs.data ?? pendingLogs,
-        friday: isFriday(day),
+        friday: isFriday(day) ? fridayPrayer(user?.sex) : null,
         // A past day has nothing upcoming: every prayer not logged is open
         now: isToday ? new Date() : null,
         statusNames: statuses.nameOf,
       }),
-    [day, times, logs.data, pendingLogs, isToday, statuses.nameOf]
+    [day, times, logs.data, pendingLogs, isToday, user?.sex, statuses.nameOf]
   );
   const title = longDay(day);
   const logging = usePrayerLogging(day, prayers, isToday ? 'Today' : title, state === 'known');

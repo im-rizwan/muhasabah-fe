@@ -80,10 +80,11 @@ it('has the launcher icon, the adaptive icon with a themed layer, and the splash
     app.ios.icon.tinted,
     android.adaptiveIcon.foregroundImage,
     android.adaptiveIcon.monochromeImage,
+    android.adaptiveIcon.backgroundImage,
     app.splash.image,
     app.splash.dark.image,
   ];
   for (const file of files) expect(fs.existsSync(path.join(root, file))).toBe(true);
-  // design system, Logo: the app icon sits on the accent ground in every theme
-  expect(android.adaptiveIcon.backgroundColor).toBe(colors.light.accent);
+  // design system, Logo: the app icon sits on a light ground in every theme
+  expect(android.adaptiveIcon.backgroundColor).toBe(colors.light.canvas);
 });

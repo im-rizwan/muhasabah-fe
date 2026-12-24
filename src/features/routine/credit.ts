@@ -6,18 +6,19 @@
  * The server works its goals and Rhythm's numbers out with the same rules
  * (track-your-life, src/core/routine/credit.ts): change them together.
  */
-import type { RoutineEntry, RoutineItem, RoutineSpan } from '@/api/routine';
+import type { RoutineEntry, RoutineItem, RoutineSpan, RoutineUnit } from '@/api/routine';
 import type { DaySummary } from '@/api/tracking-summary';
 import { fromDay, type Day } from '@/features/shared/dates';
+import { askedOf } from '@/ledger/calendar';
 
 /** The span that covers a day; null before it began, while paused, or once taken out. */
 export function spanOn(item: Pick<RoutineItem, 'spans'>, day: Day): RoutineSpan | null {
   return item.spans.find((s) => s.startDate <= day && (s.endDate === null || s.endDate >= day)) ?? null;
 }
 
-/** The size it has now, or had when it was paused or taken out. */
-export function latestSpan(item: Pick<RoutineItem, 'spans'>): RoutineSpan {
-  return item.spans[item.spans.length - 1]!;
+/** The size it has when no version is on, or had when it was paused or taken out. */
+export function latestSpan(item: Pick<RoutineItem, 'spans' | 'usual'>): RoutineSpan {
+  return item.usual ?? item.spans[item.spans.length - 1]!;
 }
 
 const slotOf = (name: string) => (name === 'JUMMAH' ? 'ZUHR' : name);
@@ -58,16 +59,28 @@ export function loggedAmount(item: Pick<RoutineItem, 'kind' | 'refId'>, span: Ro
       return day.charity.filter((c) => mine(c.charityType?.id)).length;
     case 'STUDY': {
       const rows = day.islamicStudy.filter((s) => mine(s.subject?.id));
-      return span.unit === 'MINUTES' ? sum(rows, (s) => s.durationMins) : rows.length;
+      return span.unit === 'MINUTES' ? sum(rows, (s) => s.durationMins) : span.unit === 'TIMES' ? rows.length : 0;
     }
     case 'MOVEMENT': {
       const rows = day.fitness.filter((f) => mine(f.fitnessActivity?.id));
-      return span.unit === 'MINUTES' ? sum(rows, (f) => (f.quantityUnit === 'minutes' ? f.quantity : 0)) : rows.length;
+      const measured = MOVED_IN[span.unit];
+      return measured ? sum(rows, (f) => (f.quantityUnit === measured ? f.quantity : 0)) : span.unit === 'TIMES' ? rows.length : 0;
     }
+    case 'SLEEP':
+      return span.unit === 'MINUTES' ? sum(day.sleep, (s) => Math.max(0, Math.round((Date.parse(s.wakeupTime) - Date.parse(s.bedtime)) / 60_000))) : day.sleep.length;
+    case 'FOOD':
+      return span.unit === 'TIMES' ? day.nutrition.filter((f) => mine(f.nutritionFood?.id)).length : 0;
+    case 'SKILL':
+      return span.unit === 'TIMES' ? day.skills.filter((s) => mine(s.skill?.id)).length : 0;
+    case 'CARE':
+      return day.fitrahPractices.filter((f) => f.practices?.some((p) => mine(p.practice?.id))).length;
     default:
       return 0;
   }
 }
+
+/** The unit of a movement log that a habit's own unit is. */
+const MOVED_IN: Partial<Record<RoutineUnit, string>> = { MINUTES: 'minutes', KM: 'km', LAPS: 'laps', REPS: 'reps', WALKED: 'steps' };
 
 /** The steps whose dhikr was logged often enough elsewhere: done without a tick. */
 export function loggedSteps(span: RoutineSpan, day: DaySummary | undefined): string[] {
@@ -84,8 +97,10 @@ export interface DayCredit {
   target: number;
   /** Ids of the steps done (a list only). */
   steps: string[];
-  /** The item falls on this day of the week. */
+  /** It is asked today: it falls on this day of the week, or the rest of this week would be too short for it. */
   planned: boolean;
+  /** For so many times a week: the days done this week, this one too, and how many it is asked. */
+  week?: { done: number; of: number };
   /** The day reached its size. */
   kept: boolean;
 }
@@ -109,7 +124,11 @@ export function creditDay(item: RoutineItem, day: Day, summary: DaySummary | und
     // An amount ticked in another unit (pages before, minutes now) doesn't add up
     amount = logged + (entry?.unit === span.unit ? entry.amount : 0);
   }
-  return { span, amount, logged, target: span.target, steps, planned: span.days.includes(fromDay(day).getDay()), kept: amount >= span.target };
+  const kept = amount >= span.target;
+  const credit = { span, amount, logged, target: span.target, steps, kept };
+  const week = span.perWeek && !span.excused ? summary?.weeks?.find((w) => w.itemId === item.id) : undefined;
+  if (week) return { ...credit, planned: askedOf({ after: 6, due: week.of, ...week }, kept), week: { done: week.before + (kept ? 1 : 0), of: week.of } };
+  return { ...credit, planned: !span.excused && span.days.includes(fromDay(day).getDay()) };
 }
 
 export function entryOf(summary: DaySummary | undefined, itemId: string): RoutineEntry | undefined {

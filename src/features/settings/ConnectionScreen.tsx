@@ -9,8 +9,8 @@ import { Text } from '@/components/ui/Text';
 import { toast } from '@/components/ui/Toast';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { useServerWaking } from '@/features/shared/server-waking';
-import { outbox, useSyncStatus } from '@/sync';
-import { checkConnectionNow, connectionView, entries, noteOffline, useConnectionCheck } from './connection';
+import { useSyncStatus } from '@/sync';
+import { checkConnectionNow, connectionView, noteOffline, useConnectionCheck } from './connection';
 
 /** How often the screen's own words ("just now", "at 16:42 today") are brought up to date. */
 const TICK_MS = 30_000;
@@ -18,8 +18,7 @@ const TICK_MS = 30_000;
 /**
  * Settings › Connection: SV-Status, SV-Checking, SV-Database-down and
  * SV-Synced. Checks the server and the saved data when it opens and on
- * Check again, which also sends whatever is waiting. Entries sent while it is
- * open end with "3 entries synced".
+ * Check again, which also sends whatever is waiting.
  */
 export function ConnectionScreen() {
   const check = useConnectionCheck();
@@ -89,20 +88,13 @@ function useNow(ms: number): number {
   return now;
 }
 
-/**
- * SV-Synced: entries that go up while the screen is open end with one toast
- * once nothing more can be sent ("3 entries synced").
- */
+/** SV-Synced: entries that go up while the screen is open end with one toast, once nothing is left waiting. */
 function useSyncedToast(): void {
-  useEffect(() => {
-    let sent = 0;
-    return outbox.subscribe((event) => {
-      if (event.type === 'sent') sent += 1;
-      if (event.type === 'reset') sent = 0;
-      if (event.type === 'drained' && sent > 0) {
-        if (!outbox.pendingCount) toast.show({ message: `${entries(sent)} synced` });
-        sent = 0;
-      }
-    });
-  }, []);
+  useEffect(
+    () =>
+      useSyncStatus.subscribe((now, before) => {
+        if (before.pendingCount && !now.pendingCount) toast.show({ message: 'Everything is synced' });
+      }),
+    []
+  );
 }

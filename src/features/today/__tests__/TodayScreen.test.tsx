@@ -1,10 +1,11 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { http } from '@/api/client';
+import { __serverAnswersForTests, http } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { prayerTimesApi } from '@/api/prayer-times';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { intentionsApi, taskKeys, type IntentionHold, type Task } from '@/api/intentions';
+import { rhythmApi } from '@/api/rhythm';
 import { trackingSummaryApi, trackingSummaryKeys } from '@/api/tracking-summary';
 import { queryClient } from '@/api/query-client';
 import { timesCache } from '@/features/prayer-times/device-cache';
@@ -19,6 +20,8 @@ import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
 import { currentToast, dayLog, mockRoutine, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
 import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
+
+__serverAnswersForTests();
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -59,6 +62,7 @@ const TASK_STATUSES = [
 
 function mockApi({ summary = summaryOf('2026-12-14'), times = TIMES as unknown, tasks = [] as Task[], holds = [] as IntentionHold[] } = {}) {
   mockRoutine();
+  jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
   jest.spyOn(intentionsApi, 'tasks').mockResolvedValue({ items: tasks, total: tasks.length, ...PAGE });
   jest.spyOn(intentionsApi, 'holds').mockResolvedValue({ items: holds, total: holds.length, ...PAGE });
   jest.spyOn(intentionsApi, 'intentions').mockResolvedValue([]);
@@ -84,7 +88,8 @@ function serve(answer: (method: string, path: string, body: unknown) => unknown)
   const sent: string[] = [];
   jest.spyOn(http, 'request').mockImplementation(async (config) => {
     // (the first day there is to look back on is read once, for the day pickers)
-    if (!String(config.url).endsWith('/first-day')) sent.push(`${String(config.method).toUpperCase()} ${config.url}`);
+    if (String(config.url).endsWith('/first-day')) return { data: { success: true, data: { date: null } } } as never;
+    sent.push(`${String(config.method).toUpperCase()} ${config.url}`);
     return { data: { success: true, data: answer(String(config.method).toUpperCase(), String(config.url), config.data) } } as never;
   });
   // Writes are stamped with, and sent for, the account signed in
@@ -228,7 +233,7 @@ describe('TD-Today', () => {
 
   it('never says there’s still time for Fajr when sunrise isn’t known (times typed in by hand)', () => {
     const at = (hour: number) => new Date(2026, 11, 14, hour, 30);
-    const fajr = (now: Date, sunrise: string | null) => rowWords(buildDay({ day: '2026-12-14', times: TIMES, logs: [], friday: false, now }), now, sunrise)[0];
+    const fajr = (now: Date, sunrise: string | null) => rowWords(buildDay({ day: '2026-12-14', times: TIMES, logs: [], friday: null, now }), now, sunrise)[0];
     expect(fajr(at(10), null)).toEqual({ due: false });
     expect(fajr(at(6), null)).toEqual({ due: false });
     expect(fajr(at(6), '06:55')).toEqual({ due: true, note: 'Now, until 6:55' });
@@ -291,7 +296,7 @@ describe('TD-Today', () => {
   });
 
   it('TD-Prayer-detail: Done stays enabled with a note too long, and sends nothing (GR-Study-note-error)', async () => {
-    const nativeFocus = jest.requireActual('react-native/jest/MockNativeMethods').default.focus as jest.Mock;
+    const nativeFocus = jest.requireActual('@react-native/jest-preset/jest/MockNativeMethods').default.focus as jest.Mock;
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
     await renderScreen(<TodayScreen />);
     await screen.findByText('Asr at 15:42');
@@ -385,6 +390,28 @@ describe('TD-Today', () => {
     expect(await screen.findByText('It’s Jumu’ah')).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: /^Jumu’ah: / })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Dhuhr/ })).toBeNull();
+  });
+
+  it('on a Friday a woman is asked for Dhuhr, and either can be chosen in its details', async () => {
+    at(new Date(2026, 11, 18, 13, 30));
+    signIn({ sex: 'FEMALE' });
+    mockApi({ summary: summaryOf('2026-12-18'), times: { ...TIMES, date: '2026-12-18', jumuah: '12:33' } });
+    const enqueue = jest.spyOn(outbox, 'enqueue');
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.')).toBeTruthy();
+    // Read again after the tap, the day has it: the server here is made up and would otherwise say that nothing was logged
+    mockApi({ summary: summaryOf('2026-12-18', { dailyPrayers: [dayLog('ZUHR', 's-on')] }), times: { ...TIMES, date: '2026-12-18', jumuah: '12:33' } });
+    await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: /^Dhuhr: / })));
+    expect(lastWrite(enqueue)).toMatchObject({ prayerName: 'ZUHR', date: '2026-12-18' });
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr, / })));
+    await act(async () => fireEvent.press(await screen.findByRole('radio', { name: 'Jumu’ah' })));
+    expect(screen.getByRole('radio', { name: 'Jumu’ah' })).toBeChecked();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
+    await waitFor(() => {
+      const last = lastWrite(enqueue) as { prayerName?: string; body?: { prayerName?: string } };
+      expect(last).toMatchObject({ date: '2026-12-18' });
+      expect(last.body?.prayerName ?? last.prayerName).toBe('JUMMAH');
+    });
   });
 
   it('prayer times not set up: a Notice that leads to Prayer times', async () => {

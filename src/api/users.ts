@@ -1,5 +1,7 @@
 import { request } from './client';
-import type { OnboardingInput, PrayerConfigInput, ProfileInput } from './types';
+import type { PrayerConfigBody } from './prayer-times';
+import type { OnboardingInput, ProfileInput } from './types';
+import { withKey } from './vault';
 
 export const usersApi = {
   profile: () => request('GET /users/profile'),
@@ -23,14 +25,16 @@ export const usersApi = {
 
   /**
    * 422 wrong or expired code; 409 if the address was taken meanwhile. The
-   * old address is told about the change (api-issue-38, resolved).
+   * old address is told about the change (api-issue-38, resolved). Null when
+   * it's done; without the key (`keep.proof`), the day it will happen.
    */
-  confirmEmailChange: (otp: string) => request('POST /users/email/confirm', { body: { otp } }),
+  confirmEmailChange: async (otp: string, writeToken?: string) =>
+    (await request('POST /users/email/confirm', { body: { otp }, config: withKey(writeToken) })).changeDue ?? null,
 };
 
 export const prayerTimesApi = {
   /** AUTOMATIC needs the user's latitude and longitude saved first (400 otherwise). */
-  saveConfig: (input: PrayerConfigInput) => request('PUT /prayer-times/config', { body: input }),
+  saveConfig: (input: PrayerConfigBody) => request('PUT /prayer-times/config', { body: input }),
 };
 
 export const referenceApi = {

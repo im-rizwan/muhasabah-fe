@@ -7,19 +7,19 @@ import { IconButton } from '@/components/ui/IconButton';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Notice } from '@/components/ui/Notice';
 import { SectionTitle } from '@/components/ui/SectionTitle';
-import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import type { Goal, GoalKind, RoutineItem } from '@/api/routine';
 import { CountRow, SheetLead } from '@/features/shared/FormParts';
-import { longDay, type Day } from '@/features/shared/dates';
+import { minDay } from '@/features/rhythm/dates';
+import { longDay, shiftDay, type Day } from '@/features/shared/dates';
 import { makeStyles } from '@/theme';
 import { uuid } from '@/utils/uuid';
 import { latestSpan } from '../credit';
-import { daysToKeep, GOAL_STEPS_MAX, GOAL_TITLE_MAX, goalProblem, UNTIL, type GoalDraft } from '../goalDraft';
-import { amountWords, goalDone, goalState, markWords, unitNoun } from '../logic';
+import { daysToKeep, fitsWith, GOAL_STEPS_MAX, GOAL_TITLE_MAX, goalProblem, latestEnd, namesOf, UNTIL, type GoalDraft } from '../goalDraft';
+import { amountWords, goalDone, goalState, markWords, measureOf, unitNoun } from '../logic';
 import { shortDay } from '../words';
 import { GoalBar } from './GoalBar';
 import { goalLines } from './GoalCard';
@@ -51,11 +51,13 @@ export interface GoalSheetProps {
   visible: boolean;
   draft: GoalDraft;
   onDraft: (d: GoalDraft) => void;
-  item: RoutineItem | null;
+  /** What was chosen for it to be about. */
+  items: readonly RoutineItem[];
+  /** What there is to choose from. */
+  choices: readonly RoutineItem[];
   /** Nothing in the routine this kind of goal could be about. */
   nothingToChoose: boolean;
   onAddToRoutine: () => void;
-  onChooseItem: () => void;
   onPickDay: () => void;
   onSave: () => void;
   onClose: () => void;
@@ -65,7 +67,7 @@ export interface GoalSheetProps {
 const HEADING: Record<GoalKind, string> = { KEEP: 'Keep something up', REACH: 'Reach a total', STEPS: 'Milestones of my own' };
 const TOTALS = [30, 50, 100, 300, 604];
 
-export function GoalSheet({ visible, draft, onDraft, item, nothingToChoose, onAddToRoutine, onChooseItem, onPickDay, onSave, onClose, onClosed }: GoalSheetProps) {
+export function GoalSheet({ visible, draft, onDraft, items, choices, nothingToChoose, onAddToRoutine, onPickDay, onSave, onClose, onClosed }: GoalSheetProps) {
   const styles = useStyles();
   const [tried, setTried] = useState(false);
   useEffect(() => {
@@ -74,8 +76,8 @@ export function GoalSheet({ visible, draft, onDraft, item, nothingToChoose, onAd
   const editing = draft.id !== null;
   const problem = tried ? goalProblem(draft) : null;
   const set = (part: Partial<GoalDraft>) => onDraft({ ...draft, ...part });
-  const unit = item ? latestSpan(item).unit : null;
-  const most = daysToKeep(item, draft);
+  const unit = items[0] ? latestSpan(items[0]) : null;
+  const most = daysToKeep(items, draft);
 
   if (nothingToChoose && draft.kind !== 'STEPS') {
     return (
@@ -116,14 +118,32 @@ export function GoalSheet({ visible, draft, onDraft, item, nothingToChoose, onAd
       }
     >
       {draft.kind === 'STEPS' ? null : (
-        <SelectField
-          label="What it’s about"
-          value={item?.name}
-          placeholder="Choose from your routine"
-          onPress={editing ? undefined : onChooseItem}
-          disabled={editing}
-          error={problem?.field === 'item' ? problem.message : undefined}
-        />
+        <View style={styles.group}>
+          <SectionTitle>What it’s about</SectionTitle>
+          {editing ? (
+            <Text>{namesOf(items)}</Text>
+          ) : (
+            <View style={styles.chips} accessibilityLabel="What it’s about">
+              {choices.map((i) => {
+                const on = draft.itemIds.includes(i.id);
+                return (
+                  <Chip key={i.id} selected={on} disabled={!on && !fitsWith(draft.kind, i, items)} onChange={(next) => set({ itemIds: next ? [...draft.itemIds, i.id] : draft.itemIds.filter((id) => id !== i.id) })}>
+                    {i.name}
+                  </Chip>
+                );
+              })}
+            </View>
+          )}
+          {problem?.field === 'item' ? (
+            <Text variant="caption" color="danger" accessibilityRole="alert">
+              {problem.message}
+            </Text>
+          ) : !editing && choices.length > 1 ? (
+            <Text variant="caption" color="inkMuted">
+              {draft.kind === 'KEEP' ? 'One or several. With several, a day counts once you’ve done all of them that fall on it.' : 'One or several, as long as they’re counted the same way.'}
+            </Text>
+          ) : null}
+        </View>
       )}
       <TextField
         label="What to call it"
@@ -170,16 +190,16 @@ export function GoalSheet({ visible, draft, onDraft, item, nothingToChoose, onAd
         </View>
       </View>
 
-      {draft.kind === 'KEEP' && item ? (
-        <CountRow label={`${draft.target} of ${most} days`} caption={item.kind !== 'PRAYERS' && draft.target < most ? 'Leaves room for the hard days' : undefined}>
+      {draft.kind === 'KEEP' && items.length ? (
+        <CountRow label={`${draft.target} of ${most} days`} caption={items.every((i) => i.kind !== 'PRAYERS') && draft.target < most ? 'Leaves room for the hard days' : undefined}>
           <Stepper label="Days" value={Math.min(draft.target, most)} min={1} max={most} unit="day" typed onChange={(target) => set({ target, ownTarget: true })} />
         </CountRow>
       ) : null}
-      {draft.kind === 'REACH' && item && unit ? (
+      {draft.kind === 'REACH' && unit ? (
         <View style={styles.group}>
           <SectionTitle>How much in all</SectionTitle>
           <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Common totals">
-            {TOTALS.filter((n) => n !== 604 || unit === 'PAGES').map((n) => (
+            {TOTALS.filter((n) => n !== 604 || unit.unit === 'PAGES').map((n) => (
               <Chip key={n} selected={draft.target === n} onChange={() => set({ target: n })} accessibilityLabel={amountWords(unit, n)}>
                 {String(n)}
               </Chip>
@@ -199,7 +219,7 @@ export function GoalSheet({ visible, draft, onDraft, item, nothingToChoose, onAd
 export interface GoalDetailSheetProps {
   visible: boolean;
   goal: Goal | null;
-  item: RoutineItem | null;
+  items: readonly RoutineItem[];
   today: Day;
   onStep: (stepId: string, done: boolean) => void;
   onEdit: () => void;
@@ -207,16 +227,19 @@ export interface GoalDetailSheetProps {
   onAgain: () => void;
   onEnd: () => void;
   onRemove: () => void;
+  /** It stood still for some days: its last day moves by as many. */
+  onMoveEnd: (endDate: Day) => void;
   onClose: () => void;
   onClosed?: () => void;
 }
 
-export function GoalDetailSheet({ visible, goal, item, today, onStep, onEdit, onAgain, onEnd, onRemove, onClose, onClosed }: GoalDetailSheetProps) {
+export function GoalDetailSheet({ visible, goal, items, today, onStep, onEdit, onAgain, onEnd, onRemove, onMoveEnd, onClose, onClosed }: GoalDetailSheetProps) {
   const styles = useStyles();
   if (!goal) return <Sheet visible={visible} title="" onClose={onClose} onClosed={onClosed} />;
   const state = goalState(goal, today);
   const { words, next } = goalLines(goal, today);
   const open = state === 'open';
+  const later = goal.endDate && goal.pausedDays ? minDay(shiftDay(goal.endDate, goal.pausedDays), latestEnd(goal.startDate)) : null;
   return (
     <Sheet
       visible={visible}
@@ -263,19 +286,24 @@ export function GoalDetailSheet({ visible, goal, item, today, onStep, onEdit, on
             {next}
           </Text>
         ) : null}
-        {item ? (
+        {items.length ? (
           <Text variant="caption" color="inkMuted">
-            {goal.kind === 'KEEP' ? `Counts each day you do “${item.name}”` : `Adds up from “${item.name}”`}
+            {goal.kind === 'REACH' ? `Adds up from ${namesOf(items)}` : items.length === 1 ? `Counts each day you do “${items[0]!.name}”` : `A day counts when you do all of these that are asked on it: ${items.map((i) => i.name).join(', ')}`}
           </Text>
         ) : null}
       </View>
+      {goal.pausedDays && later && (open || state === 'over') ? (
+        <Notice icon="clock" title={`It stood still for ${goal.pausedDays} ${goal.pausedDays === 1 ? 'day' : 'days'}`} actionLabel={`Move its last day to ${shortDay(later, today)}`} onAction={() => onMoveEnd(later)}>
+          Nothing was asked of you then, so you can have those days back.
+        </Notice>
+      ) : null}
       <View style={styles.group}>
         <SectionTitle>Milestones</SectionTitle>
         <View style={styles.card} accessibilityRole="list" accessibilityLabel="Milestones">
           {goal.milestones.map((m, i) => {
             const own = goal.kind === 'STEPS';
             const step = goal.steps[i];
-            const name = own ? m.title! : capital(goal.kind === 'KEEP' ? `${m.at} ${m.at === 1 ? 'day' : 'days'}` : amountWords(goal.unit ?? 'TIMES', m.at));
+            const name = own ? m.title! : capital(goal.kind === 'KEEP' ? `${m.at} ${m.at === 1 ? 'day' : 'days'}` : amountWords(measureOf(goal), m.at));
             const mark = own ? null : capital(markWords(m.at, goal.target));
             const done = m.reachedOn !== null;
             const when = done ? `Reached ${shortDay(m.reachedOn!, today)}` : null;

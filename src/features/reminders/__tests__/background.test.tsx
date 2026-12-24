@@ -48,6 +48,16 @@ it('started by an answer, sends it before the screens are prepared, then tells i
   expect(changed).toBeUndefined();
 });
 
+it('that cannot be sent yet (no key, no internet): the app follows all the same, and the phone is told', async () => {
+  const warned = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  mockSend.mockImplementationOnce(() => Promise.reject(new Error('The key could not be read')));
+  const first = start('background')!;
+  expect(await settledYet(first)).toBe(true);
+  expect(mockNative.finished).toHaveBeenCalledTimes(1);
+  expect(warned).toHaveBeenCalled();
+  warned.mockRestore();
+});
+
 it('opened while it is still sending, shows the app at once', async () => {
   const first = start('background')!;
   expect(await settledYet(first)).toBe(false);

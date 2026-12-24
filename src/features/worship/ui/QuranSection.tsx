@@ -109,7 +109,7 @@ export function QuranSection({ startLogging, startDay, onStarted }: { /** Open t
   function onClosed() {
     if (navAfterClose.current) {
       navAfterClose.current = false;
-      router.push({ pathname: '/quran/surah', params: draft.surahNumber ? { current: String(draft.surahNumber) } : {} });
+      router.push('/quran/surah');
       return;
     }
     flow.onClosed();

@@ -2,12 +2,15 @@ import { useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { CheckRow } from '@/components/ui/CheckRow';
 import { ListRow } from '@/components/ui/ListGroup';
+import type { IconName } from '@/components/ui/Icon';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import type { DaySummary } from '@/api/tracking-summary';
 import type { Day } from '@/features/shared/dates';
 import { makeStyles } from '@/theme';
-import { doneOf, isSimple, PART_WORDS, progressWords, routineOn, type DayItem } from '../logic';
+import { weekStart } from '@/features/rhythm/dates';
+import { today as todayOf } from '@/features/shared/dates';
+import { doneOf, isSimple, PART_WORDS, progressWords, routineOn, weekWords, type DayItem } from '../logic';
 import type { RoutineSheets } from './useRoutineSheets';
 
 export interface RoutineListProps {
@@ -15,6 +18,8 @@ export interface RoutineListProps {
   summary: DaySummary | undefined;
   sheets: RoutineSheets;
   title?: string;
+  /** What is different about today: a version that is on, or excused days. Opens its page. */
+  about?: { icon: IconName; title: string; subtitle: string; onPress: () => void } | null;
   /** A last row that adds to the routine. */
   canAdd?: boolean;
 }
@@ -24,7 +29,7 @@ export interface RoutineListProps {
  * it's done, press the words to count it or tick its list. Rows keep the place
  * they had, so nothing moves under a finger.
  */
-export function RoutineList({ day, summary, sheets, title = 'Your routine', canAdd = false }: RoutineListProps) {
+export function RoutineList({ day, summary, sheets, title = 'Your routine', about, canAdd = false }: RoutineListProps) {
   const styles = useStyles();
   const rows = useMemo(() => routineOn(sheets.items, day, summary), [sheets.items, day, summary]);
   const { done, of } = doneOf(rows);
@@ -34,14 +39,16 @@ export function RoutineList({ day, summary, sheets, title = 'Your routine', canA
   if (of > 0 && !allDone) wasOpen.current = true;
 
   if (!rows.length && !canAdd) return null;
+  const thisWeek = weekStart(day) === weekStart(todayOf());
   return (
     <View style={styles.section}>
       <SectionTitle note={of === 0 ? undefined : allDone ? 'All done' : `${done} of ${of} done`}>{title}</SectionTitle>
       <View style={styles.card} accessibilityRole="list" accessibilityLabel={title}>
+        {about ? <ListRow icon={about.icon} title={about.title} subtitle={about.subtitle} chevron onPress={about.onPress} /> : null}
         {rows.map((row, i) => (
-          <RoutineRow key={row.item.id} row={row} divider={i > 0} onMark={() => sheets.toggle(row)} onPress={() => sheets.openDay(row.item)} />
+          <RoutineRow key={row.item.id} row={row} thisWeek={thisWeek} divider={i > 0 || !!about} onMark={() => sheets.toggle(row)} onPress={() => sheets.openDay(row.item)} />
         ))}
-        {canAdd ? <ListRow icon="plus" title={rows.length ? 'Add to your routine' : 'Add something small'} tone="action" onPress={sheets.add} divider={rows.length > 0} /> : null}
+        {canAdd ? <ListRow icon="plus" title={rows.length ? 'Add to your routine' : 'Add something small'} tone="action" onPress={() => sheets.add()} divider={rows.length > 0 || !!about} /> : null}
       </View>
       {allDone && wasOpen.current ? (
         <Text variant="caption" color="accentInk" style={styles.words} accessibilityLiveRegion="polite">
@@ -52,11 +59,11 @@ export function RoutineList({ day, summary, sheets, title = 'Your routine', canA
   );
 }
 
-function RoutineRow({ row: { item, credit }, divider, onMark, onPress }: { row: DayItem; divider: boolean; onMark: () => void; onPress: () => void }) {
+function RoutineRow({ row: { item, credit }, thisWeek, divider, onMark, onPress }: { row: DayItem; thisWeek: boolean; divider: boolean; onMark: () => void; onPress: () => void }) {
   const styles = useStyles();
   const { span, amount, target, kept } = credit;
   const progress = progressWords(credit);
-  const about = [progress, item.part === 'ANY' ? null : PART_WORDS[item.part]].filter(Boolean).join(' · ');
+  const about = [progress, weekWords(credit, thisWeek), item.part === 'ANY' ? null : PART_WORDS[item.part]].filter(Boolean).join(' · ');
   const said = isSimple(span) ? (kept ? 'Done' : 'Not yet') : kept ? `Done, ${progress}` : amount > 0 ? progress! : `Not yet, ${progress}`;
   return (
     <CheckRow

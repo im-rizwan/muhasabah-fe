@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
@@ -7,7 +8,8 @@ import { Notice } from '@/components/ui/Notice';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import { goBackOr, keepAccount } from '@/features/navigation';
-import { useAuthStore } from '@/store/auth';
+import { SignOutSheet } from '@/features/key/SignOutSheet';
+import { keep } from '@/ledger/here';
 import { makeStyles, size as sizes } from '@/theme';
 
 const DELETED: { icon: IconName; label: string }[] = [
@@ -20,6 +22,9 @@ const DELETED: { icon: IconName; label: string }[] = [
 /** Screen 56: Delete account · Before you go. */
 export default function DeleteIntro() {
   const styles = useStyles();
+  // They started again without their code, and the server still has what was there before
+  const waits = keep.state((k) => !!k.apart);
+  const [signingOut, setSigningOut] = useState(false);
   return (
     <AuthScreen
       navLabel="Delete account"
@@ -29,7 +34,11 @@ export default function DeleteIntro() {
       sections
       overline="Delete account · 1 of 3"
       title="Before you go"
-      body="Deleting your account is immediate and permanent. Everything you’ve recorded is removed straight away and can’t be recovered."
+      body={
+        waits
+          ? 'This device can’t open your earlier entries. So we email you first, and delete your account 14 days later. After that, nothing can be recovered.'
+          : 'Deleting your account is immediate and permanent. Everything you’ve recorded is removed from our server straight away and can’t be recovered. The locked backups go within 8 days.'
+      }
       footer={
         <>
           <Button variant="secondary" size="lg" block onPress={() => router.push('/account/delete/confirm')}>
@@ -59,10 +68,11 @@ export default function DeleteIntro() {
         icon="moon"
         title="Just need a break?"
         actionLabel="Sign out instead"
-        onAction={() => useAuthStore.getState().signOut()}
+        onAction={() => setSigningOut(true)}
       >
-        You can sign out and come back whenever you’re ready. Nothing is lost.
+        You can sign out and come back whenever you’re ready. You’ll need your recovery code to open your entries again.
       </Notice>
+      <SignOutSheet visible={signingOut} onClose={() => setSigningOut(false)} />
     </AuthScreen>
   );
 }

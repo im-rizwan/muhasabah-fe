@@ -22,7 +22,7 @@ export function onStorageChange(e: Pick<StorageEvent, 'key' | 'storageArea'>): v
   const status = useAuthStore.getState().status;
   if (!accessToken || !refreshToken) {
     // Both keys go together at sign-out; a half-written pair is a write in progress
-    if (!refreshToken && status === 'signedIn') void useAuthStore.getState().signOut({ local: true });
+    if (!refreshToken && status === 'signedIn') void useAuthStore.getState().signOut({ local: true, keepEntries: true });
     return;
   }
   const mine = tokenStore.get();

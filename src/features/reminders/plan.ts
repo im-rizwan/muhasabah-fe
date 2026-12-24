@@ -6,7 +6,9 @@ import { calculateDay } from '@/features/onboarding/prayer-methods';
 import { adjustmentsOf, manualTimesOf } from '@/features/prayer-times/mutations';
 import { displayTime, FIVE, fromMinutes, toMinutes } from '@/features/prayer-times/time';
 import { routineOn, type DayItem } from '@/features/routine/logic';
-import { fromDay, shiftDay, type Day } from '@/features/shared/dates';
+import { fromDay, shiftDay, weekStart, type Day } from '@/features/shared/dates';
+import { askedOf, weekOf } from '@/ledger/calendar';
+import { spanOn } from '@/features/routine/credit';
 import { isFriday, localDay, parseDay } from '@/features/today/date';
 import { logsBySlot, PRAYER_LABEL, SLOTS, type Slot } from '@/features/today/prayers';
 import type { ReminderSettings } from './settings';
@@ -168,15 +170,15 @@ export function minutesIn(date: Date, zone: string | null): number {
 
 function calculated(day: Day, { place, config }: Pick<PlanInput, 'place' | 'config'>): Record<PrayerName | 'sunrise', number> | null {
   if (!config?.apiMethod || place.latitude === null || place.longitude === null) return null;
-  const at = calculateDay(place.latitude, place.longitude, config.apiMethod, parseDay(day));
+  const at = calculateDay(place.latitude, place.longitude, { apiMethod: config.apiMethod, asrMethod: config.asrMethod }, parseDay(day));
   return Object.fromEntries(Object.entries(at).map(([name, date]) => [name, Number.isNaN(date.getTime()) ? NaN : minutesIn(date, place.timezone)])) as Record<PrayerName | 'sunrise', number>;
 }
 
 /** The short way round the clock from one time to another. */
 const shiftBetween = (from: number, to: number) => ((((to - from) % DAY) + DAY + DAY / 2) % DAY) - DAY / 2;
 
-/** More than this between the phone's times and the server's is another method or place, not a correction. */
-const MOST_CORRECTION = 60;
+/** More than this between the phone's times and the server's is another method, Asr or place, not a correction. */
+const MOST_CORRECTION = 20;
 
 /**
  * A day's times. The server only gives today's, so the days ahead are worked
@@ -458,16 +460,35 @@ export function makePlan(input: PlanInput): NativePlan {
   };
 }
 
+/** Where the week stands on a day of it for what is asked so many times a week, as far as today tells. */
+function weekStands({ today, routine }: PlanInput, day: Day, item: RoutineItem) {
+  const week = weekOf(item.spans, day, () => false);
+  if (!week || !today || weekStart(today.date) !== weekStart(day)) return week;
+  const before = today.weeks?.find((w) => w.itemId === item.id)?.before ?? 0;
+  const kept = day > today.date && routineOn(routine, today.date, today).some((r) => r.item.id === item.id && r.credit.kept);
+  return { ...week, before: before + (kept ? 1 : 0) };
+}
+
 function itemsOn(day: Day, input: PlanInput, times: DayTimes | null, next: DayTimes | null, isToday: boolean): PlanItem[] {
   const { settings } = input;
   const out: PlanItem[] = [];
   const askings = times ? askingsOn(times, next?.fajr ?? times.fajr, isFriday(day), settings.quiet).filter((a) => settings.prayers[a.slot]) : [];
   out.push(...askings.map((a) => prayerItem(day, a, input)));
 
-  const planned = routineOn(input.routine, day, isToday ? (input.today ?? undefined) : undefined).filter((r) => r.credit.planned);
+  // What this week has enough of already isn't asked about on the rest of its days
+  const weeks = new Map(input.routine.map((item) => [item.id, spanOn(item, day)?.excused ? null : weekStands(input, day, item)]));
+  const wanted = routineOn(input.routine, day, isToday ? (input.today ?? undefined) : undefined).filter(({ item, credit }) => {
+    const week = weeks.get(item.id);
+    return week ? week.before < week.of : credit.planned;
+  });
+  // The evening asks after what is so many times a week only once the week gets too short for it; a reminder of its own comes on every day that is left
+  const planned = wanted.filter((r) => {
+    const week = weeks.get(r.item.id);
+    return !week || askedOf(week, false);
+  });
   const isDone = (r: DayItem) => r.credit.kept || input.done.includes(habitKey(day, r.item.id));
   const open = planned.filter((r) => !isDone(r) && !input.skipped.includes(habitKey(day, r.item.id)));
-  const own = open.filter((r) => settings.habits[r.item.id]);
+  const own = wanted.filter((r) => settings.habits[r.item.id] && !isDone(r) && !input.skipped.includes(habitKey(day, r.item.id)));
   out.push(...own.map((r) => habitItem(day, toMinutes(settings.habits[r.item.id]), r, input)));
 
   if (settings.evening.on) {

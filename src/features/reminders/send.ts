@@ -1,3 +1,4 @@
+import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { takeAnswers } from './answers';
@@ -41,5 +42,6 @@ export async function sendAnswers(): Promise<void> {
   const settings = readSettings(user.id);
   if (basis && settings.on) await schedule(user, settings, basis);
   outbox.attach(user.id);
-  await within(outbox.flush(), SEND_FOR_MS);
+  // First into this phone's own records, then on, locked
+  await within(outbox.flush().then(() => keep.send()), SEND_FOR_MS);
 }

@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { authApi } from '@/api/auth';
 import { isApiError, type ApiError } from '@/api/errors';
@@ -8,6 +8,7 @@ import { Notice } from '@/components/ui/Notice';
 import { OTPInput, type OTPInputHandle } from '@/components/ui/OTPInput';
 import { Strong, Text } from '@/components/ui/Text';
 import { InlineLink } from '@/components/ui/TextLink';
+import { carriedEmail } from '@/features/auth/carried-email';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { ResendRow } from '@/features/auth/ResendRow';
 import { goBackOr } from '@/features/navigation';
@@ -29,7 +30,7 @@ const minutesFrom = (error: ApiError, fallbackMinutes: number) =>
  * The code was sent just before arriving here (register, or "Send me a code" on Sign in).
  */
 export default function Verify() {
-  const { email = '' } = useLocalSearchParams<{ email: string }>();
+  const [email] = useState(carriedEmail);
   const otp = useRef<OTPInputHandle>(null);
   const timer = useCodeTimer();
   const [code, setCode] = useState('');
@@ -65,12 +66,13 @@ export default function Verify() {
       await useAuthStore.getState().startSession(res);
       router.replace('/onboarding/verified');
     } catch (e) {
-      if (isApiError(e) && e.isUnprocessable) setError(messages.codeWrong);
+      if (isApiError(e) && e.isUnprocessable) {
+        // The page was loaded again meanwhile: the way back is their password (api/auth.ts)
+        if (!authApi.signingUp(email)) router.replace('/sign-in');
+        else setError(messages.codeWrong);
+      }
       else if (isApiError(e) && e.isRateLimited) setPausedUntil(minutesFrom(e, 15));
-      else if (isApiError(e) && e.isConflict) {
-        // Already verified (flows.md): go to Sign in with a note
-        router.replace({ pathname: '/sign-in', params: { email, note: 'verified' } });
-      } else setBanner({ kind: 'other', error: e });
+      else setBanner({ kind: 'other', error: e });
     } finally {
       setVerifying(false);
     }
@@ -93,23 +95,26 @@ export default function Verify() {
     }
   };
 
+  // Reloaded: the address isn't known any more, and signing in leads back here
+  if (!email) return <Redirect href="/sign-in" />;
+
   const body = (
     <>
-      We sent a 6‑digit code to <Strong>{email}</Strong>.{' '}
-      <InlineLink onPress={() => goBackOr({ pathname: '/register', params: { email } })}>Change email</InlineLink>
+      We’ve written to <Strong>{email}</Strong>. The email has a 6‑digit code.{' '}
+      <InlineLink onPress={() => goBackOr('/register')}>Change email</InlineLink>
     </>
   );
 
   const footer = (
     <Text variant="caption" color="inkMuted" align="center">
-      Can’t find it? Check spam or promotions. The email comes from Muhasabah.
+      Can’t find it? Check spam or promotions. The email comes from Muhasabah. If you already have an account, it tells you how to get back in.
     </Text>
   );
 
   const screen = (children: ReactNode) => (
     <AuthScreen
       navLabel="Confirm your email"
-      onBack={() => goBackOr({ pathname: '/register', params: { email } })}
+      onBack={() => goBackOr('/register')}
       steps={{ count: 7, filled: 2, label: 'Step 2 of 7' }}
       overline="Step 2 of 7 · Confirm your email"
       title="Check your email"

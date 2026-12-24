@@ -15,8 +15,10 @@ import type { errorEnvelope } from './schemas';
 
 export type { ApiPath } from './contract';
 export type {
+  AccountAnswer,
   AuthResponse,
   AuthTokens,
+  AsrMethod,
   CalculationMethod,
   CalculationMode,
   Country,
@@ -45,9 +47,6 @@ export type OnboardingInput = Body<'POST /users/onboarding'>;
 
 /** PUT /users/profile: any of the onboarding fields. */
 export type ProfileInput = Body<'PUT /users/profile'>;
-
-/** PUT /prayer-times/config, as the spec describes it (prayer-times.ts narrows it to the two valid shapes). */
-export type PrayerConfigInput = Body<'PUT /prayer-times/config'>;
 
 export type PrayerName = 'fajr' | 'zuhr' | 'asr' | 'maghrib' | 'isha';
 /** "HH:MM", 24-hour: all five, as manual mode needs them. */

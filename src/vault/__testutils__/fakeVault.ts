@@ -1,0 +1,195 @@
+import type { VaultApi, VaultNext, VaultState, VaultWrite, Waits } from '@/api/vault';
+import { sha256 } from '@noble/hashes/sha2';
+import { FakeVault } from '@/ledger/__testutils__/vaultServer';
+import { checkOf } from '@/ledger/sync';
+import { fromBase64, fromBase64Url } from '../bytes';
+import { tokenHash } from '../format';
+
+export class Refused extends Error {
+  constructor(readonly code: string, readonly details?: Record<string, unknown>) {
+    super(code);
+  }
+}
+
+/** The whole of an account's vault on the server, as ENCRYPTION.md describes it. `lose` drops the next answer. */
+export class FakeAccount {
+  vault: (VaultWrite & { version: number }) | null = null;
+  erased: string | null = null;
+  records = new FakeVault('');
+  readonly transfers = new Map<string, string>();
+  /** Everything that was ever sent, as text. */
+  readonly seen: string[] = [];
+  lose: 'before' | 'after' | null = null;
+  /** The same, for the next request of one kind. */
+  cut: { what: string; when: 'before' | 'after' } | null = null;
+  /** What is getting ready beside the vault. */
+  next: (VaultNext & { version: number; boxes: Map<string, string> }) | null = null;
+  private last: { next: string; answer: VaultState } | null = null;
+  asideCount = 0;
+  signedOut = 0;
+  /** Nothing about records gets through. */
+  offline = false;
+  /** With a password: some things ask for it first. */
+  password: string | null = null;
+  /** The password was given in the last minutes. */
+  confirmed = false;
+  waits: Waits = { removalDue: null, emailChangeDue: null };
+
+  private async asked<T>(what: string, body: unknown, work: () => T): Promise<T> {
+    this.seen.push(JSON.stringify([what, body]));
+    let { lose } = this;
+    this.lose = null;
+    if (this.cut?.what === what) {
+      lose = this.cut.when;
+      this.cut = null;
+    }
+    if (lose === 'before') throw new Refused('NETWORK_ERROR');
+    const answer = work();
+    if (lose === 'after') throw new Refused('NETWORK_ERROR');
+    return JSON.parse(JSON.stringify(answer ?? null)) as T;
+  }
+  private through() {
+    if (this.offline) throw new Refused('NETWORK_ERROR');
+  }
+  private asks() {
+    if (this.password !== null && !this.confirmed) throw new Refused('CONFIRM_PASSWORD');
+  }
+  private readonly hashes = new Set<string>();
+  /** The way back from each key, which a nightly copy doesn't take away. */
+  journal: { keyNumber: number; previousWrap: string }[] = [];
+  private known(token: string | undefined) {
+    const hash = token && tokenHash(fromBase64(token));
+    if (!hash || !this.vault || hash !== this.vault.writeTokenHash) throw new Refused(hash && this.hashes.has(hash) ? 'KEY_REPLACED' : 'WRITE_TOKEN_WRONG');
+  }
+  private state = (): VaultState => {
+    const { writeTokenHash: _hash, ...rest } = this.vault!;
+    const { rows, now } = this.records;
+    const lowest = Math.min(rest.keyNumber, ...[...rows.values()].map((r) => r.keyNumber), now?.keyNumber ?? rest.keyNumber);
+    return { ...rest, earlierWraps: this.journal.filter((w) => w.keyNumber < rest.keyNumber && w.keyNumber > lowest), removalDue: null, generation: this.records.generation };
+  };
+
+  readonly api: VaultApi = {
+    read: () => this.asked('GET /vault', null, () => (this.vault ? this.state() : { erased: this.erased })),
+    write: (vault) =>
+      this.asked('PUT /vault', vault, () => {
+        if (this.vault) throw new Refused('VAULT_EXISTS');
+        this.vault = { ...vault, version: 1 };
+        const { generation } = this.records;
+        this.records = Object.assign(new FakeVault(vault.vaultId), { generation, keyNumber: vault.keyNumber });
+        this.next = this.last = null;
+        return this.state();
+      }),
+    begin: (next, token) =>
+      this.asked('POST /next', next, () => {
+        if (!this.vault) throw new Refused('VAULT_NOT_FOUND');
+        this.known(token);
+        this.asks();
+        if (next.keyNumber < this.vault.keyNumber || (next.keyNumber === this.vault.keyNumber && next.writeTokenHash !== this.vault.writeTokenHash)) throw new Refused('VALIDATION_ERROR');
+        if (next.signOutOthers) this.signedOut += 1;
+        if (this.next?.id !== next.id) this.next = { ...next, version: this.vault.version, boxes: new Map() };
+        this.last = null;
+      }),
+    ready: (next, changes, token) =>
+      this.asked('POST /next/records', changes, () => {
+        this.through();
+        this.known(token);
+        if (this.next?.id !== next) throw new Refused('NEXT_NOT_FOUND');
+        for (const { id, box } of changes) this.next.boxes.set(id, box);
+      }),
+    take: (take, token) =>
+      this.asked('POST /next/take', take, () => {
+        if (this.last?.next === take.next) return this.last.answer;
+        this.known(token);
+        const { next, vault, records } = this;
+        if (!vault || next?.id !== take.next) throw new Refused('NEXT_NOT_FOUND');
+        if (next.version !== vault.version) throw new Refused('VAULT_CHANGED');
+        if (next.keyNumber > vault.keyNumber) {
+          if (records.revision > Number(take.after) || (records.now?.tag ?? null) !== take.nowTag) throw new Refused('RECORDS_CHANGED');
+          if (Number(take.after) > records.revision) throw new Refused('CURSOR_AHEAD');
+          if (next.boxes.size !== take.records || checkOf([...next.boxes].map(([id, box]) => ({ id: fromBase64Url(id), hash: sha256(fromBase64(box)) }))) !== take.check) throw new Refused('NEXT_CHANGED');
+          const present = [...records.rows.values()].filter((r) => r.keyNumber === vault.keyNumber).length;
+          const there = Math.max(present, records.rows.size - present);
+          if (next.boxes.size + take.leaving! < there) throw new Refused('RECORDS_MISSING', { present: there, there: next.boxes.size });
+          this.asideCount += 1;
+          records.replaceAll(next.boxes, next.keyNumber, take.now!);
+          this.transfers.clear();
+        }
+        this.hashes.add(vault.writeTokenHash);
+        if (next.keyNumber > vault.keyNumber && next.previousWrap) this.journal.unshift({ keyNumber: next.keyNumber, previousWrap: next.previousWrap });
+        this.vault = { vaultId: vault.vaultId, keyNumber: next.keyNumber, recoveryWrap: next.recoveryWrap, previousWrap: next.previousWrap, writeTokenHash: next.writeTokenHash, version: vault.version + 1 };
+        this.next = null;
+        this.last = { next: take.next, answer: this.state() };
+        return this.last.answer;
+      }),
+    remove: (token) =>
+      this.asked('POST /vault/removal', null, () => {
+        if (!token) {
+          this.waits = { removalDue: '2027-01-06T10:00:00.000Z', kind: 'vault', emailChangeDue: null };
+          return { removalDue: this.waits.removalDue! };
+        }
+        this.known(token);
+        this.asks();
+        this.vault = null;
+        this.erased = '2026-12-23T00:00:00.000Z';
+        return null;
+      }),
+    confirm: (password) =>
+      this.asked('POST /confirm', null, () => {
+        if (password !== this.password) throw new Refused('INVALID_PASSWORD');
+        this.confirmed = true;
+      }),
+    waits: (vaultId, token) =>
+      this.asked('GET /vault/removal', null, () => {
+        if (this.vault?.vaultId !== vaultId) throw new Refused('WRITE_TOKEN_WRONG');
+        this.known(token);
+        return this.waits;
+      }),
+    stop: (vaultId, token) =>
+      this.asked('DELETE /vault/removal', null, () => {
+        if (this.vault?.vaultId !== vaultId) throw new Refused('WRITE_TOKEN_WRONG');
+        this.known(token);
+        this.waits = { removalDue: null, emailChangeDue: null };
+      }),
+    leave: (id, box, token) =>
+      this.asked('POST /transfers', { id, box }, () => {
+        this.known(token);
+        this.asks();
+        this.transfers.set(id, box);
+        return { expiresAt: 'soon' };
+      }),
+    collect: (id) => this.asked('POST /transfers/collect', { id }, () => this.transfers.get(id) ?? null),
+    collected: (id) => this.asked('POST /transfers/done', { id }, () => void this.transfers.delete(id)),
+    records: (token) => ({
+      read: async (after, now) => {
+        this.through();
+        if (!this.vault) throw new Refused('VAULT_NOT_FOUND');
+        return this.records.server.read(after, now);
+      },
+      save: async (changes, line) => {
+        this.through();
+        this.known(token);
+        this.seen.push(JSON.stringify(changes));
+        return this.records.server.save(changes, line);
+      },
+      saveNow: async (now) => {
+        this.through();
+        this.known(token);
+        this.seen.push(JSON.stringify(now));
+        return this.records.server.saveNow(now);
+      },
+      olderNows: async () => {
+        this.through();
+        return this.records.server.olderNows();
+      },
+    }),
+  };
+
+  copy = () => ({ vault: this.vault, records: this.records.copy() });
+  /** The records and Now of an older copy. The vault itself stays the newest, unless the whole server is that old (`all`). */
+  restore({ vault, records }: ReturnType<FakeAccount['copy']>, { all = false } = {}) {
+    if (all) this.vault = vault;
+    this.records.restore(records);
+    if (this.vault) this.records.keyNumber = this.vault.keyNumber;
+    this.next = this.last = null;
+  }
+}

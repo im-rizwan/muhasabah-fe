@@ -1,5 +1,7 @@
 import type { KeyValueStorage } from '../kv-storage';
 
+jest.mock('../device-key', () => ({ deviceKey: () => 'a'.repeat(64) }));
+
 function load(mmkv: () => unknown): (id: string) => KeyValueStorage {
   let create!: (id: string) => KeyValueStorage;
   jest.isolateModules(() => {
@@ -22,15 +24,24 @@ it('says when it fell back to memory because MMKV is unavailable', () => {
   expect(storage.getString('k')).toBe('v');
 });
 
-it('is persistent when MMKV opens', () => {
+it('is persistent when MMKV opens, locked with the phone’s key, and the readable file of before is gone', () => {
   const map = new Map<string, string>();
+  const asked: Record<string, unknown>[] = [];
+  const deleted: string[] = [];
   const storage = load(() => ({
-    createMMKV: () => ({
-      getString: (k: string) => map.get(k),
-      set: (k: string, v: string) => map.set(k, v),
-      remove: (k: string) => map.delete(k),
-    }),
+    existsMMKV: () => true,
+    deleteMMKV: (id: string) => deleted.push(id),
+    createMMKV: (config: Record<string, unknown>) => {
+      asked.push(config);
+      return {
+        getString: (k: string) => map.get(k),
+        set: (k: string, v: string) => map.set(k, v),
+        remove: (k: string) => map.delete(k),
+      };
+    },
   }))('test');
+  expect(deleted).toEqual(['test']);
+  expect(asked).toEqual([{ id: 'test.locked', encryptionKey: expect.stringMatching(/^[0-9a-f]{32}$/), encryptionType: 'AES-256' }]);
   expect(storage.persistent).toBe(true);
   storage.set('k', 'v');
   expect(map.get('k')).toBe('v');

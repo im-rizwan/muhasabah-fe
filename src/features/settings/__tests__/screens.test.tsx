@@ -1,7 +1,7 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Linking } from 'react-native';
-import { http } from '@/api/client';
+import { __serverAnswersForTests, http } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { healthApi } from '@/api/health';
 import { listsApi, type CustomItem } from '@/api/lists';
@@ -9,6 +9,7 @@ import { prayerTimesApi } from '@/api/prayer-times';
 import { queryClient } from '@/api/query-client';
 import type { User } from '@/api/types';
 import { referenceApi, usersApi } from '@/api/users';
+import { routineApi } from '@/api/routine';
 import { __resetWakeForTests, noteServerAnswered, useServerWake } from '@/api/wake';
 import { useToastStore } from '@/components/ui/Toast';
 import { PrayerTimesScreen } from '@/features/prayer-times/PrayerTimesScreen';
@@ -22,6 +23,8 @@ import { ConnectionScreen } from '../ConnectionScreen';
 import { saveProfile, beforeOf } from '../mutations';
 import { GEOCODE_WAIT_MS, LOCATE_WAIT_MS, ProfileScreen } from '../ProfileScreen';
 import { SettingsHubScreen } from '../SettingsHubScreen';
+
+__serverAnswersForTests();
 
 jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual('react');
@@ -84,6 +87,7 @@ function serve({ profile = AISHA as User | Error | 'never', config = CONFIG as u
   if (config instanceof Error) c.mockRejectedValue(config);
   else c.mockResolvedValue(config as typeof CONFIG);
   jest.spyOn(prayerTimesApi, 'today').mockResolvedValue(TIMES);
+  jest.spyOn(routineApi, 'calendar').mockResolvedValue({ versions: [], switches: [], excused: [] });
   jest.spyOn(listsApi, 'read').mockResolvedValue([place('d1', 'Home'), place('d2', 'Masjid'), place('d3', 'Work'), place('m1', 'Nani’s house'), place('m2', 'Office musalla'), place('m3', 'Gym'), place('m4', 'Old flat', '2026-11-01T00:00:00.000Z')]);
 }
 
@@ -186,7 +190,7 @@ describe('Settings (ST-Settings)', () => {
     serve();
     useSyncStatus.setState({ pendingCount: 2, state: 'offline' });
     await show(<SettingsHubScreen />);
-    expect(screen.getByText('2 entries waiting to sync')).toBeTruthy();
+    expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
   });
 });
 
@@ -264,6 +268,18 @@ describe('Profile', () => {
     expect(screen.queryByText('Age can be from 13 to 120')).toBeNull();
     expect(outbox.entries[0].body).toEqual({ displayName: 'Aisha' });
     expect(useAuthStore.getState().user).toMatchObject({ displayName: 'Aisha', age: 9 });
+  });
+
+  it('male or female is saved on its own, and can be taken back', async () => {
+    await openProfile();
+    await fireEvent.press(screen.getByLabelText('Female'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(outbox.entries).toHaveLength(1));
+    expect(outbox.entries[0].body).toEqual({ sex: 'FEMALE' });
+    expect(useAuthStore.getState().user).toMatchObject({ sex: 'FEMALE' });
+    await fireEvent.press(screen.getByLabelText('Female'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(useAuthStore.getState().user).toMatchObject({ sex: null }));
   });
 
   it('PR-Profile-saved: what changed is queued, the toast has no Undo, the account follows', async () => {
@@ -614,6 +630,9 @@ function health({ server = true as boolean | Error, data = true as boolean | Err
 }
 
 describe('Connection', () => {
+  // A server that answered just now: nothing left of an earlier test's waking
+  beforeEach(() => __resetWakeForTests({ answeredAt: Date.now() }));
+
   it('SV-Checking then SV-Status: both working, everything synced', async () => {
     health();
     useSyncStatus.setState({ lastSyncedAt: new Date(2026, 11, 14, 16, 42).getTime() });
@@ -643,9 +662,9 @@ describe('Connection', () => {
     useSyncStatus.setState({ pendingCount: 3, state: 'error' });
     await renderScreen(<ConnectionScreen />);
     // Waiting from the start (a send failed), then why once the check answers
-    expect(screen.getByText('3 entries waiting to sync')).toBeTruthy();
+    expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
     expect(await screen.findByText('Your saved data can’t be reached right now. Your entries are safe on this device, and they’ll go up by themselves when it’s back.', {}, { timeout: 2000 })).toBeTruthy();
-    expect(screen.getByText('3 entries waiting to sync')).toBeTruthy();
+    expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
     expect(screen.getByText('Working')).toBeTruthy();
     expect(screen.getByText('Waiting')).toBeTruthy();
     expect(screen.getByText(/^Not reachable since \d{1,2}:\d{2}$/)).toBeTruthy();
@@ -687,7 +706,7 @@ describe('Connection', () => {
     health({ server: new ApiError(0, 'NETWORK_ERROR', 'Network Error') });
     useSyncStatus.setState({ pendingCount: 1 });
     await renderScreen(<ConnectionScreen />);
-    expect(await screen.findByText('1 entry waiting to sync', {}, { timeout: 2000 })).toBeTruthy();
+    expect(await screen.findByText('Some entries are waiting to sync', {}, { timeout: 2000 })).toBeTruthy();
     expect(screen.getAllByText('Waiting')).toHaveLength(2);
     expect(outbox.retry).not.toHaveBeenCalled();
   });
@@ -703,7 +722,7 @@ describe('Connection', () => {
       outbox.attach('u1');
       for (let i = 0; i < 20; i += 1) await Promise.resolve();
     });
-    await waitFor(() => expect(currentToast()).toMatchObject({ message: '3 entries synced' }));
+    await waitFor(() => expect(currentToast()).toMatchObject({ message: 'Everything is synced' }));
   });
 
   it('a send that failed and waits to try again: the screen says what the Settings row says', async () => {
@@ -713,12 +732,12 @@ describe('Connection', () => {
     useSyncStatus.setState({ pendingCount: 2, needsAttention: 0, state: 'error' });
     const hub = await renderScreen(<SettingsHubScreen />);
     await settle();
-    expect(screen.getByText('2 entries waiting to sync')).toBeTruthy();
+    expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
     await act(async () => hub.unmount());
     await renderScreen(<ConnectionScreen />);
     await screen.findByRole('button', { name: 'Check again' }, { timeout: 2000 });
-    expect(screen.getByText('2 entries waiting to sync')).toBeTruthy();
-    expect(screen.queryByText('Syncing 2 entries')).toBeNull();
+    expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
+    expect(screen.queryByText('Syncing your entries')).toBeNull();
   });
 
   it('warns when waiting entries are only in memory', async () => {
