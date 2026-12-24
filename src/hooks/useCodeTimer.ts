@@ -67,5 +67,7 @@ export function formatSeconds(total: number): string {
 
 /** "12 minutes" / "1 minute". */
 export function minutesPhrase(minutes: number): string {
+  // A few limits are for a whole day
+  if (minutes > 90) return `${Math.ceil(minutes / 60)} hours`;
   return `${minutes} minute${minutes === 1 ? '' : 's'}`;
 }

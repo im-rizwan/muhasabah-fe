@@ -313,6 +313,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const next = { ...get().user, ...user };
     set({ user: next });
     if (get().status !== 'signedIn') return;
+    // Sign in fills in the address they have now
+    if (next.email !== get().lastEmail) {
+      set({ lastEmail: next.email });
+      lastEmailStore.set(next.email).catch(() => undefined);
+    }
     keepUser(next);
     if (answersHere()) void keep.open(accountOf(next));
   },
