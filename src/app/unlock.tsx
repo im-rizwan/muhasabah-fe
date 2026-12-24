@@ -40,11 +40,12 @@ function Onward() {
   return null;
 }
 
-/** Straight away when nothing would be lost by it, and otherwise after asking. */
+/** Straight away when nothing would be lost by it. After asking when something wasn't sent, or this device has the key already. */
 function useSignOut() {
   const [asking, setAsking] = useState(false);
   const signOut = () => {
-    if (keep.state.getState().waiting) return setAsking(true);
+    const { waiting, standing } = keep.state.getState();
+    if (waiting || standing === 'arriving') return setAsking(true);
     void useAuthStore
       .getState()
       .signOut()

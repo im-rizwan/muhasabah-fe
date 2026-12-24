@@ -45,7 +45,7 @@ export default function Account() {
           />
         </ListGroup>
 
-        <ListGroup footer="Signing out never deletes anything. Your logs and reflections stay with your account.">
+        <ListGroup footer="Your entries stay with your account. To open them again after signing out, you’ll need your recovery code or another device.">
           <ListRow title={`Sign out of this ${device}`} chevron onPress={() => setConfirmSignOut(true)} />
         </ListGroup>
 

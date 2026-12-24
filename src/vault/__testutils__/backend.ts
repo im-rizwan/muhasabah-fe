@@ -21,6 +21,8 @@ export class FakeBackend {
   readonly sent: Sent[] = [];
   offline = false;
   deleted = false;
+  /** On every device. */
+  signedOut = false;
   private newEmail = '';
   readonly account = new FakeAccount();
   constructor(public email: string, readonly password: string) {
@@ -58,7 +60,7 @@ export class FakeBackend {
       case 'GET /v1/auth/session':
         return signedIn.user;
       case 'POST /v1/auth/logout':
-        return { message: 'ok' };
+        return null;
     }
     // At once with the key; without it both wait
     const has = async () => {
@@ -78,6 +80,11 @@ export class FakeBackend {
         if (!(await has())) return { message: 'waiting', changeDue: DUE };
         this.email = this.newEmail;
         return { message: 'changed' };
+      case 'GET /v1/auth/sessions':
+        return [];
+      case 'POST /v1/auth/logout-all':
+        this.signedOut = true;
+        return null;
       case 'POST /v1/auth/delete-account/initiate':
         return { message: 'sent' };
       case 'POST /v1/auth/delete-account/confirm':

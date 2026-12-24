@@ -3,7 +3,9 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { http } from '@/api/client';
 import DeleteIntro from '@/app/(app)/account/delete';
 import DeleteCode from '@/app/(app)/account/delete/code';
+import Devices from '@/app/(app)/account/devices';
 import EmailCode from '@/app/(app)/account/email-code';
+import Unlock from '@/app/unlock';
 import { toast } from '@/components/ui/Toast';
 import { currentToast, renderScreen } from '@/features/today/test-utils';
 import { ACCOUNT, Device } from '@/ledger/__testutils__/device';
@@ -146,4 +148,59 @@ it('a key that was replaced meanwhile: nothing happens, and it says what to do',
   await find('Your recovery code was changed on another device');
   expect(token).toHaveBeenCalled();
   expect(backend.deleted).toBe(false);
+});
+
+// ── Signing out makes the device forget the key, so each way asks about the code first ──
+const CODE_FIRST = 'Do you still have your recovery code?';
+const tap = async (label: string) => {
+  const found = screen.getAllByText(label);
+  await fireEvent.press(found[found.length - 1]!);
+  for (let n = 0; n < 5; n++) await settle();
+};
+
+it('"Sign out instead" asks about the code first', async () => {
+  await renderScreen(<DeleteIntro />);
+  await find('Just need a break?');
+  await tap('Sign out instead');
+  await find(CODE_FIRST);
+  expect(useAuthStore.getState().status).toBe('signedIn');
+  expect(await phone.keep.proof()).toBeDefined();
+  await tap('Sign out');
+  expect(useAuthStore.getState().status).toBe('signedOut');
+});
+
+it('"Sign out everywhere" asks too, and then does it', async () => {
+  await renderScreen(<Devices />);
+  await tap('Sign out everywhere');
+  await find(CODE_FIRST);
+  expect(backend.signedOut).toBe(false);
+  await tap('Sign out everywhere');
+  expect(backend.signedOut).toBe(true);
+  expect(useAuthStore.getState()).toMatchObject({ status: 'signedOut', signedOutReason: 'everywhere' });
+});
+
+it('"Sign out everywhere" without internet signs nobody out, and says why', async () => {
+  await renderScreen(<Devices />);
+  await tap('Sign out everywhere');
+  backend.offline = true;
+  await tap('Sign out everywhere');
+  await find('Couldn’t reach Muhasabah');
+  expect(useAuthStore.getState().status).toBe('signedIn');
+});
+
+it('a device whose entries are still arriving has the key already, so it asks', async () => {
+  phone.keep.state.setState({ standing: 'arriving' });
+  await renderScreen(<Unlock />);
+  await find('Bringing your entries here');
+  await tap('Sign out');
+  await find(CODE_FIRST);
+  expect(useAuthStore.getState().status).toBe('signedIn');
+});
+
+it('while a new code gets ready it says that only the old one counts', async () => {
+  phone.keep.state.setState({ changingKey: true, waiting: 2 });
+  await renderScreen(<DeleteIntro />);
+  await tap('Sign out instead');
+  await find(/only your old code opens your entries/);
+  await find('2 changes are only on this device');
 });

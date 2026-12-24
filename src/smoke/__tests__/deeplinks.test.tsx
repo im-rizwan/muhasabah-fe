@@ -42,7 +42,7 @@ const HREFS = [
   PLAN_INTENTIONS,
   '/growth?section=skills',
   '/growth?section=health&log=sleep',
-  '/quran/surah?current=18',
+  '/quran/surah',
 ];
 
 const CRASHED = 'Something went wrong on this screen';
