@@ -4,10 +4,10 @@
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
-const { BASE, API, EMAIL, OUT, CODE_CMD, CHROME = 'http://localhost:9515', FIREFOX = 'http://localhost:9516' } = process.env;
+const { BASE, API, EMAIL, EMAIL2, OUT, CODE_CMD, GONE_CMD, CHROME = 'http://localhost:9515', FIREFOX = 'http://localhost:9516' } = process.env;
 fs.mkdirSync(OUT, { recursive: true });
 const PASSWORD = `Made-up@${randomBytes(9).toString('hex')}`, WORDS = { name: 'Qzname', city: 'Pune' };
-const secrets = new Map([[EMAIL, '<email>'], [EMAIL.toLowerCase(), '<email>'], [PASSWORD, '<password>']]);
+const secrets = new Map([...(EMAIL2 ? [[EMAIL2, '<new email>']] : []), [EMAIL, '<email>'], [EMAIL.toLowerCase(), '<email>'], [PASSWORD, '<password>']]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), results = [];
 const say = (t) => { let s = String(t); for (const [k, v] of secrets) s = s.replaceAll(k, v); console.log(`${new Date().toISOString().slice(11, 19)}  ${s}`); };
 const check = (what, right, extra = '') => { results.push([right, what]); say(`${right ? 'PASS' : 'FAIL'} ${what}${extra ? ` (${extra})` : ''}`); return right; };
@@ -113,7 +113,8 @@ try {
   await sleep(4000); await gather(a);
   await a.go('/today'); await a.see(WORDS.name, 60_000); await a.until('Fajr is still logged', async () => /true$/.test(await fajr()));
   check('Fajr logged on Today, and still there after a reload', true, await fajr()); await sleep(2500); await a.picture('reloaded');
-  await a.go('/settings/connection'); await a.see('Everything synced', 45_000); check('Settings says that everything is synced', true); await a.picture('connection');
+  await a.go('/settings/connection'); await a.see('Everything is synced', 45_000);
+  await a.until('both parts working', async () => (await a.text()).split('Working').length === 3); check('Settings, Connection: everything is synced, and both parts are working', true); await a.picture('connection');
 
   b = await Browser.open('firefox', FIREFOX, { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless', '--width=1000', '--height=1000'] } });
   await b.go('/sign-in'); await b.type('Email', EMAIL); await b.type('Password', PASSWORD); await b.press('button', 'Sign in');
@@ -122,14 +123,24 @@ try {
   await b.until('Fajr on the second browser', async () => /true$/.test(await b.run(`const e = [...document.querySelectorAll('[role=checkbox]')].find((e) => /^Fajr/.test(e.getAttribute('aria-label') || '')); return String(e && e.getAttribute('aria-checked'))`)));
   check('with the recovery code it shows the name and Fajr from the first', true); await sleep(1500); await b.picture('open');
 
+  let last = first, email = EMAIL;
+  if (EMAIL2) {
+    await a.go('/account/email'); await a.type('New email', EMAIL2); await a.type('Current password', PASSWORD); await a.press('button', 'Send code'); await a.see('Check your new inbox', 60_000);
+    last = await code('email', first); await a.type('Code from your new email', last); await a.press('button', 'Confirm new email', 5000).catch(() => undefined);
+    await a.see(EMAIL2, 60_000); await a.until('Account', async () => (await a.path()) === '/account'); await sleep(1500); await a.picture('new-email');
+    await a.go('/account'); await a.see(EMAIL2, 60_000); check('the email changes at once, and the new one is shown after a reload too', !(await a.text()).includes(EMAIL)); email = EMAIL2;
+  }
   await a.go('/account/delete/confirm'); await a.type('Your password', PASSWORD); await a.press('button', 'Send confirmation code'); await a.see('Last check', 60_000);
-  const second = await code('delete', first);
+  const second = await code('delete', last);
   await a.type('Code from your email', second); await a.picture('delete');
   // The last digit may send it already; the button is the person's own way
   await a.press('button', 'Delete my account permanently', 5000).catch(() => undefined);
   await a.see('Your account has been deleted', 60_000); check('the account is deleted', true); await a.picture('goodbye');
-  const again = await fetch(`${API}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: PASSWORD }) });
+  const again = await fetch(`${API}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password: PASSWORD }) });
   check('signing in afterwards is refused', again.status === 401, String(again.status));
+  await gather(a); const asked = sent.findLast((s) => s.method === 'POST' && s.url.endsWith('/auth/delete-account/confirm'));
+  check('the server deleted it at once: 200, and not 202 for later', asked?.status === 200, String(asked?.status));
+  if (GONE_CMD) { const left = execFileSync('bash', ['-c', GONE_CMD], { encoding: 'utf8' }).trim(); check('nothing of the account is left in the database', left === '0', left); }
 } catch (error) {
   check(`it stopped: ${error.message}`, false);
 } finally {

@@ -42,7 +42,7 @@ jobs:
           ../programs/migrate; PORT=3611 ../programs/server > /tmp/server.log 2>&1 &
           node lab/serve.mjs & "$CHROMEWEBDRIVER/chromedriver" --port=9515 > /tmp/chrome.log 2>&1 & "$GECKOWEBDRIVER/geckodriver" --port 9516 > /tmp/gecko.log 2>&1 &
           for u in localhost:3611/health localhost:8123 localhost:9515/status localhost:9516/status; do for i in $(seq 40); do curl -sf $u > /dev/null && break; sleep 1; done; done
-          code=0; BASE=http://localhost:8123 API=http://localhost:3611 EMAIL=made-up@example.com OUT=shots CODE_CMD="psql -At $DATABASE_URL -c 'SELECT code_hash FROM accounts.code ORDER BY created_at DESC LIMIT 1'" node lab/live-web.mjs || code=$?
+          code=0; BASE=http://localhost:8123 API=http://localhost:3611 EMAIL=made-up@example.com EMAIL2=another@example.com GONE_CMD="psql -At $DATABASE_URL -c 'SELECT (SELECT count(*) FROM accounts.account) + (SELECT count(*) FROM accounts.session) + (SELECT count(*) FROM vault.vault) + (SELECT count(*) FROM vault.record)'" OUT=shots CODE_CMD="psql -At $DATABASE_URL -c 'SELECT code_hash FROM accounts.code ORDER BY created_at DESC LIMIT 1'" node lab/live-web.mjs || code=$?
           for f in shots/*.png; do mv "$f" "shots/light-$(basename $f)"; done; tail -30 /tmp/server.log | cut -c1-300; exit $code
       - if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
