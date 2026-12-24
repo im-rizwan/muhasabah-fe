@@ -1,0 +1,82 @@
+PASS iPhone asks its own question
+plan: 168 reminders
+clock: 2026-12-14T16:27, now 2026-12-14 16:24:02.691224
+waiting with iOS: PendingNotifications.plist 62387
+PASS the app is closed (1)
+PASS Asr came by itself, app closed
+PASS Prayed can be pressed
+taken after: saved at 2.4000502080000388, never taken in 90 s, app state 1
+sent: 
+FAIL the server got it once, without the app on screen (app state 1)
+FAIL the phone let go of the answer
+PASS what is kept is locked (locked: plan.locked 120058, state.locked 391)
+PASS ONCE Asr: opened, the answer is there exactly once (with the app closed 0, after opening 1, still waiting 0)
+PASS ONCE Asr: and after one more start (1)
+all of it: POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+clock: 2026-12-14T18:29, now 2026-12-14 18:26:02.562875
+waiting with iOS: PendingNotifications.plist 59532
+PASS Maghrib came
+PASS Not yet can be pressed
+PASS Not yet makes one nudge, and logs nothing (2026-12-14T19:07)
+clock: 2026-12-14T19:07, now 2026-12-14 19:04:01.066454
+waiting with iOS: PendingNotifications.plist 58985
+PASS the nudge came
+PASS and can be answered
+taken after: saved at 3.5 s, taken at 10.2 s, app state 3
+sent: POST /tracking/prayers/daily {"prayerName":"MAGHRIB","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+PASS Maghrib reached the server
+PASS ONCE Maghrib, from the nudge: opened, the answer is there exactly once (with the app closed 1, after opening 1, still waiting 0)
+PASS ONCE Maghrib, from the nudge: and after one more start (1)
+all of it: POST /tracking/prayers/daily {"prayerName":"MAGHRIB","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+clock: 2026-12-14T20:17, now 2026-12-14 20:14:01.956437
+waiting with iOS: PendingNotifications.plist 56603
+clock: 2026-12-14T21:00, now 2026-12-14 20:57:01.889225
+waiting with iOS: PendingNotifications.plist 53739
+PASS the evening asks
+PASS a Keychain that fails for a moment loses no answer, and none comes back once it was taken (lock67 a - b abc - - abcd - -)
+PASS signed in, a key made, entries locked and sent (kept, first start
+kept POST /users/onboarding 200 {"displayName":"qzname","age":30,"city":"Pune","country":"India","latitude":18.52,"longitude":73.86}
+kept PUT /prayer-times/config 200 {"calculationMode":"AUTOMATIC","apiMethod":"KARACHI","asrMethod":"HANAFI"}
+kept POST /routine/items 201 {"kind":"CUSTOM","name":"qzhabit","startDate":"2026-12-14","unit":"TIMES","target":1,"days":[0,1,2,3,4,5,6],"part":"EVENING"}
+READY)
+plan: 168 reminders
+clock: 2026-12-15T17:10, now 2026-12-15 17:07:01.117786
+waiting with iOS: PendingNotifications.plist 59517
+PASS the app is closed (1)
+PASS Asr came by itself from the locked entries, app closed
+PASS Prayed can be pressed
+sent: kept, out of reach
+kept POST /tracking/prayers/daily 201 {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
+PASS it is kept in the locked ledger, app closed and no internet (app state 3)
+PASS nothing readable in the app's files (locked, 26 files, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal)
+PASS ONCE Asr, locked entries: opened, the answer is there exactly once (with the app closed 1, after opening 1, still waiting 0)
+PASS ONCE Asr, locked entries: and after one more start (1)
+all of it: kept, out of reach
+kept POST /tracking/prayers/daily 201 {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
+kept, out of reach
+kept, out of reach
+PASS today shows Asr as prayed
+clock: 2026-12-15T18:25, now 2026-12-15 18:22:01.477963
+waiting with iOS: PendingNotifications.plist 56666
+PASS Maghrib came
+PASS Prayed can be pressed
+PASS ONCE Maghrib, locked entries: opened, the answer is there exactly once (with the app closed 1, after opening 1, still waiting 0)
+PASS ONCE Maghrib, locked entries: and after one more start (1)
+all of it: kept, out of reach
+kept POST /tracking/prayers/daily 201 {"prayerName":"MAGHRIB","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
+kept, out of reach
+kept, out of reach
+PASS today shows Maghrib as prayed
+clock: 2026-12-15T20:03, now 2026-12-15 20:00:01.078819
+waiting with iOS: PendingNotifications.plist 53729
+PASS Isha came
+PASS Prayed can be pressed
+PASS ONCE Isha, opened at once: opened, the answer is there exactly once (with the app closed 0, after opening 1, still waiting 0)
+PASS ONCE Isha, opened at once: and after one more start (1)
+all of it: kept, out of reach
+kept POST /tracking/prayers/daily 201 {"prayerName":"ISHA","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
+kept, out of reach
+PASS today shows Isha as prayed
+PASS today shows Maghrib as prayed
+PASS today shows Asr as prayed
+PASS nothing readable in the app's files at the end (locked, 26 files, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm, muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal)
