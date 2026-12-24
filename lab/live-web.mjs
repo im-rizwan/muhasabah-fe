@@ -1,12 +1,13 @@
-// The finished web app, as a person uses it, once from sign-up to goodbye: Chrome is the first browser, Firefox the second.
+// The finished web app, as a person uses it, once from sign-up to goodbye: two Chromes, each with a profile of its own.
 //   BASE=<web app> API=<server> EMAIL=… OUT=<folder> CODE_CMD='prints the newest code for $1 (sign-up | delete), or nothing' node lab/live-web.mjs
 // It prints no key, no password, no code and no address. What the app sent goes to OUT/sent.json with those taken out.
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
-const { BASE, API, EMAIL, EMAIL2, OUT, CODE_CMD, GONE_CMD, CHROME = 'http://localhost:9515', FIREFOX = 'http://localhost:9516' } = process.env;
+const { BASE, API, EMAIL, EMAIL2, OUT, CODE_CMD, GONE_CMD, LEAVE, CHROME = 'http://localhost:9515' } = process.env;
 fs.mkdirSync(OUT, { recursive: true });
-const PASSWORD = `Made-up@${randomBytes(9).toString('hex')}`, WORDS = { name: 'Qzname', city: 'Pune' };
+const kept = LEAVE ? JSON.parse(fs.readFileSync(LEAVE, 'utf8')) : null;
+const PASSWORD = kept?.password ?? `Made-up@${randomBytes(9).toString('hex')}`, WORDS = { name: 'Qzname', city: 'Pune' };
 const secrets = new Map([...(EMAIL2 ? [[EMAIL2, '<new email>']] : []), [EMAIL, '<email>'], [EMAIL.toLowerCase(), '<email>'], [PASSWORD, '<password>']]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), results = [];
 const say = (t) => { let s = String(t); for (const [k, v] of secrets) s = s.replaceAll(k, v); console.log(`${new Date().toISOString().slice(11, 19)}  ${s}`); };
@@ -66,13 +67,17 @@ async function code(what, after) {
 }
 
 // ── What Chrome sent, and what came back ──────────────────────────────────────
-const sent = [];
+const sent = [], extra = new Map(), SHOWN = ['referer', 'origin', 'user-agent', 'vault-after', 'vault-now'];
+const LOGS = { browserName: 'chrome', 'goog:loggingPrefs': { performance: 'ALL', browser: 'ALL' }, 'goog:chromeOptions': { args: ['--headless=new', '--no-sandbox', '--window-size=1000,1000'] } };
+/** The names of all headers, and the values of the five that hold no secret. */
+const add = (mine, headers) => { for (const [k, v] of Object.entries(headers)) { const name = k.toLowerCase(); if (name.startsWith(':')) continue; mine.headers[name] = SHOWN.includes(name) ? v : '…'; } };
 async function gather(b) {
   for (const { message } of await b.wd('POST', `${b.at}/se/log`, { type: 'performance' })) {
-    const { method, params } = JSON.parse(message).message;
-    if (method === 'Network.requestWillBeSent') sent.push({ id: params.requestId, method: params.request.method, url: params.request.url, headers: Object.keys(params.request.headers), body: params.request.postData });
-    if (method === 'Network.responseReceived') { const mine = sent.findLast((s) => s.id === params.requestId); if (mine) mine.status = params.response.status; }
-    if (method === 'Network.loadingFailed') { const mine = sent.findLast((s) => s.id === params.requestId); if (mine) mine.failed = `${params.errorText} ${params.blockedReason ?? ''}`.trim(); }
+    const { method, params } = JSON.parse(message).message, id = `${b.name} ${params.requestId}`, mine = sent.findLast((s) => s.id === id);
+    if (method === 'Network.requestWillBeSent') { const one = { id, by: b.name, method: params.request.method, url: params.request.url, headers: {}, body: params.request.postData }; add(one, params.request.headers); add(one, extra.get(id) ?? {}); extra.delete(id); sent.push(one); }
+    if (method === 'Network.requestWillBeSentExtraInfo') { if (mine && mine.status === undefined) add(mine, params.headers); else extra.set(id, params.headers); }
+    if (method === 'Network.responseReceived' && mine) mine.status = params.response.status;
+    if (method === 'Network.loadingFailed' && mine) mine.failed = `${params.errorText} ${params.blockedReason ?? ''}`.trim();
   }
 }
 const inside = (value) => {
@@ -81,12 +86,38 @@ const inside = (value) => {
   return (text) => forms.some((f) => f.length > 3 && text.toLowerCase().includes(f.toLowerCase()));
 };
 
+/** The account goes, from the app's own page. */
+async function leave(b, email, last, what = 'delete') {
+  await b.go('/account/delete/confirm'); await b.type('Your password', PASSWORD); await b.press('button', 'Send confirmation code'); await b.see('Last check', 60_000);
+  const second = await code(what, last);
+  await b.type('Code from your email', second); await b.picture('delete');
+  // The last digit may send it already; the button is the person's own way
+  await b.press('button', 'Delete my account permanently', 5000).catch(() => undefined);
+  await b.see('Your account has been deleted', 60_000); check(GOES, true); await b.picture('goodbye');
+  const again = await fetch(`${API}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password: PASSWORD }) });
+  check('signing in afterwards is refused', again.status === 401, String(again.status));
+  await gather(b); const asked = sent.findLast((s) => s.method === 'POST' && s.url.endsWith('/auth/delete-account/confirm'));
+  check('the server deleted it at once: 200, and not 202 for later', asked?.status === 200, String(asked?.status));
+  check('it showed that it has the key: the header Vault-Write-Token', !!asked?.headers['vault-write-token']);
+}
+async function signIn(b, recovery) {
+  await b.go('/sign-in'); await b.type('Email', EMAIL); await b.type('Password', PASSWORD); await b.press('button', 'Sign in');
+  await b.see('Open your entries', 60_000); check('a second browser signs in and is asked for the code first', !(await b.text()).includes(WORDS.name)); await b.picture('asks-for-the-code');
+  await b.type('Code', recovery); await b.press('button', 'Open'); await b.see(WORDS.name, 60_000);
+}
+const GOES = 'the account is deleted', state = { password: PASSWORD, recovery: null };
+
 let a, b;
 try {
+  if (kept) {
+    secrets.set(kept.recovery, '<recovery code>'); a = await Browser.open('first', CHROME, LOGS); await signIn(a, kept.recovery); await leave(a, EMAIL); throw 'done';
+  }
   const page = await fetch(BASE), policy = page.headers.get('content-security-policy') ?? '';
   check('the page lets the app talk to the new server', policy.includes(API), policy.match(/connect-src[^;]*/)?.[0]);
   check('the page no longer names the old server', !policy.includes('track-your-life'));
-  a = await Browser.open('chrome', CHROME, { browserName: 'chrome', 'goog:loggingPrefs': { performance: 'ALL', browser: 'ALL' }, 'goog:chromeOptions': { args: ['--headless=new', '--no-sandbox', '--window-size=1000,1000'] } });
+  // The app as it's served, for whoever compares it with the reviewed code
+  for (const [, at] of (await page.text()).matchAll(/<script[^>]+src="([^"]+)"/g)) fs.writeFileSync(`${OUT}/${at.split('/').pop()}`, Buffer.from(await (await fetch(new URL(at, BASE))).arrayBuffer()));
+  a = await Browser.open('first', CHROME, LOGS);
   await a.go('/register');
   await a.type('Email', EMAIL); await a.type('Password', PASSWORD); await a.picture('sign-up');
   await a.press('button', 'Create account'); await a.see('Check your email', 90_000); await a.picture('check-email');
@@ -96,7 +127,7 @@ try {
   await a.see('Email confirmed'); check('signs up, and the emailed code confirms the address', true);
   await a.press('button', 'Continue'); await a.see('Keep this code safe', 60_000);
   const recovery = (await a.run(`const e = [...document.querySelectorAll('[aria-label^="Muhasabah recovery code"]')].pop(); return e.innerText`)).trim().split(/\s+/).join('-');
-  secrets.set(recovery, '<recovery code>'); check('a recovery code is shown', /^[0-9A-Z]{4,}(-[0-9A-Z]{4,})+$/.test(recovery), `${recovery.split('-').length} groups`);
+  secrets.set(recovery, '<recovery code>'); state.recovery = recovery; secrets.set(recovery.replaceAll('-', ''), '<recovery code>'); check('a recovery code is shown', /^[0-9A-Z]{4,}(-[0-9A-Z]{4,})+$/.test(recovery), `${recovery.split('-').length} groups`);
   await a.press('button', 'I’ve kept it'); await a.see('Now type it here'); await a.type('Recovery code', recovery); await a.press('button', 'Continue');
   await a.see('A little about you'); check('typed back, it is taken', true);
   await a.type('What should we call you?', WORDS.name); await a.press('any', 'Female*').catch(() => a.press('radio', 'Female')); await a.press('button', 'Continue');
@@ -117,12 +148,10 @@ try {
   await a.go('/settings/connection'); await a.see('Everything is synced', 45_000);
   await a.until('both parts working', async () => (await a.text()).split('Working').length === 3); check('Settings, Connection: everything is synced, and both parts are working', true); await a.picture('connection');
 
-  b = await Browser.open('firefox', FIREFOX, { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless', '--width=1000', '--height=1000'] } });
-  await b.go('/sign-in'); await b.type('Email', EMAIL); await b.type('Password', PASSWORD); await b.press('button', 'Sign in');
-  await b.see('Open your entries', 60_000); check('a second browser signs in and is asked for the code first', !(await b.text()).includes(WORDS.name)); await b.picture('asks-for-the-code');
-  await b.type('Code', recovery); await b.press('button', 'Open'); await b.see(WORDS.name, 60_000);
+  // Each opening has a profile of its own
+  b = await Browser.open('second', CHROME, LOGS); await signIn(b, recovery);
   await b.until('Fajr on the second browser', async () => /true$/.test(await b.run(`const e = [...document.querySelectorAll('[role=checkbox]')].find((e) => /^Fajr/.test(e.getAttribute('aria-label') || '')); return String(e && e.getAttribute('aria-checked'))`)));
-  check('with the recovery code it shows the name and Fajr from the first', true); await sleep(1500); await b.picture('open');
+  check('with the recovery code it shows the name and Fajr from the first', true); await sleep(4000); await b.picture('open'); await gather(b);
 
   const where = () => a.run('return location.pathname + location.search');
   await a.go('/settings'); await a.press('any', 'Excused days*', 45_000); await a.see('They began earlier', 45_000); await sleep(800); await a.picture('excused');
@@ -150,25 +179,22 @@ try {
     await a.see(EMAIL2, 60_000); await a.until('Account', async () => (await a.path()) === '/account'); await sleep(1500); await a.picture('new-email');
     await a.go('/account'); await a.see(EMAIL2, 60_000); check('the email changes at once, and the new one is shown after a reload too', !(await a.text()).includes(EMAIL)); email = EMAIL2;
   }
-  await a.go('/account/delete/confirm'); await a.type('Your password', PASSWORD); await a.press('button', 'Send confirmation code'); await a.see('Last check', 60_000);
-  const second = await code('delete', last);
-  await a.type('Code from your email', second); await a.picture('delete');
-  // The last digit may send it already; the button is the person's own way
-  await a.press('button', 'Delete my account permanently', 5000).catch(() => undefined);
-  await a.see('Your account has been deleted', 60_000); check('the account is deleted', true); await a.picture('goodbye');
-  const again = await fetch(`${API}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password: PASSWORD }) });
-  check('signing in afterwards is refused', again.status === 401, String(again.status));
-  await gather(a); const asked = sent.findLast((s) => s.method === 'POST' && s.url.endsWith('/auth/delete-account/confirm'));
-  check('the server deleted it at once: 200, and not 202 for later', asked?.status === 200, String(asked?.status));
+  await leave(a, email, last);
   if (GONE_CMD) { const left = execFileSync('bash', ['-c', GONE_CMD], { encoding: 'utf8' }).trim(); check('nothing of the account is left in the database', left === '0', left); }
 } catch (error) {
-  check(`it stopped: ${error.message}`, false);
+  if (error !== 'done') check(`it stopped: ${error.message}`, false);
+  // Whatever happened, the made-up account goes. If it can't, what's needed to take it away later is kept
+  if (error !== 'done' && !kept && state.recovery && !results.some(([ok, w]) => ok && w === GOES)) await leave(a, EMAIL, undefined, 'delete-again').catch((e) => {
+    check(`the account is still there: ${e.message}`, false); fs.writeFileSync('state.json', JSON.stringify(state));
+  });
 } finally {
   if (a) {
+    if (b) await gather(b).catch(() => undefined);
     await gather(a).catch((e) => check(`what was sent could not be read: ${e.message}`, false));
     const toServer = sent.filter((s) => s.url.startsWith(API)), hosts = [...new Set(sent.map((s) => { try { return new URL(s.url).host || s.url.slice(0, 20); } catch { return s.url.slice(0, 20); } }))];
     say(`hosts: ${hosts.join(', ')}; requests to the server: ${toServer.length}`);
     for (const [what, value] of Object.entries(WORDS)) check(`the server got no readable ${what}`, toServer.length > 0 && !toServer.some((s) => inside(value)(`${s.url} ${s.body ?? ''}`)));
+    if (state.recovery) check(`the recovery code is in nothing that either browser sent, whole or without its dashes`, sent.some((s) => s.by === 'second') && ![state.recovery, state.recovery.replaceAll('-', '')].some((c) => sent.some((s) => inside(c)(`${s.url} ${s.body ?? ''}`))));
     for (const w of ['FAJR', 'PRAYED', 'latitude', 'KARACHI', 'FEMALE', 'xcused']) check(`and nothing with ${w}`, !toServer.some((s) => (s.body ?? '').includes(w)));
     check('no page was asked for with the email in its address', !sent.some((s) => [EMAIL, EMAIL2].some((e) => e && (s.url.includes(e) || s.url.includes(encodeURIComponent(e))))));
     check('nothing was blocked or failed', !sent.some((s) => s.failed && !/ABORTED/.test(s.failed)), sent.filter((s) => s.failed && !/ABORTED/.test(s.failed)).map((s) => `${s.url.slice(0, 80)} ${s.failed}`).slice(0, 4).join('; '));
