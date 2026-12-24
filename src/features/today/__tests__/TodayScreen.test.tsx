@@ -241,14 +241,31 @@ describe('TD-Today', () => {
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', body: { prayerName: 'FAJR', prayerStatusId: 's-on', prayerLocationId: 'p-home', khushuRating: 4, notes: 'With Yusuf' } });
   });
 
-  it('a tap on a missed prayer’s circle marks it made up', async () => {
+  // Rizwan's Fajr: "Not prayed" by mistake, and a press on the circle to put it right said "Made up"
+  it.each([
+    ['Prayed', 's-on', 'Fajr logged as prayed'],
+    ['Made up', 's-qada', 'Fajr logged as made up'],
+  ])('the circle of a prayer that stands as not prayed opens its four choices, and changes nothing by itself: %s', async (choice, prayerStatusId, message) => {
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-missed')] }) });
     await renderScreen(<TodayScreen />);
     await screen.findByText('Asr at 15:42');
     await waitFor(() => expect(trackingPrayersApi.statuses).toHaveBeenCalled());
     await act(async () => fireEvent.press(await screen.findByRole('checkbox', { name: 'Fajr: Not prayed, make up when you can' })));
-    expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', body: { prayerStatusId: 's-qada' } });
-    expect(currentToast()).toMatchObject({ message: 'Fajr logged as made up', action: 'Undo' });
+    expect(outbox.entries).toHaveLength(0);
+    expect(screen.getAllByRole('radio').slice(0, 4).map((r) => String(r.props.accessibilityLabel ?? '').split(',')[0])).toEqual(['Prayed', 'Prayed later', 'Not prayed', 'Made up']);
+    await act(async () => fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${choice}(,|$)`) })));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', body: { prayerStatusId } });
+    expect(currentToast()).toMatchObject({ message, action: 'Undo' });
+  });
+
+  it('the same on a past day’s page (Worship, Rhythm)', async () => {
+    mockApi();
+    jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue({ items: [dayLog('FAJR', 's-missed', { date: '2026-12-12T00:00:00.000Z' })], total: 1, ...PAGE });
+    await renderScreen(<SalahDay day="2026-12-12" />);
+    await act(async () => fireEvent.press(await screen.findByRole('checkbox', { name: 'Fajr: Not prayed, make up when you can' })));
+    expect(outbox.entries).toHaveLength(0);
+    expect(screen.getByRole('radio', { name: /^Prayed(,|$)/ })).toBeTruthy();
   });
 
   it('shows today’s tasks and ticks one off in place, with Undo; it stays where it was', async () => {
