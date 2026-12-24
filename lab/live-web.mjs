@@ -132,12 +132,14 @@ try {
   await a.until('the message has gone', async () => !(await a.text()).includes('Excused days are on'));
   await a.press('any', 'Excused days*', 45_000); await a.see('On now', 45_000); await a.run('location.reload()'); await sleep(2500);
   await a.until('Plan', async () => (await a.path()) === '/plan' && (await a.run('return document.title')).startsWith('Plan'), 60_000); check('a reload there opens Plan', true);
-  await a.go('/worship?section=quran&log=1'); await a.see('Log reading', 45_000); await sleep(1500);
+  await a.go('/worship?section=quran&log=1'); await a.see('Your time with the Quran', 45_000); await sleep(1500);
   check('the address doesn’t say which log is open', !/log=/.test(await where()), await where());
+  // Opened from an address, the page opens without the form: that part of the address is gone by then
+  await a.press('button', 'Log reading'); await a.see('What you did');
   for (const n of [1, 2]) {
     await a.press('any', 'Surah*'); await a.until('the surahs', async () => (await a.path()) === '/quran/surah'); await sleep(800);
     check(`choosing a surah, time ${n}: no number in the address`, (await where()) === '/quran/surah', await where());
-    await a.picture('surah'); await a.press('button', '2, *'); await a.see('Log reading', 45_000); await sleep(1200);
+    await a.picture('surah'); await a.press('button', '2, *'); await a.see('What you did', 45_000); await sleep(1200);
   }
   await a.go('/account/delete'); await a.press('any', 'Sign out instead'); await a.see('Sign out of this', 20_000); await a.picture('sign-out-instead');
   check('"Sign out instead" asks first', (await a.text()).includes('you’ll need your email, your password, and your recovery code'));
