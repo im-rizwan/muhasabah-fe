@@ -32,6 +32,8 @@ export interface DayArcProps {
   title?: string;
   /** A quiet line under it: "in 1 h 42 min". */
   note?: string;
+  /** A second quiet line: what comes after the prayer that waits, "Fajr tomorrow at 5:12". */
+  then?: string;
   /** Accessible description. Defaults to the title, the note and each prayer's state. */
   ariaLabel?: string;
 }
@@ -93,7 +95,7 @@ function markColors(theme: Theme, status: PrayerStatus) {
  * the prayers and are where you act. One image to assistive tech; the pulse
  * stops under reduced motion.
  */
-export function DayArc({ prayers, now, title, note, ariaLabel }: DayArcProps) {
+export function DayArc({ prayers, now, title, note, then, ariaLabel }: DayArcProps) {
   const theme = useTheme();
   const styles = useStyles();
   const c = theme.colors;
@@ -103,7 +105,7 @@ export function DayArc({ prayers, now, title, note, ariaLabel }: DayArcProps) {
   const inside = fontScale <= INSIDE_UP_TO;
   const label =
     ariaLabel ??
-    [[title, note].filter(Boolean).join(', '), ...prayers.map((p) => `${p.name}, ${PRAYER_STATUS_SPOKEN[p.status]}`)].filter(Boolean).join('. ');
+    [[title, note, then].filter(Boolean).join(', '), ...prayers.map((p) => `${p.name}, ${PRAYER_STATUS_SPOKEN[p.status]}`)].filter(Boolean).join('. ');
   const words =
     title || note ? (
       <View style={inside ? styles.center : styles.under} pointerEvents="none">
@@ -115,6 +117,11 @@ export function DayArc({ prayers, now, title, note, ariaLabel }: DayArcProps) {
         {note ? (
           <Text variant="caption" color="inkMuted" align="center" tabular>
             {note}
+          </Text>
+        ) : null}
+        {then ? (
+          <Text variant="caption" color="inkMuted" align="center" tabular>
+            {then}
           </Text>
         ) : null}
       </View>

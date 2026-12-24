@@ -152,7 +152,8 @@ describe('TD-Today', () => {
     expect(screen.getByText(/^Monday 14 December · \d+ Rajab$/)).toBeTruthy();
     expect(await screen.findByText('Asr at 15:42')).toBeTruthy();
     expect(screen.getByText('Salah today')).toBeTruthy();
-    expect(screen.getByText('in 1 h 42 min', { includeHiddenElements: true })).toBeTruthy();
+    // Dhuhr isn't logged, so the arc leads with it
+    expect(screen.getByText('Dhuhr now')).toBeTruthy();
     expect(screen.getByText('Prayed')).toBeTruthy();
     // Dhuhr's time is now, until Asr's
     expect(screen.getByText('Now, until 15:42')).toBeTruthy();
@@ -184,6 +185,48 @@ describe('TD-Today', () => {
     await waitFor(() => expect(screen.queryByText('Prayed')).toBeNull());
     expect(screen.getByRole('checkbox', { name: 'Fajr: Log when ready' })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Dhuhr: Now, until 15:42' })).not.toBeChecked();
+  });
+
+  it('once Isha is logged the arc leads with tomorrow’s Fajr, and says that it’s tomorrow’s', async () => {
+    at(new Date(2026, 11, 14, 23, 22));
+    mockApi();
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Isha now')).toBeTruthy();
+    expect(screen.getByText('Fajr tomorrow at 5:39')).toBeTruthy();
+    expect(screen.queryByText(/^in \d/)).toBeNull();
+    await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Isha: Now' })));
+    expect(await screen.findByText('in 6 h 17 min')).toBeTruthy();
+    expect(screen.getByText('Fajr tomorrow at 5:39')).toBeTruthy();
+    expect(screen.queryByText('Isha now')).toBeNull();
+  });
+
+  it('after midnight last night’s Isha has a row until Fajr, and is logged on its own day', async () => {
+    at(new Date(2026, 11, 15, 0, 30));
+    mockApi({ summary: summaryOf('2026-12-15'), times: { ...TIMES, date: '2026-12-15' } });
+    const daily = jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue({ items: [], total: 0, ...PAGE });
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Isha, last night')).toBeTruthy();
+    expect(daily).toHaveBeenCalledWith('2026-12-14');
+    const circle = screen.getByRole('checkbox', { name: 'Isha: Last night · Log when ready' });
+    await act(async () => fireEvent.press(circle));
+    expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', body: { prayerName: 'ISHA', prayerStatusId: 's-on', date: '2026-12-14' } });
+    expect(await screen.findByRole('checkbox', { name: 'Isha: Last night · Prayed' })).toBeChecked();
+    expect(screen.getByText('Fajr at 5:38')).toBeTruthy();
+    // The row under it is still the new day's own
+    expect(screen.getAllByRole('checkbox', { name: /: Upcoming$/ })).toHaveLength(5);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Isha, .*Last night/ })));
+    expect(await screen.findByText(/^Last night at \d+:\d+ · everything here is optional$/)).toBeTruthy();
+  });
+
+  it('someone who began today has no last night to be asked about', async () => {
+    at(new Date(2026, 11, 15, 0, 30));
+    signIn({ createdAt: new Date(2026, 11, 15, 0, 5).toISOString() } as never);
+    mockApi({ summary: summaryOf('2026-12-15'), times: { ...TIMES, date: '2026-12-15' } });
+    const daily = jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue({ items: [], total: 0, ...PAGE });
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Fajr at 5:38')).toBeTruthy();
+    expect(screen.queryByText(/last night/i)).toBeNull();
+    expect(daily).not.toHaveBeenCalled();
   });
 
   it('a second tap on a circle takes the log back whole; Undo returns it with its place and note', async () => {

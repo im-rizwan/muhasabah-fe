@@ -11,8 +11,9 @@ export function useDaySummary(day: string) {
 }
 
 /** A past day's five prayers (Worship › Salah): the list call with startDate = endDate. */
-export function useDailyPrayers(day: string) {
+export function useDailyPrayers(day: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: trackingPrayerKeys.daily(day),
     queryFn: () => trackingPrayersApi.daily(day),
     select: (page): DailyPrayerLog[] => page.items,

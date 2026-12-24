@@ -71,23 +71,28 @@ export interface DayPrayersProps {
   words?: RowWords[];
   /** Drawn over the rows in the same card (Today: the day's arc). */
   header?: ReactNode;
+  /** A row above the five: last night's Isha, until Fajr. */
+  before?: { prayer: DayPrayer; words: RowWords; onMark: () => void; onRowPress: () => void } | null;
   /** PrayerLog's accessible name. Default "Salah today". */
   label?: string;
 }
 
 /** The day's PrayerLog, or Skeletons for a moment while the day's logs load. */
-export function DayPrayers({ state, prayers, logging, words, header, label }: DayPrayersProps) {
+export function DayPrayers({ state, prayers, logging, words, header, before, label }: DayPrayersProps) {
   const styles = useStyles();
   const showSkeleton = useDelayed(state === 'loading');
 
   if (state !== 'loading') {
+    const rows = [...(before ? [before.prayer] : []), ...prayers];
+    const said = [...(before ? [before.words] : []), ...(words ?? [])];
+    const at = (i: number) => i - rows.length + prayers.length;
     return (
       <PrayerLog
         label={label}
-        prayers={prayers.map((p, i) => ({ name: p.label, arabic: p.arabic, time: p.time, status: p.status, ...words?.[i] }))}
+        prayers={rows.map((p, i) => ({ name: p.label, arabic: p.arabic, time: p.time, status: p.status, ...said[i] }))}
         header={header}
-        onMark={logging.onMark}
-        onRowPress={logging.onRowPress}
+        onMark={(i) => (before && i === 0 ? before.onMark() : logging.onMark(at(i)))}
+        onRowPress={(i) => (before && i === 0 ? before.onRowPress() : logging.onRowPress(at(i)))}
       />
     );
   }

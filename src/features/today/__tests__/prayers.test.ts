@@ -1,5 +1,6 @@
 import type { DailyPrayerLog } from '@/api/tracking-prayers';
-import { buildArc, buildDay, logsBySlot, nextOpen, slotOf, statusOfLog, STATUS_TO_API } from '../prayers';
+import { toMinutes } from '@/features/prayer-times/time';
+import { buildArc, buildDay, logsBySlot, nextOpen, nightBegun, rowWords, slotOf, statusOfLog, STATUS_TO_API } from '../prayers';
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');
@@ -68,31 +69,78 @@ describe('buildDay', () => {
 });
 
 describe('buildArc', () => {
-  const day = (now: Date) => buildDay({ day: '2026-12-14', times, logs: [], friday: null, now });
+  const day = (now: Date | null, logs: DailyPrayerLog[] = [], of = times) => buildDay({ day: '2026-12-14', times: of, logs, friday: null, now });
+  const sunrise = '06:55';
+  const arcAt = (now: Date, logs: DailyPrayerLog[] = [], more: Partial<Parameters<typeof buildArc>[0]> = {}) => buildArc({ prayers: day(now, logs), now, tomorrowFajr: '05:40', sunrise, ...more })!;
+  const line = (arc: ReturnType<typeof arcAt>) => [arc.title, arc.note, arc.then].filter(Boolean).join(' | ');
 
-  it('“Next” is the next prayer whose time hasn’t come (TD-Today: Asr at 15:42)', () => {
-    const now = at(14, 0);
-    const arc = buildArc(day(now), now, '05:39')!;
-    expect(arc.title).toBe('Asr at 15:42');
+  // Rizwan's first evening: Isha open, and the arc said "Fajr at 5:12"
+  it('leads with the prayer whose time it is, with the next one under it, all day long', () => {
+    expect(line(arcAt(at(5, 38)))).toBe('Fajr now | Log when ready | Dhuhr at 12:33');
+    expect(line(arcAt(at(12, 33)))).toBe('Dhuhr now | Log when ready | Asr at 15:42');
+    expect(line(arcAt(at(17, 0)))).toBe('Asr now | Log when ready | Maghrib at 18:04');
+    expect(line(arcAt(at(18, 4)))).toBe('Maghrib now | Log when ready | Isha at 19:32');
+    expect(line(arcAt(at(23, 22)))).toBe('Isha now | Log when ready | Fajr tomorrow at 5:40');
+  });
+
+  it('once it’s logged, whatever as, leads with the next one, and says when that is tomorrow’s', () => {
+    expect(line(arcAt(at(14, 0), [log('ZUHR', 'PRAYED_ON_TIME')]))).toBe('Asr at 15:42 | in 1 h 42 min');
+    expect(line(arcAt(at(14, 0), [log('ZUHR', 'MISSED')]))).toBe('Asr at 15:42 | in 1 h 42 min');
+    expect(line(arcAt(at(23, 22), [log('ISHA', 'PRAYED_ON_TIME')]))).toBe('Fajr tomorrow at 5:40 | in 6 h 18 min');
+  });
+
+  it('between sunrise and Dhuhr no prayer’s time runs: the next one leads, also when Fajr isn’t logged', () => {
+    expect(line(arcAt(at(6, 54)))).toBe('Fajr now | Log when ready | Dhuhr at 12:33');
+    expect(line(arcAt(at(6, 55)))).toBe('Dhuhr at 12:33 | in 5 h 38 min');
+  });
+
+  it('says the same as the list, at every minute of the day', () => {
+    for (let m = toMinutes(times.fajr); m < 1440; m += 1) {
+      const now = at(Math.floor(m / 60), m % 60);
+      const due = rowWords(day(now), now, sunrise).findIndex((w) => w.due);
+      expect(arcAt(now).title.endsWith(' now')).toBe(due >= 0);
+      if (due >= 0) expect(arcAt(now).title).toBe(`${day(now)[due]!.label} now`);
+    }
+  });
+
+  it('on excused days no prayer is said to be waiting', () => {
+    expect(line(arcAt(at(23, 22), [], { excused: true }))).toBe('Fajr tomorrow at 5:40 | in 6 h 18 min');
+  });
+
+  it('places the prayers by their real times, and the sun between them', () => {
+    const arc = arcAt(at(14, 0));
     expect(arc.prayers[0]).toMatchObject({ name: 'Fajr', at: 0 });
     expect(arc.prayers[4]).toMatchObject({ name: 'Isha', at: 1 });
     expect(arc.now).toBeGreaterThan(arc.prayers[1]!.at);
     expect(arc.now).toBeLessThan(arc.prayers[2]!.at);
+    expect(arcAt(at(23, 22)).now).toBe(1);
   });
 
-  it('before Fajr: Fajr, with the marker at the start', () => {
-    const now = at(4, 0);
-    expect(buildArc(day(now), now, '05:39')).toMatchObject({ title: 'Fajr at 5:38', now: 0 });
+  it('after midnight last night’s Isha still leads until Fajr, with the sun at the end of that day', () => {
+    const now = at(0, 30);
+    expect(arcAt(now, [], { yesterday: day(null) })).toMatchObject({ title: 'Isha, last night', note: 'Log when ready', then: 'Fajr at 5:38', now: 1, ariaLabel: 'Isha, last night, Log when ready, Fajr at 5:38' });
+    const done = arcAt(now, [], { yesterday: day(null, [log('ISHA', 'PRAYED_ON_TIME')]) });
+    expect(done).toMatchObject({ title: 'Fajr at 5:38', note: 'in 5 h 8 min', now: 0 });
+    expect(done.then).toBeUndefined();
+    // Nothing known of yesterday, or someone who began today
+    expect(arcAt(at(4, 0))).toMatchObject({ title: 'Fajr at 5:38', now: 0 });
+    expect(line(arcAt(at(5, 37), [], { yesterday: day(null) }))).toBe('Isha, last night | Log when ready | Fajr at 5:38');
   });
 
-  it('after Isha: tomorrow’s Fajr', () => {
-    const now = at(21, 0);
-    expect(buildArc(day(now), now, '05:40')).toMatchObject({ title: 'Fajr at 5:40', now: 1 });
+  it('far north, an Isha that begins after midnight is still to come until then, and never open on the day after', () => {
+    const north = { ...times, fajr: '02:40', maghrib: '22:10', isha: '00:20' };
+    const five = (now: Date) => day(now, [log('MAGHRIB', 'PRAYED_ON_TIME')], north);
+    expect(line(buildArc({ prayers: five(at(23, 50)), now: at(23, 50), tomorrowFajr: '02:41', sunrise: '04:30' })!)).toBe('Isha at 0:20 | in 30 min');
+    expect(five(at(0, 30))[4]!.status).toBe('upcoming');
+    const yesterday = day(null, [], north);
+    expect(line(buildArc({ prayers: five(at(0, 5)), now: at(0, 5), tomorrowFajr: '02:41', sunrise: '04:30', yesterday })!)).toBe('Isha at 0:20 | in 15 min');
+    expect(line(buildArc({ prayers: five(at(0, 30)), now: at(0, 30), tomorrowFajr: '02:41', sunrise: '04:30', yesterday })!)).toBe('Isha, last night | Log when ready | Fajr at 2:40');
+    expect([nightBegun(yesterday[4], north.fajr, at(0, 5)), nightBegun(yesterday[4], north.fajr, at(0, 20))]).toEqual([false, true]);
   });
 
   it('is null without times', () => {
     const d = buildDay({ day: '2026-12-14', times: null, logs: [], friday: null, now: at(9, 0) });
-    expect(buildArc(d, at(9, 0), null)).toBeNull();
+    expect(buildArc({ prayers: d, now: at(9, 0), tomorrowFajr: null, sunrise: null })).toBeNull();
   });
 });
 
