@@ -1,5 +1,5 @@
 """Beside the presses, on the Mac: sets its clock (the simulator's too) and reads the app's files for the test."""
-import datetime as dt, json, plistlib, subprocess, time
+import datetime as dt, json, plistlib, subprocess, threading, time
 from pathlib import Path
 LAB, APP = Path('/tmp/lab'), 'com.muhasabah.app'
 def run(*a): return subprocess.run(a, capture_output=True, text=True).stdout
@@ -62,6 +62,15 @@ def answer(cmd):
             time.sleep(1)
         return said()[SKIP[0]:].strip()
     return '?'
+def lift():
+    # A Mac gives a closed simulator app its lowest priority, behind all of the simulator's own work. A phone has no such crowd: lifted here
+    freed = set()
+    while True:
+        for pid in set(run('pgrep', '-x', 'Muhasabah').split()) - freed:
+            subprocess.run(['sudo', '-n', 'taskpolicy', '-B', '-t', '0', '-l', '0', '-p', pid], capture_output=True)
+            subprocess.run(['sudo', '-n', 'renice', '-20', '-p', pid], capture_output=True); freed.add(pid)
+        time.sleep(.2)
+threading.Thread(target=lift, daemon=True).start()
 log = open(LAB / 'shots/app-log.txt', 'w')
 subprocess.Popen(['xcrun', 'simctl', 'spawn', 'booted', 'log', 'stream', '--style', 'compact', '--predicate', '(process == "Muhasabah" AND messageType >= 16) OR (process == "runningboardd" AND eventMessage CONTAINS "com.muhasabah.app" AND (eventMessage CONTAINS[c] "exit" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "suspend") AND NOT eventMessage CONTAINS "Suspendable")'], stdout=log, stderr=log)
 while True:
