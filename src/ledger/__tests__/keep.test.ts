@@ -92,7 +92,7 @@ test('a browser that makes the first key keeps nothing before the code was typed
   expect(standing).toBe('code');
   expect(server.vault).toBeNull();
   expect(browser.shelves.get('u1')?.rows.size).toBe(0);
-  expect(await browser.keep.begin(code!.replace(/.$/, 'Z'))).toMatchObject({ ok: false });
+  expect(await browser.keep.begin(code!.replace(/.$/, (last) => (last === 'Z' ? 'Y' : 'Z')))).toMatchObject({ ok: false });
   expect(await browser.keep.begin(code!)).toMatchObject({ ok: true });
   expect(browser.keep.state.getState()).toMatchObject({ standing: 'open', code: null, codeKept: true, hasKey: false });
 });
