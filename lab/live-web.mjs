@@ -99,7 +99,7 @@ try {
   secrets.set(recovery, '<recovery code>'); check('a recovery code is shown', /^[0-9A-Z]{4,}(-[0-9A-Z]{4,})+$/.test(recovery), `${recovery.split('-').length} groups`);
   await a.press('button', 'I’ve kept it'); await a.see('Now type it here'); await a.type('Recovery code', recovery); await a.press('button', 'Continue');
   await a.see('A little about you'); check('typed back, it is taken', true);
-  await a.type('What should we call you?', WORDS.name); await a.press('button', 'Continue');
+  await a.type('What should we call you?', WORDS.name); await a.press('any', 'Female*').catch(() => a.press('radio', 'Female')); await a.press('button', 'Continue');
   await a.see('Where are you based?'); await a.type('City', WORDS.city);
   await a.press('any', 'Country*'); await a.type('Search', 'India'); await sleep(800); await a.press('radio', 'India').catch(() => a.press('any', 'India*')); await sleep(800); await a.picture('where');
   await a.press('button', 'Continue'); await a.see('How should we set your prayer times?', 60_000); await a.picture('prayer-times');
@@ -125,11 +125,19 @@ try {
   check('with the recovery code it shows the name and Fajr from the first', true); await sleep(1500); await b.picture('open');
 
   const where = () => a.run('return location.pathname + location.search');
-  await a.go('/plan/excused'); await a.see('Excused days', 45_000); await sleep(800); await a.picture('excused');
-  check('the excused days have no address of their own', (await where()) === '/plan', await where());
-  await a.run('location.reload()'); await sleep(2500); await a.until('Plan', async () => (await a.path()) === '/plan' && (await a.run('return document.title')).startsWith('Plan')); check('and a reload there opens Plan', true);
-  await a.go('/worship?section=quran&log=1'); await a.see('Log reading', 45_000); await sleep(1500); check('nor does the address say which log is open', !/log=/.test(await where()), await where()); await a.picture('log-reading');
-  await a.go('/account/delete'); await a.press('any', 'Sign out instead'); await a.see('Do you still have your recovery code?').catch(() => undefined); await a.picture('sign-out-instead');
+  await a.go('/settings'); await a.press('any', 'Excused days*', 45_000); await a.see('They began earlier', 45_000); await sleep(800); await a.picture('excused');
+  check('the excused days open, and the address says only /plan', (await where()) === '/plan', await where());
+  await a.press('button', 'Start today'); await a.see('On now', 45_000); await sleep(3500); await a.press('any', 'Settings*'); await a.until('Settings again', async () => (await a.path()) === '/settings'); check('back leads to Settings', true);
+  await a.press('any', 'Excused days*', 45_000); await a.see('On now', 45_000); await a.run('location.reload()'); await sleep(2500);
+  await a.until('Plan', async () => (await a.path()) === '/plan' && (await a.run('return document.title')).startsWith('Plan'), 60_000); check('a reload there opens Plan', true);
+  await a.go('/worship?section=quran&log=1'); await a.see('Log reading', 45_000); await sleep(1500);
+  check('the address doesn’t say which log is open', !/log=/.test(await where()), await where());
+  for (const n of [1, 2]) {
+    await a.press('any', 'Surah*'); await a.until('the surahs', async () => (await a.path()) === '/quran/surah'); await sleep(800);
+    check(`choosing a surah, time ${n}: no number in the address`, (await where()) === '/quran/surah', await where());
+    await a.picture('surah'); await a.press('button', '2, *'); await a.see('Log reading', 45_000); await sleep(1200);
+  }
+  await a.go('/account/delete'); await a.press('any', 'Sign out instead'); await a.see('Sign out of this', 20_000); await a.picture('sign-out-instead');
   check('"Sign out instead" asks first', (await a.text()).includes('you’ll need your email, your password, and your recovery code'));
   let last = first, email = EMAIL;
   if (EMAIL2) {
@@ -157,7 +165,7 @@ try {
     const toServer = sent.filter((s) => s.url.startsWith(API)), hosts = [...new Set(sent.map((s) => { try { return new URL(s.url).host || s.url.slice(0, 20); } catch { return s.url.slice(0, 20); } }))];
     say(`hosts: ${hosts.join(', ')}; requests to the server: ${toServer.length}`);
     for (const [what, value] of Object.entries(WORDS)) check(`the server got no readable ${what}`, toServer.length > 0 && !toServer.some((s) => inside(value)(`${s.url} ${s.body ?? ''}`)));
-    for (const w of ['FAJR', 'PRAYED', 'latitude', 'KARACHI']) check(`and nothing with ${w}`, !toServer.some((s) => (s.body ?? '').includes(w)));
+    for (const w of ['FAJR', 'PRAYED', 'latitude', 'KARACHI', 'FEMALE', 'xcused']) check(`and nothing with ${w}`, !toServer.some((s) => (s.body ?? '').includes(w)));
     check('no page was asked for with the email in its address', !sent.some((s) => [EMAIL, EMAIL2].some((e) => e && (s.url.includes(e) || s.url.includes(encodeURIComponent(e))))));
     check('nothing was blocked or failed', !sent.some((s) => s.failed && !/ABORTED/.test(s.failed)), sent.filter((s) => s.failed && !/ABORTED/.test(s.failed)).map((s) => `${s.url.slice(0, 80)} ${s.failed}`).slice(0, 4).join('; '));
     let text = JSON.stringify(sent.map(({ id, ...s }) => ({ ...s, ...(s.body ? { body: (() => { try { return JSON.parse(s.body, (k, v) => (/token$/i.test(k) && typeof v === 'string' ? `<${k}, ${v.length} characters>` : k === 'signUp' ? '<sign-up number>' : v)); } catch { return s.body; } })() } : null) })), null, 1);
