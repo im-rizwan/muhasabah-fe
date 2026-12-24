@@ -11,6 +11,7 @@ import { PasswordField } from '@/components/ui/PasswordField';
 import { Text } from '@/components/ui/Text';
 import { InlineLink, LinkButton } from '@/components/ui/TextLink';
 import { TextField } from '@/components/ui/TextField';
+import { carriedEmail, carryEmail } from '@/features/auth/carried-email';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { SignInNotice, signInOutcome, type SignInOutcome } from '@/features/auth/sign-in-outcome';
 import { goBackOr } from '@/features/navigation';
@@ -31,7 +32,7 @@ const FORGOT_LINK_HEIGHT = 32;
 /** Screens 26–32 and 54: Sign in (POST /auth/login). */
 export default function SignIn() {
   const styles = useStyles();
-  const params = useLocalSearchParams<{ email?: string; note?: string }>();
+  const params = useLocalSearchParams<{ note?: string }>();
   const lastEmail = useAuthStore((s) => s.lastEmail);
   const reason = useAuthStore((s) => s.signedOutReason);
   const [outcome, setOutcome] = useState<SignInOutcome | null>(null);
@@ -40,7 +41,7 @@ export default function SignIn() {
 
   const { control, handleSubmit, watch, setValue, formState } = useForm<Form>({
     resolver: zodResolver(signInSchema),
-    defaultValues: { email: params.email ?? lastEmail ?? '', password: '' },
+    defaultValues: { email: carriedEmail() || lastEmail || '', password: '' },
     reValidateMode: 'onSubmit',
   });
   const email = watch('email');
@@ -65,15 +66,24 @@ export default function SignIn() {
     }
   });
 
-  const toForgot = () => router.push({ pathname: '/forgot', params: { email: email.trim() } });
+  const toForgot = () => {
+    carryEmail(email.trim());
+    router.push('/forgot');
+  };
 
   // Screen 29: the main button sends a verification code instead
+  const toRegister = () => {
+    carryEmail(email);
+    router.push('/register');
+  };
+
   const sendCode = async () => {
     setSendingCode(true);
     setCodeError(null);
     try {
       await authApi.resendVerification(email.trim().toLowerCase());
-      router.push({ pathname: '/verify', params: { email: email.trim().toLowerCase() } });
+      carryEmail(email.trim().toLowerCase());
+      router.push('/verify');
     } catch (error) {
       setCodeError(error);
     } finally {
@@ -88,7 +98,8 @@ export default function SignIn() {
     const to = email.trim().toLowerCase();
     try {
       await authApi.forgotPassword(to);
-      router.push({ pathname: '/reset-code', params: { email: to, from: 'limited' } });
+      carryEmail(to);
+      router.push('/reset-code');
     } catch (error) {
       setCodeError(error);
     } finally {
@@ -127,7 +138,7 @@ export default function SignIn() {
       footer={
         <Text color="inkMuted" align="center">
           New to Muhasabah?{' '}
-          <InlineLink strong onPress={() => router.push({ pathname: '/register', params: { email } })}>
+          <InlineLink strong onPress={toRegister}>
             Create an account
           </InlineLink>
         </Text>

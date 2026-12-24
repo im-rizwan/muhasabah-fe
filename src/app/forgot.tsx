@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { authApi } from '@/api/auth';
@@ -9,18 +9,18 @@ import { Notice } from '@/components/ui/Notice';
 import { Text } from '@/components/ui/Text';
 import { InlineLink } from '@/components/ui/TextLink';
 import { TextField } from '@/components/ui/TextField';
+import { carriedEmail, carryEmail } from '@/features/auth/carried-email';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { goBackOr } from '@/features/navigation';
 import { emailOnlySchema } from '@/utils/validators';
 
 /** Screens 33–34: Forgot password (POST /auth/forgot-password). Always answers the same way, account or not. */
 export default function Forgot() {
-  const params = useLocalSearchParams<{ email?: string }>();
-  const prefilled = !!params.email;
+  const [prefilled] = useState(() => !!carriedEmail());
   const [error, setError] = useState<unknown>(null);
   const { control, handleSubmit, formState } = useForm<{ email: string }>({
     resolver: zodResolver(emailOnlySchema),
-    defaultValues: { email: params.email ?? '' },
+    defaultValues: { email: carriedEmail() },
     reValidateMode: 'onSubmit',
   });
 
@@ -28,7 +28,8 @@ export default function Forgot() {
     setError(null);
     try {
       await authApi.forgotPassword(email);
-      router.push({ pathname: '/reset-code', params: { email } });
+      carryEmail(email);
+      router.push('/reset-code');
     } catch (e) {
       setError(e);
     }
