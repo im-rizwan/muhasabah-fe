@@ -130,7 +130,7 @@ describe('Prayer times settings', () => {
     mockApi({ times: new ApiError(400, 'VALIDATION_ERROR', 'No location') });
     await renderScreen(<PrayerTimesScreen />);
     expect(await screen.findByText('Add your city to calculate times')).toBeTruthy();
-    expect(screen.getByText('Calculated times depend on where you are. Your city is used for prayer times and nothing else.')).toBeTruthy();
+    expect(screen.getByText('Calculated times depend on where you are. Your city is used for prayer times and the Qibla, and nothing else.')).toBeTruthy();
     await act(async () => fireEvent.press(screen.getByText('Enter times by hand instead')));
     expect(await screen.findByText('Your masjid’s times')).toBeTruthy();
     expect(screen.getByText('Five times to go')).toBeTruthy();

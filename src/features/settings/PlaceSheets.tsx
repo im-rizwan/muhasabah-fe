@@ -109,7 +109,7 @@ export function CitySheet({ visible, city, onChoose, onClose }: CitySheetProps) 
           setValue(v);
           setError(undefined);
         }}
-        helper="Used for prayer times"
+        helper="Used for prayer times and the Qibla"
         error={error}
       />
     </Sheet>

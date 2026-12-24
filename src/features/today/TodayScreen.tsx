@@ -32,6 +32,7 @@ import { useOfflineMutation } from '@/sync';
 import { goalsForToday } from '@/features/routine/logic';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { AheadLine } from '@/features/ahead/ui/AheadCard';
+import { QiblaButton } from '@/features/qibla/ui/QiblaButton';
 import { RoutineList } from '@/features/routine/ui/RoutineList';
 import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
@@ -67,7 +68,7 @@ const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; 
   },
   noLocation: {
     title: 'Add your city to calculate times',
-    body: 'Calculated times depend on where you are. Your city is used for prayer times and nothing else.',
+    body: 'Calculated times depend on where you are. Your city is used for prayer times and the Qibla, and nothing else.',
     action: 'Add your city',
   },
   manualIncomplete: {
@@ -209,7 +210,7 @@ export function TodayScreen() {
     ) : null;
   const dayBlock = () => (
     <Enter index={i++} style={styles.section}>
-      <SectionTitle>Salah today</SectionTitle>
+      <SectionTitle action={<QiblaButton />}>Salah today</SectionTitle>
       <DayPrayers
         state={logs}
         prayers={prayers}

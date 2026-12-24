@@ -22,6 +22,7 @@ const EXACT: Record<string, string> = {
   '/rhythm': 'Rhythm',
   '/rhythm/ahead': 'The time ahead',
   '/rhythm/ahead-days': 'Every day',
+  '/qibla': 'Qibla',
   '/quran/surah': 'Choose a surah',
   '/plan/tasks': 'Tasks',
   '/plan/intentions': 'Intentions',

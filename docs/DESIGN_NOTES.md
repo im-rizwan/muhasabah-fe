@@ -40,6 +40,22 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **App:** the person at the top (their profile), then Prayer times, Your lists, Account and Connection in one card.
 - **Why:** Profile was there twice, Places you pray was there and in Your lists, and four headings stood over five rows.
 
+## The Qibla
+
+- **Pictures:** 14 to 18 of the set approved on 23 December 2026 (turning, facing, a weak compass, no location, dark).
+- **Android turns with the phone from the saved city too, without the location permission (PROPOSED).** The picture without the location is an iPhone's: Apple gives the compass only with it. Android doesn't ask for that, so there the dial works at once, says "From Pune, your saved city", and offers "Use my location" under it for someone who travels.
+- **Android's compass is our own small module** (`modules/compass`). expo-location's takes the grade of whichever sensor spoke last, so a compass that needs calibrating can pass for a good one. Ours takes the magnetic sensor's own grade and compares the field with what the earth's should be there, so a magnet in a phone's case is noticed.
+- **Facing** begins within 5 degrees and ends beyond 8. It's said in words, drawn with a check and a filled dial, felt in the hand once, and spoken by a screen reader. A compass that doubts itself never says it.
+- **Not drawn (PROPOSED):** starting ("Hold the phone flat"), a phone without a compass, no saved city, and close to the Kaaba: when the place isn't known well enough for the direction to be within 5 degrees (a saved city within about 170 km, the phone's own place within a few hundred metres), no direction is given.
+- **The web** gives degrees and words. Browsers can't say how good a compass is, and most computers have none.
+- **The exact place** is used at once on the phone; it's never kept or sent (`src/services/here.ts`).
+
+## The Quran's words
+
+- **The text is King Fahd Complex's, in their own font, unchanged.** Amiri, the design's Arabic face, stays for names and duas: it draws some of this text's marks wrongly.
+- **Nobody types a verse.** `scripts/quran/pack.mjs` copies whole verses from the publishers' files and stops at anything unexpected; tests keep a fingerprint of every text and of the font.
+- **Two juz begin a verse from where King Fahd's list puts them** (the 4th at 3:93, the 11th at 9:93): the mark in their own text stands there, and so do printed copies and Tanzil.
+
 ## Across the app
 
 ### Offline: what takes something away or changes it keeps its Undo (PROPOSED)

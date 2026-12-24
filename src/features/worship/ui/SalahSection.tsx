@@ -3,6 +3,7 @@ import { DayStrip } from '@/components/ui/DayStrip';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import type { OtherPrayerLog } from '@/api/worship';
 import { SalahDay } from '@/features/today/SalahDay';
+import { QiblaButton } from '@/features/qibla/ui/QiblaButton';
 import { useFirstLogDay } from '@/features/rhythm/queries';
 import { useDailyPrayers } from '@/features/today/queries';
 import { useOfflineMutation } from '@/sync';
@@ -59,7 +60,7 @@ export function SalahSection({ startLogging, onStarted }: { /** Open "Log anothe
     <>
       {loadError ? <LoadError what="your prayers" error={loadError} onRetry={() => retryLoad(loads)} /> : null}
       <DayStrip label="Day" days={days} value={day} onChange={(v) => setChosen(String(v) === t ? null : String(v))} />
-      <SalahDay day={day} onSheetOpenChange={onDaySheet} />
+      <SalahDay day={day} onSheetOpenChange={onDaySheet} action={<QiblaButton />} />
       {othersPending && !loadError ? (
         showSkeleton ? <SectionSkeleton rows={1} /> : null
       ) : (

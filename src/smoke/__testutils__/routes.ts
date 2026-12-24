@@ -91,6 +91,7 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/prayer-times/adjust.tsx', url: '/prayer-times/adjust', access: 'signedIn', title: 'Adjust each prayer' },
   { file: './(app)/prayer-times/asr.tsx', url: '/prayer-times/asr', access: 'signedIn', title: 'Asr' },
   { file: './(app)/prayer-times/method.tsx', url: '/prayer-times/method', access: 'signedIn', title: 'Calculation method' },
+  { file: './(app)/qibla.tsx', url: '/qibla', access: 'signedIn', title: 'Qibla' },
   { file: './(app)/quran/surah.tsx', url: '/quran/surah', access: 'signedIn', title: 'Choose a surah' },
   { file: './(app)/rhythm/day/[day].tsx', url: '/rhythm/day/2026-12-10', access: 'signedIn', title: 'Thursday 10 December' },
   { file: './(app)/rhythm/ahead.tsx', url: '/rhythm/ahead', access: 'signedIn', title: 'The time ahead' },

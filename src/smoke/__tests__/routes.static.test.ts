@@ -7,6 +7,7 @@ import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsSc
 import { ALL_INTENTIONS_HREF, PLAN_TASKS, tasksHref } from '@/features/growth/intentions/ui/usePlan';
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
+import { QIBLA_HREF } from '@/features/qibla/routes';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { AHEAD_DAYS_HREF, AHEAD_HREF } from '@/features/ahead/routes';
@@ -140,6 +141,7 @@ const KNOWN: Record<string, () => string[]> = {
   'tasksHref()': () => [tasksHref()],
   'tasksHref(resolve(intention.id))': () => [tasksHref('in-1')],
   'skillHref(s.id)': () => [skillHref('sk-1')],
+  QIBLA_HREF: () => [QIBLA_HREF],
   ROUTINE_HREF: () => [String(ROUTINE_HREF)],
   EXCUSED_HREF: () => [String(EXCUSED_HREF)],
   '`${EXCUSED_HREF}?from=settings` as Href': () => [`${String(EXCUSED_HREF)}?from=settings`],

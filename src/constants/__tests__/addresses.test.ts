@@ -14,6 +14,6 @@ it('lets the web app talk to the server that the app is built for, and to no oth
 it('says the same about where someone is in the phone’s own question and in the app', () => {
   const app = readFileSync(join(root, 'app.json'), 'utf8');
   const screen = readFileSync(join(root, 'src/app/onboarding/where.tsx'), 'utf8');
-  const said = /body="(We use this only to work out your prayer times\.[^"]+)"/.exec(screen)![1]!;
+  const said = /body="(We use this only to work out your prayer times and the way to the Qibla\.[^"]+)"/.exec(screen)![1]!;
   expect(app.split(said)).toHaveLength(3);
 });
