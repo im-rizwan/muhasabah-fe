@@ -128,6 +128,8 @@ try {
   await a.go('/settings'); await a.press('any', 'Excused days*', 45_000); await a.see('They began earlier', 45_000); await sleep(800); await a.picture('excused');
   check('the excused days open, and the address says only /plan', (await where()) === '/plan', await where());
   await a.press('button', 'Start today'); await a.see('On now', 45_000); await sleep(3500); await a.press('any', 'Settings*'); await a.until('Settings again', async () => (await a.path()) === '/settings'); check('back leads to Settings', true);
+  // The message at the bottom begins with the same words
+  await a.until('the message has gone', async () => !(await a.text()).includes('Excused days are on'));
   await a.press('any', 'Excused days*', 45_000); await a.see('On now', 45_000); await a.run('location.reload()'); await sleep(2500);
   await a.until('Plan', async () => (await a.path()) === '/plan' && (await a.run('return document.title')).startsWith('Plan'), 60_000); check('a reload there opens Plan', true);
   await a.go('/worship?section=quran&log=1'); await a.see('Log reading', 45_000); await sleep(1500);
