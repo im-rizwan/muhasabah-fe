@@ -1,0 +1,123 @@
+shot opens
+== PASS opens on months (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+== PASS the title
+shot years
+== PASS Years: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one year.)
+ Years the boxes [98, 845, 984, 1795] screen 2400
+shot weeks
+== PASS Weeks: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one week.)
+ Weeks the boxes [98, 845, 984, 2178] screen 2400
+shot months
+== PASS Months: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+ Months the boxes [98, 845, 984, 2039] screen 2400
+shot days
+== PASS days opens at this year ([(930, 'Lunar year 31 of your life, from April 2025: 354 days lived'), (1122, 'Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it'), (1719, 'Lunar year 33 of your life, from April 2027: 354 days ahead')])
+== PASS the title stays
+== PASS Lived and Ahead stay
+shot opens
+== PASS opens on months (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+== PASS the title
+shot years
+== PASS Years: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one year.)
+ Years the boxes [98, 845, 984, 1795] screen 2400
+shot weeks
+== PASS Weeks: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one week.)
+ Weeks the boxes [98, 845, 984, 2178] screen 2400
+shot months
+== PASS Months: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+ Months the boxes [98, 845, 984, 2039] screen 2400
+shot days
+== PASS days opens at this year ([(930, 'Lunar year 31 of your life, from April 2025: 354 days lived'), (1122, 'Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it'), (1719, 'Lunar year 33 of your life, from April 2027: 354 days ahead')])
+== PASS the title stays
+== PASS Lived and Ahead stay
+shot days-up
+== PASS a pull down shows the years before ([(930, 'Lunar year 30 of your life, from May 2024: 354 days lived'), (1176, 'Lunar year 31 of your life, from April 2025: 354 days lived'), (1665, 'Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it')])
+== PASS the page itself stayed
+shot days-far-up
+[(930, 'Lunar year 27 of your life, from June 2021: 354 days lived'), (1069, 'Lunar year 28 of your life, from May 2022: 354 days lived'), (1558, 'Lunar year 29 of your life, from May 2023: 355 days lived')]
+shot back-to-today
+== PASS Go to today comes back ([(930, 'Lunar year 31 of your life, from April 2025: 354 days lived'), (1122, 'Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it'), (1719, 'Lunar year 33 of your life, from April 2027: 354 days ahead')])
+shot days-down
+== PASS a pull up shows the years after ([(930, 'Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it'), (1173, 'Lunar year 33 of your life, from April 2027: 354 days ahead'), (1662, 'Lunar year 34 of your life, from March 2028: 354 days ahead')])
+shot days-end
+== PASS flings reach the last year ([(984, 'Lunar year 62 of your life, from May 2055: 355 days ahead'), (1473, 'Lunar year 63 of your life, from May 2056: 354 days ahead')])
+shot page-below
+== PASS Why 63 can be read
+shot page-below-2
+shot page-end
+== PASS the way to hide it is there
+shot young
+young 6,119 days lived, and 16,206 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.
+shot near
+near 22,190 days lived, and 135 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.
+shot near-years
+shot near-days
+== PASS near: days opens at today ([(930, 'Lunar year 62 of your life, from May 2025: 355 days lived'), (1365, 'Lunar year 63 of your life, from May 2026: 219 days gone by, today, and 134 after it')])
+shot past
+past 25,842 days lived. 3,518 days of life given beyond 63 lunar years, today included. Each box is one month.
+shot past-years
+shot past-days
+== PASS past: days opens at today ([(993, 'Lunar year 72 of your life, from January 2025: 354 days lived'), (1428, 'Lunar year 73 of your life, from January 2026: 328 days gone by, today, and 26 after it')])
+shot long-past
+long-past 33,147 days lived. 10,823 days of life given beyond 63 lunar years, today included. Each box is one month.
+shot rhythm
+== PASS Rhythm leads with it
+shot today-line
+== PASS the line on Today
+shot rhythm-past
+shot rhythm-off
+== PASS the way in
+shot asks
+== PASS asks for the date
+shot getting-started
+== PASS getting started has it
+shot getting-started-boxes
+== PASS getting started shows the boxes (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+Total frames rendered: 177
+Janky frames: 154 (87.01%)
+Janky frames (legacy): 177 (100.00%)
+50th percentile: 73ms
+90th percentile: 101ms
+95th percentile: 105ms
+99th percentile: 121ms
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+
+shot after-flings
+flings Total frames rendered: 165
+Janky frames: 141 (85.45%)
+Janky frames (legacy): 162 (98.18%)
+50th percentile: 77ms
+90th percentile: 117ms
+95th percentile: 121ms
+99th percentile: 133ms
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+
+== PASS still running
+shot opens
+shot scrolled
+shot days
+shot rhythm
+shot at-1-3
+shot at-1-3-days
+shot small-opens
+shot small years
+== PASS small Years: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one year.)
+small  Years the boxes [74, 662, 646, 1280] screen 1280
+shot small weeks
+== PASS small Weeks: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one week.)
+small  Weeks the boxes [74, 662, 646, 1280] screen 1280
+shot small months
+== PASS small Months: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+small  Months the boxes [74, 662, 646, 1280] screen 1280
+shot small-days
+shot 320-wide
+shot 320-weeks
+shot 320-days
+== PASS nothing crashed
+== PASS no errors from the app’s code
