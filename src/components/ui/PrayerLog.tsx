@@ -56,7 +56,7 @@ export const PRAYER_STATUS_SPOKEN: Record<PrayerStatus, string> = {
 /** What a press on the circle does from here, for screen readers. */
 const MARK_HINT: Partial<Record<PrayerStatus, string>> = {
   open: 'Marks it prayed',
-  missed: 'Marks it made up',
+  missed: 'Opens the choices, like Made up',
   prayed: 'Clears this log',
   later: 'Clears this log',
   madeUp: 'Clears this log',
@@ -85,7 +85,7 @@ function markState(p: PrayerLogItem): MarkState {
  * The five daily prayers as a calm, private checklist. Press a circle to mark
  * a prayer, press it again to take the mark back; press the row for the rest
  * (prayed later, not prayed, where, a note). Never red, never crosses: a
- * missed prayer points to a way back, and its circle marks it made up.
+ * missed prayer points to a way back, and its circle opens the choices.
  *
  * Controlled: each row shows `prayers[i].status` and nothing else. The screen
  * updates its data at once (optimistic) and puts the old status back if saving

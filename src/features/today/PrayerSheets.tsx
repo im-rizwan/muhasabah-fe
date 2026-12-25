@@ -92,7 +92,7 @@ export function joinsCopy(names: string[]): string {
 }
 
 export interface PrayerLogging {
-  /** For PrayerLog's onMark: a tap on a circle. Marks an open prayer prayed and a missed one made up; clears a logged one. */
+  /** For PrayerLog's onMark: a tap on a circle. Marks an open prayer prayed and clears a logged one. One that is "Not prayed" opens its choices: prayed after all, or made up, is theirs to say. */
   onMark: (index: number) => void;
   /** For PrayerLog's onRowPress: the details sheet. */
   onRowPress: (index: number) => void;
@@ -185,7 +185,7 @@ export function usePrayerLogging(day: string, prayers: DayPrayer[], when: string
     const p = prayers[index];
     if (!p) return;
     if (p.status === 'open') log(p, 'prayed');
-    else if (p.status === 'missed') log(p, 'madeUp');
+    else if (p.status === 'missed') onRowPress(index);
     else if (p.log) clearLog(p);
   };
 
