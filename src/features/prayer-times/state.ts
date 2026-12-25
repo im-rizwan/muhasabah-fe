@@ -1,7 +1,7 @@
 import type { PrayerTimesConfig } from '@/api/prayer-times';
 import type { CalculationMethod, CalculationMode, PrayerName } from '@/api/types';
 import { timesProblem } from './queries';
-import { adjustmentLabel, clockOf, displayTime, FIVE, toMinutes } from './time';
+import { adjustmentLabel, clockOf, displayTime, FIVE, timeParts, toMinutes } from './time';
 
 /** Which of PT-Settings' states to draw. */
 export type PageKind = 'loading' | 'notSet' | 'noLocation' | 'calculated' | 'manual' | 'error';
@@ -39,13 +39,13 @@ export function pageKind({ localMode, config, configError, timesError, hasTimes,
   return 'calculated';
 }
 
-/** The five columns on the "Today in Pune" card: "5:38" with "+2" under it. */
+/** The five columns on the "Today in Pune" card: "5:38" over "AM", with "+2" under them. */
 export function cardColumns(times: Record<PrayerName, string> | undefined, adjustments: Record<PrayerName, number>) {
-  return FIVE.map(({ key, label }) => ({ key, label, at: displayTime(times?.[key]), adj: adjustmentLabel(adjustments[key]) }));
+  return FIVE.map(({ key, label }) => ({ key, label, at: displayTime(times?.[key]), ...timeParts(times?.[key]), adj: adjustmentLabel(adjustments[key]) }));
 }
 
 /**
- * "Calculated · updated at 6:02 · pull down to update", or "· last updated at 6:02" when the times are old.
+ * "Calculated · updated at 6:02 AM · pull down to update", or "· last updated at 6:02" when the times are old.
  * Without `pulls` (the web, which has an Update button instead of the gesture) the hint is left off.
  */
 export function footnote(lastFetchedAt: string | null | undefined, stale: boolean, pulls = true): string {

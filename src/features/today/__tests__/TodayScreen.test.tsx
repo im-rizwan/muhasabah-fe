@@ -150,13 +150,13 @@ describe('TD-Today', () => {
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Good afternoon, Aisha')).toBeTruthy();
     expect(screen.getByText(/^Monday 14 December · \d+ Rajab$/)).toBeTruthy();
-    expect(await screen.findByText('Asr at 15:42')).toBeTruthy();
+    expect(await screen.findByText('Asr at 3:42 PM')).toBeTruthy();
     expect(screen.getByText('Salah today')).toBeTruthy();
     // Dhuhr isn't logged, so the arc leads with it
     expect(screen.getByText('Dhuhr now')).toBeTruthy();
     expect(screen.getByText('Prayed')).toBeTruthy();
     // Dhuhr's time is now, until Asr's
-    expect(screen.getByText('Now, until 15:42')).toBeTruthy();
+    expect(screen.getByText('Now, until 3:42 PM')).toBeTruthy();
     expect(screen.getAllByRole('checkbox', { name: /: Upcoming$/ })).toHaveLength(3);
     expect(screen.getByText('Al-Kahf · 10 verses read')).toBeTruthy();
     expect(await screen.findByText('Be gentle at home')).toBeTruthy();
@@ -166,7 +166,7 @@ describe('TD-Today', () => {
   it('TD-Logged: one tap logs Dhuhr as prayed with Undo; Undo clears it', async () => {
     mockApi();
     await renderScreen(<TodayScreen />);
-    await screen.findByText('Asr at 15:42');
+    await screen.findByText('Asr at 3:42 PM');
     await waitFor(() => expect(trackingPrayersApi.statuses).toHaveBeenCalled());
     const circle = await screen.findByRole('checkbox', { name: /^Dhuhr: / });
     await act(async () => fireEvent.press(circle));
@@ -184,7 +184,7 @@ describe('TD-Today', () => {
     expect(outbox.pendingCount).toBe(0);
     await waitFor(() => expect(screen.queryByText('Prayed')).toBeNull());
     expect(screen.getByRole('checkbox', { name: 'Fajr: Log when ready' })).not.toBeChecked();
-    expect(screen.getByRole('checkbox', { name: 'Dhuhr: Now, until 15:42' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Dhuhr: Now, until 3:42 PM' })).not.toBeChecked();
   });
 
   it('once Isha is logged the arc leads with tomorrow’s Fajr, and says that it’s tomorrow’s', async () => {
@@ -192,11 +192,11 @@ describe('TD-Today', () => {
     mockApi();
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Isha now')).toBeTruthy();
-    expect(screen.getByText('Fajr tomorrow at 5:39')).toBeTruthy();
+    expect(screen.getByText('Fajr tomorrow at 5:39 AM')).toBeTruthy();
     expect(screen.queryByText(/^in \d/)).toBeNull();
     await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Isha: Now' })));
-    expect(await screen.findByText('in 6 h 17 min')).toBeTruthy();
-    expect(screen.getByText('Fajr tomorrow at 5:39')).toBeTruthy();
+    expect(await screen.findByText('At 5:39 AM, in 6 h 17 min')).toBeTruthy();
+    expect(screen.getByText('Fajr tomorrow')).toBeTruthy();
     expect(screen.queryByText('Isha now')).toBeNull();
   });
 
@@ -211,11 +211,11 @@ describe('TD-Today', () => {
     await act(async () => fireEvent.press(circle));
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', body: { prayerName: 'ISHA', prayerStatusId: 's-on', date: '2026-12-14' } });
     expect(await screen.findByRole('checkbox', { name: 'Isha: Last night · Prayed' })).toBeChecked();
-    expect(screen.getByText('Fajr at 5:38')).toBeTruthy();
+    expect(screen.getByText('Fajr at 5:38 AM')).toBeTruthy();
     // The row under it is still the new day's own
     expect(screen.getAllByRole('checkbox', { name: /: Upcoming$/ })).toHaveLength(5);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Isha, .*Last night/ })));
-    expect(await screen.findByText(/^Last night at \d+:\d+ · everything here is optional$/)).toBeTruthy();
+    expect(await screen.findByText(/^Last night at \d+:\d+ [AP]M · everything here is optional$/)).toBeTruthy();
   });
 
   it('someone who began today has no last night to be asked about', async () => {
@@ -224,7 +224,7 @@ describe('TD-Today', () => {
     mockApi({ summary: summaryOf('2026-12-15'), times: { ...TIMES, date: '2026-12-15' } });
     const daily = jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue({ items: [], total: 0, ...PAGE });
     await renderScreen(<TodayScreen />);
-    expect(await screen.findByText('Fajr at 5:38')).toBeTruthy();
+    expect(await screen.findByText('Fajr at 5:38 AM')).toBeTruthy();
     expect(screen.queryByText(/last night/i)).toBeNull();
     expect(daily).not.toHaveBeenCalled();
   });
@@ -248,7 +248,7 @@ describe('TD-Today', () => {
   ])('the circle of a prayer that stands as not prayed opens its four choices, and changes nothing by itself: %s', async (choice, prayerStatusId, message) => {
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-missed')] }) });
     await renderScreen(<TodayScreen />);
-    await screen.findByText('Asr at 15:42');
+    await screen.findByText('Asr at 3:42 PM');
     await waitFor(() => expect(trackingPrayersApi.statuses).toHaveBeenCalled());
     await act(async () => fireEvent.press(await screen.findByRole('checkbox', { name: 'Fajr: Not prayed, make up when you can' })));
     expect(outbox.entries).toHaveLength(0);
@@ -296,7 +296,7 @@ describe('TD-Today', () => {
     const fajr = (now: Date, sunrise: string | null) => rowWords(buildDay({ day: '2026-12-14', times: TIMES, logs: [], friday: null, now }), now, sunrise)[0];
     expect(fajr(at(10), null)).toEqual({ due: false });
     expect(fajr(at(6), null)).toEqual({ due: false });
-    expect(fajr(at(6), '06:55')).toEqual({ due: true, note: 'Now, until 6:55' });
+    expect(fajr(at(6), '06:55')).toEqual({ due: true, note: 'Now, until 6:55\u00a0AM' });
     expect(fajr(at(10), '06:55')).toEqual({ due: false });
   });
 
@@ -311,7 +311,7 @@ describe('TD-Today', () => {
   it('TD-Offline: the toast says it is saved on this device', async () => {
     mockApi();
     await renderScreen(<TodayScreen />);
-    await screen.findByText('Asr at 15:42');
+    await screen.findByText('Asr at 3:42 PM');
     await waitFor(() => expect(trackingPrayersApi.statuses).toHaveBeenCalled());
     markUnreachable();
     await act(async () => fireEvent.press(await screen.findByRole('checkbox', { name: /^Dhuhr: / })));
@@ -321,9 +321,9 @@ describe('TD-Today', () => {
   it('TD-Prayer-detail: the row opens the details sheet; Not prayed hides place and presence', async () => {
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
     await renderScreen(<TodayScreen />);
-    await screen.findByText('Asr at 15:42');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
-    expect(await screen.findByText('Today at 5:38 · everything here is optional')).toBeTruthy();
+    await screen.findByText('Asr at 3:42 PM');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38 AM, / })));
+    expect(await screen.findByText('Today at 5:38 AM · everything here is optional')).toBeTruthy();
     expect(screen.getByText('Where')).toBeTruthy();
     expect(await screen.findByText('Masjid')).toBeTruthy();
     expect(screen.getByText('Clear this log')).toBeTruthy();
@@ -337,8 +337,8 @@ describe('TD-Today', () => {
   it('TD-Add-place: a new place joins the list, is chosen, and Done sends it with the log', async () => {
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
     await renderScreen(<TodayScreen />);
-    await screen.findByText('Asr at 15:42');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+    await screen.findByText('Asr at 3:42 PM');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38 AM, / })));
     await screen.findByText('Masjid');
     await act(async () => fireEvent.press(screen.getByText('Add a place')));
     expect(await screen.findByText('It joins Home, Masjid and Work in your list of places to pray.')).toBeTruthy();
@@ -347,7 +347,7 @@ describe('TD-Today', () => {
     await act(async () => fireEvent.press(screen.getByText('Add place')));
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', path: '/customization/prayer-locations', body: { name: 'University prayer room' } });
     // Back on the details, with the new place chosen
-    expect(await screen.findByText('Today at 5:38 · everything here is optional')).toBeTruthy();
+    expect(await screen.findByText('Today at 5:38 AM · everything here is optional')).toBeTruthy();
     await waitFor(() => expect(screen.getByRole('togglebutton', { name: 'University prayer room' }).props.accessibilityState).toMatchObject({ checked: true }));
     await act(async () => fireEvent.press(screen.getByText('Done')));
     const placeId = outbox.entries.find((e) => e.path === '/customization/prayer-locations')!.clientId;
@@ -359,8 +359,8 @@ describe('TD-Today', () => {
     const nativeFocus = jest.requireActual('@react-native/jest-preset/jest/MockNativeMethods').default.focus as jest.Mock;
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
     await renderScreen(<TodayScreen />);
-    await screen.findByText('Asr at 15:42');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+    await screen.findByText('Asr at 3:42 PM');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38 AM, / })));
     await act(async () => fireEvent.changeText(await screen.findByLabelText('Note'), 'x'.repeat(513)));
     expect(screen.getByText('Notes can be up to 500 characters. This one is 513.')).toBeTruthy();
     const queued = outbox.entries.length;
@@ -370,7 +370,7 @@ describe('TD-Today', () => {
     expect(outbox.entries.length).toBe(queued);
     expect(nativeFocus).toHaveBeenCalled();
     // Still open on the details, to cut the note down
-    expect(screen.getByText('Today at 5:38 · everything here is optional')).toBeTruthy();
+    expect(screen.getByText('Today at 5:38 AM · everything here is optional')).toBeTruthy();
   });
 
   describe('offline at the Masjid: the unsent row keeps isDefault, so a past day says "at the masjid"', () => {
@@ -382,9 +382,9 @@ describe('TD-Today', () => {
     it('choosing the Masjid in the details sheet', async () => {
       mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
       await renderScreen(<TodayScreen />);
-      await screen.findByText('Asr at 15:42');
+      await screen.findByText('Asr at 3:42 PM');
       markUnreachable();
-      await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+      await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38 AM, / })));
       await act(async () => fireEvent.press(await screen.findByRole('togglebutton', { name: 'Masjid' })));
       await act(async () => fireEvent.press(screen.getByText('Done')));
       expect(outbox.entries.at(-1)).toMatchObject({ method: 'PUT', body: { prayerLocationId: 'p-masjid' } });
@@ -397,9 +397,9 @@ describe('TD-Today', () => {
       const atMasjid = { prayerLocationId: 'p-masjid', prayerLocation: { id: 'p-masjid', name: 'Masjid', isDefault: true } };
       mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on', atMasjid)] }) });
       await renderScreen(<TodayScreen />);
-      await screen.findByText('Asr at 15:42');
+      await screen.findByText('Asr at 3:42 PM');
       markUnreachable();
-      await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+      await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38 AM, / })));
       await act(async () => fireEvent.press(await screen.findByText('Clear this log')));
       expect(masjidLine()).toBeNull();
       await act(async () => currentToast()!.onAction!());
@@ -411,8 +411,8 @@ describe('TD-Today', () => {
   it('Clear this log: DELETE, back to Log when ready, with Undo', async () => {
     mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] }) });
     await renderScreen(<TodayScreen />);
-    await screen.findByText('Asr at 15:42');
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38, / })));
+    await screen.findByText('Asr at 3:42 PM');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Fajr, 5:38 AM, / })));
     await act(async () => fireEvent.press(await screen.findByText('Clear this log')));
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'DELETE', path: '/tracking/prayers/daily/log-FAJR' });
     expect(currentToast()).toMatchObject({ message: 'Fajr cleared', action: 'Undo' });
@@ -583,7 +583,7 @@ describe('TD-Today', () => {
     expect(screen.queryByText('Preparing today')).toBeNull();
     expect(await screen.findByText('Preparing today')).toBeTruthy();
     await act(async () => release());
-    expect(await screen.findByText('Asr at 15:42')).toBeTruthy();
+    expect(await screen.findByText('Asr at 3:42 PM')).toBeTruthy();
     expect(screen.queryByText('Preparing today')).toBeNull();
   });
 
@@ -609,7 +609,7 @@ describe('TD-Today', () => {
     await fetchPrayerStatuses(); // saved on the device on an earlier day
     markUnreachable();
     await renderScreen(<TodayScreen />);
-    expect(await screen.findByText('Asr at 15:42')).toBeTruthy();
+    expect(await screen.findByText('Asr at 3:42 PM')).toBeTruthy();
     expect(screen.getByText('Couldn’t load today')).toBeTruthy();
     expect(screen.queryByText('The prayers you’ve logged will show here once they load. You can log again then.')).toBeNull();
 
@@ -629,7 +629,7 @@ describe('TD-Today', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Dhuhr, / })));
     await act(async () => fireEvent.press(await screen.findByText('Clear this log')));
     expect(outbox.pendingCount).toBe(0);
-    expect(await screen.findByRole('checkbox', { name: 'Dhuhr: Now, until 15:42' })).toBeTruthy();
+    expect(await screen.findByRole('checkbox', { name: 'Dhuhr: Now, until 3:42 PM' })).toBeTruthy();
 
     // Back online: the day loads, and Fajr shows as logged earlier
     await act(async () => markReachable());
@@ -646,7 +646,7 @@ describe('TD-Today', () => {
       .spyOn(trackingSummaryApi, 'day')
       .mockImplementation(() => gate.then(() => summaryOf('2026-12-14', { dailyPrayers: [dayLog('FAJR', 's-on')] })));
     await renderScreen(<TodayScreen />);
-    expect(await screen.findByText('Asr at 15:42')).toBeTruthy();
+    expect(await screen.findByText('Asr at 3:42 PM')).toBeTruthy();
     expect(screen.getByTestId('day-prayers-loading')).toBeTruthy();
     expect(screen.queryByRole('checkbox', { name: /^Fajr/ })).toBeNull();
     expect(await screen.findByLabelText('Loading the prayers')).toBeTruthy();
@@ -682,7 +682,7 @@ describe('TD-Today', () => {
   it('TD-More: Log something else, and a row goes to its section', async () => {
     mockApi();
     await renderScreen(<TodayScreen />);
-    await screen.findByText('Asr at 15:42');
+    await screen.findByText('Asr at 3:42 PM');
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'More' })));
     expect(await screen.findByText('Log something else')).toBeTruthy();
     expect(screen.getByText('Witr, Duha, Tahajjud and more')).toBeTruthy();
@@ -692,7 +692,7 @@ describe('TD-Today', () => {
   it('the tiles open their own section, each with its log sheet', async () => {
     mockApi();
     await renderScreen(<TodayScreen />);
-    await screen.findByText('Asr at 15:42');
+    await screen.findByText('Asr at 3:42 PM');
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Fast' })));
     expect(mockPush).toHaveBeenLastCalledWith('/worship?section=fasting&log=1');
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Giving' })));

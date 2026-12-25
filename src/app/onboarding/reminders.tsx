@@ -41,7 +41,7 @@ export default function Reminders() {
     >
       <ReminderPreview discreet={discreet} />
       <RadioGroup label="What a reminder says" value={discreet ? 'discreet' : 'full'} onChange={(v) => change({ discreet: v === 'discreet' })} options={LOCK_SCREEN_OPTIONS} />
-      <Text color="inkMuted">Six a day at most, and none about what you’ve already logged. Quiet from 22:30 to 7:00. You can change all of it in Settings.</Text>
+      <Text color="inkMuted">Six a day at most, and none about what you’ve already logged. Quiet from 10:30 PM to 7:00 AM. You can change all of it in Settings.</Text>
     </AuthScreen>
   );
 }
