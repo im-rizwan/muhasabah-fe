@@ -2,8 +2,9 @@ import { daysFrom, isDay, type Day } from '@/features/rhythm/dates';
 
 /**
  * The time ahead: a life laid out to sixty-three, the age the Prophet ﷺ
- * reached (Bukhari 3536), one box for each day. Never a forecast: it only
- * gives a day its size, so every word around it says "if". Every age sees its
+ * reached (Bukhari 3536), as boxes: years, months, weeks or days (zoom.ts).
+ * Never a forecast: it only gives a day its size, so every word around it says
+ * "if". Every age sees its
  * true number; the words and the verse beside it are for that stage of life
  * (stages.ts). Only for a person who turned it on.
  *
@@ -18,7 +19,7 @@ export const AGE_WORDS = `${AGE} lunar years`;
 const CYCLE_YEARS = 30;
 const CYCLE_DAYS = 10631;
 /** Days in this many lunar years. */
-const lunarDays = (years: number) => Math.round((years * CYCLE_DAYS) / CYCLE_YEARS);
+export const lunarDays = (years: number) => Math.round((years * CYCLE_DAYS) / CYCLE_YEARS);
 export const LIFE_DAYS = lunarDays(AGE);
 
 /** The youngest and oldest an account can be (the API's own limits). */
@@ -59,8 +60,8 @@ export function aheadOf(birth: Day, today: Day): Ahead {
   };
 }
 
-/** How many boxes are drawn: sixty-three years, and any days given beyond them. */
-export const boxesOf = ({ lived }: Pick<Ahead, 'lived'>): number => Math.max(LIFE_DAYS, lived + 1);
+/** How many days are drawn: sixty-three years, and any given beyond them. */
+export const daysDrawn = ({ lived }: Pick<Ahead, 'lived'>): number => Math.max(LIFE_DAYS, lived + 1);
 
 export interface LifeYear {
   /** 1 for the first year of life. */
@@ -72,7 +73,7 @@ export interface LifeYear {
 
 /** The lunar years of a life, the ones beyond sixty-three with days in them included. */
 export function lifeYears(ahead: Pick<Ahead, 'lived'>): LifeYear[] {
-  const total = boxesOf(ahead);
+  const total = daysDrawn(ahead);
   const years: LifeYear[] = [];
   for (let y = 0; lunarDays(y) < total; y += 1) years.push({ year: y + 1, from: lunarDays(y), days: lunarDays(y + 1) - lunarDays(y) });
   return years;

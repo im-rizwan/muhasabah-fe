@@ -4,13 +4,13 @@ import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
 import { aheadOf } from '@/features/ahead/logic';
 import { useTimeAhead } from '@/features/ahead/mutations';
-import { ABOUT } from '@/features/ahead/ui/AheadScreen';
 import { useBirthForm } from '@/features/ahead/ui/BirthFields';
-import { LifeView } from '@/features/ahead/ui/LifeView';
+import { LifeView, Why63 } from '@/features/ahead/ui/LifeView';
+import { bodyOf, INTRO, TITLE, titleOf } from '@/features/ahead/words';
 import { useRhythmToday } from '@/features/rhythm/queries';
 
 /**
- * Just before the first routine: a life in days, for someone who wants to see
+ * Just before the first routine: a life as boxes, for someone who wants to see
  * it. The date of birth is asked only here, with its reason, and both it and
  * the page can be skipped: Rhythm keeps the way in.
  */
@@ -20,6 +20,7 @@ export default function OnboardingAhead() {
   // A slip in the date is put right here: the form again, over the one saved
   const [changing, setChanging] = useState(false);
   const birth = changing ? null : saved;
+  const ahead = birth ? aheadOf(birth, today) : null;
   const form = useBirthForm(today, (date) => {
     turnOn(date);
     setChanging(false);
@@ -31,8 +32,8 @@ export default function OnboardingAhead() {
       navLabel="Your profile"
       steps={{ count: 7, filled: 6, label: 'Step 6 of 7' }}
       overline="Step 6 of 7 · The time ahead"
-      title={birth ? 'Your days' : 'See your life in days?'}
-      body={birth ? undefined : ABOUT}
+      title={ahead ? titleOf(ahead) : TITLE}
+      body={ahead ? bodyOf(ahead) : INTRO}
       footer={
         birth ? (
           <>
@@ -55,7 +56,14 @@ export default function OnboardingAhead() {
         )
       }
     >
-      {birth ? <LifeView ahead={aheadOf(birth, today)} /> : form.fields}
+      {birth && ahead ? (
+        <LifeView ahead={ahead} birth={birth} />
+      ) : (
+        <>
+          {form.fields}
+          <Why63 />
+        </>
+      )}
     </AuthScreen>
   );
 }

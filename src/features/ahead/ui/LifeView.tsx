@@ -1,58 +1,68 @@
+import { useState } from 'react';
 import { View } from 'react-native';
+import { Enter } from '@/components/motion/Enter';
 import { Card } from '@/components/ui/Card';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
-import { LinkButton } from '@/components/ui/TextLink';
-import { formatCount } from '@/features/rhythm/reports';
 import { Quote } from '@/features/welcome/ui/Quote';
-import { makeStyles, useTheme } from '@/theme';
-import { AGE_WORDS, type Ahead } from '../logic';
+import { makeStyles } from '@/theme';
+import type { Ahead } from '../logic';
 import { STAGES } from '../stages';
-import { AHEAD_OPACITY, LifeGrid } from './LifeGrid';
-
-const days = (n: number) => `${formatCount(n)} ${n === 1 ? 'day' : 'days'}`;
-
-/** What a screen reader hears in place of thousands of boxes. */
-export const lifeWords = (a: Ahead): string =>
-  a.left > 0
-    ? `${days(a.lived)} lived, and ${days(a.left)} ahead with today the first of them, if you’re given ${AGE_WORDS}.`
-    : `${days(a.lived)} lived. ${days(a.beyond)} of life given beyond ${AGE_WORDS}, today included.`;
+import { daysWords, lifeWords, WHY, WHY_SMALL, WHY_TITLE } from '../words';
+import { BOX_WORDS, FIRST_ZOOM, ZOOMS, type Zoom } from '../zoom';
+import { BoxKey } from './Boxes';
+import { LifeDays } from './LifeDays';
+import { LifeWhole } from './LifeWhole';
 
 export interface LifeViewProps {
   ahead: Ahead;
-  /** Opens every day up close; left out while getting started. */
-  onOpenDays?: () => void;
+  birth: string;
 }
 
-/** The number, a box for each day of it, and the words for this stage of life. */
-export function LifeView({ ahead, onOpenDays }: LifeViewProps) {
+/**
+ * A life as boxes, why it ends at sixty-three, and the words for this stage of
+ * life. The switch changes only the size of the boxes: what is lived, today
+ * and what is ahead keep their names, numbers and order.
+ */
+export function LifeView({ ahead, birth }: LifeViewProps) {
   const styles = useStyles();
-  const theme = useTheme();
-  const past = ahead.left === 0;
+  const [zoom, setZoom] = useState<Zoom>(FIRST_ZOOM);
+  const [width, setWidth] = useState(0);
   const stage = STAGES[ahead.stage];
+  const lived = (
+    <View style={styles.top}>
+      <BoxKey kind="lived" name="Lived" words={daysWords(ahead.lived)} />
+      <Text variant="caption" color="inkMuted">
+        {BOX_WORDS[zoom]}
+      </Text>
+    </View>
+  );
+  const after = ahead.left > 0 ? <BoxKey kind="ahead" name="Ahead" words={`${daysWords(ahead.left)}, if you’re given them`} /> : <BoxKey kind="beyond" name="Given beyond 63" words={daysWords(ahead.beyond)} />;
   return (
     <>
       <Card style={styles.card}>
-        <View>
-          <Text variant="display" tabular>
-            {formatCount(past ? ahead.beyond : ahead.left)}
-          </Text>
-          <Text color="inkMuted">
-            {past ? `${ahead.beyond === 1 ? 'day' : 'days'} given to you beyond ${AGE_WORDS}. Today is ${ahead.beyond === 1 ? 'that day' : 'one of them'}.` : `${ahead.left === 1 ? 'day' : 'days'} ahead, if you’re given ${AGE_WORDS}. Today is ${ahead.left === 1 ? 'that day' : 'one of them'}.`}
-          </Text>
+        <SegmentedControl options={ZOOMS} value={zoom} onChange={setZoom} label="Size of the boxes" block />
+        <View testID="life" onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
+          {zoom === 'days' ? (
+            <View style={styles.life}>
+              {lived}
+              {width > 0 ? <LifeDays ahead={ahead} birth={birth} width={width} /> : null}
+              {after}
+            </View>
+          ) : (
+            <View style={styles.life} accessible accessibilityRole="image" accessibilityLabel={`${lifeWords(ahead)} ${BOX_WORDS[zoom]}.`}>
+              {lived}
+              {width > 0 ? (
+                // Each size arrives softly, so the eye sees the same life change its boxes
+                <Enter key={zoom}>
+                  <LifeWhole zoom={zoom} ahead={ahead} width={width} after={after} />
+                </Enter>
+              ) : null}
+            </View>
+          )}
         </View>
-        <LifeGrid lived={ahead.lived} label={lifeWords(ahead)} />
-        <View style={styles.key}>
-          <Key color={theme.colors.presence3} words={`${days(ahead.lived)} lived`} />
-          {past ? <Key color={theme.colors.dawn} words={`beyond ${AGE_WORDS}`} /> : <Key color={theme.colors.inkDisabled} light words={ahead.left > 1 ? 'still ahead' : 'none after today'} />}
-          <Key color={theme.colors.accent} words="today" />
-        </View>
-        <Text variant="caption" color="inkMuted">
-          Each box is one day, and each row twelve weeks.
-        </Text>
-        {onOpenDays ? (
-          <LinkButton onPress={onOpenDays}>See every day up close</LinkButton>
-        ) : null}
       </Card>
+      <Why63 />
       <View style={styles.words}>
         <Text variant="title2">{stage.title}</Text>
         <Text color="inkMuted">{stage.words}</Text>
@@ -62,13 +72,17 @@ export function LifeView({ ahead, onOpenDays }: LifeViewProps) {
   );
 }
 
-function Key({ color, words, light }: { color: string; words: string; light?: boolean }) {
+/** Where the number comes from, and that it promises nothing. */
+export function Why63() {
   const styles = useStyles();
   return (
-    <View style={styles.item}>
-      <View style={[styles.box, { backgroundColor: color, opacity: light ? AHEAD_OPACITY : 1 }]} />
-      <Text variant="caption" color="inkMuted" tabular>
-        {words}
+    <View style={styles.words}>
+      <Text variant="headline" accessibilityRole="header">
+        {WHY_TITLE}
+      </Text>
+      <Text color="inkMuted">{WHY}</Text>
+      <Text variant="caption" color="inkMuted">
+        {WHY_SMALL}
       </Text>
     </View>
   );
@@ -76,8 +90,7 @@ function Key({ color, words, light }: { color: string; words: string; light?: bo
 
 const useStyles = makeStyles((t) => ({
   card: { padding: t.space[4], gap: t.space[4] },
-  key: { flexDirection: 'row', flexWrap: 'wrap', columnGap: t.space[4], rowGap: t.space[1] },
-  item: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
-  box: { width: 10, height: 10, borderRadius: 2 },
+  life: { gap: t.space[3] },
+  top: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: t.space[3], rowGap: t.space[1] },
   words: { gap: t.space[2] },
 }));

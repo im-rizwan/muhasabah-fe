@@ -83,3 +83,11 @@ export const UNTIL_THE_LAST: Sacred = {
 
 /** Only the fact is used, not the translation's words: the Prophet ﷺ died at sixty-three. */
 export const AGE_63_REFERENCE = 'Bukhari 3536';
+
+/**
+ * Only the meaning is given, in the app's own words: the ages of his community
+ * are between sixty and seventy, and few pass that. From Abu Hurayrah, graded
+ * Hasan: https://sunnah.com/tirmidhi:3550, the same in Ibn Majah 4236, and in
+ * Arabic at https://hadeethenc.com/ar/browse/hadith/66230.
+ */
+export const AGES_REFERENCE = 'Tirmidhi 3550, graded Good';

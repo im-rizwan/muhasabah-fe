@@ -5,19 +5,16 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import { isHovered, usePressFade } from '@/components/web/hover';
 import { useRhythmToday } from '@/features/rhythm/queries';
-import { formatCount } from '@/features/rhythm/reports';
 import { makeStyles } from '@/theme';
-import { AGE_WORDS, aheadOf, LIFE_DAYS, type Ahead } from '../logic';
+import { aheadOf, LIFE_DAYS } from '../logic';
 import { useTimeAhead } from '../mutations';
 import { AHEAD_HREF } from '../routes';
+import { daysWords, lifeWords, lineOf, TITLE, titleOf } from '../words';
+import { BEYOND_OPACITY, BoxKey } from './Boxes';
 
 const open = () => router.push(AHEAD_HREF);
 
-/** "days ahead, if you’re given 63 lunar years", or the days given beyond them. */
-const lineOf = (a: Ahead): string =>
-  a.left > 0 ? `${a.left === 1 ? 'day' : 'days'} ahead, if you’re given ${AGE_WORDS}` : `${a.beyond === 1 ? 'day' : 'days'} given beyond ${AGE_WORDS}`;
-
-/** The top of Rhythm: the days ahead and how much of a life is behind them, or the way in for someone who hasn't turned it on. */
+/** The top of Rhythm: how much of sixty-three years is behind and ahead, or the way in for someone who hasn't turned it on. */
 export function AheadCard() {
   const styles = useStyles();
   const fade = usePressFade();
@@ -26,37 +23,36 @@ export function AheadCard() {
   if (!birth) {
     return (
       <ListGroup>
-        <ListRow icon="clock" title="See your life in days" subtitle={`One box for each day, if you’re given ${AGE_WORDS}`} chevron onPress={open} />
+        <ListRow icon="clock" title={TITLE} subtitle="Your life as boxes: lived, today and ahead" chevron onPress={open} />
       </ListGroup>
     );
   }
   const ahead = aheadOf(birth, today);
-  const n = ahead.left || ahead.beyond;
-  const lived = `${formatCount(ahead.lived)} lived`;
+  const past = ahead.left === 0;
+  const all = Math.max(LIFE_DAYS, ahead.lived + 1);
+  const part = (days: number) => `${(days / all) * 100}%` as const;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`The time ahead: ${formatCount(n)} ${lineOf(ahead)}. ${lived}`}
+      accessibilityLabel={`${titleOf(ahead)}. ${lifeWords(ahead)}`}
       onPress={open}
       style={(s) => [styles.card, fade, (s.pressed || isHovered(s)) && styles.pressed]}
     >
       <View style={styles.row}>
-        <View style={styles.words}>
-          <Text variant="title1" tabular>
-            {formatCount(n)}
-          </Text>
-          <Text variant="caption" color="inkMuted">
-            {lineOf(ahead)}
-          </Text>
-        </View>
+        <Text variant="headline" style={styles.words}>
+          {titleOf(ahead)}
+        </Text>
         <Icon name="chevron-right" color="inkMuted" />
       </View>
       <View style={styles.bar}>
-        <View style={[styles.lived, { width: `${Math.min(100, (ahead.lived / LIFE_DAYS) * 100)}%` }]} />
+        <View style={[styles.lived, { width: part(Math.min(ahead.lived, LIFE_DAYS)) }]} />
+        {past ? <View style={[styles.beyond, { width: part(ahead.lived - LIFE_DAYS) }]} /> : null}
+        <View style={styles.today} />
       </View>
-      <Text variant="caption" color="inkMuted" tabular>
-        {lived}
-      </Text>
+      <View style={styles.keys}>
+        <BoxKey kind="lived" name="Lived" words={daysWords(ahead.lived)} />
+        {past ? <BoxKey kind="beyond" name="Given beyond" words={daysWords(ahead.beyond)} /> : <BoxKey kind="ahead" name="Ahead" words={daysWords(ahead.left)} />}
+      </View>
     </Pressable>
   );
 }
@@ -68,9 +64,7 @@ export function AheadLine() {
   const today = useRhythmToday();
   const { birth } = useTimeAhead();
   if (!birth) return null;
-  const ahead = aheadOf(birth, today);
-  const n = ahead.left || ahead.beyond;
-  const words = n > 1 ? `Today is one of ${formatCount(n)} ${lineOf(ahead)}` : ahead.left ? `Today completes ${AGE_WORDS}` : `Today is the first day given beyond ${AGE_WORDS}`;
+  const words = lineOf(aheadOf(birth, today));
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={words} accessibilityHint="Opens the time ahead" onPress={open} style={[styles.line, fade]}>
       <Text variant="caption" color="inkMuted" tabular style={styles.words}>
@@ -82,11 +76,14 @@ export function AheadLine() {
 }
 
 const useStyles = makeStyles((t) => ({
-  card: { gap: t.space[2], padding: t.space[4], backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md },
+  card: { gap: t.space[3], padding: t.space[4], backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md },
   pressed: { backgroundColor: t.colors.surfaceSunken },
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
   words: { flex: 1, minWidth: 0 },
-  bar: { height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: t.colors.presence0 },
-  lived: { height: '100%', backgroundColor: t.colors.presence3 },
+  bar: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', borderWidth: 1, borderColor: t.colors.lineStrong },
+  lived: { backgroundColor: t.colors.presence3 },
+  beyond: { backgroundColor: t.colors.dawn, opacity: BEYOND_OPACITY },
+  today: { width: 3, backgroundColor: t.colors.dawn },
+  keys: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: t.space[4], rowGap: t.space[1] },
   line: { flexDirection: 'row', alignItems: 'center', gap: t.space[2], minHeight: t.size.targetMin, paddingHorizontal: t.space[1] },
 }));

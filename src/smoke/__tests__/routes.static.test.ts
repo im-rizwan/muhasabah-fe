@@ -9,7 +9,7 @@ import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
-import { AHEAD_DAYS_HREF, AHEAD_HREF } from '@/features/ahead/routes';
+import { AHEAD_HREF } from '@/features/ahead/routes';
 import { CODE_HREF, RECOVERY_HREF, UNLOCK_HREF } from '@/features/key/home';
 import { EXCUSED_HREF, GOALS_HREF, ROUTINE_HREF, START_HREF, versionHref } from '@/features/routine/routes';
 import { LOG_ROUTES, QUICK_TILES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
@@ -116,7 +116,6 @@ const HOMES = [CODE_HREF, UNLOCK_HREF, '/onboarding/about', '/today'];
 const KNOWN: Record<string, () => string[]> = {
   PROFILE_HREF: () => [String(PROFILE_HREF)],
   AHEAD_HREF: () => [AHEAD_HREF],
-  AHEAD_DAYS_HREF: () => [AHEAD_DAYS_HREF],
   EDIT_PROFILE_HREF: () => [EDIT_PROFILE_HREF],
   CONNECTION_HREF: () => [CONNECTION_HREF],
   REMINDERS_HREF: () => [REMINDERS_HREF],

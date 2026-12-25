@@ -1,7 +1,9 @@
 import { addDays } from '@/features/rhythm/dates';
-import { gaps, gridHeight, gridSize, gridWidth, stretch, type GridSize } from '../grid';
-import { ageOn, aheadOf, birthOf, boxesOf, LIFE_DAYS, lifeYears } from '../logic';
+import { boxes, boxSide, gridHeight, gridSize, gridWidth } from '../grid';
+import { ageOn, aheadOf, birthOf, daysDrawn, LIFE_DAYS, lifeYears } from '../logic';
 import { STAGES } from '../stages';
+import { bodyOf, lifeWords, lineOf, titleOf, WHY, WHY_SMALL } from '../words';
+import { boxesFor, boxesTo63, boxOf, startOf } from '../zoom';
 
 const today = '2026-12-14';
 /** Born so that this many days are left today, today included. */
@@ -45,7 +47,7 @@ describe('the time ahead', () => {
         expect([354, 355]).toContain(y.days);
       });
       const last = years.at(-1)!;
-      expect(last.from + last.days).toBeGreaterThanOrEqual(boxesOf({ lived }));
+      expect(last.from + last.days).toBeGreaterThanOrEqual(daysDrawn({ lived }));
       expect(years.filter((y) => lived >= y.from && lived < y.from + y.days)).toHaveLength(1);
       expect(years.length).toBeGreaterThanOrEqual(63);
     }
@@ -53,28 +55,77 @@ describe('the time ahead', () => {
 });
 
 describe('the boxes', () => {
-  /** How many boxes an outline covers. */
-  const area = (d: string, { pitch }: GridSize) =>
-    [...d.matchAll(/M([\d.]+) ([\d.]+)H([\d.]+)V([\d.]+)/g)].reduce((n, [, x0, y0, x1, y1]) => n + ((Number(x1) - Number(x0)) / pitch) * ((Number(y1) - Number(y0)) / pitch), 0);
-  const size = gridSize(354, 118, 2, 4);
+  const count = (d: string) => d.split('M').length - 1;
 
   it('are whole pixels, and fit', () => {
-    expect(size).toEqual({ across: 118, pitch: 3, gap: 0.5 });
-    for (const [w, r] of [[248, 2], [318, 3], [288, 2.625], [354, 1], [680, 2]] as const) {
-      const s = gridSize(w, 118, r, 4);
-      expect(gridWidth(s)).toBeLessThanOrEqual(w);
-      expect(s.pitch * r).toBeCloseTo(Math.round(s.pitch * r));
-      expect(s.gap).toBeLessThan(s.pitch);
+    for (const [across, max, share] of [[9, 48, 0.14], [27, 18, 0.25], [52, 10, 0.22], [30, 18, 0.2]] as const) {
+      for (const [w, r] of [[248, 2], [318, 3], [288, 2.625], [354, 1], [646, 2], [379, 2.75]] as const) {
+        const s = gridSize(w, across, r, max, share);
+        expect(gridWidth(s)).toBeLessThanOrEqual(w);
+        expect(gridWidth(s)).toBeGreaterThan(Math.min(w, across * max) - across - max);
+        expect(s.pitch * r).toBeCloseTo(Math.round(s.pitch * r));
+        expect(boxSide(s)).toBeGreaterThan(s.gap);
+        expect(s.pitch).toBeLessThanOrEqual(max);
+      }
     }
-    expect(gridHeight(size, LIFE_DAYS)).toBe(190 * 3 - 0.5);
+    expect(gridHeight({ across: 27, pitch: 12, gap: 3 }, 756)).toBe(28 * 12 - 3);
+    expect(gridHeight({ across: 27, pitch: 12, gap: 3 }, 0)).toBe(0);
   });
 
-  it.each([[0, 0], [0, 5], [3, 118], [3, 119], [100, 400], [0, 22325], [13375, 13376], [13376, 22325]])('cover exactly the days %i to %i', (from, to) => {
-    expect(area(stretch(size, from, to), size)).toBeCloseTo(to - from);
+  it('are drawn once each, from the row asked for', () => {
+    const size = { across: 10, pitch: 12, gap: 2 };
+    expect(boxes(size, 0, 2)).toBe('M0 0h10v10h-10v-10zM12 0h10v10h-10v-10z');
+    expect(boxes(size, 21, 22, 2)).toBe('M12 0h10v10h-10v-10z');
+    expect(boxes(size, 0, 1, 0, 0, 0.5)).toBe('M0.5 0.5h9v9h-9v-9z');
+    expect(count(boxes(size, 3, 47, 0, 2))).toBe(44);
+    expect(boxes(size, 5, 5)).toBe('');
   });
 
-  it('are drawn as a few shapes, not thousands', () => {
-    expect(gaps(size, LIFE_DAYS).split('M')).toHaveLength(118 + 190 + 1);
+  it('are 63 years, 756 months or 3,190 weeks', () => {
+    expect([boxesTo63('years'), boxesTo63('months'), boxesTo63('weeks')]).toEqual([63, 756, 3190]);
+    for (const zoom of ['years', 'months', 'weeks'] as const) {
+      expect(boxOf(zoom, LIFE_DAYS - 1)).toBe(boxesTo63(zoom) - 1);
+      expect(boxesFor(zoom, { lived: 13375 })).toBe(boxesTo63(zoom));
+    }
+    expect([startOf('years', 63), startOf('months', 756)]).toEqual([LIFE_DAYS, LIFE_DAYS]);
+  });
+
+  it.each(['years', 'months', 'weeks'] as const)('hold every day of a life once, in %s', (zoom) => {
+    const least = { years: 354, months: 29, weeks: 7 }[zoom];
+    let box = 0;
+    for (let day = 0; day < LIFE_DAYS + 9000; day += 1) {
+      const at = boxOf(zoom, day);
+      if (at !== box) {
+        expect(at).toBe(box + 1);
+        expect(startOf(zoom, at)).toBe(day);
+        expect(day - startOf(zoom, box)).toBeGreaterThanOrEqual(least);
+        expect(day - startOf(zoom, box)).toBeLessThanOrEqual(least + (zoom === 'weeks' ? 0 : 1));
+        box = at;
+      }
+    }
+  });
+
+  it('go on to today for someone past sixty-three', () => {
+    const lived = LIFE_DAYS + 3000;
+    for (const zoom of ['years', 'months', 'weeks'] as const) expect(boxesFor(zoom, { lived })).toBe(boxOf(zoom, lived) + 1);
+  });
+});
+
+describe('the words', () => {
+  const at = (left: number) => aheadOf(born(left), today);
+  it('say "if" and never promise a number', () => {
+    expect(titleOf(at(8950))).toBe('If you lived 63 years');
+    expect(titleOf(at(0))).toBe('Beyond 63 lunar years');
+    expect(bodyOf(at(8950))).toMatch(/illustration, not a prediction/);
+    expect(WHY).toMatch(/It isn’t a promise: only Allah knows/);
+    expect(WHY_SMALL).toMatch(/Bukhari 3536 · Tirmidhi 3550, graded Good/);
+  });
+  it('count one day as one', () => {
+    expect(lineOf(at(8950))).toBe('If you lived 63 years, today is one of 8,950 days ahead');
+    expect(lineOf(at(1))).toBe('Today completes 63 lunar years');
+    expect(lineOf(at(0))).toBe('Today is the first day given beyond 63 lunar years');
+    expect(lineOf(at(-400))).toBe('Today is one of 401 days given beyond 63 lunar years');
+    expect(lifeWords(at(1))).toBe('22,324 days lived, and 1 day ahead with today the first of them, if you lived 63 lunar years.');
   });
 });
 
