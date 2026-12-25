@@ -1,0 +1,21 @@
+PASS opens on months (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+PASS Years is said (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one year.)
+PASS Weeks is said (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one week.)
+PASS days opens at today (["Lunar year 31 of your life, from April 2025: 354 days lived","Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it","Lunar year 33 of your life, from April 2027: 354 days ahead"])
+PASS nothing is wider than the page (0)
+PASS opens on months (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+PASS Years is said (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one year.)
+PASS Weeks is said (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one week.)
+PASS days opens at today (["Lunar year 31 of your life, from April 2025: 354 days lived","Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it","Lunar year 33 of your life, from April 2027: 354 days ahead"])
+PASS nothing is wider than the page (0)
+PASS years before (["Lunar year 27 of your life, from June 2021: 354 days lived","Lunar year 28 of your life, from May 2022: 354 days lived","Lunar year 29 of your life, from May 2023: 355 days lived"])
+FAIL the last year (["Lunar year 1 of your life, from March 1996: 354 days lived","Lunar year 2 of your life, from March 1997: 355 days lived"])
+PASS back to today (["Lunar year 31 of your life, from April 2025: 354 days lived","Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it","Lunar year 33 of your life, from April 2027: 354 days ahead"])
+PASS the arrow keys choose the next size (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one week.)
+PASS and days
+PASS the days can be reached by key
+PASS and scrolled by key
+near 22,190 days lived, and 135 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.
+past 25,842 days lived. 3,518 days of life given beyond 63 lunar years, today included. Each box is one month.
+PASS 320 wide: /rhythm/ahead is not wider than the page (0)
+PASS 320 wide: /rhythm is not wider than the page (0)
