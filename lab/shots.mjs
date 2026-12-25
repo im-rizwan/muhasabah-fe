@@ -11,6 +11,7 @@ http.createServer((req, res) => {
   const { pathname } = new URL(req.url, `http://localhost:${PORT}`);
   let file = pathname.startsWith('/lab/') || pathname.startsWith('/node_modules/') ? path.join('.', decodeURIComponent(pathname)) : path.join('dist-demo', decodeURIComponent(pathname));
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = 'dist-demo/index.html';
+  if (!fs.existsSync(file)) return void res.writeHead(404).end();
   res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 }).listen(PORT);
