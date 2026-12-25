@@ -9,6 +9,8 @@ sub('src/features/today/PrayerSheets.tsx', "  const onMark = (index: number) => 
 R = 'src/features/rhythm/ui/RhythmScreen.tsx'
 sub(R, "  const styles = useStyles();\n  const today = useRhythmToday();", "  const labT = Date.now();\n  const styles = useStyles();\n  const today = useRhythmToday();")
 sub(R, "  return (\n    <>\n      <TabScreen webWidth=\"content\" title=\"Rhythm\"", "  useLayoutEffect(() => {\n    const last = days.get(today);\n    " + L + "(`rhythm drawn in ${Date.now() - labT} ms: today ${last?.prayers ?? 0} prayers on the calendar, ${data?.days.find((d) => d.date === today)?.prayers ?? 0} counted, ${view ? view.headline : 'no numbers'}`);\n  });\n  return (\n    <>\n      <TabScreen webWidth=\"content\" title=\"Rhythm\"")
-sub(R, "import { useCallback, useMemo, useState, type ReactNode } from 'react';", "import { useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';")
+sub(R, "import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';", "import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';")
 T = 'src/components/layout/FloatingTabBar.tsx'
 sub(T, "          const event = navigation.emit", "          " + L + "(`PRESS tab ${id}`);\n          const event = navigation.emit")
+sub('src/features/rhythm/ahead.ts', "  await queryClient.fetchQuery(", "  const labT = Date.now();\n  await queryClient.fetchQuery(")
+sub('src/features/rhythm/ahead.ts', ".catch(() => undefined);\n}", ".catch(() => undefined);\n  " + L + "(`counted ahead in ${Date.now() - labT} ms`);\n}")
