@@ -2,7 +2,7 @@ import 'react-native-gesture-handler/jestSetup';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
-import { BackHandler, Share } from 'react-native';
+import { BackHandler, ScrollView, Share } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { ReactElement } from 'react';
 import { queryClient } from '@/api/query-client';
@@ -112,6 +112,27 @@ describe('reading', () => {
     expect(pieces('verses')[0]).toMatchObject({ surah: 2, from: 243 });
     expect(screen.getByLabelText('Al-Baqarah, Page 42 · Juz 3')).toBeTruthy();
     expect(screen.getByTestId('verses').props.maintainVisibleContentPosition).toEqual({ minIndexForVisible: 0 });
+  });
+
+  it('waits with what comes before until the page has slid in, and moves the list itself if the phone didn’t', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype as unknown as { scrollTo: (to: object) => void }, 'scrollTo').mockImplementation(() => undefined);
+    await open(<ReaderScreen at={{ surah: 2, verse: 255 }} visit={new Reading()} />);
+    // Laid out, and the phone says nothing of where the list stands
+    const lay = () => act(async () => {
+      const all = screen.getAllByTestId(/^piece-/);
+      for (const p of all) p.props.onLayout({ nativeEvent: { layout: { height: 200 } } });
+      screen.getByTestId('verses').props.onLayout({ nativeEvent: { layout: { height: 600 } } });
+      screen.getByTestId('verses').props.onContentSizeChange(390, all.length * 200 + screen.getByTestId('verses').props.contentContainerStyle.paddingBottom);
+    });
+    await lay();
+    await lay();
+    expect(pieces('verses')[0]).toMatchObject({ surah: 2, from: 255 });
+    await settle(600);
+    expect(pieces('verses')[0]).toMatchObject({ surah: 2, from: 243 });
+    await lay();
+    await settle(300);
+    expect(scrollTo).toHaveBeenCalledWith({ y: 12 * 200, animated: false });
+    scrollTo.mockRestore();
   });
 
   it('runs on into the next surah, and stops at the Quran’s beginning and end', async () => {
