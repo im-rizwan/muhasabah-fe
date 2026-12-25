@@ -52,10 +52,10 @@ it('leaves expo-notifications out: reminders are the app’s own module, and its
   expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty('expo-notifications');
 });
 
-it('asks for no exact alarm and no way round battery saving: reminders ask gently, a few minutes either way', () => {
+it('asks for no more than reminders need: the exact alarm that the person allows, never the one an app takes for itself, and no way round battery saving', () => {
   const manifest = fs.readFileSync(path.join(root, 'modules/reminders/android/src/main/AndroidManifest.xml'), 'utf8');
   const asked = [...manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]);
-  expect(asked.sort()).toEqual(['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.WAKE_LOCK']);
+  expect(asked.sort()).toEqual(['android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.SCHEDULE_EXACT_ALARM', 'android.permission.WAKE_LOCK']);
 });
 
 it('starts from index.ts, which hears an answer given with the app closed before any screen loads', () => {
