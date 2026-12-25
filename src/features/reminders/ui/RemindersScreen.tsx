@@ -16,7 +16,7 @@ import { longDay, shiftDay, today } from '@/features/shared/dates';
 import { PRAYER_LABEL, SLOTS } from '@/features/today/prayers';
 import { makeStyles } from '@/theme';
 import { habitTimes } from '../habits';
-import { canRemind, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
+import { canRemind, openAlarms, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
 import { useReminderSettings } from '../settings';
 import { listed } from '../words';
 import { ElsewhereNotice, useElsewhere } from './ElsewhereNotice';
@@ -108,6 +108,12 @@ export function RemindersScreen() {
               />
             ))}
           </ListGroup>
+
+          {status?.onTheMinute === false && Object.values(settings.calls).some(Boolean) ? (
+            <Notice icon="clock" title="Have them come to the minute" actionLabel="Open phone settings" onAction={openAlarms}>
+              To save battery, your phone may hold a reminder for up to an hour. Allow “Alarms & reminders” for Muhasabah and it won’t.
+            </Notice>
+          ) : null}
 
           <ListGroup title="After each prayer" footer="Asks whether you’ve prayed. Fajr is asked about after sunrise, so the question never wakes you. “Not yet” brings one gentle reminder while there’s still time.">
             {SLOTS.map(({ slot }) => (

@@ -10,7 +10,7 @@ Someone who stops answering hears less, not more: everything for the first two d
 
 ## When a prayer begins
 
-On or off for each prayer. Quiet hours hold back all but Fajr's, which is off until someone chooses it, because it can wake them. A call has the button that logs the prayer, and leaves the list when the question about the same prayer comes. If the phone brings it late it still says what is true ("It’s time for Asr, until 5:30 PM"), and it isn't shown once the question is due.
+On or off for each prayer. Quiet hours hold back all but Fajr's, which is off until someone chooses it, because it can wake them. A call has the button that logs the prayer, and leaves the list when the question about the same prayer comes (on an iPhone at the next answer or opening, since iOS shows a reminder without waking the app). If the phone brings it late it still says what is true ("It’s time for Asr, until 5:30 PM"), and it isn't shown once the question is due.
 
 No question is shown for a prayer whose time has ended, except the two worded for it: Fajr's after sunrise, and an Isha that began inside quiet hours.
 
@@ -39,7 +39,7 @@ So an answer survives the app being stopped at any point. It is never logged twi
 |---|---|---|
 | Buttons | On the reminder as it appears | After pressing and holding it, or pulling it down |
 | After a press | "Asr logged", with Undo for 8 seconds | The reminder goes; undo it in the app |
-| Timing | Within about ten minutes. No exact alarms: they need a special permission and a Play declaration | To the minute |
+| Timing | To the minute where the person allows "Alarms & reminders" for the app (off by default from Android 13); otherwise within about ten minutes in use, and up to an hour on a phone at rest. Never `USE_EXACT_ALARM`: Google keeps it for alarm clocks and calendars | To the minute |
 | How far ahead | The whole plan | The next 60 (Apple holds 64), topped up at every answer and opening |
 | "Not logged meanwhile?" | Checked as each one comes | Checked when they are set again: at every log, answer and opening |
 
