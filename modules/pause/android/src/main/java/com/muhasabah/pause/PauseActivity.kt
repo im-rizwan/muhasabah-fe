@@ -1,0 +1,357 @@
+package com.muhasabah.pause
+
+import android.animation.ValueAnimator
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.content.res.ColorStateList
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
+import java.io.File
+import kotlin.math.max
+
+/**
+ * The pause itself. Drawn here and not by the app's own code, because that
+ * takes a second or two to start and by then the other app is on the screen.
+ * Every word, colour and choice comes from the plan (src/features/pause/plan.ts).
+ *
+ * Going on is always possible. What is offered is never a condition for it:
+ * only the few seconds are, and they are the same whatever is offered.
+ */
+class PauseActivity : Activity() {
+  private val main = Handler(Looper.getMainLooper())
+  private var app = ""
+  private var isPreview = false
+  private lateinit var words: JSONObject
+  private lateinit var colors: JSONObject
+  private var breath: ValueAnimator? = null
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    begin(intent)
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    // Asked for once more while it is already there for the same app: it goes on as it is
+    if (intent.getStringExtra(APP) == app && !isPreview && !intent.getBooleanExtra(PREVIEW, false)) return
+    setIntent(intent)
+    begin(intent)
+  }
+
+  private fun begin(intent: Intent) {
+    main.removeCallbacksAndMessages(null)
+    breath?.cancel()
+    app = intent.getStringExtra(APP) ?: ""
+    isPreview = intent.getBooleanExtra(PREVIEW, false)
+    val plan = PauseStore.plan(this)
+    val cards = plan?.optJSONArray("cards")
+    // Nothing to show: they go where they were going
+    if (plan == null || cards == null || cards.length() == 0) return go()
+    words = plan.optJSONObject("words") ?: JSONObject()
+    val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    colors = plan.optJSONObject("colors")?.optJSONObject(if (night) "dark" else "light") ?: JSONObject()
+    val name = plan.optJSONObject("apps")?.optString(app).orEmpty().ifEmpty { app }
+    draw(cards.getJSONObject((0 until cards.length()).random()), name, plan.optLong("wait"), night)
+  }
+
+  private fun draw(card: JSONObject, name: String, wait: Long, night: Boolean) {
+    val content = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL
+      gravity = Gravity.CENTER_HORIZONTAL
+    }
+    val scroll = ScrollView(this).apply {
+      isFillViewport = true
+      setBackgroundColor(color("canvas"))
+      addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    WindowCompat.getInsetsController(window, scroll).apply {
+      isAppearanceLightStatusBars = !night
+      isAppearanceLightNavigationBars = !night
+    }
+    ViewCompat.setOnApplyWindowInsetsListener(scroll) { _, insets ->
+      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+      content.setPadding(bars.left + dp(24), bars.top + dp(32), bars.right + dp(24), bars.bottom + dp(20))
+      insets
+    }
+
+    // Before which app, and how long it was open today
+    content.addView(text(words.optString("before").replace("{app}", name), 15f, "inkMuted", SANS_600))
+    val used = text(" ", 15f, "inkMuted", SANS)
+    content.addView(used, below(4))
+    showUse(used)
+
+    val middle = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL
+      gravity = Gravity.CENTER
+    }
+    content.addView(middle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { setMargins(0, dp(24), 0, dp(24)) })
+    when (card.optString("kind")) {
+      "breath" -> breathe(middle, card)
+      "dhikr" -> count(middle, card)
+      else -> read(middle, card)
+    }
+
+    content.addView(button(words.optString("leave"), filled = true) { leave() }, wide(0))
+    val open = button("", filled = false) { go() }
+    content.addView(open, wide(8))
+    countDown(open, words.optString("open").replace("{app}", name), words.optString("openIn").replace("{app}", name), wait)
+    if (!isPreview) {
+      content.addView(button(words.optString("rest"), filled = false, small = true) {
+        PauseStore.rest(this, PauseStore.startOfDay(-1))
+        go()
+      }, wide(0))
+    }
+    setContentView(scroll)
+    title = words.optString("before").replace("{app}", name)
+  }
+
+  /** "38 min today", read from Android's diary away from the screen, so it holds nothing up. */
+  private fun showUse(into: TextView) {
+    val shown = app
+    Thread {
+      val minutes = try {
+        if (PhoneUse.allowed(this)) (PhoneUse.today(this, shown) / 60_000).toInt() else -1
+      } catch (_: Exception) {
+        -1
+      }
+      main.post {
+        if (shown != app || minutes < 1) return@post
+        val time = if (minutes < 60) words.optString("minutes").replace("{m}", "$minutes") else words.optString("hours").replace("{h}", "${minutes / 60}").replace("{m}", "${minutes % 60}")
+        into.text = words.optString("today").replace("{time}", time)
+      }
+    }.start()
+  }
+
+  /** A circle that grows and rests again, slowly, over the question. */
+  private fun breathe(into: LinearLayout, card: JSONObject) {
+    val stage = FrameLayout(this)
+    val ring = circle("accentSoft")
+    val core = circle("accent")
+    stage.addView(ring, FrameLayout.LayoutParams(dp(200), dp(200), Gravity.CENTER))
+    stage.addView(core, FrameLayout.LayoutParams(dp(72), dp(72), Gravity.CENTER))
+    into.addView(stage, LinearLayout.LayoutParams(dp(208), dp(208)))
+    val says = text(card.optString("in"), 17f, "inkMuted", SANS)
+    into.addView(says, below(16))
+    into.addView(text(card.optString("body"), 26f, "ink", SERIF), below(20))
+    // Someone who turned motion off sees it still
+    if (!ValueAnimator.areAnimatorsEnabled()) return
+    var out = false
+    breath = ValueAnimator.ofFloat(0.6f, 1f).apply {
+      duration = BREATH_MS
+      repeatCount = ValueAnimator.INFINITE
+      repeatMode = ValueAnimator.REVERSE
+      interpolator = AccelerateDecelerateInterpolator()
+      addUpdateListener {
+        val size = it.animatedValue as Float
+        ring.scaleX = size
+        ring.scaleY = size
+      }
+      addListener(object : android.animation.AnimatorListenerAdapter() {
+        override fun onAnimationRepeat(animation: android.animation.Animator) {
+          out = !out
+          says.text = card.optString(if (out) "out" else "in")
+        }
+      })
+      start()
+    }
+  }
+
+  /** The dhikr, large, and a circle to count on for those who like to. */
+  private fun count(into: LinearLayout, card: JSONObject) {
+    val times = max(1, card.optInt("times", 1))
+    var said = 0
+    into.addView(text(card.optString("arabic"), 40f, "ink", ARABIC).apply { textDirection = View.TEXT_DIRECTION_RTL })
+    into.addView(text(card.optString("title"), 18f, "ink", SANS_600), below(4))
+    val number = text(card.optString("of").replace("{n}", "0"), 17f, "inkMuted", SANS)
+    val circle = FrameLayout(this).apply {
+      background = ripple(shape("accentSoft", GradientDrawable.OVAL))
+      addView(number, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+      contentDescription = card.optString("press")
+      isClickable = true
+      setOnClickListener {
+        if (said >= times) return@setOnClickListener
+        said += 1
+        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        number.text = if (said == times) card.optString("done") else card.optString("of").replace("{n}", "$said")
+        ViewCompat.setStateDescription(this, number.text)
+      }
+    }
+    into.addView(circle, LinearLayout.LayoutParams(dp(136), dp(136)).apply { topMargin = dp(24) })
+    invite(into, card)
+  }
+
+  /** A verse with where it is from, or the words that someone wrote for themselves. */
+  private fun read(into: LinearLayout, card: JSONObject) {
+    into.addView(text(card.optString("body"), 24f, "ink", SERIF).apply { setLineSpacing(0f, 1.25f) })
+    val source = card.optString("source")
+    if (source.isNotEmpty()) into.addView(text(source, 13f, "inkMuted", SANS), below(16))
+    invite(into, card)
+  }
+
+  private fun invite(into: LinearLayout, card: JSONObject) {
+    val line = card.optString("invite")
+    if (line.isNotEmpty()) into.addView(text(line, 15f, "inkMuted", SANS), below(20))
+  }
+
+  /** The few seconds before going on. The same for everyone, and never for what was said or read. */
+  private fun countDown(button: TextView, ready: String, waiting: String, wait: Long) {
+    var left = ((wait + 999) / 1000).toInt()
+    val tick = object : Runnable {
+      override fun run() {
+        val open = left <= 0
+        button.isEnabled = open
+        button.alpha = if (open) 1f else 0.6f
+        button.text = if (open) ready else waiting.replace("{n}", "$left")
+        if (open) return
+        left -= 1
+        main.postDelayed(this, 1000)
+      }
+    }
+    tick.run()
+  }
+
+  /** Left for now: the home screen, and one more time that they turned back. */
+  private fun leave() {
+    if (!isPreview) {
+      PauseStore.turnBack(this)
+      PauseService.openedAt.remove(app)
+      startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+    finishAndRemoveTask()
+  }
+
+  /** On to the app, which is right behind this page. */
+  private fun go() {
+    if (!isPreview && app.isNotEmpty()) PauseService.openedAt[app] = System.currentTimeMillis()
+    finishAndRemoveTask()
+  }
+
+  /** Back means "not now", but isn't counted: a press of Back says less than a press of the button. */
+  @Deprecated("Deprecated in Java")
+  override fun onBackPressed() {
+    if (!isPreview) startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    finishAndRemoveTask()
+  }
+
+  override fun onStop() {
+    super.onStop()
+    // Home or another app: the next opening gets a pause of its own
+    if (!isChangingConfigurations && !isFinishing) finishAndRemoveTask()
+  }
+
+  override fun onDestroy() {
+    main.removeCallbacksAndMessages(null)
+    breath?.cancel()
+    super.onDestroy()
+  }
+
+  // Drawing
+
+  private fun dp(value: Int): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
+
+  private fun color(name: String): Int = try {
+    Color.parseColor(colors.optString(name))
+  } catch (_: Exception) {
+    if (name == "canvas" || name == "onAccent") Color.WHITE else Color.DKGRAY
+  }
+
+  private fun text(words: String, size: Float, color: String, face: String) = TextView(this).apply {
+    text = words
+    textSize = size
+    setTextColor(color(color))
+    typeface = Faces.of(this@PauseActivity, face)
+    gravity = Gravity.CENTER
+  }
+
+  private fun below(gap: Int) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(gap) }
+  private fun wide(gap: Int) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(gap) }
+
+  private fun shape(fill: String?, form: Int = GradientDrawable.RECTANGLE) = GradientDrawable().apply {
+    shape = form
+    setColor(if (fill == null) Color.TRANSPARENT else color(fill))
+    if (form == GradientDrawable.RECTANGLE) cornerRadius = dp(28).toFloat()
+  }
+
+  private fun ripple(on: GradientDrawable) = RippleDrawable(ColorStateList.valueOf(color("ink") and 0x22FFFFFF), on, shape("ink", on.shape))
+
+  private fun circle(fill: String) = View(this).apply {
+    background = shape(fill, GradientDrawable.OVAL)
+    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+  }
+
+  private fun button(words: String, filled: Boolean, small: Boolean = false, press: () -> Unit) = text(words, if (small) 14f else 17f, if (filled) "onAccent" else if (small) "inkMuted" else "accent", if (small) SANS else SANS_600).apply {
+    minHeight = dp(if (small) 48 else 56)
+    setPadding(dp(16), dp(8), dp(16), dp(8))
+    background = ripple(shape(if (filled) "accent" else null))
+    isClickable = true
+    isFocusable = true
+    setOnClickListener { press() }
+    ViewCompat.setAccessibilityDelegate(this, object : androidx.core.view.AccessibilityDelegateCompat() {
+      override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
+        super.onInitializeAccessibilityNodeInfo(host, info)
+        info.className = "android.widget.Button"
+      }
+    })
+  }
+
+  internal companion object {
+    private const val APP = "app"
+    private const val PREVIEW = "preview"
+    private const val BREATH_MS = 4_000L
+    private const val SANS = "figtree_400regular"
+    private const val SANS_600 = "figtree_600semibold"
+    private const val SERIF = "newsreader_400regular"
+    private const val ARABIC = "amiri_400regular"
+
+    fun before(context: Context, app: String): Intent = Intent(context, PauseActivity::class.java).putExtra(APP, app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+    fun preview(context: Context, app: String): Intent = Intent(context, PauseActivity::class.java).putExtra(APP, app).putExtra(PREVIEW, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+  }
+}
+
+/**
+ * The app's own typefaces. They are in the app as files for its own code to
+ * load; Android can only use one from a file on the disk, so each is copied out
+ * once. Without it, the phone's own type is used.
+ */
+private object Faces {
+  private val loaded = HashMap<String, Typeface>()
+
+  @Synchronized
+  fun of(context: Context, name: String): Typeface = loaded.getOrPut(name) {
+    try {
+      val family = name.substringBefore('_')
+      val id = context.resources.getIdentifier("node_modules_expogooglefonts_${family}_${name.substringAfter('_')}_$name", "raw", context.packageName)
+      val file = File(context.noBackupFilesDir, "$name.ttf")
+      if (!file.exists()) {
+        val part = File(context.noBackupFilesDir, "$name.part")
+        context.resources.openRawResource(id).use { from -> part.outputStream().use { from.copyTo(it) } }
+        part.renameTo(file)
+      }
+      Typeface.createFromFile(file)
+    } catch (_: Exception) {
+      if (name.startsWith("newsreader")) Typeface.SERIF else if (name.contains("600")) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+    }
+  }
+}

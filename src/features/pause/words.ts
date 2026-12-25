@@ -1,0 +1,31 @@
+/**
+ * Every word of the pause itself, in one place, so it can be read as a whole.
+ *
+ * It asks and never tells off: no "again?", no "you've wasted", no count of how
+ * often someone went on, and nothing about what Allah thinks of it. Worship is
+ * offered and never the price of going on.
+ */
+export const PAUSE = {
+  before: 'Before {app}',
+  today: '{time} today',
+  minutes: '{m} min',
+  hours: '{h} h {m} min',
+  leave: 'Leave it for now',
+  open: 'Open {app}',
+  openIn: 'Open {app} in {n}',
+  rest: 'No more pauses today',
+} as const;
+
+export const BREATH = { in: 'Breathe in', out: 'Breathe out', body: 'Is this what you want right now?' } as const;
+
+/** Under a dhikr or a verse. It has to stay true: going on never waits for either. */
+export const INVITE = 'Only if you’d like to. You can go on either way.';
+
+export const DHIKR = { of: '{n} of {times}', once: 'Tap when you’ve said it', done: 'Said', press: 'Count one' } as const;
+
+export const NOTIFICATION = {
+  channel: 'Pause before apps',
+  about: 'Android asks for this while the pause is on. You can switch it off here, and the pause goes on working.',
+  title: 'Pause before apps is on',
+  body: 'Tap to change it or switch it off',
+} as const;

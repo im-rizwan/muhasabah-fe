@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="MuhasabahPause" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+    <item name="android:windowAnimationStyle">@null</item>
+    <item name="android:forceDarkAllowed" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="29">false</item>
+  </style>
+</resources>

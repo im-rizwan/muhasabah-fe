@@ -31,6 +31,8 @@ const EXACT: Record<string, string> = {
   '/settings/profile': 'Profile',
   '/settings/recovery': 'Recovery code',
   '/settings/reminders': 'Reminders',
+  '/settings/pause': 'Pause before apps',
+  '/settings/pause-apps': 'Choose apps',
   '/settings/connection': 'Connection',
   '/settings/lists': 'Your lists',
   '/account': 'Account',

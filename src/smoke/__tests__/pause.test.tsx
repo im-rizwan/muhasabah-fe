@@ -1,0 +1,107 @@
+import '../__testutils__/mocks';
+import { act, screen, waitFor } from '@testing-library/react-native';
+import { usePauseSettings } from '@/features/pause/settings';
+import type { NativePlan } from '@/features/pause/plan';
+import { useAuthStore } from '@/store/auth';
+import { SMOKE_TEST_TIMEOUT_MS } from '../__testutils__/walk';
+import { openApp, press, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
+
+jest.setTimeout(SMOKE_TEST_TIMEOUT_MS);
+
+/** The pause before other apps, in the real app on an Android phone: nothing until it's asked for, and each switch explained first. */
+jest.mock('../../../modules/pause', () => ({
+  native: Object.fromEntries(['setPlan', 'clear', 'status', 'rest', 'use', 'apps', 'icons', 'preview', 'openUseSettings', 'openOverSettings', 'openAppPage'].map((name) => [name, jest.fn()])),
+}));
+const { native } = jest.requireMock<{ native: Record<string, jest.Mock> }>('../../../modules/pause');
+let phone: { use: boolean; over: boolean; running: boolean; restUntil: number; turnedBack: string };
+const plan = (): NativePlan => JSON.parse(native.setPlan.mock.calls.at(-1)![0]);
+const settings = () => usePauseSettings.getState().settings;
+
+beforeEach(() => {
+  useSmokeClock();
+  phone = { use: true, over: true, running: true, restUntil: 0, turnedBack: '{}' };
+  for (const f of Object.values(native)) f.mockReset().mockResolvedValue(undefined);
+  native.status.mockImplementation(async () => phone);
+  native.icons.mockResolvedValue({});
+  native.apps.mockResolvedValue(JSON.stringify([
+    { id: 'com.instagram.android', name: 'Instagram', kind: 'social', canPause: true },
+    { id: 'maps', name: 'Maps', kind: '', canPause: true },
+    { id: 'dialer', name: 'Phone', kind: '', canPause: false },
+  ]));
+  native.use.mockResolvedValue(JSON.stringify([
+    { day: '2026-12-20', apps: { 'com.instagram.android': 190, maps: 20, dialer: 8 } },
+    { day: '2026-12-21', apps: { 'com.instagram.android': 40 } },
+  ]));
+});
+afterEach(async () => {
+  await tearDown();
+  usePauseSettings.setState({ userId: null });
+  jest.useRealTimers();
+});
+
+it('is off for everyone, and says what Android’s switch is for before it opens', async () => {
+  phone.use = false;
+  await setUp();
+  await openApp('/settings');
+  await press(await screen.findByRole('button', { name: 'Pause before apps, Off' }));
+  await screen.findByText(/It can’t see what’s in your apps/);
+  expect(plan()).toMatchObject({ on: false, apps: {} });
+  expect(native.openUseSettings).not.toHaveBeenCalled();
+  await press(screen.getByRole('button', { name: 'Open phone settings' }));
+  expect(native.openUseSettings).toHaveBeenCalledTimes(1);
+  // Held back by Android in an app from outside a store
+  await screen.findByText(/Allow restricted settings/);
+});
+
+it('shows the phone’s use, suggests the one that takes most, and turns on in two presses', async () => {
+  phone.over = false;
+  await setUp();
+  await openApp('/settings/pause');
+  await screen.findByLabelText('Instagram, 3 h 10 min');
+  await press(screen.getByRole('button', { name: 'Add a pause' }));
+  expect(screen.queryByRole('button', { name: 'Add a pause' })).toBeNull();
+  expect(plan()).toMatchObject({ on: false, apps: { 'com.instagram.android': 'Instagram' } });
+  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
+  await waitFor(() => expect(plan().on).toBe(true));
+  expect(native.openOverSettings).toHaveBeenCalledTimes(1);
+  await screen.findByText('One more switch');
+});
+
+it('offers what they choose, and shows it', async () => {
+  await setUp();
+  await openApp('/settings/pause');
+  await press(await screen.findByRole('button', { name: 'Add a pause' }));
+  await press(await screen.findByRole('radio', { name: /^A dhikr/ }));
+  await press(screen.getByRole('radio', { name: 'Alhamdulillah' }));
+  await waitFor(() => expect(plan().cards).toEqual([expect.objectContaining({ kind: 'dhikr', title: 'Alhamdulillah', times: 3 })]));
+  await press(screen.getByRole('button', { name: 'See how it looks' }));
+  expect(native.preview).toHaveBeenCalledWith('com.instagram.android');
+});
+
+it('leaves calls out of the apps to choose from', async () => {
+  await setUp();
+  await openApp('/settings/pause-apps');
+  await press(await screen.findByRole('switch', { name: 'Maps' }));
+  await waitFor(() => expect(settings().apps).toEqual({ maps: 'Maps' }));
+  expect(screen.queryByRole('switch', { name: 'Phone' })).toBeNull();
+});
+
+it('says how often they turned back, and can bring the pause back the same day', async () => {
+  phone = { ...phone, restUntil: Date.now() + 3_600_000, turnedBack: '{"2026-12-21":4}' };
+  await setUp();
+  await openApp('/settings/pause');
+  await press(await screen.findByRole('button', { name: 'Add a pause' }));
+  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
+  await screen.findByText('Resting until tomorrow');
+  await screen.findByText(/You turned back 4 times/);
+  await press(screen.getByRole('button', { name: 'Bring the pause back' }));
+  expect(native.rest).toHaveBeenCalledWith(0);
+});
+
+it('forgets everything on the phone when they sign out', async () => {
+  await setUp();
+  await openApp('/today');
+  await waitFor(() => expect(native.setPlan).toHaveBeenCalled());
+  await act(async () => useAuthStore.getState().signOut({ local: true }));
+  await waitFor(() => expect(native.clear).toHaveBeenCalled());
+});

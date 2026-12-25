@@ -102,6 +102,9 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/settings/recovery.tsx', url: '/settings/recovery', access: 'signedIn', title: 'Recovery code' },
   { file: './(app)/settings/profile.tsx', url: '/settings/profile', access: 'signedIn', title: 'Where you live' },
   { file: './(app)/settings/reminders.tsx', url: '/settings/reminders', access: 'signedIn', title: 'Reminders' },
+  // Only an Android phone can; everywhere else it says so
+  { file: './(app)/settings/pause.tsx', url: '/settings/pause', access: 'signedIn', title: 'Pause before apps' },
+  { file: './(app)/settings/pause-apps.tsx', url: '/settings/pause-apps', access: 'signedIn', title: 'Choose apps' },
   { file: './(app)/settings/lists/index.tsx', url: '/settings/lists', access: 'signedIn', title: 'Your lists' },
   { file: './(app)/settings/lists/[list].tsx', url: '/settings/lists/dhikr-types', access: 'signedIn', title: 'Dhikr' },
   { file: './(app)/way-back.tsx', url: '/way-back', access: 'signedIn', title: 'The way back is always open' },
