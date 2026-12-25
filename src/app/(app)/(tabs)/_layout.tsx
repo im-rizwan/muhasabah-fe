@@ -4,18 +4,25 @@ import { SystemTabs } from '@/components/layout/SystemTabs';
 import { useTabBarInset } from '@/components/layout/tab-bar-inset';
 import { TABS } from '@/components/layout/tabs';
 import { useToastAnchorOnFocus } from '@/components/layout/toast-anchor';
+import { QuickSheet } from '@/features/quick/QuickSheet';
 import { useTheme } from '@/theme';
 import { usesSystemGlass } from '@/theme/system-glass';
 
 /**
  * iPhone on iOS 26 or later uses Apple's own tab bar, which carries the system
  * Liquid Glass material (SystemTabs). Everywhere else: the floating capsule.
+ * Quick's sheet comes up over either.
  */
 export default function TabsLayout() {
-  return usesSystemGlass() ? <SystemTabs /> : <FloatingTabsLayout />;
+  return (
+    <>
+      {usesSystemGlass() ? <SystemTabs /> : <FloatingTabsLayout />}
+      <QuickSheet />
+    </>
+  );
 }
 
-/** The five tabs under the floating capsule (iPad, iOS before 26, Android). */
+/** The four tabs under the floating capsule (iPad, iOS before 26, Android). */
 function FloatingTabsLayout() {
   const theme = useTheme();
   const inset = useTabBarInset();

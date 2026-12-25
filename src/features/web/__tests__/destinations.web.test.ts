@@ -25,7 +25,7 @@ describe('destinationFor', () => {
   });
 
   it('has one row per destination, Settings last', () => {
-    expect(ALL_DESTINATIONS.map((d) => d.id)).toEqual(['today', 'plan', 'worship', 'growth', 'rhythm', 'settings']);
+    expect(ALL_DESTINATIONS.map((d) => d.id)).toEqual(['today', 'plan', 'worship', 'growth', 'rhythm', 'find', 'settings']);
   });
 });
 

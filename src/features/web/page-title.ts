@@ -19,6 +19,7 @@ const EXACT: Record<string, string> = {
   '/worship': 'Worship',
   '/plan': 'Plan',
   '/growth': 'Growth',
+  '/find': 'Find',
   '/rhythm': 'Rhythm',
   '/rhythm/ahead': 'The time ahead',
   '/rhythm/ahead-days': 'Every day',

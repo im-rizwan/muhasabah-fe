@@ -44,6 +44,7 @@ export const iconPaths = {
   "bookmark": "M7 4h10v16l-5-4-5 4z",
   "copy": "M9 9h11v11H9z M15 9V4H4v11h5",
   "share": "M12 15V4 M8 7.5L12 4l4 3.5 M5 12v8h14v-8",
-  "download": "M12 4v11 M8 11.5L12 15l4-3.5 M5 20h14"
+  "download": "M12 4v11 M8 11.5L12 15l4-3.5 M5 20h14",
+  "quick": "M13 3L5.5 13.5h6L11 21l7.5-10.5h-6z"
 } as const;
 export type IconName = keyof typeof iconPaths;

@@ -13,7 +13,7 @@ import { JUZ_COUNT, juzStart, PAGE_COUNT, pageOf, pageStart, parseRef, type Vers
 import { makeStyles } from '@/theme';
 import { readHref, searchHref } from '../routes';
 import { QuranBar } from './QuranBar';
-import { SearchField } from './SearchField';
+import { SearchField } from '@/components/ui/SearchField';
 
 type By = 'surahs' | 'juz' | 'pages';
 const BY = [

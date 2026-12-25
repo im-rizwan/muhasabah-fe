@@ -14,6 +14,8 @@ import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { AHEAD_DAYS_HREF, AHEAD_HREF } from '@/features/ahead/routes';
 import { CODE_HREF, RECOVERY_HREF, UNLOCK_HREF } from '@/features/key/home';
 import { EXCUSED_HREF, GOALS_HREF, ROUTINE_HREF, START_HREF, versionHref } from '@/features/routine/routes';
+import { FIND_HREF } from '@/features/quick/go';
+import { GROUPS } from '@/features/quick/places';
 import { LOG_ROUTES, QUICK_TILES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
 import { paramsRead, patternOf, resolvePath, ROUTES } from '../__testutils__/routes';
 
@@ -153,6 +155,10 @@ const KNOWN: Record<string, () => string[]> = {
   'readHref(p.to)': () => [readHref({ surah: 2, verse: 255 })],
   'readHref(item)': () => [readHref({ surah: 2, verse: 255 })],
   'searchHref(p.words!)': () => [searchHref('refuge')],
+  // Quick and Find go wherever the list of places says (features/quick/places.ts)
+  href: () => [FIND_HREF, '/growth', ...GROUPS.flatMap((g) => g.places.map((p) => String(p.href)))],
+  FIND_HREF: () => [FIND_HREF],
+  'FIND_DESTINATION.href': () => [FIND_HREF],
   ROUTINE_HREF: () => [String(ROUTINE_HREF)],
   EXCUSED_HREF: () => [String(EXCUSED_HREF)],
   '`${EXCUSED_HREF}?from=settings` as Href': () => [`${String(EXCUSED_HREF)}?from=settings`],

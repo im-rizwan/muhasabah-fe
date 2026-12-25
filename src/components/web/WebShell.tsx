@@ -1,9 +1,9 @@
-import { usePathname } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View, type ViewStyle } from 'react-native';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
-import { ALL_DESTINATIONS, MAIN_DESTINATIONS, SETTINGS_DESTINATION, destinationFor } from '@/features/web/destinations';
+import { ALL_DESTINATIONS, FIND_DESTINATION, MAIN_DESTINATIONS, SETTINGS_DESTINATION, destinationFor } from '@/features/web/destinations';
 import { connectionSummary } from '@/features/settings/connection';
 import { useSyncStatus } from '@/sync';
 import { makeStyles, useTheme } from '@/theme';
@@ -35,6 +35,7 @@ export function WebShell({ children }: { children: ReactNode }) {
   const page = usePageArrival(pathname);
   const [keysOpen, setKeysOpen] = useState(false);
   useShortcut('?', () => setKeysOpen(true));
+  useShortcut('/', () => router.push(FIND_DESTINATION.href));
 
   return (
     <View style={styles.root}>
@@ -43,7 +44,7 @@ export function WebShell({ children }: { children: ReactNode }) {
         <SideNav
           rail={bp === 'medium'}
           items={MAIN_DESTINATIONS}
-          secondary={[SETTINGS_DESTINATION]}
+          secondary={[{ ...FIND_DESTINATION, roomy: true }, SETTINGS_DESTINATION]}
           value={active}
           pathname={pathname}
           footer={<SyncLine />}
@@ -60,6 +61,7 @@ export function WebShell({ children }: { children: ReactNode }) {
 // C5: the keys the web answers to, shown with ?
 const SHORTCUTS: { keys: string; does: string; spoken?: string }[] = [
   { keys: 'L', does: 'Log the prayer that’s due, on Today' },
+  { keys: '/', does: 'Find anything in the app', spoken: 'Slash' },
   { keys: '?', does: 'Show these shortcuts', spoken: 'Question mark' },
   { keys: 'Esc', does: 'Close a dialog' },
   { keys: 'Tab', does: 'Move between buttons and fields' },

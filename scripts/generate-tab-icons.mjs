@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Renders the five tab icons (from src/components/ui/icons.generated.ts) as
+ * Renders the icons of the four tabs and of Quick (from src/components/ui/icons.generated.ts) as
  * template PNGs for Apple's native tab bar on iOS 26+ (src/components/layout/SystemTabs.tsx).
  * iOS tints template images itself, so they are drawn black on transparent at
  * 24pt (the Icon component's size), 1.5 stroke, round caps and joins, at 1x, 2x and 3x.
@@ -25,8 +25,8 @@ try {
   process.exit(1);
 }
 
-// Keep in step with TABS in src/components/layout/tabs.ts (a test checks it).
-export const TAB_ICONS = ['today', 'tasks', 'salah', 'intention', 'rhythm'];
+// Keep in step with TABS and QUICK in src/components/layout/tabs.ts (a test checks it).
+export const TAB_ICONS = ['today', 'tasks', 'salah', 'rhythm', 'quick'];
 const POINTS = 24;
 const SCALES = [1, 2, 3];
 

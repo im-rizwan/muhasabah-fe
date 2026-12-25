@@ -1,4 +1,4 @@
-import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback } from 'react';
 import { GrowthScreen } from '@/features/growth/GrowthScreen';
 import { growthSection } from '@/features/growth/sections';
@@ -26,15 +26,8 @@ export default function Growth() {
   );
 }
 
-/** This tab stays mounted once left, so the old link is cleared from it first: the next press on Growth opens Growth. */
+/** Plan is a tab beneath this page, which goes with the old link. */
 function ToPlan({ section, log }: { section: string; log?: string }) {
-  const navigation = useNavigation<{ setParams: (params: Record<string, undefined>) => void }>();
-  useFocusEffect(
-    useCallback(() => {
-      navigation.setParams({ section: undefined, log: undefined });
-      // Not replace: iPhone’s own tab bar has nothing to replace in, so the link would open nothing
-      router.navigate(`/plan?section=${section}${log ? `&log=${encodeURIComponent(log)}` : ''}` as Href);
-    }, [navigation, section, log])
-  );
+  useFocusEffect(useCallback(() => router.dismissTo(`/plan?section=${section}${log ? `&log=${encodeURIComponent(log)}` : ''}` as Href), [section, log]));
   return null;
 }

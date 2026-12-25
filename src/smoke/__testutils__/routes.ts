@@ -60,7 +60,6 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/(tabs)/today/index.tsx', url: '/today', access: 'signedIn', title: 'Good afternoon, Aisha', waitsForData: true },
   { file: './(app)/(tabs)/plan/index.tsx', url: '/plan', access: 'signedIn', title: 'Plan' },
   { file: './(app)/(tabs)/worship/index.tsx', url: '/worship', access: 'signedIn', title: 'Worship' },
-  { file: './(app)/(tabs)/growth/index.tsx', url: '/growth', access: 'signedIn', title: 'Growth' },
   { file: './(app)/(tabs)/rhythm/index.tsx', url: '/rhythm', access: 'signedIn', title: 'Rhythm' },
   { file: './(app)/account/index.tsx', url: '/account', access: 'signedIn', title: 'Sign-in and security' },
   { file: './(app)/account/devices.tsx', url: '/account/devices', access: 'signedIn', title: 'Signed-in devices' },
@@ -71,6 +70,11 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/account/delete/index.tsx', url: '/account/delete', access: 'signedIn', title: 'Before you go' },
   { file: './(app)/account/delete/confirm.tsx', url: '/account/delete/confirm', access: 'signedIn', title: 'Confirm it’s you' },
   { file: './(app)/account/delete/code.tsx', url: '/account/delete/code', access: 'signedIn', title: 'Last check' },
+  // Growth has no tab: Quick, Find and Today's tiles open it over the tabs
+  { file: './(app)/growth/index.tsx', url: '/growth', access: 'signedIn', title: 'Growth' },
+  { file: './(app)/find.tsx', url: '/find', access: 'signedIn', title: 'Find' },
+  // Only there because Apple's tab bar wants a route behind every item
+  { file: './(app)/(tabs)/quick.tsx', url: '/quick', access: 'signedIn', title: 'Find', lands: '/find' },
   // Where these two lived before Plan had a tab of its own
   { file: './(app)/growth/intentions.tsx', url: '/growth/intentions', access: 'signedIn', title: 'Your intentions', lands: '/plan/intentions' },
   { file: './(app)/growth/tasks.tsx', url: '/growth/tasks', access: 'signedIn', title: 'Tasks', lands: '/plan/tasks' },

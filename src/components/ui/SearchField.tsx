@@ -1,8 +1,8 @@
 import { forwardRef, useState } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
-import { FocusRing } from '@/components/ui/FieldFrame';
-import { Icon } from '@/components/ui/Icon';
-import { IconButton } from '@/components/ui/IconButton';
+import { FocusRing } from './FieldFrame';
+import { Icon } from './Icon';
+import { IconButton } from './IconButton';
 import { makeStyles, typography, useTheme } from '@/theme';
 
 /** A search box under a page's title: the title says what is searched, so the label is only spoken (pictures 03, 08 and 10). */

@@ -12,12 +12,14 @@ export interface SideNavItem {
   label: string;
   icon: IconName;
   href: Href;
+  /** Left out where the rail has no height to spare (a phone on its side). */
+  roomy?: boolean;
 }
 
 export interface SideNavProps {
   /** The main destinations, in order. */
   items: readonly SideNavItem[];
-  /** Rows set apart at the foot of the list (Settings). */
+  /** Rows set apart at the foot of the list (Find and Settings). */
   secondary?: readonly SideNavItem[];
   /** The id of the destination the current page belongs to. */
   value: string | null;
@@ -56,7 +58,7 @@ export function SideNav({ items, secondary, value, pathname, onNavigate, footer,
       )}
       <NavList items={items} value={value} pathname={pathname} onNavigate={onNavigate} rail={rail} />
       <View style={styles.foot}>
-        {secondary?.length ? <NavList items={secondary} value={value} pathname={pathname} onNavigate={onNavigate} rail={rail} /> : null}
+        {secondary?.length ? <NavList items={secondary.filter((i) => !(short && i.roomy))} value={value} pathname={pathname} onNavigate={onNavigate} rail={rail} /> : null}
         {footer && !rail ? <View style={styles.status}>{footer}</View> : null}
       </View>
     </View>

@@ -18,7 +18,7 @@ import { goBackOr } from '@/features/navigation';
 import { CHOOSE_HREF, readHref } from '../routes';
 import { verseName } from '../share';
 import { QuranBar } from './QuranBar';
-import { SearchField } from './SearchField';
+import { SearchField } from '@/components/ui/SearchField';
 import { creditLine } from './UnitView';
 import { VerseWords } from './VerseWords';
 

@@ -94,10 +94,8 @@ describe('a link whose param no longer fits', () => {
     await setUp();
     await openApp('/growth?section=tasks');
     await waitFor(() => expect(pathname()).toBe('/plan'));
-    // Apple's own tab bar isn't drawn here (SMOKE_GLASS), so there the tab is chosen as it would choose it
-    const tab = screen.queryByRole('button', { name: 'Growth' });
-    if (tab) await press(tab);
-    else await act(async () => router.navigate('/growth'));
+    // Growth has no tab: Quick and Find open it
+    await act(async () => router.push('/growth'));
     await waitFor(() => expect(pathname()).toBe('/growth'));
     expect(screen.getByRole('tab', { name: 'Study' })).toBeTruthy();
   });

@@ -7,7 +7,7 @@ import { expectColoursToFollow } from './scheme';
 import { unanswered } from './server';
 
 const CRASHED = 'Something went wrong on this screen';
-const TAB_PATHS = ['/today', '/plan', '/worship', '/growth', '/rhythm'];
+const TAB_PATHS = ['/today', '/plan', '/worship', '/rhythm'];
 
 /** Everything on screen a finger can press: Pressable, buttons, rows, links (host views with a press handler). */
 function pressables(): TestInstance[] {
