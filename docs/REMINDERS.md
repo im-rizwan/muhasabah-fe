@@ -1,12 +1,18 @@
 # Reminders
 
-After each prayer the phone asks "Have you prayed Asr?", and in the evening about what's left of the routine. One tap on the reminder logs it; the app doesn't open. They are off until someone turns them on.
+When a prayer's time begins the phone says so. After each prayer it asks "Have you prayed Asr?", and in the evening about what's left of the routine. One tap on the reminder logs it; the app doesn't open. They are off until someone turns them on.
 
 ## The number
 
-At most six a day: one after each prayer, one in the evening. Nothing asks about what's already logged. Two things come on top, and only because the person chose them: one second asking after "Not yet", and a habit they gave a time of its own.
+About ten a day: one when each prayer begins, one after it, one in the evening. Nothing asks about what's already logged. Three things come on top, and only because the person chose them: Fajr at the start of its time, one second asking after "Not yet", and a habit they gave a time of its own.
 
-Someone who stops answering hears less, not more: everything for the first two days, only a kind word in the evening until day nine, one goodbye on day ten, then nothing until they open the app or answer.
+Someone who stops answering hears less, not more: everything for the first two days, only a kind word in the evening until day nine, one goodbye on day ten, then nothing until they open the app or answer. The prayers go on being called unless they are switched off: a call asks nothing, and someone may count on it. Where any is on, there is no goodbye.
+
+## When a prayer begins
+
+On or off for each prayer. Quiet hours hold back all but Fajr's, which is off until someone chooses it, because it can wake them. A call has the button that logs the prayer, and leaves the list when the question about the same prayer comes. If the phone brings it late it still says what is true ("It’s time for Asr, until 5:30 PM"), and it isn't shown once the question is due.
+
+No question is shown for a prayer whose time has ended, except the two worded for it: Fajr's after sunrise, and an Isha that began inside quiet hours.
 
 Every number is at the top of `src/features/reminders/plan.ts`; every word is in `words.ts`.
 
