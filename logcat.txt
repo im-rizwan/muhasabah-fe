@@ -1,0 +1,24 @@
+12-24 23:21:07.393  8032  8041 I m.muhasabah.app: NativeAlloc concurrent copying GC freed 303670(9659KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 7888KB/15MB, paused 2.078ms,23us total 144.157ms
+12-24 23:21:07.475  8032  8057 I ReactNativeJS: [lab]  89295 PRESS prayer 4
+12-24 23:21:07.689  8032  8057 I ReactNativeJS: [lab]  89509 rhythm drawn in 196 ms: today 3 prayers on the calendar, 3 counted, You logged something on 24 of 24 days.
+12-24 23:21:07.804   552   571 V WindowManager:     info={id=25 t=TO_FRONT f=0x80 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{1a268ea Task{e334356 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x2cc4348 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{2f6c7cf Task{4f7c939 #13 type=standard A=10192:com.muhasabah.app}}} m=TO_BACK f=NONE leash=Surface(name=Task=13)/@0x10072a9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{1d0a3b2 token=android.os.Binder@517b367})/@0xbbaab0e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 23:21:07.926  8032  8057 I ReactNativeJS: [lab]  89746 STOOD STILL 427 ms
+12-24 23:21:08.089  8032  8057 I ReactNativeJS: [lab]  89909 STOOD STILL 138 ms
+12-24 23:21:08.114  8032  8057 I ReactNativeJS: [lab]  89934 answered in 631 ms: DELETE /tracking/prayers/daily/c912f9627ec2b6d226c521b8d
+12-24 23:21:08.132  8032  8057 I ReactNativeJS: [lab]  89952 answered in 9 ms: GET /tracking/summary
+12-24 23:21:08.133  8032  8057 I ReactNativeJS: [lab]  89953 answered in 9 ms: GET /tracking/summary/days
+12-24 23:21:08.136  8032  8057 I ReactNativeJS: [lab]  89956 answered in 12 ms: GET /tracking/summary/insights
+12-24 23:21:08.136  8032  8057 I ReactNativeJS: [lab]  89956 answered in 12 ms: GET /tracking/summary/insights
+12-24 23:21:08.242  8032  8057 I ReactNativeJS: [lab]  90062 rhythm drawn in 104 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+12-24 23:21:08.460  8032  8057 I ReactNativeJS: [lab]  90280 STOOD STILL 297 ms
+12-24 23:21:08.464  8032  8041 I m.muhasabah.app: Background young concurrent copying GC freed 254085(8233KB) AllocSpace objects, 0(0B) LOS objects, 39% free, 9536KB/15MB, paused 7.869ms,19us total 132.230ms
+12-24 23:21:08.896  8032  8057 I ReactNativeJS: [lab]  90716 rhythm drawn in 147 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+12-24 23:21:08.902  8032  8057 I ReactNativeJS: [lab]  90722 STOOD STILL 133 ms
+12-24 23:21:09.076  8032  8057 I ReactNativeJS: [lab]  90896 rhythm drawn in 102 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+12-24 23:21:10.999  8032  8041 I m.muhasabah.app: NativeAlloc concurrent copying GC freed 160981(5189KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 7786KB/15MB, paused 69us,16us total 193.563ms
+12-24 23:21:11.720  8032  8057 I ReactNativeJS: [lab]  93540 PRESS tab rhythm
+12-24 23:21:11.835  8032  8057 I ReactNativeJS: [lab]  93655 rhythm drawn in 45 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+12-24 23:21:12.036  8032  8057 I ReactNativeJS: [lab]  93856 rhythm drawn in 48 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+12-24 23:21:12.161  8032  8057 I ReactNativeJS: [lab]  93981 rhythm drawn in 28 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+12-24 23:21:15.174  8032  8057 I ReactNativeJS: [lab]  96994 rhythm drawn in 25 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+12-24 23:21:15.273  8032  8057 I ReactNativeJS: [lab]  97093 rhythm drawn in 24 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
