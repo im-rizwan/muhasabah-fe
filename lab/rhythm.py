@@ -63,9 +63,16 @@ for name, q in (('new', 'data=kept&slow=60'), ('new, a server that wakes up', 'd
     if name == 'new': shot('rhythm-first')
     part(name + ': back, one more, Rhythm again'); press(today); time.sleep(2); shell('logcat -c'); press(rows['Isha']); press(tab); time.sleep(5); note()
     if name == 'new': press(today); time.sleep(2); shot('today-isha-logged'); press(tab); time.sleep(1)
+    part(name + ': back, one taken away, two seconds, Rhythm again'); press(today); time.sleep(2); shell('logcat -c'); press(rows['Isha']); time.sleep(2); press(tab); time.sleep(5); note()
+    press(today); time.sleep(1); press(rows['Isha']); time.sleep(4)
     part(name + ': back, one taken away, a wait, Rhythm again'); press(today); time.sleep(2); shell('logcat -c'); press(rows['Isha']); time.sleep(4); press(tab); time.sleep(5); note()
     if name == 'new':
         press(today); time.sleep(1); shell('cmd uimode night yes'); time.sleep(2); shot('today-isha-open-dark'); shell('cmd uimode night no')
         clock(dt.datetime(2026, 12, 25, 0, 30)); shell('input keyevent HOME'); time.sleep(2); shell(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(5); shot('today-after-midnight')
         clock(dt.datetime(2026, 12, 25, 13, 0)); shell('input keyevent HOME'); time.sleep(2); shell(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(5); shot('today-friday-noon')
+    if name == 'a year':
+        worship = find('Worship'); press(worship); time.sleep(3); shot('worship-two-days'); tap('Earlier days'); shot('worship-earlier')
+        day = [t for t in texts() if re.match(r'\w{3} 2[01] December', t)]; tap(day[0] if day else 'Mon 21'); time.sleep(1); shot('worship-earlier-day'); tap('Earlier'); time.sleep(1); shot('worship-week-before')
+        shell('cmd uimode night yes'); time.sleep(2); shot('worship-dark'); shell('cmd uimode night no')
+        start('go=/prayer-times'); time.sleep(4); shot('prayer-times')
 Path('shots/marks.txt').write_text('\n'.join(said))
