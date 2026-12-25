@@ -278,21 +278,30 @@ export function TodayScreen() {
         <GoalsToday sheets={goals} today={today} />
       </Enter>
     ) : null;
+  // The tiles come before what's logged: under it they moved further down with every log, two screens away on a full day
   const alsoBlock = () => (
-    <Enter index={i++} style={styles.section}>
-      <SectionTitle>{rows.length ? 'Also today' : 'Log something'}</SectionTitle>
-      {rows.length ? (
-        <ListGroup>
-          {rows.map((r) => (
-            <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => router.push(SEE_ROUTES[r.id])} />
-          ))}
-        </ListGroup>
-      ) : firstDay ? (
-        <Text color="inkMuted" style={styles.words}>
-          Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.
-        </Text>
-      ) : null}
-      <QuickLog label="Log something" items={QUICK_TILES} onSelect={(id) => (id === 'more' ? setMoreOpen(true) : go(id as LogTarget))} />
+    <Enter index={i++}>
+      <View style={styles.blocks}>
+        <View style={styles.section}>
+          <SectionTitle>Log something</SectionTitle>
+          {!rows.length && firstDay ? (
+            <Text color="inkMuted" style={styles.words}>
+              Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.
+            </Text>
+          ) : null}
+          <QuickLog label="Log something" items={QUICK_TILES} onSelect={(id) => (id === 'more' ? setMoreOpen(true) : go(id as LogTarget))} />
+        </View>
+        {rows.length ? (
+          <View style={styles.section}>
+            <SectionTitle>Also today</SectionTitle>
+            <ListGroup>
+              {rows.map((r) => (
+                <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => router.push(SEE_ROUTES[r.id])} />
+              ))}
+            </ListGroup>
+          </View>
+        ) : null}
+      </View>
     </Enter>
   );
   const intentionsBlock = () => (
