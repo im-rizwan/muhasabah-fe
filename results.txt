@@ -1,0 +1,45 @@
+FAIL the doors are there
+FAIL press "Start reading" (Fri, Dec 25 | Fri, Dec 25 | Gmail | Gmail | Photos | Photos | YouTube | YouTube | Home | Phone | Phone | Messages | Messages | Chrome | Chrome | Predicted app: Muhasabah | Muhasabah | Search | Google app | Voice search | Google Lens)
+FAIL Al-Fatihah opens at its first verse ([])
+FAIL the credit is there
+FAIL scrolling goes on into later verses ([])
+FAIL long flings end on verses, not on nothing ([])
+PASS 2:255 opens at the top ([('Al-Baqarah, verse 255', [53, 341, 934, 389]), ('Al-Baqarah, verse 256', [53, 2318, 934, 2366])])
+PASS 2:255 opens at the top ([('Al-Baqarah, verse 255', [53, 341, 934, 389]), ('Al-Baqarah, verse 256', [53, 2318, 934, 2366])])
+PASS 2:255 opens at the top ([('Al-Baqarah, verse 255', [53, 341, 934, 389]), ('Al-Baqarah, verse 256', [53, 2318, 934, 2366])])
+PASS 5:3 opens at the top ([('Al-Maidah, verse 3', [53, 341, 934, 389])])
+PASS 24:35 opens at the top ([('An-Nur, verse 35', [53, 341, 934, 389]), ('An-Nur, verse 36', [53, 2120, 934, 2168])])
+PASS 18:10 opens at the top ([('Al-Kahf, verse 10', [53, 341, 934, 389]), ('Al-Kahf, verse 11', [53, 1015, 934, 1063])])
+PASS 36:1 opens at the top ([('Ya-Sin, verse 1', [53, 901, 934, 949]), ('Ya-Sin, verse 2', [53, 1301, 934, 1349])])
+PASS 110:1 opens at the top ([('An-Nasr, verse 1', [53, 902, 934, 950]), ('An-Nasr, verse 2', [53, 1367, 934, 1415])])
+PASS 114:1 opens at the top ([('An-Nas, verse 1', [53, 901, 934, 949]), ('An-Nas, verse 2', [53, 1300, 934, 1348])])
+PASS 114:6 opens at the top ([('An-Nas, verse 6', [53, 341, 934, 389])])
+PASS 67:13 opens at the top ([('Al-Mulk, verse 13', [53, 341, 934, 389]), ('Al-Mulk, verse 14', [53, 949, 934, 997])])
+PASS a slow pull moves the verses by as much ([510, 510, 510])
+PASS a slow pull moves the verses by as much ([499, 499])
+PASS a slow pull moves the verses by as much ([469, 491, 491])
+PASS a slow pull moves the verses by as much ([501, 501, 501])
+PASS a slow pull moves the verses by as much ([505, 505, 505])
+PASS a slow pull moves the verses by as much ([496, 496, 496])
+PASS a slow pull moves the verses by as much ([506, 506])
+PASS a slow pull moves the verses by as much ([483, 493, 493])
+PASS opens at 67:13 exactly ([('Al-Mulk, verse 13', [53, 341, 934, 389]), ('Al-Mulk, verse 14', [53, 949, 934, 997])])
+PASS verses above can be reached (['Al-Mulk, verse 11', 'Al-Mulk, verse 12', 'Al-Mulk, verse 13', 'Al-Mulk, verse 14'])
+PASS nothing moves by itself afterwards ([('At-Talaq, verse 8', [53, 464, 934, 512]), ('At-Talaq, verse 9', [53, 1346, 934, 1394])] [('At-Talaq, verse 8', [53, 464, 934, 512]), ('At-Talaq, verse 9', [53, 1346, 934, 1394])])
+PASS ten pulls up are ten screens, no jump to another surah (['At-Talaq, verse 8', 'At-Talaq, verse 9', 'At-Talaq, verse 10'])
+PASS the verse says that it is bookmarked
+PASS Save note is above the keyboard
+PASS the reader is still at Al-Mulk
+PASS four pulls up are a few pages (Back | At-Tahrim, Page 561 · Juz 28 | At-Tahrim | Page 561 · Juz 28 | How it looks | يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ تُوبُو |  وَضَرَبَ ٱللَّهُ مَثَلٗا لِّلَّذِينَ ءَ |  وَمَرۡيَمَ ٱبۡنَتَ عِمۡرَٰنَ)
+PASS and four back are where it was
+FAIL the longest verse: what is typed and Save note are on show
+PASS Back asks what was read
+PASS and says the pages
+PASS it is back where it began, with the place
+PASS words are searched
+PASS the compass module answers
+PASS Pune’s direction is said (Close | Qibla | From Pune, your saved city | Turn left. 79 degrees to go | Turn left | Until the arch is at the top | N | W | E | S | 79° | to go | 281°, a little north of west | Works without internet. Your place stays on this phone. | Use my location | Use my location)
+PASS the phone’s own place is used (Close | Qibla | From where you are | The compass is weak here. Move away from metal, then turn your phone in a figure of eight | The compass is weak here | Move away from metal, then turn your phone i)
+PASS the app is still running (TOTAL PSS:   225417            TOTAL RSS:   354708      TOTAL SWAP (KB):        0)
+FAIL nothing crashed (12-25 14:21:39.124  4824  4824 F DEBUG   : Cmdline: com.muhasabah.app 12-25 14:21:39.124  4824  4824 F DEBUG   : pid: 4663, tid: 4663, name: m.muhasabah.app  >>> com.muhasabah.app <<< 12-25 14:21:39.125  4824  4824 F DEBUG   :       #03 pc 000000000010c85b  /data/app/~~-lX4vDKtH5Cc2VyHEM1BNw==/com.m)
+PASS no errors from the app’s code
