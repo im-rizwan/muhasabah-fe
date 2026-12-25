@@ -49,9 +49,17 @@ final class UITests: XCTestCase {
     Thread.sleep(forTimeInterval: 4); press("More for verse 13"); press("Write a private note", 2.5); shot("note-sheet")
     let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
     if field.waitForExistence(timeout: 4) { field.tap(); Thread.sleep(forTimeInterval: 1); field.typeText("He knows what I hide.") } else { check("the note's field", false) }
-    shot("note-with-keyboard"); check("Save note can be pressed above the keyboard", app.buttons["Save note"].firstMatch.isHittable); press("Save note", 2); shot("note-saved")
+    shot("note-with-keyboard"); check("Save note is above the keyboard", app.buttons["Save note"].firstMatch.frame.maxY <= app.keyboards.firstMatch.frame.minY, "\(app.buttons["Save note"].firstMatch.frame) \(app.keyboards.firstMatch.frame)"); press("Save note", 2); shot("note-saved")
     press("How it looks"); shot("looks"); press("Show the translation"); shot("looks-arabic-alone"); press("Close"); shot("arabic-alone")
-    if any("Done").exists { press("Done") }
+    check("the Arabic alone stays at Al-Mulk, page 563", any("Al-Mulk, Page 563").exists)
+    for _ in 0..<3 { drag(0.3, 0.8) }; Thread.sleep(forTimeInterval: 1); shot("arabic-alone-up"); check("three pulls up are a few pages", ["562", "561", "560", "559"].contains { any("Al-Mulk, Page \($0)").exists || any("At-Tahrim, Page \($0)").exists })
+    press("How it looks"); press("Show the translation"); press("Close")
+    open("%2Fquran%2Fread%232%3A282.1"); press("More for verse 282"); press("Write a private note", 2.5); shot("long-verse-note"); for _ in 0..<4 { drag(0.8, 0.4) }
+    let long = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+    if long.exists { long.tap(); Thread.sleep(forTimeInterval: 1.5); long.typeText("Write it down.") }; shot("long-verse-note-keyboard")
+    let kb = app.keyboards.firstMatch.frame.minY, save = app.buttons["Save note"].firstMatch.frame
+    check("the longest verse: Save note is above the keyboard", save.maxY <= kb && save.minY > 0, "\(save) keyboard \(kb)"); check("and so is what is typed", long.frame.maxY <= save.minY && long.frame.minY > 60, "\(long.frame)")
+    open("%2Fquran%2Fread%2367%3A13.1", 8)
     open("%2Fworship%3Fsection%3Dquran", 11); press(any("Carry on reading").exists ? "Carry on reading" : "Start reading", 3)
     Thread.sleep(forTimeInterval: 7); drag(0.8, 0.4); Thread.sleep(forTimeInterval: 7); drag(0.8, 0.4); Thread.sleep(forTimeInterval: 5)
     press("Back", 2); shot("read-sheet"); check("leaving asks what was read", any("You read").exists); press("Log it", 3); shot("logged"); check("the place is kept", any("Carry on reading").exists)
@@ -61,7 +69,10 @@ final class UITests: XCTestCase {
   }
   func test3Choosing() {
     open("%2Fquran%2Fchoose"); shot("choose"); press("Juz"); shot("choose-juz")
-    let f = app.textFields.firstMatch; f.tap(); f.typeText("mulk"); Thread.sleep(forTimeInterval: 1); shot("typed-mulk"); press("Clear"); f.tap(); f.typeText("2:255\n"); Thread.sleep(forTimeInterval: 3); shot("ayat-al-kursi"); check("2:255 opens there", refs().first?.contains("verse 255@") ?? false, refs().joined(separator: " "))
+    let f = app.textFields.firstMatch; f.tap(); f.typeText("mulk"); Thread.sleep(forTimeInterval: 1); shot("typed-mulk")
+    for (typed, name) in [("2:255", "Al-Baqarah, verse 255"), ("36:1", "Ya-Sin, verse 1"), ("114:1", "An-Nas, verse 1"), ("114:6", "An-Nas, verse 6"), ("2:255", "Al-Baqarah, verse 255")] {
+      open("%2Fquran%2Fchoose", 7); let g = app.textFields.firstMatch; g.tap(); g.typeText(typed + "\n"); Thread.sleep(forTimeInterval: 3.5); shot("opened-" + typed.replacingOccurrences(of: ":", with: "-")); check("\(typed) opens at the top", refs().first?.hasPrefix(name + "@") ?? false, refs().prefix(2).joined(separator: " "))
+    }
     open("%2Fquran%2Fsearch"); let s = app.textFields.firstMatch; s.tap(); s.typeText("mercy"); Thread.sleep(forTimeInterval: 2); shot("search-words"); check("verses are found", any("Al-").exists)
   }
   func test4Qibla() {

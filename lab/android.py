@@ -88,6 +88,12 @@ def sheets():
     for _ in range(4): up(250)
     check('and four back are where it was', there('Page 563') or there('Page 562') or there('Page 564'))
     shot('arabic-alone-on'); tap('How it looks'); tap('Show the translation'); back(); time.sleep(1.5); shot('translated-again')
+def long_note():
+    start('data=rich&go=%2Fquran%2Fread%232%3A282.1', 12); tap('More for verse 282'); tap('Write a private note', wait=2.5); shot('long-verse-note')
+    for _ in range(4): shell('input swipe 540 1700 540 900 300'); time.sleep(.5)
+    at = [x for x in nodes() if x[0].startswith('What it says')]
+    if at: shell(f'input tap {at[0][1]} {at[0][2]}'); time.sleep(1.5)
+    shell("input text 'Write%sit%sdown.'"); time.sleep(1.5); shot('long-verse-note-keyboard'); check('the longest verse: what is typed and Save note are on show', there('Write it down', 3) and there('Save note', 3))
 def leaving():
     start('data=rich&go=%2Fworship%3Fsection%3Dquran', 12); tap('Carry on reading' if there('Carry on reading', 2) else 'Start reading', wait=3)
     time.sleep(7); up(700); time.sleep(7); up(700); time.sleep(5); back(); shot('read-sheet')
@@ -95,7 +101,7 @@ def leaving():
     tap('Log it', wait=3); shot('logged'); check('it is back where it began, with the place', there('Carry on reading') or there('Where you stopped'))
     tap('Bookmarks', wait=2); shot('bookmarks')
 def exact():
-    for typed, name in (('2:255', 'Al-Baqarah, verse 255'), ('18:10', 'Al-Kahf, verse 10'), ('36:1', 'Ya-Sin, verse 1'), ('110:1', 'An-Nasr, verse 1'), ('114:1', 'An-Nas, verse 1'), ('114:6', 'An-Nas, verse 6'), ('67:13', 'Al-Mulk, verse 13')):
+    for typed, name in (('2:255', 'Al-Baqarah, verse 255'), ('2:255', 'Al-Baqarah, verse 255'), ('2:255', 'Al-Baqarah, verse 255'), ('5:3', 'Al-Maidah, verse 3'), ('24:35', 'An-Nur, verse 35'), ('18:10', 'Al-Kahf, verse 10'), ('36:1', 'Ya-Sin, verse 1'), ('110:1', 'An-Nasr, verse 1'), ('114:1', 'An-Nas, verse 1'), ('114:6', 'An-Nas, verse 6'), ('67:13', 'Al-Mulk, verse 13')):
         start('data=rich&go=%2Fquran%2Fchoose', 9); f = find('A surah'); shell(f'input tap {f[0]} {f[1]}'); time.sleep(.6); shell(f"input text '{typed}'"); time.sleep(1); shell('input keyevent ENTER'); time.sleep(4)
         r = refs(); shot('opened-' + typed.replace(':', '-')); check(f'{typed} opens at the top', bool(r) and r[0][0] == name and r[0][1][1] < 1000, str(r[:2]))
         if typed == '67:13':
@@ -132,7 +138,7 @@ def memory():
     for _ in range(40): shell('input swipe 540 1800 540 300 80'); time.sleep(.1)
     time.sleep(2); shot('after-forty-flings'); m = shell(f'dumpsys meminfo {APP} | grep "TOTAL PSS"'); print(m, shell(f'dumpsys gfxinfo {APP} | grep -E "Total frames|Janky|percentile"')); check('the app is still running', bool(shell(f'pidof {APP}').strip()), m.strip())
 
-for f in (doors, read_on, exact, verse_sheet, sheets, leaving, choosing, qibla, dark_and_large, memory): section(f)
+for f in (doors, read_on, exact, verse_sheet, sheets, long_note, leaving, choosing, qibla, dark_and_large, memory): section(f)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])
 Path('shots/results.txt').write_text('\n'.join(results) + '\n'); raise SystemExit(any(r.startswith('FAIL') for r in results))
