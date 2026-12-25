@@ -1,0 +1,152 @@
+# The time ahead on an emulator, a simulator and in real browsers, from preview builds
+# with the fake server in them. Runs only on this branch, which is never merged. Publishes nothing.
+name: Time ahead lab
+on:
+  push:
+    branches: [lab-ahead]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  android:
+    if: ${{ !contains(github.event.head_commit.message, '[ios]') && !contains(github.event.head_commit.message, '[web]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package-lock.json') }}
+      - name: Emulator's parts
+        run: |
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
+          yes | sdkmanager --licenses >/dev/null || true
+          for i in 1 2 3 4; do
+            sdkmanager --install emulator platform-tools 'system-images;android-34;google_apis;x86_64' >/dev/null && [ -x $ANDROID_HOME/emulator/emulator ] && break
+            rm -rf $ANDROID_HOME/emulator $ANDROID_HOME/.temp; sleep 20
+          done
+          ls $ANDROID_HOME/emulator/emulator
+      - run: npm ci
+      - id: built
+        uses: actions/cache/restore@v4
+        with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "ahead-android-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
+      - name: Preview build
+        if: steps.built.outputs.cache-matched-key == ''
+        run: |
+          node scripts/preview-hook.mjs on && python3 lab/patch.py
+          npx expo prebuild --platform android --clean
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --console=plain -q
+      - uses: actions/cache/save@v4
+        if: steps.built.outputs.cache-matched-key == ''
+        with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "${{ steps.built.outputs.cache-primary-key }}" }
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+          echo no | avdmanager create avd -n p -k 'system-images;android-34;google_apis;x86_64' -d pixel_6
+          (emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -cores 4 -memory 4096 > /tmp/emu.log 2>&1 &)
+          for i in $(seq 90); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done
+          sleep 10
+          adb install android/app/build/outputs/apk/release/app-release.apk
+          mkdir -p shots; $(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1) dump permissions android/app/build/outputs/apk/release/app-release.apk | sort | tee shots/permissions.txt
+          adb shell settings put global animator_duration_scale 0
+          adb shell settings put secure immersive_mode_confirmations confirmed
+          code=0; python3 lab/android.py 2>&1 | tee shots/said.txt; code=${PIPESTATUS[0]}
+          adb logcat -d | grep -iE 'muhasabah|ReactNative|AndroidRuntime' | tail -400 > shots/logcat.txt
+          exit $code
+      - name: Sheets
+        if: always()
+        run: lab/publish.sh ahead-android
+  ios:
+    if: ${{ !contains(github.event.head_commit.message, '[android]') && !contains(github.event.head_commit.message, '[web]') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mac: macos-26, arch: arm64 }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - id: built
+        uses: actions/cache/restore@v4
+        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "ahead-${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
+      - name: Preview build
+        if: steps.built.outputs.cache-matched-key == ''
+        run: |
+          node scripts/preview-hook.mjs on && python3 lab/patch.py
+          npx expo prebuild --platform ios --clean
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch ${{ matrix.arch }} -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES COMPILER_INDEX_STORE_ENABLE=NO -quiet
+      - uses: actions/cache/save@v4
+        if: steps.built.outputs.cache-matched-key == ''
+        with: { path: ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app, key: "${{ steps.built.outputs.cache-primary-key }}" }
+      - name: Presses
+        run: |
+          export GEM_PATH="$(gem env gempath 2>/dev/null)"
+          ruby lab/ui/project.rb || "$(dirname "$(readlink -f "$(command -v pod)")")/../libexec/bin/ruby" lab/ui/project.rb || { head -20 "$(command -v pod)"; GEM_HOME=$(ls -d /opt/homebrew/Cellar/cocoapods/*/libexec | tail -1) ruby lab/ui/project.rb; }
+          mkdir -p /tmp/lab/shots; touch /tmp/lab/shots/results.txt /tmp/lab/shots/marks.txt
+          id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | head -1 | grep -oE '[0-9A-F-]{36}')
+          sudo systemsetup -settimezone Asia/Kolkata || true
+          xcodebuild build-for-testing -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build -quiet
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcrun simctl install booted ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app
+          sudo sysctl debug.lowpri_throttle_enabled=0 || true # a Mac makes a closed app wait for its disk
+          for i in $(seq 30); do l=$(sysctl -n vm.loadavg | cut -d' ' -f2 | cut -d. -f1); echo "load $l"; [ "$l" -lt 12 ] && break; sleep 10; done
+          xcrun simctl status_bar booted override --time 9:41 || true
+          xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build -quiet 2>&1 | tail -60 || true
+          cp ~/Library/Logs/DiagnosticReports/Muhasabah* /tmp/lab/shots/ 2>/dev/null || true; for f in /tmp/lab/shots/Muhasabah*; do [ -f "$f" ] && mv "$f" "$f.txt"; done
+          cat /tmp/lab/shots/results.txt; cp -r /tmp/lab/shots .
+      - name: Sheets
+        if: always()
+        run: lab/publish.sh ahead-ios-${{ matrix.arch }}
+  web:
+    if: ${{ !contains(github.event.head_commit.message, '[android]') && !contains(github.event.head_commit.message, '[ios]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: python3 lab/patch.py && node scripts/build-web-demo.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: demo, path: dist-demo, retention-days: 2 }
+  browser:
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chrome, os: ubuntu-latest, start: '"$CHROMEWEBDRIVER/chromedriver" --port=9515' }
+          - { browser: firefox, os: ubuntu-latest, start: '"$GECKOWEBDRIVER/geckodriver" --port 9515' }
+          - { browser: safari, os: macos-15, start: 'sudo safaridriver --enable; safaridriver -p 9515' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { name: demo, path: dist-demo }
+      - name: The browser
+        env: { BROWSER: '${{ matrix.browser }}' }
+        run: |
+          mkdir -p shots; (${{ matrix.start }}) > /tmp/driver.log 2>&1 & node lab/serve.mjs &
+          for u in localhost:9515/status localhost:8123; do for i in $(seq 30); do curl -sf $u > /dev/null && break; sleep 1; done; done
+          mkdir -p shots; node lab/web.mjs 2>&1 | tee shots/said.txt; exit ${PIPESTATUS[0]}
+      - name: Sheets
+        if: always()
+        run: lab/publish.sh ahead-${{ matrix.browser }}
