@@ -12,7 +12,7 @@ import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
 import * as dates from '@/features/shared/dates';
-import { lastSevenDays, longDay, shiftDay, today } from '@/features/shared/dates';
+import { longDay, shiftDay, stripDays, today } from '@/features/shared/dates';
 import { SalahSection } from '../ui/SalahSection';
 import { clearCache, page, renderSection, wrap } from '../__testutils__/render';
 import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
@@ -35,7 +35,7 @@ const types: OtherPrayerType[] = [
 const nativeFocus = jest.requireActual('@react-native/jest-preset/jest/MockNativeMethods').default.focus as jest.Mock;
 
 const t = today();
-const strip = lastSevenDays();
+const strip = stripDays(t, 7);
 const yesterday = strip[5].value;
 
 beforeEach(() => {
@@ -61,14 +61,64 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-it('offers only the days since someone joined, and always today', async () => {
-  const name = (day: string) => new RegExp(longDay(day).replace(/^(\w{3})\w*/, '$1'));
-  useAuthStore.setState({ user: { ...useAuthStore.getState().user!, createdAt: `${shiftDay(t, -2)}T12:00:00.000Z` } });
-  await renderSection(<SalahSection />);
-  await screen.findByRole('checkbox', { name: /^Fajr: / });
-  expect(screen.getByLabelText(name(shiftDay(t, -2)))).toBeTruthy();
-  expect(screen.getByLabelText(name(t))).toBeTruthy();
-  expect(screen.queryByLabelText(name(shiftDay(t, -3)))).toBeNull();
+describe('which day', () => {
+  const short = (day: string) => stripDays(day, 1)[0].label;
+  const joined = (daysAgo: number) =>
+    useAuthStore.setState({ user: { ...useAuthStore.getState().user!, createdAt: `${shiftDay(t, -daysAgo)}T12:00:00.000Z` } });
+  const names = () => screen.getAllByRole('radio').map((r) => r.props.accessibilityLabel);
+
+  it('has today and yesterday large, whatever came before them', async () => {
+    await renderSection(<SalahSection />);
+    await screen.findByRole('checkbox', { name: /^Fajr: / });
+    expect(names()).toEqual([strip[5].label, strip[6].label]);
+    expect(screen.getByRole('button', { name: 'Earlier days' }).props.accessibilityState).toMatchObject({ expanded: false });
+  });
+
+  it('on day one there is only today, and on day two nothing earlier to open', async () => {
+    joined(0);
+    const view = await renderSection(<SalahSection />);
+    await screen.findByRole('checkbox', { name: /^Fajr: / });
+    expect(names()).toEqual([strip[6].label]);
+    await act(async () => joined(1));
+    await view.rerender(wrap(<SalahSection />));
+    expect(names()).toEqual([strip[5].label, strip[6].label]);
+    expect(screen.queryByRole('button', { name: 'Earlier days' })).toBeNull();
+  });
+
+  it('opens the days before yesterday, and fills in one after the other', async () => {
+    await renderSection(<SalahSection />);
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Earlier days' })));
+    expect(names()).toEqual([strip[5].label, strip[6].label, ...stripDays(shiftDay(t, -2), 7).map((d) => d.label)]);
+    for (const back of [4, 3, 2]) {
+      const day = shiftDay(t, -back);
+      await act(async () => fireEvent.press(screen.getByRole('radio', { name: short(day) })));
+      expect(await screen.findByText(longDay(day))).toBeTruthy();
+      await act(async () => fireEvent.press(await screen.findByRole('checkbox', { name: /^Fajr: / })));
+      expect(outbox.entries.at(-1)).toMatchObject({ kind: 'today.prayers.log', body: { prayerName: 'FAJR', date: day } });
+    }
+  });
+
+  it('goes back week by week to day one and not past it', async () => {
+    joined(12);
+    await renderSection(<SalahSection />);
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Earlier days' })));
+    expect(screen.getByRole('button', { name: 'Later' })).toBeDisabled();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Earlier' })));
+    // Days 12 to 9 back: the last four since the account was made
+    expect(names()).toHaveLength(2 + 4);
+    expect(names()).toContain(short(shiftDay(t, -12)));
+    expect(screen.getByRole('button', { name: 'Earlier' })).toBeDisabled();
+  });
+
+  it('putting the earlier days away goes back to today', async () => {
+    await renderSection(<SalahSection />);
+    await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Earlier days' })));
+    await act(async () => fireEvent.press(screen.getByRole('radio', { name: short(shiftDay(t, -3)) })));
+    expect(await screen.findByText(longDay(shiftDay(t, -3)))).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Hide earlier days' })));
+    expect(await screen.findByText(longDay(t))).toBeTruthy();
+    expect(names()).toHaveLength(2);
+  });
 });
 
 describe('the five prayers: Today’s SalahDay under the day strip', () => {
