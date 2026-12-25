@@ -1,0 +1,44 @@
+shot 33-start
+== PASS dark: the circle is there ((541, 1105, [184, 748, 898, 1462]))
+shot 33-at-21
+shot 100-at-21
+shot 100-at-68
+shot 1000-at-68
+shot 1000-at-118
+shot sheet
+shot sheet-313
+== FAIL press "Count to 313" (Count to | Count to | Close | The circle takes as many points as the number you choose. Past a hundred it goes round in hundreds. | Your number | Your number | Count | Count)
+shot 313-at-118
+== FAIL dark: any number
+shot 33-start
+== PASS light: the circle is there ((541, 1105, [184, 748, 898, 1462]))
+shot 33-at-21
+shot 100-at-21
+shot 100-at-68
+shot 1000-at-68
+shot 1000-at-118
+shot sheet
+shot sheet-313
+== FAIL press "Count to 313" (Count to | Count to | Close | The circle takes as many points as the number you choose. Past a hundred it goes round in hundreds. | Your number | Your number | Count | Count)
+shot 313-at-118
+== FAIL light: any number
+shot today
+{'circle': (541, 1105, [184, 748, 898, 1462]), 'Count to 33': None, 'Count to 100': None, 'Count to 1,000': None, 'dhuhr': (137, 1850, [74, 1787, 200, 1913]), 'today': (154, 2202, [60, 2129, 248, 2276]), 'plan': (347, 2202, [253, 2129, 441, 2276]), 'worship': (540, 2202, [446, 2129, 634, 2276]), 'growth': (733, 2202, [639, 2129, 827, 2276]), 'rhythm': (926, 2202, [832, 2129, 1020, 2276])}
+shot today-dhuhr
+== PASS still: Dhuhr is marked
+shot today-below
+tabs, still Total frames rendered: 25 Janky frames: 25 (100.00%) 50th percentile: 65ms 90th percentile: 85ms 95th percentile: 85ms 99th percentile: 93ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+== FAIL speed (TypeError("'NoneType' object is not subscriptable"))
+shot broken-speed
+film mark
+film tabs
+== FAIL films (TypeError("'NoneType' object is not subscriptable"))
+shot broken-films
+shot after-fast-tabs
+== PASS the last tab pressed is open
+shot dhikr
+shot today
+shot 360-dhikr
+shot 360-1000
+== PASS nothing crashed
+== PASS no errors from the app’s code

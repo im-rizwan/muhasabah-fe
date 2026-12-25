@@ -1,0 +1,12 @@
+PASS dark: the circle is there ((541, 1105, [184, 748, 898, 1462]))
+FAIL press "Count to 313" (Count to | Count to | Close | The circle takes as many points as the number you choose. Past a hundred it goes round in hundreds. | Your number | Your number | Count | Count)
+FAIL dark: any number
+PASS light: the circle is there ((541, 1105, [184, 748, 898, 1462]))
+FAIL press "Count to 313" (Count to | Count to | Close | The circle takes as many points as the number you choose. Past a hundred it goes round in hundreds. | Your number | Your number | Count | Count)
+FAIL light: any number
+PASS still: Dhuhr is marked
+FAIL speed (TypeError("'NoneType' object is not subscriptable"))
+FAIL films (TypeError("'NoneType' object is not subscriptable"))
+PASS the last tab pressed is open
+PASS nothing crashed
+PASS no errors from the app’s code
