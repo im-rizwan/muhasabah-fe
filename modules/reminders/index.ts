@@ -11,6 +11,8 @@ export interface RemindersStatus {
   blockedChannels?: string[];
   /** Of the last ten, how many came half an hour late or more: the phone is holding them back. */
   late: number;
+  /** Android: a reminder may come at its very minute; without it, a resting phone may hold one for up to an hour. */
+  onTheMinute?: boolean;
   /** When the next one is set for ("2026-12-22T16:27"), if any. */
   next: string | null;
 }
@@ -32,6 +34,8 @@ export interface RemindersNative {
   openNotificationSettings(): Promise<void>;
   /** Android only. */
   openBatterySettings?(): Promise<void>;
+  /** Android only: where the person lets reminders come to the minute. */
+  openAlarmSettings?(): Promise<void>;
   /** iPhone only: the system's own question. */
   requestPermission?(): Promise<boolean>;
   /** iPhone only: the app is done sending after an answer, so the phone may put it to sleep. */

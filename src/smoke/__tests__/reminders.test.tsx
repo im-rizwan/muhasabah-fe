@@ -130,6 +130,17 @@ describe('Settings › Reminders', () => {
     expect(battery).toHaveBeenCalled();
   });
 
+  it('offers reminders to the minute only where the phone would hold them back', async () => {
+    const status = jest.spyOn(native, 'status').mockResolvedValue({ allowed: true, late: 0, next: null, onTheMinute: false });
+    const alarms = jest.spyOn(native, 'openAlarmSettings');
+    await open();
+    await press((await screen.findAllByRole('button', { name: 'Open phone settings' }))[0]!);
+    expect(alarms).toHaveBeenCalled();
+    expect(status).toHaveBeenCalled();
+    for (const name of ['Dhuhr', 'Asr', 'Maghrib', 'Isha']) await press(screen.getByRole('switch', { name: `${name} begins` }));
+    expect(screen.queryByText('Have them come to the minute')).toBeNull();
+  });
+
   it('names what is switched off in the phone’s own settings', async () => {
     jest.spyOn(native, 'status').mockResolvedValue({ allowed: true, blockedChannels: ['evening'], late: 0, next: null });
     await open();

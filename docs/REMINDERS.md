@@ -39,7 +39,7 @@ So an answer survives the app being stopped at any point. It is never logged twi
 |---|---|---|
 | Buttons | On the reminder as it appears | After pressing and holding it, or pulling it down |
 | After a press | "Asr logged", with Undo for 8 seconds | The reminder goes; undo it in the app |
-| Timing | Within about ten minutes. No exact alarms: they need a special permission and a Play declaration | To the minute |
+| Timing | To the minute where the person allows "Alarms & reminders" for the app (off by default from Android 13); otherwise within about ten minutes in use, and up to an hour on a phone at rest. Never `USE_EXACT_ALARM`: Google keeps it for alarm clocks and calendars | To the minute |
 | How far ahead | The whole plan | The next 60 (Apple holds 64), topped up at every answer and opening |
 | "Not logged meanwhile?" | Checked as each one comes | Checked when they are set again: at every log, answer and opening |
 
