@@ -1,3 +1,4 @@
+import { displayTime } from '@/features/prayer-times/time';
 import { format } from 'date-fns';
 import { dayOf, type FitnessLog, type FitnessUnit, type FitrahLog, type NutritionLog, type ReferenceRow, type SleepLog } from '@/api/growth';
 import { fromDay, longDay, monthOf, shiftDay, today, type Day } from '@/features/shared/dates';
@@ -43,13 +44,10 @@ export function fromIso(iso: string): LocalTime {
   return { day: format(d, 'yyyy-MM-dd'), time: format(d, 'HH:mm') };
 }
 
-/** "23:10", "5:20": 24 hour, like the prayer times, no leading zero on the hour. */
-export function clock(time: string): string {
-  const [h, m] = time.split(':');
-  return `${Number(h)}:${m}`;
-}
+/** "11:10 PM", "5:20 AM", like the prayer times. */
+export const clock = (time: string): string => displayTime(time);
 
-/** "23:10, Sunday 13 December" (the Went to bed and Woke up fields). */
+/** "11:10 PM, Sunday 13 December" (the Went to bed and Woke up fields). */
 export function timeValue(t: LocalTime): string {
   return `${clock(t.time)}, ${longDay(t.day)}`;
 }

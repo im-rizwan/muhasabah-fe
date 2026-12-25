@@ -13,7 +13,7 @@ const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
  * arrow keys, and the browser's picker), drawn as the design's TextField
  * (label above, surface-raised box, line-strong border, radius-sm, the 2px
  * focus ring, danger border and help on error). It reports only whole, valid
- * "HH:MM" times, in 24-hour form whatever the browser shows.
+ * "HH:MM" times (24-hour), whatever the browser shows.
  */
 export function TimeInput({ label, value, onChange, helper, error, autoFocus }: TimeInputProps) {
   const theme = useTheme();

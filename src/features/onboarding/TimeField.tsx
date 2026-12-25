@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import { TimeInput } from '@/components/web/TimeInput';
+import { displayTime } from '@/features/prayer-times/time';
 import { useTheme } from '@/theme';
 import { hhmmToDate, toHHMM } from './prayer-methods';
 
@@ -32,7 +33,7 @@ export function TimeField({ label, value, onChange }: TimeFieldProps) {
       DateTimePickerAndroid.open({
         value: hhmmToDate(value),
         mode: 'time',
-        is24Hour: true,
+        is24Hour: false,
         onChange: (event, date) => {
           if (event.type === 'set' && date) onChange(toHHMM(date));
         },
@@ -51,7 +52,7 @@ export function TimeField({ label, value, onChange }: TimeFieldProps) {
 
   return (
     <>
-      <SelectField label={label} icon="clock" value={value} onPress={openPicker} />
+      <SelectField label={label} icon="clock" value={displayTime(value)} onPress={openPicker} />
       {Platform.OS === 'android' ? null : (
         <Sheet
           visible={open}
@@ -69,8 +70,7 @@ export function TimeField({ label, value, onChange }: TimeFieldProps) {
               mode="time"
               display="spinner"
               themeVariant={isDark ? 'dark' : 'light'}
-              is24Hour
-              locale="en_GB"
+              locale="en_US"
               onChange={(_e, date) => date && setDraft(toHHMM(date))}
             />
           ) : (

@@ -1,3 +1,4 @@
+import { displayTime } from '@/features/prayer-times/time';
 import { sunOver, type SunRules } from '@/ledger/sun';
 import type { AsrMethod, CalculationMethod, ManualTimes, PrayerName } from '@/api/types';
 import type { RadioOption } from '@/components/ui/RadioGroup';
@@ -84,10 +85,8 @@ export function calculateTimes(latitude: number, longitude: number, rules: SunRu
 /** A day's five times and its sunrise, where Fajr's time ends. */
 export const calculateDay: (...of: Parameters<typeof sunOver>) => Record<PrayerName | 'sunrise', Date> = sunOver;
 
-/** "5:36", "15:42": 24-hour, no leading zero, as screen 24 shows them. */
-export function formatPreviewTime(date: Date): string {
-  return `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
-}
+/** "5:36 AM", "3:42 PM", as every time in the app. */
+export const formatPreviewTime = (date: Date): string => displayTime(toHHMM(date));
 
 /** "05:30": the API's HH:MM. */
 export function toHHMM(date: Date): string {
