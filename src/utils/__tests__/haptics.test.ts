@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe.each(['ios', 'android'] as const)('the dhikr counter on %s (flows/07)', (os) => {
-  it('buzzes light on each count and stronger at every 33', () => {
+  it('buzzes light on each count and stronger each time the circle is full', () => {
     on(os);
     countHaptic(1);
     countHaptic(32);
@@ -29,6 +29,13 @@ describe.each(['ios', 'android'] as const)('the dhikr counter on %s (flows/07)',
     countHaptic(33);
     countHaptic(66);
     expect(impact.mock.calls.slice(2)).toEqual([['medium'], ['medium']]);
+  });
+
+  it('follows the number chosen: at 100 the 33rd is a count like any other', () => {
+    on(os);
+    countHaptic(33, 100);
+    countHaptic(100, 100);
+    expect(impact.mock.calls).toEqual([['light'], ['medium']]);
   });
 });
 

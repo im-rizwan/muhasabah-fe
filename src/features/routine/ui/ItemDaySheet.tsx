@@ -174,10 +174,11 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
         <>
           <DhikrCounter
             count={amount}
+            goal={span.target}
             name={item.name}
             arabicText={arabicOf(item.refId)}
             onCount={() => {
-              countHaptic(amount + 1);
+              countHaptic(amount + 1, span.target);
               setAmount(amount + 1);
             }}
           />

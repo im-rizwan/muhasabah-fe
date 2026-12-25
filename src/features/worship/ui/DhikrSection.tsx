@@ -8,13 +8,14 @@ import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { LOCAL_ID_PREFIX, useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { today, type Day } from '@/features/shared/dates';
-import { chipTypes, countText, MAX_DHIKR_COUNT, readUnsavedCount, saveLabel, writeUnsavedCount } from '../dhikr';
+import { chipTypes, countText, DEFAULT_GOAL, MAX_DHIKR_COUNT, readGoals, readUnsavedCount, saveLabel, writeGoals, writeUnsavedCount } from '../dhikr';
 import { clearDhikr, logDhikr, updateDhikr, type DhikrVars } from '../mutations';
 import { useDhikrDay, useDhikrTypes } from '../queries';
 import { AddTypeSheet } from './AddTypeSheet';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { DhikrCountSheet, type DhikrCountDraft } from './DhikrCountSheet';
 import { countHaptic, DhikrCounter } from './DhikrCounter';
+import { DhikrGoalChips, DhikrGoalSheet } from './DhikrGoal';
 import { TypeChips } from '@/features/shared/FormParts';
 import { LoadError } from '@/features/shared/LoadError';
 import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
@@ -22,7 +23,7 @@ import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 
-type Sheets = 'count' | 'day' | 'add';
+type Sheets = 'count' | 'day' | 'add' | 'goal';
 
 /** "100 Istighfar logged" (DK-Saved). */
 export function dhikrToast(count: number, name: string): string {
@@ -70,6 +71,11 @@ export function DhikrSection() {
     (keptId?.startsWith(LOCAL_ID_PREFIX) && typeName && count > 0 && types.data && !types.data.some((t) => t.id === keptId) ? ({ id: keptId, name: typeName } as DhikrType) : undefined) ??
     chips[0];
 
+  // Each dhikr keeps the number it was last counted to
+  const [goals, setGoals] = useState(readGoals);
+  const kept = Object.keys(goals).find((id) => id === chosen?.id || resolve(id) === chosen?.id);
+  const goal = kept ? goals[kept]! : DEFAULT_GOAL;
+
   useEffect(() => {
     writeUnsavedCount({ typeId: chosen?.id ?? typeId, typeName: chosen?.name ?? typeName, count });
   }, [chosen?.id, chosen?.name, typeId, typeName, count]);
@@ -82,8 +88,17 @@ export function DhikrSection() {
 
   function onCount() {
     const next = Math.min(count + 1, MAX_DHIKR_COUNT);
-    countHaptic(next);
+    countHaptic(next, goal);
     setCount(next);
+  }
+
+  /** What is counted already stays counted: only the circle changes. */
+  function countTo(n: number) {
+    if (!chosen) return;
+    const next = { ...goals, [chosen.id]: n };
+    if (kept && kept !== chosen.id) delete next[kept];
+    setGoals(next);
+    writeGoals(next);
   }
 
   function saveCounter() {
@@ -186,7 +201,12 @@ export function DhikrSection() {
         addLabel="Add"
         onAdd={() => flow.show('add')}
       />
-      {chosen ? <DhikrCounter count={count} name={chosen.name} arabicText={chosen.arabicText} onCount={onCount} /> : null}
+      {chosen ? (
+        <>
+          <DhikrCounter count={count} goal={goal} name={chosen.name} arabicText={chosen.arabicText} onCount={onCount} />
+          <DhikrGoalChips goal={goal} onGoal={countTo} onOther={() => flow.show('goal')} />
+        </>
+      ) : null}
       <View style={styles.tools}>
         {count > 0 ? (
           <Button variant="quiet" size="sm" onPress={() => setCount(0)}>
@@ -247,6 +267,16 @@ export function DhikrSection() {
           />
         </>
       ) : null}
+      <DhikrGoalSheet
+        visible={flow.is('goal')}
+        goal={goal}
+        onGoal={(n) => {
+          countTo(n);
+          flow.close();
+        }}
+        onClose={flow.close}
+        onClosed={flow.onClosed}
+      />
       <AddTypeSheet
         visible={flow.is('add')}
         list="dhikr-types"

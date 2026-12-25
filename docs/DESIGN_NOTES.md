@@ -29,6 +29,12 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **App:** "Start again" and Save appear with the first count; until then a line says how to count.
 - **Why:** a page that opens on two grey buttons looks broken.
 
+### The dhikr circle counts to a number
+
+- **Design:** 33 beads and no target.
+- **App:** 33, 100, 1,000 or any number, chosen under the circle and kept for each dhikr on the device. The circle has as many points as the number. Past 100 points can't be told apart, so it goes round in hundreds: a tap still lights one point, and a small ring inside has a point for each hundred (a line when there are more than twenty). From 40 on, every tenth point is a little larger.
+- **Why:** the owner asked for it on 24 December. A point always means one count, whatever the number, because that is what makes counting feel good.
+
 ### A skill's topics
 
 - **Design:** each topic opened a sheet with "To learn" and "Covered", and covered ones moved to the top.
@@ -78,7 +84,7 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 ### The dhikr counter buzzes on Android too
 
 - **Design guide (1-platforms.md):** haptics are listed for iOS only; Android answers a press with a ripple.
-- **App:** every haptic is iOS only except the dhikr counter, which gives a light tap each count and a slightly stronger one at every 33 on iOS and Android (flows/07 gives it to every platform).
+- **App:** every haptic is iOS only except the dhikr counter, which gives a light tap each count and a slightly stronger one each time the circle is full on iOS and Android (flows/07 gives it to every platform).
 - **Why:** counting without looking at the screen is what a tasbih counter is for.
 
 ## Onboarding and Profile
