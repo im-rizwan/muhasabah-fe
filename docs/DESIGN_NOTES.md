@@ -29,6 +29,12 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **App:** "Start again" and Save appear with the first count; until then a line says how to count.
 - **Why:** a page that opens on two grey buttons looks broken.
 
+### Movement between tabs, and the small tiles of a mark
+
+- **Design:** tabs change at once; a logged mark settles and nothing else.
+- **App:** the pill in the tab bar slides (`TabBar`), the pages shift 20 and fade (`tab-motion.ts`), and so do the parts of Worship, Growth and Plan (`Arrive`, `SectionTabs`). A mark opens small tiles round its circle (`Mark`, `tiles.ts`). On an iPhone with iOS 26 the bar and the change of page are Apple's own.
+- **Why:** the owner asked on 24 December for fluid movement and for a moment of joy that belongs to the app, not confetti. All of it runs on the native side, never holds a press back, and is gone under reduced motion.
+
 ### The dhikr circle counts to a number
 
 - **Design:** 33 beads and no target.

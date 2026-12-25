@@ -22,6 +22,8 @@ export interface CheckRowProps {
   /** Not yet: neither the circle nor the row can be pressed. */
   disabled?: boolean;
   divider?: boolean;
+  /** A prayer (Mark's `sacred`). */
+  sacred?: boolean;
   /** The words, and anything at the end of the row. */
   children: ReactNode;
 }
@@ -35,17 +37,17 @@ const PULL = (sizes.targetMin - MARK_SIZE) / 2;
  * rest of the row opens it. Two targets side by side, each at least 48, with
  * no gap between them to miss in. Prayers and tasks are both made of these.
  */
-export function CheckRow({ state, progress, markLabel, markHint, onMark, onPress, pressLabel, disabled = false, divider = false, children }: CheckRowProps) {
+export function CheckRow({ state, progress, markLabel, markHint, onMark, onPress, pressLabel, disabled = false, divider = false, sacred, children }: CheckRowProps) {
   const styles = useStyles();
   const fade = usePressFade();
   return (
     <View style={[styles.row, divider && styles.divider]} {...LIST_ITEM}>
       {onMark ? (
-        <MarkButton state={state} progress={progress} label={markLabel} hint={markHint} onPress={onMark} disabled={disabled} style={styles.mark} />
+        <MarkButton state={state} progress={progress} label={markLabel} hint={markHint} onPress={onMark} disabled={disabled} sacred={sacred} style={styles.mark} />
       ) : (
         // Read-only: the state is still spoken, with no action to offer.
         <View accessible accessibilityLabel={markLabel} style={[styles.markBox, styles.mark]}>
-          <Mark state={state} progress={progress} />
+          <Mark state={state} progress={progress} sacred={sacred} />
         </View>
       )}
       {onPress ? (

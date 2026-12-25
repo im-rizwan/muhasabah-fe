@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { FloatingTabBar } from '@/components/layout/FloatingTabBar';
 import { SystemTabs } from '@/components/layout/SystemTabs';
 import { useTabBarInset } from '@/components/layout/tab-bar-inset';
+import { tabMotion } from '@/components/layout/tab-motion';
 import { TABS } from '@/components/layout/tabs';
 import { useToastAnchorOnFocus } from '@/components/layout/toast-anchor';
 import { useTheme } from '@/theme';
@@ -24,7 +25,7 @@ function FloatingTabsLayout() {
   return (
     <Tabs
       tabBar={(props) => <FloatingTabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: theme.colors.canvas } }}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: theme.colors.canvas }, ...tabMotion(theme.reduceMotion) }}
     >
       {TABS.map((tab) => (
         <Tabs.Screen key={tab.id} name={tab.id} options={{ title: tab.label }} />

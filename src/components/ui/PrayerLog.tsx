@@ -137,6 +137,7 @@ function PrayerRow({ prayer, divider, onMark, onRowPress }: PrayerRowProps) {
       pressLabel={`${prayer.name}, ${prayer.time}, ${spoken}`}
       disabled={upcoming}
       divider={divider}
+      sacred
     >
       <View style={styles.text}>
         <View style={styles.nameLine}>

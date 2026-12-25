@@ -15,6 +15,7 @@ export function PlanScreen({ section, onSectionChange, children }: PlanScreenPro
     <TabScreen
       title="Plan"
       titleMinHeight
+      part={PLAN_SECTIONS.findIndex((s) => s.id === section)}
       gap={6}
       scrollProps={{ keyboardShouldPersistTaps: 'handled' }}
       switcher={<SectionTabs label="Plan" items={PLAN_SECTIONS.map(({ id, label }) => ({ id, label }))} value={section} onChange={onSectionChange} />}
