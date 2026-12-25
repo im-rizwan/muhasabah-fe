@@ -1,0 +1,20 @@
+PASS the doors are there
+PASS Al-Fatihah opens (426 ms with the Quran's file)
+PASS its address says no verse (/quran/read)
+PASS reading on ([["Al-Baqarah, verse 6",141],["Al-Baqarah, verse 7",397],["Al-Baqarah, verse 8",653]])
+PASS a reload shows verses ([["Al-Fatihah, verse 1",243],["Al-Fatihah, verse 2",420],["Al-Fatihah, verse 3",572],["Al-Fatihah, verse 4",724]])
+PASS 67:13 opens
+PASS it is the first verse in sight ([["Al-Mulk, verse 13",39],["Al-Mulk, verse 14",270]])
+PASS the address was tidied (/quran/read)
+PASS nothing jumps while verses are added above (40 steps, at most 0 px off)
+PASS 114:1 opens at the top ([["An-Nas, verse 1",305],["An-Nas, verse 2",457]])
+PASS 112:1 opens at the top ([["Al-Ikhlas, verse 1",305],["Al-Ikhlas, verse 2",457]])
+FAIL 114:6 opens at the top ([["An-Nas, verse 2",80],["An-Nas, verse 3",232]])
+PASS it says bookmarked
+PASS leaving asks what was read
+PASS it is back, with the place (/worship?data=rich&section=quran)
+PASS the browser’s own Back goes back at once (/worship?data=rich&section=quran)
+PASS and Forward opens the reader again (/quran/read ["Al-Baqarah, verse 11",66])
+PASS a surah opens (/quran/read)
+PASS the words are in no address (/quran/search)
+PASS the website was never told a verse or a word
