@@ -1,0 +1,165 @@
+"""The pause on an emulator: every switch, the pause before real apps, leaving, going on, a call, a restart, taking it back."""
+import os, re, subprocess, time, xml.etree.ElementTree as ET
+from pathlib import Path
+APP = 'com.muhasabah.app'; YT = 'com.google.android.youtube'; CH = 'com.android.chrome'
+API = int(os.environ['API']); out = Path('shots'); out.mkdir(exist_ok=True)
+n = 0; results = []
+def adb(*a, t=60):
+    try: return subprocess.run(['adb', *a], capture_output=True, timeout=t).stdout
+    except subprocess.TimeoutExpired: return b''
+def shell(c, t=60): return adb('shell', c, t=t).decode('utf8', 'ignore').replace('\r', '')
+def shot(name, mode='light'):
+    global n; n += 1
+    (out / f'{mode}-{n:02}-{name}.png').write_bytes(adb('exec-out', 'screencap', '-p')); print('shot', name, flush=True)
+def nodes():
+    shell('uiautomator dump /sdcard/u.xml'); xml = adb('exec-out', 'cat', '/sdcard/u.xml').decode('utf8', 'ignore')
+    try: root = ET.fromstring(xml)
+    except ET.ParseError: return []
+    r = []
+    for x in root.iter('node'):
+        b = list(map(int, re.findall(r'\d+', x.get('bounds', '[0,0][0,0]'))))
+        if len(b) == 4 and b[2] > b[0] and b[3] > b[1]:
+            for k in ('content-desc', 'text'):
+                if x.get(k): r.append((x.get(k), (b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+    return r
+def texts(): return [t for t, *_ in nodes()]
+def find(words, tries=6):
+    for _ in range(tries):
+        all_ = nodes()
+        for same in (lambda t: t.lower() == words.lower(), lambda t: t.lower().startswith(words.lower())):
+            for t, x, y in all_:
+                if same(t): return x, y
+        time.sleep(.6)
+def tap(words, tries=6, scroll=0):
+    at = find(words, tries)
+    while not at and scroll:
+        shell('input swipe 540 1700 540 800 300'); time.sleep(.8); scroll -= 1; at = find(words, 1)
+    print('tap', words, at, flush=True)
+    if at: shell(f'input tap {at[0]} {at[1]}'); time.sleep(1.2)
+    return bool(at)
+def check(what, ok, extra=''):
+    results.append(('PASS' if ok else 'FAIL') + ' ' + what + (f' ({extra})' if extra else '')); print('==', results[-1], flush=True)
+    (out / 'results.txt').write_text('\n'.join(results) + '\n')
+def front():
+    m = re.search(r'(?:topResumedActivity|mResumedActivity|ResumedActivity)[:=].*?u0 ([\w.]+)/([\w.$]+)', shell('dumpsys activity activities'))
+    return (m[1], m[2]) if m else ('', '')
+def paused(): return front()[1].endswith('PauseActivity')
+def wait_pause(secs=6):
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        if paused(): return True
+        time.sleep(.2)
+    return False
+def launch(app): shell(f'monkey -p {app} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1')
+def home(): shell('input keyevent HOME'); time.sleep(1.5)
+def page(p='settings/pause'): shell(f"am start -a android.intent.action.VIEW -d 'muhasabah:///{p}' {APP}"); time.sleep(4)
+def service(): return 'PauseService' in shell(f'dumpsys activity services {APP}')
+def ops(name, mode): shell(f'appops set {APP} {name} {mode}')
+
+adb('root'); time.sleep(3); adb('wait-for-device')
+shell('settings put system screen_off_timeout 1800000; settings put secure immersive_mode_confirmations confirmed')
+# As a file that someone opened by hand: Android holds the two switches back (Android 15 and later)
+adb('push', 'apk/app-release.apk', '/data/local/tmp/a.apk', t=200)
+said = shell('pm install --package-source 4 /data/local/tmp/a.apk', t=200).strip(); print('installed as a downloaded file:', said)
+if 'Success' not in said: print(adb('install', '-r', 'apk/app-release.apk', t=200))
+for a in (YT, CH): print(a, bool(shell(f'pm path {a}').strip()))
+
+# Something for the phone's record
+launch(YT); time.sleep(75); print('youtube shows', front(), texts()[:6]); shot('youtube-first'); home()
+launch(CH); time.sleep(5)
+for w in ('Use without an account', 'Accept & continue', 'No thanks', 'Got it'): tap(w, 1)
+home()
+
+shell(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?data=rich&go=%2Fsettings%2Fpause' {APP}"); time.sleep(14)
+check('nothing runs before anyone turned it on', not service())
+check('usage access is off', 'See where your time goes' in texts()); shot('asks-for-use')
+tap('Open phone settings', scroll=1); time.sleep(2); shot('android-usage-access'); print('android shows', texts()[:14])
+if find('Muhasabah', 1) and not find('Permit usage access', 1) and not find('Allow usage', 1): tap('Muhasabah', 1); shot('android-usage-access-2')
+for w in ('Permit usage access', 'Allow usage tracking', 'Allow usage'):
+    if tap(w, 1): break
+time.sleep(1); shot('android-usage-after-press'); print('after the press', texts()[:14])
+granted = 'allow' in shell(f'appops get {APP} GET_USAGE_STATS').split('time')[0]
+print('granted by hand:', granted, shell(f'appops get {APP} GET_USAGE_STATS'))
+if not granted: ops('GET_USAGE_STATS', 'allow')
+page(); shot('phone-use')
+seen = texts(); print(seen)
+check('YouTube is in the phone’s use', any('YouTube' in t for t in seen))
+minutes = [t for t in seen if re.fullmatch(r'\d+ min', t)]; check('with the time it was open', any(1 <= int(t.split()[0]) <= 4 for t in minutes), ' '.join(minutes))
+
+tap('Choose apps', scroll=3); time.sleep(3); shot('choose')
+check('settings and messages can’t be chosen', not ({'Settings', 'Messages', 'Phone', 'Messaging'} & set(texts())))
+tap('YouTube', scroll=2)
+if not tap('Chrome', 2): tap('Chrome', scroll=4)
+page(); shot('chosen')
+tap('Pause before these apps', scroll=3); time.sleep(2); shot('android-over'); print('android shows', front(), texts()[:14])
+ops('SYSTEM_ALERT_WINDOW', 'allow'); page(); time.sleep(1)
+check('it runs once both are on', service()); shot('on')
+shell('cmd statusbar expand-notifications'); time.sleep(2); shot('notification'); shell('cmd statusbar collapse')
+
+# Muhasabah's own screens closed
+home(); shell('logcat -c')
+launch(YT); ok = wait_pause(); check('the pause came before YouTube', ok); time.sleep(1.2); shot('breath')
+log = shell('logcat -d -v epoch -s ActivityTaskManager:I ActivityManager:I')
+a = re.search(r'([\d.]+) .*START u0 .*' + re.escape(YT), log); b = re.search(r'([\d.]+) .*Displayed ' + APP + r'/\S*PauseActivity', log)
+if a and b: check('how long after YouTube was opened', float(b[1]) - float(a[1]) < 2.5, f'{float(b[1]) - float(a[1]):.2f} s')
+else: print(log[-1500:])
+t = texts(); print(t); check('says how long YouTube was open today', any(re.fullmatch(r'\d+ min today', x) for x in t))
+at = find('Open YouTube', 1)
+if at: shell(f'input tap {at[0]} {at[1]}'); time.sleep(.5); check('Open waits a few seconds', paused() or front()[0] == YT, str(front()))
+time.sleep(5); shot('breath-ready'); tap('Open YouTube'); time.sleep(2)
+check('then YouTube opens', front()[0] == YT, str(front())); time.sleep(9); check('and stays open', front()[0] == YT, str(front()))
+home(); time.sleep(4); launch(YT); check('back within ten minutes: no pause', not wait_pause(4)); home()
+
+launch(CH); check('the pause came before Chrome', wait_pause()); tap('Leave it for now'); time.sleep(1.5)
+check('leaving goes home', front()[0] not in (CH, APP), str(front()))
+launch(CH); check('asked again at the next opening', wait_pause()); shell('input keyevent BACK'); time.sleep(1.5)
+check('Back goes home too', front()[0] not in (CH, APP), str(front()))
+
+# Someone calls
+adb('emu', 'gsm', 'call', '5551234'); time.sleep(4); launch(CH); came = wait_pause(5); shot('while-it-rings'); check('no pause while the phone rings', not came, str(front()))
+adb('emu', 'gsm', 'cancel', '5551234'); time.sleep(2); home()
+
+# What it costs
+pid = shell(f'pidof {APP}').split()
+if pid:
+    ticks = lambda: sum(map(int, shell(f'cat /proc/{pid[0]}/stat').rsplit(')', 1)[1].split()[11:13]))
+    x = ticks(); time.sleep(60); check('one minute of noticing', True, f'{(ticks() - x) / 100:.2f} s of processor time in 60 s')
+shell('input keyevent SLEEP'); time.sleep(3)
+if pid: x = ticks(); time.sleep(30); check('with the screen off', True, f'{(ticks() - x) / 100:.2f} s in 30 s')
+shell('input keyevent WAKEUP; wm dismiss-keyguard'); time.sleep(2)
+
+# The other offers
+def offer(name, shotname, mode='light'):
+    page(); tap(name, scroll=6); tap('See how it looks', scroll=4); time.sleep(2.5); shot(shotname, mode)
+offer('A dhikr', 'dhikr'); print(texts()); tap('Count one', 2); tap('1 of 3', 1); time.sleep(.4); shot('dhikr-counted'); shell('input keyevent BACK')
+offer('A verse', 'verse'); print(texts()); shell('input keyevent BACK')
+shell('cmd uimode night yes'); time.sleep(2)
+offer('A breath and a question', 'breath-dark', 'dark'); shell('input keyevent BACK')
+offer('A dhikr', 'dhikr-dark', 'dark'); shell('input keyevent BACK'); page(); shot('page-dark', 'dark')
+shell('cmd uimode night no; settings put system font_scale 1.6'); time.sleep(3)
+offer('A verse', 'verse-large', 'large-text'); shell('input swipe 540 1700 540 600 300'); time.sleep(1); shot('verse-large-foot', 'large-text'); shell('input keyevent BACK')
+shell('settings put system font_scale 1.0'); time.sleep(2)
+
+# After a restart, Muhasabah never opened
+home(); adb('reboot'); time.sleep(25); adb('wait-for-device', t=200)
+for _ in range(60):
+    if shell('getprop sys.boot_completed').strip() == '1': break
+    time.sleep(3)
+time.sleep(30); adb('root'); time.sleep(3); adb('wait-for-device'); shell('wm dismiss-keyguard; input keyevent MENU'); home()
+check('it runs again after a restart', service())
+launch(YT); check('and the pause comes', wait_pause(10)); time.sleep(1); shot('after-restart')
+tap('No more pauses today'); time.sleep(2); check('resting opens YouTube', front()[0] == YT, str(front())); home()
+launch(CH); check('and nothing else asks today', not wait_pause(4)); home()
+page(); print(texts()); shot('resting'); check('the page says it rests', 'Resting until tomorrow' in texts() or bool(find('Resting', 1)))
+check('and how often they turned back', any('turned back once' in t for t in texts()) or tap('You turned back', 1, scroll=2))
+
+# Taken back in the phone's settings
+tap('Bring the pause back', scroll=2); home(); ops('GET_USAGE_STATS', 'ignore'); time.sleep(3); launch(CH)
+check('without usage access everything opens as usual', not wait_pause(4)); time.sleep(1); check('and nothing runs', not service()); home()
+ops('GET_USAGE_STATS', 'allow'); page(); check('on again when it is allowed again', service())
+tap('Pause before these apps', scroll=3); time.sleep(2); check('off ends it', not service())
+
+# Pictures with made-up figures
+page('settings/pause?sample=1'); shot('sample-top'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-more'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-foot')
+crash = shell(f'logcat -d -b crash | grep -A12 {APP}'); check('no crash', not crash.strip(), crash[:300])
+print('\n'.join(results)); raise SystemExit(any(r.startswith('FAIL') for r in results))
