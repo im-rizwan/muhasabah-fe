@@ -1,0 +1,32 @@
+# Pictures of the test copy (made-up data) for looking at routines and lists. Runs only on this branch, which is never merged.
+name: Own lists lab
+on:
+  push:
+    branches: [lab-own]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - name: Test copy
+        run: if grep -q '^app ' lab/shots.txt; then node scripts/build-web-demo.mjs; fi
+      - name: Pictures
+        run: |
+          ("$CHROMEWEBDRIVER/chromedriver" --port=9515) > /tmp/driver.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://localhost:9515/status && break; sleep 1; done
+          node lab/shots.mjs
+      - name: Put them on a branch
+        if: always()
+        run: |
+          branch="shots/own-$GITHUB_RUN_NUMBER"
+          cd shots && git init -q -b "$branch" && git add .
+          git -c user.name=screens -c user.email=screens@users.noreply.github.com commit -qm "Pictures from $GITHUB_SHA"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "$branch"
