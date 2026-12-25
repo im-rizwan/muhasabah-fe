@@ -1,0 +1,30 @@
+PASS nothing runs before anyone turned it on
+PASS usage access is off
+PASS YouTube is in the phone’s use
+PASS with the time it was open (1 min 1 min)
+PASS settings and messages can’t be chosen
+PASS it runs once both are on
+PASS the pause came before YouTube
+PASS how long after YouTube was opened (1.11 s)
+FAIL says how long YouTube was open today
+FAIL then YouTube opens (('com.muhasabah.app', 'com.muhasabah.pause.PauseActivity'))
+FAIL and stays open (('com.muhasabah.app', 'com.muhasabah.pause.PauseActivity'))
+FAIL back within ten minutes: no pause
+PASS the pause came before Chrome
+FAIL leaving goes home (('com.muhasabah.app', 'com.muhasabah.pause.PauseActivity'))
+PASS asked again at the next opening
+PASS Back goes home too (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS no pause while the phone rings (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+PASS one minute of noticing (3.18 s of processor time in 60 s)
+PASS with the screen off (1.56 s in 30 s)
+PASS it runs again after a restart
+PASS and the pause comes
+PASS resting opens YouTube (('com.google.android.youtube', 'com.google.android.apps.youtube.app.application.upgrade.NewVersionAvailableActivity'))
+PASS and nothing else asks today
+FAIL the page says it rests
+FAIL and how often they turned back
+PASS without usage access everything opens as usual
+PASS and nothing runs
+PASS on again when it is allowed again
+PASS off ends it
+PASS no crash
