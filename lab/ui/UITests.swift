@@ -65,6 +65,23 @@ final class UITests: XCTestCase {
     b.tap(); return true
   }
 
+  /// A prayer's beginning: said by itself with the app closed, and answered there.
+  func testCalls() {
+    open("data=rich"); app.buttons["Turn on reminders"].firstMatch.tap()
+    let allow = phone.buttons["Allow"].firstMatch; if allow.waitForExistence(timeout: 6) { allow.tap() }
+    Thread.sleep(forTimeInterval: 4); say("plan: " + ask("plan"))
+    open("data=rich&go=%2Fsettings%2Freminders"); shot("settings")
+    let fajr = app.switches["Fajr begins"].firstMatch; for _ in 0..<3 where !fajr.isHittable { app.swipeUp() }
+    fajr.tap(); Thread.sleep(forTimeInterval: 2); shot("settings-fajr"); check("Fajr can be chosen", (fajr.value as? String) == "1", "\(fajr.value ?? "")")
+    check("nothing about minutes on an iPhone", !app.staticTexts["Have them come to the minute"].exists)
+    due("2026-12-14/ASR/begins")
+    let asr = banner("time for Asr", 320); check("Asr is called by itself, app closed", asr != nil); shot("asr-begins")
+    asr?.press(forDuration: 1.3); Thread.sleep(forTimeInterval: 1); shot("asr-buttons"); check("Prayed can be pressed", press("Prayed")); say("taken after: " + ask("left")); Thread.sleep(forTimeInterval: 6)
+    let sent = ask("sent"); say("sent: " + sent); check("the call logs the prayer, app closed", sent.components(separatedBy: "POST /tracking/prayers/daily").count == 2 && sent.contains("ASR") && app.state != .runningForeground)
+    once("Asr, from the call", "ASR", "2026-12-14", "data=rich"); ask("forget")
+    due("2026-12-15/FAJR/begins"); let night = banner("time for Fajr", 320); check("Fajr is called in quiet hours, chosen", night != nil); shot("fajr-begins")
+  }
+
   func testReminders() {
     open("data=typical&account=new&go=%2Fonboarding%2Freminders"); shot("onboarding")
     open("data=rich"); shot("today-offer")
