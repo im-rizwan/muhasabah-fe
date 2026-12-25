@@ -46,7 +46,7 @@ export function suggestedAsr(countryCode: string | null | undefined): AsrMethod 
 
 export const ASR_NAMES: Record<AsrMethod, string> = { STANDARD: 'Shafi’i, Maliki, Hanbali', HANAFI: 'Hanafi' };
 
-/** The two Asrs, the suggested one first and marked, each with today's time ("15:42") where it's known. */
+/** The two Asrs, the suggested one first and marked, each with today's time ("3:42 PM") where it's known. */
 export function asrOptions(suggested: AsrMethod, today: Record<AsrMethod, string> | null): RadioOption<AsrMethod>[] {
   const option = (value: AsrMethod): RadioOption<AsrMethod> => ({
     value,
