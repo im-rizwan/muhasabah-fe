@@ -9,8 +9,9 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import { YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
 import { RECOVERY_HREF } from '@/features/key/home';
-import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, REMINDERS_HREF } from '@/features/navigation';
+import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, PRIVACY_HREF, REMINDERS_HREF } from '@/features/navigation';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
+import { PRIVACY } from '@/features/privacy/words';
 import { useRemindersLine } from '@/features/reminders/line';
 import { useCalendar } from '@/features/routine/queries';
 import { EXCUSED_HREF } from '@/features/routine/routes';
@@ -30,8 +31,8 @@ const PROFILE_ROW_MIN = 72;
 
 /**
  * ST-Settings: the hub behind the profile button on every tab. Who they are
- * (their profile), then Prayer times, Reminders, Your lists, Account and
- * Connection.
+ * (their profile), then Prayer times, Reminders, Your lists, Account, Your
+ * privacy and Connection.
  * Every row opens its real screen, and nothing is here twice.
  */
 export function SettingsHubScreen() {
@@ -95,6 +96,7 @@ export function SettingsHubScreen() {
         {excused && (user?.sex === 'FEMALE' || excused.length) ? <ListRow icon="sleep" title="Excused days" subtitle={excusedWords(calendar.data!, today())} chevron onPress={() => router.push(`${EXCUSED_HREF}?from=settings` as Href)} /> : null}
         <ListRow icon="tasks" title="Your lists" subtitle="Places you pray, dhikr, fasts, food and more" chevron onPress={() => router.push(YOUR_LISTS_HREF)} />
         <ListRow icon="mail" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
+        <ListRow icon="eye-off" title="Your privacy" subtitle={PRIVACY.row} chevron onPress={() => router.push(PRIVACY_HREF)} />
         {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? 'You started again on this device' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
       </ListGroup>

@@ -99,6 +99,7 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/rhythm/[report].tsx', url: '/rhythm/prayer', access: 'signedIn', title: 'Each prayer', titles: { empty: 'Nothing logged on these dates', error: 'Prayer', offline: 'Prayer', waking: 'Prayer' } },
   { file: './(app)/settings/index.tsx', url: '/settings', access: 'signedIn', title: 'Settings' },
   { file: './(app)/settings/connection.tsx', url: '/settings/connection', access: 'signedIn', title: 'Connection' },
+  { file: './(app)/settings/privacy.tsx', url: '/settings/privacy', access: 'signedIn', title: 'Your privacy' },
   { file: './(app)/settings/recovery.tsx', url: '/settings/recovery', access: 'signedIn', title: 'Recovery code' },
   { file: './(app)/settings/profile.tsx', url: '/settings/profile', access: 'signedIn', title: 'Where you live' },
   { file: './(app)/settings/reminders.tsx', url: '/settings/reminders', access: 'signedIn', title: 'Reminders' },

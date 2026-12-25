@@ -29,6 +29,7 @@ const EXACT: Record<string, string> = {
   '/plan/excused': 'Excused days',
   '/settings': 'Settings',
   '/settings/profile': 'Profile',
+  '/settings/privacy': 'Your privacy',
   '/settings/recovery': 'Recovery code',
   '/settings/reminders': 'Reminders',
   '/settings/connection': 'Connection',

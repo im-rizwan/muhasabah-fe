@@ -27,6 +27,9 @@ export const PROFILE_FROM_PRAYER_TIMES_HREF = `${EDIT_PROFILE_HREF}?from=prayer-
 /** Settings › Connection (SV-Status). */
 export const CONNECTION_HREF = '/settings/connection' as const;
 
+/** Settings › Your privacy: what only they can read, and what we can see. */
+export const PRIVACY_HREF = '/settings/privacy' as const;
+
 /** Settings › Reminders. */
 export const REMINDERS_HREF = '/settings/reminders' as const;
 

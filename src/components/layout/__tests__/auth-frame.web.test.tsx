@@ -1,5 +1,6 @@
 import '@/smoke/__testutils__/web-mocks';
 import { fireEvent, screen } from '@testing-library/react';
+import { PRIVACY } from '@/features/privacy/words';
 import { openWeb, setUp, tearDownWeb, WIDTHS } from '@/smoke/__testutils__/web';
 
 /** web-build/PLAN.md, B1: signed-out screens become a centred card with the logo above it from 600px. */
@@ -45,7 +46,7 @@ it('jumps to the last welcome page with Skip, where the dots say so', async () =
   await setUp({ account: 'signedOut' });
   await openWeb('/welcome', WIDTHS.desktop);
   fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
-  expect(await screen.findByRole('heading', { name: 'See how far you’ve come' })).toBeTruthy();
-  expect(screen.getByRole('img', { name: 'Page 5 of 5' })).toBeTruthy();
+  expect(await screen.findByRole('heading', { name: PRIVACY.title })).toBeTruthy();
+  expect(screen.getByRole('img', { name: 'Page 6 of 6' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
 });
