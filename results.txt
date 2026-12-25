@@ -1,0 +1,6 @@
+PASS opens on months (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+PASS Years is said (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one year.)
+PASS Weeks is said (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one week.)
+PASS days opens at today
+FAIL the window of days
+PASS Go to today comes back
