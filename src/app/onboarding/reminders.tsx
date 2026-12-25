@@ -27,7 +27,7 @@ export default function Reminders() {
       steps={{ count: 7, filled: 5, label: 'Step 5 of 7' }}
       overline="Step 5 of 7 · Reminders"
       title="Log without opening the app"
-      body="A reminder after each prayer, and one in the evening for your routine. One tap answers it."
+      body="A reminder when a prayer begins, a question after it, and one in the evening for your routine. One tap answers it."
       footer={
         <>
           <Button variant="primary" size="lg" block loading={asking} onPress={() => void turnOn()}>
@@ -41,7 +41,7 @@ export default function Reminders() {
     >
       <ReminderPreview discreet={discreet} />
       <RadioGroup label="What a reminder says" value={discreet ? 'discreet' : 'full'} onChange={(v) => change({ discreet: v === 'discreet' })} options={LOCK_SCREEN_OPTIONS} />
-      <Text color="inkMuted">Six a day at most, and none about what you’ve already logged. Quiet from 22:30 to 7:00. You can change all of it in Settings.</Text>
+      <Text color="inkMuted">About ten a day, and none about what you’ve already logged. Quiet from 22:30 to 7:00. You can change all of it in Settings.</Text>
     </AuthScreen>
   );
 }

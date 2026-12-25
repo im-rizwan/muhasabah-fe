@@ -110,6 +110,10 @@ describe('Settings › Reminders', () => {
     await open();
     await press(screen.getByRole('switch', { name: 'Asr' }));
     expect(settings().prayers).toMatchObject({ ASR: false, ZUHR: true });
+    await press(screen.getByRole('switch', { name: 'Asr begins' }));
+    expect(settings().calls).toMatchObject({ FAJR: false, ASR: false, ZUHR: true });
+    await press(screen.getByRole('switch', { name: 'Fajr begins' }));
+    expect(settings().calls.FAJR).toBe(true);
     await press(screen.getByRole('radio', { name: /Keep it private/ }));
     expect(settings().discreet).toBe(true);
     await press(screen.getByRole('button', { name: 'Pause all for a week' }));
