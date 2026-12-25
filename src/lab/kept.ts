@@ -40,6 +40,7 @@ export function installKept(): boolean {
   const adapter: AxiosAdapter = async (config) => {
     if (String(config.url).includes('/health') && !backend.offline) return { status: 200, statusText: '', data: { success: true, data: { status: 'ok', database: 'connected' } }, headers: { 'content-type': 'application/json' }, config };
     await new Promise((r) => setTimeout(r, begunHere ? slow : 0));
+    if (begun) throw new AxiosError('Network Error', 'ERR_NETWORK', config);
     return backend.adapter(config);
   };
   http.defaults.adapter = adapter;
