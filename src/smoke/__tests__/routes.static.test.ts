@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { withDay } from '@/features/shared/logDay';
 import { isListName, LIST_NAMES } from '@/api/lists';
-import { EDIT_PROFILE_HREF, PROFILE_FROM_PRAYER_TIMES_HREF, PROFILE_HREF, CONNECTION_HREF, REMINDERS_HREF, SETTINGS_HREF } from '@/features/navigation';
+import { EDIT_PROFILE_HREF, PROFILE_FROM_PRAYER_TIMES_HREF, PROFILE_HREF, CONNECTION_HREF, PAUSE_APPS_HREF, PAUSE_HREF, REMINDERS_HREF, SETTINGS_HREF } from '@/features/navigation';
 import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
 import { ALL_INTENTIONS_HREF, PLAN_TASKS, tasksHref } from '@/features/growth/intentions/ui/usePlan';
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
@@ -120,6 +120,8 @@ const KNOWN: Record<string, () => string[]> = {
   EDIT_PROFILE_HREF: () => [EDIT_PROFILE_HREF],
   CONNECTION_HREF: () => [CONNECTION_HREF],
   REMINDERS_HREF: () => [REMINDERS_HREF],
+  PAUSE_HREF: () => [PAUSE_HREF],
+  PAUSE_APPS_HREF: () => [PAUSE_APPS_HREF],
   SETTINGS_HREF: () => [SETTINGS_HREF],
   RECOVERY_HREF: () => [RECOVERY_HREF],
   UNLOCK_HREF: () => [UNLOCK_HREF],
