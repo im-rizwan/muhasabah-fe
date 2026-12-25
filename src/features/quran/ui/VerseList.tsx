@@ -1,4 +1,4 @@
-import { memo, useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { indexOf } from '@/quran/places';
 import { footFor, inSight, nextSpan, type Span } from '../span';
@@ -32,10 +32,10 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
     return [at, Math.min(count, at + FIRST[mode])];
   });
   const [foot, setFoot] = useState(0);
-  const now = useRef({ span, opened: span[0], foot, heights: new Map<number, number>(), top: 0, window: 0, content: 0, scrolled: NaN, moving: false, said: '' });
+  const now = useRef({ span, opened: span[0], foot, heights: new Map<number, number>(), top: 0, window: 0, content: 0, scrolled: NaN, moving: false, was: span[0], wasTop: 0, settled: false, said: '' });
   const n = now.current;
   // More above, or less: the phone moves the list along, and only its next word on where it stands is true again
-  if (n.span[0] !== span[0]) Object.assign(n, { moving: true, scrolled: NaN });
+  if (n.span[0] !== span[0]) Object.assign(n, { moving: true, scrolled: NaN, was: n.span[0], wasTop: n.top });
   n.span = span;
   n.foot = foot;
   const say = useRef(onSeen);
@@ -66,12 +66,35 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
       const [first, last] = [unit(mode, seen[0]), unit(mode, seen[1])];
       say.current(indexOf({ surah: first.surah, verse: first.from }), indexOf({ surah: last.surah, verse: last.to }));
     }
-    setSpan(nextSpan(at));
+    const next = nextSpan(at);
+    // Nothing above while the page is still sliding in: Android may not have it on the screen yet, and then moves nothing along
+    setSpan(n.settled || next[0] >= from ? next : [from, next[1]]);
   }, [n, mode, count, topInset, bottomInset]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      n.settled = true;
+      look();
+    }, SLIDE_MS);
+    return () => clearTimeout(timer);
+  }, [n, look]);
+
+  // Should the phone ever not have moved it along, it is moved from here
+  const scroller = useRef<ScrollView>(null);
+  useEffect(() => {
+    const { was, wasTop: top } = n;
+    if (was === span[0]) return undefined;
+    const timer = setTimeout(() => {
+      if (!n.moving) return;
+      let by = 0;
+      for (let at = Math.min(was, span[0]); at < Math.max(was, span[0]); at++) by += n.heights.get(at) ?? 0;
+      scroller.current?.scrollTo({ y: Math.max(0, was > span[0] ? top + by : top - by), animated: false });
+    }, UNMOVED_MS);
+    return () => clearTimeout(timer);
+  }, [n, span]);
 
   const onScroll = useCallback(
     ({ nativeEvent: e }: NativeSyntheticEvent<NativeScrollEvent>) => {
-      Object.assign(n, { top: e.contentOffset.y, window: e.layoutMeasurement.height, content: e.contentSize.height, scrolled: e.contentSize.height });
+      Object.assign(n, { top: e.contentOffset.y, window: e.layoutMeasurement.height, content: e.contentSize.height, scrolled: e.contentSize.height, settled: true });
       look();
     },
     [n, look]
@@ -85,6 +108,7 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
   );
   return (
     <ScrollView
+      ref={scroller}
       testID="verses"
       maintainVisibleContentPosition={KEEP_PLACE}
       scrollEventThrottle={16}
@@ -109,6 +133,9 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
 }
 
 const KEEP_PLACE = { minIndexForVisible: 0 };
+/** A page slides in for about 350 ms. */
+const SLIDE_MS = 500;
+const UNMOVED_MS = 200;
 
 /** A piece that the phone knows as one view, so it can keep it in its place. */
 const Piece = memo(
