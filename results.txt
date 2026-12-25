@@ -1,0 +1,10 @@
+FAIL dhikr (Error: /session/6ef21ae451009411cb127d7672155f48/element/f.C0921F42C807AA344B29511F5C307D2E.d.F49713B7B1F9369A55305EA95A6522EC.e.19/value: element not interactable element not interactable
+  (Session info: chrome=159.0.8154.58))
+PASS Plan opens (/plan)
+PASS Worship opens (/worship)
+PASS Growth opens (/growth)
+PASS Rhythm opens (/rhythm)
+PASS Today opens (/today?data=rich&theme=light&reset=1)
+PASS Dhikr opens
+PASS reduced motion: the page is there at once
+PASS no errors in the browser’s console
