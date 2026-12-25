@@ -1,0 +1,16 @@
+plan: 230 reminders
+PASS Fajr can be chosen (1)
+PASS nothing about minutes on an iPhone
+clock: 2026-12-14T15:42, now 2026-12-14 15:39:02.410540
+waiting with iOS: PendingNotifications.plist 167677
+PASS Asr is called by itself, app closed
+PASS Prayed can be pressed
+taken after: saved at 2.345362666000028, never taken in 90 s
+sent: 
+FAIL the call logs the prayer, app closed
+PASS ONCE Asr, from the call: opened, the answer is there exactly once (with the app closed 0, after opening 1, still waiting 0)
+PASS ONCE Asr, from the call: and after one more start (1)
+all of it: POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+clock: 2026-12-15T05:39, now 2026-12-15 05:36:03.420305
+waiting with iOS: PendingNotifications.plist 168700
+PASS Fajr is called in quiet hours, chosen
