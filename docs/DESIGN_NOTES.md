@@ -40,6 +40,32 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **App:** the person at the top (their profile), then Prayer times, Your lists, Account and Connection in one card.
 - **Why:** Profile was there twice, Places you pray was there and in Your lists, and four headings stood over five rows.
 
+## The Qibla
+
+- **Pictures:** 14 to 18 of the set approved on 23 December 2026 (turning, facing, a weak compass, no location, dark).
+- **Android turns with the phone from the saved city too, without the location permission (PROPOSED).** The picture without the location is an iPhone's: Apple gives the compass only with it. Android doesn't ask for that, so there the dial works at once, says "From Pune, your saved city", and offers "Use my location" under it for someone who travels.
+- **Android's compass is our own small module** (`modules/compass`). expo-location's takes the grade of whichever sensor spoke last, so a compass that needs calibrating can pass for a good one. Ours takes the magnetic sensor's own grade and compares the field with what the earth's should be there, so a magnet in a phone's case is noticed.
+- **Facing** begins within 5 degrees and ends beyond 8. It's said in words, drawn with a check and a filled dial, felt in the hand once, and spoken by a screen reader. A compass that doubts itself never says it.
+- **Not drawn (PROPOSED):** starting ("Hold the phone flat"), a phone without a compass, no saved city, and close to the Kaaba: when the place isn't known well enough for the direction to be within 5 degrees (a saved city within about 170 km, the phone's own place within a few hundred metres), no direction is given.
+- **The web** gives degrees and words. Browsers can't say how good a compass is, and most computers have none.
+- **The exact place** is used at once on the phone; it's never kept or sent (`src/services/here.ts`).
+
+## The Quran's words
+
+- **The text is King Fahd Complex's, in their own font, unchanged.** Amiri, the design's Arabic face, stays for names and duas: it draws some of this text's marks wrongly.
+- **Nobody types a verse.** `scripts/quran/pack.mjs` copies whole verses from the publishers' files and stops at anything unexpected; tests keep a fingerprint of every text and of the font.
+- **Two juz begin a verse from where King Fahd's list puts them** (the 4th at 3:93, the 11th at 9:93): the mark in their own text stands there, and so do printed copies and Tanzil.
+
+## Reading, and what is kept of it
+
+- **The app offers, and never assumes.** Once a second the reader looks at which verses are in sight. Leaving, it asks "You read Al-Mulk 1 to 15" when something stayed for a quarter of a minute, and logs only what someone agrees to. A page being open isn't reading. After a swipe or a browser's Back, which nothing can hold up, the same offer stands at the foot of the next screen.
+- **A tap never moves the place, reading does.** Two seconds in the reading that goes on, ten somewhere new. A new place never takes the old one away: "Where you were before" has the last five.
+- **Pages are counted by verse, and only whole ones.** Halves of two readings make a page; nine tenths of one doesn't. A reading logged by hand says how many verses and not which, so it fills no pages, as before.
+- **The Quran habit on Today opens the place** once someone has read here, and until it is done for the day. For someone who reads from a mushaf, and for a day that is done, the row opens its count, as every habit does.
+- **"Log by hand" is quiet** (the picture has it beside "This week"), because reading here logs itself with one press. With nothing in the list it is a button.
+- **Bookmarks, notes and places count for nothing.** They are no log, no first day and nothing in Rhythm.
+- **The verse and the words of a search stand after the # of an address,** which a browser never sends, and the address bar leaves it out: neither the web host nor the browser's history holds what someone reads. A reload goes on from the place.
+
 ## Across the app
 
 ### Offline: what takes something away or changes it keeps its Undo (PROPOSED)

@@ -10,6 +10,7 @@ import type { RoutineEntry, RoutineItem, RoutineSpan, RoutineUnit } from '@/api/
 import type { DaySummary } from '@/api/tracking-summary';
 import { fromDay, type Day } from '@/features/shared/dates';
 import { askedOf } from '@/ledger/calendar';
+import { pagesRead, spanOf, wholePages } from '@/quran/places';
 
 /** The span that covers a day; null before it began, while paused, or once taken out. */
 export function spanOn(item: Pick<RoutineItem, 'spans'>, day: Day): RoutineSpan | null {
@@ -42,9 +43,10 @@ export function loggedAmount(item: Pick<RoutineItem, 'kind' | 'refId'>, span: Ro
       return new Set(day.dailyPrayers.filter((p) => p.prayerStatus?.name !== 'MISSED').map((p) => slotOf(p.prayerName)).filter((s) => chosen.has(s))).size;
     }
     case 'QURAN':
-      // Pages and minutes can't be told from a count of verses, so a Quran log
-      // doesn't fill them in; it does show that Quran was read (TIMES)
       if (span.unit === 'VERSES') return sum(day.quran, (q) => q.versesCount);
+      // Pages can be told when it is known which verses, and minutes never; a
+      // log always shows that Quran was read (TIMES)
+      if (span.unit === 'PAGES') return wholePages(sum(day.quran, (q) => pagesRead(q.surahNumber, spanOf(q.versesCount, q.fromVerse, q.toVerse))));
       return span.unit === 'TIMES' ? day.quran.length : 0;
     case 'DHIKR':
       if (span.unit === 'COUNT') return sum(day.dhikr.filter((d) => mine(d.dhikrType?.id)), (d) => d.count);

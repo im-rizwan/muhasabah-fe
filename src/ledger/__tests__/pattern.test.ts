@@ -43,13 +43,15 @@ function lifeOf(r: () => number): Life {
 }
 
 /** A year of someone: syncing after every single thing they log, and opening the app on quiet days too. */
-async function live(seed: number, { wordy = false, opens = () => true }: { wordy?: boolean; opens?: (excused: boolean, chance: number) => boolean } = {}) {
+async function live(seed: number, { wordy = false, reads = false, opens = () => true }: { wordy?: boolean; /** Reads the Quran on every day that isn't excused, and writes a full note about a verse of last month now and then. */ reads?: boolean; opens?: (excused: boolean, chance: number) => boolean } = {}) {
   const r = rng(seed);
   const life = lifeOf(r);
   const account = webcrypto.getRandomValues(new Uint8Array(32));
   const keys: VaultKeys = { cipher: cipher as VaultKeys['cipher'], vaultId: VAULT, keyNumber: 1, records: await cipher.key(recordKey(account)), ids: await cipher.macKey(idKey(account)) };
   const vault = new FakeVault(VAULT);
   const ledger = await Ledger.open(new MemoryShelf());
+  /** Days of last month that got a note later. */
+  const noted = new Set<number>();
   /** Boxes in each request that goes to the records. */
   const saves: number[] = [];
   const { save } = vault.server;
@@ -75,6 +77,19 @@ async function live(seed: number, { wordy = false, opens = () => true }: { wordy
     };
     if (!excused) for (let p = 0; p < 5; p++) if (r() < 0.8) await log(day);
     for (let h = 0; h < 3; h++) if (r() < 0.6) await log(day);
+    if (reads && !excused) {
+      const row = (id: string) => ({ id, at: (clock += 1), changed: clock, surah: 67, verse: 1 + (n % 30) });
+      const today: DayRecord = ledger.days.get(day) ?? {};
+      ledger.days.set(day, { ...today, place: [row(`c${seed}p${n}`)], marks: r() < 0.3 ? [row(`c${seed}m${n}`)] : today.marks });
+      if (n > 35 && r() < 0.15) {
+        const back = n - 28 - Math.floor(r() * 7);
+        const old = dayAt(back);
+        noted.add(back);
+        ledger.days.set(old, { ...ledger.days.get(old), verseNotes: [{ ...row(`c${seed}v${n}`), notes: 'w'.repeat(2000) }] });
+      }
+      await ledger.save();
+      await run();
+    }
     // Isha is often logged the next morning, and that changes a day that was over
     if (!excused && n > 0 && r() < 0.5) await log(dayAt(n - 1));
     // The first of the excused days is marked, in the one record that holds them all
@@ -86,7 +101,7 @@ async function live(seed: number, { wordy = false, opens = () => true }: { wordy
   }
   // The calendar is as large for everybody, from the first day
   expect(fromBase64(vault.rows.get(idForServer(await recordId(cipher, keys.ids as CryptoKey, 'calendar/me')))!.box)).toHaveLength(16384);
-  return { life, vault, saves, ids: await Promise.all(Array.from({ length: DAYS }, async (_, n) => idForServer(await recordId(cipher, keys.ids as CryptoKey, `day/${dayAt(n)}/1`)))) };
+  return { life, vault, saves, noted, ids: await Promise.all(Array.from({ length: DAYS }, async (_, n) => idForServer(await recordId(cipher, keys.ids as CryptoKey, `day/${dayAt(n)}/1`)))) };
 }
 
 /** Days that stand out by a number, three or more in a row below the usual: the review's guess. */
@@ -126,6 +141,32 @@ it.each([false, true])('a stolen copy shows nothing of quiet days (long notes: %
   }
   expect(starts).toBeGreaterThan(10);
   expect(right).toBe(0);
+}, 240_000);
+
+it('reading the Quran on all days but the quiet ones shows nothing of them either, nor do long notes on days of last month', async () => {
+  let starts = 0;
+  let right = 0;
+  const lives: { revisions: number[]; noted: Set<number> }[] = [];
+  for (let seed = 1; seed <= 3; seed++) {
+    const { life, vault, ids, noted } = await live(seed, { reads: true });
+    const last = DAYS - 10;
+    const rows = ids.slice(0, last).map((id) => vault.rows.get(id)!);
+    const sizes = rows.map((row) => fromBase64(row.box).length);
+    lives.push({ revisions: rows.map((row) => row.revision), noted });
+    const real = life.starts.filter((s) => s < last - 8 && s > 7);
+    starts += real.length;
+    right += hits(real, guesses(sizes));
+    // Two of the longest notes and a day's logs are a box of the usual size: no day stands out, from the first that was larger on
+    const usual = Math.max(...sizes);
+    expect(new Set(sizes.slice(sizes.indexOf(usual)))).toEqual(new Set([usual]));
+  }
+  expect(starts).toBeGreaterThan(10);
+  expect(right).toBe(0);
+  // The same saves on the same days for all three, whoever read when. Only a day someone went back to shows that, as an old log put right does
+  expect(lives.every((l) => l.noted.size > 5)).toBe(true);
+  const shared = Array.from({ length: DAYS - 10 }, (_, n) => n).filter((n) => !lives.some((l) => l.noted.has(n)));
+  expect(shared.length).toBeGreaterThan(100);
+  for (const l of lives) expect(shared.map((n) => l.revisions[n])).toEqual(shared.map((n) => lives[0]!.revisions[n]));
 }, 240_000);
 
 it('opening the app less on quiet days leaves no trace of which days those were', async () => {

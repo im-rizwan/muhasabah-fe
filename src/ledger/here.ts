@@ -61,7 +61,7 @@ export function watchKeep(): void {
   let looking: ReturnType<typeof setInterval> | null = null;
   const look = (on: boolean) => {
     if (looking) clearInterval(looking);
-    looking = on ? setInterval(() => !stale() && go(), LOOK_MS) : null;
+    looking = on ? setInterval(() => !stale() && !keep.onlyPlace && go(), LOOK_MS) : null;
   };
   AppState.addEventListener('change', (next) => {
     look(next === 'active');

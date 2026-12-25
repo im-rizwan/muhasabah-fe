@@ -38,6 +38,28 @@ export interface QuranEntry extends Entry {
   /** RECITATION, REVISION … */
   how: string;
   juz?: number;
+  /**
+   * The first and last verse, when they are known: then `verses` is how many
+   * that is. An app that doesn't know them can change `verses` alone, so they
+   * hold only while the three agree (quran.ts, `spanOf`).
+   */
+  from?: number;
+  to?: number;
+}
+/** Where someone was reading. It goes along with them: to the next verse, and to the next day. */
+export interface PlaceEntry extends Entry {
+  surah: number;
+  verse: number;
+}
+/** A bookmarked verse, on the day it was marked. */
+export interface MarkEntry extends Entry {
+  surah: number;
+  verse: number;
+}
+/** What someone wrote about a verse, in `notes`, on the day they first did. */
+export interface VerseNoteEntry extends Entry {
+  surah: number;
+  verse: number;
 }
 export interface DhikrEntry extends Entry {
   type: string;
@@ -105,6 +127,10 @@ export interface DayRecord {
   sleep?: SleepEntry[];
   fitrah?: FitrahEntry[];
   tasks?: TaskEntry[];
+  // Kept with the day, and nothing that was done on it: none of these counts for anything (ledger.ts, KEPT_KEYS)
+  place?: PlaceEntry[];
+  marks?: MarkEntry[];
+  verseNotes?: VerseNoteEntry[];
   ticks?: Record<string, Tick>;
   /**
    * What the day asks of a habit, by the habit's id: settled when a version was

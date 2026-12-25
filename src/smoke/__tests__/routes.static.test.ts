@@ -7,6 +7,8 @@ import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsSc
 import { ALL_INTENTIONS_HREF, PLAN_TASKS, tasksHref } from '@/features/growth/intentions/ui/usePlan';
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
+import { BOOKMARKS_HREF, CHOOSE_HREF, QURAN_HOME, readHref, SEARCH_HREF, searchHref } from '@/features/quran/routes';
+import { QIBLA_HREF } from '@/features/qibla/routes';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { AHEAD_DAYS_HREF, AHEAD_HREF } from '@/features/ahead/routes';
@@ -54,12 +56,13 @@ const sources = walk(SRC).filter((f) => !f.startsWith(path.join(SRC, 'api')));
 
 /** Checks one href: the route exists, dynamic values are valid, and every search param is one the route reads. */
 function problemsWith(href: string, extraParams: string[] = []): string[] {
-  const [rawPath, query = ''] = href.split('?');
+  const [address, hash] = href.split('#') as [string, string?];
+  const [rawPath, query = ''] = address.split('?') as [string, string?];
   const pathname = rawPath.replace(/\$\{[^}]*\}/g, 'x');
   const hit = resolvePath(routeFiles, pathname);
   if (!hit) return [`${href}: no route file for ${pathname}`];
   const read = paramsRead(hit.file);
-  const keys = [...new URLSearchParams(query.replace(/\$\{[^}]*\}/g, 'x')).keys(), ...extraParams];
+  const keys = [...new URLSearchParams(query.replace(/\$\{[^}]*\}/g, 'x')).keys(), ...(hash ? ['#'] : []), ...extraParams];
   const out: string[] = [];
   for (const key of keys) if (!read.has(key)) out.push(`${href}: ${hit.file} doesn't read the param "${key}" (it reads ${[...read].join(', ') || 'none'})`);
   if (hit.file.includes('[list]') && hit.params.list !== 'x' && !isListName(hit.params.list)) out.push(`${href}: "${hit.params.list}" is not a list`);
@@ -140,6 +143,16 @@ const KNOWN: Record<string, () => string[]> = {
   'tasksHref()': () => [tasksHref()],
   'tasksHref(resolve(intention.id))': () => [tasksHref('in-1')],
   'skillHref(s.id)': () => [skillHref('sk-1')],
+  QIBLA_HREF: () => [QIBLA_HREF],
+  CHOOSE_HREF: () => [CHOOSE_HREF],
+  QURAN_HOME: () => [QURAN_HOME],
+  't.href': () => [CHOOSE_HREF, BOOKMARKS_HREF, SEARCH_HREF],
+  'readHref(at)': () => [readHref({ surah: 1, verse: 1 })],
+  'readHref(ref)': () => [readHref({ surah: 2, verse: 255 })],
+  'readHref(place)': () => [readHref({ surah: 2, verse: 255 })],
+  'readHref(p.to)': () => [readHref({ surah: 2, verse: 255 })],
+  'readHref(item)': () => [readHref({ surah: 2, verse: 255 })],
+  'searchHref(p.words!)': () => [searchHref('refuge')],
   ROUTINE_HREF: () => [String(ROUTINE_HREF)],
   EXCUSED_HREF: () => [String(EXCUSED_HREF)],
   '`${EXCUSED_HREF}?from=settings` as Href': () => [`${String(EXCUSED_HREF)}?from=settings`],
@@ -190,7 +203,7 @@ describe('the route inventory', () => {
   it('opens each listed route at a url that resolves to that route file', () => {
     for (const r of ROUTES) {
       if (r.file.includes('+not-found')) continue;
-      expect([r.url, resolvePath(routeFiles, r.url.split('?')[0])?.file]).toEqual([r.url, r.file]);
+      expect([r.url, resolvePath(routeFiles, r.url.split(/[?#]/)[0]!)?.file]).toEqual([r.url, r.file]);
     }
   });
 

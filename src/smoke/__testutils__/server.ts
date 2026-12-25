@@ -276,6 +276,14 @@ function getAnswer(route: string, query: Query, full: boolean): unknown {
       return list([otherPrayerLog]);
     case 'GET /tracking/quran':
       return list([quranLog]);
+    case 'GET /quran/kept':
+      return full
+        ? {
+            places: [{ id: 'cplace0001', surah: 67, verse: 16, date: SMOKE_DAY, changed: 2 }, { id: 'cplace0002', surah: 18, verse: 10, date: SMOKE_DAY, changed: 1 }],
+            marks: [{ surah: 67, verse: 15, date: SMOKE_DAY, at: 1 }],
+            notes: [{ surah: 67, verse: 13, date: SMOKE_DAY, at: 2, text: 'Before I speak today, remember this.' }],
+          }
+        : { places: [], marks: [], notes: [] };
     case 'GET /tracking/dhikr':
       return list([dhikrLog]);
     case 'GET /tracking/fasting':

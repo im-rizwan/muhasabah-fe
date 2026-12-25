@@ -6,6 +6,8 @@ import { prayerTimesApi } from '@/api/prayer-times';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { intentionsApi, taskKeys, type IntentionHold, type Task } from '@/api/intentions';
 import { rhythmApi } from '@/api/rhythm';
+import type { RoutineItem } from '@/api/routine';
+import { worshipApi, type QuranPlace } from '@/api/worship';
 import { trackingSummaryApi, trackingSummaryKeys } from '@/api/tracking-summary';
 import { queryClient } from '@/api/query-client';
 import { timesCache } from '@/features/prayer-times/device-cache';
@@ -749,5 +751,34 @@ describe('SalahDay (Worship › Salah, any day)', () => {
     await act(async () => markReachable());
     expect(await screen.findByRole('checkbox', { name: /^Fajr: Prayed/ })).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: /^Isha: (?!Prayed)/ })).toBeTruthy();
+  });
+});
+
+describe('a Quran habit', () => {
+  const quran = (spans: object = {}) => ({ id: 'q', kind: 'QURAN', name: 'Quran', refId: null, part: 'MORNING', order: 0, archivedAt: null, spans: [{ startDate: '2026-12-01', endDate: null, unit: 'PAGES', target: 1, days: [0, 1, 2, 3, 4, 5, 6], prayers: [], steps: [], ...spans }] }) as unknown as RoutineItem;
+  const PLACE = { id: 'p', surah: 67, verse: 1, date: '2026-12-13', changed: 1 };
+  const show = async (places: QuranPlace[], summary = summaryOf('2026-12-14')) => {
+    at(new Date(2026, 11, 14, 14, 0));
+    signIn();
+    mockApi({ summary });
+    mockRoutine({ items: [quran()] });
+    jest.spyOn(worshipApi, 'quranKept').mockResolvedValue({ places, marks: [], notes: [] });
+    await renderScreen(<TodayScreen />);
+  };
+
+  it('goes on from where they stopped, with a press on its words (picture 01)', async () => {
+    await show([PLACE]);
+    await fireEvent.press(await screen.findByText('1 page · Carry on from Al-Mulk 1'));
+    expect(mockPush).toHaveBeenLastCalledWith(expect.stringMatching(/^\/quran\/read#67:1\./));
+  });
+  it('is as it was for someone who doesn’t read here', async () => {
+    await show([]);
+    expect(await screen.findByText('1 page · Morning')).toBeTruthy();
+    expect(screen.queryByText(/Carry on/)).toBeNull();
+  });
+  it('is done by what was logged from verse to verse, and then opens its day', async () => {
+    await show([PLACE], summaryOf('2026-12-14', { quran: [{ id: 'l', surahName: 'Al-Mulk', surahNumber: 67, versesCount: 15, fromVerse: 1, toVerse: 15 }] }));
+    expect(await screen.findByLabelText(/^Quran: Done/)).toBeTruthy();
+    expect(screen.queryByText(/Carry on/)).toBeNull();
   });
 });

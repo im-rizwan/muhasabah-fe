@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { PrayerTimesConfig } from '@/api/prayer-times';
 import type { PrayerName } from '@/api/types';
@@ -47,6 +47,8 @@ export interface SalahDayProps {
   onSheetOpenChange?: (open: boolean) => void;
   /** The section's heading; the day itself unless the page already says it. */
   heading?: string;
+  /** A quiet control at the end of the heading: the Qibla, on Worship. A day looked back on has none. */
+  action?: ReactNode;
 }
 
 /**
@@ -55,7 +57,7 @@ export interface SalahDayProps {
  * Editing a past day works exactly as on Today (same circles, details sheet, Add a place sheet, toasts and Undo), with no
  * "late" marker. The other prayers that day are module 05's.
  */
-export function SalahDay({ day, onSheetOpenChange, heading }: SalahDayProps) {
+export function SalahDay({ day, onSheetOpenChange, heading, action }: SalahDayProps) {
   const styles = useStyles();
   const user = useAuthStore((s) => s.user);
   const today = localDay();
@@ -92,7 +94,7 @@ export function SalahDay({ day, onSheetOpenChange, heading }: SalahDayProps) {
 
   return (
     <View style={styles.section}>
-      <SectionTitle>{heading ?? title}</SectionTitle>
+      <SectionTitle action={action}>{heading ?? title}</SectionTitle>
       <DayPrayers state={state} label={`Salah on ${title}`} prayers={prayers} words={rowWords(prayers, isToday ? new Date() : null, times && 'sunrise' in times ? (times.sunrise as string) : null)} logging={logging} />
       {logging.sheets}
     </View>

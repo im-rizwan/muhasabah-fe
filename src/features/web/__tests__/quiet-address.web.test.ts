@@ -8,6 +8,8 @@ it('the excused days and what is being logged are in no address', () => {
     ['/growth?log=sleep', '/growth'],
     ['/plan?section=routine', '/plan?section=routine'],
     ['/rhythm/prayer?period=month&from=2026-12-01&to=2026-12-14', '/rhythm/prayer?period=month&from=2026-12-01&to=2026-12-14'],
+    ['/quran/read#67:13.4', '/quran/read'],
+    ['/quran/search#who%20created', '/quran/search'],
     ['/today#top', '/today#top'],
   ]) expect([asked, quiet(asked!)]).toEqual([asked, shown]);
 });

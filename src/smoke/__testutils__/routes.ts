@@ -91,6 +91,11 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/prayer-times/adjust.tsx', url: '/prayer-times/adjust', access: 'signedIn', title: 'Adjust each prayer' },
   { file: './(app)/prayer-times/asr.tsx', url: '/prayer-times/asr', access: 'signedIn', title: 'Asr' },
   { file: './(app)/prayer-times/method.tsx', url: '/prayer-times/method', access: 'signedIn', title: 'Calculation method' },
+  { file: './(app)/qibla.tsx', url: '/qibla', access: 'signedIn', title: 'Qibla' },
+  { file: './(app)/quran/read.tsx', url: '/quran/read#67:13', access: 'signedIn', title: 'Al-Mulk' },
+  { file: './(app)/quran/bookmarks.tsx', url: '/quran/bookmarks', access: 'signedIn', title: 'Bookmarks' },
+  { file: './(app)/quran/choose.tsx', url: '/quran/choose', access: 'signedIn', title: 'Quran' },
+  { file: './(app)/quran/search.tsx', url: '/quran/search#refuge', access: 'signedIn', title: 'Search' },
   { file: './(app)/quran/surah.tsx', url: '/quran/surah', access: 'signedIn', title: 'Choose a surah' },
   { file: './(app)/rhythm/day/[day].tsx', url: '/rhythm/day/2026-12-10', access: 'signedIn', title: 'Thursday 10 December' },
   { file: './(app)/rhythm/ahead.tsx', url: '/rhythm/ahead', access: 'signedIn', title: 'The time ahead' },
@@ -150,7 +155,7 @@ export function paramsRead(file: string): Set<string> {
   const source = fs.readFileSync(path.join(APP_DIR, file), 'utf8');
   const keys = new Set<string>();
   for (const m of source.matchAll(/useLocalSearchParams<\{([^}]*)\}>/g)) {
-    for (const k of m[1].matchAll(/(\w+)\??\s*:/g)) keys.add(k[1]);
+    for (const k of m[1].matchAll(/(\w+|#)'?\??\s*:/g)) keys.add(k[1]);
   }
   return keys;
 }

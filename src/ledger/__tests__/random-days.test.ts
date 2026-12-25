@@ -16,11 +16,18 @@ const week = () => (roll(3) ? null : { perWeek: 1 + roll(6) });
 /** A size in one of the units that kind can have. */
 const sizeOf = (kind: string, name: string) => {
   if (kind === 'DHIKR') return { ...(roll(2) ? list(3) : KNOWN ? list(3, 'v') : list(2, 'v')), ...week() };
-  if (kind === 'QURAN') return { ...pick([{ unit: 'VERSES', target: 1 + roll(12) }, { unit: 'VERSES', target: 1 + roll(12) }, { unit: 'MINUTES', target: 1 + roll(9) }, ...(KNOWN ? [{ unit: 'TIMES', target: 1 }] : [])])!, ...week() };
+  if (kind === 'QURAN') return { ...pick([{ unit: 'PAGES', target: 1 + roll(2) }, { unit: 'VERSES', target: 1 + roll(12) }, { unit: 'VERSES', target: 1 + roll(12) }, { unit: 'MINUTES', target: 1 + roll(9) }, ...(KNOWN ? [{ unit: 'TIMES', target: 1 }] : [])])!, ...week() };
   if (name.startsWith('Water')) return { unit: 'COUNT', word: KNOWN && roll(2) ? 'bottles' : 'glasses', target: 1 + roll(9), ...week() };
   return { ...pick([{ unit: 'PAGES', target: 1 + roll(9) }, { unit: 'PAGES', target: 1 + roll(9) }, { unit: 'MINUTES', target: 1 + roll(9) }])!, ...week() };
 };
 const KINDS = [['RAMADAN', 'Ramadan'], ['TRAVEL', 'Travel'], ['HARD', 'A hard week'], ['OWN', 'Exams']] as const;
+/** What is kept in the Quran beside a reading: it must change no number anywhere. */
+const keepsIn = async (p: Person, d: string) => {
+  const verse = 1 + roll(9);
+  await p.send('PUT', '/quran/place', { surah: 2, verse, date: d });
+  await p.send('PUT', `/quran/marks/2%3A${verse}`, { on: roll(3) > 0, date: d });
+  await p.send('PUT', `/quran/notes/2%3A${verse}`, { text: roll(3) ? `n${roll(9)}` : '', date: d });
+};
 interface W { log: string[]; touched: Set<string>; less: boolean; n: number; done: Map<string, string>; logs: { id: string; day: string }[]; many: boolean }
 async function step(p: Person, day: string, w: W) {
   const c = await p.calendar(); const items = await p.items(); const op = process.env.HOT ? pick([0, 1, 0, 1, 3, 4, 5, 6, 5, 6, 8, 10, 11, 12, 13, 14, 17, 18, 20, 21, 23])! : roll(24); w.touched = new Set(); w.less = false; let said = '';
@@ -42,7 +49,7 @@ async function step(p: Person, day: string, w: W) {
       else { const own = e?.unit === span.unit ? e.amount : 0; const amount = roll(3) ? Math.max(own, span.target - was.logged) : own + 1; if (amount < 1) break; said = `ticks ${i.name} ${d} ${amount}/${span.target}`; await p.send('PUT', `/routine/items/${i.id}/days/${d}`, { amount, raise: true }); }
       w.done.set(nowDone(d, i.id), p.name); break; }
     case 16: { if (w.many) break; const d = addDays(day, -roll(3)); if (d < START) break; const s = await p.day(d); const e = pick((s.routine ?? []).filter((x) => { const i = items.find((y) => y.id === x.itemId); return i && spanOn(i, d) && (KNOWN || i.kind !== 'QURAN'); })); if (!e) break; touch(d); w.less = true; said = `unticks ${d}`; await p.send('PUT', `/routine/items/${e.itemId}/days/${d}`, { amount: 0, steps: [] }); break; }
-    case 17: case 18: { const d = addDays(day, -roll(3)); if (d < START) break; touch(d); const n = 1 + roll(9); said = `reads ${n} ${d}`; w.logs.push({ day: d, id: (await p.send<{ id: string }>('POST', '/tracking/quran', { date: d, surahNumber: 2, versesCount: n, quranActivityTypeId: 'RECITATION' })).id }); break; }
+    case 17: case 18: { const d = addDays(day, -roll(3)); if (d < START) break; touch(d); const n = 1 + roll(9); const from = roll(3) ? 1 + roll(60) : 0; said = `reads ${n} ${d}${from ? ` from ${from}` : ''}`; if (!roll(3)) await keepsIn(p, d); w.logs.push({ day: d, id: (await p.send<{ id: string }>('POST', '/tracking/quran', { date: d, surahNumber: 2, versesCount: n, ...(from ? { fromVerse: from, toVerse: from + n - 1 } : null), quranActivityTypeId: 'RECITATION' })).id }); break; }
     case 19: { const l = pick(w.logs); if (l && roll(3) === 0 && p.ledger.find('quran', l.id)) { touch(l.day); w.less = true; said = `unreads ${l.day}`; await p.send('DELETE', `/tracking/quran/${l.id}`); } break; }
     case 20: if (!w.many && h && !h.onlyIn && h.kind !== 'PRAYERS' && usual?.endDate === null) { const s = sizeOf(h.kind, h.name); said = `plan ${h.name} ${JSON.stringify(s).slice(0, 60)} from ${stop}`; await p.send('PUT', `/routine/items/${h.id}/plan`, { from: stop, ...s }); } break;
     case 21: if (h && !h.onlyIn) { const way = pick(['pause', 'resume', 'archive'])!; said = `${way} ${h.name}`; await p.send('POST', `/routine/items/${h.id}/${way}`, { from: way === 'resume' ? day : stop }); } else { const i = pick(items.filter((x) => x.archivedAt)); if (i) await p.send('POST', `/routine/items/${i.id}/unarchive`, { from: day }); } break;

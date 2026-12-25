@@ -43,6 +43,8 @@ const HREFS = [
   '/growth?section=skills',
   '/growth?section=health&log=sleep',
   '/quran/surah',
+  '/quran/read#2:255.3',
+  '/quran/search#who%20created',
 ];
 
 const CRASHED = 'Something went wrong on this screen';
@@ -61,7 +63,7 @@ describe.each([...new Set(HREFS)])('%s', (href) => {
   it('opens its own screen cleanly', async () => {
     await setUp();
     await openApp(href);
-    await waitFor(() => expect(pathname()).toBe(href.split('?')[0]));
+    await waitFor(() => expect(pathname()).toBe(href.split(/[?#]/)[0]));
     expect(await visibleWords()).toBeGreaterThan(0);
     expect(screen.queryByText(CRASHED)).toBeNull();
     expect(unanswered).toEqual([]);

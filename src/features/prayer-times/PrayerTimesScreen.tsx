@@ -219,7 +219,7 @@ export function PrayerTimesScreen() {
                 </View>
               }
             >
-              Calculated times depend on where you are. Your city is used for prayer times and nothing else.
+              Calculated times depend on where you are. Your city is used for prayer times and the Qibla, and nothing else.
             </EmptyState>
           )}
         </View>

@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Dimensions, Keyboard, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, buildTheme } from '@/theme';
 import { SYSTEM_SHEET_CLOSE_FALLBACK_MS, SystemSheet } from '../SystemSheet';
@@ -218,6 +218,21 @@ describe('SystemSheet', () => {
     expect(parts.map((c) => StyleSheet.flatten(c.props.style)?.zIndex)).toEqual(parts.map(() => undefined));
     // Fits its content until then: it never stretches the sheet
     expect(StyleSheet.flatten(screen.getByTestId('system-sheet').props.style).maxHeight).toBeGreaterThan(0);
+  });
+
+  it('gets no taller than the keyboard leaves, so its actions stay in sight', async () => {
+    const heard: Record<string, (e: object) => void> = {};
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((name: string, f: (e: object) => void) => {
+      heard[name] = f;
+      return { remove: () => undefined };
+    }) as never);
+    await render(<Harness visible />);
+    const max = () => StyleSheet.flatten(screen.getByTestId('system-sheet').props.style).maxHeight;
+    const before = max();
+    await act(async () => heard.keyboardWillShow!({ endCoordinates: { height: 380 } }));
+    expect(max()).toBe(Dimensions.get('window').height - METRICS.insets.top - 380 - 16);
+    await act(async () => heard.keyboardWillHide!({}));
+    expect(max()).toBe(before);
   });
 
   it('lets a large sheet scroll inside, capped at 90% of the screen and below the tallest system sheet', async () => {

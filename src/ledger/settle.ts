@@ -1,7 +1,7 @@
 import type { Day } from '@/features/shared/dates';
 import { addDays } from '@/features/rhythm/dates';
 import { LIST_NAMES, LISTS } from './catalogue';
-import { AREA_KEYS, without, type AreaKey, type Ledger } from './ledger';
+import { ROW_KEYS, without, type RowKey, type Ledger } from './ledger';
 import { dayOf, saidOn } from './calendar';
 import type { DayRecord, PrayerEntry, SleepEntry, VersionItem } from './record';
 
@@ -21,7 +21,7 @@ export function settle(ledger: Ledger, days: Iterable<Day>): void {
   keepWhatIsUsed(ledger);
 }
 
-const take = (ledger: Ledger, day: Day, key: AreaKey, entry: { id: string; changed: number }) => {
+const take = (ledger: Ledger, day: Day, key: RowKey, entry: { id: string; changed: number }) => {
   const record = ledger.days.get(day)!;
   const rows = (record[key] as { id: string }[]).filter((e) => e.id !== entry.id);
   const rest = rows.length ? { ...record, [key]: rows } : (without(record, key) as DayRecord);
@@ -32,11 +32,11 @@ const older = <T extends { id: string; changed: number }>(a: T, b: T): T => (a.c
 
 /** One moved to another day here and changed on its old day there is on both: it stays where it was changed last. */
 function oneDayEach(ledger: Ledger, touched: readonly Day[]): void {
-  const known = new Set(touched.flatMap((day) => AREA_KEYS.flatMap((key) => (ledger.days.get(day)?.[key] ?? []).map((e) => e.id))));
+  const known = new Set(touched.flatMap((day) => ROW_KEYS.flatMap((key) => (ledger.days.get(day)?.[key] ?? []).map((e) => e.id))));
   if (!known.size) return;
-  const seen = new Map<string, { day: Day; key: AreaKey; entry: { id: string; changed: number } }>();
+  const seen = new Map<string, { day: Day; key: RowKey; entry: { id: string; changed: number } }>();
   for (const day of [...ledger.days.ids()].sort()) {
-    for (const key of AREA_KEYS) {
+    for (const key of ROW_KEYS) {
       for (const entry of ledger.days.get(day)?.[key] ?? []) {
         if (!known.has(entry.id)) continue;
         const other = seen.get(entry.id);

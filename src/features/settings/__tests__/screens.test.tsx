@@ -214,7 +214,7 @@ describe('Profile', () => {
     expect(screen.getByText('Where you live')).toBeTruthy();
     expect(within(screen.getByRole('combobox', { name: 'Country' })).getByText('India')).toBeTruthy();
     expect(within(screen.getByRole('combobox', { name: 'City' })).getByText('Pune')).toBeTruthy();
-    expect(screen.getByText('Used for prayer times')).toBeTruthy();
+    expect(screen.getByText('Used for prayer times and the Qibla')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Use where I am now' })).toBeTruthy();
     expect(screen.getByText('Only you can see this.')).toBeTruthy();
     expect(screen.queryByText(/Prayer times will move/)).toBeNull();

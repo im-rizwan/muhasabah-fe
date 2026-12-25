@@ -8,6 +8,8 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
 import type { ReferenceRow, Surah } from '@/api/worship';
+import { VerseRange } from '@/features/quran/ui/VerseRange';
+import { indexOf, juzOf, verseAt } from '@/quran/places';
 import { makeStyles } from '@/theme';
 import { shortDayValue } from '@/features/shared/dates';
 import { canLogOn } from '@/features/shared/dayOne';
@@ -77,23 +79,31 @@ export function QuranLogSheet(props: QuranLogSheetProps) {
         ))}
       </ChipGroup>
       <SelectField label="Surah" icon="quran" value={surah ? surahValue(surah) : undefined} placeholder="Choose" onPress={onChooseSurah} />
-      <CountRow
-        label="Verses"
-        caption={error ?? (draft.verses < 1 ? 'Count at least 1' : undefined)}
-        captionTone="danger"
-      >
-        <Stepper
-          label="Verses"
-          value={draft.verses}
-          onChange={(verses) => onDraft({ ...draft, verses })}
-          min={0}
-          // The longest surah's count: a number too many for this one is kept, and says so
-          max={LONGEST_SURAH}
-          typed
-          unit="verse"
-          unitPlural="verses"
+      {draft.from && draft.surahNumber ? (
+        <VerseRange
+          from={indexOf({ surah: draft.surahNumber, verse: draft.from })}
+          to={indexOf({ surah: draft.surahNumber, verse: draft.from + draft.verses - 1 })}
+          onChange={(from, to) => onDraft({ ...draft, from: verseAt(from).verse, verses: to - from + 1, juz: draft.juz && juzOf(verseAt(from)) })}
         />
-      </CountRow>
+      ) : (
+        <CountRow
+          label="Verses"
+          caption={error ?? (draft.verses < 1 ? 'Count at least 1' : undefined)}
+          captionTone="danger"
+        >
+          <Stepper
+            label="Verses"
+            value={draft.verses}
+            onChange={(verses) => onDraft({ ...draft, verses })}
+            min={0}
+            // The longest surah's count: a number too many for this one is kept, and says so
+            max={LONGEST_SURAH}
+            typed
+            unit="verse"
+            unitPlural="verses"
+          />
+        </CountRow>
+      )}
       <View style={styles.pair}>
         <View style={styles.flex}>
           <SelectField label="Juz (optional)" value={draft.juz ? String(draft.juz) : undefined} placeholder="Choose" onPress={onChooseJuz} />

@@ -159,6 +159,12 @@ export const responses = {
   ...trackingList('/tracking/intentions', s.intentionHold),
   ...trackingList('/tracking/tasks', s.task),
 
+  // What a person keeps in the Quran
+  'GET /quran/kept': data(s.quranKept),
+  'PUT /quran/place': data(s.quranPlace),
+  'PUT /quran/marks/{verse}': data(s.quranKept),
+  'PUT /quran/notes/{verse}': data(s.quranKept),
+
   // The person's lists
   ...customizationList('/customization/prayer-locations', s.prayerLocation),
   ...customizationList('/customization/other-prayer-types', s.otherPrayerType),

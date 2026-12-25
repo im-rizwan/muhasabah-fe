@@ -20,6 +20,7 @@ const ALLOWED: Record<string, string> = {
   log: 'which form opens; not shown in the browser (quiet-address.web.ts)',
   note: 'which sentence the sign-in page opens with',
   theme: 'the preview of the design',
+  '#': 'a verse or words in the Quran; not shown in the browser (quiet-address.web.ts), and never sent by one',
 };
 const root = path.resolve(__dirname, '../..');
 const files: [name: string, text: string][] = [];
@@ -33,7 +34,7 @@ const walk = (dir: string) => {
 walk(root);
 
 const found = (look: RegExp) => files.flatMap(([name, text]) => [...text.matchAll(look)].map((m) => [name, m[1] ?? m[0]] as const));
-const keysIn = (text: string) => [...text.matchAll(/(\w+)\??\s*:/g)].map((m) => m[1]!);
+const keysIn = (text: string) => [...text.matchAll(/(\w+|#)'?\??\s*:/g)].map((m) => m[1]!);
 
 it('a page reads nothing from its address that isn’t listed', () => {
   const read = found(/use(?:Local|Global)SearchParams<\{([^}]*)\}>/g);

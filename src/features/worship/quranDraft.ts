@@ -10,12 +10,14 @@ export interface QuranDraft {
   activityId: string | null;
   surahNumber: number | null;
   verses: number;
+  /** The first verse, when it is known which ones were read: `verses` counts from it. */
+  from: number | null;
   juz: number | null;
   date: Day;
 }
 
 export function emptyQuranDraft(date: Day): QuranDraft {
-  return { id: null, prevDate: null, activityId: null, surahNumber: null, verses: 10, juz: null, date };
+  return { id: null, prevDate: null, activityId: null, surahNumber: null, verses: 10, from: null, juz: null, date };
 }
 
 interface QuranDraftState {
@@ -35,7 +37,7 @@ export const useQuranDraft = create<QuranDraftState>((set, get) => ({
   park: (draft) => set({ parked: draft, surahChanged: false }),
   chooseSurah: (surahNumber) => {
     const parked = get().parked;
-    if (parked) set({ parked: { ...parked, surahNumber }, surahChanged: parked.surahNumber !== surahNumber });
+    if (parked) set({ parked: { ...parked, surahNumber, ...(parked.surahNumber === surahNumber ? null : { from: null }) }, surahChanged: parked.surahNumber !== surahNumber });
   },
   take: () => {
     const { parked, surahChanged } = get();

@@ -19,7 +19,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.muhasabah.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "We use this only to work out your prayer times. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it."
+        "NSLocationWhenInUseUsageDescription": "We use this only to work out your prayer times and the way to the Qibla. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it."
       },
       "icon": {
         "light": "./assets/icon.png",
@@ -70,7 +70,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "We use this only to work out your prayer times. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it.",
+          "locationWhenInUsePermission": "We use this only to work out your prayer times and the way to the Qibla. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }

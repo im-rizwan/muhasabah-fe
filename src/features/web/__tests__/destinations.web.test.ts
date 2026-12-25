@@ -9,6 +9,7 @@ describe('destinationFor', () => {
     ['/plan/tasks', 'plan'],
     ['/worship', 'worship'],
     ['/quran/surah', 'worship'],
+    ['/qibla', 'worship'],
     ['/growth/skill/abc', 'growth'],
     ['/rhythm/prayers', 'rhythm'],
     ['/settings/lists/foods', 'settings'],

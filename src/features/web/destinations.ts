@@ -20,7 +20,7 @@ export interface Destination {
 export const MAIN_DESTINATIONS: readonly Destination[] = [
   { id: 'today', label: 'Today', icon: 'today', href: '/today', owns: ['/today'] },
   { id: 'plan', label: 'Plan', icon: 'tasks', href: '/plan', owns: ['/plan'] },
-  { id: 'worship', label: 'Worship', icon: 'salah', href: '/worship', owns: ['/worship', '/quran'] },
+  { id: 'worship', label: 'Worship', icon: 'salah', href: '/worship', owns: ['/worship', '/quran', '/qibla'] },
   { id: 'growth', label: 'Growth', icon: 'intention', href: '/growth', owns: ['/growth'] },
   { id: 'rhythm', label: 'Rhythm', icon: 'rhythm', href: '/rhythm', owns: ['/rhythm'] },
 ];

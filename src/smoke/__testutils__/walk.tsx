@@ -25,7 +25,7 @@ export function statesFor(route: SmokeRoute, wanted: readonly State[]): State[] 
 /** What a route should show in a state, and where it should land. */
 export function expectationOf(route: SmokeRoute, state: State): { lands: string; text: string | RegExp } {
   if (state === 'signedOut' && route.access !== 'public') return { lands: '/sign-in', text: 'Welcome back' };
-  const lands = route.lands ?? route.url.split('?')[0];
+  const lands = route.lands ?? route.url.split(/[?#]/)[0]!;
   const own = route.titles?.[state];
   if (own) return { lands, text: own };
   if (state === 'waking' && route.waitsForData) return { lands, text: WAKING };
