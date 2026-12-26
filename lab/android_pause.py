@@ -142,7 +142,9 @@ shell('input keyevent SLEEP'); time.sleep(5); cost('screen off', 30); shell('inp
 def offer(name, shotname, mode='light'):
     page(); tap(name, scroll=6); tap('See how it looks', scroll=4); time.sleep(2.5); shot(shotname, mode)
 offer('A breath and a question', 'breath'); time.sleep(4); shot('breath-ready'); shell('input keyevent BACK')
-offer('Your own words', 'words'); shell('input keyevent BACK')
+page(); tap('Your own words', scroll=6); time.sleep(1)
+if tap('Your words', 3, scroll=2): shell("input text 'I%swanted%sto%scall%smy%smother%sthis%sevening'"); time.sleep(1); shell('input keyevent BACK'); time.sleep(1)
+tap('See how it looks', scroll=4); time.sleep(2.5); shot('words'); shell('input keyevent BACK')
 offer('A dhikr', 'dhikr'); print(texts()); tap('Count one', 2); tap('1 of 3', 1); time.sleep(.4); shot('dhikr-counted'); shell('input keyevent BACK')
 offer('A verse', 'verse'); print(texts()); shell('input keyevent BACK')
 shell('cmd uimode night yes'); time.sleep(2)
@@ -173,8 +175,10 @@ check('without usage access everything opens as usual', not wait_pause(4)); time
 ops('GET_USAGE_STATS', 'allow'); page(); check('on again when it is allowed again', service())
 tap('Pause before these apps', scroll=3); time.sleep(2); check('off ends it', not service())
 home(); cost('switched off', 30)
+shell(f'simpleperf record -g -o /data/local/tmp/p.data -p $(pidof {APP}) --duration 15', t=90)
+(out / 'perf.txt').write_text(shell('simpleperf report -i /data/local/tmp/p.data --children --sort symbol -n 2>/dev/null | head -90', t=90))
 
 # Pictures with made-up figures
-page('settings/pause?sample=1'); shot('sample-top'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-more'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-foot')
+page('settings/pause?sample=1'); [shell('input swipe 540 700 540 1900 150') for _ in range(4)]; time.sleep(1); shot('sample-top'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-more'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-foot')
 crash = shell(f'logcat -d -b crash | grep -A12 {APP}'); check('no crash', not crash.strip(), crash[:300])
 print('\n'.join(results)); raise SystemExit(any(r.startswith('FAIL') for r in results))
