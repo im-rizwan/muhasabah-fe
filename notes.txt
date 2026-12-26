@@ -1,0 +1,7 @@
+often: ok 
+growth: ok 
+plan: ok 
+today: ok 
+thing: ok 
+dark: ok 
+narrow: ok 
