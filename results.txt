@@ -1,0 +1,45 @@
+PASS the doors are there
+PASS Al-Fatihah opens at its first verse (['Al-Fatihah, verse 1', 'Al-Fatihah, verse 2', 'Al-Fatihah, verse 3', 'Al-Fatihah, verse 4'])
+PASS the credit is there
+PASS scrolling goes on into later verses (['Al-Baqarah, verse 1', 'Al-Baqarah, verse 2', 'Al-Baqarah, verse 3'])
+PASS long flings end on verses, not on nothing (['Al-Baqarah, verse 62'])
+PASS 2:255 opens at the top ([('Al-Baqarah, verse 255', [53, 341, 934, 389]), ('Al-Baqarah, verse 256', [53, 2318, 934, 2366])])
+PASS 2:255 opens at the top ([('Al-Baqarah, verse 255', [53, 341, 934, 389]), ('Al-Baqarah, verse 256', [53, 2318, 934, 2366])])
+PASS 2:255 opens at the top ([('Al-Baqarah, verse 255', [53, 341, 934, 389]), ('Al-Baqarah, verse 256', [53, 2318, 934, 2366])])
+PASS 5:3 opens at the top ([('Al-Maidah, verse 3', [53, 341, 934, 389])])
+PASS 24:35 opens at the top ([('An-Nur, verse 35', [53, 341, 934, 389]), ('An-Nur, verse 36', [53, 2120, 934, 2168])])
+PASS 18:10 opens at the top ([('Al-Kahf, verse 10', [53, 341, 934, 389]), ('Al-Kahf, verse 11', [53, 1015, 934, 1063])])
+PASS 36:1 opens at the top ([('Ya-Sin, verse 1', [53, 901, 934, 949]), ('Ya-Sin, verse 2', [53, 1301, 934, 1349])])
+PASS 110:1 opens at the top ([('An-Nasr, verse 1', [53, 902, 934, 950]), ('An-Nasr, verse 2', [53, 1367, 934, 1415])])
+PASS 114:1 opens at the top ([('An-Nas, verse 1', [53, 901, 934, 949]), ('An-Nas, verse 2', [53, 1300, 934, 1348])])
+PASS 114:6 opens at the top ([('An-Nas, verse 6', [53, 341, 934, 389])])
+PASS 67:13 opens at the top ([('Al-Mulk, verse 13', [53, 341, 934, 389]), ('Al-Mulk, verse 14', [53, 949, 934, 997])])
+PASS a slow pull moves the verses by as much ([472, 472, 472])
+PASS a slow pull moves the verses by as much ([465, 465, 465])
+PASS a slow pull moves the verses by as much ([498, 498, 498])
+PASS a slow pull moves the verses by as much ([497, 497, 497])
+PASS a slow pull moves the verses by as much ([491, 491, 491])
+PASS a slow pull moves the verses by as much ([495, 495, 495])
+PASS a slow pull moves the verses by as much ([475, 475])
+PASS a slow pull moves the verses by as much ([500, 500])
+PASS opens at 67:13 exactly ([('Al-Mulk, verse 13', [53, 341, 934, 389]), ('Al-Mulk, verse 14', [53, 949, 934, 997])])
+PASS verses above can be reached (['Al-Mulk, verse 12', 'Al-Mulk, verse 13', 'Al-Mulk, verse 14', 'Al-Mulk, verse 15'])
+PASS nothing moves by itself afterwards ([('At-Talaq, verse 12', [53, 790, 934, 838])] [('At-Talaq, verse 12', [53, 790, 934, 838])])
+PASS ten pulls up are ten screens, no jump to another surah (['At-Talaq, verse 12'])
+PASS the verse says that it is bookmarked
+PASS Save note is above the keyboard
+PASS the reader is still at Al-Mulk
+PASS four pulls up are a few pages (Back | At-Tahrim, Page 561 · Juz 28 | At-Tahrim | Page 561 · Juz 28 | How it looks | يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ تُوبُو |  يَٰٓأَيُّهَا ٱلنَّبِيُّ جَٰهِدِ ٱلۡكُفّ |  ضَرَبَ ٱللَّهُ مَثَلٗا لِّلّ)
+PASS and four back are where it was
+PASS the longest verse: what is typed and Save note are on show
+PASS Back asks what was read
+PASS and says the pages
+PASS it is back where it began, with the place
+PASS words are searched
+PASS the compass module answers
+PASS Pune’s direction is said
+PASS the phone’s own place is used (Close | Qibla | From where you are | The compass is weak here. Move away from metal, then turn your phone in a figure of eight | The compass is weak here | Move away from metal, then turn your phone i)
+PASS the app is still running (TOTAL PSS:   228361            TOTAL RSS:   358032      TOTAL SWAP (KB):        0)
+PASS twelve first starts, all alive (0 died)
+PASS nothing crashed
+PASS no errors from the app’s code
