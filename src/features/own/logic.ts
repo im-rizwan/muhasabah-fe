@@ -4,7 +4,7 @@ import type { IconName } from '@/components/ui/Icon';
 import { displayTime } from '@/features/prayer-times/time';
 import { EVERY_DAY, everyWords, nextOn, whenWords, type When } from '@/features/routine/logic';
 import { shortDay } from '@/features/routine/words';
-import type { Day } from '@/features/shared/dates';
+import { toDay, type Day } from '@/features/shared/dates';
 import { fallsOn } from '@/ledger/falls';
 import { plainDigits } from '@/utils/digits';
 
@@ -79,7 +79,7 @@ export interface DueRow {
 }
 /** What the lists have for a day: the things that are for that day, then what else was logged on it. Nothing says what wasn't. */
 export function rowsOn(lists: readonly OwnList[] | undefined, day: Day, summary: Pick<DaySummary, 'own'> | undefined, dueToo = true): DueRow[] {
-  const rows = (lists ?? []).flatMap((list) => list.items.map((item) => ({ list, item, logged: entriesOf(summary, item.id), due: dueToo && !list.archivedAt && isDue(item, day) && item.createdAt.slice(0, 10) <= day })));
+  const rows = (lists ?? []).flatMap((list) => list.items.map((item) => ({ list, item, logged: entriesOf(summary, item.id), due: dueToo && !list.archivedAt && isDue(item, day) && toDay(new Date(item.createdAt)) <= day })));
   return [...rows.filter((r) => r.due), ...rows.filter((r) => !r.due && r.logged.length)];
 }
 
