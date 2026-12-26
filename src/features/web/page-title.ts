@@ -20,6 +20,7 @@ const EXACT: Record<string, string> = {
   '/plan': 'Plan',
   '/growth': 'Growth',
   '/find': 'Find',
+  '/quick': 'Find',
   '/open/qibla': 'Qibla',
   '/open/quran': 'Quran',
   '/open/read': 'Quran',

@@ -1,5 +1,5 @@
 import { useRouter, type Href } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { create } from 'zustand';
 import { isHovered, usePressFade } from '@/components/web/hover';
@@ -36,6 +36,8 @@ export function QuickSheet() {
   const [more, setMore] = useState(false);
   // Gone to once the sheet has closed, as every sheet here does it
   const next = useRef<Href | null>(null);
+  // The tabs went away with it open (signed out): it isn't there again when they come back
+  useEffect(() => closeQuick, []);
   const [now, log, growth] = ['now', 'log', 'growth'].map((id) => groups.find((g) => g.id === id)!);
   const go = (href: Href) => {
     next.current = href;
