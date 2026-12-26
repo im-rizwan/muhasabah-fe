@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -289,7 +290,9 @@ internal object Reminders {
   /**
    * One alarm at a time, for the next reminder, set two ways: a window that
    * normally brings it within ten minutes, and one that gets through while the
-   * phone is dozing. Whichever comes first shows it; the other finds nothing to do.
+   * phone is dozing. That one is to the minute where the person allows the app
+   * "Alarms & reminders"; otherwise a resting phone may hold it for an hour.
+   * Whichever comes first shows it; the other finds nothing to do.
    */
   private fun schedule(context: Context, at: Long?) {
     val (window, idle) = alarms(context)
@@ -299,8 +302,14 @@ internal object Reminders {
       return
     }
     window.first.setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW_MS, window.second)
-    idle.first.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, idle.second)
+    // Allowed a moment ago and taken back since: the gentle way, and never a crash
+    val exact = onTheMinute(context) && runCatching { idle.first.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, idle.second) }.isSuccess
+    if (!exact) idle.first.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, idle.second)
   }
+
+  /** Whether the phone lets a reminder come at its very minute. Before Android 12 it needs no permission. */
+  fun onTheMinute(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.S || (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
 
   private fun alarms(context: Context): List<Pair<AlarmManager, PendingIntent>> {
     val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
