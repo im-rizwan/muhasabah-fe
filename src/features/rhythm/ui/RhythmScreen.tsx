@@ -1,5 +1,5 @@
-import { router, type Href } from 'expo-router';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { router, useFocusEffect, type Href } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { TabScreen } from '@/components/layout/TabScreen';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/Text';
 import { LinkButton } from '@/components/ui/TextLink';
 import type { InsightArea } from '@/api/rhythm';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
+import { OwnRhythm } from '@/features/own/ui/OwnRhythm';
 import { useGoals, useRoutine } from '@/features/routine/queries';
 import { START_HREF } from '@/features/routine/routes';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
@@ -29,6 +30,7 @@ import { useRhythmLayout } from '../layout';
 import { nextSteps, type NextStep } from '../next';
 import { headline, kpis, partRows, passedDays, trend, weekdays, weekdayWords } from '../numbers';
 import { pendingCount, withPending, withPendingRoutine } from '../pending';
+import { rhythmInView, rhythmShows } from '../ahead';
 import { useFirstDay, useIsMissed, useQueuedWrites, useRangeInsights, useRhythmFreshness, useRhythmToday, useUnseenWrites } from '../queries';
 import { canGoEarlier, canGoLater, DAYS_IN_GRID, PERIODS, presetOptions, presetRange, rangeBefore, resolveRange, type CustomRange, type Period, type Range, type RangeChoice } from '../ranges';
 import { areaReportRow } from '../reports';
@@ -99,6 +101,14 @@ export function RhythmScreen() {
   // ── What it's made of ──────────────────────────────────────────────────────
 
   const range = useMemo(() => resolveRange(choice, today), [choice, today]);
+  // What was logged meanwhile is counted before they come back to this range
+  useEffect(() => rhythmShows(choice), [choice]);
+  useFocusEffect(
+    useCallback(() => {
+      rhythmInView(true);
+      return () => rhythmInView(false);
+    }, [])
+  );
   const query = useRangeInsights(range.start, range.through);
   useRhythmFreshness(range.start, range.through, firstDay);
   const unseen = useUnseenWrites(range.start, range.through);
@@ -133,7 +143,7 @@ export function RhythmScreen() {
   const failed = !data && query.isError;
   const anyLogged = days.size > 0;
   // Only an account whose first day is known and in view is new; a quiet range of an older account keeps its calendar
-  const newAccount = !!data && !anyLogged && firstDay !== null && !canGoEarlier(range, firstDay, today) && range.period !== 'custom';
+  const newAccount = !!data && !anyLogged && !data.own?.length && firstDay !== null && !canGoEarlier(range, firstDay, today) && range.period !== 'custom';
 
   const choosePeriod = useCallback((period: Period) => {
     // Dates opens the sheet; the range on screen stays until dates are chosen
@@ -202,7 +212,7 @@ export function RhythmScreen() {
       whole,
       weekRows: parts.length > 1 ? [{ ...whole, label: 'All' }, ...parts] : parts,
       states: statesOf(whole, range.start, range.end, today, firstDay),
-      headline: anyLogged || show.kind !== 'all' ? headline(show, ctx, passed) : 'Nothing logged on these dates.',
+      headline: anyLogged || show.kind !== 'all' ? headline(show, ctx, passed) : ctx.data.own?.length ? 'Only your own lists were logged on these dates.' : 'Nothing logged on these dates.',
       chart,
       lived: chart.columns.filter((x) => x.height !== null),
       byWeekday: weekdays(show, ctx, passed),
@@ -310,6 +320,7 @@ export function RhythmScreen() {
               <PartRows rows={rows} onShow={setShow} />
             </Section>
           ) : null}
+          {show.kind === 'all' && data?.own?.length ? <OwnRhythm lists={data.own} from={firstDay && firstDay > range.start ? firstDay : range.start} to={range.through} today={today} /> : null}
           {reached.length ? (
             <ListGroup title="Reached">
               {reached.map((r) => (

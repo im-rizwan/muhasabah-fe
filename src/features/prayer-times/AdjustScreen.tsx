@@ -18,7 +18,7 @@ import { displayTime, FIVE, shiftTime } from './time';
 export const ADJUST_MIN = -15;
 export const ADJUST_MAX = 15;
 
-/** "Calculated 5:36 · now 5:38", or just "12:33" when it isn't moved. */
+/** "Calculated 5:36 AM · now 5:38 AM", or just "12:33 PM" when it isn't moved. */
 export function adjustDetail(calculated: string | undefined, minutes: number): string {
   if (!calculated) return '';
   if (!minutes) return displayTime(calculated);

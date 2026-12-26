@@ -143,7 +143,7 @@ describe('Settings (ST-Settings)', () => {
       // Each row reads its subtitle too
       ['Account, Email, password and devices', '/account'],
       ['Prayer times, Calculated for Pune', '/prayer-times'],
-      ['Your lists, Places you pray, dhikr, fasts, food and more', '/settings/lists'],
+      ['Choices when you log, Places you pray, dhikr, fasts, food and more', '/settings/lists'],
       ['Connection, Everything synced', '/settings/connection'],
     ];
     for (const [name, href] of opens) {
@@ -667,7 +667,7 @@ describe('Connection', () => {
     expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
     expect(screen.getByText('Working')).toBeTruthy();
     expect(screen.getByText('Waiting')).toBeTruthy();
-    expect(screen.getByText(/^Not reachable since \d{1,2}:\d{2}$/)).toBeTruthy();
+    expect(screen.getByText(/^Not reachable since \d{1,2}:\d{2} [AP]M$/)).toBeTruthy();
     expect(screen.queryByText('Everything is synced')).toBeNull();
   });
 

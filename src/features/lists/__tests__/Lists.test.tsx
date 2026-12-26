@@ -49,7 +49,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe('Your lists', () => {
+describe('Choices when you log', () => {
   it('lists the ten lists with what each offers, and opens one', async () => {
     serve({ 'dhikr-types': dhikr, 'prayer-locations': [built('p1', 'Home'), mine('p2', 'Nani’s house', 3)] });
     await renderSection(<YourListsScreen />);

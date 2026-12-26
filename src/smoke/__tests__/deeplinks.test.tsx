@@ -71,7 +71,7 @@ describe.each([...new Set(HREFS)])('%s', (href) => {
 describe('a link whose param no longer fits', () => {
   it.each([
     ['/rhythm/not-a-report', '/rhythm', 'Rhythm'],
-    ['/settings/lists/not-a-list', '/settings/lists', 'Your lists'],
+    ['/settings/lists/not-a-list', '/settings/lists', 'Choices when you log'],
     ['/growth/skill/removed-skill', '/growth/skill/removed-skill', 'This skill isn’t here any more'],
     ['/worship?section=not-a-section', '/worship', 'Worship'],
     ['/growth?section=not-a-section', '/growth', 'Growth'],

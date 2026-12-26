@@ -1,11 +1,12 @@
 import type { InsightArea, RangeInsights } from '@/api/rhythm';
 import { insightArea } from '@/api/schemas';
-import { eachDay, weekday } from '@/features/rhythm/dates';
+import { eachDay } from '@/features/rhythm/dates';
 import { spanOn } from '@/features/routine/credit';
 import { sameWord } from './words';
 import type { Day } from '@/features/shared/dates';
 import { creditIn, creditInWeek, dhikrOf, loggedAsItself, slotOf } from './credit';
-import type { DayRecord, HabitPlan, HoldPlan, Named, PrayerEntry, RoutineKind, SkillPlan } from './record';
+import { ownInsights } from './own';
+import type { DayRecord, HabitPlan, HoldPlan, Named, OwnListRecord, PrayerEntry, RoutineKind, SkillPlan } from './record';
 
 /**
  * Everything Rhythm shows for a range, worked out on the device. The same
@@ -35,6 +36,8 @@ export interface Book {
   progressBefore(skill: string, day: Day): number | null;
   /** By first day, then the day they were made. */
   holds: readonly HoldPlan[];
+  /** The lists the person made, in their order. */
+  own?: readonly OwnListRecord[];
 }
 
 const AREAS = insightArea.options;
@@ -180,9 +183,7 @@ export function rangeInsights(book: Book, start: Day, end: Day, today: Day | nul
     total: 0,
   }));
 
-  const firstWeekday = weekday(start);
-  for (const [i, day] of dates.entries()) {
-    const on = (firstWeekday + i) % 7;
+  for (const day of dates) {
     const record = book.day(day);
     const areas = new Set<InsightArea>();
     let prayers = 0;
@@ -350,7 +351,7 @@ export function rangeInsights(book: Book, start: Day, end: Day, today: Day | nul
         }
       }
       if (!span) continue;
-      const credit = span.perWeek ? creditInWeek(habit, span, day, on, book.day) : creditIn(habit, span, on, record, tick);
+      const credit = span.perWeek ? creditInWeek(habit, span, day, book.day) : creditIn(habit, span, day, record, tick);
       if (span.unit === h.unitNow?.unit && sameWord(span.word, h.unitNow.word)) h.total += credit.amount;
       if (credit.kept) h.keptDays.push(day);
       else if (credit.amount > 0) h.partDays.push(day);
@@ -445,6 +446,7 @@ export function rangeInsights(book: Book, start: Day, end: Day, today: Day | nul
       fitrah: daysOf(fitrah),
     },
     tasks: { done: tasksDone },
+    ...ownInsights(book.own ?? [], dates, (day) => book.day(day)),
     routine: { planned: items.reduce((n, r) => n + r.planned, 0), kept: items.reduce((n, r) => n + r.kept, 0), items },
     intentions: book.holds.flatMap((h) => {
       // From its first day (or the day it was made) to its last; with a first day and no last it still goes on

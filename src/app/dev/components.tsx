@@ -107,7 +107,7 @@ function Gallery({ themeId, onTheme }: { themeId: ThemeId; onTheme: (id: ThemeId
           <TextField label="What should we call you?" placeholder="Your name" helper="Shown only to you. Any language or script is fine." showFocus />
           <PasswordField label="New password" autoComplete="new-password" value={password} onChangeText={setPassword} requirements={passwordRequirements(password)} />
           <SelectField label="Country" placeholder="Choose your country" onPress={() => setSheet(true)} />
-          <SelectField label="Fajr" icon="clock" value="05:12" />
+          <SelectField label="Fajr" icon="clock" value="5:12 AM" />
         </Section>
 
         <Section title="Code">

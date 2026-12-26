@@ -1,9 +1,9 @@
 import type { Day } from '@/features/shared/dates';
 import { spanOn } from '@/features/routine/credit';
-import { weekday } from '@/features/rhythm/dates';
 import type { FitnessUnit, RoutineUnit } from '@/api/schemas';
 import type { DayRecord, HabitPlan, RoutineSpan, SleepEntry, Tick } from './record';
 import { askedOf, weekOf } from './calendar';
+import { fallsOn } from './falls';
 
 /**
  * How a habit's day is counted, from the day's own record. A habit is done by
@@ -14,7 +14,7 @@ import { askedOf, weekOf } from './calendar';
 export interface Credit {
   amount: number;
   target: number;
-  /** It falls on this day of the week, in a span that covers it. */
+  /** It falls on this day, in a span that covers it. */
   planned: boolean;
   /** The day reached its size. */
   kept: boolean;
@@ -110,14 +110,14 @@ const NOTHING: DayRecord = {};
 /** One habit on one day, or null when no span covers it: before it began, paused, or taken out. */
 export function creditOf(habit: HabitPlan, day: Day, record: DayRecord | undefined, tick: Tick | undefined): Credit | null {
   const span = spanOn(habit, day);
-  return span && creditIn(habit, span, weekday(day), record, tick);
+  return span && creditIn(habit, span, day, record, tick);
 }
 
 /** The same for something asked so many times a week: whether the day counts as asked hangs on the rest of its week. */
-export function creditInWeek(habit: HabitPlan, span: RoutineSpan, day: Day, on: number, recordOf: (day: Day) => DayRecord | undefined): Credit {
+export function creditInWeek(habit: HabitPlan, span: RoutineSpan, day: Day, recordOf: (day: Day) => DayRecord | undefined): Credit {
   const at = (d: Day, s: RoutineSpan) => {
     const record = recordOf(d);
-    return creditIn(habit, s, on, record, record?.ticks?.[habit.id]);
+    return creditIn(habit, s, d, record, record?.ticks?.[habit.id]);
   };
   const credit = at(day, span);
   if (!span.perWeek || span.excused) return credit;
@@ -125,13 +125,13 @@ export function creditInWeek(habit: HabitPlan, span: RoutineSpan, day: Day, on: 
   return { ...credit, planned: askedOf(week, credit.kept) };
 }
 
-/** The same with its span and day of the week already found: a year of days asks for thousands of these. */
-export function creditIn(habit: HabitPlan, span: RoutineSpan, on: number, record: DayRecord | undefined, tick: Tick | undefined): Credit {
+/** The same with its span already found: a year of days asks for thousands of these. */
+export function creditIn(habit: HabitPlan, span: RoutineSpan, day: Day, record: DayRecord | undefined, tick: Tick | undefined): Credit {
   const logs = record ?? NOTHING;
   const amount =
     span.unit === 'STEPS'
       ? count(span.steps, (s) => !!tick?.steps.includes(s.id) || (s.refId !== null && dhikrOf(logs, s.refId) >= s.count))
       : // An amount ticked in another unit (pages before, minutes now) doesn't add up
         loggedAmount(habit, span, logs) + (tick?.unit === span.unit ? tick.amount : 0);
-  return { amount, target: span.target, planned: !span.excused && span.days.includes(on), kept: amount >= span.target };
+  return { amount, target: span.target, planned: !span.excused && fallsOn(span, day), kept: amount >= span.target };
 }

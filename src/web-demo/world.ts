@@ -3,7 +3,7 @@ import type { User } from '@/api/types';
 import { creditOf } from '@/ledger/credit';
 import { BUILT_IN, surah, type ListName } from '@/ledger/catalogue';
 import { Ledger, MemoryShelf, type AreaKey, type EntryOf } from '@/ledger/ledger';
-import type { HabitRecord, PlanSize, RoutineSpan } from '@/ledger/record';
+import type { HabitRecord, OwnThing, PlanSize, RoutineSpan } from '@/ledger/record';
 import { localServer, type Answered, type Asked } from '@/ledger/server';
 import { delivered, localAdapter, askedOf } from '@/ledger/server/adapter';
 
@@ -198,6 +198,7 @@ export class World {
     this.task(addDays(t, -1), 'Post the parcel to Hyderabad', 'NOT_STARTED', null);
     this.task(addDays(t, -10), 'Book the dentist', 'NOT_STARTED', null);
     this.task(addDays(t, 4), 'Buy a gift for Maryam', 'NOT_STARTED', null);
+    this.listsOfTheirOwn(long);
     if (!long) return;
     this.put('otherPrayers', t, { type: this.item('other-prayer-types', 'own/0'), rakahs: 12, notes: note });
     this.put('otherPrayers', t, { type: this.item('other-prayer-types', 'Tahajjud'), rakahs: 8 });
@@ -214,6 +215,47 @@ export class World {
     this.fitrah(t, ['Miswak', 'Clipping nails', 'Trimming the moustache', 'Oil and comb hair and beard before Jumu’ah']);
     this.hold(t, made('in', 2), t, null);
     for (let i = 0; i < 9; i++) this.task(t, ['Email the school', 'Pay the electricity bill before the reminder comes', 'Tidy the prayer corner', 'Book the plumber', 'Send the photographs from Eid to everyone who asked for them', 'Groceries', 'Iron clothes for Jumu’ah', 'Finish chapter four', 'Charge the torch'][i]!, i > 5 ? 'COMPLETED' : 'NOT_STARTED', i % 3 === 0 ? 'HIGH' : 'LOW');
+  }
+
+  /** Lists someone made: tablets, what they measure, how they feel, and du'as. */
+  private listsOfTheirOwn(long: boolean) {
+    const rnd = seeded(3);
+    const began = midnight(this.joined);
+    const from = addDays(this.today, -Math.min(40, historyOf(this.kind)));
+    let n = 0;
+    const list = (name: string, icon: string, place: string | undefined, things: (Pick<OwnThing, 'name' | 'kind'> & Partial<OwnThing>)[]) => {
+      const id = made('ow', n);
+      const items = things.map((t, order): OwnThing => ({ id: made('ot', n * 100 + order), at: began + order, changed: began + order, order, ...t }));
+      this.ledger.owns.set(id, { id, at: began + n, changed: began + n, order: n, orderAt: began + n, name, icon, ...(place ? { place } : null), items });
+      n += 1;
+      return (at: number) => ({ list: id, item: items[at]!.id });
+    };
+    const daily = { days: ALL };
+    const tablets = list(long ? 'What the clinic gave me in November' : 'Medicines', 'health', 'health', [
+      { name: long ? 'The small white one that has to be taken with food in the morning' : 'Vitamin D', kind: 'DONE', when: daily },
+      { name: 'Evening tablet', kind: 'DONE', when: daily, perDay: 2 },
+    ]);
+    const sizes = list('Measurements', 'fitness', 'health', [
+      { name: 'Weight', kind: 'AMOUNT', word: 'kg' },
+      { name: 'Blood pressure', kind: 'AMOUNT', word: 'mmHg', pair: true },
+    ]);
+    const feel = list('How I feel', 'journal', undefined, [{ name: 'Headache', kind: 'DONE' }, { name: 'A line about today', kind: 'NOTE' }]);
+    const duas = list(long ? 'Du’as I promised people I would make for them' : 'Du’as I’m making', 'dhikr', 'dhikr', [{ name: 'For my parents', kind: 'DONE', when: { days: [5] } }, { name: 'For Yusuf’s exams', kind: 'DONE' }]);
+    let weight = 73.8;
+    for (let day = from, i = 0; day < this.today; day = addDays(day, 1), i += 1) {
+      if (rnd() < 0.85) this.put('own', day, { ...tablets(0), t: '08:10' });
+      for (let k = 0; k < 2; k += 1) if (rnd() < 0.8) this.put('own', day, { ...tablets(1), t: k ? '21:05' : '13:20' });
+      if (i % 4 === 1) {
+        weight = Math.round((weight - 0.25 + rnd() * 0.3) * 10) / 10;
+        this.put('own', day, { ...sizes(0), n: weight });
+      }
+      if (i % 9 === 2) this.put('own', day, { ...sizes(1), n: 118 + Math.floor(rnd() * 12), m: 76 + Math.floor(rnd() * 8) });
+      if (rnd() < 0.12) this.put('own', day, { ...feel(0), t: '16:00' });
+      if (i % 11 === 5) this.put('own', day, { ...feel(1), notes: ['Slept well, and the day felt long in a good way.', 'Tired after the journey.', 'A calm evening with the children.'][Math.floor(rnd() * 3)] });
+      if (rnd() < 0.3) this.put('own', day, { ...duas(weekday(day) === 5 ? 0 : 1) });
+    }
+    this.put('own', this.today, { ...tablets(0), t: '08:10' });
+    this.put('own', this.today, { ...tablets(1), t: '13:20' });
   }
 
   private sleep(day: string, bed: number, wake: number, quality: number) {

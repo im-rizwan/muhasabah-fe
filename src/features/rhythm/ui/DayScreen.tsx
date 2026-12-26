@@ -14,6 +14,8 @@ import { useHoldsOn, useTasksOn } from '@/features/growth/intentions/queries';
 import { TaskList } from '@/features/growth/intentions/ui/TaskList';
 import { usePlan } from '@/features/growth/intentions/ui/usePlan';
 import { goBackOr } from '@/features/navigation';
+import { OwnDay } from '@/features/own/ui/OwnLists';
+import { useOwnSheets } from '@/features/own/ui/useOwnSheets';
 import { useGoals } from '@/features/routine/queries';
 import { ICON_OF, routineOn } from '@/features/routine/logic';
 import { RoutineList } from '@/features/routine/ui/RoutineList';
@@ -76,6 +78,7 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
   const summary = useQuery({ queryKey: trackingSummaryKeys.day(day), queryFn: () => trackingSummaryApi.day(day) });
   const known = useDayForRoutine(day, summary.data);
   const routine = useRoutineSheets(day, summary.data);
+  const own = useOwnSheets(day, summary.data);
   const tasks = useTasksOn(day).data ?? [];
   const plan = usePlan();
   const goalList = useGoals().data;
@@ -115,6 +118,8 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
           ))}
         </ListGroup>
       ) : null}
+
+      <OwnDay own={own} readOnly={!open} />
 
       {tasks.length ? <TaskList title="Tasks" tasks={tasks} plan={plan} /> : null}
 
@@ -163,6 +168,7 @@ function DayBody({ day, today }: { day: Day; today: Day }) {
         </Text>
       )}
       {routine.sheets}
+      {own.sheets}
       {plan.sheets}
     </>
   );
