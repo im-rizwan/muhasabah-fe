@@ -1,9 +1,23 @@
+import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Linking } from 'react-native';
+
+import { PAUSE_HREF } from '@/features/navigation';
 import { useAuthStore } from '@/store/auth';
 import { native } from '../../../modules/pause';
 import { planFrom } from './plan';
 import { forgetSettings, usePauseSettings } from './settings';
+
+/** The standing notification opens this address. */
+const FROM_NOTIFICATION = `muhasabah://${PAUSE_HREF}`;
+let followed = false;
+
+/** With the app closed, the check of who is signed in ends on Today: from there it goes on to where the notification meant. */
+async function follow(): Promise<void> {
+  if (followed) return;
+  followed = true;
+  if ((await Linking.getInitialURL().catch(() => null)) === FROM_NOTIFICATION) router.navigate(PAUSE_HREF);
+}
 
 /**
  * Tells the phone's own part what was chosen, while someone is signed in, and
@@ -15,6 +29,9 @@ export function PauseSync() {
   const loaded = usePauseSettings((s) => s.userId === userId);
   const settings = usePauseSettings((s) => s.settings);
   useEffect(() => usePauseSettings.getState().load(userId), [userId]);
+  useEffect(() => {
+    if (native && userId) void follow();
+  }, [userId]);
   useEffect(() => {
     if (!native || !userId || !loaded) return;
     // Every opening of the app starts it again, should the phone have stopped it

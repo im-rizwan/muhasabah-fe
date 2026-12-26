@@ -10,6 +10,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.content.res.ColorStateList
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -18,6 +19,7 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
+import android.window.OnBackInvokedDispatcher
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -48,6 +50,8 @@ class PauseActivity : Activity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // From Android 16 on, a press of Back no longer comes to onBackPressed by itself
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { back() }
     begin(intent)
   }
 
@@ -86,6 +90,11 @@ class PauseActivity : Activity() {
       addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
     WindowCompat.setDecorFitsSystemWindows(window, false)
+    // Before Android 15 the strips at the top and the foot have colours of their own
+    @Suppress("DEPRECATION")
+    window.statusBarColor = Color.TRANSPARENT
+    @Suppress("DEPRECATION")
+    window.navigationBarColor = color("canvas")
     WindowCompat.getInsetsController(window, scroll).apply {
       isAppearanceLightStatusBars = !night
       isAppearanceLightNavigationBars = !night
@@ -160,7 +169,7 @@ class PauseActivity : Activity() {
     var out = false
     breath = ValueAnimator.ofFloat(0.6f, 1f).apply {
       duration = BREATH_MS
-      repeatCount = ValueAnimator.INFINITE
+      repeatCount = BREATHS * 2 - 1
       repeatMode = ValueAnimator.REVERSE
       interpolator = AccelerateDecelerateInterpolator()
       addUpdateListener {
@@ -250,7 +259,10 @@ class PauseActivity : Activity() {
 
   /** Back means "not now", but isn't counted: a press of Back says less than a press of the button. */
   @Deprecated("Deprecated in Java")
-  override fun onBackPressed() {
+  override fun onBackPressed() = back()
+
+  private fun back() {
+    if (isFinishing) return
     if (!isPreview) startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     finishAndRemoveTask()
   }
@@ -283,6 +295,8 @@ class PauseActivity : Activity() {
     setTextColor(color(color))
     typeface = Faces.of(this@PauseActivity, face)
     gravity = Gravity.CENTER
+    // A letter from another typeface (the ḥ of Muḥammad) doesn't push its line down
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isFallbackLineSpacing = false
   }
 
   private fun below(gap: Int) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(gap) }
@@ -320,6 +334,8 @@ class PauseActivity : Activity() {
     private const val APP = "app"
     private const val PREVIEW = "preview"
     private const val BREATH_MS = 4_000L
+    /** Then the circle rests, for someone who put the phone down. */
+    private const val BREATHS = 4
     private const val SANS = "figtree_400regular"
     private const val SANS_600 = "figtree_600semibold"
     private const val SERIF = "newsreader_400regular"
