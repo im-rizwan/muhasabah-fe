@@ -1,0 +1,90 @@
+Cmdline: /system/bin/simpleperf record -g -o /data/local/tmp/p.data -p 3300 --duration 15
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 3503
+Event count: 875750000
+
+Children  Self   Sample  Symbol
+97.52%    0.11%  4       art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)
+97.46%    0.26%  9       art_jni_trampoline
+94.35%    0.49%  17      art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)
+94.35%    0.14%  5       android.os.Looper.loopOnce
+94.35%    0.03%  1       art_quick_invoke_static_stub
+94.35%    0.00%  0       _JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)
+94.35%    0.00%  0       __libc_init
+94.35%    0.00%  0       _jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)
+94.35%    0.00%  0       android.app.ActivityThread.main
+94.35%    0.00%  0       android.os.Looper.loop
+94.35%    0.00%  0       android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)
+94.35%    0.00%  0       art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)
+94.35%    0.00%  0       art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)
+94.35%    0.00%  0       com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run
+94.35%    0.00%  0       com.android.internal.os.ZygoteInit.main
+94.35%    0.00%  0       main
+88.64%    0.11%  4       android.os.Handler.dispatchMessage
+85.47%    0.00%  0       android.view.Choreographer$FrameDisplayEventReceiver.run
+85.47%    0.00%  0       android.view.Choreographer.doFrame
+85.13%    0.20%  7       android.view.Choreographer.doCallbacks
+84.76%    0.66%  23      nterp_helper
+84.56%    0.00%  0       com.facebook.react.modules.core.ReactChoreographer$$ExternalSyntheticLambda0.doFrame
+84.50%    0.14%  5       com.facebook.react.modules.core.ReactChoreographer.frameCallback$lambda$1
+84.50%    0.00%  0       com.facebook.react.modules.core.ReactChoreographer.$r8$lambda$nSkFhrr5T7rop_XKwzlLov4NLLw
+84.27%    0.00%  0       com.facebook.react.uimanager.GuardedFrameCallback.doFrame
+84.21%    0.00%  0       com.swmansion.worklets.runloop.AnimationFrameQueue$mChoreographerCallback$1.doFrameGuarded
+84.13%    0.09%  3       com.swmansion.worklets.runloop.AnimationFrameQueue.executeQueue
+84.04%    0.00%  0       com.swmansion.worklets.runloop.AnimationFrameQueue.access$executeQueue
+83.39%    0.03%  1       facebook::jni::detail::FunctionWrapper<void (*)(facebook::jni::alias_ref<facebook::jni::detail::JTypeFor<facebook::jni::HybridClass<worklets::AnimationFrameCallback, facebook::jni::detail::BaseHybridClass>::JavaPart, facebook::jni::JObject, void>::_javaobject*>, double&&), facebook::jni::detail::JTypeFor<facebook::jni::HybridClass<worklets::AnimationFrameCallback, facebook::jni::detail::BaseHybridClass>::JavaPart, facebook::jni::JObject, void>::_javaobject*, void, double>::call(_JNIEnv*, _jobject*, double, void (*)(facebook::jni::alias_ref<facebook::jni::detail::JTypeFor<facebook::jni::HybridClass<worklets::AnimationFrameCallback, facebook::jni::detail::BaseHybridClass>::JavaPart, facebook::jni::JObject, void>::_javaobject*>, double&&))
+83.36%    0.00%  0       facebook::jni::detail::MethodWrapper<void (worklets::AnimationFrameCallback::*)(double), &worklets::AnimationFrameCallback::onAnimationFrame(double), worklets::AnimationFrameCallback, void, double>::dispatch(facebook::jni::alias_ref<facebook::jni::detail::JTypeFor<facebook::jni::HybridClass<worklets::AnimationFrameCallback, facebook::jni::detail::BaseHybridClass>::JavaPart, facebook::jni::JObject, void>::_javaobject*>, double&&)
+83.16%    0.00%  0       facebook::jsi::WithRuntimeDecorator<worklets::AroundLock, facebook::jsi::Runtime, facebook::jsi::Runtime>::call(facebook::jsi::Function const&, facebook::jsi::Value const&, facebook::jsi::Value const*, unsigned long)
+83.16%    0.00%  0       libworklets.so[+83ae1]
+83.07%    0.06%  2       facebook::jsi::WithRuntimeDecorator<worklets::WorkletsReentrancyCheck, facebook::jsi::Runtime, facebook::jsi::Runtime>::call(facebook::jsi::Function const&, facebook::jsi::Value const&, facebook::jsi::Value const*, unsigned long)
+82.79%    0.00%  0       libhermesvm.so[+1a0792]
+82.79%    0.00%  0       libhermesvm.so[+d051d]
+82.76%    0.00%  0       libhermesvm.so[+1ac8d4]
+76.05%    0.00%  0       libhermesvm.so[+1a06b5]
+76.02%    0.00%  0       libhermesvm.so[+1ad0a0]
+74.85%    0.09%  3       art_quick_invoke_stub
+74.19%    0.00%  0       libhermesvm.so[+d8744]
+74.17%    0.00%  0       libhermesvm.so[+d8a56]
+74.11%    0.00%  0       libworklets.so[+d7a64]
+72.17%    0.46%  16      art::JValue art::InvokeVirtualOrInterfaceWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)
+71.82%    0.11%  4       art::JNI<false>::CallVoidMethodV(_JNIEnv*, _jobject*, _jmethodID*, __va_list_tag*)
+66.43%    0.00%  0       libreanimated.so[+15d4c5]
+66.40%    0.00%  0       libreanimated.so[+160e47]
+66.37%    0.00%  0       libreanimated.so[+1659f4]
+66.34%    0.00%  0       com.swmansion.reanimated.NativeProxy.maybeFlushUIUpdatesQueue
+66.34%    0.00%  0       com.swmansion.reanimated.NodesManager.performOperationsRespectingDrawPass$react_native_reanimated_release
+65.91%    0.00%  0       libreanimated.so[+164bf3]
+65.83%    0.00%  0       libreanimated.so[+164f05]
+65.40%    0.00%  0       libreanimated.so[+13ec65]
+65.09%    0.03%  1       facebook::react::ShadowTreeRegistry::visit(int, std::__ndk1::function<void (facebook::react::ShadowTree const&)> const&) const
+65.00%    0.00%  0       libreanimated.so[+13f5f4]
+64.83%    0.00%  0       facebook::react::ShadowTree::commit(std::__ndk1::function<std::__ndk1::shared_ptr<facebook::react::RootShadowNode> (facebook::react::RootShadowNode const&)> const&, facebook::react::ShadowTreeCommitOptions const&) const
+64.83%    0.00%  0       libreanimated.so[+1498de]
+64.77%    0.29%  10      facebook::react::ShadowTree::tryCommit(std::__ndk1::function<std::__ndk1::shared_ptr<facebook::react::RootShadowNode> (facebook::react::RootShadowNode const&)> const&, facebook::react::ShadowTreeCommitOptions const&) const
+28.03%    0.00%  0       facebook::react::YogaLayoutableShadowNode::layoutTree(facebook::react::LayoutContext, facebook::react::LayoutConstraints)
+20.33%    0.03%  1       facebook::react::ShadowTree::mount(facebook::react::ShadowTreeRevision, bool) const
+20.24%    0.00%  0       facebook::react::UIManager::shadowTreeDidFinishTransaction(std::__ndk1::shared_ptr<facebook::react::MountingCoordinator const>, bool) const
+17.87%    0.00%  0       libreactnative.so[+68d03e]
+17.81%    0.00%  0       libreactnative.so[+69278c]
+13.87%    0.00%  0       libreanimated.so[+149bcf]
+11.30%    0.00%  0       libreanimated.so[+117de1]
+11.16%    0.00%  0       libreanimated.so[+116bf0]
+10.68%    0.03%  1       facebook::react::Scheduler::uiManagerDidFinishTransaction(std::__ndk1::shared_ptr<facebook::react::MountingCoordinator const>, bool)
+10.65%    0.06%  2       facebook::react::FabricUIManagerBinding::schedulerDidFinishTransaction(std::__ndk1::shared_ptr<facebook::react::MountingCoordinator const> const&)
+10.53%    0.03%  1       facebook::react::MountingCoordinator::pullTransaction(bool) const
+9.76%     0.09%  3       facebook::react::calculateShadowViewMutations(facebook::react::ShadowNode const&, facebook::react::ShadowNode const&)
+9.59%     0.03%  1       facebook::react::FabricUIManagerBinding::schedulerShouldRenderTransactions(std::__ndk1::shared_ptr<facebook::react::MountingCoordinator const> const&)
+9.48%     0.20%  7       facebook::react::FabricMountingManager::executeMount(facebook::react::MountingTransaction const&)
+9.31%     0.00%  0       libreactnative.so[+4d5f5d]
+7.76%     0.09%  3       facebook::react::sliceChildShadowNodeViewPairs(facebook::react::ShadowViewNodePair const&, std::__ndk1::deque<facebook::react::ShadowViewNodePair, std::__ndk1::allocator<facebook::react::ShadowViewNodePair>>&, bool, facebook::react::Point, facebook::react::CullingContext const&)
+7.68%     0.00%  0       libreactnative.so[+6838d8]
+7.68%     0.00%  0       libreactnative.so[+68d006]
+7.42%     0.00%  0       libreactnative.so[+2ca229]
+7.28%     0.11%  4       com.facebook.react.fabric.FabricUIManager.scheduleMountItem
+7.22%     0.00%  0       libreactnative.so[+689767]
+6.62%     0.31%  11      facebook::react::ShadowNode::clone(facebook::react::ShadowNodeFragment const&) const
+6.59%     0.00%  0       libreactnative.so[+68b3a6]
+6.57%     0.06%  2       com.facebook.react.bridge.GuardedRunnable.run
+6.51%     0.00%  0       com.facebook.react.fabric.FabricUIManager$2.runGuarded
+6.51%     0.00%  0       libreactnative.so[+690a57]
