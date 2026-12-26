@@ -1,0 +1,37 @@
+PASS opens on months (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+PASS the title
+PASS Years: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one year.)
+PASS Weeks: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one week.)
+PASS Months: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+PASS days opens at this year ([(920, 'Lunar year 31 of your life, from April 2025: 354 days lived'), (1112, 'Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it'), (1709, 'Lunar year 33 of your life, from April 2027: 354 days ahead')])
+PASS the title stays
+PASS Lived and Ahead stay
+PASS opens on months (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+PASS the title
+PASS Years: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one year.)
+PASS Weeks: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one week.)
+PASS Months: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+PASS days opens at this year ([(920, 'Lunar year 31 of your life, from April 2025: 354 days lived'), (1112, 'Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it'), (1709, 'Lunar year 33 of your life, from April 2027: 354 days ahead')])
+PASS the title stays
+PASS Lived and Ahead stay
+PASS a pull down shows the years before ([(920, 'Lunar year 30 of your life, from May 2024: 354 days lived'), (1081, 'Lunar year 31 of your life, from April 2025: 354 days lived'), (1570, 'Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it')])
+PASS the page itself stayed
+PASS Go to today comes back ([(920, 'Lunar year 31 of your life, from April 2025: 354 days lived'), (1112, 'Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it'), (1709, 'Lunar year 33 of your life, from April 2027: 354 days ahead')])
+PASS a pull up shows the years after ([(920, 'Lunar year 32 of your life, from April 2026: 247 days gone by, today, and 107 after it'), (1156, 'Lunar year 33 of your life, from April 2027: 354 days ahead'), (1645, 'Lunar year 34 of your life, from March 2028: 354 days ahead')])
+PASS flings reach the last year ([(920, 'Lunar year 61 of your life, from May 2054: 354 days ahead'), (1298, 'Lunar year 62 of your life, from May 2055: 355 days ahead'), (1787, 'Lunar year 63 of your life, from May 2056: 354 days ahead')])
+PASS Why 63 can be read
+PASS the way to hide it is there
+PASS near: days opens at today ([(920, 'Lunar year 62 of your life, from May 2025: 355 days lived'), (1356, 'Lunar year 63 of your life, from May 2026: 219 days gone by, today, and 134 after it')])
+PASS past: days opens at today ([(983, 'Lunar year 72 of your life, from January 2025: 354 days lived'), (1419, 'Lunar year 73 of your life, from January 2026: 328 days gone by, today, and 26 after it')])
+PASS Rhythm leads with it
+PASS the line on Today
+PASS the way in
+PASS asks for the date
+PASS getting started has it
+PASS getting started shows the boxes (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+PASS still running
+PASS small Years: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one year.)
+PASS small Weeks: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one week.)
+PASS small Months: said in one sentence (11,232 days lived, and 11,093 days ahead with today the first of them, if you lived 63 lunar years. Each box is one month.)
+PASS nothing crashed
+PASS no errors from the app’s code
