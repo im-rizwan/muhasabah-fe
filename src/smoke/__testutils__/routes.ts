@@ -44,6 +44,12 @@ export const ROUTES: SmokeRoute[] = [
   { file: './reset-done.tsx', url: '/reset-done', access: 'public', title: 'Password changed' },
   // For a device that doesn't have the key: here it goes on to Today
   { file: './unlock.tsx', url: '/unlock', access: 'signedIn', title: 'Good afternoon, Aisha', lands: '/today', waitsForData: true },
+  // Without an account: the Qibla, the Quran, and the way in from the app's icon
+  { file: './open/qibla.tsx', url: '/open/qibla', access: 'public', title: 'Qibla' },
+  { file: './open/quran.tsx', url: '/open/quran', access: 'public', title: 'Your own place, bookmarks and notes are here once you sign in.' },
+  { file: './open/read.tsx', url: '/open/read', access: 'public', title: 'Al-Fatihah' },
+  { file: './open/search.tsx', url: '/open/search', access: 'public', title: 'Search' },
+  { file: './open/[place].tsx', url: '/open/prayer', access: 'start', title: 'Good afternoon, Aisha', lands: '/today', waitsForData: true },
   { file: './goodbye.tsx', url: '/goodbye', access: 'public', title: 'Your account has been deleted' },
   { file: './+not-found.tsx', url: '/no-such-page', access: 'public', title: 'This page isn’t here' },
 

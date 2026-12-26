@@ -24,8 +24,9 @@ export interface VerseSheetProps {
   marked: boolean;
   /** They wrote about it already. */
   noted: boolean;
-  onMark: (on: boolean) => void;
-  onWrite: () => void;
+  /** Bookmarks and notes are the person's own: left out where nobody is signed in. */
+  onMark?: (on: boolean) => void;
+  onWrite?: () => void;
   onClose: () => void;
   onClosed?: () => void;
 }
@@ -41,16 +42,18 @@ export function VerseSheet({ visible, verse, quran, marked: isMarked, noted, onM
     <Sheet visible={visible} title={`${surahOf(verse.surah)?.name}, verse ${verse.verse}`} onClose={onClose} onClosed={onClosed}>
       <SheetCaption>{`${refText(verse)} · Page ${pageOf(verse)}`}</SheetCaption>
       <ListGroup>
-        <ListRow
-          chevron={false}
-          icon="bookmark"
-          title={marked ? 'Take the bookmark off' : 'Bookmark'}
-          onPress={() => {
-            onClose();
-            onMark(!marked);
-          }}
-        />
-        <ListRow chevron={false} icon="edit" title={noted ? 'Read or change your note' : 'Write a private note'} subtitle="Only you can see it" onPress={onWrite} />
+        {onMark ? (
+          <ListRow
+            chevron={false}
+            icon="bookmark"
+            title={marked ? 'Take the bookmark off' : 'Bookmark'}
+            onPress={() => {
+              onClose();
+              onMark(!marked);
+            }}
+          />
+        ) : null}
+        {onWrite ? <ListRow chevron={false} icon="edit" title={noted ? 'Read or change your note' : 'Write a private note'} subtitle="Only you can see it" onPress={onWrite} /> : null}
         <ListRow
           chevron={false}
           icon="copy"

@@ -29,16 +29,20 @@ export function useVisit(): Reading {
   return reading;
 }
 
-/** Looks once a second at what is on screen, while the reader is what someone sees. `resting`: something lies over it. */
-export function useWatch(reading: Reading, opened: number, seen: RefObject<{ first: number; last: number } | null>, resting: boolean): { moveOn: (after: number) => void } {
-  const { data, isError } = useQuranKept();
+/**
+ * Looks once a second at what is on screen, while the reader is what someone sees. `resting`: something lies over it.
+ * `kept` false: nobody is signed in, so it doesn't look at all, and nothing is written down.
+ */
+export function useWatch(reading: Reading, opened: number, seen: RefObject<{ first: number; last: number } | null>, resting: boolean, kept: boolean): { moveOn: (after: number) => void } {
+  const { data, isError } = useQuranKept(kept);
   const keeper = useRef<PlaceKeeper | null>(null);
   // Once it is known where they were before. What the reader itself writes down later changes nothing here
-  if (!keeper.current && (data || isError)) keeper.current = new PlaceKeeper(data?.places ?? [], opened);
+  if (kept && !keeper.current && (data || isError)) keeper.current = new PlaceKeeper(data?.places ?? [], opened);
   const rests = useRef(resting);
   rests.current = resting;
   useFocusEffect(
     useCallback(() => {
+      if (!kept) return undefined;
       const leave = () => keeper.current?.leave();
       const timer = setInterval(() => {
         const now = seen.current;
@@ -52,7 +56,7 @@ export function useWatch(reading: Reading, opened: number, seen: RefObject<{ fir
         away.remove();
         leave();
       };
-    }, [reading, seen])
+    }, [reading, seen, kept])
   );
   return { moveOn: useCallback((after: number) => keeper.current?.moveTo(nextVerse(after)), []) };
 }

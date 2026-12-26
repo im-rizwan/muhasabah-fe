@@ -13,7 +13,7 @@
 export function quiet(address: string): string {
   const at = new URL(address, 'https://app.invalid');
   if (/^\/plan\/excused\/?$/.test(at.pathname)) return '/plan';
-  if (/^\/quran\/(read|search)\/?$/.test(at.pathname)) return at.pathname;
+  if (/^\/(quran|open)\/(read|search)\/?$/.test(at.pathname)) return at.pathname;
   if (!at.searchParams.has('log') && !at.searchParams.has('day')) return address;
   at.searchParams.delete('log');
   at.searchParams.delete('day');

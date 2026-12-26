@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -12,6 +12,7 @@ import { Loader } from '@/components/ui/Loader';
 import { Text } from '@/components/ui/Text';
 import { EDIT_PROFILE_HREF, goBackOr } from '@/features/navigation';
 import { useDelayed } from '@/features/shared/useDelayed';
+import { useAuthStore } from '@/store/auth';
 import { makeStyles, useTheme } from '@/theme';
 import { howToTurn, inDegrees, inWords, type Turn } from '../direction';
 import { useQibla, type QiblaNow } from '../useQibla';
@@ -33,7 +34,7 @@ const fromWords = (q: QiblaNow) => (q.looking && q.from === 'saved' ? `From ${q.
  * The Qibla (screens 14 to 18): a dial that turns with the phone, and the same in words. It shows a direction to turn
  * only from a compass it can trust; otherwise it says so and gives the direction in degrees and words.
  */
-export function QiblaScreen() {
+export function QiblaScreen({ out = '/today' }: { /** Where Close goes when there is nothing behind it. */ out?: Href }) {
   const styles = useStyles();
   const insets = useScreenInsets();
   const column = useWebColumn('reading');
@@ -52,7 +53,7 @@ export function QiblaScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: column.top ?? insets.top, paddingBottom: insets.bottom }, column.container]}>
       <View style={styles.bar}>
-        <IconButton icon="close" label="Close" onPress={() => goBackOr('/today')} />
+        <IconButton icon="close" label="Close" onPress={() => goBackOr(out)} />
         <View style={styles.barWords}>
           <Text variant="headline" accessibilityRole="header" align="center">
             Qibla
@@ -144,6 +145,7 @@ function WithDial({ q, bearing }: { q: QiblaNow; bearing: number }) {
 function InWords({ q }: { q: QiblaNow }) {
   const styles = useStyles();
   const router = useRouter();
+  const signedIn = useAuthStore((s) => s.status === 'signedIn');
   const ask = askFor(q);
   let words: ReactNode;
   if (q.bearing !== null) {
@@ -185,7 +187,7 @@ function InWords({ q }: { q: QiblaNow }) {
           Which way depends on where you are
         </Text>
         <Text color="inkMuted" align="center">
-          Use your phone’s location, or add your city in your profile.
+          {signedIn ? 'Use your phone’s location, or add your city in your profile.' : `Your ${DEVICE}’s location is all it needs.`}
         </Text>
       </>
     );
@@ -201,7 +203,7 @@ function InWords({ q }: { q: QiblaNow }) {
               {ask.action}
             </Button>
           ) : null}
-          {q.from === null ? (
+          {q.from === null && signedIn ? (
             <Button block onPress={() => router.push(EDIT_PROFILE_HREF)}>
               Add your city
             </Button>

@@ -20,6 +20,7 @@ const ALLOWED: Record<string, string> = {
   log: 'which form opens; not shown in the browser (quiet-address.web.ts)',
   note: 'which sentence the sign-in page opens with',
   theme: 'the preview of the design',
+  place: 'which of the three shortcuts from the app’s icon',
   '#': 'a verse or words in the Quran; not shown in the browser (quiet-address.web.ts), and never sent by one',
 };
 const root = path.resolve(__dirname, '../..');

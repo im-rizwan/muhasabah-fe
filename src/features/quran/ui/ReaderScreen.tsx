@@ -20,10 +20,10 @@ import { makeStyles } from '@/theme';
 import { useLooks } from '../looks';
 import type { Reading } from '../reading';
 import { logReading } from '../readings';
-import { CHOOSE_HREF, QURAN_HOME } from '../routes';
 import { verseName } from '../share';
 import { placeWords, type Mode } from '../units';
 import { useWatch } from '../useReading';
+import { useQuranWays } from '../ways';
 import { LooksSheet } from './LooksSheet';
 import { QuranBar } from './QuranBar';
 import { ReadSheet } from './ReadSheet';
@@ -44,7 +44,8 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
   const column = useWebColumn('reading');
   const { quran, failed, retry } = useQuran();
   const { looks } = useLooks();
-  const kept = useQuranKept().data;
+  const ways = useQuranWays();
+  const kept = useQuranKept(ways.kept).data;
   const mark = useOfflineMutation(markVerse);
   const write = useOfflineMutation(noteVerse);
   const waiting = useDelayed(!quran && !failed);
@@ -62,7 +63,7 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
     seen.current = { first, last };
     setTop(first);
   }, []);
-  const { moveOn } = useWatch(visit, opened, seen, flow.open !== null || flow.swapping);
+  const { moveOn } = useWatch(visit, opened, seen, flow.open !== null || flow.swapping, ways.kept);
 
   const onVerse = useCallback(
     (ref: VerseRef) => {
@@ -92,11 +93,11 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
   const leaving = useRef(false);
   const leave = useCallback(() => {
     const was = visit.read();
-    if (!was) return goBackOr(QURAN_HOME);
+    if (!was) return goBackOr(ways.home);
     setRead(was);
     leaving.current = true;
     show('read');
-  }, [visit, show]);
+  }, [visit, show, ways.home]);
   const answered = () => {
     visit.clear();
     flow.close();
@@ -105,7 +106,7 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
     flow.onClosed();
     if (!leaving.current) return;
     leaving.current = false;
-    goBackOr(QURAN_HOME);
+    goBackOr(ways.home);
   };
   // Android's own Back asks too. A swipe or a browser's Back goes at once, and is asked at the foot of the next screen (useVisit)
   useFocusEffect(
@@ -126,7 +127,7 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
         title={surahOf(place.surah)!.name}
         caption={placeWords(top)}
         onBack={leave}
-        onTitle={() => router.push(CHOOSE_HREF)}
+        onTitle={() => router.push(ways.choose)}
         titleHint="Choose another place"
         end={<IconButton icon="settings" label="How it looks" disabled={!quran} onPress={() => show('looks')} />}
         line
@@ -148,8 +149,8 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
             quran={quran}
             marked={marked.has(refText(chosen))}
             noted={!!written}
-            onMark={(on) => mark.mutate({ ...chosen, on, date: today() }, { toast: { message: on ? `${verseName(chosen)} bookmarked` : 'Bookmark taken off', action: 'Undo', onAction: () => mark.mutate({ ...chosen, on: !on, date: today() }) } })}
-            onWrite={() => flow.swap('write')}
+            onMark={ways.kept ? (on) => mark.mutate({ ...chosen, on, date: today() }, { toast: { message: on ? `${verseName(chosen)} bookmarked` : 'Bookmark taken off', action: 'Undo', onAction: () => mark.mutate({ ...chosen, on: !on, date: today() }) } }) : undefined}
+            onWrite={ways.kept ? () => flow.swap('write') : undefined}
             onClose={flow.close}
             onClosed={flow.onClosed}
           />

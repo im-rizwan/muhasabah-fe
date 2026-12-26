@@ -15,8 +15,8 @@ import { useQuran, type Quran } from '@/quran/useQuran';
 import { makeStyles } from '@/theme';
 import { arabicSize, useLooks, wordSize, type Looks } from '../looks';
 import { goBackOr } from '@/features/navigation';
-import { CHOOSE_HREF, readHref } from '../routes';
 import { verseName } from '../share';
+import { useQuranWays } from '../ways';
 import { QuranBar } from './QuranBar';
 import { SearchField } from '@/components/ui/SearchField';
 import { creditLine } from './UnitView';
@@ -26,6 +26,7 @@ import { VerseWords } from './VerseWords';
 export function SearchScreen({ first }: { first: string }) {
   const styles = useStyles();
   const router = useRouter();
+  const ways = useQuranWays();
   const insets = useScreenInsets();
   const column = useWebColumn('reading');
   const { quran, failed, retry } = useQuran();
@@ -38,7 +39,7 @@ export function SearchScreen({ first }: { first: string }) {
   const said = !words ? 'Words in Arabic, or in the translation.' : found.length ? versesText(found.length) : `No verse has “${words}”. Try fewer words, or another spelling.`;
   return (
     <View style={styles.screen}>
-      <QuranBar title="Search" onBack={() => goBackOr(CHOOSE_HREF)} />
+      <QuranBar title="Search" onBack={() => goBackOr(ways.choose)} />
       <View style={[styles.top, column.container]}>
         <SearchField label="Words to look for" placeholder="Words from a verse" value={typed} onChangeText={setTyped} autoFocus={!first} />
         {quran ? (
@@ -61,7 +62,7 @@ export function SearchScreen({ first }: { first: string }) {
           keyboardDismissMode="on-drag"
           initialNumToRender={6}
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom }, column.container]}
-          renderItem={({ item }) => <Found verse={item} quran={quran} looks={looks} onPress={() => router.push(readHref(item))} />}
+          renderItem={({ item }) => <Found verse={item} quran={quran} looks={looks} onPress={() => router.push(ways.read(item))} />}
           ListFooterComponent={
             found.length ? (
               <Text variant="caption" color="inkMuted">

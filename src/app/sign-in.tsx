@@ -16,6 +16,7 @@ import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { SignInNotice, signInOutcome, type SignInOutcome } from '@/features/auth/sign-in-outcome';
 import { goBackOr } from '@/features/navigation';
 import { homeHref } from '@/features/key/home';
+import { OpenNow } from '@/features/quick/OpenNow';
 import { takeReturnTo } from '@/features/web/return-to';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
@@ -145,6 +146,7 @@ export default function SignIn() {
       }
     >
       {limited ? null : topNotice}
+      <OpenNow words="These open without signing in" />
       <Controller
         control={control}
         name="email"
