@@ -9,7 +9,7 @@ import {
   dayWithToday,
   hijriMonthSoFar,
   hijriSpan,
-  lastSevenDays,
+  stripDays,
   monthRange,
   oldestLogDay,
   shiftMonth,
@@ -99,8 +99,8 @@ describe('dates', () => {
     expect(weekStart('2026-12-13')).toBe('2026-12-07');
   });
 
-  it('gives the DayStrip the last seven days, today last', () => {
-    const days = lastSevenDays(NOW);
+  it('gives the DayStrip a run of days, the last one last', () => {
+    const days = stripDays('2026-12-14', 7, '2026-12-14');
     expect(days).toHaveLength(7);
     expect(days[6]).toMatchObject({ value: '2026-12-14', weekday: 'Mon', date: '14', today: true, label: 'Mon 14 December, today' });
     expect(days[0].value).toBe('2026-12-08');

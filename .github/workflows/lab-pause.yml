@@ -72,7 +72,7 @@ jobs:
           mkdir -p shots; cp apk/unit.txt shots/ || true
           $(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1) dump permissions apk/app-release.apk | sort > shots/permissions.txt
           code=0; timeout 1500 python3 lab/android_pause.py || code=$?
-          adb logcat -d | grep -iE 'muhasabah|AndroidRuntime| pause ' | tail -500 > shots/logcat.txt
+          grep -aiE 'muhasabah|AndroidRuntime|lowmemorykiller' /tmp/all.txt | tail -1500 > shots/logcat.txt
           exit $code
       - name: Sheets
         if: always()

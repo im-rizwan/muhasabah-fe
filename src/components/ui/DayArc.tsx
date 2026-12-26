@@ -28,11 +28,11 @@ export interface DayArcProps {
   prayers: DayArcPrayer[];
   /** 0–1 along the day. */
   now: number;
-  /** A serif line inside the arc, usually the next prayer: "Asr at 15:42". Never seconds. */
+  /** A serif line inside the arc, usually the next prayer: "Asr at 3:42 PM". Never seconds. */
   title?: string;
   /** A quiet line under it: "in 1 h 42 min". */
   note?: string;
-  /** A second quiet line: what comes after the prayer that waits, "Fajr tomorrow at 5:12". */
+  /** A second quiet line: what comes after the prayer that waits, "Fajr tomorrow at 5:12 AM". */
   then?: string;
   /** Accessible description. Defaults to the title, the note and each prayer's state. */
   ariaLabel?: string;

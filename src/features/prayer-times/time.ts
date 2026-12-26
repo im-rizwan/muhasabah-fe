@@ -12,11 +12,21 @@ export function fromMinutes(minutes: number): string {
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 }
 
-/** "05:38" → "5:38": 24-hour with no leading zero, as the screens show times. */
-export function displayTime(hhmm: string | null | undefined): string {
+/** "17:12" → "5:12" and "PM", for places too narrow for both on a line. */
+export function timeParts(hhmm: string | null | undefined): { time: string; half: 'AM' | 'PM' } | null {
   const n = toMinutes(hhmm);
-  if (Number.isNaN(n)) return '';
-  return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+  if (Number.isNaN(n)) return null;
+  const hour = Math.floor(n / 60);
+  return { time: `${hour % 12 || 12}:${String(n % 60).padStart(2, '0')}`, half: hour < 12 ? 'AM' : 'PM' };
+}
+
+/**
+ * "17:12" → "5:12 PM": how every time in the app is shown and spoken, on
+ * screens and in reminders. The two never part at the end of a line.
+ */
+export function displayTime(hhmm: string | null | undefined): string {
+  const parts = timeParts(hhmm);
+  return parts ? `${parts.time}\u00a0${parts.half}` : '';
 }
 
 /** Moves a time by whole minutes. */
@@ -44,10 +54,10 @@ export function nowMinutes(date = new Date()): number {
   return date.getHours() * 60 + date.getMinutes();
 }
 
-/** "6:02" from an ISO time, in the device's time zone. */
+/** "6:02 AM" from an ISO time, in the device's time zone. */
 export function clockOf(iso: string | null | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return displayTime(fromMinutes(nowMinutes(d)));
 }

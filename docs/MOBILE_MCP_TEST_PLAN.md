@@ -10,7 +10,7 @@ Paste this file into the session, or say: "Follow docs/MOBILE_MCP_TEST_PLAN.md s
 - Buttons whose label carries a state read like `Dhuhr: Log when ready` (the circle) and `Dhuhr, 13:05, Log when ready` (the row). Match the start (`Dhuhr:`), since the time and state change.
 - Sheets slide up from the bottom; close one with Back or by finishing it. The tab bar (`Today`, `Worship`, `Growth`, `Rhythm`, in a group labelled `Main`) hides in focused screens such as Settings.
 - After every tap that saves, a toast shows at the bottom for a few seconds: read it before it goes.
-- Times show in the phone's own 12- or 24-hour clock.
+- Times show as AM and PM everywhere, whatever the phone's own clock is set to.
 
 ## Before you start
 

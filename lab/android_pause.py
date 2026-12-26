@@ -12,7 +12,7 @@ def shot(name, mode='light'):
     global n; n += 1
     (out / f'{mode}-{n:02}-{name}.png').write_bytes(adb('exec-out', 'screencap', '-p')); print('shot', name, flush=True)
 def nodes():
-    shell('uiautomator dump /sdcard/u.xml'); xml = adb('exec-out', 'cat', '/sdcard/u.xml').decode('utf8', 'ignore')
+    shell('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); xml = adb('exec-out', 'cat', '/sdcard/u.xml').decode('utf8', 'ignore')
     try: root = ET.fromstring(xml)
     except ET.ParseError: return []
     r = []
@@ -64,6 +64,8 @@ said = shell('pm install --package-source 4 /data/local/tmp/a.apk', t=200).strip
 if 'Success' not in said: print(adb('install', '-r', 'apk/app-release.apk', t=200))
 for a in (YT, CH): print(a, bool(shell(f'pm path {a}').strip()))
 
+for a in (YT, CH): shell(f'pm grant {a} android.permission.POST_NOTIFICATIONS')
+logs = subprocess.Popen(['adb', 'logcat', '-v', 'time'], stdout=open('/tmp/all.txt', 'wb'))
 # Something for the phone's record
 launch(YT); time.sleep(75); print('youtube shows', front(), texts()[:6]); shot('youtube-first'); home()
 launch(CH); time.sleep(5)
@@ -96,9 +98,10 @@ ops('SYSTEM_ALERT_WINDOW', 'allow'); page(); time.sleep(1)
 check('it runs once both are on', service()); shot('on')
 shell('cmd statusbar expand-notifications'); time.sleep(2); shot('notification'); shell('cmd statusbar collapse')
 
+tap('A verse', scroll=6); time.sleep(1)  # nothing moves on it, so the page can be read
 # Muhasabah's own screens closed
 home(); shell('logcat -c')
-launch(YT); ok = wait_pause(); check('the pause came before YouTube', ok); time.sleep(1.2); shot('breath')
+launch(YT); ok = wait_pause(); check('the pause came before YouTube', ok); time.sleep(1.2); shot('before-youtube')
 log = shell('logcat -d -v epoch -s ActivityTaskManager:I ActivityManager:I')
 a = re.search(r'([\d.]+) .*START u0 .*' + re.escape(YT), log); b = re.search(r'([\d.]+) .*Displayed ' + APP + r'/\S*PauseActivity', log)
 if a and b: check('how long after YouTube was opened', float(b[1]) - float(a[1]) < 2.5, f'{float(b[1]) - float(a[1]):.2f} s')
@@ -106,7 +109,7 @@ else: print(log[-1500:])
 t = texts(); print(t); check('says how long YouTube was open today', any(re.fullmatch(r'\d+ min today', x) for x in t))
 at = find('Open YouTube', 1)
 if at: shell(f'input tap {at[0]} {at[1]}'); time.sleep(.5); check('Open waits a few seconds', paused() or front()[0] == YT, str(front()))
-time.sleep(5); shot('breath-ready'); tap('Open YouTube'); time.sleep(2)
+time.sleep(5); shot('before-youtube-ready'); tap('Open YouTube'); time.sleep(2)
 check('then YouTube opens', front()[0] == YT, str(front())); time.sleep(9); check('and stays open', front()[0] == YT, str(front()))
 home(); time.sleep(4); launch(YT); check('back within ten minutes: no pause', not wait_pause(4)); home()
 
@@ -119,18 +122,27 @@ check('Back goes home too', front()[0] not in (CH, APP), str(front()))
 adb('emu', 'gsm', 'call', '5551234'); time.sleep(4); launch(CH); came = wait_pause(5); shot('while-it-rings'); check('no pause while the phone rings', not came, str(front()))
 adb('emu', 'gsm', 'cancel', '5551234'); time.sleep(2); home()
 
-# What it costs
-pid = shell(f'pidof {APP}').split()
-if pid:
-    ticks = lambda: sum(map(int, shell(f'cat /proc/{pid[0]}/stat').rsplit(')', 1)[1].split()[11:13]))
-    x = ticks(); time.sleep(60); check('one minute of noticing', True, f'{(ticks() - x) / 100:.2f} s of processor time in 60 s')
-shell('input keyevent SLEEP'); time.sleep(3)
-if pid: x = ticks(); time.sleep(30); check('with the screen off', True, f'{(ticks() - x) / 100:.2f} s in 30 s')
-shell('input keyevent WAKEUP; wm dismiss-keyguard'); time.sleep(2)
+# What it costs, by thread
+def threads(pid):
+    r = {}
+    for l in shell(f'cat /proc/{pid}/task/*/stat').splitlines():
+        m = re.match(r'(\d+) \((.*)\) (.*)', l)
+        if m: f = m[3].split(); r[(m[1], m[2])] = int(f[11]) + int(f[12])
+    return r
+def cost(what, secs):
+    pid = shell(f'pidof {APP}').split()
+    if not pid: check(what + ': the process is gone', False, shell(f'dumpsys activity exit-info {APP}')[:900]); return
+    x = threads(pid[0]); time.sleep(secs); y = threads(pid[0])
+    d = sorted(((y[k] - x.get(k, 0), k[1]) for k in y), reverse=True)
+    check(what, True, f'{sum(v for v, _ in d) / 100:.2f} s of processor time in {secs} s: ' + ', '.join(f'{n} {v / 100:.2f}' for v, n in d[:5]))
+cost('noticing, screen on', 60)
+shell('input keyevent SLEEP'); time.sleep(5); cost('screen off', 30); shell('input keyevent WAKEUP; wm dismiss-keyguard'); time.sleep(2)
 
 # The other offers
 def offer(name, shotname, mode='light'):
     page(); tap(name, scroll=6); tap('See how it looks', scroll=4); time.sleep(2.5); shot(shotname, mode)
+offer('A breath and a question', 'breath'); time.sleep(4); shot('breath-ready'); shell('input keyevent BACK')
+offer('Your own words', 'words'); shell('input keyevent BACK')
 offer('A dhikr', 'dhikr'); print(texts()); tap('Count one', 2); tap('1 of 3', 1); time.sleep(.4); shot('dhikr-counted'); shell('input keyevent BACK')
 offer('A verse', 'verse'); print(texts()); shell('input keyevent BACK')
 shell('cmd uimode night yes'); time.sleep(2)
@@ -139,6 +151,8 @@ offer('A dhikr', 'dhikr-dark', 'dark'); shell('input keyevent BACK'); page(); sh
 shell('cmd uimode night no; settings put system font_scale 1.6'); time.sleep(3)
 offer('A verse', 'verse-large', 'large-text'); shell('input swipe 540 1700 540 600 300'); time.sleep(1); shot('verse-large-foot', 'large-text'); shell('input keyevent BACK')
 shell('settings put system font_scale 1.0'); time.sleep(2)
+crash = shell(f'logcat -d -b crash | grep -A12 {APP}'); check('no crash before the restart', not crash.strip(), crash[:300])
+print(shell(f'dumpsys activity exit-info {APP}')[:3000])
 
 # After a restart, Muhasabah never opened
 home(); adb('reboot'); time.sleep(25); adb('wait-for-device', t=200)
@@ -150,7 +164,7 @@ check('it runs again after a restart', service())
 launch(YT); check('and the pause comes', wait_pause(10)); time.sleep(1); shot('after-restart')
 tap('No more pauses today'); time.sleep(2); check('resting opens YouTube', front()[0] == YT, str(front())); home()
 launch(CH); check('and nothing else asks today', not wait_pause(4)); home()
-page(); print(texts()); shot('resting'); check('the page says it rests', 'Resting until tomorrow' in texts() or bool(find('Resting', 1)))
+shell(f'am kill {APP}'); page(); time.sleep(14); print(texts()); shot('resting'); check('the page says it rests', 'Resting until tomorrow' in texts() or bool(find('Resting', 1)))
 check('and how often they turned back', any('turned back once' in t for t in texts()) or tap('You turned back', 1, scroll=2))
 
 # Taken back in the phone's settings
@@ -158,6 +172,7 @@ tap('Bring the pause back', scroll=2); home(); ops('GET_USAGE_STATS', 'ignore');
 check('without usage access everything opens as usual', not wait_pause(4)); time.sleep(1); check('and nothing runs', not service()); home()
 ops('GET_USAGE_STATS', 'allow'); page(); check('on again when it is allowed again', service())
 tap('Pause before these apps', scroll=3); time.sleep(2); check('off ends it', not service())
+home(); cost('switched off', 30)
 
 # Pictures with made-up figures
 page('settings/pause?sample=1'); shot('sample-top'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-more'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-foot')
