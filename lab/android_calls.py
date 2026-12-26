@@ -69,7 +69,7 @@ def start(q): shell(f"am start -W -a android.intent.action.VIEW -d 'muhasabah://
 adb('root'); time.sleep(4); adb('wait-for-device')
 shell('settings put global auto_time 0; settings put global auto_time_zone 0; cmd alarm set-timezone Asia/Kolkata; setprop persist.sys.timezone Asia/Kolkata; settings put system screen_off_timeout 1800000')
 DAY = dt.datetime(2026, 12, 14, 14, 0); clock(DAY)
-def ours(): return '\n'.join(b for b in re.split(r'\n(?=\s+(?:RTC|ELAPSED)\w* #)', shell('dumpsys alarm')) if 'muhasabah-reminder' in b or 'reminders.DUE' in b)
+def ours(): return '\n'.join('\n'.join(b.strip('\n').split('\n')[:6]) for b in re.split(r'\n(?=\s+(?:RTC|ELAPSED)\w* #)', shell('dumpsys alarm')) if re.search(r'#\d+: Alarm\{[^}]*com.muhasabah.app', b.split('\n')[1] if b.startswith('\n') else b.split('\n')[0]))
 def planned():
     for _ in range(25):
         if items(): return items()
@@ -80,10 +80,10 @@ def swipe():
 
 start('data=rich'); shot('today-offer'); tap('Turn on reminders'); time.sleep(2); tap('Allow'); time.sleep(3)
 plan = planned(); check('every prayer but Fajr is called', {k.split('/')[1] for k in plan if k.endswith('/begins')} == {'ZUHR', 'ASR', 'MAGHRIB', 'ISHA'})
-start('data=rich&go=%2Fsettings%2Freminders'); shot('settings'); swipe(); shot('settings-2')
+shell(f'am force-stop {APP}'); start('data=rich&go=%2Fsettings%2Freminders'); shot('settings'); swipe(); shot('settings-2')
 check('a phone that holds reminders is told of', find('Have them come to the minute', 3) is not None)
-if find('Fajr begins', 3): tap('Fajr begins')
-else: swipe(); tap('Fajr begins')
+if not find('Fajr begins', 3): swipe()
+tap('Fajr begins')
 time.sleep(3); check('Fajr can be chosen', any(k.endswith('/FAJR/begins') for k in items())); shot('settings-fajr')
 shell('logcat -c'); close_app()
 

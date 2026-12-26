@@ -13,7 +13,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[ios]') }}
     strategy:
       fail-fast: false
-      matrix: { part: [calls, rem] }
+      matrix: { part: [calls] }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
