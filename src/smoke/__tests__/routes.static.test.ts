@@ -8,7 +8,8 @@ import { ALL_INTENTIONS_HREF, PLAN_TASKS, tasksHref } from '@/features/growth/in
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
 import { listHref, SETTINGS_FALLBACK, YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
 import { BOOKMARKS_HREF, CHOOSE_HREF, QURAN_HOME, readHref, SEARCH_HREF, searchHref } from '@/features/quran/routes';
-import { QIBLA_HREF } from '@/features/qibla/routes';
+import { OPEN_QURAN_HREF, WITHOUT_ACCOUNT } from '@/features/quran/ways';
+import { OPEN_QIBLA_HREF, QIBLA_HREF } from '@/features/qibla/routes';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { AHEAD_DAYS_HREF, AHEAD_HREF } from '@/features/ahead/routes';
@@ -16,6 +17,7 @@ import { CODE_HREF, RECOVERY_HREF, UNLOCK_HREF } from '@/features/key/home';
 import { EXCUSED_HREF, GOALS_HREF, ROUTINE_HREF, START_HREF, versionHref } from '@/features/routine/routes';
 import { FIND_HREF } from '@/features/quick/go';
 import { GROUPS } from '@/features/quick/places';
+import { SHORTCUTS } from '@/features/quick/shortcuts';
 import { LOG_ROUTES, QUICK_TILES, PRAYER_TIMES_HREF, SEE_ROUTES } from '@/features/today/routes';
 import { paramsRead, patternOf, resolvePath, ROUTES } from '../__testutils__/routes';
 
@@ -155,6 +157,17 @@ const KNOWN: Record<string, () => string[]> = {
   'readHref(p.to)': () => [readHref({ surah: 2, verse: 255 })],
   'readHref(item)': () => [readHref({ surah: 2, verse: 255 })],
   'searchHref(p.words!)': () => [searchHref('refuge')],
+  // The Quran's screens, for someone signed in and without an account (features/quran/ways.ts)
+  OPEN_QIBLA_HREF: () => [OPEN_QIBLA_HREF],
+  OPEN_QURAN_HREF: () => [OPEN_QURAN_HREF],
+  'ways.home': () => [QURAN_HOME, String(WITHOUT_ACCOUNT.home)],
+  'ways.choose': () => [CHOOSE_HREF, String(WITHOUT_ACCOUNT.choose)],
+  'ways.out': () => [QURAN_HOME, String(WITHOUT_ACCOUNT.out)],
+  'ways.read(p.to)': () => [readHref({ surah: 2, verse: 255 }), String(WITHOUT_ACCOUNT.read({ surah: 2, verse: 255 }))],
+  'ways.read(item)': () => [readHref({ surah: 2, verse: 255 }), String(WITHOUT_ACCOUNT.read({ surah: 2, verse: 255 }))],
+  'ways.search(p.words!)': () => [searchHref('refuge'), String(WITHOUT_ACCOUNT.search('refuge'))],
+  // The Qibla's Close, from Today or from Sign in and Opening
+  out: () => ['/today', '/'],
   // Quick and Find go wherever the list of places says (features/quick/places.ts)
   href: () => [FIND_HREF, '/growth', ...GROUPS.flatMap((g) => g.places.map((p) => String(p.href)))],
   FIND_HREF: () => [FIND_HREF],
@@ -188,8 +201,8 @@ const KNOWN: Record<string, () => string[]> = {
   "user.isOnboarded ? (takeReturnTo() ?? '/today') : '/onboarding/about'": () => ['/today', '/onboarding/about'],
   // the kept page is always one the signed-in layout saw (return-to.ts), so it is checked there
   "res.user.isOnboarded ? (back ?? '/today') : '/onboarding/about'": () => ['/today', '/onboarding/about'],
-  // Welcome's two ways out: leave('/register') and leave('/sign-in')
-  to: () => ['/register', '/sign-in'],
+  // Welcome's two ways out, leave('/register') and leave('/sign-in'), and a long press on the app's icon (open/[place])
+  to: () => ['/register', '/sign-in', ...Object.values(SHORTCUTS)],
 };
 
 /** goBackOr's own body, in features/navigation.ts. */

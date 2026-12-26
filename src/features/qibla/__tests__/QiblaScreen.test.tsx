@@ -52,7 +52,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
   Object.assign(mockPhone, { needsPermission: true, has: true, access: 'granted', afterAsking: 'granted', here: { latitude: 18.52, longitude: 73.86, metres: 50 }, exact: null, handlers: null, starts: [], stops: 0, slow: 0 });
-  useAuthStore.setState({ user: { city: 'Pune', latitude: 18.52, longitude: 73.86 } as never });
+  useAuthStore.setState({ status: 'signedIn', user: { city: 'Pune', latitude: 18.52, longitude: 73.86 } as never });
 });
 afterEach(() => jest.useRealTimers());
 
@@ -210,4 +210,15 @@ it('stops the compass when it closes', async () => {
   await open();
   await screen.unmount();
   expect([mockPhone.starts.length, mockPhone.stops]).toEqual([1, 1]);
+});
+
+it('without an account it asks the phone, and never for a city', async () => {
+  useAuthStore.setState({ status: 'signedOut', user: null });
+  mockPhone.access = 'ask';
+  await open();
+  shows('Which way depends on where you are', 'Use my location');
+  hides('Add your city');
+  await fireEvent.press(screen.getByText('Use my location'));
+  await pass(1);
+  shows('From where you are', '281°, a little north of west');
 });

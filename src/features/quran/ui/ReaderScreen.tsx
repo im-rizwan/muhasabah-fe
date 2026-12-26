@@ -45,7 +45,9 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
   const { quran, failed, retry } = useQuran();
   const { looks } = useLooks();
   const ways = useQuranWays();
-  const kept = useQuranKept(ways.kept).data;
+  const { data } = useQuranKept(ways.kept);
+  // Signed in or not, the pages under /open never show it, not even what is still in memory
+  const kept = ways.kept ? data : undefined;
   const mark = useOfflineMutation(markVerse);
   const write = useOfflineMutation(noteVerse);
   const waiting = useDelayed(!quran && !failed);
