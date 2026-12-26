@@ -143,6 +143,21 @@ export const responses = {
   'PUT /routine/goals/{id}/steps/{stepId}': data(s.goal),
   'DELETE /routine/goals/{id}': empty,
 
+  // Lists of the person's own
+  'GET /own/lists': data(z.array(s.ownList)),
+  'POST /own/lists': data(s.ownList),
+  'PUT /own/lists/{id}': data(s.ownList),
+  'DELETE /own/lists/{id}': empty,
+  'PUT /own/order': data(z.array(s.ownList)),
+  'POST /own/lists/{id}/items': data(s.ownItem),
+  'PUT /own/lists/{id}/items/{itemId}': data(s.ownItem),
+  'DELETE /own/lists/{id}/items/{itemId}': empty,
+  'PUT /own/lists/{id}/order': data(s.ownList),
+  'GET /own/items/{itemId}/entries': data(z.array(s.ownEntry)),
+  'POST /own/entries': data(s.ownEntry),
+  'PUT /own/entries/{id}': data(s.ownEntry),
+  'DELETE /own/entries/{id}': empty,
+
   // Tracking
   ...trackingList('/tracking/prayers/daily', s.dailyPrayerLog),
   ...trackingList('/tracking/prayers/other', s.otherPrayerLog),

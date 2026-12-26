@@ -142,6 +142,7 @@ function keepWhatIsUsed(ledger: Ledger): void {
     lists: LIST_NAMES.flatMap((list) => (ledger.lists.get(LISTS[list].key)?.items ?? []).filter((i) => i.dropped !== undefined).map((item) => ({ list, item }))),
     skills: ledger.skills.ids().map((id) => ledger.skills.any(id)!).filter((s) => s.dropped !== undefined || s.topics.some((t) => t.dropped !== undefined)),
     intentions: ledger.intentions.ids().map((id) => ledger.intentions.any(id)!).filter((i) => i.dropped !== undefined),
+    owns: ledger.owns.ids().map((id) => ledger.owns.any(id)!).filter((l) => l.dropped !== undefined || l.items.some((i) => i.dropped !== undefined)),
     habits: ledger.habits.ids().map((id) => ledger.habits.any(id)!).filter((h) => h.dropped !== undefined),
   };
   if (!Object.values(dropped).some((d) => d.length)) return;
@@ -156,6 +157,7 @@ function keepWhatIsUsed(ledger: Ledger): void {
     for (const e of d.food ?? []) used.add(e.food);
     for (const e of d.fitrah ?? []) e.practices.forEach((p) => used.add(p));
     for (const e of d.tasks ?? []) used.add(e.intention);
+    for (const e of d.own ?? []) used.add(e.list).add(e.item);
     for (const id of Object.keys(d.ticks ?? {})) used.add(id);
   }
   for (const h of ledger.holds.values()) used.add(h.intention);
@@ -166,6 +168,11 @@ function keepWhatIsUsed(ledger: Ledger): void {
     const topics = s.topics.map((t) => (t.dropped !== undefined && used.has(t.id) ? back(t) : t));
     const revived = s.dropped !== undefined && (used.has(s.id) || topics.some((t) => used.has(t.id)));
     if (revived || topics.some((t, i) => t !== s.topics[i])) ledger.skills.set(s.id, { ...(revived ? back(s) : s), topics });
+  }
+  for (const l of dropped.owns) {
+    const items = l.items.map((i) => (i.dropped !== undefined && used.has(i.id) ? back(i) : i));
+    const revived = l.dropped !== undefined && used.has(l.id);
+    if (revived || items.some((i, x) => i !== l.items[x])) ledger.owns.set(l.id, { ...(revived ? back(l) : l), items });
   }
   for (const i of dropped.intentions) if (used.has(i.id)) ledger.intentions.set(i.id, back(i));
   for (const h of dropped.habits) if (used.has(h.id)) ledger.habits.set(h.id, back(h));

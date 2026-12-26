@@ -11,8 +11,9 @@ import { askedOf, weekOf } from '@/ledger/calendar';
 import { spanOn } from '@/features/routine/credit';
 import { isFriday, localDay, parseDay } from '@/features/today/date';
 import { logsBySlot, PRAYER_LABEL, SLOTS, type Slot } from '@/features/today/prayers';
+import { ownItemsOn, type OwnTap, type RemindedThing } from './own';
 import type { ReminderSettings } from './settings';
-import { ALL_DONE, askAfter, askFajr, askFriday, askHabit, askIshaLastNight, askPrayer, begins, beginsFriday, BUTTON, CHANNELS, DISCREET, EVENING, FEW_OPEN, GOING_QUIET, HOPE, logged, stillOpen, stillTime, type ChannelId } from './words';
+import { ALL_DONE, askAfter, askFajr, askFriday, askHabit, askIshaLastNight, askPrayer, BUTTON, CHANNELS, DISCREET, EVENING, FEW_OPEN, GOING_QUIET, HOPE, logged, stillOpen, stillTime, type ChannelId } from './words';
 
 /**
  * Works out every reminder of the coming weeks: which, when, in what words and
@@ -31,14 +32,12 @@ const DAY = 1440;
 /** Minutes after a prayer begins: time for the answer to be yes, and still time to pray. */
 const AFTER: Record<Exclude<Slot, 'FAJR'>, number> = { ZUHR: 45, ASR: 45, MAGHRIB: 25, ISHA: 45 };
 const AFTER_FRIDAY = 60;
-/** Fajr is asked about after sunrise, so the question never wakes anyone. */
+/** Fajr is asked about after sunrise, so it never wakes anyone. */
 const AFTER_SUNRISE = 30;
 /** Without a sunrise (times typed in by hand), Fajr's time is taken to be over by then. */
 const FAJR_LASTS = 90;
 /** A question that quiet hours would swallow comes this long before they begin, if the prayer has begun by then. */
 const BEFORE_QUIET = 10;
-/** Android may show one this much after its `until` (WINDOW_MS in Reminders.kt), so anything said about a prayer's time stops this long before that time ends. */
-const WINDOW = 10;
 const NUDGE_AFTER = 45;
 /** The last useful moment for a nudge: enough to make wudu and pray. */
 const NUDGE_BEFORE_END = 25;
@@ -49,13 +48,13 @@ const KEPT_FOR = 240;
 /** Everything of a day has gone from the list by the next morning. */
 const GONE_AT = DAY + 4 * 60;
 
-/** Days since they last answered or opened the app: everything, then only the evening, then one last word. That a prayer has begun goes on: it asks nothing, and someone may count on it. */
-const AWAY = { all: [0, 2], evening: [3, 9], last: [10, 10], always: [0, PLAN_DAYS] } as const;
+/** Days since they last answered or opened the app: everything, then only the evening, then one last word. */
+const AWAY = { all: [0, 2], evening: [3, 9], last: [10, 10] } as const;
 
 // ── What the phone is given ───────────────────────────────────────────────────
 
 /** What an answer means, handed back to the app with the tap. */
-export type TapData = { kind: 'prayer'; date: Day; slot: Slot; friday: boolean } | { kind: 'habits'; date: Day; items: HabitTap[] } | { kind: 'none' };
+export type TapData = { kind: 'prayer'; date: Day; slot: Slot; friday: boolean } | { kind: 'habits'; date: Day; items: HabitTap[] } | { kind: 'own'; date: Day; items: OwnTap[] } | { kind: 'none' };
 
 /** Enough to tick a habit without the routine at hand: its size when the reminder was made. */
 export interface HabitTap {
@@ -126,6 +125,8 @@ export interface PlanInput {
   /** The last times the server gave, for the day they name. */
   times: TodayPrayerTimes | null;
   routine: readonly RoutineItem[];
+  /** Things in the person's own lists that are for set days. */
+  own?: readonly RemindedThing[];
   /** Today's logs, for how far each habit has come; null when they aren't at hand. */
   today: DaySummary | null;
   /** What is already done (doneOn). */
@@ -251,22 +252,15 @@ interface Asking {
   over: boolean;
 }
 
-interface Span {
-  slot: Slot;
-  start: number;
-  end: number;
-}
-
-/** When each prayer's time begins and ends. Far north in summer or winter one may not exist that day: it is left out. */
-export function spansOn(times: DayTimes, tomorrowFajr: number): Span[] {
+/** When each prayer of a day is asked about. */
+export function askingsOn(times: DayTimes, tomorrowFajr: number, friday: boolean, quiet: ReminderSettings['quiet']): Asking[] {
   const starts: Record<Slot, number> = { FAJR: times.fajr, ZUHR: times.zuhr, ASR: times.asr, MAGHRIB: times.maghrib, ISHA: times.isha };
   const ends: Record<Slot, number> = { FAJR: times.sunrise ?? times.fajr + FAJR_LASTS, ZUHR: times.asr, ASR: times.maghrib, MAGHRIB: times.isha, ISHA: DAY + tomorrowFajr };
-  return SLOTS.map(({ slot }) => ({ slot, start: starts[slot], end: ends[slot] })).filter(({ start, end }) => !Number.isNaN(start) && !Number.isNaN(end));
-}
-
-/** When each prayer of a day is asked about. */
-export function askingsOn(spans: readonly Span[], friday: boolean, quiet: ReminderSettings['quiet']): Asking[] {
-  return spans.flatMap(({ slot, start, end }): Asking[] => {
+  return SLOTS.flatMap(({ slot }): Asking[] => {
+    const start = starts[slot];
+    const end = ends[slot];
+    // Far north in summer or winter a time may not exist that day: nothing is asked about it
+    if (Number.isNaN(start) || Number.isNaN(end)) return [];
     if (slot === 'FAJR') {
       const at = end + AFTER_SUNRISE;
       return [{ slot, end, over: true, at: isQuiet(at, quiet) ? quietAround(at, quiet).end : at }];
@@ -282,58 +276,29 @@ export function askingsOn(spans: readonly Span[], friday: boolean, quiet: Remind
   });
 }
 
-/** The buttons that log a prayer, and what the reminder says once one is pressed. */
-function yesTo(slot: Slot, friday: boolean, discreet: boolean): Pick<PlanItem, 'actions' | 'said'> {
-  if (discreet) return { actions: [{ id: 'prayed', title: BUTTON.done }], said: Object.fromEntries(SETTLED_BY.map((a) => [a, 'Saved'])) };
-  return {
-    actions: friday
-      ? [
-          { id: 'jumuah', title: BUTTON.jumuah },
-          { id: 'dhuhr', title: BUTTON.dhuhr },
-        ]
-      : [{ id: 'prayed', title: BUTTON.prayed }],
-    said: { prayed: logged(friday ? PRAYER_LABEL.JUMMAH : PRAYER_LABEL[slot]), jumuah: logged(PRAYER_LABEL.JUMMAH), dhuhr: logged(PRAYER_LABEL.ZUHR) },
-  };
-}
-
-/**
- * That a prayer's time has begun. Quiet hours hold back every one but Fajr's,
- * which is there only because someone chose to hear it. A phone that brings it
- * late still says something true: it goes once the question takes its place.
- */
-function callItem(day: Day, { slot, start, end }: Span, asked: number, input: PlanInput): PlanItem {
-  const { discreet, quiet } = input.settings;
-  const friday = slot === 'ZUHR' && isFriday(day);
-  const gone = Math.min(asked, end, GONE_AT);
-  const until = Math.max(start, gone - WINDOW);
-  return {
-    id: `${prayerKey(day, slot)}/begins`,
-    channel: 'calls',
-    at: wallClock(day, start),
-    until: wallClock(day, slot === 'FAJR' ? until : beforeQuiet(start, until, quiet)),
-    gone: wallClock(day, gone),
-    away: AWAY.always,
-    about: [prayerKey(day, slot)],
-    ...(discreet ? DISCREET : friday ? beginsFriday : begins(PRAYER_LABEL[slot], slot === 'ISHA' ? null : displayTime(fromMinutes(end)))),
-    ...yesTo(slot, friday, discreet),
-    url: TODAY_URL,
-    data: { kind: 'prayer', date: day, slot, friday },
-  };
-}
-
 function prayerItem(day: Day, ask: Asking, input: PlanInput): PlanItem {
   const { slot, at, end, over } = ask;
   const friday = slot === 'ZUHR' && isFriday(day);
   const label = PRAYER_LABEL[slot];
   const { discreet, quiet } = input.settings;
   const words = slot === 'FAJR' ? askFajr : friday ? askFriday : over ? (slot === 'ISHA' && at >= DAY ? askIshaLastNight : askAfter(label)) : askPrayer(label);
-  const { actions: yes, said } = yesTo(slot, friday, discreet);
+  const yes: Said['actions'] = discreet
+    ? [{ id: 'prayed', title: BUTTON.done }]
+    : friday
+      ? [
+          { id: 'jumuah', title: BUTTON.jumuah },
+          { id: 'dhuhr', title: BUTTON.dhuhr },
+        ]
+      : [{ id: 'prayed', title: BUTTON.prayed }];
+  const said = discreet
+    ? Object.fromEntries(SETTLED_BY.map((a) => [a, 'Saved']))
+    : { prayed: logged(friday ? PRAYER_LABEL.JUMMAH : label), jumuah: logged(PRAYER_LABEL.JUMMAH), dhuhr: logged(PRAYER_LABEL.ZUHR) };
   const latest = isQuiet(end - NUDGE_BEFORE_END, quiet) ? Math.min(end - NUDGE_BEFORE_END, quietAround(end - NUDGE_BEFORE_END, quiet).start - 1) : end - NUDGE_BEFORE_END;
   return {
     id: prayerKey(day, slot),
     channel: 'prayers',
     at: wallClock(day, at),
-    until: wallClock(day, beforeQuiet(at, over ? at + KEPT_FOR : Math.max(at, Math.min(end - 1 - WINDOW, GONE_AT)), quiet)),
+    until: wallClock(day, beforeQuiet(at, over ? at + KEPT_FOR : Math.min(end - 1, GONE_AT), quiet)),
     gone: wallClock(day, Math.max(GONE_AT, over ? at + KEPT_FOR : 0)),
     away: AWAY.all,
     about: [prayerKey(day, slot)],
@@ -433,10 +398,7 @@ function eveningItems(day: Day, at: number, open: readonly DayItem[], complete: 
   } else {
     tonight = { ...hope, id, away: AWAY.all };
   }
-  return [tonight, { ...hope, id: `${day}/hope`, away: AWAY.evening }, 
-    // Not where the prayers go on being called: it says that nothing more will come
-    ...(SLOTS.some(({ slot }) => input.settings.calls[slot]) ? [] : [{ ...hope, ...say(GOING_QUIET), id: `${day}/last`, away: AWAY.last }]),
-  ];
+  return [tonight, { ...hope, id: `${day}/hope`, away: AWAY.evening }, { ...hope, ...say(GOING_QUIET), id: `${day}/last`, away: AWAY.last }];
 }
 
 function habitItem(day: Day, at: number, row: DayItem, input: PlanInput): PlanItem {
@@ -484,6 +446,8 @@ export function makePlan(input: PlanInput): NativePlan {
     for (let i = 0; i <= PLAN_DAYS; i += 1) {
       const day = shiftDay(first, i);
       if (settings.pausedUntil && day < settings.pausedUntil) continue;
+      // Before the excused days: a medicine is taken on those too
+      items.push(...ownItemsOn(day, input, PLAN_DAYS));
       if (input.excused?.(day)) continue;
       items.push(...itemsOn(day, input, timesOf(day), timesOf(shiftDay(day, 1)), day === today));
     }
@@ -513,10 +477,7 @@ function weekStands({ today, routine }: PlanInput, day: Day, item: RoutineItem) 
 function itemsOn(day: Day, input: PlanInput, times: DayTimes | null, next: DayTimes | null, isToday: boolean): PlanItem[] {
   const { settings } = input;
   const out: PlanItem[] = [];
-  const spans = times ? spansOn(times, next?.fajr ?? times.fajr) : [];
-  const askings = askingsOn(spans, isFriday(day), settings.quiet).filter((a) => settings.prayers[a.slot]);
-  const calls = spans.filter(({ slot, start }) => settings.calls[slot] && (slot === 'FAJR' || !isQuiet(start, settings.quiet)));
-  out.push(...calls.map((c) => callItem(day, c, askings.find((a) => a.slot === c.slot)?.at ?? c.end, input)));
+  const askings = times ? askingsOn(times, next?.fajr ?? times.fajr, isFriday(day), settings.quiet).filter((a) => settings.prayers[a.slot]) : [];
   out.push(...askings.map((a) => prayerItem(day, a, input)));
 
   // What this week has enough of already isn't asked about on the rest of its days
@@ -538,7 +499,7 @@ function itemsOn(day: Day, input: PlanInput, times: DayTimes | null, next: DayTi
   if (settings.evening.on) {
     const at = eveningAt(
       settings.evening.at,
-      [...calls.map((c) => c.start), ...askings.map((a) => a.at)],
+      askings.map((a) => a.at),
       settings.quiet
     );
     const complete = isToday && planned.length > 0 && planned.every(isDone) && SLOTS.every(({ slot }) => !settings.prayers[slot] || input.done.includes(prayerKey(day, slot)));

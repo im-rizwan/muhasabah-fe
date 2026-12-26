@@ -1,7 +1,7 @@
 import type { PrayerTimesConfig, TodayPrayerTimes } from '@/api/prayer-times';
 import type { RoutineItem, RoutineSpan } from '@/api/routine';
 import type { DaySummary } from '@/api/tracking-summary';
-import { displayTime, toMinutes } from '@/features/prayer-times/time';
+import { toMinutes } from '@/features/prayer-times/time';
 import { timesForDay } from '@/features/today/SalahDay';
 import { WORLD } from '@/ledger/world';
 import { makePlan, PLAN_DAYS, timesOn, wallClock, type PlanInput, type PlanItem } from '../plan';
@@ -52,11 +52,11 @@ describe('after each prayer', () => {
     expect(clock(fajr)! >= '07:38' && clock(fajr)! <= '07:43').toBe(true);
   });
 
-  it('comes ten times in a day at most, nudges, own-time habits and Fajr’s call aside', () => {
+  it('never comes more than six times in a day, nudges and own-time habits aside', () => {
     const { items } = plan({ routine: [QURAN, WALK] });
     for (let i = 0; i < PLAN_DAYS; i++) {
       const day = wallClock(TODAY, i * 1440).slice(0, 10);
-      expect(items.filter((x) => x.at.startsWith(day) && x.away[0] === 0).length).toBeLessThanOrEqual(10);
+      expect(items.filter((x) => x.at.startsWith(day) && x.away[0] === 0).length).toBeLessThanOrEqual(6);
     }
   });
 
@@ -98,52 +98,6 @@ describe('after each prayer', () => {
     expect(items.some((x) => /FAJR|ASR$/.test(x.id))).toBe(false);
     expect(of(items, `${TODAY}/ISHA`)).toBeDefined();
   });
-});
-
-describe('when a prayer begins', () => {
-  it('says so at its start, with a button to log it, and goes when the question comes', () => {
-    const { items } = plan();
-    expect(of(items, `${TODAY}/ASR/begins`)).toMatchObject({ at: `${TODAY}T15:03`, gone: `${TODAY}T15:48`, title: 'Asr', body: `It’s time for Asr, until ${displayTime('17:30')}.`, channel: 'calls', about: [`${TODAY}/ASR`] });
-    expect(buttons(of(items, `${TODAY}/ASR/begins`))).toEqual(['Prayed']);
-    expect(of(items, `${TODAY}/ISHA/begins`)!.body).toBe('It’s time for Isha.');
-    const friday = of(items, `${FRIDAY}/ZUHR/begins`)!;
-    expect([friday.body, buttons(friday)]).toEqual(['It’s Friday, and Dhuhr has begun.', ['Jumu’ah', 'Dhuhr']]);
-  });
-  it('is on or off for each prayer, apart from the question', () => {
-    const { items } = plan({}, { calls: { ...ON.calls, ASR: false }, prayers: { ...ON.prayers, MAGHRIB: false } });
-    expect([of(items, `${TODAY}/ASR/begins`), of(items, `${TODAY}/MAGHRIB`)]).toEqual([undefined, undefined]);
-    // With no question to take its place it stays until the prayer's time ends
-    expect(of(items, `${TODAY}/MAGHRIB/begins`)!.gone).toBe(`${TODAY}T18:56`);
-  });
-  it('comes for Fajr only when chosen, and then in quiet hours too', () => {
-    expect(of(plan().items, '2026-12-23/FAJR/begins')).toBeUndefined();
-    const fajr = of(plan({}, { calls: { ...ON.calls, FAJR: true } }).items, '2026-12-23/FAJR/begins')!;
-    expect(fajr.at.slice(0, 14)).toBe('2026-12-23T05:');
-    expect(fajr.body).toMatch(/^It’s time for Fajr, until 7:1\d\sAM\.$/);
-  });
-  it('is held back by quiet hours for the others', () => {
-    const { items } = plan({ config: manual('04:30', '13:00', '17:30', '21:10', '22:45'), times: null });
-    expect(of(items, `${TODAY}/ISHA/begins`)).toBeUndefined();
-    expect(of(items, `${TODAY}/MAGHRIB/begins`)).toBeDefined();
-  });
-  it('goes on for someone who has gone quiet, who is then told no goodbye', () => {
-    const day = plan().items.filter((x) => x.id.startsWith('2026-12-28/'));
-    expect(day.filter((x) => 12 >= x.away[0] && 12 <= x.away[1]).map((x) => x.id.split('/')[1])).toEqual(['ZUHR', 'ASR', 'MAGHRIB', 'ISHA']);
-    expect(day.some((x) => x.body === GOING_QUIET)).toBe(false);
-  });
-});
-
-it('shows no question once its prayer’s time has ended, ten minutes’ grace included, unless it is worded for that', () => {
-  const starts = Object.fromEntries(plan().items.filter((x) => x.id.endsWith('/begins')).map((x) => [x.id, x.at]));
-  const { items } = plan();
-  const later = (at: string, by: number) => wallClock(at.slice(0, 10), Number(at.slice(11, 13)) * 60 + Number(at.slice(14)) + by);
-  const next = { ZUHR: 'ASR', ASR: 'MAGHRIB', MAGHRIB: 'ISHA' } as Record<string, string>;
-  const asked = items.filter((x) => next[x.id.split('/')[1]!] && x.channel === 'prayers');
-  expect(asked.length).toBeGreaterThan(50);
-  for (const x of asked) {
-    const [day, slot] = x.id.split('/');
-    expect([x.id, later(x.until, 10) < starts[`${day}/${next[slot!]}/begins`]!]).toEqual([x.id, true]);
-  }
 });
 
 describe('late and long nights', () => {
@@ -230,7 +184,7 @@ describe('the evening', () => {
 
 describe('someone who has gone quiet', () => {
   it('hears less, then one last kind word, then nothing', () => {
-    const { items } = plan({ routine: [QURAN] }, { calls: { FAJR: false, ZUHR: false, ASR: false, MAGHRIB: false, ISHA: false } });
+    const { items } = plan({ routine: [QURAN] });
     const day = items.filter((x) => x.id.startsWith('2026-12-28/'));
     const comes = (away: number) => day.filter((x) => away >= x.away[0] && away <= x.away[1]);
     expect(comes(1)).toHaveLength(6);

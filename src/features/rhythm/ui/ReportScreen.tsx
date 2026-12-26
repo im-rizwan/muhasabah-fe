@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { StatCard } from '@/components/ui/StatCard';
 import { Text } from '@/components/ui/Text';
+import { OwnRhythm } from '@/features/own/ui/OwnRhythm';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { goBackOr } from '@/features/navigation';
 import { checkConnection, useSyncStatus } from '@/sync';
@@ -19,6 +20,9 @@ import type { CustomRange, Period } from '../ranges';
 import { buildReport, reportRangeWords } from '../reports';
 import { CustomRangeSheet } from './CustomRangeSheet';
 import { OfflineCopyNotice, RangeLine, RangeLoadNotice, RhythmSkeleton, StatPair } from './parts';
+
+/** Which report has a part of the app, for the lists that stand in it. */
+const REPORT_OF: Record<string, ReportId> = { salah: 'prayer', quran: 'quran', dhikr: 'worship', fasting: 'worship', giving: 'worship', study: 'growth', skills: 'growth', health: 'health' };
 
 export interface ReportScreenProps {
   report: ReportId;
@@ -44,6 +48,9 @@ export function ReportScreen({ report, period, from, to }: ReportScreenProps) {
   const range = useMemo(() => ({ period, start: from, end: to, through: to }), [period, from, to]);
   const built = useMemo(() => (data ? buildReport(report, data, range, today, firstDay) : null), [data, report, range, today, firstDay]);
 
+  // A list the person put in a part of the app is in that part's report too
+  const lists = data?.own?.filter((l) => l.place && REPORT_OF[l.place] === report) ?? [];
+
   const firstLoad = !data && query.isPending && query.fetchStatus === 'fetching';
   const showSkeleton = useDelayed(firstLoad);
   const retry = () => {
@@ -66,7 +73,7 @@ export function ReportScreen({ report, period, from, to }: ReportScreenProps) {
             <View style={built.leadStat ? styles.underLead : undefined}>
               <StatPair stats={built.stats} />
             </View>
-            {built.empty ? (
+            {built.empty && lists.length ? null : built.empty ? (
               <EmptyState icon={REPORTS[report].icon} title="Nothing logged on these dates">
                 This fills in as you log. Days with nothing logged aren’t counted against anything.
               </EmptyState>
@@ -93,6 +100,7 @@ export function ReportScreen({ report, period, from, to }: ReportScreenProps) {
                 )
               )
             )}
+            {lists.length ? <OwnRhythm lists={lists} from={firstDay && firstDay > from ? firstDay : from} to={to} today={today} /> : null}
             {built.note && !built.empty ? (
               <Text variant="caption" color="inkMuted">
                 {built.note}

@@ -5,7 +5,8 @@ import type { PresenceLevel } from '@/components/ui/RhythmCalendar';
 import { latestSpan, spanOn } from '@/features/routine/credit';
 import { ICON_OF, itemsOf, markWords, number } from '@/features/routine/logic';
 import { areaInfo, AREAS } from './areas';
-import { eachDay, longDay, weekday, type Day } from './dates';
+import { fallsOn } from '@/ledger/falls';
+import { eachDay, longDay, type Day } from './dates';
 import type { Range } from './ranges';
 import { andList, everythingLevel, LOGGED_LEVEL, prayerLevel, SHADE_WORDS, type DayMap, type DayState } from './shades';
 
@@ -221,7 +222,7 @@ function plannedOn(item: RoutineItem | undefined, row: RoutineRow, day: Day, tod
   if (!item) return row.keptDays.includes(day);
   if (row.askedDays && spanOn(item, day)?.perWeek) return row.askedDays.includes(day);
   const span = spanOn(item, day);
-  if (!span || span.excused || !span.days.includes(weekday(day))) return false;
+  if (!span || span.excused || !fallsOn(span, day)) return false;
   return day < today || row.keptDays.includes(day);
 }
 

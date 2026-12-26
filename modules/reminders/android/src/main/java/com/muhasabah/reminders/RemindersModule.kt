@@ -33,7 +33,7 @@ class RemindersModule : Module() {
       } else {
         emptyList()
       }
-      mapOf("allowed" to manager.areNotificationsEnabled(), "blockedChannels" to blocked, "late" to Reminders.lateCount(context), "next" to Reminders.next(context), "onTheMinute" to Reminders.onTheMinute(context))
+      mapOf("allowed" to manager.areNotificationsEnabled(), "blockedChannels" to blocked, "late" to Reminders.lateCount(context), "next" to Reminders.next(context))
     }
 
     // The phone's own pages. Asking to be left out of battery saving directly isn't allowed for this kind of app
@@ -45,12 +45,6 @@ class RemindersModule : Module() {
       }
     }
     AsyncFunction("openBatterySettings") { start(appPage()) }
-    // "Alarms & reminders" for this app. A few phones leave that page out: the app's own has the way there
-    AsyncFunction("openAlarmSettings") {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        runCatching { start(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", context.packageName, null))) }.onFailure { start(appPage()) }
-      }
-    }
   }
 
   private fun appPage() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))

@@ -1,18 +1,12 @@
 # Reminders
 
-When a prayer's time begins the phone says so. After each prayer it asks "Have you prayed Asr?", and in the evening about what's left of the routine. One tap on the reminder logs it; the app doesn't open. They are off until someone turns them on.
+After each prayer the phone asks "Have you prayed Asr?", and in the evening about what's left of the routine. One tap on the reminder logs it; the app doesn't open. They are off until someone turns them on.
 
 ## The number
 
-About ten a day: one when each prayer begins, one after it, one in the evening. Nothing asks about what's already logged. Three things come on top, and only because the person chose them: Fajr at the start of its time, one second asking after "Not yet", and a habit they gave a time of its own.
+At most six a day: one after each prayer, one in the evening. Nothing asks about what's already logged. Three things come on top, and only because the person chose them: one second asking after "Not yet", a habit they gave a time of its own, and things in their own lists (a medicine, a measurement) at the times they set, twelve a day at most. Those also come in quiet hours, on excused days and to someone who hasn't answered for a while, and their names are hidden unless the person says otherwise (`own.ts`).
 
-Someone who stops answering hears less, not more: everything for the first two days, only a kind word in the evening until day nine, one goodbye on day ten, then nothing until they open the app or answer. The prayers go on being called unless they are switched off: a call asks nothing, and someone may count on it. Where any is on, there is no goodbye.
-
-## When a prayer begins
-
-On or off for each prayer. Quiet hours hold back all but Fajr's, which is off until someone chooses it, because it can wake them. A call has the button that logs the prayer, and leaves the list when the question about the same prayer comes (on an iPhone at the next answer or opening, since iOS shows a reminder without waking the app). If the phone brings it late it still says what is true ("It’s time for Asr, until 5:30 PM"), and it isn't shown once the question is due.
-
-No question is shown for a prayer whose time has ended, except the two worded for it: Fajr's after sunrise, and an Isha that began inside quiet hours.
+Someone who stops answering hears less, not more: everything for the first two days, only a kind word in the evening until day nine, one goodbye on day ten, then nothing until they open the app or answer.
 
 Every number is at the top of `src/features/reminders/plan.ts`; every word is in `words.ts`.
 
@@ -39,7 +33,7 @@ So an answer survives the app being stopped at any point. It is never logged twi
 |---|---|---|
 | Buttons | On the reminder as it appears | After pressing and holding it, or pulling it down |
 | After a press | "Asr logged", with Undo for 8 seconds | The reminder goes; undo it in the app |
-| Timing | To the minute where the person allows "Alarms & reminders" for the app (off by default from Android 13); otherwise within about ten minutes in use, and up to an hour on a phone at rest. Never `USE_EXACT_ALARM`: Google keeps it for alarm clocks and calendars | To the minute |
+| Timing | Within about ten minutes. No exact alarms: they need a special permission and a Play declaration | To the minute |
 | How far ahead | The whole plan | The next 60 (Apple holds 64), topped up at every answer and opening |
 | "Not logged meanwhile?" | Checked as each one comes | Checked when they are set again: at every log, answer and opening |
 

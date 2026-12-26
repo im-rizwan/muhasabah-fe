@@ -1,6 +1,7 @@
 import type { Goal } from '@/api/routine';
 import type { DailyPrayerName, FitnessUnit, PrayerStatusName, RoutineEntry, RoutineKind, RoutinePart, RoutineSpan, RoutineUnit, Sex, VersionKind } from '@/api/schemas';
 import type { Day } from '@/features/shared/dates';
+import type { Falls } from './falls';
 
 /**
  * What this device keeps of a person's life, one record at a time: a record
@@ -84,6 +85,17 @@ export interface TaskEntry extends Entry {
   priority?: string;
   intention?: string;
 }
+/** Something logged in a list of the person's own. What it means is the item's to say (its `kind`). */
+export interface OwnEntry extends Entry {
+  list: string;
+  item: string;
+  /** A count or a measurement. */
+  n?: number;
+  /** The second number of two: 80 of 120/80. */
+  m?: number;
+  /** What time, "HH:MM". */
+  t?: string;
+}
 /**
  * What was ticked for a habit, by the habit's id. `of`, `word` and `version`
  * say what the day asked then: how much, of what, and in which version. So it
@@ -105,6 +117,7 @@ export interface DayRecord {
   sleep?: SleepEntry[];
   fitrah?: FitrahEntry[];
   tasks?: TaskEntry[];
+  own?: OwnEntry[];
   ticks?: Record<string, Tick>;
   /**
    * What the day asks of a habit, by the habit's id: settled when a version was
@@ -179,6 +192,32 @@ export interface OwnItem extends Archivable {
 }
 export interface ListRecord {
   items: OwnItem[];
+}
+export type OwnKind = 'DONE' | 'COUNT' | 'AMOUNT' | 'TIME' | 'NOTE';
+/** One thing in a list of the person's own. Its entries go by its id, so a new name or word is right on old days too. */
+export interface OwnThing extends Archivable {
+  name: string;
+  /** What is kept of it. Settled once something is logged. */
+  kind: OwnKind;
+  /** What a count or a measurement is in: "glasses", "kg". */
+  word?: string;
+  /** A measurement of two numbers: 120/80. */
+  pair?: true;
+  /** The days it is for; none: whenever it happens. */
+  when?: Falls;
+  /** How often on such a day, when more than once. */
+  perDay?: number;
+  order: number;
+}
+/** A list of the person's own: a name, where it shows, and anything they like in it. */
+export interface OwnListRecord extends Archivable {
+  name: string;
+  icon: string;
+  /** The part of the app it also shows in ("health"); none: only under My lists. */
+  place?: string;
+  order: number;
+  orderAt: number;
+  items: OwnThing[];
 }
 export interface TopicRecord extends Archivable {
   name: string;

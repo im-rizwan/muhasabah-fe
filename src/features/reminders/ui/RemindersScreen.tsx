@@ -10,13 +10,16 @@ import { Switch, type SwitchProps } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { TimeField } from '@/features/onboarding/TimeField';
+import { useOwnLists } from '@/features/own/queries';
+import { displayTime } from '@/features/prayer-times/time';
 import { byPart, isPaused } from '@/features/routine/logic';
 import { useRoutine } from '@/features/routine/queries';
 import { longDay, shiftDay, today } from '@/features/shared/dates';
 import { PRAYER_LABEL, SLOTS } from '@/features/today/prayers';
 import { makeStyles } from '@/theme';
 import { habitTimes } from '../habits';
-import { canRemind, openAlarms, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
+import { canRemind, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
+import { ownTimes, thingsToRemind } from '../own';
 import { useReminderSettings } from '../settings';
 import { listed } from '../words';
 import { ElsewhereNotice, useElsewhere } from './ElsewhereNotice';
@@ -34,6 +37,7 @@ export function RemindersScreen() {
   const { status, refresh } = usePhoneStatus();
   const { turnOn, asking } = useTurnOn(refresh);
   const routine = useRoutine();
+  const lists = useOwnLists().data;
   const elsewhere = useElsewhere();
   const day = today();
 
@@ -42,7 +46,7 @@ export function RemindersScreen() {
       backLabel="Settings"
       onBack={() => goBackOr(SETTINGS_HREF)}
       title="Reminders"
-      body={canRemind ? 'One when a prayer begins, one after it, and one in the evening. None about what you’ve already logged, and you can answer without opening the app.' : undefined}
+      body={canRemind ? 'Up to six a day, and none about what you’ve already logged. Answer on the reminder itself, without opening the app.' : undefined}
     >
       {children}
     </SettingsScreen>
@@ -61,6 +65,8 @@ export function RemindersScreen() {
   const habits = (routine.data ?? []).filter((i) => i.kind !== 'PRAYERS' && !i.archivedAt && !isPaused(i, day)).sort(byPart);
 
   const times = habitTimes(settings.habits);
+  const ownAt = ownTimes(settings.own);
+  const things = thingsToRemind(lists).filter((t) => ownAt[t.id]);
 
   function setHabit(id: string, at: string | null) {
     const { [id]: _was, ...rest } = times;
@@ -97,25 +103,7 @@ export function RemindersScreen() {
             </Notice>
           ) : null}
 
-          <ListGroup title="When a prayer begins" footer="Quiet hours hold back the others, and never Fajr’s.">
-            {SLOTS.map(({ slot }) => (
-              <SwitchRow
-                key={slot}
-                label={`${PRAYER_LABEL[slot]} begins`}
-                description={slot === 'FAJR' ? 'Comes at the start of its time, even in quiet hours' : undefined}
-                checked={settings.calls[slot]}
-                onChange={(on) => change({ calls: { ...settings.calls, [slot]: on } })}
-              />
-            ))}
-          </ListGroup>
-
-          {status?.onTheMinute === false && Object.values(settings.calls).some(Boolean) ? (
-            <Notice icon="clock" title="Have them come to the minute" actionLabel="Open phone settings" onAction={openAlarms}>
-              To save battery, your phone may hold a reminder for up to an hour. Allow “Alarms & reminders” for Muhasabah and it won’t.
-            </Notice>
-          ) : null}
-
-          <ListGroup title="After each prayer" footer="Asks whether you’ve prayed. Fajr is asked about after sunrise, so the question never wakes you. “Not yet” brings one gentle reminder while there’s still time.">
+          <ListGroup title="After each prayer" footer="Fajr is asked about after sunrise, so it never wakes you. “Not yet” brings one gentle reminder while there’s still time.">
             {SLOTS.map(({ slot }) => (
               <SwitchRow key={slot} label={PRAYER_LABEL[slot]} checked={settings.prayers[slot]} onChange={(on) => change({ prayers: { ...settings.prayers, [slot]: on } })} />
             ))}
@@ -145,6 +133,23 @@ export function RemindersScreen() {
                 })}
               </ListGroup>
             </View>
+          ) : null}
+
+          {things.length ? (
+            <ListGroup title="From your lists" footer="Their times are in each list, under the thing itself. They come even in quiet hours.">
+              {things.map((thing) => (
+                <SwitchRow
+                  key={thing.id}
+                  label={thing.name}
+                  description={[...ownAt[thing.id]!.at].slice(0, thing.perDay).sort().map((at) => displayTime(at)).join(', ')}
+                  checked
+                  onChange={() => {
+                    const { [thing.id]: _off, ...rest } = ownAt;
+                    change({ own: rest });
+                  }}
+                />
+              ))}
+            </ListGroup>
           ) : null}
 
           <View style={styles.section}>

@@ -22,10 +22,10 @@ function read<T>(key: string): T | null {
 const write = (key: string, value: unknown) => store().set(key, JSON.stringify(value));
 
 /** What the plan is made from, but for the clock and the settings. `today` is the day it names, which may be over by now. */
-export type Basis = Pick<PlanInput, 'place' | 'config' | 'times' | 'routine' | 'today'> & { done: string[]; excusedDays?: RoutineCalendar['excused'] };
+export type Basis = Pick<PlanInput, 'place' | 'config' | 'times' | 'routine' | 'today' | 'own'> & { done: string[]; excusedDays?: RoutineCalendar['excused'] };
 
 /** What an answer was saved as. */
-export type SavedAnswer = { tap: string; kind: 'prayer'; date: Day; clientId: string } | { tap: string; kind: 'habits'; date: Day; items: { id: string; amount: number; steps: string[] }[] };
+export type SavedAnswer = { tap: string; kind: 'prayer'; date: Day; clientId: string } | { tap: string; kind: 'habits'; date: Day; items: { id: string; amount: number; steps: string[] }[] } | { tap: string; kind: 'own'; date: Day; items: { id: string; clientId: string }[] };
 const ANSWERS_KEPT = 30;
 
 export const memory = {

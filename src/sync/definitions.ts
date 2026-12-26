@@ -25,5 +25,6 @@ import '@/features/growth/intentions/mutations';
 import '@/features/lists/mutations';
 import '@/features/settings/mutations';
 import '@/features/routine/mutations';
+import '@/features/own/mutations';
 
 export {};

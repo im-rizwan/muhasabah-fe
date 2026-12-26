@@ -76,7 +76,7 @@ function varsOf(d: StudyDraft): StudyVars {
  * the logs by day. Rows open the same sheet with Save changes and Clear this log.
  * Takes `startLogging="1"` (`/growth?section=study&log=1`).
  */
-export function StudySection({ startLogging, startDay, onStarted }: GrowthSectionProps) {
+export function StudySection({ startLogging, startDay, onStarted, own }: GrowthSectionProps) {
   const styles = useStyles();
   const flow = useSheetFlow<Sheets>();
   const logs = useStudyLogs();
@@ -237,6 +237,7 @@ export function StudySection({ startLogging, startDay, onStarted }: GrowthSectio
       <>
         <LoadError what="study" error={loadError} onRetry={() => retryLoad(loads)} />
         {logButton}
+        {own}
         {sheets}
       </>
     );
@@ -250,6 +251,7 @@ export function StudySection({ startLogging, startDay, onStarted }: GrowthSectio
           A class, a book, a lecture on the way to work. Log the time you spend learning your deen, in any amount.
         </EmptyState>
         {logButton}
+        {own}
         {sheets}
       </>
     );
@@ -262,6 +264,7 @@ export function StudySection({ startLogging, startDay, onStarted }: GrowthSectio
         <StatCard value={String(stats.subjectsThisYear)} label="Subjects this year" style={styles.flex} />
       </View>
       {logButton}
+      {own}
       <DiaryList
         groups={shown}
         row={(l) => ({

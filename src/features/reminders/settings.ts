@@ -12,13 +12,12 @@ export interface ReminderSettings {
   on: boolean;
   /** They have been offered reminders on this phone, and answered. The app never asks twice. */
   offered: boolean;
-  /** Says that a prayer's time has begun. Fajr's comes even in quiet hours, so it is on only for someone who chose it. */
-  calls: Record<Slot, boolean>;
-  /** Asks once, a while into its time, whether it was prayed. */
   prayers: Record<Slot, boolean>;
   evening: { on: boolean; at: string };
   /** Habits (routine item ids) with a time of their own, "HH:MM". The rest are in the evening. */
   habits: Record<string, string>;
+  /** Things in the person's own lists (their ids), each with the times of its day. */
+  own: Record<string, OwnReminder>;
   /** Nothing comes from `from` until `to`, except a habit at a time they chose themselves. */
   quiet: { from: string; to: string };
   /** Never names the prayer or the habit: only "A moment for you". */
@@ -29,13 +28,19 @@ export interface ReminderSettings {
   since: string;
 }
 
+/** `at`: "HH:MM", as many as it is for in a day. `named`: its name may stand on the lock screen. */
+export interface OwnReminder {
+  at: string[];
+  named: boolean;
+}
+
 export const DEFAULTS: ReminderSettings = {
   on: false,
   offered: false,
-  calls: { FAJR: false, ZUHR: true, ASR: true, MAGHRIB: true, ISHA: true },
   prayers: { FAJR: true, ZUHR: true, ASR: true, MAGHRIB: true, ISHA: true },
   evening: { on: true, at: '21:00' },
   habits: {},
+  own: {},
   quiet: { from: '22:30', to: '07:00' },
   discreet: false,
   pausedUntil: null,
