@@ -53,8 +53,8 @@ final class UITests: XCTestCase {
     press("How it looks"); shot("looks"); press("Show the translation"); shot("looks-arabic-alone"); press("Close"); shot("arabic-alone")
     check("the Arabic alone stays at Al-Mulk, page 563", any("Al-Mulk, Page 563").exists)
     for _ in 0..<3 { drag(0.3, 0.8) }; Thread.sleep(forTimeInterval: 1); shot("arabic-alone-up"); check("three pulls up are a few pages", ["562", "561", "560", "559"].contains { any("Al-Mulk, Page \($0)").exists || any("At-Tahrim, Page \($0)").exists })
-    press("How it looks"); press("Show the translation"); press("Close")
-    open("%2Fquran%2Fread%232%3A282.1"); press("More for verse 282"); press("Write a private note", 2.5); shot("long-verse-note"); for _ in 0..<4 { drag(0.8, 0.4) }
+    press("How it looks"); app.switches.firstMatch.tap(); Thread.sleep(forTimeInterval: 1); press("Close")
+    open("%2Fquran%2Fread%232%3A282.1"); press("More for verse 282"); press("Write a private note", 2.5); shot("long-verse-note")
     let long = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
     if long.exists { long.tap(); Thread.sleep(forTimeInterval: 1.5); long.typeText("Write it down.") }; shot("long-verse-note-keyboard")
     let kb = app.keyboards.firstMatch.frame.minY, save = app.buttons["Save note"].firstMatch.frame

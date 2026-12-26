@@ -90,7 +90,6 @@ def sheets():
     shot('arabic-alone-on'); tap('How it looks'); tap('Show the translation'); back(); time.sleep(1.5); shot('translated-again')
 def long_note():
     start('data=rich&go=%2Fquran%2Fread%232%3A282.1', 12); tap('More for verse 282'); tap('Write a private note', wait=2.5); shot('long-verse-note')
-    for _ in range(4): shell('input swipe 540 1700 540 900 300'); time.sleep(.5)
     at = [x for x in nodes() if x[0].startswith('What it says')]
     if at: shell(f'input tap {at[0][1]} {at[0][2]}'); time.sleep(1.5)
     shell("input text 'Write%sit%sdown.'"); time.sleep(1.5); shot('long-verse-note-keyboard'); check('the longest verse: what is typed and Save note are on show', there('Write it down', 3) and there('Save note', 3))
@@ -138,7 +137,16 @@ def memory():
     for _ in range(40): shell('input swipe 540 1800 540 300 80'); time.sleep(.1)
     time.sleep(2); shot('after-forty-flings'); m = shell(f'dumpsys meminfo {APP} | grep "TOTAL PSS"'); print(m, shell(f'dumpsys gfxinfo {APP} | grep -E "Total frames|Janky|percentile"')); check('the app is still running', bool(shell(f'pidof {APP}').strip()), m.strip())
 
-for f in (doors, read_on, exact, verse_sheet, sheets, long_note, leaving, choosing, qibla, dark_and_large, memory): section(f)
+def cold_starts():
+    # A first start of a fresh install, over and over
+    died = 0
+    for i in range(12):
+        shell(f'am force-stop {APP}; pm clear {APP}'); time.sleep(1); shell(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?data=rich&go=%2Fworship%3Fsection%3Dquran' {APP}"); time.sleep(7)
+        if not shell(f'pidof {APP}').strip(): died += 1; print('died at start', i, flush=True)
+    check('twelve first starts, all alive', died == 0, f'{died} died')
+
+for f in (doors, read_on, exact, verse_sheet, sheets, long_note, leaving, choosing, qibla, dark_and_large, memory, cold_starts): section(f)
+(out / 'crash.txt').write_text(shell('logcat -d -b crash')[-60000:]); (out / 'exits.txt').write_text(shell(f'dumpsys activity exit-info {APP}')[-20000:])
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])
 Path('shots/results.txt').write_text('\n'.join(results) + '\n'); raise SystemExit(any(r.startswith('FAIL') for r in results))
