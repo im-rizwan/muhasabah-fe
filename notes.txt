@@ -1,0 +1,6 @@
+lists: ok 
+routine: ok 
+season: ok 
+counted: ok 
+narrow: ok 
+dark: ok 
