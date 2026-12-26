@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -63,7 +64,15 @@ class PauseActivity : Activity() {
     begin(intent)
   }
 
-  private fun begin(intent: Intent) {
+  /** Whatever goes wrong here, they go where they were going. */
+  private fun begin(intent: Intent) = try {
+    show(intent)
+  } catch (e: Exception) {
+    Log.w("pause", "couldn't be shown", e)
+    go()
+  }
+
+  private fun show(intent: Intent) {
     main.removeCallbacksAndMessages(null)
     breath?.cancel()
     app = intent.getStringExtra(APP) ?: ""
@@ -89,6 +98,8 @@ class PauseActivity : Activity() {
       setBackgroundColor(color("canvas"))
       addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
+    // First of all: on Android 16 the window has no strips to colour before it has a page
+    setContentView(scroll)
     WindowCompat.setDecorFitsSystemWindows(window, false)
     // Before Android 15 the strips at the top and the foot have colours of their own
     @Suppress("DEPRECATION")
@@ -132,7 +143,6 @@ class PauseActivity : Activity() {
         go()
       }, wide(0))
     }
-    setContentView(scroll)
     title = words.optString("before").replace("{app}", name)
   }
 
