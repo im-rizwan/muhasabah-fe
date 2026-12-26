@@ -1,0 +1,59 @@
+PASS nothing runs before anyone turned it on
+PASS usage access is off
+PASS YouTube is in the phone’s use
+PASS with the time it was open (1 min 1 min)
+PASS settings and messages can’t be chosen
+PASS it runs once both are on
+PASS the pause came before YouTube
+FAIL says how long YouTube was open today
+FAIL then YouTube opens (('com.muhasabah.app', 'com.muhasabah.pause.PauseActivity'))
+FAIL and stays open (('com.muhasabah.app', 'com.muhasabah.pause.PauseActivity'))
+PASS back within ten minutes: no pause
+FAIL the pause came before Chrome
+FAIL leaving goes home (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+FAIL asked again at the next opening
+PASS Back goes home too (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS no pause while the phone rings (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+FAIL noticing, screen on: the process is gone (ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.muhasabah.app
+    Historical Process Exit for uid=10216
+        ApplicationExitInfo #0:
+          timestamp=2026-12-26 08:55:18.061 pid=6809 realUid=10216 packageUid=10216 definingUid=10216 user=0
+          process=com.muhasabah.app reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-26 08:54:39.909 pid=6809 realUid=10216 packageUid=10216 definingUid=10216 user=0
+          process=com.muhasabah.app reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+        ApplicationExitInfo #2:
+      )
+FAIL screen off: the process is gone (ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.muhasabah.app
+    Historical Process Exit for uid=10216
+        ApplicationExitInfo #0:
+          timestamp=2026-12-26 08:55:18.061 pid=6809 realUid=10216 packageUid=10216 definingUid=10216 user=0
+          process=com.muhasabah.app reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-26 08:54:39.909 pid=6809 realUid=10216 packageUid=10216 definingUid=10216 user=0
+          process=com.muhasabah.app reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+        ApplicationExitInfo #2:
+      )
+FAIL no crash before the restart (12-26 08:54:38.108  5696  5696 E AndroidRuntime: Process: com.muhasabah.app, PID: 5696
+12-26 08:54:38.108  5696  5696 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.muhasabah.app/com.muhasabah.pause.PauseActivity}: java.lang.NullPointerException: Attempt to )
+PASS it runs again after a restart
+PASS and the pause comes
+FAIL resting opens YouTube (('com.muhasabah.app', 'com.muhasabah.pause.PauseActivity'))
+PASS and nothing else asks today
+FAIL the page says it rests
+FAIL and how often they turned back
+PASS without usage access everything opens as usual
+PASS and nothing runs
+PASS on again when it is allowed again
+PASS off ends it
+PASS switched off (1.24 s of processor time in 30 s: m.muhasabah.app 1.21, HeapTaskDaemon 0.03, queued-work-loo 0.00, pool-3-thread-1 0.00, perfetto_hprof_ 0.00)
+FAIL no crash (12-26 09:02:40.515  3331  3331 E AndroidRuntime: Process: com.muhasabah.app, PID: 3331
+12-26 09:02:40.515  3331  3331 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.muhasabah.app/com.muhasabah.pause.PauseActivity}: java.lang.NullPointerException: Attempt to )
