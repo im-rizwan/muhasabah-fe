@@ -94,7 +94,7 @@ export function OwnCard({ list, own }: { list: OwnList; own: OwnSheets }) {
   const styles = useStyles();
   const items = activeItems(list);
   return (
-    <View style={styles.section}>
+    <View>
       <SectionTitle action={<IconButton icon="more" label={`Change ${list.name}`} onPress={() => own.editList(list)} />}>
         {list.name}
       </SectionTitle>

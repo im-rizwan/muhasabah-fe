@@ -98,7 +98,7 @@ export function RoutineMap({ calendar, today }: { calendar: RoutineCalendar | un
   if (!next || !calendar) {
     return (
       <View style={styles.card}>
-        <Drawing shape={{ ...UPCOMING, could: true }} name="For a while" />
+        <Drawing shape={{ from: 0.3, to: 0.8, now: UPCOMING.now, could: true }} name="For a while" />
         <Text variant="caption" color="inkMuted">
           Your everyday routine goes on, day after day. Something for a while, like Ramadan or a trip, takes over on its days. Then your everyday routine is back.
         </Text>
