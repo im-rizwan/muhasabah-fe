@@ -10,6 +10,11 @@ export function useReminderOffer(): boolean {
   return useReminderSettings((s) => canRemind && s.userId !== null && !s.settings.offered && !s.settings.on);
 }
 
+/** Whether this phone's settings are read, so the answer above won't change by itself. */
+export function useRemindersRead(): boolean {
+  return useReminderSettings((s) => !canRemind || s.userId !== null);
+}
+
 /** For someone who already had the app when reminders came: one card on Today, once. Small, so the day itself stays in sight. */
 export function ReminderOffer() {
   const { turnOn, notNow, asking } = useTurnOn();
