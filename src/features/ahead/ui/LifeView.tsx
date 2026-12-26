@@ -40,28 +40,30 @@ export function LifeView({ ahead, birth }: LifeViewProps) {
   const after = ahead.left > 0 ? <BoxKey kind="ahead" name="Ahead" words={`${daysWords(ahead.left)}, if you’re given them`} /> : <BoxKey kind="beyond" name="Given beyond 63" words={daysWords(ahead.beyond)} />;
   return (
     <>
-      <Card style={styles.card}>
+      <View style={styles.switched}>
         <SegmentedControl options={ZOOMS} value={zoom} onChange={setZoom} label="Size of the boxes" block />
-        <View testID="life" onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
-          {zoom === 'days' ? (
-            <View style={styles.life}>
-              {lived}
-              {width > 0 ? <LifeDays ahead={ahead} birth={birth} width={width} /> : null}
-              {after}
-            </View>
-          ) : (
-            <View style={styles.life} accessible accessibilityRole="image" accessibilityLabel={`${lifeWords(ahead)} ${BOX_WORDS[zoom]}.`}>
-              {lived}
-              {width > 0 ? (
-                // Each size arrives softly, so the eye sees the same life change its boxes
-                <Enter key={zoom}>
-                  <LifeWhole zoom={zoom} ahead={ahead} width={width} after={after} />
-                </Enter>
-              ) : null}
-            </View>
-          )}
-        </View>
-      </Card>
+        <Card style={styles.card}>
+          <View testID="life" onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
+            {zoom === 'days' ? (
+              <View style={styles.life}>
+                {lived}
+                {width > 0 ? <LifeDays ahead={ahead} birth={birth} width={width} /> : null}
+                {after}
+              </View>
+            ) : (
+              <View style={styles.life} accessible accessibilityRole="image" accessibilityLabel={`${lifeWords(ahead)} ${BOX_WORDS[zoom]}.`}>
+                {lived}
+                {width > 0 ? (
+                  // Each size arrives softly, so the eye sees the same life change its boxes
+                  <Enter key={zoom}>
+                    <LifeWhole zoom={zoom} ahead={ahead} width={width} after={after} />
+                  </Enter>
+                ) : null}
+              </View>
+            )}
+          </View>
+        </Card>
+      </View>
       <Why63 />
       <View style={styles.words}>
         <Text variant="title2">{stage.title}</Text>
@@ -89,7 +91,8 @@ export function Why63() {
 }
 
 const useStyles = makeStyles((t) => ({
-  card: { padding: t.space[4], gap: t.space[4] },
+  switched: { gap: t.space[3] },
+  card: { padding: t.space[4] },
   life: { gap: t.space[3] },
   top: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: t.space[3], rowGap: t.space[1] },
   words: { gap: t.space[2] },

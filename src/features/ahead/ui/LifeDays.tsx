@@ -93,7 +93,7 @@ export function LifeDays({ ahead, birth, width }: LifeDaysProps) {
         {years.slice(range[0], range[1]).map((year, i) => {
           const at = range[0] + i;
           return (
-            <View key={year.year} style={[styles.year, { top: topOf(at) }]}>
+            <View key={year.year} style={[styles.year, { top: topOf(at), width }]}>
               <Year year={year} birth={birth} lived={lived} size={size} headLine={headLine} />
             </View>
           );
@@ -157,7 +157,8 @@ const useStyles = makeStyles((t) => ({
   days: { gap: t.space[1] },
   // Edge to edge in its card, with a line above and below: the rows it cuts show that there is more
   window: { flexGrow: 0, marginHorizontal: -t.space[4], borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.colors.line },
-  year: { position: 'absolute', left: t.space[4], right: t.space[4], alignItems: 'center' },
+  // As wide as was measured outside the window: a scroll bar inside it must not push the boxes aside
+  year: { position: 'absolute', left: t.space[4], alignItems: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], marginBottom: HEAD_GAP },
   tag: { marginBottom: TAG_BELOW },
   foot: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },

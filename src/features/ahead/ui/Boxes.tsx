@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from 'react';
-import { View } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
+import { useWindowDimensions, View } from 'react-native';
+import Svg, { G, Path, Rect } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { makeStyles, useTheme } from '@/theme';
 import { boxes, boxSide, gridHeight, gridWidth, rowOf, type GridSize } from '../grid';
@@ -44,16 +44,19 @@ export const Boxes = memo(function Boxes({ size, from, to, now, beyond, round }:
   const ring = ringGap(size);
   const [x, y] = [(now % size.across) * size.pitch, (rowOf(size, now) - top) * size.pitch];
   return (
-    <Svg width={gridWidth(size) + ROOM * 2} height={gridHeight(size, to - from) + ROOM * 2} viewBox={`${-ROOM} ${-ROOM} ${gridWidth(size) + ROOM * 2} ${gridHeight(size, to - from) + ROOM * 2}`} style={{ margin: -ROOM }}>
-      {d.lived ? <Path d={d.lived} fill={colors.presence3} /> : null}
-      {d.beyond ? <Path d={d.beyond} fill={colors.dawn} fillOpacity={BEYOND_OPACITY} /> : null}
-      {d.ahead ? <Path d={d.ahead} fill="none" stroke={colors.lineStrong} strokeWidth={LINE} /> : null}
-      {now >= from && now < to ? (
-        <>
-          <Rect x={x - ring} y={y - ring} width={side + ring * 2} height={side + ring * 2} rx={round + ring} fill={colors.surface} stroke={colors.dawn} strokeWidth={RING} />
-          <Rect x={x} y={y} width={side} height={side} rx={round} fill={colors.dawn} />
-        </>
-      ) : null}
+    // Moved with a group, not a viewBox: that would shrink the boxes to fit a height rounded to whole pixels
+    <Svg width={gridWidth(size) + ROOM * 2} height={gridHeight(size, to - from) + ROOM * 2} style={{ margin: -ROOM }}>
+      <G transform={`translate(${ROOM} ${ROOM})`}>
+        {d.lived ? <Path d={d.lived} fill={colors.presence3} /> : null}
+        {d.beyond ? <Path d={d.beyond} fill={colors.dawn} fillOpacity={BEYOND_OPACITY} /> : null}
+        {d.ahead ? <Path d={d.ahead} fill="none" stroke={colors.lineStrong} strokeWidth={LINE} /> : null}
+        {now >= from && now < to ? (
+          <>
+            <Rect x={x - ring} y={y - ring} width={side + ring * 2} height={side + ring * 2} rx={round + ring} fill={colors.surface} stroke={colors.dawn} strokeWidth={RING} />
+            <Rect x={x} y={y} width={side} height={side} rx={round} fill={colors.dawn} />
+          </>
+        ) : null}
+      </G>
     </Svg>
   );
 });
@@ -87,14 +90,21 @@ export function TodayTag({ size, now }: { size: GridSize; now: number }) {
   );
 }
 
+/** The line height of a key's words. */
+const KEY_LINE = 20;
+
 export type KeyKind = 'lived' | 'ahead' | 'beyond';
 
 /** "■ Lived  11,242 days": the name of the boxes it stands over, drawn as they are. */
 export function BoxKey({ kind, name, words }: { kind: KeyKind; name: string; words?: string }) {
   const styles = useStyles();
+  const { fontScale } = useWindowDimensions();
   return (
     <View style={styles.key}>
-      <View style={[styles.swatch, styles[kind]]} />
+      {/* On the first line, however many the words take */}
+      <View style={[styles.first, { height: KEY_LINE * fontScale }]}>
+        <View style={[styles.swatch, styles[kind]]} />
+      </View>
       <Text style={styles.name} color="inkMuted" variant="label" weight={400} tabular>
         <Text variant="label" weight={600} color="ink">
           {name}
@@ -108,8 +118,9 @@ export function BoxKey({ kind, name, words }: { kind: KeyKind; name: string; wor
 const useStyles = makeStyles((t) => ({
   tag: { paddingTop: TAG_TOP },
   pill: { alignSelf: 'flex-start', paddingHorizontal: t.space[2], paddingVertical: TAG_PADDING, borderRadius: t.radius.full, backgroundColor: t.colors.dawn },
-  key: { flexDirection: 'row', alignItems: 'center', gap: t.space[2], flexShrink: 1 },
+  key: { flexDirection: 'row', gap: t.space[2], flexShrink: 1 },
   name: { flexShrink: 1 },
+  first: { justifyContent: 'center' },
   swatch: { width: 12, height: 12, borderRadius: 3 },
   lived: { backgroundColor: t.colors.presence3 },
   ahead: { borderWidth: 1.5, borderColor: t.colors.lineStrong },
