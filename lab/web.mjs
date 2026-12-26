@@ -30,7 +30,7 @@ await part('phone', async () => {
     await press('Days', 1200); await shot('days'); check('days opens at today', (await inSight()).some((l) => l.includes('today, and')), JSON.stringify(await inSight())); check('nothing is wider than the page', (await wide()) <= 0, `${await wide()}`);
   }
   await run(`${DAYS}.scrollBy(0, -900)`); await sleep(600); await shot('days-up'); check('years before', (await inSight()).some((l) => l.endsWith('days lived')), JSON.stringify(await inSight()));
-  await run(`${DAYS}.scrollTo(0, 1e6)`); await sleep(600); await shot('days-end'); check('the last year', (await inSight()).some((l) => l.startsWith('Lunar year 63 ')), JSON.stringify(await inSight()));
+  await run(`${DAYS}.scrollTop = 1e6`); await sleep(600); await shot('days-end'); check('the last year', (await inSight()).some((l) => l.startsWith('Lunar year 63 ')), JSON.stringify(await inSight()));
   await press('Go to today', 1200); check('back to today', (await inSight()).some((l) => l.includes('today, and')), JSON.stringify(await inSight()));
 });
 await part('keys', async () => {

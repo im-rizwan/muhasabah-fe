@@ -34,7 +34,7 @@ final class UITests: XCTestCase {
     for (z, b) in [("Years", "year"), ("Weeks", "week")] { press(z); shot(z.lowercased()); check(z + " is said", life().hasSuffix("Each box is one \(b)."), life()) }
     press("Days", 1.8); shot("days"); let now = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Lunar year' AND label CONTAINS 'today, and'")).firstMatch
     check("days opens at today", now.exists && now.isHittable)
-    let w = app.scrollViews["life-days"].firstMatch; check("the window of days", w.exists)
+    let w = app.descendants(matching: .any).matching(identifier: "life-days").firstMatch; check("the window of days", w.exists)
     if w.exists { let a = w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)), b = w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)); a.press(forDuration: 0.05, thenDragTo: b); Thread.sleep(forTimeInterval: 1.5); shot("days-up"); a.press(forDuration: 0.05, thenDragTo: b); Thread.sleep(forTimeInterval: 1.5); shot("days-further-up"); check("the page itself stayed", any("If you lived 63 years").isHittable) }
     press("Go to today", 1.8); shot("back-to-today"); check("Go to today comes back", now.exists && now.isHittable)
   }

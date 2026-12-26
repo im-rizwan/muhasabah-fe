@@ -108,7 +108,9 @@ def speed():
         for z in ('Years', 'Weeks', 'Days', 'Months'): shell(f'input tap {at[z][0]} {at[z][1]}'); time.sleep(.5)
     print(shell(f'dumpsys gfxinfo {APP} | grep -E "Total frames|Janky|percentile"')); tap('Days', 3, 1.2); a, b = window(); mid = (max(a, 900) + min(b, 1700)) // 2; shell(f'dumpsys gfxinfo {APP} reset')
     for i in range(12): d = 280 if i % 4 < 2 else -280; shell(f'input swipe 540 {mid - d} 540 {mid + d} 70'); time.sleep(.3)
-    time.sleep(1); shot('after-flings'); print('flings', shell(f'dumpsys gfxinfo {APP} | grep -E "Total frames|Janky|percentile"')); check('still running', bool(shell(f'pidof {APP}').strip()))
+    time.sleep(1); shot('after-flings'); print('flings', shell(f'dumpsys gfxinfo {APP} | grep -E "Total frames|Janky|percentile"')); page('1996-03-14', go='%2Frhythm'); shell(f'dumpsys gfxinfo {APP} reset')
+    for i in range(12): d = 280 if i % 4 >= 2 else -280; shell(f'input swipe 540 {1300 - d} 540 {1300 + d} 70'); time.sleep(.3)
+    time.sleep(1); print('Rhythm, to compare', shell(f'dumpsys gfxinfo {APP} | grep -E "Total frames|Janky|percentile"')); check('still running', bool(shell(f'pidof {APP}').strip()))
 
 for f in (months, scrolling, ages, elsewhere, speed, large_and_small): section(f)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
