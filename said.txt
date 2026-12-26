@@ -1,0 +1,10 @@
+PASS Quick stands beside the tabs
+PASS its sheet opens
+FAIL quick (Error: /session/E3CF399A-8864-45AD-BCC8-53B1ADA5314F/element/node-682D9B6D-0392-4DEB-8F62-E7928C6EEA2D/click: click intercepted )
+PASS both are on Sign in
+PASS the Qibla opens (Qibla | Which way depends on where you are | Your browser’s location is all it needs. | The app on a phone turns with you. Here, your location gives the direction from exactly where you are. It isn’t sent to us or kept. | Use my location)
+PASS Close is Sign in (/sign-in?account=signedOut)
+PASS it reads
+PASS its address says no verse (/open/read)
+PASS copy, and no bookmark
+PASS the side menu has Growth and Find
