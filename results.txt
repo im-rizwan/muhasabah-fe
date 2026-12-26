@@ -1,0 +1,28 @@
+PASS every prayer but Fajr is called
+PASS a phone that holds reminders is told of
+PASS Fajr can be chosen
+PASS app process is gone
+PASS Asr is called by itself, app closed (11 s after its time)
+PASS the question comes after it (5.849141836166382)
+PASS and takes its place (                android.title=String (Asr)
+                android.text=String (Have you prayed Asr?)
+                android.title=String (Muhasabah)
+                android.text=String (A moment for you)
+                android.title=String (Serial console enabled)
+                android.text=Str)
+PASS the phone has the page for it
+PASS the next one is set to the minute (window=0 window=+10m0s0ms)
+PASS app process is gone
+PASS Maghrib is called on a phone fast asleep (-1 s or so after its time)
+PASS the call logs the prayer, app closed
+PASS and no question follows
+PASS without it reminders go on (window=+10m0s0ms window=+46m50s639ms)
+PASS app process is gone
+PASS Isha is called
+PASS Fajr is called in quiet hours, chosen (2026-12-15T05:39)
+PASS Dhuhr isn’t asked about two minutes into Asr (                android.title=String (Asr)
+                android.text=String (It’s time for Asr, until 6:04 PM.)
+                android.title=String (Muhasabah)
+                android.text=String (A moment for you)
+                android.title=String (Serial console enabled)
+                and)
