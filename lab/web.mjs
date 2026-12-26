@@ -43,7 +43,7 @@ await part('a verse', async () => {
   check('nothing jumps while verses are added above', steps > 15 && worst <= 2, `${steps} steps, at most ${worst} px off`); await shot('above');
 });
 await part('the end', async () => {
-  for (const [typed, name] of [['114:1', 'An-Nas, verse 1'], ['112:1', 'Al-Ikhlas, verse 1'], ['114:6', 'An-Nas, verse 6']]) { await open(typed); await has(name, 20000); await sleep(900); const r = await refs(); check(`${typed} opens at the top`, r[0]?.[0] === name, JSON.stringify(r.slice(0, 2))); } await shot('an-nas');
+  for (const [typed, name] of [['114:1', 'An-Nas, verse 1'], ['112:1', 'Al-Ikhlas, verse 1'], ['114:6', 'An-Nas, verse 6']]) { await open(typed); await has(name, 20000); await sleep(900); const r = await refs(); check(`${typed} opens at the top`, r[0]?.[0] === name, JSON.stringify(r.slice(0, 2))); console.log(await run(`const b = ${LIST}, c = b.firstElementChild; const s = (e) => [e.tagName, e.offsetTop, e.offsetHeight, e.scrollHeight, getComputedStyle(e).height, getComputedStyle(e).flexShrink, getComputedStyle(e).paddingBottom]; return JSON.stringify([b.scrollTop, b.clientHeight, s(b), s(c), ...[...c.children].map(s)])`)); } await shot('an-nas');
 });
 await part('sheets', async () => {
   await open('67:13'); await press('More for verse 13'); await shot('verse-sheet'); await press('Bookmark'); check('it says bookmarked', await has('Al-Mulk, verse 13, bookmarked')); await shot('bookmarked');
