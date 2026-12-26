@@ -11,7 +11,7 @@ import { Boxes, tagHeight, TodayTag } from './Boxes';
 
 /** Thirty days to a row, twelve rows to a year. */
 const ACROSS = 30;
-const BOX_MAX = 18;
+const BOX_MAX = 22;
 const SHARE = 0.2;
 /** A year of 354 or 355 days takes the same twelve rows. */
 const YEAR_BOXES = 355;
@@ -131,24 +131,22 @@ const Year = memo(function Year({ year, birth, lived, size, headLine }: YearProp
   const drawing = { size, now: gone, beyond: year.year > AGE ? 0 : days, round: 1.5 };
   const words = here ? `${formatCount(gone)} days gone by, today, and ${formatCount(days - gone - 1)} after it` : gone > 0 ? `${days} days lived` : `${days} days ahead`;
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={`Lunar year ${year.year} of your life, from ${monthName(start)} ${yearOf(start)}: ${words}`}>
+    <View style={{ width: gridWidth(size) }} accessible accessibilityRole="image" accessibilityLabel={`Lunar year ${year.year} of your life, from ${monthName(start)} ${yearOf(start)}: ${words}`}>
       <View style={[styles.head, { height: headLine }]}>
-        <Text variant="label" color={here ? 'accentInk' : 'ink'} numberOfLines={1} maxFontSizeMultiplier={HEAD_SCALE_MAX}>
-          {here ? `Lunar year ${year.year}, this one` : `Lunar year ${year.year}`}
+        <Text variant="label" color={here ? 'accentInk' : 'ink'} style={styles.name} numberOfLines={1} maxFontSizeMultiplier={HEAD_SCALE_MAX}>
+          {`Lunar year ${year.year}`}
         </Text>
         <Text variant="caption" color="inkMuted" tabular numberOfLines={1} maxFontSizeMultiplier={HEAD_SCALE_MAX}>
           {`from ${monthName(start).slice(0, 3)} ${yearOf(start)}`}
         </Text>
       </View>
-      <View style={{ width: gridWidth(size) }}>
-        <Boxes {...drawing} from={0} to={split} />
-        {here ? (
-          <View style={styles.tag}>
-            <TodayTag size={size} now={gone} />
-          </View>
-        ) : null}
-        {split < days ? <Boxes {...drawing} from={split} to={days} /> : null}
-      </View>
+      <Boxes {...drawing} from={0} to={split} />
+      {here ? (
+        <View style={styles.tag}>
+          <TodayTag size={size} now={gone} />
+        </View>
+      ) : null}
+      {split < days ? <Boxes {...drawing} from={split} to={days} /> : null}
     </View>
   );
 });
@@ -160,6 +158,7 @@ const useStyles = makeStyles((t) => ({
   // As wide as was measured outside the window: a scroll bar inside it must not push the boxes aside
   year: { position: 'absolute', left: t.space[4], alignItems: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.space[3], marginBottom: HEAD_GAP },
+  name: { flexShrink: 1 },
   tag: { marginBottom: TAG_BELOW },
   foot: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
   hint: { flex: 1 },
