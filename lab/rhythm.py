@@ -75,4 +75,15 @@ for name, q in (('new', 'data=kept&slow=60'), ('new, a server that wakes up', 'd
         day = [t for t in texts() if re.match(r'\w{3} 2[01] December', t)]; tap(day[0] if day else 'Mon 21'); time.sleep(1); shot('worship-earlier-day'); tap('Earlier'); time.sleep(1); shot('worship-week-before')
         shell('cmd uimode night yes'); time.sleep(2); shot('worship-dark'); shell('cmd uimode night no')
         start('go=/prayer-times'); time.sleep(4); shot('prayer-times')
+# Does a circle always fill? Taps in quick succession, Rhythm, and back, again and again
+shell('cmd uimode night no')
+for scale in (0, 1):
+    shell(f'settings put global animator_duration_scale {scale}')
+    for i in range(9):
+        shell(f'am force-stop {APP}'); start('data=kept'); time.sleep(3)
+        rows = {p: find(p + ':') for p in ('Fajr', 'Dhuhr', 'Asr', 'Maghrib')}; tab, today = find('Rhythm'), find('Today')
+        for at in rows.values():
+            if at: press(at)
+        press(tab); time.sleep(4); press(today); time.sleep(2); shot(f'circles-{scale}-{i}')
+        said.append(f'circles {scale} {i}: ' + '; '.join(t for t in texts() if re.match(r'(Fajr|Dhuhr|Asr|Maghrib|Isha): ', t)))
 Path('shots/marks.txt').write_text('\n'.join(said))
