@@ -1,0 +1,10 @@
+PASS Quick stands beside the tabs
+PASS its sheet opens
+FAIL quick (Error: /session/87785651-962d-46df-9e86-e6bbc7619382/element/c0c450e2-1129-4a1d-ab05-a5aeff55081a/click: element click intercepted Element <button class="css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-k200y r-rs99b7 r-18u37iz r-1cmwbt1 r-1777fci r-1udh08x r-3pj75a r-y8bg2q r-cpet4d r-peo1c r-f727ji r-1h31txp" type="button"> is not clickable at point (429,124) because another element <div class="css-g5)
+PASS both are on Sign in
+PASS the Qibla opens (Qibla | Which way depends on where you are | Your browser’s location is all it needs. | The app on a phone turns with you. Here, your location gives the direction from exactly where you are. It isn’t sent to us or kept. | Use my location)
+PASS Close is Sign in (/sign-in?account=signedOut)
+PASS it reads
+PASS its address says no verse (/open/read)
+PASS copy, and no bookmark
+PASS the side menu has Growth and Find
