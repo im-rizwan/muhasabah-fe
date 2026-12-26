@@ -58,3 +58,4 @@ export async function askPhone(): Promise<boolean> {
 
 export const openPhoneSettings = () => void native?.openNotificationSettings();
 export const openBattery = () => void native?.openBatterySettings?.();
+export const openAlarms = () => void native?.openAlarmSettings?.();
