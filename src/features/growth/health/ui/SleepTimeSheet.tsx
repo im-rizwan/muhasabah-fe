@@ -45,7 +45,7 @@ export interface SleepTimeSheetProps {
 
 /**
  * What the Went to bed and Woke up fields open. PROPOSED: HL-Log-sleep draws
- * the fields only. The day as chips, then the time: 24 hour, in the platform's
+ * the fields only. The day as chips, then the time, in the platform's
  * own picker (Android's dialog, iOS's wheel, typed on the web), as the prayer
  * time fields do.
  */
@@ -96,7 +96,7 @@ export function SleepTimeSheet({ visible, title, value, days, onOtherDay, onChoo
         ) : null}
       </ChipGroup>
       {Platform.OS === 'ios' ? (
-        <DateTimePicker value={asDate(time)} mode="time" display="spinner" is24Hour locale="en_GB" onChange={(_e, d) => d && setTime(hhmm(d))} />
+        <DateTimePicker value={asDate(time)} mode="time" display="spinner" locale="en_US" onChange={(_e, d) => d && setTime(hhmm(d))} />
       ) : Platform.OS === 'android' ? (
         <SelectField
           label="Time"
@@ -106,7 +106,7 @@ export function SleepTimeSheet({ visible, title, value, days, onOtherDay, onChoo
             DateTimePickerAndroid.open({
               value: asDate(time),
               mode: 'time',
-              is24Hour: true,
+              is24Hour: false,
               onChange: (event, d) => {
                 if (event.type === 'set' && d) setTime(hhmm(d));
               },
@@ -116,9 +116,6 @@ export function SleepTimeSheet({ visible, title, value, days, onOtherDay, onChoo
       ) : (
         <TimeInput label="Time" value={typed} onChange={setTyped} />
       )}
-      <Text variant="caption" color="inkMuted">
-        24-hour time
-      </Text>
     </Sheet>
   );
 }

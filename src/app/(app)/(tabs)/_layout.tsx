@@ -4,6 +4,7 @@ import { SystemTabs } from '@/components/layout/SystemTabs';
 import { useTabBarInset } from '@/components/layout/tab-bar-inset';
 import { TABS } from '@/components/layout/tabs';
 import { useToastAnchorOnFocus } from '@/components/layout/toast-anchor';
+import { useCountAhead } from '@/features/rhythm/ahead';
 import { useTheme } from '@/theme';
 import { usesSystemGlass } from '@/theme/system-glass';
 
@@ -12,6 +13,7 @@ import { usesSystemGlass } from '@/theme/system-glass';
  * Liquid Glass material (SystemTabs). Everywhere else: the floating capsule.
  */
 export default function TabsLayout() {
+  useCountAhead();
   return usesSystemGlass() ? <SystemTabs /> : <FloatingTabsLayout />;
 }
 
