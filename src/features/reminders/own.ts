@@ -6,7 +6,7 @@ import { fallsOn } from '@/ledger/falls';
 import { outbox } from '@/sync';
 import { wallClock, type PlanInput, type PlanItem } from './plan';
 import type { OwnReminder, ReminderSettings } from './settings';
-import { BUTTON, DISCREET, fromLists, FROM_LISTS, listed } from './words';
+import { BUTTON, DISCREET, fromLists, FROM_LISTS } from './words';
 
 /**
  * Reminders for things in the person's own lists, at times they chose

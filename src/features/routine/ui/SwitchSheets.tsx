@@ -9,7 +9,6 @@ import { ChipGroup, SheetCaption } from '@/features/shared/FormParts';
 import { dayWithToday, fromDay, shiftDay, today as todayOf, type Day } from '@/features/shared/dates';
 import type { RoutineCalendar, RoutineSwitch, VersionKind } from '@/api/routine';
 import { ramadan, versionOn, without } from '../versions';
-import { shortDay } from '../words';
 
 /** Its days, first and last. */
 export interface Dates {
