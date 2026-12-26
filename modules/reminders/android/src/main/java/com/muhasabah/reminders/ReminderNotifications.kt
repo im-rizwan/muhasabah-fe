@@ -15,6 +15,7 @@ import org.json.JSONObject
 internal object ReminderNotifications {
   private const val NOTIFICATION = 1
   private const val CONFIRM_MS = 8_000L
+  private const val TALK_MS = 15_000L
 
   /** The kinds of reminder, as the phone's own settings list them. Named in the plan, so the words stay in one place. */
   fun createChannels(context: Context, plan: JSONObject) {
@@ -33,7 +34,6 @@ internal object ReminderNotifications {
   }
 
   fun show(context: Context, plan: JSONObject?, item: JSONObject, quiet: Boolean) {
-    val id = item.optString("id")
     val gone = WallClock.millis(item.optString("gone")) ?: return
     val left = gone - System.currentTimeMillis()
     if (left <= 0) return
@@ -47,7 +47,10 @@ internal object ReminderNotifications {
       val press = if (name == Reminders.OPEN) open(context, item) else send(context, ReminderReceiver.ANSWER, item, name)
       builder.addAction(0, action.optString("title"), press)
     }
-    post(context, id, builder)
+    val tag = Reminders.tagOf(item)
+    // One that takes another's place is news of its own: Android would swap the words without a sound
+    if (!quiet) cancel(context, tag)
+    post(context, tag, builder)
   }
 
   /** Names nothing, because nothing can be read. A press opens the app. */
@@ -64,19 +67,19 @@ internal object ReminderNotifications {
     post(context, "plain", builder)
   }
 
-  /** "Asr logged", with Undo, for a few seconds in the reminder's place. */
-  fun confirm(context: Context, plan: JSONObject?, item: JSONObject, words: String, tapId: String) {
-    val id = item.optString("id")
+  /** "Asr logged", with Undo, for a few seconds in the reminder's place. `next`: what could come next, or nothing. */
+  fun confirm(context: Context, plan: JSONObject?, item: JSONObject, words: String, next: String, tapId: String) {
+    val tag = Reminders.tagOf(item)
     // Before Android 8 nothing leaves the list by itself, and an Undo that stays could take back a log days later
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return cancel(context, id)
-    val builder = base(context, plan, item, words, "")
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return cancel(context, tag)
+    val builder = base(context, plan, item, words, next)
       .setSilent(true)
-      .setTimeoutAfter(CONFIRM_MS)
+      .setTimeoutAfter(if (next.isEmpty()) CONFIRM_MS else TALK_MS)
       .addAction(0, plan?.optString("undo").orEmpty().ifEmpty { "Undo" }, send(context, ReminderReceiver.UNDO, item, tapId))
-    post(context, id, builder)
+    post(context, tag, builder)
   }
 
-  fun cancel(context: Context, id: String) = NotificationManagerCompat.from(context).cancel(id, NOTIFICATION)
+  fun cancel(context: Context, tag: String) = NotificationManagerCompat.from(context).cancel(tag, NOTIFICATION)
 
   private fun base(context: Context, plan: JSONObject?, item: JSONObject, title: String, body: String): NotificationCompat.Builder {
     val channel = item.optString("channel")
@@ -104,9 +107,9 @@ internal object ReminderNotifications {
     return builder
   }
 
-  private fun post(context: Context, id: String, builder: NotificationCompat.Builder) {
+  private fun post(context: Context, tag: String, builder: NotificationCompat.Builder) {
     try {
-      NotificationManagerCompat.from(context).notify(id, NOTIFICATION, builder.build())
+      NotificationManagerCompat.from(context).notify(tag, NOTIFICATION, builder.build())
     } catch (_: SecurityException) {
       // Notifications were turned off in the phone's settings: Settings, Reminders says so
     }

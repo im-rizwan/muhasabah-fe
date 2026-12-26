@@ -20,18 +20,32 @@ export const CHANNELS = [
   { id: 'calls', name: 'When a prayer begins', description: 'Says that its time has come', headsUp: true },
   { id: 'prayers', name: 'Prayers', description: 'Asks once after each prayer, with buttons to answer', headsUp: true },
   { id: 'evening', name: 'Your evening and habits', description: 'What is left of your routine', headsUp: true },
-  { id: 'nudges', name: 'Gentle second asking', description: 'Once, after you press Not yet', headsUp: false },
+  { id: 'nudges', name: 'Asking again', description: 'While a question is open, and before a prayer’s time ends', headsUp: false },
+  { id: 'company', name: 'Through the day', description: 'Before a prayer, good morning, good night and what could come next', headsUp: false },
 ] as const;
 export type ChannelId = (typeof CHANNELS)[number]['id'];
 
 export const BUTTON = {
   prayed: 'Prayed',
+  onTime: 'On time',
+  later: 'Prayed later',
+  madeUp: 'Made up',
   jumuah: 'Jumu’ah',
   dhuhr: 'Dhuhr',
   notYet: 'Not yet',
   done: 'Done',
   allDone: 'All done',
   notToday: 'Not today',
+  inAnHour: 'In an hour',
+  allFive: 'All five',
+  allOfThem: 'All of them',
+  theRest: 'The rest too',
+  oneByOne: 'One by one',
+  askLater: 'Ask later',
+  keep: 'Same tomorrow',
+  keepThem: 'Keep them',
+  fewerTomorrow: 'Fewer tomorrow',
+  fewer: 'Fewer',
   open: 'Open',
   undo: 'Undo',
 } as const;
@@ -40,6 +54,9 @@ export const BUTTON = {
 export const begins = (label: string, until: string | null) => ({ title: label, body: until ? `It’s time for ${label}, until ${until}.` : `It’s time for ${label}.` });
 /** Each mosque has its own hour for Jumu'ah, so this names only what is certain. */
 export const beginsFriday = { title: 'Friday prayer', body: 'It’s Friday, and Dhuhr has begun.' } as const;
+
+/** Its hour, not "in ten minutes": a phone at rest may bring this late. */
+export const beginsAt = (label: string, at: string) => ({ title: label, body: `${label} begins at ${at}. A good time for wudu.` });
 
 export const askPrayer = (label: string) => ({ title: label, body: `Have you prayed ${label}?` });
 export const askFriday = { title: 'Friday prayer', body: 'Have you prayed Jumu’ah or Dhuhr?' } as const;
@@ -51,7 +68,21 @@ export const askAfter = (label: string) => ({ title: label, body: `Did you pray 
 /** `until`: "17:58", or null where the app doesn't say when a time ends (Isha). */
 export const stillTime = (label: string, until: string | null) => ({ title: label, body: until ? `There’s still time for ${label}, until ${until}.` : `There’s still time for ${label} tonight.` });
 
+/** Once more, for a question nobody has answered. */
+export const askAgain = (label: string, until: string | null) => ({ title: label, body: until ? `${label} can be prayed until ${until}. Have you prayed?` : `${label} can still be prayed tonight. Have you prayed?` });
+
 export const logged = (label: string) => `${label} logged`;
+
+export const askWhere = 'Where did you pray?';
+const AT: Record<string, string> = { Home: 'at home', Masjid: 'at the masjid', Work: 'at work' };
+/** "Asr logged, at the masjid" */
+export const prayedAt = (label: string, place: { name: string; isDefault?: boolean }) => `${logged(label)}, ${(place.isDefault !== false && AT[place.name]) || `at ${place.name}`}`;
+
+/** One question for the whole day. */
+export const WHOLE = { title: 'Your prayers', said: 'All logged' } as const;
+export const askAll = (five: boolean) => (five ? 'Did you pray all five today?' : 'Did you pray each of today’s prayers so far?');
+export const askRest = 'Some of today is logged. Did you pray the rest?';
+export const askEach = (label: string) => ({ title: label, body: `Did you pray ${label} today?` });
 
 export const EVENING = 'Your evening';
 
@@ -68,6 +99,31 @@ export function askHabit({ item, credit }: DayItem): string {
   const begun = credit.amount > 0;
   return `${item.name}${size ? `, ${size}` : ''}. ${begun ? 'Is the rest done?' : 'Is it done?'}`;
 }
+
+const named = ({ item, credit }: DayItem) => {
+  const size = progressWords(credit);
+  return `${item.name}${size ? `, ${size}` : ''}`;
+};
+/** These stand under the habit's own name, so they give only its size. */
+const sized = ({ credit }: DayItem, words: string) => {
+  const size = progressWords(credit);
+  return size ? `${size[0]!.toUpperCase()}${size.slice(1)}. ${words}` : words;
+};
+/** During the day, for something from the routine. In turn. */
+export const NOW: readonly ((habit: DayItem) => string)[] = [(h) => sized(h, 'Is now a good time?'), (h) => sized(h, 'Is there a moment for it?'), (h) => sized(h, 'Could it fit in now?')];
+export const askLaterToday = (habit: DayItem) => sized(habit, 'Did it fit in, or is later better?');
+/** Between two prayers. */
+export const room = (habit: DayItem, prayer: string, at: string) => sized(habit, `There’s room for it before ${prayer} at ${at}.`);
+/** After an answer, what could come next. */
+export const nextUp = (habit: DayItem) => `Next, if you like: ${named(habit)}.`;
+export const smallTonight = (habits: readonly DayItem[]) => (habits.length === 1 ? `${named(habits[0]!)}. Even a little counts tonight.` : `${listed(habits.map((h) => h.item.name))}. Even a little counts tonight.`);
+
+export const GREETING = 'Good morning';
+export const greet = (names: readonly string[]) => (names.length ? `Today has room for ${listed(names)}.` : 'May today be a good one.');
+export const GOOD_NIGHT = 'Good night';
+export const goodNight = (fajr: string | null) => (fajr ? `Tomorrow begins with Fajr at ${fajr}.` : 'Sleep well. Tomorrow is a new day.');
+/** Someone chose many and has answered none for a while. */
+export const askHowMany = { title: APP_NAME, body: 'Is this still the right number of reminders?' } as const;
 
 export const stillOpen = (names: readonly string[]) => `Still open today: ${listed(names)}.`;
 export const FEW_OPEN = 'A few things are still open today.';
