@@ -28,7 +28,7 @@ Asked for by the owner. Where these differ from an older screen or rule, these w
 
 - Worship and Growth switch sections with the new **SectionTabs** (Giving no longer clipped).
 - New components: **Stepper** (counts and minutes), **Rating** (1 to 5 with words at each end), **DayStrip** (pick the day of a log), **QuickLog** (tiles on Today and Health), **BarList** (report bars), **Avatar** (initials).
-- The tab bar has five tabs: Today, Plan, Worship, Growth, Rhythm (Plan added 22 December 2026). Reflect is hidden for the first release.
+- The tab bar has four tabs, Today, Plan, Worship and Rhythm, with the round Quick button beside them (Rizwan's choice, 25 December 2026). Growth opens from Quick, as a page over the tabs: flows/16. Reflect is hidden for the first release.
 - Toasts sit in one place on every screen, and a failed sync looks like the calm offline toast.
 - Remove buttons on edit screens are quiet red text. Sheets scroll with the title pinned.
 - Stat labels are two or three words; "3 months" is "Quarter"; optional fields read "Age (optional)".
