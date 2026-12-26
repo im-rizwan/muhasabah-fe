@@ -79,7 +79,7 @@ export interface DayPrayer {
   arabic: string;
   /** "HH:MM", or null when the times aren't known. */
   at: string | null;
-  /** Shown: "5:38", or "" when unknown. */
+  /** Shown: "5:38 AM", or "" when unknown. */
   time: string;
   status: PrayerStatus;
   log: DailyPrayerLog | null;
@@ -141,11 +141,11 @@ function sinceFajr(fajr: number, t: number): number {
 export interface ArcModel {
   prayers: DayArcPrayer[];
   now: number;
-  /** "Asr now", or "Asr at 15:42" when nothing waits */
+  /** "Asr now", or "Asr at 3:42 PM" when nothing waits */
   title: string;
   /** "Log when ready", or "in 1 h 42 min" */
   note: string;
-  /** What comes after the prayer that waits: "Fajr tomorrow at 5:12" */
+  /** What comes after the prayer that waits: "Fajr tomorrow at 5:12 AM" */
   then?: string;
   /** Said in place of each prayer's state, where the arc isn't the day in the list. */
   ariaLabel?: string;
@@ -207,7 +207,7 @@ export function buildArc({ prayers, now, tomorrowFajr, sunrise, yesterday = null
       // Far north its time may come only after midnight
       if (at < before.fajr && nowMin < at)
         return { prayers: before.arc, now: Math.min(1, sinceFajr(before.fajr, nowMin) / before.span), ...words(atTime(isha.label, isha.at), timeLeft(at - nowMin)) };
-      if (isha.status === 'open') return { prayers: before.arc, now: 1, ...words(`${isha.label}, last night`, LOG_WORDS, fajr) };
+      if (isha.status === 'open') return { prayers: before.arc, now: 1, ...words(`${isha.label}, last night`, NOT_YET, fajr) };
     }
     return { prayers: day.arc, now: 0, title: fajr, note: timeLeft(day.fajr - nowMin) };
   }
@@ -218,11 +218,15 @@ export function buildArc({ prayers, now, tomorrowFajr, sunrise, yesterday = null
   const comes = next ? atTime(next.label, at) : atTime(prayers[0]!.label, at, true);
   const place = { prayers: day.arc, now: Math.min(1, elapsed / day.span) };
   const due = excused ? undefined : prayers[rowWords(prayers, now, sunrise).findIndex((w) => w.due)];
-  if (due) return { ...place, title: `${due.label} now`, note: LOG_WORDS, then: comes };
-  return { ...place, title: comes, note: timeLeft((toMinutes(at) - nowMin + 1440) % 1440) };
+  if (due) return { ...place, title: `${due.label} now`, note: NOT_YET, then: comes };
+  const left = timeLeft((toMinutes(at) - nowMin + 1440) % 1440);
+  // "Fajr tomorrow at 5:12 AM" is too wide for the arc in one line
+  return next ? { ...place, title: comes, note: left } : { ...place, title: `${prayers[0]!.label} tomorrow`, note: `At ${displayTime(at)}, ${left}` };
 }
 
-/** The words a prayer that waits has in the list, too. */
+/** Under the arc: the prayer it leads with waits to be logged. */
+const NOT_YET = 'Not logged yet';
+/** The same in the list, where its circle is beside it. */
 const LOG_WORDS = 'Log when ready';
 const words = (title: string, note: string, then?: string) => ({ title, note, then, ariaLabel: [title, note, then].filter(Boolean).join(', ') });
 
@@ -248,7 +252,7 @@ export interface RowWords {
 const LOGGED_WORD: Partial<Record<PrayerStatus, string>> = { prayed: 'Prayed', later: 'Prayed later', madeUp: 'Made up' };
 
 /**
- * The words under each prayer's name: "Now, until 15:42" for the one whose
+ * The words under each prayer's name: "Now, until 3:42 PM" for the one whose
  * time it is, "Prayed · Masjid" for one logged with a place. Fajr's time ends
  * at sunrise, so when sunrise isn't known (times typed in by hand) nothing says
  * it's still time. `now` is null for a past day, where nothing is due.

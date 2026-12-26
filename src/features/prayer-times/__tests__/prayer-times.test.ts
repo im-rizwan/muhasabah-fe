@@ -51,12 +51,12 @@ const today: TodayPrayerTimes = {
 };
 
 describe('time helpers', () => {
-  it('parses, wraps and shows 24-hour times without a leading zero', () => {
+  it('parses, wraps and shows AM and PM without a leading zero', () => {
     expect(toMinutes('05:38')).toBe(338);
     expect(toMinutes('5:3')).toBeNaN();
     expect(fromMinutes(-5)).toBe('23:55');
     expect(fromMinutes(1445)).toBe('00:05');
-    expect(displayTime('05:38')).toBe('5:38');
+    expect(displayTime('05:38')).toBe('5:38\u00a0AM');
     expect(displayTime(null)).toBe('');
     expect(shiftTime('23:58', 5)).toBe('00:03');
   });
@@ -65,7 +65,7 @@ describe('time helpers', () => {
     expect(adjustmentLabel(2)).toBe('+2');
     expect(adjustmentLabel(-10)).toBe('−10');
     expect(adjustmentLabel(0)).toBe('');
-    expect(clockOf('2026-12-14T06:02:00')).toBe('6:02');
+    expect(clockOf('2026-12-14T06:02:00')).toBe('6:02\u00a0AM');
     expect(clockOf('nope')).toBe('');
   });
 });
@@ -105,21 +105,21 @@ describe('PT-Settings state', () => {
 
   it('draws the card’s columns and words', () => {
     const cols = cardColumns(today, adjustmentsOf(config));
-    expect(cols[0]).toEqual({ key: 'fajr', label: 'Fajr', at: '5:38', adj: '+2' });
+    expect(cols[0]).toEqual({ key: 'fajr', label: 'Fajr', at: '5:38\u00a0AM', time: '5:38', half: 'AM', adj: '+2' });
     expect(cols[2]!.adj).toBe('−5');
     expect(adjustedCount(adjustmentsOf(config))).toBe('3 adjusted');
     expect(adjustedCount(adjustmentsOf(undefined))).toBe('');
-    expect(footnote('2026-12-14T06:02:00', false)).toBe('Calculated · updated at 6:02 · pull down to update');
-    expect(footnote('2026-12-14T06:02:00', true)).toBe('Calculated · last updated at 6:02');
+    expect(footnote('2026-12-14T06:02:00', false)).toBe('Calculated · updated at 6:02\u00a0AM · pull down to update');
+    expect(footnote('2026-12-14T06:02:00', true)).toBe('Calculated · last updated at 6:02\u00a0AM');
     // the web has an Update button in place of the gesture
-    expect(footnote('2026-12-14T06:02:00', false, false)).toBe('Calculated · updated at 6:02');
-    expect(footnote('2026-12-14T06:02:00', true, false)).toBe('Calculated · last updated at 6:02');
+    expect(footnote('2026-12-14T06:02:00', false, false)).toBe('Calculated · updated at 6:02\u00a0AM');
+    expect(footnote('2026-12-14T06:02:00', true, false)).toBe('Calculated · last updated at 6:02\u00a0AM');
     expect(footnote(null, false, false)).toBe('Calculated');
   });
 
   it('PT-Service-down copy, with yesterday’s times worded as the flow says', () => {
-    expect(serviceDownBody('6:02', false)).toBe('Showing the times worked out at 6:02 today. They’ll update by themselves.');
-    expect(serviceDownBody('6:02', true)).toBe('Yesterday’s times, usually within a minute or two.');
+    expect(serviceDownBody('6:02\u00a0AM', false)).toBe('Showing the times worked out at 6:02\u00a0AM today. They’ll update by themselves.');
+    expect(serviceDownBody('6:02\u00a0AM', true)).toBe('Yesterday’s times, usually within a minute or two.');
   });
 
   it('PT-Manual-incomplete: what’s missing and the Notice title', () => {
@@ -152,8 +152,8 @@ describe('PT-Settings state', () => {
 
 describe('PT-Adjust', () => {
   it('shows calculated → new time', () => {
-    expect(adjustDetail('05:36', 2)).toBe('Calculated 5:36 · now 5:38');
-    expect(adjustDetail('12:33', 0)).toBe('12:33');
+    expect(adjustDetail('05:36', 2)).toBe('Calculated 5:36\u00a0AM · now 5:38\u00a0AM');
+    expect(adjustDetail('12:33', 0)).toBe('12:33\u00a0PM');
     expect(adjustDetail(undefined, 3)).toBe('');
   });
 

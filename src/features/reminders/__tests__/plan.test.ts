@@ -1,7 +1,7 @@
 import type { PrayerTimesConfig, TodayPrayerTimes } from '@/api/prayer-times';
 import type { RoutineItem, RoutineSpan } from '@/api/routine';
 import type { DaySummary } from '@/api/tracking-summary';
-import { toMinutes } from '@/features/prayer-times/time';
+import { displayTime, toMinutes } from '@/features/prayer-times/time';
 import { timesForDay } from '@/features/today/SalahDay';
 import { WORLD } from '@/ledger/world';
 import { makePlan, PLAN_DAYS, timesOn, wallClock, type PlanInput, type PlanItem } from '../plan';
@@ -77,7 +77,7 @@ describe('after each prayer', () => {
   it('has one gentle second asking, while there is time to pray, and never in quiet hours', () => {
     const { items } = plan();
     const asr = of(items, `${TODAY}/ASR`)!;
-    expect(asr.nudge).toMatchObject({ after: 45, latest: `${TODAY}T17:05`, gone: `${TODAY}T17:30`, body: 'There’s still time for Asr, until 17:30.', channel: 'nudges' });
+    expect(asr.nudge).toMatchObject({ after: 45, latest: `${TODAY}T17:05`, gone: `${TODAY}T17:30`, body: 'There’s still time for Asr, until 5:30\u00a0PM.', channel: 'nudges' });
     expect(buttons(asr.nudge)).toEqual(['Prayed']);
     const isha = of(items, `${TODAY}/ISHA`)!;
     expect(isha.nudge).toMatchObject({ latest: `${TODAY}T22:29`, body: 'There’s still time for Isha tonight.' });
@@ -103,7 +103,7 @@ describe('after each prayer', () => {
 describe('when a prayer begins', () => {
   it('says so at its start, with a button to log it, and goes when the question comes', () => {
     const { items } = plan();
-    expect(of(items, `${TODAY}/ASR/begins`)).toMatchObject({ at: `${TODAY}T15:03`, gone: `${TODAY}T15:48`, title: 'Asr', body: 'It’s time for Asr, until 17:30.', channel: 'calls', about: [`${TODAY}/ASR`] });
+    expect(of(items, `${TODAY}/ASR/begins`)).toMatchObject({ at: `${TODAY}T15:03`, gone: `${TODAY}T15:48`, title: 'Asr', body: `It’s time for Asr, until ${displayTime('17:30')}.`, channel: 'calls', about: [`${TODAY}/ASR`] });
     expect(buttons(of(items, `${TODAY}/ASR/begins`))).toEqual(['Prayed']);
     expect(of(items, `${TODAY}/ISHA/begins`)!.body).toBe('It’s time for Isha.');
     const friday = of(items, `${FRIDAY}/ZUHR/begins`)!;
@@ -119,7 +119,7 @@ describe('when a prayer begins', () => {
     expect(of(plan().items, '2026-12-23/FAJR/begins')).toBeUndefined();
     const fajr = of(plan({}, { calls: { ...ON.calls, FAJR: true } }).items, '2026-12-23/FAJR/begins')!;
     expect(fajr.at.slice(0, 14)).toBe('2026-12-23T05:');
-    expect(fajr.body).toMatch(/^It’s time for Fajr, until 7:1\d\.$/);
+    expect(fajr.body).toMatch(/^It’s time for Fajr, until 7:1\d\sAM\.$/);
   });
   it('is held back by quiet hours for the others', () => {
     const { items } = plan({ config: manual('04:30', '13:00', '17:30', '21:10', '22:45'), times: null });

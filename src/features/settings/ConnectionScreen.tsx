@@ -12,7 +12,7 @@ import { useServerWaking } from '@/features/shared/server-waking';
 import { useSyncStatus } from '@/sync';
 import { checkConnectionNow, connectionView, noteOffline, useConnectionCheck } from './connection';
 
-/** How often the screen's own words ("just now", "at 16:42 today") are brought up to date. */
+/** How often the screen's own words ("just now", "at 4:42 PM today") are brought up to date. */
 const TICK_MS = 30_000;
 
 /**
