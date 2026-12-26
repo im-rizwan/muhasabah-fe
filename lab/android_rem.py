@@ -92,6 +92,12 @@ def is_locked():
     check('what is kept is locked', 'name="plan"' in raw and 'name="state"' in raw and not bad, f'{len(raw)} characters {bad}')
 is_locked(); check('and there is no readable copy from before', 'No such file' in shell(f'ls /data/data/{APP}/shared_prefs/muhasabah.reminders.xml 2>&1'))
 
+# As before, without the second question
+shell(f'am force-stop {APP}'); start('data=rich&go=%2Fsettings%2Freminders')
+for _ in range(4):
+    if find('Also when', 2): break
+    W, H = map(int, re.findall(r'(\d+)x(\d+)', shell('wm size'))[-1]); shell(f'input swipe {W//2} {int(H*.75)} {W//2} {int(H*.4)} 500'); time.sleep(2)
+tap('Also when'); time.sleep(4); check('only when, not where', 'Where did you pray' not in json.dumps(pref('plan')))
 shell('logcat -c'); close_app()
 
 # The first one still ahead, by the alarm itself: the clock is set to just before it
@@ -100,8 +106,8 @@ took = wait_for('Have you prayed Asr', 240)
 check('Asr came by itself, app closed', took is not None, f'{took and round(took) - 15} s after its time')
 time.sleep(1); shot('asr-heads-up'); shade(); shot('asr-shade')
 check('asked without starting the app’s own code', not lab_log())
-if not find('Prayed', 2): tap('Expand', 2)
-tap('Prayed'); time.sleep(1); shot('asr-logged')
+if not (find('On time', 2) or find('Prayed', 1)): tap('Expand', 2)
+(tap('On time') or tap('Prayed')); time.sleep(1); shot('asr-logged')
 check('says "Asr logged"', any('Asr logged' in t for t in texts()))
 time.sleep(12)
 posts = [l for l in lab_log() if '/tracking/prayers/daily' in l]; print('\n'.join(lab_log()))
@@ -122,8 +128,8 @@ collapse()
 if nudges:
     clock(when(nudges[0]) + dt.timedelta(seconds=2)); time.sleep(6); shade(); shot('maghrib-nudge')
     check('the nudge came', any('still time for Maghrib' in t for t in texts()))
-    if not find('Prayed', 2): tap('Expand', 2)
-    tap('Prayed'); time.sleep(.6); ok = tap('Undo', 4); time.sleep(2); shot('undone')
+    if not (find('On time', 2) or find('Prayed', 1)): tap('Expand', 2)
+    (tap('On time') or tap('Prayed')); time.sleep(.6); ok = tap('Undo', 4); time.sleep(2); shot('undone')
     check('Undo brings the question back', ok and any('Maghrib' in t and 'logged' not in t for t in texts()))
     time.sleep(8); print('\n'.join(lab_log()))
     check('and nothing of it stays logged', len([l for l in lab_log() if l.startswith('POST /tracking/prayers/daily')]) == len([l for l in lab_log() if l.startswith('DELETE /tracking/prayers/daily')]))
@@ -161,8 +167,8 @@ shell('logcat -c')
 def ahead(kind): return next(i for i in sorted(items().values(), key=lambda i: i['at']) if i['id'].endswith('/' + kind) and i['at'] > nownow().strftime('%Y-%m-%dT%H:%M'))
 nxt = ahead('ASR'); clock(when(nxt) - dt.timedelta(seconds=15))
 took = wait_for('Have you prayed Asr', 240); check('after the restart Asr came, app never opened', took is not None, str(took)); shade(); shot('after-restart')
-if not find('Prayed', 2): tap('Expand', 2)
-tap('Prayed'); time.sleep(25); print('\n'.join(lab_log()))
+if not (find('On time', 2) or find('Prayed', 1)): tap('Expand', 2)
+(tap('On time') or tap('Prayed')); time.sleep(25); print('\n'.join(lab_log()))
 check('and its answer reached the server', len([l for l in lab_log() if l.startswith('POST /tracking/prayers/daily') and 'ASR' in l]) == 1, ' | '.join(lab_log())[:200])
 is_locked(); collapse()
 # The phone can't open the plan any more, as after its key store lost the key

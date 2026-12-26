@@ -82,6 +82,38 @@ final class UITests: XCTestCase {
     due("2026-12-15/FAJR/begins"); let night = banner("time for Fajr", 320); check("Fajr is called in quiet hours, chosen", night != nil); shot("fajr-begins")
   }
 
+  func hold(_ words: String, _ button: String, _ wait: TimeInterval = 320) -> Bool {
+    guard let b = banner(words, wait) else { say("no banner: " + words); return false }
+    shot(button.replacingOccurrences(of: " ", with: "-") + "-asked"); b.press(forDuration: 1.3); Thread.sleep(forTimeInterval: 1); shot(button.replacingOccurrences(of: " ", with: "-") + "-buttons")
+    return press(button)
+  }
+  /// The most of them, a second question after the first, and one question for the whole day.
+  func testLevels() {
+    open("data=rich"); app.buttons["Turn on reminders"].firstMatch.tap()
+    let allow = phone.buttons["Allow"].firstMatch; if allow.waitForExistence(timeout: 6) { allow.tap() }
+    Thread.sleep(forTimeInterval: 4); open("data=rich&go=%2Fsettings%2Freminders"); shot("settings")
+    let most = app.radioButtons.matching(NSPredicate(format: "label BEGINSWITH 'Always with you'")).firstMatch
+    let any = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Always with you'")).firstMatch
+    for _ in 0..<3 where !(most.exists ? most : any).isHittable { app.swipeUp() }
+    (most.exists ? most : any).tap(); Thread.sleep(forTimeInterval: 3); shot("settings-always"); say("plan: " + ask("plan"))
+    for i in 2...4 { app.swipeUp(); Thread.sleep(forTimeInterval: 1.2); shot("settings-\(i)") }
+    due("2026-12-14/ASR")
+    check("Asr can be answered with when", hold("Have you prayed Asr", "On time"))
+    check("the second question comes by itself, and is answered", hold("Where did you pray", "Masjid", 25)); shot("after-place")
+    check("what could come next is said", banner("Next, if you like", 15) != nil); shot("next")
+    say("taken after: " + ask("left")); say("sent: " + ask("sent"))
+    once("Asr", "ASR", "2026-12-14", "data=rich")
+    let all = ask("now"); check("with its place, once", all.components(separatedBy: "PUT /tracking/prayers/daily").count == 2 && all.contains("prayerLocationId"), String(all.suffix(500))); ask("forget")
+    open("data=rich&go=%2Fsettings%2Freminders")
+    let one = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'One or two'")).firstMatch
+    for _ in 0..<3 where !one.isHittable { app.swipeUp() }
+    one.tap(); Thread.sleep(forTimeInterval: 3); shot("settings-one")
+    due("2026-12-15/whole"); check("the whole day in one question", hold("Did you pray", "One by one"))
+    for prayer in ["Fajr", "Dhuhr"] { check("then \(prayer)", hold("Did you pray \(prayer) today", "On time", 25)) }
+    check("and the next one waits", banner("Did you pray Asr today", 25) != nil); shot("one-by-one")
+    ask("forget"); open("data=rich"); Thread.sleep(forTimeInterval: 8); say("sent after opening: " + ask("now"))
+  }
+
   func testReminders() {
     open("data=typical&account=new&go=%2Fonboarding%2Freminders"); shot("onboarding")
     open("data=rich"); shot("today-offer")
