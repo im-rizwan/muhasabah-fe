@@ -75,7 +75,11 @@ export function ChooseScreen() {
     <View style={styles.screen}>
       <QuranBar title="Quran" onBack={() => goBackOr('/worship?section=quran')} />
       <View style={[styles.top, column.container]}>
-        <SearchField label="A surah, a verse or any words" placeholder={fontScale > 1.3 ? 'A surah or words' : 'A surah, 2:255, or any words'} value={typed} onChangeText={setTyped} onSubmitEditing={() => typed.trim() && places[0] && go(places[0])} />
+        <SearchField label="A surah, a verse or any words" placeholder={fontScale > 1.3 ? 'A surah or words' : 'A surah, 2:255, or any words'} value={typed} onChangeText={setTyped} onSubmitEditing={(e) => {
+            // What stands in the field: a quick return comes before the list has caught up
+            const [first] = e.nativeEvent.text.trim() ? placesFor(e.nativeEvent.text) : [];
+            if (first) go(first);
+          }} />
         {typed.trim() ? null : <SegmentedControl label="Choose by" options={[...BY]} value={by} onChange={setBy} block />}
       </View>
       <FlatList
