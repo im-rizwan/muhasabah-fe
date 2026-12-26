@@ -1,0 +1,21 @@
+plan -> 490 reminders
+before 2026-12-14/ASR 180 -> 2026-12-14T16:27, now 2026-12-14 16:24:00.937678
+pending -> PendingNotifications.plist 219724
+now -> 
+forget -> ok
+left -> saved at None, never taken in 90 s
+sent -> 
+count ASR 2026-12-14 0 -> 0
+count ASR 2026-12-14 60 -> 1
+taps -> 0
+count ASR 2026-12-14 1 -> 1
+now -> POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+now -> POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+forget -> ok
+before 2026-12-15/whole 180 -> 2026-12-15T21:00, now 2026-12-15 20:57:01.687849
+pending -> PendingNotifications.plist 76510
+now -> 
+forget -> ok
+forget -> ok
+now -> POST /tracking/prayers/daily {"prayerName":"FAJR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
+POST /tracking/prayers/daily {"prayerName":"ZUHR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
