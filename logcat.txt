@@ -1,0 +1,7 @@
+12-14 14:04:26.117   551   568 V WindowManager:     info={id=11 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f13dd24 Task{d88b9e5 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x8623181 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{8145014 Task{c1172fa #10 type=standard A=10192:com.muhasabah.app}}} m=TO_BACK f=NONE leash=Surface(name=Task=10)/@0x751e26 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{c64539a token=android.os.Binder@edd18bc})/@0x77145ec sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-14 14:04:26.240  6992  7028 I ReactNativeJNI: Memory warning (pressure level: TRIM_MEMORY_UI_HIDDEN) received by JS VM, ignoring because it's non-severe
+12-14 14:04:28.925   551  1832 I ActivityManager: Killing 6992:com.muhasabah.app/u0a192 (adj 700): kill background
+12-14 14:04:28.925   551   581 W UsageStatsService: Unexpected activity event reported! (com.muhasabah.app/com.muhasabah.app.MainActivity event : 23 instanceId : 198332587)
+12-14 14:04:28.946   551  2826 I WindowManager: WIN DEATH: Window{1c4dc09 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-14 14:04:28.946   551   621 V ActivityManager: Got obituary of 6992:com.muhasabah.app
+12-14 14:04:28.946   551  2826 W InputManager-JNI: Input channel object '1c4dc09 com.muhasabah.app/com.muhasabah.app.MainActivity (client)' was disposed without first being removed with the input manager!
