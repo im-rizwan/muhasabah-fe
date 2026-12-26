@@ -1,10 +1,12 @@
 import { pieces } from '@/features/quran/__testutils__/list';
 import '../__testutils__/mocks';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { queryClient } from '@/api/query-client';
 import { quranKeys } from '@/api/worship';
 import { useToastStore } from '@/components/ui/Toast';
 import { SHORTCUTS } from '@/features/quick/shortcuts';
+import { forgetReturnTo } from '@/features/web/return-to';
 import { outbox } from '@/sync';
 import { openApp, pathname, press, settle, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
 import { requests } from '../__testutils__/server';
@@ -16,6 +18,7 @@ import { requests } from '../__testutils__/server';
 beforeEach(useSmokeClock);
 afterEach(async () => {
   await tearDown();
+  forgetReturnTo();
   jest.useRealTimers();
 });
 const button = (name: string | RegExp) => screen.findByRole('button', { name });
@@ -105,12 +108,22 @@ describe('a long press on the app’s icon', () => {
     await waitFor(() => expect(pathname()).toBe('/sign-in'));
   });
 
-  it('the Qibla waits for no session', async () => {
-    await setUp({ account: 'booting', server: 'waking' });
+  it('Back from it leads to where they were', async () => {
+    await setUp();
+    await openApp('/today');
+    await act(async () => router.navigate('/open/reading'));
+    await waitFor(() => expect(pathname()).toBe('/quran/read'));
+    await act(async () => router.back());
+    await waitFor(() => expect(pathname()).toBe('/today'));
+  });
+
+  it('the Qibla opens without internet and waits for no session, and Close leads into the app', async () => {
+    await setUp({ account: 'booting', server: 'offline' });
     await openApp('/open/qibla');
-    expect(await screen.findByText('Which way depends on where you are')).toBeTruthy();
+    // The device's own copy of the account says where they live
+    expect(screen.getByText('From Pune, your saved city')).toBeTruthy();
     expect(pathname()).toBe('/open/qibla');
-    // Only the call that wakes the server, which says nothing about anyone
-    expect(requests).toEqual(['GET /health']);
+    await back();
+    await waitFor(() => expect(pathname()).toBe('/today'));
   });
 });

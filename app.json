@@ -88,7 +88,8 @@
           }
         }
       ],
-      "./plugins/with-release-signing"
+      "./plugins/with-release-signing",
+      "./plugins/with-shortcuts"
     ],
     "experiments": {
       "typedRoutes": true
