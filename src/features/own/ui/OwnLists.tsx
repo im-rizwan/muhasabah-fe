@@ -16,7 +16,7 @@ import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useDaySummary } from '@/features/today/queries';
 import { makeStyles } from '@/theme';
-import { activeItems, activeLists, dueOn, entriesOf, iconOf, isDue, itemWords, placeLabel, type DueRow } from '../logic';
+import { activeItems, activeLists, entriesOf, iconOf, isDue, itemWords, placeLabel, rowsOn, type DueRow } from '../logic';
 import { useOwnSheets, type OwnSheets } from './useOwnSheets';
 
 /** Growth › My lists: every list the person made, to log from and to change. */
@@ -112,7 +112,7 @@ export function OwnCard({ list, own, note }: { list: OwnList; own: OwnSheets; no
 function OwnRow({ row, own, divider, showList = false }: { row: DueRow; own: OwnSheets; divider: boolean; showList?: boolean }) {
   const styles = useStyles();
   const { list, item, logged } = row;
-  const words = [showList ? list.name : null, itemWords(item, own.day, logged)].filter(Boolean).join(' · ');
+  const words = [showList ? list.name : null, itemWords(item, own.day, logged, today())].filter(Boolean).join(' · ');
   if (!isDue(item, own.day)) return <ListRow title={item.name} subtitle={words} trailing={<LogWord />} divider={divider} onPress={() => own.openThing(list, item)} accessibilityHint="Opens it to log" />;
   const done = logged.length >= item.perDay;
   return (
@@ -145,19 +145,24 @@ function LogWord() {
   );
 }
 
-/** Today's part of the lists: only what is for today. Nothing that isn't there is spoken of. */
-export function OwnToday({ own }: { own: OwnSheets }) {
+/** The lists' part of a day: what is for it, and what was logged on it. Nothing that isn't there is spoken of. */
+export function OwnDay({ own, readOnly = false }: { own: OwnSheets; readOnly?: boolean }) {
   const styles = useStyles();
-  const rows = dueOn(own.lists, own.day, own.summary);
+  const rows = rowsOn(own.lists, own.day, own.summary, !readOnly);
   if (!rows.length) return null;
   const several = new Set(rows.map((r) => r.list.id)).size > 1;
+  const title = several ? 'From your lists' : rows[0]!.list.name;
   return (
     <View style={styles.section}>
-      <SectionTitle>{several ? 'From your lists' : rows[0]!.list.name}</SectionTitle>
-      <View style={styles.card} accessibilityRole="list" accessibilityLabel={several ? 'From your lists' : rows[0]!.list.name}>
-        {rows.map((row, i) => (
-          <OwnRow key={row.item.id} row={row} own={own} divider={i > 0} showList={several} />
-        ))}
+      <SectionTitle>{title}</SectionTitle>
+      <View style={styles.card} accessibilityRole="list" accessibilityLabel={title}>
+        {rows.map((row, i) =>
+          readOnly ? (
+            <ListRow key={row.item.id} title={row.item.name} subtitle={[several ? row.list.name : null, itemWords(row.item, own.day, row.logged, today())].filter(Boolean).join(' · ')} divider={i > 0} />
+          ) : (
+            <OwnRow key={row.item.id} row={row} own={own} divider={i > 0} showList={several} />
+          )
+        )}
       </View>
     </View>
   );

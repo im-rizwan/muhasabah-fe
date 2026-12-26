@@ -20,7 +20,7 @@ export function TimeRow({ label, value, onChange, caption, error }: { label: str
   if (Platform.OS === 'ios') {
     return (
       <CountRow label={label} caption={error ?? caption} captionTone={error ? 'danger' : 'muted'}>
-        <DateTimePicker value={asDate(value || '12:00')} mode="time" display="compact" themeVariant={isDark ? 'dark' : 'light'} accessibilityLabel={label} onChange={(_e, date) => date && onChange(hhmm(date))} />
+        <DateTimePicker value={asDate(value || '12:00')} mode="time" display="compact" locale="en_US" themeVariant={isDark ? 'dark' : 'light'} accessibilityLabel={label} onChange={(_e, date) => date && onChange(hhmm(date))} />
       </CountRow>
     );
   }
@@ -31,7 +31,7 @@ export function TimeRow({ label, value, onChange, caption, error }: { label: str
         icon="clock"
         value={value ? displayTime(value) : 'Choose a time'}
         helper={error ?? caption}
-        onPress={() => DateTimePickerAndroid.open({ value: asDate(value || '12:00'), mode: 'time', is24Hour: true, onChange: (event, date) => event.type === 'set' && date && onChange(hhmm(date)) })}
+        onPress={() => DateTimePickerAndroid.open({ value: asDate(value || '12:00'), mode: 'time', is24Hour: false, onChange: (event, date) => event.type === 'set' && date && onChange(hhmm(date)) })}
       />
     );
   }

@@ -19,12 +19,13 @@ export type LogTarget =
   | 'food'
   | 'fitrah'
   | 'skill'
+  | 'own'
   | 'task'
   | 'intention';
 
 const worship = (section: 'salah' | 'quran' | 'dhikr' | 'fasting' | 'giving', log = false): Href =>
   `/worship?section=${section}${log ? '&log=1' : ''}` as const;
-const growth = (section: 'study' | 'skills' | 'health', log?: string): Href => `/growth?section=${section}${log ? `&log=${log}` : ''}` as Href;
+const growth = (section: 'study' | 'skills' | 'health' | 'lists', log?: string): Href => `/growth?section=${section}${log ? `&log=${log}` : ''}` as Href;
 const plan = (section: 'tasks' | 'intentions', log?: string): Href => `/plan?section=${section}${log ? `&log=${log}` : ''}` as Href;
 
 /** A tile or a More row: straight to logging it. */
@@ -40,6 +41,7 @@ export const LOG_ROUTES: Record<LogTarget, Href> = {
   food: growth('health', 'food'),
   fitrah: growth('health', 'fitrah'),
   skill: growth('skills'),
+  own: growth('lists'),
   task: plan('tasks', 'task'),
   intention: plan('intentions', 'hold'),
 };
@@ -57,6 +59,7 @@ export const SEE_ROUTES: Record<LogTarget, Href> = {
   food: growth('health'),
   fitrah: growth('health'),
   skill: growth('skills'),
+  own: growth('lists'),
   task: plan('tasks'),
   intention: plan('intentions'),
 };
@@ -79,6 +82,7 @@ export const MORE_LOG: { id: LogTarget; icon: IconName; title: string; subtitle?
   { id: 'food', icon: 'health', title: 'Food' },
   { id: 'fitrah', icon: 'check', title: 'Fitrah' },
   { id: 'skill', icon: 'learn', title: 'How a skill is going' },
+  { id: 'own', icon: 'tasks', title: 'Something in my lists', subtitle: 'Medicines, measurements, anything of your own' },
 ];
 
 export const MORE_PLAN: { id: LogTarget; icon: IconName; title: string }[] = [

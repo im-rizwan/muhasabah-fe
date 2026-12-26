@@ -20,7 +20,7 @@ export const KINDS: readonly { value: OwnKind; label: string; description: strin
   { value: 'DONE', label: 'That it was done', description: 'One tap' },
   { value: 'COUNT', label: 'How many', description: '3 glasses, 20 pages' },
   { value: 'AMOUNT', label: 'A measurement', description: '72.4 kg, 120/80' },
-  { value: 'TIME', label: 'What time', description: 'Woke at 5:10' },
+  { value: 'TIME', label: 'What time', description: 'Woke at 5:10 AM' },
   { value: 'NOTE', label: 'A few words', description: 'A line about it' },
 ];
 export const kindOf = (kind: OwnKind) => KINDS.find((k) => k.value === kind)!;
@@ -58,10 +58,11 @@ export function daysWords({ when, perDay }: Pick<OwnItem, 'when' | 'perDay'>): s
 export const entriesOf = (summary: Pick<DaySummary, 'own'> | undefined, itemId: string): OwnEntry[] => (summary?.own ?? []).filter((e) => e.itemId === itemId);
 
 /** A thing's line in its list: what was logged today, else the last time, else its days. */
-export function itemWords(item: OwnItem, today: Day, logged: readonly OwnEntry[]): string {
-  const due = isDue(item, today);
-  if (due && item.perDay > 1) return [`${Math.min(logged.length, item.perDay)} of ${item.perDay} today`, logged.length ? entryWords(item, logged[logged.length - 1]!) : null].filter(Boolean).join(' · ');
-  if (logged.length) return logged.length > 1 ? `${logged.length} times today · ${entryWords(item, logged[logged.length - 1]!)}` : `Today · ${entryWords(item, logged[0]!)}`;
+export function itemWords(item: OwnItem, day: Day, logged: readonly OwnEntry[], today: Day = day): string {
+  const due = isDue(item, day);
+  const now = day === today;
+  if (due && item.perDay > 1) return [`${Math.min(logged.length, item.perDay)} of ${item.perDay}${now ? ' today' : ''}`, logged.length ? entryWords(item, logged[logged.length - 1]!) : null].filter(Boolean).join(' · ');
+  if (logged.length) return logged.length > 1 ? `${logged.length} times${now ? ' today' : ''} · ${entryWords(item, logged[logged.length - 1]!)}` : `${now ? 'Today · ' : ''}${entryWords(item, logged[0]!)}`;
   if (item.when) return [daysWords(item), due ? null : nextOn(item.when, today)].filter(Boolean).join(' · ');
   if (!item.last) return kindOf(item.kind).label;
   const words = item.kind === 'DONE' ? 'Last time' : entryWords(item, item.last);
@@ -76,9 +77,10 @@ export interface DueRow {
   item: OwnItem;
   logged: OwnEntry[];
 }
-/** What the lists have for a day: the things that are for that day, and nothing that isn't. */
-export function dueOn(lists: readonly OwnList[] | undefined, day: Day, summary: Pick<DaySummary, 'own'> | undefined): DueRow[] {
-  return activeLists(lists).flatMap((list) => activeItems(list).filter((item) => isDue(item, day)).map((item) => ({ list, item, logged: entriesOf(summary, item.id) })));
+/** What the lists have for a day: the things that are for that day, then what else was logged on it. Nothing says what wasn't. */
+export function rowsOn(lists: readonly OwnList[] | undefined, day: Day, summary: Pick<DaySummary, 'own'> | undefined, dueToo = true): DueRow[] {
+  const rows = (lists ?? []).flatMap((list) => list.items.map((item) => ({ list, item, logged: entriesOf(summary, item.id), due: dueToo && !list.archivedAt && isDue(item, day) && item.createdAt.slice(0, 10) <= day })));
+  return [...rows.filter((r) => r.due), ...rows.filter((r) => !r.due && r.logged.length)];
 }
 
 // ── Where a list shows ───────────────────────────────────────────────────────

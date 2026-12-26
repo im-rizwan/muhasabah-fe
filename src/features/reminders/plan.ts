@@ -11,6 +11,7 @@ import { askedOf, weekOf } from '@/ledger/calendar';
 import { spanOn } from '@/features/routine/credit';
 import { isFriday, localDay, parseDay } from '@/features/today/date';
 import { logsBySlot, PRAYER_LABEL, SLOTS, type Slot } from '@/features/today/prayers';
+import { ownItemsOn, type OwnTap, type RemindedThing } from './own';
 import type { ReminderSettings } from './settings';
 import { ALL_DONE, askAfter, askFajr, askFriday, askHabit, askIshaLastNight, askPrayer, BUTTON, CHANNELS, DISCREET, EVENING, FEW_OPEN, GOING_QUIET, HOPE, logged, stillOpen, stillTime, type ChannelId } from './words';
 
@@ -53,7 +54,7 @@ const AWAY = { all: [0, 2], evening: [3, 9], last: [10, 10] } as const;
 // ── What the phone is given ───────────────────────────────────────────────────
 
 /** What an answer means, handed back to the app with the tap. */
-export type TapData = { kind: 'prayer'; date: Day; slot: Slot; friday: boolean } | { kind: 'habits'; date: Day; items: HabitTap[] } | { kind: 'none' };
+export type TapData = { kind: 'prayer'; date: Day; slot: Slot; friday: boolean } | { kind: 'habits'; date: Day; items: HabitTap[] } | { kind: 'own'; date: Day; items: OwnTap[] } | { kind: 'none' };
 
 /** Enough to tick a habit without the routine at hand: its size when the reminder was made. */
 export interface HabitTap {
@@ -124,6 +125,8 @@ export interface PlanInput {
   /** The last times the server gave, for the day they name. */
   times: TodayPrayerTimes | null;
   routine: readonly RoutineItem[];
+  /** Things in the person's own lists that are for set days. */
+  own?: readonly RemindedThing[];
   /** Today's logs, for how far each habit has come; null when they aren't at hand. */
   today: DaySummary | null;
   /** What is already done (doneOn). */
@@ -443,6 +446,8 @@ export function makePlan(input: PlanInput): NativePlan {
     for (let i = 0; i <= PLAN_DAYS; i += 1) {
       const day = shiftDay(first, i);
       if (settings.pausedUntil && day < settings.pausedUntil) continue;
+      // Before the excused days: a medicine is taken on those too
+      items.push(...ownItemsOn(day, input, PLAN_DAYS));
       if (input.excused?.(day)) continue;
       items.push(...itemsOn(day, input, timesOf(day), timesOf(shiftDay(day, 1)), day === today));
     }

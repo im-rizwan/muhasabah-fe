@@ -19,6 +19,7 @@ export const DISCREET = { title: APP_NAME, body: 'A moment for you' } as const;
 export const CHANNELS = [
   { id: 'prayers', name: 'Prayers', description: 'Asks once after each prayer, with buttons to answer', headsUp: true },
   { id: 'evening', name: 'Your evening and habits', description: 'What is left of your routine', headsUp: true },
+  { id: 'own', name: 'Your lists', description: 'Things in your lists, at the times you chose', headsUp: true },
   { id: 'nudges', name: 'Gentle second asking', description: 'Once, after you press Not yet', headsUp: false },
 ] as const;
 export type ChannelId = (typeof CHANNELS)[number]['id'];
@@ -46,6 +47,10 @@ export const askAfter = (label: string) => ({ title: label, body: `Did you pray 
 export const stillTime = (label: string, until: string | null) => ({ title: label, body: until ? `There’s still time for ${label}, until ${until}.` : `There’s still time for ${label} tonight.` });
 
 export const logged = (label: string) => `${label} logged`;
+
+export const FROM_LISTS = 'From your lists';
+/** "It's time for Vitamin D." Never how much of anything, or that it is late. */
+export const fromLists = (names: readonly string[]) => `It’s time for ${listed(names)}.`;
 
 export const EVENING = 'Your evening';
 

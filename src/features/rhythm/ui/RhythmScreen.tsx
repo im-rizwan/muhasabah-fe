@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/Text';
 import { LinkButton } from '@/components/ui/TextLink';
 import type { InsightArea } from '@/api/rhythm';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
+import { OwnRhythm } from '@/features/own/ui/OwnRhythm';
 import { useGoals, useRoutine } from '@/features/routine/queries';
 import { START_HREF } from '@/features/routine/routes';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
@@ -142,7 +143,7 @@ export function RhythmScreen() {
   const failed = !data && query.isError;
   const anyLogged = days.size > 0;
   // Only an account whose first day is known and in view is new; a quiet range of an older account keeps its calendar
-  const newAccount = !!data && !anyLogged && firstDay !== null && !canGoEarlier(range, firstDay, today) && range.period !== 'custom';
+  const newAccount = !!data && !anyLogged && !data.own?.length && firstDay !== null && !canGoEarlier(range, firstDay, today) && range.period !== 'custom';
 
   const choosePeriod = useCallback((period: Period) => {
     // Dates opens the sheet; the range on screen stays until dates are chosen
@@ -211,7 +212,7 @@ export function RhythmScreen() {
       whole,
       weekRows: parts.length > 1 ? [{ ...whole, label: 'All' }, ...parts] : parts,
       states: statesOf(whole, range.start, range.end, today, firstDay),
-      headline: anyLogged || show.kind !== 'all' ? headline(show, ctx, passed) : 'Nothing logged on these dates.',
+      headline: anyLogged || show.kind !== 'all' ? headline(show, ctx, passed) : ctx.data.own?.length ? 'Only your own lists were logged on these dates.' : 'Nothing logged on these dates.',
       chart,
       lived: chart.columns.filter((x) => x.height !== null),
       byWeekday: weekdays(show, ctx, passed),
@@ -319,6 +320,7 @@ export function RhythmScreen() {
               <PartRows rows={rows} onShow={setShow} />
             </Section>
           ) : null}
+          {show.kind === 'all' && data?.own?.length ? <OwnRhythm lists={data.own} from={firstDay && firstDay > range.start ? firstDay : range.start} to={range.through} today={today} /> : null}
           {reached.length ? (
             <ListGroup title="Reached">
               {reached.map((r) => (
