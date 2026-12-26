@@ -1,0 +1,33 @@
+PASS nothing runs before anyone turned it on
+PASS usage access is off
+PASS YouTube is in the phone’s use
+PASS with the time it was open (1 min 1 min)
+PASS settings and messages can’t be chosen
+PASS it runs once both are on
+PASS the pause came before YouTube
+PASS how long after YouTube was opened (1.27 s)
+PASS says how long YouTube was open today
+PASS Open waits a few seconds (('com.muhasabah.app', 'com.muhasabah.pause.PauseActivity'))
+PASS then YouTube opens (('com.google.android.youtube', 'com.google.android.apps.youtube.app.WatchWhileActivity'))
+PASS and stays open (('com.google.android.youtube', 'com.google.android.apps.youtube.app.WatchWhileActivity'))
+PASS back within ten minutes: no pause
+PASS the pause came before Chrome
+PASS leaving goes home (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS asked again at the next opening
+PASS Back goes home too (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS no pause while the phone rings (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+PASS noticing, screen on (3.40 s of processor time in 60 s: m.muhasabah.app 3.33, pause 0.02, Profile Saver 0.02, Jit thread pool 0.01, HybridData Dest 0.01)
+PASS screen off (1.37 s of processor time in 30 s: m.muhasabah.app 1.36, Profile Saver 0.01, queued-work-loo 0.00, pool-2-thread-1 0.00, perfetto_hprof_ 0.00)
+PASS no crash before the restart
+PASS it runs again after a restart
+PASS and the pause comes
+PASS resting opens YouTube (('com.google.android.youtube', 'com.google.android.apps.youtube.app.application.upgrade.NewVersionAvailableActivity'))
+PASS and nothing else asks today
+PASS the page says it rests
+PASS and how often they turned back
+PASS without usage access everything opens as usual
+PASS and nothing runs
+PASS on again when it is allowed again
+PASS off ends it
+PASS switched off (2.06 s of processor time in 30 s: m.muhasabah.app 2.02, HeapTaskDaemon 0.02, Profile Saver 0.01, HybridData Dest 0.01, queued-work-loo 0.00)
+PASS no crash
