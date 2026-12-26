@@ -1,0 +1,2257 @@
+
+## new: first start
+kept, first start
+310 STOOD STILL 156 ms
+550 STOOD STILL 117 ms
+1210 STOOD STILL 609 ms
+1450 STOOD STILL 215 ms
+1810 answered in 21 ms: POST /users/onboarding
+1820 answered in 10 ms: PUT /prayer-times/config
+1833 answered in 13 ms: POST /routine/items
+READY
+
+## new: opened again
+kept, out of reach
+424 STOOD STILL 257 ms
+981 answered in 212 ms: GET /tracking/summary
+981 answered in 211 ms: GET /prayer-times/today
+983 answered in 213 ms: GET /reference/prayer-statuses
+984 answered in 214 ms: GET /tracking/summary/days
+985 answered in 215 ms: GET /tracking/summary/first-day
+986 answered in 215 ms: GET /tracking/tasks
+987 answered in 216 ms: GET /tracking/intentions
+987 answered in 198 ms: GET /customization/intentions
+988 answered in 198 ms: GET /tracking/intentions
+988 answered in 198 ms: GET /reference/task-statuses
+991 answered in 201 ms: GET /reference/task-priorities
+991 answered in 200 ms: GET /tracking/tasks
+991 answered in 175 ms: GET /tracking/tasks
+992 answered in 175 ms: GET /routine/items
+1177 answered in 360 ms: GET /routine/calendar
+1178 answered in 361 ms: GET /customization/dhikr-types
+1178 answered in 360 ms: GET /routine/goals
+1178 STOOD STILL 729 ms
+1847 answered in 75 ms: GET /customization/prayer-locations
+1868 answered in 95 ms: GET /customization/other-prayer-types
+1868 answered in 95 ms: GET /customization/nutrition-foods
+1881 STOOD STILL 671 ms
+3036 STOOD STILL 1129 ms
+3069 answered in 20 ms: GET /tracking/summary/insights
+3070 counted ahead in 21 ms
+3538 STOOD STILL 477 ms
+3988 STOOD STILL 227 ms
+
+## new: four prayers, then Rhythm for the first time
+73780 STOOD STILL 149 ms
+73838 PRESS prayer 0
+73888 answered in 47 ms: POST /tracking/prayers/daily
+73890 answered in 1 ms: GET /tracking/summary
+73890 answered in 0 ms: GET /tracking/summary/days
+73977 PRESS prayer 1
+74080 answered in 102 ms: POST /tracking/prayers/daily
+74084 answered in 0 ms: GET /tracking/summary
+74085 answered in 1 ms: GET /tracking/summary/days
+74545 STOOD STILL 388 ms
+74546 answered in 1 ms: GET /tracking/summary/insights
+74546 counted ahead in 1 ms
+74549 PRESS prayer 2
+74603 answered in 52 ms: POST /tracking/prayers/daily
+74609 answered in 1 ms: GET /tracking/summary
+74609 answered in 1 ms: GET /tracking/summary/days
+74767 STOOD STILL 194 ms
+74821 PRESS prayer 3
+74881 answered in 59 ms: POST /tracking/prayers/daily
+74884 answered in 1 ms: GET /tracking/summary
+74897 answered in 13 ms: GET /tracking/summary/days
+75100 PRESS tab rhythm
+75448 rhythm drawn in 317 ms: today 2 prayers on the calendar, 2 counted, You logged something on 1 of 24 days.
+75539 rhythm drawn in 22 ms: today 2 prayers on the calendar, 2 counted, You logged something on 1 of 24 days.
+75549 answered in 99 ms: GET /tracking/summary/first-day
+75549 answered in 98 ms: GET /tracking/summary/insights
+75550 answered in 99 ms: GET /routine/items
+75550 answered in 99 ms: GET /routine/goals
+75550 answered in 99 ms: GET /routine/calendar
+75551 answered in 10 ms: GET /tracking/summary/insights
+75551 answered in 10 ms: GET /tracking/summary/first-day
+75561 STOOD STILL 436 ms
+75631 rhythm drawn in 61 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+75918 STOOD STILL 188 ms
+76172 rhythm drawn in 23 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+76264 rhythm drawn in 15 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+79278 rhythm drawn in 13 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+79360 rhythm drawn in 13 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+
+## new: back, one more, Rhythm again
+83581 PRESS prayer 2
+83654 rhythm drawn in 59 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+83795 PRESS tab rhythm
+84005 rhythm drawn in 24 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+84015 STOOD STILL 331 ms
+84052 answered in 458 ms: DELETE /tracking/prayers/daily/c231ff5f73e1a066135907a92
+84055 answered in 1 ms: GET /tracking/summary
+84055 answered in 1 ms: GET /tracking/summary/days
+84055 answered in 1 ms: GET /tracking/summary/insights
+84056 answered in 2 ms: GET /tracking/summary/first-day
+84121 answered in 66 ms: GET /tracking/summary/insights
+84180 rhythm drawn in 58 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+85636 rhythm drawn in 11 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+85736 rhythm drawn in 11 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+
+## new: back, one taken away, two seconds, Rhythm again
+94769 PRESS prayer 2
+94813 rhythm drawn in 37 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+94832 answered in 56 ms: POST /tracking/prayers/daily
+94850 answered in 17 ms: GET /tracking/summary
+94850 answered in 17 ms: GET /tracking/summary/days
+94853 answered in 20 ms: GET /tracking/summary/insights
+94941 rhythm drawn in 39 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+94944 STOOD STILL 151 ms
+95066 rhythm drawn in 33 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+95194 rhythm drawn in 28 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+96927 PRESS tab rhythm
+97056 rhythm drawn in 14 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+97058 STOOD STILL 106 ms
+98192 rhythm drawn in 10 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+98274 rhythm drawn in 9 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+101289 rhythm drawn in 8 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+101372 rhythm drawn in 9 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+
+## new: back, one taken away, a wait, Rhythm again
+109567 PRESS prayer 2
+109585 rhythm drawn in 14 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+109611 answered in 40 ms: POST /tracking/prayers/daily
+109618 answered in 1 ms: GET /tracking/summary
+109619 answered in 1 ms: GET /tracking/summary/days
+109624 answered in 6 ms: GET /tracking/summary/insights
+109679 rhythm drawn in 20 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+110784 rhythm drawn in 36 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+110950 rhythm drawn in 44 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+113776 PRESS tab rhythm
+113918 rhythm drawn in 16 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+113919 STOOD STILL 119 ms
+113938 rhythm drawn in 14 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+114031 rhythm drawn in 17 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+117046 rhythm drawn in 15 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+117124 rhythm drawn in 10 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+
+## new, a server that wakes up: first start
+kept, first start
+259 STOOD STILL 126 ms
+479 STOOD STILL 165 ms
+801 STOOD STILL 248 ms
+1601 answered in 7 ms: POST /users/onboarding
+1606 answered in 4 ms: PUT /prayer-times/config
+1611 answered in 5 ms: POST /routine/items
+READY
+
+## new, a server that wakes up: opened again
+kept, out of reach
+277 STOOD STILL 173 ms
+531 STOOD STILL 177 ms
+2395 answered in 104 ms: GET /tracking/summary
+2395 answered in 104 ms: GET /prayer-times/today
+2398 answered in 95 ms: GET /reference/prayer-statuses
+2398 answered in 94 ms: GET /tracking/summary/days
+2401 answered in 97 ms: GET /tracking/summary/first-day
+2402 answered in 97 ms: GET /tracking/tasks
+2402 answered in 97 ms: GET /tracking/intentions
+2402 answered in 97 ms: GET /customization/intentions
+2403 answered in 98 ms: GET /tracking/intentions
+2403 answered in 97 ms: GET /reference/task-statuses
+2403 answered in 97 ms: GET /reference/task-priorities
+2404 answered in 98 ms: GET /tracking/tasks
+2404 answered in 97 ms: GET /tracking/tasks
+2404 answered in 97 ms: GET /routine/items
+2452 answered in 145 ms: GET /routine/calendar
+2453 answered in 145 ms: GET /customization/dhikr-types
+2453 answered in 145 ms: GET /routine/goals
+2454 STOOD STILL 276 ms
+2625 answered in 38 ms: GET /customization/prayer-locations
+2646 answered in 58 ms: GET /customization/other-prayer-types
+2647 answered in 59 ms: GET /customization/nutrition-foods
+2661 STOOD STILL 176 ms
+3254 STOOD STILL 568 ms
+3501 STOOD STILL 222 ms
+3900 answered in 2 ms: GET /tracking/summary/insights
+3904 counted ahead in 6 ms
+
+## new, a server that wakes up: four prayers, then Rhythm for the first time
+61833 PRESS prayer 0
+61898 answered in 50 ms: POST /tracking/prayers/daily
+61900 answered in 0 ms: GET /tracking/summary
+61901 answered in 1 ms: GET /tracking/summary/days
+62017 PRESS prayer 1
+62051 answered in 32 ms: POST /tracking/prayers/daily
+62054 answered in 1 ms: GET /tracking/summary
+62054 answered in 0 ms: GET /tracking/summary/days
+62285 STOOD STILL 247 ms
+62287 PRESS prayer 2
+62325 answered in 32 ms: POST /tracking/prayers/daily
+62330 answered in 1 ms: GET /tracking/summary
+62330 answered in 1 ms: GET /tracking/summary/days
+62483 PRESS prayer 3
+62502 answered in 16 ms: POST /tracking/prayers/daily
+62505 answered in 1 ms: GET /tracking/summary
+62505 answered in 1 ms: GET /tracking/summary/days
+62547 PRESS tab rhythm
+62813 rhythm drawn in 260 ms: today 4 prayers on the calendar, 0 counted, You logged something on 1 of 24 days.
+62879 rhythm drawn in 21 ms: today 4 prayers on the calendar, 0 counted, You logged something on 1 of 24 days.
+62891 answered in 75 ms: GET /tracking/summary/first-day
+62892 answered in 76 ms: GET /tracking/summary/insights
+62892 answered in 75 ms: GET /routine/items
+62892 answered in 75 ms: GET /routine/goals
+62893 answered in 76 ms: GET /routine/calendar
+62893 answered in 9 ms: GET /tracking/summary/insights
+62893 answered in 7 ms: GET /tracking/summary/first-day
+62894 STOOD STILL 339 ms
+62938 rhythm drawn in 38 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+63200 STOOD STILL 177 ms
+66200 rhythm drawn in 11 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+
+## new, a server that wakes up: back, one more, Rhythm again
+70800 PRESS prayer 2
+70870 rhythm drawn in 59 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+70936 STOOD STILL 116 ms
+70937 PRESS tab rhythm
+71045 rhythm drawn in 25 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+71075 rhythm drawn in 12 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+71079 answered in 274 ms: DELETE /tracking/prayers/daily/cd98e4fd37759656d8366d9e7
+71102 rhythm drawn in 17 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+71104 answered in 24 ms: GET /tracking/summary
+71104 answered in 24 ms: GET /tracking/summary/days
+71104 answered in 24 ms: GET /tracking/summary/insights
+71105 answered in 24 ms: GET /tracking/summary/first-day
+71105 answered in 21 ms: GET /tracking/summary/insights
+71189 rhythm drawn in 22 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+
+## new, a server that wakes up: back, one taken away, two seconds, Rhythm again
+78156 PRESS prayer 2
+78186 rhythm drawn in 26 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+78258 rhythm drawn in 47 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+78259 answered in 101 ms: POST /tracking/prayers/daily
+78347 rhythm drawn in 59 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+78350 answered in 84 ms: GET /tracking/summary
+78351 answered in 84 ms: GET /tracking/summary/days
+78351 answered in 83 ms: GET /tracking/summary/insights
+78403 rhythm drawn in 19 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+78415 STOOD STILL 236 ms
+80277 PRESS tab rhythm
+80388 rhythm drawn in 26 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+
+## new, a server that wakes up: back, one taken away, a wait, Rhythm again
+92801 PRESS prayer 2
+92854 rhythm drawn in 40 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+92974 rhythm drawn in 11 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+92974 answered in 161 ms: POST /tracking/prayers/daily
+93040 rhythm drawn in 39 ms: today 3 prayers on the calendar, 3 counted, You logged something on 1 of 24 days.
+93045 answered in 69 ms: GET /tracking/summary
+93045 answered in 69 ms: GET /tracking/summary/days
+93045 answered in 68 ms: GET /tracking/summary/insights
+93105 rhythm drawn in 28 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+96898 PRESS tab rhythm
+97003 rhythm drawn in 24 ms: today 4 prayers on the calendar, 4 counted, You logged something on 1 of 24 days.
+
+## a year: first start
+kept, first start
+848 STOOD STILL 396 ms
+1594 answered in 8 ms: POST /users/onboarding
+1598 answered in 4 ms: PUT /prayer-times/config
+1604 answered in 5 ms: POST /routine/items
+1611 answered in 7 ms: GET /reference/prayer-statuses
+1620 answered in 8 ms: POST /tracking/prayers/daily
+1623 answered in 3 ms: POST /tracking/prayers/daily
+1625 answered in 2 ms: POST /tracking/prayers/daily
+1628 answered in 3 ms: POST /tracking/prayers/daily
+1631 answered in 3 ms: POST /tracking/quran
+quran ApiError: Invalid input: expected string, received undefined
+1641 answered in 8 ms: POST /tracking/prayers/daily
+1645 answered in 4 ms: POST /tracking/prayers/daily
+1649 answered in 4 ms: POST /tracking/prayers/daily
+1658 answered in 8 ms: POST /tracking/prayers/daily
+1659 answered in 1 ms: POST /tracking/quran
+1664 answered in 5 ms: POST /tracking/prayers/daily
+1668 answered in 4 ms: POST /tracking/prayers/daily
+1680 answered in 10 ms: POST /tracking/prayers/daily
+1683 answered in 3 ms: POST /tracking/prayers/daily
+1686 answered in 3 ms: POST /tracking/prayers/daily
+1689 answered in 3 ms: POST /tracking/prayers/daily
+1695 answered in 5 ms: POST /tracking/prayers/daily
+1700 answered in 5 ms: POST /tracking/prayers/daily
+1708 answered in 7 ms: POST /tracking/quran
+1715 answered in 7 ms: POST /tracking/prayers/daily
+1722 answered in 6 ms: POST /tracking/prayers/daily
+1733 answered in 10 ms: POST /tracking/prayers/daily
+1737 answered in 3 ms: POST /tracking/prayers/daily
+1740 answered in 2 ms: POST /tracking/prayers/daily
+1741 answered in 0 ms: POST /tracking/quran
+1747 answered in 6 ms: POST /tracking/prayers/daily
+1752 answered in 5 ms: POST /tracking/prayers/daily
+1764 answered in 10 ms: POST /tracking/prayers/daily
+1768 answered in 4 ms: POST /tracking/prayers/daily
+1771 answered in 3 ms: POST /tracking/prayers/daily
+1776 answered in 4 ms: POST /tracking/prayers/daily
+1782 answered in 6 ms: POST /tracking/prayers/daily
+1788 answered in 5 ms: POST /tracking/prayers/daily
+1802 answered in 11 ms: POST /tracking/prayers/daily
+1807 answered in 4 ms: POST /tracking/prayers/daily
+1808 answered in 1 ms: POST /tracking/quran
+1815 answered in 7 ms: POST /tracking/prayers/daily
+1821 answered in 5 ms: POST /tracking/prayers/daily
+1842 answered in 18 ms: POST /tracking/prayers/daily
+1849 answered in 7 ms: POST /tracking/prayers/daily
+1855 answered in 6 ms: POST /tracking/prayers/daily
+1863 answered in 6 ms: POST /tracking/quran
+1867 answered in 4 ms: POST /tracking/prayers/daily
+1872 answered in 5 ms: POST /tracking/prayers/daily
+1877 answered in 5 ms: POST /tracking/prayers/daily
+1884 answered in 7 ms: POST /tracking/prayers/daily
+1890 answered in 6 ms: POST /tracking/prayers/daily
+1902 answered in 9 ms: POST /tracking/prayers/daily
+1906 answered in 4 ms: POST /tracking/prayers/daily
+1916 answered in 10 ms: POST /tracking/prayers/daily
+1936 answered in 20 ms: POST /tracking/prayers/daily
+1979 answered in 39 ms: POST /tracking/quran
+2043 answered in 56 ms: POST /tracking/prayers/daily
+2161 answered in 117 ms: POST /tracking/prayers/daily
+2215 answered in 44 ms: POST /tracking/prayers/daily
+2244 answered in 29 ms: POST /tracking/prayers/daily
+2261 answered in 15 ms: POST /tracking/quran
+2294 answered in 22 ms: POST /tracking/prayers/daily
+2313 answered in 19 ms: POST /tracking/prayers/daily
+2320 answered in 7 ms: POST /tracking/prayers/daily
+2335 answered in 11 ms: POST /tracking/prayers/daily
+2340 answered in 5 ms: POST /tracking/prayers/daily
+2348 answered in 8 ms: POST /tracking/prayers/daily
+2354 answered in 6 ms: POST /tracking/prayers/daily
+2369 answered in 11 ms: POST /tracking/prayers/daily
+2369 answered in 0 ms: POST /tracking/quran
+2374 answered in 5 ms: POST /tracking/prayers/daily
+2383 answered in 8 ms: POST /tracking/prayers/daily
+2390 answered in 7 ms: POST /tracking/prayers/daily
+2405 answered in 11 ms: POST /tracking/prayers/daily
+2406 answered in 0 ms: POST /tracking/quran
+2415 answered in 9 ms: POST /tracking/prayers/daily
+2427 answered in 12 ms: POST /tracking/prayers/daily
+2448 answered in 16 ms: POST /tracking/prayers/daily
+2454 answered in 5 ms: POST /tracking/prayers/daily
+2460 answered in 6 ms: POST /tracking/prayers/daily
+2470 answered in 10 ms: POST /tracking/prayers/daily
+2483 answered in 13 ms: POST /tracking/prayers/daily
+2511 answered in 23 ms: POST /tracking/prayers/daily
+2521 answered in 10 ms: POST /tracking/prayers/daily
+2528 answered in 7 ms: POST /tracking/prayers/daily
+2538 answered in 6 ms: POST /tracking/quran
+2544 answered in 6 ms: POST /tracking/prayers/daily
+2553 answered in 9 ms: POST /tracking/prayers/daily
+2562 answered in 8 ms: POST /tracking/prayers/daily
+2578 answered in 12 ms: POST /tracking/prayers/daily
+2589 answered in 11 ms: POST /tracking/prayers/daily
+2591 answered in 2 ms: POST /tracking/quran
+2610 answered in 14 ms: POST /tracking/prayers/daily
+2620 answered in 10 ms: POST /tracking/prayers/daily
+2627 answered in 7 ms: POST /tracking/prayers/daily
+2642 answered in 11 ms: POST /tracking/prayers/daily
+2653 answered in 10 ms: POST /tracking/prayers/daily
+2660 answered in 7 ms: POST /tracking/prayers/daily
+2677 answered in 12 ms: POST /tracking/prayers/daily
+2687 answered in 10 ms: POST /tracking/prayers/daily
+2695 answered in 8 ms: POST /tracking/prayers/daily
+2711 answered in 12 ms: POST /tracking/prayers/daily
+2711 answered in 0 ms: POST /tracking/quran
+2722 answered in 10 ms: POST /tracking/prayers/daily
+2730 answered in 7 ms: POST /tracking/prayers/daily
+2747 answered in 12 ms: POST /tracking/prayers/daily
+2753 answered in 6 ms: POST /tracking/prayers/daily
+2753 answered in 0 ms: POST /tracking/quran
+2760 answered in 7 ms: POST /tracking/prayers/daily
+2771 answered in 11 ms: POST /tracking/prayers/daily
+2779 answered in 8 ms: POST /tracking/prayers/daily
+2797 answered in 13 ms: POST /tracking/prayers/daily
+2804 answered in 6 ms: POST /tracking/prayers/daily
+2811 answered in 7 ms: POST /tracking/prayers/daily
+2823 answered in 12 ms: POST /tracking/prayers/daily
+2831 answered in 8 ms: POST /tracking/prayers/daily
+2843 answered in 7 ms: POST /tracking/quran
+2850 answered in 7 ms: POST /tracking/prayers/daily
+2860 answered in 10 ms: POST /tracking/prayers/daily
+2874 answered in 14 ms: POST /tracking/prayers/daily
+2885 answered in 10 ms: POST /tracking/prayers/daily
+2900 answered in 7 ms: POST /tracking/quran
+2910 answered in 10 ms: POST /tracking/prayers/daily
+2929 answered in 18 ms: POST /tracking/prayers/daily
+2946 answered in 16 ms: POST /tracking/prayers/daily
+2977 answered in 23 ms: POST /tracking/prayers/daily
+2994 answered in 16 ms: POST /tracking/prayers/daily
+3003 answered in 9 ms: POST /tracking/prayers/daily
+3042 answered in 29 ms: POST /tracking/prayers/daily
+3054 answered in 10 ms: POST /tracking/prayers/daily
+3073 answered in 13 ms: POST /tracking/prayers/daily
+3074 answered in 0 ms: POST /tracking/quran
+3087 answered in 13 ms: POST /tracking/prayers/daily
+3096 answered in 9 ms: POST /tracking/prayers/daily
+3115 answered in 13 ms: POST /tracking/prayers/daily
+3123 answered in 8 ms: POST /tracking/prayers/daily
+3136 answered in 13 ms: POST /tracking/prayers/daily
+3138 answered in 2 ms: POST /tracking/quran
+3157 answered in 13 ms: POST /tracking/prayers/daily
+3171 answered in 14 ms: POST /tracking/prayers/daily
+3181 answered in 10 ms: POST /tracking/prayers/daily
+3200 answered in 13 ms: POST /tracking/prayers/daily
+3208 answered in 8 ms: POST /tracking/prayers/daily
+3221 answered in 13 ms: POST /tracking/prayers/daily
+3234 answered in 13 ms: POST /tracking/prayers/daily
+3255 answered in 14 ms: POST /tracking/prayers/daily
+3263 answered in 8 ms: POST /tracking/prayers/daily
+3277 answered in 14 ms: POST /tracking/prayers/daily
+3279 answered in 2 ms: POST /tracking/quran
+3308 answered in 22 ms: POST /tracking/prayers/daily
+3324 answered in 16 ms: POST /tracking/prayers/daily
+3334 answered in 9 ms: POST /tracking/prayers/daily
+3376 answered in 35 ms: POST /tracking/prayers/daily
+3398 answered in 22 ms: POST /tracking/prayers/daily
+3402 answered in 4 ms: POST /tracking/quran
+3432 answered in 22 ms: POST /tracking/prayers/daily
+3441 answered in 8 ms: POST /tracking/prayers/daily
+3457 answered in 16 ms: POST /tracking/prayers/daily
+3467 answered in 9 ms: POST /tracking/prayers/daily
+3506 answered in 32 ms: POST /tracking/prayers/daily
+3528 answered in 22 ms: POST /tracking/prayers/daily
+3539 answered in 11 ms: POST /tracking/prayers/daily
+3570 answered in 25 ms: POST /tracking/prayers/daily
+3571 answered in 1 ms: POST /tracking/quran
+3579 answered in 8 ms: POST /tracking/prayers/daily
+3595 answered in 15 ms: POST /tracking/prayers/daily
+3606 answered in 11 ms: POST /tracking/prayers/daily
+3636 answered in 23 ms: POST /tracking/prayers/daily
+3636 answered in 0 ms: POST /tracking/quran
+3645 answered in 8 ms: POST /tracking/prayers/daily
+3662 answered in 17 ms: POST /tracking/prayers/daily
+3672 answered in 10 ms: POST /tracking/prayers/daily
+3702 answered in 23 ms: POST /tracking/prayers/daily
+3710 answered in 8 ms: POST /tracking/prayers/daily
+3727 answered in 16 ms: POST /tracking/prayers/daily
+3738 answered in 10 ms: POST /tracking/prayers/daily
+3777 answered in 32 ms: POST /tracking/prayers/daily
+3778 answered in 1 ms: POST /tracking/quran
+3797 answered in 19 ms: POST /tracking/prayers/daily
+3807 answered in 10 ms: POST /tracking/prayers/daily
+3837 answered in 23 ms: POST /tracking/prayers/daily
+3847 answered in 9 ms: POST /tracking/prayers/daily
+3864 answered in 17 ms: POST /tracking/prayers/daily
+3866 answered in 2 ms: POST /tracking/quran
+3897 answered in 23 ms: POST /tracking/prayers/daily
+3914 answered in 17 ms: POST /tracking/prayers/daily
+3925 answered in 10 ms: POST /tracking/prayers/daily
+3955 answered in 22 ms: POST /tracking/prayers/daily
+3964 answered in 9 ms: POST /tracking/prayers/daily
+3981 answered in 17 ms: POST /tracking/prayers/daily
+3993 answered in 11 ms: POST /tracking/prayers/daily
+4024 answered in 23 ms: POST /tracking/prayers/daily
+4043 answered in 19 ms: POST /tracking/prayers/daily
+4054 answered in 11 ms: POST /tracking/prayers/daily
+4077 answered in 15 ms: POST /tracking/quran
+4087 answered in 10 ms: POST /tracking/prayers/daily
+4098 answered in 11 ms: POST /tracking/prayers/daily
+4122 answered in 24 ms: POST /tracking/prayers/daily
+4136 answered in 13 ms: POST /tracking/prayers/daily
+4170 answered in 26 ms: POST /tracking/prayers/daily
+4171 answered in 1 ms: POST /tracking/quran
+4184 answered in 13 ms: POST /tracking/prayers/daily
+4205 answered in 21 ms: POST /tracking/prayers/daily
+4218 answered in 13 ms: POST /tracking/prayers/daily
+4252 answered in 26 ms: POST /tracking/prayers/daily
+4262 answered in 10 ms: POST /tracking/prayers/daily
+4282 answered in 20 ms: POST /tracking/prayers/daily
+4294 answered in 12 ms: POST /tracking/prayers/daily
+4327 answered in 25 ms: POST /tracking/prayers/daily
+4347 answered in 20 ms: POST /tracking/prayers/daily
+4349 answered in 2 ms: POST /tracking/quran
+4384 answered in 25 ms: POST /tracking/prayers/daily
+4398 answered in 14 ms: POST /tracking/prayers/daily
+4419 answered in 20 ms: POST /tracking/prayers/daily
+4431 answered in 12 ms: POST /tracking/prayers/daily
+4456 answered in 16 ms: POST /tracking/quran
+4480 answered in 23 ms: POST /tracking/prayers/daily
+4493 answered in 12 ms: POST /tracking/prayers/daily
+4528 answered in 26 ms: POST /tracking/prayers/daily
+4548 answered in 20 ms: POST /tracking/prayers/daily
+4562 answered in 13 ms: POST /tracking/prayers/daily
+4609 answered in 38 ms: POST /tracking/prayers/daily
+4645 answered in 35 ms: POST /tracking/prayers/daily
+4658 answered in 13 ms: POST /tracking/prayers/daily
+4682 answered in 15 ms: POST /tracking/quran
+4693 answered in 11 ms: POST /tracking/prayers/daily
+4713 answered in 20 ms: POST /tracking/prayers/daily
+4728 answered in 14 ms: POST /tracking/prayers/daily
+4781 answered in 39 ms: POST /tracking/prayers/daily
+4784 answered in 3 ms: POST /tracking/quran
+4828 answered in 35 ms: POST /tracking/prayers/daily
+4841 answered in 13 ms: POST /tracking/prayers/daily
+4876 answered in 25 ms: POST /tracking/prayers/daily
+4897 answered in 20 ms: POST /tracking/prayers/daily
+4911 answered in 14 ms: POST /tracking/prayers/daily
+4944 answered in 24 ms: POST /tracking/prayers/daily
+4965 answered in 21 ms: POST /tracking/prayers/daily
+4977 answered in 12 ms: POST /tracking/prayers/daily
+5010 answered in 23 ms: POST /tracking/prayers/daily
+5031 answered in 20 ms: POST /tracking/prayers/daily
+5033 answered in 2 ms: POST /tracking/quran
+5071 answered in 28 ms: POST /tracking/prayers/daily
+5082 answered in 11 ms: POST /tracking/prayers/daily
+5103 answered in 21 ms: POST /tracking/prayers/daily
+5115 answered in 12 ms: POST /tracking/prayers/daily
+5149 answered in 24 ms: POST /tracking/prayers/daily
+5150 answered in 0 ms: POST /tracking/quran
+5171 answered in 21 ms: POST /tracking/prayers/daily
+5184 answered in 13 ms: POST /tracking/prayers/daily
+5219 answered in 25 ms: POST /tracking/prayers/daily
+5231 answered in 12 ms: POST /tracking/prayers/daily
+5258 answered in 27 ms: POST /tracking/prayers/daily
+5277 answered in 18 ms: POST /tracking/prayers/daily
+5329 answered in 39 ms: POST /tracking/prayers/daily
+5343 answered in 14 ms: POST /tracking/prayers/daily
+5397 answered in 39 ms: POST /tracking/prayers/daily
+5420 answered in 22 ms: POST /tracking/prayers/daily
+5422 answered in 2 ms: POST /tracking/quran
+5456 answered in 24 ms: POST /tracking/prayers/daily
+5477 answered in 20 ms: POST /tracking/prayers/daily
+5490 answered in 12 ms: POST /tracking/prayers/daily
+5525 answered in 25 ms: POST /tracking/prayers/daily
+5525 answered in 0 ms: POST /tracking/quran
+5548 answered in 23 ms: POST /tracking/prayers/daily
+5562 answered in 14 ms: POST /tracking/prayers/daily
+5597 answered in 25 ms: POST /tracking/prayers/daily
+5619 answered in 22 ms: POST /tracking/prayers/daily
+5634 answered in 15 ms: POST /tracking/prayers/daily
+5670 answered in 26 ms: POST /tracking/prayers/daily
+5683 answered in 13 ms: POST /tracking/prayers/daily
+5706 answered in 23 ms: POST /tracking/prayers/daily
+5709 answered in 3 ms: POST /tracking/quran
+5744 answered in 24 ms: POST /tracking/prayers/daily
+5766 answered in 22 ms: POST /tracking/prayers/daily
+5781 answered in 14 ms: POST /tracking/prayers/daily
+5816 answered in 24 ms: POST /tracking/prayers/daily
+5817 answered in 0 ms: POST /tracking/quran
+5840 answered in 23 ms: POST /tracking/prayers/daily
+5853 answered in 13 ms: POST /tracking/prayers/daily
+5889 answered in 25 ms: POST /tracking/prayers/daily
+5901 answered in 12 ms: POST /tracking/prayers/daily
+5924 answered in 23 ms: POST /tracking/prayers/daily
+5938 answered in 13 ms: POST /tracking/prayers/daily
+5975 answered in 26 ms: POST /tracking/prayers/daily
+5999 answered in 24 ms: POST /tracking/prayers/daily
+6013 answered in 14 ms: POST /tracking/prayers/daily
+6037 answered in 13 ms: POST /tracking/quran
+6050 answered in 12 ms: POST /tracking/prayers/daily
+6074 answered in 24 ms: POST /tracking/prayers/daily
+6088 answered in 14 ms: POST /tracking/prayers/daily
+6128 answered in 29 ms: POST /tracking/prayers/daily
+6152 answered in 24 ms: POST /tracking/prayers/daily
+6155 answered in 2 ms: POST /tracking/quran
+6196 answered in 28 ms: POST /tracking/prayers/daily
+6221 answered in 25 ms: POST /tracking/prayers/daily
+6235 answered in 14 ms: POST /tracking/prayers/daily
+6276 answered in 29 ms: POST /tracking/prayers/daily
+6303 answered in 26 ms: POST /tracking/prayers/daily
+6318 answered in 15 ms: POST /tracking/prayers/daily
+6369 answered in 39 ms: POST /tracking/prayers/daily
+6410 answered in 40 ms: POST /tracking/prayers/daily
+6431 answered in 21 ms: POST /tracking/prayers/daily
+6481 answered in 34 ms: POST /tracking/prayers/daily
+6481 answered in 0 ms: POST /tracking/quran
+6516 answered in 34 ms: POST /tracking/prayers/daily
+6535 answered in 18 ms: POST /tracking/prayers/daily
+6578 answered in 30 ms: POST /tracking/prayers/daily
+6610 answered in 31 ms: POST /tracking/prayers/daily
+6631 answered in 20 ms: POST /tracking/prayers/daily
+6667 answered in 21 ms: POST /tracking/quran
+6683 answered in 15 ms: POST /tracking/prayers/daily
+6736 answered in 52 ms: POST /tracking/prayers/daily
+6752 answered in 16 ms: POST /tracking/prayers/daily
+6793 answered in 28 ms: POST /tracking/prayers/daily
+6821 answered in 28 ms: POST /tracking/prayers/daily
+6837 answered in 16 ms: POST /tracking/prayers/daily
+6879 answered in 29 ms: POST /tracking/prayers/daily
+6905 answered in 26 ms: POST /tracking/prayers/daily
+6908 answered in 2 ms: POST /tracking/quran
+6949 answered in 28 ms: POST /tracking/prayers/daily
+6976 answered in 27 ms: POST /tracking/prayers/daily
+6992 answered in 16 ms: POST /tracking/prayers/daily
+7034 answered in 29 ms: POST /tracking/prayers/daily
+7034 answered in 0 ms: POST /tracking/quran
+7062 answered in 27 ms: POST /tracking/prayers/daily
+7080 answered in 17 ms: POST /tracking/prayers/daily
+7123 answered in 31 ms: POST /tracking/prayers/daily
+7151 answered in 28 ms: POST /tracking/prayers/daily
+7168 answered in 17 ms: POST /tracking/prayers/daily
+7210 answered in 29 ms: POST /tracking/prayers/daily
+7238 answered in 28 ms: POST /tracking/prayers/daily
+7259 answered in 21 ms: POST /tracking/prayers/daily
+7287 answered in 15 ms: POST /tracking/quran
+7302 answered in 15 ms: POST /tracking/prayers/daily
+7330 answered in 28 ms: POST /tracking/prayers/daily
+7347 answered in 17 ms: POST /tracking/prayers/daily
+7393 answered in 33 ms: POST /tracking/prayers/daily
+7441 answered in 48 ms: POST /tracking/prayers/daily
+7449 answered in 7 ms: POST /tracking/quran
+7499 answered in 30 ms: POST /tracking/prayers/daily
+7529 answered in 29 ms: POST /tracking/prayers/daily
+7546 answered in 17 ms: POST /tracking/prayers/daily
+7590 answered in 30 ms: POST /tracking/prayers/daily
+7625 answered in 34 ms: POST /tracking/prayers/daily
+7644 answered in 19 ms: POST /tracking/prayers/daily
+7692 answered in 34 ms: POST /tracking/prayers/daily
+7722 answered in 30 ms: POST /tracking/prayers/daily
+7747 answered in 24 ms: POST /tracking/prayers/daily
+7795 answered in 34 ms: POST /tracking/prayers/daily
+7796 answered in 0 ms: POST /tracking/quran
+7828 answered in 31 ms: POST /tracking/prayers/daily
+7845 answered in 16 ms: POST /tracking/prayers/daily
+7889 answered in 30 ms: POST /tracking/prayers/daily
+7919 answered in 29 ms: POST /tracking/prayers/daily
+7936 answered in 17 ms: POST /tracking/prayers/daily
+7964 answered in 14 ms: POST /tracking/quran
+7980 answered in 15 ms: POST /tracking/prayers/daily
+8010 answered in 30 ms: POST /tracking/prayers/daily
+8027 answered in 17 ms: POST /tracking/prayers/daily
+8071 answered in 30 ms: POST /tracking/prayers/daily
+8102 answered in 31 ms: POST /tracking/prayers/daily
+8124 answered in 21 ms: POST /tracking/prayers/daily
+8170 answered in 32 ms: POST /tracking/prayers/daily
+8204 answered in 33 ms: POST /tracking/prayers/daily
+8222 answered in 17 ms: POST /tracking/prayers/daily
+8255 answered in 14 ms: POST /tracking/quran
+8274 answered in 18 ms: POST /tracking/prayers/daily
+8305 answered in 31 ms: POST /tracking/prayers/daily
+8323 answered in 18 ms: POST /tracking/prayers/daily
+8368 answered in 30 ms: POST /tracking/prayers/daily
+8369 answered in 0 ms: POST /tracking/quran
+8400 answered in 31 ms: POST /tracking/prayers/daily
+8419 answered in 19 ms: POST /tracking/prayers/daily
+8464 answered in 31 ms: POST /tracking/prayers/daily
+8496 answered in 31 ms: POST /tracking/prayers/daily
+8515 answered in 18 ms: POST /tracking/prayers/daily
+8562 answered in 32 ms: POST /tracking/prayers/daily
+8594 answered in 32 ms: POST /tracking/prayers/daily
+8614 answered in 20 ms: POST /tracking/prayers/daily
+8644 answered in 15 ms: POST /tracking/quran
+8661 answered in 17 ms: POST /tracking/prayers/daily
+8692 answered in 31 ms: POST /tracking/prayers/daily
+8711 answered in 19 ms: POST /tracking/prayers/daily
+8759 answered in 33 ms: POST /tracking/prayers/daily
+8759 answered in 0 ms: POST /tracking/quran
+8795 answered in 35 ms: POST /tracking/prayers/daily
+8815 answered in 20 ms: POST /tracking/prayers/daily
+8869 answered in 39 ms: POST /tracking/prayers/daily
+8903 answered in 33 ms: POST /tracking/prayers/daily
+8923 answered in 20 ms: POST /tracking/prayers/daily
+8972 answered in 33 ms: POST /tracking/prayers/daily
+9005 answered in 33 ms: POST /tracking/prayers/daily
+9025 answered in 19 ms: POST /tracking/prayers/daily
+9097 answered in 56 ms: POST /tracking/prayers/daily
+9126 answered in 28 ms: POST /tracking/prayers/daily
+9158 answered in 17 ms: POST /tracking/quran
+9175 answered in 17 ms: POST /tracking/prayers/daily
+9208 answered in 33 ms: POST /tracking/prayers/daily
+9227 answered in 19 ms: POST /tracking/prayers/daily
+9276 answered in 34 ms: POST /tracking/prayers/daily
+9313 answered in 37 ms: POST /tracking/prayers/daily
+9316 answered in 2 ms: POST /tracking/quran
+9364 answered in 31 ms: POST /tracking/prayers/daily
+9398 answered in 33 ms: POST /tracking/prayers/daily
+9417 answered in 19 ms: POST /tracking/prayers/daily
+9466 answered in 32 ms: POST /tracking/prayers/daily
+9499 answered in 32 ms: POST /tracking/prayers/daily
+9519 answered in 19 ms: POST /tracking/prayers/daily
+9569 answered in 34 ms: POST /tracking/prayers/daily
+9603 answered in 34 ms: POST /tracking/prayers/daily
+9625 answered in 22 ms: POST /tracking/prayers/daily
+9690 answered in 49 ms: POST /tracking/prayers/daily
+9692 answered in 2 ms: POST /tracking/quran
+9740 answered in 31 ms: POST /tracking/prayers/daily
+9774 answered in 34 ms: POST /tracking/prayers/daily
+9793 answered in 19 ms: POST /tracking/prayers/daily
+9845 answered in 35 ms: POST /tracking/prayers/daily
+9845 answered in 0 ms: POST /tracking/quran
+9881 answered in 35 ms: POST /tracking/prayers/daily
+9901 answered in 19 ms: POST /tracking/prayers/daily
+9952 answered in 35 ms: POST /tracking/prayers/daily
+9988 answered in 36 ms: POST /tracking/prayers/daily
+10008 answered in 20 ms: POST /tracking/prayers/daily
+10062 answered in 36 ms: POST /tracking/prayers/daily
+10098 answered in 36 ms: POST /tracking/prayers/daily
+10119 answered in 20 ms: POST /tracking/prayers/daily
+10154 answered in 18 ms: POST /tracking/quran
+10176 answered in 21 ms: POST /tracking/prayers/daily
+10213 answered in 36 ms: POST /tracking/prayers/daily
+10233 answered in 19 ms: POST /tracking/prayers/daily
+10284 answered in 34 ms: POST /tracking/prayers/daily
+10285 answered in 0 ms: POST /tracking/quran
+10323 answered in 38 ms: POST /tracking/prayers/daily
+10344 answered in 21 ms: POST /tracking/prayers/daily
+10396 answered in 35 ms: POST /tracking/prayers/daily
+10432 answered in 36 ms: POST /tracking/prayers/daily
+10452 answered in 20 ms: POST /tracking/prayers/daily
+10502 answered in 33 ms: POST /tracking/prayers/daily
+10538 answered in 35 ms: POST /tracking/prayers/daily
+10559 answered in 20 ms: POST /tracking/prayers/daily
+10613 answered in 37 ms: POST /tracking/prayers/daily
+10614 answered in 0 ms: POST /tracking/quran
+10650 answered in 36 ms: POST /tracking/prayers/daily
+10671 answered in 20 ms: POST /tracking/prayers/daily
+10744 answered in 55 ms: POST /tracking/prayers/daily
+10764 answered in 20 ms: POST /tracking/prayers/daily
+10815 answered in 34 ms: POST /tracking/prayers/daily
+10816 answered in 1 ms: POST /tracking/quran
+10852 answered in 36 ms: POST /tracking/prayers/daily
+10874 answered in 22 ms: POST /tracking/prayers/daily
+10943 answered in 52 ms: POST /tracking/prayers/daily
+10964 answered in 20 ms: POST /tracking/prayers/daily
+11016 answered in 34 ms: POST /tracking/prayers/daily
+11053 answered in 36 ms: POST /tracking/prayers/daily
+11074 answered in 20 ms: POST /tracking/prayers/daily
+11141 answered in 42 ms: POST /tracking/prayers/daily
+11180 answered in 39 ms: POST /tracking/prayers/daily
+11203 answered in 22 ms: POST /tracking/prayers/daily
+11239 answered in 18 ms: POST /tracking/quran
+11277 answered in 38 ms: POST /tracking/prayers/daily
+11298 answered in 21 ms: POST /tracking/prayers/daily
+11353 answered in 36 ms: POST /tracking/prayers/daily
+11391 answered in 37 ms: POST /tracking/prayers/daily
+11412 answered in 21 ms: POST /tracking/prayers/daily
+11446 answered in 16 ms: POST /tracking/quran
+11465 answered in 19 ms: POST /tracking/prayers/daily
+11502 answered in 37 ms: POST /tracking/prayers/daily
+11524 answered in 21 ms: POST /tracking/prayers/daily
+11579 answered in 36 ms: POST /tracking/prayers/daily
+11618 answered in 38 ms: POST /tracking/prayers/daily
+11640 answered in 22 ms: POST /tracking/prayers/daily
+11694 answered in 36 ms: POST /tracking/prayers/daily
+11732 answered in 38 ms: POST /tracking/prayers/daily
+11734 answered in 2 ms: POST /tracking/quran
+11796 answered in 44 ms: POST /tracking/prayers/daily
+11835 answered in 39 ms: POST /tracking/prayers/daily
+11856 answered in 21 ms: POST /tracking/prayers/daily
+11911 answered in 37 ms: POST /tracking/prayers/daily
+11911 answered in 0 ms: POST /tracking/quran
+11950 answered in 38 ms: POST /tracking/prayers/daily
+11975 answered in 25 ms: POST /tracking/prayers/daily
+12028 answered in 35 ms: POST /tracking/prayers/daily
+12066 answered in 38 ms: POST /tracking/prayers/daily
+12088 answered in 22 ms: POST /tracking/prayers/daily
+12163 answered in 56 ms: POST /tracking/prayers/daily
+12186 answered in 23 ms: POST /tracking/prayers/daily
+12241 answered in 37 ms: POST /tracking/prayers/daily
+12242 answered in 0 ms: POST /tracking/quran
+12284 answered in 42 ms: POST /tracking/prayers/daily
+12307 answered in 23 ms: POST /tracking/prayers/daily
+12374 answered in 46 ms: POST /tracking/prayers/daily
+12416 answered in 42 ms: POST /tracking/prayers/daily
+12439 answered in 23 ms: POST /tracking/prayers/daily
+12476 answered in 18 ms: POST /tracking/quran
+12498 answered in 21 ms: POST /tracking/prayers/daily
+12543 answered in 45 ms: POST /tracking/prayers/daily
+12568 answered in 24 ms: POST /tracking/prayers/daily
+12624 answered in 37 ms: POST /tracking/prayers/daily
+12663 answered in 39 ms: POST /tracking/prayers/daily
+12686 answered in 22 ms: POST /tracking/prayers/daily
+12743 answered in 37 ms: POST /tracking/prayers/daily
+12784 answered in 41 ms: POST /tracking/prayers/daily
+12807 answered in 22 ms: POST /tracking/prayers/daily
+12865 answered in 37 ms: POST /tracking/prayers/daily
+12866 answered in 0 ms: POST /tracking/quran
+12907 answered in 41 ms: POST /tracking/prayers/daily
+12930 answered in 22 ms: POST /tracking/prayers/daily
+12986 answered in 36 ms: POST /tracking/prayers/daily
+13027 answered in 40 ms: POST /tracking/prayers/daily
+13050 answered in 23 ms: POST /tracking/prayers/daily
+13085 answered in 15 ms: POST /tracking/quran
+13107 answered in 21 ms: POST /tracking/prayers/daily
+13148 answered in 41 ms: POST /tracking/prayers/daily
+13172 answered in 23 ms: POST /tracking/prayers/daily
+13232 answered in 38 ms: POST /tracking/prayers/daily
+13274 answered in 42 ms: POST /tracking/prayers/daily
+13298 answered in 24 ms: POST /tracking/prayers/daily
+13357 answered in 39 ms: POST /tracking/prayers/daily
+13402 answered in 45 ms: POST /tracking/prayers/daily
+13427 answered in 25 ms: POST /tracking/prayers/daily
+13465 answered in 17 ms: POST /tracking/quran
+13488 answered in 23 ms: POST /tracking/prayers/daily
+13531 answered in 43 ms: POST /tracking/prayers/daily
+13556 answered in 25 ms: POST /tracking/prayers/daily
+13616 answered in 39 ms: POST /tracking/prayers/daily
+13616 answered in 0 ms: POST /tracking/quran
+13660 answered in 43 ms: POST /tracking/prayers/daily
+13683 answered in 23 ms: POST /tracking/prayers/daily
+13740 answered in 36 ms: POST /tracking/prayers/daily
+13783 answered in 42 ms: POST /tracking/prayers/daily
+13807 answered in 23 ms: POST /tracking/prayers/daily
+13868 answered in 40 ms: POST /tracking/prayers/daily
+13911 answered in 43 ms: POST /tracking/prayers/daily
+13935 answered in 24 ms: POST /tracking/prayers/daily
+13975 answered in 20 ms: POST /tracking/quran
+13998 answered in 21 ms: POST /tracking/prayers/daily
+14042 answered in 44 ms: POST /tracking/prayers/daily
+14065 answered in 23 ms: POST /tracking/prayers/daily
+14123 answered in 37 ms: POST /tracking/prayers/daily
+14124 answered in 1 ms: POST /tracking/quran
+14166 answered in 42 ms: POST /tracking/prayers/daily
+14190 answered in 23 ms: POST /tracking/prayers/daily
+14249 answered in 38 ms: POST /tracking/prayers/daily
+14291 answered in 42 ms: POST /tracking/prayers/daily
+14315 answered in 23 ms: POST /tracking/prayers/daily
+14377 answered in 42 ms: POST /tracking/prayers/daily
+14422 answered in 44 ms: POST /tracking/prayers/daily
+14446 answered in 24 ms: POST /tracking/prayers/daily
+14505 answered in 38 ms: POST /tracking/prayers/daily
+14558 answered in 53 ms: POST /tracking/prayers/daily
+14563 answered in 5 ms: POST /tracking/quran
+14631 answered in 46 ms: POST /tracking/prayers/daily
+14675 answered in 44 ms: POST /tracking/prayers/daily
+14702 answered in 26 ms: POST /tracking/prayers/daily
+14764 answered in 40 ms: POST /tracking/prayers/daily
+14809 answered in 45 ms: POST /tracking/prayers/daily
+14813 answered in 3 ms: POST /tracking/quran
+14876 answered in 40 ms: POST /tracking/prayers/daily
+14922 answered in 45 ms: POST /tracking/prayers/daily
+14949 answered in 26 ms: POST /tracking/prayers/daily
+15010 answered in 40 ms: POST /tracking/prayers/daily
+15055 answered in 44 ms: POST /tracking/prayers/daily
+15080 answered in 25 ms: POST /tracking/prayers/daily
+15142 answered in 40 ms: POST /tracking/prayers/daily
+15188 answered in 45 ms: POST /tracking/prayers/daily
+15213 answered in 25 ms: POST /tracking/prayers/daily
+15279 answered in 44 ms: POST /tracking/prayers/daily
+15279 answered in 0 ms: POST /tracking/quran
+15325 answered in 45 ms: POST /tracking/prayers/daily
+15350 answered in 25 ms: POST /tracking/prayers/daily
+15416 answered in 44 ms: POST /tracking/prayers/daily
+15463 answered in 47 ms: POST /tracking/prayers/daily
+15467 answered in 3 ms: POST /tracking/quran
+15545 answered in 55 ms: POST /tracking/prayers/daily
+15591 answered in 46 ms: POST /tracking/prayers/daily
+15616 answered in 25 ms: POST /tracking/prayers/daily
+15677 answered in 39 ms: POST /tracking/prayers/daily
+15721 answered in 44 ms: POST /tracking/prayers/daily
+15748 answered in 26 ms: POST /tracking/prayers/daily
+15839 answered in 68 ms: POST /tracking/prayers/daily
+15867 answered in 27 ms: POST /tracking/prayers/daily
+15907 answered in 17 ms: POST /tracking/quran
+15954 answered in 46 ms: POST /tracking/prayers/daily
+15981 answered in 27 ms: POST /tracking/prayers/daily
+16044 answered in 41 ms: POST /tracking/prayers/daily
+16091 answered in 47 ms: POST /tracking/prayers/daily
+16094 answered in 3 ms: POST /tracking/quran
+16157 answered in 39 ms: POST /tracking/prayers/daily
+16203 answered in 45 ms: POST /tracking/prayers/daily
+16229 answered in 26 ms: POST /tracking/prayers/daily
+16291 answered in 40 ms: POST /tracking/prayers/daily
+16338 answered in 47 ms: POST /tracking/prayers/daily
+16365 answered in 26 ms: POST /tracking/prayers/daily
+16457 answered in 69 ms: POST /tracking/prayers/daily
+16484 answered in 27 ms: POST /tracking/prayers/daily
+16560 answered in 74 ms: POST /tracking/prayers/daily
+16560 answered in 0 ms: POST /tracking/quran
+16589 answered in 28 ms: POST /tracking/prayers/daily
+16616 answered in 26 ms: POST /tracking/prayers/daily
+16644 answered in 27 ms: POST /tracking/prayers/daily
+16670 answered in 26 ms: POST /tracking/prayers/daily
+16696 answered in 26 ms: POST /tracking/prayers/daily
+16696 answered in 0 ms: POST /tracking/quran
+16725 answered in 28 ms: POST /tracking/prayers/daily
+16751 answered in 26 ms: POST /tracking/prayers/daily
+16777 answered in 25 ms: POST /tracking/prayers/daily
+16804 answered in 27 ms: POST /tracking/prayers/daily
+16831 answered in 27 ms: POST /tracking/prayers/daily
+16858 answered in 27 ms: POST /tracking/prayers/daily
+16885 answered in 27 ms: POST /tracking/prayers/daily
+16916 answered in 31 ms: POST /tracking/prayers/daily
+16945 answered in 29 ms: POST /tracking/prayers/daily
+16973 answered in 28 ms: POST /tracking/prayers/daily
+16974 answered in 0 ms: POST /tracking/quran
+17003 answered in 29 ms: POST /tracking/prayers/daily
+17036 answered in 32 ms: POST /tracking/prayers/daily
+17063 answered in 27 ms: POST /tracking/prayers/daily
+17090 answered in 27 ms: POST /tracking/prayers/daily
+17117 answered in 27 ms: POST /tracking/prayers/daily
+17117 answered in 0 ms: POST /tracking/quran
+17145 answered in 27 ms: POST /tracking/prayers/daily
+17173 answered in 28 ms: POST /tracking/prayers/daily
+17200 answered in 27 ms: POST /tracking/prayers/daily
+17227 answered in 27 ms: POST /tracking/prayers/daily
+17255 answered in 27 ms: POST /tracking/prayers/daily
+17282 answered in 26 ms: POST /tracking/prayers/daily
+17309 answered in 27 ms: POST /tracking/prayers/daily
+17336 answered in 26 ms: POST /tracking/prayers/daily
+17337 answered in 1 ms: POST /tracking/quran
+17363 answered in 26 ms: POST /tracking/prayers/daily
+17390 answered in 27 ms: POST /tracking/prayers/daily
+17418 answered in 28 ms: POST /tracking/prayers/daily
+17447 answered in 29 ms: POST /tracking/prayers/daily
+17448 answered in 1 ms: POST /tracking/quran
+17476 answered in 28 ms: POST /tracking/prayers/daily
+17503 answered in 27 ms: POST /tracking/prayers/daily
+17532 answered in 29 ms: POST /tracking/prayers/daily
+17560 answered in 28 ms: POST /tracking/prayers/daily
+17588 answered in 27 ms: POST /tracking/prayers/daily
+17617 answered in 29 ms: POST /tracking/prayers/daily
+17647 answered in 30 ms: POST /tracking/prayers/daily
+17676 answered in 29 ms: POST /tracking/prayers/daily
+17676 answered in 0 ms: POST /tracking/quran
+17705 answered in 28 ms: POST /tracking/prayers/daily
+17734 answered in 29 ms: POST /tracking/prayers/daily
+17761 answered in 27 ms: POST /tracking/prayers/daily
+17789 answered in 28 ms: POST /tracking/prayers/daily
+17818 answered in 29 ms: POST /tracking/prayers/daily
+17819 answered in 0 ms: POST /tracking/quran
+17851 answered in 32 ms: POST /tracking/prayers/daily
+17882 answered in 30 ms: POST /tracking/prayers/daily
+17912 answered in 30 ms: POST /tracking/prayers/daily
+17942 answered in 30 ms: POST /tracking/prayers/daily
+17972 answered in 30 ms: POST /tracking/prayers/daily
+18002 answered in 30 ms: POST /tracking/prayers/daily
+18034 answered in 32 ms: POST /tracking/prayers/daily
+18073 answered in 38 ms: POST /tracking/prayers/daily
+18104 answered in 31 ms: POST /tracking/prayers/daily
+18133 answered in 29 ms: POST /tracking/prayers/daily
+18134 answered in 0 ms: POST /tracking/quran
+18165 answered in 31 ms: POST /tracking/prayers/daily
+18196 answered in 31 ms: POST /tracking/prayers/daily
+18231 answered in 35 ms: POST /tracking/prayers/daily
+18260 answered in 29 ms: POST /tracking/prayers/daily
+18294 answered in 34 ms: POST /tracking/prayers/daily
+18295 answered in 0 ms: POST /tracking/quran
+18325 answered in 30 ms: POST /tracking/prayers/daily
+18357 answered in 31 ms: POST /tracking/prayers/daily
+18394 answered in 37 ms: POST /tracking/prayers/daily
+18451 answered in 57 ms: POST /tracking/prayers/daily
+18490 answered in 39 ms: POST /tracking/prayers/daily
+18541 answered in 51 ms: POST /tracking/prayers/daily
+18590 answered in 48 ms: POST /tracking/prayers/daily
+18600 answered in 10 ms: POST /tracking/prayers/daily
+18607 answered in 7 ms: POST /tracking/prayers/daily
+18616 answered in 5 ms: POST /tracking/quran
+18622 answered in 5 ms: POST /tracking/prayers/daily
+18627 answered in 5 ms: POST /tracking/prayers/daily
+18635 answered in 8 ms: POST /tracking/prayers/daily
+18642 answered in 6 ms: POST /tracking/prayers/daily
+18652 answered in 6 ms: POST /tracking/quran
+18657 answered in 5 ms: POST /tracking/prayers/daily
+18666 answered in 8 ms: POST /tracking/prayers/daily
+18674 answered in 7 ms: POST /tracking/prayers/daily
+18690 answered in 12 ms: POST /tracking/prayers/daily
+18699 answered in 9 ms: POST /tracking/prayers/daily
+18707 answered in 7 ms: POST /tracking/prayers/daily
+18723 answered in 11 ms: POST /tracking/prayers/daily
+18734 answered in 10 ms: POST /tracking/prayers/daily
+18736 answered in 2 ms: POST /tracking/quran
+18752 answered in 11 ms: POST /tracking/prayers/daily
+18758 answered in 6 ms: POST /tracking/prayers/daily
+18767 answered in 9 ms: POST /tracking/prayers/daily
+18775 answered in 7 ms: POST /tracking/prayers/daily
+18785 answered in 5 ms: POST /tracking/quran
+18792 answered in 6 ms: POST /tracking/prayers/daily
+18802 answered in 10 ms: POST /tracking/prayers/daily
+18811 answered in 9 ms: POST /tracking/prayers/daily
+18826 answered in 11 ms: POST /tracking/prayers/daily
+18837 answered in 11 ms: POST /tracking/prayers/daily
+18844 answered in 7 ms: POST /tracking/prayers/daily
+18861 answered in 12 ms: POST /tracking/prayers/daily
+18871 answered in 10 ms: POST /tracking/prayers/daily
+18879 answered in 8 ms: POST /tracking/prayers/daily
+18895 answered in 11 ms: POST /tracking/prayers/daily
+18896 answered in 1 ms: POST /tracking/quran
+18907 answered in 11 ms: POST /tracking/prayers/daily
+18915 answered in 8 ms: POST /tracking/prayers/daily
+18932 answered in 11 ms: POST /tracking/prayers/daily
+18939 answered in 7 ms: POST /tracking/prayers/daily
+18945 answered in 6 ms: POST /tracking/prayers/daily
+18945 answered in 0 ms: POST /tracking/quran
+18956 answered in 11 ms: POST /tracking/prayers/daily
+18966 answered in 9 ms: POST /tracking/prayers/daily
+18984 answered in 13 ms: POST /tracking/prayers/daily
+18991 answered in 7 ms: POST /tracking/prayers/daily
+19003 answered in 12 ms: POST /tracking/prayers/daily
+19012 answered in 9 ms: POST /tracking/prayers/daily
+19035 answered in 18 ms: POST /tracking/prayers/daily
+19045 answered in 9 ms: POST /tracking/prayers/daily
+19069 answered in 18 ms: POST /tracking/prayers/daily
+19078 answered in 9 ms: POST /tracking/prayers/daily
+19089 answered in 6 ms: POST /tracking/quran
+19102 answered in 12 ms: POST /tracking/prayers/daily
+19110 answered in 8 ms: POST /tracking/prayers/daily
+19128 answered in 12 ms: POST /tracking/prayers/daily
+19140 answered in 12 ms: POST /tracking/prayers/daily
+19142 answered in 2 ms: POST /tracking/quran
+19160 answered in 11 ms: POST /tracking/prayers/daily
+19172 answered in 11 ms: POST /tracking/prayers/daily
+19182 answered in 9 ms: POST /tracking/prayers/daily
+19201 answered in 13 ms: POST /tracking/prayers/daily
+19208 answered in 7 ms: POST /tracking/prayers/daily
+19224 answered in 16 ms: POST /tracking/prayers/daily
+19234 answered in 9 ms: POST /tracking/prayers/daily
+19259 answered in 17 ms: POST /tracking/prayers/daily
+19259 answered in 0 ms: POST /tracking/quran
+19274 answered in 14 ms: POST /tracking/prayers/daily
+19285 answered in 10 ms: POST /tracking/prayers/daily
+19309 answered in 17 ms: POST /tracking/prayers/daily
+19324 answered in 15 ms: POST /tracking/prayers/daily
+19327 answered in 3 ms: POST /tracking/quran
+19356 answered in 22 ms: POST /tracking/prayers/daily
+19373 answered in 15 ms: POST /tracking/prayers/daily
+19384 answered in 11 ms: POST /tracking/prayers/daily
+19412 answered in 21 ms: POST /tracking/prayers/daily
+19427 answered in 14 ms: POST /tracking/prayers/daily
+19437 answered in 10 ms: POST /tracking/prayers/daily
+19468 answered in 25 ms: POST /tracking/prayers/daily
+19476 answered in 7 ms: POST /tracking/prayers/daily
+19491 answered in 14 ms: POST /tracking/prayers/daily
+19494 answered in 2 ms: POST /tracking/quran
+19522 answered in 21 ms: POST /tracking/prayers/daily
+19530 answered in 8 ms: POST /tracking/prayers/daily
+19545 answered in 15 ms: POST /tracking/prayers/daily
+19555 answered in 9 ms: POST /tracking/prayers/daily
+19586 answered in 24 ms: POST /tracking/prayers/daily
+19586 answered in 0 ms: POST /tracking/quran
+19595 answered in 8 ms: POST /tracking/prayers/daily
+19611 answered in 16 ms: POST /tracking/prayers/daily
+19622 answered in 10 ms: POST /tracking/prayers/daily
+19651 answered in 22 ms: POST /tracking/prayers/daily
+19660 answered in 8 ms: POST /tracking/prayers/daily
+19676 answered in 16 ms: POST /tracking/prayers/daily
+19686 answered in 10 ms: POST /tracking/prayers/daily
+19720 answered in 27 ms: POST /tracking/prayers/daily
+19728 answered in 8 ms: POST /tracking/prayers/daily
+19744 answered in 16 ms: POST /tracking/prayers/daily
+19746 answered in 2 ms: POST /tracking/quran
+19775 answered in 21 ms: POST /tracking/prayers/daily
+19791 answered in 15 ms: POST /tracking/prayers/daily
+19801 answered in 10 ms: POST /tracking/prayers/daily
+19830 answered in 21 ms: POST /tracking/prayers/daily
+19846 answered in 16 ms: POST /tracking/prayers/daily
+19848 answered in 2 ms: POST /tracking/quran
+19878 answered in 21 ms: POST /tracking/prayers/daily
+19894 answered in 15 ms: POST /tracking/prayers/daily
+19905 answered in 10 ms: POST /tracking/prayers/daily
+19935 answered in 22 ms: POST /tracking/prayers/daily
+19944 answered in 8 ms: POST /tracking/prayers/daily
+19961 answered in 16 ms: POST /tracking/prayers/daily
+19972 answered in 11 ms: POST /tracking/prayers/daily
+20002 answered in 22 ms: POST /tracking/prayers/daily
+20002 answered in 0 ms: POST /tracking/quran
+20012 answered in 9 ms: POST /tracking/prayers/daily
+20029 answered in 17 ms: POST /tracking/prayers/daily
+20039 answered in 10 ms: POST /tracking/prayers/daily
+20070 answered in 23 ms: POST /tracking/prayers/daily
+20070 answered in 0 ms: POST /tracking/quran
+20080 answered in 10 ms: POST /tracking/prayers/daily
+20098 answered in 18 ms: POST /tracking/prayers/daily
+20108 answered in 10 ms: POST /tracking/prayers/daily
+20141 answered in 24 ms: POST /tracking/prayers/daily
+20158 answered in 17 ms: POST /tracking/prayers/daily
+20170 answered in 11 ms: POST /tracking/prayers/daily
+20201 answered in 23 ms: POST /tracking/prayers/daily
+20210 answered in 9 ms: POST /tracking/prayers/daily
+20211 answered in 1 ms: POST /tracking/quran
+20228 answered in 17 ms: POST /tracking/prayers/daily
+20240 answered in 11 ms: POST /tracking/prayers/daily
+20270 answered in 22 ms: POST /tracking/prayers/daily
+20280 answered in 9 ms: POST /tracking/prayers/daily
+20298 answered in 18 ms: POST /tracking/prayers/daily
+20301 answered in 3 ms: POST /tracking/quran
+20332 answered in 22 ms: POST /tracking/prayers/daily
+20350 answered in 18 ms: POST /tracking/prayers/daily
+20362 answered in 11 ms: POST /tracking/prayers/daily
+20394 answered in 23 ms: POST /tracking/prayers/daily
+20414 answered in 19 ms: POST /tracking/prayers/daily
+20426 answered in 12 ms: POST /tracking/prayers/daily
+20465 answered in 29 ms: POST /tracking/prayers/daily
+20494 answered in 29 ms: POST /tracking/prayers/daily
+20512 answered in 18 ms: POST /tracking/prayers/daily
+20559 answered in 34 ms: POST /tracking/prayers/daily
+20559 answered in 0 ms: POST /tracking/quran
+20584 answered in 24 ms: POST /tracking/prayers/daily
+20597 answered in 13 ms: POST /tracking/prayers/daily
+20632 answered in 26 ms: POST /tracking/prayers/daily
+20653 answered in 21 ms: POST /tracking/prayers/daily
+20666 answered in 13 ms: POST /tracking/prayers/daily
+20692 answered in 16 ms: POST /tracking/quran
+20703 answered in 11 ms: POST /tracking/prayers/daily
+20713 answered in 10 ms: POST /tracking/prayers/daily
+20738 answered in 25 ms: POST /tracking/prayers/daily
+20751 answered in 13 ms: POST /tracking/prayers/daily
+20803 answered in 42 ms: POST /tracking/prayers/daily
+20815 answered in 11 ms: POST /tracking/prayers/daily
+20835 answered in 20 ms: POST /tracking/prayers/daily
+20850 answered in 14 ms: POST /tracking/prayers/daily
+20889 answered in 29 ms: POST /tracking/prayers/daily
+20889 answered in 0 ms: POST /tracking/quran
+20929 answered in 39 ms: POST /tracking/prayers/daily
+20943 answered in 14 ms: POST /tracking/prayers/daily
+20979 answered in 25 ms: POST /tracking/prayers/daily
+21001 answered in 21 ms: POST /tracking/prayers/daily
+21004 answered in 2 ms: POST /tracking/quran
+21040 answered in 25 ms: POST /tracking/prayers/daily
+21062 answered in 22 ms: POST /tracking/prayers/daily
+21074 answered in 12 ms: POST /tracking/prayers/daily
+21111 answered in 27 ms: POST /tracking/prayers/daily
+21132 answered in 21 ms: POST /tracking/prayers/daily
+21144 answered in 12 ms: POST /tracking/prayers/daily
+21180 answered in 25 ms: POST /tracking/prayers/daily
+21203 answered in 23 ms: POST /tracking/prayers/daily
+21205 answered in 2 ms: POST /tracking/quran
+21240 answered in 24 ms: POST /tracking/prayers/daily
+21262 answered in 22 ms: POST /tracking/prayers/daily
+21276 answered in 13 ms: POST /tracking/prayers/daily
+21312 answered in 25 ms: POST /tracking/prayers/daily
+21313 answered in 1 ms: POST /tracking/quran
+21335 answered in 22 ms: POST /tracking/prayers/daily
+21349 answered in 14 ms: POST /tracking/prayers/daily
+21384 answered in 25 ms: POST /tracking/prayers/daily
+21406 answered in 22 ms: POST /tracking/prayers/daily
+21420 answered in 14 ms: POST /tracking/prayers/daily
+21455 answered in 25 ms: POST /tracking/prayers/daily
+21466 answered in 11 ms: POST /tracking/prayers/daily
+21488 answered in 22 ms: POST /tracking/prayers/daily
+21507 answered in 19 ms: POST /tracking/prayers/daily
+21544 answered in 26 ms: POST /tracking/prayers/daily
+21544 answered in 0 ms: POST /tracking/quran
+21568 answered in 23 ms: POST /tracking/prayers/daily
+21586 answered in 17 ms: POST /tracking/prayers/daily
+21636 answered in 35 ms: POST /tracking/prayers/daily
+21666 answered in 30 ms: POST /tracking/prayers/daily
+21684 answered in 18 ms: POST /tracking/prayers/daily
+21714 answered in 14 ms: POST /tracking/quran
+21730 answered in 16 ms: POST /tracking/prayers/daily
+21754 answered in 24 ms: POST /tracking/prayers/daily
+21769 answered in 15 ms: POST /tracking/prayers/daily
+21807 answered in 26 ms: POST /tracking/prayers/daily
+21830 answered in 23 ms: POST /tracking/prayers/daily
+21845 answered in 15 ms: POST /tracking/prayers/daily
+21882 answered in 26 ms: POST /tracking/prayers/daily
+21905 answered in 23 ms: POST /tracking/prayers/daily
+21919 answered in 14 ms: POST /tracking/prayers/daily
+21956 answered in 26 ms: POST /tracking/prayers/daily
+21956 answered in 0 ms: POST /tracking/quran
+21980 answered in 23 ms: POST /tracking/prayers/daily
+21994 answered in 14 ms: POST /tracking/prayers/daily
+22030 answered in 25 ms: POST /tracking/prayers/daily
+22054 answered in 23 ms: POST /tracking/prayers/daily
+22056 answered in 2 ms: POST /tracking/quran
+22093 answered in 24 ms: POST /tracking/prayers/daily
+22117 answered in 24 ms: POST /tracking/prayers/daily
+22132 answered in 15 ms: POST /tracking/prayers/daily
+22182 answered in 39 ms: POST /tracking/prayers/daily
+22196 answered in 14 ms: POST /tracking/prayers/daily
+22235 answered in 27 ms: POST /tracking/prayers/daily
+22260 answered in 25 ms: POST /tracking/prayers/daily
+22276 answered in 15 ms: POST /tracking/prayers/daily
+22303 answered in 15 ms: POST /tracking/quran
+22316 answered in 13 ms: POST /tracking/prayers/daily
+22341 answered in 25 ms: POST /tracking/prayers/daily
+22356 answered in 14 ms: POST /tracking/prayers/daily
+22400 answered in 32 ms: POST /tracking/prayers/daily
+22400 answered in 0 ms: POST /tracking/quran
+22427 answered in 26 ms: POST /tracking/prayers/daily
+22443 answered in 16 ms: POST /tracking/prayers/daily
+22482 answered in 27 ms: POST /tracking/prayers/daily
+22510 answered in 27 ms: POST /tracking/prayers/daily
+22530 answered in 19 ms: POST /tracking/prayers/daily
+22572 answered in 29 ms: POST /tracking/prayers/daily
+22586 answered in 13 ms: POST /tracking/prayers/daily
+22614 answered in 27 ms: POST /tracking/prayers/daily
+22630 answered in 16 ms: POST /tracking/prayers/daily
+22657 answered in 14 ms: POST /tracking/quran
+22684 answered in 27 ms: POST /tracking/prayers/daily
+22700 answered in 15 ms: POST /tracking/prayers/daily
+22740 answered in 28 ms: POST /tracking/prayers/daily
+22766 answered in 26 ms: POST /tracking/prayers/daily
+22784 answered in 18 ms: POST /tracking/prayers/daily
+22812 answered in 15 ms: POST /tracking/quran
+22831 answered in 18 ms: POST /tracking/prayers/daily
+22868 answered in 37 ms: POST /tracking/prayers/daily
+22889 answered in 21 ms: POST /tracking/prayers/daily
+22941 answered in 38 ms: POST /tracking/prayers/daily
+22972 answered in 31 ms: POST /tracking/prayers/daily
+22989 answered in 17 ms: POST /tracking/prayers/daily
+23032 answered in 30 ms: POST /tracking/prayers/daily
+23060 answered in 28 ms: POST /tracking/prayers/daily
+23077 answered in 16 ms: POST /tracking/prayers/daily
+23118 answered in 28 ms: POST /tracking/prayers/daily
+23119 answered in 0 ms: POST /tracking/quran
+23146 answered in 27 ms: POST /tracking/prayers/daily
+23162 answered in 16 ms: POST /tracking/prayers/daily
+23203 answered in 28 ms: POST /tracking/prayers/daily
+23231 answered in 28 ms: POST /tracking/prayers/daily
+23248 answered in 16 ms: POST /tracking/prayers/daily
+23288 answered in 24 ms: POST /tracking/quran
+23339 answered in 51 ms: POST /tracking/prayers/daily
+23357 answered in 18 ms: POST /tracking/prayers/daily
+23400 answered in 29 ms: POST /tracking/prayers/daily
+23429 answered in 28 ms: POST /tracking/prayers/daily
+23445 answered in 16 ms: POST /tracking/prayers/daily
+23486 answered in 27 ms: POST /tracking/prayers/daily
+23515 answered in 28 ms: POST /tracking/prayers/daily
+23534 answered in 19 ms: POST /tracking/prayers/daily
+23565 answered in 15 ms: POST /tracking/quran
+23580 answered in 15 ms: POST /tracking/prayers/daily
+23610 answered in 29 ms: POST /tracking/prayers/daily
+23627 answered in 17 ms: POST /tracking/prayers/daily
+23669 answered in 28 ms: POST /tracking/prayers/daily
+23670 answered in 1 ms: POST /tracking/quran
+23698 answered in 28 ms: POST /tracking/prayers/daily
+23715 answered in 17 ms: POST /tracking/prayers/daily
+23756 answered in 27 ms: POST /tracking/prayers/daily
+23786 answered in 30 ms: POST /tracking/prayers/daily
+23803 answered in 17 ms: POST /tracking/prayers/daily
+23848 answered in 31 ms: POST /tracking/prayers/daily
+23878 answered in 30 ms: POST /tracking/prayers/daily
+23895 answered in 17 ms: POST /tracking/prayers/daily
+23924 answered in 15 ms: POST /tracking/quran
+23940 answered in 15 ms: POST /tracking/prayers/daily
+23970 answered in 30 ms: POST /tracking/prayers/daily
+23989 answered in 19 ms: POST /tracking/prayers/daily
+24036 answered in 32 ms: POST /tracking/prayers/daily
+24071 answered in 35 ms: POST /tracking/prayers/daily
+24075 answered in 4 ms: POST /tracking/quran
+24126 answered in 31 ms: POST /tracking/prayers/daily
+24155 answered in 29 ms: POST /tracking/prayers/daily
+24173 answered in 17 ms: POST /tracking/prayers/daily
+24222 answered in 35 ms: POST /tracking/prayers/daily
+24238 answered in 15 ms: POST /tracking/prayers/daily
+24268 answered in 30 ms: POST /tracking/prayers/daily
+24285 answered in 17 ms: POST /tracking/prayers/daily
+24330 answered in 30 ms: POST /tracking/prayers/daily
+24361 answered in 30 ms: POST /tracking/prayers/daily
+24380 answered in 19 ms: POST /tracking/prayers/daily
+24412 answered in 17 ms: POST /tracking/quran
+24428 answered in 15 ms: POST /tracking/prayers/daily
+24461 answered in 32 ms: POST /tracking/prayers/daily
+24479 answered in 18 ms: POST /tracking/prayers/daily
+24528 answered in 34 ms: POST /tracking/prayers/daily
+24566 answered in 38 ms: POST /tracking/prayers/daily
+24569 answered in 3 ms: POST /tracking/quran
+24615 answered in 30 ms: POST /tracking/prayers/daily
+24647 answered in 32 ms: POST /tracking/prayers/daily
+24668 answered in 21 ms: POST /tracking/prayers/daily
+24726 answered in 41 ms: POST /tracking/prayers/daily
+24758 answered in 31 ms: POST /tracking/prayers/daily
+24776 answered in 18 ms: POST /tracking/prayers/daily
+24821 answered in 29 ms: POST /tracking/prayers/daily
+24852 answered in 30 ms: POST /tracking/prayers/daily
+24870 answered in 18 ms: POST /tracking/prayers/daily
+24899 answered in 14 ms: POST /tracking/quran
+24916 answered in 16 ms: POST /tracking/prayers/daily
+24949 answered in 33 ms: POST /tracking/prayers/daily
+24967 answered in 18 ms: POST /tracking/prayers/daily
+25015 answered in 32 ms: POST /tracking/prayers/daily
+25015 answered in 0 ms: POST /tracking/quran
+25050 answered in 34 ms: POST /tracking/prayers/daily
+25069 answered in 19 ms: POST /tracking/prayers/daily
+25116 answered in 31 ms: POST /tracking/prayers/daily
+25150 answered in 33 ms: POST /tracking/prayers/daily
+25174 answered in 24 ms: POST /tracking/prayers/daily
+25241 answered in 50 ms: POST /tracking/prayers/daily
+25263 answered in 21 ms: POST /tracking/prayers/daily
+25312 answered in 33 ms: POST /tracking/prayers/daily
+25313 answered in 0 ms: POST /tracking/quran
+25346 answered in 33 ms: POST /tracking/prayers/daily
+25366 answered in 19 ms: POST /tracking/prayers/daily
+25416 answered in 33 ms: POST /tracking/prayers/daily
+25450 answered in 34 ms: POST /tracking/prayers/daily
+25452 answered in 2 ms: POST /tracking/quran
+25501 answered in 31 ms: POST /tracking/prayers/daily
+25535 answered in 34 ms: POST /tracking/prayers/daily
+25555 answered in 20 ms: POST /tracking/prayers/daily
+25623 answered in 50 ms: POST /tracking/prayers/daily
+25643 answered in 19 ms: POST /tracking/prayers/daily
+25696 answered in 37 ms: POST /tracking/prayers/daily
+25730 answered in 34 ms: POST /tracking/prayers/daily
+25750 answered in 20 ms: POST /tracking/prayers/daily
+25799 answered in 32 ms: POST /tracking/prayers/daily
+25833 answered in 34 ms: POST /tracking/prayers/daily
+25836 answered in 3 ms: POST /tracking/quran
+25885 answered in 32 ms: POST /tracking/prayers/daily
+25920 answered in 34 ms: POST /tracking/prayers/daily
+25940 answered in 20 ms: POST /tracking/prayers/daily
+25988 answered in 32 ms: POST /tracking/prayers/daily
+26022 answered in 34 ms: POST /tracking/prayers/daily
+26025 answered in 3 ms: POST /tracking/quran
+26076 answered in 33 ms: POST /tracking/prayers/daily
+26111 answered in 35 ms: POST /tracking/prayers/daily
+26132 answered in 21 ms: POST /tracking/prayers/daily
+26181 answered in 32 ms: POST /tracking/prayers/daily
+26216 answered in 34 ms: POST /tracking/prayers/daily
+26236 answered in 20 ms: POST /tracking/prayers/daily
+26287 answered in 34 ms: POST /tracking/prayers/daily
+26327 answered in 40 ms: POST /tracking/prayers/daily
+26349 answered in 22 ms: POST /tracking/prayers/daily
+26413 answered in 43 ms: POST /tracking/prayers/daily
+26414 answered in 1 ms: POST /tracking/quran
+26453 answered in 39 ms: POST /tracking/prayers/daily
+26473 answered in 20 ms: POST /tracking/prayers/daily
+26524 answered in 34 ms: POST /tracking/prayers/daily
+26559 answered in 35 ms: POST /tracking/prayers/daily
+26562 answered in 3 ms: POST /tracking/quran
+26618 answered in 35 ms: POST /tracking/prayers/daily
+26655 answered in 36 ms: POST /tracking/prayers/daily
+26676 answered in 21 ms: POST /tracking/prayers/daily
+26727 answered in 33 ms: POST /tracking/prayers/daily
+26763 answered in 36 ms: POST /tracking/prayers/daily
+26784 answered in 21 ms: POST /tracking/prayers/daily
+26834 answered in 33 ms: POST /tracking/prayers/daily
+26870 answered in 35 ms: POST /tracking/prayers/daily
+26873 answered in 2 ms: POST /tracking/quran
+26923 answered in 32 ms: POST /tracking/prayers/daily
+26959 answered in 36 ms: POST /tracking/prayers/daily
+26979 answered in 20 ms: POST /tracking/prayers/daily
+27029 answered in 32 ms: POST /tracking/prayers/daily
+27030 answered in 0 ms: POST /tracking/quran
+27066 answered in 36 ms: POST /tracking/prayers/daily
+27088 answered in 21 ms: POST /tracking/prayers/daily
+27140 answered in 34 ms: POST /tracking/prayers/daily
+27177 answered in 37 ms: POST /tracking/prayers/daily
+27198 answered in 21 ms: POST /tracking/prayers/daily
+27258 answered in 43 ms: POST /tracking/prayers/daily
+27296 answered in 38 ms: POST /tracking/prayers/daily
+27317 answered in 21 ms: POST /tracking/prayers/daily
+27368 answered in 33 ms: POST /tracking/prayers/daily
+27368 answered in 0 ms: POST /tracking/quran
+27406 answered in 37 ms: POST /tracking/prayers/daily
+27427 answered in 21 ms: POST /tracking/prayers/daily
+27480 answered in 35 ms: POST /tracking/prayers/daily
+27519 answered in 38 ms: POST /tracking/prayers/daily
+27542 answered in 23 ms: POST /tracking/prayers/daily
+27577 answered in 16 ms: POST /tracking/quran
+27598 answered in 20 ms: POST /tracking/prayers/daily
+27640 answered in 41 ms: POST /tracking/prayers/daily
+27661 answered in 20 ms: POST /tracking/prayers/daily
+27714 answered in 34 ms: POST /tracking/prayers/daily
+27752 answered in 37 ms: POST /tracking/prayers/daily
+27774 answered in 21 ms: POST /tracking/prayers/daily
+27844 answered in 51 ms: POST /tracking/prayers/daily
+27866 answered in 21 ms: POST /tracking/prayers/daily
+27922 answered in 37 ms: POST /tracking/prayers/daily
+27960 answered in 38 ms: POST /tracking/prayers/daily
+27963 answered in 3 ms: POST /tracking/quran
+28032 answered in 49 ms: POST /tracking/prayers/daily
+28081 answered in 48 ms: POST /tracking/prayers/daily
+28103 answered in 21 ms: POST /tracking/prayers/daily
+28157 answered in 35 ms: POST /tracking/prayers/daily
+28197 answered in 40 ms: POST /tracking/prayers/daily
+28200 answered in 3 ms: POST /tracking/quran
+28258 answered in 37 ms: POST /tracking/prayers/daily
+28298 answered in 40 ms: POST /tracking/prayers/daily
+28321 answered in 23 ms: POST /tracking/prayers/daily
+28395 answered in 54 ms: POST /tracking/prayers/daily
+28417 answered in 22 ms: POST /tracking/prayers/daily
+28471 answered in 35 ms: POST /tracking/prayers/daily
+28511 answered in 40 ms: POST /tracking/prayers/daily
+28534 answered in 22 ms: POST /tracking/prayers/daily
+28570 answered in 15 ms: POST /tracking/quran
+28591 answered in 20 ms: POST /tracking/prayers/daily
+28640 answered in 49 ms: POST /tracking/prayers/daily
+28664 answered in 24 ms: POST /tracking/prayers/daily
+28729 answered in 43 ms: POST /tracking/prayers/daily
+28729 answered in 0 ms: POST /tracking/quran
+28772 answered in 42 ms: POST /tracking/prayers/daily
+28796 answered in 24 ms: POST /tracking/prayers/daily
+28853 answered in 37 ms: POST /tracking/prayers/daily
+28896 answered in 43 ms: POST /tracking/prayers/daily
+28922 answered in 26 ms: POST /tracking/prayers/daily
+28981 answered in 38 ms: POST /tracking/prayers/daily
+29021 answered in 40 ms: POST /tracking/prayers/daily
+29044 answered in 23 ms: POST /tracking/prayers/daily
+29080 answered in 16 ms: POST /tracking/quran
+29101 answered in 21 ms: POST /tracking/prayers/daily
+29141 answered in 40 ms: POST /tracking/prayers/daily
+29164 answered in 23 ms: POST /tracking/prayers/daily
+29249 answered in 57 ms: POST /tracking/prayers/daily
+29272 answered in 23 ms: POST /tracking/prayers/daily
+29308 answered in 16 ms: POST /tracking/quran
+29329 answered in 20 ms: POST /tracking/prayers/daily
+29371 answered in 41 ms: POST /tracking/prayers/daily
+29396 answered in 25 ms: POST /tracking/prayers/daily
+29501 answered in 84 ms: POST /tracking/prayers/daily
+29534 answered in 32 ms: POST /tracking/prayers/daily
+29596 answered in 37 ms: POST /tracking/prayers/daily
+29640 answered in 44 ms: POST /tracking/prayers/daily
+29666 answered in 26 ms: POST /tracking/prayers/daily
+29724 answered in 37 ms: POST /tracking/prayers/daily
+29766 answered in 42 ms: POST /tracking/prayers/daily
+29769 answered in 3 ms: POST /tracking/quran
+29846 answered in 50 ms: POST /tracking/prayers/daily
+29904 answered in 58 ms: POST /tracking/prayers/daily
+29936 answered in 32 ms: POST /tracking/prayers/daily
+30009 answered in 44 ms: POST /tracking/prayers/daily
+30052 answered in 42 ms: POST /tracking/prayers/daily
+30056 answered in 3 ms: POST /tracking/quran
+30113 answered in 36 ms: POST /tracking/prayers/daily
+30154 answered in 41 ms: POST /tracking/prayers/daily
+30177 answered in 23 ms: POST /tracking/prayers/daily
+30233 answered in 36 ms: POST /tracking/prayers/daily
+30273 answered in 40 ms: POST /tracking/prayers/daily
+30296 answered in 23 ms: POST /tracking/prayers/daily
+30352 answered in 36 ms: POST /tracking/prayers/daily
+30394 answered in 42 ms: POST /tracking/prayers/daily
+30419 answered in 25 ms: POST /tracking/prayers/daily
+30456 answered in 16 ms: POST /tracking/quran
+30500 answered in 43 ms: POST /tracking/prayers/daily
+30524 answered in 24 ms: POST /tracking/prayers/daily
+30584 answered in 38 ms: POST /tracking/prayers/daily
+30629 answered in 44 ms: POST /tracking/prayers/daily
+30632 answered in 3 ms: POST /tracking/quran
+30695 answered in 40 ms: POST /tracking/prayers/daily
+30739 answered in 44 ms: POST /tracking/prayers/daily
+30765 answered in 25 ms: POST /tracking/prayers/daily
+30824 answered in 38 ms: POST /tracking/prayers/daily
+30869 answered in 44 ms: POST /tracking/prayers/daily
+30893 answered in 24 ms: POST /tracking/prayers/daily
+30952 answered in 37 ms: POST /tracking/prayers/daily
+30997 answered in 44 ms: POST /tracking/prayers/daily
+31001 answered in 3 ms: POST /tracking/quran
+31071 answered in 44 ms: POST /tracking/prayers/daily
+31119 answered in 47 ms: POST /tracking/prayers/daily
+31146 answered in 26 ms: POST /tracking/prayers/daily
+31214 answered in 46 ms: POST /tracking/prayers/daily
+31215 answered in 0 ms: POST /tracking/quran
+31259 answered in 44 ms: POST /tracking/prayers/daily
+31285 answered in 25 ms: POST /tracking/prayers/daily
+31346 answered in 39 ms: POST /tracking/prayers/daily
+31392 answered in 45 ms: POST /tracking/prayers/daily
+31417 answered in 25 ms: POST /tracking/prayers/daily
+31503 answered in 64 ms: POST /tracking/prayers/daily
+31528 answered in 24 ms: POST /tracking/prayers/daily
+31591 answered in 40 ms: POST /tracking/prayers/daily
+31635 answered in 44 ms: POST /tracking/prayers/daily
+31661 answered in 25 ms: POST /tracking/prayers/daily
+31704 answered in 17 ms: POST /tracking/quran
+31728 answered in 23 ms: POST /tracking/prayers/daily
+31774 answered in 46 ms: POST /tracking/prayers/daily
+31801 answered in 26 ms: POST /tracking/prayers/daily
+31866 answered in 42 ms: POST /tracking/prayers/daily
+31913 answered in 47 ms: POST /tracking/prayers/daily
+31916 answered in 3 ms: POST /tracking/quran
+31978 answered in 38 ms: POST /tracking/prayers/daily
+32023 answered in 45 ms: POST /tracking/prayers/daily
+32050 answered in 26 ms: POST /tracking/prayers/daily
+32111 answered in 39 ms: POST /tracking/prayers/daily
+32157 answered in 46 ms: POST /tracking/prayers/daily
+32186 answered in 28 ms: POST /tracking/prayers/daily
+32252 answered in 43 ms: POST /tracking/prayers/daily
+32301 answered in 48 ms: POST /tracking/prayers/daily
+32329 answered in 28 ms: POST /tracking/prayers/daily
+32392 answered in 40 ms: POST /tracking/prayers/daily
+32393 answered in 0 ms: POST /tracking/quran
+32440 answered in 46 ms: POST /tracking/prayers/daily
+32467 answered in 26 ms: POST /tracking/prayers/daily
+32553 answered in 84 ms: POST /tracking/prayers/daily
+32580 answered in 27 ms: POST /tracking/prayers/daily
+32580 answered in 0 ms: POST /tracking/quran
+32608 answered in 27 ms: POST /tracking/prayers/daily
+32633 answered in 25 ms: POST /tracking/prayers/daily
+32661 answered in 27 ms: POST /tracking/prayers/daily
+32687 answered in 26 ms: POST /tracking/prayers/daily
+32718 answered in 31 ms: POST /tracking/prayers/daily
+32744 answered in 26 ms: POST /tracking/prayers/daily
+32770 answered in 26 ms: POST /tracking/prayers/daily
+32797 answered in 27 ms: POST /tracking/prayers/daily
+32797 answered in 0 ms: POST /tracking/quran
+32824 answered in 26 ms: POST /tracking/prayers/daily
+32851 answered in 27 ms: POST /tracking/prayers/daily
+32879 answered in 27 ms: POST /tracking/prayers/daily
+32907 answered in 28 ms: POST /tracking/prayers/daily
+32907 answered in 0 ms: POST /tracking/quran
+32937 answered in 30 ms: POST /tracking/prayers/daily
+32964 answered in 27 ms: POST /tracking/prayers/daily
+32991 answered in 26 ms: POST /tracking/prayers/daily
+33018 answered in 26 ms: POST /tracking/prayers/daily
+33047 answered in 29 ms: POST /tracking/prayers/daily
+33075 answered in 27 ms: POST /tracking/prayers/daily
+33105 answered in 30 ms: POST /tracking/prayers/daily
+33133 answered in 28 ms: POST /tracking/prayers/daily
+33161 answered in 28 ms: POST /tracking/prayers/daily
+33161 answered in 0 ms: POST /tracking/quran
+33189 answered in 28 ms: POST /tracking/prayers/daily
+33216 answered in 27 ms: POST /tracking/prayers/daily
+33243 answered in 27 ms: POST /tracking/prayers/daily
+33271 answered in 27 ms: POST /tracking/prayers/daily
+33298 answered in 27 ms: POST /tracking/prayers/daily
+33299 answered in 0 ms: POST /tracking/quran
+33327 answered in 28 ms: POST /tracking/prayers/daily
+33357 answered in 29 ms: POST /tracking/prayers/daily
+33387 answered in 29 ms: POST /tracking/prayers/daily
+33418 answered in 30 ms: POST /tracking/prayers/daily
+33447 answered in 29 ms: POST /tracking/prayers/daily
+33476 answered in 29 ms: POST /tracking/prayers/daily
+33505 answered in 28 ms: POST /tracking/prayers/daily
+33533 answered in 28 ms: POST /tracking/prayers/daily
+33561 answered in 28 ms: POST /tracking/prayers/daily
+33589 answered in 28 ms: POST /tracking/prayers/daily
+33590 answered in 1 ms: POST /tracking/quran
+33618 answered in 28 ms: POST /tracking/prayers/daily
+33647 answered in 29 ms: POST /tracking/prayers/daily
+33674 answered in 27 ms: POST /tracking/prayers/daily
+33706 answered in 32 ms: POST /tracking/prayers/daily
+33738 answered in 31 ms: POST /tracking/prayers/daily
+33739 answered in 0 ms: POST /tracking/quran
+33767 answered in 28 ms: POST /tracking/prayers/daily
+33796 answered in 28 ms: POST /tracking/prayers/daily
+33825 answered in 28 ms: POST /tracking/prayers/daily
+33852 answered in 27 ms: POST /tracking/prayers/daily
+33881 answered in 28 ms: POST /tracking/prayers/daily
+33909 answered in 28 ms: POST /tracking/prayers/daily
+33937 answered in 28 ms: POST /tracking/prayers/daily
+33965 answered in 27 ms: POST /tracking/prayers/daily
+33965 answered in 0 ms: POST /tracking/quran
+33994 answered in 29 ms: POST /tracking/prayers/daily
+34022 answered in 28 ms: POST /tracking/prayers/daily
+34050 answered in 27 ms: POST /tracking/prayers/daily
+34080 answered in 30 ms: POST /tracking/prayers/daily
+34080 answered in 0 ms: POST /tracking/quran
+34108 answered in 27 ms: POST /tracking/prayers/daily
+34136 answered in 27 ms: POST /tracking/prayers/daily
+34166 answered in 30 ms: POST /tracking/prayers/daily
+34195 answered in 29 ms: POST /tracking/prayers/daily
+34223 answered in 28 ms: POST /tracking/prayers/daily
+34261 answered in 37 ms: POST /tracking/prayers/daily
+34311 answered in 50 ms: POST /tracking/prayers/daily
+34352 answered in 41 ms: POST /tracking/prayers/daily
+34377 answered in 25 ms: POST /tracking/quran
+34419 answered in 42 ms: POST /tracking/prayers/daily
+34424 answered in 4 ms: POST /tracking/prayers/daily
+34432 answered in 8 ms: POST /tracking/prayers/daily
+34438 answered in 6 ms: POST /tracking/prayers/daily
+34451 answered in 9 ms: POST /tracking/prayers/daily
+34451 answered in 0 ms: POST /tracking/quran
+34456 answered in 4 ms: POST /tracking/prayers/daily
+34464 answered in 8 ms: POST /tracking/prayers/daily
+34471 answered in 7 ms: POST /tracking/prayers/daily
+34485 answered in 10 ms: POST /tracking/prayers/daily
+34490 answered in 4 ms: POST /tracking/prayers/daily
+34500 answered in 9 ms: POST /tracking/prayers/daily
+34506 answered in 6 ms: POST /tracking/prayers/daily
+34521 answered in 10 ms: POST /tracking/prayers/daily
+34526 answered in 5 ms: POST /tracking/prayers/daily
+34535 answered in 9 ms: POST /tracking/prayers/daily
+34537 answered in 2 ms: POST /tracking/quran
+34552 answered in 10 ms: POST /tracking/prayers/daily
+34559 answered in 7 ms: POST /tracking/prayers/daily
+34568 answered in 9 ms: POST /tracking/prayers/daily
+34576 answered in 8 ms: POST /tracking/prayers/daily
+34595 answered in 12 ms: POST /tracking/prayers/daily
+34596 answered in 0 ms: POST /tracking/quran
+34607 answered in 11 ms: POST /tracking/prayers/daily
+34615 answered in 8 ms: POST /tracking/prayers/daily
+34631 answered in 11 ms: POST /tracking/prayers/daily
+34636 answered in 5 ms: POST /tracking/prayers/daily
+34642 answered in 6 ms: POST /tracking/prayers/daily
+34652 answered in 10 ms: POST /tracking/prayers/daily
+34659 answered in 7 ms: POST /tracking/prayers/daily
+34674 answered in 10 ms: POST /tracking/prayers/daily
+34685 answered in 10 ms: POST /tracking/prayers/daily
+34687 answered in 2 ms: POST /tracking/quran
+34703 answered in 10 ms: POST /tracking/prayers/daily
+34709 answered in 6 ms: POST /tracking/prayers/daily
+34719 answered in 10 ms: POST /tracking/prayers/daily
+34728 answered in 9 ms: POST /tracking/prayers/daily
+34741 answered in 6 ms: POST /tracking/quran
+34748 answered in 6 ms: POST /tracking/prayers/daily
+34753 answered in 5 ms: POST /tracking/prayers/daily
+34759 answered in 5 ms: POST /tracking/prayers/daily
+34770 answered in 11 ms: POST /tracking/prayers/daily
+34778 answered in 8 ms: POST /tracking/prayers/daily
+34794 answered in 11 ms: POST /tracking/prayers/daily
+34805 answered in 10 ms: POST /tracking/prayers/daily
+34813 answered in 8 ms: POST /tracking/prayers/daily
+34823 answered in 5 ms: POST /tracking/quran
+34834 answered in 11 ms: POST /tracking/prayers/daily
+34843 answered in 9 ms: POST /tracking/prayers/daily
+34859 answered in 11 ms: POST /tracking/prayers/daily
+34871 answered in 11 ms: POST /tracking/prayers/daily
+34873 answered in 2 ms: POST /tracking/quran
+34890 answered in 11 ms: POST /tracking/prayers/daily
+34901 answered in 11 ms: POST /tracking/prayers/daily
+34910 answered in 9 ms: POST /tracking/prayers/daily
+34926 answered in 11 ms: POST /tracking/prayers/daily
+34938 answered in 11 ms: POST /tracking/prayers/daily
+34947 answered in 9 ms: POST /tracking/prayers/daily
+34969 answered in 16 ms: POST /tracking/prayers/daily
+34979 answered in 10 ms: POST /tracking/prayers/daily
+34992 answered in 13 ms: POST /tracking/prayers/daily
+35000 answered in 8 ms: POST /tracking/prayers/daily
+35012 answered in 6 ms: POST /tracking/quran
+35019 answered in 7 ms: POST /tracking/prayers/daily
+35026 answered in 7 ms: POST /tracking/prayers/daily
+35039 answered in 12 ms: POST /tracking/prayers/daily
+35049 answered in 10 ms: POST /tracking/prayers/daily
+35067 answered in 12 ms: POST /tracking/prayers/daily
+35068 answered in 0 ms: POST /tracking/quran
+35075 answered in 7 ms: POST /tracking/prayers/daily
+35089 answered in 13 ms: POST /tracking/prayers/daily
+35098 answered in 9 ms: POST /tracking/prayers/daily
+35117 answered in 13 ms: POST /tracking/prayers/daily
+35124 answered in 7 ms: POST /tracking/prayers/daily
+35137 answered in 13 ms: POST /tracking/prayers/daily
+35146 answered in 9 ms: POST /tracking/prayers/daily
+35172 answered in 20 ms: POST /tracking/prayers/daily
+35179 answered in 7 ms: POST /tracking/prayers/daily
+35192 answered in 13 ms: POST /tracking/prayers/daily
+35195 answered in 2 ms: POST /tracking/quran
+35222 answered in 19 ms: POST /tracking/prayers/daily
+35230 answered in 8 ms: POST /tracking/prayers/daily
+35244 answered in 14 ms: POST /tracking/prayers/daily
+35254 answered in 9 ms: POST /tracking/prayers/daily
+35273 answered in 12 ms: POST /tracking/quran
+35289 answered in 15 ms: POST /tracking/prayers/daily
+35298 answered in 9 ms: POST /tracking/prayers/daily
+35326 answered in 21 ms: POST /tracking/prayers/daily
+35343 answered in 17 ms: POST /tracking/prayers/daily
+35352 answered in 9 ms: POST /tracking/prayers/daily
+35381 answered in 22 ms: POST /tracking/prayers/daily
+35396 answered in 15 ms: POST /tracking/prayers/daily
+35406 answered in 10 ms: POST /tracking/prayers/daily
+35426 answered in 13 ms: POST /tracking/quran
+35434 answered in 7 ms: POST /tracking/prayers/daily
+35442 answered in 7 ms: POST /tracking/prayers/daily
+35457 answered in 14 ms: POST /tracking/prayers/daily
+35468 answered in 10 ms: POST /tracking/prayers/daily
+35488 answered in 13 ms: POST /tracking/quran
+35497 answered in 8 ms: POST /tracking/prayers/daily
+35512 answered in 15 ms: POST /tracking/prayers/daily
+35522 answered in 10 ms: POST /tracking/prayers/daily
+35550 answered in 20 ms: POST /tracking/prayers/daily
+35559 answered in 8 ms: POST /tracking/prayers/daily
+35575 answered in 16 ms: POST /tracking/prayers/daily
+35586 answered in 10 ms: POST /tracking/prayers/daily
+35624 answered in 30 ms: POST /tracking/prayers/daily
+35642 answered in 18 ms: POST /tracking/prayers/daily
+35645 answered in 3 ms: POST /tracking/quran
+35681 answered in 25 ms: POST /tracking/prayers/daily
+35698 answered in 17 ms: POST /tracking/prayers/daily
+35712 answered in 14 ms: POST /tracking/prayers/daily
+35744 answered in 24 ms: POST /tracking/prayers/daily
+35767 answered in 23 ms: POST /tracking/prayers/daily
+35770 answered in 3 ms: POST /tracking/quran
+35803 answered in 23 ms: POST /tracking/prayers/daily
+35813 answered in 9 ms: POST /tracking/prayers/daily
+35830 answered in 17 ms: POST /tracking/prayers/daily
+35842 answered in 12 ms: POST /tracking/prayers/daily
+35872 answered in 22 ms: POST /tracking/prayers/daily
+35881 answered in 9 ms: POST /tracking/prayers/daily
+35899 answered in 18 ms: POST /tracking/prayers/daily
+35911 answered in 12 ms: POST /tracking/prayers/daily
+35942 answered in 23 ms: POST /tracking/prayers/daily
+35959 answered in 17 ms: POST /tracking/prayers/daily
+35962 answered in 2 ms: POST /tracking/quran
+35993 answered in 22 ms: POST /tracking/prayers/daily
+36011 answered in 17 ms: POST /tracking/prayers/daily
+36022 answered in 11 ms: POST /tracking/prayers/daily
+36054 answered in 24 ms: POST /tracking/prayers/daily
+36064 answered in 10 ms: POST /tracking/prayers/daily
+36065 answered in 1 ms: POST /tracking/quran
+36084 answered in 19 ms: POST /tracking/prayers/daily
+36095 answered in 11 ms: POST /tracking/prayers/daily
+36129 answered in 24 ms: POST /tracking/prayers/daily
+36147 answered in 18 ms: POST /tracking/prayers/daily
+36159 answered in 11 ms: POST /tracking/prayers/daily
+36191 answered in 23 ms: POST /tracking/prayers/daily
+36209 answered in 18 ms: POST /tracking/prayers/daily
+36221 answered in 11 ms: POST /tracking/prayers/daily
+36243 answered in 13 ms: POST /tracking/quran
+36253 answered in 10 ms: POST /tracking/prayers/daily
+36263 answered in 10 ms: POST /tracking/prayers/daily
+36282 answered in 19 ms: POST /tracking/prayers/daily
+36294 answered in 12 ms: POST /tracking/prayers/daily
+36317 answered in 13 ms: POST /tracking/quran
+36327 answered in 9 ms: POST /tracking/prayers/daily
+36346 answered in 19 ms: POST /tracking/prayers/daily
+36358 answered in 12 ms: POST /tracking/prayers/daily
+36390 answered in 23 ms: POST /tracking/prayers/daily
+36415 answered in 25 ms: POST /tracking/prayers/daily
+36427 answered in 12 ms: POST /tracking/prayers/daily
+36462 answered in 25 ms: POST /tracking/prayers/daily
+36482 answered in 20 ms: POST /tracking/prayers/daily
+36484 answered in 2 ms: POST /tracking/quran
+36519 answered in 24 ms: POST /tracking/prayers/daily
+36530 answered in 11 ms: POST /tracking/prayers/daily
+36551 answered in 21 ms: POST /tracking/prayers/daily
+36563 answered in 12 ms: POST /tracking/prayers/daily
+36607 answered in 34 ms: POST /tracking/prayers/daily
+36608 answered in 0 ms: POST /tracking/quran
+36629 answered in 21 ms: POST /tracking/prayers/daily
+36642 answered in 12 ms: POST /tracking/prayers/daily
+36678 answered in 26 ms: POST /tracking/prayers/daily
+36699 answered in 21 ms: POST /tracking/prayers/daily
+36712 answered in 13 ms: POST /tracking/prayers/daily
+36747 answered in 25 ms: POST /tracking/prayers/daily
+36769 answered in 22 ms: POST /tracking/prayers/daily
+36784 answered in 15 ms: POST /tracking/prayers/daily
+36823 answered in 28 ms: POST /tracking/prayers/daily
+36845 answered in 22 ms: POST /tracking/prayers/daily
+36849 answered in 3 ms: POST /tracking/quran
+36886 answered in 26 ms: POST /tracking/prayers/daily
+36898 answered in 12 ms: POST /tracking/prayers/daily
+36920 answered in 22 ms: POST /tracking/prayers/daily
+36938 answered in 17 ms: POST /tracking/prayers/daily
+36980 answered in 32 ms: POST /tracking/prayers/daily
+36981 answered in 1 ms: POST /tracking/quran
+37014 answered in 33 ms: POST /tracking/prayers/daily
+37033 answered in 15 ms: POST /tracking/prayers/daily
+37070 answered in 26 ms: POST /tracking/prayers/daily
+37082 answered in 12 ms: POST /tracking/prayers/daily
+37103 answered in 21 ms: POST /tracking/prayers/daily
+37117 answered in 14 ms: POST /tracking/prayers/daily
+37153 answered in 25 ms: POST /tracking/prayers/daily
+37165 answered in 11 ms: POST /tracking/prayers/daily
+37188 answered in 22 ms: POST /tracking/prayers/daily
+37191 answered in 2 ms: POST /tracking/quran
+37230 answered in 27 ms: POST /tracking/prayers/daily
+37253 answered in 23 ms: POST /tracking/prayers/daily
+37267 answered in 13 ms: POST /tracking/prayers/daily
+37303 answered in 25 ms: POST /tracking/prayers/daily
+37304 answered in 0 ms: POST /tracking/quran
+37316 answered in 12 ms: POST /tracking/prayers/daily
+37339 answered in 23 ms: POST /tracking/prayers/daily
+37353 answered in 14 ms: POST /tracking/prayers/daily
+37391 answered in 27 ms: POST /tracking/prayers/daily
+37414 answered in 23 ms: POST /tracking/prayers/daily
+37429 answered in 14 ms: POST /tracking/prayers/daily
+37467 answered in 26 ms: POST /tracking/prayers/daily
+37490 answered in 23 ms: POST /tracking/prayers/daily
+37495 answered in 5 ms: POST /tracking/quran
+37533 answered in 26 ms: POST /tracking/prayers/daily
+37557 answered in 24 ms: POST /tracking/prayers/daily
+37572 answered in 14 ms: POST /tracking/prayers/daily
+37612 answered in 29 ms: POST /tracking/prayers/daily
+37613 answered in 0 ms: POST /tracking/quran
+37637 answered in 24 ms: POST /tracking/prayers/daily
+37652 answered in 15 ms: POST /tracking/prayers/daily
+37691 answered in 27 ms: POST /tracking/prayers/daily
+37715 answered in 24 ms: POST /tracking/prayers/daily
+37730 answered in 15 ms: POST /tracking/prayers/daily
+37782 answered in 40 ms: POST /tracking/prayers/daily
+37801 answered in 19 ms: POST /tracking/prayers/daily
+37841 answered in 28 ms: POST /tracking/prayers/daily
+37865 answered in 24 ms: POST /tracking/prayers/daily
+37881 answered in 15 ms: POST /tracking/prayers/daily
+37907 answered in 14 ms: POST /tracking/quran
+37932 answered in 24 ms: POST /tracking/prayers/daily
+37947 answered in 14 ms: POST /tracking/prayers/daily
+37989 answered in 30 ms: POST /tracking/prayers/daily
+38007 answered in 18 ms: POST /tracking/prayers/daily
+38033 answered in 26 ms: POST /tracking/prayers/daily
+38037 answered in 4 ms: POST /tracking/quran
+38080 answered in 30 ms: POST /tracking/prayers/daily
+38111 answered in 30 ms: POST /tracking/prayers/daily
+38128 answered in 16 ms: POST /tracking/prayers/daily
+38183 answered in 43 ms: POST /tracking/prayers/daily
+38200 answered in 17 ms: POST /tracking/prayers/daily
+38243 answered in 29 ms: POST /tracking/prayers/daily
+38268 answered in 25 ms: POST /tracking/prayers/daily
+38283 answered in 15 ms: POST /tracking/prayers/daily
+38325 answered in 29 ms: POST /tracking/prayers/daily
+38351 answered in 26 ms: POST /tracking/prayers/daily
+38353 answered in 2 ms: POST /tracking/quran
+38395 answered in 28 ms: POST /tracking/prayers/daily
+38420 answered in 25 ms: POST /tracking/prayers/daily
+38435 answered in 15 ms: POST /tracking/prayers/daily
+38476 answered in 28 ms: POST /tracking/prayers/daily
+38476 answered in 0 ms: POST /tracking/quran
+38503 answered in 26 ms: POST /tracking/prayers/daily
+38519 answered in 16 ms: POST /tracking/prayers/daily
+38564 answered in 32 ms: POST /tracking/prayers/daily
+38590 answered in 26 ms: POST /tracking/prayers/daily
+38606 answered in 16 ms: POST /tracking/prayers/daily
+38646 answered in 28 ms: POST /tracking/prayers/daily
+38673 answered in 26 ms: POST /tracking/prayers/daily
+38690 answered in 17 ms: POST /tracking/prayers/daily
+38718 answered in 15 ms: POST /tracking/quran
+38733 answered in 14 ms: POST /tracking/prayers/daily
+38759 answered in 26 ms: POST /tracking/prayers/daily
+38775 answered in 15 ms: POST /tracking/prayers/daily
+38822 answered in 33 ms: POST /tracking/prayers/daily
+38822 answered in 0 ms: POST /tracking/quran
+38850 answered in 27 ms: POST /tracking/prayers/daily
+38867 answered in 16 ms: POST /tracking/prayers/daily
+38908 answered in 28 ms: POST /tracking/prayers/daily
+38935 answered in 26 ms: POST /tracking/prayers/daily
+38952 answered in 17 ms: POST /tracking/prayers/daily
+38994 answered in 29 ms: POST /tracking/prayers/daily
+39021 answered in 27 ms: POST /tracking/prayers/daily
+39037 answered in 15 ms: POST /tracking/prayers/daily
+39079 answered in 28 ms: POST /tracking/prayers/daily
+39079 answered in 0 ms: POST /tracking/quran
+39107 answered in 27 ms: POST /tracking/prayers/daily
+39124 answered in 17 ms: POST /tracking/prayers/daily
+39168 answered in 31 ms: POST /tracking/prayers/daily
+39200 answered in 32 ms: POST /tracking/prayers/daily
+39218 answered in 18 ms: POST /tracking/prayers/daily
+39248 answered in 16 ms: POST /tracking/quran
+39263 answered in 15 ms: POST /tracking/prayers/daily
+39292 answered in 29 ms: POST /tracking/prayers/daily
+39310 answered in 17 ms: POST /tracking/prayers/daily
+39352 answered in 29 ms: POST /tracking/prayers/daily
+39381 answered in 29 ms: POST /tracking/prayers/daily
+39398 answered in 17 ms: POST /tracking/prayers/daily
+39441 answered in 29 ms: POST /tracking/prayers/daily
+39470 answered in 29 ms: POST /tracking/prayers/daily
+39487 answered in 17 ms: POST /tracking/prayers/daily
+39531 answered in 30 ms: POST /tracking/prayers/daily
+39531 answered in 0 ms: POST /tracking/quran
+39561 answered in 29 ms: POST /tracking/prayers/daily
+39578 answered in 17 ms: POST /tracking/prayers/daily
+39635 answered in 43 ms: POST /tracking/prayers/daily
+39653 answered in 17 ms: POST /tracking/prayers/daily
+39697 answered in 30 ms: POST /tracking/prayers/daily
+39697 answered in 0 ms: POST /tracking/quran
+39727 answered in 30 ms: POST /tracking/prayers/daily
+39745 answered in 18 ms: POST /tracking/prayers/daily
+39790 answered in 31 ms: POST /tracking/prayers/daily
+39821 answered in 30 ms: POST /tracking/prayers/daily
+39843 answered in 21 ms: POST /tracking/prayers/daily
+39903 answered in 45 ms: POST /tracking/prayers/daily
+39921 answered in 18 ms: POST /tracking/prayers/daily
+39964 answered in 29 ms: POST /tracking/prayers/daily
+39965 answered in 1 ms: POST /tracking/quran
+39994 answered in 29 ms: POST /tracking/prayers/daily
+40012 answered in 17 ms: POST /tracking/prayers/daily
+40058 answered in 31 ms: POST /tracking/prayers/daily
+40087 answered in 29 ms: POST /tracking/prayers/daily
+40090 answered in 2 ms: POST /tracking/quran
+40136 answered in 31 ms: POST /tracking/prayers/daily
+40167 answered in 30 ms: POST /tracking/prayers/daily
+40185 answered in 18 ms: POST /tracking/prayers/daily
+40230 answered in 30 ms: POST /tracking/prayers/daily
+40260 answered in 30 ms: POST /tracking/prayers/daily
+40277 answered in 17 ms: POST /tracking/prayers/daily
+40336 answered in 44 ms: POST /tracking/prayers/daily
+40359 answered in 22 ms: POST /tracking/prayers/daily
+40397 answered in 24 ms: POST /tracking/quran
+40421 answered in 23 ms: POST /tracking/prayers/daily
+40455 answered in 34 ms: POST /tracking/prayers/daily
+40474 answered in 19 ms: POST /tracking/prayers/daily
+40522 answered in 32 ms: POST /tracking/prayers/daily
+40553 answered in 31 ms: POST /tracking/prayers/daily
+40556 answered in 2 ms: POST /tracking/quran
+40603 answered in 30 ms: POST /tracking/prayers/daily
+40635 answered in 31 ms: POST /tracking/prayers/daily
+40654 answered in 18 ms: POST /tracking/prayers/daily
+40701 answered in 31 ms: POST /tracking/prayers/daily
+40732 answered in 31 ms: POST /tracking/prayers/daily
+40750 answered in 18 ms: POST /tracking/prayers/daily
+40798 answered in 32 ms: POST /tracking/prayers/daily
+40831 answered in 33 ms: POST /tracking/prayers/daily
+40855 answered in 23 ms: POST /tracking/prayers/daily
+40906 answered in 33 ms: POST /tracking/prayers/daily
+40907 answered in 0 ms: POST /tracking/quran
+40941 answered in 34 ms: POST /tracking/prayers/daily
+40960 answered in 19 ms: POST /tracking/prayers/daily
+41008 answered in 32 ms: POST /tracking/prayers/daily
+41040 answered in 32 ms: POST /tracking/prayers/daily
+41059 answered in 19 ms: POST /tracking/prayers/daily
+41090 answered in 15 ms: POST /tracking/quran
+41122 answered in 32 ms: POST /tracking/prayers/daily
+41143 answered in 21 ms: POST /tracking/prayers/daily
+41195 answered in 35 ms: POST /tracking/prayers/daily
+41230 answered in 35 ms: POST /tracking/prayers/daily
+41250 answered in 20 ms: POST /tracking/prayers/daily
+41300 answered in 34 ms: POST /tracking/prayers/daily
+41333 answered in 33 ms: POST /tracking/prayers/daily
+41354 answered in 20 ms: POST /tracking/prayers/daily
+41404 answered in 34 ms: POST /tracking/prayers/daily
+41405 answered in 1 ms: POST /tracking/quran
+41440 answered in 35 ms: POST /tracking/prayers/daily
+41464 answered in 24 ms: POST /tracking/prayers/daily
+41518 answered in 36 ms: POST /tracking/prayers/daily
+41554 answered in 35 ms: POST /tracking/prayers/daily
+41558 answered in 4 ms: POST /tracking/quran
+41611 answered in 34 ms: POST /tracking/prayers/daily
+41647 answered in 35 ms: POST /tracking/prayers/daily
+41670 answered in 23 ms: POST /tracking/prayers/daily
+41722 answered in 35 ms: POST /tracking/prayers/daily
+41759 answered in 36 ms: POST /tracking/prayers/daily
+41779 answered in 20 ms: POST /tracking/prayers/daily
+41830 answered in 34 ms: POST /tracking/prayers/daily
+41866 answered in 36 ms: POST /tracking/prayers/daily
+41870 answered in 4 ms: POST /tracking/quran
+41922 answered in 32 ms: POST /tracking/prayers/daily
+41957 answered in 34 ms: POST /tracking/prayers/daily
+41979 answered in 22 ms: POST /tracking/prayers/daily
+42030 answered in 33 ms: POST /tracking/prayers/daily
+42030 answered in 0 ms: POST /tracking/quran
+42064 answered in 34 ms: POST /tracking/prayers/daily
+42085 answered in 20 ms: POST /tracking/prayers/daily
+42135 answered in 33 ms: POST /tracking/prayers/daily
+42172 answered in 37 ms: POST /tracking/prayers/daily
+42194 answered in 22 ms: POST /tracking/prayers/daily
+42249 answered in 37 ms: POST /tracking/prayers/daily
+42286 answered in 37 ms: POST /tracking/prayers/daily
+42309 answered in 22 ms: POST /tracking/prayers/daily
+42362 answered in 35 ms: POST /tracking/prayers/daily
+42399 answered in 37 ms: POST /tracking/prayers/daily
+42403 answered in 3 ms: POST /tracking/quran
+42455 answered in 33 ms: POST /tracking/prayers/daily
+42492 answered in 37 ms: POST /tracking/prayers/daily
+42514 answered in 21 ms: POST /tracking/prayers/daily
+42573 answered in 41 ms: POST /tracking/prayers/daily
+42610 answered in 37 ms: POST /tracking/prayers/daily
+42614 answered in 4 ms: POST /tracking/quran
+42672 answered in 35 ms: POST /tracking/prayers/daily
+42718 answered in 46 ms: POST /tracking/prayers/daily
+42743 answered in 24 ms: POST /tracking/prayers/daily
+42802 answered in 41 ms: POST /tracking/prayers/daily
+42840 answered in 38 ms: POST /tracking/prayers/daily
+42863 answered in 23 ms: POST /tracking/prayers/daily
+42921 answered in 39 ms: POST /tracking/prayers/daily
+42959 answered in 38 ms: POST /tracking/prayers/daily
+42982 answered in 23 ms: POST /tracking/prayers/daily
+43036 answered in 35 ms: POST /tracking/prayers/daily
+43037 answered in 0 ms: POST /tracking/quran
+43076 answered in 38 ms: POST /tracking/prayers/daily
+43100 answered in 23 ms: POST /tracking/prayers/daily
+43154 answered in 35 ms: POST /tracking/prayers/daily
+43193 answered in 38 ms: POST /tracking/prayers/daily
+43197 answered in 3 ms: POST /tracking/quran
+43253 answered in 36 ms: POST /tracking/prayers/daily
+43293 answered in 39 ms: POST /tracking/prayers/daily
+43317 answered in 24 ms: POST /tracking/prayers/daily
+43371 answered in 35 ms: POST /tracking/prayers/daily
+43409 answered in 38 ms: POST /tracking/prayers/daily
+43431 answered in 21 ms: POST /tracking/prayers/daily
+43486 answered in 36 ms: POST /tracking/prayers/daily
+43526 answered in 40 ms: POST /tracking/prayers/daily
+43529 answered in 3 ms: POST /tracking/quran
+43584 answered in 35 ms: POST /tracking/prayers/daily
+43621 answered in 37 ms: POST /tracking/prayers/daily
+43644 answered in 22 ms: POST /tracking/prayers/daily
+43698 answered in 35 ms: POST /tracking/prayers/daily
+43699 answered in 1 ms: POST /tracking/quran
+43738 answered in 39 ms: POST /tracking/prayers/daily
+43760 answered in 22 ms: POST /tracking/prayers/daily
+43823 answered in 44 ms: POST /tracking/prayers/daily
+43870 answered in 47 ms: POST /tracking/prayers/daily
+43901 answered in 31 ms: POST /tracking/prayers/daily
+43966 answered in 39 ms: POST /tracking/prayers/daily
+44021 answered in 55 ms: POST /tracking/prayers/daily
+44051 answered in 23 ms: POST /tracking/prayers/daily
+44108 answered in 37 ms: POST /tracking/prayers/daily
+44109 answered in 0 ms: POST /tracking/quran
+44150 answered in 41 ms: POST /tracking/prayers/daily
+44174 answered in 24 ms: POST /tracking/prayers/daily
+44232 answered in 38 ms: POST /tracking/prayers/daily
+44273 answered in 41 ms: POST /tracking/prayers/daily
+44298 answered in 24 ms: POST /tracking/prayers/daily
+44335 answered in 17 ms: POST /tracking/quran
+44356 answered in 21 ms: POST /tracking/prayers/daily
+44397 answered in 41 ms: POST /tracking/prayers/daily
+44421 answered in 24 ms: POST /tracking/prayers/daily
+44480 answered in 39 ms: POST /tracking/prayers/daily
+44521 answered in 41 ms: POST /tracking/prayers/daily
+44547 answered in 25 ms: POST /tracking/prayers/daily
+44614 answered in 47 ms: POST /tracking/prayers/daily
+44656 answered in 42 ms: POST /tracking/prayers/daily
+44681 answered in 25 ms: POST /tracking/prayers/daily
+44741 answered in 39 ms: POST /tracking/prayers/daily
+44742 answered in 0 ms: POST /tracking/quran
+44785 answered in 43 ms: POST /tracking/prayers/daily
+44808 answered in 23 ms: POST /tracking/prayers/daily
+44864 answered in 36 ms: POST /tracking/prayers/daily
+44904 answered in 40 ms: POST /tracking/prayers/daily
+44930 answered in 26 ms: POST /tracking/prayers/daily
+44967 answered in 17 ms: POST /tracking/quran
+44990 answered in 23 ms: POST /tracking/prayers/daily
+45032 answered in 42 ms: POST /tracking/prayers/daily
+45060 answered in 28 ms: POST /tracking/prayers/daily
+45120 answered in 39 ms: POST /tracking/prayers/daily
+45165 answered in 45 ms: POST /tracking/prayers/daily
+45191 answered in 25 ms: POST /tracking/prayers/daily
+45254 answered in 41 ms: POST /tracking/prayers/daily
+45299 answered in 45 ms: POST /tracking/prayers/daily
+45303 answered in 4 ms: POST /tracking/quran
+45365 answered in 39 ms: POST /tracking/prayers/daily
+45409 answered in 44 ms: POST /tracking/prayers/daily
+45435 answered in 26 ms: POST /tracking/prayers/daily
+45499 answered in 42 ms: POST /tracking/prayers/daily
+45499 answered in 0 ms: POST /tracking/quran
+45544 answered in 44 ms: POST /tracking/prayers/daily
+45570 answered in 25 ms: POST /tracking/prayers/daily
+45631 answered in 39 ms: POST /tracking/prayers/daily
+45675 answered in 43 ms: POST /tracking/prayers/daily
+45702 answered in 26 ms: POST /tracking/prayers/daily
+45764 answered in 40 ms: POST /tracking/prayers/daily
+45809 answered in 45 ms: POST /tracking/prayers/daily
+45836 answered in 27 ms: POST /tracking/prayers/daily
+45880 answered in 21 ms: POST /tracking/quran
+45903 answered in 22 ms: POST /tracking/prayers/daily
+45952 answered in 48 ms: POST /tracking/prayers/daily
+45978 answered in 25 ms: POST /tracking/prayers/daily
+46039 answered in 39 ms: POST /tracking/prayers/daily
+46084 answered in 44 ms: POST /tracking/prayers/daily
+46088 answered in 3 ms: POST /tracking/quran
+46150 answered in 39 ms: POST /tracking/prayers/daily
+46195 answered in 44 ms: POST /tracking/prayers/daily
+46221 answered in 25 ms: POST /tracking/prayers/daily
+46284 answered in 41 ms: POST /tracking/prayers/daily
+46331 answered in 46 ms: POST /tracking/prayers/daily
+46373 answered in 42 ms: POST /tracking/prayers/daily
+46466 answered in 55 ms: POST /tracking/prayers/daily
+46511 answered in 45 ms: POST /tracking/prayers/daily
+46538 answered in 27 ms: POST /tracking/prayers/daily
+46603 answered in 43 ms: POST /tracking/prayers/daily
+46603 answered in 0 ms: POST /tracking/quran
+46651 answered in 47 ms: POST /tracking/prayers/daily
+46678 answered in 27 ms: POST /tracking/prayers/daily
+46745 answered in 43 ms: POST /tracking/prayers/daily
+46791 answered in 46 ms: POST /tracking/prayers/daily
+46819 answered in 28 ms: POST /tracking/prayers/daily
+46860 answered in 18 ms: POST /tracking/quran
+46884 answered in 24 ms: POST /tracking/prayers/daily
+46931 answered in 46 ms: POST /tracking/prayers/daily
+46959 answered in 28 ms: POST /tracking/prayers/daily
+47027 answered in 41 ms: POST /tracking/prayers/daily
+47073 answered in 46 ms: POST /tracking/prayers/daily
+47101 answered in 27 ms: POST /tracking/prayers/daily
+47165 answered in 41 ms: POST /tracking/prayers/daily
+47212 answered in 47 ms: POST /tracking/prayers/daily
+47239 answered in 27 ms: POST /tracking/prayers/daily
+47281 answered in 18 ms: POST /tracking/quran
+47306 answered in 24 ms: POST /tracking/prayers/daily
+47355 answered in 48 ms: POST /tracking/prayers/daily
+47392 answered in 37 ms: POST /tracking/prayers/daily
+47488 answered in 65 ms: POST /tracking/prayers/daily
+47492 answered in 4 ms: POST /tracking/quran
+47556 answered in 40 ms: POST /tracking/prayers/daily
+47604 answered in 48 ms: POST /tracking/prayers/daily
+47632 answered in 27 ms: POST /tracking/prayers/daily
+47700 answered in 45 ms: POST /tracking/prayers/daily
+47748 answered in 48 ms: POST /tracking/prayers/daily
+47775 answered in 27 ms: POST /tracking/prayers/daily
+47839 answered in 41 ms: POST /tracking/prayers/daily
+47885 answered in 46 ms: POST /tracking/prayers/daily
+47889 answered in 4 ms: POST /tracking/quran
+47950 answered in 38 ms: POST /tracking/prayers/daily
+48000 answered in 50 ms: POST /tracking/prayers/daily
+48027 answered in 27 ms: POST /tracking/prayers/daily
+48092 answered in 42 ms: POST /tracking/prayers/daily
+48093 answered in 0 ms: POST /tracking/quran
+48141 answered in 48 ms: POST /tracking/prayers/daily
+48168 answered in 27 ms: POST /tracking/prayers/daily
+48236 answered in 44 ms: POST /tracking/prayers/daily
+48286 answered in 50 ms: POST /tracking/prayers/daily
+48315 answered in 29 ms: POST /tracking/prayers/daily
+48390 answered in 51 ms: POST /tracking/prayers/daily
+48439 answered in 49 ms: POST /tracking/prayers/daily
+48466 answered in 27 ms: POST /tracking/prayers/daily
+48568 answered in 99 ms: POST /tracking/prayers/daily
+48599 answered in 30 ms: POST /tracking/prayers/daily
+48600 answered in 0 ms: POST /tracking/quran
+48630 answered in 29 ms: POST /tracking/prayers/daily
+48658 answered in 28 ms: POST /tracking/prayers/daily
+48685 answered in 27 ms: POST /tracking/prayers/daily
+48713 answered in 27 ms: POST /tracking/prayers/daily
+48741 answered in 28 ms: POST /tracking/prayers/daily
+48741 answered in 0 ms: POST /tracking/quran
+48769 answered in 27 ms: POST /tracking/prayers/daily
+48797 answered in 28 ms: POST /tracking/prayers/daily
+48825 answered in 28 ms: POST /tracking/prayers/daily
+48854 answered in 29 ms: POST /tracking/prayers/daily
+48882 answered in 28 ms: POST /tracking/prayers/daily
+48911 answered in 29 ms: POST /tracking/prayers/daily
+48939 answered in 27 ms: POST /tracking/prayers/daily
+48966 answered in 26 ms: POST /tracking/prayers/daily
+48994 answered in 27 ms: POST /tracking/prayers/daily
+49023 answered in 28 ms: POST /tracking/prayers/daily
+49024 answered in 0 ms: POST /tracking/quran
+49052 answered in 27 ms: POST /tracking/prayers/daily
+49080 answered in 28 ms: POST /tracking/prayers/daily
+49106 answered in 26 ms: POST /tracking/prayers/daily
+49133 answered in 26 ms: POST /tracking/prayers/daily
+49133 answered in 0 ms: POST /tracking/quran
+49161 answered in 27 ms: POST /tracking/prayers/daily
+49190 answered in 29 ms: POST /tracking/prayers/daily
+49218 answered in 28 ms: POST /tracking/prayers/daily
+49246 answered in 27 ms: POST /tracking/prayers/daily
+49273 answered in 27 ms: POST /tracking/prayers/daily
+49301 answered in 28 ms: POST /tracking/prayers/daily
+49328 answered in 27 ms: POST /tracking/prayers/daily
+49355 answered in 27 ms: POST /tracking/prayers/daily
+49356 answered in 0 ms: POST /tracking/quran
+49384 answered in 28 ms: POST /tracking/prayers/daily
+49411 answered in 26 ms: POST /tracking/prayers/daily
+49439 answered in 28 ms: POST /tracking/prayers/daily
+49467 answered in 28 ms: POST /tracking/prayers/daily
+49467 answered in 0 ms: POST /tracking/quran
+49495 answered in 28 ms: POST /tracking/prayers/daily
+49524 answered in 29 ms: POST /tracking/prayers/daily
+49550 answered in 26 ms: POST /tracking/prayers/daily
+49577 answered in 27 ms: POST /tracking/prayers/daily
+49604 answered in 27 ms: POST /tracking/prayers/daily
+49632 answered in 27 ms: POST /tracking/prayers/daily
+49661 answered in 29 ms: POST /tracking/prayers/daily
+49690 answered in 29 ms: POST /tracking/prayers/daily
+49721 answered in 31 ms: POST /tracking/prayers/daily
+49722 answered in 0 ms: POST /tracking/quran
+49752 answered in 30 ms: POST /tracking/prayers/daily
+49788 answered in 35 ms: POST /tracking/prayers/daily
+49818 answered in 30 ms: POST /tracking/prayers/daily
+49848 answered in 30 ms: POST /tracking/prayers/daily
+49878 answered in 30 ms: POST /tracking/prayers/daily
+49878 answered in 0 ms: POST /tracking/quran
+49908 answered in 30 ms: POST /tracking/prayers/daily
+49938 answered in 30 ms: POST /tracking/prayers/daily
+49967 answered in 29 ms: POST /tracking/prayers/daily
+49996 answered in 28 ms: POST /tracking/prayers/daily
+50029 answered in 32 ms: POST /tracking/prayers/daily
+50059 answered in 29 ms: POST /tracking/prayers/daily
+50090 answered in 31 ms: POST /tracking/prayers/daily
+50121 answered in 30 ms: POST /tracking/prayers/daily
+50149 answered in 28 ms: POST /tracking/prayers/daily
+50179 answered in 29 ms: POST /tracking/prayers/daily
+50179 answered in 0 ms: POST /tracking/quran
+50208 answered in 28 ms: POST /tracking/prayers/daily
+50238 answered in 29 ms: POST /tracking/prayers/daily
+50267 answered in 28 ms: POST /tracking/prayers/daily
+50300 answered in 32 ms: POST /tracking/prayers/daily
+50330 answered in 30 ms: POST /tracking/prayers/daily
+50330 answered in 0 ms: POST /tracking/quran
+READY
+
+## a year: opened again
+kept, out of reach
+272 STOOD STILL 168 ms
+698 answered in 53 ms: GET /tracking/summary
+698 answered in 53 ms: GET /prayer-times/today
+702 answered in 57 ms: GET /reference/prayer-statuses
+702 answered in 56 ms: GET /tracking/summary/days
+704 answered in 58 ms: GET /tracking/summary/first-day
+705 answered in 59 ms: GET /tracking/tasks
+722 answered in 76 ms: GET /tracking/intentions
+728 answered in 81 ms: GET /customization/intentions
+728 answered in 81 ms: GET /tracking/intentions
+728 answered in 81 ms: GET /reference/task-statuses
+730 answered in 83 ms: GET /reference/task-priorities
+730 answered in 82 ms: GET /tracking/tasks
+731 answered in 83 ms: GET /tracking/tasks
+731 answered in 83 ms: GET /routine/items
+776 answered in 128 ms: GET /routine/calendar
+777 answered in 128 ms: GET /customization/dhikr-types
+777 answered in 128 ms: GET /routine/goals
+778 STOOD STILL 390 ms
+1098 answered in 82 ms: GET /customization/prayer-locations
+1133 answered in 115 ms: GET /customization/other-prayer-types
+1135 answered in 116 ms: GET /customization/nutrition-foods
+1141 STOOD STILL 338 ms
+1877 STOOD STILL 695 ms
+2109 STOOD STILL 207 ms
+2195 answered in 4 ms: GET /tracking/summary/insights
+2219 counted ahead in 29 ms
+2509 STOOD STILL 208 ms
+
+## a year: four prayers, then Rhythm for the first time
+58929 PRESS prayer 0
+58967 answered in 33 ms: POST /tracking/prayers/daily
+58969 answered in 1 ms: GET /tracking/summary
+58970 answered in 2 ms: GET /tracking/summary/days
+59022 PRESS prayer 1
+59090 answered in 63 ms: POST /tracking/prayers/daily
+59098 answered in 1 ms: GET /tracking/summary
+59105 answered in 8 ms: GET /tracking/summary/days
+59247 PRESS tab today
+59545 STOOD STILL 234 ms
+59547 answered in 0 ms: GET /tracking/summary/insights
+59558 counted ahead in 12 ms
+59606 PRESS tab rhythm
+59881 rhythm drawn in 241 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+59947 rhythm drawn in 16 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+59953 answered in 58 ms: GET /tracking/summary/first-day
+59953 answered in 58 ms: GET /routine/items
+59954 answered in 56 ms: GET /routine/goals
+59954 answered in 56 ms: GET /tracking/summary/insights
+59954 answered in 55 ms: GET /routine/calendar
+59955 STOOD STILL 325 ms
+59972 rhythm drawn in 16 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+59988 rhythm drawn in 13 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+60181 STOOD STILL 131 ms
+60196 rhythm drawn in 13 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+63194 rhythm drawn in 9 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+63277 rhythm drawn in 9 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+
+## a year: back, one more, Rhythm again
+67870 PRESS prayer 4
+68084 rhythm drawn in 211 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+68087 STOOD STILL 193 ms
+68253 PRESS tab rhythm
+68333 rhythm drawn in 34 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+68338 STOOD STILL 226 ms
+68369 answered in 497 ms: POST /tracking/prayers/daily
+68376 answered in 3 ms: GET /tracking/summary
+68376 answered in 3 ms: GET /tracking/summary/days
+68377 answered in 3 ms: GET /tracking/summary/insights
+68378 answered in 4 ms: GET /tracking/summary/insights
+68378 answered in 4 ms: GET /tracking/summary/first-day
+68379 answered in 4 ms: GET /tracking/summary/insights
+68432 rhythm drawn in 33 ms: today 3 prayers on the calendar, 3 counted, You logged something on 24 of 24 days.
+69462 rhythm drawn in 10 ms: today 3 prayers on the calendar, 3 counted, You logged something on 24 of 24 days.
+69543 rhythm drawn in 9 ms: today 3 prayers on the calendar, 3 counted, You logged something on 24 of 24 days.
+72560 rhythm drawn in 8 ms: today 3 prayers on the calendar, 3 counted, You logged something on 24 of 24 days.
+72644 rhythm drawn in 9 ms: today 3 prayers on the calendar, 3 counted, You logged something on 24 of 24 days.
+
+## a year: back, one taken away, two seconds, Rhythm again
+75364 PRESS prayer 4
+75444 rhythm drawn in 64 ms: today 3 prayers on the calendar, 3 counted, You logged something on 24 of 24 days.
+75599 STOOD STILL 210 ms
+75684 answered in 313 ms: DELETE /tracking/prayers/daily/c62d4291f2f19da0a104ddb8f
+75688 answered in 2 ms: GET /tracking/summary
+75695 answered in 9 ms: GET /tracking/summary/days
+75698 answered in 12 ms: GET /tracking/summary/insights
+75712 answered in 26 ms: GET /tracking/summary/insights
+75822 rhythm drawn in 98 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+75828 STOOD STILL 180 ms
+75857 rhythm drawn in 21 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+75961 STOOD STILL 108 ms
+76001 rhythm drawn in 15 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+77587 PRESS tab rhythm
+77677 rhythm drawn in 41 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+79012 rhythm drawn in 9 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+79095 rhythm drawn in 10 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+82111 rhythm drawn in 9 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+82194 rhythm drawn in 9 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+
+## a year: back, one taken away, a wait, Rhythm again
+90121 PRESS prayer 4
+90192 rhythm drawn in 63 ms: today 3 prayers on the calendar, 3 counted, You logged something on 24 of 24 days.
+90265 STOOD STILL 120 ms
+90341 answered in 218 ms: DELETE /tracking/prayers/daily/c9d5189a6440ec43c365c5229
+90383 answered in 31 ms: GET /tracking/summary
+90383 answered in 22 ms: GET /tracking/summary/days
+90384 answered in 23 ms: GET /tracking/summary/insights
+90387 answered in 6 ms: GET /tracking/summary/insights
+90535 rhythm drawn in 137 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+90536 STOOD STILL 115 ms
+91715 rhythm drawn in 21 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+91824 rhythm drawn in 31 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+94253 PRESS tab rhythm
+94342 rhythm drawn in 20 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+94812 rhythm drawn in 10 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+94899 rhythm drawn in 14 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+97911 rhythm drawn in 9 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+97994 rhythm drawn in 9 ms: today 2 prayers on the calendar, 2 counted, You logged something on 24 of 24 days.
+circles 0 0: Fajr: Log when ready; Dhuhr: Log when ready; Asr: Log when ready; Maghrib: Log when ready; Isha: Now
+circles 0 1: Fajr: Prayed; Dhuhr: Prayed; Asr: Log when ready; Maghrib: Log when ready; Isha: Now
+circles 0 2: Fajr: Log when ready; Dhuhr: Log when ready; Asr: Prayed; Maghrib: Log when ready; Isha: Now
+circles 0 3: Fajr: Prayed; Dhuhr: Prayed; Asr: Prayed; Maghrib: Log when ready; Isha: Now
+circles 0 4: Fajr: Log when ready; Dhuhr: Log when ready; Asr: Prayed; Maghrib: Log when ready; Isha: Now
+circles 0 5: Fajr: Prayed; Dhuhr: Prayed; Asr: Prayed; Maghrib: Log when ready; Isha: Now
+circles 0 6: Fajr: Log when ready; Dhuhr: Log when ready; Asr: Prayed; Maghrib: Log when ready; Isha: Now
+circles 0 7: Fajr: Prayed; Dhuhr: Prayed; Asr: Prayed; Maghrib: Log when ready; Isha: Now
+circles 0 8: Fajr: Log when ready; Dhuhr: Log when ready; Asr: Prayed; Maghrib: Log when ready; Isha: Now
+circles 1 0: Fajr: Prayed; Dhuhr: Prayed; Asr: Prayed; Maghrib: Log when ready; Isha: Now
+circles 1 1: Fajr: Log when ready; Dhuhr: Log when ready; Asr: Prayed; Maghrib: Log when ready; Isha: Now
+circles 1 2: Fajr: Prayed; Dhuhr: Prayed; Asr: Log when ready; Maghrib: Log when ready; Isha: Now
+circles 1 3: Fajr: Log when ready; Dhuhr: Log when ready; Asr: Log when ready; Maghrib: Log when ready; Isha: Now
+circles 1 4: Fajr: Prayed; Dhuhr: Prayed; Asr: Log when ready; Maghrib: Log when ready; Isha: Now
+circles 1 5: Fajr: Log when ready; Dhuhr: Log when ready; Asr: Log when ready; Maghrib: Log when ready; Isha: Now
+circles 1 6: Fajr: Prayed; Dhuhr: Prayed; Asr: Log when ready; Maghrib: Log when ready; Isha: Now
+circles 1 7: Fajr: Log when ready; Dhuhr: Log when ready; Asr: Log when ready; Maghrib: Log when ready; Isha: Now
+circles 1 8: Fajr: Prayed; Dhuhr: Prayed; Asr: Log when ready; Maghrib: Log when ready; Isha: Now
