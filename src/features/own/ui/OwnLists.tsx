@@ -16,7 +16,7 @@ import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useDaySummary } from '@/features/today/queries';
 import { makeStyles } from '@/theme';
-import { activeItems, activeLists, entriesOf, iconOf, isDue, itemWords, placeLabel, rowsOn, type DueRow } from '../logic';
+import { activeItems, activeLists, entriesOf, iconOf, isDue, itemWords, rowsOn, type DueRow } from '../logic';
 import { useOwnSheets, type OwnSheets } from './useOwnSheets';
 
 /** Growth › My lists: every list the person made, to log from and to change. */
@@ -40,7 +40,7 @@ export function OwnSection({ startLogging, onStarted }: GrowthSectionProps) {
   return (
     <>
       {lists.length ? (
-        lists.map((l) => <OwnCard key={l.id} list={l} own={own} note={l.place ? `In ${placeLabel(l.place) ?? 'your lists'}` : undefined} />)
+        lists.map((l) => <OwnCard key={l.id} list={l} own={own} />)
       ) : (
         <>
           <EmptyState icon="tasks" title="Keep anything you like">
@@ -90,12 +90,12 @@ export function OwnHere({ place }: { place: string }) {
 }
 
 /** One list: what is in it, to log with a press. */
-export function OwnCard({ list, own, note }: { list: OwnList; own: OwnSheets; note?: string }) {
+export function OwnCard({ list, own }: { list: OwnList; own: OwnSheets }) {
   const styles = useStyles();
   const items = activeItems(list);
   return (
     <View style={styles.section}>
-      <SectionTitle note={note} action={<IconButton icon="more" label={`Change ${list.name}`} onPress={() => own.editList(list)} />}>
+      <SectionTitle action={<IconButton icon="more" label={`Change ${list.name}`} onPress={() => own.editList(list)} />}>
         {list.name}
       </SectionTitle>
       <View style={styles.card} accessibilityRole="list" accessibilityLabel={list.name}>

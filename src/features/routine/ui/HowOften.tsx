@@ -32,18 +32,20 @@ const CALENDARS = [
 const WEEKS_SHOWN = 4;
 
 export interface HowOftenProps {
-  value: When;
-  onChange: (when: When) => void;
+  value: When | null;
+  onChange: (when: When | null) => void;
   /** Which ways are offered; all four by default. */
   ways?: readonly Way[];
+  /** Another way beside them: on no days of its own. `null` as a value is that. */
+  never?: string;
   /** It is a fast: the days no one fasts are left out by themselves. */
   fast?: boolean;
 }
 
 /** On which days something falls: days of the week, so many a week, every few days, or dates in the month. */
-export function HowOften({ value, onChange, ways, fast = false }: HowOftenProps) {
+export function HowOften({ value, onChange, ways, never, fast = false }: HowOftenProps) {
   const styles = useStyles();
-  const way = wayOf(value);
+  const way = value && wayOf(value);
   const today = todayOf();
   const month = (m: Omit<NonNullable<When['month']>, 'not'>) => onChange({ days: [...EVERY_DAY], month: { ...m, ...(fast && m.of === 'ISLAMIC' ? { not: [...NO_FAST] } : null) } });
 
@@ -58,13 +60,18 @@ export function HowOften({ value, onChange, ways, fast = false }: HowOftenProps)
   return (
     <View style={styles.all}>
       <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="How often">
+        {never ? (
+          <Chip selected={!value} onChange={() => value && onChange(null)}>
+            {never}
+          </Chip>
+        ) : null}
         {WAYS.filter((w) => !ways || ways.includes(w.value)).map((w) => (
           <Chip key={w.value} selected={way === w.value} onChange={() => choose(w.value)}>
             {w.label}
           </Chip>
         ))}
       </View>
-      {way === 'week' ? (
+      {!value ? null : way === 'week' ? (
         <>
           <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Times a week">
             {[1, 2, 3, 4, 5, 6].map((n) => (

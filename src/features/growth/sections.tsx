@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { Day } from '@/features/shared/dates';
 import { OwnHere, OwnSection } from '@/features/own/ui/OwnLists';
 import { HealthSection } from './health/ui/HealthSection';
@@ -17,6 +17,8 @@ export interface GrowthSectionProps {
   startDay?: Day;
   /** Call once the sheet is open, so going back doesn't open it again. */
   onStarted?: () => void;
+  /** The person's own lists that stand in this section. It puts them after what it logs with, before what was logged. */
+  own?: ReactNode;
 }
 
 export interface GrowthSectionDef {
@@ -26,17 +28,12 @@ export interface GrowthSectionDef {
   Component: ComponentType<GrowthSectionProps>;
 }
 
-/** A part, then the person's own lists that stand in it. */
+/** A part, with the person's own lists that stand in it. */
 const withOwn = (id: string, label: string, Section: ComponentType<GrowthSectionProps>): GrowthSectionDef => ({
   id,
   label,
   Component: function WithOwn(props) {
-    return (
-      <>
-        <Section {...props} />
-        <OwnHere place={id} />
-      </>
-    );
+    return <Section {...props} own={<OwnHere place={id} />} />;
   },
 });
 

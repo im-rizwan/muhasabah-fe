@@ -8,7 +8,6 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Switch } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
-import { EVERY_DAY } from '@/features/routine/logic';
 import { HowOften } from '@/features/routine/ui/HowOften';
 import { Mover } from '@/features/routine/ui/ItemSheet';
 import { ChipGroup, CountRow } from '@/features/shared/FormParts';
@@ -122,17 +121,9 @@ export function ThingSheet({ visible, listName, draft, onDraft, savedName, uses,
         <SectionTitle flush note={draft.when && !draftProblem({ ...draft, name: 'x', word: '' }) ? daysWords(draft) : undefined}>
           When
         </SectionTitle>
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="When">
-          <Chip selected={!draft.when} onChange={() => set({ when: null, perDay: 1 })}>
-            Whenever it happens
-          </Chip>
-          <Chip selected={!!draft.when} onChange={() => draft.when || set({ when: { days: [...EVERY_DAY] } })}>
-            On set days
-          </Chip>
-        </View>
+        <HowOften never="Whenever it happens" value={draft.when} ways={['days', 'every', 'month']} onChange={(when) => set({ when, ...(when ? null : { perDay: 1 }) })} />
         {draft.when ? (
           <>
-            <HowOften value={draft.when} ways={['days', 'every', 'month']} onChange={(when) => set({ when })} />
             {problem?.field === 'when' ? (
               <Text variant="caption" color="danger" accessibilityRole="alert">
                 {problem.message}
@@ -164,5 +155,4 @@ export function ThingSheet({ visible, listName, draft, onDraft, savedName, uses,
 
 const useStyles = makeStyles((t) => ({
   group: { gap: t.space[2], alignItems: 'stretch' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[2] },
 }));
