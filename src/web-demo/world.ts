@@ -233,7 +233,7 @@ export class World {
     const daily = { days: ALL };
     const tablets = list(long ? 'What the clinic gave me in November' : 'Medicines', 'health', 'health', [
       { name: long ? 'The small white one that has to be taken with food in the morning' : 'Vitamin D', kind: 'DONE', when: daily },
-      { name: 'Evening tablet', kind: 'DONE', when: daily, perDay: 2 },
+      { name: 'The white tablet', kind: 'DONE', when: daily, perDay: 2 },
     ]);
     const sizes = list('Measurements', 'fitness', 'health', [
       { name: 'Weight', kind: 'AMOUNT', word: 'kg' },

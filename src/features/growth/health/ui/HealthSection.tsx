@@ -176,7 +176,7 @@ const fitrahVarsOf = (d: FitrahDraft): FitrahVars => ({ practices: d.practices, 
  * log, then one row per thing logged, newest day first. Rows open the sheet
  * they were made with. Takes `startLogging` = sleep, move, food or fitrah.
  */
-export function HealthSection({ startLogging, startDay, onStarted }: GrowthSectionProps) {
+export function HealthSection({ startLogging, startDay, onStarted, own }: GrowthSectionProps) {
   const styles = useStyles();
   const flow = useSheetFlow<Sheets>();
   const sleep = useSleepLogs();
@@ -535,6 +535,7 @@ export function HealthSection({ startLogging, startDay, onStarted }: GrowthSecti
       <>
         <LoadError what="health" error={loadError} onRetry={() => retryLoad(lists)} />
         {tiles}
+        {own}
         {sheets}
       </>
     );
@@ -548,6 +549,7 @@ export function HealthSection({ startLogging, startDay, onStarted }: GrowthSecti
           Your body has a right over you. Log sleep, movement, food and the fitrah practices whenever it helps, and leave the rest.
         </EmptyState>
         {tiles}
+        {own}
         {sheets}
       </>
     );
@@ -560,6 +562,7 @@ export function HealthSection({ startLogging, startDay, onStarted }: GrowthSecti
         <StatCard value={String(Math.max(nights.data ?? 0, sleep.data?.length ?? 0))} label="Nights logged" style={styles.flex} />
       </View>
       {tiles}
+      {own}
       <DiaryList groups={shown} row={(r) => ({ key: `${r.kind}-${r.id}`, ...rowText(r), onPress: () => openRow(r) })} />
       <MonthHistory months={months} next={next} onShowNext={showNext} />
       {sheets}

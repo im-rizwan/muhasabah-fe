@@ -120,7 +120,7 @@ it('health (RH-Report-health)', async () => {
   expect(screen.getByLabelText('Walking, 7 hr')).toBeTruthy();
   expect(screen.getByText('Sunnah foods')).toBeTruthy();
   expect(screen.getByText('2 times')).toBeTruthy();
-  expect(screen.getByText('No calories, weight or targets, by design.')).toBeTruthy();
+  expect(screen.getByText('The app counts no calories and sets no targets, by design.')).toBeTruthy();
 });
 
 it('intentions and tasks: done tasks only (RH-Report-tasks)', async () => {

@@ -284,7 +284,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
       {/* The five prayers are every day's */}
       {!sized || draft.kind === 'PRAYERS' ? null : (
       <Group title="How often" note={draftWhen(draft)} error={problem?.field === 'days' ? problem.message : undefined}>
-        <HowOften value={whenOf(draft)} fast={draft.kind === 'FASTING'} onChange={(when) => set({ perWeek: undefined, every: undefined, month: undefined, ...when, days: [...when.days] })} />
+        <HowOften value={whenOf(draft)} fast={draft.kind === 'FASTING'} onChange={(when) => when && set({ perWeek: undefined, every: undefined, month: undefined, ...when, days: [...when.days] })} />
       </Group>
       )}
 

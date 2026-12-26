@@ -22,6 +22,8 @@ interface Shape {
   to?: number;
   /** Where today is. */
   now?: number;
+  /** Nothing is planned: only what it could look like. */
+  could?: boolean;
 }
 
 /**
@@ -29,7 +31,7 @@ interface Shape {
  * steps up into it, goes on underneath as dots, and is back after. The words
  * in and under it are the parent's.
  */
-function Lines({ shape: { from, to, now }, width, name }: { shape: Shape; width: number; name?: string }) {
+function Lines({ shape: { from, to, now, could }, width, name }: { shape: Shape; width: number; name?: string }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const has = from !== undefined && to !== undefined;
@@ -43,16 +45,16 @@ function Lines({ shape: { from, to, now }, width, name }: { shape: Shape; width:
       <Svg width={width} height={base + BAR / 2 + TICK} style={styles.lines} {...decorativeSvgProps}>
         {has ? (
           <>
-            <Path d={`M${round} ${base}H${a - round}M${b + round} ${base}H${width - round}`} stroke={colors.accent} strokeWidth={BAR} strokeLinecap="round" fill="none" />
-            <Path d={`M${a + BAR} ${base}H${b - BAR}`} stroke={colors.presence2} strokeWidth={3} strokeDasharray="2 8" strokeLinecap="round" fill="none" />
-            <Path d={`M${a - 2} ${base}C${a + 10} ${base} ${a - 6} ${top} ${a + 8} ${top}M${b + 2} ${base}C${b - 10} ${base} ${b + 6} ${top} ${b - 8} ${top}`} stroke={colors.dawn} strokeWidth={2} fill="none" />
+            <Path d={could ? `M${round} ${base}H${width - round}` : `M${round} ${base}H${a - round}M${b + round} ${base}H${width - round}`} stroke={colors.accent} strokeWidth={BAR} strokeLinecap="round" fill="none" />
+            {could ? null : <Path d={`M${a + BAR} ${base}H${b - BAR}`} stroke={colors.presence2} strokeWidth={3} strokeDasharray="2 8" strokeLinecap="round" fill="none" />}
+            <Path d={`M${a - 2} ${base}C${a + 10} ${base} ${a - 6} ${top} ${a + 8} ${top}M${b + 2} ${base}C${b - 10} ${base} ${b + 6} ${top} ${b - 8} ${top}`} stroke={colors.dawn} strokeWidth={could ? 1 : 2} strokeDasharray={could ? '3 4' : undefined} fill="none" />
           </>
         ) : (
           <Path d={`M${round} ${base}H${width - round}`} stroke={colors.accent} strokeWidth={BAR} strokeLinecap="round" fill="none" />
         )}
       </Svg>
       {has ? (
-        <View style={[styles.pill, { left: a + 6, width: Math.max(0, b - a - 12) }]}>
+        <View style={[styles.pill, could && styles.could, { left: a + 6, width: Math.max(0, b - a - 12) }]}>
           {name ? (
             <Text variant="caption" color="dawn" weight={600} align="center" numberOfLines={1} maxFontSizeMultiplier={1.3}>
               {name}
@@ -96,9 +98,9 @@ export function RoutineMap({ calendar, today }: { calendar: RoutineCalendar | un
   if (!next || !calendar) {
     return (
       <View style={styles.card}>
-        <Drawing shape={{ now: 0.12 }} />
+        <Drawing shape={{ ...UPCOMING, could: true }} name="For a while" />
         <Text variant="caption" color="inkMuted">
-          Your everyday routine goes on, day after day. For Ramadan, a trip or exams, plan something for a while: it takes over on its days, then your everyday routine is back.
+          Your everyday routine goes on, day after day. Something for a while, like Ramadan or a trip, takes over on its days. Then your everyday routine is back.
         </Text>
       </View>
     );
@@ -139,5 +141,6 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.dawnSoft,
     justifyContent: 'center',
   },
+  could: { borderStyle: 'dashed', backgroundColor: 'transparent' },
   now: { position: 'absolute', width: 2, borderRadius: 1, backgroundColor: t.colors.ink },
 }));
