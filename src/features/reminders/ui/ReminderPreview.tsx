@@ -2,18 +2,18 @@ import { View } from 'react-native';
 import { Logo } from '@/components/ui/Logo';
 import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
-import { APP_NAME, askPrayer, BUTTON, DISCREET } from '../words';
+import { APP_NAME, askPrayer, BUTTON, DISCREET, listed } from '../words';
 
 /** A reminder as it looks on the phone, drawn with its real words. A picture: nothing in it can be pressed. */
 export function ReminderPreview({ discreet = false }: { discreet?: boolean }) {
   const styles = useStyles();
   const { title, body } = discreet ? DISCREET : askPrayer('Asr');
-  const yes = discreet ? BUTTON.done : BUTTON.prayed;
+  const buttons = discreet ? [BUTTON.done, BUTTON.notYet] : [BUTTON.onTime, BUTTON.later, BUTTON.notYet];
   return (
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`A reminder on your phone: ${title}. ${body} Its buttons are ${yes} and ${BUTTON.notYet}.`}
+      accessibilityLabel={`A reminder on your phone: ${title}. ${body} Its buttons are ${listed(buttons)}.`}
       style={styles.card}
     >
       <View style={styles.row}>
@@ -27,7 +27,7 @@ export function ReminderPreview({ discreet = false }: { discreet?: boolean }) {
         </View>
       </View>
       <View style={styles.buttons}>
-        {[yes, BUTTON.notYet].map((label) => (
+        {buttons.map((label) => (
           <Text key={label} variant="label" color="accent">
             {label}
           </Text>

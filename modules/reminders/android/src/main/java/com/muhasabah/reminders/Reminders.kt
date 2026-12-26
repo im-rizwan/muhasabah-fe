@@ -24,6 +24,8 @@ internal object Reminders {
   const val SKIP = "skip"
   const val OPEN = "open"
   const val UNDO = "undo"
+  /** "One by one": settles nothing itself, and leads to the first question. */
+  const val ONE = "one"
 
   /** A reminder this many minutes late counts as held back by the phone. */
   private const val LATE_MINUTES = 30
@@ -37,6 +39,8 @@ internal object Reminders {
   private const val ASK_AGAIN_MS = 60 * 60_000L
   /** Less than a day, so that it doesn't come later each time. */
   private const val PLAIN_EVERY_MS = 20 * 60 * 60_000L
+
+  private const val PLACE = "place"
 
   private val lock = Any()
 
@@ -101,7 +105,7 @@ internal object Reminders {
 
   // ── From a reminder ───────────────────────────────────────────────────────
 
-  /** A button was pressed. On disk first, then what the person sees. */
+  /** A button was pressed. On disk first, then what the person sees: the next question in the same place, or what was logged. */
   fun answer(context: Context, itemId: String, action: String, asShown: String?) {
     synchronized(lock) {
       val store = ReminderStore(context)
@@ -109,7 +113,7 @@ internal object Reminders {
       // The question that was read is the one answered, whatever a later plan has in its place
       val item = asRead(asShown) ?: find(store, state, itemId)
       if (item == null) {
-        ReminderNotifications.cancel(context, itemId)
+        ReminderNotifications.cancel(context, asShown?.let { asRead(it) }?.let(::tagOf) ?: itemId)
         return
       }
       val now = System.currentTimeMillis()
@@ -125,16 +129,22 @@ internal object Reminders {
         .put("owner", store.plan?.optString("owner").orEmpty())
         .put("about", about)
         .put("data", item.optJSONObject("data") ?: JSONObject())
+      item.optString("root").ifEmpty { null }?.let { tap.put("of", it) }
       state.taps = state.taps.put(tap)
       if (settles(action)) about.strings().forEach { state.settled.put(it, true) }
       if (action == NOT_YET) nudgeFor(item, now)?.let { nudge -> state.nudges = JSONArray(state.nudges.objects().filter { it.optString("id") != nudge.optString("id") }).put(nudge) }
-      state.showing.remove(itemId)
+      val said = item.optJSONObject("said")?.optString(action).orEmpty()
+      val next = following(item, action, said, tap.optString("id"), state, now)
+      state.showing.remove(tagOf(item))
+      if (next != null) state.showing.put(tagOf(item), next)
       state.shown.put(itemId, now)
       store.save(state)
 
-      val said = item.optJSONObject("said")?.optString(action).orEmpty()
-      if (said.isNotEmpty()) ReminderNotifications.confirm(context, store.plan, item, said, tap.optString("id"))
-      else ReminderNotifications.cancel(context, itemId)
+      // An Undo takes back the prayer itself, also after its place was added
+      val undone = item.optJSONObject("asked") ?: item
+      if (next != null) ReminderNotifications.show(context, store.plan, next, quiet = true)
+      else if (said.isNotEmpty()) ReminderNotifications.confirm(context, store.plan, undone, said, talk(store.plan, item, state), item.optString("root").ifEmpty { tap.optString("id") })
+      else ReminderNotifications.cancel(context, tagOf(item))
       run(context)
     }
   }
@@ -154,11 +164,45 @@ internal object Reminders {
         // The app already has it: it takes the log back
         state.taps.put(JSONObject().put("id", UUID.randomUUID().toString()).put("item", itemId).put("action", UNDO).put("of", tapId).put("about", item?.optJSONArray("about") ?: JSONArray()).put("at", System.currentTimeMillis()).put("owner", store.plan?.optString("owner").orEmpty()))
       }
-      if (item != null) state.showing.put(itemId, item)
+      if (item != null) state.showing.put(tagOf(item), item)
       store.save(state)
       if (item != null) ReminderNotifications.show(context, store.plan, item, quiet = true) else ReminderNotifications.cancel(context, itemId)
     }
   }
+
+  /**
+   * What is asked next in the same place (`then` in src/features/reminders/item.ts): the first that isn't settled
+   * by now, carrying those after it. It keeps the id, the hour and the page of the reminder it follows.
+   */
+  private fun following(item: JSONObject, action: String, said: String, tapId: String, state: ReminderState, now: Long): JSONObject? {
+    val then = item.optJSONObject("then") ?: return null
+    val on = then.optJSONArray("on")?.strings()
+    if (on != null && action !in on) return null
+    val steps = then.optJSONArray("items")?.objects().orEmpty()
+    val index = steps.indexOfFirst { !isSettled(it, state) }
+    if (index < 0) return null
+    val next = JSONObject(steps[index].toString())
+    if (!next.has("then") && index < steps.size - 1) next.put("then", JSONObject().put("items", JSONArray(steps.drop(index + 1))))
+    for (key in listOf("id", "tag", "channel", "at", "until", "gone", "url")) if (item.has(key)) next.put(key, item.get(key))
+    // It belongs to the answer just given, and says what that logged
+    if (next.optJSONObject("data")?.optString("kind") == PLACE) {
+      next.put("root", tapId).put("asked", item)
+      if (said.isNotEmpty()) next.put("title", said)
+    }
+    val lasts = next.optInt("lasts")
+    val gone = WallClock.millis(item.optString("gone"))
+    if (lasts > 0 && (gone == null || now + lasts * 60_000L < gone)) next.put("gone", WallClock.of(now + (lasts + 1) * 60_000L))
+    return next
+  }
+
+  /** What could come next that day, for those who want to be told after an answer. */
+  private fun talk(plan: JSONObject?, item: JSONObject, state: ReminderState): String {
+    val day = item.optString("at").take(10)
+    return plan?.optJSONArray("talk")?.objects().orEmpty().firstOrNull { it.optString("day") == day && !isSettled(it, state) }?.optString("body").orEmpty()
+  }
+
+  /** Reminders with the same one take each other's place in the list. */
+  fun tagOf(item: JSONObject): String = item.optString("tag").ifEmpty { item.optString("id") }
 
   // ── The plan ──────────────────────────────────────────────────────────────
 
@@ -191,7 +235,7 @@ internal object Reminders {
         if (now <= until + WINDOW_MS) {
           val said = withChanges(item, state)
           ReminderNotifications.show(context, plan, said, quiet = false)
-          state.showing.put(id, said)
+          state.showing.put(tagOf(item), said)
         }
         // One planned for before the plan was made was never late
         if (byAlarm && at >= plan.optLong("madeAt")) latest = maxOf(latest ?: 0, ((now - at) / 60_000).toInt())
@@ -220,11 +264,11 @@ internal object Reminders {
 
   /** Questions the app has the answer to by now, and any whose time in the list is over. */
   private fun takeAway(context: Context, state: ReminderState, now: Long) {
-    for (id in state.showing.keys().asSequence().toList()) {
-      val item = state.showing.optJSONObject(id) ?: continue
+    for (tag in state.showing.keys().asSequence().toList()) {
+      val item = state.showing.optJSONObject(tag) ?: continue
       if (!isSettled(item, state) && (WallClock.millis(item.optString("gone")) ?: 0) > now) continue
-      ReminderNotifications.cancel(context, id)
-      state.showing.remove(id)
+      ReminderNotifications.cancel(context, tag)
+      state.showing.remove(tag)
     }
   }
 
@@ -234,7 +278,7 @@ internal object Reminders {
 
   private fun find(store: ReminderStore, state: ReminderState, id: String): JSONObject? = store.plan?.let { plan -> all(plan, state).firstOrNull { it.optString("id") == id } }
 
-  private fun settles(action: String) = action != NOT_YET && action != OPEN && action != UNDO
+  private fun settles(action: String) = action != NOT_YET && action != OPEN && action != UNDO && action != ONE
 
   private fun isSettled(item: JSONObject, state: ReminderState): Boolean {
     val about = item.optJSONArray("about")?.strings().orEmpty()
@@ -264,6 +308,7 @@ internal object Reminders {
     if (at - now < NUDGE_LEAST_MS) return null
     return JSONObject(nudge.toString())
       .put("id", "${item.optString("id")}/nudge")
+      .put("tag", tagOf(item))
       .put("at", WallClock.of(at))
       .put("until", nudge.optString("latest"))
       .put("about", item.optJSONArray("about"))

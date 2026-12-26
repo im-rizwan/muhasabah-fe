@@ -2,11 +2,21 @@
 
 When a prayer's time begins the phone says so. After each prayer it asks "Have you prayed Asr?", and in the evening about what's left of the routine. One tap on the reminder logs it; the app doesn't open. They are off until someone turns them on.
 
-## The number
+## How many: five levels
 
-About ten a day: one when each prayer begins, one after it, one in the evening. Nothing asks about what's already logged. Three things come on top, and only because the person chose them: Fajr at the start of its time, one second asking after "Not yet", and a habit they gave a time of its own.
+| Level | A day | What it adds |
+|---|---|---|
+| One or two | 2 | Good morning, and one question in the evening about all five prayers |
+| A few | 6 | A question after each prayer, and the evening |
+| **Steady**, for new people | 10 | When each prayer begins |
+| Close | 13 to 17 | Good morning, the routine through the day, and asking once more |
+| Always with you | 20 to 30 | Ten minutes before each prayer, before its time ends, coming back to what's open, good night, and what's next after an answer |
 
-Someone who stops answering hears less, not more: everything for the first two days, only a kind word in the evening until day nine, one goodbye on day ten, then nothing until they open the app or answer. The prayers go on being called unless they are switched off: a call asks nothing, and someone may count on it. Where any is on, there is no goodbye.
+With three things in the routine; the lower number is a day when everything is answered at once. A level only sets the switches under it (`levels.ts`), and each can be changed by itself, so there is no level in what is kept. Never touched by a level: Fajr's call, a time someone chose, quiet hours, and how much a question asks.
+
+Nothing asks about what's already logged. "Not yet" brings one reminder, where it doesn't ask again by itself.
+
+**Someone who stops answering hears less, one level at a time.** All of it comes for three days, then the most goes, three days later the routine, then the questions, and a kind word in the evening is left for a week. On the third day it asks once "Is this still the right number of reminders?", with "Fewer" on the reminder itself, and so at each step. The prayers go on being called unless they are switched off: a call asks nothing, and someone may count on it. Where any is on, there is no goodbye. An answer or opening the app brings all of it back.
 
 ## When a prayer begins
 
@@ -14,7 +24,15 @@ On or off for each prayer. Quiet hours hold back all but Fajr's, which is off un
 
 No question is shown for a prayer whose time has ended, except the two worded for it: Fajr's after sunrise, and an Isha that began inside quiet hours.
 
-Every number is at the top of `src/features/reminders/plan.ts`; every word is in `words.ts`.
+## What a question asks
+
+Whether someone prayed, also when ("On time", "Prayed later", or "Made up" once its time is over), and also where. When takes no extra tap. Where is a second question in the same place (`Then` in `item.ts`): the first tap has logged the prayer by then, so leaving it unanswered loses nothing, and it goes after ten minutes. Its answer is an ordinary change of that log. With "Keep it private" on, only "Done" is asked.
+
+The question about the whole day uses the same way to go through the prayers one by one, and then the routine.
+
+## Where to find it
+
+Every number is at the top of `prayer-items.ts`, `day-items.ts` and `item.ts`; every word is in `words.ts`.
 
 ## Who does what
 
@@ -39,8 +57,10 @@ So an answer survives the app being stopped at any point. It is never logged twi
 |---|---|---|
 | Buttons | On the reminder as it appears | After pressing and holding it, or pulling it down |
 | After a press | "Asr logged", with Undo for 8 seconds | The reminder goes; undo it in the app |
+| A second question | Takes the first one's place at once | Comes as a new reminder a second later, without a sound |
+| Several about one prayer | One line in the list: the newest takes its place | One group; older ones go at the next answer or opening |
 | Timing | To the minute where the person allows "Alarms & reminders" for the app (off by default from Android 13); otherwise within about ten minutes in use, and up to an hour on a phone at rest. Never `USE_EXACT_ALARM`: Google keeps it for alarm clocks and calendars | To the minute |
-| How far ahead | The whole plan | The next 60 (Apple holds 64), topped up at every answer and opening |
+| How far ahead | The whole plan | 60 (Apple holds 64), topped up at every answer and opening. With many a day: the next 36 whatever they are, then the prayers and the evenings of the days after |
 | "Not logged meanwhile?" | Checked as each one comes | Checked when they are set again: at every log, answer and opening |
 
 Some Android makers stop closed apps to save battery. The phone's part notes how late each reminder came; after three late ones, Settings › Reminders says so and opens the right page.

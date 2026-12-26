@@ -12,14 +12,14 @@ import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { usePendingLogs } from '@/features/today/DayPrayers';
 import { localDay } from '@/features/today/date';
 import { logsBySlot, type Slot } from '@/features/today/prayers';
-import { useDaySummary } from '@/features/today/queries';
+import { useDaySummary, usePrayerLocations } from '@/features/today/queries';
 import { useNow } from '@/features/today/useNow';
 import { useAuthStore } from '@/store/auth';
 import { native } from '../../../modules/reminders';
 import { takeAnswers } from './answers';
 import { memory, type Basis } from './memory';
 import { doneOn, prayerKey } from './plan';
-import { placeOf, schedule, unschedule } from './schedule';
+import { placeOf, placesFrom, schedule, unschedule } from './schedule';
 import { forgetSettings, useReminderSettings } from './settings';
 
 /** Long enough for a burst of changes (a day loading, five taps in a row) to become one plan. */
@@ -63,6 +63,8 @@ function Planner({ user }: { user: User }) {
   const calendar = useCalendar();
   // An answer is logged with a status, so it has to be on the phone before the first one
   usePrayerStatuses();
+  // And where, from the list of places
+  const locations = usePrayerLocations();
   const summary = useDaySummary(day);
   const known = summary.data !== undefined;
   const pendingPrayers = usePendingLogs(day, known);
@@ -104,9 +106,10 @@ function Planner({ user }: { user: User }) {
         skills: about('SKILL') ? today.skills : [], nutrition: about('FOOD') ? today.nutrition : [], sleep: about('SLEEP') ? today.sleep : [], fitrahPractices: about('CARE') ? today.fitrahPractices : [],
       },
       excusedDays: calendar.data?.excused ?? before?.excusedDays ?? [],
+      places: locations.data ? placesFrom(locations.data) : before?.places,
       done: [...new Set([...kept, ...lastNight, ...doneOn(day, today, items)])],
     };
-  }, [user, day, yesterday, known, today, last.data, lastLogs, routine.data, calendar.data, config.data, times.data]);
+  }, [user, day, yesterday, known, today, last.data, lastLogs, routine.data, calendar.data, config.data, times.data, locations.data]);
 
   const latest = useRef({ user, settings, basis });
   latest.current = { user, settings, basis };

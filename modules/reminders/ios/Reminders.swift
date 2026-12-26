@@ -14,13 +14,19 @@ enum Reminders {
   static let notYet = "notyet"
   static let open = "open"
   static let undo = "undo"
+  /** "One by one": settles nothing itself, and leads to the first question. */
+  static let one = "one"
 
   /** iOS keeps the next 64 of an app and drops the rest. A few are left for nudges. */
   static let most = 60
+  /** Of those, the next ones whatever they are; the rest of the room is for the prayers and the evening of the days after. */
+  private static let nearest = 36
   /** A nudge sooner than this would be pestering. */
   private static let nudgeLeast: TimeInterval = 15 * 60
   /** Ours, among whatever else the app may one day show. */
   static let prefix = "reminder:"
+  /** What follows an answer: a second later, so it's in no list of what is planned. */
+  private static let after = "/then"
 
   private static let queue = DispatchQueue(label: "com.muhasabah.reminders")
   private static var center: UNUserNotificationCenter { .current() }
@@ -99,22 +105,63 @@ enum Reminders {
       // The question that was read is the one answered, whatever a later plan has in its place
       let item = asRead(asShown) ?? find(itemId, state)
       let about = item?["about"] as? [String] ?? []
-      state.taps.append([
-        "id": UUID().uuidString,
+      let tap = UUID().uuidString
+      var pressed: JSON = [
+        "id": tap,
         "item": itemId,
         "action": action,
         "at": Int(now.timeIntervalSince1970 * 1000),
         "owner": ReminderStore.plan?["owner"] as? String ?? "",
         "about": about,
         "data": item?["data"] as? JSON ?? [:]
-      ])
+      ]
+      if let root = item?["root"] as? String { pressed["of"] = root }
+      state.taps.append(pressed)
       if settles(action) { state.settled.formUnion(about) }
       if action == notYet, let item, let nudge = nudge(for: item, now) {
         state.nudges = state.nudges.filter { $0["id"] as? String != nudge["id"] as? String } + [nudge]
       }
       ReminderStore.state = state
-      refill(done: done)
+      let next = item.flatMap { following($0, action, tap, state, now) ?? talk($0, action, state) }
+      refill {
+        guard let next, let plan = ReminderStore.plan, let follows = request(next, plan, follows: true) else { return done() }
+        center.add(follows) { _ in done() }
+      }
     }
+  }
+
+  /**
+   What is asked next (`then` in src/features/reminders/item.ts): the first that isn't settled by now, carrying those
+   after it. It keeps the id, the hour and the page of the reminder it follows.
+   */
+  private static func following(_ item: JSON, _ action: String, _ tap: String, _ state: ReminderState, _ now: Date) -> JSON? {
+    guard let then = item["then"] as? JSON else { return nil }
+    if let on = then["on"] as? [String], !on.contains(action) { return nil }
+    let steps = then["items"] as? [JSON] ?? []
+    guard let index = steps.firstIndex(where: { !isSettled($0, state) }) else { return nil }
+    var next = steps[index]
+    if next["then"] == nil, index < steps.count - 1 { next["then"] = ["items": Array(steps[(index + 1)...])] }
+    for key in ["id", "tag", "channel", "at", "until", "gone", "url"] { next[key] = item[key] }
+    // It belongs to the answer just given, and says what that logged
+    if (next["data"] as? JSON)?["kind"] as? String == "place" {
+      next["root"] = tap
+      if let said = (item["said"] as? JSON)?[action] as? String { next["title"] = said }
+    }
+    if let lasts = next["lasts"] as? Int {
+      let end = now.addingTimeInterval(Double(lasts + 1) * 60)
+      if end < WallClock.date(item["gone"] as? String) ?? .distantFuture { next["gone"] = WallClock.string(end) }
+    }
+    return next
+  }
+
+  /** What was logged and what could come next that day, for those who want to be told. Elsewhere an answer needs no words here: iOS takes the reminder away. */
+  private static func talk(_ item: JSON, _ action: String, _ state: ReminderState) -> JSON? {
+    guard let said = (item["said"] as? JSON)?[action] as? String, let at = item["at"] as? String,
+          let next = (ReminderStore.plan?["talk"] as? [JSON])?.first(where: { $0["day"] as? String == String(at.prefix(10)) && !isSettled($0, state) })
+    else { return nil }
+    var words: JSON = ["title": said, "body": next["body"] as? String ?? "", "actions": [JSON](), "about": [String]()]
+    for key in ["id", "tag", "channel", "at", "gone", "url"] { words[key] = item[key] }
+    return words
   }
 
   static func opened() {
@@ -138,7 +185,7 @@ enum Reminders {
     ReminderStore.plan.flatMap { all($0, state).first { $0["id"] as? String == id } }
   }
 
-  private static func settles(_ action: String?) -> Bool { action != nil && action != notYet && action != open && action != undo }
+  private static func settles(_ action: String?) -> Bool { action != nil && action != notYet && action != open && action != undo && action != one }
 
   private static func isSettled(_ item: JSON, _ state: ReminderState) -> Bool {
     let about = item["about"] as? [String] ?? []
@@ -164,6 +211,7 @@ enum Reminders {
     let at = min(now.addingTimeInterval(Double(nudge["after"] as? Int ?? 0) * 60), latest)
     guard at.timeIntervalSince(now) >= nudgeLeast else { return nil }
     nudge["id"] = "\(item["id"] as? String ?? "")/nudge"
+    nudge["tag"] = tag(item)
     nudge["at"] = WallClock.string(at)
     for key in ["about", "data", "url"] { nudge[key] = item[key] }
     return nudge
@@ -179,6 +227,17 @@ enum Reminders {
       .map(\.1)
   }
 
+  /** Those with the same one are about the same thing. */
+  private static func tag(_ item: JSON) -> String { item["tag"] as? String ?? item["id"] as? String ?? "" }
+
+  /** As many as iOS holds. With many a day, the days after the next one or two keep what matters most: the prayers and the evening. */
+  private static func fitting(_ items: [JSON]) -> [JSON] {
+    guard items.count > most else { return items }
+    let later = items.dropFirst(nearest)
+    let core = later.filter { $0["core"] as? Bool == true }
+    return Array((items.prefix(nearest) + core.prefix(most - nearest) + later.filter { $0["core"] as? Bool != true }).prefix(most))
+  }
+
   // MARK: - iOS's own list
 
   /** Sets the next ones, and takes away what is logged, over or no longer planned. */
@@ -192,7 +251,7 @@ enum Reminders {
     state.nudges = state.nudges.filter { (WallClock.date($0["gone"] as? String) ?? .distantPast) > now }
     ReminderStore.state = state
 
-    let wanted = upcoming(plan, state, now).prefix(most).compactMap { request(withChanges($0, state), plan) }
+    let wanted = fitting(upcoming(plan, state, now)).compactMap { request(withChanges($0, state), plan) }
     let ids = Set(wanted.map(\.identifier))
     turn += 1
     let mine = turn
@@ -201,12 +260,16 @@ enum Reminders {
         done?()
         return
       }
-      center.removePendingNotificationRequests(withIdentifiers: pending.filter { !ids.contains($0) })
+      center.removePendingNotificationRequests(withIdentifiers: pending.filter { !ids.contains($0) && !$0.hasSuffix(after) })
       // Judged by what each one asked, since the plan may have something else in its place by now
-      center.removeDeliveredNotifications(withIdentifiers: shown.filter { one in
-        guard let item = asRead(one.request.content.userInfo["asShown"] as? String) else { return true }
-        return isSettled(item, state) || (WallClock.date(item["gone"] as? String) ?? .distantPast) <= now
-      }.map(\.request.identifier))
+      var newest: [String: Date] = [:]
+      let read = shown.map { ($0, asRead($0.request.content.userInfo["asShown"] as? String)) }
+      for (one, item) in read { if let item { newest[tag(item)] = max(newest[tag(item)] ?? .distantPast, one.date) } }
+      center.removeDeliveredNotifications(withIdentifiers: read.filter { one, item in
+        guard let item else { return true }
+        // An older one about the same thing: the newer has taken its place
+        return one.date < newest[tag(item)] ?? .distantPast || isSettled(item, state) || (WallClock.date(item["gone"] as? String) ?? .distantPast) <= now
+      }.map(\.0.request.identifier))
       // Adding one with the same id replaces it, so there is never a moment with none set
       let group = DispatchGroup()
       for request in wanted {
@@ -227,16 +290,19 @@ enum Reminders {
     }
   }
 
-  private static func request(_ item: JSON, _ plan: JSON) -> UNNotificationRequest? {
+  /** `follows`: it comes right after an answer, without a sound, because the phone is in their hand. */
+  private static func request(_ item: JSON, _ plan: JSON, follows: Bool = false) -> UNNotificationRequest? {
     guard let id = item["id"] as? String, let at = item["at"] as? String, let parts = WallClock.parts(at) else { return nil }
     let content = UNMutableNotificationContent()
     content.title = item["title"] as? String ?? ""
     content.body = item["body"] as? String ?? ""
     // The nudge and the evening only appear; a prayer's first asking makes a sound
-    if channel(item, plan)?["headsUp"] as? Bool == true { content.sound = .default }
+    if !follows, channel(item, plan)?["headsUp"] as? Bool == true { content.sound = .default }
+    content.threadIdentifier = tag(item)
     content.categoryIdentifier = category(item["actions"] as? [JSON] ?? [])
     let asShown = (try? JSONSerialization.data(withJSONObject: item)).map { String(decoding: $0, as: UTF8.self) } ?? ""
     content.userInfo = ["item": id, "url": item["url"] as? String ?? "", "asShown": asShown]
+    if follows { return UNNotificationRequest(identifier: prefix + id + after, content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)) }
     return UNNotificationRequest(identifier: prefix + id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
   }
 
@@ -252,9 +318,12 @@ enum Reminders {
   private static func registerCategories(_ plan: JSON) {
     let hidden = (plan["hidden"] as? JSON)?["body"] as? String ?? ""
     let items = plan["items"] as? [JSON] ?? []
-    let sets = items.flatMap { item in
-      [item["actions"], (item["changed"] as? JSON)?["actions"], (item["nudge"] as? JSON)?["actions"]].compactMap { $0 as? [JSON] }
+    func buttons(_ item: JSON) -> [[JSON]] {
+      let own = [item["actions"], (item["changed"] as? JSON)?["actions"]].compactMap { $0 as? [JSON] }
+      let steps = ((item["then"] as? JSON)?["items"] as? [JSON] ?? []) + [item["nudge"] as? JSON].compactMap { $0 }
+      return own + steps.flatMap(buttons)
     }
+    let sets = items.flatMap(buttons)
     var categories: [String: UNNotificationCategory] = [:]
     for actions in sets where categories[category(actions)] == nil {
       let buttons = actions.map { action -> UNNotificationAction in

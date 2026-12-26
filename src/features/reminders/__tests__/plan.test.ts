@@ -43,7 +43,9 @@ describe('after each prayer', () => {
   it('asks once, a while after it begins, and about Fajr only after sunrise', () => {
     const { items } = plan();
     expect(of(items, `${TODAY}/ASR`)).toMatchObject({ at: `${TODAY}T15:48`, title: 'Asr', body: 'Have you prayed Asr?', channel: 'prayers' });
-    expect(buttons(of(items, `${TODAY}/ASR`))).toEqual(['Prayed', 'Not yet']);
+    expect(buttons(of(items, `${TODAY}/ASR`))).toEqual(['On time', 'Prayed later', 'Not yet']);
+    expect(buttons(of(items, '2026-12-23/FAJR'))).toEqual(['On time', 'Made up', 'Not yet']);
+    expect(buttons(of(plan({}, { details: 'prayed' }).items, `${TODAY}/ASR`))).toEqual(['Prayed', 'Not yet']);
     expect(clock(of(items, `${TODAY}/MAGHRIB`))).toBe('17:55');
     expect(clock(of(items, `${TODAY}/ISHA`))).toBe('19:41');
     const fajr = of(items, '2026-12-23/FAJR')!;
@@ -78,7 +80,7 @@ describe('after each prayer', () => {
     const { items } = plan();
     const asr = of(items, `${TODAY}/ASR`)!;
     expect(asr.nudge).toMatchObject({ after: 45, latest: `${TODAY}T17:05`, gone: `${TODAY}T17:30`, body: 'There’s still time for Asr, until 5:30\u00a0PM.', channel: 'nudges' });
-    expect(buttons(asr.nudge)).toEqual(['Prayed']);
+    expect(buttons(asr.nudge)).toEqual(['On time', 'Prayed later']);
     const isha = of(items, `${TODAY}/ISHA`)!;
     expect(isha.nudge).toMatchObject({ latest: `${TODAY}T22:29`, body: 'There’s still time for Isha tonight.' });
     expect(of(items, '2026-12-23/FAJR')!.nudge).toBeUndefined();
@@ -90,7 +92,7 @@ describe('after each prayer', () => {
     expect(friday.body).toBe('Have you prayed Jumu’ah or Dhuhr?');
     expect(buttons(friday)).toEqual(['Jumu’ah', 'Dhuhr', 'Not yet']);
     expect(friday.data).toEqual({ kind: 'prayer', date: FRIDAY, slot: 'ZUHR', friday: true });
-    expect(buttons(of(items, `${TODAY}/MAGHRIB`))).toEqual(['Prayed', 'Not yet']);
+    expect(buttons(of(items, `${TODAY}/MAGHRIB`))).toEqual(['On time', 'Prayed later', 'Not yet']);
   });
 
   it('leaves out the prayers switched off', () => {

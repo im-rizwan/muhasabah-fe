@@ -103,11 +103,29 @@ describe('Settings › Reminders', () => {
     await setUp();
     await openApp('/settings/reminders');
     await press(await screen.findByRole('switch', { name: 'Reminders' }));
-    await screen.findByText('After each prayer');
+    await screen.findByRole('radio', { name: /^Steady/ });
   };
+
+  const eachKind = async () => press(await screen.findByRole('button', { name: 'Choose each kind yourself' }));
+
+  it('starts on Steady, changes to any of the five at once, and says when the mix is someone’s own', async () => {
+    await open();
+    expect(screen.getByRole('radio', { name: /^Steady/ })).toBeChecked();
+    await press(screen.getByRole('radio', { name: /^Always with you/ }));
+    expect(settings()).toMatchObject({ before: true, ending: true, inDay: 'often', night: true, talks: true, again: 'once' });
+    await press(screen.getByRole('radio', { name: /^One or two/ }));
+    expect(settings()).toMatchObject({ whole: true, prayers: { ASR: false }, before: false });
+    await press(screen.getByRole('radio', { name: /^Only whether you prayed/ }));
+    expect(settings().details).toBe('prayed');
+    await eachKind();
+    await press(screen.getByRole('switch', { name: 'Asr' }));
+    expect(settings()).toMatchObject({ whole: false, prayers: { ASR: true, ZUHR: false } });
+    await screen.findByText(/^You have your own mix/);
+  });
 
   it('has a switch for each prayer and habit, pausing, and what a reminder says', async () => {
     await open();
+    await eachKind();
     await press(screen.getByRole('switch', { name: 'Asr' }));
     expect(settings().prayers).toMatchObject({ ASR: false, ZUHR: true });
     await press(screen.getByRole('switch', { name: 'Asr begins' }));
@@ -137,6 +155,7 @@ describe('Settings › Reminders', () => {
     await press((await screen.findAllByRole('button', { name: 'Open phone settings' }))[0]!);
     expect(alarms).toHaveBeenCalled();
     expect(status).toHaveBeenCalled();
+    await eachKind();
     for (const name of ['Dhuhr', 'Asr', 'Maghrib', 'Isha']) await press(screen.getByRole('switch', { name: `${name} begins` }));
     expect(screen.queryByText('Have them come to the minute')).toBeNull();
   });

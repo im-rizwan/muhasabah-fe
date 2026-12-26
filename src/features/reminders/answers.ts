@@ -1,19 +1,21 @@
 import { queryClient } from '@/api/query-client';
 import { routineKeys, type RoutineItem } from '@/api/routine';
-import { trackingPrayerKeys, type DailyPrayerLog, type Paginated } from '@/api/tracking-prayers';
+import { trackingPrayerKeys, type DailyPrayerLog, type DailyPrayerName, type Paginated, type PrayerStatusRef } from '@/api/tracking-prayers';
 import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import { creditDay, entryOf } from '@/features/routine/credit';
 import { setDay } from '@/features/routine/mutations';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import { savedStatuses } from '@/features/shared/prayer-statuses';
-import { localDay } from '@/features/today/date';
-import { clearDailyPrayer, logDailyPrayer } from '@/features/today/mutations';
-import { fridayPrayer, logsBySlot, STATUS_TO_API, type Slot } from '@/features/today/prayers';
+import { isFriday, localDay } from '@/features/today/date';
+import { clearDailyPrayer, logDailyPrayer, noteChangeOf, updateDailyPrayer } from '@/features/today/mutations';
+import { fridayPrayer, logsBySlot, STATUS_TO_API, type LoggedStatus, type Slot } from '@/features/today/prayers';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { native } from '../../../modules/reminders';
 import { memory, type SavedAnswer } from './memory';
+import { fewer } from './levels';
 import { prayerKey, type ActionId, type HabitTap, type TapData } from './plan';
+import { readSettings, saveSettings } from './settings';
 
 /** An answer given on a reminder, as the phone's own part keeps it until the app has it. */
 export interface Tap {
@@ -26,13 +28,14 @@ export interface Tap {
   owner: string;
   about?: string[];
   data?: TapData;
-  /** For an Undo: the answer it takes back. */
+  /** For an Undo: the answer it takes back. For a place: the answer that logged the prayer. */
   of?: string;
 }
 
 type Outcome = 'saved' | 'wait';
 
-const LOGS: readonly Tap['action'][] = ['prayed', 'jumuah', 'dhuhr'];
+/** What each button that logs a prayer says of it. */
+const STATUS: Partial<Record<Tap['action'], LoggedStatus>> = { prayed: 'prayed', later: 'later', madeup: 'madeUp', jumuah: 'prayed', dhuhr: 'prayed' };
 
 /** The day as the app has it open, or, with the app closed, as it last was. */
 function dayOf(date: Day, userId: string): DaySummary | undefined {
@@ -56,15 +59,40 @@ function settled(tap: Tap, userId: string): Outcome {
   return 'saved';
 }
 
+/** Undefined while the statuses have never reached this phone: the answer stays where it is until they do. */
+const statusOf = (status: LoggedStatus) => savedStatuses()?.find((s) => s.name === STATUS_TO_API[status]);
+
+/** Blind: if another device logged it first, that log is kept as it is. */
+const logOne = (date: Day, prayerName: DailyPrayerName, status: PrayerStatusRef) => outbox.enqueue(logDailyPrayer, { date, prayerName, prayerStatusId: status.id, statusName: status.name, blind: true }).clientId;
+
+/** "All five": each that isn't logged yet, as prayed. */
+function logPrayers(tap: Tap, { date, slots }: Extract<TapData, { kind: 'prayers' }>, userId: string): Outcome {
+  const status = statusOf('prayed');
+  if (!status) return 'wait';
+  const open = slots.filter((slot) => !isLogged(date, slot, userId));
+  const clientIds = open.map((slot) => logOne(date, slot === 'ZUHR' && isFriday(date) ? fridayPrayer(useAuthStore.getState().user?.sex) : slot, status));
+  if (clientIds.length) memory.addAnswer(userId, { tap: tap.id, kind: 'prayers', date, clientIds });
+  return settled(tap, userId);
+}
+
+/** Where it was prayed, added to the log its first answer made. A prayer that was logged before that answer keeps the place it has. */
+function logPlace(tap: Tap, data: Extract<TapData, { kind: 'place' }>, userId: string): Outcome {
+  const place = data.places.find((p) => `at:${p.id}` === tap.action);
+  const answer = memory.answers(userId).find((a) => a.tap === tap.of);
+  if (!place || answer?.kind !== 'prayer') return 'saved';
+  noteChangeOf(answer.clientId);
+  outbox.enqueue(updateDailyPrayer, { date: answer.date, id: answer.clientId, body: { prayerLocationId: place.id }, location: place });
+  memory.addAnswer(userId, { tap: tap.id, kind: 'place', date: answer.date });
+  return 'saved';
+}
+
 function logPrayer(tap: Tap, data: Extract<TapData, { kind: 'prayer' }>, userId: string): Outcome {
   const { date, slot, friday } = data;
   if (isLogged(date, slot, userId)) return settled(tap, userId);
-  const status = savedStatuses()?.find((s) => s.name === STATUS_TO_API.prayed);
-  // The statuses have never reached this phone: the answer stays where it is until they do
+  const status = statusOf(STATUS[tap.action]!);
   if (!status) return 'wait';
   const prayerName = tap.action === 'dhuhr' ? 'ZUHR' : tap.action === 'jumuah' ? 'JUMMAH' : friday ? fridayPrayer(useAuthStore.getState().user?.sex) : slot;
-  // Blind: if another device logged it first, that log is kept as it is
-  const { clientId } = outbox.enqueue(logDailyPrayer, { date, prayerName, prayerStatusId: status.id, statusName: status.name, blind: true });
+  const clientId = logOne(date, prayerName, status);
   memory.addAnswer(userId, { tap: tap.id, kind: 'prayer', date, clientId });
   return settled(tap, userId);
 }
@@ -99,6 +127,7 @@ function takeBack(tap: Tap, userId: string, habits: (id: string) => RoutineItem 
   // Once: the same Undo read again has nothing left to take back
   if (answer) memory.dropAnswer(userId, answer.tap);
   if (answer?.kind === 'prayer') outbox.enqueue(clearDailyPrayer, { date: answer.date, id: answer.clientId });
+  if (answer?.kind === 'prayers') for (const id of answer.clientIds) outbox.enqueue(clearDailyPrayer, { date: answer.date, id });
   if (answer?.kind === 'habits') {
     for (const was of answer.items) {
       const item = habits(was.id);
@@ -124,7 +153,17 @@ export function saveAnswer(tap: Tap, userId: string): Outcome {
     memory.skip(userId, tap.about ?? [], shiftDay(localDay(), -1));
     return 'saved';
   }
-  if (tap.data?.kind === 'prayer' && LOGS.includes(tap.action)) return logPrayer(tap, tap.data, userId);
+  // "In an hour" has a reminder of its own, so the one that would have come by itself doesn't
+  if (tap.action === 'notyet' && tap.data?.kind === 'habits') memory.skip(userId, [`${tap.item}/again`], shiftDay(localDay(), -1));
+  if (tap.action === 'fewer') {
+    saveSettings(userId, fewer(readSettings(userId)));
+    // Known by its tap, or read again it would go down once more
+    memory.addAnswer(userId, { tap: tap.id, kind: 'level', date: localDay() });
+    return 'saved';
+  }
+  if (tap.data?.kind === 'prayer' && STATUS[tap.action]) return logPrayer(tap, tap.data, userId);
+  if (tap.data?.kind === 'prayers' && tap.action === 'all') return logPrayers(tap, tap.data, userId);
+  if (tap.data?.kind === 'place') return logPlace(tap, tap.data, userId);
   if (tap.data?.kind === 'habits' && (tap.action === 'done' || tap.action === 'alldone')) return logHabits(tap, tap.data, userId);
   return 'saved';
 }

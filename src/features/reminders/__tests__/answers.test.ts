@@ -10,8 +10,10 @@ import { routineKeys, type RoutineItem } from '@/api/routine';
 import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import { outbox } from '@/sync';
 import { takeAnswers, type Tap } from '../answers';
+import { atLevel, levelOf } from '../levels';
 import { memory, type Basis } from '../memory';
 import type { ActionId, HabitTap } from '../plan';
+import { readSettings, saveSettings } from '../settings';
 
 const mockTaps: { list: Tap[]; stopBeforeAck: boolean } = { list: [], stopBeforeAck: false };
 jest.mock('../../../../modules/reminders', () => ({
@@ -175,4 +177,74 @@ it('Done on a Friday, on a reminder that names nothing: Dhuhr for a woman, Jumuâ
     await takeAnswers(ME);
     expect(waiting().map((e) => e.vars.prayerName)).toEqual([prayerName]);
   }
+});
+
+describe('the details a reminder asks for', () => {
+  beforeEach(() => {
+    mockStatuses.list = [
+      { id: 'st-on-time', name: 'PRAYED_ON_TIME' },
+      { id: 'st-late', name: 'PRAYED_LATE' },
+      { id: 'st-qada', name: 'QADA' },
+    ];
+  });
+  const MASJID = { id: 'm', name: 'Masjid', isDefault: true };
+  const place = (of: string) => press({ action: 'at:m', about: [], of, data: { kind: 'place', date: DAY, slot: 'ASR', places: [MASJID] } });
+
+  it('logs later and made up as what they are', async () => {
+    asr('later');
+    press({ action: 'madeup', about: [`${DAY}/FAJR`], data: { kind: 'prayer', date: DAY, slot: 'FAJR', friday: false } });
+    await takeAnswers(ME);
+    expect(waiting().map((w) => w.vars.statusName)).toEqual(['PRAYED_LATE', 'QADA']);
+  });
+
+  it('adds the place to the log the first answer made, also when both are read at once', async () => {
+    const first = asr('prayed');
+    place(first.id);
+    await takeAnswers(ME);
+    const [log, edit] = outbox.entries;
+    expect(edit!.vars).toMatchObject({ id: log!.clientId, date: DAY, body: { prayerLocationId: 'm' } });
+    expect(mockTaps.list).toEqual([]);
+  });
+
+  it('leaves the place of a prayer that was logged another way alone', async () => {
+    memory.setBasis(ME, basis({ done: [`${DAY}/ASR`] }));
+    const first = asr('prayed');
+    place(first.id);
+    await takeAnswers(ME);
+    expect(waiting()).toEqual([]);
+  });
+
+  it('"All five" logs what isnâ€™t logged yet, once, and Undo takes all of it back', async () => {
+    memory.setBasis(ME, basis({ done: [`${DAY}/FAJR`] }));
+    const all = press({ action: 'all', about: [], data: { kind: 'prayers', date: DAY, slots: ['FAJR', 'ZUHR', 'ASR'] } });
+    mockTaps.stopBeforeAck = true;
+    await expect(takeAnswers(ME)).rejects.toThrow();
+    mockTaps.stopBeforeAck = false;
+    await takeAnswers(ME);
+    expect(waiting().map((w) => w.vars.prayerName)).toEqual(['ZUHR', 'ASR']);
+    press({ action: 'undo', of: all.id, about: [] });
+    await takeAnswers(ME);
+    expect(waiting().filter((w) => w.kind === 'today.prayers.log')).toEqual([]);
+  });
+
+  it('"One by one" and "Not yet" log nothing; "In an hour" calls off the second asking', async () => {
+    press({ action: 'one', about: [], data: { kind: 'prayers', date: DAY, slots: ['FAJR'] } });
+    asr('notyet');
+    jest.useFakeTimers({ now: new Date(2026, 11, 22, 12, 0), doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+    press({ action: 'notyet', item: `${DAY}/habit/q/now`, data: { kind: 'habits', date: DAY, items: [TAP_QURAN] } });
+    await takeAnswers(ME);
+    jest.useRealTimers();
+    expect(waiting()).toEqual([]);
+    expect(memory.skipped(ME, DAY)).toEqual([`${DAY}/habit/q/now/again`]);
+  });
+
+  it('"Fewer" goes down one level, once', async () => {
+    saveSettings(ME, { on: true, ...atLevel('always', readSettings(ME)) });
+    press({ action: 'fewer', about: [], data: { kind: 'level' } });
+    mockTaps.stopBeforeAck = true;
+    await expect(takeAnswers(ME)).rejects.toThrow();
+    mockTaps.stopBeforeAck = false;
+    await takeAnswers(ME);
+    expect(levelOf(readSettings(ME))).toBe('close');
+  });
 });
