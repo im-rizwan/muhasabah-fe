@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/ui/Button';
@@ -35,6 +35,8 @@ export function useForAWhile(calendar: RoutineCalendar | undefined) {
   const [name, setName] = useState('');
   const [tried, setTried] = useState(false);
   const [making, setMaking] = useState<{ kind: VersionKind; name: string; dates?: Dates }>({ kind: 'OWN', name: '' });
+  /** What was made last: a second press as its sheet closes makes nothing more. */
+  const made = useRef<object | null>(null);
   const createM = useOfflineMutation(createVersion);
   const switchM = useOfflineMutation(switchOn);
   const female = useAuthStore((s) => s.user?.sex === 'FEMALE');
@@ -60,6 +62,8 @@ export function useForAWhile(calendar: RoutineCalendar | undefined) {
   }
 
   function make(dates: Dates) {
+    if (made.current === making) return;
+    made.current = making;
     const { clientId } = createM.mutate({ kind: making.kind, name: making.name, createdAt: new Date().toISOString() }, { toast: null });
     const message = dates.startDate === day ? `${making.name} is on until ${shortDay(dates.endDate, day)}` : `${making.name} starts on ${shortDay(dates.startDate, day)}`;
     switchM.mutate({ versionId: clientId, ...dates }, { toast: { message, offline: message } });

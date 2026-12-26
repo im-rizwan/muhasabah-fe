@@ -155,7 +155,7 @@ function Version({ version }: { version: RoutineVersion }) {
               flow.show('rename');
             }}
           />
-          <ListRow title="Remove it" tone="danger" onPress={() => flow.show('remove')} />
+          <ListRow title="Remove it from my plan" tone="danger" onPress={() => flow.show('remove')} />
         </ListGroup>
       </SettingsScreen>
 

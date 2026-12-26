@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { OwnEntry, OwnItem, OwnList } from '@/api/own';
 import type { DaySummary } from '@/api/tracking-summary';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
@@ -59,6 +59,14 @@ export function useOwnSheets(day: Day, summary: Pick<DaySummary, 'own'> | undefi
   const [deleting, setDeleting] = useState<'list' | 'thing'>('thing');
   const reminder = useThingReminder();
 
+  /** What was saved last: a second press as its sheet closes saves nothing more. */
+  const saved = useRef<object | null>(null);
+  const again = (what: object) => {
+    if (saved.current === what) return true;
+    saved.current = what;
+    return false;
+  };
+
   const open = (sheet: SheetName) => (flow.open || flow.swapping ? flow.swap(sheet) : flow.show(sheet));
   const point = (l: OwnList, i: OwnItem | null) => {
     setListId(l.id);
@@ -98,7 +106,7 @@ export function useOwnSheets(day: Day, summary: Pick<DaySummary, 'own'> | undefi
   }
 
   function saveLog(value: EntryValue) {
-    if (!list || !item || !log) return;
+    if (!list || !item || !log || again(log)) return;
     flow.close();
     if (log.id === null) return add(list, item, log.date, value);
     changeM.mutate({ id: resolve(log.id), itemId: resolve(item.id), date: log.date, was: log.was, ...value }, { toast: { message: 'Changes saved' } });
@@ -123,6 +131,7 @@ export function useOwnSheets(day: Day, summary: Pick<DaySummary, 'own'> | undefi
   }
 
   function saveList() {
+    if (again(draft)) return;
     const name = cleanName(draft.name);
     if (draft.id) {
       const id = resolve(draft.id);
@@ -173,7 +182,7 @@ export function useOwnSheets(day: Day, summary: Pick<DaySummary, 'own'> | undefi
   }
 
   function saveItem(next = false) {
-    if (!seen) return;
+    if (!seen || again(thing)) return;
     const vars = varsOf(thing);
     if (thing.id === null) {
       const { clientId } = createItemM.mutate({ listId: resolve(seen.list.id), ...vars, createdAt: new Date().toISOString() }, { toast: { message: `${vars.name} is in ${seen.list.name}` } });
