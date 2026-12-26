@@ -4,6 +4,7 @@ import type { IconName } from '@/components/ui/Icon';
 import { hijriMonthOf } from '@/features/growth/intentions/logic';
 import { hijriFor } from '@/features/shared/hijri';
 import { shiftDay, type Day } from '@/features/shared/dates';
+import { islamicDay } from '@/ledger/islamic';
 import { latestSpan, spanOn } from './credit';
 import { planWords } from './logic';
 import { EXCUSED_HREF, versionHref } from './routes';
@@ -16,18 +17,24 @@ import { shortDay } from './words';
  */
 
 export interface VersionInfo {
+  /** Tells apart the ones of the same kind. */
+  id: string;
   kind: VersionKind;
   name: string;
   hint: string;
   icon: IconName;
+  /** The days it is suggested for. */
+  dates?: (today: Day) => { startDate: Day; endDate: Day };
 }
 export const VERSION_KINDS: readonly VersionInfo[] = [
-  { kind: 'RAMADAN', name: 'Ramadan', hint: 'More of some things, less of others, for the month', icon: 'moon' },
-  { kind: 'TRAVEL', name: 'Travel', hint: 'What you can keep up away from home', icon: 'globe' },
-  { kind: 'HARD', name: 'A hard week', hint: 'The least you’d like to hold on to', icon: 'health' },
-  { kind: 'OWN', name: 'One of my own', hint: 'Exams, a new baby, the summer', icon: 'edit' },
+  { id: 'ramadan', dates: (today) => ramadan(today), kind: 'RAMADAN', name: 'Ramadan', hint: 'More of some things, less of others, for the month', icon: 'moon' },
+  { id: 'hijjah', dates: (today) => inIslamicYear(12, 1, 10, today), kind: 'OWN', name: 'Ten days of Dhul Hijjah', hint: 'The first ten days of the month', icon: 'today' },
+  { id: 'travel', kind: 'TRAVEL', name: 'Travel', hint: 'What you can keep up away from home', icon: 'globe' },
+  { id: 'hard', kind: 'HARD', name: 'A hard week', hint: 'The least you’d like to hold on to', icon: 'health' },
+  { id: 'own', kind: 'OWN', name: 'Something else', hint: 'Exams, a new baby, the summer', icon: 'edit' },
 ];
-export const iconOf = (kind: VersionKind): IconName => VERSION_KINDS.find((k) => k.kind === kind)!.icon;
+const ICONS: Record<VersionKind, IconName> = { RAMADAN: 'moon', TRAVEL: 'globe', HARD: 'health', OWN: 'edit' };
+export const iconOf = (kind: VersionKind): IconName => ICONS[kind];
 
 /** The version that is on, with its days. Of two over the same day, the one turned on last: it's first in the list. */
 export function versionOn(calendar: RoutineCalendar | undefined, day: Day): { version: RoutineVersion; row: RoutineSwitch } | null {
@@ -55,7 +62,7 @@ export function without(calendar: RoutineCalendar | undefined, row: RoutineSwitc
  * on over it.
  */
 export function whenOn(calendar: RoutineCalendar, row: RoutineSwitch | null, today: Day): string {
-  if (!row) return 'Not on';
+  if (!row) return 'No days chosen';
   const nameOn = (day: Day) => versionOn(calendar, day)?.version.name;
   const isOn = (day: Day) => versionOn(calendar, day)?.version.id === row.versionId;
   const from = row.startDate > today ? row.startDate : today;
@@ -87,6 +94,16 @@ export function inVersionWords(item: RoutineItem, version: Pick<RoutineVersion, 
 
 /** What it asks today, whichever version is on. */
 export const nowWords = (item: RoutineItem, today: Day): string => planWords(item, spanOn(item, today) ?? latestSpan(item));
+
+/** Some days of an Islamic month: these ones while they last, else the next year's. */
+export function inIslamicYear(month: number, first: number, last: number, today: Day): { startDate: Day; endDate: Day } {
+  let day = today;
+  for (let i = 0; i < 800; i += 1, day = shiftDay(day, 1)) {
+    const h = islamicDay(day);
+    if (h.month === month && h.day >= first && h.day <= last) return { startDate: shiftDay(day, first - h.day), endDate: shiftDay(day, last - h.day) };
+  }
+  return { startDate: today, endDate: shiftDay(today, last - first) };
+}
 
 const RAMADAN = 9;
 /** Ramadan in the calculated calendar: this one while it lasts, else the next. */

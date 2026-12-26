@@ -34,6 +34,9 @@ import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { AheadLine } from '@/features/ahead/ui/AheadCard';
 import { RoutineList } from '@/features/routine/ui/RoutineList';
 import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
+import { OwnDay } from '@/features/own/ui/OwnLists';
+import { useOwnSheets } from '@/features/own/ui/useOwnSheets';
+import { rowsOn } from '@/features/own/logic';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
 import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
@@ -160,6 +163,7 @@ export function TodayScreen() {
   const carried = useMemo(() => stillToDo(recent, statusRefs), [recent, statusRefs]);
   const routineDay = useDayForRoutine(today, summary.data);
   const routine = useRoutineSheets(today, summary.data);
+  const own = useOwnSheets(today, summary.data);
   const goals = useGoalSheets({ onAddToRoutine: () => routine.add() });
   const changeExcusedM = useOfflineMutation(changeExcused);
   const night = useLastNight(today, now, timesOk, accountStart, routine.calendar);
@@ -276,6 +280,13 @@ export function TodayScreen() {
         <AheadLine />
       </Enter>
     );
+  // What is for today, and what was logged: a list with neither says nothing here
+  const ownBlock = () =>
+    rowsOn(own.lists, today, summary.data).length ? (
+      <Enter index={i++}>
+        <OwnDay own={own} />
+      </Enter>
+    ) : null;
   const goalsBlock = () =>
     goalsForToday(goals.goals, today).length ? (
       <Enter index={i++}>
@@ -369,6 +380,7 @@ export function TodayScreen() {
             </View>
             <View style={styles.column} testID="today-secondary">
               {routineBlock()}
+              {ownBlock()}
               {tasksBlock()}
               {alsoBlock()}
             </View>
@@ -377,6 +389,7 @@ export function TodayScreen() {
           <>
             {dayBlock()}
             {routineBlock()}
+            {ownBlock()}
             {tasksBlock()}
             {goalsBlock()}
             {intentionsBlock()}
@@ -389,6 +402,7 @@ export function TodayScreen() {
       {night.sheets}
       {plan.sheets}
       {routine.sheets}
+      {own.sheets}
       {goals.sheets}
       <MoreSheet
         visible={moreOpen}

@@ -8,8 +8,9 @@
  */
 import type { RoutineEntry, RoutineItem, RoutineSpan, RoutineUnit } from '@/api/routine';
 import type { DaySummary } from '@/api/tracking-summary';
-import { fromDay, type Day } from '@/features/shared/dates';
+import type { Day } from '@/features/shared/dates';
 import { askedOf } from '@/ledger/calendar';
+import { fallsOn } from '@/ledger/falls';
 
 /** The span that covers a day; null before it began, while paused, or once taken out. */
 export function spanOn(item: Pick<RoutineItem, 'spans'>, day: Day): RoutineSpan | null {
@@ -97,7 +98,7 @@ export interface DayCredit {
   target: number;
   /** Ids of the steps done (a list only). */
   steps: string[];
-  /** It is asked today: it falls on this day of the week, or the rest of this week would be too short for it. */
+  /** It is asked today: it falls on this day, or the rest of this week would be too short for it. */
   planned: boolean;
   /** For so many times a week: the days done this week, this one too, and how many it is asked. */
   week?: { done: number; of: number };
@@ -128,7 +129,7 @@ export function creditDay(item: RoutineItem, day: Day, summary: DaySummary | und
   const credit = { span, amount, logged, target: span.target, steps, kept };
   const week = span.perWeek && !span.excused ? summary?.weeks?.find((w) => w.itemId === item.id) : undefined;
   if (week) return { ...credit, planned: askedOf({ after: 6, due: week.of, ...week }, kept), week: { done: week.before + (kept ? 1 : 0), of: week.of } };
-  return { ...credit, planned: !span.excused && span.days.includes(fromDay(day).getDay()) };
+  return { ...credit, planned: !span.excused && fallsOn(span, day) };
 }
 
 export function entryOf(summary: DaySummary | undefined, itemId: string): RoutineEntry | undefined {

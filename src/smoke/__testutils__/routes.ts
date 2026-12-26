@@ -75,7 +75,7 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/growth/intentions.tsx', url: '/growth/intentions', access: 'signedIn', title: 'Your intentions', lands: '/plan/intentions' },
   { file: './(app)/growth/tasks.tsx', url: '/growth/tasks', access: 'signedIn', title: 'Tasks', lands: '/plan/tasks' },
   { file: './(app)/plan/intentions.tsx', url: '/plan/intentions', access: 'signedIn', title: 'Your intentions' },
-  { file: './(app)/plan/version/[id].tsx', url: `/plan/version/${SMOKE_IDS.version}`, access: 'signedIn', title: 'Travel', waitsForData: true, titles: { empty: 'It isn’t here', error: 'Couldn’t load this version', offline: 'Couldn’t load this version' } },
+  { file: './(app)/plan/version/[id].tsx', url: `/plan/version/${SMOKE_IDS.version}`, access: 'signedIn', title: 'Travel', waitsForData: true, titles: { empty: 'It isn’t here', error: 'Couldn’t load this routine', offline: 'Couldn’t load this routine' } },
   { file: './(app)/plan/excused.tsx', url: '/plan/excused', access: 'signedIn', title: 'Excused days' },
   { file: './(app)/plan/start.tsx', url: '/plan/start', access: 'signedIn', title: 'Start small' },
   { file: './(app)/plan/tasks.tsx', url: '/plan/tasks', access: 'signedIn', title: 'Tasks' },
@@ -102,7 +102,7 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/settings/recovery.tsx', url: '/settings/recovery', access: 'signedIn', title: 'Recovery code' },
   { file: './(app)/settings/profile.tsx', url: '/settings/profile', access: 'signedIn', title: 'Where you live' },
   { file: './(app)/settings/reminders.tsx', url: '/settings/reminders', access: 'signedIn', title: 'Reminders' },
-  { file: './(app)/settings/lists/index.tsx', url: '/settings/lists', access: 'signedIn', title: 'Your lists' },
+  { file: './(app)/settings/lists/index.tsx', url: '/settings/lists', access: 'signedIn', title: 'Choices when you log' },
   { file: './(app)/settings/lists/[list].tsx', url: '/settings/lists/dhikr-types', access: 'signedIn', title: 'Dhikr' },
   { file: './(app)/way-back.tsx', url: '/way-back', access: 'signedIn', title: 'The way back is always open' },
 

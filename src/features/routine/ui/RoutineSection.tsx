@@ -1,8 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/ui/Button';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { Card } from '@/components/ui/Card';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { Text } from '@/components/ui/Text';
+import type { RoutineItem } from '@/api/routine';
 import type { GrowthSectionProps } from '@/features/growth/sections';
 import { today } from '@/features/shared/dates';
 import { LoadError } from '@/features/shared/LoadError';
@@ -11,11 +14,12 @@ import { retryLoad, sectionLoad } from '@/features/shared/sectionLoad';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useDaySummary } from '@/features/today/queries';
 import { latestSpan } from '../credit';
-import { byPart, ICON_OF, planWords } from '../logic';
+import { byPart, ICON_OF, nextOn, planWords } from '../logic';
 import { START_HREF } from '../routes';
 import { itemAs, nowWords } from '../versions';
-
-import { VersionsGroup } from './VersionsGroup';
+import { space } from '@/theme';
+import { KindPicture, RoutineMap } from './RoutineMap';
+import { KindTitle, useForAWhile } from './VersionsGroup';
 import { useRoutineSheets } from './useRoutineSheets';
 
 /**
@@ -27,6 +31,7 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
   const day = today();
   const summary = useDaySummary(day);
   const sheets = useRoutineSheets(day, summary.data);
+  const forAWhile = useForAWhile(sheets.calendar);
   const { pending, error } = sectionLoad([sheets.routine]);
   const showSkeleton = useDelayed(pending);
 
@@ -50,29 +55,41 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
   const active = now.filter((i) => !leftOut.includes(i));
   const out = all.filter((i) => i.archivedAt);
 
-  if (!kept.length) {
+  if (!kept.length && !sheets.calendar?.versions.length) {
     return (
       <>
-        <EmptyState icon="today" title="Start small">
-          Choose one to three things to do most days. They wait for you on Today, and you can grow them when they’ve settled in.
-        </EmptyState>
-        <Button variant="primary" size="lg" block onPress={() => router.push(START_HREF)}>
-          Choose a routine
-        </Button>
+        <Text variant="title2" accessibilityRole="header">
+          Two ways to keep a routine
+        </Text>
+        <Kind picture="always" title="Every day" about="What you always do, each on its own days: a page of Quran, a walk on Mondays, a call every third day.">
+          <Button variant="primary" size="lg" block onPress={() => router.push(START_HREF)}>
+            Choose a routine
+          </Button>
+        </Kind>
+        <Kind picture="while" title="For a while" about="Ramadan, a trip, exams. It takes over on the days you choose, and then your everyday routine is back by itself.">
+          <Button variant="secondary" size="lg" block onPress={forAWhile.plan}>
+            Plan something for a while
+          </Button>
+        </Kind>
         {out.length ? <Out items={out} onBring={sheets.bringBack} /> : null}
         {sheets.sheets}
+        {forAWhile.sheets}
       </>
     );
   }
 
   return (
     <>
-      <ListGroup title={on ? `Your routine, in ${on.name}` : 'In your routine'} footer="Everything here shows on Today, on its days.">
-        {[
-          ...active.map((i) => <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={on ? nowWords(i, day) : planWords(i)} onPress={() => sheets.edit(i)} />),
-          <ListRow key="add" icon="plus" title="Add to your routine" tone="action" onPress={() => sheets.add()} />,
-        ]}
-      </ListGroup>
+      <RoutineMap calendar={sheets.calendar} today={day} />
+      <View style={{ gap: space[2] }}>
+        <KindTitle title={on ? `Every day, as ${on.name} has it` : 'Every day'} about={on ? 'The sizes and days it has while this is on.' : 'What you always do, each on its own days.'} note={active.length > 1 ? `${active.length} things` : undefined} />
+        <ListGroup>
+          {[
+            ...active.map((i) => <ListRow key={i.id} icon={ICON_OF[i.kind]} title={i.name} subtitle={on ? nowWords(i, day) : rowWords(i, day)} onPress={() => sheets.edit(i)} />),
+            <ListRow key="add" icon="plus" title="Add to your routine" tone="action" onPress={() => sheets.add()} />,
+          ]}
+        </ListGroup>
+      </View>
       {on && leftOut.length ? (
         <ListGroup title={`Left out of ${on.name}`}>
           {leftOut.map((i) => (
@@ -80,7 +97,7 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
           ))}
         </ListGroup>
       ) : null}
-      {sheets.calendar ? <VersionsGroup calendar={sheets.calendar} /> : null}
+      {forAWhile.group}
       {paused.length ? (
         <ListGroup title="Paused">
           {paused.map((i) => (
@@ -90,7 +107,26 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
       ) : null}
       {out.length ? <Out items={out} onBring={sheets.bringBack} /> : null}
       {sheets.sheets}
+      {forAWhile.sheets}
     </>
+  );
+}
+
+/** A thing's line, with its next day when that isn't one known by heart. */
+const rowWords = (item: RoutineItem, day: string) => [planWords(item), nextOn(latestSpan(item), day)].filter(Boolean).join(' · ');
+
+function Kind({ picture, title, about, children }: { picture: 'always' | 'while'; title: string; about: string; children: ReactNode }) {
+  return (
+    <Card style={{ gap: space[3] }}>
+      <KindPicture kind={picture} />
+      <View style={{ gap: space[1] }}>
+        <Text variant="headline" accessibilityRole="header">
+          {title}
+        </Text>
+        <Text color="inkMuted">{about}</Text>
+      </View>
+      {children}
+    </Card>
   );
 }
 

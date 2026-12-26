@@ -268,6 +268,8 @@ function getAnswer(route: string, query: Query, full: boolean): unknown {
       return full ? [ROUTINE_ITEM] : [];
     case 'GET /routine/calendar':
       return { versions: full ? [VERSION] : [], switches: [], excused: [] };
+    case 'GET /own/lists':
+      return [];
     case 'GET /routine/goals':
       return full ? [GOAL] : [];
     case 'GET /tracking/prayers/daily':

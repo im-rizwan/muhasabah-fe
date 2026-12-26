@@ -13,7 +13,7 @@ import { useEveryList } from '../queries';
 import { SETTINGS_FALLBACK, listHref } from './ListScreen';
 
 const BODY = 'The choices you see when you log something. Add your own wording; built-in items stay as they are.';
-const FOOTER = 'Each list has built-in items and any you add. Skills live under Growth, and intentions under Plan.';
+const FOOTER = 'Each list has built-in items and any you add. Skills and lists of your own live under Growth, and intentions under Plan.';
 
 /**
  * Settings › Your lists (LS-Lists, LS-Loading): the ten lists logs choose
@@ -30,14 +30,14 @@ export function YourListsScreen() {
 
   if (pending && !anyData) {
     return (
-      <SettingsScreen backLabel="Settings" onBack={back} title="Your lists">
+      <SettingsScreen backLabel="Settings" onBack={back} title="Choices when you log">
         {showSkeleton ? <SectionSkeleton rows={7} /> : null}
       </SettingsScreen>
     );
   }
 
   return (
-    <SettingsScreen backLabel="Settings" onBack={back} title="Your lists" body={BODY}>
+    <SettingsScreen backLabel="Settings" onBack={back} title="Choices when you log" body={BODY}>
       {error ? <LoadError what="your lists" error={error} onRetry={() => retryLoad(lists)} /> : null}
       <View style={styles.block}>
         <ListGroup footer={FOOTER}>

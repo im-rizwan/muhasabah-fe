@@ -92,8 +92,9 @@ export function daysToKeep(items: readonly RoutineItem[], d: Pick<GoalDraft, 'st
   if (!items.length || !d.endDate) return 1;
   const { startDate, endDate } = d;
   const spans = items.map(latestSpan);
-  const fixed = [...new Set(spans.filter((s) => !s.perWeek).flatMap((s) => s.days))];
-  return Math.max(1, plannedDays({ days: fixed }, startDate, endDate), ...spans.filter((s) => s.perWeek).map((s) => plannedDays(s, startDate, endDate)));
+  // Days of the week together: Mondays for one and Thursdays for another are two days
+  const fixed = [...new Set(spans.filter((s) => !s.perWeek && !s.every && !s.month).flatMap((s) => s.days))];
+  return Math.max(1, plannedDays({ days: fixed }, startDate, endDate), ...spans.filter((s) => s.perWeek || s.every || s.month).map((s) => plannedDays(s, startDate, endDate)));
 }
 
 /** Whether something can be part of a goal with what was chosen already: a total only adds up what is counted the same way. */

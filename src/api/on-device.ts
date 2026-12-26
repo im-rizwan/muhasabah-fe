@@ -1,4 +1,4 @@
-import type { AsrMethod, CalculationMethod, FivePrayer, GoalKind, GoalStep, RoutineKind, RoutinePart, RoutineStep, RoutineUnit, Sex, VersionKind } from './schemas';
+import type { AsrMethod, CalculationMethod, FivePrayer, GoalKind, GoalStep, OwnKind, RoutineKind, RoutinePart, RoutineStep, RoutineUnit, Sex, VersionKind } from './schemas';
 
 /**
  * What the app asks of itself and the old spec doesn't know. Entries and
@@ -18,6 +18,10 @@ export interface PlanBody {
   perWeek?: number;
   /** What a count is called: "glasses". */
   word?: string;
+  /** Every so many days, counted from a day. */
+  every?: { days: number; from: string };
+  /** Dates in the Islamic or the calendar month. */
+  month?: { of: 'ISLAMIC' | 'CALENDAR'; on: number[]; not?: string[] };
 }
 
 interface AboutBody {
@@ -73,5 +77,38 @@ export interface OnDevice {
   'POST /routine/excused': { startDate: string };
   /** The last of them; before the first takes them all back. */
   'PUT /routine/excused/{id}': { endDate?: string | null; wanted?: true };
+
+  /** The lists the person made, the ones put away included, each with what is in it. */
+  'GET /own/lists': undefined;
+  'POST /own/lists': { name: string; icon: string; place?: string };
+  'PUT /own/lists/{id}': { name?: string; icon?: string; place?: string | null; archived?: boolean };
+  /** `entries`: also everything that was logged in it. Without it, one with entries is refused. */
+  'DELETE /own/lists/{id}': { entries?: boolean };
+  'PUT /own/order': { ids: string[] };
+  'POST /own/lists/{id}/items': OwnItemBody;
+  /** What is kept of a thing (`kind`, `pair`) can't change once something is logged. */
+  'PUT /own/lists/{id}/items/{itemId}': Partial<Omit<OwnItemBody, 'word' | 'when'>> & { word?: string | null; when?: OwnWhen | null; archived?: boolean };
+  'DELETE /own/lists/{id}/items/{itemId}': { entries?: boolean };
+  'PUT /own/lists/{id}/order': { ids: string[] };
+  /** Newest first. */
+  'GET /own/items/{itemId}/entries': undefined;
+  'POST /own/entries': { itemId: string; date: string } & OwnValue;
+  'PUT /own/entries/{id}': { date?: string } & { [K in keyof OwnValue]: OwnValue[K] | null };
+  'DELETE /own/entries/{id}': undefined;
 }
 
+type OwnWhen = { days: number[]; every?: PlanBody['every']; month?: PlanBody['month'] };
+interface OwnItemBody {
+  name: string;
+  kind: OwnKind;
+  word?: string;
+  pair?: boolean;
+  when?: OwnWhen;
+  perDay?: number;
+}
+interface OwnValue {
+  n?: number;
+  m?: number;
+  t?: string;
+  notes?: string;
+}

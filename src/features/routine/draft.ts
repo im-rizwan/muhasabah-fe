@@ -2,7 +2,7 @@ import type { FivePrayer, RoutineItem, RoutineKind, RoutinePart, RoutineSpan, Ro
 import type { CustomItem } from '@/api/lists';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import { latestSpan } from './credit';
-import { EVERY_DAY, kindTarget, plannedDays, planWords } from './logic';
+import { EVERY_DAY, kindTarget, plannedDays, planWords, whenOf, type When } from './logic';
 import type { CreateGoalVars, CreateItemVars, Plan } from './mutations';
 import { LIST_OF, PERIODS, type Period, type Starter } from './starters';
 
@@ -26,6 +26,10 @@ export interface ItemDraft {
   days: number[];
   /** So many times a week, in place of the days. */
   perWeek?: number;
+  /** Every so many days, in place of the days. */
+  every?: When['every'];
+  /** Dates in the month, in place of the days. */
+  month?: When['month'];
   prayers: FivePrayer[];
   steps: RoutineStep[];
   /** Adding only: how long to try it for. */
@@ -48,6 +52,7 @@ export function draftOfStarter(starter: Starter, lists: readonly CustomItem[] = 
     ...(starter.word ? { word: starter.word } : null),
     target: starter.target,
     days: [...starter.days],
+    ...(starter.month ? { month: starter.month } : null),
     prayers: [...(starter.prayers ?? [])],
     steps: [...(starter.steps ?? [])],
     period,
@@ -88,8 +93,7 @@ export function draftOfItem(item: RoutineItem, span: Omit<RoutineSpan, 'startDat
     part: item.part,
     unit: span.unit,
     target: span.target,
-    days: span.perWeek ? [...EVERY_DAY] : [...span.days],
-    ...(span.perWeek ? { perWeek: span.perWeek } : null),
+    ...whenOf(span),
     ...(span.word ? { word: span.word } : null),
     prayers: [...span.prayers],
     steps: [...span.steps],
@@ -110,7 +114,14 @@ export function draftProblem(d: ItemDraft): { field: 'name' | 'word' | 'steps' |
   if (d.unit === 'COUNT' && (d.word?.trim().length ?? 0) > WORD_MAX) return { field: 'word', message: `Keep it to ${WORD_MAX} characters` };
   if (d.unit === 'PRAYERS' && d.prayers.length === 0) return { field: 'prayers', message: 'Choose at least one prayer' };
   if (d.unit === 'STEPS' && d.steps.length === 0) return { field: 'steps', message: 'Add at least one dhikr' };
-  if (!d.perWeek && d.days.length === 0) return { field: 'days', message: 'Choose at least one day' };
+  if (d.kind === 'PRAYERS') return null;
+  return whenProblem(d);
+}
+
+/** Why it can't be on those days yet, or null. */
+export function whenProblem(when: When): { field: 'days'; message: string } | null {
+  if (when.month && !when.month.on.length) return { field: 'days', message: 'Choose at least one date' };
+  if (!when.perWeek && !when.every && !when.month && when.days.length === 0) return { field: 'days', message: 'Choose at least one day' };
   return null;
 }
 
@@ -121,12 +132,11 @@ export const cleanName = (name: string): string => name.trim().replace(/\s+/g, '
 
 /** What the API is asked for: a list and the prayers are counted by how many there are. */
 export function planOf(d: ItemDraft): Plan {
-  const week = d.perWeek && d.kind !== 'PRAYERS' ? { perWeek: d.perWeek } : null;
-  const days = week ? [...EVERY_DAY] : [...d.days].sort((a, b) => a - b);
+  const { days, ...when } = d.kind === 'PRAYERS' ? { days: [...d.days].sort((a, b) => a - b) } : whenOf(d);
   const word = d.unit === 'COUNT' && d.word ? cleanName(d.word) : '';
-  if (d.unit === 'STEPS') return { unit: 'STEPS', target: d.steps.length, days, prayers: [], steps: d.steps, ...week };
+  if (d.unit === 'STEPS') return { unit: 'STEPS', target: d.steps.length, days, prayers: [], steps: d.steps, ...when };
   if (d.unit === 'PRAYERS') return { unit: 'PRAYERS', target: d.prayers.length, days, prayers: d.prayers, steps: [] };
-  return { unit: d.unit, target: d.target, days, prayers: [], steps: [], ...week, ...(word ? { word } : null) };
+  return { unit: d.unit, target: d.target, days, prayers: [], steps: [], ...when, ...(word ? { word } : null) };
 }
 
 export const samePlan = (a: Plan, b: Plan): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -148,11 +158,11 @@ export function createVars(d: ItemDraft, items: readonly RoutineItem[], startDat
 const PERIOD_WORDS: Record<Period, string> = { week: 'a week', fortnight: 'two weeks', month: 'a month', none: 'good' };
 
 /** The goal that goes with trying it for a while: most of its days, so a hard day doesn't end it (kindTarget). */
-export function periodGoal(d: Pick<ItemDraft, 'kind' | 'name' | 'days' | 'perWeek' | 'period'>, itemId: string, startDate: Day, createdAt: string): CreateGoalVars | null {
+export function periodGoal(d: Pick<ItemDraft, 'kind' | 'name' | 'period'> & When, itemId: string, startDate: Day, createdAt: string): CreateGoalVars | null {
   const length = PERIODS.find((p) => p.value === d.period)!.days;
   if (!length) return null;
   const endDate = shiftDay(startDate, length - 1);
-  const planned = plannedDays({ days: d.days.length ? d.days : [...EVERY_DAY], perWeek: d.perWeek }, startDate, endDate);
+  const planned = plannedDays({ ...whenOf(d), ...(d.days.length ? null : { days: [...EVERY_DAY] }) }, startDate, endDate);
   if (planned === 0) return null;
   return { kind: 'KEEP', title: `${cleanName(d.name)} for ${PERIOD_WORDS[d.period]}`, itemIds: [itemId], unit: null, target: kindTarget(planned, d.kind), startDate, endDate, steps: [], createdAt };
 }

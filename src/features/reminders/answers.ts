@@ -3,6 +3,7 @@ import { routineKeys, type RoutineItem } from '@/api/routine';
 import { trackingPrayerKeys, type DailyPrayerLog, type Paginated } from '@/api/tracking-prayers';
 import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import { creditDay, entryOf } from '@/features/routine/credit';
+import { clearOwn, logOwn } from '@/features/own/mutations';
 import { setDay } from '@/features/routine/mutations';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import { savedStatuses } from '@/features/shared/prayer-statuses';
@@ -13,6 +14,7 @@ import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { native } from '../../../modules/reminders';
 import { memory, type SavedAnswer } from './memory';
+import { ownDoneOn, ownKey } from './own';
 import { prayerKey, type ActionId, type HabitTap, type TapData } from './plan';
 
 /** An answer given on a reminder, as the phone's own part keeps it until the app has it. */
@@ -87,6 +89,22 @@ function logHabits(tap: Tap, data: Extract<TapData, { kind: 'habits' }>, userId:
   return settled(tap, userId);
 }
 
+/** Each thing logged once, at the time of the press. One logged by now, here or elsewhere, isn't logged twice. */
+function logThings(tap: Tap, data: Extract<TapData, { kind: 'own' }>, userId: string): Outcome {
+  const { date } = data;
+  const done = new Set([...(memory.basis(userId)?.done ?? []), ...ownDoneOn(date, dayOf(date, userId) ?? {})]);
+  const when = new Date(tap.at);
+  const t = localDay(when) === date ? `${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}` : null;
+  const items = data.items.flatMap((thing) => {
+    const id = outbox.serverIdOf(thing.id);
+    if (done.has(ownKey(date, id, thing.nth))) return [];
+    const { clientId } = outbox.enqueue(logOwn, { itemId: id, listId: outbox.serverIdOf(thing.listId), date, createdAt: when.toISOString(), n: null, m: null, t, notes: null });
+    return [{ id, clientId }];
+  });
+  if (items.length) memory.addAnswer(userId, { tap: tap.id, kind: 'own', date, items });
+  return settled(tap, userId);
+}
+
 /** The habit done at its size. `raise`: a day that holds more by now, from another device, keeps it. */
 function wholeDay(habit: HabitTap, itemId: string, date: Day, logged: number) {
   const steps = habit.unit === 'STEPS';
@@ -99,6 +117,7 @@ function takeBack(tap: Tap, userId: string, habits: (id: string) => RoutineItem 
   // Once: the same Undo read again has nothing left to take back
   if (answer) memory.dropAnswer(userId, answer.tap);
   if (answer?.kind === 'prayer') outbox.enqueue(clearDailyPrayer, { date: answer.date, id: answer.clientId });
+  if (answer?.kind === 'own') for (const { id, clientId } of answer.items) outbox.enqueue(clearOwn, { id: clientId, itemId: id, date: answer.date });
   if (answer?.kind === 'habits') {
     for (const was of answer.items) {
       const item = habits(was.id);
@@ -126,6 +145,7 @@ export function saveAnswer(tap: Tap, userId: string): Outcome {
   }
   if (tap.data?.kind === 'prayer' && LOGS.includes(tap.action)) return logPrayer(tap, tap.data, userId);
   if (tap.data?.kind === 'habits' && (tap.action === 'done' || tap.action === 'alldone')) return logHabits(tap, tap.data, userId);
+  if (tap.data?.kind === 'own' && (tap.action === 'done' || tap.action === 'alldone')) return logThings(tap, tap.data, userId);
   return 'saved';
 }
 

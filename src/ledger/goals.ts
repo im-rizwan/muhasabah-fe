@@ -1,5 +1,5 @@
 import type { Goal } from '@/api/routine';
-import { addDays, eachDay, weekday } from '@/features/rhythm/dates';
+import { addDays, eachDay } from '@/features/rhythm/dates';
 import { spanOn } from '@/features/routine/credit';
 import { milestonesAt } from '@/features/routine/logic';
 import type { Day } from '@/features/shared/dates';
@@ -38,10 +38,9 @@ export function goalView(goal: GoalPlan, { real, usual, calendar }: GoalHabits, 
   if (real.length) {
     const last = [goal.endDate, goal.endedOn, addDays(today, 1)].filter((d): d is Day => d !== null).sort()[0]!;
     for (const day of eachDay(goal.startDate, last)) {
-      const on = weekday(day);
       const rows = real.flatMap((habit) => {
         const span = spanOn(habit, day);
-        return span ? [{ span, credit: span.perWeek ? creditInWeek(habit, span, day, on, dayOf) : creditIn(habit, span, on, dayOf(day), dayOf(day)?.ticks?.[habit.id]) }] : [];
+        return span ? [{ span, credit: span.perWeek ? creditInWeek(habit, span, day, dayOf) : creditIn(habit, span, day, dayOf(day), dayOf(day)?.ticks?.[habit.id]) }] : [];
       });
       // A day it was done on all the same is no day it stood still
       const still = usual.map((h, i) => restsOn(h, calendar, day) || (goal.kind === 'REACH' && inOtherUnit(real[i]!, day, goal)));

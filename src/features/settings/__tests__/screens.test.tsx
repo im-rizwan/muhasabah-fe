@@ -143,7 +143,7 @@ describe('Settings (ST-Settings)', () => {
       // Each row reads its subtitle too
       ['Account, Email, password and devices', '/account'],
       ['Prayer times, Calculated for Pune', '/prayer-times'],
-      ['Your lists, Places you pray, dhikr, fasts, food and more', '/settings/lists'],
+      ['Choices when you log, Places you pray, dhikr, fasts, food and more', '/settings/lists'],
       ['Connection, Everything synced', '/settings/connection'],
     ];
     for (const [name, href] of opens) {

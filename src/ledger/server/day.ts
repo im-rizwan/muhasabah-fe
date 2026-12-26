@@ -9,6 +9,7 @@ import { ok, route, type Route } from './answers';
 import * as is from './checks';
 import type { Desk } from './desk';
 import { dayRows, SUMMARY_KEYS } from './logs';
+import { inOrder, ownRow } from './own';
 import { z } from 'zod';
 
 /** What Today and Rhythm ask for: a day, the counts of many, and the reports. */
@@ -38,6 +39,7 @@ export function bookOf(ledger: Ledger): Book {
       .values()
       .map((h) => ({ id: h.id, intention: h.intention, start: h.start ?? null, end: h.end ?? null, day: h.day, at: h.at }))
       .sort((a, b) => (start(a) !== start(b) ? (start(a) < start(b) ? -1 : 1) : a.day !== b.day ? (a.day < b.day ? -1 : 1) : a.at - b.at)),
+    own: inOrder(ledger.owns.values()),
   };
 }
 
@@ -50,6 +52,12 @@ export function firstDay(ledger: Ledger): Day | null {
     if (AREA_KEYS.some((key) => (key === 'tasks' ? record.tasks?.some((t) => t.status === 'COMPLETED') : record[key]?.length)) || record.ticks) first = day;
   }
   return first;
+}
+
+/** What was logged in the person's own lists, oldest first. */
+function ownOf(ledger: Ledger, date: Day) {
+  const rows = ledger.days.get(date)?.own ?? [];
+  return rows.length ? { own: [...rows].sort((a, b) => a.at - b.at).map((e) => ownRow(date, e)) } : null;
 }
 
 /** Where the week stands for what is asked so many times a week. */
@@ -78,6 +86,7 @@ export function dayRoutes(desk: Desk): Route[] {
           routine: Object.entries(ledger.days.get(date)?.ticks ?? {})
             .sort(([, a], [, b]) => (a.changed ?? 0) - (b.changed ?? 0))
             .map(([itemId, { amount, unit, steps }]) => ({ itemId, amount, unit, steps, date })),
+          ...ownOf(ledger, date),
           ...weeksOf(ledger, date),
         },
         'Day summary retrieved successfully',
@@ -94,6 +103,7 @@ export function dayRoutes(desk: Desk): Route[] {
           for (const [key, name] of SUMMARY_KEYS) if (record[key]?.length) counts[name] = record[key].length;
           const ticks = Object.keys(record.ticks ?? {}).length;
           if (ticks) counts.routine = ticks;
+          if (record.own?.length) counts.own = record.own.length;
           return { date, total: Object.values(counts).reduce((a, b) => a + b, 0), counts };
         })
         .filter((d) => d.total);

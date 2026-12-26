@@ -4,7 +4,7 @@ When a prayer's time begins the phone says so. After each prayer it asks "Have y
 
 ## The number
 
-About ten a day: one when each prayer begins, one after it, one in the evening. Nothing asks about what's already logged. Three things come on top, and only because the person chose them: Fajr at the start of its time, one second asking after "Not yet", and a habit they gave a time of its own.
+About ten a day: one when each prayer begins, one after it, one in the evening. Nothing asks about what's already logged. Four things come on top, and only because the person chose them: Fajr at the start of its time, one second asking after "Not yet", a habit they gave a time of its own, and things in their own lists (a medicine, a measurement) at the times they set, twelve a day at most. Those also come in quiet hours, on excused days and to someone who hasn't answered for a while, and their names are hidden unless the person says otherwise (`own.ts`).
 
 Someone who stops answering hears less, not more: everything for the first two days, only a kind word in the evening until day nine, one goodbye on day ten, then nothing until they open the app or answer. The prayers go on being called unless they are switched off: a call asks nothing, and someone may count on it. Where any is on, there is no goodbye.
 
