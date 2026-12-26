@@ -1,5 +1,5 @@
-import { router, type Href } from 'expo-router';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { router, useFocusEffect, type Href } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { TabScreen } from '@/components/layout/TabScreen';
 import { Button } from '@/components/ui/Button';
@@ -29,6 +29,7 @@ import { useRhythmLayout } from '../layout';
 import { nextSteps, type NextStep } from '../next';
 import { headline, kpis, partRows, passedDays, trend, weekdays, weekdayWords } from '../numbers';
 import { pendingCount, withPending, withPendingRoutine } from '../pending';
+import { rhythmInView, rhythmShows } from '../ahead';
 import { useFirstDay, useIsMissed, useQueuedWrites, useRangeInsights, useRhythmFreshness, useRhythmToday, useUnseenWrites } from '../queries';
 import { canGoEarlier, canGoLater, DAYS_IN_GRID, PERIODS, presetOptions, presetRange, rangeBefore, resolveRange, type CustomRange, type Period, type Range, type RangeChoice } from '../ranges';
 import { areaReportRow } from '../reports';
@@ -99,6 +100,14 @@ export function RhythmScreen() {
   // ── What it's made of ──────────────────────────────────────────────────────
 
   const range = useMemo(() => resolveRange(choice, today), [choice, today]);
+  // What was logged meanwhile is counted before they come back to this range
+  useEffect(() => rhythmShows(choice), [choice]);
+  useFocusEffect(
+    useCallback(() => {
+      rhythmInView(true);
+      return () => rhythmInView(false);
+    }, [])
+  );
   const query = useRangeInsights(range.start, range.through);
   useRhythmFreshness(range.start, range.through, firstDay);
   const unseen = useUnseenWrites(range.start, range.through);
