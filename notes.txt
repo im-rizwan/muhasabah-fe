@@ -1,0 +1,7 @@
+growth: ok 
+often: ok 
+routine: ok 
+past: ok 
+thing: ok 
+dark: ok 
+narrow: ok 
