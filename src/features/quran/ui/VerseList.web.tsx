@@ -96,7 +96,7 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
   useEffect(look, [look, from, to, foot]);
 
   return (
-    <ScrollView ref={scroller} testID="verses" onScroll={look} scrollEventThrottle={50} style={NO_ANCHOR} contentContainerStyle={{ paddingTop: topInset, paddingBottom: bottomInset + foot }}>
+    <ScrollView ref={scroller} testID="verses" onScroll={look} scrollEventThrottle={50} style={NO_ANCHOR} contentContainerStyle={{ paddingTop: topInset }}>
       <View ref={inner}>
         {shownUnits.map((u) => (
           <View key={u.at}>
@@ -104,6 +104,8 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
           </View>
         ))}
       </View>
+      {/* A view and not padding: Safari doesn't scroll as far as padding under what overflows */}
+      <View style={{ height: bottomInset + foot }} />
     </ScrollView>
   );
 }
