@@ -30,6 +30,12 @@ it('never tells anyone off', () => {
   expect(JSON.stringify(words)).not.toMatch(/wast|again\?|addict|haram|sin\b|should|must|fail|streak/i);
 });
 
+it('starts on the app’s own ground, light and dark, before the page is drawn', () => {
+  const { colors } = planFrom(DEFAULTS);
+  expect(read('modules/pause/android/src/main/res/values/pause.xml')).toContain(`>${colors.light.canvas}<`);
+  expect(read('modules/pause/android/src/main/res/values-night/pause.xml')).toContain(`>${colors.dark.canvas}<`);
+});
+
 /** Which apps someone wants help with is told to nobody. */
 it('reaches neither the server nor the entries', () => {
   const files = fs.readdirSync(path.join(root, 'src/features/pause'), { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !f.includes('__tests__'));

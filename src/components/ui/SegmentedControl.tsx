@@ -48,7 +48,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
 
   useEffect(() => {
     const target = index * (segment + OPTION_GAP);
-    const resized = SNAP_ON_RESIZE && sized.current !== segment;
+    // The first time it's simply there; sliding in from the first option would show a choice nobody made
+    const resized = (SNAP_ON_RESIZE || !sized.current) && sized.current !== segment;
     sized.current = segment;
     x.value = theme.reduceMotion || !segment || resized ? target : withTiming(target, { duration: theme.duration.base, easing: theme.easing.standard });
   }, [index, segment, theme, x]);

@@ -17,6 +17,7 @@ export const DISCREET = { title: APP_NAME, body: 'A moment for you' } as const;
 
 /** The kinds of reminder, as the phone's own settings list them. */
 export const CHANNELS = [
+  { id: 'calls', name: 'When a prayer begins', description: 'Says that its time has come', headsUp: true },
   { id: 'prayers', name: 'Prayers', description: 'Asks once after each prayer, with buttons to answer', headsUp: true },
   { id: 'evening', name: 'Your evening and habits', description: 'What is left of your routine', headsUp: true },
   { id: 'nudges', name: 'Gentle second asking', description: 'Once, after you press Not yet', headsUp: false },
@@ -34,6 +35,11 @@ export const BUTTON = {
   open: 'Open',
   undo: 'Undo',
 } as const;
+
+/** `until`: when its time ends, or null where the app doesn't say (Isha). */
+export const begins = (label: string, until: string | null) => ({ title: label, body: until ? `It’s time for ${label}, until ${until}.` : `It’s time for ${label}.` });
+/** Each mosque has its own hour for Jumu'ah, so this names only what is certain. */
+export const beginsFriday = { title: 'Friday prayer', body: 'It’s Friday, and Dhuhr has begun.' } as const;
 
 export const askPrayer = (label: string) => ({ title: label, body: `Have you prayed ${label}?` });
 export const askFriday = { title: 'Friday prayer', body: 'Have you prayed Jumu’ah or Dhuhr?' } as const;
