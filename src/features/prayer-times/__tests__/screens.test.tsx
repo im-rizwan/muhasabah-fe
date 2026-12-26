@@ -71,8 +71,8 @@ describe('Prayer times settings', () => {
     mockApi();
     await renderScreen(<PrayerTimesScreen />);
     expect(await screen.findByText('Today in Pune')).toBeTruthy();
-    expect(screen.getByLabelText('Fajr 5:38, adjusted +2 minutes')).toBeTruthy();
-    expect(screen.getByText('Calculated · updated at 6:02 · pull down to update')).toBeTruthy();
+    expect(screen.getByLabelText('Fajr 5:38 AM, adjusted +2 minutes')).toBeTruthy();
+    expect(screen.getByText('Calculated · updated at 6:02 AM · pull down to update')).toBeTruthy();
     expect(screen.getByText('University of Islamic Sciences, Karachi')).toBeTruthy();
     expect(screen.getByText('Pune, India')).toBeTruthy();
     expect(screen.getByText('2 adjusted')).toBeTruthy();
@@ -93,7 +93,7 @@ describe('Prayer times settings', () => {
     expect(refresh).toHaveBeenCalled();
     expect(screen.getByText('Updating times')).toBeTruthy();
     await act(async () => release());
-    expect(await screen.findByLabelText('Fajr 5:40, adjusted +2 minutes')).toBeTruthy();
+    expect(await screen.findByLabelText('Fajr 5:40 AM, adjusted +2 minutes')).toBeTruthy();
     expect(screen.queryByText('Updating times')).toBeNull();
   });
 
@@ -103,9 +103,9 @@ describe('Prayer times settings', () => {
     mockApi({ times: new ApiError(503, 'SERVICE_UNAVAILABLE', 'Down') });
     await renderScreen(<PrayerTimesScreen />);
     expect(await screen.findByText('Couldn’t update prayer times')).toBeTruthy();
-    expect(screen.getByText('Showing the times worked out at 6:02 today. They’ll update by themselves.')).toBeTruthy();
+    expect(screen.getByText('Showing the times worked out at 6:02 AM today. They’ll update by themselves.')).toBeTruthy();
     expect(screen.getByText('Try again')).toBeTruthy();
-    expect(screen.getByLabelText('Fajr 5:38, adjusted +2 minutes')).toBeTruthy();
+    expect(screen.getByLabelText('Fajr 5:38 AM, adjusted +2 minutes')).toBeTruthy();
   });
 
   it('a server still waking with no times on the device reads calm, not as the service being down', async () => {
@@ -144,7 +144,7 @@ describe('Prayer times settings', () => {
     expect(await screen.findByText('Your masjid’s times')).toBeTruthy();
     expect(screen.getByText('Adjusting isn’t needed here')).toBeTruthy();
     expect(screen.queryByText('Today in Pune')).toBeNull();
-    await act(async () => fireEvent.press(screen.getByText('19:45')));
+    await act(async () => fireEvent.press(screen.getByText('7:45 PM')));
     expect(await screen.findByText('Isha time')).toBeTruthy();
     await act(async () => fireEvent(screen.getAllByLabelText('Isha time').at(-1)!, 'onChange', { nativeEvent: { timestamp: new Date(2026, 11, 14, 19, 50).getTime() } }));
     await act(async () => fireEvent.press(screen.getByText('Save Isha time')));
@@ -161,14 +161,14 @@ describe('Prayer times settings', () => {
     await renderScreen(<PrayerTimesScreen />);
     await screen.findByText('Your masjid’s times');
     // "8:00" meant as 8 pm
-    await act(async () => fireEvent.press(screen.getByText('19:45')));
+    await act(async () => fireEvent.press(screen.getByText('7:45 PM')));
     await act(async () => fireEvent(screen.getAllByLabelText('Isha time').at(-1)!, 'onChange', { nativeEvent: { timestamp: new Date(2026, 11, 14, 8, 0).getTime() } }));
     await act(async () => fireEvent.press(screen.getByText('Save Isha time')));
     expect(await screen.findByText('Isha needs to be after Maghrib')).toBeTruthy();
-    expect(screen.getByText('08:00')).toBeTruthy();
+    expect(screen.getByText('8:00 AM')).toBeTruthy();
     expect(outbox.pendingCount).toBe(0);
     // Fixed: all five go
-    await act(async () => fireEvent.press(screen.getByText('08:00')));
+    await act(async () => fireEvent.press(screen.getByText('8:00 AM')));
     await act(async () => fireEvent(screen.getAllByLabelText('Isha time').at(-1)!, 'onChange', { nativeEvent: { timestamp: new Date(2026, 11, 14, 20, 0).getTime() } }));
     await act(async () => fireEvent.press(screen.getByText('Save Isha time')));
     await waitFor(() => expect(outbox.pendingCount).toBe(1));
@@ -204,7 +204,7 @@ describe('Prayer times offline (review note 2)', () => {
     markUnreachable();
     await renderScreen(<PrayerTimesScreen />);
     expect(await screen.findByText('Today in Pune')).toBeTruthy();
-    expect(screen.getByLabelText('Fajr 5:38')).toBeTruthy();
+    expect(screen.getByLabelText('Fajr 5:38 AM')).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Calculate for me' }).props.accessibilityState).toMatchObject({ checked: true });
     await wait(500);
     expect(skeleton()).toBeNull();
@@ -217,7 +217,7 @@ describe('Prayer times offline (review note 2)', () => {
     markUnreachable();
     await renderScreen(<PrayerTimesScreen />);
     expect(await screen.findByText('Your masjid’s times')).toBeTruthy();
-    expect(screen.getByText('19:45')).toBeTruthy();
+    expect(screen.getByText('7:45 PM')).toBeTruthy();
     expect(screen.getByText('Adjusting isn’t needed here')).toBeTruthy();
   });
 
@@ -249,9 +249,9 @@ describe('Adjust each prayer', () => {
   it('PT-Adjust and PT-Adjust-saved: −/+ by a minute, calculated → new, Save with a toast', async () => {
     mockApi();
     await renderScreen(<AdjustScreen />);
-    expect(await screen.findByText('Calculated 5:36 · now 5:38')).toBeTruthy();
+    expect(await screen.findByText('Calculated 5:36 AM · now 5:38 AM')).toBeTruthy();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Fajr, one minute later' })));
-    expect(screen.getByText('Calculated 5:36 · now 5:39')).toBeTruthy();
+    expect(screen.getByText('Calculated 5:36 AM · now 5:39 AM')).toBeTruthy();
     await act(async () => fireEvent.press(screen.getByText('Save adjustments')));
     expect(outbox.entries.at(-1)).toMatchObject({
       method: 'PATCH',
@@ -265,10 +265,10 @@ describe('Adjust each prayer', () => {
   it('+ stops at +15; Reset puts all five back to the calculated times', async () => {
     mockApi({ config: { ...CONFIG, ishaAdjustment: 15 } });
     await renderScreen(<AdjustScreen />);
-    await screen.findByText('Calculated 5:36 · now 5:38');
+    await screen.findByText('Calculated 5:36 AM · now 5:38 AM');
     expect(screen.getByRole('button', { name: 'Isha, one minute later' })).toBeDisabled();
     await act(async () => fireEvent.press(screen.getByText('Reset all to calculated times')));
-    expect(screen.getByText('5:36')).toBeTruthy();
+    expect(screen.getByText('5:36 AM')).toBeTruthy();
     expect(screen.queryByText(/now/)).toBeNull();
   });
 });

@@ -5,6 +5,7 @@ import { useToastAnchorOnFocus } from '@/components/layout/toast-anchor';
 import { useBreakpoint } from '@/components/web/breakpoints';
 import { TABS } from '@/components/layout/tabs';
 import { QuickSheet } from '@/features/quick/QuickSheet';
+import { useCountAhead } from '@/features/rhythm/ahead';
 import { useTheme } from '@/theme';
 
 /**
@@ -15,6 +16,7 @@ import { useTheme } from '@/theme';
 export default function TabsLayout() {
   const theme = useTheme();
   const phone = useBreakpoint() === 'compact';
+  useCountAhead();
   useToastAnchorOnFocus(useTabBarInset().toastBottom);
   return (
     <>

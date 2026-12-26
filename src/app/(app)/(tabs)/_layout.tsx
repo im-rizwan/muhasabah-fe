@@ -5,6 +5,7 @@ import { useTabBarInset } from '@/components/layout/tab-bar-inset';
 import { TABS } from '@/components/layout/tabs';
 import { useToastAnchorOnFocus } from '@/components/layout/toast-anchor';
 import { QuickSheet } from '@/features/quick/QuickSheet';
+import { useCountAhead } from '@/features/rhythm/ahead';
 import { useTheme } from '@/theme';
 import { usesSystemGlass } from '@/theme/system-glass';
 
@@ -14,6 +15,7 @@ import { usesSystemGlass } from '@/theme/system-glass';
  * Quick's sheet comes up over either.
  */
 export default function TabsLayout() {
+  useCountAhead();
   return (
     <>
       {usesSystemGlass() ? <SystemTabs /> : <FloatingTabsLayout />}
