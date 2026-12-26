@@ -86,6 +86,9 @@ export interface NoteSheetProps {
   onClosed?: () => void;
 }
 
+/** Letters of a translation that take about a third of a phone's screen, with its Arabic above. */
+const LONG_VERSE = 280;
+
 /** What a verse means to someone, for them alone (picture 05b). */
 export function NoteSheet({ visible, onClosed, ...props }: NoteSheetProps) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -95,6 +98,15 @@ export function NoteSheet({ visible, onClosed, ...props }: NoteSheetProps) {
   const text = draft ?? written;
   const length = text.trim().length;
   const error = length > VERSE_NOTE_MAX ? `A note can be up to ${VERSE_NOTE_MAX.toLocaleString('en-GB')} characters. This one is ${length.toLocaleString('en-GB')}.` : undefined;
+  const words = quran.translation.verses(verse.surah)[verse.verse - 1]!;
+  // A verse that fills the sheet by itself stands under the note, or someone would scroll past all of it to write
+  const long = words.length > LONG_VERSE;
+  const card = (
+    <View style={styles.verse}>
+      <Ayah texts={quran.texts} surah={verse.surah} verse={verse.verse} size={NOTE_SIZE.arabic} />
+      <VerseWords words={words} size={NOTE_SIZE.words} />
+    </View>
+  );
   const save = () => {
     if (error) {
       field.current?.focus();
@@ -127,14 +139,12 @@ export function NoteSheet({ visible, onClosed, ...props }: NoteSheetProps) {
       }
     >
       <SheetCaption>{verseName(verse)}</SheetCaption>
-      <View style={styles.verse}>
-        <Ayah texts={quran.texts} surah={verse.surah} verse={verse.verse} size={NOTE_SIZE.arabic} />
-        <VerseWords words={quran.translation.verses(verse.surah)[verse.verse - 1]!} size={NOTE_SIZE.words} />
-      </View>
+      {long ? null : card}
       <View style={styles.note}>
         <TextField ref={field} label="Your note" placeholder="What it says to you today" multiline value={text} onChangeText={setDraft} error={error} />
         <PrivateLine />
       </View>
+      {long ? card : null}
     </Sheet>
   );
 }
