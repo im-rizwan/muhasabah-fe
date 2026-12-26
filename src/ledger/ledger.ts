@@ -1,6 +1,6 @@
 import type { Day } from '@/features/shared/dates';
 import { BUILT_IN, LIST_NAMES, LISTS, type ListName } from './catalogue';
-import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, PlanSize, ProfileRecord, SkillRecord, VersionRecord } from './record';
+import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, OwnListRecord, PlanSize, ProfileRecord, SkillRecord, VersionRecord } from './record';
 import { calendarOf, spansOf, type Calendar } from './calendar';
 import { asDone } from './gifts';
 
@@ -84,7 +84,7 @@ function after<T extends object>(value: T, before: object | undefined): T {
 
 /** The areas of a day that hold a list of entries, and the entry each holds. */
 export type AreaKey = Exclude<keyof DayRecord, 'ticks' | 'sizes' | 'gone'>;
-export const AREA_KEYS: readonly AreaKey[] = ['prayers', 'otherPrayers', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'movement', 'food', 'sleep', 'fitrah', 'tasks'];
+export const AREA_KEYS: readonly AreaKey[] = ['prayers', 'otherPrayers', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'movement', 'food', 'sleep', 'fitrah', 'tasks', 'own'];
 export type EntryOf<K extends AreaKey> = NonNullable<DayRecord[K]>[number];
 
 /** Nobody names one of these, so nothing of it needs to stay. */
@@ -108,6 +108,8 @@ export class Ledger {
 
   readonly days = new Records<DayRecord>('day', this.note);
   readonly lists = new Records<ListRecord>('list', this.note);
+  /** The lists the person made (server/own.ts), by the list's id. */
+  readonly owns = new Records<OwnListRecord>('own', this.note);
   readonly skills = new Records<SkillRecord>('skill', this.note);
   readonly intentions = new Records<IntentionRecord>('intention', this.note);
   readonly holds = new Records<HoldRecord>('hold', this.note, bare);
@@ -116,7 +118,7 @@ export class Ledger {
   readonly versions = new Records<VersionRecord>('version', this.note);
   readonly calendar = new Records<CalendarRecord>('calendar', this.note);
   readonly about = new Records<ProfileRecord>('profile', this.note);
-  private readonly kinds: Record<string, Records<any>> = { day: this.days, list: this.lists, skill: this.skills, intention: this.intentions, hold: this.holds, habit: this.habits, goal: this.goals, version: this.versions, calendar: this.calendar, profile: this.about };
+  private readonly kinds: Record<string, Records<any>> = { day: this.days, list: this.lists, own: this.owns, skill: this.skills, intention: this.intentions, hold: this.holds, habit: this.habits, goal: this.goals, version: this.versions, calendar: this.calendar, profile: this.about };
 
   /** Which day each entry is on. */
   private readonly whereabouts = new Map<string, Day>();

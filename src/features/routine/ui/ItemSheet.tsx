@@ -14,11 +14,11 @@ import { TextField } from '@/components/ui/TextField';
 import { makeStyles } from '@/theme';
 import type { RoutineKind, RoutineUnit } from '@/api/routine';
 import { CountRow, SheetCaption } from '@/features/shared/FormParts';
-import { draftProblem, NAME_MAX, STEPS_MAX, WORD_MAX, type ItemDraft } from '../draft';
-import { amountWords, COUNT, daysWords, EVERY_DAY, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, sizeLabel, sizesOf, stepOf, unitNoun, UNITS_OF, weeklyWords } from '../logic';
+import { draftProblem, NAME_MAX, STEPS_MAX, whenProblem, WORD_MAX, type ItemDraft } from '../draft';
+import { amountWords, COUNT, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, sizeLabel, sizesOf, stepOf, unitNoun, UNITS_OF, whenOf, whenWords } from '../logic';
 import { anyWords, ANY_OF, countsLogs, PERIODS, STARTERS } from '../starters';
 import type { ItemAs } from '../versions';
-import { WeekdayPicker } from './WeekdayPicker';
+import { HowOften } from './HowOften';
 
 const UNIT_LABEL: Record<RoutineUnit, string> = {
   PRAYERS: 'Prayers',
@@ -36,12 +36,10 @@ const UNIT_LABEL: Record<RoutineUnit, string> = {
 };
 /** Kinds whose count can be called by a word of the person's own. */
 const WORDED: readonly RoutineKind[] = ['CUSTOM', 'FOOD', 'SKILL'];
-const HOW_OFTEN = [
-  { value: 'days' as const, label: 'On set days' },
-  { value: 'week' as const, label: 'Times a week' },
-];
 /** Where each unit starts when it's chosen. */
 const FIRST_SIZE: Record<RoutineUnit, number> = { PRAYERS: 5, VERSES: 5, PAGES: 1, MINUTES: 10, COUNT: 33, RAKAHS: 2, STEPS: 1, TIMES: 1, KM: 2, LAPS: 10, REPS: 20, WALKED: 5000 };
+
+const draftWhen = (d: ItemDraft) => (whenProblem(d) ? undefined : whenWords(whenOf(d)));
 
 /** A name one like it could have. */
 const exampleOf = (d: ItemDraft) => (d.unit === 'STEPS' ? 'My morning adhkar' : (STARTERS.find((s) => s.example && s.kind === d.kind && s.unit !== 'STEPS')?.example ?? 'Read before bed'));
@@ -256,7 +254,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
                   </Chip>
                 ))}
               </View>
-              <CountRow label={amountWords(draft, draft.target)} caption={night ? 'Each night' : `${draft.perWeek ? 'Each time' : 'Each day'}. Press the number to type it`}>
+              <CountRow label={amountWords(draft, draft.target)} caption={night ? 'Each night' : `${draft.perWeek || draft.every || draft.month ? 'Each time' : 'Each day'}. Press the number to type it`}>
                 <Stepper
                   label={night ? 'Sleep' : UNIT_LABEL[draft.unit]}
                   value={draft.target}
@@ -285,37 +283,8 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
 
       {/* The five prayers are every day's */}
       {!sized || draft.kind === 'PRAYERS' ? null : (
-      <Group title="How often" note={draft.perWeek ? weeklyWords(draft.perWeek) : draft.days.length ? daysWords(draft.days) : undefined} error={problem?.field === 'days' ? problem.message : undefined}>
-        <SegmentedControl
-          block
-          label="How often"
-          options={HOW_OFTEN}
-          value={draft.perWeek ? 'week' : 'days'}
-          onChange={(how) => set({ perWeek: how === 'week' ? (draft.perWeek ?? 3) : undefined, ...(draft.days.length ? null : { days: [...EVERY_DAY] }) })}
-        />
-        {draft.perWeek ? (
-          <>
-            <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Times a week">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <Chip key={n} selected={draft.perWeek === n} onChange={() => set({ perWeek: n })} accessibilityLabel={weeklyWords(n)}>
-                  {String(n)}
-                </Chip>
-              ))}
-            </View>
-            <Text variant="caption" color="inkMuted">
-              On whichever days suit you. A week begins on Monday.
-            </Text>
-          </>
-        ) : (
-          <>
-            <WeekdayPicker label="On which days" days={draft.days} onChange={(days) => set({ days })} />
-            {draft.days.length < 7 ? (
-              <Button variant="quiet" size="sm" onPress={() => set({ days: [...EVERY_DAY] })}>
-                Every day
-              </Button>
-            ) : null}
-          </>
-        )}
+      <Group title="How often" note={draftWhen(draft)} error={problem?.field === 'days' ? problem.message : undefined}>
+        <HowOften value={whenOf(draft)} fast={draft.kind === 'FASTING'} onChange={(when) => set({ perWeek: undefined, every: undefined, month: undefined, ...when, days: [...when.days] })} />
       </Group>
       )}
 
@@ -369,7 +338,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
 }
 
 /** One place up or down in a list. */
-function Mover({ onMove, up, down }: { onMove: (way: -1 | 1) => void; up: boolean; down: boolean }) {
+export function Mover({ onMove, up, down }: { onMove: (way: -1 | 1) => void; up: boolean; down: boolean }) {
   const styles = useStyles();
   return (
     <View style={styles.move}>
