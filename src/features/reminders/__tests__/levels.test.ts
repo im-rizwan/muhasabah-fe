@@ -1,6 +1,5 @@
 import type { PrayerTimesConfig, TodayPrayerTimes } from '@/api/prayer-times';
 import type { RoutineItem, RoutineSpan } from '@/api/routine';
-import type { DaySummary } from '@/api/tracking-summary';
 import { makePlan, type PlanInput, type PlanItem, type Step } from '../plan';
 import { DEFAULTS, type ReminderSettings } from '../settings';
 import { CHANNELS } from '../words';
