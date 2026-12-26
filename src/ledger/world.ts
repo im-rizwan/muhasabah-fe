@@ -50,8 +50,11 @@ function deviceZone(): string | null {
 }
 
 /** "05:32" on the clock of that place. */
+const clocks = new Map<string, Intl.DateTimeFormat>();
 function clockIn(timezone: string | null): (at: Date) => string {
-  const format = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timezone ? { timeZone: timezone } : null) });
+  // Kept for each named zone: making one is slow on a phone. The phone's own zone can change while the app runs
+  const format = (timezone && clocks.get(timezone)) || new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timezone ? { timeZone: timezone } : null) });
+  if (timezone) clocks.set(timezone, format);
   return (at) => format.format(at);
 }
 

@@ -42,7 +42,7 @@ import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
 import { KeyNeedNotice, useKeyNeed } from '@/features/key/KeyNeed';
 import { ElsewhereNotice, useElsewhere } from '@/features/reminders/ui/ElsewhereNotice';
-import { ReminderOffer, useReminderOffer } from '@/features/reminders/ui/ReminderOffer';
+import { ReminderOffer, useReminderOffer, useRemindersRead } from '@/features/reminders/ui/ReminderOffer';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { alsoTodayRows, loggedAnything } from './also-today';
@@ -58,6 +58,7 @@ import { useDaySummary, useQuietDays } from './queries';
 import { useTodayColumns } from './dashboard';
 import { useLastNight } from './useLastNight';
 import { useNow } from './useNow';
+import { useSteady } from './useSteady';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES, QUICK_TILES, type LogTarget } from './routes';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useShortcut } from '@/components/web/shortcuts';
@@ -146,6 +147,7 @@ export function TodayScreen() {
   const logging = usePrayerLogging(today, prayers, 'Today', logs === 'known');
 
   const offerReminders = useReminderOffer();
+  const remindersRead = useRemindersRead();
   const elsewhere = useElsewhere();
   const keyNeeds = useKeyNeed('today') !== null;
   const [moreOpen, setMoreOpen] = useState(false);
@@ -193,10 +195,12 @@ export function TodayScreen() {
   const due = logs === 'known' && current?.status === 'open' ? current : null;
   const waiting = night.row?.prayer.status === 'open' ? night.row : null;
   useShortcut('l', () => (waiting ? waiting.onMark() : due && logging.log(due, 'prayed')), !!(waiting ?? due));
+  // Nobody comes back from days nothing was asked on
+  const back = quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
+  const above = useSteady(back ? 'welcome' : offerReminders && timesOk && !firstDay ? 'reminders' : null, logs === 'known' && !!timesOk && remindersRead && quiet !== null && routine.known, today);
   if (loadingFirst) return showLoader ? <TodayLoading /> : <View style={styles.blank} />;
 
-  // Nobody comes back from days nothing was asked on
-  const returning = quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
+  const returning = above === 'welcome';
   const offer = returning ? nextOpen(prayers) : null;
   const rows = alsoTodayRows(summary.data);
   const name = firstName(user?.displayName);
@@ -362,7 +366,7 @@ export function TodayScreen() {
             <ElsewhereNotice />
           </Enter>
         ) : null}
-        {offerReminders && timesOk && !returning && !firstDay ? (
+        {above === 'reminders' && offerReminders ? (
           <Enter index={i++}>
             <ReminderOffer />
           </Enter>
