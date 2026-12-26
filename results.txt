@@ -1,0 +1,11 @@
+PASS Quick stands beside the tabs
+PASS its sheet opens
+FAIL quick (Error: /session/d0038e20d8fe2a691ca805ef4ce031fa/element/f.246AD718C6BA6F8C12389ED25B9B4088.d.9B3852A3DA1F186A2B99FBDE346C96A6.e.11/click: element click intercepted element click intercepted: Element <button role="button" tabindex="0" class="css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-k200y r-rs99b7 r-18u37iz r-1cmwbt1 r-1777fci r-1udh08x r-3pj75a r-y8bg2q r-cpet4d r-peo1c r-f727ji r-1h31txp" type=)
+PASS both are on Sign in
+PASS the Qibla opens (Qibla | From where you are | 35° | Northeast | Face north, then turn right, a little less than halfway to east. | The app on a phone turns with you. Here, use this direction with a map or a compass.)
+PASS Close is Sign in (/sign-in?account=signedOut)
+PASS it reads
+PASS its address says no verse (/open/read)
+PASS copy, and no bookmark
+PASS the side menu has Growth and Find
+PASS no errors in the browser’s console
