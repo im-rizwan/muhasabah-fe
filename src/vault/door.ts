@@ -3,7 +3,7 @@ import { NewerKey, OlderKey, OtherVault, type Ready } from '@/ledger/sync';
 import { uuid } from '@/utils/uuid';
 import { fromBase64, toBase64, toBase64Url } from './bytes';
 import { readRecoveryCode, readTransferCode, recoveryCode, recoveryKey, transferBytes, transferCode, transferId, transferKey } from './codes';
-import { CannotOpen, idForServer, unwrap, wrap, wrapKey, tokenHash, type Cipher } from './format';
+import { CannotOpen, idForServer, lockTransfer, openTransfer, unwrap, wrap, wrapKey, tokenHash, type Cipher } from './format';
 import { madeFrom, type Held, type KeyStore, type Next } from './held';
 
 /**
@@ -137,9 +137,7 @@ export class Door {
     // Read after the change began: if the vault changes from here on, the server doesn't take it
     const { recoveryWrap } = await this.present(held);
     if (recoveryWrap !== held.recoveryWrap && recoveryWrap !== held.trying) {
-      const theirs = { ...plain(held), recoveryWrap };
-      await this.store.save(theirs);
-      return { held: theirs, code: null };
+      return { held: await this.theirs(held, recoveryWrap), code: null };
     }
     const before: Held = { ...held, recoveryWrap };
     if (what === 'code') {
@@ -151,6 +149,17 @@ export class Door {
     const next: Held = { ...before, next: { id, held: { ...made, code: 'unseen', codeShown: held.codeShown } } };
     await this.store.save(next);
     return { held: next, code };
+  }
+  /** Nobody had a code, as far as this device knows. The lock that is there when another device of theirs has made one since. */
+  async madeElsewhere(held: Held): Promise<string | null> {
+    const { recoveryWrap } = await this.present(held);
+    return recoveryWrap === held.recoveryWrap || recoveryWrap === held.trying ? null : recoveryWrap;
+  }
+  /** That one goes on counting. */
+  async theirs(held: Held, recoveryWrap: string): Promise<Held> {
+    const theirs = { ...plain(held), recoveryWrap };
+    await this.store.save(theirs);
+    return theirs;
   }
   /** A browser's new key is in place, and its code is about to be shown. */
   async shown(held: Held): Promise<Held> {
@@ -206,9 +215,9 @@ export class Door {
     const id = idForServer(transferId(read.bytes, vault.vaultId));
     const box = await this.api.collect(id);
     if (!box) return { ok: false, why: 'used' };
-    const accountKey = await unwrap(this.cipher, 'transfer-wrap', transferKey(read.bytes, vault.vaultId), box, vault.vaultId, vault.keyNumber).catch(() => null);
-    if (!accountKey) return { ok: false, why: 'wrong' };
-    const held = await this.entered(vault, accountKey, null);
+    const left = await openTransfer(this.cipher, transferKey(read.bytes, vault.vaultId), box, vault.vaultId, vault.keyNumber).catch(() => null);
+    if (!left) return { ok: false, why: 'wrong' };
+    const held = await this.entered(vault, left.accountKey, null, left.unseen);
     // The key is on this device: the box can go. If that doesn't get through, it goes by itself after ten minutes
     await this.api.collected(id).catch(() => undefined);
     return { ok: true, held };
@@ -231,7 +240,7 @@ export class Door {
     }
     return found;
   }
-  private async entered(vault: VaultState, accountKey: Uint8Array, code: string | null): Promise<Held> {
+  private async entered(vault: VaultState, accountKey: Uint8Array, code: string | null, unseen = false): Promise<Held> {
     const { vaultId, keyNumber, recoveryWrap, previousWrap } = vault;
     // What was here before stays beside it until this key has opened everything
     const { old, before: _before, ...had } = (await this.store.load()) ?? ({} as Partial<Held>);
@@ -257,6 +266,8 @@ export class Door {
       ...(mine ? { old: mine } : old ? { old } : null),
       // One who typed it has it
       ...(code ? { codeKept: this.now() } : null),
+      // Nobody has one: this device asks too, and says so before signing out
+      ...(unseen ? { code: 'unseen' as const } : null),
       ...(this.store.keepsAccountKey ? { account: { key: toBase64(accountKey), ...(Object.keys(keys).length ? { before: keys } : null) } } : null),
     };
     await this.store.save(held);
@@ -267,7 +278,7 @@ export class Door {
   async leaveKey(held: Held): Promise<{ code: string; expiresAt: string }> {
     const accountKey = this.accountKeyOf(held);
     const bytes = transferBytes(this.cipher.random(13));
-    const box = await wrap(this.cipher, 'transfer-wrap', transferKey(bytes, held.vaultId), accountKey, held.vaultId, held.keyNumber);
+    const box = await lockTransfer(this.cipher, transferKey(bytes, held.vaultId), { accountKey, unseen: held.code === 'unseen' }, held.vaultId, held.keyNumber);
     const { expiresAt } = await this.api.leave(idForServer(transferId(bytes, held.vaultId)), box, held.token);
     return { code: transferCode(bytes), expiresAt };
   }

@@ -10,6 +10,7 @@ import { keep } from '@/ledger/here';
 import { thisDeviceName } from '@/services/user-agent';
 import { useAuthStore } from '@/store/auth';
 import { RECOVERY_HREF } from './home';
+import { useAskUnseen } from './KeyNeed';
 import { changes } from './words';
 
 /**
@@ -20,6 +21,7 @@ import { changes } from './words';
  */
 export function SignOutSheet({ visible, onClose, everywhere = false }: { visible: boolean; onClose: () => void; everywhere?: boolean }) {
   const { standing, waiting, codeKept, codeMark, hasKey, changingKey } = keep.state();
+  useAskUnseen(visible && codeMark === 'unseen');
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<unknown>(null);
   const device = thisDeviceName();
@@ -99,7 +101,7 @@ export function SignOutSheet({ visible, onClose, everywhere = false }: { visible
               }
             : null)}
         >
-          Without it, or another device {everywhere ? 'where you’ve opened them' : 'that’s signed in'}, nobody can open what you’ve logged{hasKey ? '' : ', and a browser can’t show a code for another device'}.
+          Without it, or another device {everywhere ? 'where you’ve opened them' : 'that’s signed in'}, nobody can open what you’ve logged{hasKey || none ? '' : ', and a browser can’t show a code for another device'}.
         </Notice>
       ) : null}
       {trouble ? <Notice {...fallbackNotice(trouble)} /> : null}

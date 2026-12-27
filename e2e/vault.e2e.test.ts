@@ -105,11 +105,13 @@ const signIn = async (email: string) => {
   // Two devices of one person share a session here
 };
 let people = 0;
+/** An address has no account before its code was typed. In test mode the server keeps the code itself. */
+const signUpCode = () => sql('SELECT code_hash FROM accounts.newcomer ORDER BY created_at DESC LIMIT 1');
 async function person(): Promise<string> {
   const email = `vault.${process.pid}.${(people += 1)}@example.com`;
   await authApi.register(email, PASSWORD);
+  await authApi.verifyEmail(email, signUpCode());
   user = sql(`SELECT id FROM accounts.account WHERE email = '${email}'`);
-  await authApi.verifyEmail(email, sql(`SELECT code_hash FROM accounts.code WHERE user_id = '${user}'`));
   await signIn(email);
   return email;
 }
@@ -240,6 +242,21 @@ real('the app against the real server', () => {
     await second.keep.agree(theirs);
     expect(await mine.keep.firstCode()).toBe(false);
     expect(await opens(theirs)).toBe(true);
+  });
+
+  it.each([['phone', false], ['browser', true]] as const)('98: a %s that came in with a ten-minute code knows that there is no recovery code, and hears of the first', async (_name, browser) => {
+    await person();
+    const mine = await device();
+    await mine.add('my one');
+    await mine.keep.send();
+    const { code } = await mine.keep.leaveKey();
+    const second = await other(code, browser);
+    expect(second.state).toMatchObject({ standing: 'open', codeMark: 'unseen', joined: true });
+    expect(await second.has()).toEqual(['one']);
+    await mine.keep.firstCode();
+    await second.keep.askUnseen();
+    expect(second.state).toMatchObject({ codeMark: null, joined: false });
+    expect(await opens(mine.state.code!)).toBe(true);
   });
 
   it.each(['begin', 'take'] as const)('the first code, and the answer to "%s" is lost: they can try again', async (step) => {
@@ -423,9 +440,11 @@ real('the app against the real server', () => {
     // An address that has an account: the same answer, and an email without a code
     const taken = `taken.${email}`;
     await authApi.register(taken, PASSWORD);
-    await authApi.verifyEmail(taken, sql(`SELECT code_hash FROM accounts.code c JOIN accounts.account a ON a.id = c.user_id WHERE a.email = '${taken}'`));
+    await authApi.verifyEmail(taken, signUpCode());
     await usersApi.requestEmailChange(taken, PASSWORD);
-    expect(mailed('EMAIL_CHANGE')).toBe('');
+    // The server keeps a code there too, so that nobody can feel a difference. It does nothing, and isn't in the email
+    expect(await refused(usersApi.confirmEmailChange(mailed('EMAIL_CHANGE')))).toMatch(/^4/);
+    expect(address()).toBe(email);
     await authApi.register(email, PASSWORD);
     expect(await refused(authApi.verifyEmail(email, '123456'))).toMatch(/^422/);
     // Five wrong passwords, then not even the right one

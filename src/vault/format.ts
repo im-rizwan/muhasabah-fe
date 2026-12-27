@@ -227,4 +227,21 @@ export async function unwrap(
   return secret;
 }
 
+/**
+ * What waits for another device under a one-time code: the account key, and
+ * after it one byte that says whether nobody has a recovery code yet (1) or
+ * somebody may (0). It is always there, so the length says nothing.
+ */
+export async function lockTransfer(cipher: Cipher, withKey: Uint8Array, { accountKey, unseen }: { accountKey: Uint8Array; unseen: boolean }, vaultId: string, keyNumber: number): Promise<string> {
+  if (accountKey.length !== 32) throw new RangeError('A key is 32 bytes');
+  const plain = joined(accountKey, Uint8Array.of(unseen ? 1 : 0));
+  return toBase64(await boxed(cipher, await cipher.key(withKey), plain, wrapTie('transfer-wrap', vaultId, keyNumber)));
+}
+/** `unseen` is false when an app from before that byte left the key. */
+export async function openTransfer(cipher: Cipher, withKey: Uint8Array, box: string, vaultId: string, keyNumber: number): Promise<{ accountKey: Uint8Array; unseen: boolean }> {
+  const plain = await unboxed(cipher, await cipher.key(withKey), fromBase64(box), wrapTie('transfer-wrap', vaultId, keyNumber));
+  if (plain.length !== 32 && plain.length !== 33) throw new CannotOpen('broken');
+  return { accountKey: plain.slice(0, 32), unseen: plain[32] === 1 };
+}
+
 export const idForServer = (id: Uint8Array): string => toBase64Url(id);

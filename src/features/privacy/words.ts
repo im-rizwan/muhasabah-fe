@@ -15,9 +15,9 @@ const web = Platform.OS === 'web';
 const HERE = web ? 'in your browser' : 'on your phone';
 
 export const PRIVACY = {
-  /** The last opening page, right above "Create account". */
+  /** The last opening page, right above "Create account". True in a browser too, where the page itself comes from us (WEB_IS_WEAKER). */
   title: 'What you log is yours alone',
-  promise: `It’s locked ${HERE} before it’s sent, and we don’t have the key. Even if we wanted to look, all we’d find is locked boxes.`,
+  promise: `It’s locked ${HERE} before it’s sent, and we don’t have the key. Of what you log, only locked boxes reach us.`,
   /** The row in Settings. */
   row: 'Only you can read what you log',
   /** Under the title of the page behind it. */

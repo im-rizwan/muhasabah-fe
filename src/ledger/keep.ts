@@ -33,10 +33,12 @@ export type Standing = 'closed' | 'asking' | 'locked' | 'arriving' | 'open' | 'e
 
 export interface KeepState {
   standing: Standing;
-  /** The first recovery code, from when it is made until they say that they have it or the app is closed. It counts already. */
+  /** The first recovery code, from when it is made until they say that they have it, for ten minutes at most (`SHOWN_FOR`). It counts already. */
   code: string | null;
   /** `unseen`: nobody has a code. `shown`: they were shown one, and haven't said that they have it. */
   codeMark: 'unseen' | 'shown' | null;
+  /** Nobody has a code, and this device came in with another's: there it can be made without a new key. */
+  joined: boolean;
   /** When they last put it off, in ms. */
   codeLater: number | null;
   /** There is something on a day already: something to lose. */
@@ -79,7 +81,7 @@ export interface KeepState {
    */
   apart: { due: string | null } | null;
 }
-const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, codeLater: null, logged: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
+const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, codeLater: null, logged: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
 
 export interface KeepParts {
   /** `forNow`: nothing may stay in the browser after the tab is closed. */
@@ -112,6 +114,8 @@ const SOON = { least: 1_000, most: 3_000 };
 /** After a failure: again by itself after this long, and at once when the connection comes back. */
 const AGAIN = [5_000, 15_000, 60_000, 300_000];
 const LAST_TRY_MS = 4_000;
+/** So long the first code can be read without the password again. As long as a code for another device. */
+const SHOWN_FOR = 10 * 60_000;
 /** Another device can send something while a new key gets ready. More often than this in a row, it waits for the next time. */
 const MOST_TRIES = 6;
 
@@ -140,6 +144,8 @@ export class Keep {
   private without = 0;
   /** Records from before a sign-in "only until I close this tab", still in the browser because they weren't sent. */
   private leftover: string | null = null;
+  /** When the code in `state` was put there, and what takes it away. */
+  private codeSince: { at: number; timer: ReturnType<typeof setTimeout> } | null = null;
   private readonly now: () => number;
 
   constructor(private readonly parts: KeepParts) {
@@ -274,6 +280,7 @@ export class Keep {
     this.failures = this.without = 0;
     this.leftover = null;
     this.state.setState(NOTHING, true);
+    this.hideCode({ always: true });
     // After whatever is being written
     await ledger?.turn(async () => shelf?.close());
   }
@@ -332,9 +339,11 @@ export class Keep {
 
   private told(): void {
     const { held, ledger } = this;
+    const joined = held?.code === 'unseen' && !held.codeShown;
+    this.hideCode();
     this.set({
       waiting: ledger ? waiting(ledger).length : 0,
-      codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? null, codeMark: held?.code ?? null, codeLater: Number(ledger?.aside.get(LATER)) || null,
+      codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? (joined ? Date.parse(this.account!.createdAt) : null), codeMark: held?.code ?? null, joined, codeLater: Number(ledger?.aside.get(LATER)) || null,
       logged: !!ledger?.days.values().some((day) => AREA_KEYS.some((key) => day[key]?.length) || Object.keys(day.ticks ?? {}).length), hasKey: !!held?.account, changingKey: !!held?.next && !held.next.unused,
       newKeyAt: Number(ledger?.aside.get(NEW_KEY)) || null,
       // Gone from memory once they have it, or it doesn't count any more
@@ -554,6 +563,16 @@ export class Keep {
    */
   async firstCode(without = 0): Promise<boolean> {
     if (this.state.getState().code) return true;
+    this.making += 1;
+    try {
+      return await this.makeFirst(without);
+    } finally {
+      this.making -= 1;
+    }
+  }
+  /** This device is making its first code: what the server has meanwhile may be its own. */
+  private making = 0;
+  private async makeFirst(without: number): Promise<boolean> {
     if (this.running) await this.running;
     if (!this.held!.account) await this.allHere(without);
     const { visit } = this;
@@ -585,8 +604,42 @@ export class Keep {
       }
       await this.oneTab(async () => this.holds(await this.door!.shown(this.held!)));
     }
+    this.hideCode({ always: true });
+    const timer = setTimeout(() => this.hideCode({ always: true }), SHOWN_FOR);
+    // Nothing waits for it when the tests are done
+    (timer as { unref?: () => void }).unref?.();
+    this.codeSince = { at: this.now(), timer };
     this.set({ code });
     return true;
+  }
+  /**
+   * Forgets the code that is shown once its time is over. The clock is asked
+   * each time the app comes to the front and at every exchange, because a
+   * phone's timers stand still while the app is in the background.
+   */
+  hideCode({ always = false } = {}): void {
+    const { codeSince } = this;
+    if (!codeSince) return;
+    const past = this.now() - codeSince.at;
+    // A clock that was put back proves nothing
+    if (!always && past >= 0 && past < SHOWN_FOR) return;
+    clearTimeout(codeSince.timer);
+    this.codeSince = null;
+    this.set({ code: null });
+  }
+  /** Before saying that nobody has a code: another device may have made one. Without the internet it stays as it was. */
+  async askUnseen(): Promise<void> {
+    if (this.held?.code !== 'unseen' || this.making) return;
+    const { visit } = this;
+    await this.oneTab(async () => {
+      await this.latest();
+      const { held, door } = this;
+      if (visit !== this.visit || held?.code !== 'unseen' || !door || this.making) return;
+      const wrap = await door.madeElsewhere(held);
+      if (!wrap || this.held !== held || this.making) return;
+      const theirs = await door.theirs(held, wrap);
+      if (visit === this.visit) this.holds(theirs);
+    }).catch(() => undefined);
   }
   /** "I have it." The code goes from memory. */
   async codeSaved(): Promise<void> {

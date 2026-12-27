@@ -37,7 +37,7 @@ import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
 import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
-import { KeyNeedNotice, useKeyNeed } from '@/features/key/KeyNeed';
+import { KeyNeedNotice, SaveCodeEarly, useKeyNeed } from '@/features/key/KeyNeed';
 import { ElsewhereNotice, useElsewhere } from '@/features/reminders/ui/ElsewhereNotice';
 import { ReminderOffer, useReminderOffer, useRemindersRead } from '@/features/reminders/ui/ReminderOffer';
 import { useAuthStore } from '@/store/auth';
@@ -386,6 +386,7 @@ export function TodayScreen() {
             {alsoBlock()}
           </>
         )}
+        <SaveCodeEarly />
       </TabScreen>
 
       {logging.sheets}
