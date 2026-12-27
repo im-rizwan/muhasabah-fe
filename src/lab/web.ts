@@ -15,6 +15,20 @@ const lab = {
   onboard: (displayName: string) => request('POST /users/onboarding', { body: { displayName, age: 35, city: 'Pune', country: 'India', latitude: 18.52, longitude: 73.86 } } as never).then((user) => (useAuthStore.getState().setUser(user as never), true)),
   add: (name: string) => request('POST /customization/intentions' as never, { body: { name } } as never).then(() => true),
   names,
+  /** Where it stands still: the turns of the tabs, and whether the browser's databases open. */
+  why: async () => {
+    const opens = async (name: string) => {
+      const from = performance.now();
+      return Promise.race([
+        new Promise<string>((r) => { const o = indexedDB.open(name); o.onsuccess = () => (o.result.close(), r(`${name} opens in ${Math.round(performance.now() - from)} ms`)); o.onerror = () => r(`${name} fails: ${o.error}`); o.onblocked = () => r(`${name} is blocked`); }),
+        new Promise<string>((r) => setTimeout(() => r(`${name} does not open`), 4000)),
+      ]);
+    };
+    const all = await Promise.race([indexedDB.databases(), new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
+    const locks = await Promise.race([navigator.locks.query(), new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
+    const said = (l?: LockInfo[]) => l?.map((i) => `${i.name?.replace(/[0-9a-f-]{36}/, 'ID')} ${i.clientId}`);
+    return { state: lab.state(), reason: useAuthStore.getState().signedOutReason, boot: String(useAuthStore.getState().bootError), held: said(locks?.held), pending: said(locks?.pending), databases: all && (await Promise.all(all.map((d) => opens(d.name!)))), age: Math.round(performance.now()), local: Object.keys({ ...localStorage }) };
+  },
   /** Fajr of today, prayed. */
   log: async () => {
     const statuses = (await request('GET /reference/prayer-statuses' as never)) as { id: string; name: string }[];

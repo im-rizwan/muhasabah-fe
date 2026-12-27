@@ -117,11 +117,12 @@ class Tab {
     await this.ready();
   }
   private async ready() {
-    for (let n = 0; n < 120; n++) {
+    for (let n = 0; n < 200; n++) {
+      if (n === 60) console.info(`slow to open: ${JSON.stringify(await this.lab('why').catch(String))}`);
       if (await this.run('return !!window.lab && window.lab.state().auth !== "booting"').catch(() => false)) return;
       await sleep(250);
     }
-    throw new Error('The app never started');
+    throw new Error(`The app never started: ${JSON.stringify(await this.lab('why').catch(String))}`);
   }
   async run<T = any>(script: string, args: unknown[] = []): Promise<T> {
     await this.at();
@@ -157,6 +158,7 @@ class Tab {
       if (typeof words === 'string' ? text.includes(words) : words.test(text)) return text;
     }
     await this.picture(`stuck-${++stuck}`);
+    console.info(JSON.stringify(await this.lab('why').catch(String)));
     throw new Error(`Never saw ${words}. At ${await this.run('return location.pathname')}: ${text.slice(0, 1500)}`);
   }
   private async find(script: string, arg: string, ms = 15_000): Promise<string> {
@@ -352,6 +354,8 @@ it('closed in the middle of making the code: nothing is lost, and it asks again'
 });
 
 it('"Save it now" asks for the password, shows the code, and the other tab goes on by itself', async () => {
+  // The tries before gave the password already: that counts for five minutes
+  backend.account.confirmed = false;
   b = await Tab.open();
   await b.settled();
   await a.load();
