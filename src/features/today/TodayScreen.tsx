@@ -8,7 +8,7 @@ import { TabScreen } from '@/components/layout/TabScreen';
 import { useTabBarInset } from '@/components/layout/tab-bar-inset';
 import { useScreenInsets } from '@/components/layout/screen-insets';
 import { Enter } from '@/components/motion/Enter';
-import { DayArc } from '@/components/ui/DayArc';
+import { DaySlide } from '@/components/ui/DaySlide';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Loader } from '@/components/ui/Loader';
 import { Notice } from '@/components/ui/Notice';
@@ -18,7 +18,7 @@ import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import { isApiError } from '@/api/errors';
 import { timesProblem, usePrayerTimesConfig, useTodayTimes, type TimesProblem } from '@/features/prayer-times/queries';
-import { comingSoon, dayCaption, holdSpanLabel, stillToDo } from '@/features/growth/intentions/logic';
+import { comingSoon, dayCaption, holdSpanLabel, statusOf, stillToDo } from '@/features/growth/intentions/logic';
 import { useHoldsOn, useTasksAhead, useTasksOn, useTasksRecent, useTaskStatuses } from '@/features/growth/intentions/queries';
 import { TaskList } from '@/features/growth/intentions/ui/TaskList';
 import { usePlan } from '@/features/growth/intentions/ui/usePlan';
@@ -29,9 +29,14 @@ import { EXCUSED_HREF } from '@/features/routine/routes';
 import { aboutToday, askStill, excusedOn } from '@/features/routine/versions';
 import { shortDay } from '@/features/routine/words';
 import { useOfflineMutation } from '@/sync';
-import { goalsForToday } from '@/features/routine/logic';
+import { goalsForToday, routineOn } from '@/features/routine/logic';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { AheadLine } from '@/features/ahead/ui/AheadCard';
+import { QiblaButton } from '@/features/qibla/ui/QiblaButton';
+import { readHref } from '@/features/quran/routes';
+import { useQuranKept } from '@/features/worship/queries';
+import { spanWords } from '@/features/worship/quran';
+import { surah as surahOf } from '@/ledger/catalogue';
 import { RoutineList } from '@/features/routine/ui/RoutineList';
 import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
@@ -42,14 +47,16 @@ import { ElsewhereNotice, useElsewhere } from '@/features/reminders/ui/Elsewhere
 import { ReminderOffer, useReminderOffer, useRemindersRead } from '@/features/reminders/ui/ReminderOffer';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
+import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { alsoTodayRows, loggedAnything } from './also-today';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
+import { dayCount, dayPieces, isEvening, routineThings, WHOLE_DAY, type DayThing } from './day-pieces';
 import { dayOf, firstName, greeting, isFriday, localDay, longDay, parseDay } from './date';
 import { hijriLabel } from '@/features/shared/hijri';
 import { LoadError, useHeldError } from '@/features/shared/LoadError';
 import { MoreSheet } from './MoreSheet';
 import { usePrayerLogging } from './PrayerSheets';
-import { buildArc, buildDay, fridayPrayer, nextOpen, rowWords } from './prayers';
+import { buildDay, comingNext, fridayPrayer, nextOpen, rowWords } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDaySummary, useQuietDays } from './queries';
 import { useTodayColumns } from './dashboard';
@@ -69,7 +76,7 @@ const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; 
   },
   noLocation: {
     title: 'Add your city to calculate times',
-    body: 'Calculated times depend on where you are. Your city is used for prayer times and nothing else.',
+    body: 'Calculated times depend on where you are. Your city is used for prayer times and the Qibla, and nothing else.',
     action: 'Add your city',
   },
   manualIncomplete: {
@@ -80,8 +87,8 @@ const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; 
 };
 
 /**
- * Today. The day in one card (the arc, then the five prayers to tick off),
- * the person's routine, what there is to do today and in the next few days,
+ * Today. The whole day as one bar to slide along, then the five prayers to
+ * tick off, the person's routine, what there is to do today and in the next few days,
  * their goals, the intentions being held, and the rest of what can be logged.
  * Everything planned is done in place: ticking, counting, adding a task and
  * holding an intention never leave the page.
@@ -160,13 +167,30 @@ export function TodayScreen() {
   const carried = useMemo(() => stillToDo(recent, statusRefs), [recent, statusRefs]);
   const routineDay = useDayForRoutine(today, summary.data);
   const routine = useRoutineSheets(today, summary.data);
+  const kept = useQuranKept();
   const goals = useGoalSheets({ onAddToRoutine: () => routine.add() });
   const changeExcusedM = useOfflineMutation(changeExcused);
   const night = useLastNight(today, now, timesOk, accountStart, routine.calendar);
-  const arc = useMemo(
-    () => (timesOk ? buildArc({ prayers, now, tomorrowFajr: timesOk.tomorrowFajr, sunrise: timesOk.sunrise, yesterday: night.prayers, excused: !!excusedOn(routine.calendar, today) }) : null),
-    [prayers, now, timesOk, night.prayers, routine.calendar, today]
-  );
+  const resolve = useServerIds();
+  const words = useMemo(() => rowWords(prayers, now, timesOk?.sunrise), [prayers, now, timesOk?.sunrise]);
+  const excused = excusedOn(routine.calendar, today);
+  const next = timesOk ? comingNext({ prayers, now, tomorrowFajr: timesOk.tomorrowFajr, sunrise: timesOk.sunrise, yesterday: night.prayers, excused: !!excused }) : null;
+  // Last night's Isha is a piece of the day for as long as it could be prayed when they came: ticking it doesn't take it away
+  const nightWaits = useSteady(night.row?.prayer.status === 'open', !!night.row, today);
+  const pieces = dayPieces({
+    prayers: excused ? [] : prayers,
+    words,
+    onPrayer: logging.onMark,
+    lastNight: night.row && nightWaits ? { prayer: night.row.prayer, onMark: night.row.onMark } : null,
+    things: [
+      ...routineThings(routineOn(routine.items, today, routineDay), resolve, routine.toggle),
+      // One left from an earlier day joins once it's done: it can add to the day and never weigh on it
+      ...(tasks.data ?? []).map((t): DayThing => {
+        const done = statusOf(t, statusRefs) === 'done';
+        return { id: resolve(t.id), name: t.title, part: 'ANY', amount: done ? 1 : 0, done, words: null, onPress: () => plan.toggleTask(t, true) };
+      }),
+    ],
+  });
   const go = (target: LogTarget) => {
     // Planned right here; the others open their own log sheet
     if (target === 'task') plan.addTask();
@@ -217,23 +241,18 @@ export function TodayScreen() {
         <LoadError what="prayer times" error={times.error} offline={timesUnavailable} onRetry={() => void times.refetch()} />
       </Enter>
     ) : null;
+  // Someone back after a while is welcomed, and not told how much there is
+  const count = returning ? { number: null, words: '' } : dayCount(pieces, isEvening(now));
+  const slideBlock = () =>
+    pieces.length ? (
+      <Enter index={i++} style={[columns && styles.slideWide, logs === 'loading' && styles.waits]}>
+        <DaySlide key={`${today} ${logs === 'loading'}`} pieces={pieces} onPress={(p) => p.onPress()} next={next} count={count} whole={WHOLE_DAY} />
+      </Enter>
+    ) : null;
   const dayBlock = () => (
     <Enter index={i++} style={styles.section}>
-      <SectionTitle>Salah today</SectionTitle>
-      <DayPrayers
-        state={logs}
-        prayers={prayers}
-        words={rowWords(prayers, now, timesOk?.sunrise)}
-        logging={logging}
-        before={night.row}
-        header={
-          arc ? (
-            <View style={styles.arc}>
-              <DayArc {...arc} />
-            </View>
-          ) : null
-        }
-      />
+      <SectionTitle action={<QiblaButton />}>Salah today</SectionTitle>
+      <DayPrayers state={logs} prayers={prayers} words={words} logging={logging} before={night.row} />
     </Enter>
   );
   const tasksBlock = () => (
@@ -252,10 +271,11 @@ export function TodayScreen() {
       </View>
     </Enter>
   );
+  const place = kept.data?.places[0];
+  const reading = place ? { words: `Carry on from ${spanWords(surahOf(place.surah)!.name, place.verse, place.verse)}`, onPress: () => router.push(readHref(place)) } : null;
   // Nothing to say until the device knows whether there is a routine
   const hasRoutine = routine.items.some((r) => !r.archivedAt);
   const about = aboutToday(routine.calendar, today);
-  const excused = excusedOn(routine.calendar, today);
   const still = askStill(excused, today) ? excused : null;
   const routineBlock = () =>
     !routine.known ? null : (
@@ -272,7 +292,7 @@ export function TodayScreen() {
             Are they still what you need? Either answer is fine.
           </Notice>
         ) : null}
-        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} about={about && { ...about, onPress: () => router.push(about.href) }} canAdd /> : <StartSmallCard />}
+        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} about={about && { ...about, onPress: () => router.push(about.href) }} canAdd reading={reading} /> : <StartSmallCard />}
         <AheadLine />
       </Enter>
     );
@@ -282,21 +302,30 @@ export function TodayScreen() {
         <GoalsToday sheets={goals} today={today} />
       </Enter>
     ) : null;
+  // The tiles come before what's logged: under it they moved further down with every log, two screens away on a full day
   const alsoBlock = () => (
-    <Enter index={i++} style={styles.section}>
-      <SectionTitle>{rows.length ? 'Also today' : 'Log something'}</SectionTitle>
-      {rows.length ? (
-        <ListGroup>
-          {rows.map((r) => (
-            <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => router.push(SEE_ROUTES[r.id])} />
-          ))}
-        </ListGroup>
-      ) : firstDay ? (
-        <Text color="inkMuted" style={styles.words}>
-          Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.
-        </Text>
-      ) : null}
-      <QuickLog label="Log something" items={QUICK_TILES} onSelect={(id) => (id === 'more' ? setMoreOpen(true) : go(id as LogTarget))} />
+    <Enter index={i++}>
+      <View style={styles.blocks}>
+        <View style={styles.section}>
+          <SectionTitle>Log something</SectionTitle>
+          {!rows.length && firstDay ? (
+            <Text color="inkMuted" style={styles.words}>
+              Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.
+            </Text>
+          ) : null}
+          <QuickLog label="Log something" items={QUICK_TILES} onSelect={(id) => (id === 'more' ? setMoreOpen(true) : go(id as LogTarget))} />
+        </View>
+        {rows.length ? (
+          <View style={styles.section}>
+            <SectionTitle>Also today</SectionTitle>
+            <ListGroup>
+              {rows.map((r) => (
+                <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => router.push(SEE_ROUTES[r.id])} />
+              ))}
+            </ListGroup>
+          </View>
+        ) : null}
+      </View>
     </Enter>
   );
   const intentionsBlock = () => (
@@ -360,6 +389,7 @@ export function TodayScreen() {
             <ReminderOffer />
           </Enter>
         ) : null}
+        {slideBlock()}
         {columns ? (
           <View style={styles.grid} testID="today-columns">
             <View style={styles.column}>
@@ -424,7 +454,10 @@ const useStyles = makeStyles((t) => ({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.colors.canvas },
   section: { gap: t.space[2] },
   blocks: { gap: t.space[6] },
-  arc: { paddingTop: t.space[4], paddingBottom: t.space[3], paddingHorizontal: t.space[4] },
+  // On a wide window it stays as long as a hand would reach along it
+  slideWide: { width: '100%', maxWidth: 640 },
+  // The day's logs are on their way: it has its room, and doesn't say yet what isn't done
+  waits: { opacity: 0 },
   words: { paddingHorizontal: t.space[1], paddingBottom: t.space[1] },
   // Two equal columns, each stacking its sections as the page does; both start with a heading, so their cards line up
   grid: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space[8] },

@@ -43,6 +43,8 @@ const HREFS = [
   '/growth?section=skills',
   '/growth?section=health&log=sleep',
   '/quran/surah',
+  '/quran/read#2:255.3',
+  '/quran/search#who%20created',
 ];
 
 const CRASHED = 'Something went wrong on this screen';
@@ -61,7 +63,7 @@ describe.each([...new Set(HREFS)])('%s', (href) => {
   it('opens its own screen cleanly', async () => {
     await setUp();
     await openApp(href);
-    await waitFor(() => expect(pathname()).toBe(href.split('?')[0]));
+    await waitFor(() => expect(pathname()).toBe(href.split(/[?#]/)[0]));
     expect(await visibleWords()).toBeGreaterThan(0);
     expect(screen.queryByText(CRASHED)).toBeNull();
     expect(unanswered).toEqual([]);
@@ -92,10 +94,8 @@ describe('a link whose param no longer fits', () => {
     await setUp();
     await openApp('/growth?section=tasks');
     await waitFor(() => expect(pathname()).toBe('/plan'));
-    // Apple's own tab bar isn't drawn here (SMOKE_GLASS), so there the tab is chosen as it would choose it
-    const tab = screen.queryByRole('button', { name: 'Growth' });
-    if (tab) await press(tab);
-    else await act(async () => router.navigate('/growth'));
+    // Growth has no tab: Quick and Find open it
+    await act(async () => router.push('/growth'));
     await waitFor(() => expect(pathname()).toBe('/growth'));
     expect(screen.getByRole('tab', { name: 'Study' })).toBeTruthy();
   });

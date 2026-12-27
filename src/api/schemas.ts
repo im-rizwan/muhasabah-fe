@@ -349,11 +349,27 @@ export const quranLog = z.object({
   quranActivityTypeId: id,
   quranActivityType: referenceRow.optional(),
   versesCount: z.number().int().positive(),
+  /** Which verses, when that is known. */
+  fromVerse: z.number().int().nullable().optional(),
+  toVerse: z.number().int().nullable().optional(),
   juzzNumber: z.number().int().nullable(),
   date: logDay,
   notes,
 });
 export type QuranLog = z.infer<typeof quranLog>;
+
+const verseAt = { surah: z.number().int().min(1).max(114), verse: z.number().int().min(1).max(286) };
+/** Where someone was reading: `id` goes along with one reading, however far it gets. */
+export const quranPlace = z.object({ id, ...verseAt, date: day, changed: z.number() });
+export type QuranPlace = z.infer<typeof quranPlace>;
+/** What a person keeps in the Quran beside what they log. Newest first, all of it. */
+export const quranKept = z.object({
+  /** Where they stopped, and where they were before. */
+  places: z.array(quranPlace),
+  marks: z.array(z.object({ ...verseAt, date: day, at: z.number() })),
+  notes: z.array(z.object({ ...verseAt, date: day, at: z.number(), text: z.string() })),
+});
+export type QuranKept = z.infer<typeof quranKept>;
 
 export const dhikrLog = z.object({
   id,
@@ -604,7 +620,7 @@ export const daySummary = z.object({
   date: day,
   dailyPrayers: z.array(dailyPrayerLog),
   otherPrayers: z.array(z.object({ id, rakahs: z.number().int().nullable().optional(), otherPrayerType: named.nullable().optional() })),
-  quran: z.array(z.object({ id, surahName: z.string(), surahNumber: z.number().int(), versesCount: z.number().int() })),
+  quran: z.array(z.object({ id, surahName: z.string(), surahNumber: z.number().int(), versesCount: z.number().int(), fromVerse: z.number().int().nullable().optional(), toVerse: z.number().int().nullable().optional() })),
   dhikr: z.array(z.object({ id, count: z.number().int(), dhikrType: named.nullable().optional() })),
   fasting: z.array(z.object({ id, fastingType: named.nullable().optional() })),
   charity: z.array(z.object({ id, charityType: named.nullable().optional() })),

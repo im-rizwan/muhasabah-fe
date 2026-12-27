@@ -10,7 +10,7 @@ Tap the row (not the circle) = details Sheet: status, place (prayer-locations Ch
 Not prayed hides place and presence and says how to make it up; no time limit, no red.
 Status to API (decided 15 Dec): Prayed = PRAYED_ON_TIME, Prayed later = PRAYED_LATE, Not prayed = MISSED, Made up = QADA. Made up is picked in the sheet, or by a tap on a missed prayer's circle, when it is prayed after its time. Today shows a Made up log with the Prayed later circle (a fourth look would be a design system change). Rhythm counts it on its own row.
 Offline: logs save on the device first; toast says so. Sync error: danger Toast + Retry, entries kept.
-Today is the day in one card (DayArc over PrayerLog), then today's tasks to tick off in place, then Also today with the log tiles, then the intentions held. Each tile opens its own log sheet. (Changed 22 Dec.)
+Today is the day in one card (DayArc over PrayerLog), then today's tasks to tick off in place, then the intentions held, then the log tiles with Also today under them, so the tiles stay where they are as more is logged. Each tile opens its own log sheet. (Changed 22 and 25 Dec.)
 
 DAILY PRAYERS API · notes for the backend team
 51 (Later, not in the first release: response schemas come with API check row 33.) GET /reference/prayer-statuses has no response schema. The seed has four: PRAYED_ON_TIME, PRAYED_LATE, QADA, MISSED; the design now uses all four (sl1spec). Please still document the list (id, name, sort order) and keep ids stable.

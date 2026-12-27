@@ -19,7 +19,7 @@ it.each([1200, WIDTHS.desktop, WIDTHS.wide])('puts the day and its prayers besid
   expect(screen.getByText('Salah today')).toBeTruthy();
   // what there is to do leads the other column, then the rest of the day
   const secondary = screen.getByTestId('today-secondary').textContent ?? '';
-  const order = ['Your routine', 'Tasks', 'Also today'].map((title) => secondary.indexOf(title));
+  const order = ['Your routine', 'Tasks', 'Log something', 'Also today'].map((title) => secondary.indexOf(title));
   expect(order[0]).toBeGreaterThanOrEqual(0);
   expect(order).toEqual([...order].sort((a, b) => a - b));
 });

@@ -71,7 +71,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     mockGlass.on = true;
   });
 
-  it('shows the same five tabs, in order, with the line icons as template images and the accent tint', async () => {
+  it('shows the same four tabs and Quick, in order, with the line icons as template images and the accent tint', async () => {
     await setUp();
     await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
@@ -81,14 +81,16 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     const tabs = hosts('RNSTabsScreenIOS');
     // TabScreen pads for the status bar itself: iOS must not add it a second time
     expect(tabs.every((t) => t.props.overrideScrollViewContentInsetAdjustmentBehavior === false)).toBe(true);
-    expect(tabs.map((t) => t.props.title)).toEqual(['Today', 'Plan', 'Worship', 'Growth', 'Rhythm']);
+    expect(tabs.map((t) => t.props.title)).toEqual(['Today', 'Plan', 'Worship', 'Rhythm', 'Quick']);
+    // iOS never opens Quick itself, it only says that it was pressed
+    expect(tabs.map((t) => !!t.props.preventNativeSelection)).toEqual([false, false, false, false, true]);
     expect(tabs.map((t) => t.props.iconType)).toEqual(['template', 'template', 'template', 'template', 'template']);
     expect(tabs.map((t) => String((t.props.iconImageSource as { testUri?: string })?.testUri))).toEqual([
       expect.stringContaining('tab-icons/today.png'),
       expect.stringContaining('tab-icons/tasks.png'),
       expect.stringContaining('tab-icons/salah.png'),
-      expect.stringContaining('tab-icons/intention.png'),
       expect.stringContaining('tab-icons/rhythm.png'),
+      expect.stringContaining('tab-icons/quick.png'),
     ]);
     expect(openTab()).toBe(0);
     // The capsule isn't drawn
@@ -99,7 +101,7 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await setUp();
     await openOnGlass('/today');
     await waitFor(() => expect(screen.getByText(TODAY_TITLE)).toBeTruthy());
-    // The system bar holds all five tabs, but only Today has drawn anything
+    // The system bar holds every tab, but only Today has drawn anything
     expect(hosts('RNSTabsScreenIOS').map(hasWords)).toEqual([true, false, false, false, false]);
     expect(screen.queryByRole('header', { name: 'Worship' })).toBeNull();
     await pressTab(2);
@@ -117,11 +119,28 @@ describe("iPhone on iOS 26: Apple's tab bar and sheet", () => {
     await waitFor(() => expect(openTab()).toBe(2));
   }, SMOKE_TEST_TIMEOUT_MS);
 
+  it('opens Quick over the page when the bar says its item was pressed, and stays on the tab', async () => {
+    await setUp();
+    await openOnGlass('/plan');
+    await waitFor(() => expect(screen.getByRole('header', { name: 'Plan' })).toBeTruthy());
+    const quick = hosts('RNSTabsScreenIOS')[4]?.props.screenKey;
+    await act(async () =>
+      fireEvent(hosts('RNSTabsHostIOS')[0] as never, 'tabSelectionPrevented', { nativeEvent: { selectedScreenKey: asked().selectedScreenKey, preventedScreenKey: quick, provenance: asked().baseProvenance } })
+    );
+    expect(await screen.findByRole('header', { name: 'Quick' })).toBeTruthy();
+    expect(openTab()).toBe(1);
+    expect(pathname()).toBe('/plan');
+    await act(async () => fireEvent(screen.getByTestId('system-sheet-stack'), 'finishTransitioning', { nativeEvent: {} }));
+    await press(within(screen.getByTestId('system-sheet')).getByRole('button', { name: 'Qibla' }));
+    await act(async () => fireEvent(screen.getByTestId('system-sheet-stack'), 'finishTransitioning', { nativeEvent: {} }));
+    await settle();
+    await waitFor(() => expect(pathname()).toBe('/qibla'));
+  }, SMOKE_TEST_TIMEOUT_MS);
+
   it.each([
     ['/plan?section=goals', 1],
     ['/worship', 2],
-    ['/growth?section=skills', 3],
-    ['/rhythm', 4],
+    ['/rhythm', 3],
   ])('opens a deep link to %s on its own tab', async (href, index) => {
     await setUp();
     await openOnGlass(href);
@@ -179,7 +198,9 @@ describe('Android, iPad and older iPhones: unchanged', () => {
     expect(hosts('RNSTabsHostIOS')).toHaveLength(0);
     const [capsule] = capsules();
     expect(capsules()).toHaveLength(1);
-    for (const name of ['Today', 'Plan', 'Worship', 'Growth', 'Rhythm']) expect(within(capsule as never).getByText(name)).toBeTruthy();
+    for (const name of ['Today', 'Plan', 'Worship', 'Rhythm']) expect(within(capsule as never).getByText(name)).toBeTruthy();
+    expect(within(capsule as never).queryByText('Growth')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Quick' })).toBeTruthy();
   }, SMOKE_TEST_TIMEOUT_MS);
 
   it("opens the app's own sheet, not the system one", async () => {

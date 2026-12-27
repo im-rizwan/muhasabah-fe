@@ -16,10 +16,10 @@ function made(kind: string, r: () => number): Json {
   const thing = (id: string) => ({ id, at: id.charCodeAt(0), changed: time(), size: int(3), ...(chance(0.2) ? { notes: 'n' } : null), ...(chance(0.2) ? { dropped: 1 } : null) });
   const some = (ids: string[]) => ids.filter(() => chance(0.5)).map(thing);
   const maybe = (key: string, value: unknown, p = 0.5) => (chance(p) ? { [key]: value } : null);
-  const gone = maybe('gone', Object.fromEntries(['a', 'b', 'f', 'tick/h'].filter(() => chance(0.4)).map((id) => [id, time()])));
+  const gone = maybe('gone', Object.fromEntries(['a', 'b', 'f', 'm', 'v', 'tick/h'].filter(() => chance(0.4)).map((id) => [id, time()])));
   switch (kind) {
     case 'day':
-      return { ...maybe('quran', some(['a', 'b', 'c'])), ...maybe('prayers', some(['f', 'g'])), ...maybe('ticks', { h: { amount: int(3), changed: time() } }), ...maybe('newer', some(['x', 'y'])), ...maybe('mood', int(3)), ...gone };
+      return { ...maybe('quran', some(['a', 'b', 'c'])), ...maybe('prayers', some(['f', 'g'])), ...maybe('ticks', { h: { amount: int(3), changed: time() } }), ...maybe('place', some(['p', 'q'])), ...maybe('marks', some(['m', 'n'])), ...maybe('verseNotes', some(['v', 'w'])), ...maybe('newer', some(['x', 'y'])), ...maybe('mood', int(3)), ...gone };
     case 'list':
       return { items: some(['a', 'b', 'f']), ...gone };
     case 'skill':

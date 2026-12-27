@@ -29,6 +29,19 @@ interface AboutBody {
   sex?: Sex | null;
 }
 
+interface QuranBody {
+  /** The device knows it from the number; the spec takes it too. */
+  surahName?: string;
+  surahNumber?: number;
+  quranActivityTypeId?: string;
+  versesCount?: number;
+  fromVerse?: number | null;
+  toVerse?: number | null;
+  juzzNumber?: number | null;
+  date?: string;
+  notes?: string | null;
+}
+
 export interface OnDevice {
   'GET /users/profile': undefined;
   'PUT /users/profile': AboutBody & { displayName?: string; city?: string; country?: string };
@@ -42,6 +55,17 @@ export interface OnDevice {
   };
   'GET /tracking/summary': undefined;
   'GET /tracking/summary/insights': undefined;
+
+  /** `fromVerse` and `toVerse`: which verses, when that is known. Together or not at all, and `versesCount` is how many that is. */
+  'POST /tracking/quran': QuranBody & { surahNumber: number; quranActivityTypeId: string; versesCount: number; date: string };
+  'PUT /tracking/quran/{id}': QuranBody;
+  /** The reader's places, bookmarks and notes. `date` is the day it is for the person; `verse` in an address is "67:13". */
+  'GET /quran/kept': undefined;
+  /** `id`: the reading that goes on. Without one it is another reading. */
+  'PUT /quran/place': { surah: number; verse: number; date: string; id?: string };
+  'PUT /quran/marks/{verse}': { on: boolean; date: string };
+  /** An empty text takes the note away. */
+  'PUT /quran/notes/{verse}': { text: string; date: string };
 
   'GET /routine/items': undefined;
   'POST /routine/items': PlanBody & { kind: RoutineKind; name: string; refId?: string; part?: RoutinePart; startDate: string; onlyIn?: string };

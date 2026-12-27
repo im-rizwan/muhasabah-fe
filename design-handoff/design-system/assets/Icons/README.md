@@ -8,7 +8,8 @@ The Muhasabah line set: 24px grid, 1.5px stroke, round caps and joins. These SVG
 - `journal` a notebook: reflections and the Reflect tab.
 - `learn` a lantern: learning.
 - `health` a heart: health.
-- `intention` a seedling: intentions, the Growth tab and the return banner.
+- `intention` a seedling: intentions, Growth and the return banner.
+- `quick` a bolt: Quick, the round button beside the tabs. Nothing else uses it.
 - `rhythm` a calendar of dots: the Rhythm tab and insights.
 - `family` two people: family spaces.
 - `settings` two sliders: settings (no gear).

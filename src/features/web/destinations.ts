@@ -3,13 +3,14 @@ import type { IconName } from '@/components/ui/Icon';
 import { SETTINGS_HREF } from '@/features/navigation';
 
 /**
- * Where the web app's navigation goes: the five tabs (the same destinations
- * as the phone's TabBar, in its order), then Settings (SideNav README: "the
+ * Where the web app's navigation goes: the phone's four tabs in its order, with
+ * Growth among them, since a side menu has the room (on a phone it opens from
+ * Quick), then Find and Settings (SideNav README: "the
  * same destinations as the TabBar, plus Family and Settings"; Family isn't
  * built, so it is left out rather than shown dead).
  */
 export interface Destination {
-  id: 'today' | 'plan' | 'worship' | 'growth' | 'rhythm' | 'settings';
+  id: 'today' | 'plan' | 'worship' | 'growth' | 'rhythm' | 'find' | 'settings';
   label: string;
   icon: IconName;
   href: Href;
@@ -20,10 +21,13 @@ export interface Destination {
 export const MAIN_DESTINATIONS: readonly Destination[] = [
   { id: 'today', label: 'Today', icon: 'today', href: '/today', owns: ['/today'] },
   { id: 'plan', label: 'Plan', icon: 'tasks', href: '/plan', owns: ['/plan'] },
-  { id: 'worship', label: 'Worship', icon: 'salah', href: '/worship', owns: ['/worship', '/quran'] },
+  { id: 'worship', label: 'Worship', icon: 'salah', href: '/worship', owns: ['/worship', '/quran', '/qibla'] },
   { id: 'growth', label: 'Growth', icon: 'intention', href: '/growth', owns: ['/growth'] },
   { id: 'rhythm', label: 'Rhythm', icon: 'rhythm', href: '/rhythm', owns: ['/rhythm'] },
 ];
+
+/** Everything by name: what Quick is on the phone. */
+export const FIND_DESTINATION: Destination = { id: 'find', label: 'Find', icon: 'search', href: '/find', owns: ['/find'] };
 
 export const SETTINGS_DESTINATION: Destination = {
   id: 'settings',
@@ -33,7 +37,7 @@ export const SETTINGS_DESTINATION: Destination = {
   owns: ['/settings', '/account', '/prayer-times'],
 };
 
-export const ALL_DESTINATIONS: readonly Destination[] = [...MAIN_DESTINATIONS, SETTINGS_DESTINATION];
+export const ALL_DESTINATIONS: readonly Destination[] = [...MAIN_DESTINATIONS, FIND_DESTINATION, SETTINGS_DESTINATION];
 
 function owns(prefix: string, pathname: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);

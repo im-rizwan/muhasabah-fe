@@ -2,6 +2,7 @@ import type { Day } from '@/features/shared/dates';
 import { spanOn } from '@/features/routine/credit';
 import { weekday } from '@/features/rhythm/dates';
 import type { FitnessUnit, RoutineUnit } from '@/api/schemas';
+import { pagesRead, spanOf, wholePages } from '@/quran/places';
 import type { DayRecord, HabitPlan, RoutineSpan, SleepEntry, Tick } from './record';
 import { askedOf, weekOf } from './calendar';
 
@@ -48,8 +49,10 @@ function loggedAmount({ kind, refId }: HabitPlan, span: RoutineSpan, day: DayRec
       return done.length;
     }
     case 'QURAN':
-      // Pages and minutes can't be told from a count of verses; that Quran was read can
-      return span.unit === 'VERSES' ? sum(day.quran, (q) => q.verses) : span.unit === 'TIMES' ? (day.quran?.length ?? 0) : 0;
+      if (span.unit === 'VERSES') return sum(day.quran, (q) => q.verses);
+      // Pages can be told when it is known which verses, and minutes never; that Quran was read always can
+      if (span.unit === 'PAGES') return wholePages(sum(day.quran, (q) => pagesRead(q.surah, spanOf(q.verses, q.from, q.to))));
+      return span.unit === 'TIMES' ? (day.quran?.length ?? 0) : 0;
     case 'DHIKR':
       if (span.unit === 'COUNT') return sum(day.dhikr, (d) => (mine(d.type) ? d.count : 0));
       return span.unit === 'TIMES' && refId !== null ? count(day.dhikr, (d) => mine(d.type)) : 0;

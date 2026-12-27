@@ -29,16 +29,20 @@ src/app/
   onboarding/                 after the email is confirmed
   (app)/                      everything behind sign-in
     _layout.tsx               guard (redirects when signed out) + Stack + useSyncEngine
-    (tabs)/                   the five top-level destinations, with the floating TabBar
-      _layout.tsx             expo-router Tabs + the custom capsule
+    (tabs)/                   the four top-level destinations, with the floating TabBar and Quick beside it
+      _layout.tsx             expo-router Tabs + the custom capsule + Quick's sheet (features/quick)
       today/    _layout.tsx (Stack) + index.tsx            → /today
       plan/     _layout.tsx (Stack) + index.tsx            → /plan
       worship/  _layout.tsx (Stack) + index.tsx            → /worship
-      growth/   _layout.tsx (Stack) + index.tsx            → /growth
       rhythm/   _layout.tsx (Stack) + index.tsx            → /rhythm
+      quick.tsx                                            iOS 26 needs a route for the bar's fifth item; it sends on to /find
+    growth/index.tsx          Growth, over the tabs        → /growth
+    find.tsx                  every page by its name or another word for it → /find
     settings/                 focused flow: Settings and what it opens → /settings, /settings/profile, /settings/connection, /settings/lists
     account/                  focused flow: no tab bar     → /account, /account/devices …
 ```
+
+`src/app/open/` stands outside `(app)`: the Qibla and the Quran without an account, and where a long press on the app's icon leads (below).
 
 Groups in parentheses don't appear in URLs, so `/today` is `(app)/(tabs)/today/index.tsx`. `(app)/_layout.tsx` sets `initialRouteName: '(tabs)'`, so a deep link to a focused flow (e.g. `/account`) still has the tabs underneath for Back.
 
@@ -52,7 +56,7 @@ The tab bar stays on every top-level screen and hides in focused flows (TabBar R
 | Focused flows: writing, multi-step logging, editing a long form, settings | `src/app/(app)/<section>/…` | `/quran/log`, `/settings/notifications` | hidden |
 | A single decision or a short form | a `Sheet` over the current screen (no route) | – | covered |
 
-Tabs: **today** (Today), **worship** (Salah, Quran, dhikr, fasting, giving), **growth** (learning, health, intentions, lists), **rhythm** (insights). Each tab's `index.tsx` is its landing screen; section modules replace the placeholders. A tab's `_layout.tsx` is a `TabStack`, so screens you push inside it keep the bar and pressing the open tab pops back to its top.
+Tabs: **today** (Today), **plan** (routine, tasks, goals, intentions), **worship** (Salah, Quran, dhikr, fasting, giving), **rhythm** (insights). Growth (study, skills, health and the person's own lists) is a page over them. Each tab's `index.tsx` is its landing screen; section modules replace the placeholders. A tab's `_layout.tsx` is a `TabStack`, so screens you push inside it keep the bar and pressing the open tab pops back to its top.
 
 Example for Salah (module 05): `(tabs)/worship/salah/index.tsx` (the day view), `(tabs)/worship/salah/[date].tsx` (a past day). A focused "add other prayer" flow with several steps would be `(app)/salah/add.tsx` … `/salah/add`.
 
@@ -62,6 +66,12 @@ Rules for screens:
 - A screen inside a tab that doesn't use `TabScreen` must pad its scroll content with `useTabBarInset().bottom` (below).
 - Navigate with `router.push('/worship/salah')`; go back with `router.back()` or `goBackOr(fallback)` from `src/features/navigation.ts`.
 - The profile button (family icon, "Your profile and settings") opens `PROFILE_HREF`: Settings (`/settings`), whose rows lead to Profile, Account, Prayer times, Your lists and Connection.
+
+### Quick, Find and the icon's shortcuts
+
+- `src/features/quick/places.ts` is the one list of what can be reached. Quick's sheet, Find and the search all draw from it. A new page goes into it (or into the test's `LEFT_OUT`, with a reason), or `places.test.ts` fails. A new section of Growth comes in by itself, from `GROWTH_SECTIONS`.
+- A page under `src/app/open/` waits for no session and may show and keep nothing of a person's. The Quran's screens are the signed-in ones, told so by `QuranWaysContext` (`features/quran/ways.ts`).
+- The long press on the app's icon: `plugins/with-shortcuts.js` makes the list for both phones at prebuild. Android opens `muhasabah://open/<place>` itself. On iPhone `modules/shortcuts` says which was pressed. `open/qibla` is a page; `open/[place]` goes through the usual start to a signed-in page, or to Sign in and then there.
 
 ### Tab bar inset
 
