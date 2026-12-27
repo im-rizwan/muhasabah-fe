@@ -19,6 +19,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Hold = { when: 'before' | 'after'; what: string; caught: () => void; until: Promise<'answer' | 'cut'> };
 let hold: Hold | null = null;
+const log: string[] = [];
 /** Catches the next such request: `before` the server does anything with it, or `after`, before its answer leaves. */
 function catchNext(what: string, when: Hold['when']) {
   let let_!: (how: 'answer' | 'cut') => void, caught!: () => void;
@@ -36,6 +37,7 @@ const web = http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'content-security-policy': csp, 'x-content-type-options': 'nosniff' });
     return void fs.createReadStream(file).pipe(res);
   }
+  if (BROWSER === 'safari') log.push(`${new Date().toISOString().slice(17, 23)} ${req.method} ${url.pathname}`);
   const json = (status: number, body: unknown) => void (res.writeHead(status, { 'content-type': 'application/json' }), res.end(JSON.stringify(body)));
   if (url.pathname.includes('/health')) return json(200, { success: true, data: { status: 'ok', database: 'connected' } });
   if (url.pathname === '/api/v1/auth/register') return json(201, { success: true, data: { email: EMAIL, message: 'sent' } });
@@ -118,7 +120,7 @@ class Tab {
   }
   private async ready() {
     for (let n = 0; n < 200; n++) {
-      if (n === 60) console.info(`slow to open: ${JSON.stringify(await this.lab('why').catch(String))}`);
+      if (n === 60) await this.picture(`slow-${++stuck}`), console.info(`slow to open: ${JSON.stringify(await this.lab('why').catch(String))}`);
       if (await this.run('return !!window.lab && window.lab.state().auth !== "booting"').catch(() => false)) return;
       await sleep(250);
     }
@@ -217,6 +219,9 @@ beforeAll(async () => {
   console.info(await openBrowser());
   await wd('POST', `${session}/window/rect`, { width: 520, height: 1000 }).catch(() => undefined);
   a = new Tab(await wd('GET', `${session}/window`));
+});
+afterEach(() => {
+  if (log.length) console.info(`server: ${log.splice(0).join(' | ')}`);
 });
 afterAll(async () => {
   await wd('DELETE', session).catch(() => undefined);

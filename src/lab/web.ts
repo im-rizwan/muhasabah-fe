@@ -27,7 +27,9 @@ const lab = {
     const all = await Promise.race([indexedDB.databases(), new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
     const locks = await Promise.race([navigator.locks.query(), new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
     const said = (l?: LockInfo[]) => l?.map((i) => `${i.name?.replace(/[0-9a-f-]{36}/, 'ID')} ${i.clientId}`);
-    return { state: lab.state(), reason: useAuthStore.getState().signedOutReason, boot: String(useAuthStore.getState().bootError), held: said(locks?.held), pending: said(locks?.pending), databases: all && (await Promise.all(all.map((d) => opens(d.name!)))), age: Math.round(performance.now()), local: Object.keys({ ...localStorage }) };
+    const frame = await Promise.race([new Promise<string>((r) => requestAnimationFrame(() => r('frames come'))), new Promise<string>((r) => setTimeout(() => r('no frames'), 2000))]);
+    const asked = performance.getEntriesByType('resource').filter((e) => e.name.includes('/api/')).map((e) => `${e.name.split('/api/')[1]} at ${Math.round(e.startTime)} for ${Math.round(e.duration)}`);
+    return { frame, asked, said: (globalThis as unknown as { labSaid: string[] }).labSaid, seen: document.visibilityState, at: location.href, text: document.body.innerText.slice(0, 300), state: lab.state(), reason: useAuthStore.getState().signedOutReason, boot: String(useAuthStore.getState().bootError), held: said(locks?.held), pending: said(locks?.pending), databases: all && (await Promise.all(all.map((d) => opens(d.name!)))), age: Math.round(performance.now()), local: Object.keys({ ...localStorage }) };
   },
   /** Fajr of today, prayed. */
   log: async () => {
