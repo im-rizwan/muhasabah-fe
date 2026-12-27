@@ -7,7 +7,7 @@
  */
 
 /** What the phone's own settings list the app as. */
-export const APP_NAME = 'Muhasabah';
+export const APP_NAME = 'Pause trial';
 
 export const PAUSE = {
   before: 'Before {app}',
