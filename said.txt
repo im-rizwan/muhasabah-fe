@@ -1,0 +1,36 @@
+Success
+
+android 16
+ ['com.google.android.youtube', 'com.android.chrome']
+tap Use without an account None
+tap Accept & continue None
+tap No thanks None
+tap Got it None
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Add your place', 'Add your place', 'With your place, the pause can say when a prayer is in. It’s worked out on this phone.', 'See where your time goes', 'Your phone already notes which apps you open and for how long. If you allow it, Muhasabah shows it to you here.', 'It can’t see what’s in your apps: no messages, pictures or searches.', 'It stays on this phone. We never receive it.', 'You can take it back in your phone’s settings at any time.']
+shot first
+== PASS opens, and says it is apart from Muhasabah
+tap Add your place (541, 1340)
+shot place
+tap Use my current location (540, 711)
+tap Use my current location None
+tap Use my current location None
+['For a better experience, your device will need to use Location Accuracy ', 'The following settings should be on:', 'Device location', 'Location Accuracy, which provides more accurate location for apps and services. To do this, Google periodically processes information about device sensors and wireless signals from your device to crowdsource wireless signal locations. These are used without identifying you to improve location accuracy and location-based services and to improve, provide, and maintain Google’s services based on Google’s and third parties’ legitimate interests to serve users’ needs.', 'You can change this at any time in location settings. Manage settings or learn more', 'No thanks', 'Turn on']
+shot place-found
+tap Hanafi None
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Add your place', 'Add your place', 'With your place, the pause can say when a prayer is in. It’s worked out on this phone.', 'Your phone, on a usual day', 'Today 1 min', '1 min', 'Chrome, 1 min', 'Chrome', '1 min', 'From your phone’s own record of the last days. It isn’t kept in Muhasabah.', 'Apps to pause before', 'Choose apps', 'Choose apps']
+shot home
+shot home-more
+== FAIL the five times of the place ({})
+tap Choose apps (541, 2128)
+shot choose
+tap Chrome (599, 978)
+tap Pause before these apps (541, 1873)
+shot on
+== PASS it runs
+== PASS the pause comes
+shot pause
+[]
+PASS opens, and says it is apart from Muhasabah
+FAIL the five times of the place ({})
+PASS it runs
+PASS the pause comes

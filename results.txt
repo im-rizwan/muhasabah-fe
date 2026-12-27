@@ -1,0 +1,4 @@
+PASS opens, and says it is apart from Muhasabah
+FAIL the five times of the place ({})
+PASS it runs
+PASS the pause comes
