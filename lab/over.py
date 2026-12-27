@@ -30,7 +30,7 @@ def lab(what, wait=60, fresh=True):
     if fresh: sh(f'am force-stop {APP}')
     adb('logcat', '-c'); sh(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?lab={what}' {APP}")
     for _ in range(wait):
-        log = [l.split('[lab] ', 1)[1] for l in sh('logcat -d -s ReactNativeJS:*').splitlines() if '[lab]' in l]
+        log = [re.sub(r"^'|'$", '', l.split("[lab]', ", 1)[-1]).replace("', '", ' ') for l in sh('logcat -d -s ReactNativeJS:*').splitlines() if '[lab]' in l]
         if any(l.startswith(('DONE', 'FAILED')) for l in log): break
         time.sleep(1)
     for l in log or ['no answer']: say('   ', l)
