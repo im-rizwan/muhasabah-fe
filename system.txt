@@ -1,0 +1,1500 @@
+12-27 09:02:14.476  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.478  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.479  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.486  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.488  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.489  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.490  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.492  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.494  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.495  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.496  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.497  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.499  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.502  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.503  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.504  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.506  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.507  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.509  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.510  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.512  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.513  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.514  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.517  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.519  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.520  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.521  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.522  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.524  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.526  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.527  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.528  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.529  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.532  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.533  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.534  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.535  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.537  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.539  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.540  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.541  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.543  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.544  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.547  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.548  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.549  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.551  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.552  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.554  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.555  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.556  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.558  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.559  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.562  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.564  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.565  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.566  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.567  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.570  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.571  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.572  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.574  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.575  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.578  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.580  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.581  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.582  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.583  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.586  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.587  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.588  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.589  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.590  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.593  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.593  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.595  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.595  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.596  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.598  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.599  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.600  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.601  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.602  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.604  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.605  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.606  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.606  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.607  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.609  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.610  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.611  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.612  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.613  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.615  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.616  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.617  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.617  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.618  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.620  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.621  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.622  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.623  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.624  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.626  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.627  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.628  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.629  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.629  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.631  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.632  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.633  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.634  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.635  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.637  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.638  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.639  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.640  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.641  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.643  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.644  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.645  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.646  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.646  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.648  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.649  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.649  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.650  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.651  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.652  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.653  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.653  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.654  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.654  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.656  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.657  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.657  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.658  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.658  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.659  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.660  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.661  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.661  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.662  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.663  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.664  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.664  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.665  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.665  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.666  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.667  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.668  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.668  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.669  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.670  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.671  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.672  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.672  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.673  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.674  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.674  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.675  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.676  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.677  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.679  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.680  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.682  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.683  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.684  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.686  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.687  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.688  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.689  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.690  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.692  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.693  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.694  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.695  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.695  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.697  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.698  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.698  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.699  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.700  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.704  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.705  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.706  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.707  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.710  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.711  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.712  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.712  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.713  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.713  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.715  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.715  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.716  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.716  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.716  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.718  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.718  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.719  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.719  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.720  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.727  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.727  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.731  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.732  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.733  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.736  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.737  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.737  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.738  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.742  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.744  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.748  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.749  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.749  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.750  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.753  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.754  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.755  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.755  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.756  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.785  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.786  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.787  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.787  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.788  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.789  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.790  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.790  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.791  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.792  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.795  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.796  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.796  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.797  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.801  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.806  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.807  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.811  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.812  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.812  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.814  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.815  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.815  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.816  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.819  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.830  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.831  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.832  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.835  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.836  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.837  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.838  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.839  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.840  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.841  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.867  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.870  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.875  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.876  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.879  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.926  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.930  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.931  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.931  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.931  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.932  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.933  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.933  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.934  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.935  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.986  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.987  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.988  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.989  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.989  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.992  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.992  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.993  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.994  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:14.995  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.305  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.308  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.309  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.313  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.314  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.333  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.335  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.335  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.336  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.337  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.339  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.339  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.340  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.341  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.342  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.343  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.344  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.345  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.345  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.346  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.348  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.350  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.350  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.351  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.352  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.353  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.354  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.355  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.356  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.357  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.358  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.359  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.359  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.360  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.361  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.363  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.364  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.364  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.365  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.366  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.367  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.368  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.369  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.369  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.370  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.376  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.376  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.377  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.378  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.379  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.381  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.382  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.383  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.384  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.385  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.387  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.388  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.389  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.390  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.390  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.392  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.393  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.393  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.394  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.395  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.397  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.398  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.399  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.400  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.400  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.402  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.403  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.404  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.405  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.406  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.408  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.408  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.409  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.410  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.411  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.412  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.413  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.414  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.415  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.416  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.418  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.419  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.419  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.420  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.421  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.422  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.423  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.424  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.425  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.426  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.429  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.430  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.431  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.432  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.433  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.434  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.435  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.436  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.437  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.438  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.440  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.441  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.442  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.443  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.444  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.445  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.446  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.447  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.448  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.449  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.458  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.459  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.460  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.461  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.461  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.463  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.464  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.465  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.466  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.467  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.469  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.469  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.471  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.471  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.472  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.473  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.475  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.475  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.477  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.477  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.479  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.480  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.481  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.482  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.483  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.484  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.485  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.486  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.487  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.488  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.490  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.491  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.492  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.493  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.494  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.495  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.496  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.497  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.498  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.498  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.500  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.501  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.502  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.503  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.503  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.505  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.505  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.506  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.507  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.508  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.510  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.510  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.511  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.512  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.513  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.514  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.515  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.516  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.517  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.517  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.519  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.520  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.521  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.521  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.522  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.523  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.524  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.525  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.526  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.526  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.528  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.529  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.530  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.531  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.531  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.533  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.533  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.534  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.535  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.536  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.538  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.538  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.539  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.540  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.541  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.542  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.543  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.543  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.544  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.545  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.547  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.547  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.548  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.549  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.550  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.551  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.551  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.552  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.553  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.554  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.555  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.556  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.557  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.557  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.558  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.559  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.560  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.561  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.562  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.562  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.564  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.565  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.565  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.566  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.567  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.568  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.569  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.569  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.570  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.571  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.572  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.573  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.574  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.574  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.575  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.576  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.577  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.578  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.578  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.579  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.581  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.582  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.583  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.583  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.584  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.585  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.586  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.587  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.587  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.588  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.590  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.590  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.591  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.592  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.593  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.594  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.595  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.595  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.596  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.597  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.599  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.600  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.601  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.601  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.602  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.603  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.604  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.605  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.606  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.607  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.608  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.609  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.610  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.611  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.612  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.613  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.615  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.616  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.617  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.617  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.619  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.620  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.621  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.622  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.623  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.624  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.625  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.625  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.626  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.627  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.629  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.629  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.630  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.632  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.633  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.634  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.635  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.635  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.636  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.637  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.644  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.645  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.646  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.647  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.649  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.651  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.652  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.653  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.655  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.655  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.657  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.658  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.659  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.659  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.660  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.661  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.662  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.663  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.664  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.665  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.666  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.667  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.668  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.669  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.670  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.671  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.672  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.672  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.673  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.674  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.675  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.676  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.676  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.677  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.678  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.679  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.680  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.680  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.681  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.682  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.778  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.780  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.781  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.782  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.784  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.790  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.792  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.793  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.794  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.796  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.862  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.864  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.865  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.866  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.868  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.871  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.872  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.874  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.875  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.877  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.991  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:16.998  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.005  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.006  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.007  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.013  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.014  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.015  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.019  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.019  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.058  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.059  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.060  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.061  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.063  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.065  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.066  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.067  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.068  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.068  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.133  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.133  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.134  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.135  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.136  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.137  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.138  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.139  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.140  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.144  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.188  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.188  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.191  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.192  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.192  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.195  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.195  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.196  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.197  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.198  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.256  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.256  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.260  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.261  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.261  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.263  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.263  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.264  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.265  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.266  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.282  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.282  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.286  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.286  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.287  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.310  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.310  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.314  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.314  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.315  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.353  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.354  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.358  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.359  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.359  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.371  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.371  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.377  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.381  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.381  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.457  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.458  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.459  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.460  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.460  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.464  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.464  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.465  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.466  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.466  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.549  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.550  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.553  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.554  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.555  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.557  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.557  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.558  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.559  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.560  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.603  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.611  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.611  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.612  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.613  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.618  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.619  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.623  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.624  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.626  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.672  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.677  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.679  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.683  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.684  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.686  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.696  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.698  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.699  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.704  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.779  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.780  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.783  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.784  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.784  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.801  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.801  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.802  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.806  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.807  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.848  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.849  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.850  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.851  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.852  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.859  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.860  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.864  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.865  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.865  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.945  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.946  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.947  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.951  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.952  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.955  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.956  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.963  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.965  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:17.968  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.075  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.076  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.077  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.078  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.078  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.086  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.086  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.087  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.088  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.089  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.109  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.110  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.111  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.112  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.114  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.124  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.127  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.132  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.133  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.133  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.221  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.230  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.234  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.235  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.238  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.252  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.256  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.259  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.261  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.263  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.320  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.321  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.322  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.323  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.323  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.328  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.329  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.330  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.334  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.334  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.378  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.379  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.380  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.380  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.381  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.382  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.383  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.384  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.384  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.385  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.437  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.438  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.439  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.443  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.443  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.448  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.449  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.450  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.451  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.452  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.521  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.522  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.526  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.526  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.527  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.529  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.530  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.531  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.532  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.533  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.592  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.592  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.593  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.594  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.596  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.600  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.601  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.602  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.606  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.606  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.680  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.681  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.682  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.683  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.684  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.685  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.690  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.692  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.693  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.694  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.738  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.739  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.740  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.741  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.741  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.745  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.745  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.746  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.747  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.748  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.827  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.829  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.833  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.838  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.839  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.840  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.843  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.844  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.859  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.860  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.905  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.906  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.907  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.909  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.909  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.915  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.916  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.917  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.918  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:18.918  8632  8632 W Reanimated: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 09:02:26.377   566  1099 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 8691
+12-27 09:02:26.381   566  1099 I ActivityManager: Killing 8632:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 8691
+12-27 09:02:26.383   566  1099 W ActivityTaskManager: Force removing ActivityRecord{f5fb168 u0 com.muhasabah.app/.MainActivity t40 f}}: app died, no saved state
+12-27 09:02:26.469   566   979 V ActivityManager: Got obituary of 8632:com.muhasabah.app
+12-27 09:02:26.475   373   373 I Zygote  : Process 8632 exited due to signal 9 (Killed)
+12-27 09:02:26.503   566  1269 W ActivityTaskManager: callingPackage for (uid=2000, pid=8699) has no WPC
+12-27 09:02:26.517   566  1269 I ActivityTaskManager: Add Task{23c6981 #40 type=standard A=10192:com.muhasabah.app} to hidden list because adding Task{721281e #41 type=standard A=10192:com.muhasabah.app}
+12-27 09:02:26.518   566  1269 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:02:26.529   373   373 D Zygote  : Forked child process 8703
+12-27 09:02:26.530   566   596 I ActivityManager: Start proc 8703:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:02:26.917   566  2185 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8703
+12-27 09:02:27.283   566   588 W ActivityManager: setHasOverlayUi called on unknown pid: 8632
+12-27 09:02:28.189  8703  8703 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 8703 (m.muhasabah.app), pid 8703 (m.muhasabah.app)
+12-27 09:02:28.455  8748  8748 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:02:28.455  8748  8748 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:02:28.455  8748  8748 F DEBUG   : Revision: '0'
+12-27 09:02:28.455  8748  8748 F DEBUG   : ABI: 'x86_64'
+12-27 09:02:28.455  8748  8748 F DEBUG   : Timestamp: 2026-12-27 09:02:28.243645012+0000
+12-27 09:02:28.455  8748  8748 F DEBUG   : Process uptime: 2s
+12-27 09:02:28.455  8748  8748 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:02:28.455  8748  8748 F DEBUG   : pid: 8703, tid: 8703, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:02:28.455  8748  8748 F DEBUG   : uid: 10192
+12-27 09:02:28.455  8748  8748 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:02:28.455  8748  8748 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:02:28.455  8748  8748 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:02:28.455  8748  8748 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd1f3ff000  r15 00007fff79929b68
+12-27 09:02:28.455  8748  8748 F DEBUG   :     rdi 0000000000000000  rsi 000071bd1f3fefb0
+12-27 09:02:28.455  8748  8748 F DEBUG   :     rbp 000071bd1f3feff0  rsp 000071bd1f3fefb0  rip 000071c1c4905d45
+12-27 09:02:28.456  8748  8748 F DEBUG   : 13 total frames
+12-27 09:02:28.456  8748  8748 F DEBUG   : backtrace:
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #03 pc 000000000010d4b7  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #04 pc 000000000010d333  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #05 pc 000000000011003f  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #06 pc 000000000013415e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #07 pc 0000000000120fe8  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #08 pc 00000000001382b0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #09 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #10 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #11 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:28.456  8748  8748 F DEBUG   :       #12 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:28.477   566  8753 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:02:28.485   566   586 I ActivityManager: Showing crash dialog for package com.muhasabah.app u0
+12-27 09:02:28.525   566  1006 I ActivityManager: Process com.muhasabah.app (pid 8703) has died: fg  TOP 
+12-27 09:02:28.526   373   373 I Zygote  : Process 8703 exited due to signal 11 (Segmentation fault)
+12-27 09:02:28.541   566   588 W ActivityManager: setHasOverlayUi called on unknown pid: 8703
+12-27 09:02:28.983   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{e0e0459 u0 com.muhasabah.app/.MainActivity t41 f} isExiting}
+12-27 09:02:30.215   566  8753 W ActivityManager: Ignoring remove of inactive process: ProcessRecord{1918d15 0:com.muhasabah.app/u0a192}
+12-27 09:02:41.381   566  2573 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 8763
+12-27 09:02:41.382   566  2573 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:12399ms, uid:10169
+12-27 09:02:41.409   566  2573 W ActivityTaskManager: callingPackage for (uid=2000, pid=8769) has no WPC
+12-27 09:02:41.424   566  2573 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:02:41.468   373   373 D Zygote  : Forked child process 8772
+12-27 09:02:41.469   566   596 I ActivityManager: Start proc 8772:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:02:41.843   566  1006 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8772
+12-27 09:02:43.363  8772  8772 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 8772 (m.muhasabah.app), pid 8772 (m.muhasabah.app)
+12-27 09:02:43.856  8815  8815 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:02:43.856  8815  8815 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:02:43.856  8815  8815 F DEBUG   : Revision: '0'
+12-27 09:02:43.856  8815  8815 F DEBUG   : ABI: 'x86_64'
+12-27 09:02:43.856  8815  8815 F DEBUG   : Timestamp: 2026-12-27 09:02:43.501243824+0000
+12-27 09:02:43.856  8815  8815 F DEBUG   : Process uptime: 3s
+12-27 09:02:43.856  8815  8815 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:02:43.856  8815  8815 F DEBUG   : pid: 8772, tid: 8772, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:02:43.856  8815  8815 F DEBUG   : uid: 10192
+12-27 09:02:43.856  8815  8815 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:02:43.856  8815  8815 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:02:43.856  8815  8815 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:02:43.856  8815  8815 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd1cfff2d0  r15 00007fff79929b68
+12-27 09:02:43.856  8815  8815 F DEBUG   :     rdi 0000000000000000  rsi 000071bd1cfff280
+12-27 09:02:43.856  8815  8815 F DEBUG   :     rbp 000071bd1cfff2c0  rsp 000071bd1cfff280  rip 000071c1c4905d45
+12-27 09:02:43.856  8815  8815 F DEBUG   : 9 total frames
+12-27 09:02:43.856  8815  8815 F DEBUG   : backtrace:
+12-27 09:02:43.856  8815  8815 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:02:43.856  8815  8815 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:02:43.856  8815  8815 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:02:43.856  8815  8815 F DEBUG   :       #03 pc 0000000000121030  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:43.856  8815  8815 F DEBUG   :       #04 pc 00000000001382b0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:43.856  8815  8815 F DEBUG   :       #05 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:43.857  8815  8815 F DEBUG   :       #06 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:43.857  8815  8815 F DEBUG   :       #07 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:43.857  8815  8815 F DEBUG   :       #08 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:43.877   566  8820 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:02:43.909   373   373 I Zygote  : Process 8772 exited due to signal 11 (Segmentation fault)
+12-27 09:02:43.910   566   633 I ActivityManager: Process com.muhasabah.app (pid 8772) has died: fg  TOP 
+12-27 09:02:44.386   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{9a501b0 u0 com.muhasabah.app/.MainActivity t42 f} isExiting}
+12-27 09:02:56.772   566  1007 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 8831
+12-27 09:02:56.774   566  1007 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:12387ms, uid:10169
+12-27 09:02:56.799   566  1007 W ActivityTaskManager: callingPackage for (uid=2000, pid=8837) has no WPC
+12-27 09:02:56.810   566  1007 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:02:56.818   373   373 D Zygote  : Forked child process 8840
+12-27 09:02:56.819   566   596 I ActivityManager: Start proc 8840:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:02:57.156   566   579 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8840
+12-27 09:02:58.583  8840  8840 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 8840 (m.muhasabah.app), pid 8840 (m.muhasabah.app)
+12-27 09:02:58.621  8882  8882 E DEBUG   : failed to readlink /proc/8840/fd/101: No such file or directory
+12-27 09:02:59.063  8882  8882 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:02:59.063  8882  8882 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:02:59.063  8882  8882 F DEBUG   : Revision: '0'
+12-27 09:02:59.063  8882  8882 F DEBUG   : ABI: 'x86_64'
+12-27 09:02:59.063  8882  8882 F DEBUG   : Timestamp: 2026-12-27 09:02:58.718773708+0000
+12-27 09:02:59.063  8882  8882 F DEBUG   : Process uptime: 3s
+12-27 09:02:59.063  8882  8882 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:02:59.063  8882  8882 F DEBUG   : pid: 8840, tid: 8840, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:02:59.063  8882  8882 F DEBUG   : uid: 10192
+12-27 09:02:59.063  8882  8882 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:02:59.063  8882  8882 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:02:59.063  8882  8882 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:02:59.063  8882  8882 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd20bfedf0  r15 00007fff79929b68
+12-27 09:02:59.063  8882  8882 F DEBUG   :     rdi 0000000000000000  rsi 000071bd20bfeda0
+12-27 09:02:59.063  8882  8882 F DEBUG   :     rbp 000071bd20bfede0  rsp 000071bd20bfeda0  rip 000071c1c4905d45
+12-27 09:02:59.064  8882  8882 F DEBUG   : 15 total frames
+12-27 09:02:59.064  8882  8882 F DEBUG   : backtrace:
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #03 pc 00000000000e696c  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #04 pc 00000000000e6cee  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #05 pc 000000000014aff2  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #06 pc 000000000014b2ff  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #07 pc 00000000001478e6  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #08 pc 0000000000133efb  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #09 pc 0000000000120fe8  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #10 pc 00000000001382b0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #11 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #12 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #13 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.064  8882  8882 F DEBUG   :       #14 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:02:59.095   566  8887 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:02:59.137   566   633 I ActivityManager: Process com.muhasabah.app (pid 8840) has died: fg  TOP 
+12-27 09:02:59.139   373   373 I Zygote  : Process 8840 exited due to signal 11 (Segmentation fault)
+12-27 09:02:59.150   566   588 W ActivityManager: setHasOverlayUi called on unknown pid: 8840
+12-27 09:02:59.596   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{f017b0b u0 com.muhasabah.app/.MainActivity t43 f} isExiting}
+12-27 09:03:12.082   566   633 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 8898
+12-27 09:03:12.083   566   633 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:12487ms, uid:10169
+12-27 09:03:12.106   566   633 W ActivityTaskManager: callingPackage for (uid=2000, pid=8904) has no WPC
+12-27 09:03:12.113   566   633 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:03:12.126   373   373 D Zygote  : Forked child process 8907
+12-27 09:03:12.127   566   596 I ActivityManager: Start proc 8907:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:03:12.483   566  2185 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8907
+12-27 09:03:13.755   566   595 D ActivityManager: sync unfroze 5557 com.google.android.gms for 3
+12-27 09:03:14.058  8907  8907 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 8907 (m.muhasabah.app), pid 8907 (m.muhasabah.app)
+12-27 09:03:14.548  8956  8956 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:03:14.548  8956  8956 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:03:14.548  8956  8956 F DEBUG   : Revision: '0'
+12-27 09:03:14.548  8956  8956 F DEBUG   : ABI: 'x86_64'
+12-27 09:03:14.548  8956  8956 F DEBUG   : Timestamp: 2026-12-27 09:03:14.209924324+0000
+12-27 09:03:14.549  8956  8956 F DEBUG   : Process uptime: 3s
+12-27 09:03:14.549  8956  8956 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:03:14.549  8956  8956 F DEBUG   : pid: 8907, tid: 8907, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:03:14.549  8956  8956 F DEBUG   : uid: 10192
+12-27 09:03:14.549  8956  8956 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:03:14.549  8956  8956 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:03:14.549  8956  8956 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:03:14.549  8956  8956 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd20bff370  r15 00007fff79929b68
+12-27 09:03:14.549  8956  8956 F DEBUG   :     rdi 0000000000000000  rsi 000071bd20bff320
+12-27 09:03:14.549  8956  8956 F DEBUG   :     rbp 000071bd20bff360  rsp 000071bd20bff320  rip 000071c1c4905d45
+12-27 09:03:14.549  8956  8956 F DEBUG   : 9 total frames
+12-27 09:03:14.549  8956  8956 F DEBUG   : backtrace:
+12-27 09:03:14.549  8956  8956 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:03:14.549  8956  8956 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:03:14.549  8956  8956 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:03:14.549  8956  8956 F DEBUG   :       #03 pc 000000000010edc2  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:14.549  8956  8956 F DEBUG   :       #04 pc 0000000000138397  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:14.549  8956  8956 F DEBUG   :       #05 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:14.549  8956  8956 F DEBUG   :       #06 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:14.549  8956  8956 F DEBUG   :       #07 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:14.549  8956  8956 F DEBUG   :       #08 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:14.561   566  8961 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:03:14.598   566  2184 I ActivityManager: Process com.muhasabah.app (pid 8907) has died: fg  TOP 
+12-27 09:03:14.600   373   373 I Zygote  : Process 8907 exited due to signal 11 (Segmentation fault)
+12-27 09:03:15.061   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{3d68423 u0 com.muhasabah.app/.MainActivity t44 f} isExiting}
+12-27 09:03:21.079   566  1008 I ActivityManager: Killing 2698:com.google.android.tts/u0a147 (adj 945): empty #17
+12-27 09:03:21.082   566  1008 I ActivityManager: Killing 2058:com.google.process.gapps/u0a125 (adj 985): empty #18
+12-27 09:03:21.083   566  1008 I ActivityManager: Killing 2942:com.android.chrome/u0a150 (adj 995): empty #19
+12-27 09:03:21.084   566  1008 I ActivityManager: Killing 1883:com.google.android.apps.youtube.music/u0a156 (adj 955): empty #20
+12-27 09:03:21.084   566  1008 I ActivityManager: Killing 2248:com.google.android.as.oss/u0a121 (adj 999): empty #21
+12-27 09:03:21.084   566  1008 I ActivityManager: Killing 2485:android.process.media/u0a86 (adj 999): empty #22
+12-27 09:03:21.085   566  1008 I ActivityManager: Killing 3202:com.google.android.apps.wallpaper/u0a161 (adj 999): empty #23
+12-27 09:03:21.085   566  1008 I ActivityManager: Killing 3951:com.google.android.configupdater/u0a129 (adj 999): empty #24
+12-27 09:03:21.085   566  1008 I ActivityManager: Killing 4641:com.google.android.marvin.talkback/u0a139 (adj 955): empty #25
+12-27 09:03:21.085   566  1008 I ActivityManager: Killing 2148:com.google.android.partnersetup/u0a124 (adj 965): empty #26
+12-27 09:03:21.086   566  1008 I ActivityManager: Killing 5197:com.google.android.webview/u0a133 (adj 999): empty #27
+12-27 09:03:21.086   566  1008 I ActivityManager: Killing 1330:com.google.android.cellbroadcastreceiver/u0a191 (adj 999): empty #28
+12-27 09:03:21.086   566  1008 I ActivityManager: Killing 4625:com.google.android.healthconnect.controller/u0a181 (adj 999): empty #29
+12-27 09:03:21.086   566  1008 I ActivityManager: Killing 4599:com.android.emergency/u0a164 (adj 999): empty #30
+12-27 09:03:21.086   566  1008 I ActivityManager: Killing 3672:com.android.traceur/u0a116 (adj 999): empty #31
+12-27 09:03:21.086   566  1008 I ActivityManager: Killing 3213:com.google.android.documentsui/u0a98 (adj 999): empty #32
+12-27 09:03:21.087   566  1008 I ActivityManager: Killing 3323:com.android.externalstorage/u0a85 (adj 999): empty #33
+12-27 09:03:21.087   566  1008 I ActivityManager: Killing 2195:com.android.providers.calendar/u0a89 (adj 999): empty #34
+12-27 09:03:21.087   566  1008 I ActivityManager: Killing 4259:com.google.android.packageinstaller/u0a94 (adj 999): empty #35
+12-27 09:03:21.087   566  1008 I ActivityManager: Killing 1850:com.google.android.devicelockcontroller/u0a170 (adj 999): empty #36
+12-27 09:03:21.087   566  1008 I ActivityManager: Killing 3858:com.android.dynsystem:dynsystem/1000 (adj 999): empty #37
+12-27 09:03:21.087   566  1008 I ActivityManager: Killing 3918:com.android.shell/2000 (adj 999): empty #38
+12-27 09:03:21.088   566  1008 I ActivityManager: Killing 3836:com.android.dynsystem/1000 (adj 999): empty #39
+12-27 09:03:21.088   566  1008 I ActivityManager: Killing 3785:com.android.camera2/u0a145 (adj 999): empty #40
+12-27 09:03:21.088   566  1008 I ActivityManager: Killing 2017:com.android.managedprovisioning/u0a99 (adj 999): empty #41
+12-27 09:03:21.088   566  1008 I ActivityManager: Killing 2504:com.android.imsserviceentitlement/u0a117 (adj 999): empty #42
+12-27 09:03:21.088   566  1008 I ActivityManager: Killing 3735:com.google.android.onetimeinitializer/u0a126 (adj 999): empty #43
+12-27 09:03:21.088   566  1008 I ActivityManager: Killing 3549:com.google.android.webview:webview_service/u0a133 (adj 999): empty #44
+12-27 09:03:21.089   566  1008 I ActivityManager: Killing 1762:com.android.carrierdefaultapp/u0a107 (adj 999): empty #45
+12-27 09:03:21.089   566  1008 I ActivityManager: Killing 1909:com.android.printspooler/u0a104 (adj 999): empty #46
+12-27 09:03:21.089   566  1008 I ActivityManager: Killing 1889:com.google.android.googlesdksetup/u0a158 (adj 999): empty #47
+12-27 09:03:21.089   566  1008 I ActivityManager: Killing 2557:com.android.localtransport/1000 (adj 999): empty #48
+12-27 09:03:21.089   566  1008 I ActivityManager: Killing 1951:com.android.keychain/1000 (adj 999): empty #49
+12-27 09:03:21.089   566  1008 I ActivityManager: Killing 1577:com.android.carrierconfig/u0a165 (adj 999): empty #50
+12-27 09:03:21.089   566  1008 I ActivityManager: Killing 1266:com.android.bluetooth/1002 (adj 999): empty #51
+12-27 09:03:21.089   566  1008 I ActivityManager: Killing 1441:com.android.cellbroadcastreceiver/u0a91 (adj 999): empty #52
+12-27 09:03:21.092   566  1008 I ActivityManager: Killing 1710:com.google.android.apps.wellbeing/u0a119 (adj 975): empty #17
+12-27 09:03:21.094   566  1008 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:6032ms, uid:10169
+12-27 09:03:21.094   373   373 I Zygote  : Process 2058 exited due to signal 9 (Killed)
+12-27 09:03:21.095   566  2182 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 1000ms for connection
+12-27 09:03:21.096   373   373 I Zygote  : Process 2942 exited due to signal 9 (Killed)
+12-27 09:03:21.098   373   373 I Zygote  : Process 2698 exited due to signal 9 (Killed)
+12-27 09:03:21.105   373   373 I Zygote  : Process 2485 exited due to signal 9 (Killed)
+12-27 09:03:21.107   373   373 I Zygote  : Process 3202 exited due to signal 9 (Killed)
+12-27 09:03:21.115   373   373 I Zygote  : Process 2248 exited due to signal 9 (Killed)
+12-27 09:03:21.116   373   373 I Zygote  : Process 4641 exited due to signal 9 (Killed)
+12-27 09:03:21.118   373   373 I Zygote  : Process 1883 exited due to signal 9 (Killed)
+12-27 09:03:21.135   373   373 I Zygote  : Process 5197 exited due to signal 9 (Killed)
+12-27 09:03:21.138   373   373 I Zygote  : Process 2504 exited due to signal 9 (Killed)
+12-27 09:03:21.151   373   373 I Zygote  : Process 1330 exited due to signal 9 (Killed)
+12-27 09:03:21.151   373   373 I Zygote  : Process 2148 exited due to signal 9 (Killed)
+12-27 09:03:21.151   373   373 I Zygote  : Process 4599 exited due to signal 9 (Killed)
+12-27 09:03:21.151   373   373 I Zygote  : Process 1266 exited due to signal 9 (Killed)
+12-27 09:03:21.153   373   373 I Zygote  : Process 4259 exited due to signal 9 (Killed)
+12-27 09:03:21.154   373   373 I Zygote  : Process 4625 exited due to signal 9 (Killed)
+12-27 09:03:21.163   373   373 I Zygote  : Process 3323 exited due to signal 9 (Killed)
+12-27 09:03:21.165   373   373 I Zygote  : Process 3951 exited due to signal 9 (Killed)
+12-27 09:03:21.166   373   373 I Zygote  : Process 1762 exited due to signal 9 (Killed)
+12-27 09:03:21.168   373   373 I Zygote  : Process 3672 exited due to signal 9 (Killed)
+12-27 09:03:21.179   373   373 I Zygote  : Process 3836 exited due to signal 9 (Killed)
+12-27 09:03:21.180   373   373 I Zygote  : Process 1889 exited due to signal 9 (Killed)
+12-27 09:03:21.180   373   373 I Zygote  : Process 1909 exited due to signal 9 (Killed)
+12-27 09:03:21.180   373   373 I Zygote  : Process 1951 exited due to signal 9 (Killed)
+12-27 09:03:21.181   373   373 I Zygote  : Process 2017 exited due to signal 9 (Killed)
+12-27 09:03:21.182   373   373 I Zygote  : Process 3735 exited due to signal 9 (Killed)
+12-27 09:03:21.182   373   373 I Zygote  : Process 3918 exited due to signal 9 (Killed)
+12-27 09:03:21.183   373   373 I Zygote  : Process 1850 exited due to signal 9 (Killed)
+12-27 09:03:21.183   373   373 I Zygote  : Process 3858 exited due to signal 9 (Killed)
+12-27 09:03:21.184   373   373 I Zygote  : Process 3213 exited due to signal 9 (Killed)
+12-27 09:03:21.185   373   373 I Zygote  : Process 3785 exited due to signal 9 (Killed)
+12-27 09:03:21.186   373   373 I Zygote  : Process 1710 exited due to signal 9 (Killed)
+12-27 09:03:21.187   373   373 I Zygote  : Process 3549 exited due to signal 9 (Killed)
+12-27 09:03:21.189   373   373 I Zygote  : Process 2195 exited due to signal 9 (Killed)
+12-27 09:03:21.190   373   373 I Zygote  : Process 1441 exited due to signal 9 (Killed)
+12-27 09:03:21.191   373   373 I Zygote  : Process 2557 exited due to signal 9 (Killed)
+12-27 09:03:21.194   373   373 I Zygote  : Process 1577 exited due to signal 9 (Killed)
+12-27 09:03:22.101   373   373 D Zygote  : Forked child process 8964
+12-27 09:03:22.101   566   596 I ActivityManager: Start proc 8964:com.android.chrome/u0a150 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-27 09:03:22.186   566  1823 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10150. pid: 8964
+12-27 09:03:22.192   566  1008 I ActivityManager: Killing 4124:com.google.android.gm/u0a140 (adj 975): empty #17
+12-27 09:03:22.200   373   373 I Zygote  : Process 4124 exited due to signal 9 (Killed)
+12-27 09:03:27.438   566  1823 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 9002
+12-27 09:03:27.460   566  1823 W ActivityTaskManager: callingPackage for (uid=2000, pid=9008) has no WPC
+12-27 09:03:27.467   566  1823 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:03:27.511   373   373 D Zygote  : Forked child process 9011
+12-27 09:03:27.511   566   596 I ActivityManager: Start proc 9011:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:03:27.789   566  2133 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9011
+12-27 09:03:29.211  9011  9011 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 9011 (m.muhasabah.app), pid 9011 (m.muhasabah.app)
+12-27 09:03:29.719  9053  9053 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:03:29.719  9053  9053 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:03:29.719  9053  9053 F DEBUG   : Revision: '0'
+12-27 09:03:29.719  9053  9053 F DEBUG   : ABI: 'x86_64'
+12-27 09:03:29.719  9053  9053 F DEBUG   : Timestamp: 2026-12-27 09:03:29.373582631+0000
+12-27 09:03:29.719  9053  9053 F DEBUG   : Process uptime: 3s
+12-27 09:03:29.719  9053  9053 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:03:29.719  9053  9053 F DEBUG   : pid: 9011, tid: 9011, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:03:29.719  9053  9053 F DEBUG   : uid: 10192
+12-27 09:03:29.719  9053  9053 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:03:29.719  9053  9053 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:03:29.719  9053  9053 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:03:29.719  9053  9053 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd1abfece0  r15 00007fff79929b68
+12-27 09:03:29.719  9053  9053 F DEBUG   :     rdi 0000000000000000  rsi 000071bd1abfec90
+12-27 09:03:29.719  9053  9053 F DEBUG   :     rbp 000071bd1abfecd0  rsp 000071bd1abfec90  rip 000071c1c4905d45
+12-27 09:03:29.719  9053  9053 F DEBUG   : 19 total frames
+12-27 09:03:29.719  9053  9053 F DEBUG   : backtrace:
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #03 pc 0000000000045384  /apex/com.android.runtime/lib64/bionic/libc.so ((anonymous namespace)::gwp_asan_realloc(void*, unsigned long)+132) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #04 pc 00000000000b8ced  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #05 pc 00000000000b2132  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #06 pc 000000000011c2f6  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #07 pc 0000000000116694  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #08 pc 00000000000e6b1b  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #09 pc 000000000014aff2  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #10 pc 000000000014b2ff  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #11 pc 00000000001478e6  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #12 pc 0000000000133efb  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #13 pc 0000000000120fe8  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #14 pc 00000000001382b0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #15 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #16 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #17 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.719  9053  9053 F DEBUG   :       #18 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:29.748   566  9059 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:03:29.797   373   373 I Zygote  : Process 9011 exited due to signal 11 (Segmentation fault)
+12-27 09:03:29.805   566  2430 I ActivityManager: Process com.muhasabah.app (pid 9011) has died: fg  TOP 
+12-27 09:03:29.830   566   588 W ActivityManager: setHasOverlayUi called on unknown pid: 9011
+12-27 09:03:30.256   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{fb1b98a u0 com.muhasabah.app/.MainActivity t45 f} isExiting}
+12-27 09:03:31.136   566   654 D ActivityManager: freezing 5557 com.google.android.gms
+12-27 09:03:32.195   566   654 D ActivityManager: freezing 8964 com.android.chrome
+12-27 09:03:42.653   566  2705 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 9070
+12-27 09:03:42.654   566  2705 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:12398ms, uid:10169
+12-27 09:03:42.678   566  2705 W ActivityTaskManager: callingPackage for (uid=2000, pid=9076) has no WPC
+12-27 09:03:42.686   566  2705 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:03:42.702   373   373 D Zygote  : Forked child process 9079
+12-27 09:03:42.703   566   596 I ActivityManager: Start proc 9079:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:03:43.004   566  2430 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9079
+12-27 09:03:44.441  9079  9079 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 9079 (m.muhasabah.app), pid 9079 (m.muhasabah.app)
+12-27 09:03:45.002  9122  9122 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:03:45.003  9122  9122 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:03:45.003  9122  9122 F DEBUG   : Revision: '0'
+12-27 09:03:45.003  9122  9122 F DEBUG   : ABI: 'x86_64'
+12-27 09:03:45.003  9122  9122 F DEBUG   : Timestamp: 2026-12-27 09:03:44.597959468+0000
+12-27 09:03:45.003  9122  9122 F DEBUG   : Process uptime: 3s
+12-27 09:03:45.003  9122  9122 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:03:45.003  9122  9122 F DEBUG   : pid: 9079, tid: 9079, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:03:45.003  9122  9122 F DEBUG   : uid: 10192
+12-27 09:03:45.003  9122  9122 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:03:45.003  9122  9122 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:03:45.003  9122  9122 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:03:45.003  9122  9122 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd20ffdcf0  r15 00007fff79929b68
+12-27 09:03:45.003  9122  9122 F DEBUG   :     rdi 0000000000000000  rsi 000071bd20ffdca0
+12-27 09:03:45.003  9122  9122 F DEBUG   :     rbp 000071bd20ffdce0  rsp 000071bd20ffdca0  rip 000071c1c4905d45
+12-27 09:03:45.003  9122  9122 F DEBUG   : 13 total frames
+12-27 09:03:45.003  9122  9122 F DEBUG   : backtrace:
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #03 pc 000000000010aaa7  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #04 pc 00000000001224f6  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #05 pc 0000000000133a19  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #06 pc 000000000013414f  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #07 pc 0000000000120fe8  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #08 pc 00000000001382b0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #09 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #10 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #11 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:45.003  9122  9122 F DEBUG   :       #12 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:03:45.025   566  9127 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:03:45.110   373   373 I Zygote  : Process 9079 exited due to signal 11 (Segmentation fault)
+12-27 09:03:45.111   566  1823 I ActivityManager: Process com.muhasabah.app (pid 9079) has died: fg  TOP 
+12-27 09:03:45.525   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{57c0e77 u0 com.muhasabah.app/.MainActivity t46 f} isExiting}
+12-27 09:03:45.609   566  2705 D ActivityManager: sync unfroze 5557 com.google.android.gms for 6
+12-27 09:03:57.914   566  2619 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 9146
+12-27 09:03:57.915   566  2619 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:12390ms, uid:10169
+12-27 09:03:57.942   566  2619 W ActivityTaskManager: callingPackage for (uid=2000, pid=9152) has no WPC
+12-27 09:03:57.949   566  2619 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:03:57.956   373   373 D Zygote  : Forked child process 9155
+12-27 09:03:57.956   566   596 I ActivityManager: Start proc 9155:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:03:58.230   566  1823 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9155
+12-27 09:03:59.640  9155  9155 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 9155 (m.muhasabah.app), pid 9155 (m.muhasabah.app)
+12-27 09:04:00.126  9198  9198 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:04:00.127  9198  9198 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:04:00.127  9198  9198 F DEBUG   : Revision: '0'
+12-27 09:04:00.128  9198  9198 F DEBUG   : ABI: 'x86_64'
+12-27 09:04:00.128  9198  9198 F DEBUG   : Timestamp: 2026-12-27 09:03:59.786124707+0000
+12-27 09:04:00.128  9198  9198 F DEBUG   : Process uptime: 3s
+12-27 09:04:00.128  9198  9198 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:04:00.128  9198  9198 F DEBUG   : pid: 9155, tid: 9155, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:04:00.128  9198  9198 F DEBUG   : uid: 10192
+12-27 09:04:00.128  9198  9198 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:04:00.128  9198  9198 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:04:00.128  9198  9198 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:04:00.128  9198  9198 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd1ebff020  r15 00007fff79929b68
+12-27 09:04:00.128  9198  9198 F DEBUG   :     rdi 0000000000000000  rsi 000071bd1ebfefd0
+12-27 09:04:00.128  9198  9198 F DEBUG   :     rbp 000071bd1ebff010  rsp 000071bd1ebfefd0  rip 000071c1c4905d45
+12-27 09:04:00.128  9198  9198 F DEBUG   : 12 total frames
+12-27 09:04:00.128  9198  9198 F DEBUG   : backtrace:
+12-27 09:04:00.128  9198  9198 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:00.128  9198  9198 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:00.128  9198  9198 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:00.128  9198  9198 F DEBUG   :       #03 pc 000000000010d333  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:00.128  9198  9198 F DEBUG   :       #04 pc 000000000011003f  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:00.128  9198  9198 F DEBUG   :       #05 pc 000000000013415e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:00.128  9198  9198 F DEBUG   :       #06 pc 0000000000120fe8  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:00.128  9198  9198 F DEBUG   :       #07 pc 00000000001382b0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:00.128  9198  9198 F DEBUG   :       #08 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:00.129  9198  9198 F DEBUG   :       #09 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:00.129  9198  9198 F DEBUG   :       #10 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:00.129  9198  9198 F DEBUG   :       #11 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:00.163   566  9203 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:04:00.257   566  1269 I ActivityManager: Process com.muhasabah.app (pid 9155) has died: fg  TOP 
+12-27 09:04:00.263   373   373 I Zygote  : Process 9155 exited due to signal 11 (Segmentation fault)
+12-27 09:04:00.296   566   588 W ActivityManager: setHasOverlayUi called on unknown pid: 9155
+12-27 09:04:00.665   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{60233fc u0 com.muhasabah.app/.MainActivity t47 f} isExiting}
+12-27 09:04:13.079   566  2435 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 9223
+12-27 09:04:13.107   566  2435 W ActivityTaskManager: callingPackage for (uid=2000, pid=9229) has no WPC
+12-27 09:04:13.114   566  2435 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:04:13.120   373   373 D Zygote  : Forked child process 9232
+12-27 09:04:13.126   566   596 I ActivityManager: Start proc 9232:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:04:13.522   566  2183 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9232
+12-27 09:04:13.653   566  2720 W system_server: Long monitor contention with owner binder:566_11 (2182) at android.window.TaskSnapshot com.android.server.wm.ActivityTaskManagerService.takeTaskSnapshot(int, boolean)(ActivityTaskManagerService.java:3820) waiters=1 in int com.android.server.wm.WindowOrganizerController.finishTransition(android.os.IBinder, android.window.WindowContainerTransaction, android.window.IWindowContainerTransactionCallback) for 139ms
+12-27 09:04:15.150  9232  9232 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 9232 (m.muhasabah.app), pid 9232 (m.muhasabah.app)
+12-27 09:04:15.517  9275  9275 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:04:15.517  9275  9275 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:04:15.517  9275  9275 F DEBUG   : Revision: '0'
+12-27 09:04:15.517  9275  9275 F DEBUG   : ABI: 'x86_64'
+12-27 09:04:15.517  9275  9275 F DEBUG   : Timestamp: 2026-12-27 09:04:15.252792226+0000
+12-27 09:04:15.517  9275  9275 F DEBUG   : Process uptime: 3s
+12-27 09:04:15.517  9275  9275 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:04:15.517  9275  9275 F DEBUG   : pid: 9232, tid: 9232, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:04:15.517  9275  9275 F DEBUG   : uid: 10192
+12-27 09:04:15.517  9275  9275 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:04:15.517  9275  9275 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:04:15.518  9275  9275 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:04:15.518  9275  9275 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd247ff000  r15 00007fff79929b68
+12-27 09:04:15.518  9275  9275 F DEBUG   :     rdi 0000000000000000  rsi 000071bd247fefb0
+12-27 09:04:15.518  9275  9275 F DEBUG   :     rbp 000071bd247feff0  rsp 000071bd247fefb0  rip 000071c1c4905d45
+12-27 09:04:15.518  9275  9275 F DEBUG   : 13 total frames
+12-27 09:04:15.518  9275  9275 F DEBUG   : backtrace:
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #03 pc 000000000010d4b7  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #04 pc 000000000010d333  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #05 pc 000000000011003f  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #06 pc 000000000013415e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #07 pc 0000000000120fe8  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #08 pc 00000000001382b0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #09 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:15.518  9275  9275 F DEBUG   :       #10 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:15.519  9275  9275 F DEBUG   :       #11 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:15.519  9275  9275 F DEBUG   :       #12 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:15.531   566  9280 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:04:15.570   566  2434 I ActivityManager: Process com.muhasabah.app (pid 9232) has died: fg  TOP 
+12-27 09:04:15.571   373   373 I Zygote  : Process 9232 exited due to signal 11 (Segmentation fault)
+12-27 09:04:15.575   566   588 W ActivityManager: setHasOverlayUi called on unknown pid: 9232
+12-27 09:04:16.036   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{77c581 u0 com.muhasabah.app/.MainActivity t48 f} isExiting}
+12-27 09:04:28.405   566  1008 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 9302
+12-27 09:04:28.407   566  1008 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:12371ms, uid:10169
+12-27 09:04:28.429   566  1008 W ActivityTaskManager: callingPackage for (uid=2000, pid=9308) has no WPC
+12-27 09:04:28.437   566  1008 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:04:28.519   373   373 D Zygote  : Forked child process 9311
+12-27 09:04:28.519   566   596 W ActivityManager: Slow operation: 68ms so far, now at startProcess: returned from zygote!
+12-27 09:04:28.519   566   596 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating battery stats
+12-27 09:04:28.519   566   596 W ActivityManager: Slow operation: 68ms so far, now at startProcess: building log message
+12-27 09:04:28.519   566   596 I ActivityManager: Start proc 9311:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:04:28.519   566   596 W ActivityManager: Slow operation: 68ms so far, now at startProcess: starting to update pids map
+12-27 09:04:28.520   566   596 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating pids map
+12-27 09:04:28.826   566   977 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9311
+12-27 09:04:30.412   566   585 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +1s979ms
+12-27 09:04:30.936  9311  9311 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 9311 (m.muhasabah.app), pid 9311 (m.muhasabah.app)
+12-27 09:04:31.235  9358  9358 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:04:31.235  9358  9358 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:04:31.235  9358  9358 F DEBUG   : Revision: '0'
+12-27 09:04:31.235  9358  9358 F DEBUG   : ABI: 'x86_64'
+12-27 09:04:31.235  9358  9358 F DEBUG   : Timestamp: 2026-12-27 09:04:31.069832540+0000
+12-27 09:04:31.235  9358  9358 F DEBUG   : Process uptime: 3s
+12-27 09:04:31.235  9358  9358 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:04:31.235  9358  9358 F DEBUG   : pid: 9311, tid: 9311, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:04:31.235  9358  9358 F DEBUG   : uid: 10192
+12-27 09:04:31.235  9358  9358 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:04:31.235  9358  9358 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:04:31.235  9358  9358 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:04:31.235  9358  9358 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd23bfdfe0  r15 00007fff79929b68
+12-27 09:04:31.235  9358  9358 F DEBUG   :     rdi 0000000000000000  rsi 000071bd23bfdf90
+12-27 09:04:31.235  9358  9358 F DEBUG   :     rbp 000071bd23bfdfd0  rsp 000071bd23bfdf90  rip 000071c1c4905d45
+12-27 09:04:31.235  9358  9358 F DEBUG   : 26 total frames
+12-27 09:04:31.235  9358  9358 F DEBUG   : backtrace:
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #03 pc 0000000000045384  /apex/com.android.runtime/lib64/bionic/libc.so ((anonymous namespace)::gwp_asan_realloc(void*, unsigned long)+132) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #04 pc 00000000000b8ced  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #05 pc 00000000000b2132  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #06 pc 000000000011c2f6  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #07 pc 00000000001164f8  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #08 pc 00000000000f991d  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #09 pc 00000000000f4695  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #10 pc 00000000000f347c  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #11 pc 00000000000f6d6d  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #12 pc 00000000000f3540  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #13 pc 00000000000fed49  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #14 pc 00000000000fc24c  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #15 pc 00000000000fc7c0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #16 pc 0000000000103484  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #17 pc 00000000000ee2ef  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #18 pc 00000000000ee244  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #19 pc 00000000000ed027  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #20 pc 00000000000ed1d2  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #21 pc 00000000001380da  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #22 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.235  9358  9358 F DEBUG   :       #23 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.236  9358  9358 F DEBUG   :       #24 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.236  9358  9358 F DEBUG   :       #25 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:31.248   566  9364 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:04:31.251   566   586 I ActivityManager: Showing crash dialog for package com.muhasabah.app u0
+12-27 09:04:31.287   566  2573 I ActivityManager: Process com.muhasabah.app (pid 9311) has died: fg  TOP 
+12-27 09:04:31.288   373   373 I Zygote  : Process 9311 exited due to signal 11 (Segmentation fault)
+12-27 09:04:31.676   566  3663 W system_server: Long monitor contention with owner android.anim (589) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=1 in void com.android.server.wm.TaskPersister$TaskWriteQueueItem.process() for 239ms
+12-27 09:04:31.748   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{fcff72c u0 com.muhasabah.app/.MainActivity t49 f} isExiting}
+12-27 09:04:32.345   566   588 W ActivityManager: setHasOverlayUi called on unknown pid: 9311
+12-27 09:04:32.949   566  9364 W ActivityManager: Ignoring remove of inactive process: ProcessRecord{e367a56 0:com.muhasabah.app/u0a192}
+12-27 09:04:43.375   566  2619 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 9386
+12-27 09:04:43.377   566  2619 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:11629ms, uid:10169
+12-27 09:04:43.403   566  2619 W ActivityTaskManager: callingPackage for (uid=2000, pid=9392) has no WPC
+12-27 09:04:43.411   566  2619 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:04:43.418   373   373 D Zygote  : Forked child process 9395
+12-27 09:04:43.420   566   596 I ActivityManager: Start proc 9395:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:04:43.757   566   634 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9395
+12-27 09:04:45.242  9395  9395 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 9395 (m.muhasabah.app), pid 9395 (m.muhasabah.app)
+12-27 09:04:45.711  9437  9437 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:04:45.711  9437  9437 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:04:45.711  9437  9437 F DEBUG   : Revision: '0'
+12-27 09:04:45.711  9437  9437 F DEBUG   : ABI: 'x86_64'
+12-27 09:04:45.711  9437  9437 F DEBUG   : Timestamp: 2026-12-27 09:04:45.348429522+0000
+12-27 09:04:45.711  9437  9437 F DEBUG   : Process uptime: 3s
+12-27 09:04:45.711  9437  9437 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:04:45.711  9437  9437 F DEBUG   : pid: 9395, tid: 9395, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:04:45.711  9437  9437 F DEBUG   : uid: 10192
+12-27 09:04:45.711  9437  9437 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:04:45.711  9437  9437 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:04:45.711  9437  9437 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:04:45.711  9437  9437 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd203fe480  r15 00007fff79929b68
+12-27 09:04:45.711  9437  9437 F DEBUG   :     rdi 0000000000000000  rsi 000071bd203fe430
+12-27 09:04:45.711  9437  9437 F DEBUG   :     rbp 000071bd203fe470  rsp 000071bd203fe430  rip 000071c1c4905d45
+12-27 09:04:45.711  9437  9437 F DEBUG   : 24 total frames
+12-27 09:04:45.711  9437  9437 F DEBUG   : backtrace:
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #03 pc 0000000000045384  /apex/com.android.runtime/lib64/bionic/libc.so ((anonymous namespace)::gwp_asan_realloc(void*, unsigned long)+132) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #04 pc 00000000000b8ced  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #05 pc 00000000000b2132  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #06 pc 000000000011c2f6  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #07 pc 00000000001164f8  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #08 pc 00000000000f991d  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #09 pc 00000000000f4695  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #10 pc 00000000000f347c  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #11 pc 00000000000fca5c  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #12 pc 00000000000fb725  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #13 pc 00000000000fc7c0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #14 pc 0000000000103484  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #15 pc 00000000000ee2ef  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #16 pc 00000000000ee244  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #17 pc 00000000000ed027  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #18 pc 00000000000ed1d2  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #19 pc 00000000001380da  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #20 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #21 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #22 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.711  9437  9437 F DEBUG   :       #23 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:04:45.739   566  9442 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:04:45.816   566  2435 I ActivityManager: Process com.muhasabah.app (pid 9395) has died: fg  TOP 
+12-27 09:04:45.817   373   373 I Zygote  : Process 9395 exited due to signal 11 (Segmentation fault)
+12-27 09:04:45.867   566   588 W ActivityManager: setHasOverlayUi called on unknown pid: 9395
+12-27 09:04:46.107   566   588 W system_server: Long monitor contention with owner android.anim (589) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=1 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 136ms
+12-27 09:04:46.241   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{de5b3a5 u0 com.muhasabah.app/.MainActivity t50 f} isExiting}
+12-27 09:04:58.621   566  2619 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 9460
+12-27 09:04:58.622   566  2619 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:12381ms, uid:10169
+12-27 09:04:58.644   566  2619 W ActivityTaskManager: callingPackage for (uid=2000, pid=9466) has no WPC
+12-27 09:04:58.651   566  2619 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 09:04:58.657   373   373 D Zygote  : Forked child process 9469
+12-27 09:04:58.659   566   596 I ActivityManager: Start proc 9469:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-27 09:04:58.922   566  2435 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9469
+12-27 09:05:00.358  9469  9469 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x71c1d7640000 in tid 9469 (m.muhasabah.app), pid 9469 (m.muhasabah.app)
+12-27 09:05:00.858  9511  9511 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 09:05:00.861  9511  9511 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 09:05:00.861  9511  9511 F DEBUG   : Revision: '0'
+12-27 09:05:00.861  9511  9511 F DEBUG   : ABI: 'x86_64'
+12-27 09:05:00.861  9511  9511 F DEBUG   : Timestamp: 2026-12-27 09:05:00.529341960+0000
+12-27 09:05:00.861  9511  9511 F DEBUG   : Process uptime: 3s
+12-27 09:05:00.861  9511  9511 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 09:05:00.861  9511  9511 F DEBUG   : pid: 9469, tid: 9469, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 09:05:00.861  9511  9511 F DEBUG   : uid: 10192
+12-27 09:05:00.861  9511  9511 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000071c1d7640000
+12-27 09:05:00.861  9511  9511 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 000071c1d763fff8  rdx 0000000000000000
+12-27 09:05:00.861  9511  9511 F DEBUG   :     r8  0000000000000400  r9  000071c1c4914140  r10 0000000000002000  r11 0000000000000246
+12-27 09:05:00.861  9511  9511 F DEBUG   :     r12 000071c1d763fff8  r13 000071c1c49141a0  r14 000071bd1afff3d0  r15 00007fff79929b68
+12-27 09:05:00.861  9511  9511 F DEBUG   :     rdi 0000000000000000  rsi 000071bd1afff380
+12-27 09:05:00.861  9511  9511 F DEBUG   :     rbp 000071bd1afff3c0  rsp 000071bd1afff380  rip 000071c1c4905d45
+12-27 09:05:00.861  9511  9511 F DEBUG   : 10 total frames
+12-27 09:05:00.861  9511  9511 F DEBUG   : backtrace:
+12-27 09:05:00.861  9511  9511 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:05:00.861  9511  9511 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:05:00.861  9511  9511 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 09:05:00.861  9511  9511 F DEBUG   :       #03 pc 00000000000df42b  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:05:00.861  9511  9511 F DEBUG   :       #04 pc 00000000000dee56  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:05:00.861  9511  9511 F DEBUG   :       #05 pc 0000000000138454  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:05:00.861  9511  9511 F DEBUG   :       #06 pc 0000000000120dd0  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:05:00.861  9511  9511 F DEBUG   :       #07 pc 00000000002599b3  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:05:00.861  9511  9511 F DEBUG   :       #08 pc 0000000000191a79  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:05:00.861  9511  9511 F DEBUG   :       #09 pc 00000000000afe8e  /data/app/~~3zu8yQg_6ZoIgj5Oh02cMA==/com.muhasabah.app-DV9Dm1j6WCtjcV3PpW-V9Q==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 09:05:00.902   566  9516 W ActivityTaskManager:   Force finishing activity com.muhasabah.app/.MainActivity
+12-27 09:05:00.954   566  1823 I ActivityManager: Process com.muhasabah.app (pid 9469) has died: fg  TOP 
+12-27 09:05:00.957   373   373 I Zygote  : Process 9469 exited due to signal 11 (Segmentation fault)
+12-27 09:05:00.960   566   588 W ActivityManager: setHasOverlayUi called on unknown pid: 9469
+12-27 09:05:01.402   566   588 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{ecc287 u0 com.muhasabah.app/.MainActivity t51 f} isExiting}
