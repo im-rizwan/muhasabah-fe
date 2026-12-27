@@ -29,11 +29,11 @@ export const OFFERS: { value: Offer; label: string; description: string; meta?: 
 ];
 const TIMES = [1, 3, 5, 10].map((n) => ({ value: String(n), label: n === 1 ? 'Once' : `${n} times` }));
 const HOURS = [
-  { value: 'day', label: 'All day' },
+  { value: 'day', label: 'Anytime' },
   { value: 'night', label: 'At night' },
 ];
 const SEASONS = [
-  { value: 'ALWAYS', label: 'All year' },
+  { value: 'ALWAYS', label: 'Year-round' },
   { value: 'RAMADAN', label: 'Ramadan' },
   { value: 'LAST_TEN', label: 'Last ten nights' },
 ];
@@ -48,7 +48,7 @@ export function SeasonOver({ settings, day, onKeep }: { settings: PauseSettings;
   const { season } = settings;
   if (!settings.on || !season || !isOver(settings, day)) return null;
   return (
-    <Notice icon="moon" title={`${sentence(SEASON_NAME[season.kind])} ${season.kind === 'RAMADAN' ? 'is' : 'are'} over`} actionLabel="Go on all year" onAction={onKeep}>
+    <Notice icon="moon" title={`${sentence(SEASON_NAME[season.kind])} ${season.kind === 'RAMADAN' ? 'is' : 'are'} over`} actionLabel="Keep it on" onAction={onKeep}>
       The pause has ended with {season.kind === 'RAMADAN' ? 'it' : 'them'}. You can keep it, or leave it as it is.
     </Notice>
   );
