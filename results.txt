@@ -1,0 +1,22 @@
+plan: 490 reminders
+clock: 2026-12-14T16:27, now 2026-12-14 16:24:00.671525
+waiting with iOS: PendingNotifications.plist 227377
+PASS Asr can be answered with when
+PASS the second question comes by itself, and is answered
+PASS what could come next is said
+taken after: saved at 0.0 s, taken at 3.4 s
+sent: POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+PUT /tracking/prayers/daily/ce5d7c461ae6b8a748a309c61 {"prayerLocationId":"place.masjid"}
+PASS ONCE Asr: opened, the answer is there exactly once (with the app closed 1, after opening 1, still waiting 0)
+PASS ONCE Asr: and after one more start (1)
+all of it: POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+PUT /tracking/prayers/daily/ce5d7c461ae6b8a748a309c61 {"prayerLocationId":"place.masjid"}
+PASS with its place, once (POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-14"}
+PUT /tracking/prayers/daily/ce5d7c461ae6b8a748a309c61 {"prayerLocationId":"place.masjid"})
+clock: 2026-12-15T21:00, now 2026-12-15 20:57:01.273710
+waiting with iOS: PendingNotifications.plist 76510
+PASS the whole day in one question
+PASS then Fajr
+PASS then Dhuhr
+PASS and the next one waits
+sent after opening: POST /tracking/prayers/daily {"prayerName":"ZUHR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
