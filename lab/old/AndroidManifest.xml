@@ -1,0 +1,49 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <!--
+    A pause before apps someone chose (docs/PAUSE.md). The first two are switched on by hand in the
+    phone's settings, by those who want this and by nobody else. There is no accessibility service
+    here and there never may be one: it could read what other apps show.
+  -->
+  <!-- Which app was open, and for how long. Not what was in it -->
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+  <!-- Lets the pause open in front of the app that was just opened -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <!-- Notices the opening while Muhasabah itself is closed -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+  <!-- The names of the apps in the phone's own menu, to choose from. This is not QUERY_ALL_PACKAGES -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.LAUNCHER" />
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.HOME" />
+    </intent>
+  </queries>
+
+  <application>
+    <service android:name=".PauseService" android:exported="false" android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Notices when an app that the person chose themselves is opened, and shows them a short pause before it. Only runs after they turn the pause on." />
+    </service>
+    <activity
+      android:name=".PauseActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:launchMode="singleInstance"
+      android:taskAffinity=""
+      android:resizeableActivity="true"
+      android:theme="@style/MuhasabahPause" />
+    <receiver android:name=".PauseReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

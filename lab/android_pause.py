@@ -32,7 +32,8 @@ def find(words, tries=6):
         time.sleep(.6)
 def tap(words, tries=6, scroll=0):
     at = find(words, tries)
-    while not at and scroll:
+    # The last strip belongs to the phone's own bar: a press there is a gesture too
+    while (not at or at[1] > 2250) and scroll:
         shell('input swipe 540 1700 540 800 300'); time.sleep(.8); scroll -= 1; at = find(words, 1)
     print('tap', words, at, flush=True)
     if at: shell(f'input tap {at[0]} {at[1]}'); time.sleep(1.2)
@@ -185,4 +186,5 @@ shell(f'simpleperf record -g -o /data/local/tmp/p.data -p $(pidof {APP}) --durat
 # Pictures with made-up figures
 page('settings/pause?sample=1'); [shell('input swipe 540 700 540 1900 150') for _ in range(4)]; time.sleep(1); shot('sample-top'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-more'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-foot')
 crash = shell(f'logcat -d -b crash | grep -A12 {APP}'); check('no crash', not crash.strip(), crash[:300])
+froze = subprocess.run(['grep', '-aE', 'ANR in|isn.t responding', '/tmp/all.txt'], capture_output=True, text=True).stdout; check('never frozen', APP not in froze, froze[:300])
 print('\n'.join(results)); raise SystemExit(any(r.startswith('FAIL') for r in results))

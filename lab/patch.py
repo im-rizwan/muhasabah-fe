@@ -13,12 +13,8 @@ const sampleDays = () => JSON.stringify(WAVE.map((w, i) => { const d = new Date(
 const sampleApps = () => JSON.stringify(IDS.map(([id, name, kind]) => ({ id, name, kind, canPause: true })));""")
 sub(P, "import { AppState } from 'react-native';", "import { AppState, Linking } from 'react-native';")
 sub(P, "native.use(DAYS), native.apps()", "lab.on ? sampleDays() : native.use(DAYS), lab.on ? sampleApps() : native.apps()")
-# The switch drawn against its word: the address says which way is tried (try=plain or anew)
-F = 'src/components/motion/useInFront.ts'
-sub(F, "import { AppState } from 'react-native';", """import { AppState, Linking } from 'react-native';
-const labTry = { way: '' };
-Linking.addEventListener('url', ({ url }) => { const way = /try=(\\w+)/.exec(url)?.[1]; if (way) labTry.way = way; });""")
-sub(F, "setReturns((n) => n + 1);", "if (labTry.way !== 'plain') setReturns((n) => n + 1);")
-import json, os
+# The pause as it was before the frozen preview, to compare with
+import os, shutil
 if os.environ.get('SETTLED') == 'false':
-    d = json.loads(Path('package.json').read_text()); d['reanimated'] = {'staticFeatureFlags': {'FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS': False}}; Path('package.json').write_text(json.dumps(d, indent=2))
+    M = Path('modules/pause/android/src/main'); shutil.copy('lab/old/AndroidManifest.xml', M)
+    for f in ('PauseActivity.kt', 'PauseModule.kt'): shutil.copy('lab/old/' + f, M / 'java/com/muhasabah/pause')

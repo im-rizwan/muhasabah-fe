@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix: { settled: ['true'] }
+      matrix: { settled: ['true', 'false'] }
     env: { SETTLED: "${{ matrix.settled }}" }
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +53,8 @@ jobs:
         script: [android_pause]
         settled: ['true']
         include:
-          - { api: 36, script: switch_race, settled: 'true' }
+          - { api: 36, script: edge, settled: 'true' }
+          - { api: 36, script: edge, settled: 'false' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -84,4 +85,4 @@ jobs:
           exit $code
       - name: Sheets
         if: always()
-        run: lab/publish.sh ${{ matrix.script == 'switch_race' && 'race' || 'pause' }}-${{ matrix.settled }}-${{ matrix.api }}
+        run: lab/publish.sh ${{ matrix.script == 'edge' && 'edge' || 'pause' }}-${{ matrix.settled }}-${{ matrix.api }}
