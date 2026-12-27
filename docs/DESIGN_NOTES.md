@@ -116,6 +116,13 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **Why:** in React Native 0.81 a ripple cuts the view off from its own background (`setFeedbackUnderlay` in BackgroundStyleApplicator.kt makes a new background and drops it). The ripple never showed, and the view never repainted: after a switch between light and dark, the tiles on Today and the selected tab kept their old colours. When React Native fixes it, ripples can come back.
 - **The phone's own bars** follow through `modules/system-bars`, a small Android module of our own: Android sets the icons on them when a window opens and leaves them so.
 
+### The day is a bar to slide along, not an arc
+
+- **Design:** the DayArc over the five prayers, in one card.
+- **App:** the whole day over everything else on Today, as pieces to slide along and to do from there (`DaySlide`, `day-slide.ts` for how it moves, `day-pieces.ts` for what is in it). The prayers' card starts with Fajr.
+- **Why:** the owner asked to see what is left of the day, and to feel each thing being done. They turned down pictures and patterns and chose this bar on 27 December.
+- **Sliding ticks in the hand on Android too** (`haptics.pass`, the system's lightest tick), because the finger covers the piece it is on; the last thing of the day gives one soft double tap (`haptics.whole`).
+
 ### The dhikr counter buzzes on Android too
 
 - **Design guide (1-platforms.md):** haptics are listed for iOS only; Android answers a press with a ripple.
