@@ -96,7 +96,7 @@ const PLAN: Place[] = [
 
 const BACK: Place[] = [
   { id: 'rhythm', title: 'Rhythm', icon: 'rhythm', href: '/rhythm', line: 'Weeks, months and years, and any past day', words: 'report chart graph numbers statistics stats progress history calendar yesterday past day' },
-  { id: 'ahead', title: 'The time ahead', icon: 'clock', href: AHEAD_HREF, words: 'life days 63 years age born boxes' },
+  { id: 'ahead', title: 'If you lived 63 years', icon: 'clock', href: AHEAD_HREF, line: 'Your life in years, months, weeks or days', words: 'the time ahead life left death age born birthday boxes' },
 ];
 
 const CHANGE: Place[] = [

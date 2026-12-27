@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useScreenInsets } from '@/components/layout/screen-insets';
 import { useWebColumn } from '@/components/layout/web-column';
@@ -26,6 +26,7 @@ export function FindScreen() {
   const styles = useStyles();
   const insets = useScreenInsets();
   const column = useWebColumn('reading');
+  const { fontScale } = useWindowDimensions();
   const groups = usePlaces();
   const [typed, setTyped] = useState('');
   const words = typed.trim();
@@ -44,7 +45,7 @@ export function FindScreen() {
         {/* With the web's side menu, Find is a place of its own, with nothing to close back to */}
         {column.wide ? null : <IconButton icon="close" label="Close" onPress={() => goBackOr('/today')} />}
       </View>
-      <SearchField label="What are you looking for?" placeholder="What are you looking for?" value={typed} onChangeText={setTyped} autoFocus onSubmitEditing={(e) => {
+      <SearchField label="What are you looking for?" placeholder={fontScale > 1.3 ? 'Any word' : 'What are you looking for?'} value={typed} onChangeText={setTyped} autoFocus onSubmitEditing={(e) => {
           // What stands in the field: a quick return comes before the list has caught up
           const [first] = findPlaces(groups, e.nativeEvent.text.trim());
           if (first) goInstead(first.href);

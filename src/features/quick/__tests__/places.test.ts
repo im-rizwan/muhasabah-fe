@@ -24,7 +24,6 @@ const LEFT_OUT: Record<string, string> = {
   './(app)/plan/version/[id].tsx': 'one version, from the routine',
   './(app)/quran/surah.tsx': 'part of the form for a reading',
   './(app)/rhythm/[report].tsx': 'one report, from Rhythm',
-  './(app)/rhythm/ahead-days.tsx': 'part of The time ahead',
   './(app)/rhythm/day/[day].tsx': 'one day, from Rhythm',
   './(app)/settings/lists/[list].tsx': 'one list, from Your lists',
   './(app)/account/email.tsx': 'from Account',
