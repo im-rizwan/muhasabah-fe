@@ -12,11 +12,13 @@ import { canPause, useIcons, usePhone } from '../phone';
 import { usePauseSettings } from '../settings';
 import { minutesWords, usageOf } from '../usage';
 import { ICON } from './PauseScreen';
+import { useSlowly } from './useSlowly';
 
 /** Pause before apps › Choose apps: the phone's own menu, the most used first. */
 export function PauseAppsScreen() {
   const { knows } = usePhone();
-  const { settings, change } = usePauseSettings();
+  const { settings } = usePauseSettings();
+  const { ask, sheet } = useSlowly();
   const [looking, setLooking] = useState('');
   const wanted = looking.trim().toLowerCase();
   const all = knows ? usageOf(knows.days, knows.apps).filter(({ app }) => app.canPause) : [];
@@ -25,7 +27,8 @@ export function PauseAppsScreen() {
 
   function set(app: PhoneApp, on: boolean) {
     const { [app.id]: _was, ...rest } = settings.apps;
-    change({ apps: on ? { ...rest, [app.id]: app.name } : rest });
+    const { [app.id]: _limit, ...limits } = settings.limits;
+    ask(on ? { apps: { ...rest, [app.id]: app.name } } : { apps: rest, limits, noPause: settings.noPause.filter((id) => id !== app.id) });
   }
 
   return (
@@ -51,6 +54,7 @@ export function PauseAppsScreen() {
           ) : (
             <Notice icon="search">No app of that name on this phone.</Notice>
           )}
+          {sheet}
         </>
       )}
     </SettingsScreen>

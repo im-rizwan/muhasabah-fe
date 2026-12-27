@@ -45,6 +45,10 @@ open class PauseActivity : Activity() {
   private val main = Handler(Looper.getMainLooper())
   private var app = ""
   protected open val isPreview = false
+  private var isLimit = false
+  private var inTheMiddle = false
+  /** Seconds until "Open" can be pressed; it goes on counting when the page changes. */
+  private var left = 0
   private lateinit var words: JSONObject
   private lateinit var colors: JSONObject
   private var breath: ValueAnimator? = null
@@ -60,7 +64,7 @@ open class PauseActivity : Activity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     // Asked for once more while it is already there for the same app: it goes on as it is
-    if (intent.getStringExtra(APP) == app) return
+    if (intent.getStringExtra(APP) == app && intent.getBooleanExtra(LIMIT, false) == isLimit) return
     setIntent(intent)
     begin(intent)
   }
@@ -77,6 +81,8 @@ open class PauseActivity : Activity() {
     main.removeCallbacksAndMessages(null)
     breath?.cancel()
     app = intent.getStringExtra(APP) ?: ""
+    isLimit = intent.getBooleanExtra(LIMIT, false)
+    inTheMiddle = intent.getBooleanExtra(MIDDLE, false)
     val plan = PauseStore.plan(this)
     val cards = plan?.optJSONArray("cards")
     // Nothing to show: they go where they were going
@@ -85,10 +91,24 @@ open class PauseActivity : Activity() {
     val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     colors = plan.optJSONObject("colors")?.optJSONObject(if (night) "dark" else "light") ?: JSONObject()
     val name = plan.optJSONObject("apps")?.optString(app).orEmpty().ifEmpty { app }
-    draw(cards.getJSONObject((0 until cards.length()).random()), name, plan.optLong("wait"), night)
+    left = ((plan.optLong("wait") + 999) / 1000).toInt()
+    val card = cards.getJSONObject((0 until cards.length()).random())
+    if (isLimit) return drawLimit(plan.optJSONObject("limits")?.optLong(app) ?: 0, name, night)
+    val prayer = if (isPreview) null else prayer(plan)
+    if (prayer == null) draw(card, name, night) else drawPrayer(prayer, card, name, night)
   }
 
-  private fun draw(card: JSONObject, name: String, wait: Long, night: Boolean) {
+  private fun prayer(plan: JSONObject): PrayerTime? {
+    val known = plan.optJSONObject("prayers") ?: return null
+    val times = known.optJSONArray("times") ?: return null
+    val done = known.optJSONArray("done")
+    val list = (0 until times.length()).map { times.getJSONObject(it) }.map { PrayerTime(it.getString("key"), it.getString("from"), it.getString("until"), it.getString("title"), it.optString("body")) }
+    val logged = if (done == null) emptySet() else (0 until done.length()).map { done.getString(it) }.toSet()
+    return PauseRules.prayerNow(PauseStore.wall(System.currentTimeMillis()), list, logged + PauseStore.prayed(this))
+  }
+
+  /** A page with nothing in it but the app's name and its time today. Returns the column, and the middle of it. */
+  private fun ground(name: String, night: Boolean): Pair<LinearLayout, LinearLayout> {
     val content = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER_HORIZONTAL
@@ -127,23 +147,87 @@ open class PauseActivity : Activity() {
       gravity = Gravity.CENTER
     }
     content.addView(middle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { setMargins(0, dp(24), 0, dp(24)) })
+    title = words.optString("before").replace("{app}", name)
+    return content to middle
+  }
+
+  private fun draw(card: JSONObject, name: String, night: Boolean) {
+    val (content, middle) = ground(name, night)
     when (card.optString("kind")) {
       "breath" -> breathe(middle, card)
       "dhikr" -> count(middle, card)
       else -> read(middle, card)
     }
-
     content.addView(button(words.optString("leave"), filled = true) { leave() }, wide(0))
+    ways(content, name)
+  }
+
+  /**
+   * A prayer's time is in and it isn't logged: that comes first, and praying is the large button.
+   * "Open" is there all the same, after the same few seconds as ever.
+   */
+  private fun drawPrayer(prayer: PrayerTime, card: JSONObject, name: String, night: Boolean) {
+    val says = words.optJSONObject("prayer") ?: JSONObject()
+    val (content, middle) = ground(name, night)
+    middle.addView(text(prayer.title, 34f, "ink", SERIF))
+    if (prayer.body.isNotEmpty()) middle.addView(text(prayer.body, 18f, "inkMuted", SANS), below(8))
+    middle.addView(button(says.optString("prayed"), filled = false, soft = true) {
+      PauseStore.setPrayed(this, prayer.key)
+      main.removeCallbacksAndMessages(null)
+      draw(card, name, night)
+    }, below(28))
+    content.addView(button(says.optString("first"), filled = true) { leave() }, wide(0))
+    ways(content, name)
+  }
+
+  /** The day's limit, set by the person themselves, is reached. It can always be lifted, slowly. */
+  private fun drawLimit(limit: Long, name: String, night: Boolean) {
+    val says = words.optJSONObject("limit") ?: JSONObject()
+    val (content, middle) = ground(name, night)
+    middle.addView(text(says.optString("title").replace("{time}", time(limit)).replace("{app}", name), 26f, "ink", SERIF).apply { setLineSpacing(0f, 1.2f) })
+    middle.addView(text(says.optString("body"), 17f, "inkMuted", SANS), below(16))
+    content.addView(button(says.optString("leave"), filled = true) { leave() }, wide(0))
+    if (inTheMiddle && PauseStore.mayFinish(this, app)) {
+      content.addView(button(says.optString("finish"), filled = false) {
+        PauseStore.finish(this, app, System.currentTimeMillis() + FINISH_MS)
+        go()
+      }, wide(8))
+    }
+    lateinit var lift: TextView
+    lift = button(says.optString("lift"), filled = false, small = true) {
+      // Pressed once it starts the wait, and pressed after the wait it opens the app for the rest of today
+      if (left > 0) {
+        lift.isClickable = false
+        countDown(lift, says.optString("lifted").replace("{app}", name), says.optString("liftIn").replace("{app}", name))
+      } else {
+        PauseStore.openLonger(this, app, PauseStore.startOfDay(-1))
+        go()
+      }
+    }
+    left = (LIFT_MS / 1000).toInt()
+    content.addView(lift, wide(4))
+  }
+
+  /** Going on, and no more pauses today. */
+  private fun ways(content: LinearLayout, name: String) {
     val open = button("", filled = false) { go() }
     content.addView(open, wide(8))
-    countDown(open, words.optString("open").replace("{app}", name), words.optString("openIn").replace("{app}", name), wait)
+    countDown(open, words.optString("open").replace("{app}", name), words.optString("openIn").replace("{app}", name))
     if (!isPreview) {
       content.addView(button(words.optString("rest"), filled = false, small = true) {
         PauseStore.rest(this, PauseStore.startOfDay(-1))
         go()
       }, wide(0))
     }
-    title = words.optString("before").replace("{app}", name)
+  }
+
+  private fun time(millis: Long): String {
+    val minutes = (millis / 60_000).toInt()
+    return when {
+      minutes < 60 -> words.optString("minutes").replace("{m}", "$minutes")
+      minutes % 60 == 0 -> words.optString("onlyHours").replace("{h}", "${minutes / 60}")
+      else -> words.optString("hours").replace("{h}", "${minutes / 60}").replace("{m}", "${minutes % 60}")
+    }
   }
 
   /** "38 min today", read from Android's diary away from the screen, so it holds nothing up. */
@@ -157,8 +241,7 @@ open class PauseActivity : Activity() {
       }
       main.post {
         if (shown != app || minutes < 1) return@post
-        val time = if (minutes < 60) words.optString("minutes").replace("{m}", "$minutes") else words.optString("hours").replace("{h}", "${minutes / 60}").replace("{m}", "${minutes % 60}")
-        into.text = words.optString("today").replace("{time}", time)
+        into.text = words.optString("today").replace("{time}", time(minutes * 60_000L))
       }
     }.start()
   }
@@ -235,15 +318,17 @@ open class PauseActivity : Activity() {
   }
 
   /** The few seconds before going on. The same for everyone, and never for what was said or read. */
-  private fun countDown(button: TextView, ready: String, waiting: String, wait: Long) {
-    var left = ((wait + 999) / 1000).toInt()
+  private fun countDown(button: TextView, ready: String, waiting: String) {
     val tick = object : Runnable {
       override fun run() {
         val open = left <= 0
         button.isEnabled = open
         button.alpha = if (open) 1f else 0.6f
         button.text = if (open) ready else waiting.replace("{n}", "$left")
-        if (open) return
+        if (open) {
+          button.isClickable = true
+          return
+        }
         left -= 1
         main.postDelayed(this, 1000)
       }
@@ -338,10 +423,10 @@ open class PauseActivity : Activity() {
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
   }
 
-  private fun button(words: String, filled: Boolean, small: Boolean = false, press: () -> Unit) = text(words, if (small) 14f else 17f, if (filled) "onAccent" else if (small) "inkMuted" else "accent", if (small) SANS else SANS_600).apply {
+  private fun button(words: String, filled: Boolean, small: Boolean = false, soft: Boolean = false, press: () -> Unit) = text(words, if (small) 14f else 17f, if (filled) "onAccent" else if (small) "inkMuted" else "accent", if (small) SANS else SANS_600).apply {
     minHeight = dp(if (small) 48 else 56)
     setPadding(dp(16), dp(8), dp(16), dp(8))
-    background = ripple(shape(if (filled) "accent" else null))
+    background = ripple(shape(if (filled) "accent" else if (soft) "accentSoft" else null))
     isClickable = true
     isFocusable = true
     setOnClickListener { press() }
@@ -355,6 +440,11 @@ open class PauseActivity : Activity() {
 
   internal companion object {
     private const val APP = "app"
+    private const val LIMIT = "limit"
+    private const val MIDDLE = "middle"
+    /** Long enough to be a decision, and never longer: it may matter that it opens. */
+    private const val LIFT_MS = 60_000L
+    private const val FINISH_MS = 2 * 60_000L
     private const val BREATH_MS = 4_000L
     /** Then the circle rests, for someone who put the phone down. */
     private const val BREATHS = 4
@@ -366,6 +456,7 @@ open class PauseActivity : Activity() {
     private const val ARABIC = "amiri_400regular"
 
     fun before(context: Context, app: String): Intent = Intent(context, PauseActivity::class.java).putExtra(APP, app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+    fun limit(context: Context, app: String, inTheMiddle: Boolean): Intent = before(context, app).putExtra(LIMIT, true).putExtra(MIDDLE, inTheMiddle)
     fun preview(context: Context, app: String): Intent = Intent(context, PreviewActivity::class.java).putExtra(APP, app)
   }
 }
@@ -380,7 +471,7 @@ class PreviewActivity : PauseActivity() {
  * load; Android can only use one from a file on the disk, so each is copied out
  * once. Without it, the phone's own type is used.
  */
-private object Faces {
+internal object Faces {
   private val loaded = HashMap<String, Typeface>()
 
   @Synchronized

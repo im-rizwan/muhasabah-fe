@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { AppState, Linking } from 'react-native';
+import { Linking } from 'react-native';
 
 import { PAUSE_HREF } from '@/features/navigation';
 import { useAuthStore } from '@/store/auth';
 import { native } from '../../../modules/pause';
-import { planFrom } from './plan';
+import { useKnownPrayers } from './known';
+import { Tell } from './Tell';
 import { forgetSettings, usePauseSettings } from './settings';
 
 /** The standing notification opens this address. */
@@ -25,21 +26,14 @@ async function follow(): Promise<void> {
  * nothing is sent. Draws nothing.
  */
 export function PauseSync() {
-  const userId = useAuthStore((s) => (s.status === 'signedIn' ? (s.user?.id ?? null) : null));
+  const user = useAuthStore((s) => (s.status === 'signedIn' ? s.user : null));
+  const userId = user?.id ?? null;
   const loaded = usePauseSettings((s) => s.userId === userId);
-  const settings = usePauseSettings((s) => s.settings);
+  const on = usePauseSettings((s) => s.settings.on);
   useEffect(() => usePauseSettings.getState().load(userId), [userId]);
   useEffect(() => {
     if (native && userId) void follow();
   }, [userId]);
-  useEffect(() => {
-    if (!native || !userId || !loaded) return;
-    // Every opening of the app starts it again, should the phone have stopped it
-    const tell = () => void native?.setPlan(JSON.stringify(planFrom(settings))).catch(() => undefined);
-    tell();
-    const sub = AppState.addEventListener('change', (state) => state === 'active' && tell());
-    return () => sub.remove();
-  }, [userId, loaded, settings]);
   useEffect(
     () => () => {
       const { status, lastEmail } = useAuthStore.getState();
@@ -49,5 +43,11 @@ export function PauseSync() {
     },
     [userId]
   );
-  return null;
+  if (!native || !user || !loaded) return null;
+  // Someone's prayers are only looked at for those who turned it on
+  return on ? <WithPrayers user={user} /> : <Tell prayers={null} />;
+}
+
+function WithPrayers({ user }: { user: Parameters<typeof useKnownPrayers>[0] }) {
+  return <Tell prayers={useKnownPrayers(user)} />;
 }

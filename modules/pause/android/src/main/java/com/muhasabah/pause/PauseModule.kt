@@ -32,7 +32,8 @@ class PauseModule : Module() {
         "over" to Settings.canDrawOverlays(context),
         "running" to PauseService.running,
         "restUntil" to PauseStore.restUntil(context).toDouble(),
-        "turnedBack" to PauseStore.turnedBack(context).toString()
+        "turnedBack" to PauseStore.turnedBack(context).toString(),
+        "prayed" to PauseStore.prayed(context).toList()
       )
     }
     AsyncFunction("rest") { until: Double -> PauseStore.rest(context, until.toLong()) }

@@ -18,9 +18,12 @@ import { shiftDay, today } from '@/features/shared/dates';
 import { makeStyles } from '@/theme';
 import { native } from '../../../../modules/pause';
 import { canPause, useIcons, usePhone, type PhoneKnows } from '../phone';
+import { limitsOf } from '../limits';
 import { DHIKRS } from '../plan';
 import { usePauseSettings, type Offer, type PauseSettings } from '../settings';
 import { averageOf, minutesWords, suggest, totalOf, turnedBack, usageOf } from '../usage';
+import { AppSheet } from './AppSheet';
+import { useSlowly } from './useSlowly';
 
 /** Bars for this many apps; the rest are on the page to choose from. */
 const SHOWN = 5;
@@ -39,9 +42,6 @@ const AGAINS = [5, 10, 30].map((n) => ({ value: String(n), label: `${n} min` }))
 
 /** Settings › Pause before apps: how long the phone was used, before which apps a pause comes, and what it offers. */
 export function PauseScreen() {
-  const { knows, refresh } = usePhone();
-  const { settings, change } = usePauseSettings();
-
   return (
     <SettingsScreen
       backLabel="Settings"
@@ -53,13 +53,19 @@ export function PauseScreen() {
         <Notice icon="moon" title="Only on Android for now">
           Your phone or browser doesn’t let Muhasabah do this. On an Android phone it’s here, under Settings.
         </Notice>
-      ) : !knows ? null : !knows.status.use ? (
-        <AskForUse />
       ) : (
-        <Ready knows={knows} settings={settings} change={change} refresh={refresh} />
+        <PauseBody />
       )}
     </SettingsScreen>
   );
+}
+
+/** Everything of it but the page around it. */
+export function PauseBody() {
+  const { knows, refresh } = usePhone();
+  const { settings, change } = usePauseSettings();
+  if (!knows) return null;
+  return knows.status.use ? <Ready knows={knows} settings={settings} change={change} refresh={refresh} /> : <AskForUse />;
 }
 
 /** What it is for and what it can't do, said before Android's own page is opened. */
@@ -115,6 +121,8 @@ interface ReadyProps {
 function Ready({ knows: { status, days, apps }, settings, change, refresh }: ReadyProps) {
   const styles = useStyles();
   const [triedOver, setTriedOver] = useState(false);
+  const [openApp, setOpenApp] = useState<string | null>(null);
+  const { ask, sheet } = useSlowly();
   const use = usageOf(days, apps);
   const top = use.filter((u) => u.average > 0).slice(0, SHOWN);
   const more = suggest(use, settings.apps);
@@ -129,9 +137,13 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
     void native?.openOverSettings();
   };
   const turn = (on: boolean) => {
-    change({ on });
+    ask({ on });
     if (on && !status.over) openOver();
   };
+
+  const limited = Object.keys(limitsOf({ ...settings, on: true })).length > 0;
+  /** "Pause · 30 min a day" */
+  const ruleOf = (id: string) => [settings.noPause.includes(id) ? null : 'Pause', settings.limits[id] ? `${minutesWords(settings.limits[id])} a day` : null].filter(Boolean).join(' · ') || 'Nothing yet';
 
   return (
     <>
@@ -152,9 +164,9 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
         </Notice>
       ) : null}
 
-      <ListGroup title="Apps to pause before" footer={chosen.length ? undefined : 'Calls, messages and your phone’s settings always open at once.'}>
+      <ListGroup title="Apps to pause before" footer={chosen.length ? 'Press an app to give it a daily limit.' : 'Calls, messages and your phone’s settings always open at once.'}>
         {[
-          ...chosen.map((id) => <ListRow key={id} title={settings.apps[id]} lead={icons[id] ? <Image source={{ uri: icons[id] }} style={styles.icon} /> : <View style={styles.icon} />} />),
+          ...chosen.map((id) => <ListRow key={id} title={settings.apps[id]} value={ruleOf(id)} chevron onPress={() => setOpenApp(id)} accessibilityHint="Pause and daily limit" lead={icons[id] ? <Image source={{ uri: icons[id] }} style={styles.icon} /> : <View style={styles.icon} />} />),
           <ListRow key="choose" title={chosen.length ? 'Change apps' : 'Choose apps'} icon="plus" chevron onPress={() => router.push(PAUSE_APPS_HREF)} />,
         ]}
       </ListGroup>
@@ -162,7 +174,7 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
       {!chosen.length ? null : (
         <>
           <ListGroup>
-            <SwitchRow label="Pause before these apps" checked={settings.on} onChange={turn} />
+            <SwitchRow label={limited ? 'Pauses and limits' : 'Pause before these apps'} checked={settings.on} onChange={turn} />
           </ListGroup>
 
           {settings.on && !status.over ? (
@@ -176,7 +188,7 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
 
           {resting ? (
             <Notice icon="moon" title="Resting until tomorrow" actionLabel="Bring the pause back" onAction={() => void native?.rest(0).then(refresh)}>
-              No pauses for the rest of today.
+              No pauses for the rest of today.{limited ? ' Your limits still hold.' : ''}
             </Notice>
           ) : null}
 
@@ -207,11 +219,17 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
             </Button>
           </View>
 
+          <ListGroup title="Prayer times" footer="“Pray first” becomes the large button, until you’ve logged it or say you’ve prayed. You can still open the app.">
+            <SwitchRow label="Say when a prayer is in" checked={settings.prayers} onChange={(prayers) => change({ prayers })} />
+          </ListGroup>
+
           <Choice title="A moment before you can open it" value={settings.wait} options={WAITS} onChange={(wait) => change({ wait })} />
           <Choice title="Start after this much in a day" value={settings.after} options={AFTERS} onChange={(after) => change({ after })} />
           <Choice title="Back within this time, no pause" value={settings.again} options={AGAINS} onChange={(again) => change({ again })} />
         </>
       )}
+      <AppSheet id={openApp} settings={settings} onChange={ask} onClose={() => setOpenApp(null)} />
+      {sheet}
     </>
   );
 }

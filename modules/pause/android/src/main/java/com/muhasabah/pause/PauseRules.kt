@@ -31,7 +31,13 @@ object PauseRules {
     return total
   }
 
-  enum class Answer { LET, PAUSE }
+  /**
+   * How long an app was open today. After a restart Android's diary can have lost
+   * what came before it, so what was already seen is kept and counted on from.
+   */
+  fun usedToday(diary: Long, seenBefore: Long, since: Long): Long = maxOf(diary, seenBefore + since)
+
+  enum class Answer { LET, PAUSE, LIMIT }
 
   /**
    * An app that someone chose came to the front.
@@ -40,13 +46,39 @@ object PauseRules {
   fun answer(now: Long, plan: Rules, restUntil: Long, openedAt: Long, usedToday: Long, inCall: Boolean): Answer = when {
     // Never in front of someone calling them, or of a call they are in
     inCall -> Answer.LET
-    now < restUntil -> Answer.LET
+    // Before everything else: a rest from the pauses, or having been in it a moment ago, is no more time
+    over(now, plan, usedToday) -> Answer.LIMIT
+    !plan.pauses || now < restUntil -> Answer.LET
     // They were in it a moment ago, and only looked something up
     openedAt > 0 && now >= openedAt && now - openedAt <= plan.again -> Answer.LET
     usedToday < plan.after -> Answer.LET
     else -> Answer.PAUSE
   }
+
+  /** The limit they set for today is reached, and they didn't lift it. */
+  fun over(now: Long, plan: Rules, usedToday: Long): Boolean = plan.limit > 0 && usedToday >= plan.limit && now >= plan.openUntil
+
+  /** When to look at the time again: at the warning, at the limit, and once a minute so that a restart loses little. */
+  fun nextLook(usedToday: Long, plan: Rules): Long {
+    val next = listOf(plan.limit - WARN_MS, plan.limit).filter { it > usedToday }.minOrNull() ?: return MINUTE
+    return (next - usedToday).coerceIn(SOON, MINUTE)
+  }
+
+  /** The prayer whose time it is, unless it was logged, or they said here that they have prayed. `now` and the times are the clock on the wall, "2026-12-27T15:42". */
+  fun prayerNow(now: String, times: List<PrayerTime>, done: Set<String>): PrayerTime? = times.lastOrNull { it.from <= now && now < it.until }?.takeIf { it.key !in done }
+
+  const val MINUTE = 60_000L
+  /** Said once, this long before a limit. */
+  const val WARN_MS = 5 * MINUTE
+  private const val SOON = 2_000L
 }
 
-/** All in milliseconds. `after`: how much of a day in the app goes by without a pause. `again`: how soon after leaving it they can come back without one. */
-data class Rules(val again: Long, val after: Long)
+data class PrayerTime(val key: String, val from: String, val until: String, val title: String, val body: String)
+
+/**
+ * All in milliseconds. `after`: how much of a day in the app goes by without a pause. `again`: how soon after
+ * leaving it they can come back without one. `limit`: how much of it a day has, 0 for no limit. `openUntil`: until
+ * when it is open all the same, because they lifted the limit or asked for a moment to finish. `pauses`: false
+ * for an app that only has a limit.
+ */
+data class Rules(val again: Long, val after: Long, val limit: Long = 0, val openUntil: Long = 0, val pauses: Boolean = true)

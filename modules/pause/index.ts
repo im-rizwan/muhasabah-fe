@@ -12,6 +12,8 @@ export interface PauseStatus {
   restUntil: number;
   /** Day → how often they left an app for now (JSON). How often they went on isn't kept. */
   turnedBack: string;
+  /** Prayers they said on the pause they have prayed ("2026-12-27/ASR"). Nothing was logged by it. */
+  prayed: string[];
 }
 
 /** An app of the phone's own menu. */

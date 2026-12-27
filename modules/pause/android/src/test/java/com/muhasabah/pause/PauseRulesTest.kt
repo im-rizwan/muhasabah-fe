@@ -56,4 +56,42 @@ class PauseRulesTest {
     assertEquals(PauseRules.Answer.LET, ask(rules = later, used = 29))
     assertEquals(PauseRules.Answer.PAUSE, ask(rules = later, used = 30))
   }
+
+  @Test fun aLimitComesBeforeEverythingButACall() {
+    val limited = rules.copy(limit = 30 * MIN)
+    assertEquals(PauseRules.Answer.PAUSE, ask(rules = limited, used = 29))
+    assertEquals(PauseRules.Answer.LIMIT, ask(rules = limited, used = 30))
+    // Neither a rest from the pauses nor having been in it a moment ago is more time
+    assertEquals(PauseRules.Answer.LIMIT, ask(rules = limited, used = 30, rest = 2000, opened = 999))
+    assertEquals(PauseRules.Answer.LET, ask(rules = limited, used = 30, call = true))
+  }
+
+  @Test fun aLiftedLimitLeavesThePause() {
+    val lifted = rules.copy(limit = 30 * MIN, openUntil = 1001 * MIN)
+    assertEquals(PauseRules.Answer.PAUSE, ask(rules = lifted, used = 40))
+    assertEquals(PauseRules.Answer.LIMIT, ask(now = 1001, rules = lifted, used = 40))
+  }
+
+  @Test fun aRestartGivesNoTimeBack() {
+    assertEquals(25 * MIN, PauseRules.usedToday(diary = 3 * MIN, seenBefore = 22 * MIN, since = 3 * MIN))
+    // The diary kept it all: it isn't counted twice
+    assertEquals(25 * MIN, PauseRules.usedToday(diary = 25 * MIN, seenBefore = 21 * MIN, since = 3 * MIN))
+  }
+
+  @Test fun looksAgainInTime() {
+    val limited = rules.copy(limit = 30 * MIN)
+    assertEquals(MIN, PauseRules.nextLook(0, limited))
+    assertEquals(MIN / 2, PauseRules.nextLook(25 * MIN - MIN / 2, limited))
+    assertEquals(MIN / 2, PauseRules.nextLook(30 * MIN - MIN / 2, limited))
+    assertEquals(2000, PauseRules.nextLook(30 * MIN - 10, limited))
+  }
+
+  @Test fun knowsWhosePrayersTimeItIs() {
+    val times = listOf(PrayerTime("d/ZUHR", "2026-12-27T12:30", "2026-12-27T15:42", "Dhuhr", ""), PrayerTime("d/ASR", "2026-12-27T15:42", "2026-12-27T18:05", "Asr", ""))
+    assertEquals(null, PauseRules.prayerNow("2026-12-27T12:29", times, emptySet()))
+    assertEquals("d/ZUHR", PauseRules.prayerNow("2026-12-27T15:41", times, emptySet())?.key)
+    assertEquals("d/ASR", PauseRules.prayerNow("2026-12-27T15:42", times, setOf("d/ZUHR"))?.key)
+    assertEquals(null, PauseRules.prayerNow("2026-12-27T15:42", times, setOf("d/ASR")))
+    assertEquals(null, PauseRules.prayerNow("2026-12-27T18:05", times, emptySet()))
+  }
 }

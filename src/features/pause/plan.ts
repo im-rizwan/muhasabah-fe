@@ -1,5 +1,7 @@
 import reference from '@/ledger/reference.json';
 import { colors } from '@/theme/tokens.generated';
+import { limitsOf } from './limits';
+import type { PrayerTime } from './prayers';
 import type { PauseSettings } from './settings';
 import { PAUSE_VERSES } from './verses';
 import { BREATH, DHIKR, INVITE, NOTIFICATION, PAUSE } from './words';
@@ -13,11 +15,22 @@ export interface NativePlan {
   wait: number;
   after: number;
   again: number;
+  /** Package → milliseconds a day. */
+  limits: Record<string, number>;
+  /** Apps with a limit and no pause. */
+  noPause: string[];
+  prayers: PrayerKnown | null;
   /** One of these each time. */
   cards: Card[];
   words: typeof PAUSE;
   notification: typeof NOTIFICATION;
   colors: Record<'light' | 'dark', Record<string, string>>;
+}
+
+/** When each prayer is in, and which of today's are logged. */
+export interface PrayerKnown {
+  times: PrayerTime[];
+  done: string[];
 }
 
 export type Card =
@@ -49,12 +62,15 @@ export function cardsFor({ offer, dhikr, words }: Pick<PauseSettings, 'offer' | 
   return [breath];
 }
 
-export const planFrom = (s: PauseSettings): NativePlan => ({
+export const planFrom = (s: PauseSettings, prayers: PrayerKnown | null = null): NativePlan => ({
   on: s.on,
   apps: s.apps,
   wait: s.wait * SECOND,
   after: s.after * MINUTE,
   again: s.again * MINUTE,
+  limits: Object.fromEntries(Object.entries(limitsOf(s)).map(([id, minutes]) => [id, minutes * MINUTE])),
+  noPause: s.noPause.filter((id) => id in s.apps),
+  prayers: s.prayers ? prayers : null,
   cards: cardsFor(s),
   words: PAUSE,
   notification: NOTIFICATION,

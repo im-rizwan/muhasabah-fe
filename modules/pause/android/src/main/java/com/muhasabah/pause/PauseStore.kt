@@ -1,6 +1,7 @@
 package com.muhasabah.pause
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -18,6 +19,7 @@ internal object PauseStore {
   private const val PLAN = "plan"
   private const val STATE = "state"
   private const val DAYS_KEPT = 14
+  private const val PRAYERS_KEPT = 10
 
   @Volatile private var plan: JSONObject? = null
   @Volatile private var state: JSONObject? = null
@@ -58,6 +60,50 @@ internal object PauseStore {
     write(context, STATE, state(context).put("back", back))
   }
 
+  /** Prayers they said here they have prayed. Only the pause knows: nothing is logged by it. */
+  @Synchronized
+  fun prayed(context: Context): Set<String> = state(context).optJSONArray("prayed")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() } ?: emptySet()
+
+  @Synchronized
+  fun setPrayed(context: Context, key: String) {
+    val kept = (prayed(context) + key).sorted().takeLast(PRAYERS_KEPT)
+    write(context, STATE, state(context).put("prayed", JSONArray(kept)))
+  }
+
+  /** Until when an app is open though its limit is reached. */
+  @Synchronized
+  fun openUntil(context: Context, app: String): Long = state(context).optJSONObject("open")?.optLong(app) ?: 0
+
+  @Synchronized
+  fun openLonger(context: Context, app: String, until: Long) {
+    val open = state(context).optJSONObject("open") ?: JSONObject()
+    write(context, STATE, state(context).put("open", open.put(app, until)))
+  }
+
+  /** The two minutes to finish something come once a day. */
+  @Synchronized
+  fun mayFinish(context: Context, app: String): Boolean = state(context).optJSONObject("finished")?.optString(app) != day(System.currentTimeMillis())
+
+  @Synchronized
+  fun finish(context: Context, app: String, until: Long) {
+    val finished = state(context).optJSONObject("finished") ?: JSONObject()
+    state(context).put("finished", finished.put(app, day(System.currentTimeMillis())))
+    openLonger(context, app, until)
+  }
+
+  /** How long the apps with a limit were open today, as far as was seen; for after a restart. */
+  @Synchronized
+  fun seen(context: Context, app: String): Long = state(context).optJSONObject("seen")?.takeIf { it.optString("day") == day(System.currentTimeMillis()) }?.optJSONObject("apps")?.optLong(app) ?: 0
+
+  @Synchronized
+  fun setSeen(context: Context, app: String, used: Long) {
+    val today = day(System.currentTimeMillis())
+    val seen = state(context).optJSONObject("seen")?.takeIf { it.optString("day") == today } ?: JSONObject().put("day", today).put("apps", JSONObject())
+    if (seen.getJSONObject("apps").optLong(app) >= used) return
+    seen.getJSONObject("apps").put(app, used)
+    write(context, STATE, state(context).put("seen", seen))
+  }
+
   @Synchronized
   fun clear(context: Context) {
     plan = null
@@ -78,6 +124,9 @@ internal object PauseStore {
   }
 
   fun day(millis: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(millis))
+
+  /** The clock on the wall, "2026-12-27T15:42". */
+  fun wall(millis: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).format(Date(millis))
 
   /** The first moment of the day `ago` days before today; -1 is tomorrow's. */
   fun startOfDay(ago: Int = 0): Long = Calendar.getInstance().apply {

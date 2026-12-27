@@ -23,6 +23,12 @@ export interface PauseSettings {
   after: number;
   /** Minutes after leaving an app in which it opens again without one. */
   again: number;
+  /** While a prayer is in and not logged, the pause says so first. */
+  prayers: boolean;
+  /** Package → minutes of it a day. Then it stays closed until tomorrow. */
+  limits: Record<string, number>;
+  /** Apps with only a limit: they open without a pause until then. */
+  noPause: string[];
 }
 
 export const DEFAULTS: PauseSettings = {
@@ -34,6 +40,9 @@ export const DEFAULTS: PauseSettings = {
   wait: 5,
   after: 0,
   again: 10,
+  prayers: true,
+  limits: {},
+  noPause: [],
 };
 
 let storage: KeyValueStorage | null = null;

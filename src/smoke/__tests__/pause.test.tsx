@@ -13,13 +13,13 @@ jest.mock('../../../modules/pause', () => ({
   native: Object.fromEntries(['setPlan', 'clear', 'status', 'rest', 'use', 'apps', 'icons', 'preview', 'openUseSettings', 'openOverSettings', 'openAppPage'].map((name) => [name, jest.fn()])),
 }));
 const { native } = jest.requireMock<{ native: Record<string, jest.Mock> }>('../../../modules/pause');
-let phone: { use: boolean; over: boolean; running: boolean; restUntil: number; turnedBack: string };
+let phone: { use: boolean; over: boolean; running: boolean; restUntil: number; turnedBack: string; prayed: string[] };
 const plan = (): NativePlan => JSON.parse(native.setPlan.mock.calls.at(-1)![0]);
 const settings = () => usePauseSettings.getState().settings;
 
 beforeEach(() => {
   useSmokeClock();
-  phone = { use: true, over: true, running: true, restUntil: 0, turnedBack: '{}' };
+  phone = { use: true, over: true, running: true, restUntil: 0, turnedBack: '{}', prayed: [] };
   for (const f of Object.values(native)) f.mockReset().mockResolvedValue(undefined);
   native.status.mockImplementation(async () => phone);
   native.icons.mockResolvedValue({});
@@ -76,6 +76,36 @@ it('offers what they choose, and shows it', async () => {
   await waitFor(() => expect(plan().cards).toEqual([expect.objectContaining({ kind: 'dhikr', title: 'Alhamdulillah', times: 3 })]));
   await press(screen.getByRole('button', { name: 'See how it looks' }));
   expect(native.preview).toHaveBeenCalledWith('com.instagram.android');
+});
+
+it('knows the prayers for those who turned it on, and leaves them out when asked', async () => {
+  await setUp();
+  await openApp('/settings/pause');
+  await press(await screen.findByRole('button', { name: 'Add a pause' }));
+  expect(plan().prayers).toBeNull();
+  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
+  await waitFor(() => expect(plan().prayers?.times.length).toBeGreaterThan(50));
+  expect(plan().words.prayer.first).toBe('Pray first');
+  await press(screen.getByRole('switch', { name: 'Say when a prayer is in' }));
+  await waitFor(() => expect(plan().prayers).toBeNull());
+});
+
+it('sets a daily limit at once, and gives more time only after a minute', async () => {
+  await setUp();
+  await openApp('/settings/pause');
+  await press(await screen.findByRole('button', { name: 'Add a pause' }));
+  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
+  await press(await screen.findByRole('button', { name: /^Instagram, Pause/ }));
+  await press(await screen.findByRole('radio', { name: '30 min a day' }));
+  await waitFor(() => expect(plan().limits).toEqual({ 'com.instagram.android': 1_800_000 }));
+  await press(await screen.findByRole('button', { name: /^Instagram, Pause · 30 min a day/ }));
+  await press(await screen.findByRole('radio', { name: '1 h a day' }));
+  await screen.findByText(/changing it takes a minute/);
+  expect(settings().limits).toEqual({ 'com.instagram.android': 30 });
+  expect(screen.getByRole('button', { name: /^Change it in/ })).toBeDisabled();
+  await act(async () => jest.advanceTimersByTime(61_000));
+  await press(await screen.findByRole('button', { name: 'Change it' }));
+  await waitFor(() => expect(settings().limits).toEqual({ 'com.instagram.android': 60 }));
 });
 
 it('leaves calls out of the apps to choose from', async () => {

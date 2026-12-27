@@ -35,6 +35,12 @@ class PauseService : Service() {
   private var front: String? = null
   private var lastMove = 0L
   private var looking = false
+  /** For the app in front, when it has a limit: when its time is next looked at. */
+  private var nextTime = 0L
+  private var warned: String? = null
+  /** What was already seen of today when this began, app by app. */
+  private val before = HashMap<String, Long>()
+  private var began = 0L
 
   private val look = object : Runnable {
     override fun run() {
@@ -56,6 +62,7 @@ class PauseService : Service() {
 
   override fun onCreate() {
     super.onCreate()
+    began = System.currentTimeMillis()
     worker = HandlerThread(TAG).apply { start() }
     hand = Handler(worker.looper)
     ContextCompat.registerReceiver(this, screen, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) }, ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -120,19 +127,80 @@ class PauseService : Service() {
     if (!arrived) {
       // Still in it by their own choice: the time to come back without a pause starts when they leave
       if (opened > 0 && now - opened <= STILL_MS) openedAt[app] = now
+      if (now >= nextTime) watch(app, now)
       return
     }
-    val plan = PauseStore.plan(this) ?: return
-    if (plan.optJSONObject("apps")?.has(app) != true) return
-    val rules = Rules(plan.optLong("again"), plan.optLong("after"))
-    val used = if (rules.after > 0) PhoneUse.today(this, app) else 0
+    val rules = rulesFor(app)
+    nextTime = if (rules == null || rules.limit == 0L) Long.MAX_VALUE else now
+    if (rules == null) return
+    val used = if (rules.after > 0 || rules.limit > 0) used(app, now) else 0
     when (PauseRules.answer(now, rules, PauseStore.restUntil(this), opened, used, inCall())) {
       PauseRules.Answer.LET -> openedAt[app] = now
       PauseRules.Answer.PAUSE -> {
         openedAt.remove(app)
         startActivity(PauseActivity.before(this, app))
       }
+      PauseRules.Answer.LIMIT -> {
+        openedAt.remove(app)
+        startActivity(PauseActivity.limit(this, app, inTheMiddle = false))
+      }
     }
+  }
+
+  private fun rulesFor(app: String): Rules? {
+    val plan = PauseStore.plan(this) ?: return null
+    if (plan.optJSONObject("apps")?.has(app) != true) return null
+    val limit = plan.optJSONObject("limits")?.optLong(app) ?: 0
+    val quiet = plan.optJSONArray("noPause")?.let { a -> (0 until a.length()).any { a.optString(it) == app } } ?: false
+    return Rules(plan.optLong("again"), plan.optLong("after"), limit, if (limit > 0) PauseStore.openUntil(this, app) else 0, pauses = !quiet)
+  }
+
+  /** Someone is in an app that has a limit: a word shortly before it, and the page once it is reached. */
+  private fun watch(app: String, now: Long) {
+    val rules = rulesFor(app)
+    if (rules == null || rules.limit == 0L) {
+      nextTime = Long.MAX_VALUE
+      return
+    }
+    val used = used(app, now)
+    val today = "$app ${PauseStore.day(now)}"
+    if (PauseRules.over(now, rules, used)) {
+      // A call goes on, and they are asked once it is over
+      nextTime = now + LOOK_MS * 3
+      if (inCall()) return
+      openedAt.remove(app)
+      startActivity(PauseActivity.limit(this, app, inTheMiddle = true))
+      return
+    }
+    val left = rules.limit - used
+    if (left in 1..PauseRules.WARN_MS && warned != today && rules.limit > PauseRules.WARN_MS * 2) {
+      warned = today
+      say(app, Math.round(left / 60_000.0).toInt().coerceAtLeast(1))
+    }
+    nextTime = now + if (rules.openUntil > now) minOf(rules.openUntil - now, PauseRules.MINUTE) else PauseRules.nextLook(used, rules)
+  }
+
+  private fun used(app: String, now: Long): Long {
+    if (PauseStore.startOfDay() > began) {
+      // A new day since: nothing of it was lost to a restart
+      began = PauseStore.startOfDay()
+      before.clear()
+    }
+    val seen = before.getOrPut(app) { if (began == PauseStore.startOfDay()) 0 else PauseStore.seen(this, app) }
+    val since = PauseRules.use(PhoneUse.moves(this, began, now), began, now)[app] ?: 0
+    return PauseRules.usedToday(PhoneUse.today(this, app), seen, since).also { PauseStore.setSeen(this, app, it) }
+  }
+
+  /**
+   * "5 minutes left of Instagram today", for a few seconds, over what they are doing. Drawn by the switch
+   * that lets the pause come first: Android hides a small message of an app without notifications.
+   */
+  private fun say(app: String, minutes: Int) {
+    val plan = PauseStore.plan(this) ?: return
+    val words = plan.optJSONObject("words")?.optJSONObject("limit") ?: return
+    val name = plan.optJSONObject("apps")?.optString(app).orEmpty()
+    val line = words.optString(if (minutes == 1) "soonOne" else "soon").replace("{m}", "$minutes").replace("{app}", name)
+    Handler(mainLooper).post { Word.show(applicationContext, line, plan) }
   }
 
   private fun inCall(): Boolean = when ((getSystemService(Context.AUDIO_SERVICE) as AudioManager).mode) {
@@ -150,7 +218,7 @@ class PauseService : Service() {
         }
       )
     }
-    val open = Intent(Intent.ACTION_VIEW, Uri.parse(SETTINGS_PAGE)).setPackage(packageName)
+    val open = Intent(Intent.ACTION_VIEW, Uri.parse(words.optString("page", SETTINGS_PAGE))).setPackage(packageName)
     return NotificationCompat.Builder(this, CHANNEL)
       .setSmallIcon(R.drawable.ic_pause)
       .setColor(0xFF2C5D5B.toInt())

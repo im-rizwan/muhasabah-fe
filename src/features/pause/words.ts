@@ -10,11 +10,28 @@ export const PAUSE = {
   today: '{time} today',
   minutes: '{m} min',
   hours: '{h} h {m} min',
+  onlyHours: '{h} h',
   leave: 'Leave it for now',
   open: 'Open {app}',
   openIn: 'Open {app} in {n}',
   rest: 'No more pauses today',
+  /** Instead of the offer while a prayer is in and not logged. "Open" waits no longer for it, and no less. */
+  prayer: { first: 'Pray first', prayed: 'I’ve prayed' },
+  /** Once a limit is reached that they set themselves. */
+  limit: {
+    title: 'That’s the {time} of {app} you chose for today',
+    body: 'It opens again tomorrow.',
+    leave: 'Leave it until tomorrow',
+    finish: 'Two minutes to finish something',
+    lift: 'I need it today',
+    liftIn: 'You can open it in {n}',
+    lifted: 'Open {app} for today',
+    soon: '{m} minutes left of {app} today',
+    soonOne: 'One minute left of {app} today',
+  },
 } as const;
+
+export const PRAYER = { in: '{prayer} is in', until: 'Until {time}', friday: 'It’s Friday, and Dhuhr is in' } as const;
 
 export const BREATH = { in: 'Breathe in', out: 'Breathe out', body: 'Is this what you want right now?' } as const;
 
@@ -28,4 +45,5 @@ export const NOTIFICATION = {
   about: 'Android asks for this while the pause is on. You can switch it off here, and the pause goes on working.',
   title: 'Pause before apps is on',
   body: 'Tap to change it or switch it off',
+  page: 'muhasabah:///settings/pause',
 } as const;
