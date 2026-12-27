@@ -5,11 +5,12 @@ on:
     branches: [lab-over]
 permissions:
   contents: write
+  actions: read
 env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   build:
-    strategy: { matrix: { commit: ['32b41ee67a1005f3600199cfb295f1d9cfa130ce', '7ec991a5563171748053ee981b7b77097dc0083a'] } }
+    strategy: { matrix: { commit: ['32b41ee67a1005f3600199cfb295f1d9cfa130ce', 'f984d9a3d4b779413864dfbb357f547b4061f8a5'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -40,6 +41,7 @@ jobs:
         with: { path: app.apk, key: "${{ steps.built.outputs.cache-primary-key }}" }
   over:
     needs: build
+    strategy: { fail-fast: false, matrix: { part: [all, full, finished] } }
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -50,8 +52,10 @@ jobs:
         with: { path: app.apk, key: "over-32b41ee67a1005f3600199cfb295f1d9cfa130ce-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk old.apk
       - uses: actions/cache/restore@v4
-        with: { path: app.apk, key: "over-7ec991a5563171748053ee981b7b77097dc0083a-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
+        with: { path: app.apk, key: "over-f984d9a3d4b779413864dfbb357f547b4061f8a5-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk new.apk && npm ci
+      # The file that goes out, as it was built
+      - run: gh run download 52150550365 -R $GITHUB_REPOSITORY -n apk -D fin && find fin -name '*.apk' -exec mv {} finished.apk ';' && mkdir -p shots && sha256sum finished.apk | tee shots/finished.txt && grep -q 9ccd666b7c03c91839f7a0c0ffbbd9b62e47c92d9256bb5f3ced5ef56320c85f shots/finished.txt
       - name: Emulator's parts
         run: |
           export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
@@ -72,8 +76,8 @@ jobs:
           (emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -cores 4 -memory 4096 > /tmp/emu.log 2>&1 &)
           for i in $(seq 90); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done
           sleep 10; adb logcat -G 16M; curl -s localhost:3611/about
-          code=0; python3 lab/over.py old.apk new.apk full || code=$?
+          code=0; python3 lab/over.py old.apk new.apk ${{ matrix.part }} || code=$?
           adb logcat -d | grep -iE 'ReactNative|AndroidRuntime|FATAL' | tail -300 > shots/logcat.txt; exit $code
       - name: Sheets
         if: always()
-        run: lab/publish.sh over
+        run: lab/publish.sh over-${{ matrix.part }}

@@ -1,7 +1,7 @@
 """1.1.0 over 1.0.0, and what signing out and deleting the account leave in the phone's files. over.py old.apk new.apk"""
 import re, subprocess, sys, time, json, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
-APP = 'com.muhasabah.app'; OLD, NEW = sys.argv[1:3]  # and a third word: only the phone with no room left; out = Path('shots'); out.mkdir(exist_ok=True); said = []; n = 0
+APP = 'com.muhasabah.app'; OLD, NEW, PART = sys.argv[1:4]; out = Path('shots'); out.mkdir(exist_ok=True); said = []; n = 0
 def adb(*a, t=90):
     try: return subprocess.run(['adb', *a], capture_output=True, timeout=t).stdout
     except subprocess.TimeoutExpired: return b''
@@ -86,8 +86,6 @@ def everything():
     keep_pieces(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); shot('password'); sh('input keyevent 66'); time.sleep(3); shot('code')
     sh('input text 123456'); time.sleep(1); shot('typed'); tap('Delete my account permanently'); time.sleep(7); shot('deleted'); say('server:', server('about'))
     files('the account deleted'); look_for_pieces(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot('next-start'); files('and at the next start')
-if len(sys.argv) < 4: everything()
-else: say('install new:', adb('install', NEW).decode().strip())
 # A phone with no room left (security review, 104): what apps may use of its storage is taken, down to the last 4 KB
 def fill():
     for size in ('1G', '256M', '64M', '16M', '4M', '1M', '256K', '64K', '16K', '4K'):
@@ -99,5 +97,17 @@ def empty(): sh('rm -f /data/local/tmp/fill.*'); time.sleep(1)
 def fresh(): sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); keep_pieces()
 def afterwards(name):
     shot(name); files(name); look_for_pieces(); empty(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot(name + '-start'); files(name + ', at the next start with room again'); look_for_pieces()
-fresh(); go('account', 'account'); fill(); tap('Sign out of this phone'); tap('Sign out', last=True); time.sleep(7); fill(); afterwards('no-room-signed-out')
-fresh(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); sh('input keyevent 66'); time.sleep(3); fill(); sh('input text 123456'); time.sleep(1); tap('Delete my account permanently'); time.sleep(8); say('server:', server('about')); afterwards('no-room-deleted')
+def no_room():
+    say('install new:', adb('install', NEW).decode().strip())
+    fresh(); go('account', 'account'); fill(); tap('Sign out of this phone'); tap('Sign out', last=True); time.sleep(7); fill(); afterwards('no-room-signed-out')
+    fresh(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); sh('input keyevent 66'); time.sleep(3); fill(); sh('input text 123456'); time.sleep(1); tap('Delete my account permanently'); time.sleep(8); say('server:', server('about')); afterwards('no-room-deleted')
+def finished():
+    """The very file that goes out, over 1.0.0. It only knows the live server, so the phone is offline the whole time."""
+    say('install old:', adb('install', OLD).decode().strip()); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); lab('has'); files('1.0.0 after some use')
+    sh('cmd connectivity airplane-mode enable; svc wifi disable; svc data disable'); adb('reverse', '--remove-all'); time.sleep(3); say('offline:', sh('ping -c 1 -W 2 1.1.1.1 2>&1 | tail -1').strip()); say('kinds:', sh('getprop ro.product.cpu.abilist').strip())
+    sh(f'am force-stop {APP}'); say('install the finished file over it:', adb('install', '-r', 'finished.apk', t=200).decode().strip()); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode|primaryCpuAbi"').split())
+    go('today', 'finished-today', 25); seen = [t for t, *_ in nodes()]; say('Today shows:', [t for t in seen if re.search('qz|Prayed|Fajr|Dhuhr|Asr', t)][:14]); go('worship?section=salah', 'finished-worship', 12); say('Worship shows:', [t for t, *_ in nodes()][:45])
+    go('rhythm', 'finished-rhythm', 14); use(); files('the finished file, after some use'); keep_pieces(); look_for_pieces()
+    go('account', 'account', 8); tap('Sign out of this phone'); time.sleep(2); shot('asks'); tap('Sign out', last=True); time.sleep(35); shot('finished-signed-out')
+    files('the finished file, signed out'); look_for_pieces(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(20); shot('finished-next-start'); files('the finished file, at the next start'); look_for_pieces()
+{'all': everything, 'full': no_room, 'finished': finished}[PART]()
