@@ -154,7 +154,11 @@ export function latestRamadan(today: Day): RamadanSpan | null {
   for (let i = 0; i <= 385 && !found; i++) {
     const day = addDays(today, -i);
     const h = hijriFor(day);
-    if (h.month !== 9) continue;
+    if (h.month !== 9) {
+      // Whole months at once: back to before this one began, and 29 days at least for each month between
+      i += h.day - 1 + (((h.month - 9 + 12) % 12) - 1) * 29;
+      continue;
+    }
     let start = day;
     while (hijriFor(addDays(start, -1)).month === 9) start = addDays(start, -1);
     let end = day;
