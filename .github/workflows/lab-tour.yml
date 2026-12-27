@@ -10,7 +10,7 @@ env:
 jobs:
   android:
     if: ${{ !contains(github.event.head_commit.message, '[ios]') }}
-    strategy: { fail-fast: false, matrix: { moves: ['4.5.1', '4.5.5'] } }
+    strategy: { fail-fast: false, matrix: { moves: ['4.5.1', '4.5.5'], motion: ['1', '0'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -62,12 +62,13 @@ jobs:
           mkdir -p shots; $(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1) dump permissions android/app/build/outputs/apk/release/app-release.apk | sort | tee shots/permissions.txt
           adb shell settings put global hidden_api_policy 1
           adb shell settings put secure immersive_mode_confirmations confirmed
-          code=0; python3 lab/starts.py || code=$?
+          adb logcat -G 16M; code=0; python3 lab/starts.py ${{ matrix.motion }} || code=$?
           adb logcat -d | grep -iE 'muhasabah|ReactNative|AndroidRuntime' | tail -400 > shots/logcat.txt
+          adb logcat -b crash -d > shots/crash.txt; adb logcat -d | grep -E 'am_|ActivityManager|ActivityTaskManager|Zygote|lowmemorykiller|DEBUG  |libc    ' | tail -1500 > shots/system.txt; adb shell 'ls -la /data/tombstones; dumpsys dropbox --print data_app_crash data_app_native_crash' > shots/dropbox.txt 2>&1
           exit $code
       - name: Sheets
         if: always()
-        run: lab/publish.sh starts-${{ matrix.moves }}
+        run: lab/publish.sh starts-${{ matrix.moves }}-motion-${{ matrix.motion }}
   ios:
     if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     runs-on: macos-26
