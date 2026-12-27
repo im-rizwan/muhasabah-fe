@@ -1,4 +1,4 @@
-import { addDays, addMonths, endOfMonth, format, isSameDay, parseISO, startOfMonth, startOfWeek, subYears } from 'date-fns';
+import { addDays, addMonths, endOfMonth, format, parseISO, startOfMonth, startOfWeek, subYears } from 'date-fns';
 import { hijriFor, hijriMonthName } from './hijri';
 
 /** A day as the API takes it: YYYY-MM-DD, in the person's own calendar. */
@@ -61,18 +61,17 @@ export function shortDayValue(day: Day, now: Date = new Date()): string {
   return longDay(day);
 }
 
-/** The last seven days, oldest first, today last, for the DayStrip. */
-export function lastSevenDays(now: Date = new Date()): { value: Day; weekday: string; date: string; label: string; today: boolean }[] {
-  const end = startOfDayLocal(now);
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = addDays(end, i - 6);
-    const isToday = isSameDay(d, end);
+/** `count` days ending with `last`, oldest first, for the DayStrip. */
+export function stripDays(last: Day, count: number, now: Day = today()): { value: Day; weekday: string; date: string; label: string; today: boolean }[] {
+  return Array.from({ length: count }, (_, i) => {
+    const value = shiftDay(last, i - count + 1);
+    const d = fromDay(value);
     return {
-      value: toDay(d),
+      value,
       weekday: format(d, 'EEE'),
       date: format(d, 'd'),
-      label: `${format(d, 'EEE d MMMM')}${isToday ? ', today' : ''}`,
-      today: isToday,
+      label: `${format(d, 'EEE d MMMM')}${value === now ? ', today' : ''}`,
+      today: value === now,
     };
   });
 }

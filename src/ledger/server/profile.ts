@@ -66,10 +66,18 @@ export interface World {
   times: SkyTimes;
 }
 
+/** One for each zone: making one is slow on a phone, and every request asks for the day. */
+const calendars = new Map<string, Intl.DateTimeFormat>();
+function calendarIn(timezone: string): Intl.DateTimeFormat {
+  const held = calendars.get(timezone) ?? new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
+  calendars.set(timezone, held);
+  return held;
+}
+
 /** The person's own day where they are. */
 export function dayIn(timezone: string | null, now: number): Day {
   try {
-    if (timezone) return new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
+    if (timezone) return calendarIn(timezone).format(new Date(now));
   } catch {
     // A zone this device doesn't know
   }

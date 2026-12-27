@@ -67,7 +67,7 @@ describe('PrayerLog', () => {
     expect(fajr).toHaveProp('accessibilityHint', 'Clears this log');
     const asr = screen.getByRole('checkbox', { name: 'Asr: Not prayed, make up when you can' });
     expect(asr).not.toBeChecked();
-    expect(asr).toHaveProp('accessibilityHint', 'Marks it made up');
+    expect(asr).toHaveProp('accessibilityHint', 'Opens the choices, like Made up');
     expect(screen.getByRole('checkbox', { name: 'Maghrib: Log when ready' })).toHaveProp('accessibilityHint', 'Marks it prayed');
     expect(screen.getByRole('checkbox', { name: 'Isha: Upcoming' })).toBeDisabled();
   });

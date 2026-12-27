@@ -667,7 +667,7 @@ describe('Connection', () => {
     expect(screen.getByText('Some entries are waiting to sync')).toBeTruthy();
     expect(screen.getByText('Working')).toBeTruthy();
     expect(screen.getByText('Waiting')).toBeTruthy();
-    expect(screen.getByText(/^Not reachable since \d{1,2}:\d{2}$/)).toBeTruthy();
+    expect(screen.getByText(/^Not reachable since \d{1,2}:\d{2} [AP]M$/)).toBeTruthy();
     expect(screen.queryByText('Everything is synced')).toBeNull();
   });
 

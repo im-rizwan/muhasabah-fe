@@ -298,7 +298,10 @@ export function PrayerTimesScreen() {
                           {c.label}
                         </Text>
                         <Text variant="label" tabular>
-                          {c.at}
+                          {c.time}
+                        </Text>
+                        <Text variant="caption" color="inkMuted">
+                          {c.half}
                         </Text>
                         {c.adj ? (
                           <Text variant="caption" color="accentInk" tabular>

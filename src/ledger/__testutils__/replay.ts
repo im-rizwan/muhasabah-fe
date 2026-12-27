@@ -49,8 +49,10 @@ export async function replay(recorded: Recorded[], setNow: (ms: number) => void)
     if (Array.isArray(value)) return value.map(translate);
     return value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, translate(v)])) : value;
   };
-  for (const r of recorded) {
-    if (!r.user || !OURS.test(r.path) || r.status === 401 || r.status === 429) continue;
+  // More than 400 people: each goes after their last request, or together they fill the memory
+  const ours = recorded.filter((r): r is Recorded & { user: string } => !!r.user && OURS.test(r.path) && r.status !== 401 && r.status !== 429);
+  const last = new Map(ours.map((r) => [r.user, r]));
+  for (const r of ours) {
     setNow(r.at);
     let ask = people.get(r.user);
     if (!ask) {
@@ -67,7 +69,8 @@ export async function replay(recorded: Recorded[], setNow: (ms: number) => void)
     const found: string[] = [];
     if (local.status !== r.status) found.push(`status ${r.status} there, ${local.status} here (${JSON.stringify(local.status > 300 ? local.body : r.answer).slice(0, 200)})`);
     else differences(r.answer, local.body, 'answer', { ids: toLocal, skip: SINCE }, found);
+    if (last.get(r.user) === r) people.delete(r.user);
     if (found.length) wrong.push({ test: r.test, ask: `${r.method} ${r.path} ${JSON.stringify(r.body ?? null).slice(0, 160)}`, what: found.join('; ') });
   }
-  return { asked, differences: wrong, shelves, people: people.size };
+  return { asked, differences: wrong, shelves, people: last.size };
 }
