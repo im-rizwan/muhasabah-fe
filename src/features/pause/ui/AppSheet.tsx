@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { RadioGroup } from '@/components/ui/RadioGroup';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Sheet } from '@/components/ui/Sheet';
 import { Switch } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
@@ -54,6 +55,7 @@ export function AppSheet({ id, settings, onChange, onClose }: AppSheetProps) {
         onChange={(on) => onChange({ noPause: on ? settings.noPause.filter((x) => x !== app) : [...settings.noPause, app] })}
         style={{ maxWidth: '100%' }}
       />
+      <SectionTitle>Daily limit</SectionTitle>
       <RadioGroup
         label="Daily limit"
         value={String(limit)}
@@ -64,7 +66,7 @@ export function AppSheet({ id, settings, onChange, onClose }: AppSheetProps) {
         }}
       />
       <Text variant="caption" color="inkMuted">
-        Once it’s reached, the app stays closed until tomorrow. You get a word five minutes before, and two minutes to finish. If you do need it, opening it takes a minute.
+        Once it’s reached, the app stays closed until tomorrow. You’re told five minutes before, and once a day you can take two minutes to finish. If you do need it, opening it takes a minute.
       </Text>
     </Sheet>
   );
