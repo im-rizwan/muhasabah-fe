@@ -63,7 +63,7 @@ it('shows the phone’s use, suggests the one that takes most, and turns on in t
   expect(plan()).toMatchObject({ on: false, apps: { 'com.instagram.android': 'Instagram' } });
   await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
   await waitFor(() => expect(plan().on).toBe(true));
-  await waitFor(() => expect(native.openOverSettings).toHaveBeenCalledTimes(1));
+  expect(native.openOverSettings).toHaveBeenCalledTimes(1);
   await screen.findByText('One more switch');
 });
 

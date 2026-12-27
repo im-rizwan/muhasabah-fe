@@ -25,8 +25,6 @@ import { averageOf, minutesWords, suggest, totalOf, turnedBack, usageOf } from '
 /** Bars for this many apps; the rest are on the page to choose from. */
 const SHOWN = 5;
 const WORDS_MAX = 160;
-/** The switch is seen to go on before Android's own page covers it. Cut off half way, it could stay drawn as off. */
-const SEEN_MS = 450;
 
 const OFFERS: { value: Offer; label: string; description: string; meta?: string }[] = [
   { value: 'breath', label: 'A breath and a question', description: '“Is this what you want right now?”', meta: 'Suggested' },
@@ -132,7 +130,7 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
   };
   const turn = (on: boolean) => {
     change({ on });
-    if (on && !status.over) setTimeout(openOver, SEEN_MS);
+    if (on && !status.over) openOver();
   };
 
   return (
