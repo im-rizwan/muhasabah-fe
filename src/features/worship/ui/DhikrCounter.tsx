@@ -40,6 +40,7 @@ const TAP_FROM = 0.3;
 const LIGHT_GROWS = 9;
 const LIGHT_OPACITY = 0.5;
 const FULL_MS = 760;
+const QUICK_TAPS = 4;
 const FULL_SCALE = 1.13;
 const FULL_OPACITY = 0.45;
 // Another number: the points turn a little into their new places
@@ -130,10 +131,12 @@ export function DhikrCounter({ count, goal = DEFAULT_GOAL, name, arabicText, onC
       turned.value = withTiming(1, { duration: theme.duration.slow, easing: ease });
       return;
     }
-    if (count !== before.count + 1) return;
+    // Quick taps can be drawn two or three at a time
+    const taps = count - before.count;
+    if (taps < 1 || taps > QUICK_TAPS) return;
     tap.value = 0;
     tap.value = withTiming(1, { duration: theme.duration.slow, easing: ease });
-    if (fillsRing(count, goal)) {
+    if (Array.from({ length: taps }, (_, i) => count - i).some((n) => fillsRing(n, goal))) {
       filled.value = 0;
       filled.value = withTiming(1, { duration: FULL_MS, easing: ease });
     } else if (fillsRing(before.count, goal)) {
