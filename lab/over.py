@@ -11,8 +11,8 @@ def shot(name):
     global n; n += 1; (out / f'light-{n:02}-{name}.png').write_bytes(adb('exec-out', 'screencap', '-p'))
 def server(what): return json.loads(urllib.request.urlopen(f'http://localhost:3611/{what}', timeout=9).read())
 def nodes():
-    sh('uiautomator dump /sdcard/u.xml')
-    try: root = ET.fromstring(adb('exec-out', 'cat', '/sdcard/u.xml').decode('utf8', 'ignore'))
+    sh('uiautomator dump /mnt/lab/u.xml')
+    try: root = ET.fromstring(adb('exec-out', 'cat', '/mnt/lab/u.xml').decode('utf8', 'ignore'))
     except ET.ParseError: return []
     r = []
     for x in root.iter('node'):
@@ -70,7 +70,7 @@ def use():
     go('rhythm', 'rhythm', 7); go('worship?section=dhikr', 'dhikr', 6)
     for _ in range(5): sh('input tap 540 900'); time.sleep(.4)
     shot('counted'); go('today', 'today', 6)
-adb('root'); time.sleep(4); adb('wait-for-device'); adb('reverse', 'tcp:3611', 'tcp:3611')
+adb('root'); time.sleep(4); adb('wait-for-device'); sh('mkdir -p /mnt/lab; mount -t tmpfs -o mode=0777 tmpfs /mnt/lab'); adb('reverse', 'tcp:3611', 'tcp:3611')
 sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0')
 say('install old:', adb('install', OLD).decode().strip()); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
 lab('in', 90); use(); lab('has'); say('server:', server('about')); files('1.0.0 after some use')
@@ -85,3 +85,17 @@ sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.P
 keep_pieces(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); shot('password'); sh('input keyevent 66'); time.sleep(3); shot('code')
 sh('input text 123456'); time.sleep(1); shot('typed'); tap('Delete my account permanently'); time.sleep(7); shot('deleted'); say('server:', server('about'))
 files('the account deleted'); look_for_pieces(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot('next-start'); files('and at the next start')
+
+# A phone with no room left (security review, 104): what apps may use of its storage is taken, down to the last 4 KB
+def fill():
+    for size in ('1G', '256M', '64M', '16M', '4M', '1M', '256K', '64K', '16K', '4K'):
+        said_ = sh(f"su 2000 sh -c 'i=0; while [ $i -lt 40 ] && fallocate -l {size} /data/local/tmp/fill.{size}.$i 2>/dev/null; do i=$((i+1)); done; rm -f /data/local/tmp/fill.{size}.$i; echo $i'").strip()
+        print('fill', size, said_, flush=True)
+    uid = re.search(r'userId=(\d+)', sh(f'dumpsys package {APP}')).group(1)
+    say('  room left:', sh('df -k /data | tail -1').split()[3], 'KB; the app can write 32 KB more:', sh(f"su {uid} sh -c 'dd if=/dev/zero of={HOME}/cache/probe bs=32k count=1 2>&1; ls -l {HOME}/cache/probe; rm -f {HOME}/cache/probe'").strip().replace('\n', ' | ')[:300])
+def empty(): sh('rm -f /data/local/tmp/fill.*'); time.sleep(1)
+def fresh(): sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); keep_pieces()
+def afterwards(name):
+    shot(name); files(name); look_for_pieces(); empty(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot(name + '-start'); files(name + ', at the next start with room again'); look_for_pieces()
+fresh(); go('account', 'account'); fill(); tap('Sign out of this phone'); tap('Sign out', last=True); time.sleep(7); fill(); afterwards('no-room-signed-out')
+fresh(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); sh('input keyevent 66'); time.sleep(3); fill(); sh('input text 123456'); time.sleep(1); tap('Delete my account permanently'); time.sleep(8); say('server:', server('about')); afterwards('no-room-deleted')
