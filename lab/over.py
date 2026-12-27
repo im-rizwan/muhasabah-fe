@@ -45,6 +45,9 @@ def keep_pieces():
         if f.endswith('.crc') or f.startswith('reference'): continue
         raw = adb('exec-out', f'cat {HOME}/files/mmkv/{f}'); used = int(sh(f'od -An -tu4 -j28 -N4 {HOME}/files/mmkv/{f}.crc').strip() or 0)
         before[f] = {raw[i:i + 16] for i in range(16, 4 + used - 15, 16)}
+    for f in sh(f'ls {HOME}/files/SQLite').split():
+        if f.endswith('-shm'): continue
+        raw = adb('exec-out', f'cat {HOME}/files/SQLite/{f}'); before[f] = {x for x in (raw[i:i + 16] for i in range(0, len(raw) - 15, 16)) if len(set(x)) > 8}
     say('  pieces of 16 bytes noted:', {f: len(p) for f, p in before.items()})
 def look_for_pieces():
     for f, p in before.items():
@@ -100,14 +103,6 @@ def afterwards(name):
 def no_room():
     say('install new:', adb('install', NEW).decode().strip())
     fresh(); go('account', 'account'); fill(); tap('Sign out of this phone'); tap('Sign out', last=True); time.sleep(7); fill(); afterwards('no-room-signed-out')
+    say('-- the same person signs in again'); lab('login'); lab('has', fresh=False); files('the same person again, with the password only'); look_for_pieces(); shot('same-person')
     fresh(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); sh('input keyevent 66'); time.sleep(3); fill(); sh('input text 123456'); time.sleep(1); tap('Delete my account permanently'); time.sleep(8); say('server:', server('about')); afterwards('no-room-deleted')
-def finished():
-    """The very file that goes out, over 1.0.0. It only knows the live server, so the phone is offline the whole time."""
-    say('install old:', adb('install', OLD).decode().strip()); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); lab('has'); files('1.0.0 after some use')
-    sh('cmd connectivity airplane-mode enable; svc wifi disable; svc data disable'); adb('reverse', '--remove-all'); time.sleep(3); say('offline:', sh('ping -c 1 -W 2 1.1.1.1 2>&1 | tail -1').strip()); say('kinds:', sh('getprop ro.product.cpu.abilist').strip())
-    sh(f'am force-stop {APP}'); say('install the finished file over it:', adb('install', '-r', 'finished.apk', t=200).decode().strip()); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode|primaryCpuAbi"').split())
-    go('today', 'finished-today', 25); seen = [t for t, *_ in nodes()]; say('Today shows:', [t for t in seen if re.search('qz|Prayed|Fajr|Dhuhr|Asr', t)][:14]); go('worship?section=salah', 'finished-worship', 12); say('Worship shows:', [t for t, *_ in nodes()][:45])
-    go('rhythm', 'finished-rhythm', 14); use(); files('the finished file, after some use'); keep_pieces(); look_for_pieces()
-    go('account', 'account', 8); tap('Sign out of this phone'); time.sleep(2); shot('asks'); tap('Sign out', last=True); time.sleep(35); shot('finished-signed-out')
-    files('the finished file, signed out'); look_for_pieces(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(20); shot('finished-next-start'); files('the finished file, at the next start'); look_for_pieces()
-{'all': everything, 'full': no_room, 'finished': finished}[PART]()
+{'all': everything, 'full': no_room}[PART]()
