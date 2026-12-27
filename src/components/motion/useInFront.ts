@@ -14,3 +14,24 @@ export function useInFront(): boolean {
   }, []);
   return inFront;
 }
+
+/**
+ * How often the app came back to the screen. As a `key` it makes a small drawing
+ * anew: on Android 16, one that was animated just before the app was left can
+ * come back in its first state, a switch that is on drawn as off.
+ */
+export function useReturns(): number {
+  const [returns, setReturns] = useState(0);
+  useEffect(() => {
+    let away = false;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') away = true;
+      else if (state === 'active' && away) {
+        away = false;
+        setReturns((n) => n + 1);
+      }
+    });
+    return () => sub.remove();
+  }, []);
+  return returns;
+}
