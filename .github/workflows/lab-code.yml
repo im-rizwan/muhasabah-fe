@@ -26,6 +26,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { browser: chrome, n: 1, os: ubuntu-latest, start: '"$CHROMEWEBDRIVER/chromedriver" --port=9515' }
+          - { browser: firefox, n: 1, os: ubuntu-latest, start: '"$GECKOWEBDRIVER/geckodriver" --port 9515' }
           - { browser: safari, n: 1, os: macos-15, start: 'sudo safaridriver --enable; safaridriver -p 9515' }
           - { browser: safari, n: 2, os: macos-15, start: 'sudo safaridriver --enable; safaridriver -p 9515' }
           - { browser: safari, n: 3, os: macos-15, start: 'sudo safaridriver --enable; safaridriver -p 9515' }
