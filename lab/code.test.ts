@@ -343,6 +343,25 @@ it('asks on the second day in a browser, and "Later" means tomorrow', async () =
   await a.sees('this browser ever forgets');
 });
 
+it('reloaded again and again in the middle of whatever it was writing: it always opens', async () => {
+  const slowest: number[] = [];
+  for (let n = 0; n < 30; n++) {
+    await a.go('/');
+    // While it opens, reads, writes and sends
+    await sleep((n * 37) % 700);
+    await a.start('add', `qx-${n}`).catch(() => undefined);
+    await sleep((n * 13) % 40);
+    const from = Date.now();
+    await a.load();
+    slowest.push(Date.now() - from);
+  }
+  await a.settled();
+  console.info(`thirty reloads, the slowest took ${Math.max(...slowest)} ms`);
+  expect(Math.max(...slowest)).toBeLessThan(12_000);
+  await a.lab('send');
+  expect(await a.lab('state')).toMatchObject({ failed: false, missing: 0, damaged: 0, waiting: 0 });
+});
+
 it('closed in the middle of making the code: nothing is lost, and it asks again', async () => {
   for (const when of ['before', 'after'] as const) {
     const held = catchNext('POST /api/v2/next/take', when);
