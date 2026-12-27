@@ -62,6 +62,8 @@ adb('root'); time.sleep(3); adb('wait-for-device')
 shell('settings put global auto_time_zone 0; cmd alarm set-timezone Asia/Kolkata; settings put system screen_off_timeout 1800000'); shell('logcat -c')
 TODAY = 'go=%2Ftoday'
 def bar(): return find('Your day', 6)
+def pixel(x, y):
+    raw = adb('exec-out', 'screencap'); W, H = int.from_bytes(raw[0:4], 'little'), int.from_bytes(raw[4:8], 'little'); o = len(raw) - W * H * 4 + (y * W + x) * 4; return tuple(raw[o:o + 3])
 def did(): return sum(1 for t, *_ in nodes() if re.match(r'^(Fajr|Dhuhr|Asr|Maghrib|Isha|Jumu.ah): (Prayed|Made up)', t))
 def shown():
     """What stands over the bar: its button says it whole."""
@@ -89,14 +91,19 @@ def doing():
     shell(f'input swipe {L + 60} {mid} {R - 40} {mid} 1500'); time.sleep(1); e = shown(); check('sliding names another thing', a != e, f'{a} to {e}'); check('and finishes nothing', did() == d); shot('slid')
     # From the very edge of the page, where the phone's own back gesture lives
     shell('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural'); time.sleep(3)
-    shell(f'input swipe {L + 4} {mid} {L + round(w * .5)} {mid} 700'); time.sleep(1.2); check('a slide from the first piece, with the phone’s own back swipe on, stays on Today', bar() is not None, shown())
-    shell(f'input swipe {L + 45} {mid} {L + round(w * .5)} {mid} 700'); time.sleep(1.2); check('and a little further in it slides', bar() is not None, shown()); shot('after-the-edge')
-    shell('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton'); time.sleep(3); start(f'data=rich&at=15:50&{TODAY}', 11)
+    for name, x in (('the first piece', L + 4), ('the very edge of the screen', 6)):
+        start(f'data=rich&at=15:50&{TODAY}', 11); b = bar()[2]; mid = b[1] + round((b[3] - b[1]) * .41); a = shown()
+        shell(f'input swipe {x} {mid} {L + round(w * .75)} {mid} 700'); time.sleep(1.5); e = bar(); check(f'with the phone’s own back swipe on, a slide from {name} stays on Today', e is not None, f'{a} to {shown()}')
+    start(f'data=rich&at=15:50&{TODAY}', 11); shell(f'input swipe {R - 4} {mid} {L + round(w * .5)} {mid} 700'); time.sleep(1.5); check('and from the last piece', bar() is not None, shown()); shot('after-the-edge')
+    start(f'data=rich&at=15:50&{TODAY}', 11); shell('input swipe 4 1400 600 1400 200'); time.sleep(1.5); check('anywhere else on the page the back swipe is still the phone’s', bar() is None)
+    shell('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton'); time.sleep(3); start(f'data=rich&at=15:50&{TODAY}', 11); b = bar()[2]; mid = b[1] + round((b[3] - b[1]) * .41); d = did()
     g = find('Log Asr as prayed', 4); check('it opens on the prayer whose time it is', bool(g), shown())
-    if g: press(g, 1.4); check('one tap on the round button logs it', did() == d + 1, shown()); shot('asr-done')
-    if tap('Undo', 3, 1.4): check('Undo takes it back', did() == d); shot('undone')
+    u = None
+    if g: press(g, .5); u = find('Undo', 2); shot('asr-done'); px = pixel(L + round(w * .515), mid + 30); check('the logged prayer is filled', px[0] < 90 and px[1] < 130, str(px))
+    if u: press(u, 1.6); check('Undo takes it back', did() == d, shown()); shot('undone')
+    else: check('Undo is there', False)
     o = find('Asr:', 3)
-    if o: press(o, .35); shot('from-the-list'); time.sleep(1); check('its circle in the list does the same', did() == d + 1)
+    if o: press(o, .35); shot('from-the-list'); time.sleep(1.5); check('its circle in the list does the same', did() == d + 1); shot('from-the-list-after')
     y = b[1] + 40; shell(f'input swipe {L + round(w * .5)} {y} {L + round(w * .5) + 6} {y - 700} 260'); time.sleep(1); check('a scroll that starts on the bar scrolls the page', (bar() or (0, 0, b))[2][1] < b[1] - 100); d2 = did(); check('and does nothing', d2 >= d); shot('scrolled')
 def films():
     shell('wm size 540x1200; wm density 210'); time.sleep(3); still(False); start(f'data=rich&at=15:50&{TODAY}', 11); b = bar()[2]; mid = b[1] + round((b[3] - b[1]) * .41); L, R = b[0], b[2]; w = R - L; g = find('Log Asr as prayed', 4)
