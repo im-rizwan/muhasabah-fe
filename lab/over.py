@@ -104,5 +104,14 @@ def no_room():
     say('install new:', adb('install', NEW).decode().strip())
     fresh(); go('account', 'account'); fill(); tap('Sign out of this phone'); tap('Sign out', last=True); time.sleep(7); fill(); afterwards('no-room-signed-out')
     say('-- the same person signs in again'); lab('login'); lab('has', fresh=False); files('the same person again, with the password only'); look_for_pieces(); shot('same-person')
-    fresh(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); sh('input keyevent 66'); time.sleep(3); fill(); sh('input text 123456'); time.sleep(1); tap('Delete my account permanently'); time.sleep(8); say('server:', server('about')); afterwards('no-room-deleted')
-{'all': everything, 'full': no_room}[PART]()
+def deletes():
+    """Several times, because a full phone refuses some writes and takes others."""
+    say('install new:', adb('install', NEW).decode().strip())
+    for time_ in range(1, 6):
+        say(f'######## deleting on a full phone, time {time_}')
+        fresh(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); sh('input keyevent 66'); time.sleep(3); fill(); sh('input text 123456'); time.sleep(1); tap('Delete my account permanently'); time.sleep(8)
+        say('server:', server('about')); say('the page says:', [t for t, *_ in nodes()]); shot(f'deleted-{time_}'); files(f'deleted {time_}'); look_for_pieces()
+        if any(t == 'Try again' for t, *_ in nodes()):
+            empty(); tap('Try again'); time.sleep(4); say('after room and Try again:', [t for t, *_ in nodes()]); files(f'deleted {time_}, tried again'); shot(f'again-{time_}')
+        empty(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); files(f'deleted {time_}, at the next start with room again'); look_for_pieces()
+{'all': everything, 'full': no_room, 'deletes': deletes}[PART]()
