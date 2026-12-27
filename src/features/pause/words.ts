@@ -5,6 +5,10 @@
  * often someone went on, and nothing about what Allah thinks of it. Worship is
  * offered and never the price of going on.
  */
+
+/** What the phone's own settings list the app as. */
+export const APP_NAME = 'Muhasabah';
+
 export const PAUSE = {
   before: 'Before {app}',
   today: '{time} today',

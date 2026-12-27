@@ -23,6 +23,7 @@ import { DHIKRS } from '../plan';
 import { usePauseSettings, type Offer, type PauseSettings } from '../settings';
 import { averageOf, minutesWords, suggest, totalOf, turnedBack, usageOf } from '../usage';
 import { AppSheet } from './AppSheet';
+import { APP_NAME } from '../words';
 import { useSlowly } from './useSlowly';
 
 /** Bars for this many apps; the rest are on the page to choose from. */
@@ -78,7 +79,7 @@ function AskForUse() {
         <Text variant="title2" accessibilityRole="header">
           See where your time goes
         </Text>
-        <Text>Your phone already notes which apps you open and for how long. If you allow it, Muhasabah shows it to you here.</Text>
+        <Text>Your phone already notes which apps you open and for how long. If you allow it, {APP_NAME} shows it to you here.</Text>
         <View style={styles.points}>
           <Text color="inkMuted">It can’t see what’s in your apps: no messages, pictures or searches.</Text>
           <Text color="inkMuted">It stays on this phone. We never receive it.</Text>
@@ -94,7 +95,7 @@ function AskForUse() {
           Open phone settings
         </Button>
         <Text variant="caption" color="inkMuted">
-          Android calls it “Usage access”. Find Muhasabah there and switch it on.
+          Android calls it “Usage access”. Find {APP_NAME} there and switch it on.
         </Text>
       </Card>
       {tried ? <GreySwitch /> : null}
@@ -153,7 +154,7 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
           <Text variant="figure">{minutesWords(averageOf(days))}</Text>
           {top.length ? <BarList label="Most used apps, on a usual day" items={top.map(({ app, average }) => ({ label: app.name, value: average, display: minutesWords(average) }))} /> : null}
           <Text variant="caption" color="inkMuted">
-            From your phone’s own record of the last days. It isn’t kept in Muhasabah.
+            From your phone’s own record of the last days. It isn’t kept in {APP_NAME}.
           </Text>
         </Card>
       </View>
@@ -180,7 +181,7 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
           {settings.on && !status.over ? (
             <>
               <Notice icon="phone" title="One more switch" actionLabel="Open phone settings" onAction={openOver}>
-                For the pause to come first, let Muhasabah open in front of other apps. Android calls it “Display over other apps”. It doesn’t let us see them.
+                For the pause to come first, let {APP_NAME} open in front of other apps. Android calls it “Display over other apps”. It doesn’t let us see them.
               </Notice>
               {triedOver ? <GreySwitch /> : null}
             </>
