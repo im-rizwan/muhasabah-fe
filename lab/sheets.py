@@ -6,7 +6,7 @@ src, out = Path(sys.argv[1]), Path(sys.argv[2]); out.mkdir(parents=True, exist_o
 W, GAP, TOP, PER = 400, 12, 22, 6
 passes = {}
 for f in sorted(src.glob('*.png'), key=lambda f: f.stat().st_mtime):
-    key = next(p for p in ('small-large-text-', 'large-text-', 'light-', 'dark-') if f.name.startswith(p))
+    key = next(p for p in ('small-large-text-', 'large-text-', 'light-', 'dark-', 'narrow-') if f.name.startswith(p))
     passes.setdefault(key, []).append(f)
 for key, files in passes.items():
     for n in range(0, len(files), PER):

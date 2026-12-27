@@ -53,7 +53,7 @@ def words(): return ' | '.join(t for t, *_ in nodes())[:400]
 def quick():
     start('data=rich&go=%2Ftoday', 14); shot('today')
     check('four tabs and Quick', all(there(w, 3) for w in ('Today', 'Plan', 'Worship', 'Rhythm', 'Quick')) and not there('Growth', 1))
-    tap('Quick'); shot('quick'); check('the tools are there', there('Qibla') and there('Prayer times', 2) and there('Find anything', 2), words())
+    tap('Quick'); shot('quick'); check('the tools are there', there('Qibla') and there('Times', 2) and there('Find anything', 2), words())
     tap('More'); shot('quick-more'); back(); time.sleep(1); check('Back closes it', there('Salah today') or there('Today'))
     tap('Quick'); tap('Qibla', wait=2.5); shot('qibla'); check('two presses to the Qibla', there('281°', 5), words()); tap('Close', wait=1.5)
     tap('Quick'); tap('Growth', wait=2.5); shot('growth'); check('Growth opens over the tabs', there('Back', 3) or there('Study', 3), words()); back()
@@ -74,7 +74,7 @@ def without_account():
     adb('shell', 'cmd connectivity airplane-mode enable'); start('account=signedOut&data=offline', 11); tap('Qibla', wait=2); shot('no-internet-qibla'); tap('Close'); tap('Quran', wait=2); tap('1, Al-Fatihah', wait=3); shot('no-internet-reader'); check('and without internet', bool(refs()), words()); adb('shell', 'cmd connectivity airplane-mode disable')
 def press_icon(place, q=''): shell(f"am start -W -a android.intent.action.VIEW -n {APP}/.MainActivity -d 'muhasabah://open/{place}{q}'"); time.sleep(4)
 def icon():
-    said = shell(f'dumpsys shortcut {APP}'); ids = re.findall(r'id=(\w+)', said); check('Android knows four shortcuts', all(p in said for p in ('open/qibla', 'open/reading', 'open/dhikr', 'open/prayer')), str(ids)[:200]); Path('shots/shortcuts.txt').write_text(said)
+    said = shell(f'dumpsys shortcut {APP}'); ids = re.findall(r'id=(\w+)', said); check('Android knows four shortcuts', {'qibla', 'reading', 'dhikr', 'prayer'} <= set(ids), str(ids)[:200]); Path('shots/shortcuts.txt').write_text(said)
     for place, sign in (('qibla', '281°'), ('reading', 'verse'), ('dhikr', 'Dhikr'), ('prayer', 'Salah today')):
         shell(f'am force-stop {APP}'); time.sleep(1); press_icon(place); time.sleep(7); shot('cold-' + place); check(f'{place}, from closed', there(sign, 5), words())
     start('data=rich&go=%2Frhythm', 12)
