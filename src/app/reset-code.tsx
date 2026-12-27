@@ -86,7 +86,7 @@ export default function ResetCode() {
       }
       footer={
         <Text variant="caption" color="inkMuted" align="center">
-          Can’t find it? Check spam or promotions. The email comes from Muhasabah.
+          Can’t find it? Check spam or promotions. The email comes from Muhasabah. Nothing after a few minutes? Send a new code.
         </Text>
       }
     >
