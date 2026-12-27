@@ -72,6 +72,8 @@ def dhikr():
         tap('Count to 100', 4, .8); shot('100-at-21'); many(c, 47); time.sleep(.5); shot('100-at-68')
         tap('Count to 1,000', 4, .8); shot('1000-at-68'); many(c, 50); time.sleep(.5); shot('1000-at-118')
         tap('Count to another number', 4, 1.5); shot('sheet'); at = find('Your number', 3)
+        fields = [n for n in nodes() if n[0] == 'Your number']; f = max(fields, key=lambda n: n[2]) if fields else None
+        if f: press((f[1], f[2]), .8)
         shell('input text 313'); time.sleep(.6); shot('sheet-313'); ok = tap('Count to 313', 3, 1.5); shot('313-at-118'); check(f'{LOOK}: any number', ok and there('Count to 313', 2))
         for k in ('Count to 33', 'Count to 100', 'Count to 1,000'): AT[k] = find(k, 2)
 def marks():
