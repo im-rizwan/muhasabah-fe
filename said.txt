@@ -1,0 +1,16 @@
+PASS Quick stands beside the tabs
+PASS its sheet opens
+PASS two presses to the Qibla (/qibla)
+PASS Close is Today (/today?data=rich)
+PASS Growth opens (/growth)
+PASS the browser’s Back is Today (/today?data=rich)
+PASS kaaba finds the Qibla
+PASS the address says no words (/find)
+PASS both are on Sign in
+PASS the Qibla opens (Qibla | From where you are | 19° | Between north and northeast | Face north, then turn right, a little less than halfway to east. | The app on a phone turns with you. Here, use this direction with a map or a compass.)
+PASS Close is Sign in (/sign-in?account=signedOut)
+PASS it reads
+PASS its address says no verse (/open/read)
+PASS copy, and no bookmark
+PASS the side menu has Growth and Find
+PASS no errors in the browser’s console
