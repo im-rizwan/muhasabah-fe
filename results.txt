@@ -1,0 +1,23 @@
+PASS opens, and says it is apart from Muhasabah
+PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:37\xa0PM', 'Asr': '4:31\xa0PM', 'Maghrib': '6:07\xa0PM', 'Isha': '7:20\xa0PM'})
+PASS it runs
+PASS it asks what for, and after how long (['Before Chrome', ' ', 'What are you opening it for?', 'To answer someone', 'To post something', 'Just to look', 'Tell me after', '5 min', '15 min', 'Leave it for now', 'Open Chrome in 2', 'No more pauses today'])
+PASS and opens (('com.android.chrome', 'org.chromium.chrome.browser.firstrun.FirstRunActivity'))
+PASS then says when the time has come
+PASS a thing of their own day (['Before Chrome', '1 min today', 'What are you opening it for?', 'To answer someone', 'To post something', 'Just to look', 'Tell me after', '5 min', '15 min', 'Or: Walk, 20 minutes', 'Leave it for now', 'Open Chrome in 2', 'No more pauses today'])
+PASS which opens the day (('com.muhasabah.pausetrial', '.MainActivity'))
+PASS by day, no pause
+PASS at night, a pause
+PASS the evening’s line (['Your phone today', '3 min on Chrome today.', '3 min on Chrome today.', 'Today 3 min'])
+PASS after three weeks it asks whether it’s needed (['Your phone, on a usual day', 'Your phone, on a usual day', 'The apps you chose are open only 3 min on a usual day. You can keep the pause, or do without it.', 'The apps you chose are open only 3 min on a usual day. You can keep the pause, or do without it.'])
+PASS and is quiet once answered
+PASS for Ramadan, with its days (['From 8 February to 8 March, by the calendar in Pause trial. It ends by itself.'])
+PASS nothing runs before it
+PASS and no pause comes
+PASS it says when it begins
+PASS and runs from then on, by itself
+PASS with a pause
+PASS it ends by itself
+PASS and says so
+PASS no crash
+PASS never frozen

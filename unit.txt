@@ -1,0 +1,1 @@
+<testsuite name="com.muhasabah.pause.PauseRulesTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-27T17:50:26.546Z" hostname="runnervmee2he" time="0.196">
