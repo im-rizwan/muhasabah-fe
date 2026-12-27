@@ -147,7 +147,8 @@ export class Door {
       return { held: await this.recoded({ ...before, trying: made.recoveryWrap }, id, { ...now, code: 'shown' }), code };
     }
     // A browser's new key gets ready first. Nobody has its code either, until `shown`
-    const next: Held = { ...before, next: { id, held: { ...made, code: 'unseen' } } };
+    // Cut short here, they are asked again as before: the days since they signed up go on counting
+    const next: Held = { ...before, next: { id, held: { ...made, code: 'unseen', codeShown: held.codeShown } } };
     await this.store.save(next);
     return { held: next, code };
   }
