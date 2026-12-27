@@ -1,0 +1,113 @@
+12-15 08:30:44.850   571   595 V WindowManager:     info={id=13 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{9987828 Task{f76f49e #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xbdae0f7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{c0db4b0 Task{67c1768 #10 type=standard A=10192:com.muhasabah.app}}} m=TO_BACK f=NONE leash=Surface(name=Task=10)/@0xc7f7d2d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{e959a82 token=android.os.Binder@644f1cd})/@0x90abed9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-15 08:30:45.091  7925  7951 I ReactNativeJNI: Memory warning (pressure level: TRIM_MEMORY_UI_HIDDEN) received by JS VM, ignoring because it's non-severe
+12-15 08:30:47.618   571  1267 I ActivityManager: Killing 7925:com.muhasabah.app/u0a192 (adj 700): kill background
+12-15 08:30:47.619   571   606 W UsageStatsService: Unexpected activity event reported! (com.muhasabah.app/com.muhasabah.app.MainActivity event : 23 instanceId : 73914241)
+12-15 08:30:47.643   571   590 I WindowManager: WIN DEATH: Window{93d5a74 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-15 08:30:47.643   571  1267 V ActivityManager: Got obituary of 7925:com.muhasabah.app
+12-15 08:30:47.644   571   590 W InputManager-JNI: Input channel object '93d5a74 com.muhasabah.app/com.muhasabah.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-15 08:30:51.277  8054  8054 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 08:30:51.281  8054  8054 I AndroidRuntime: Using default boot image
+12-15 08:30:51.281  8054  8054 I AndroidRuntime: Leaving lock profiling enabled
+12-15 08:30:51.402  8054  8054 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 08:30:52.446  8054  8054 D AndroidRuntime: Shutting down VM
+12-15 08:30:54.033  8076  8076 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 08:30:54.037  8076  8076 I AndroidRuntime: Using default boot image
+12-15 08:30:54.037  8076  8076 I AndroidRuntime: Leaving lock profiling enabled
+12-15 08:30:54.129  8076  8076 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 08:30:55.158  8076  8076 D AndroidRuntime: Shutting down VM
+12-15 20:59:55.154   571   608 I ActivityManager: Start proc 8135:com.muhasabah.app/u0a192 for broadcast {com.muhasabah.app/com.muhasabah.reminders.ReminderReceiver}
+12-15 20:59:55.181  8135  8135 I m.muhasabah.app: Using CollectorTypeCC GC.
+12-15 20:59:55.181  8135  8135 W m.muhasabah.app: Unexpected CPU variant for x86: x86_64.
+12-15 20:59:55.181  8135  8135 W m.muhasabah.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-15 20:59:55.183  8135  8135 E m.muhasabah.app: Not starting debugger since process cannot load the jdwp agent.
+12-15 20:59:55.264  8135  8135 D nativeloader: Configuring clns-6 for other apk /data/app/~~L4x4WI_F45Qa-CTJoromxA==/com.muhasabah.app-z1M5YY-JgswJpHIJn8ft-Q==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~L4x4WI_F45Qa-CTJoromxA==/com.muhasabah.app-z1M5YY-JgswJpHIJn8ft-Q==/lib/x86_64:/data/app/~~L4x4WI_F45Qa-CTJoromxA==/com.muhasabah.app-z1M5YY-JgswJpHIJn8ft-Q==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.muhasabah.app
+12-15 20:59:55.277  8135  8135 V GraphicsEnvironment: ANGLE GameManagerService for com.muhasabah.app: false
+12-15 20:59:55.277  8135  8135 V GraphicsEnvironment: com.muhasabah.app is not listed in per-application setting
+12-15 20:59:55.287  8135  8135 W SoLoader: Recording new base apk path: /data/app/~~L4x4WI_F45Qa-CTJoromxA==/com.muhasabah.app-z1M5YY-JgswJpHIJn8ft-Q==/base.apk
+12-15 20:59:55.288  8135  8135 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~L4x4WI_F45Qa-CTJoromxA==/com.muhasabah.app-z1M5YY-JgswJpHIJn8ft-Q==/base.apk!/lib/x86_64]]
+12-15 20:59:55.294  8135  8135 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~L4x4WI_F45Qa-CTJoromxA==/com.muhasabah.app-z1M5YY-JgswJpHIJn8ft-Q==/lib/x86_64 flags = 0]]
+12-15 20:59:55.314  8135  8135 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7f112324a4d0
+12-15 20:59:55.314  8135  8135 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7f11232569d0
+12-15 20:59:55.314  8135  8135 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7f1123259840
+12-15 20:59:55.326  8135  8135 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7f112324a4d0
+12-15 20:59:55.326  8135  8135 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7f11232569d0
+12-15 20:59:55.326  8135  8135 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7f1123259840
+12-15 20:59:55.333  8135  8135 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7f112324a4d0
+12-15 20:59:55.333  8135  8135 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7f11232569d0
+12-15 20:59:55.333  8135  8135 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7f1123259840
+12-15 20:59:55.341  8135  8135 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7f112324a4d0
+12-15 20:59:55.341  8135  8135 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7f11232569d0
+12-15 20:59:55.341  8135  8135 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7f1123259840
+12-15 21:00:00.476  8135  8212 D ProfileInstaller: Skipping profile installation for com.muhasabah.app
+12-15 21:00:03.919  8246  8246 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:03.924  8246  8246 I AndroidRuntime: Using default boot image
+12-15 21:00:03.924  8246  8246 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:04.059  8246  8246 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:05.168  8246  8246 D AndroidRuntime: Shutting down VM
+12-15 21:00:06.078  8267  8267 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:06.081  8267  8267 I AndroidRuntime: Using default boot image
+12-15 21:00:06.081  8267  8267 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:06.172  8267  8267 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:07.221  8267  8267 D AndroidRuntime: Shutting down VM
+12-15 21:00:08.420  8135  8298 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-15 21:00:08.420  8135  8298 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-15 21:00:08.420  8135  8298 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardToolbarGroupViewManager
+12-15 21:00:08.423  8135  8298 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-15 21:00:08.425  8135  8298 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class java.com.reactnativekeyboardcontroller.ClippingScrollViewDecoratorViewManager
+12-15 21:00:08.430  8135  8298 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-15 21:00:08.431  8135  8298 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-15 21:00:08.432  8135  8298 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class org.reactnative.maskedview.RNCMaskedViewManager
+12-15 21:00:10.967  8321  8321 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:10.971  8321  8321 I AndroidRuntime: Using default boot image
+12-15 21:00:10.971  8321  8321 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:11.103  8321  8321 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:12.283  8321  8321 D AndroidRuntime: Shutting down VM
+12-15 21:00:13.195  8342  8342 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:13.198  8342  8342 I AndroidRuntime: Using default boot image
+12-15 21:00:13.198  8342  8342 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:13.305  8342  8342 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:14.392  8342  8342 D AndroidRuntime: Shutting down VM
+12-15 21:00:15.584  8135  8298 I ReactNativeJS: [lab] POST /tracking/prayers/daily {"prayerName":"FAJR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
+12-15 21:00:18.118  8379  8379 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:18.122  8379  8379 I AndroidRuntime: Using default boot image
+12-15 21:00:18.122  8379  8379 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:18.258  8379  8379 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:19.450  8379  8379 D AndroidRuntime: Shutting down VM
+12-15 21:00:20.351  8400  8400 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:20.354  8400  8400 I AndroidRuntime: Using default boot image
+12-15 21:00:20.354  8400  8400 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:20.433  8400  8400 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:21.512  8400  8400 D AndroidRuntime: Shutting down VM
+12-15 21:00:25.273  8437  8437 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:25.277  8437  8437 I AndroidRuntime: Using default boot image
+12-15 21:00:25.277  8437  8437 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:25.410  8437  8437 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:26.590  8437  8437 D AndroidRuntime: Shutting down VM
+12-15 21:00:27.479  8459  8459 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:27.482  8459  8459 I AndroidRuntime: Using default boot image
+12-15 21:00:27.482  8459  8459 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:27.571  8459  8459 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:28.647  8459  8459 D AndroidRuntime: Shutting down VM
+12-15 21:00:29.834  8135  8298 I ReactNativeJS: [lab] POST /tracking/prayers/daily {"prayerName":"ASR","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
+12-15 21:00:32.394  8496  8496 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:32.398  8496  8496 I AndroidRuntime: Using default boot image
+12-15 21:00:32.398  8496  8496 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:32.530  8496  8496 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:33.707  8496  8496 D AndroidRuntime: Shutting down VM
+12-15 21:00:34.603  8517  8517 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:34.606  8517  8517 I AndroidRuntime: Using default boot image
+12-15 21:00:34.606  8517  8517 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:34.714  8517  8517 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:35.791  8517  8517 D AndroidRuntime: Shutting down VM
+12-15 21:00:36.934  8135  8298 I ReactNativeJS: [lab] POST /tracking/prayers/daily {"prayerName":"MAGHRIB","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
+12-15 21:00:39.511  8553  8553 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:39.515  8553  8553 I AndroidRuntime: Using default boot image
+12-15 21:00:39.515  8553  8553 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:39.653  8553  8553 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:40.851  8553  8553 D AndroidRuntime: Shutting down VM
+12-15 21:00:41.756  8574  8574 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-15 21:00:41.759  8574  8574 I AndroidRuntime: Using default boot image
+12-15 21:00:41.759  8574  8574 I AndroidRuntime: Leaving lock profiling enabled
+12-15 21:00:41.864  8574  8574 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-15 21:00:42.943  8574  8574 D AndroidRuntime: Shutting down VM
+12-15 21:00:44.100  8135  8298 I ReactNativeJS: [lab] POST /tracking/prayers/daily {"prayerName":"ISHA","prayerStatusId":"PRAYED_ON_TIME","date":"2026-12-15"}
