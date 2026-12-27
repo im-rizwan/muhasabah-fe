@@ -10,6 +10,7 @@ env:
 jobs:
   android:
     if: ${{ !contains(github.event.head_commit.message, '[ios]') }}
+    strategy: { fail-fast: false, matrix: { moves: ['4.5.1', '4.5.5'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -34,13 +35,14 @@ jobs:
           done
           ls $ANDROID_HOME/emulator/emulator
       - run: npm ci
+      - run: npm install --no-save --save-exact react-native-reanimated@${{ matrix.moves }} && grep '"version"' node_modules/react-native-reanimated/package.json
       - id: built
         uses: actions/cache/restore@v4
-        with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "tour-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json') }}" }
+        with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "tour-${{ matrix.moves }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/stall.py') }}" }
       - name: Preview build
         if: steps.built.outputs.cache-matched-key == ''
         run: |
-          node scripts/preview-hook.mjs on
+          node scripts/preview-hook.mjs on && python3 lab/stall.py
           npx expo prebuild --platform android --clean
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --console=plain -q
       - uses: actions/cache/save@v4
@@ -60,12 +62,12 @@ jobs:
           mkdir -p shots; $(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1) dump permissions android/app/build/outputs/apk/release/app-release.apk | sort | tee shots/permissions.txt
           adb shell settings put global hidden_api_policy 1
           adb shell settings put secure immersive_mode_confirmations confirmed
-          code=0; python3 lab/tour.py android || code=$?
+          code=0; python3 lab/starts.py || code=$?
           adb logcat -d | grep -iE 'muhasabah|ReactNative|AndroidRuntime' | tail -400 > shots/logcat.txt
           exit $code
       - name: Sheets
         if: always()
-        run: lab/publish.sh tour-android
+        run: lab/publish.sh starts-${{ matrix.moves }}
   ios:
     if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     runs-on: macos-26
