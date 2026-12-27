@@ -1,0 +1,26 @@
+== after a day of use
+muhasabah.sync.locked: 159 bytes in use, 159 of 4096 bytes not zero
+prayer-times.locked: 284 bytes in use, 282 of 4096 bytes not zero
+reference.locked: 175 bytes in use, 174 of 4096 bytes not zero
+reminders.locked: 0 bytes in use, 0 of 4096 bytes not zero
+rhythm-insights.locked: 21260 bytes in use, 21193 of 131072 bytes not zero
+worship-lists.locked: 46300 bytes in use, 46117 of 65536 bytes not zero
+worship.locked: 110 bytes in use, 110 of 4096 bytes not zero
+NOT FOUND Sign out
+NOT FOUND Sign out
+== signed out
+muhasabah.sync.locked: 159 bytes in use, 158 of 4096 bytes not zero
+prayer-times.locked: 284 bytes in use, 284 of 4096 bytes not zero
+reference.locked: 175 bytes in use, 174 of 4096 bytes not zero
+reminders.locked: 0 bytes in use, 0 of 4096 bytes not zero
+rhythm-insights.locked: 21260 bytes in use, 21193 of 131072 bytes not zero
+worship-lists.locked: 64946 bytes in use, 64696 of 65536 bytes not zero
+worship.locked: 110 bytes in use, 110 of 4096 bytes not zero
+== and the app closed
+muhasabah.sync.locked: 159 bytes in use, 158 of 4096 bytes not zero
+prayer-times.locked: 284 bytes in use, 284 of 4096 bytes not zero
+reference.locked: 175 bytes in use, 174 of 4096 bytes not zero
+reminders.locked: 0 bytes in use, 0 of 4096 bytes not zero
+rhythm-insights.locked: 21260 bytes in use, 21193 of 131072 bytes not zero
+worship-lists.locked: 64946 bytes in use, 64696 of 65536 bytes not zero
+worship.locked: 110 bytes in use, 110 of 4096 bytes not zero
