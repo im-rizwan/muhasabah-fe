@@ -42,7 +42,7 @@ import {
   pageKind,
   serviceDownBody,
 } from './state';
-import { clockOf, FIVE } from './time';
+import { clockOf, COLUMN_MAX_SCALE, FIVE } from './time';
 import { useSuggestedAsr, useSuggestedMethod } from './useSuggestedMethod';
 import { TAP } from '@/utils/pointer';
 
@@ -294,17 +294,17 @@ export function PrayerTimesScreen() {
                         accessible
                         accessibilityLabel={`${c.label} ${c.at}${c.adj ? `, adjusted ${c.adj} minutes` : ''}`}
                       >
-                        <Text variant="caption" color="inkMuted">
+                        <Text variant="caption" color="inkMuted" maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                           {c.label}
                         </Text>
-                        <Text variant="label" tabular>
+                        <Text variant="label" tabular maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                           {c.time}
                         </Text>
-                        <Text variant="caption" color="inkMuted">
+                        <Text variant="caption" color="inkMuted" maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                           {c.half}
                         </Text>
                         {c.adj ? (
-                          <Text variant="caption" color="accentInk" tabular>
+                          <Text variant="caption" color="accentInk" tabular maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                             {c.adj}
                           </Text>
                         ) : null}
