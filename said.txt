@@ -1,0 +1,12 @@
+PASS slide 11: one press (7 left to 6 left)
+PASS slide 11: no errors
+PASS slide 20: one press (1 left to All done)
+PASS slide 20: no errors
+PASS rows 11: one press (7 left to 6 left)
+PASS rows 11: no errors
+PASS rows 20: one press (1 left to All done)
+PASS rows 20: no errors
+PASS pull 11: one press (7 left to 6 left)
+PASS pull 11: no errors
+PASS pull 20: one press (1 left to All done)
+PASS pull 20: no errors
