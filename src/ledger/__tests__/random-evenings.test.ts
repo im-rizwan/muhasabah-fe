@@ -8,7 +8,7 @@ import { addDays, eachDay, weekStart } from '@/features/rhythm/dates';
 import { Person } from '@/ledger/__testutils__/person';
 import { all, D, join, sync, T } from '../__testutils__/two';
 /** Random weeks: the evening asks on the days on which Today will say it is needed. */
-jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => ({ getString: () => undefined, set: () => undefined, remove: () => undefined }) }));
+jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => ({ getString: () => undefined, set: () => undefined, remove: () => undefined, clear: () => undefined }) }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
