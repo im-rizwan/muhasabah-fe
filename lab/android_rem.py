@@ -77,7 +77,9 @@ shell(f'am force-stop {APP}; pm clear {APP}'); time.sleep(1)
 
 # Asked on Today, for someone who has the app
 start('data=rich'); shot('today-offer')
-tap('Turn on reminders'); time.sleep(2); shot('android-asks')
+if not tap('Turn on reminders'):
+    print('the offer was not drawn'); shot('no-offer'); shell(f'am force-stop {APP}'); start('data=rich'); tap('Turn on reminders')
+time.sleep(2); shot('android-asks')
 tap('Allow'); time.sleep(3); shot('today-after')
 for _ in range(25):
     plan = items()

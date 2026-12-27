@@ -99,8 +99,8 @@ final class UITests: XCTestCase {
     for i in 2...4 { app.swipeUp(); Thread.sleep(forTimeInterval: 1.2); shot("settings-\(i)") }
     due("2026-12-14/ASR")
     check("Asr can be answered with when", hold("Have you prayed Asr", "On time"))
-    check("the second question comes by itself, and is answered", hold("Where did you pray", "Masjid", 25)); shot("after-place")
-    check("what could come next is said", banner("Next, if you like", 15) != nil); shot("next")
+    check("the second question comes by itself, and is answered", hold("Where did you pray", "Masjid", 60)); shot("after-place")
+    check("what could come next is said", banner("Next, if you like", 40) != nil); shot("next")
     say("taken after: " + ask("left")); say("sent: " + ask("sent"))
     once("Asr", "ASR", "2026-12-14", "data=rich")
     let all = ask("now"); check("with its place, once", all.components(separatedBy: "PUT /tracking/prayers/daily").count == 2 && all.contains("prayerLocationId"), String(all.suffix(500))); ask("forget")

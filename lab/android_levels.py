@@ -88,10 +88,14 @@ def day(d): return [i for i in items().values() if i['at'].startswith(d) and i['
 def due(id, words, before=5, secs=660):
     it = of(id)
     if not it: check(f'{id} is planned', False); return None
+    shade(); tap('Clear all', 2); collapse()
     clock(when(it) - dt.timedelta(seconds=before)); took = wait_for(words, secs); check(f'{id.split("/", 1)[1]} came', took is not None, words); time.sleep(1); shade(); return it
+def turn_on():
+    if tap('Turn on reminders'): return
+    shot('no-offer'); shell(f'am force-stop {APP}'); start('data=rich'); tap('Turn on reminders')
 def sent(*words): return [l for l in lab_log() if all(w in l for w in words)]
 
-start('data=rich'); shot('today-offer'); tap('Turn on reminders'); time.sleep(2); tap('Allow'); time.sleep(3)
+start('data=rich'); shot('today-offer'); turn_on(); time.sleep(2); tap('Allow'); time.sleep(3)
 plan = planned(); check('starts on Steady', len(day('2026-12-15')) == 10, str(len(day('2026-12-15'))))
 settings(); shot('settings'); tap('Always with you'); time.sleep(3); shot('settings-always')
 for i in range(3): swipe(); shot(f'settings-{i + 2}')
