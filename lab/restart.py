@@ -5,7 +5,7 @@ def say(when):
     print(shell(f'appops get {APP} | grep -E "GET_USAGE|SYSTEM_ALERT"')); print('running', shell(f'dumpsys activity services {APP} | grep -E "ServiceRecord|startForeground|isForeground"'))
     print(shell('logcat -d | grep -iE "pausetrial|W/pause| pause *:|PauseService|PauseReceiver|UsageStatsService" | grep -vE "ImeTracker|CoreBack|InputManager|GoogleInput" | tail -60'))
 home(); launch(CH); check('before the restart', wait_pause()); home(); say('before')
-adb('reboot'); time.sleep(25); adb('wait-for-device', t=200)
+shell('cmd appops write-settings'); time.sleep(3); adb('reboot'); time.sleep(25); adb('wait-for-device', t=200)
 for _ in range(60):
     if shell('getprop sys.boot_completed').strip() == '1': break
     time.sleep(3)
