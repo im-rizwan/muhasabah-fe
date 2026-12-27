@@ -9,7 +9,7 @@ import { decorativeSvgProps } from '@/utils/a11y';
 import { withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import {
-  BAR_HEIGHT, DOT, holdSim, kickSim, letGo, moveSim, NAMES_TOP, newSim, pieceAt, planOf, SCROLL_FROM, SLIDE_FROM, stepSim, upNext,
+  BAR_HEIGHT, DOT, holdSim, kickSim, letGo, MIDDLE, moveSim, NAMES_TOP, newSim, pieceAt, planOf, SCROLL_FROM, SLIDE_FROM, stepSim, upNext, WHOLE_HEIGHT, WHOLE_ROUND,
   type PieceState, type SlidePiece, type SlidePlan, type SlideSim,
 } from './day-slide';
 import { iconPaths } from './icons.generated';
@@ -334,6 +334,7 @@ function Bar({ pieces, width, chosen, kick, left, title, onChoose, onHold, onPre
           ))}
           {pieces.map((p, k) => (p.prayer ? <Name key={p.id} k={k} name={p.short ?? p.name} on={p.id === chosen} sim={sim} frame={frame} run={run} /> : null))}
           <Dot sim={sim} frame={frame} />
+          <One sim={sim} frame={frame} />
         </View>
       </View>
     </GestureDetector>
@@ -430,6 +431,16 @@ function Dot({ sim, frame }: Moving) {
     return { opacity: s.dotOn, transform: [{ translateX: s.dotX }, { translateY: s.dotY }] };
   });
   return <Animated.View style={[styles.dot, place]} />;
+}
+
+/** Lies over the pieces once they have closed up, so that no line shows between them. */
+function One({ sim, frame }: Moving) {
+  const styles = useStyles();
+  const over = useAnimatedStyle(() => {
+    const s = seen(sim, frame);
+    return { opacity: Math.max(0, (s.fuse - 0.94) / 0.06), transform: [{ translateY: MIDDLE - WHOLE_HEIGHT / 2 }] };
+  });
+  return <Animated.View style={[styles.one, over]} />;
 }
 
 /** The round button: does the chosen thing, takes back a done one, and is a clock while its time hasn't come. */
@@ -540,6 +551,7 @@ const useStyles = makeStyles((t) => {
     fill: { ...corner, right: 0, height: FILL_HEIGHT, backgroundColor: t.colors.accent },
     name: { ...corner, top: NAMES_TOP },
     dot: { ...corner, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: t.colors.ink },
+    one: { ...corner, right: 0, height: WHOLE_HEIGHT, borderRadius: WHOLE_ROUND, backgroundColor: t.colors.accent },
     do: { width: BUTTON, height: BUTTON, borderRadius: BUTTON / 2, alignItems: 'center', justifyContent: 'center' },
     doReady: { backgroundColor: t.colors.accent },
     doPressed: { backgroundColor: t.colors.accentPressed },
