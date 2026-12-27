@@ -1,0 +1,39 @@
+PASS asr: 16 pieces, none over another and none past the edge (0, narrowest 11.4, top 102)
+PASS asr: nothing wider than the page
+PASS asr-dark: 16 pieces, none over another and none past the edge (0, narrowest 11.4, top 102)
+PASS asr-dark: nothing wider than the page
+PASS morning: 16 pieces, none over another and none past the edge (0, narrowest 11.4, top 102)
+PASS morning: nothing wider than the page
+PASS evening: 16 pieces, none over another and none past the edge (0, narrowest 11.4, top 102)
+PASS evening: nothing wider than the page
+PASS after-midnight: 16 pieces, none over another and none past the edge (0, narrowest 11.4, top 102)
+PASS after-midnight: nothing wider than the page
+PASS long: 29 pieces, none over another and none past the edge (0, narrowest 6.7, top 138)
+PASS long: nothing wider than the page
+PASS long-360: 29 pieces, none over another and none past the edge (0, narrowest 6.2, top 138)
+PASS long-360: nothing wider than the page
+PASS first-day: 5 pieces, none over another and none past the edge (0, narrowest 39.9, top 102)
+PASS first-day: nothing wider than the page
+PASS returning: 13 pieces, none over another and none past the edge (0, narrowest 13.5, top 102)
+PASS returning: nothing wider than the page
+PASS week: 16 pieces, none over another and none past the edge (0, narrowest 10.4, top 138)
+PASS week: nothing wider than the page
+PASS sliding names another thing (Asr, Now · Not logged yet. 13 left to Dhuhr, Not logged yet. 13 left)
+PASS sliding alone finishes nothing
+PASS the page keeps its place while sliding
+PASS a tap reaches every piece (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
+PASS and does nothing to it
+PASS the button is 44 or more (64)
+PASS one tap does the one whose time it is (Asr, Now · Not logged yet. 13 left to Drink water, 8 glasses. 12 left)
+PASS Undo is offered
+PASS Undo takes it back, on the bar too (Asr, Now · Not logged yet. 13 left)
+PASS pulling a piece up does it, once (No phone before Fajr, Done. 12 left)
+PASS a scroll that starts on the bar scrolls the page (0 to 245)
+PASS and does nothing
+PASS a tick in the list shows on the bar (Asr, Prayed. 12 left)
+PASS a prayer to come only says when (Maghrib, Begins at 6:04 PM. 12 left)
+PASS whole: the day closes up into one (Fajr tomorrow at 5:38 AM | All done | Everything for today is done | May Allah accept it | Fajr | Dhuhr | Asr | Maghrib | Isha)
+PASS whole-still: the day closes up into one (Fajr tomorrow at 5:38 AM | All done | Everything for today is done | May Allah accept it | Fajr | Dhuhr | Asr | Maghrib | Isha)
+PASS 11: keeps up on a slow machine (0 / 17 / 17)
+PASS long: keeps up on a slow machine (0 / 33 / 33)
+PASS no errors on the page
