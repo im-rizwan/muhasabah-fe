@@ -478,6 +478,7 @@ describe('Outbox', () => {
     first.attach('user-1');
     first.enqueue(deletePrayer, { id: 'a' });
     first.dispose();
+    wiped.mockClear();
     // Something waits: it is all still there
     const second = make();
     expect(wiped).not.toHaveBeenCalled();
@@ -487,6 +488,9 @@ describe('Outbox', () => {
     second.dispose();
     make().dispose();
     expect(wiped).toHaveBeenCalledTimes(2);
+    // Also when the phone had no room for it that time: the file is empty by now, and may still hold the words
+    make().dispose();
+    expect(wiped).toHaveBeenCalledTimes(3);
   });
 
   it('holds new writes while the connection is known to be down', async () => {

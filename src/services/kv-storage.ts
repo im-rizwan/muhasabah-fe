@@ -26,7 +26,8 @@ export interface KeyValueStorage {
   /**
    * Leaves only `keep`, and nothing of the rest in the file either: removing a
    * key only writes down that it is gone, and what was there stays readable
-   * for whoever has the phone's key.
+   * for whoever has the phone's key. On a phone with no room left they stay
+   * until the next time; forgetting itself never fails for that.
    */
   clear(keep?: readonly string[]): void;
 }
@@ -68,12 +69,27 @@ export function createKeyValueStorage(id: string): KeyValueStorage {
     remove: (key) => void mmkv.remove(key),
     keys: () => mmkv.getAllKeys(),
     clear: (keep = []) => {
-      const kept = keep.map((key) => [key, mmkv.getString(key)] as const);
+      const blank = () => {
+        try {
+          mmkv.set('-', BLANK);
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      const kept = keep.map((key) => [key, mmkv.getString(key)] as const).filter(([, value]) => value !== undefined);
+      // The phone has no room for that. Then it is only forgotten, which needs none, and the old words go the next time this is asked.
+      // What stays isn't touched: it might not fit again
+      if (!blank()) {
+        if (!kept.length) mmkv.clearAll();
+        else for (const key of mmkv.getAllKeys()) if (!keep.includes(key)) mmkv.remove(key);
+        return;
+      }
       // Emptying cuts the file down to one page and calls that page empty, with what it held still in it. So it is written over once
       mmkv.clearAll();
-      mmkv.set('-', BLANK);
+      blank();
       mmkv.clearAll();
-      for (const [key, value] of kept) if (value !== undefined) mmkv.set(key, value);
+      for (const [key, value] of kept) mmkv.set(key, value!);
     },
   };
 }

@@ -14,6 +14,7 @@ import { readAndKeep as keepList } from '@/features/worship/deviceCopy';
 import { writeUnsavedCount } from '@/features/worship/dhikr';
 import { keep } from '@/ledger/here';
 import { MemoryShelf } from '@/ledger/ledger';
+import { phone } from '@/services/__testutils__/pages';
 import { lastKeptStore, tokenStore } from '@/services/tokens';
 import { outbox } from '@/sync';
 import { FakeBackend } from '@/vault/__testutils__/backend';
@@ -28,20 +29,10 @@ const mockNotes = new Map<string, string>();
 const mockShelves = new Map<string, unknown>();
 let mockKey: string | null = null;
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
-jest.mock('@/services/kv-storage', () => {
-  // Opened while the app is loaded, before this file's own lines
-  const files = new Map<string, Map<string, string>>();
-  return {
-    ...jest.requireActual('@/services/kv-storage'),
-    files,
-    createKeyValueStorage: (id: string) => {
-      const map = files.get(id) ?? new Map<string, string>();
-      files.set(id, map);
-      return { persistent: true, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void map.delete(k), keys: () => [...map.keys()], clear: (keep: readonly string[] = []) => map.forEach((_, k) => void (keep.includes(k) || map.delete(k))) };
-    },
-  };
-});
-const { files: mockFiles } = jest.requireMock<{ files: Map<string, Map<string, string>> }>('@/services/kv-storage');
+jest.mock('react-native-mmkv', () => jest.requireActual<typeof import('@/services/__testutils__/pages')>('@/services/__testutils__/pages').mmkv);
+jest.mock('@/services/device-key', () => ({ deviceKey: () => 'k'.repeat(64) }));
+/** What the app finds in a file, and what stands in its bytes. */
+const fileOf = (id: string) => phone.files.get(`${id}.locked`)!;
 jest.mock('@/services/secure-storage', () => ({
   secureStorage: { get: async (k: string) => mockNotes.get(k) ?? null, set: async (k: string, v: string) => void mockNotes.set(k, v), remove: async (k: string) => void mockNotes.delete(k) },
 }));
@@ -67,7 +58,9 @@ let backend: FakeBackend;
 let me = '';
 
 /** Everything in the app's own files but the statuses, which are everyone's, and what waits to be sent. */
-const left = () => [...mockFiles].flatMap(([id, map]) => (['reference', 'muhasabah.sync'].includes(id) ? [] : [...map.keys()].map((key) => `${id}/${key}`))).sort();
+const left = () => [...phone.files].flatMap(([id, { map }]) => (['reference.locked', 'muhasabah.sync.locked'].includes(id) ? [] : [...map.keys()].map((key) => `${id.replace('.locked', '')}/${key}`))).sort();
+/** The files that still hold their words, whether or not the app finds them. */
+const words = () => [...phone.files].filter(([, file]) => /qzdhikr|PRAYED_ON|"owner":"/.test(file.bytes)).map(([id]) => id);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const pray = (prayerName: string) => request('POST /tracking/prayers/daily', { body: { prayerName, prayerStatusId: 'PRAYED_ON_TIME', date: END } as never });
 
@@ -90,7 +83,9 @@ beforeEach(async () => {
   await keep.close();
   await tokenStore.clear();
   queryClient.clear();
-  for (const kept of [mockFiles, mockNotes, mockShelves]) kept.forEach((v, k) => (v instanceof Map ? v.clear() : (kept as Map<string, unknown>).delete(k)));
+  phone.room = Infinity;
+  for (const file of phone.files.values()) file.clearAll();
+  for (const kept of [mockNotes, mockShelves]) kept.clear();
   mockKey = null;
   useReminderSettings.setState({ userId: null });
   backend = new FakeBackend(EMAIL, PASSWORD);
@@ -119,6 +114,27 @@ describe('nothing is left', () => {
     await auth().startSession(await authApi.login(EMAIL, PASSWORD));
     expect(keep.state.getState().standing).toBe('locked');
     expect(savedInsights(START, END)).toBeUndefined();
+  });
+
+  // Security review, 104
+  it('after signing out on a phone with no room left, and the old words go at the next start', async () => {
+    expect(words()).not.toEqual([]);
+    phone.room = 0;
+    await auth().signOut();
+    expect([auth().status, mockKey, mockShelves.size]).toEqual(['signedOut', null, 0]);
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+    phone.room = Infinity;
+    useAuthStore.setState({ status: 'booting' });
+    await auth().boot();
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+    expect(words()).toEqual([]);
+  });
+
+  it('after deleting the account on a phone with no room left', async () => {
+    phone.room = 0;
+    await auth().forgetAccount();
+    expect([auth().status, mockKey, mockShelves.size]).toEqual(['signedOut', null, 0]);
+    expect(left()).toEqual([]);
   });
 
   it('after signing out everywhere', async () => {
@@ -220,16 +236,16 @@ describe('at the start', () => {
     await auth().boot();
   };
   const stranger = () => {
-    mockFiles.get('worship')!.set('dhikr.counter', JSON.stringify({ owner: 'other', typeName: 'qzdhikr', count: 5 }));
-    mockFiles.get('rhythm-insights')!.set('2026-01-01_2026-01-31', JSON.stringify({ owner: 'other', data: {} }));
-    mockFiles.get('reminders')!.set('basis.other', '{}');
+    fileOf('worship').set('dhikr.counter', JSON.stringify({ owner: 'other', typeName: 'qzdhikr', count: 5 }));
+    fileOf('rhythm-insights').set('2026-01-01_2026-01-31', JSON.stringify({ owner: 'other', data: {} }));
+    fileOf('reminders').set('basis.other', '{}');
   };
 
   it('what an earlier version left is removed when nobody is signed in', async () => {
     // As 1.0.0 signed out: the key, the records and the session go, and these files stay
-    const kept = [...mockFiles].map(([id, map]) => [id, new Map(map)] as const);
+    const kept = [...phone.files].map(([id, { map }]) => [id, new Map(map)] as const);
     await auth().signOut();
-    for (const [id, map] of kept) map.forEach((v, k) => mockFiles.get(id)!.set(k, v));
+    for (const [id, map] of kept) map.forEach((v, k) => phone.files.get(id)!.set(k, v));
     expect(left()).toEqual(FULL());
     await started();
     expect(auth().status).toBe('signedOut');
@@ -245,9 +261,9 @@ describe('at the start', () => {
   });
 
   it('with the password only, on a phone where an earlier version left them', async () => {
-    const kept = [...mockFiles].map(([id, map]) => [id, new Map(map)] as const);
+    const kept = [...phone.files].map(([id, { map }]) => [id, new Map(map)] as const);
     await auth().signOut();
-    for (const [id, map] of kept) map.forEach((v, k) => mockFiles.get(id)!.set(k, v));
+    for (const [id, map] of kept) map.forEach((v, k) => phone.files.get(id)!.set(k, v));
     await auth().startSession(await authApi.login(EMAIL, PASSWORD));
     expect(keep.state.getState().standing).toBe('locked');
     expect(savedInsights(START, END)).toBeUndefined();
@@ -279,9 +295,9 @@ describe('from nothing', () => {
   });
 
   it('whoever starts again without the code doesn’t either', async () => {
-    const kept = [...mockFiles].map(([id, map]) => [id, new Map(map)] as const);
+    const kept = [...phone.files].map(([id, { map }]) => [id, new Map(map)] as const);
     await auth().signOut();
-    for (const [id, map] of kept) map.forEach((v, k) => mockFiles.get(id)!.set(k, v));
+    for (const [id, map] of kept) map.forEach((v, k) => phone.files.get(id)!.set(k, v));
     await auth().startSession(await authApi.login(EMAIL, PASSWORD));
     await keep.confirm(PASSWORD);
     expect(await keep.startAgain()).toMatch(/^2027-/);
