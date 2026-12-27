@@ -14,8 +14,7 @@ jobs:
       matrix:
         include:
           - { browser: chrome, os: ubuntu-latest }
-          - { browser: safari, os: macos-latest }
-          - { browser: iphone, os: macos-latest }
+          - { browser: webkit, os: ubuntu-latest }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -26,6 +25,7 @@ jobs:
         env: { BROWSER: '${{ matrix.browser }}' }
         run: |
           mkdir -p shots
+          if [ "$BROWSER" = webkit ]; then npm init -y > /dev/null; npm i -s playwright; npx playwright install --with-deps webkit > /tmp/pw.log 2>&1; (cd page && python3 -m http.server 8123 > /dev/null 2>&1 &); sleep 2; node lab/try-webkit.mjs 2>&1 | tee shots/said.txt; exit ${PIPESTATUS[0]}; fi
           if [ "$BROWSER" = chrome ]; then "$CHROMEWEBDRIVER/chromedriver" --port=9515 > /tmp/driver.log 2>&1 & else sudo safaridriver --enable; safaridriver --port 9515 > /tmp/driver.log 2>&1 & fi
           if [ "$BROWSER" = iphone ]; then U=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-7]' | tail -1 | grep -oE '[0-9A-F-]{36}'); xcrun simctl list devices available | grep "$U"; xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" > /dev/null; fi
           (cd page && python3 -m http.server 8123 > /dev/null 2>&1 &)

@@ -215,7 +215,7 @@ function Rows(root) {
     change(i) {
       const k = items.indexOf(i); paint(); head(); roll(root);
       if (i.done) for (const [n, v] of [[k - 1, -1], [k + 1, 1], [k - 2, -.5], [k + 2, .5]]) if (items[n]) play(row(items[n]), [{ transform: 'none' }, { transform: `translateY(${v * (items[n].done ? 3 : 7)}px)`, offset: .3 }, { transform: 'none' }], { duration: 440, delay: 110, easing: 'cubic-bezier(.3,.8,.3,1)' });
-      if (whole()) { items.forEach((x, n) => play($('.ink u', row(x)), [{ filter: 'none' }, { filter: 'brightness(1.35)', offset: .35 }, { filter: 'none' }], { duration: 620, delay: 360 + n * (800 / items.length), easing: 'ease-in-out' })); play(rows, [{ transform: 'none' }, { transform: 'scale(1.018)', offset: .4 }, { transform: 'none' }], { duration: 700, delay: 1150, easing: 'cubic-bezier(.3,1.2,.4,1)' }); }
+      if (whole()) { setTimeout(() => root.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }), 250); items.forEach((x, n) => play($('.ink u', row(x)), [{ filter: 'none' }, { filter: 'brightness(1.35)', offset: .35 }, { filter: 'none' }], { duration: 620, delay: 360 + n * (800 / items.length), easing: 'ease-in-out' })); play(rows, [{ transform: 'none' }, { transform: 'scale(1.018)', offset: .4 }, { transform: 'none' }], { duration: 700, delay: 1150, easing: 'cubic-bezier(.3,1.2,.4,1)' }); }
     },
     time() { $('.top span', root).textContent = `Sunday 27 December · ${clock(now)}`; head(); paint(); roll(root); },
   };

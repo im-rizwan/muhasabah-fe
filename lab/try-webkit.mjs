@@ -1,0 +1,19 @@
+/** The mock-up in WebKit, Safari's engine, at an iPhone's size. */
+import { webkit, devices } from 'playwright';
+let failed = 0, n = 0; const check = (w, ok, x = '') => { if (!ok) failed += 1; console.log(`${ok ? 'PASS' : 'FAIL'} ${w}${x !== '' ? ` (${x})` : ''}`); };
+const b = await webkit.launch(), c = await b.newContext({ ...devices['iPhone 15'], colorScheme: 'light' }), errors = [];
+const shot = (p, k) => { n += 1; return p.screenshot({ path: `shots/${String(n).padStart(2, '0')}-${k}.png` }); };
+const open = async (hash) => { const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`http://localhost:8123/index.html#${hash}`); await p.waitForTimeout(900); return p; };
+const mid = async (p, q, k = 0) => { const r = await p.locator(q).nth(k).boundingBox(); return { ...r, cx: r.x + r.width / 2, cy: r.y + r.height / 2 }; };
+const left = (p) => p.locator('.top b').textContent(), h1 = (p) => p.locator('h1').first().textContent();
+const drag = async (p, pts, steps = 14) => { await p.mouse.move(...pts[0]); await p.mouse.down(); for (const q of pts.slice(1)) await p.mouse.move(...q, { steps }); await p.mouse.up(); };
+const part = async (name, f) => { try { await f(); } catch (e) { check(name, false, String(e).slice(0, 300)); } };
+await part('slide', async () => {
+  let p = await open('islide-wafternoon-m11-llight'); console.log(await p.evaluate(() => `${innerWidth} x ${innerHeight} ${navigator.userAgent}`)); await shot(p, 'slide'); const r = await mid(p, '.bar');
+  await drag(p, [[r.x + 30, r.cy], [r.x + r.width * .85, r.cy]]); await p.waitForTimeout(500); check('slide: shows another thing', (await h1(p)) !== 'Asr', await h1(p)); check('slide: finishes nothing by itself', (await left(p)) === '7 left', await left(p)); await shot(p, 'slide-after');
+  p = await open('islide-wafternoon-m11-llight'); await p.locator('.do').tap(); await p.waitForTimeout(180); await shot(p, 'slide-mid'); await p.waitForTimeout(1300); check('slide: one tap finishes', (await left(p)) === '6 left', await left(p)); const x = r.x + r.width * .3; await drag(p, [[x, r.cy], [x + 40, r.cy], [x + 40, r.cy - 95]]); await p.waitForTimeout(900); check('slide: pulling up finishes', (await left(p)) === '5 left', await left(p)); await shot(p, 'slide-pulled');
+});
+await part('rows', async () => { const p = await open('irows-wafternoon-m11-llight'); await shot(p, 'rows'); const r = await mid(p, '.rw.now'); await drag(p, [[r.x + 40, r.cy], [r.x + r.width * .85, r.cy]]); await p.waitForTimeout(900); check('rows: sliding across finishes', (await left(p)) === '6 left', await left(p)); await p.locator('.rw:not(.done):not(.p)').first().tap(); await p.waitForTimeout(900); check('rows: one tap finishes', (await left(p)) === '5 left', await left(p)); await shot(p, 'rows-after'); });
+await part('pull', async () => { const p = await open('ipull-wafternoon-m11-llight'); await shot(p, 'pull'); const k = await mid(p, '#knob'), g = await mid(p, '#dock b.big'); await drag(p, [[k.cx, k.cy], [g.x + g.width - 20, k.cy]]); await p.waitForTimeout(1200); check('pull: across finishes', (await left(p)) === '6 left', await left(p)); const j = await mid(p, '#knob'); await p.touchscreen.tap(j.cx, j.cy); await p.waitForTimeout(1200); check('pull: one tap finishes', (await left(p)) === '5 left', await left(p)); await shot(p, 'pull-after'); });
+for (const i of ['slide', 'rows', 'pull']) await part(`${i} whole`, async () => { const p = await open(`i${i}-wnight-m11-ldark`); await p.waitForTimeout(400); const q = await mid(p, { slide: '.do', rows: '.rw.now', pull: '#knob' }[i]); await p.touchscreen.tap(q.cx, q.cy); await p.waitForTimeout(3000); check(`${i}: the last one completes the day`, (await left(p)) === 'All done', await left(p)); await shot(p, `${i}-whole`); });
+check('no errors on the page', errors.length === 0, errors.slice(0, 3).join(' | ')); await b.close(); process.exit(failed ? 1 : 0);
