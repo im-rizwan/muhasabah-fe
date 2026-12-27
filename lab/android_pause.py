@@ -115,8 +115,8 @@ home(); time.sleep(4); launch(YT); check('back within ten minutes: no pause', no
 
 launch(CH); check('the pause came before Chrome', wait_pause()); tap('Leave it for now'); time.sleep(1.5)
 check('leaving goes home', front()[0] not in (CH, APP), str(front()))
-launch(CH); check('asked again at the next opening', wait_pause()); shell('input keyevent BACK'); time.sleep(1.5)
-check('Back goes home too', front()[0] not in (CH, APP), str(front()))
+launch(CH); check('asked again at the next opening', wait_pause()); shell('input keyevent BACK'); time.sleep(3)
+check('Back goes home too', front()[0] not in (CH, APP), str(front())); time.sleep(4); check('and no pause comes over the home screen', not paused(), str(front()))
 
 # Someone calls
 adb('emu', 'gsm', 'call', '5551234'); time.sleep(4); launch(CH); came = wait_pause(5); shot('while-it-rings'); check('no pause while the phone rings', not came, str(front()))
@@ -143,7 +143,11 @@ def offer(name, shotname, mode='light'):
     page(); tap(name, scroll=6); tap('See how it looks', scroll=4); time.sleep(2.5); shot(shotname, mode)
 offer('A breath and a question', 'breath'); time.sleep(4); shot('breath-ready'); shell('input keyevent BACK')
 page(); tap('Your own words', scroll=6); time.sleep(1)
-if tap('Your words', 3, scroll=2): shell("input text 'I%swanted%sto%scall%smy%smother%sthis%sevening'"); time.sleep(1); shell('input keyevent BACK'); time.sleep(1)
+at = find('Your words', 3)
+if at:
+    shell(f'input tap {at[0]} {at[1] + 130}'); time.sleep(2); up = 'mInputShown=true' in shell('dumpsys input_method'); print('keyboard', up, at)
+    if up: shell("input text 'I%swanted%sto%scall%smy%smother%sthis%sevening'"); time.sleep(1); shell('input keyevent BACK'); time.sleep(1.5)
+    shot('words-typed')
 tap('See how it looks', scroll=4); time.sleep(2.5); shot('words'); shell('input keyevent BACK')
 offer('A dhikr', 'dhikr'); print(texts()); tap('Count one', 2); tap('1 of 3', 1); time.sleep(.4); shot('dhikr-counted'); shell('input keyevent BACK')
 offer('A verse', 'verse'); print(texts()); shell('input keyevent BACK')
