@@ -23,3 +23,26 @@ jobs:
             for p in Page Buttons Monitor; do echo "== $p, $1"; xcrun -sdk $1 swiftc -typecheck -application-extension -module-name P -target $2 Shared/*.swift Extensions/MuhasabahPause$p/*.swift || code=1; done
             echo "== Report, $1"; xcrun -sdk $1 swiftc -typecheck -parse-as-library -application-extension -module-name P -target $2 Extensions/MuhasabahPauseReport/*.swift || code=1
           done; exit $code
+  app:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --clean
+        env: { EXPO_NO_TELEMETRY: '1' }
+      - uses: actions/cache@v4
+        with: { path: ~/Library/Caches/CocoaPods, key: "pods-${{ hashFiles('package-lock.json') }}" }
+      - run: xcodebuild -list -project ios/Muhasabah.xcodeproj; cd ios && pod install
+      - name: The whole app with its four parts, for the simulator
+        env: { EXPO_PUBLIC_API_URL: 'https://nowhere.invalid' }
+        run: |
+          set -o pipefail; cd ios
+          xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES > /tmp/build.log 2>&1 || { grep -E "error:|warning: .*[Pp]ause" /tmp/build.log | sort -u | head -60; tail -30 /tmp/build.log; exit 1; }
+          A=/tmp/dd/Build/Products/Release-iphonesimulator/Muhasabah.app; ls $A/PlugIns $A/Extensions
+          for x in $A/PlugIns/*.appex $A/Extensions/*.appex; do echo "== $x"; plutil -p "$x/Info.plist" | grep -E "Identifier|Principal"; codesign -d --entitlements - "$x" 2>/dev/null | head -20; done
+          codesign -d --entitlements - $A 2>/dev/null | head -30; tar -C $(dirname $A) -czf /tmp/app.tgz Muhasabah.app
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: /tmp/app.tgz, retention-days: 3 }
