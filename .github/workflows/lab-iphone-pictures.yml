@@ -1,0 +1,17 @@
+# Puts the pictures of the last iPhone run on a branch, as the Android lab does. Never merged.
+name: iPhone pictures
+on:
+  push:
+    branches: [lab-iphone]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - run: |
+          gh run download 52183076239 -R $GITHUB_REPOSITORY -n shots -D s && cd s && ls -la
+          git init -q -b shots/iphone-1 && git add . && git -c user.name=screens -c user.email=screens@users.noreply.github.com commit -qm "Pictures of the pause on a simulated iPhone"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" shots/iphone-1
