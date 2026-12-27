@@ -1,0 +1,10 @@
+PASS dark: the circle is there ((541, 1105, [184, 748, 898, 1462]))
+PASS dark: any number
+PASS light: the circle is there ((541, 1105, [184, 748, 898, 1462]))
+PASS light: any number
+PASS still: Dhuhr is marked
+FAIL every tap counted (still) (['283', '33', '100', '1,000', '100'])
+FAIL every tap counted (moving) (['336', '33', '100', '1,000', '100'])
+PASS the last tab pressed is open
+PASS nothing crashed
+PASS no errors from the app’s code

@@ -1,0 +1,46 @@
+shot 33-start
+== PASS dark: the circle is there ((541, 1105, [184, 748, 898, 1462]))
+shot 33-at-21
+shot 100-at-21
+shot 100-at-68
+shot 1000-at-68
+shot 1000-at-118
+shot sheet
+shot sheet-313
+shot 313-at-118
+== PASS dark: any number
+shot 33-start
+== PASS light: the circle is there ((541, 1105, [184, 748, 898, 1462]))
+shot 33-at-21
+shot 100-at-21
+shot 100-at-68
+shot 1000-at-68
+shot 1000-at-118
+shot sheet
+shot sheet-313
+shot 313-at-118
+== PASS light: any number
+shot today
+{'circle': (541, 1105, [184, 748, 898, 1462]), 'Count to 33': (235, 1561, [168, 1514, 302, 1609]), 'Count to 100': (401, 1561, [322, 1514, 480, 1609]), 'Count to 1,000': (597, 1561, [501, 1514, 694, 1609]), 'dhuhr': (137, 1941, [74, 1878, 200, 2004]), 'today': (154, 2202, [60, 2129, 248, 2276]), 'plan': (347, 2202, [253, 2129, 441, 2276]), 'worship': (540, 2202, [446, 2129, 634, 2276]), 'growth': (733, 2202, [639, 2129, 827, 2276]), 'rhythm': (926, 2202, [832, 2129, 1020, 2276])}
+shot today-dhuhr
+== PASS still: Dhuhr is marked
+shot today-below
+tabs, still Total frames rendered: 24 Janky frames: 21 (87.50%) 50th percentile: 48ms 90th percentile: 57ms 95th percentile: 65ms 99th percentile: 69ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+dhikr, still Total frames rendered: 115 Janky frames: 108 (93.91%) 50th percentile: 129ms 90th percentile: 150ms 95th percentile: 150ms 99th percentile: 150ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+== FAIL every tap counted (still) (['283', '33', '100', '1,000', '100'])
+tabs, moving Total frames rendered: 132 Janky frames: 121 (91.67%) 50th percentile: 121ms 90th percentile: 150ms 95th percentile: 150ms 99th percentile: 200ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+dhikr, moving Total frames rendered: 117 Janky frames: 116 (99.15%) 50th percentile: 150ms 90th percentile: 150ms 95th percentile: 150ms 99th percentile: 150ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+== FAIL every tap counted (moving) (['336', '33', '100', '1,000', '100'])
+film mark
+film tabs
+film dhikr-33
+film dhikr-100
+film sections
+shot after-fast-tabs
+== PASS the last tab pressed is open
+shot dhikr
+shot today
+shot 360-dhikr
+shot 360-1000
+== PASS nothing crashed
+== PASS no errors from the app’s code
