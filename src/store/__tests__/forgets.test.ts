@@ -28,17 +28,25 @@ import { useAuthStore } from '../auth';
 const mockNotes = new Map<string, string>();
 const mockShelves = new Map<string, unknown>();
 let mockKey: string | null = null;
+/** What the phone refuses to remove now, as a full one does: 'key', 'entries' or a note's name. */
+const mockRefused = new Set<string>();
+const mockRemoved: string[] = [];
+function mockRemove(what: string, really: () => unknown): void {
+  if (mockRefused.has(what)) throw new Error(`Could not delete ${what}`);
+  mockRemoved.push(what);
+  really();
+}
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 jest.mock('react-native-mmkv', () => jest.requireActual<typeof import('@/services/__testutils__/pages')>('@/services/__testutils__/pages').mmkv);
 jest.mock('@/services/device-key', () => ({ deviceKey: () => 'k'.repeat(64) }));
 /** What the app finds in a file, and what stands in its bytes. */
 const fileOf = (id: string) => phone.files.get(`${id}.locked`)!;
 jest.mock('@/services/secure-storage', () => ({
-  secureStorage: { get: async (k: string) => mockNotes.get(k) ?? null, set: async (k: string, v: string) => void mockNotes.set(k, v), remove: async (k: string) => void mockNotes.delete(k) },
+  secureStorage: { get: async (k: string) => mockNotes.get(k) ?? null, set: async (k: string, v: string) => void mockNotes.set(k, v), remove: async (k: string) => mockRemove(k, () => mockNotes.delete(k)) },
 }));
 jest.mock('@/vault/device-cipher', () => ({ deviceCipher: () => (jest.requireActual('@/vault/webCipher') as typeof import('@/vault/webCipher')).webCipher(jest.requireActual<typeof import('node:crypto')>('node:crypto').webcrypto as never) }));
 jest.mock('@/vault/key-store', () => ({
-  keyStore: (cipher: never) => (jest.requireActual('@/vault/held') as typeof import('@/vault/held')).phoneKeyStore(cipher, { get: async () => mockKey, set: async (v: string) => void (mockKey = v), remove: async () => void (mockKey = null) }),
+  keyStore: (cipher: never) => (jest.requireActual('@/vault/held') as typeof import('@/vault/held')).phoneKeyStore(cipher, { get: async () => mockKey, set: async (v: string) => void (mockKey = v), remove: async () => mockRemove('key', () => (mockKey = null)) }),
 }));
 jest.mock('@/ledger/shelf', () => ({
   openShelf: async (id: string) => {
@@ -47,7 +55,7 @@ jest.mock('@/ledger/shelf', () => ({
     mockShelves.set(id, shelf);
     return Object.assign(shelf as object, { close: async () => undefined });
   },
-  removeShelf: async (id: string) => void mockShelves.delete(id),
+  removeShelf: async (id: string) => mockRemove('entries', () => mockShelves.delete(id)),
 }));
 
 const EMAIL = 'someone@example.org';
@@ -80,6 +88,7 @@ const FULL = () => ['prayer-times/today-times', `reminders/answers.${me}`, `remi
 beforeEach(async () => {
   Object.defineProperty(globalThis, 'crypto', { value: globalThis.crypto ?? webcrypto, configurable: true });
   jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  mockRefused.clear();
   await keep.close();
   await tokenStore.clear();
   queryClient.clear();
@@ -135,6 +144,67 @@ describe('nothing is left', () => {
     await auth().forgetAccount();
     expect([auth().status, mockKey, mockShelves.size]).toEqual(['signedOut', null, 0]);
     expect(left()).toEqual([]);
+  });
+
+  // Security review, 105
+  describe('when the phone refuses to remove something', () => {
+    const TOKENS = ['muhasabah.accessToken', 'muhasabah.refreshToken', 'muhasabah.sessionUser'];
+    const here = () => ({ key: !!mockKey, entries: mockShelves.size > 0, notes: [...mockNotes.keys()].filter((k) => k !== 'muhasabah.lastEmail' && k !== 'muhasabah.lastActiveAt') });
+    const GONE = { key: false, entries: false, notes: [] };
+    beforeEach(() => void (mockRemoved.length = 0));
+
+    it('the entries go before the key, whose removal needs room that they leave', async () => {
+      await auth().signOut();
+      expect(mockRemoved.slice(0, 2)).toEqual(['entries', 'key']);
+    });
+
+    it.each([
+      ['key', { key: true, entries: false }],
+      ['entries', { key: false, entries: true }],
+      ['muhasabah.lastKept', { key: false, entries: false }],
+      ['muhasabah.accessToken', { key: false, entries: false }],
+    ])('signing out: %s. The rest goes, it says so, and pressing again does what is left', async (what, stays) => {
+      mockRefused.add(what);
+      await expect(auth().signOut()).rejects.toThrow(what);
+      expect(auth().status).toBe('signedIn');
+      expect(here()).toMatchObject(stays);
+      // Still refused: it says so again, and doesn't act as if it had worked
+      await expect(auth().signOut()).rejects.toThrow(what);
+      expect(here()).toMatchObject(stays);
+      mockRefused.clear();
+      await auth().signOut();
+      expect(auth().status).toBe('signedOut');
+      expect(here()).toEqual(GONE);
+    });
+
+    it('signing out: the server hears of it also when the tokens can’t be removed', async () => {
+      const told = jest.spyOn(authApi, 'logout');
+      for (const name of TOKENS) mockRefused.add(name);
+      await expect(auth().signOut()).rejects.toThrow('Token');
+      expect(told).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['key', 'entries', 'muhasabah.lastKept', ...TOKENS, 'muhasabah.lastEmail', 'muhasabah.lastActiveAt'])('deleting the account: %s. All the rest goes, nobody stays signed in, and it can be tried again', async (what) => {
+      mockRefused.add(what);
+      await expect(auth().forgetAccount()).rejects.toThrow(what);
+      expect(auth()).toMatchObject({ status: 'signedOut', user: null, lastEmail: null });
+      expect([...(mockKey ? ['key'] : []), ...(mockShelves.size ? ['entries'] : []), ...mockNotes.keys()]).toEqual([what]);
+      expect(left()).toEqual([]);
+      mockRefused.clear();
+      await auth().forgetAccount();
+      expect(here()).toEqual(GONE);
+      expect(mockNotes.size).toBe(0);
+    });
+
+    it('what is asked again takes nothing of someone who has signed in again since', async () => {
+      mockRefused.add('key');
+      await expect(auth().forgetAccount()).rejects.toThrow('key');
+      mockRefused.clear();
+      await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+      await keep.close();
+      await keep.leave({ tryFirst: false });
+      expect(here()).toMatchObject({ key: true, entries: true });
+    });
   });
 
   it('after signing out everywhere', async () => {

@@ -235,6 +235,19 @@ function rejectPendingReauth(pending: Reauth | null): void {
   pending?.reject(new ApiError(401, 'SESSION_EXPIRED', 'Signed out'));
 }
 
+/** One after another, each whatever became of the ones before. Then throws the first thing that went wrong. */
+async function everyOne(...steps: (() => Promise<unknown>)[]): Promise<void> {
+  const failed: unknown[] = [];
+  for (const step of steps) {
+    try {
+      await step();
+    } catch (error) {
+      failed.push(error);
+    }
+  }
+  if (failed.length) throw failed[0];
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   status: 'booting',
   user: null,
@@ -341,10 +354,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const tokens = tokenStore.get();
       // Writes saved offline belong to this session: one short last try to send
       // them while it is still valid, then they are cleared (docs/ARCHITECTURE.md)
-      await discardQueueOnSignOut({ tryFirst: !!tokens && !local });
-      if (keepEntries) await keep.close();
-      // What couldn't be sent stays on the device, locked, unless they said that it may go
-      else if (await keep.leave({ tryFirst: !!tokens && !local, losing })) await lastKeptStore.clear();
+      // A step the phone refuses doesn't keep the next from being done. Then it says so, and pressing again does the rest.
+      await everyOne(
+        () => discardQueueOnSignOut({ tryFirst: !!tokens && !local }),
+        async () => {
+          if (keepEntries) await keep.close();
+          // What couldn't be sent stays on the device, locked, unless they said that it may go
+          else if (await keep.leave({ tryFirst: !!tokens && !local, losing })) await lastKeptStore.clear();
+        }
+      );
       if (tokens && !local) {
         // That last try may have started a refresh, which rotates the refresh token: wait for it, so
         // the logout ends the session's newest token (a refresh refused meanwhile leaves none to end).
@@ -353,8 +371,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         const current = tokenStore.get();
         // End the session on this device before asking the server to: a refresh that answers from
         // here on finds its session gone and stores nothing (refreshTokens checks), and the keychain
-        // writes run in order (tokenStore), so its tokens can never land after the clear
-        await tokenStore.clear();
+        // writes run in order (tokenStore), so its tokens can never land after the clear. Refused by the phone,
+        // it is tried once more below; the server is told either way
+        await tokenStore.clear().catch(() => undefined);
         // Best effort, and public (the refresh token is in the body): signed out locally whatever the server says
         if (current) await authApi.logout(current.refreshToken).catch(() => undefined);
       }
@@ -374,13 +393,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     rejectPendingReauth(get().reauth);
     const { user } = get();
     if (user) forgetChoices(user.id);
-    await discardQueueOnSignOut({ tryFirst: false });
-    await Promise.all([keep.leave({ tryFirst: false, losing: true }), lastKeptStore.clear()]);
-    await Promise.all([tokenStore.clear(), lastEmailStore.clear(), lastActiveStore.clear()]);
+    // The account is gone on the server. So everything goes here that can, and nobody stays signed in
+    const refused = await everyOne(
+      () => discardQueueOnSignOut({ tryFirst: false }),
+      () => keep.leave({ tryFirst: false, losing: true }),
+      lastKeptStore.clear,
+      tokenStore.clear,
+      lastEmailStore.clear,
+      lastActiveStore.clear
+    ).then(
+      () => null,
+      (error: unknown) => ({ error })
+    );
     queryClient.clear();
     const pending = get().reauth;
     set({ status: 'signedOut', user: null, signedOutReason: null, lastEmail: null, reauth: null, sessionUnchecked: false });
     rejectPendingReauth(pending);
+    if (refused) throw refused.error;
   },
 
   completeReauth: async (response) => {
