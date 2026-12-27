@@ -20,6 +20,7 @@ export function GrowthScreen({ section, onSectionChange, children }: GrowthScree
     <TabScreen
       title="Growth"
       titleMinHeight
+      part={GROWTH_SECTIONS.findIndex((s) => s.id === section)}
       gap={6}
       onBack={() => goBackOr('/today')}
       scrollProps={{ keyboardShouldPersistTaps: 'handled' }}

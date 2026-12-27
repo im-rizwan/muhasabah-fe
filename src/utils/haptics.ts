@@ -11,7 +11,7 @@ import { Platform } from 'react-native';
  *   Three exceptions also buzz on Android: the circles that mark a prayer or a
  *   task done (`mark`), the app's most repeated press, and the dhikr counter
  *   (`count`), where flows/07 gives "a light haptic each tap, a slightly
- *   stronger one at every 33" on every platform, because counting without
+ *   stronger one each time the circle is full" on every platform, because counting without
  *   looking at the screen is what a tasbih is for. The web has none.
  *   And so does turning to face the Qibla (`facing`): the hand knows it before
  *   the eye does, and someone who can't see the dial needs it.
@@ -44,7 +44,7 @@ export const haptics = {
   },
   /**
    * The dhikr counter's tap (flows/07): light each count, a slightly stronger
-   * impact at every round of 33. On Android too (see above).
+   * impact each time the circle is full. On Android too (see above).
    */
   count(round: boolean): void {
     if (!handEnabled()) return;

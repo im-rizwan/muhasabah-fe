@@ -34,6 +34,7 @@ export function WorshipScreen({ section, onSectionChange, gap = 6, children }: W
     <TabScreen
       title="Worship"
       titleMinHeight
+      part={WORSHIP_SECTIONS.findIndex((s) => s.id === section)}
       gap={gap}
       scrollProps={{ keyboardShouldPersistTaps: 'handled' }}
       switcher={

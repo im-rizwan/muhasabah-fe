@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -10,6 +10,7 @@ import { withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { Icon } from './Icon';
 import { iconPaths } from './icons.generated';
+import { tilesAround } from './tiles';
 
 /**
  * How a circle looks:
@@ -35,6 +36,8 @@ export interface MarkProps {
   hint?: boolean;
   /** Held down: the circle gives a little. */
   pressed?: boolean;
+  /** A prayer: the light that leaves its circle has gold in it, and takes a little longer. */
+  sacred?: boolean;
 }
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -55,15 +58,23 @@ const PART_LENGTH = 2 * Math.PI * PART_R;
 const PART_PATH = `M${MARK_SIZE / 2} ${PART_STROKE / 2}a${PART_R} ${PART_R} 0 0 1 0 ${PART_R * 2}a${PART_R} ${PART_R} 0 0 1 0 ${-PART_R * 2}`;
 const DASH = 10;
 const PRESS_SCALE = 0.9;
-// Marking: the fill grows with a small settle, the check is drawn a beat after, and one ring of
-// light leaves the circle and is gone. Once, never looping.
+// Marking: the fill grows with a small settle, the check is drawn a beat after, and a few small tiles
+// open round the circle and are gone: the app's own small joy, in place of confetti. Once, never looping.
 const FILL_MS = 260;
 const FILL_EASE = Easing.bezier(0.3, 1.5, 0.5, 1);
 const CHECK_DELAY_MS = 80;
 const CHECK_MS = 220;
-const HALO_MS = 520;
-const HALO_SCALE = 1.7;
-const HALO_OPACITY = 0.4;
+const TILES_BOX = 64;
+const TILES = tilesAround(8, 18.5, 26, 4.6);
+const PRAYER_TILES = tilesAround(5, 18.5, 27.5, 5);
+const PRAYER_GOLD = tilesAround(5, 19, 25, 3.6, 0.5);
+const TILES_MS = 620;
+const PRAYER_TILES_MS = 860;
+const TILES_FROM = 0.62;
+const TILES_TO = 1.14;
+const TILES_TURN = 14;
+/** They are whole until here, then fade. */
+const TILES_HOLD = 0.35;
 const EASE_OUT = Easing.bezier(0, 0, 0.3, 1);
 // A dot for a prayer that hasn't come yet: there, but quieter than a ring you can press
 const UPCOMING_ALPHA = 0.55;
@@ -74,7 +85,7 @@ export function upcomingRing(theme: Theme): string {
 }
 
 /** The circle that says whether something is done. Draws only; MarkButton makes it pressable. */
-export function Mark({ state, progress = 0, hint = false, pressed = false }: MarkProps) {
+export function Mark({ state, progress = 0, hint = false, pressed = false, sacred = false }: MarkProps) {
   const theme = useTheme();
   const styles = useStyles();
   const c = theme.colors;
@@ -82,7 +93,14 @@ export function Mark({ state, progress = 0, hint = false, pressed = false }: Mar
   const was = useRef(done);
   const fill = useSharedValue(done ? 1 : 0);
   const check = useSharedValue(done ? 1 : 0);
-  const halo = useSharedValue(1);
+  // Marked, on time or later: a prayer made up is as welcome as any other
+  const marked = done || state === 'later';
+  const wasMarked = useRef(marked);
+  const [blooms, setBlooms] = useState(0);
+  useEffect(() => {
+    if (marked && !wasMarked.current && !theme.reduceMotion) setBlooms((n) => n + 1);
+    wasMarked.current = marked;
+  }, [marked, theme.reduceMotion]);
 
   useEffect(() => {
     if (was.current === done) return;
@@ -95,13 +113,11 @@ export function Mark({ state, progress = 0, hint = false, pressed = false }: Mar
     if (done) {
       fill.value = withTiming(1, { duration: FILL_MS, easing: FILL_EASE });
       check.value = withDelay(CHECK_DELAY_MS, withTiming(1, { duration: CHECK_MS, easing: theme.easing.standard }));
-      halo.value = 0;
-      halo.value = withTiming(1, { duration: HALO_MS, easing: EASE_OUT });
     } else {
       check.value = 0;
       fill.value = withTiming(0, { duration: theme.duration.fast, easing: theme.easing.standard });
     }
-  }, [done, theme, fill, check, halo]);
+  }, [done, theme, fill, check]);
 
   const part = state === 'open' || state === 'due' ? Math.max(0, Math.min(1, progress)) : 0;
   const drawn = useSharedValue(part);
@@ -111,7 +127,6 @@ export function Mark({ state, progress = 0, hint = false, pressed = false }: Mar
   const partProps = useAnimatedProps(() => ({ strokeDashoffset: PART_LENGTH * (1 - drawn.value) }));
 
   const fillStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, fill.value * 2), transform: [{ scale: fill.value }] }));
-  const haloStyle = useAnimatedStyle(() => ({ opacity: HALO_OPACITY * (1 - halo.value), transform: [{ scale: 1 + (HALO_SCALE - 1) * halo.value }] }));
   const checkProps = useAnimatedProps(() => ({ strokeDashoffset: CHECK_LENGTH * (1 - check.value), strokeOpacity: check.value > 0 ? 1 : 0 }));
 
   if (state === 'upcoming') {
@@ -124,7 +139,7 @@ export function Mark({ state, progress = 0, hint = false, pressed = false }: Mar
 
   return (
     <View style={[styles.box, pressed && !theme.reduceMotion && styles.pressed]} testID={`mark-${state}`}>
-      <Animated.View style={[styles.halo, haloStyle]} />
+      {blooms > 0 && marked ? <Bloom key={blooms} sacred={sacred} /> : null}
       <View style={[styles.ring, styles[state]]} />
       <Animated.View style={[styles.fill, fillStyle]} />
       {part > 0 ? (
@@ -162,6 +177,29 @@ export function Mark({ state, progress = 0, hint = false, pressed = false }: Mar
   );
 }
 
+/** The small tiles that open round a circle as it is marked. It takes itself away when it's over. */
+function Bloom({ sacred }: { sacred: boolean }) {
+  const c = useTheme().colors;
+  const styles = useStyles();
+  const t = useSharedValue(0);
+  useEffect(() => {
+    t.value = withTiming(1, { duration: sacred ? PRAYER_TILES_MS : TILES_MS, easing: EASE_OUT });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const style = useAnimatedStyle(() => ({
+    opacity: t.value < TILES_HOLD ? 1 : (1 - t.value) / (1 - TILES_HOLD),
+    transform: [{ scale: TILES_FROM + (TILES_TO - TILES_FROM) * t.value }, { rotate: `${TILES_TURN * (t.value - 1)}deg` }],
+  }));
+  return (
+    <Animated.View pointerEvents="none" style={[styles.tiles, style]} testID="mark-tiles">
+      <Svg width={TILES_BOX} height={TILES_BOX} viewBox={`${-TILES_BOX / 2} ${-TILES_BOX / 2} ${TILES_BOX} ${TILES_BOX}`} {...decorativeSvgProps}>
+        <Path d={sacred ? PRAYER_TILES : TILES} fill={sacred ? c.accent : c.presence3} />
+        {sacred ? <Path d={PRAYER_GOLD} fill={c.dawn} /> : null}
+      </Svg>
+    </Animated.View>
+  );
+}
+
 export interface MarkButtonProps {
   state: MarkState;
   /** How much of an amount is done, 0 to 1 (Mark's `progress`). Say it in the label too. */
@@ -171,6 +209,8 @@ export interface MarkButtonProps {
   hint?: string;
   onPress: () => void;
   disabled?: boolean;
+  /** A prayer (Mark's `sacred`). */
+  sacred?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -180,7 +220,7 @@ export interface MarkButtonProps {
  * back. Always 48 to touch, whatever it draws; a light tap in the hand when it
  * marks (haptics.mark), nothing when it clears.
  */
-export function MarkButton({ state, progress, label, hint, onPress, disabled = false, style, testID }: MarkButtonProps) {
+export function MarkButton({ state, progress, label, hint, onPress, disabled = false, sacred, style, testID }: MarkButtonProps) {
   const styles = useStyles();
   const marked = state === 'done' || state === 'later';
   const off = disabled || state === 'upcoming';
@@ -200,7 +240,7 @@ export function MarkButton({ state, progress, label, hint, onPress, disabled = f
       }}
       style={[styles.target, style]}
     >
-      {(s) => <Mark state={state} progress={progress} pressed={s.pressed} hint={!off && isHovered(s) && (state === 'open' || state === 'due')} />}
+      {(s) => <Mark state={state} progress={progress} sacred={sacred} pressed={s.pressed} hint={!off && isHovered(s) && (state === 'open' || state === 'due')} />}
     </Pressable>
   );
 }
@@ -220,7 +260,7 @@ const useStyles = makeStyles((t) => {
     missed: { backgroundColor: t.colors.surfaceSunken, borderColor: t.colors.surfaceSunken },
     part: { position: 'absolute', top: 0, left: 0 },
     fill: { ...circle, backgroundColor: t.colors.accent },
-    halo: { ...circle, borderWidth: RING, borderColor: t.colors.accent },
+    tiles: { position: 'absolute', top: (MARK_SIZE - TILES_BOX) / 2, left: (MARK_SIZE - TILES_BOX) / 2, width: TILES_BOX, height: TILES_BOX },
     check: { zIndex: 1 },
     dash: { width: DASH, height: RING, borderRadius: 1, backgroundColor: t.colors.inkMuted },
   };

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { ScrollView, View, type ScrollViewProps } from 'react-native';
+import { Arrive } from '@/components/motion/Arrive';
 import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
 import { BackLink } from './BackLink';
@@ -35,6 +36,11 @@ export interface TabScreenProps {
   titleMinHeight?: boolean;
   /** For a page over the tabs that looks like one of them (Growth): a way back above the title, and no room left for the bar. */
   onBack?: () => void;
+  /**
+   * The part of the tab that is open, as its place in the switcher's row: when
+   * it changes, the new part comes in from the side it stands on.
+   */
+  part?: number;
   /** Sections, `gap` apart. */
   children?: ReactNode;
   scrollProps?: Omit<ScrollViewProps, 'contentContainerStyle' | 'children'>;
@@ -48,11 +54,14 @@ export interface TabScreenProps {
  * sections `gap` apart, scrolling beneath the floating tab bar with room to
  * clear it.
  */
-export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, titleMinHeight = false, onBack, children, scrollProps, webWidth = 'reading' }: TabScreenProps) {
+export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, titleMinHeight = false, onBack, part, children, scrollProps, webWidth = 'reading' }: TabScreenProps) {
   const styles = useStyles();
   const insets = useScreenInsets();
   const tabBar = useTabBarInset();
   const column = useWebColumn(webWidth);
+  // Which side the part that is open came from; none for the first one shown
+  const place = useRef<{ part?: number; from: -1 | 0 | 1 }>({ part, from: 0 });
+  if (part !== undefined && place.current.part !== part) place.current = { part, from: part > (place.current.part ?? part) ? 1 : -1 };
   return (
     <ScrollView
       style={styles.scroll}
@@ -80,7 +89,13 @@ export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8,
         </View>
       </View>
       {switcher ? <View style={titleMinHeight ? (gap === 5 ? styles.switcherClose5 : styles.switcherClose) : null}>{switcher}</View> : null}
-      {children}
+      {part === undefined ? (
+        children
+      ) : (
+        <Arrive key={part} from={place.current.from} style={styles[`gap${gap}`]}>
+          {children}
+        </Arrive>
+      )}
     </ScrollView>
   );
 }
