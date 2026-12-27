@@ -10,7 +10,7 @@ import { shiftDay, weekStart, type Day } from '@/features/shared/dates';
 import { localDay, parseDay } from '@/features/today/date';
 import { logsBySlot, SLOTS, type Slot } from '@/features/today/prayers';
 import { askedOf, weekOf } from '@/ledger/calendar';
-import { dayItems, eveningItems, greetingItem, lateItem, nightItems, openStep, ownItem } from './day-items';
+import { dayItems, eveningItems, greetingItem, lateItem, nightItems, openStep, ownItem, upNext } from './day-items';
 import { clearAt, COMPANY_DAYS, DAY, habitKey, PLAN_DAYS, prayerKey, wallClock, type DayPlan, type DayTimes, type NativePlan, type PlanInput, type PlanItem } from './item';
 import { rankOf } from './levels';
 import { prayedBy, prayerItems, wholeItem } from './prayer-items';
@@ -123,7 +123,7 @@ export function makePlan(input: PlanInput): NativePlan {
       const near = i < COMPANY_DAYS;
       const one = itemsOn({ day, input, rank, times: timesOf(day), next: timesOf(shiftDay(day, 1)), taken: [] }, day === today, near);
       items.push(...one.items);
-      if (near && settings.talks && !settings.discreet) talk.push(...one.open.map((r) => ({ day, about: [habitKey(day, r.item.id)], body: nextUp(r) })));
+      if (near && settings.talks && !settings.discreet) talk.push(...upNext(one.open).map((r) => ({ day, about: [habitKey(day, r.item.id)], body: nextUp(r) })));
     }
   }
   return {

@@ -72,7 +72,7 @@ enum Reminders {
       ReminderStore.clear()
       turn += 1
       withOurs { pending, shown in
-        center.removePendingNotificationRequests(withIdentifiers: pending)
+        center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier))
         center.removeDeliveredNotifications(withIdentifiers: shown.map(\.request.identifier))
       }
     }
@@ -123,10 +123,15 @@ enum Reminders {
       }
       ReminderStore.state = state
       let next = item.flatMap { following($0, action, tap, state, now) ?? talk($0, action, state) }
-      refill {
-        guard let next, let plan = ReminderStore.plan, let follows = request(next, plan, follows: true) else { return done() }
-        center.add(follows) { _ in done() }
+      // First what they are waiting for: setting the rest again can take a slow phone a while
+      let both = DispatchGroup()
+      if let next, let plan = ReminderStore.plan, let follows = request(next, plan, follows: true) {
+        both.enter()
+        center.add(follows) { _ in both.leave() }
       }
+      both.enter()
+      refill { both.leave() }
+      both.notify(queue: queue, execute: done)
     }
   }
 
@@ -255,11 +260,12 @@ enum Reminders {
     let ids = Set(wanted.map(\.identifier))
     turn += 1
     let mine = turn
-    withOurs { pending, shown in
+    withOurs { waiting, shown in
       guard mine == turn else {
         done?()
         return
       }
+      let pending = waiting.map(\.identifier)
       center.removePendingNotificationRequests(withIdentifiers: pending.filter { !ids.contains($0) && !$0.hasSuffix(after) })
       // Judged by what each one asked, since the plan may have something else in its place by now
       var newest: [String: Date] = [:]
@@ -272,7 +278,9 @@ enum Reminders {
       }.map(\.0.request.identifier))
       // Adding one with the same id replaces it, so there is never a moment with none set
       let group = DispatchGroup()
-      for request in wanted {
+      // Those that wait as they should are left alone: after an answer that is nearly all of them
+      let same = Set(waiting.compactMap { one in asShown(one).map { one.identifier + $0 } })
+      for request in wanted where !same.contains(request.identifier + (asShown(request) ?? "")) {
         group.enter()
         center.add(request) { _ in group.leave() }
       }
@@ -280,11 +288,14 @@ enum Reminders {
     }
   }
 
-  private static func withOurs(_ use: @escaping (_ pending: [String], _ shown: [UNNotification]) -> Void) {
+  /** The whole reminder a request was made from; the same one always reads the same. */
+  private static func asShown(_ request: UNNotificationRequest) -> String? { request.content.userInfo["asShown"] as? String }
+
+  private static func withOurs(_ use: @escaping (_ pending: [UNNotificationRequest], _ shown: [UNNotification]) -> Void) {
     center.getPendingNotificationRequests { pending in
       center.getDeliveredNotifications { shown in
         queue.async {
-          use(pending.map(\.identifier).filter { $0.hasPrefix(prefix) }, shown.filter { $0.request.identifier.hasPrefix(prefix) })
+          use(pending.filter { $0.identifier.hasPrefix(prefix) }, shown.filter { $0.request.identifier.hasPrefix(prefix) })
         }
       }
     }
@@ -300,7 +311,7 @@ enum Reminders {
     if !follows, channel(item, plan)?["headsUp"] as? Bool == true { content.sound = .default }
     content.threadIdentifier = tag(item)
     content.categoryIdentifier = category(item["actions"] as? [JSON] ?? [])
-    let asShown = (try? JSONSerialization.data(withJSONObject: item)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+    let asShown = (try? JSONSerialization.data(withJSONObject: item, options: .sortedKeys)).map { String(decoding: $0, as: UTF8.self) } ?? ""
     content.userInfo = ["item": id, "url": item["url"] as? String ?? "", "asShown": asShown]
     if follows { return UNNotificationRequest(identifier: prefix + id + after, content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)) }
     return UNNotificationRequest(identifier: prefix + id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))

@@ -112,7 +112,12 @@ describe('always with you', () => {
     expect(night.actions.map((a) => a.id)).toEqual(['keep', 'fewer']);
   });
   it('has what could come next ready for after an answer', () => {
-    expect(talk!.filter((t) => t.day === DAY).map((t) => t.body)).toEqual(['Next, if you like: Walk.', 'Next, if you like: Quran, 2 pages.', 'Next, if you like: Call home.']);
+    expect(talk!.filter((t) => t.day === DAY).map((t) => t.body)).toEqual(['Next, if you like: Quran, 2 pages.', 'Next, if you like: Call home.']);
+  });
+  it('has the day’s questions gone by the evening, which gathers what is left', () => {
+    const now = items.filter((x) => x.id.startsWith(`${DAY}/habit/`));
+    expect(now.length).toBeGreaterThan(4);
+    expect(now.every((x) => x.gone === `${DAY}T21:00` && x.until <= x.gone)).toBe(true);
   });
   it('gives up its second asking to "In an hour"', () => {
     const again = `${DAY}/habit/w/now/again`;
