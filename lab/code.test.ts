@@ -346,7 +346,7 @@ it('closed in the middle of making the code: nothing is lost, and it asks again'
     await a.settled();
     expect(await all(a)).toEqual(['qz-one']);
     const s = await a.lab('state');
-    console.info(`${when}: ${JSON.stringify(s)}`);
+    console.info(`${when}: answers without a status:${await a.run('return localStorage.getItem("lab-zero")')}; ${JSON.stringify(s)}`);
     expect(s).toMatchObject({ codeMark: 'unseen', hasCode: false, missing: 0, damaged: 0, failed: false });
   }
 });
@@ -355,6 +355,7 @@ it('"Save it now" asks for the password, shows the code, and the other tab goes 
   b = await Tab.open();
   await b.settled();
   await a.load();
+  // At once, though the tries before were cut short
   await a.sees('this browser ever forgets');
   await a.press('Save it now');
   await a.sees('Your password first');
@@ -405,7 +406,7 @@ it('that code, typed after signing in again, opens everything', async () => {
   await a.load();
   await a.lab('signIn', EMAIL, PASSWORD);
   await a.until((s) => s.standing === 'locked');
-  await a.go('/unlock');
+  await a.load();
   await a.sees('Open your entries');
   await a.fill('Code', code);
   await a.press('Open');

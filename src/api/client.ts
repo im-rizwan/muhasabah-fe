@@ -364,6 +364,7 @@ http.interceptors.response.use(
     response.config._wakeWatch?.();
     // Firefox ends the requests of a page that is reloaded or closed without an error, and axios takes that for an
     // answer. The page still runs for a moment then, and would write down that the server has what it never got
+    if (!response.status) try { const k = 'lab-zero'; localStorage.setItem(k, `${localStorage.getItem(k) ?? ''} ${response.config.method} ${response.config.url}`); } catch {}
     if (!response.status) throw toApiError(new AxiosError('Network Error', AxiosError.ERR_NETWORK, response.config, response.request));
     if (isWakeAnswer(response)) {
       // An HTML page with a 200: Render's own, not our API. Waited out like a 503.
