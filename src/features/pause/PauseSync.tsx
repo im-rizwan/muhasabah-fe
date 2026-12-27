@@ -5,8 +5,10 @@ import { Linking } from 'react-native';
 import { PAUSE_HREF } from '@/features/navigation';
 import { useAuthStore } from '@/store/auth';
 import { native } from '../../../modules/pause';
+import { apple } from '../../../modules/pause/iphone';
 import { useKnown } from './known';
 import { NOTHING_KNOWN } from './plan';
+import { canPause } from './phone';
 import { Tell } from './Tell';
 import { forgetSettings, usePauseSettings } from './settings';
 
@@ -40,11 +42,12 @@ export function PauseSync() {
       const { status, lastEmail } = useAuthStore.getState();
       if (!userId || status !== 'signedOut') return;
       void native?.clear().catch(() => undefined);
+      void apple?.clear().catch(() => undefined);
       if (lastEmail === null) forgetSettings(userId);
     },
     [userId]
   );
-  if (!native || !user || !loaded) return null;
+  if (!canPause || !user || !loaded) return null;
   // Someone's prayers and routine are only looked at for those who turned it on
   return on ? <Knowing user={user} /> : <Tell known={NOTHING_KNOWN} />;
 }
