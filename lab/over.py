@@ -1,0 +1,69 @@
+"""1.1.0 over 1.0.0, and what signing out and deleting the account leave in the phone's files. over.py old.apk new.apk"""
+import re, subprocess, sys, time, json, urllib.request, xml.etree.ElementTree as ET
+from pathlib import Path
+APP = 'com.muhasabah.app'; OLD, NEW = sys.argv[1:3]; out = Path('shots'); out.mkdir(exist_ok=True); said = []; n = 0
+def adb(*a, t=90):
+    try: return subprocess.run(['adb', *a], capture_output=True, timeout=t).stdout
+    except subprocess.TimeoutExpired: return b''
+sh = lambda c: adb('shell', c).decode(errors='replace').replace('\r', '')
+def say(*a): said.append(' '.join(map(str, a))); print(said[-1], flush=True); (out / 'files.txt').write_text('\n'.join(said))
+def shot(name):
+    global n; n += 1; (out / f'light-{n:02}-{name}.png').write_bytes(adb('exec-out', 'screencap', '-p'))
+def server(what): return json.loads(urllib.request.urlopen(f'http://localhost:3611/{what}', timeout=9).read())
+def nodes():
+    sh('uiautomator dump /sdcard/u.xml')
+    try: root = ET.fromstring(adb('exec-out', 'cat', '/sdcard/u.xml').decode('utf8', 'ignore'))
+    except ET.ParseError: return []
+    r = []
+    for x in root.iter('node'):
+        b = list(map(int, re.findall(r'\d+', x.get('bounds', '[0,0][0,0]'))))
+        for k in ('content-desc', 'text'):
+            if x.get(k) and b[2] > b[0] and b[3] > b[1]: r.append((x.get(k), (b[0] + b[2]) // 2, (b[1] + b[3]) // 2, x.get('class')))
+    return r
+def tap(words, last=False, kind=None, tries=8):
+    for _ in range(tries):
+        f = [(x, y) for t, x, y, c in nodes() if t == words and (not kind or kind in c)]
+        if f: x, y = f[-1 if last else 0]; sh(f'input tap {x} {y}'); time.sleep(2); return True
+        time.sleep(1)
+    say('NOT FOUND', words, '|', [t for t, *_ in nodes()][:30]); shot('not-found'); return False
+def lab(what, wait=60, fresh=True):
+    if fresh: sh(f'am force-stop {APP}')
+    adb('logcat', '-c'); sh(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?lab={what}' {APP}")
+    for _ in range(wait):
+        log = [l.split('[lab] ', 1)[1] for l in sh('logcat -d -s ReactNativeJS:*').splitlines() if '[lab]' in l]
+        if any(l.startswith(('DONE', 'FAILED')) for l in log): break
+        time.sleep(1)
+    for l in log or ['no answer']: say('   ', l)
+    return log
+def go(page, name, wait=5): sh(f"am start -W -a android.intent.action.VIEW -d 'muhasabah://{page}' {APP}"); time.sleep(wait); shot(name)
+HOME = f'/data/data/{APP}'
+def files(when):
+    say('==', when)
+    for f in sh(f'ls {HOME}/files/mmkv').split():
+        if f.endswith('.crc'): continue
+        used = sh(f'od -An -tu4 -j28 -N4 {HOME}/files/mmkv/{f}.crc').strip(); raw = adb('exec-out', f'cat {HOME}/files/mmkv/{f}')
+        say(f'  {f}: {used} bytes in use, {sum(1 for b in raw if b)} not zero')
+    say('  databases:', sh(f'find {HOME}/files/SQLite {HOME}/databases -type f 2>/dev/null').split())
+    prefs = sh(f'ls {HOME}/shared_prefs').split(); say('  prefs:', prefs)
+    for p in prefs:
+        if 'ecure' in p or 'eminder' in p: say('  ', p, re.findall(r'name="([^"]+)"', sh(f'cat {HOME}/shared_prefs/{p}')))
+    say('  alarms:', len(re.findall(rf'{APP}', sh("dumpsys alarm | grep -E 'tag=|type='"))), ' other files:', [f for f in sh(f'find {HOME}/files {HOME}/no_backup -type f 2>/dev/null').split() if '/mmkv/' not in f and '/SQLite/' not in f and 'profile' not in f])
+def use():
+    """A look at the pages that keep something: Rhythm, the lists, a dhikr count that isn't saved."""
+    go('rhythm', 'rhythm', 7); go('worship?section=dhikr', 'dhikr', 6)
+    for _ in range(5): sh('input tap 540 900'); time.sleep(.4)
+    shot('counted'); go('today', 'today', 6)
+adb('root'); time.sleep(4); adb('wait-for-device'); adb('reverse', 'tcp:3611', 'tcp:3611')
+sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0')
+say('install old:', adb('install', OLD).decode().strip()); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
+lab('in', 90); use(); lab('has'); say('server:', server('about')); files('1.0.0 after some use')
+say('install new over it:', adb('install', '-r', NEW).decode().strip()); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
+adb('reverse', '--remove-all'); say('-- without the internet, so from the phone alone'); lab('has'); go('today', 'over-today', 8); go('rhythm', 'over-rhythm', 7)
+adb('reverse', 'tcp:3611', 'tcp:3611'); say('-- with the server'); lab('has'); use(); files('1.1.0 over it, after some use')
+go('account', 'account'); tap('Sign out of this phone'); shot('asks'); tap('Sign out', last=True); time.sleep(6); shot('signed-out')
+files('1.1.0 signed out'); lab('has'); lab('login'); lab('has', fresh=False); files('signed in again with the password only'); shot('locked')
+# Another account, to delete
+sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); files('another account, after some use')
+go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); shot('password'); sh('input keyevent 111'); tap('Send confirmation code'); time.sleep(3); shot('code')
+sh('input text 123456'); time.sleep(1); sh('input keyevent 111'); shot('typed'); tap('Delete my account permanently'); time.sleep(7); shot('deleted'); say('server:', server('about'))
+files('the account deleted'); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot('next-start'); files('and at the next start')
