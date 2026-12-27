@@ -1,0 +1,52 @@
+1797257693.962368 launched, state 1
+1797257693.964991 main thread 0, state 1
+1797257693.966968 launched done
+1797257696.14889 main thread 1, state 0
+1797257697.169087 main thread 2, state 0
+1797257698.173954 main thread 3, state 0
+1797257699.193438 main thread 4, state 0
+1797257700.355844 main thread 5, state 0
+1797257701.409515 main thread 6, state 0
+1797257702.4579139 main thread 7, state 0
+1797257703.5067291 main thread 8, state 0
+1797257704.524663 main thread 9, state 0
+1797257705.573041 main thread 10, state 0
+1797257706.591327 main thread 11, state 0
+1797257707.399115 module made
+1797257707.684515 main thread 12, state 0
+1797257708.726252 main thread 13, state 0
+1797257709.383095 js background.ts, state active
+1797257709.391918 js microtask
+1797257709.396142 js timer 0
+1797257709.610636 js timer 100
+1797257709.775533 main thread 14, state 0
+1797257716.7439299 main thread 15, state 0
+1797257718.275531 main thread 16, state 0
+1797257719.319216 main thread 17, state 0
+1797257720.376488 main thread 18, state 0
+1797257721.4311109 main thread 19, state 0
+1797257722.474556 main thread 20, state 0
+1797257723.510181 main thread 21, state 0
+1797257724.560144 main thread 22, state 0
+1797257725.61403 main thread 23, state 0
+1797257726.649704 main thread 24, state 0
+1797257727.704586 main thread 25, state 0
+1797257728.7111192 main thread 26, state 0
+1797257729.739512 main thread 27, state 0
+1797257730.785923 main thread 28, state 0
+1797257731.843786 main thread 29, state 0
+1797257732.902048 main thread 30, state 0
+1797257734.007514 main thread 31, state 0
+1797257735.129623 main thread 32, state 0
+1797257736.174706 main thread 33, state 0
+1797257737.2359219 main thread 34, state 0
+1797257738.287303 main thread 35, state 0
+1797257739.337449 main thread 36, state 0
+1797257740.385977 main thread 37, state 0
+1797257741.426913 main thread 38, state 0
+1797257742.486734 main thread 39, state 0
+1797257743.5351958 main thread 40, state 0
+1797257744.5859761 main thread 41, state 0
+1797257745.637216 main thread 42, state 0
+1797257746.686347 main thread 43, state 0
+1797257747.7104778 main thread 44, state 0
