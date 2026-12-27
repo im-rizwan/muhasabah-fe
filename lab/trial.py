@@ -22,6 +22,13 @@ def nodes():
                 if x.get(k): r.append((x.get(k), (b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
     return r
 def texts(): return [t for t, *_ in nodes()]
+def still():
+    """What the page says once its circle rests: while it moves, nothing can be read."""
+    for _ in range(6):
+        t = texts()
+        if t: return t
+        time.sleep(3)
+    return []
 def find(words, tries=5):
     for _ in range(tries):
         all_ = nodes()
@@ -103,22 +110,22 @@ ok, t = pause_at('2026-12-28 16:40:00', 'asr')
 check('Asr is in, with its end', ok and 'Asr is in' in t and any(re.match(r'Until 6:0\d\sPM', x) for x in t), str(t[:5]))
 check('Pray first is there, and so is Open', 'Pray first' in t and any(x.startswith('Open Chrome') for x in t))
 time.sleep(5); shot('asr-ready'); check('Open waits the usual few seconds and no longer', 'Open Chrome' in texts())
-tap('I’ve prayed'); time.sleep(1); t = texts(); shot('asr-prayed'); print(t); check('after I’ve prayed, the ordinary pause', 'Is this what you want right now?' in t and 'Leave it for now' in t and 'Pray first' not in t)
+tap('I’ve prayed'); time.sleep(1); shot('asr-prayed'); time.sleep(20); t = still(); print(t); check('after I’ve prayed, the ordinary pause', 'Is this what you want right now?' in t and 'Leave it for now' in t and 'Pray first' not in t)
 tap('Leave it for now'); time.sleep(2); launch(CH); check('asked again', wait_pause()); time.sleep(1); check('and not about Asr any more', 'Asr is in' not in texts())
 ok, t = pause_at('2026-12-28 18:20:00', 'maghrib'); check('then Maghrib', 'Maghrib is in' in t); tap('Pray first'); time.sleep(3); check('Pray first goes to the home screen', front()[0] not in (CH, APP), str(front()))
 ok, t = pause_at('2026-12-28 22:10:00', 'isha'); check('Isha, without an end', 'Isha is in' in t and not any(x.startswith('Until') for x in t))
-ok, t = pause_at('2026-12-29 02:30:00', 'late-night'); time.sleep(14); t = texts(); check('deep in the night, the ordinary pause', ok and 'Leave it for now' in t, str(t[:4]))
+ok, t = pause_at('2026-12-29 02:30:00', 'late-night'); time.sleep(14); t = still(); check('deep in the night, the ordinary pause', ok and 'Leave it for now' in t, str(t[:4]))
 ok, t = pause_at('2027-01-01 13:10:00', 'friday'); check('Friday', any(x.startswith('It’s Friday') for x in t))
 shell('cmd uimode night yes'); ok, t = pause_at('2027-01-02 16:40:00', 'asr-dark'); shell('cmd uimode night no; settings put system font_scale 1.6'); time.sleep(1)
 ok, t = pause_at('2027-01-03 16:40:00', 'asr-large'); shell('settings put system font_scale 1.0')
 
-# A day's limit: 15 minutes, which last a minute in this build
+# A day's limit: 15 minutes, which last three in this build
 home(); clock(real); clock(shell("date '+%Y-%m-%d'").strip() + ' 10:30:00'); top(); shell('input swipe 540 1700 540 500 300'); time.sleep(1)
 tap('Chrome, Pause', scroll=4); time.sleep(1); shot('app-sheet'); tap('15 min a day', scroll=2); time.sleep(2); shot('limited'); check('the limit is on the list', any('15 min a day' in x for x in texts()))
 home(); launch(CH); ok = wait_pause(); t = texts(); print(t)
 if 'opens again tomorrow' not in ' '.join(t):
     time.sleep(6); tap('Open Chrome'); began = time.time(); said = False
-    while time.time() - began < 110:
+    while time.time() - began < 260:
         w = shell('dumpsys window windows | grep -E "Window #.* pause}"')
         if w and not said: said = True; shot('word-before'); print('the word came after', round(time.time() - began))
         if paused(): break
