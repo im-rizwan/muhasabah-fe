@@ -3,6 +3,7 @@ import { answersHere, setKeeper } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { vaultApi } from '@/api/vault';
 import { onServerAwake } from '@/api/wake';
+import { forgetPersonal, someoneIsHere } from '@/services/personal';
 import { deviceCipher } from '@/vault/device-cipher';
 import { keyStore } from '@/vault/key-store';
 import type { Cipher } from '@/vault/format';
@@ -23,7 +24,10 @@ export const onRecords = (listener: () => void): (() => void) => {
 };
 
 export const keep = new Keep({
-  openShelf: async (userId, forNow) => (forNow ? Object.assign(new MemoryShelf(), { close: async () => undefined }) : openShelf(userId)),
+  openShelf: async (userId, forNow) => {
+    someoneIsHere();
+    return forNow ? Object.assign(new MemoryShelf(), { close: async () => undefined }) : openShelf(userId);
+  },
   removeShelf,
   cipher: deviceCipher,
   keyStore: keyStore as (cipher: Cipher, userId: string) => KeyStore,
@@ -32,6 +36,11 @@ export const keep = new Keep({
   changed: () => {
     for (const listener of listeners) listener();
     void queryClient.invalidateQueries();
+  },
+  forgotten: (how) => {
+    forgetPersonal(how);
+    // What no page shows now is asked again when one does
+    queryClient.removeQueries({ type: 'inactive' });
   },
 });
 setKeeper((asked) => keep.ask(asked));
@@ -64,6 +73,7 @@ export function watchKeep(): void {
     looking = on ? setInterval(() => !stale() && go(), LOOK_MS) : null;
   };
   AppState.addEventListener('change', (next) => {
+    keep.hideCode();
     look(next === 'active');
     go();
   });

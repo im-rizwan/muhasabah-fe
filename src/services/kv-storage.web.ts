@@ -9,6 +9,8 @@ export function memoryStorage(): KeyValueStorage {
     getString: (key) => map.get(key),
     set: (key, value) => void map.set(key, value),
     remove: (key) => void map.delete(key),
+    keys: () => [...map.keys()],
+    clear: () => map.clear(),
   };
 }
 

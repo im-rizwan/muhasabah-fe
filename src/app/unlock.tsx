@@ -20,6 +20,8 @@ import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 
 const web = Platform.OS === 'web';
+/** Where a code comes from. For the first days nobody has a recovery code, and someone who signed up in a browser has no phone to ask. */
+const WHERE = 'On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code.';
 
 /** Signed in, and their entries aren't open on this device yet: finding out, a code, fetching them, or erased elsewhere. */
 export default function Unlock() {
@@ -131,7 +133,7 @@ function Locked({ back }: { back: boolean }) {
       >
         <CodeField
           label="Code"
-          helper="On your other phone: Settings, Recovery code, Add a device. Or type the recovery code you kept."
+          helper="The recovery code you kept, or one from a device where you’re signed in."
           value={typed}
           onChangeText={(v) => {
             setTyped(v);
@@ -141,6 +143,7 @@ function Locked({ back }: { back: boolean }) {
           readOnly={busy}
           onSubmitEditing={() => void open()}
         />
+        <Text color="inkMuted">{WHERE}</Text>
         {web ? (
           <Switch label="Only until I close this tab" description="For a computer that others use too." checked={forNow} onChange={setForNow} />
         ) : null}
@@ -185,7 +188,8 @@ function StartAgain({ visible, onClose }: { visible: boolean; onClose: () => voi
         </>
       }
     >
-      <Text color="inkMuted">Look first on every device where you use Muhasabah: any phone that’s still signed in can show a code.</Text>
+      <Text color="inkMuted">Look first on every phone and browser where you’re still signed in to Muhasabah. Each can give you a code.</Text>
+      <Text color="inkMuted">{WHERE}</Text>
       <Text color="inkMuted">
         If there’s none, nobody can open your earlier entries, and we can’t either. You can start again from today. For your safety the earlier ones
         are erased only after 14 days. If you find your code before then, you get everything back.

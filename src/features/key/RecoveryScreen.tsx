@@ -17,7 +17,7 @@ import { Unused } from '@/vault/door';
 import { CodeCard, handOver } from './CodeCard';
 import { CodeField } from './CodeField';
 import { UNLOCK_HREF } from './home';
-import { KeyNeedNotice } from './KeyNeed';
+import { KeyNeedNotice, useAskUnseen } from './KeyNeed';
 import { useConfirmed } from './useConfirmed';
 import { dayOf, records, WHY } from './words';
 
@@ -31,7 +31,8 @@ const CODE_NAME = 'Muhasabah recovery code';
  * device, and what to do when it is lost or someone saw it.
  */
 export function RecoveryScreen() {
-  const { code: first, codeKept, codeMark, hasKey, changingKey, apart } = keep.state();
+  const { code: first, codeKept, codeMark, joined, hasKey, changingKey, apart } = keep.state();
+  useAskUnseen(codeMark === 'unseen');
   const [shown, setShown] = useState<Shown>(null);
   const [checking, setChecking] = useState(false);
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -76,6 +77,9 @@ export function RecoveryScreen() {
     );
   }
   const unseen = codeMark === 'unseen';
+  // A browser that a phone let in: the phone can make the code without a new key
+  const onPhone = unseen && joined && !hasKey;
+  const lost = () => (hasKey ? void another('code') : setAsking('code'));
   const begin = () => {
     const what = asking!;
     setAsking(null);
@@ -88,7 +92,9 @@ export function RecoveryScreen() {
         onBack={() => goBackOr(SETTINGS_HREF)}
         title="Recovery code"
         body={
-          unseen
+          onPhone
+            ? 'You don’t have one yet, and without it nobody can open your entries if you lose your phone. Make it there: Settings, Recovery code, Show my code.'
+            : unseen
             ? `It opens your entries on a new device if this ${hasKey ? 'phone is lost or broken' : 'browser forgets them'}. You don’t have one yet, and nobody else can open them for you.`
             : 'It opens your entries on a new device when you don’t have this one. We don’t have it, and neither does this device.'
         }
@@ -96,9 +102,15 @@ export function RecoveryScreen() {
         <KeyNeedNotice at="recovery" onNewKey={changingKey ? undefined : () => setAsking('key')} />
         {confirmed.failed ? <Notice {...fallbackNotice(confirmed.failed)} /> : null}
 
+        {codeMark === 'shown' ? (
+          <Notice icon="lock" title="Did you save your code?" actionLabel="Yes, check it" onAction={() => setChecking(true)} {...(changingKey ? null : { secondaryLabel: 'No, get a new one', onSecondary: lost })}>
+            We showed it here, and hid it again after ten minutes. If you saved it, it works.
+          </Notice>
+        ) : null}
+        {onPhone ? <Text color="inkMuted">If your phone is gone, make it here. A browser makes it together with a new key, so any other device asks for it once.</Text> : null}
         {unseen ? (
-          <Button variant="primary" size="lg" block loading={confirmed.busy} onPress={() => void saveFirst()}>
-            {confirmed.busy ? 'Making your code' : 'Show my code'}
+          <Button variant={onPhone ? 'secondary' : 'primary'} size="lg" block loading={confirmed.busy} onPress={() => void saveFirst()}>
+            {confirmed.busy ? 'Making your code' : onPhone ? 'Make it here' : 'Show my code'}
           </Button>
         ) : (
         <ListGroup>
@@ -111,7 +123,7 @@ export function RecoveryScreen() {
           </ListGroup>
         ) : null}
         <ListGroup footer={changingKey ? 'A new code is getting ready. You can ask for another one once that’s done.' : undefined}>
-          {unseen ? null : <ListRow title="I lost my code" subtitle="Get a new one" chevron onPress={changingKey ? undefined : () => (hasKey ? void another('code') : setAsking('code'))} />}
+          {unseen ? null : <ListRow title="I lost my code" subtitle="Get a new one" chevron onPress={changingKey ? undefined : lost} />}
           <ListRow title={unseen ? 'A phone was lost or stolen' : 'Someone may have seen it'} subtitle={unseen ? 'Lock everything with a new key' : 'Or a phone was lost: lock everything with a new key'} chevron onPress={changingKey ? undefined : () => setAsking('key')} />
         </ListGroup>
       </SettingsScreen>
@@ -248,7 +260,8 @@ function DeviceCode({ code, until, onDone }: { code: string; until: number; onDo
 /**
  * The first code that anyone sees. It counts already, so there is nothing to
  * type back, and leaving this page loses nothing: Today offers the same code
- * again for as long as the app is open.
+ * again for ten minutes. Then it is hidden, and the page before asks whether
+ * they have it.
  */
 function FirstCode({ code }: { code: string }) {
   const web = Platform.OS === 'web';
@@ -280,8 +293,8 @@ function FirstCode({ code }: { code: string }) {
     >
       <CodeCard code={code} name={CODE_NAME} save={false} />
       <Notice icon="lock">Keep it in your notes, your password manager or on paper. We don’t have it, so we can’t send it to you later.</Notice>
-      {/* A browser can't make a code without a new key, and the server writes to them about every new key */}
-      {web ? <Text color="inkMuted">You’ll get an email that says your key was changed. That was this.</Text> : null}
+      {/* True of every server: one emails about new keys only, which is what a browser makes, and the next about every new code */}
+      <Text color="inkMuted">If you get an email about a new recovery code or a new key, this is the one it means.</Text>
     </SettingsScreen>
   );
 }

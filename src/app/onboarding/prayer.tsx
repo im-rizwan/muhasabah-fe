@@ -24,7 +24,7 @@ import {
   toHHMM,
 } from '@/features/onboarding/prayer-methods';
 import { TimeField } from '@/features/onboarding/TimeField';
-import { timeParts } from '@/features/prayer-times/time';
+import { COLUMN_MAX_SCALE, timeParts } from '@/features/prayer-times/time';
 import { useOnboardingStore } from '@/store/onboarding';
 import { makeStyles } from '@/theme';
 
@@ -112,13 +112,13 @@ export default function Prayer() {
               <View style={styles.preview}>
                 {PRAYERS.map((p) => (
                   <View key={p.key} style={styles.time} accessible accessibilityLabel={`${p.label} ${formatPreviewTime(preview[p.key])}`}>
-                    <Text variant="caption" color="inkMuted">
+                    <Text variant="caption" color="inkMuted" maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                       {p.label}
                     </Text>
-                    <Text variant="label" tabular>
+                    <Text variant="label" tabular maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                       {timeParts(toHHMM(preview[p.key]))?.time}
                     </Text>
-                    <Text variant="caption" color="inkMuted">
+                    <Text variant="caption" color="inkMuted" maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                       {timeParts(toHHMM(preview[p.key]))?.half}
                     </Text>
                   </View>

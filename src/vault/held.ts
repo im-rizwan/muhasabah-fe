@@ -38,7 +38,8 @@ export interface Held<Key = unknown> {
   codeShown?: number;
   /**
    * `unseen`: a key was made at sign-up, and nobody has ever seen a code for
-   * it, so losing this device loses everything. `shown`: they were shown one,
+   * it, so losing every device loses everything. A device that came in with a
+   * transfer code has it too, without `codeShown`. `shown`: they were shown one,
    * and haven't said that they have it.
    */
   code?: 'unseen' | 'shown';

@@ -78,8 +78,3 @@ export const useReminderSettings = create<SettingsState>((set, get) => ({
     store().set(keyOf(userId), JSON.stringify(settings));
   },
 }));
-
-/** The account was deleted: nothing of it stays on the phone. */
-export function forgetSettings(userId: string): void {
-  store().remove(keyOf(userId));
-}

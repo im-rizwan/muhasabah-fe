@@ -20,7 +20,7 @@ import { takeAnswers } from './answers';
 import { memory, type Basis } from './memory';
 import { doneOn, prayerKey } from './plan';
 import { placeOf, schedule, unschedule } from './schedule';
-import { forgetSettings, useReminderSettings } from './settings';
+import { useReminderSettings } from './settings';
 
 /** Long enough for a burst of changes (a day loading, five taps in a row) to become one plan. */
 const SETTLE_MS = 400;
@@ -39,18 +39,18 @@ export function ReminderSync() {
   useEffect(() => {
     if (loaded && userId && !on) void unschedule();
   }, [loaded, userId, on]);
-  // Signing out takes them away; deleting the account takes the choices made here too
-  useEffect(
-    () => () => {
-      const { status, lastEmail } = useAuthStore.getState();
-      if (!userId || status !== 'signedOut') return;
-      void unschedule();
-      memory.forget(userId);
-      if (lastEmail === null) forgetSettings(userId);
-    },
-    [userId]
-  );
   return native && user && loaded && on ? <Planner user={user} /> : null;
+}
+
+/** Nobody is signed in, whichever way that came: the phone has nothing to remind anyone of. Asked in the root layout, which is always there. */
+export function useNoRemindersSignedOut(): void {
+  const out = useAuthStore((s) => s.status === 'signedOut');
+  useEffect(() => {
+    if (!out) return;
+    void unschedule();
+    // How someone wants to be reminded is read again at the next sign-in
+    useReminderSettings.getState().load(null);
+  }, [out]);
 }
 
 function Planner({ user }: { user: User }) {
