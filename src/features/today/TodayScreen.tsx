@@ -39,6 +39,7 @@ import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
 import { KeyNeedNotice, useKeyNeed } from '@/features/key/KeyNeed';
 import { ElsewhereNotice, useElsewhere } from '@/features/reminders/ui/ElsewhereNotice';
+import { ReminderNews, useReminderNews } from '@/features/reminders/ui/ReminderNews';
 import { ReminderOffer, useReminderOffer, useRemindersRead } from '@/features/reminders/ui/ReminderOffer';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
@@ -146,6 +147,7 @@ export function TodayScreen() {
   const logging = usePrayerLogging(today, prayers, 'Today', logs === 'known');
 
   const offerReminders = useReminderOffer();
+  const reminderNews = useReminderNews();
   const remindersRead = useRemindersRead();
   const elsewhere = useElsewhere();
   const keyNeeds = useKeyNeed('today') !== null;
@@ -211,7 +213,7 @@ export function TodayScreen() {
   useShortcut('l', () => (waiting ? waiting.onMark() : due && logging.log(due, 'prayed')), !!(waiting ?? due));
   // Nobody comes back from days nothing was asked on
   const back = quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
-  const above = useSteady(back ? 'welcome' : offerReminders && timesOk && !firstDay ? 'reminders' : null, logs === 'known' && !!timesOk && remindersRead && quiet !== null && routine.known, today);
+  const above = useSteady(back ? 'welcome' : offerReminders && timesOk && !firstDay ? 'reminders' : reminderNews && timesOk ? 'news' : null, logs === 'known' && !!timesOk && remindersRead && quiet !== null && routine.known, today);
   if (loadingFirst) return showLoader ? <TodayLoading /> : <View style={styles.blank} />;
 
   const returning = above === 'welcome';
@@ -372,6 +374,11 @@ export function TodayScreen() {
         {above === 'reminders' && offerReminders ? (
           <Enter index={i++}>
             <ReminderOffer />
+          </Enter>
+        ) : null}
+        {above === 'news' && reminderNews ? (
+          <Enter index={i++}>
+            <ReminderNews />
           </Enter>
         ) : null}
         {columns ? (

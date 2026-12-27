@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
@@ -6,21 +6,23 @@ import { ListGroup } from '@/components/ui/ListGroup';
 import { Notice } from '@/components/ui/Notice';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { SectionTitle } from '@/components/ui/SectionTitle';
-import { Switch, type SwitchProps } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { TimeField } from '@/features/onboarding/TimeField';
 import { byPart, isPaused } from '@/features/routine/logic';
 import { useRoutine } from '@/features/routine/queries';
 import { longDay, shiftDay, today } from '@/features/shared/dates';
-import { PRAYER_LABEL, SLOTS } from '@/features/today/prayers';
 import { makeStyles } from '@/theme';
 import { habitTimes } from '../habits';
+import { levelOf } from '../levels';
 import { canRemind, openAlarms, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
 import { useReminderSettings } from '../settings';
 import { listed } from '../words';
 import { ElsewhereNotice, useElsewhere } from './ElsewhereNotice';
-import { LOCK_SCREEN_OPTIONS } from './options';
+import { KindSwitches } from './KindSwitches';
+import { LevelPicker } from './LevelPicker';
+import { DETAILS_OPTIONS, LOCK_SCREEN_OPTIONS } from './options';
+import { SwitchRow } from './SwitchRow';
 import { useTurnOn } from './useTurnOn';
 
 /** Where a habit's own time starts from, when it is given one. */
@@ -36,13 +38,14 @@ export function RemindersScreen() {
   const routine = useRoutine();
   const elsewhere = useElsewhere();
   const day = today();
+  const [adjusting, setAdjusting] = useState(false);
 
   const frame = (children: ReactNode) => (
     <SettingsScreen
       backLabel="Settings"
       onBack={() => goBackOr(SETTINGS_HREF)}
       title="Reminders"
-      body={canRemind ? 'One when a prayer begins, one after it, and one in the evening. None about what you’ve already logged, and you can answer without opening the app.' : undefined}
+      body={canRemind ? 'From one or two a day to company all day. None about what you’ve already logged, and you can answer without opening the app.' : undefined}
     >
       {children}
     </SettingsScreen>
@@ -97,17 +100,7 @@ export function RemindersScreen() {
             </Notice>
           ) : null}
 
-          <ListGroup title="When a prayer begins" footer="Quiet hours hold back the others, and never Fajr’s.">
-            {SLOTS.map(({ slot }) => (
-              <SwitchRow
-                key={slot}
-                label={`${PRAYER_LABEL[slot]} begins`}
-                description={slot === 'FAJR' ? 'Comes at the start of its time, even in quiet hours' : undefined}
-                checked={settings.calls[slot]}
-                onChange={(on) => change({ calls: { ...settings.calls, [slot]: on } })}
-              />
-            ))}
-          </ListGroup>
+          <LevelPicker settings={settings} change={change} />
 
           {status?.onTheMinute === false && Object.values(settings.calls).some(Boolean) ? (
             <Notice icon="clock" title="Have them come to the minute" actionLabel="Open phone settings" onAction={openAlarms}>
@@ -115,24 +108,26 @@ export function RemindersScreen() {
             </Notice>
           ) : null}
 
-          <ListGroup title="After each prayer" footer="Asks whether you’ve prayed. Fajr is asked about after sunrise, so the question never wakes you. “Not yet” brings one gentle reminder while there’s still time.">
-            {SLOTS.map(({ slot }) => (
-              <SwitchRow key={slot} label={PRAYER_LABEL[slot]} checked={settings.prayers[slot]} onChange={(on) => change({ prayers: { ...settings.prayers, [slot]: on } })} />
-            ))}
-          </ListGroup>
+          {adjusting || !levelOf(settings) ? (
+            <KindSwitches settings={settings} change={change} />
+          ) : (
+            <Button block onPress={() => setAdjusting(true)}>
+              Choose each kind yourself
+            </Button>
+          )}
 
-          <View style={styles.section}>
-            <ListGroup title="In the evening">
-              <SwitchRow label="Your evening" description="What’s left of your routine, or a kind word" checked={settings.evening.on} onChange={(on) => change({ evening: { ...settings.evening, on } })} />
-            </ListGroup>
-            {settings.evening.on ? <TimeField label="Evening time" value={settings.evening.at} onChange={(at) => change({ evening: { on: true, at } })} /> : null}
-          </View>
+          {settings.discreet ? null : (
+            <View style={styles.section}>
+              <SectionTitle>What a prayer’s question asks</SectionTitle>
+              <RadioGroup label="What a prayer’s question asks" value={settings.details} onChange={(details) => change({ details })} options={DETAILS_OPTIONS} />
+            </View>
+          )}
 
           {habits.length ? (
             <View style={styles.section}>
               <SectionTitle>Habits at their own time</SectionTitle>
               <Text variant="caption" color="inkMuted" style={styles.words}>
-                The others are gathered in the evening. A time you choose here comes even in quiet hours.
+                {`The others ${settings.inDay === 'off' ? 'are gathered in the evening' : 'come when there’s room in the day'}. A time you choose here comes even in quiet hours.`}
               </Text>
               <ListGroup>
                 {habits.map((habit) => {
@@ -175,24 +170,9 @@ export function RemindersScreen() {
   );
 }
 
-/** A Switch as a row of a ListGroup, with what it opens under it. `divider` is the group's. */
-function SwitchRow({ divider, children, ...props }: SwitchProps & { divider?: boolean; children?: ReactNode }) {
-  const styles = useStyles();
-  return (
-    <View style={[styles.row, divider && styles.divider]}>
-      <Switch {...props} style={styles.switch} />
-      {children ? <View style={styles.under}>{children}</View> : null}
-    </View>
-  );
-}
-
 const useStyles = makeStyles((t) => ({
   section: { gap: t.space[3] },
   words: { paddingHorizontal: t.space[1] },
-  under: { paddingBottom: t.space[3] },
   pair: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space[3] },
   half: { flexGrow: 1, flexBasis: 130 },
-  row: { paddingHorizontal: t.space[4], paddingVertical: t.space[1] },
-  divider: { borderTopWidth: 1, borderTopColor: t.colors.line },
-  switch: { maxWidth: '100%' },
 }));
