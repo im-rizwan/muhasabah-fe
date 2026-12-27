@@ -42,7 +42,7 @@ class PauseModule : Module() {
     AsyncFunction("apps") { PhoneUse.list(context) }
     AsyncFunction("icons") { ids: List<String> -> PhoneUse.icons(context, ids) }
 
-    AsyncFunction("preview") { app: String -> context.startActivity(PauseActivity.preview(context, app)) }
+    AsyncFunction("preview") { app: String -> appContext.currentActivity?.let { it.startActivity(PauseActivity.preview(it, app)) } }
 
     // The phone's own pages: at this app where the phone can go there, or the list of all apps
     AsyncFunction("openUseSettings") { open(Settings.ACTION_USAGE_ACCESS_SETTINGS) }

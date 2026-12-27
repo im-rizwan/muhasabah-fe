@@ -39,6 +39,7 @@
       android:taskAffinity=""
       android:resizeableActivity="true"
       android:theme="@style/MuhasabahPause" />
+    <activity android:name=".PreviewActivity" android:exported="false" android:theme="@style/MuhasabahPause" />
     <receiver android:name=".PauseReceiver" android:exported="false">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED" />

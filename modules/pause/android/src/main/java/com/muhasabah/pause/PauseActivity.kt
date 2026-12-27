@@ -41,13 +41,14 @@ import kotlin.math.max
  * Going on is always possible. What is offered is never a condition for it:
  * only the few seconds are, and they are the same whatever is offered.
  */
-class PauseActivity : Activity() {
+open class PauseActivity : Activity() {
   private val main = Handler(Looper.getMainLooper())
   private var app = ""
-  private var isPreview = false
+  protected open val isPreview = false
   private lateinit var words: JSONObject
   private lateinit var colors: JSONObject
   private var breath: ValueAnimator? = null
+  private val close = Runnable { if (!isFinishing) finishAndRemoveTask() }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -59,7 +60,7 @@ class PauseActivity : Activity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     // Asked for once more while it is already there for the same app: it goes on as it is
-    if (intent.getStringExtra(APP) == app && !isPreview && !intent.getBooleanExtra(PREVIEW, false)) return
+    if (intent.getStringExtra(APP) == app) return
     setIntent(intent)
     begin(intent)
   }
@@ -76,7 +77,6 @@ class PauseActivity : Activity() {
     main.removeCallbacksAndMessages(null)
     breath?.cancel()
     app = intent.getStringExtra(APP) ?: ""
-    isPreview = intent.getBooleanExtra(PREVIEW, false)
     val plan = PauseStore.plan(this)
     val cards = plan?.optJSONArray("cards")
     // Nothing to show: they go where they were going
@@ -264,7 +264,7 @@ class PauseActivity : Activity() {
   private fun home() {
     if (isPreview) return finishAndRemoveTask()
     startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    main.postDelayed({ if (!isFinishing) finishAndRemoveTask() }, HOME_MS)
+    main.postDelayed(close, HOME_MS)
   }
 
   /** On to the app, which is right behind this page. */
@@ -281,10 +281,19 @@ class PauseActivity : Activity() {
     if (!isFinishing) home()
   }
 
+  override fun onStart() {
+    super.onStart()
+    main.removeCallbacks(close)
+  }
+
+  /**
+   * Home or another app: the next opening gets a pause of its own. A moment later,
+   * because a page that closes in the middle of the phone's own movement between
+   * apps can leave the screen black (seen on Android 16).
+   */
   override fun onStop() {
     super.onStop()
-    // Home or another app: the next opening gets a pause of its own
-    if (!isChangingConfigurations && !isFinishing) finishAndRemoveTask()
+    if (!isPreview && !isChangingConfigurations && !isFinishing) main.postDelayed(close, CLOSE_MS)
   }
 
   override fun onDestroy() {
@@ -346,19 +355,24 @@ class PauseActivity : Activity() {
 
   internal companion object {
     private const val APP = "app"
-    private const val PREVIEW = "preview"
     private const val BREATH_MS = 4_000L
     /** Then the circle rests, for someone who put the phone down. */
     private const val BREATHS = 4
     private const val HOME_MS = 3_000L
+    private const val CLOSE_MS = 700L
     private const val SANS = "figtree_400regular"
     private const val SANS_600 = "figtree_600semibold"
     private const val SERIF = "newsreader_400regular"
     private const val ARABIC = "amiri_400regular"
 
     fun before(context: Context, app: String): Intent = Intent(context, PauseActivity::class.java).putExtra(APP, app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
-    fun preview(context: Context, app: String): Intent = Intent(context, PauseActivity::class.java).putExtra(APP, app).putExtra(PREVIEW, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    fun preview(context: Context, app: String): Intent = Intent(context, PreviewActivity::class.java).putExtra(APP, app)
   }
+}
+
+/** "See how it looks", from Muhasabah's own settings: one more page of the app that is open, and closed like one. */
+class PreviewActivity : PauseActivity() {
+  override val isPreview = true
 }
 
 /**
