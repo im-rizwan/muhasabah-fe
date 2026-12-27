@@ -105,8 +105,11 @@ def speed():
         for _ in range(3):
             for k in ('plan', 'worship', 'rhythm', 'today'): press(AT[k], .7)
         print('tabs, still' if quiet else 'tabs, moving', gfx(), flush=True)
-        start(f'data=rich&go={DHIKR}', 12); press(AT['Count to 100'], 1); reset(); many(AT['circle'], 60); time.sleep(.6); print('dhikr, still' if quiet else 'dhikr, moving', gfx(), flush=True)
-        n = value(); check(f'every tap counted ({"still" if quiet else "moving"})', '60' in n, str(n) if quiet else shell('echo').strip() + str(n))
+        start(f'data=rich&go={DHIKR}', 12)
+        for goal in ('Count to 33', 'Count to 100'):
+            press(AT[goal], 1.5); a = value(); reset(); many(AT['circle'], 60); time.sleep(1); g = gfx(); b = value()
+            print(goal, 'still' if quiet else 'moving', g, flush=True)
+            n = lambda v: int(v[0].replace(',', '')); check(f'every tap counted ({goal}, {"still" if quiet else "moving"})', n(b) - n(a) == 60, f'{a[0]} to {b[0]}')
 def fast():
     """Presses faster than the movement lasts: the last one wins and the page is whole."""
     global LOOK
