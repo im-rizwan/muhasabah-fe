@@ -1,0 +1,6 @@
+PASS opens, and says it is apart from Muhasabah
+PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:37\xa0PM', 'Asr': '4:31\xa0PM', 'Maghrib': '6:07\xa0PM', 'Isha': '7:20\xa0PM'})
+PASS it runs
+PASS before the restart
+PASS after the restart, clock left alone
+PASS a minute later

@@ -1,0 +1,229 @@
+
+b'Performing Streamed Install\nSuccess\n'
+android 14
+ ['com.google.android.youtube', 'com.android.chrome']
+tap Use without an account (540, 2093)
+tap Accept & continue None
+tap No thanks None
+tap Got it None
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Add your place', 'Add your place', 'With your place, the pause can say when a prayer is in. It’s worked out on this phone.', 'See where your time goes', 'Your phone already notes which apps you open and for how long. If you allow it, Pause trial shows it to you here.', 'It can’t see what’s in your apps: no messages, pictures or searches.', 'It stays on this phone. We never receive it.', 'You can take it back in your phone’s settings at any time.']
+shot first
+== PASS opens, and says it is apart from Muhasabah
+tap Add your place (541, 1340)
+shot place
+tap Use my current location (540, 711)
+tap Turn on None
+tap Use my current location (576, 710)
+tap Turn on None
+tap Use my current location (576, 710)
+tap Turn on None
+shot no-fix
+tap Find it (540, 1416)
+['Back to Pause before apps', 'Pause before apps', 'Your place', 'Only used to work out your prayer times on this phone.', 'busy', 'Use my current location', 'Or your city', 'Or your city', 'Pune', 'Country', 'Country', 'India', 'busy', 'Find it', 'Pune', 'The times are on the first page. Compare them with Muhasabah.', 'Asr', 'Asr', 'Shafi’i, Maliki, Hanbali, The earlier time, Suggested', 'Shafi’i, Maliki, Hanbali', 'The earlier time', 'Suggested', 'Hanafi, The later time', 'Hanafi', 'The later time', 'Calculation method']
+shot place-found
+tap Hanafi (585, 2219)
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Pune, Asr: Hanafi', 'Pune', 'Asr: Hanafi', 'Fajr, 5:47\xa0AM', 'Fajr', '5:47\xa0AM', 'Dhuhr, 12:37\xa0PM', 'Dhuhr', '12:37\xa0PM', 'Asr, 4:31\xa0PM', 'Asr', '4:31\xa0PM', 'Maghrib, 6:07\xa0PM', 'Maghrib', '6:07\xa0PM', 'Isha, 7:20\xa0PM', 'Isha', '7:20\xa0PM', 'Your phone, on a usual day', 'Today 1 min', '1 min', 'Chrome, 1 min', 'Chrome', '1 min', 'From your phone’s own record of the last days. It isn’t kept in Pause trial.', 'Apps to pause before', 'Choose apps']
+shot home
+shot home-more
+== PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:37\xa0PM', 'Asr': '4:31\xa0PM', 'Maghrib': '6:07\xa0PM', 'Isha': '7:20\xa0PM'})
+tap Choose apps (541, 2128)
+shot choose
+tap Chrome (599, 978)
+tap Pause before these apps (541, 771)
+shot on
+== PASS it runs
+== PASS before the restart
+----- before Mon Dec 28 03:43:28 IST 2026
+SYSTEM_ALERT_WINDOW: allow; time=+1s845ms ago
+GET_USAGE_STATS: allow; time=+412ms ago
+
+running   * ServiceRecord{26af601 u0 com.muhasabah.pausetrial/com.muhasabah.pause.PauseService}
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.muhasabah.pausetrial; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7310 types=40000000 foregroundNoti=Notification(channel=pause shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0xff2c5d5b category=service groupKey=silent vis=PRIVATE)
+
+12-28 03:38:05.301   547   547 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-28 03:38:05.406   547   547 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-28 03:38:05.407   547   547 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-28 03:38:10.495   547   547 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-28 03:38:10.495   547   547 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-28 03:38:10.532   547   547 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-28 03:38:10.538   547   547 E AppIdleHistory: 	at com.android.server.usage.UsageStatsService.onBootPhase(UsageStatsService.java:368)
+12-28 03:38:10.545   547   547 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 13ms
+12-28 03:38:10.674   547   547 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-28 03:38:10.674   547   547 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-28 03:38:10.733   547   547 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-28 03:38:10.733   547   547 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-28 03:38:11.259   547   547 D SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService
+12-28 03:38:11.259   547   547 V SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-28 03:38:11.407   547   547 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService
+12-28 03:38:11.407   547   547 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+
+----- up Sun Dec 27 22:14:34 UTC 2026
+SYSTEM_ALERT_WINDOW: allow; time=+18s346ms ago
+GET_USAGE_STATS: allow; time=+44ms ago
+
+running   * ServiceRecord{9f7c853 u0 com.muhasabah.pausetrial/com.muhasabah.pause.PauseService}
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.muhasabah.pausetrial; callingUid: 10192; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:SYSTEM_ALERT_WINDOW_PERMISSION; tempAllowListReason:<e1db01e android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7310 types=40000000 foregroundNoti=Notification(channel=pause shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0xff2c5d5b category=service groupKey=silent vis=PRIVATE)
+
+12-27 22:13:49.612   541   541 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-27 22:13:49.693   541   541 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-27 22:13:49.693   541   541 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.375   541   541 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 22:13:50.375   541   541 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.422   541   541 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 22:13:50.425   541   541 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 3ms
+12-27 22:13:50.535   541   541 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 22:13:50.535   541   541 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.593   541   599 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 22:13:50.593   541   599 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 22:13:50.594   541   599 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 22:13:50.594   541   599 V SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed took to complete: 1ms
+12-27 22:13:50.660   541   541 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 22:13:50.661   541   541 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.865   541   541 D SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService
+12-27 22:13:50.865   541   541 V SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:51.047   541   541 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService
+12-27 22:13:51.047   541   541 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:51.088   541   541 V StorageManagerService: Package com.muhasabah.pausetrial does not have legacy storage
+12-27 22:13:57.222   541   561 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.usage.UsageStatsService
+12-27 22:13:57.239   541   561 V ActivityManagerTiming: OnBootPhase_1000_com.android.server.usage.UsageStatsService took to complete: 17ms
+12-27 22:13:57.677   541   570 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.usage.UsageStatsService
+12-27 22:13:57.677   541   570 V SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:58.329   541   570 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.usage.UsageStatsService
+12-27 22:13:58.329   541   570 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:58.412   541   569 I UsageStatsService: User[0] Rollover scheduled @ 2026-12-28 22:08:15(1798495695328)
+12-27 22:13:58.499   541   569 I UsageStatsService: User[0] Flushing usage stats to disk
+12-27 22:14:03.984   541  2329 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usage.UsageStatsService
+12-27 22:14:03.984   541  2329 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:14:16.121   541   571 I ActivityManager: Start proc 3801:com.muhasabah.pausetrial/u0a192 for broadcast {com.muhasabah.pausetrial/com.muhasabah.pause.PauseReceiver}
+12-27 22:14:16.125  3801  3801 I abah.pausetrial: Using CollectorTypeCC GC.
+12-27 22:14:16.126  3801  3801 W abah.pausetrial: Unexpected CPU variant for x86: x86_64.
+12-27 22:14:16.126  3801  3801 W abah.pausetrial: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 22:14:16.128  3801  3801 E abah.pausetrial: Not starting debugger since process cannot load the jdwp agent.
+12-27 22:14:16.262  3801  3801 D nativeloader: Configuring clns-6 for other apk /data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/lib/x86_64:/data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.muhasabah.pausetrial
+12-27 22:14:16.265  3801  3801 V GraphicsEnvironment: ANGLE GameManagerService for com.muhasabah.pausetrial: false
+12-27 22:14:16.266  3801  3801 V GraphicsEnvironment: com.muhasabah.pausetrial is not listed in per-application setting
+12-27 22:14:16.302  3801  3801 W SoLoader: Recording new base apk path: /data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/base.apk
+12-27 22:14:16.302  3801  3801 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/base.apk!/lib/x86_64]]
+12-27 22:14:16.308  3801  3801 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/lib/x86_64 flags = 0]]
+12-27 22:14:16.496   541  1922 I ActivityManager: Background started FGS: Allowed [callingPackage: com.muhasabah.pausetrial; callingUid: 10192; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:SYSTEM_ALERT_WINDOW_PERMISSION; tempAllowListReason:<e1db01e android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 22:14:16.531  3801  3801 V ActivityThread: getPackageInfo() caused update to cached ApplicationInfo for package com.muhasabah.pausetrial
+12-27 22:14:16.546   541  1921 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.muhasabah.pausetrial/com.muhasabah.pause.PauseService
+12-27 22:14:22.320  3801  4319 D ProfileInstaller: Skipping profile installation for com.muhasabah.pausetrial
+
+== PASS after the restart, clock left alone
+----- after Sun Dec 27 22:14:40 UTC 2026
+SYSTEM_ALERT_WINDOW: allow; time=+360ms ago
+GET_USAGE_STATS: allow; time=+396ms ago
+
+running   * ServiceRecord{9f7c853 u0 com.muhasabah.pausetrial/com.muhasabah.pause.PauseService}
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.muhasabah.pausetrial; callingUid: 10192; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:SYSTEM_ALERT_WINDOW_PERMISSION; tempAllowListReason:<e1db01e android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7310 types=40000000 foregroundNoti=Notification(channel=pause shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0xff2c5d5b category=service groupKey=silent vis=PRIVATE)
+
+12-27 22:13:49.612   541   541 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-27 22:13:49.693   541   541 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-27 22:13:49.693   541   541 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.375   541   541 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 22:13:50.375   541   541 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.422   541   541 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 22:13:50.425   541   541 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 3ms
+12-27 22:13:50.535   541   541 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 22:13:50.535   541   541 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.593   541   599 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 22:13:50.593   541   599 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 22:13:50.594   541   599 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 22:13:50.594   541   599 V SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed took to complete: 1ms
+12-27 22:13:50.660   541   541 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 22:13:50.661   541   541 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.865   541   541 D SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService
+12-27 22:13:50.865   541   541 V SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:51.047   541   541 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService
+12-27 22:13:51.047   541   541 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:51.088   541   541 V StorageManagerService: Package com.muhasabah.pausetrial does not have legacy storage
+
+shot after
+== PASS a minute later
+----- later Sun Dec 27 22:15:45 UTC 2026
+SYSTEM_ALERT_WINDOW: allow; time=+263ms ago
+GET_USAGE_STATS: allow; time=+264ms ago
+
+running   * ServiceRecord{9f7c853 u0 com.muhasabah.pausetrial/com.muhasabah.pause.PauseService}
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.muhasabah.pausetrial; callingUid: 10192; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:SYSTEM_ALERT_WINDOW_PERMISSION; tempAllowListReason:<e1db01e android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7310 types=40000000 foregroundNoti=Notification(channel=pause shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0xff2c5d5b category=service groupKey=silent vis=PRIVATE)
+
+12-27 22:13:49.612   541   541 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-27 22:13:49.693   541   541 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-27 22:13:49.693   541   541 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.375   541   541 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 22:13:50.375   541   541 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.422   541   541 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 22:13:50.425   541   541 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 3ms
+12-27 22:13:50.535   541   541 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 22:13:50.535   541   541 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.593   541   599 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 22:13:50.593   541   599 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 22:13:50.594   541   599 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 22:13:50.594   541   599 V SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed took to complete: 1ms
+12-27 22:13:50.660   541   541 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 22:13:50.661   541   541 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:50.865   541   541 D SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService
+12-27 22:13:50.865   541   541 V SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:51.047   541   541 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService
+12-27 22:13:51.047   541   541 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:51.088   541   541 V StorageManagerService: Package com.muhasabah.pausetrial does not have legacy storage
+12-27 22:13:57.222   541   561 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.usage.UsageStatsService
+12-27 22:13:57.239   541   561 V ActivityManagerTiming: OnBootPhase_1000_com.android.server.usage.UsageStatsService took to complete: 17ms
+12-27 22:13:57.677   541   570 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.usage.UsageStatsService
+12-27 22:13:57.677   541   570 V SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:58.329   541   570 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.usage.UsageStatsService
+12-27 22:13:58.329   541   570 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:13:58.412   541   569 I UsageStatsService: User[0] Rollover scheduled @ 2026-12-28 22:08:15(1798495695328)
+12-27 22:13:58.499   541   569 I UsageStatsService: User[0] Flushing usage stats to disk
+12-27 22:14:03.984   541  2329 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usage.UsageStatsService
+12-27 22:14:03.984   541  2329 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 22:14:16.121   541   571 I ActivityManager: Start proc 3801:com.muhasabah.pausetrial/u0a192 for broadcast {com.muhasabah.pausetrial/com.muhasabah.pause.PauseReceiver}
+12-27 22:14:16.125  3801  3801 I abah.pausetrial: Using CollectorTypeCC GC.
+12-27 22:14:16.126  3801  3801 W abah.pausetrial: Unexpected CPU variant for x86: x86_64.
+12-27 22:14:16.126  3801  3801 W abah.pausetrial: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 22:14:16.128  3801  3801 E abah.pausetrial: Not starting debugger since process cannot load the jdwp agent.
+12-27 22:14:16.262  3801  3801 D nativeloader: Configuring clns-6 for other apk /data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/lib/x86_64:/data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.muhasabah.pausetrial
+12-27 22:14:16.265  3801  3801 V GraphicsEnvironment: ANGLE GameManagerService for com.muhasabah.pausetrial: false
+12-27 22:14:16.266  3801  3801 V GraphicsEnvironment: com.muhasabah.pausetrial is not listed in per-application setting
+12-27 22:14:16.302  3801  3801 W SoLoader: Recording new base apk path: /data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/base.apk
+12-27 22:14:16.302  3801  3801 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/base.apk!/lib/x86_64]]
+12-27 22:14:16.308  3801  3801 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~hxmMdE9Oivb3rUuUowYAdw==/com.muhasabah.pausetrial-dz9rX3E0qMJYVoXEBWJEvA==/lib/x86_64 flags = 0]]
+12-27 22:14:16.496   541  1922 I ActivityManager: Background started FGS: Allowed [callingPackage: com.muhasabah.pausetrial; callingUid: 10192; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:SYSTEM_ALERT_WINDOW_PERMISSION; tempAllowListReason:<e1db01e android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 22:14:16.531  3801  3801 V ActivityThread: getPackageInfo() caused update to cached ApplicationInfo for package com.muhasabah.pausetrial
+12-27 22:14:16.546   541  1921 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.muhasabah.pausetrial/com.muhasabah.pause.PauseService
+12-27 22:14:22.320  3801  4319 D ProfileInstaller: Skipping profile installation for com.muhasabah.pausetrial
+12-27 22:14:40.508   541   998 W ActivityTaskManager: Background activity start for com.muhasabah.pausetrial allowed because SYSTEM_ALERT_WINDOW permission is granted.
+12-27 22:14:40.544   541   998 I ActivityTaskManager: START u0 {flg=0x10010000 cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity (has extras)} with LAUNCH_SINGLE_INSTANCE from uid 10192 (BAL_ALLOW_SAW_PERMISSION) result code=0
+12-27 22:14:41.046   541   561 E ActivityTaskManager: setVisibility=true while transition is not collecting or finishing ActivityRecord{219e906 u0 com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity t19} caller=com.android.server.wm.ActivityRecord.setVisibility:5287 com.android.server.wm.ActivityRecord.makeVisibleIfNeeded:6042 com.android.server.wm.EnsureActivitiesVisibleHelper.setActivityVisibilityState:214 com.android.server.wm.EnsureActivitiesVisibleHelper.process:144 com.android.server.wm.TaskFragment.updateActivityVisibilities:1157 com.android.server.wm.Task.lambda$ensureActivitiesVisible$20:4878 com.android.server.wm.Task.$r8$lambda$glAS06h6u0gde7lZWW7SuxTbP1w:0 com.android.server.wm.Task$$ExternalSyntheticLambda16.accept:0 
+12-27 22:14:42.426   541   558 I ActivityTaskManager: Displayed com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity for user 0: +1s916ms
+12-27 22:14:42.589  4581  4581 F DEBUG   : Cmdline: grep -iE pausetrial|W/pause| pause *:|PauseService|PauseReceiver|UsageStatsService
+12-27 22:14:44.017   541   558 V WindowManager:     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6b49fb6 Task{1347c15 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x8c0b47c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{5e53ab5 Task{aac3bc7 #19 type=standard I=com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity}}} m=TO_BACK f=NONE leash=Surface(name=Task=19)/@0x18417f9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{1c63b9d token=android.os.Binder@2db4a74})/@0xe8fe9e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-27 22:14:45.199   541   569 W UsageStatsService: Unexpected activity event reported! (com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity event : 23 instanceId : 141968884)
+12-27 22:15:45.193   541  1595 W ActivityTaskManager: Background activity start for com.muhasabah.pausetrial allowed because SYSTEM_ALERT_WINDOW permission is granted.
+12-27 22:15:45.210   541  1595 I ActivityTaskManager: START u0 {flg=0x10010000 cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity (has extras)} with LAUNCH_SINGLE_INSTANCE from uid 10192 (BAL_ALLOW_SAW_PERMISSION) result code=0
+12-27 22:15:45.226   761   804 V WindowManagerShell: Transition requested: android.os.BinderProxy@90f0ede TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=20 displayId=0 isRunning=true baseIntent=Intent { flg=0x10810000 cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity } baseActivity=ComponentInfo{com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity} topActivity=ComponentInfo{com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity} numActivities=1 lastActiveTime=127437 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@fa528bf} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{e76bb8c com.muhasabah.pause.PauseActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 22:15:46.071   541   558 V WindowManager: Sent Transition #10 createdAt=12-27 22:15:45.194 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=20 displayId=0 isRunning=true baseIntent=Intent { flg=0x10810000 cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity } baseActivity=ComponentInfo{com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity} topActivity=ComponentInfo{com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity} numActivities=1 lastActiveTime=127437 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{53d69a1 Task{e2ad78d #20 type=standard I=com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{4db37c6 com.muhasabah.pause.PauseActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 22:15:46.073   541   558 V WindowManager:     info={id=10 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{53d69a1 Task{e2ad78d #20 type=standard I=com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity}}} m=OPEN f=NO_ANIMATION leash=Surface(name=Task=20)/@0x7a6d7ab sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{509e878 Task{3d58ae8 #18 type=standard A=10150:com.android.chrome}}} m=TO_BACK f=NONE leash=Surface(name=Task=18)/@0xaf05f8c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{1c63b9d token=android.os.Binder@2db4a74})/@0xe8fe9e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-27 22:15:46.121   541   558 I ActivityTaskManager: Displayed com.muhasabah.pausetrial/com.muhasabah.pause.PauseActivity for user 0: +913ms
+
+      package=com.android.chrome 
+      package=com.android.chrome totalTimeUsed="00:01" lastTimeUsed="2026-12-27 22:15:45" totalTimeVisible="00:05" lastTimeVisible="2026-12-27 22:15:48" lastTimeComponentUsed="2026-12-27 22:15:45" totalTimeFS="00:00" lastTimeFS="1970-01-01 00:00:00" appLaunchCount=2 
+      package=com.android.chrome 
+  package=com.android.chrome u=0 bucket=10 reason=u-mb used=+3s368ms usedByUser=+3s992ms usedScr=+4s178ms lastPred=<uninitialized> expiryTimes=(10:-1h58m10s783ms) lastJob=-24855d3h14m7s280ms lastInformedBucket=-1 nextEstimatedLaunchTime=+23h58m51s136ms idle=n
+  package=com.google.android.trichromelibrary_567263637 u=0 bucket=50 reason=d used=<uninitialized> usedByUser=<uninitialized> usedScr=<uninitialized> lastPred=<uninitialized> expiryTimes=<none> lastJob=-24855d3h14m7s280ms lastInformedBucket=-1 idle=y
+
+PASS opens, and says it is apart from Muhasabah
+PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:37\xa0PM', 'Asr': '4:31\xa0PM', 'Maghrib': '6:07\xa0PM', 'Isha': '7:20\xa0PM'})
+PASS it runs
+PASS before the restart
+PASS after the restart, clock left alone
+PASS a minute later
