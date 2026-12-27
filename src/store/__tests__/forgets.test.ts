@@ -37,7 +37,7 @@ jest.mock('@/services/kv-storage', () => {
     createKeyValueStorage: (id: string) => {
       const map = files.get(id) ?? new Map<string, string>();
       files.set(id, map);
-      return { persistent: true, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void map.delete(k), keys: () => [...map.keys()], clear: () => map.clear() };
+      return { persistent: true, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void map.delete(k), keys: () => [...map.keys()], clear: (keep: readonly string[] = []) => map.forEach((_, k) => void (keep.includes(k) || map.delete(k))) };
     },
   };
 });

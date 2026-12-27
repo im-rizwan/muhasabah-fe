@@ -10,7 +10,7 @@ export function memoryStorage(): KeyValueStorage {
     set: (key, value) => void map.set(key, value),
     remove: (key) => void map.delete(key),
     keys: () => [...map.keys()],
-    clear: () => map.clear(),
+    clear: (keep = []) => map.forEach((_, key) => void (keep.includes(key) || map.delete(key))),
   };
 }
 

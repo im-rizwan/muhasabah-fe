@@ -44,12 +44,23 @@ let keys: { public: string; secret: string };
 const at = (name: string) => `${VAULT_PG}/${name}`;
 const run = (program: string, args: string[], env: Record<string, string> = {}) => execFileSync(join(work, program), args, { env: { ...process.env, ...env } as NodeJS.ProcessEnv, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const sql = (text: string) => execFileSync('psql', ['-At', at(database), '-c', text], { encoding: 'utf8' }).trim();
+/** A code is made at its place in the line of emails, a moment after the answer. */
+function codeOf(text: string): string {
+  for (let n = 0; n < 100; n++) {
+    const code = sql(text);
+    if (/^\d{6}$/.test(code)) return code;
+    execFileSync('sleep', ['0.1']);
+  }
+  throw new Error('No code came');
+}
+/** A sign-up is no account yet, so its code can't be looked up by address. */
+const signUpCode = () => codeOf('SELECT code_hash FROM accounts.newcomer ORDER BY created_at DESC LIMIT 1');
 function fresh(): string {
   const name = `vault_e2e_${(databases += 1)}_test`;
   execFileSync('psql', ['-q', at('postgres'), '-c', `DROP DATABASE IF EXISTS ${name} WITH (FORCE)`, '-c', `CREATE DATABASE ${name}`], { stdio: 'ignore' });
   return name;
 }
-const SECRETS = { MODE: 'test', STRICT_LIMITS: 'false', DISABLE_EMAIL: 'true', EMAILS_PER_MONTH: '0', JWT_SECRET: 'e2e-'.repeat(10), JWT_REFRESH_SECRET: 'e2f-'.repeat(10) };
+const SECRETS = { MODE: 'test', STRICT_LIMITS: 'false', DISABLE_EMAIL: 'true', EMAILS_PER_MONTH: '0', EMAIL_EVERY_MS: '10', JWT_SECRET: 'e2e-'.repeat(10), JWT_REFRESH_SECRET: 'e2f-'.repeat(10) };
 async function start(name: string) {
   database = name;
   running = spawn(join(work, 'server'), [], { env: { ...process.env, ...SECRETS, DATABASE_URL: at(name), PORT: String(PORT) } as NodeJS.ProcessEnv, stdio: 'ignore' });
@@ -108,8 +119,8 @@ let people = 0;
 async function person(): Promise<string> {
   const email = `vault.${process.pid}.${(people += 1)}@example.com`;
   await authApi.register(email, PASSWORD);
+  await authApi.verifyEmail(email, signUpCode());
   user = sql(`SELECT id FROM accounts.account WHERE email = '${email}'`);
-  await authApi.verifyEmail(email, sql(`SELECT code_hash FROM accounts.code WHERE user_id = '${user}'`));
   await signIn(email);
   return email;
 }
@@ -306,7 +317,7 @@ real('the app against the real server', () => {
   });
 
   /** The code in the last email. */
-  const mailed = (purpose: string) => sql(`SELECT code_hash FROM accounts.code WHERE user_id = '${user}' AND purpose = '${purpose}' ORDER BY created_at DESC LIMIT 1`);
+  const mailed = (purpose: string) => codeOf(`SELECT code_hash FROM accounts.code WHERE user_id = '${user}' AND purpose = '${purpose}' ORDER BY created_at DESC LIMIT 1`);
   const address = () => sql(`SELECT email FROM accounts.account WHERE id = '${user}'`);
   const deletion = async (phone?: Device) => {
     await authApi.initiateDeletion(PASSWORD);
@@ -385,9 +396,10 @@ real('the app against the real server', () => {
     // An address that has an account: the same answer, and an email without a code
     const taken = `taken.${email}`;
     await authApi.register(taken, PASSWORD);
-    await authApi.verifyEmail(taken, sql(`SELECT code_hash FROM accounts.code c JOIN accounts.account a ON a.id = c.user_id WHERE a.email = '${taken}'`));
+    await authApi.verifyEmail(taken, signUpCode());
     await usersApi.requestEmailChange(taken, PASSWORD);
-    expect(mailed('EMAIL_CHANGE')).toBe('');
+    // Nobody is sent that code, and it wouldn't do anything
+    expect(await refused(usersApi.confirmEmailChange(mailed('EMAIL_CHANGE')))).toMatch(/^409/);
     await authApi.register(email, PASSWORD);
     expect(await refused(authApi.verifyEmail(email, '123456'))).toMatch(/^422/);
     // Five wrong passwords, then not even the right one
