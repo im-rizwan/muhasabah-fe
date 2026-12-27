@@ -1,0 +1,128 @@
+
+b'Performing Streamed Install\nSuccess\n'
+android 14
+ ['com.google.android.youtube', 'com.android.chrome']
+tap Use without an account (540, 2093)
+tap Accept & continue None
+tap No thanks None
+tap Got it None
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Add your place', 'Add your place', 'With your place, the pause can say when a prayer is in. It’s worked out on this phone.', 'See where your time goes', 'Your phone already notes which apps you open and for how long. If you allow it, Pause trial shows it to you here.', 'It can’t see what’s in your apps: no messages, pictures or searches.', 'It stays on this phone. We never receive it.', 'You can take it back in your phone’s settings at any time.']
+shot first
+== PASS opens, and says it is apart from Muhasabah
+tap Add your place (541, 1340)
+shot place
+tap Use my current location (540, 711)
+tap Turn on None
+tap Use my current location (576, 710)
+tap Turn on None
+tap Use my current location (576, 710)
+tap Turn on None
+shot no-fix
+tap Find it (540, 1416)
+['Back to Pause before apps', 'Pause before apps', 'Your place', 'Only used to work out your prayer times on this phone.', 'busy', 'Use my current location', 'Or your city', 'Or your city', 'Pune', 'Country', 'Country', 'India', 'busy', 'Find it', 'Pune', 'The times are on the first page. Compare them with Muhasabah.', 'Asr', 'Asr', 'Shafi’i, Maliki, Hanbali, The earlier time, Suggested', 'Shafi’i, Maliki, Hanbali', 'The earlier time', 'Suggested', 'Hanafi, The later time', 'Hanafi', 'The later time', 'Calculation method']
+shot place-found
+tap Hanafi (585, 2219)
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Pune, Asr: Hanafi', 'Pune', 'Asr: Hanafi', 'Fajr, 5:47\xa0AM', 'Fajr', '5:47\xa0AM', 'Dhuhr, 12:36\xa0PM', 'Dhuhr', '12:36\xa0PM', 'Asr, 4:30\xa0PM', 'Asr', '4:30\xa0PM', 'Maghrib, 6:06\xa0PM', 'Maghrib', '6:06\xa0PM', 'Isha, 7:20\xa0PM', 'Isha', '7:20\xa0PM', 'Your phone, on a usual day', 'Today 1 min', '1 min', 'Chrome, 1 min', 'Chrome', '1 min', 'From your phone’s own record of the last days. It isn’t kept in Pause trial.', 'Apps to pause before', 'Choose apps']
+shot home
+shot home-more
+== PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:36\xa0PM', 'Asr': '4:30\xa0PM', 'Maghrib': '6:06\xa0PM', 'Isha': '7:20\xa0PM'})
+tap Choose apps (541, 2128)
+shot choose
+tap Chrome (599, 978)
+tap Pause before these apps (541, 1814)
+shot on
+== PASS it runs
+clock Mon Dec 28 10:00:01 IST 2026
+tap What you’re opening it for (585, 2098)
+shot chosen
+shot ask
+ask True ['Before Chrome', ' ', 'What are you opening it for?', 'To answer someone', 'To post something', 'Just to look', 'Tell me after', '5 min', '15 min', 'Leave it for now', 'Open Chrome in 2', 'No more pauses today']
+== PASS it asks what for, and after how long (['Before Chrome', ' ', 'What are you opening it for?', 'To answer someone', 'To post something', 'Just to look', 'Tell me after', '5 min', '15 min', 'Leave it for now', 'Open Chrome in 2', 'No more pauses today'])
+tap To answer someone (540, 875)
+tap 5 min (296, 1425)
+shot answered
+tap Open Chrome (540, 2085)
+== PASS and opens (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+shot told
+== PASS then says when the time has come
+tap Offer something from my day (541, 1257)
+shot settings-1
+clock Mon Dec 28 14:00:01 IST 2026
+shot instead
+instead True ['Before Chrome', '1 min today', 'Dhuhr is in', 'Until 4:31\xa0PM', 'I’ve prayed', 'Pray first', 'Open Chrome in 2', 'No more pauses today']
+== FAIL a thing of their own day (['Before Chrome', '1 min today', 'Dhuhr is in', 'Until 4:31\xa0PM', 'I’ve prayed', 'Pray first', 'Open Chrome in 2', 'No more pauses today'])
+tap Or: Walk None
+shot instead-went
+== FAIL which opens the day (('com.muhasabah.pausetrial', 'com.muhasabah.pause.PauseActivity'))
+tap At night None
+shot settings-2
+clock Tue Dec 29 14:00:01 IST 2026
+== FAIL by day, no pause
+clock Tue Dec 29 22:10:01 IST 2026
+shot night
+night True ['Before Chrome', '1 min today', 'Isha is in', 'I’ve prayed', 'Pray first', 'Open Chrome in 2', 'No more pauses today']
+== PASS at night, a pause
+tap All day (299, 1523)
+tap A line on Today (541, 2123)
+clock Wed Dec 30 19:30:01 IST 2026
+tap Open Chrome (540, 2085)
+shot evening
+== PASS the evening’s line (['Your phone today', '3 min on Chrome today.', '3 min on Chrome today.', 'Today 3 min'])
+clock Thu Jan 21 10:00:01 IST 2027
+shot calm
+== PASS after three weeks it asks whether it’s needed (['Your phone, on a usual day', 'Your phone, on a usual day', 'The apps you chose are open only 3 min on a usual day. You can keep the pause, or do without it.', 'The apps you chose are open only 3 min on a usual day. You can keep the pause, or do without it.'])
+tap Keep it (246, 2119)
+== PASS and is quiet once answered
+tap Ramadan (540, 2086)
+shot season-chosen
+== PASS for Ramadan, with its days (['From 8 February to 8 March, by the calendar in Pause trial. It ends by itself.'])
+== PASS nothing runs before it
+== PASS and no pause comes
+      operation=PendingIntent{d1f3f12: PendingIntentRecord{57186e3 com.google.android.gms/com.google.android.gms.auth_authzen__phone startService}}
+    RTC_WAKEUP #43: Alarm{f01c8e0 type 0 origWhen 1802053800000 whenElapsed 1548729892 com.muhasabah.pausetrial}
+      tag=*walarm*:com.muhasabah.pause.SEASON
+      type=RTC_WAKEUP origWhen=2027-02-08 08:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+17d21h58m31s106ms app_standby=-17s37ms device_idle=-- battery_saver=-17s37ms tare=-17s37ms
+      whenElapsed=+17d21h58m31s106ms maxWhenElapsed=+17d22h58m31s106ms
+      operation=PendingIntent{c36f799: PendingIntentRecord{c2e3a5e com.muhasabah.pausetrial broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=-1, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=1, android:broadcast.flags=8}]
+    ELAPSED_WAKEUP #44: Alarm{82bae3f type 2 origWhen 315360046326 whenElapsed 315360046326 com.google.android.gms}
+
+clock Mon Feb  8 07:59:01 IST 2027
+shot begins
+clock Mon Feb  8 08:20:01 IST 2027
+shot begins-late
+== FAIL it says when it begins
+== FAIL and runs from then on, by itself
+shot in-season
+in-season False ['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com', 'Facebook', 'Navigate: YouTube: m.youtube.com', 'YouTube', 'Navigate: Amazon.com: www.amazon.com', 'Amazon.com', 'Navigate: Wikipedia: en.m.wikipedia.org', 'Wikipedia', 'Navigate: ESPN.com: www.espn.com', 'ESPN.com', 'Discover', 'Options for Discover', 'PennLive.com, 8h', 'Share Beloved country music artist dies at 84: ‘A master musician of soulful versatility’', 'Card Menu Beloved country music artist dies at 84: ‘A master musician of soulful versatility’', 'FIFA World Cup, YouTube, 20h', 'Share Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Card Menu Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Switch or close tabs', 'More options']
+== FAIL with a pause
+clock Wed Mar 10 09:00:01 IST 2027
+== PASS it ends by itself
+shot season-over
+== PASS and says so
+== PASS no crash
+== PASS never frozen
+PASS opens, and says it is apart from Muhasabah
+PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:36\xa0PM', 'Asr': '4:30\xa0PM', 'Maghrib': '6:06\xa0PM', 'Isha': '7:20\xa0PM'})
+PASS it runs
+PASS it asks what for, and after how long (['Before Chrome', ' ', 'What are you opening it for?', 'To answer someone', 'To post something', 'Just to look', 'Tell me after', '5 min', '15 min', 'Leave it for now', 'Open Chrome in 2', 'No more pauses today'])
+PASS and opens (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+PASS then says when the time has come
+FAIL a thing of their own day (['Before Chrome', '1 min today', 'Dhuhr is in', 'Until 4:31\xa0PM', 'I’ve prayed', 'Pray first', 'Open Chrome in 2', 'No more pauses today'])
+FAIL which opens the day (('com.muhasabah.pausetrial', 'com.muhasabah.pause.PauseActivity'))
+FAIL by day, no pause
+PASS at night, a pause
+PASS the evening’s line (['Your phone today', '3 min on Chrome today.', '3 min on Chrome today.', 'Today 3 min'])
+PASS after three weeks it asks whether it’s needed (['Your phone, on a usual day', 'Your phone, on a usual day', 'The apps you chose are open only 3 min on a usual day. You can keep the pause, or do without it.', 'The apps you chose are open only 3 min on a usual day. You can keep the pause, or do without it.'])
+PASS and is quiet once answered
+PASS for Ramadan, with its days (['From 8 February to 8 March, by the calendar in Pause trial. It ends by itself.'])
+PASS nothing runs before it
+PASS and no pause comes
+FAIL it says when it begins
+FAIL and runs from then on, by itself
+FAIL with a pause
+PASS it ends by itself
+PASS and says so
+PASS no crash
+PASS never frozen
