@@ -16,7 +16,7 @@ import { longDay, shiftDay, today } from '@/features/shared/dates';
 import { PRAYER_LABEL, SLOTS } from '@/features/today/prayers';
 import { makeStyles } from '@/theme';
 import { habitTimes } from '../habits';
-import { canRemind, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
+import { canRemind, openAlarms, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
 import { useReminderSettings } from '../settings';
 import { listed } from '../words';
 import { ElsewhereNotice, useElsewhere } from './ElsewhereNotice';
@@ -42,7 +42,7 @@ export function RemindersScreen() {
       backLabel="Settings"
       onBack={() => goBackOr(SETTINGS_HREF)}
       title="Reminders"
-      body={canRemind ? 'Up to six a day, and none about what you’ve already logged. Answer on the reminder itself, without opening the app.' : undefined}
+      body={canRemind ? 'One when a prayer begins, one after it, and one in the evening. None about what you’ve already logged, and you can answer without opening the app.' : undefined}
     >
       {children}
     </SettingsScreen>
@@ -97,7 +97,25 @@ export function RemindersScreen() {
             </Notice>
           ) : null}
 
-          <ListGroup title="After each prayer" footer="Fajr is asked about after sunrise, so it never wakes you. “Not yet” brings one gentle reminder while there’s still time.">
+          <ListGroup title="When a prayer begins" footer="Quiet hours hold back the others, and never Fajr’s.">
+            {SLOTS.map(({ slot }) => (
+              <SwitchRow
+                key={slot}
+                label={`${PRAYER_LABEL[slot]} begins`}
+                description={slot === 'FAJR' ? 'Comes at the start of its time, even in quiet hours' : undefined}
+                checked={settings.calls[slot]}
+                onChange={(on) => change({ calls: { ...settings.calls, [slot]: on } })}
+              />
+            ))}
+          </ListGroup>
+
+          {status?.onTheMinute === false && Object.values(settings.calls).some(Boolean) ? (
+            <Notice icon="clock" title="Have them come to the minute" actionLabel="Open phone settings" onAction={openAlarms}>
+              To save battery, your phone may hold a reminder for up to an hour. Allow “Alarms & reminders” for Muhasabah and it won’t.
+            </Notice>
+          ) : null}
+
+          <ListGroup title="After each prayer" footer="Asks whether you’ve prayed. Fajr is asked about after sunrise, so the question never wakes you. “Not yet” brings one gentle reminder while there’s still time.">
             {SLOTS.map(({ slot }) => (
               <SwitchRow key={slot} label={PRAYER_LABEL[slot]} checked={settings.prayers[slot]} onChange={(on) => change({ prayers: { ...settings.prayers, [slot]: on } })} />
             ))}

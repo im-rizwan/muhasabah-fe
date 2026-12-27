@@ -38,10 +38,23 @@ export interface HijriDate {
   year: number;
 }
 
+/**
+ * The platform's Umm al-Qura calendar; null where it has none. Made once: on a
+ * phone each one takes about 10 ms to make, and Rhythm looks at hundreds of days.
+ */
+let umalqura: Intl.DateTimeFormat | null | undefined;
+function calendar(): Intl.DateTimeFormat | null {
+  if (umalqura === undefined) {
+    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    umalqura = f.resolvedOptions().calendar?.startsWith('islamic') ? f : null;
+  }
+  return umalqura;
+}
+
 function fromIntl(date: Date): HijriDate | null {
   try {
-    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
-    if (!f.resolvedOptions().calendar?.startsWith('islamic')) return null;
+    const f = calendar();
+    if (!f) return null;
     const parts = f.formatToParts(date);
     const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
     const out = { day: get('day'), month: get('month'), year: get('year') };
@@ -66,8 +79,21 @@ export function tabularHijri(date: Date): HijriDate {
   return { day, month, year };
 }
 
+/** Days already worked out: a day's Hijri date never changes. */
+const known = new Map<string, HijriDate>();
+const MOST_KNOWN = 1_000;
+
 /** The Hijri date of a calendar day ("YYYY-MM-DD", the person's own day). */
 export function hijriFor(day: string): HijriDate {
+  const held = known.get(day);
+  if (held) return held;
+  if (known.size >= MOST_KNOWN) known.clear();
+  const worked = workOut(day);
+  known.set(day, worked);
+  return worked;
+}
+
+function workOut(day: string): HijriDate {
   // Noon UTC of that calendar day, so the conversion never slips a day
   const [y, m, d] = day.slice(0, 10).split('-').map(Number);
   const utc = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1, 12));
