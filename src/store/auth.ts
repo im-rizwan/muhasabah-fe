@@ -244,6 +244,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   boot: async () => {
     const run = ++epoch;
+(globalThis as any).labSaid?.push(`boot ${Math.round(performance.now())}`);
     set({ bootError: null });
     const [tokens, lastEmail] = await Promise.all([tokenStore.load(), lastEmailStore.get()]);
     if (run !== epoch) return;
@@ -282,6 +283,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const outcome = kept && !away ? await settledWithin(check, BOOT_GRACE_MS) : await settledWithin(check, null);
     // Signed in, out or launched again meanwhile: that outcome wins
     if (run !== epoch) return;
+(globalThis as any).labSaid?.push(`session ${Math.round(performance.now())}`);
     if (outcome?.ok) {
       await signedIn(outcome.value);
       return;

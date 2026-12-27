@@ -56,16 +56,20 @@ export function browserKeyStore(userId: string, { indexedDB, crypto }: { indexed
   const within = async <T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
     const opening = indexedDB.open(nameOf(userId), 1);
     opening.onupgradeneeded = () => void opening.result.createObjectStore('key');
+(globalThis as any).labSaid?.push(`key db? ${Math.round(performance.now())}`);
     const db = await done(opening);
+(globalThis as any).labSaid?.push(`key db ${Math.round(performance.now())}`);
     try {
       const tx = db.transaction('key', mode, { durability: 'strict' });
       const result = await done(work(tx.objectStore('key')));
+(globalThis as any).labSaid?.push(`key got ${Math.round(performance.now())}`);
       await new Promise<void>((resolve, reject) => {
         tx.oncomplete = () => resolve();
         tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('IndexedDB'));
         tx.commit?.();
       });
       return result;
+(globalThis as any).labSaid?.push(`key out ${Math.round(performance.now())}`);
     } finally {
       db.close();
     }

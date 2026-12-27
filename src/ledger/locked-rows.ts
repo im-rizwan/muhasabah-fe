@@ -48,7 +48,9 @@ export async function openShelf(userId: string, { indexedDB, crypto, locks }: Br
     opening.result.createObjectStore('rows', { keyPath: 'id' });
     opening.result.createObjectStore('about');
   };
+(globalThis as any).labSaid?.push(`rows open? ${Math.round(performance.now())}`);
   const db = await done(opening);
+(globalThis as any).labSaid?.push(`rows open ${Math.round(performance.now())}`);
   // Another tab that signs out deletes the whole of it
   db.onversionchange = () => db.close();
 
@@ -56,12 +58,15 @@ export async function openShelf(userId: string, { indexedDB, crypto, locks }: Br
     crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']),
     crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
   ]);
+(globalThis as any).labSaid?.push(`keys made ${Math.round(performance.now())}`);
   // Two tabs opening at once: whichever puts its keys down first, both use those
   const tx = db.transaction('about', 'readwrite');
   const about = tx.objectStore('about');
   let keys = (await done(about.get('keys'))) as { row: CryptoKey; name: CryptoKey } | undefined;
   if (!keys) await done(about.put((keys = { row: madeRow, name: madeName }), 'keys'));
+(globalThis as any).labSaid?.push(`keys got ${Math.round(performance.now())}`);
   await finished(tx);
+(globalThis as any).labSaid?.push(`keys done ${Math.round(performance.now())}`);
   const { row: rowKey, name: nameKey } = keys;
 
   const cipher = webCipher(crypto);

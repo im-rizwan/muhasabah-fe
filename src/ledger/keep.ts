@@ -164,7 +164,9 @@ export class Keep {
     }
     this.store = this.parts.keyStore(this.cipher, account.id);
     this.door = new Door(this.cipher, this.store, this.parts.api, this.now);
+(globalThis as any).labSaid?.push(`kept? ${Math.round(performance.now())}`);
     const held = await this.door.kept();
+(globalThis as any).labSaid?.push(`kept ${Math.round(performance.now())}`);
     if (visit !== this.visit) return;
     if (held && !held.waiting) await this.enter(held);
     else {
@@ -249,7 +251,9 @@ export class Keep {
   private async openLedger(): Promise<Ledger> {
     const { account, visit } = this;
     const shelf = await this.parts.openShelf(account!.id, !!this.store?.forNow);
+(globalThis as any).labSaid?.push(`shelf ${Math.round(performance.now())}`);
     const ledger = await Ledger.open(shelf);
+(globalThis as any).labSaid?.push(`ledger ${Math.round(performance.now())}`);
     if (visit !== this.visit) {
       await shelf.close();
       return ledger;
