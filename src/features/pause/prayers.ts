@@ -46,8 +46,8 @@ export function prayerTimes(today: Day, basis: PrayerBasis, days = DAYS_AHEAD): 
         key: prayerKey(day, slot),
         from: wallClock(day, start),
         until: wallClock(day, over),
-        title: friday ? PRAYER.friday : PRAYER.in.replace('{prayer}', PRAYER_LABEL[slot]),
-        body: ends ? PRAYER.until.replace('{time}', displayTime(fromMinutes(end))) : '',
+        title: PRAYER.in.replace('{prayer}', PRAYER_LABEL[slot]),
+        body: ends ? PRAYER.until.replace('{time}', displayTime(fromMinutes(end))) : friday ? PRAYER.friday : '',
       });
     }
   }
