@@ -1,0 +1,138 @@
+getpwuid_r did not find a match for uid 501
+Filtering the log data using "(process == "Muhasabah" AND logType >= 16) OR (process == "runningboardd" AND composedMessage CONTAINS "com.muhasabah.app" AND (composedMessage CONTAINS[c] "exit" OR composedMessage CONTAINS[c] "terminat" OR composedMessage CONTAINS[c] "suspend") AND (NOT composedMessage CONTAINS "Suspendable"))"
+Timestamp               Ty Process[PID:TID]
+2026-12-14 14:09:58.623 Df runningboardd[24912:112d0] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x600002641980> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c96c10> { string cache = 0x0, length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x1e5760410>: false
+	"_ManagedBy" => <string: 0x600000c96fd0> { string cache = 0x0, length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x1e57603f0>: true
+	"CFBundleIdentifier" => <string: 0x600000c96c40> { string cache = 0x0, length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c96cd0> { string cache = 0x0, length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xb837ffa1cbebb1d7>: 2147483647
+	"MachServices" => <dictionary: 0x600002641bc0> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x1e5760410>: false
+	"InitialTaskRole" => <int64: 0xb837ffa234144e27>: 1
+	"UserName" => <string: 0x600000c96f10> { string cache = 0x0, length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x600002641860> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c969d0> { string cache = 0x0, length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c963d0> { string cache = 0x0, length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c96ca0> { string cache = 0x0, length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/417F64DA-10F1-4AC5-94EA-651D41F8684F/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c96e20> { string cache = 0x0, length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c97390> { string cache = 0x0, length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/417F64DA-10F1-4AC5-94EA-651D41F8684F" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c95bf0> { string cache = 0x0, length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/417F64DA-10F1-4AC5-94EA-651D41F8684F" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c96a90> { string cache = 0x0, length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c96af0> { string cache = 0x0, length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c97240> { string cache = 0x0, length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c96d90> { string cache = 0x0, length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x600002641b00> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x6000026419e0> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x1e57603f0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x600002641aa0> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xb837ffa234144e3f>: 2
+				"EAI" => <string: 0x600000c96bb0> { string cache = 0x0, length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x1e57603f0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xb837ffa234144e27>: 1
+	"Label" => <string: 0x600000c96d60> { string cache = 0x0, length = 51, contents = "UIKitApplication:com.muhasabah.app[6b35][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x1e57603f0>: true
+	"_LaunchType" => <int64: 0xb837ffa234144e37>: 3
+	"ProgramArguments" => <array: 0x600000c958f0> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c97450> { string cache = 0x0, length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/2A545B70-3A6F-49BF-9D51-4176405D2D81/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c97270> { string cache = 0x0, length = 5, contents = "-demo" }
+		2: <string: 0x600000c969a0> { string cache = 0x0, length = 26, contents = "muhasabah://demo?data=rich" }
+	}
+	"Program" => <string: 0x600000c971b0> { string cache = 0x0, length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/2A545B70-3A6F-49BF-9D51-4176405D2D81/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 14:09:58.806 Df runningboardd[24912:21cd2] [com.apple.runningboard:ttl] Assertion 24912-24909-653 (target:[app<com.muhasabah.app((null))>:47995]) will be created as inactive as originator process has not exited
+2026-12-14 14:10:00.248 Df runningboardd[24912:212bd] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:47995] from originator [app<com.muhasabah.app((null))>:47995] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:24912-47995-657 target:47995 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:10:00.783 F  Muhasabah[47995:21d80] [com.apple.runtime-issues:UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-14 14:10:01.003 E  Muhasabah[47995:21da6] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-14 14:10:01.233 E  Muhasabah[47995:21daf] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-14 14:10:05.888 E  Muhasabah[47995:21d80] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 14:10:07.159 Df runningboardd[24912:112d0] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:47995] from originator [app<com.muhasabah.app((null))>:47995] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:24912-47995-815 target:47995 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:10:07.844 E  Muhasabah[47995:21d80] [com.apple.coreui:framework] CoreUI: CUIThemeStore: No theme registered with id=0
+2026-12-14 14:10:07.844 F  Muhasabah[47995:21d80] [com.apple.coreui:framework] CoreUI: CUIThemeStore: No theme registered with id=0
+2026-12-14 14:10:08.120 E  Muhasabah[47995:21d80] [com.apple.UIKit:UIFocus] RCTScrollViewComponentView implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 14:11:02.636 E  Muhasabah[47995:21d80] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: Muhasabah
+2026-12-14 14:11:13.494 Df runningboardd[24912:217eb] [com.apple.runningboard:connection] Received termination request from [osservice<com.apple.testmanagerd>:42535] on <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">> with context <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 14:11:13.495 Df runningboardd[24912:217eb] [com.apple.runningboard:process] Executing termination request for: <RBSProcessPredicate <RBSProcessBundleIdentifierPredicate "com.muhasabah.app">>
+2026-12-14 14:11:13.497 Df runningboardd[24912:217eb] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:47995] Terminating with context: <RBSTerminateContext| explanation:Terminating for automation testing. reportType:None maxTerminationResistance:Absolute>
+2026-12-14 14:11:13.497 Df runningboardd[24912:217eb] [com.apple.runningboard:process] [app<com.muhasabah.app((null))>:47995] terminate_with_reason() success
+2026-12-14 14:11:13.533 Df runningboardd[24912:217eb] [com.apple.runningboard:ttl] [app<com.muhasabah.app((null))>:47995] termination reported by launchd (15, 0, 9)
+2026-12-14 14:11:13.534 Df runningboardd[24912:217eb] [com.apple.runningboard:process] Removing assertions for terminated process: [app<com.muhasabah.app((null))>:47995]
+2026-12-14 14:11:13.536 Df runningboardd[24912:23341] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:24909] that process [app<com.muhasabah.app((null))>:47995] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:runningboard(15) code:0>>
+2026-12-14 14:11:14.558 Df runningboardd[24912:217eb] [com.apple.runningboard:job_oversize] 'app<com.muhasabah.app((null))>' Constructed job description:
+<dictionary: 0x600002659ec0> { count = 19, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c66f40> { string cache = 0x0, length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x1e5760410>: false
+	"_ManagedBy" => <string: 0x600000c646c0> { string cache = 0x0, length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x1e57603f0>: true
+	"CFBundleIdentifier" => <string: 0x600000c64cf0> { string cache = 0x0, length = 17, contents = "com.muhasabah.app" }
+	"_ResourceCoalition" => <string: 0x600000c65ef0> { string cache = 0x0, length = 30, contents = "app<com.muhasabah.app((null))>" }
+	"ThrottleInterval" => <int64: 0xb837ffa1cbebb1d7>: 2147483647
+	"MachServices" => <dictionary: 0x600002659fe0> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x1e5760410>: false
+	"InitialTaskRole" => <int64: 0xb837ffa234144e27>: 1
+	"UserName" => <string: 0x600000c64a50> { string cache = 0x0, length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x60000265a400> { count = 10, transaction: 0, voucher = 0x0, contents =
+		"XCODE_SCHEME_NAME" => <string: 0x600000c67390> { string cache = 0x0, length = 7, contents = "Presses" }
+		"DYLD_FRAMEWORK_PATH" => <string: 0x600000c66220> { string cache = 0x0, length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"TMPDIR" => <string: 0x600000c66bb0> { string cache = 0x0, length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/417F64DA-10F1-4AC5-94EA-651D41F8684F/tmp" }
+		"__XPC_DYLD_FRAMEWORK_PATH" => <string: 0x600000c66d60> { string cache = 0x0, length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"HOME" => <string: 0x600000c65e00> { string cache = 0x0, length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/417F64DA-10F1-4AC5-94EA-651D41F8684F" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c67900> { string cache = 0x0, length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/417F64DA-10F1-4AC5-94EA-651D41F8684F" }
+		"APP_DISTRIBUTOR_ID_OVERRIDE" => <string: 0x600000c64900> { string cache = 0x0, length = 18, contents = "com.apple.AppStore" }
+		"__XPC_DYLD_LIBRARY_PATH" => <string: 0x600000c66460> { string cache = 0x0, length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"__XCODE_BUILT_PRODUCTS_DIR_PATHS" => <string: 0x600000c67ae0> { string cache = 0x0, length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+		"DYLD_LIBRARY_PATH" => <string: 0x600000c66d90> { string cache = 0x0, length = 51, contents = "/tmp/lab/build/Build/Products/Debug-iphonesimulator" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x60000265ae80> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x600002659f20> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x1e57603f0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x600002659380> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xb837ffa234144e3f>: 2
+				"EAI" => <string: 0x600000c64f90> { string cache = 0x0, length = 17, contents = "com.muhasabah.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x1e57603f0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xb837ffa234144e27>: 1
+	"Label" => <string: 0x600000c66e20> { string cache = 0x0, length = 51, contents = "UIKitApplication:com.muhasabah.app[635f][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x1e57603f0>: true
+	"_LaunchType" => <int64: 0xb837ffa234144e37>: 3
+	"ProgramArguments" => <array: 0x600000c64480> { count = 3, capacity = 8, contents =
+		0: <string: 0x600000c672a0> { string cache = 0x0, length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/2A545B70-3A6F-49BF-9D51-4176405D2D81/Muhasabah.app/Muhasabah" }
+		1: <string: 0x600000c65890> { string cache = 0x0, length = 5, contents = "-demo" }
+		2: <string: 0x600000c65bf0> { string cache = 0x0, length = 53, contents = "muhasabah://demo?data=rich&go=%2Fsettings%2Freminders" }
+	}
+	"Program" => <string: 0x600000c675d0> { string cache = 0x0, length = 186, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/2A545B70-3A6F-49BF-9D51-4176405D2D81/Muhasabah.app/Muhasabah" }
+}
+2026-12-14 14:11:14.727 Df runningboardd[24912:23343] [com.apple.runningboard:ttl] Assertion 24912-24909-1394 (target:[app<com.muhasabah.app((null))>:49314]) will be created as inactive as originator process has not exited
+2026-12-14 14:11:16.131 Df runningboardd[24912:23343] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:49314] from originator [app<com.muhasabah.app((null))>:49314] with description <RBSAssertionDescriptor| "Shared Background Assertion 0 for com.muhasabah.app" ID:24912-49314-1396 target:49314 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:11:16.614 F  Muhasabah[49314:2343b] [com.apple.runtime-issues:UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-14 14:11:22.112 E  Muhasabah[49314:2343b] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 14:11:22.376 Df runningboardd[24912:2343e] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.muhasabah.app((null))>:49314] from originator [app<com.muhasabah.app((null))>:49314] with description <RBSAssertionDescriptor| "systemAnimationFence" ID:24912-49314-1401 target:49314 attributes:[
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( AllowIdleSleep PreventTaskSuspend PreventTaskThrottleDown )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+2026-12-14 14:11:23.052 E  Muhasabah[49314:2343b] [com.apple.UIKit:UIFocus] RCTScrollViewComponentView implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 14:11:23.101 E  Muhasabah[49314:2343b] [com.apple.coreui:framework] CoreUI: CUIThemeStore: No theme registered with id=0
+2026-12-14 14:11:23.102 F  Muhasabah[49314:2343b] [com.apple.coreui:framework] CoreUI: CUIThemeStore: No theme registered with id=0
+2026-12-14 14:11:23.704 E  Muhasabah[49314:2343b] [com.apple.UIKit:UIFocus] RCTScrollViewComponentView implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-14 14:11:24.473 E  Muhasabah[49314:2343b] [com.apple.dt.xctest:Default] Unexpectedly received animationDidStop without a matching animationDidStart. Monitoring for idle animations may no longer function correctly.
+2026-12-14 14:11:24.473 E  Muhasabah[49314:2343b] [com.apple.dt.xctest:Default] Unexpectedly received animationDidStop without a matching animationDidStart. Monitoring for idle animations may no longer function correctly.
