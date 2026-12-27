@@ -1,0 +1,138 @@
+Success
+
+android 15
+ ['com.google.android.youtube', 'com.android.chrome']
+tap Use without an account (540, 2093)
+tap Accept & continue None
+tap No thanks None
+tap Got it (789, 2232)
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Add your place', 'Add your place', 'With your place, the pause can say when a prayer is in. It’s worked out on this phone.', 'See where your time goes', 'Your phone already notes which apps you open and for how long. If you allow it, Pause trial shows it to you here.', 'It can’t see what’s in your apps: no messages, pictures or searches.', 'It stays on this phone. We never receive it.', 'You can take it back in your phone’s settings at any time.']
+shot first
+== PASS opens, and says it is apart from Muhasabah
+tap Add your place (541, 1340)
+shot place
+tap Use my current location (540, 711)
+tap Turn on None
+tap Use my current location (576, 710)
+tap Turn on None
+tap Use my current location (576, 710)
+tap Turn on None
+shot no-fix
+tap Find it (540, 1416)
+['Back to Pause before apps', 'Pause before apps', 'Your place', 'Only used to work out your prayer times on this phone.', 'busy', 'Use my current location', 'Or your city', 'Or your city', 'Pune', 'Country', 'Country', 'India', 'busy', 'Find it', 'Pune', 'The times are on the first page. Compare them with Muhasabah.', 'Asr', 'Asr', 'Shafi’i, Maliki, Hanbali, The earlier time, Suggested', 'Shafi’i, Maliki, Hanbali', 'The earlier time', 'Suggested', 'Hanafi, The later time', 'Hanafi', 'The later time', 'Calculation method']
+shot place-found
+tap Hanafi (585, 2219)
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Pune, Asr: Hanafi', 'Pune', 'Asr: Hanafi', 'Fajr, 5:47\xa0AM', 'Fajr', '5:47\xa0AM', 'Dhuhr, 12:36\xa0PM', 'Dhuhr', '12:36\xa0PM', 'Asr, 4:30\xa0PM', 'Asr', '4:30\xa0PM', 'Maghrib, 6:06\xa0PM', 'Maghrib', '6:06\xa0PM', 'Isha, 7:20\xa0PM', 'Isha', '7:20\xa0PM', 'Your phone, on a usual day', 'Today 1 min', '1 min', 'Chrome, 1 min', 'Chrome', '1 min', 'From your phone’s own record of the last days. It isn’t kept in Pause trial.', 'Apps to pause before', 'Choose apps']
+shot home
+shot home-more
+== PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:36\xa0PM', 'Asr': '4:30\xa0PM', 'Maghrib': '6:06\xa0PM', 'Isha': '7:20\xa0PM'})
+tap Choose apps (541, 2128)
+shot choose
+tap Chrome (599, 978)
+tap Pause before these apps (541, 697)
+shot on
+== PASS it runs
+== PASS before the restart
+----- before Sun Dec 27 23:56:10 IST 2026
+SYSTEM_ALERT_WINDOW: allow; time=+1s685ms ago
+GET_USAGE_STATS: allow; time=+227ms ago
+
+running   * ServiceRecord{8724a6 u0 com.muhasabah.pausetrial/com.muhasabah.pause.PauseService c:com.muhasabah.pausetrial}
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.muhasabah.pausetrial; callingUid: 10209; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7310 types=0x40000000 foregroundNoti=Notification(channel=pause shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|FOREGROUND_SERVICE color=0xff2c5d5b category=service groupKey=silent vis=PRIVATE)
+
+12-27 23:50:44.204   578   578 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 23:50:44.204   578   578 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 23:50:44.258   578   578 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 23:50:44.288   578   578 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 29ms
+12-27 23:50:44.559   578   578 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 23:50:44.559   578   578 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 23:50:44.650   578   578 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 23:50:44.650   578   578 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 23:50:44.995   578   578 D SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService
+12-27 23:50:44.997   578   578 V SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 23:50:45.327   578   578 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService
+12-27 23:50:45.327   578   578 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+
+----- up Sun Dec 27 18:27:34 UTC 2026
+SYSTEM_ALERT_WINDOW: allow; time=+10s516ms ago
+GET_USAGE_STATS: allow; time=+345ms ago
+
+running   * ServiceRecord{f500d15 u0 com.muhasabah.pausetrial/com.muhasabah.pause.PauseService c:com.muhasabah.pausetrial}
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.muhasabah.pausetrial; callingUid: 10209; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:BOOT_COMPLETED; tempAllowListReason:<84b950b android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7310 types=0x40000000 foregroundNoti=Notification(channel=pause shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|FOREGROUND_SERVICE color=0xff2c5d5b category=service groupKey=silent vis=PRIVATE)
+
+12-27 18:26:32.342   578   578 W PackageSettings: Missing permission state for package com.muhasabah.pausetrial on user 0
+12-27 18:26:33.384   578   578 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-27 18:26:33.615   578   578 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-27 18:26:33.615   578   578 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:34.550   578   578 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 18:26:34.550   578   578 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:34.590   578   578 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 18:26:34.595   578   578 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 5ms
+12-27 18:26:34.744   578   578 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 18:26:34.744   578   578 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:34.866   578   578 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 18:26:34.866   578   578 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+
+== PASS after the restart, clock left alone
+----- after Sun Dec 27 18:27:40 UTC 2026
+SYSTEM_ALERT_WINDOW: allow; time=+559ms ago
+GET_USAGE_STATS: allow; time=+569ms ago
+
+running   * ServiceRecord{f500d15 u0 com.muhasabah.pausetrial/com.muhasabah.pause.PauseService c:com.muhasabah.pausetrial}
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.muhasabah.pausetrial; callingUid: 10209; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:BOOT_COMPLETED; tempAllowListReason:<84b950b android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7310 types=0x40000000 foregroundNoti=Notification(channel=pause shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|FOREGROUND_SERVICE color=0xff2c5d5b category=service groupKey=silent vis=PRIVATE)
+
+12-27 18:26:32.342   578   578 W PackageSettings: Missing permission state for package com.muhasabah.pausetrial on user 0
+12-27 18:26:33.384   578   578 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-27 18:26:33.615   578   578 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-27 18:26:33.615   578   578 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:34.550   578   578 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 18:26:34.550   578   578 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:34.590   578   578 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 18:26:34.595   578   578 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 5ms
+12-27 18:26:34.744   578   578 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 18:26:34.744   578   578 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:34.866   578   578 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 18:26:34.866   578   578 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+
+shot after
+== PASS a minute later
+----- later Sun Dec 27 18:28:46 UTC 2026
+SYSTEM_ALERT_WINDOW: allow; time=+364ms ago
+GET_USAGE_STATS: allow; time=+370ms ago
+
+running   * ServiceRecord{f500d15 u0 com.muhasabah.pausetrial/com.muhasabah.pause.PauseService c:com.muhasabah.pausetrial}
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.muhasabah.pausetrial; callingUid: 10209; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:BOOT_COMPLETED; tempAllowListReason:<84b950b android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7310 types=0x40000000 foregroundNoti=Notification(channel=pause shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|FOREGROUND_SERVICE color=0xff2c5d5b category=service groupKey=silent vis=PRIVATE)
+
+12-27 18:26:32.342   578   578 W PackageSettings: Missing permission state for package com.muhasabah.pausetrial on user 0
+12-27 18:26:33.384   578   578 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-27 18:26:33.615   578   578 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-27 18:26:33.615   578   578 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:34.550   578   578 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 18:26:34.550   578   578 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:34.590   578   578 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 18:26:34.595   578   578 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 5ms
+12-27 18:26:34.744   578   578 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 18:26:34.744   578   578 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:34.866   578   578 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 18:26:34.866   578   578 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+
+      package=com.android.chrome totalTimeUsed="00:01" lastTimeUsed="2026-12-27 18:28:47" totalTimeVisible="00:09" lastTimeVisible="2026-12-27 18:28:47" lastTimeComponentUsed="2026-12-27 18:28:46" totalTimeFS="00:00" lastTimeFS="1970-01-01 00:00:00" appLaunchCount=2 
+      package=com.android.chrome 
+ Currently Active:com.android.chrome, com.muhasabah.pausetrial, 
+  package=com.android.chrome u=0 bucket=10 reason=u-mb used=+2s281ms usedByUser=+3s18ms usedScr=+3s488ms lastPred=<uninitialized> expiryTimes=(10:-1h57m56s358ms) lastJob=-24855d3h14m7s788ms lastInformedBucket=-1 nextEstimatedLaunchTime=+23h58m51s140ms idle=n
+  package=com.google.android.trichromelibrary_636771938 u=0 bucket=50 reason=d used=<uninitialized> usedByUser=<uninitialized> usedScr=<uninitialized> lastPred=<uninitialized> expiryTimes=<none> lastJob=-24855d3h14m7s788ms lastInformedBucket=-1 idle=y
+
+PASS opens, and says it is apart from Muhasabah
+PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:36\xa0PM', 'Asr': '4:30\xa0PM', 'Maghrib': '6:06\xa0PM', 'Isha': '7:20\xa0PM'})
+PASS it runs
+PASS before the restart
+PASS after the restart, clock left alone
+PASS a minute later
