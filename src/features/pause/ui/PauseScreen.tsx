@@ -76,12 +76,12 @@ export function PauseScreen() {
   );
 }
 
-/** Everything of it but the page around it. */
-export function PauseBody() {
+/** Everything of it but the page around it. `alone`: in an app that has no Today and no routine beside it. */
+export function PauseBody({ alone = false }: { alone?: boolean }) {
   const { knows, refresh } = usePhone();
   const { settings, change } = usePauseSettings();
   if (!knows) return null;
-  return knows.status.use ? <Ready knows={knows} settings={settings} change={change} refresh={refresh} /> : <AskForUse />;
+  return knows.status.use ? <Ready alone={alone} knows={knows} settings={settings} change={change} refresh={refresh} /> : <AskForUse />;
 }
 
 /** What it is for and what it can't do, said before Android's own page is opened. */
@@ -128,13 +128,14 @@ function GreySwitch() {
 }
 
 interface ReadyProps {
+  alone: boolean;
   knows: PhoneKnows;
   settings: PauseSettings;
   change: (next: Partial<PauseSettings>) => void;
   refresh: () => void;
 }
 
-function Ready({ knows: { status, days, apps }, settings, change, refresh }: ReadyProps) {
+function Ready({ alone, knows: { status, days, apps }, settings, change, refresh }: ReadyProps) {
   const styles = useStyles();
   const [triedOver, setTriedOver] = useState(false);
   const [openApp, setOpenApp] = useState<string | null>(null);
@@ -254,9 +255,11 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
             <SwitchRow label="Say when a prayer is in" checked={settings.prayers} onChange={(prayers) => change({ prayers })} />
           </ListGroup>
 
-          <ListGroup title="Something else instead" footer="One thing from your routine that’s still open today, as a button on the pause. The screen shows its name.">
-            <SwitchRow label="Offer something from my day" checked={settings.instead} onChange={(instead) => change({ instead })} />
-          </ListGroup>
+          {alone ? null : (
+            <ListGroup title="Something else instead" footer="One thing from your routine that’s still open today, as a button on the pause. The screen shows its name.">
+              <SwitchRow label="Offer something from my day" checked={settings.instead} onChange={(instead) => change({ instead })} />
+            </ListGroup>
+          )}
 
           <View style={styles.section}>
             <SectionTitle>When the pause comes</SectionTitle>
@@ -282,9 +285,11 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
           <Choice title="Start after this much in a day" value={settings.after} options={AFTERS} onChange={(after) => change({ after })} />
           <Choice title="Back within this time, no pause" value={settings.again} options={AGAINS} onChange={(again) => change({ again })} />
 
-          <ListGroup title="In the evening" footer="How long these apps were open, and how that compares with your usual day. Only on this phone.">
-            <SwitchRow label="A line on Today" checked={settings.evening} onChange={(evening) => change({ evening })} />
-          </ListGroup>
+          {alone ? null : (
+            <ListGroup title="In the evening" footer="How long these apps were open, and how that compares with your usual day. Only on this phone.">
+              <SwitchRow label="A line on Today" checked={settings.evening} onChange={(evening) => change({ evening })} />
+            </ListGroup>
+          )}
         </>
       )}
       <AppSheet id={openApp} settings={settings} onChange={ask} onClose={() => setOpenApp(null)} />
