@@ -142,13 +142,17 @@ export function ownItem(at: number, row: DayItem, plan: DayPlan): PlanItem {
   return { ...habitQuestion(row, at, askHabit(row), plan), id: habitKey(plan.day, row.item.id), channel: 'evening', away: keptFor(0, plan.rank) };
 }
 
+/** What suits "now" and "next": a fast is kept until Maghrib and a night's sleep is over, so neither does. */
+const suitsNow = (r: DayItem) => r.item.kind !== 'FASTING' && r.item.kind !== 'SLEEP';
+/** What could come next after an answer, whatever the hour: nothing that belongs to the morning, and the evening's last. */
+export const upNext = (open: readonly DayItem[]): DayItem[] => [...open.filter((r) => suitsNow(r) && ['ANY', 'DAY'].includes(r.item.part)), ...open.filter((r) => suitsNow(r) && r.item.part === 'EVENING')];
+
 /** The rest through the day, each at an hour that suits it. Five at most: with more, the others wait for the evening. */
 export function dayItems(open: readonly DayItem[], plan: DayPlan): PlanItem[] {
   const { day, input, rank, taken, times } = plan;
   const { quiet, inDay, discreet } = input.settings;
   const free = new Set<number>(ANY_PLACE);
-  // A fast is kept until Maghrib and a night's sleep is over: neither fits "now"
-  const fitting = open.filter((r) => r.item.kind !== 'FASTING' && r.item.kind !== 'SLEEP');
+  const fitting = open.filter(suitsNow);
   const placed: { row: DayItem; at: number }[] = [];
   const put = (row: DayItem, wanted: number | undefined) => {
     if (wanted === undefined || !free.delete(wanted)) return;
@@ -167,7 +171,10 @@ export function dayItems(open: readonly DayItem[], plan: DayPlan): PlanItem[] {
     channel: 'evening',
     away: keptFor(1, rank),
   }));
-  if (inDay !== 'often') return out;
+  // The evening gathers what is left of them, so by then these are out of the way
+  const evening = Math.max(toMinutes(input.settings.evening.at), ...placed.map((p) => p.at + BACK_AFTER));
+  const swept = (items: PlanItem[]) => (input.settings.evening.on ? items.map((x) => ({ ...x, gone: wallClock(day, evening), until: x.until < wallClock(day, evening) ? x.until : wallClock(day, evening) })) : items);
+  if (inDay !== 'often') return swept(out);
 
   for (const { row, at: first } of placed.slice(0, MOST_COME_BACK)) {
     const at = clearAt(first + BACK_AFTER, taken, quiet, APART[rank]);
@@ -192,7 +199,7 @@ export function dayItems(open: readonly DayItem[], plan: DayPlan): PlanItem[] {
       away: keptFor(2, rank),
     });
   }
-  return out;
+  return swept(out);
 }
 
 // ── Good morning, good night ──────────────────────────────────────────────────
