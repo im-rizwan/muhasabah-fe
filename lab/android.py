@@ -56,73 +56,70 @@ def gfx(): return ' '.join(l.strip() for l in shell(f'dumpsys gfxinfo {APP} | gr
 def reset(): shell(f'dumpsys gfxinfo {APP} reset')
 adb('root'); time.sleep(3); adb('wait-for-device')
 shell('settings put global auto_time_zone 0; cmd alarm set-timezone Asia/Kolkata; settings put system screen_off_timeout 1800000'); shell('logcat -c')
-DHIKR = '%2Fworship%3Fsection%3Ddhikr'
-AT = {}
-def value():
-    # the circle's value is its state description, which uiautomator doesn't give: the number drawn is enough
-    return [t for t in (x[0] for x in nodes()) if re.fullmatch(r'[\d,]+', t)]
-def dhikr():
+TODAY = 'go=%2Ftoday'
+def bar(): return find('Your day', 6)
+def did(): return sum(1 for t, *_ in nodes() if re.match(r'^(Fajr|Dhuhr|Asr|Maghrib|Isha|Jumu.ah): (Prayed|Made up)', t))
+def shown():
+    """What stands over the bar: its button says it whole."""
+    return next((t for t, x, y, b in nodes() if re.match(r'^(Log .* as prayed|.* is done|Take back .*|Open .*|.*\. Begins at .*)$', t)), '')
+def moves(*pts, hold=0.0, step=0):
+    """One finger along the points, on the phone itself so that nothing waits between two of them."""
+    c = [f'input motionevent DOWN {pts[0][0]} {pts[0][1]}'] + [f'input motionevent MOVE {x} {y}' for x, y in pts[1:]] + ([f'sleep {hold}'] if hold else []) + [f'input motionevent UP {pts[-1][0]} {pts[-1][1]}']
+    shell('; '.join(c), t=120)
+def way(a, b, k): return [(round(a[0] + (b[0] - a[0]) * i / k), round(a[1] + (b[1] - a[1]) * i / k)) for i in range(k + 1)]
+def stills():
     global LOOK
     still(True)
-    for LOOK, night in (('dark', 'yes'), ('light', 'no')):
-        shell(f'cmd uimode night {night}'); time.sleep(1); start(f'data=rich&go={DHIKR}', 12)
-        c = find('Count one more'); AT['circle'] = c; shot('33-start'); check(f'{LOOK}: the circle is there', bool(c), str(c))
-        if not c: continue
-        many(c, 21); time.sleep(.5); shot('33-at-21')
-        tap('Count to 100', 4, .8); shot('100-at-21'); many(c, 47); time.sleep(.5); shot('100-at-68')
-        tap('Count to 1,000', 4, .8); shot('1000-at-68'); many(c, 50); time.sleep(.5); shot('1000-at-118')
-        tap('Count to another number', 4, 1.5); shot('sheet'); at = find('Your number', 3)
-        fields = [n for n in nodes() if n[0] == 'Your number']; f = max(fields, key=lambda n: n[2]) if fields else None
-        if f: press((f[1], f[2]), .8)
-        shell('input text 313'); time.sleep(.6); shot('sheet-313'); ok = tap('Count to 313', 3, 1.5); shot('313-at-118'); check(f'{LOOK}: any number', ok and there('Count to 313', 2))
-        for k in ('Count to 33', 'Count to 100', 'Count to 1,000'): AT[k] = find(k, 2)
-def marks():
-    still(True); start('data=rich&go=%2Ftoday', 11); shot('today')
-    for w, k in (('Dhuhr', 'dhuhr'), ('Today', 'today'), ('Plan', 'plan'), ('Worship', 'worship'), ('Growth', 'growth'), ('Rhythm', 'rhythm')):
-        all_ = [n for n in nodes() if n[0].lower().startswith(w.lower())]
-        hit = [n for n in all_ if n[0] == 'Dhuhr: Now, until 15:42' or n[0].startswith('Dhuhr: ')] if k == 'dhuhr' else [n for n in all_ if n[0] == w and n[2] > 1900]
-        AT[k] = (hit or all_ or [(0, 0, 0, 0)])[0][1:]
-    print(AT, flush=True); press(AT['dhuhr'], 1); shot('today-dhuhr'); check('still: Dhuhr is marked', there('Dhuhr: Prayed', 3)); up(); shot('today-below')
+    for LOOK, night, q in (('light', 'no', 'data=rich&at=15:50'), ('dark', 'yes', 'data=rich&at=15:50'), ('dark', 'yes', 'data=rich&at=21:12'), ('light', 'no', 'data=long&at=15:50'), ('light', 'no', 'data=fresh&at=15:50')):
+        shell(f'cmd uimode night {night}'); time.sleep(1); start(f'{q}&{TODAY}', 11); shot(q.replace('data=', '').replace('&at=', '-').replace(':', '')); b = bar(); check(f'{LOOK} {q}: the bar is there', bool(b), shown())
+    LOOK = 'light'
+def doing():
+    still(False); start(f'data=rich&at=15:50&{TODAY}', 11); b = bar()[2]; mid = b[1] + round((b[3] - b[1]) * .41); L, R = b[0], b[2]; w = R - L; d = did(); a = shown()
+    shell(f'input swipe {L + 60} {mid} {R - 40} {mid} 1500'); time.sleep(1); e = shown(); check('sliding names another thing', a != e, f'{a} to {e}'); check('and finishes nothing', did() == d); shot('slid')
+    # From the very edge of the page, where the phone's own back gesture lives
+    shell('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural'); time.sleep(3)
+    shell(f'input swipe {L + 4} {mid} {L + round(w * .5)} {mid} 700'); time.sleep(1.2); check('a slide from the first piece, with the phone’s own back swipe on, stays on Today', bar() is not None, shown())
+    shell(f'input swipe {L + 45} {mid} {L + round(w * .5)} {mid} 700'); time.sleep(1.2); check('and a little further in it slides', bar() is not None, shown()); shot('after-the-edge')
+    shell('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton'); time.sleep(3); start(f'data=rich&at=15:50&{TODAY}', 11)
+    g = find('Log Asr as prayed', 4); check('it opens on the prayer whose time it is', bool(g), shown())
+    if g: press(g, 1.4); check('one tap on the round button logs it', did() == d + 1, shown()); shot('asr-done')
+    if tap('Undo', 3, 1.4): check('Undo takes it back', did() == d); shot('undone')
+    o = find('Asr:', 3)
+    if o: press(o, .35); shot('from-the-list'); time.sleep(1); check('its circle in the list does the same', did() == d + 1)
+    y = b[1] + 40; shell(f'input swipe {L + round(w * .5)} {y} {L + round(w * .5) + 6} {y - 700} 260'); time.sleep(1); check('a scroll that starts on the bar scrolls the page', (bar() or (0, 0, b))[2][1] < b[1] - 100); d2 = did(); check('and does nothing', d2 >= d); shot('scrolled')
 def films():
-    still(False); start('data=rich&go=%2Ftoday', 11)
-    frames('mark', 6, lambda: (press(AT['dhuhr'], 2.4), press(AT['dhuhr'], 1)))
-    def tabs():
-        for k in ('plan', 'worship', 'rhythm', 'today', 'growth', 'today'): press(AT[k], 1.1)
-    for k in ('plan', 'worship', 'growth', 'rhythm', 'today'): press(AT[k], 2)
-    frames('tabs', 12, tabs)
-    start(f'data=rich&go={DHIKR}', 12); c = AT['circle']
-    many(c, 28); frames('dhikr-33', 9, lambda: (many(c, 9), time.sleep(1), press(AT['Count to 100'], 1.5), press(c, .4), press(c, .4)))
-    many(c, 57); frames('dhikr-100', 6, lambda: many(c, 6))
-    frames('sections', 7, lambda: [press((x, SECTIONS_Y), .9) for x in (300, 130, 300)])
-SECTIONS_Y = 480
+    still(False); start(f'data=rich&at=15:50&{TODAY}', 11); b = bar()[2]; mid = b[1] + round((b[3] - b[1]) * .41); L, R = b[0], b[2]; w = R - L; g = find('Log Asr as prayed', 4)
+    def show():
+        shell(f'input swipe {L + 30} {mid} {R - 30} {mid} 2200; input swipe {R - 60} {mid} {L + round(w * .35)} {mid} 1400'); time.sleep(.5)
+        moves(*way((L + round(w * .3), mid), (L + round(w * .4), mid), 3), *way((L + round(w * .4), mid), (L + round(w * .4), mid - 280), 9)); time.sleep(1.6)
+    frames('slide', 16, show, '1080x2400')
+    check('pulled up on the phone, it is done', 'left' in ' '.join(t for t, *_ in nodes()), ' | '.join(t for t, *_ in nodes() if 'left' in t)); shot('after-the-pull')
+    start(f'data=rich&at=15:50&{TODAY}', 11); g = find('Log Asr as prayed', 4); frames('asr', 6, lambda: (time.sleep(.5), press(g, 2.5)), '1080x2400')
+def whole():
+    still(False); start(f'data=rich&at=21:12&{TODAY}', 11)
+    for i in range(24):
+        ns = nodes(); left = [t for t, *_ in ns if re.fullmatch(r'\d+ left', t)]
+        if left == ['1 left'] or any(t == 'All done' for t, *_ in ns): break
+        g = next((n for n in ns if re.match(r'^(Log .* as prayed|.* is done)$', n[0])), None)
+        if not g: print('no more to press', shown(), flush=True); break
+        press((g[1], g[2]), 1.3)
+    g = next((n for n in nodes() if re.match(r'^(Log .* as prayed|.* is done)$', n[0])), None); shot('nearly'); print('last', g, flush=True)
+    if g: frames('whole', 8, lambda: (time.sleep(.8), press((g[1], g[2]), 4)), '1080x2400')
+    check('the whole day says so', there('Everything for today is done', 3)); shot('whole')
 def speed():
-    global SECTIONS_Y
-    still(True); start(f'data=rich&go={DHIKR}', 12); q = find('Quran', 3); SECTIONS_Y = q[1] if q else 480
-    for quiet in (True, False):
-        still(quiet); start('data=rich&go=%2Ftoday', 11)
-        for k in ('plan', 'worship', 'growth', 'rhythm', 'today'): press(AT[k], 2)
-        reset()
-        for _ in range(3):
-            for k in ('plan', 'worship', 'rhythm', 'today'): press(AT[k], .7)
-        print('tabs, still' if quiet else 'tabs, moving', gfx(), flush=True)
-        start(f'data=rich&go={DHIKR}', 12)
-        for goal in ('Count to 33', 'Count to 100'):
-            press(AT[goal], 1.5); a = value(); reset(); many(AT['circle'], 60); time.sleep(1); g = gfx(); b = value()
-            print(goal, 'still' if quiet else 'moving', g, flush=True)
-            n = lambda v: int(v[0].replace(',', '')); check(f'every tap counted ({goal}, {"still" if quiet else "moving"})', n(b) - n(a) == 60, f'{a[0]} to {b[0]}')
-def fast():
-    """Presses faster than the movement lasts: the last one wins and the page is whole."""
-    global LOOK
-    still(False); start('data=rich&go=%2Ftoday', 11)
-    for k in ('plan', 'worship', 'growth', 'rhythm', 'today'): press(AT[k], 1.5)
-    shell(' ; '.join(f'input tap {AT[k][0]} {AT[k][1]}' for k in ('plan', 'worship', 'rhythm', 'growth', 'plan', 'rhythm', 'worship'))); time.sleep(1.5); shot('after-fast-tabs')
-    still(True); time.sleep(.5); check('the last tab pressed is open', there('Salah', 3) or there('Dhikr', 3))
+    for name, q in (('rich', 'data=rich'), ('long', 'data=long')):
+        still(False); start(f'{q}&at=15:50&{TODAY}', 11); at = bar()
+        if not at: check(f'{name}: the bar', False); continue
+        b = at[2]; mid = b[1] + round((b[3] - b[1]) * .41); time.sleep(2); reset()
+        shell('; '.join(f'input swipe {b[0] + 40} {mid} {b[2] - 40} {mid} 1200; input swipe {b[2] - 40} {mid} {b[0] + 40} {mid} 1200' for _ in range(3))); print(name, 'sliding ', gfx(), flush=True)
+        time.sleep(1.5); reset(); time.sleep(3); print(name, 'at rest ', gfx(), flush=True); reset()
+        shell('; '.join('input swipe 540 1700 540 900 1200; input swipe 540 900 540 1700 1200' for _ in range(3))); print(name, 'scrolling the page, to compare ', gfx(), flush=True)
 def large():
     global LOOK
-    still(True); LOOK = 'large-text'; shell('settings put system font_scale 1.6'); time.sleep(1); start(f'data=rich&go={DHIKR}', 12); shot('dhikr'); start('data=rich&go=%2Ftoday', 11); shot('today')
-    shell('settings put system font_scale 1.0; wm size 720x1280; wm density 320'); time.sleep(3); LOOK = 'small-large-text'; start(f'data=rich&go={DHIKR}', 12); shot('360-dhikr'); tap('Count to 1,000', 3, .6); shot('360-1000')
-    shell('wm size reset; wm density reset'); LOOK = 'light'; time.sleep(2)
-for f in (dhikr, marks, speed, films, fast, large): section(f)
+    still(True); LOOK = 'large-text'; shell('settings put system font_scale 1.6'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('today'); check('large text: the bar', bool(bar()))
+    shell('settings put system font_scale 1.0; wm size 720x1280; wm density 320'); time.sleep(3); LOOK = 'small-large-text'; start(f'data=long&at=15:50&{TODAY}', 11); shot('360-long'); shell('settings put system font_scale 1.3'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('360-rich-1.3'); shell('settings put system font_scale 2.0'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('360-rich-2')
+    shell('settings put system font_scale 1.0; wm size reset; wm density reset'); LOOK = 'light'; time.sleep(2)
+for f in (stills, doing, films, whole, speed, large): section(f)
 still(True)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])

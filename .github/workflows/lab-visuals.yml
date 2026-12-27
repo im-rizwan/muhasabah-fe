@@ -85,6 +85,7 @@ jobs:
       matrix:
         include:
           - { browser: chrome, os: ubuntu-latest, start: '"$CHROMEWEBDRIVER/chromedriver" --port=9515' }
+          - { browser: webkit, os: ubuntu-latest, start: 'true' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -96,6 +97,8 @@ jobs:
       - name: The browser
         env: { BROWSER: '${{ matrix.browser }}' }
         run: |
+          if [ "$BROWSER" = webkit ]; then mkdir -p /tmp/pw && cp lab/webkit.mjs /tmp/pw/ && node lab/serve.mjs > /dev/null 2>&1 & fi
+          if [ "$BROWSER" = webkit ]; then mkdir -p shots /tmp/pw; cp lab/webkit.mjs /tmp/pw/; ln -s "$PWD/shots" /tmp/pw/shots; cd /tmp/pw; npm init -y > /dev/null; npm i -s playwright; npx playwright install --with-deps webkit > /tmp/pw.log 2>&1; node webkit.mjs 2>&1 | tee shots/said.txt; exit ${PIPESTATUS[0]}; fi
           mkdir -p shots; (${{ matrix.start }}) > /tmp/driver.log 2>&1 & node lab/serve.mjs &
           for u in localhost:9515/status localhost:8123; do for i in $(seq 30); do curl -sf $u > /dev/null && break; sleep 1; done; done
           mkdir -p shots; node lab/web.mjs 2>&1 | tee shots/said.txt; exit ${PIPESTATUS[0]}
