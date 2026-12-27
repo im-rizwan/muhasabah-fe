@@ -63,6 +63,7 @@ shell('settings put system screen_off_timeout 1800000; settings put secure immer
 adb('push', 'apk/app-release.apk', '/data/local/tmp/a.apk', t=200); said = shell('pm install --package-source 4 /data/local/tmp/a.apk', t=200); print(said)
 if 'Success' not in said: print(adb('install', '-r', 'apk/app-release.apk', t=200))
 logs = subprocess.Popen(['adb', 'logcat', '-v', 'time'], stdout=open('/tmp/all.txt', 'wb'))
+import atexit; atexit.register(logs.kill)
 print('android', shell('getprop ro.build.version.release'), [a for a in (YT, CH) if shell(f'pm path {a}').strip()])
 for a in (YT, CH): shell(f'pm grant {a} android.permission.POST_NOTIFICATIONS')
 launch(CH); time.sleep(6)
