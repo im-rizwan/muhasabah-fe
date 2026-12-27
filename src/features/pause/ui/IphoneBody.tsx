@@ -75,7 +75,7 @@ export function IphoneBody() {
             Continue
           </Button>
           <Text variant="caption" color="inkMuted">
-            Apple asks you next whether {APP_NAME} may use Screen Time.
+            Apple asks you next whether {APP_NAME} may use Screen Time. Its question covers more than we get: all we see is how many apps you chose.
           </Text>
         </Card>
         {refused ? (

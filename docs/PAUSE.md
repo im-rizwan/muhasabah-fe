@@ -62,7 +62,7 @@ Apple puts a page of its own before the apps someone chose, with our words, colo
 - "What for", "Something else instead" and the evening's line aren't there.
 - From iOS 26.5 on a button could open Muhasabah itself (`openParentalControlsApp`). Not used yet: a dhikr to count is the first thing it would be good for.
 
-**What nobody has seen yet.** Everything that needs Apple's permission: the page before a real app, its buttons, the limit, the end of a time. A simulated iPhone shows no apps to choose, and doesn't run these parts. iOS 26 is known to say "limit reached" too early at times; `reached` in the rules catches the plainest case only.
+**What nobody has seen yet.** Everything that needs Apple's permission: the page before a real app, its buttons, the limit, the end of a time. On a simulated iPhone the app starts, our page shows and Apple asks its question; from there on it shows no apps to choose, and doesn't run these parts. iOS 26 is known to say "limit reached" too early at times; `reached` in the rules catches the plainest case only.
 
 **What Apple has to grant.** See `docs/PAUSE_APPLE.md`.
 
