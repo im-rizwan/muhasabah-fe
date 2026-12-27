@@ -1,0 +1,8 @@
+shot week
+== PASS the row says the week in words (Gym: Not yet, 40 minutes | Gym, 40 minutes · 0 of 3 this week | Gym)
+film week
+shot week-done
+== PASS and counts the day (Gym: Done, 40 minutes | Gym, 40 minutes · 1 of 3 this week | Gym)
+shot week
+== PASS nothing crashed
+== PASS no errors from the app’s code
