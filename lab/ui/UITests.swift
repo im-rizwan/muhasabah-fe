@@ -67,7 +67,8 @@ final class UITests: XCTestCase {
 
   /// A prayer's beginning: said by itself with the app closed, and answered there.
   func testCalls() {
-    open("data=rich"); app.buttons["Turn on reminders"].firstMatch.tap()
+    open("data=rich"); check("the app is there", app.buttons["Turn on reminders"].firstMatch.waitForExistence(timeout: 240)); shot("today")
+    app.buttons["Turn on reminders"].firstMatch.tap()
     let allow = phone.buttons["Allow"].firstMatch; if allow.waitForExistence(timeout: 6) { allow.tap() }
     Thread.sleep(forTimeInterval: 4); say("plan: " + ask("plan"))
     open("data=rich&go=%2Fsettings%2Freminders"); shot("settings")
@@ -93,7 +94,7 @@ final class UITests: XCTestCase {
     let allow = phone.buttons["Allow"].firstMatch; if allow.waitForExistence(timeout: 6) { allow.tap() }
     Thread.sleep(forTimeInterval: 4); open("data=rich&go=%2Fsettings%2Freminders"); shot("settings")
     let most = app.radioButtons.matching(NSPredicate(format: "label BEGINSWITH 'Always with you'")).firstMatch
-    let any = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Always with you'")).firstMatch
+    let any = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Always with you'")).firstMatch; _ = any.waitForExistence(timeout: 120)
     for _ in 0..<3 where !(most.exists ? most : any).isHittable { app.swipeUp() }
     (most.exists ? most : any).tap(); Thread.sleep(forTimeInterval: 3); shot("settings-always"); say("plan: " + ask("plan"))
     for i in 2...4 { app.swipeUp(); Thread.sleep(forTimeInterval: 1.2); shot("settings-\(i)") }
@@ -105,7 +106,7 @@ final class UITests: XCTestCase {
     once("Asr", "ASR", "2026-12-14", "data=rich")
     let all = ask("now"); check("with its place, once", all.components(separatedBy: "PUT /tracking/prayers/daily").count == 2 && all.contains("prayerLocationId"), String(all.suffix(500))); ask("forget")
     open("data=rich&go=%2Fsettings%2Freminders")
-    let one = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'One or two'")).firstMatch
+    let one = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'One or two'")).firstMatch; _ = one.waitForExistence(timeout: 120)
     for _ in 0..<3 where !one.isHittable { app.swipeUp() }
     one.tap(); Thread.sleep(forTimeInterval: 3); shot("settings-one")
     due("2026-12-15/whole"); check("the whole day in one question", hold("Did you pray", "One by one"))
