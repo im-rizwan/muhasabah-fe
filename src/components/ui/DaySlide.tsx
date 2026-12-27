@@ -392,7 +392,7 @@ const Piece = memo(function Piece({ k, state, sim, frame, off, offOn, soft, clea
     return { opacity: f > 0 ? 1 : 0, transform: [{ translateY: (1 - f) * (s.hh[k] ?? 0) }] };
   });
   return (
-    <Animated.View style={[styles.piece, state === 'later' && styles.hollow, state === 'due' && styles.due, place]} testID={`piece-${state}`}>
+    <Animated.View style={[styles.piece, state === 'later' && styles.hollow, state === 'due' && styles.due, place]} testID={`day-piece-${state}`}>
       <Animated.View style={[styles.fill, fill]} />
     </Animated.View>
   );
