@@ -256,9 +256,15 @@ class PauseActivity : Activity() {
     if (!isPreview) {
       PauseStore.turnBack(this)
       PauseService.openedAt.remove(app)
-      startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
-    finishAndRemoveTask()
+    home()
+  }
+
+  /** This page stays until the home screen is in front of it (onStop). Closed any sooner, the app behind it would show, and ask for a pause again. */
+  private fun home() {
+    if (isPreview) return finishAndRemoveTask()
+    startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    main.postDelayed({ if (!isFinishing) finishAndRemoveTask() }, HOME_MS)
   }
 
   /** On to the app, which is right behind this page. */
@@ -272,9 +278,7 @@ class PauseActivity : Activity() {
   override fun onBackPressed() = back()
 
   private fun back() {
-    if (isFinishing) return
-    if (!isPreview) startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    finishAndRemoveTask()
+    if (!isFinishing) home()
   }
 
   override fun onStop() {
@@ -346,6 +350,7 @@ class PauseActivity : Activity() {
     private const val BREATH_MS = 4_000L
     /** Then the circle rests, for someone who put the phone down. */
     private const val BREATHS = 4
+    private const val HOME_MS = 3_000L
     private const val SANS = "figtree_400regular"
     private const val SANS_600 = "figtree_600semibold"
     private const val SERIF = "newsreader_400regular"
