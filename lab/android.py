@@ -40,7 +40,11 @@ def back(): shell('input keyevent BACK'); time.sleep(1.3)
 def up(ms=300): shell(f'input swipe 540 1700 540 700 {ms}'); time.sleep(1.2)     # reads on
 def down(ms=300): shell(f'input swipe 540 700 540 1700 {ms}'); time.sleep(1.2)   # goes back up
 def still(on): shell(f'settings put global animator_duration_scale {0 if on else 1}; settings put global transition_animation_scale {0 if on else 1}; settings put global window_animation_scale {0 if on else 1}')
-def start(q, wait=9): shell(f'am force-stop {APP}'); shell(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?{q}' {APP}"); time.sleep(wait)
+def start(q, wait=9, offer=False):
+    shell(f'am force-stop {APP}'); shell(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?{q}' {APP}"); time.sleep(wait)
+    if not offer:
+        n = find('Not now', 1)
+        if n: shell(f'input tap {n[0]} {n[1]}'); time.sleep(1.5)
 def section(f):
     try: f()
     except Exception as e: check(f.__name__, False, repr(e)[:300]); shot('broken-' + f.__name__)
@@ -73,6 +77,13 @@ def stills():
     for LOOK, night, q in (('light', 'no', 'data=rich&at=15:50'), ('dark', 'yes', 'data=rich&at=15:50'), ('dark', 'yes', 'data=rich&at=21:12'), ('light', 'no', 'data=long&at=15:50'), ('light', 'no', 'data=fresh&at=15:50')):
         shell(f'cmd uimode night {night}'); time.sleep(1); start(f'{q}&{TODAY}', 11); shot(q.replace('data=', '').replace('&at=', '-').replace(':', '')); b = bar(); check(f'{LOOK} {q}: the bar is there', bool(b), shown())
     LOOK = 'light'
+def cold():
+    """Opened again and again with the movement on: whatever comes in stays."""
+    still(False); seen = []
+    for i in range(8):
+        start(f'data=rich&at=15:50&{TODAY}', 9, offer=True); ok = find('Your day', 3) is not None and find('Salah today', 1) is not None; seen.append(ok)
+        if not ok: shot(f'blank-{i}')
+    check('opened eight times with the movement on, everything is shown each time', all(seen), ''.join('y' if x else 'n' for x in seen)); shot('with-the-offer')
 def doing():
     still(False); start(f'data=rich&at=15:50&{TODAY}', 11); b = bar()[2]; mid = b[1] + round((b[3] - b[1]) * .41); L, R = b[0], b[2]; w = R - L; d = did(); a = shown()
     shell(f'input swipe {L + 60} {mid} {R - 40} {mid} 1500'); time.sleep(1); e = shown(); check('sliding names another thing', a != e, f'{a} to {e}'); check('and finishes nothing', did() == d); shot('slid')
@@ -88,13 +99,13 @@ def doing():
     if o: press(o, .35); shot('from-the-list'); time.sleep(1); check('its circle in the list does the same', did() == d + 1)
     y = b[1] + 40; shell(f'input swipe {L + round(w * .5)} {y} {L + round(w * .5) + 6} {y - 700} 260'); time.sleep(1); check('a scroll that starts on the bar scrolls the page', (bar() or (0, 0, b))[2][1] < b[1] - 100); d2 = did(); check('and does nothing', d2 >= d); shot('scrolled')
 def films():
-    still(False); start(f'data=rich&at=15:50&{TODAY}', 11); b = bar()[2]; mid = b[1] + round((b[3] - b[1]) * .41); L, R = b[0], b[2]; w = R - L; g = find('Log Asr as prayed', 4)
+    shell('wm size 540x1200; wm density 210'); time.sleep(3); still(False); start(f'data=rich&at=15:50&{TODAY}', 11); b = bar()[2]; mid = b[1] + round((b[3] - b[1]) * .41); L, R = b[0], b[2]; w = R - L; g = find('Log Asr as prayed', 4)
     def show():
-        shell(f'input swipe {L + 30} {mid} {R - 30} {mid} 2200; input swipe {R - 60} {mid} {L + round(w * .35)} {mid} 1400'); time.sleep(.5)
-        moves(*way((L + round(w * .3), mid), (L + round(w * .4), mid), 3), *way((L + round(w * .4), mid), (L + round(w * .4), mid - 280), 9)); time.sleep(1.6)
-    frames('slide', 16, show, '1080x2400')
+        shell(f'input swipe {L + 15} {mid} {R - 15} {mid} 2200; input swipe {R - 30} {mid} {L + round(w * .35)} {mid} 1400'); time.sleep(.5)
+        moves(*way((L + round(w * .3), mid), (L + round(w * .4), mid), 3), *way((L + round(w * .4), mid), (L + round(w * .4), mid - 140), 9)); time.sleep(1.6)
+    frames('slide', 16, show, '540x1200')
     check('pulled up on the phone, it is done', 'left' in ' '.join(t for t, *_ in nodes()), ' | '.join(t for t, *_ in nodes() if 'left' in t)); shot('after-the-pull')
-    start(f'data=rich&at=15:50&{TODAY}', 11); g = find('Log Asr as prayed', 4); frames('asr', 6, lambda: (time.sleep(.5), press(g, 2.5)), '1080x2400')
+    start(f'data=rich&at=15:50&{TODAY}', 11); g = find('Log Asr as prayed', 4); frames('asr', 6, lambda: (time.sleep(.5), press(g, 2.5)), '540x1200')
 def whole():
     still(False); start(f'data=rich&at=21:12&{TODAY}', 11)
     for i in range(24):
@@ -104,9 +115,10 @@ def whole():
         if not g: print('no more to press', shown(), flush=True); break
         press((g[1], g[2]), 1.3)
     g = next((n for n in nodes() if re.match(r'^(Log .* as prayed|.* is done)$', n[0])), None); shot('nearly'); print('last', g, flush=True)
-    if g: frames('whole', 8, lambda: (time.sleep(.8), press((g[1], g[2]), 4)), '1080x2400')
+    if g: frames('whole', 8, lambda: (time.sleep(.8), press((g[1], g[2]), 4)), '540x1200')
     check('the whole day says so', there('Everything for today is done', 3)); shot('whole')
 def speed():
+    shell('wm size reset; wm density reset'); time.sleep(3)
     for name, q in (('rich', 'data=rich'), ('long', 'data=long')):
         still(False); start(f'{q}&at=15:50&{TODAY}', 11); at = bar()
         if not at: check(f'{name}: the bar', False); continue
@@ -119,7 +131,7 @@ def large():
     still(True); LOOK = 'large-text'; shell('settings put system font_scale 1.6'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('today'); check('large text: the bar', bool(bar()))
     shell('settings put system font_scale 1.0; wm size 720x1280; wm density 320'); time.sleep(3); LOOK = 'small-large-text'; start(f'data=long&at=15:50&{TODAY}', 11); shot('360-long'); shell('settings put system font_scale 1.3'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('360-rich-1.3'); shell('settings put system font_scale 2.0'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('360-rich-2')
     shell('settings put system font_scale 1.0; wm size reset; wm density reset'); LOOK = 'light'; time.sleep(2)
-for f in (stills, doing, films, whole, speed, large): section(f)
+for f in (stills, cold, doing, films, whole, speed, large): section(f)
 still(True)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])
