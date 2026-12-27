@@ -1,0 +1,51 @@
+  console.info
+    firefox 162.0
+
+      at Object.info (lab/code.test.ts:219:11)
+
+  console.info
+    slow to open: {"age":15821,"asked":["v1/health at 476 for 4","v1/auth/session at 501 for 6"],"at":"http://localhost:8123/","boot":"null","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 2 ms"],"frame":"frames come","held":["muhasabahID6/sending 715f70c7-fcb8-4542-82e8-ca135a87dbac"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.refreshToken","muhasabah.lastActiveAt","muhasabah.accessToken"],"pending":["muhasabahID6/sending 715f70c7-fcb8-4542-82e8-ca135a87dbac","muhasabahID6/sending 6334ece2-dca1-42df-abba-c06547ec0589"],"reason":null,"said":["pageshow false 463","boot 494","session 509","kept? 509","kept 663","shelf 664","ledger 665"],"seen":"visible","state":{"apart":null,"auth":"booting","behind":null,"changingKey":false,"codeKept":false,"codeLater":null,"codeMark":null,"codeShown":null,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":false,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":null,"standing":"asking","unused":false,"waiting":0,"wantsPassword":false},"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience."}
+
+      at Tab.info (lab/code.test.ts:123:68)
+
+  console.info
+    keys sent at sign-up by two tabs: 2
+
+      at Object.info (lab/code.test.ts:253:11)
+
+  console.info
+    steps: /onboarding/verified, /onboarding/about, /onboarding/where, /onboarding/start
+
+      at Object.info (lab/code.test.ts:304:11)
+
+  console.info
+    thirty reloads, the slowest took 3187 ms
+
+      at Object.info (lab/code.test.ts:359:11)
+
+  console.info
+    before: answers without a status: get http://localhost:8123/api/v2/records get /auth/session get http://localhost:8123/api/v2/vault/removal get http://localhost:8123/api/v2/vault/removal get http://localhost:8123/api/v2/vault/removal post http://localhost:8123/api/v2/next/take; {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":1798449271405,"codeMark":"unseen","codeShown":1798362853862,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":1798535734468,"newer":0,"restored":false,"sending":false,"sentAt":1798535734542,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:375:13)
+
+  console.info
+    after: answers without a status: get http://localhost:8123/api/v2/records get /auth/session get http://localhost:8123/api/v2/vault/removal get http://localhost:8123/api/v2/vault/removal get http://localhost:8123/api/v2/vault/removal post http://localhost:8123/api/v2/next/take post http://localhost:8123/api/v2/next/take; {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":1798449271405,"codeMark":"unseen","codeShown":1798362853862,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":1798535735581,"newer":0,"restored":false,"sending":false,"sentAt":1798535735980,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:375:13)
+
+PASS lab/code.test.ts (160.689 s)
+  ✓ two tabs that sign up at the same moment end up with one key, and both work (36856 ms)
+  ✓ signing up on the screens shows no code at any step (12202 ms)
+  ✓ nothing logged: nothing is asked, even days later (4364 ms)
+  ✓ asks on the second day in a browser, and "Later" means tomorrow (12111 ms)
+  ✓ reloaded again and again in the middle of whatever it was writing: it always opens (55836 ms)
+  ✓ closed in the middle of making the code: nothing is lost, and it asks again (2615 ms)
+  ✓ "Save it now" asks for the password, shows the code, and the other tab goes on by itself (9626 ms)
+  ✓ Today doesn’t ask again, and the promise and the code have their place in Settings (7545 ms)
+  ✓ that code, typed after signing in again, opens everything (2592 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        160.777 s
+Ran all test suites.
