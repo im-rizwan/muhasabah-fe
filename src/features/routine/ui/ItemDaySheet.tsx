@@ -177,8 +177,10 @@ export function ItemDaySheet({ visible, item, credit, dayLabel, ticked, arabicOf
             name={item.name}
             arabicText={arabicOf(item.refId)}
             onCount={() => {
-              countHaptic(amount + 1);
-              setAmount(amount + 1);
+              // From what stands, not from what is drawn: quick taps can land before a slow phone has drawn the first
+              const next = logged + (unsaved.current?.amount ?? tick.amount) + 1;
+              countHaptic(next);
+              setAmount(next);
             }}
           />
           <View style={styles.chips}>

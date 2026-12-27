@@ -12,6 +12,9 @@ export function fromMinutes(minutes: number): string {
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 }
 
+/** Five times stand side by side on a card: large text grows them as far as "12:33" and "Maghrib" still fit in one line. */
+export const COLUMN_MAX_SCALE = 1.2;
+
 /** "17:12" → "5:12" and "PM", for places too narrow for both on a line. */
 export function timeParts(hhmm: string | null | undefined): { time: string; half: 'AM' | 'PM' } | null {
   const n = toMinutes(hhmm);
