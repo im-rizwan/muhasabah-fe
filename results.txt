@@ -1,0 +1,30 @@
+FAIL opens, and says it is apart from Muhasabah
+FAIL the five times of the place ({})
+FAIL it runs
+FAIL Asr is in, with its end (['Discover', 'Options for Discover', 'FIFA World Cup, YouTube, 15h', 'Share Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Card Menu Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights'])
+FAIL Pray first is there, and so is Open
+FAIL Open waits the usual few seconds and no longer
+FAIL after I’ve prayed, the ordinary pause
+FAIL asked again
+PASS and not about Asr any more
+FAIL then Maghrib
+FAIL Pray first goes to the home screen (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+FAIL Isha, without an end
+FAIL deep in the night, the ordinary pause
+FAIL Friday
+FAIL the limit is on the list
+FAIL a word before the limit
+FAIL the limit comes while they are in it (110 s after opening)
+FAIL and says so
+FAIL two minutes to finish
+PASS it goes on (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+FAIL and closes again
+PASS finishing comes once a day
+FAIL leaving goes home (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+FAIL closed at the next opening
+FAIL by the limit
+FAIL more time waits a minute
+FAIL a restart gives no time back (['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com'])
+FAIL the next day begins anew (['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com'])
+PASS no crash
+PASS never frozen

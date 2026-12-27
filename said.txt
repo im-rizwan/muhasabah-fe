@@ -1,0 +1,127 @@
+
+android 14
+ ['com.google.android.youtube', 'com.android.chrome']
+tap Use without an account (540, 2093)
+tap Accept & continue None
+tap No thanks None
+tap Got it None
+['Sun, Dec 27', 'Sun, Dec 27', 'Gmail', 'Gmail', 'Photos', 'Photos', 'YouTube', 'YouTube', 'Home', 'Phone', 'Phone', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Predicted app: Gmail', 'Gmail', 'Search', 'Google app', 'Voice search', 'Google Lens']
+shot first
+== FAIL opens, and says it is apart from Muhasabah
+tap Add your place None
+['Sun, Dec 27', 'Sun, Dec 27', 'Gmail', 'Gmail', 'Photos', 'Photos', 'YouTube', 'YouTube', 'Home', 'Phone', 'Phone', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Predicted app: Gmail', 'Gmail', 'Search', 'Google app', 'Voice search', 'Google Lens']
+shot home
+shot home-more
+== FAIL the five times of the place ({})
+tap Choose apps None
+shot choose
+tap Chrome (660, 882)
+tap Pause before these apps None
+shot on
+== FAIL it runs
+clock Mon Dec 28 16:40:01 IST 2026
+shot asr
+asr False ['Discover', 'Options for Discover', 'FIFA World Cup, YouTube, 15h', 'Share Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Card Menu Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Yahoo, 22h', "Share Under An Hour From Phoenix Is Arizona's Up-And-Coming City With An Artsy Downtown And Local Restaurants", "Card Menu Under An Hour From Phoenix Is Arizona's Up-And-Coming City With An Artsy Downtown And Local Restaurants", 'Search or type web address', 'Start voice search', 'Search with your camera using Google Lens']
+== FAIL Asr is in, with its end (['Discover', 'Options for Discover', 'FIFA World Cup, YouTube, 15h', 'Share Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Card Menu Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights'])
+== FAIL Pray first is there, and so is Open
+shot asr-ready
+== FAIL Open waits the usual few seconds and no longer
+tap I’ve prayed None
+shot asr-prayed
+['Discover', 'Options for Discover', 'FIFA World Cup, YouTube, 15h', 'Share Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Card Menu Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Yahoo, 22h', "Share Under An Hour From Phoenix Is Arizona's Up-And-Coming City With An Artsy Downtown And Local Restaurants", "Card Menu Under An Hour From Phoenix Is Arizona's Up-And-Coming City With An Artsy Downtown And Local Restaurants", 'Search or type web address', 'Start voice search', 'Search with your camera using Google Lens']
+== FAIL after I’ve prayed, the ordinary pause
+tap Leave it for now None
+== FAIL asked again
+== PASS and not about Asr any more
+clock Mon Dec 28 18:20:01 IST 2026
+shot maghrib
+maghrib False ['Discover', 'Options for Discover', 'FIFA World Cup, YouTube, 15h', 'Share Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Card Menu Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Yahoo, 22h', "Share Under An Hour From Phoenix Is Arizona's Up-And-Coming City With An Artsy Downtown And Local Restaurants", "Card Menu Under An Hour From Phoenix Is Arizona's Up-And-Coming City With An Artsy Downtown And Local Restaurants", 'Search or type web address', 'Start voice search', 'Search with your camera using Google Lens']
+== FAIL then Maghrib
+tap Pray first None
+== FAIL Pray first goes to the home screen (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+clock Mon Dec 28 22:10:01 IST 2026
+shot isha
+isha False ['Discover', 'Options for Discover', 'Yahoo, 12h', "Share Warmer weekend ahead for Phoenix before potential New Year's storm", "Card Menu Warmer weekend ahead for Phoenix before potential New Year's storm", 'KPNX, YouTube, 11h', 'Share AZ Democrat lawmaker proposes bill to ban local immigration enforcement agreements with ICE', 'Card Menu AZ Democrat lawmaker proposes bill to ban local immigration enforcement agreements with ICE', 'Search or type web address', 'Start voice search', 'Search with your camera using Google Lens']
+== FAIL Isha, without an end
+clock Tue Dec 29 02:30:01 IST 2026
+shot late-night
+late-night False ['Discover', 'Options for Discover', 'KPNX, YouTube, 11h', 'Share AZ Democrat lawmaker proposes bill to ban local immigration enforcement agreements with ICE', 'Card Menu AZ Democrat lawmaker proposes bill to ban local immigration enforcement agreements with ICE', 'cleveland.com, 18h', 'Share Music legend dies at 72', 'Card Menu Music legend dies at 72', 'Search or type web address', 'Start voice search', 'Search with your camera using Google Lens']
+== FAIL deep in the night, the ordinary pause
+clock Fri Jan  1 13:10:01 IST 2027
+shot friday
+friday False ['Discover', 'Options for Discover', 'FandomWire, 17h', 'Share Dunesday Officially Gets Replaced at Box Office After Jumanji 3 Christmas Record', 'Card Menu Dunesday Officially Gets Replaced at Box Office After Jumanji 3 Christmas Record', 'Yahoo! Sports, 16h', 'Share Georgia starter arrested before the Peach Bowl', 'Card Menu Georgia starter arrested before the Peach Bowl', 'Search or type web address', 'Start voice search', 'Search with your camera using Google Lens']
+== FAIL Friday
+clock Sat Jan  2 16:40:01 IST 2027
+shot asr-dark
+asr-dark False ['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com', 'Facebook', 'Navigate: YouTube: m.youtube.com', 'YouTube', 'Navigate: Amazon.com: www.amazon.com', 'Amazon.com', 'Navigate: Wikipedia: en.m.wikipedia.org', 'Wikipedia', 'Navigate: ESPN.com: www.espn.com', 'ESPN.com', 'Discover', 'Options for Discover', 'Close', 'Get better suggestions', 'Sync to get the most relevant content from Google', 'Turn on sync', 'KPNX, YouTube, 11h', 'Share AZ Democrat lawmaker proposes bill to ban local immigration enforcement agreements with ICE', 'Card Menu AZ Democrat lawmaker proposes bill to ban local immigration enforcement agreements with ICE', 'Switch or close tabs', 'More options']
+clock Sun Jan  3 16:40:01 IST 2027
+shot asr-large
+asr-large False ['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com', 'Facebook', 'Navigate: YouTube: m.youtube.com', 'YouTube', 'Navigate: Amazon.com: www.amazon.com', 'Amazon.com', 'Navigate: Wikipedia: en.m.wikipedia.org', 'Wikipedia', 'Navigate: ESPN.com: www.espn.com', 'ESPN.com', 'Discover', 'Options for Discover', 'Close', 'Get better suggestions', 'Sync to get the most relevant content from Google', 'Turn on sync', "Futura - Inspirons l'avenir, 14h", 'Share Chinese researchers estimate that the Ordos Desert in Inner Mongolia holds more than 33 million tons of uranium. China is building 11 new nuclear reactors', 'Card Menu Chinese researchers estimate that the Ordos Desert in Inner Mongolia holds more than 33 million tons of uranium. China is building 11 new nuclear reactors', 'Switch or close tabs', 'More options']
+clock Sun Dec 27 18:25:19 IST 2026
+clock Sun Dec 27 10:30:01 IST 2026
+tap Chrome, Pause None
+shot app-sheet
+tap 15 min a day None
+shot limited
+== FAIL the limit is on the list
+['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com', 'Facebook', 'Navigate: YouTube: m.youtube.com', 'YouTube', 'Navigate: Amazon.com: www.amazon.com', 'Amazon.com', 'Navigate: Wikipedia: en.m.wikipedia.org', 'Wikipedia', 'Navigate: ESPN.com: www.espn.com', 'ESPN.com', 'Discover', 'Options for Discover', 'Close', 'Get better suggestions', 'Sync to get the most relevant content from Google', 'Turn on sync', 'KPNX, YouTube, 11h', 'Share AZ Democrat lawmaker proposes bill to ban local immigration enforcement agreements with ICE', 'Card Menu AZ Democrat lawmaker proposes bill to ban local immigration enforcement agreements with ICE', 'Switch or close tabs', 'More options']
+tap Open Chrome None
+== FAIL a word before the limit
+== FAIL the limit comes while they are in it (110 s after opening)
+['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com', 'Facebook', 'Navigate: YouTube: m.youtube.com', 'YouTube', 'Navigate: Amazon.com: www.amazon.com', 'Amazon.com', 'Navigate: Wikipedia: en.m.wikipedia.org', 'Wikipedia', 'Navigate: ESPN.com: www.espn.com', 'ESPN.com', 'Discover', 'Options for Discover', 'Close', 'Get better suggestions', 'Sync to get the most relevant content from Google', 'Turn on sync', 'KPNX, YouTube, 11h', 'Share AZ Democrat lawmaker proposes bill to ban local immigration enforcement agreements with ICE', 'Card Menu AZ Democrat lawmaker proposes bill to ban local immigration enforcement agreements with ICE', 'Switch or close tabs', 'More options']
+shot limit-middle
+== FAIL and says so
+tap Two minutes to finish None
+== FAIL two minutes to finish
+== PASS it goes on (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+== FAIL and closes again
+shot limit-again
+== PASS finishing comes once a day
+tap Leave it until tomorrow None
+== FAIL leaving goes home (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+== FAIL closed at the next opening
+== FAIL by the limit
+shot limit
+tap Chrome, Pause None
+tap 1 h a day None
+shot slowly
+== FAIL more time waits a minute
+tap Keep my limit None
+clock Sun Dec 27 11:30:01 UTC 2026
+== FAIL a restart gives no time back (['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com'])
+shot limit-after-restart
+tap I need it today None
+clock Sun Dec 27 11:30:34 UTC 2026
+== FAIL the next day begins anew (['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com'])
+== PASS no crash
+== PASS never frozen
+FAIL opens, and says it is apart from Muhasabah
+FAIL the five times of the place ({})
+FAIL it runs
+FAIL Asr is in, with its end (['Discover', 'Options for Discover', 'FIFA World Cup, YouTube, 15h', 'Share Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Card Menu Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights'])
+FAIL Pray first is there, and so is Open
+FAIL Open waits the usual few seconds and no longer
+FAIL after I’ve prayed, the ordinary pause
+FAIL asked again
+PASS and not about Asr any more
+FAIL then Maghrib
+FAIL Pray first goes to the home screen (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+FAIL Isha, without an end
+FAIL deep in the night, the ordinary pause
+FAIL Friday
+FAIL the limit is on the list
+FAIL a word before the limit
+FAIL the limit comes while they are in it (110 s after opening)
+FAIL and says so
+FAIL two minutes to finish
+PASS it goes on (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+FAIL and closes again
+PASS finishing comes once a day
+FAIL leaving goes home (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+FAIL closed at the next opening
+FAIL by the limit
+FAIL more time waits a minute
+FAIL a restart gives no time back (['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com'])
+FAIL the next day begins anew (['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com'])
+PASS no crash
+PASS never frozen
