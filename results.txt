@@ -1,0 +1,135 @@
+  console.info
+    chrome 159.0.8154.58
+
+      at Object.info (lab/code.test.ts:213:11)
+
+  console.info
+    keys sent at sign-up by two tabs: 1
+
+      at Object.info (lab/code.test.ts:238:11)
+
+FAIL lab/code.test.ts (212.842 s)
+  ✓ two tabs that sign up at the same moment end up with one key, and both work (3545 ms)
+  ✕ signing up on the screens shows no code at any step (30789 ms)
+  ✕ nothing logged: nothing is asked, even days later (30600 ms)
+  ✕ asks on the second day in a browser, and "Later" means tomorrow (30579 ms)
+  ✕ closed in the middle of making the code: nothing is lost, and it asks again (20008 ms)
+  ✕ "Save it now" asks for the password, shows the code, and the other tab goes on by itself (30841 ms)
+  ✕ Today doesn’t ask again, and the promise and the code have their place in Settings (30728 ms)
+  ✕ that code, typed after signing in again, opens everything (30491 ms)
+
+  ● signing up on the screens shows no code at any step
+
+    The app never started
+
+    [0m [90m 121 |[39m       [36mawait[39m sleep([35m250[39m)[33m;[39m
+     [90m 122 |[39m     }
+    [31m[1m>[22m[39m[90m 123 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m'The app never started'[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 124 |[39m   }
+     [90m 125 |[39m   [36masync[39m run[33m<[39m[33mT[39m [33m=[39m any[33m>[39m(script[33m:[39m string[33m,[39m args[33m:[39m unknown[] [33m=[39m [])[33m:[39m [33mPromise[39m[33m<[39m[33mT[39m[33m>[39m {
+     [90m 126 |[39m     [36mawait[39m [36mthis[39m[33m.[39mat()[33m;[39m[0m
+
+      at Tab.<anonymous> (lab/code.test.ts:123:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● nothing logged: nothing is asked, even days later
+
+    It stayed at {"apart":null,"auth":"signedOut","behind":null,"changingKey":false,"codeKept":false,"codeLater":null,"codeMark":null,"codeShown":null,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":false,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":null,"standing":"closed","unused":false,"waiting":0,"wantsPassword":false}
+
+    [0m [90m 143 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 144 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m (is((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)))) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 145 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 146 |[39m   }
+     [90m 147 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 148 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/code.test.ts:145:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● asks on the second day in a browser, and "Later" means tomorrow
+
+    It stayed at {"apart":null,"auth":"signedOut","behind":null,"changingKey":false,"codeKept":false,"codeLater":null,"codeMark":null,"codeShown":null,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":false,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":null,"standing":"closed","unused":false,"waiting":0,"wantsPassword":false}
+
+    [0m [90m 143 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 144 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m (is((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)))) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 145 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 146 |[39m   }
+     [90m 147 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 148 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/code.test.ts:145:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● closed in the middle of making the code: nothing is lost, and it asks again
+
+    nothing was sent
+
+    [0m [90m 326 |[39m     [36mconst[39m held [33m=[39m catchNext([32m'POST /api/v2/next/take'[39m[33m,[39m when)[33m;[39m
+     [90m 327 |[39m     [36mawait[39m a[33m.[39mstart([32m'firstCode'[39m[33m,[39m [33mPASSWORD[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 328 |[39m     [36mawait[39m [33mPromise[39m[33m.[39mrace([held[33m.[39mcaught[33m,[39m sleep([35m20[39m_000)[33m.[39mthen(() [33m=>[39m [33mPromise[39m[33m.[39mreject([36mnew[39m [33mError[39m([32m'nothing was sent'[39m)))])[33m;[39m
+     [90m     |[39m                                                                              [31m[1m^[22m[39m
+     [90m 329 |[39m     [36mawait[39m a[33m.[39mrefresh()[33m;[39m
+     [90m 330 |[39m     held[33m.[39mrelease([32m'cut'[39m)[33m;[39m
+     [90m 331 |[39m     [36mawait[39m a[33m.[39msettled()[33m;[39m[0m
+
+      at lab/code.test.ts:328:78
+
+  ● "Save it now" asks for the password, shows the code, and the other tab goes on by itself
+
+    It stayed at {"apart":null,"auth":"signedOut","behind":null,"changingKey":false,"codeKept":false,"codeLater":null,"codeMark":null,"codeShown":null,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":false,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":null,"standing":"closed","unused":false,"waiting":0,"wantsPassword":false}
+
+    [0m [90m 143 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 144 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m (is((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)))) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 145 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 146 |[39m   }
+     [90m 147 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 148 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/code.test.ts:145:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Today doesn’t ask again, and the promise and the code have their place in Settings
+
+    It stayed at {"apart":null,"auth":"signedOut","behind":null,"changingKey":false,"codeKept":false,"codeLater":null,"codeMark":null,"codeShown":null,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":false,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":null,"standing":"closed","unused":false,"waiting":0,"wantsPassword":false}
+
+    [0m [90m 143 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 144 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m (is((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)))) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 145 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 146 |[39m   }
+     [90m 147 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 148 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/code.test.ts:145:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● that code, typed after signing in again, opens everything
+
+    It stayed at {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":null,"codeMark":"unseen","codeShown":1798357037773,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":false,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":1798357037831,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+    [0m [90m 143 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 144 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m (is((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)))) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 145 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 146 |[39m   }
+     [90m 147 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 148 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/code.test.ts:145:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 1 passed, 8 total
+Snapshots:   0 total
+Time:        212.936 s
+Ran all test suites.
