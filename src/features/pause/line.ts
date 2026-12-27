@@ -1,8 +1,13 @@
+import { shortDay } from '@/features/routine/words';
+import { today } from '@/features/shared/dates';
+import { isOver, isToCome } from './season';
 import { usePauseSettings } from './settings';
 
 /** The row's line in Settings. Names no app: someone may be looking over their shoulder. */
 export function usePauseLine(): string {
-  const { on, apps } = usePauseSettings((s) => s.settings);
+  const { on, apps, season } = usePauseSettings((s) => s.settings);
   const n = Object.keys(apps).length;
-  return on && n ? `On, before ${n === 1 ? 'one app' : `${n} apps`}` : 'Off';
+  const day = today();
+  if (on && n && season && isToCome({ season }, day)) return `From ${shortDay(season.from, day)}`;
+  return on && n && !isOver({ season }, day) ? `On, before ${n === 1 ? 'one app' : `${n} apps`}` : 'Off';
 }

@@ -36,8 +36,8 @@ class PauseRulesTest {
   }
 
   private val rules = Rules(again = 10 * MIN, after = 0)
-  private fun ask(now: Long = 1000, rules: Rules = this.rules, rest: Long = 0, opened: Long = 0, used: Long = 0, call: Boolean = false) =
-    PauseRules.answer(now * MIN, rules, rest * MIN, opened * MIN, used * MIN, call)
+  private fun ask(now: Long = 1000, rules: Rules = this.rules, rest: Long = 0, opened: Long = 0, used: Long = 0, call: Boolean = false, isTime: Boolean = true) =
+    PauseRules.answer(now * MIN, rules, rest * MIN, opened * MIN, used * MIN, call, isTime)
 
   @Test fun pausesByItself() = assertEquals(PauseRules.Answer.PAUSE, ask())
   @Test fun neverDuringACall() = assertEquals(PauseRules.Answer.LET, ask(call = true))
@@ -55,6 +55,29 @@ class PauseRulesTest {
     val later = rules.copy(after = 30 * MIN)
     assertEquals(PauseRules.Answer.LET, ask(rules = later, used = 29))
     assertEquals(PauseRules.Answer.PAUSE, ask(rules = later, used = 30))
+  }
+
+  @Test fun outsideTheirHoursOnlyALimitHolds() {
+    assertEquals(PauseRules.Answer.LET, ask(isTime = false))
+    assertEquals(PauseRules.Answer.LIMIT, ask(rules = rules.copy(limit = 30 * MIN), used = 30, isTime = false))
+  }
+  @Test fun theNightIsFromIshaToFajr() {
+    val nights = listOf("2026-12-26T19:20" to "2026-12-27T05:40", "2026-12-27T19:20" to "2026-12-28T05:41")
+    val clock = "22:00" to "06:00"
+    fun at(now: String) = PauseRules.within(now, nights, clock)
+    assertEquals(listOf(true, false, false, true, true), listOf("2026-12-27T05:39", "2026-12-27T05:40", "2026-12-27T19:19", "2026-12-27T19:20", "2026-12-28T02:00").map(::at))
+    // Past the last night that is known, by the clock
+    assertEquals(listOf(false, true, true, false), listOf("2027-01-20T21:59", "2027-01-20T22:00", "2027-01-21T05:59", "2027-01-21T06:00").map(::at))
+    assertEquals(true, PauseRules.within("2026-12-27T23:00", emptyList(), clock))
+  }
+  @Test fun aSeasonHoldsOnItsFirstAndLastDay() {
+    val ramadan = Season("2027-02-08", "2027-03-09")
+    assertEquals(listOf(false, true, true, false), listOf("2027-02-07", "2027-02-08", "2027-03-09", "2027-03-10").map { PauseRules.inSeason(it, ramadan) })
+    assertEquals(true, PauseRules.inSeason("2027-06-01", null))
+  }
+  @Test fun saysHowLongItReallyWas() {
+    assertEquals(5, PauseRules.minutesSince(0, 5 * MIN + 700))
+    assertEquals(8, PauseRules.minutesSince(0, 8 * MIN))
   }
 
   @Test fun aLimitComesBeforeEverythingButACall() {

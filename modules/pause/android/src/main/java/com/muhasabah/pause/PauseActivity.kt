@@ -10,6 +10,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.content.res.ColorStateList
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -49,6 +50,9 @@ open class PauseActivity : Activity() {
   private var inTheMiddle = false
   /** Seconds until "Open" can be pressed; it goes on counting when the page changes. */
   private var left = 0
+  /** For someone who is asked what they open it for: their answer, and after how long they want to be told. */
+  private var reason = ""
+  private var tellAfter = 0
   private lateinit var words: JSONObject
   private lateinit var colors: JSONObject
   private var breath: ValueAnimator? = null
@@ -83,6 +87,8 @@ open class PauseActivity : Activity() {
     app = intent.getStringExtra(APP) ?: ""
     isLimit = intent.getBooleanExtra(LIMIT, false)
     inTheMiddle = intent.getBooleanExtra(MIDDLE, false)
+    reason = ""
+    tellAfter = 0
     val plan = PauseStore.plan(this)
     val cards = plan?.optJSONArray("cards")
     // Nothing to show: they go where they were going
@@ -156,8 +162,10 @@ open class PauseActivity : Activity() {
     when (card.optString("kind")) {
       "breath" -> breathe(middle, card)
       "dhikr" -> count(middle, card)
+      "ask" -> ask(middle, card, name)
       else -> read(middle, card)
     }
+    instead(middle)
     content.addView(button(words.optString("leave"), filled = true) { leave() }, wide(0))
     ways(content, name)
   }
@@ -186,6 +194,7 @@ open class PauseActivity : Activity() {
     val (content, middle) = ground(name, night)
     middle.addView(text(says.optString("title").replace("{time}", time(limit)).replace("{app}", name), 26f, "ink", SERIF).apply { setLineSpacing(0f, 1.2f) })
     middle.addView(text(says.optString("body"), 17f, "inkMuted", SANS), below(16))
+    instead(middle)
     content.addView(button(says.optString("leave"), filled = true) { leave() }, wide(0))
     if (inTheMiddle && PauseStore.mayFinish(this, app)) {
       content.addView(button(says.optString("finish"), filled = false) {
@@ -312,6 +321,63 @@ open class PauseActivity : Activity() {
     invite(into, card)
   }
 
+  /**
+   * What are you opening it for, and shall I tell you after a while? Neither has to be answered, and the
+   * answer is only used for the line that comes then: it isn't kept.
+   */
+  private fun ask(into: LinearLayout, card: JSONObject, name: String) {
+    into.addView(text(card.optString("body"), 26f, "ink", SERIF))
+    val reasons = card.optJSONArray("reasons") ?: return
+    val answers = (0 until reasons.length()).map { reasons.getJSONObject(it) }
+    into.addView(choices(answers.map { it.optString("label") }, across = false) { reason = if (it == null) "" else answers[it].optString("line") }, wide(20))
+    val afters = card.optJSONArray("afters") ?: return
+    val minutes = (0 until afters.length()).map { afters.getInt(it) }
+    into.addView(text(card.optString("tell"), 15f, "inkMuted", SANS), below(24))
+    into.addView(choices(minutes.map { words.optString("minutes").replace("{m}", "$it") }, across = true) { tellAfter = if (it == null) 0 else minutes[it] }, wide(8))
+    tellLine = card.optString("line").replace("{app}", name)
+  }
+  private var tellLine = ""
+
+  /** Some answers, one of them or none: pressed again it is taken back. */
+  private fun choices(labels: List<String>, across: Boolean, chosen: (Int?) -> Unit): LinearLayout {
+    var at: Int? = null
+    val buttons = ArrayList<TextView>()
+    fun draw() = buttons.forEachIndexed { i, b ->
+      val on = i == at
+      b.background = ripple(shape(if (on) "accent" else "accentSoft"))
+      b.setTextColor(color(if (on) "onAccent" else "accent"))
+      b.isSelected = on
+    }
+    labels.forEachIndexed { i, label ->
+      buttons.add(button(label, filled = false, soft = true) {
+        at = if (at == i) null else i
+        draw()
+        chosen(at)
+      }.apply { textSize = 16f; minHeight = dp(48) })
+    }
+    return LinearLayout(this).apply {
+      orientation = if (across) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+      buttons.forEachIndexed { i, b ->
+        val place = if (across) LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = dp(8) } else wide(if (i > 0) 8 else 0)
+        addView(b, place)
+      }
+    }
+  }
+
+  /** One thing of their own day to do in its place, for those who asked for it. Nothing when the day has none left, or isn't known. */
+  private fun instead(into: LinearLayout) {
+    val all = PauseStore.plan(this)?.optJSONObject("instead") ?: return
+    val today = all.optJSONObject("days")?.optJSONArray(PauseStore.day(System.currentTimeMillis())) ?: return
+    if (today.length() == 0) return
+    into.addView(button(all.optString("words").replace("{thing}", today.getString((0 until today.length()).random())), filled = false, soft = true) {
+      if (isPreview) return@button finishAndRemoveTask()
+      PauseStore.turnBack(this)
+      PauseService.openedAt.remove(app)
+      startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(all.optString("page"))).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      main.postDelayed(close, HOME_MS)
+    }, below(24))
+  }
+
   private fun invite(into: LinearLayout, card: JSONObject) {
     val line = card.optString("invite")
     if (line.isNotEmpty()) into.addView(text(line, 15f, "inkMuted", SANS), below(20))
@@ -354,7 +420,11 @@ open class PauseActivity : Activity() {
 
   /** On to the app, which is right behind this page. */
   private fun go() {
-    if (!isPreview && app.isNotEmpty()) PauseService.openedAt[app] = System.currentTimeMillis()
+    if (!isPreview && app.isNotEmpty()) {
+      val now = System.currentTimeMillis()
+      PauseService.openedAt[app] = now
+      if (tellAfter > 0) PauseService.tells[app] = TellAt(now, now + tellAfter * PauseRules.MINUTE, tellLine.replace("{reason}", reason)) else PauseService.tells.remove(app)
+    }
     finishAndRemoveTask()
   }
 

@@ -1,8 +1,9 @@
 import { create } from 'zustand';
+import type { Day } from '@/features/shared/dates';
 import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
 
 /** What the pause offers. None of them has to be done to go on. */
-export type Offer = 'breath' | 'dhikr' | 'verse' | 'words';
+export type Offer = 'breath' | 'dhikr' | 'verse' | 'words' | 'ask';
 
 /**
  * Which apps someone wants a pause before, and what it offers. Kept locked on
@@ -29,6 +30,25 @@ export interface PauseSettings {
   limits: Record<string, number>;
   /** Apps with only a limit: they open without a pause until then. */
   noPause: string[];
+  /** One thing of their own routine, as a button on the pause. */
+  instead: boolean;
+  /** Pauses only between Isha and Fajr. Limits hold all day. */
+  night: boolean;
+  /** Only for these days, and over by itself; null all year round. */
+  season: Season | null;
+  /** In the evening, a line on Today: how long these apps were open. */
+  evening: boolean;
+  /** When it was turned on, and how long the chosen apps were open on a usual day then. */
+  began: { day: Day; average: number } | null;
+  /** When they last said they still want it. */
+  kept: Day | null;
+}
+
+export interface Season {
+  kind: 'RAMADAN' | 'LAST_TEN';
+  /** The first and the last day. */
+  from: Day;
+  until: Day;
 }
 
 export const DEFAULTS: PauseSettings = {
@@ -43,6 +63,12 @@ export const DEFAULTS: PauseSettings = {
   prayers: true,
   limits: {},
   noPause: [],
+  instead: false,
+  night: false,
+  season: null,
+  evening: false,
+  began: null,
+  kept: null,
 };
 
 let storage: KeyValueStorage | null = null;

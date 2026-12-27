@@ -54,6 +54,7 @@ import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDaySummary, useQuietDays } from './queries';
 import { useTodayColumns } from './dashboard';
 import { useLastNight } from './useLastNight';
+import { EveningLine } from '@/features/pause/ui/EveningLine';
 import { useNow } from './useNow';
 import { useSteady } from './useSteady';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES, QUICK_TILES, type LogTarget } from './routes';
@@ -383,6 +384,7 @@ export function TodayScreen() {
             {alsoBlock()}
           </>
         )}
+        <EveningLine now={now} />
       </TabScreen>
 
       {logging.sheets}

@@ -24,6 +24,7 @@ class PauseModule : Module() {
     AsyncFunction("clear") {
       PauseStore.clear(context)
       PauseService.openedAt.clear()
+      PauseService.tells.clear()
       PauseService.renew(context)
     }
     AsyncFunction("status") {

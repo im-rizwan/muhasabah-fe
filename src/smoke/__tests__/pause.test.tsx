@@ -108,6 +108,26 @@ it('sets a daily limit at once, and gives more time only after a minute', async 
   await waitFor(() => expect(settings().limits).toEqual({ 'com.instagram.android': 60 }));
 });
 
+it('takes on the further choices, all of them off until then', async () => {
+  await setUp();
+  await openApp('/settings/pause');
+  await press(await screen.findByRole('button', { name: 'Add a pause' }));
+  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
+  await waitFor(() => expect(plan()).toMatchObject({ on: true, hours: null, season: null, instead: null }));
+  expect(settings().began).toEqual({ day: '2026-12-14', average: 190 });
+  await press(screen.getByRole('radio', { name: /^What you’re opening it for/ }));
+  await waitFor(() => expect(plan().cards).toEqual([expect.objectContaining({ kind: 'ask', afters: [5, 15] })]));
+  await press(screen.getByRole('switch', { name: 'Offer something from my day' }));
+  await waitFor(() => expect(plan().instead?.page).toBe('muhasabah:///today'));
+  await press(screen.getByRole('radio', { name: 'At night' }));
+  await waitFor(() => expect(plan().hours?.spans.length).toBeGreaterThan(15));
+  await press(screen.getByRole('radio', { name: 'Ramadan' }));
+  await waitFor(() => expect(plan().season?.from.startsWith('2027-02')).toBe(true));
+  await screen.findByText(/^From 8 February( 2027)? to \d+ March( 2027)?, by the calendar in Muhasabah/);
+  await press(screen.getByRole('radio', { name: 'All year' }));
+  await waitFor(() => expect(plan().season).toBeNull());
+});
+
 it('leaves calls out of the apps to choose from', async () => {
   await setUp();
   await openApp('/settings/pause-apps');

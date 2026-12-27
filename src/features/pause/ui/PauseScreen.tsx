@@ -14,13 +14,16 @@ import { Switch } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { goBackOr, PAUSE_APPS_HREF, SETTINGS_HREF } from '@/features/navigation';
+import { shortDay } from '@/features/routine/words';
 import { shiftDay, today } from '@/features/shared/dates';
 import { makeStyles } from '@/theme';
 import { native } from '../../../../modules/pause';
 import { canPause, useIcons, usePhone, type PhoneKnows } from '../phone';
+import { averageOfChosen, calm, calmWords } from '../evening';
 import { limitsOf } from '../limits';
 import { DHIKRS } from '../plan';
-import { usePauseSettings, type Offer, type PauseSettings } from '../settings';
+import { isOver, SEASON_NAME, seasonOf } from '../season';
+import { usePauseSettings, type Offer, type PauseSettings, type Season } from '../settings';
 import { averageOf, minutesWords, suggest, totalOf, turnedBack, usageOf } from '../usage';
 import { AppSheet } from './AppSheet';
 import { APP_NAME } from '../words';
@@ -32,6 +35,7 @@ const WORDS_MAX = 160;
 
 const OFFERS: { value: Offer; label: string; description: string; meta?: string }[] = [
   { value: 'breath', label: 'A breath and a question', description: '“Is this what you want right now?”', meta: 'Suggested' },
+  { value: 'ask', label: 'What you’re opening it for', description: 'And a word after 5 or 15 minutes, if you like' },
   { value: 'words', label: 'Your own words', description: 'What you’d like to tell yourself then' },
   { value: 'dhikr', label: 'A dhikr', description: 'There to say if you’d like to' },
   { value: 'verse', label: 'A verse', description: 'One short verse to read, in English' },
@@ -39,7 +43,18 @@ const OFFERS: { value: Offer; label: string; description: string; meta?: string 
 const TIMES = [1, 3, 5, 10].map((n) => ({ value: String(n), label: n === 1 ? 'Once' : `${n} times` }));
 const WAITS = [0, 5, 10].map((n) => ({ value: String(n), label: n ? `${n} seconds` : 'None' }));
 const AFTERS = [0, 15, 30, 60].map((n) => ({ value: String(n), label: n === 0 ? 'Always' : n === 60 ? '1 h' : `${n} min` }));
+const HOURS = [
+  { value: 'day', label: 'All day' },
+  { value: 'night', label: 'At night' },
+];
+const SEASONS = [
+  { value: 'ALWAYS', label: 'All year' },
+  { value: 'RAMADAN', label: 'Ramadan' },
+  { value: 'LAST_TEN', label: 'Last ten nights' },
+];
 const AGAINS = [5, 10, 30].map((n) => ({ value: String(n), label: `${n} min` }));
+
+const sentence = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** Settings › Pause before apps: how long the phone was used, before which apps a pause comes, and what it offers. */
 export function PauseScreen() {
@@ -132,17 +147,20 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
   const day = today();
   const back = turnedBack(status.turnedBack, shiftDay(day, -6));
   const resting = settings.on && status.restUntil > Date.now();
+  const { season } = settings;
+  const over = isOver(settings, day);
+  const quiet = over ? null : calm(settings, averageOfChosen(days, apps, settings.apps), day);
 
   const openOver = () => {
     setTriedOver(true);
     void native?.openOverSettings();
   };
   const turn = (on: boolean) => {
-    ask({ on });
+    ask(on ? { on, began: { day, average: averageOfChosen(days, apps, settings.apps) }, kept: null, ...(isOver(settings, day) ? { season: null } : null) } : { on });
     if (on && !status.over) openOver();
   };
 
-  const limited = Object.keys(limitsOf({ ...settings, on: true })).length > 0;
+  const limited = Object.keys(limitsOf({ ...settings, on: true }, null)).length > 0;
   /** "Pause · 30 min a day" */
   const ruleOf = (id: string) => [settings.noPause.includes(id) ? null : 'Pause', settings.limits[id] ? `${minutesWords(settings.limits[id])} a day` : null].filter(Boolean).join(' · ') || 'Nothing yet';
 
@@ -187,7 +205,19 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
             </>
           ) : null}
 
-          {resting ? (
+          {settings.on && season && over ? (
+            <Notice icon="moon" title={`${sentence(SEASON_NAME[season.kind])} ${season.kind === 'RAMADAN' ? 'is' : 'are'} over`} actionLabel="Go on all year" onAction={() => change({ season: null })}>
+              The pause has ended with {season.kind === 'RAMADAN' ? 'it' : 'them'}. You can keep it, or leave it as it is.
+            </Notice>
+          ) : null}
+
+          {quiet ? (
+            <Notice icon="check" title="Do you still need this?" actionLabel="Keep it" onAction={() => change({ kept: day })} secondaryLabel="Switch it off" onSecondary={() => turn(false)}>
+              {calmWords(quiet)}
+            </Notice>
+          ) : null}
+
+          {resting && !over ? (
             <Notice icon="moon" title="Resting until tomorrow" actionLabel="Bring the pause back" onAction={() => void native?.rest(0).then(refresh)}>
               No pauses for the rest of today.{limited ? ' Your limits still hold.' : ''}
             </Notice>
@@ -224,9 +254,37 @@ function Ready({ knows: { status, days, apps }, settings, change, refresh }: Rea
             <SwitchRow label="Say when a prayer is in" checked={settings.prayers} onChange={(prayers) => change({ prayers })} />
           </ListGroup>
 
+          <ListGroup title="Something else instead" footer="One thing from your routine that’s still open today, as a button on the pause. The screen shows its name.">
+            <SwitchRow label="Offer something from my day" checked={settings.instead} onChange={(instead) => change({ instead })} />
+          </ListGroup>
+
+          <View style={styles.section}>
+            <SectionTitle>When the pause comes</SectionTitle>
+            <SegmentedControl block label="When the pause comes" value={settings.night ? 'night' : 'day'} onChange={(v) => change({ night: v === 'night' })} options={HOURS} />
+            {settings.night ? (
+              <Text variant="caption" color="inkMuted" style={styles.words}>
+                From Isha to Fajr, by your prayer times.{limited ? ' Your limits hold all day.' : ''}
+              </Text>
+            ) : null}
+          </View>
+
+          <View style={styles.section}>
+            <SectionTitle>For how long</SectionTitle>
+            <SegmentedControl block label="For how long" value={season?.kind ?? 'ALWAYS'} onChange={(kind) => ask({ season: kind === 'ALWAYS' ? null : seasonOf(kind as Season['kind'], day) })} options={SEASONS} />
+            {season && !over ? (
+              <Text variant="caption" color="inkMuted" style={styles.words}>
+                {`From ${shortDay(season.from, day)} to ${shortDay(season.until, day)}, by the calendar in ${APP_NAME}. It ends by itself.`}
+              </Text>
+            ) : null}
+          </View>
+
           <Choice title="A moment before you can open it" value={settings.wait} options={WAITS} onChange={(wait) => change({ wait })} />
           <Choice title="Start after this much in a day" value={settings.after} options={AFTERS} onChange={(after) => change({ after })} />
           <Choice title="Back within this time, no pause" value={settings.again} options={AGAINS} onChange={(again) => change({ again })} />
+
+          <ListGroup title="In the evening" footer="How long these apps were open, and how that compares with your usual day. Only on this phone.">
+            <SwitchRow label="A line on Today" checked={settings.evening} onChange={(evening) => change({ evening })} />
+          </ListGroup>
         </>
       )}
       <AppSheet id={openApp} settings={settings} onChange={ask} onClose={() => setOpenApp(null)} />
