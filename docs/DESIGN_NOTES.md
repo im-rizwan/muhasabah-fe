@@ -61,6 +61,7 @@ The owner asked for every screen to be reviewed and polished, with full design f
 - **Not drawn (PROPOSED):** starting ("Hold the phone flat"), a phone without a compass, no saved city, and close to the Kaaba: when the place isn't known well enough for the direction to be within 5 degrees (a saved city within about 170 km, the phone's own place within a few hundred metres), no direction is given.
 - **The web** gives degrees and words. Browsers can't say how good a compass is, and most computers have none.
 - **The exact place** is used at once on the phone; it's never kept or sent (`src/services/here.ts`).
+- **While the phone is still finding itself** the saved city stands in after two seconds and says so ("From Pune, until your phone finds you"). A place known only to a country or a region is treated as no place, never as "close to the Kaaba".
 
 ## The Quran's words
 
@@ -70,6 +71,8 @@ The owner asked for every screen to be reviewed and polished, with full design f
 
 ## Reading, and what is kept of it
 
+- **A verse opens exactly at the top.** The reader has a list of its own (`ui/VerseList`, `span.ts`): the platform's guesses heights it hasn't seen, and opened a few verses early. The last verses get room under them, so they stand at the top too.
+- **A long verse stands under its note field (PROPOSED),** so the field and Save note stay above the keyboard. The pictures drew only a short one.
 - **The app offers, and never assumes.** Once a second the reader looks at which verses are in sight. Leaving, it asks "You read Al-Mulk 1 to 15" when something stayed for a quarter of a minute, and logs only what someone agrees to. A page being open isn't reading. After a swipe or a browser's Back, which nothing can hold up, the same offer stands at the foot of the next screen.
 - **A tap never moves the place, reading does.** Two seconds in the reading that goes on, ten somewhere new. A new place never takes the old one away: "Where you were before" has the last five.
 - **Pages are counted by verse, and only whole ones.** Halves of two readings make a page; nine tenths of one doesn't. A reading logged by hand says how many verses and not which, so it fills no pages, as before.
