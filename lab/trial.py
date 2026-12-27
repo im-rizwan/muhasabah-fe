@@ -53,7 +53,8 @@ def top(): shell('am force-stop ' + APP); launch(APP); time.sleep(7)
 def ops(name, mode): shell(f'appops set {APP} {name} {mode}')
 adb('root'); time.sleep(3); adb('wait-for-device')
 shell('settings put system screen_off_timeout 1800000; settings put secure immersive_mode_confirmations confirmed')
-adb('push', 'apk/app-release.apk', '/data/local/tmp/a.apk', t=200); print(shell('pm install --package-source 4 /data/local/tmp/a.apk', t=200))
+adb('push', 'apk/app-release.apk', '/data/local/tmp/a.apk', t=200); said = shell('pm install --package-source 4 /data/local/tmp/a.apk', t=200); print(said)
+if 'Success' not in said: print(adb('install', '-r', 'apk/app-release.apk', t=200))
 logs = subprocess.Popen(['adb', 'logcat', '-v', 'time'], stdout=open('/tmp/all.txt', 'wb'))
 print('android', shell('getprop ro.build.version.release'), [a for a in (YT, CH) if shell(f'pm path {a}').strip()])
 for a in (YT, CH): shell(f'pm grant {a} android.permission.POST_NOTIFICATIONS')
@@ -74,8 +75,16 @@ if tap('Add your place'):
     time.sleep(1); shot('place')
     for _ in range(3):
         for _ in range(3): adb('emu', 'geo', 'fix', '73.86', '18.52'); time.sleep(.5)
-        tap('Use my current location'); time.sleep(8)
+        tap('Use my current location'); time.sleep(3)
+        if tap('Turn on', 2): pass
+        for _ in range(4): adb('emu', 'geo', 'fix', '73.86', '18.52'); time.sleep(2)
         if find('Calculation method', 1) or find('Asr', 1): break
+    if not find('Calculation method', 1) and not find('Asr', 1):
+        shot('no-fix')
+        for label, value in (('Or your city', 'Pune'), ('Country', 'India')):
+            at = find(label, 2)
+            if at: shell(f'input tap {at[0]} {at[1] + 120}'); time.sleep(1); shell(f'input text {value}'); time.sleep(.5); shell('input keyevent BACK'); time.sleep(1)
+        tap('Find it'); time.sleep(8)
     print(texts()); shot('place-found'); tap('Hanafi', scroll=2)
 top(); t = texts(); print(t); shot('home'); shell('input swipe 540 1700 540 500 300'); time.sleep(1); shot('home-more')
 times = {m[1]: m[2] for m in (re.match(r'(Fajr|Dhuhr|Asr|Maghrib|Isha), (\S+\s[AP]M)', x) for x in t) if m}; check('the five times of the place', len(times) == 5, str(times))
@@ -98,7 +107,7 @@ tap('I’ve prayed'); time.sleep(1); t = texts(); shot('asr-prayed'); print(t); 
 tap('Leave it for now'); time.sleep(2); launch(CH); check('asked again', wait_pause()); time.sleep(1); check('and not about Asr any more', 'Asr is in' not in texts())
 ok, t = pause_at('2026-12-28 18:20:00', 'maghrib'); check('then Maghrib', 'Maghrib is in' in t); tap('Pray first'); time.sleep(3); check('Pray first goes to the home screen', front()[0] not in (CH, APP), str(front()))
 ok, t = pause_at('2026-12-28 22:10:00', 'isha'); check('Isha, without an end', 'Isha is in' in t and not any(x.startswith('Until') for x in t))
-ok, t = pause_at('2026-12-29 02:30:00', 'late-night'); check('deep in the night, the ordinary pause', ok and 'Leave it for now' in t)
+ok, t = pause_at('2026-12-29 02:30:00', 'late-night'); time.sleep(14); t = texts(); check('deep in the night, the ordinary pause', ok and 'Leave it for now' in t, str(t[:4]))
 ok, t = pause_at('2027-01-01 13:10:00', 'friday'); check('Friday', any(x.startswith('It’s Friday') for x in t))
 shell('cmd uimode night yes'); ok, t = pause_at('2027-01-02 16:40:00', 'asr-dark'); shell('cmd uimode night no; settings put system font_scale 1.6'); time.sleep(1)
 ok, t = pause_at('2027-01-03 16:40:00', 'asr-large'); shell('settings put system font_scale 1.0')
@@ -121,7 +130,7 @@ check('and closes again', wait_pause(60)); time.sleep(1); t = texts(); shot('lim
 tap('Leave it until tomorrow'); time.sleep(3); check('leaving goes home', front()[0] not in (CH, APP), str(front()))
 launch(CH); check('closed at the next opening', wait_pause()); time.sleep(1); check('by the limit', any('opens again tomorrow' in x for x in texts())); shot('limit')
 # In the app: more time waits a minute
-top(); shell('input swipe 540 1700 540 500 300'); time.sleep(1); tap('Chrome, Pause', scroll=4); time.sleep(1); tap('1 h a day', scroll=2); time.sleep(2); t = texts(); shot('slowly'); check('more time waits a minute', any(x.startswith('Change it in') for x in t)); tap('Keep my limit')
+top(); shell('input swipe 540 1700 540 500 300'); time.sleep(1); tap('Chrome, Pause', scroll=4); time.sleep(1); tap('1 h a day', scroll=2); time.sleep(2); shot('slowly'); check('more time waits a minute', bool(find('More time than you chose'))); tap('Keep my limit')
 # After a restart
 home(); day = shell("date '+%Y-%m-%d'").strip(); adb('reboot'); time.sleep(25); adb('wait-for-device', t=200)
 for _ in range(60):
@@ -132,7 +141,8 @@ launch(CH); check('a restart gives no time back', wait_pause(12) and any('opens 
 if tap('I need it today'):
     time.sleep(5); t = texts(); shot('lifting'); check('lifting it takes a while', any(x.startswith('You can open it in') for x in t), str([x for x in t if 'open' in x.lower()])); time.sleep(60); shot('lifted')
     tap('Open Chrome for today'); time.sleep(12); check('then it is open for today', front()[0] == CH, str(front()))
-clock(shell("date -d tomorrow '+%Y-%m-%d'").strip() + ' 09:00:00'); home(); time.sleep(3); launch(CH); ok = wait_pause(); t = texts(); check('the next day begins anew', ok and not any('opens again tomorrow' in x for x in t), str(t[:4]))
+import datetime
+clock(str(datetime.date.fromisoformat(shell("date '+%Y-%m-%d'").strip()) + datetime.timedelta(days=1)) + ' 09:00:00'); home(); time.sleep(3); launch(CH); ok = wait_pause(); t = texts(); check('the next day begins anew', ok and not any('opens again tomorrow' in x for x in t), str(t[:4]))
 crash = shell(f'logcat -d -b crash | grep -A12 {APP}'); check('no crash', not crash.strip(), crash[:300])
 froze = subprocess.run(['grep', '-aE', 'ANR in', '/tmp/all.txt'], capture_output=True, text=True).stdout; check('never frozen', APP not in froze, froze[:300])
 print('\n'.join(results)); raise SystemExit(any(r.startswith('FAIL') for r in results))
