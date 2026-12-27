@@ -5,7 +5,8 @@ import { Linking } from 'react-native';
 import { PAUSE_HREF } from '@/features/navigation';
 import { useAuthStore } from '@/store/auth';
 import { native } from '../../../modules/pause';
-import { useKnownPrayers } from './known';
+import { useKnown } from './known';
+import { NOTHING_KNOWN } from './plan';
 import { Tell } from './Tell';
 import { forgetSettings, usePauseSettings } from './settings';
 
@@ -44,10 +45,10 @@ export function PauseSync() {
     [userId]
   );
   if (!native || !user || !loaded) return null;
-  // Someone's prayers are only looked at for those who turned it on
-  return on ? <WithPrayers user={user} /> : <Tell prayers={null} />;
+  // Someone's prayers and routine are only looked at for those who turned it on
+  return on ? <Knowing user={user} /> : <Tell known={NOTHING_KNOWN} />;
 }
 
-function WithPrayers({ user }: { user: Parameters<typeof useKnownPrayers>[0] }) {
-  return <Tell prayers={useKnownPrayers(user)} />;
+function Knowing({ user }: { user: Parameters<typeof useKnown>[0] }) {
+  return <Tell known={useKnown(user)} />;
 }

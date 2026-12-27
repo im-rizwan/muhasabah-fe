@@ -10,11 +10,11 @@ const root = path.resolve(__dirname, '../../../..');
 const read = (at: string) => fs.readFileSync(path.join(root, at), 'utf8');
 
 it('is off, chooses no app and offers a breath until someone says otherwise', () => {
-  expect(planFrom(DEFAULTS)).toMatchObject({ on: false, apps: {}, wait: 5000, after: 0, again: 600_000, cards: [{ kind: 'breath' }] });
+  expect(planFrom(DEFAULTS)).toMatchObject({ on: false, apps: {}, wait: 5000, after: 0, again: 600_000, cards: [{ kind: 'breath' }], hours: null, season: null, instead: null });
 });
 
 it('waits the same few seconds whatever is offered: worship is never what opens the app', () => {
-  for (const offer of ['breath', 'dhikr', 'verse', 'words'] as const) expect(planFrom({ ...DEFAULTS, offer, words: 'Call Nani' }).wait).toBe(5000);
+  for (const offer of ['breath', 'dhikr', 'verse', 'words', 'ask'] as const) expect(planFrom({ ...DEFAULTS, offer, words: 'Call Nani' }).wait).toBe(5000);
   for (const offer of ['dhikr', 'verse'] as const) for (const card of cardsFor({ ...DEFAULTS, offer })) expect(card).toMatchObject({ invite: words.INVITE });
 });
 

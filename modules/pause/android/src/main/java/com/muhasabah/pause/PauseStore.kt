@@ -104,6 +104,18 @@ internal object PauseStore {
     write(context, STATE, state(context).put("seen", seen))
   }
 
+  /** Null when it's on all year round. */
+  fun season(context: Context): Season? = plan(context)?.optJSONObject("season")?.let { Season(it.optString("from"), it.optString("until")) }
+
+  /** Whether pauses come at this hour. */
+  fun isTime(context: Context, now: Long): Boolean {
+    val hours = plan(context)?.optJSONObject("hours") ?: return true
+    val spans = hours.optJSONArray("spans") ?: JSONArray()
+    val known = (0 until spans.length()).map { spans.getJSONObject(it) }.map { it.getString("from") to it.getString("until") }
+    val otherwise = hours.getJSONObject("otherwise")
+    return PauseRules.within(wall(now), known, otherwise.getString("from") to otherwise.getString("until"))
+  }
+
   @Synchronized
   fun clear(context: Context) {
     plan = null
@@ -124,6 +136,13 @@ internal object PauseStore {
   }
 
   fun day(millis: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(millis))
+
+  /** The first moment of a day, "2027-02-08". */
+  fun startOf(day: String): Long? = try {
+    SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(day)?.time
+  } catch (_: Exception) {
+    null
+  }
 
   /** The clock on the wall, "2026-12-27T15:42". */
   fun wall(millis: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).format(Date(millis))

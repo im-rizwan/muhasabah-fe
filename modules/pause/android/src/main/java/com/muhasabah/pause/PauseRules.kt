@@ -42,13 +42,14 @@ object PauseRules {
   /**
    * An app that someone chose came to the front.
    * `openedAt`: when they last chose to open it and were still in it, 0 for never.
+   * `isTime`: false outside the hours they want pauses in. A limit holds all day.
    */
-  fun answer(now: Long, plan: Rules, restUntil: Long, openedAt: Long, usedToday: Long, inCall: Boolean): Answer = when {
+  fun answer(now: Long, plan: Rules, restUntil: Long, openedAt: Long, usedToday: Long, inCall: Boolean, isTime: Boolean = true): Answer = when {
     // Never in front of someone calling them, or of a call they are in
     inCall -> Answer.LET
     // Before everything else: a rest from the pauses, or having been in it a moment ago, is no more time
     over(now, plan, usedToday) -> Answer.LIMIT
-    !plan.pauses || now < restUntil -> Answer.LET
+    !plan.pauses || !isTime || now < restUntil -> Answer.LET
     // They were in it a moment ago, and only looked something up
     openedAt > 0 && now >= openedAt && now - openedAt <= plan.again -> Answer.LET
     usedToday < plan.after -> Answer.LET
@@ -67,11 +68,33 @@ object PauseRules {
   /** The prayer whose time it is, unless it was logged, or they said here that they have prayed. `now` and the times are the clock on the wall, "2026-12-27T15:42". */
   fun prayerNow(now: String, times: List<PrayerTime>, done: Set<String>): PrayerTime? = times.lastOrNull { it.from <= now && now < it.until }?.takeIf { it.key !in done }
 
+  /**
+   * Whether it's within the hours they chose. `now` is the clock on the wall. Past the last of the
+   * known spans (the app wasn't opened for weeks) it goes by the clock times that stand in for them.
+   */
+  fun within(now: String, spans: List<Pair<String, String>>, otherwise: Pair<String, String>): Boolean {
+    if (spans.any { (from, until) -> from <= now && now < until }) return true
+    val last = spans.maxOfOrNull { it.second }
+    if (last != null && now < last) return false
+    val time = now.substringAfter('T')
+    val (from, until) = otherwise
+    return if (from <= until) from <= time && time < until else time >= from || time < until
+  }
+
+  /** Whether the pause is on at all on a day, for someone who chose it for a season only. */
+  fun inSeason(day: String, season: Season?): Boolean = season == null || day in season.from..season.until
+
+  /** What is said when the time they asked to be told of has come. By the clock: they may have been elsewhere in between. */
+  fun minutesSince(openedAt: Long, now: Long): Int = Math.round((now - openedAt) / MINUTE.toDouble()).toInt().coerceAtLeast(1)
+
   const val MINUTE = 60_000L
   /** Said once, this long before a limit. */
   const val WARN_MS = 5 * MINUTE
   private const val SOON = 2_000L
 }
+
+/** The first and the last day, "2027-02-08". */
+data class Season(val from: String, val until: String)
 
 data class PrayerTime(val key: String, val from: String, val until: String, val title: String, val body: String)
 

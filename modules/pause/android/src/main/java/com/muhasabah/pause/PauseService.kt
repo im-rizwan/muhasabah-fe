@@ -120,6 +120,7 @@ class PauseService : Service() {
     val moved = latest != null && latest.at > lastMove
     if (moved) lastMove = latest!!.at
     val app = if (moved) latest!!.app!! else front ?: return
+    tellWhenDue(app, now)
     val opened = openedAt[app] ?: 0
     // The same app again counts as arriving too, once it was left alone for a while: the screen was off in between
     val arrived = moved && (app != front || now - opened > STILL_MS)
@@ -134,10 +135,11 @@ class PauseService : Service() {
     nextTime = if (rules == null || rules.limit == 0L) Long.MAX_VALUE else now
     if (rules == null) return
     val used = if (rules.after > 0 || rules.limit > 0) used(app, now) else 0
-    when (PauseRules.answer(now, rules, PauseStore.restUntil(this), opened, used, inCall())) {
+    when (PauseRules.answer(now, rules, PauseStore.restUntil(this), opened, used, inCall(), PauseStore.isTime(this, now))) {
       PauseRules.Answer.LET -> openedAt[app] = now
       PauseRules.Answer.PAUSE -> {
         openedAt.remove(app)
+        tells.remove(app)
         startActivity(PauseActivity.before(this, app))
       }
       PauseRules.Answer.LIMIT -> {
@@ -145,6 +147,17 @@ class PauseService : Service() {
         startActivity(PauseActivity.limit(this, app, inTheMiddle = false))
       }
     }
+  }
+
+  /** The time they asked to be told of. Said once, while they are in the app; a new pause before it forgets it. */
+  private fun tellWhenDue(app: String, now: Long) {
+    val tell = tells[app] ?: return
+    if (now < tell.at || inCall()) return
+    tells.remove(app)
+    val plan = PauseStore.plan(this) ?: return
+    val minutes = PauseRules.minutesSince(tell.openedAt, now)
+    val line = tell.line.replace("{m}", "$minutes")
+    Handler(mainLooper).post { Word.show(applicationContext, line, plan) }
   }
 
   private fun rulesFor(app: String): Rules? {
@@ -249,8 +262,12 @@ class PauseService : Service() {
     /** App → when they were last in it by their own choice. In memory only: it is nobody's record. */
     val openedAt: MutableMap<String, Long> = java.util.concurrent.ConcurrentHashMap()
 
+    /** App → when to tell them how long it has been, because they asked. In memory only, too. */
+    val tells: MutableMap<String, TellAt> = java.util.concurrent.ConcurrentHashMap()
+
     fun ready(context: Context): Boolean {
       val plan = PauseStore.plan(context) ?: return false
+      if (!PauseRules.inSeason(PauseStore.day(System.currentTimeMillis()), PauseStore.season(context))) return false
       return plan.optBoolean("on") && (plan.optJSONObject("apps")?.length() ?: 0) > 0 && PhoneUse.allowed(context) && Settings.canDrawOverlays(context)
     }
 
@@ -259,6 +276,7 @@ class PauseService : Service() {
       val intent = Intent(context, PauseService::class.java)
       try {
         if (ready(context)) ContextCompat.startForegroundService(context, intent) else context.stopService(intent)
+        PauseSeason.plan(context)
       } catch (e: Exception) {
         Log.w(TAG, "couldn't start: ${e.javaClass.simpleName}")
       }
@@ -266,7 +284,12 @@ class PauseService : Service() {
   }
 }
 
-/** After the phone starts, or the app is updated. */
+/** "5 minutes since you opened Instagram", once `at` has come. */
+class TellAt(val openedAt: Long, val at: Long, val line: String)
+
+/** After the phone starts, the app is updated, or a season begins. */
 class PauseReceiver : BroadcastReceiver() {
-  override fun onReceive(context: Context, intent: Intent) = PauseService.renew(context)
+  override fun onReceive(context: Context, intent: Intent) {
+    if (intent.action == PauseSeason.BEGINS) PauseSeason.begin(context.applicationContext, goAsync()) else PauseService.renew(context)
+  }
 }

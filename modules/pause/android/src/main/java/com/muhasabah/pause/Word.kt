@@ -32,6 +32,7 @@ internal object Word {
       typeface = Faces.of(context, "figtree_600semibold")
       setTextColor(color("onAccent", Color.WHITE))
       setPadding(dp(20), dp(12), dp(20), dp(12))
+      maxWidth = context.resources.displayMetrics.widthPixels - dp(48)
       background = GradientDrawable().apply {
         setColor(color("accent", Color.DKGRAY))
         cornerRadius = dp(24).toFloat()

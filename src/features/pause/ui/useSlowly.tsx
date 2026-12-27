@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
+import { today } from '@/features/shared/dates';
 import { loosens, SLOW_SECONDS } from '../limits';
 import { usePauseSettings, type PauseSettings } from '../settings';
 
@@ -24,7 +25,7 @@ export function useSlowly() {
     return () => clearInterval(timer);
   }, [waiting]);
 
-  const ask = (next: Partial<PauseSettings>) => (loosens(settings, { ...settings, ...next }) ? setWanted(next) : change(next));
+  const ask = (next: Partial<PauseSettings>) => (loosens(settings, { ...settings, ...next }, today()) ? setWanted(next) : change(next));
   const sheet = (
     <Sheet
       visible={waiting}

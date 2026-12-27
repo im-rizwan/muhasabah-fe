@@ -44,6 +44,24 @@ export const INVITE = 'Only if you’d like to. You can go on either way.';
 
 export const DHIKR = { of: '{n} of {times}', once: 'Tap when you’ve said it', done: 'Said', press: 'Count one' } as const;
 
+/** What are you opening it for? Neither question has to be answered, and the answer isn't kept. */
+export const ASK = {
+  body: 'What are you opening it for?',
+  reasons: [
+    { label: 'To answer someone', line: ' to answer someone' },
+    { label: 'To post something', line: ' to post something' },
+    { label: 'Just to look', line: ' just to look' },
+  ],
+  tell: 'Tell me after',
+  afters: [5, 15],
+  line: '{m} minutes since you opened {app}{reason}',
+} as const;
+
+/** One thing of their own day, as a button on the pause. */
+export const INSTEAD = { words: 'Or: {thing}', page: 'muhasabah:///today' } as const;
+
+export const SEASON_BEGINS = 'Your pause before apps begins today, for {season}';
+
 export const NOTIFICATION = {
   channel: 'Pause before apps',
   about: 'Android asks for this while the pause is on. You can switch it off here, and the pause goes on working.',

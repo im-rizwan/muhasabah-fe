@@ -1,3 +1,5 @@
+import type { Day } from '@/features/shared/dates';
+import { inSeason } from './season';
 import type { PauseSettings } from './settings';
 
 /** A day's limit for an app, in minutes. */
@@ -6,15 +8,15 @@ export const LIMITS = [15, 30, 45, 60, 90, 120, 180] as const;
 /** How long a change that loosens a limit waits, and how long the pause waits before it opens an app that is over its limit (PauseActivity.kt). */
 export const SLOW_SECONDS = 60;
 
-type Limited = Pick<PauseSettings, 'on' | 'apps' | 'limits'>;
+type Limited = Pick<PauseSettings, 'on' | 'apps' | 'limits' | 'season'>;
 
-/** The limits that hold now: of chosen apps, while it's switched on. */
-export function limitsOf({ on, apps, limits }: Limited): Record<string, number> {
-  return on ? Object.fromEntries(Object.entries(limits).filter(([id, minutes]) => minutes > 0 && id in apps)) : {};
+/** The limits that hold on a day: of chosen apps, while it's switched on and in its season. `day` null: whatever the season. */
+export function limitsOf({ on, apps, limits, season }: Limited, day: Day | null): Record<string, number> {
+  return on && (!day || inSeason({ season }, day)) ? Object.fromEntries(Object.entries(limits).filter(([id, minutes]) => minutes > 0 && id in apps)) : {};
 }
 
 /** Whether a change gives more time than someone allowed themselves. Less time, or a first limit, is at once. */
-export function loosens(before: Limited, after: Limited): boolean {
-  const then = limitsOf(after);
-  return Object.entries(limitsOf(before)).some(([id, minutes]) => !(id in then) || then[id]! > minutes);
+export function loosens(before: Limited, after: Limited, today: Day): boolean {
+  const then = limitsOf(after, today);
+  return Object.entries(limitsOf(before, today)).some(([id, minutes]) => !(id in then) || then[id]! > minutes);
 }
