@@ -1,5 +1,5 @@
 import { formatCount } from '@/features/rhythm/reports';
-import { AGE_63_REFERENCE, AGES_REFERENCE } from '@/features/welcome/sacred';
+import { AGE_63_REFERENCE } from '@/features/welcome/sacred';
 import { AGE, AGE_WORDS, type Ahead } from './logic';
 
 export const daysWords = (n: number): string => `${formatCount(n)} ${n === 1 ? 'day' : 'days'}`;
@@ -18,9 +18,9 @@ export const bodyOf = (a: Pick<Ahead, 'left'>): string =>
 export const INTRO = `${WHERE_FROM} See a life of that length as boxes: what you’ve lived, today, and what may be ahead. It’s an illustration, not a prediction.`;
 
 export const WHY_TITLE = `Why ${AGE}?`;
-/** In the app's own words: neither hadith is quoted, and neither is turned into a promise. */
-export const WHY = `The Prophet ﷺ passed away at ${AGE}. He also said that the ages of his community are between sixty and seventy, and that few pass that. It isn’t a promise: only Allah knows how long anyone has.`;
-export const WHY_SMALL = `${AGE_63_REFERENCE} · ${AGES_REFERENCE}. These are years of the Islamic calendar: ${AGE} of them are about 61 of the usual kind.`;
+/** In the app's own words: the hadith isn't quoted, and it isn't turned into a promise. */
+export const WHY = `The Prophet ﷺ passed away at ${AGE}. That’s the age the boxes count to. It isn’t a promise: only Allah knows how long anyone has.`;
+export const WHY_SMALL = `${AGE_63_REFERENCE}. These are years of the Islamic calendar: ${AGE} of them are about 61 of the usual kind.`;
 
 /** What a screen reader hears in place of the boxes. */
 export const lifeWords = (a: Ahead): string =>
