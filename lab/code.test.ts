@@ -329,8 +329,10 @@ it('asks on the second day in a browser, and "Later" means tomorrow', async () =
   await a.load();
   await sleep(2500);
   expect(await a.text()).not.toContain('this browser ever forgets');
+  await a.sees('Save your recovery code now');
   await a.later(1);
   await a.sees('this browser ever forgets');
+  expect(await a.text()).not.toContain('Save your recovery code now');
   await sleep(800);
   await a.picture('09-today-day-2');
   await a.press('Later');
@@ -435,9 +437,48 @@ it('that code, typed after signing in again, opens everything', async () => {
   await a.lab('signIn', EMAIL, PASSWORD);
   await a.until((s) => s.standing === 'locked');
   await a.load();
+  await a.sees('In the browser where you signed up');
+  await sleep(800);
+  await a.picture('15-unlock');
+  await a.press('I don’t have a code');
+  await sleep(1200);
+  await a.picture('16-without-a-code');
+  await a.run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await a.load();
   await a.sees('Open your entries');
   await a.fill('Code', code);
   await a.press('Open');
   await a.until((s) => s.standing === 'open' && !s.sending);
   expect(await all(a)).toEqual(['qz-one', 'qz-other-tab']);
+});
+
+it('the quiet line on the first day: the code, hidden again once ten minutes are over', async () => {
+  await a.lab('signOut');
+  backend = new FakeBackend(EMAIL, PASSWORD);
+  await a.load();
+  await a.lab('signIn', EMAIL, PASSWORD);
+  await a.settled();
+  await a.lab('onboard', 'qzname');
+  await a.lab('log');
+  await a.lab('send');
+  await a.load();
+  await a.sees('Save your recovery code now');
+  await a.press('Save your recovery code now');
+  await sleep(500);
+  if ((await a.text()).includes('Your password first')) {
+    await a.fill('Password', PASSWORD);
+    await a.press('Continue');
+  }
+  const text = await a.sees('Your way back in', 40_000);
+  const early = codeIn(text)!;
+  expect(early).toMatch(/^([0-9A-Z]{4}-){4,}[0-9A-Z]{4}$/);
+  await sleep(800);
+  await a.picture('17-code-early');
+  // Left in the background for longer than that, and looked at again
+  await a.run('window.labDays = 1; document.dispatchEvent(new Event("visibilitychange"))');
+  await a.sees('Did you save your code?');
+  expect(codeIn(await a.text())).toBeNull();
+  await sleep(800);
+  await a.picture('18-hidden-again');
+  expect(await a.lab('state')).toMatchObject({ hasCode: false, codeMark: 'shown' });
 });

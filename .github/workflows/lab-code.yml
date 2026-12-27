@@ -30,8 +30,6 @@ jobs:
           - { browser: firefox, n: 1, os: ubuntu-latest, start: '"$GECKOWEBDRIVER/geckodriver" --port 9515' }
           - { browser: safari, n: 1, os: macos-15, start: 'sudo safaridriver --enable; safaridriver -p 9515' }
           - { browser: safari, n: 2, os: macos-15, start: 'sudo safaridriver --enable; safaridriver -p 9515' }
-          - { browser: safari, n: 3, os: macos-15, start: 'sudo safaridriver --enable; safaridriver -p 9515' }
-          - { browser: safari, n: 4, os: macos-15, start: 'sudo safaridriver --enable; safaridriver -p 9515' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
