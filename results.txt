@@ -1,0 +1,32 @@
+PASS opens, and says it is apart from Muhasabah
+PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:36\xa0PM', 'Asr': '4:30\xa0PM', 'Maghrib': '6:06\xa0PM', 'Isha': '7:20\xa0PM'})
+PASS it runs
+PASS Asr is in, with its end (['Before Chrome', ' ', 'Asr is in', 'Until 6:07\xa0PM', 'I’ve prayed'])
+PASS Pray first is there, and so is Open
+PASS Open waits the usual few seconds and no longer
+PASS after I’ve prayed, the ordinary pause
+PASS asked again
+PASS and not about Asr any more
+PASS then Maghrib
+PASS Pray first goes to the home screen (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS Isha, without an end
+PASS deep in the night, the ordinary pause (['Before Chrome', ' ', 'Breathe out', 'Is this what you want right now?'])
+PASS Friday
+PASS the limit is on the list
+PASS a word before the limit
+PASS the limit comes while they are in it (126 s after opening)
+PASS and says so
+PASS two minutes to finish
+PASS it goes on (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+PASS and closes again
+PASS finishing comes once a day
+PASS leaving goes home (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS closed at the next opening
+PASS by the limit
+PASS more time waits a minute
+PASS a restart gives no time back (['Before Chrome', ' ', 'That’s the 3 min of Chrome you chose for today', 'It opens again tomorrow.'])
+PASS lifting it takes a while (['It opens again tomorrow.', 'You can open it in 52'])
+PASS then it is open for today (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+PASS the next day begins anew ([])
+PASS no crash
+PASS never frozen
