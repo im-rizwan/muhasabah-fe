@@ -1,0 +1,23 @@
+PASS light data=rich&at=15:50: the bar is there (Log Asr as prayed)
+PASS dark data=rich&at=15:50: the bar is there (Log Asr as prayed)
+PASS dark data=rich&at=21:12: the bar is there (Log Isha as prayed)
+PASS light data=long&at=15:50: the bar is there (Log Asr as prayed)
+PASS light data=fresh&at=15:50: the bar is there (Log Asr as prayed)
+PASS opened eight times with the movement on, everything is shown each time (yyyyyyyy)
+PASS sliding names another thing (Log Asr as prayed to Isha. Begins at 7:32 PM)
+PASS and finishes nothing
+PASS with the phone’s own back swipe on, a slide from the first piece stays on Today (Log Asr as prayed to Read with the children is done)
+FAIL with the phone’s own back swipe on, a slide from the very edge of the screen stays on Today (Log Asr as prayed to )
+PASS and from the last piece (Log Asr as prayed)
+PASS anywhere else on the page the back swipe is still the phone’s
+PASS it opens on the prayer whose time it is (Log Asr as prayed)
+PASS the logged prayer is filled ((44, 93, 91))
+PASS Undo takes it back (Log Asr as prayed)
+PASS its circle in the list does the same
+PASS a scroll that starts on the bar scrolls the page
+PASS and does nothing
+PASS pulled up on the phone, it is done (12 left | left | Your day, Asr, Now · Not logged yet. 12 left)
+PASS the whole day says so
+PASS large text: the bar
+PASS nothing crashed
+PASS no errors from the app’s code
