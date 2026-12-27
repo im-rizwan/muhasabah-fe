@@ -109,6 +109,18 @@ class PauseRulesTest {
     assertEquals(2000, PauseRules.nextLook(30 * MIN - 10, limited))
   }
 
+  @Test fun knowsWhatIsInFront() {
+    fun to(at: Long, app: String) = Moved(at, app, true)
+    fun off(at: Long, app: String?) = Moved(at, app, false)
+    assertEquals("ig", PauseRules.inFront(listOf(to(1, "home"), off(2, "home"), to(3, "ig")))?.app)
+    // Another page of the same app: there since the first
+    assertEquals(3L, PauseRules.inFront(listOf(to(3, "ig"), to(5, "ig")))?.at)
+    // The last page of the one before is put away a moment late
+    assertEquals("ig", PauseRules.inFront(listOf(to(1, "home"), to(3, "ig"), off(4, "home")))?.app)
+    assertEquals(null, PauseRules.inFront(listOf(to(3, "ig"), off(4, null))))
+    assertEquals(null, PauseRules.inFront(emptyList()))
+  }
+
   @Test fun knowsWhosePrayersTimeItIs() {
     val times = listOf(PrayerTime("d/ZUHR", "2026-12-27T12:30", "2026-12-27T15:42", "Dhuhr", ""), PrayerTime("d/ASR", "2026-12-27T15:42", "2026-12-27T18:05", "Asr", ""))
     assertEquals(null, PauseRules.prayerNow("2026-12-27T12:29", times, emptySet()))

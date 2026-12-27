@@ -22,7 +22,7 @@ it('says when a time ends only where the app does: not for Isha, nor Friday’s 
   for (const t of [fajr, zuhr, asr, maghrib]) expect(t!.body).toMatch(/^Until \d+:\d\d\u00a0[AP]M$/);
   expect(isha!.body).toBe('');
   expect(asr!.until).toBe(maghrib!.from);
-  expect(of('2027-01-01')[1]).toMatchObject({ title: 'It’s Friday, and Dhuhr is in', body: '' });
+  expect(of('2027-01-01')[1]).toMatchObject({ title: 'Dhuhr is in', body: 'It’s Friday' });
 });
 
 it('says nothing of Isha after the middle of the night, nor between sunrise and Dhuhr', () => {

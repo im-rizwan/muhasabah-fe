@@ -34,6 +34,7 @@ class PauseService : Service() {
   private lateinit var hand: Handler
   private var front: String? = null
   private var lastMove = 0L
+  private var lastLook = 0L
   private var looking = false
   /** For the app in front, when it has a limit: when its time is next looked at. */
   private var nextTime = 0L
@@ -115,6 +116,9 @@ class PauseService : Service() {
     // Either switch was taken back in the phone's settings
     if (!ready(this)) return stopSelf()
     val now = System.currentTimeMillis()
+    // The first look, or someone set the clock back: then nothing noted by the old one can be compared with
+    if (lastLook == 0L || now < lastLook - AHEAD_MS) begin(now)
+    lastLook = now
     // The diary is written a moment late, so each look goes back over the last few seconds
     val latest = PhoneUse.moves(this, now - BACK_MS, now + AHEAD_MS).lastOrNull { it.toFront && it.app != null }
     val moved = latest != null && latest.at > lastMove
@@ -158,6 +162,27 @@ class PauseService : Service() {
     val minutes = PauseRules.minutesSince(tell.openedAt, now)
     val line = tell.line.replace("{m}", "$minutes")
     Handler(mainLooper).post { Word.show(applicationContext, line, plan) }
+  }
+
+  /**
+   * Which app has been in front since before this began (after a restart, say). They are in it by
+   * their own choice, so no pause comes into the middle of it, but its limit holds.
+   */
+  private fun begin(now: Long) {
+    lastMove = 0
+    front = null
+    openedAt.clear()
+    if (began > now) {
+      began = now
+      before.clear()
+    }
+    val there = PauseRules.inFront(PhoneUse.moves(this, now - LONG_MS, now)) ?: return
+    // Only just opened: that's an opening like any other
+    if (there.at > now - BACK_MS) return
+    lastMove = there.at
+    front = there.app
+    openedAt[there.app!!] = now
+    nextTime = now
   }
 
   private fun rulesFor(app: String): Rules? {
@@ -253,6 +278,7 @@ class PauseService : Service() {
     private const val LOOK_MS = 700L
     private const val BACK_MS = 6_000L
     private const val AHEAD_MS = 1_000L
+    private const val LONG_MS = 12 * 60 * PauseRules.MINUTE
     /** Longer than two looks: someone who left and came back isn't "still in it". */
     private const val STILL_MS = 5_000L
 

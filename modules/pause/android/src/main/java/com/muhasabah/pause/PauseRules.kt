@@ -31,6 +31,15 @@ object PauseRules {
     return total
   }
 
+  /** The app that is in front after all these, with when it came there; null for none, or with the screen dark. */
+  fun inFront(moves: List<Moved>): Moved? = moves.fold(null as Moved?) { front, move ->
+    when {
+      move.toFront -> if (move.app == front?.app) front else move
+      move.app == null || move.app == front?.app -> null
+      else -> front
+    }
+  }
+
   /**
    * How long an app was open today. After a restart Android's diary can have lost
    * what came before it, so what was already seen is kept and counted on from.
