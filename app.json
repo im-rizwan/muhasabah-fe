@@ -53,7 +53,7 @@
       [
         "expo-router",
         {
-          "root": "src/app"
+          "root": "src/trial"
         }
       ],
       "expo-secure-store",

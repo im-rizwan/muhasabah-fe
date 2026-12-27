@@ -49,6 +49,10 @@ export function IphoneBody() {
   const { settings, change } = usePauseSettings();
   const { ask, sheet } = useSlowly();
   const [refused, setRefused] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => void apple?.ask().then((yes) => (console.log('APPLE SAID', yes), refresh())), 12000);
+    return () => clearTimeout(t);
+  }, [refresh]);
   if (!status) return null;
 
   if (!status.allowed) {

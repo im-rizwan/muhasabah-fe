@@ -44,5 +44,14 @@ jobs:
           A=/tmp/dd/Build/Products/Release-iphonesimulator/Muhasabah.app; ls $A/PlugIns $A/Extensions
           for x in $A/PlugIns/*.appex $A/Extensions/*.appex; do echo "== $x"; plutil -p "$x/Info.plist" | grep -E "Identifier|Principal"; codesign -d --entitlements - "$x" 2>/dev/null | head -20; done
           codesign -d --entitlements - $A 2>/dev/null | head -30; tar -C $(dirname $A) -czf /tmp/app.tgz Muhasabah.app
+      - name: On a simulated iPhone
+        run: |
+          D=$(xcrun simctl list devices available | grep -E "iPhone 1[67] Pro \\(" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null; mkdir -p /tmp/shots
+          xcrun simctl install $D /tmp/dd/Build/Products/Release-iphonesimulator/Muhasabah.app; (xcrun simctl launch --console $D com.muhasabah.app > /tmp/shots/console.txt 2>&1 &)
+          for n in 8 14 20 30; do sleep 7; xcrun simctl io $D screenshot /tmp/shots/$n.png; done
+          xcrun simctl spawn $D launchctl list | grep -i muhasabah; tail -20 /tmp/shots/console.txt; ls ~/Library/Logs/DiagnosticReports | grep -i muhas || echo "no crash"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: /tmp/shots, retention-days: 3 }
       - uses: actions/upload-artifact@v4
         with: { name: app, path: /tmp/app.tgz, retention-days: 3 }
