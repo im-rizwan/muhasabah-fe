@@ -11,7 +11,7 @@ import { Platform } from 'react-native';
  *   Two exceptions also buzz on Android: the circles that mark a prayer or a
  *   task done (`mark`), the app's most repeated press, and the dhikr counter
  *   (`count`), where flows/07 gives "a light haptic each tap, a slightly
- *   stronger one at every 33" on every platform, because counting without
+ *   stronger one each time the circle is full" on every platform, because counting without
  *   looking at the screen is what a tasbih is for. The web has none.
  * - A log buzzes once. A log is saved by a primary Button, which already gives
  *   the light impact (Button README), so features don't add their own. The logs
@@ -42,7 +42,7 @@ export const haptics = {
   },
   /**
    * The dhikr counter's tap (flows/07): light each count, a slightly stronger
-   * impact at every round of 33. On Android too (see above).
+   * impact each time the circle is full. On Android too (see above).
    */
   count(round: boolean): void {
     if (!handEnabled()) return;

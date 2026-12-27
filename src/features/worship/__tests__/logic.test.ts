@@ -20,10 +20,12 @@ import {
 import { canLogOn } from '@/features/shared/dayOne';
 import {
   __setDhikrStorageForTests,
-  beadPositions,
+  fillsRing,
   chipTypes,
   countError,
-  litBeads,
+  filledSpoken,
+  pointsAround,
+  ringOf,
   parseCount,
   readUnsavedCount,
   roundsCaption,
@@ -225,22 +227,45 @@ describe('quran', () => {
 });
 
 describe('dhikr', () => {
-  it('fills 33 beads, then starts again', () => {
-    expect(litBeads(0)).toBe(0);
-    expect(litBeads(21)).toBe(21);
-    expect(litBeads(33)).toBe(33);
-    expect(litBeads(34)).toBe(1);
-    const beads = beadPositions(272, 14);
-    expect(beads).toHaveLength(33);
-    expect(beads[0].x).toBeCloseTo(136);
-    expect(beads[0].y).toBeCloseTo(14);
+  it('has a point for each of the number chosen, then starts again', () => {
+    expect(ringOf(0, 33)).toMatchObject({ points: 33, lit: 0, rounds: 1, share: 0 });
+    expect(ringOf(21, 33)).toMatchObject({ points: 33, lit: 21 });
+    expect(ringOf(33, 33)).toMatchObject({ points: 33, lit: 33, full: 1, share: 1 });
+    expect(ringOf(34, 33)).toMatchObject({ points: 33, lit: 1 });
+    expect(ringOf(34, 100)).toMatchObject({ points: 100, lit: 34, rounds: 1 });
+    expect(ringOf(1, 1)).toMatchObject({ points: 1, lit: 1 });
+    const at = pointsAround(272, 14, 100);
+    expect(at).toHaveLength(100);
+    expect(at[0]!.x).toBeCloseTo(136);
+    expect(at[0]!.y).toBeCloseTo(14);
   });
 
-  it('counts rounds in words', () => {
-    expect(roundsCaption(21)).toBe('Tap the circle to count');
-    expect(roundsCaption(33)).toBe('One round of 33');
-    expect(roundsCaption(100)).toBe('Three rounds of 33');
-    expect(roundsCaption(33 * 20)).toBe('20 rounds of 33');
+  it('goes round in hundreds past a hundred, so one count is always one point', () => {
+    expect(ringOf(0, 1000)).toMatchObject({ points: 100, lit: 0, rounds: 10, full: 0 });
+    expect(ringOf(100, 1000)).toMatchObject({ lit: 100, full: 1 });
+    expect(ringOf(101, 1000)).toMatchObject({ lit: 1, full: 1 });
+    expect(ringOf(1000, 1000)).toMatchObject({ lit: 100, full: 10, share: 1 });
+    expect(ringOf(1001, 1000)).toMatchObject({ lit: 1, full: 0 });
+    // The last round has only what is left
+    expect(ringOf(301, 313)).toMatchObject({ points: 13, lit: 1, rounds: 4, full: 3 });
+    expect(ringOf(313, 313)).toMatchObject({ points: 13, lit: 13, full: 4, share: 1 });
+  });
+
+  it('fills the circle at the number, and at each hundred on the way', () => {
+    expect([0, 32, 33, 34, 66].map((n) => fillsRing(n, 33))).toEqual([false, false, true, false, true]);
+    expect([33, 99, 100].map((n) => fillsRing(n, 100))).toEqual([false, false, true]);
+    expect([100, 250, 300, 312, 313].map((n) => fillsRing(n, 313))).toEqual([true, false, true, false, true]);
+    expect(filledSpoken(66, 33)).toBe('Two rounds of 33');
+    expect(filledSpoken(200, 1000)).toBe('200 of 1,000');
+  });
+
+  it('says how far it goes, then counts rounds in words', () => {
+    expect(roundsCaption(0, 100)).toBe('Tap the circle to count to 100');
+    expect(roundsCaption(21, 33)).toBe('of 33');
+    expect(roundsCaption(33, 33)).toBe('One round of 33');
+    expect(roundsCaption(100, 33)).toBe('Three rounds of 33');
+    expect(roundsCaption(33 * 20, 33)).toBe('20 rounds of 33');
+    expect(roundsCaption(1000, 1000)).toBe('One round of 1,000');
   });
 
   it('labels Save and checks a typed number', () => {
