@@ -79,7 +79,7 @@ const EASE_OUT = Easing.bezier(0, 0, 0.3, 1);
 // A dot for a prayer that hasn't come yet: there, but quieter than a ring you can press
 const UPCOMING_ALPHA = 0.55;
 
-/** The outline of something that hasn't come yet, here and on the day arc. */
+/** The outline of something that hasn't come yet. */
 export function upcomingRing(theme: Theme): string {
   return withAlpha(theme.colors.lineStrong, UPCOMING_ALPHA);
 }

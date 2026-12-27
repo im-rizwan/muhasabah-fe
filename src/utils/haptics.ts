@@ -14,7 +14,8 @@ import { Platform } from 'react-native';
  *   stronger one each time the circle is full" on every platform, because counting without
  *   looking at the screen is what a tasbih is for. The web has none.
  *   And so does turning to face the Qibla (`facing`): the hand knows it before
- *   the eye does, and someone who can't see the dial needs it.
+ *   the eye does, and someone who can't see the dial needs it. And sliding
+ *   along the day (`pass`, `whole`): the finger covers the piece it is on.
  * - A log buzzes once. A log is saved by a primary Button, which already gives
  *   the light impact (Button README), so features don't add their own. The logs
  *   made without a Button carry their own: the dhikr counter's circle and the
@@ -54,6 +55,16 @@ export const haptics = {
   facing(): void {
     if (!handEnabled()) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+  },
+  /** Sliding from one piece of the day to the next: the lightest tick there is. iOS and Android. */
+  pass(): void {
+    if (Platform.OS === 'android') Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Clock_Tick).catch(() => undefined);
+    else if (enabled()) Haptics.selectionAsync().catch(() => undefined);
+  },
+  /** Everything for today is done: once, as the day closes up. iOS and Android. */
+  whole(): void {
+    if (!handEnabled()) return;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
   },
   /** A selection tick, from the choosing controls only. */
   selection(): void {

@@ -141,7 +141,7 @@ describe('logsState', () => {
 });
 
 describe('TD-Today', () => {
-  it('greets, shows the day, the arc and the five prayers with their statuses', async () => {
+  it('greets, shows the day to slide along, what comes next, and the five prayers with their statuses', async () => {
     mockApi({
       summary: summaryOf('2026-12-14', {
         dailyPrayers: [dayLog('FAJR', 's-on')],
@@ -154,8 +154,10 @@ describe('TD-Today', () => {
     expect(screen.getByText(/^Monday 14 December · \d+ Rajab$/)).toBeTruthy();
     expect(await screen.findByText('Asr at 3:42 PM')).toBeTruthy();
     expect(screen.getByText('Salah today')).toBeTruthy();
-    // Dhuhr isn't logged, so the arc leads with it
-    expect(screen.getByText('Dhuhr now')).toBeTruthy();
+    // Dhuhr isn't logged, so the day opens on it
+    expect(screen.getByText('Now · Not logged yet')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Log Dhuhr as prayed' })).toBeTruthy();
+    expect(screen.getByLabelText('4 left')).toBeTruthy();
     expect(screen.getByText('Prayed')).toBeTruthy();
     // Dhuhr's time is now, until Asr's
     expect(screen.getByText('Now, until 3:42 PM')).toBeTruthy();
@@ -180,7 +182,9 @@ describe('TD-Today', () => {
     });
     // The day was known: a 409 would update the log already there (not a blind tap)
     expect((outbox.entries.at(-1)!.vars as { blind?: boolean }).blind).toBeUndefined();
-    expect(await screen.findAllByText('Prayed')).toHaveLength(1);
+    // In its row, and over the day, which shows it for a moment
+    expect(await screen.findAllByText('Prayed')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Take back Dhuhr' })).toBeTruthy();
     await act(async () => currentToast()!.onAction!());
     // The create was never sent, so the two cancel out
     expect(outbox.pendingCount).toBe(0);
@@ -189,17 +193,18 @@ describe('TD-Today', () => {
     expect(screen.getByRole('checkbox', { name: 'Dhuhr: Now, until 3:42 PM' })).not.toBeChecked();
   });
 
-  it('once Isha is logged the arc leads with tomorrow’s Fajr, and says that it’s tomorrow’s', async () => {
+  it('opens on Isha while it waits, with tomorrow’s Fajr said to be tomorrow’s, also once it’s logged', async () => {
     at(new Date(2026, 11, 14, 23, 22));
     mockApi();
     await renderScreen(<TodayScreen />);
-    expect(await screen.findByText('Isha now')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Log Isha as prayed' })).toBeTruthy();
     expect(screen.getByText('Fajr tomorrow at 5:39 AM')).toBeTruthy();
     expect(screen.queryByText(/^in \d/)).toBeNull();
     await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Isha: Now' })));
-    expect(await screen.findByText('At 5:39 AM, in 6 h 17 min')).toBeTruthy();
-    expect(screen.getByText('Fajr tomorrow')).toBeTruthy();
-    expect(screen.queryByText('Isha now')).toBeNull();
+    expect(await screen.findByRole('button', { name: 'Take back Isha' })).toBeTruthy();
+    expect(screen.getByText('Fajr tomorrow at 5:39 AM')).toBeTruthy();
+    // Late, and one of five done: what was done is said, and not what wasn't
+    expect(screen.getByLabelText('1 done today')).toBeTruthy();
   });
 
   it('after midnight last night’s Isha has a row until Fajr, and is logged on its own day', async () => {
@@ -213,7 +218,7 @@ describe('TD-Today', () => {
     await act(async () => fireEvent.press(circle));
     expect(outbox.entries.at(-1)).toMatchObject({ method: 'POST', body: { prayerName: 'ISHA', prayerStatusId: 's-on', date: '2026-12-14' } });
     expect(await screen.findByRole('checkbox', { name: 'Isha: Last night · Prayed' })).toBeChecked();
-    expect(screen.getByText('Fajr at 5:38 AM')).toBeTruthy();
+    expect(screen.getByText('Fajr at 5:38 AM, in 5 h 8 min')).toBeTruthy();
     // The row under it is still the new day's own
     expect(screen.getAllByRole('checkbox', { name: /: Upcoming$/ })).toHaveLength(5);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Isha, .*Last night/ })));
@@ -226,7 +231,7 @@ describe('TD-Today', () => {
     mockApi({ summary: summaryOf('2026-12-15'), times: { ...TIMES, date: '2026-12-15' } });
     const daily = jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue({ items: [], total: 0, ...PAGE });
     await renderScreen(<TodayScreen />);
-    expect(await screen.findByText('Fajr at 5:38 AM')).toBeTruthy();
+    expect(await screen.findByText('Fajr at 5:38 AM, in 5 h 8 min')).toBeTruthy();
     expect(screen.queryByText(/last night/i)).toBeNull();
     expect(daily).not.toHaveBeenCalled();
   });
