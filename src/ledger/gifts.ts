@@ -1,6 +1,6 @@
 import type { Day } from '@/features/shared/dates';
 import { spanOn } from '@/features/routine/credit';
-import { addDays, weekday } from '@/features/rhythm/dates';
+import { addDays } from '@/features/rhythm/dates';
 import type { Calendar } from './calendar';
 import { creditIn } from './credit';
 import { plainText } from './merge';
@@ -30,7 +30,7 @@ export function asDone(habit: HabitPlan, spans: readonly RoutineSpan[], calendar
     const held = record.sizes?.[habit.id];
     if (!tick && !held && !items.length) continue;
     const span = spanOn({ spans: spans as RoutineSpan[] }, day);
-    const done = (plan: PlanSize) => creditIn(habit, plan as RoutineSpan, weekday(day), record, tick);
+    const done = (plan: PlanSize) => creditIn(habit, plan as RoutineSpan, day, record, tick);
     let plan: PlanSize | undefined | null;
     // Settled with this very tick in sight, or the tick says the same. One from a device that hadn't seen it speaks for itself
     if (held && (!tick || (fits(tick, held.plan) && (tick.changed === held.tick || tick.of === held.plan.target)))) {

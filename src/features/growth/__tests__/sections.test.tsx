@@ -36,7 +36,7 @@ describe('Plan sections', () => {
 
 describe('Growth sections', () => {
   it('lists the parts in tab order', () => {
-    expect(GROWTH_SECTIONS.map((s) => s.label)).toEqual(['Study', 'Skills', 'Health']);
+    expect(GROWTH_SECTIONS.map((s) => s.label)).toEqual(['Study', 'Skills', 'Health', 'My lists']);
   });
 
   it('opens the part named by ?section=, and Study for anything else', () => {

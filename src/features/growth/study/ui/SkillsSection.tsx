@@ -49,7 +49,7 @@ export function useAddSkill() {
  * each with the word from its latest entry and its topics covered. No
  * built-ins: the list is only what they add.
  */
-export function SkillsSection(_props: GrowthSectionProps) {
+export function SkillsSection({ own }: GrowthSectionProps) {
   const skills = useSkills();
   const progress = useSkillProgress();
   const list = useMemo(() => shownSkills(skills.data), [skills.data]);
@@ -82,6 +82,7 @@ export function SkillsSection(_props: GrowthSectionProps) {
         <Button variant="secondary" size="lg" icon="plus" block onPress={() => setAdding(true)}>
           Add a skill
         </Button>
+        {own}
         {sheet}
       </>
     );
@@ -97,6 +98,7 @@ export function SkillsSection(_props: GrowthSectionProps) {
         <Button variant="primary" size="lg" icon="plus" block onPress={() => setAdding(true)}>
           Add a skill
         </Button>
+        {own}
         {sheet}
       </>
     );
@@ -116,6 +118,7 @@ export function SkillsSection(_props: GrowthSectionProps) {
         ))}
         <ListRow icon="plus" title="Add a skill" tone="action" onPress={() => setAdding(true)} />
       </ListGroup>
+      {own}
       {sheet}
     </>
   );

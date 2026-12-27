@@ -4,7 +4,7 @@ import { pageTitle } from '../page-title';
 
 it.each([
   ['/today', 'Today · Muhasabah'],
-  ['/settings/lists/foods', 'Your lists · Muhasabah'],
+  ['/settings/lists/foods', 'Choices when you log · Muhasabah'],
   ['/account/delete/code', 'Delete account · Muhasabah'],
   ['/prayer-times/', 'Prayer times · Muhasabah'],
   ['/', 'Muhasabah'],

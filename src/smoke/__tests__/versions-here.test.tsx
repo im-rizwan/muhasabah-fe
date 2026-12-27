@@ -15,7 +15,6 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 const button = (name: string | RegExp) => screen.findByRole('button', { name });
-const lastButton = (name: string) => screen.getAllByRole('button', { name }).at(-1)!;
 const said = () => (useToastStore.getState() as unknown as { current?: { message: string } }).current?.message;
 type Phone = Awaited<ReturnType<typeof phone>>;
 const calendar = (p: Phone) => p.send<RoutineCalendar>('GET', '/routine/calendar');
@@ -36,22 +35,20 @@ async function inRamadan(p: Phone, read: string, startDate = '2027-02-08', endDa
   return id;
 }
 
-it('one press makes a version and opens it, and a second turns it on', async () => {
+it('a while is made once with its days, however often it is pressed', async () => {
   const p = await phone(new Date(2026, 11, 14, 14, 0));
   await p.habit({}, '2026-12-08');
   await openApp('/plan?section=routine');
-  await press(await button(/^Add a version/));
-  const travel = await button(/^Travel/);
+  await press(await button(/^Plan something for a while/));
+  await press(await button(/^Travel/));
+  const start = await button('Start it today');
   await act(async () => {
-    fireEvent.press(travel);
-    fireEvent.press(travel);
+    fireEvent.press(start);
+    fireEvent.press(start);
   });
   await settle(200);
   expect(screen.queryByText(/It isn’t here|isn’t in your routine/)).toBeNull();
-  await press(await button('Turn it on'));
-  await press(lastButton('Turn it on'));
-  await settle(100);
-  expect(said()).toBe('Travel is on. Your usual is back after 20 December');
+  expect(said()).toBe('Travel is on until 20 December');
   expect((await calendar(p)).versions).toHaveLength(1);
   expect((await calendar(p)).switches).toEqual([expect.objectContaining({ startDate: '2026-12-14', endDate: '2026-12-20' })]);
 });
@@ -68,9 +65,9 @@ it('a size changed inside a version is there from tomorrow, and going back to th
   await settle(150);
   expect(screen.getByText('On until 15 February')).toBeTruthy();
   expect(await sizes(p, read, '2027-02-08', '2027-02-16')).toBe('20 20 20 10 10 10 10 10 5');
-  await press(await button(/^Go back to my usual now/));
+  await press(await button(/^Go back to my everyday routine now/));
   await settle(150);
-  expect(said()).toBe('Your usual routine is back');
+  expect(said()).toBe('Your everyday routine is back');
   expect(await sizes(p, read, '2027-02-08', '2027-02-16')).toBe('20 20 5 5 5 5 5 5 5');
 });
 
@@ -80,9 +77,9 @@ it('Travel inside Ramadan says what comes back, and leaves Ramadan whole when it
   await inRamadan(p, read, '2027-02-08', '2027-03-09');
   const travel = (await p.send<RoutineCalendar>('POST', '/routine/versions', { kind: 'TRAVEL', name: 'Travel' })).versions.find((v) => v.name === 'Travel')!.id;
   await openApp(`/plan/version/${travel}`);
-  await press(await button('Turn it on'));
+  await press(await button('Choose its days'));
   expect(screen.getByText('The day after, Ramadan is back. You can end it sooner.')).toBeTruthy();
-  await press(lastButton('Turn it on'));
+  await press(await button('Start it today'));
   await settle(100);
   expect(said()).toBe('Travel is on. Ramadan is back after 16 February');
   expect(await sizes(p, read, '2027-02-08', '2027-02-18')).toBe('20 20 5 5 5 5 5 5 5 20 20');
@@ -98,7 +95,7 @@ it('a version removed takes what was only in it along, and leaves nothing behind
   const id = await inRamadan(p, read);
   await p.habit({ name: 'Tarawih', unit: 'TIMES', target: 1, onlyIn: id }, '2027-02-08');
   await openApp(`/plan/version/${id}`);
-  await press(await button('Remove this version'));
+  await press(await button('Remove it from my plan'));
   await press(await button('Remove it'));
   await settle(200);
   expect(await screen.findByText('Read')).toBeTruthy();

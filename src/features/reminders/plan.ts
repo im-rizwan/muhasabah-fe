@@ -9,8 +9,10 @@ import { routineOn, type DayItem } from '@/features/routine/logic';
 import { fromDay, shiftDay, weekStart, type Day } from '@/features/shared/dates';
 import { askedOf, weekOf } from '@/ledger/calendar';
 import { spanOn } from '@/features/routine/credit';
+import { leftOut } from '@/ledger/falls';
 import { isFriday, localDay, parseDay } from '@/features/today/date';
 import { logsBySlot, PRAYER_LABEL, SLOTS, type Slot } from '@/features/today/prayers';
+import { ownItemsOn, type OwnTap, type RemindedThing } from './own';
 import type { ReminderSettings } from './settings';
 import { ALL_DONE, askAfter, askFajr, askFriday, askHabit, askIshaLastNight, askPrayer, begins, beginsFriday, BUTTON, CHANNELS, DISCREET, EVENING, FEW_OPEN, GOING_QUIET, HOPE, logged, stillOpen, stillTime, type ChannelId } from './words';
 
@@ -55,7 +57,7 @@ const AWAY = { all: [0, 2], evening: [3, 9], last: [10, 10], always: [0, PLAN_DA
 // ── What the phone is given ───────────────────────────────────────────────────
 
 /** What an answer means, handed back to the app with the tap. */
-export type TapData = { kind: 'prayer'; date: Day; slot: Slot; friday: boolean } | { kind: 'habits'; date: Day; items: HabitTap[] } | { kind: 'none' };
+export type TapData = { kind: 'prayer'; date: Day; slot: Slot; friday: boolean } | { kind: 'habits'; date: Day; items: HabitTap[] } | { kind: 'own'; date: Day; items: OwnTap[] } | { kind: 'none' };
 
 /** Enough to tick a habit without the routine at hand: its size when the reminder was made. */
 export interface HabitTap {
@@ -126,6 +128,8 @@ export interface PlanInput {
   /** The last times the server gave, for the day they name. */
   times: TodayPrayerTimes | null;
   routine: readonly RoutineItem[];
+  /** Things in the person's own lists that are for set days. */
+  own?: readonly RemindedThing[];
   /** Today's logs, for how far each habit has come; null when they aren't at hand. */
   today: DaySummary | null;
   /** What is already done (doneOn). */
@@ -484,6 +488,8 @@ export function makePlan(input: PlanInput): NativePlan {
     for (let i = 0; i <= PLAN_DAYS; i += 1) {
       const day = shiftDay(first, i);
       if (settings.pausedUntil && day < settings.pausedUntil) continue;
+      // Before the excused days: a medicine is taken on those too
+      items.push(...ownItemsOn(day, input, PLAN_DAYS));
       if (input.excused?.(day)) continue;
       items.push(...itemsOn(day, input, timesOf(day), timesOf(shiftDay(day, 1)), day === today));
     }
@@ -503,7 +509,7 @@ export function makePlan(input: PlanInput): NativePlan {
 
 /** Where the week stands on a day of it for what is asked so many times a week, as far as today tells. */
 function weekStands({ today, routine }: PlanInput, day: Day, item: RoutineItem) {
-  const week = weekOf(item.spans, day, () => false);
+  const week = weekOf(item, day, () => false);
   if (!week || !today || weekStart(today.date) !== weekStart(day)) return week;
   const before = today.weeks?.find((w) => w.itemId === item.id)?.before ?? 0;
   const kept = day > today.date && routineOn(routine, today.date, today).some((r) => r.item.id === item.id && r.credit.kept);
@@ -522,6 +528,7 @@ function itemsOn(day: Day, input: PlanInput, times: DayTimes | null, next: DayTi
   // What this week has enough of already isn't asked about on the rest of its days
   const weeks = new Map(input.routine.map((item) => [item.id, spanOn(item, day)?.excused ? null : weekStands(input, day, item)]));
   const wanted = routineOn(input.routine, day, isToday ? (input.today ?? undefined) : undefined).filter(({ item, credit }) => {
+    if (leftOut(item.kind, day, credit.span.ramadan)) return false;
     const week = weeks.get(item.id);
     return week ? week.before < week.of : credit.planned;
   });

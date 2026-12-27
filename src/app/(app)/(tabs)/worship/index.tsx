@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { OwnHere } from '@/features/own/ui/OwnLists';
 import { ActsSection } from '@/features/worship/ui/ActsSection';
 import { DhikrSection } from '@/features/worship/ui/DhikrSection';
 import { QuranSection } from '@/features/worship/ui/QuranSection';
@@ -27,6 +28,7 @@ export default function Worship() {
       {section === 'dhikr' ? <DhikrSection /> : null}
       {section === 'fasting' ? <ActsSection key="fasting" kind="fasting" startLogging={startLogging} startDay={startDay} onStarted={clearLog} /> : null}
       {section === 'giving' ? <ActsSection key="charity" kind="charity" startLogging={startLogging} startDay={startDay} onStarted={clearLog} /> : null}
+      <OwnHere key={`own-${section}`} place={section} />
     </WorshipScreen>
   );
 }
