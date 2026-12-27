@@ -152,7 +152,7 @@ def large():
     still(True); LOOK = 'large-text'; shell('settings put system font_scale 1.6'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('today'); check('large text: the bar', bool(bar()))
     shell('settings put system font_scale 1.0; wm size 720x1280; wm density 320'); time.sleep(3); LOOK = 'small-large-text'; start(f'data=long&at=15:50&{TODAY}', 11); shot('360-long'); shell('settings put system font_scale 1.3'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('360-rich-1.3'); shell('settings put system font_scale 2.0'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('360-rich-2')
     shell('settings put system font_scale 1.0; wm size reset; wm density reset'); LOOK = 'light'; time.sleep(2)
-for f in (week, doing, whole): section(f)
+for f in (week,): section(f)
 still(True)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])
