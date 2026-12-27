@@ -21,6 +21,9 @@ const PARTS = [
   { name: 'MuhasabahPauseReport', id: 'pausereport', source: 'Report.swift', point: 'com.apple.deviceactivityui.report-extension', kit: true, shared: false, frameworks: ['DeviceActivity', 'SwiftUI'] },
 ];
 
+// Each part has its own copy, under a name of its own: CocoaPods can't tell two files of one name apart
+const copyOf = (part, file) => `${part.name}-${file}`;
+
 const groupOf = (bundleId) => `group.${bundleId}`;
 
 function info(part, config) {
@@ -60,7 +63,7 @@ function writeParts(config, root, ios) {
     const to = path.join(ios, part.name);
     fs.mkdirSync(to, { recursive: true });
     fs.copyFileSync(path.join(root, FROM, 'Extensions', part.name, part.source), path.join(to, part.source));
-    if (part.shared) for (const file of SHARED) fs.copyFileSync(path.join(shared, file), path.join(to, file));
+    if (part.shared) for (const file of SHARED) fs.copyFileSync(path.join(shared, file), path.join(to, copyOf(part, file)));
     if (part.mark) fs.copyFileSync(path.join(root, FROM, 'PauseMark.png'), path.join(to, 'PauseMark.png'));
     fs.writeFileSync(path.join(to, 'Info.plist'), info(part, config));
     fs.writeFileSync(path.join(to, `${part.name}.entitlements`), rights(part, bundleId));
@@ -75,8 +78,8 @@ function addParts(project, config) {
   objects.PBXTargetDependency ??= {};
   objects.PBXContainerItemProxy ??= {};
   for (const part of PARTS) {
-    const files = [part.source, ...(part.shared ? SHARED : [])];
-    const group = project.addPbxGroup([...files, 'Info.plist', `${part.name}.entitlements`, ...(part.mark ? ['PauseMark.png'] : [])], part.name, part.name);
+    const files = [part.source, ...(part.shared ? SHARED.map((file) => copyOf(part, file)) : [])];
+    const group = project.addPbxGroup([...files, ...(part.mark ? ['PauseMark.png'] : [])], part.name, part.name);
     const mainGroup = project.getFirstProject().firstProject.mainGroup;
     project.addToPbxGroup(group.uuid, mainGroup);
     const target = project.addTarget(part.name, 'app_extension', part.name, `${bundleId}.${part.id}`);
