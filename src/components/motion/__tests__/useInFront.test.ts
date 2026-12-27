@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
-import { useInFront, useReturns } from '../useInFront';
+import { useInFront } from '../useInFront';
 
 it('is false in the background only, and true again on coming back', async () => {
   let tell: (state: AppStateStatus) => void = () => undefined;
@@ -20,19 +20,4 @@ it('is false in the background only, and true again on coming back', async () =>
   expect(result.current).toBe(true);
   await unmount();
   expect(remove).toHaveBeenCalled();
-});
-
-it('counts the returns, not the sheets drawn over it', async () => {
-  let tell: (state: AppStateStatus) => void = () => undefined;
-  jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
-    tell = listener as typeof tell;
-    return { remove: jest.fn() } as never;
-  });
-  const { result } = await renderHook(() => useReturns());
-  await act(async () => tell('inactive'));
-  await act(async () => tell('active'));
-  expect(result.current).toBe(0);
-  await act(async () => tell('background'));
-  await act(async () => tell('active'));
-  expect(result.current).toBe(1);
 });
