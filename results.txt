@@ -1,0 +1,109 @@
+  console.info
+    chrome 159.0.8154.58
+
+      at Object.info (lab/code.test.ts:215:11)
+
+  console.info
+    keys sent at sign-up by two tabs: 2
+
+      at Object.info (lab/code.test.ts:246:11)
+
+  console.info
+    steps: /onboarding/verified, /onboarding/about, /onboarding/where, /onboarding/start
+
+      at Object.info (lab/code.test.ts:297:11)
+
+  console.info
+    before: answers without a status:null; {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":1798444248635,"codeMark":"unseen","codeShown":1798357832390,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":1798530654175,"newer":0,"restored":false,"sending":false,"sentAt":1798530654363,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:349:13)
+
+  console.info
+    after: answers without a status:null; {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":1798444248635,"codeMark":"unseen","codeShown":1798357832390,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":1798530654939,"newer":0,"restored":false,"sending":false,"sentAt":1798530655147,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:349:13)
+
+FAIL lab/code.test.ts (124.083 s)
+  ✓ two tabs that sign up at the same moment end up with one key, and both work (35450 ms)
+  ✓ signing up on the screens shows no code at any step (11647 ms)
+  ✓ nothing logged: nothing is asked, even days later (3737 ms)
+  ✓ asks on the second day in a browser, and "Later" means tomorrow (10267 ms)
+  ✓ closed in the middle of making the code: nothing is lost, and it asks again (1577 ms)
+  ✕ "Save it now" asks for the password, shows the code, and the other tab goes on by itself (22122 ms)
+  ✓ Today doesn’t ask again, and the promise and the code have their place in Settings (7014 ms)
+  ✕ that code, typed after signing in again, opens everything (21142 ms)
+
+  ● "Save it now" asks for the password, shows the code, and the other tab goes on by itself
+
+    Never saw Your password first. At /settings/recovery: Skip to content
+    Back
+    Your way back in
+    If this browser forgets your entries, this code opens them again, here or on a phone.
+    F1Z2
+    PME1
+    VDJZ
+    3MYY
+    VNN6
+    PJ22
+    EGBQ
+    Keep it in your notes, your password manager or on paper. We don’t have it, so we can’t send it to you later.
+    You’ll get an email that says your key was changed. That was this.
+    Copy it
+    I’ve written it down
+
+    [0m [90m 158 |[39m     }
+     [90m 159 |[39m     [36mawait[39m [36mthis[39m[33m.[39mpicture([32m`stuck-${++stuck}`[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 160 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`Never saw ${words}. At ${await this.run('return location.pathname')}: ${text.slice(0, 1500)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 161 |[39m   }
+     [90m 162 |[39m   [36mprivate[39m [36masync[39m find(script[33m:[39m string[33m,[39m arg[33m:[39m string[33m,[39m ms [33m=[39m [35m15[39m_000)[33m:[39m [33mPromise[39m[33m<[39m[33mstring[39m[33m>[39m {
+     [90m 163 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) {[0m
+
+      at lab/code.test.ts:160:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● that code, typed after signing in again, opens everything
+
+    Never saw Open your entries. At /welcome: Skip
+    A quiet place to return to yourself
+    Muhasabah means taking account of yourself: a few honest minutes with your day, before it slips by.
+    O you who have believed, fear Allāh. And let every soul look to what it has put forth for tomorrow - and fear Allāh. Indeed, Allāh is Aware of what you do.
+    Quran 59:18 · English translation, Noor International Center, V1.1.2 · QuranEnc.com
+    Start small, and keep it
+    Begin with one to three things you could keep even on a hard day. Add more when you’re ready.
+    "Do not belittle any good deed, even if it be meeting your brother with a cheerful face."
+    Abu Dharr, from the Prophet ﷺ · Muslim 2626 · Authentic · HadeethEnc.com
+    Fajr
+    Prayer
+    Quran
+    1 page
+    Buy the groceries
+    Task
+    Your whole day, in one place
+    Prayers, Quran, adhkar, study, sleep, even the groceries. Plan it once and tick it off. Try one now.
+    It’s never too late to turn back
+    Hard days will come. Miss one and nothing here resets: no streak is lost, nobody is ranked, and you can begin again at any hour.
+    Say, "O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allāh. Indeed, Allāh forgives all sins. Indeed, it is He who is the Forgiving, the Merciful."
+    Translator’s note on “Allāh forgives all sins”: For those who repent and correct themselves.
+    Quran 39:53 · English translation, Noor International Center, V1.1.2 · QuranEnc.com
+    See how far you’ve come
+    Your record starts on day one, so there’s nothing to catch up on. From then on, see what’s going
+
+    [0m [90m 158 |[39m     }
+     [90m 159 |[39m     [36mawait[39m [36mthis[39m[33m.[39mpicture([32m`stuck-${++stuck}`[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 160 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`Never saw ${words}. At ${await this.run('return location.pathname')}: ${text.slice(0, 1500)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 161 |[39m   }
+     [90m 162 |[39m   [36mprivate[39m [36masync[39m find(script[33m:[39m string[33m,[39m arg[33m:[39m string[33m,[39m ms [33m=[39m [35m15[39m_000)[33m:[39m [33mPromise[39m[33m<[39m[33mstring[39m[33m>[39m {
+     [90m 163 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) {[0m
+
+      at lab/code.test.ts:160:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 6 passed, 8 total
+Snapshots:   0 total
+Time:        124.17 s
+Ran all test suites.
