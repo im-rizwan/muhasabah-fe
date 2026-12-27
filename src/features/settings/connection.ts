@@ -104,7 +104,7 @@ const SAFE = 'Your entries are safe on this device, and they’ll go up by thems
 // PROPOSED: the design draws a waiting row only for the saved data (SV-Database-down)
 const NOTHING_WAITING = 'Anything you log is saved on this device, and goes up by itself when it’s back.';
 
-/** "just now", "at 16:42 today", "yesterday at 21:05", "on 12 December at 9:30" (the device's clock). */
+/** "just now", "at 4:42 PM today", "yesterday at 9:05 PM", "on 12 December at 9:30 AM" (the device's clock). */
 export function syncedWhen(at: number, now: number = Date.now()): string {
   if (now - at < 60_000) return 'just now';
   const clock = clockOf(new Date(at).toISOString());

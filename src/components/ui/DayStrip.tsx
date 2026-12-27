@@ -20,8 +20,10 @@ export interface DayStripDay {
 }
 
 export interface DayStripProps {
-  /** The last seven days, oldest first, today last. */
+  /** A run of days, oldest first: at most seven. */
   days: DayStripDay[];
+  /** How many places the row has when there are fewer days than that: the days keep to the right, each as wide as in a full row. */
+  places?: number;
   /**
    * Controlled day; `undefined` means no day chosen. Leave the prop out entirely
    * and use `defaultValue` to let the strip keep its own.
@@ -44,12 +46,12 @@ const WEEKDAY_MAX_SCALE = 1.2;
 const DATE_MAX_SCALE = 1.5;
 
 /**
- * Picks which day a log belongs to from the last seven days: equal cells,
+ * Picks which day a log belongs to from a run of days: equal cells,
  * weekday over date. The chosen day fills with `accent`; today, when not
  * chosen, sits on `accent-soft`. No day is ever marked missed or empty.
  */
 export function DayStrip(props: DayStripProps) {
-  const { days, value, defaultValue, onChange, label = 'Day', style } = props;
+  const { days, places = days.length, value, defaultValue, onChange, label = 'Day', style } = props;
   const styles = useStyles();
   const fade = usePressFade();
   const controlled = 'value' in props;
@@ -70,6 +72,9 @@ export function DayStrip(props: DayStripProps) {
 
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.row, style]} {...arrowKeys('radio')}>
+      {Array.from({ length: Math.max(0, places - days.length) }, (_, i) => (
+        <View key={`place${i}`} style={styles.place} />
+      ))}
       {days.map((d) => {
         const on = d.value === current;
         const fg: ColorName = on ? 'onAccent' : d.today ? 'accentInk' : 'ink';
@@ -108,6 +113,7 @@ export function DayStrip(props: DayStripProps) {
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', alignSelf: 'stretch', gap: t.space[1] },
+  place: { flex: 1, minWidth: 0 },
   day: {
     flex: 1,
     minWidth: 0,

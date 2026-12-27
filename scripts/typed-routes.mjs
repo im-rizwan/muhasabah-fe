@@ -15,9 +15,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(resolve(root, 'package.json'));
 const requireContext = require('expo-router/build/testing-library/require-context-ponyfill').default;
 const { EXPO_ROUTER_CTX_IGNORE } = require('expo-router/_ctx-shared');
-// Since Expo 57 the generator is in the package behind `expo start`, which only Expo's own tools depend on
-const from = (request, name) => createRequire(request.resolve(`${name}/package.json`));
-const cli = from(from(require, 'expo'), '@expo/cli');
+// Expo's own command line holds the generator, so it's looked up from there
+const cli = createRequire(createRequire(require.resolve('expo/package.json')).resolve('@expo/cli/package.json'));
 const { getTypedRoutesDeclarationFile } = cli('@expo/router-server/build/typed-routes/generate');
 
 const ctx = requireContext(resolve(root, 'src/app'), true, EXPO_ROUTER_CTX_IGNORE);

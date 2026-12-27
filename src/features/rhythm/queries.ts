@@ -126,7 +126,7 @@ export function answerAskedAt(start: Day, end: Day): number {
 }
 
 /** Reads the range and keeps the answer, unless the account changed while it was on its way (a cold start can take a minute). */
-async function readAndKeep(start: Day, end: Day): Promise<RangeInsights> {
+export async function readAndKeep(start: Day, end: Day): Promise<RangeInsights> {
   const askedBy = useAuthStore.getState().user?.id ?? null;
   const askedAt = Date.now();
   const data = await rhythmApi.insights(start, end, localDay());
@@ -177,7 +177,8 @@ export function useRhythmFreshness(start: Day, end: Day, firstDay?: Day | null):
       setFocused(true);
       const state = queryClient.getQueryState(rhythmKeys.range(start, end));
       const synced = outbox.lastSyncedAt ?? 0;
-      if (state?.data && state.dataUpdatedAt > 0 && synced > state.dataUpdatedAt) {
+      // Set beside when the answer was asked for: a log that landed while it was on its way isn't in it
+      if (state?.data && state.dataUpdatedAt > 0 && synced > (answerAskedAt(start, end) || state.dataUpdatedAt)) {
         void queryClient.invalidateQueries({ queryKey: rhythmKeys.range(start, end), refetchType: 'active' });
         if (firstCanMove) void queryClient.invalidateQueries({ queryKey: rhythmKeys.firstDay, refetchType: 'active' });
       }

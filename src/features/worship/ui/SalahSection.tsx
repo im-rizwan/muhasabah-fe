@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { Button } from '@/components/ui/Button';
 import { DayStrip } from '@/components/ui/DayStrip';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import type { OtherPrayerLog } from '@/api/worship';
@@ -7,7 +9,7 @@ import { QiblaButton } from '@/features/qibla/ui/QiblaButton';
 import { useFirstLogDay } from '@/features/rhythm/queries';
 import { useDailyPrayers } from '@/features/today/queries';
 import { useOfflineMutation } from '@/sync';
-import { fromDay, lastSevenDays, type Day } from '@/features/shared/dates';
+import { shiftDay, stripDays, type Day } from '@/features/shared/dates';
 import { clearOtherPrayer, logOtherPrayer, updateOtherPrayer, type OtherPrayerVars } from '../mutations';
 import { useOtherPrayers, useOtherPrayerTypes } from '../queries';
 import { inLoggedOrder, otherPrayerIcon, otherPrayersFooter, otherPrayerToast, pickerTypes, rakahsText } from '../salah';
@@ -18,11 +20,14 @@ import { retryLoad, useSectionLoad } from '@/features/shared/sectionLoad';
 import { SectionSkeleton } from '@/features/shared/SectionSkeleton';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
+import { makeStyles } from '@/theme';
+import { rangeWords } from '@/features/rhythm/dates';
+import { RangeNav } from '@/features/rhythm/ui/parts';
 import { useToday } from './useToday';
 
 /**
- * Worship › Salah (TD-Worship-day, OP-*): the day strip, Today's SalahDay for
- * the chosen day (the same logging, sheets and cache as Today: flows/04
+ * Worship › Salah (TD-Worship-day, OP-*): today and yesterday, large, with the
+ * days before them one quiet press away; Today's SalahDay for the chosen day (the same logging, sheets and cache as Today: flows/04
  * "Editing a past day works exactly like today"), and the other prayers
  * prayed that day, which are Worship's own.
  *
@@ -38,15 +43,19 @@ export function SalahSection({ startLogging, onStarted }: { /** Open "Log anothe
   const onOthersSheet = useCallback((open: boolean) => setSheetOpen((s) => (s.others === open ? s : { ...s, others: open })), []);
   const t = useHeldWhile(useToday(), sheetOpen.day || sheetOpen.others);
   const first = useFirstLogDay();
-  // From day one on; today is always there
-  const days = useMemo(() => lastSevenDays(fromDay(t)).filter((d) => d.today || d.value >= first), [t, first]);
-  // null follows today, past midnight too; a day that has left the strip falls back to today
+  // Yesterday only if it's day one or later; today is always there
+  const near = useMemo(() => stripDays(t, 2, t).filter((d) => d.today || d.value >= first), [t, first]);
+  const [earlier, setEarlier] = useState(false);
+  // null follows today, past midnight too
   const [chosen, setChosen] = useState<Day | null>(null);
-  // Asked for from Today, the form is about today, whatever day the strip was left on
+  // Asked for from Today, the form is about today, whatever day was left chosen
   useEffect(() => {
     if (startLogging) setChosen(null);
   }, [startLogging]);
-  const day = chosen && chosen !== t && days.some((d) => d.value === chosen) ? chosen : t;
+  // A day that isn't on the page any more (put away, or past midnight) gives way to today
+  const oldest = earlier ? first : near[0].value;
+  const day = chosen && chosen < t && chosen >= oldest ? chosen : t;
+  const choose = (v: Day) => setChosen(v === t ? null : v);
 
   const daily = useDailyPrayers(day);
   const others = useOtherPrayers(day);
@@ -55,11 +64,29 @@ export function SalahSection({ startLogging, onStarted }: { /** Open "Log anothe
   const { error: loadError } = useSectionLoad(loads);
   const othersPending = others.data === undefined && others.isPending && others.fetchStatus === 'fetching';
   const showSkeleton = useDelayed(othersPending && !loadError);
+  const styles = useStyles();
 
   return (
     <>
       {loadError ? <LoadError what="your prayers" error={loadError} onRetry={() => retryLoad(loads)} /> : null}
-      <DayStrip label="Day" days={days} value={day} onChange={(v) => setChosen(String(v) === t ? null : String(v))} />
+      <View style={styles.days}>
+        <DayStrip label="Day" days={near} value={day} onChange={(v) => choose(String(v))} />
+        {first < near[0].value ? (
+          <>
+            {earlier ? <EarlierDays today={t} last={shiftDay(near[0].value, -1)} first={first} value={day} onChange={choose} /> : null}
+            <Button
+              variant="quiet"
+              size="sm"
+              icon={earlier ? undefined : 'chevron-down'}
+              onPress={() => setEarlier((on) => !on)}
+              accessibilityState={{ expanded: earlier }}
+              style={styles.more}
+            >
+              {earlier ? 'Hide earlier days' : 'Earlier days'}
+            </Button>
+          </>
+        ) : null}
+      </View>
       <SalahDay day={day} onSheetOpenChange={onDaySheet} action={<QiblaButton />} />
       {othersPending && !loadError ? (
         showSkeleton ? <SectionSkeleton rows={1} /> : null
@@ -69,6 +96,35 @@ export function SalahSection({ startLogging, onStarted }: { /** Open "Log anothe
     </>
   );
 }
+
+/**
+ * The days before yesterday, a week at a time and back to `first`. One press
+ * per day, and the week stays where it is, so several days missed in a row are
+ * filled in one after the other.
+ */
+function EarlierDays({ today, last, first, value, onChange }: { today: Day; last: Day; first: Day; value: Day; onChange: (day: Day) => void }) {
+  const [weeksBack, setWeeksBack] = useState(0);
+  const end = shiftDay(last, -7 * weeksBack);
+  const days = useMemo(() => stripDays(end, 7).filter((d) => d.value >= first), [end, first]);
+  const from = days[0]?.value ?? end;
+  return (
+    <>
+      <RangeNav
+        heading={rangeWords(from, end, today)}
+        canEarlier={from > first}
+        canLater={weeksBack > 0}
+        onEarlier={() => setWeeksBack((n) => n + 1)}
+        onLater={() => setWeeksBack((n) => Math.max(0, n - 1))}
+      />
+      <DayStrip label="Earlier days" days={days} places={7} value={value} onChange={(v) => onChange(String(v))} />
+    </>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  days: { gap: t.space[2] },
+  more: { alignSelf: 'center' },
+}));
 
 /** `value`, except that while `hold` is true it stays what it was when `hold` became true. */
 function useHeldWhile<T>(value: T, hold: boolean): T {
