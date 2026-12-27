@@ -37,3 +37,19 @@ export function arrowKeys(_role: 'radio' | 'tab'): object {
 export function spacePresses(_disabled: boolean): object {
   return {};
 }
+
+export interface SliderAria {
+  /** The place it is at, from 1. */
+  at: number;
+  of: number;
+  /** Where it is, in words. */
+  text: string;
+  onMove: (to: number) => void;
+  /** Enter or Space: what a press on it does. */
+  onPress: () => void;
+}
+
+/** A slider's value and its keys; on the web only (aria.web.ts). */
+export function ariaSlider(_: SliderAria): object {
+  return {};
+}
