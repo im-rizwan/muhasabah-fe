@@ -12,6 +12,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix: { settled: ['true', 'false'] }
+    env: { SETTLED: "${{ matrix.settled }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,7 +31,7 @@ jobs:
       - run: npm ci
       - id: built
         uses: actions/cache@v4
-        with: { path: apk, key: "pause-${{ hashFiles('src/**', 'modules/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
+        with: { path: apk, key: "pause-${{ matrix.settled }}-${{ hashFiles('src/**', 'modules/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py') }}" }
       - name: Preview build, and the rules' own tests
         if: steps.built.outputs.cache-hit != 'true'
         run: |
@@ -37,7 +41,7 @@ jobs:
           mkdir -p ../apk && cp app/build/outputs/apk/release/app-release.apk ../apk/
           cat ../modules/pause/android/build/test-results/testReleaseUnitTest/*.xml | grep -E '<testsuite |<failure' | tee ../apk/unit.txt
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: apk }
+        with: { name: "apk-${{ matrix.settled }}", path: apk }
   phone:
     needs: build
     runs-on: ubuntu-latest
@@ -45,14 +49,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [36, 30]
-        script: [android_pause]
-        include:
-          - { api: 36, script: switch_race }
+        api: [36]
+        script: [switch_race]
+        settled: ['true', 'false']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: apk, path: apk }
+        with: { name: "apk-${{ matrix.settled }}", path: apk }
       - name: Emulator's parts
         run: |
           export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
@@ -79,4 +82,4 @@ jobs:
           exit $code
       - name: Sheets
         if: always()
-        run: lab/publish.sh ${{ matrix.script == 'switch_race' && 'race' || 'pause' }}-${{ matrix.api }}
+        run: lab/publish.sh ${{ matrix.script == 'switch_race' && 'race' || 'pause' }}-${{ matrix.settled }}-${{ matrix.api }}

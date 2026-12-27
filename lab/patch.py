@@ -13,12 +13,12 @@ const sampleDays = () => JSON.stringify(WAVE.map((w, i) => { const d = new Date(
 const sampleApps = () => JSON.stringify(IDS.map(([id, name, kind]) => ({ id, name, kind, canPause: true })));""")
 sub(P, "import { AppState } from 'react-native';", "import { AppState, Linking } from 'react-native';")
 sub(P, "native.use(DAYS), native.apps()", "lab.on ? sampleDays() : native.use(DAYS), lab.on ? sampleApps() : native.apps()")
-# The switch drawn against its word: the address says which way is tried (try=old, rest or seen)
+# The switch drawn against its word: the address says which way is tried (try=plain or anew)
 F = 'src/components/motion/useInFront.ts'
 sub(F, "import { AppState } from 'react-native';", """import { AppState, Linking } from 'react-native';
-export const labTry = { way: '' };
+const labTry = { way: '' };
 Linking.addEventListener('url', ({ url }) => { const way = /try=(\\w+)/.exec(url)?.[1]; if (way) labTry.way = way; });""")
-sub(F, "setInFront(state !== 'background')", "setInFront(state !== 'background' || labTry.way === 'old')")
-S = 'src/features/pause/ui/PauseScreen.tsx'
-sub(S, "import { averageOf,", "import { labTry } from '@/components/motion/useInFront';\nimport { averageOf,")
-sub(S, "setTimeout(openOver, SEEN_MS)", "(labTry.way === 'old' || labTry.way === 'rest' ? openOver() : setTimeout(openOver, SEEN_MS))")
+sub(F, "setReturns((n) => n + 1);", "if (labTry.way !== 'plain') setReturns((n) => n + 1);")
+import json, os
+if os.environ.get('SETTLED') == 'false':
+    d = json.loads(Path('package.json').read_text()); d['reanimated'] = {'staticFeatureFlags': {'FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS': False}}; Path('package.json').write_text(json.dumps(d, indent=2))

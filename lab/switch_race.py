@@ -1,5 +1,5 @@
-"""How often the switch that opens Android's own page is drawn as off though it's on: as it was, with the
-background animation resting, and with that page opened a moment later."""
+"""How often the switch that opens Android's own page is drawn as off though it's on: plain, and drawn anew
+on every return."""
 import os, re, struct, subprocess, time
 from pathlib import Path
 APP = 'com.muhasabah.app'; out = Path('shots'); out.mkdir(exist_ok=True); lines = []
@@ -29,8 +29,8 @@ for name in ('Chrome', 'YouTube'):
     if r and not b: b = r[0]; shell(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}'); time.sleep(1)
 print('chosen', b); (out / 'light-01-apps.png').write_bytes(adb('exec-out', 'screencap', '-p'))
 end = time.time() + 900; n = 1
-for turn in range(4):
-    for way in ('old', 'rest', 'seen'):
+for turn in range(7):
+    for way in ('plain', 'anew'):
         for back in ('page', 'back'):
             for _ in range(2):
                 if time.time() > end: break
@@ -44,5 +44,5 @@ for turn in range(4):
                 r = row(); d, px = drawn(r[0]) if r else (None, 0)
                 say(f'{way} {back} on={r and r[1]} drawn={d} ({px})')
                 if r and r[1] != d: n += 1; (out / f'light-{n:02}-{way}.png').write_bytes(adb('exec-out', 'screencap', '-p'))
-for way in ('old', 'rest', 'seen'):
+for way in ('plain', 'anew'):
     of = [l for l in lines if l.startswith(way + ' ') and 'on=True' in l]; say(f'== {way}: drawn wrongly {sum("drawn=False" in l for l in of)} of {len(of)}')
