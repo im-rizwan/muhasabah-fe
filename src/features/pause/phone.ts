@@ -1,10 +1,11 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
+import { apple } from '../../../modules/pause/iphone';
 import { native, type PauseStatus, type PhoneApp, type UseDay } from '../../../modules/pause';
 
-/** Only an Android phone lets an app do this for now (docs/PAUSE.md, the iPhone). */
-export const canPause = native !== null;
+/** Android, or an iPhone in a build that Apple allowed it (docs/PAUSE.md, the iPhone). */
+export const canPause = native !== null || apple !== null;
 
 /** As far back as Android keeps openings one by one. */
 const DAYS = 7;

@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { today } from '@/features/shared/dates';
-import { loosens, SLOW_SECONDS } from '../limits';
+import { limitsOf, loosens, SLOW_SECONDS } from '../limits';
 import { usePauseSettings, type PauseSettings } from '../settings';
 
 /**
@@ -25,7 +25,17 @@ export function useSlowly() {
     return () => clearInterval(timer);
   }, [waiting]);
 
-  const ask = (next: Partial<PauseSettings>) => (loosens(settings, { ...settings, ...next }, today()) ? setWanted(next) : change(next));
+  const [after, setAfter] = useState<(() => void) | null>(null);
+  /** `then`: for a change that can't be seen from here (Apple's list): it waits whenever there is a limit. */
+  const ask = (next: Partial<PauseSettings>, then?: () => void) => {
+    const day = today();
+    if (then ? Object.keys(limitsOf(settings, day)).length > 0 : loosens(settings, { ...settings, ...next }, day)) {
+      setAfter(() => then ?? null);
+      return setWanted(next);
+    }
+    change(next);
+    then?.();
+  };
   const sheet = (
     <Sheet
       visible={waiting}
@@ -43,6 +53,7 @@ export function useSlowly() {
             onPress={() => {
               if (wanted) change(wanted);
               setWanted(null);
+              after?.();
             }}
           >
             {left > 0 ? `Change it in ${left}` : 'Change it'}

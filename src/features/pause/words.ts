@@ -62,6 +62,22 @@ export const INSTEAD = { words: 'Or: {thing}', page: 'muhasabah:///today' } as c
 
 export const SEASON_BEGINS = 'Your pause before apps begins today, for {season}';
 
+/** The iPhone's page. Its second button is pressed twice, because Apple's page can't count seconds. */
+export const APPLE = {
+  leave: PAUSE.leave,
+  open: PAUSE.open,
+  openFor: 'For {m} minutes',
+  again: 'Press again to open {app}',
+  prayFirst: PAUSE.prayer.first,
+  prayed: PAUSE.prayer.prayed,
+  limitTitle: 'That’s the time you chose for {app} today',
+  limitBody: PAUSE.limit.body,
+  limitLeave: PAUSE.limit.leave,
+  limitLift: PAUSE.limit.lift,
+  limitWait: 'Press it once more in a minute, and it opens for today.',
+  soon: 'Five minutes left of an app you set a limit for',
+} as const;
+
 export const NOTIFICATION = {
   channel: 'Pause before apps',
   about: 'Android asks for this while the pause is on. You can switch it off here, and the pause goes on working.',

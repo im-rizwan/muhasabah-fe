@@ -7,7 +7,7 @@ import UIKit
 /** What the app can ask of the pause on an iPhone (modules/pause/iphone.ts). */
 public class PauseModule: Module {
   public func definition() -> ModuleDefinition {
-    Name("MuhasabahPause")
+    Name("MuhasabahPauseApple")
 
     AsyncFunction("setPlan") { (plan: String) in
       guard let data = plan.data(using: .utf8), let plan = try? JSONDecoder().decode(PausePlan.self, from: data) else {

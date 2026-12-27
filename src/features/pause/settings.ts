@@ -42,6 +42,8 @@ export interface PauseSettings {
   began: { day: Day; average: number } | null;
   /** When they last said they still want it. */
   kept: Day | null;
+  /** On an iPhone: minutes an app stays open once they open it. */
+  openFor: number;
 }
 
 export interface Season {
@@ -69,6 +71,7 @@ export const DEFAULTS: PauseSettings = {
   evening: false,
   began: null,
   kept: null,
+  openFor: 5,
 };
 
 let storage: KeyValueStorage | null = null;

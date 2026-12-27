@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { native } from '../../../modules/pause';
+import { apple } from '../../../modules/pause/iphone';
+import { applePlanFrom } from './iphone';
 import { planFrom, type Known } from './plan';
 import { usePauseSettings } from './settings';
 
@@ -9,7 +11,10 @@ export function Tell({ known }: { known: Known }) {
   const settings = usePauseSettings((s) => s.settings);
   useEffect(() => {
     // Every opening of the app starts it again, should the phone have stopped it
-    const tell = () => void native?.setPlan(JSON.stringify(planFrom(settings, known))).catch(() => undefined);
+    const tell = () => {
+      void native?.setPlan(JSON.stringify(planFrom(settings, known))).catch(() => undefined);
+      void apple?.setPlan(JSON.stringify(applePlanFrom(settings, known))).catch(() => undefined);
+    };
     tell();
     const sub = AppState.addEventListener('change', (state) => state === 'active' && tell());
     return () => sub.remove();
