@@ -1,0 +1,88 @@
+  console.info
+    Safari 27.2
+
+      at Object.info (lab/code.test.ts:219:11)
+
+  console.info
+    slow to open: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"asking","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":16508,"frame":"frames come","pending":["muhasabahID6/sending 2b9d3f0e-9ce1-4e4b-a2fb-b2c519f6d06b","muhasabahID6/sending 0a456231-8207-4212-8e69-66da3880b542"],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 3 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 263 for 14","v1/auth/session at 276 for 8"],"seen":"visible","boot":"null","said":["pageshow false 149","boot 252","session 288","kept? 289","kept 314","shelf 327","ledger 328"],"held":["muhasabahID6/sending 2b9d3f0e-9ce1-4e4b-a2fb-b2c519f6d06b"],"local":["muhasabah.accessToken","muhasabah.lastKept","muhasabah.refreshToken","muhasabah.lastActiveAt","muhasabah.lastEmail"]}
+
+      at Tab.info (lab/code.test.ts:123:68)
+
+  console.info
+    keys sent at sign-up by two tabs: 2
+
+      at Object.info (lab/code.test.ts:253:11)
+
+  console.info
+    server: 39.802 GET /api/v1/health | 41.650 GET /api/v1/health | 42.031 POST /api/v1/auth/login | 42.275 GET /api/v2/vault | 42.412 GET /api/v1/health | 43.217 PUT /api/v2/vault | 43.537 GET /api/v1/health | 43.542 GET /api/v1/auth/session | 13.273 GET /api/v2/vault | 13.287 PUT /api/v2/vault | 13.399 GET /api/v2/vault/removal | 13.504 GET /api/v2/vault/removal | 13.512 GET /api/v2/records | 13.603 PUT /api/v2/now | 13.668 GET /api/v2/records | 13.715 GET /api/v2/records | 15.575 GET /api/v2/records | 15.615 GET /api/v2/records | 15.809 GET /api/v2/records | 15.891 GET /api/v2/records | 15.936 PUT /api/v2/now | 15.963 PUT /api/v2/now | 15.992 GET /api/v2/records | 16.025 GET /api/v2/records | 16.048 GET /api/v2/records | 16.091 GET /api/v2/records | 16.114 GET /api/v2/records | 16.137 GET /api/v2/records | 16.174 GET /api/v2/records | 16.200 GET /api/v2/records | 16.223 GET /api/v2/records | 16.283 GET /api/v2/records | 16.306 GET /api/v2/records | 16.329 GET /api/v2/records | 16.432 GET /api/v2/records | 16.638 GET /api/v1/health | 16.641 GET /api/v1/auth/session | 16.782 GET /api/v2/vault/removal | 17.279 GET /api/v2/records | 17.316 GET /api/v2/records | 17.374 GET /api/v2/records
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    steps: /onboarding/verified, /onboarding/about, /onboarding/where, /onboarding/start
+
+      at Object.info (lab/code.test.ts:304:11)
+
+  console.info
+    server: 17.847 GET /api/v1/health | 21.133 GET /api/v1/health | 22.586 POST /api/v1/auth/register | 23.135 POST /api/v1/auth/verify-email | 23.194 GET /api/v2/vault | 23.247 PUT /api/v2/vault | 23.347 GET /api/v2/vault/removal | 23.360 GET /api/v2/records | 23.395 PUT /api/v2/now | 28.661 GET /api/v2/records | 28.685 PUT /api/v2/now
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    server: 31.364 GET /api/v1/health | 31.365 GET /api/v1/auth/session | 31.584 GET /api/v2/vault/removal | 32.142 GET /api/v1/health | 32.150 GET /api/v1/auth/session | 32.252 GET /api/v2/vault/removal | 32.792 GET /api/v2/records | 32.819 POST /api/v2/records | 32.848 PUT /api/v2/now
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    server: 35.676 GET /api/v1/health | 35.679 GET /api/v1/auth/session | 35.779 GET /api/v2/vault/removal | 36.179 GET /api/v2/records | 36.331 GET /api/v2/records | 36.345 PUT /api/v2/now | 36.584 GET /api/v1/health | 36.586 GET /api/v1/auth/session | 36.732 GET /api/v2/vault/removal | 37.087 GET /api/v2/records | 39.596 GET /api/v1/health | 39.597 GET /api/v1/auth/session | 39.689 GET /api/v2/vault/removal | 39.996 GET /api/v2/records | 42.355 GET /api/v1/health | 42.405 GET /api/v1/auth/session | 42.502 GET /api/v2/vault/removal | 42.781 GET /api/v2/records | 45.436 GET /api/v1/health | 45.437 GET /api/v1/auth/session | 45.547 GET /api/v2/vault/removal | 45.815 GET /api/v2/records
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    before: answers without a status:null; {"changingKey":false,"full":false,"logged":true,"sending":false,"failed":false,"standing":"open","sentAt":1798535086913,"unused":false,"waiting":0,"newKeyAt":1798535086746,"newer":0,"hasCode":false,"auth":"signedIn","restored":false,"missing":0,"codeMark":"unseen","apart":null,"codeShown":1798362263201,"wantsPassword":false,"codeLater":1798448681003,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null}
+
+      at Object.info (lab/code.test.ts:356:13)
+
+  console.info
+    after: answers without a status:null; {"changingKey":false,"full":false,"logged":true,"sending":false,"failed":false,"standing":"open","sentAt":1798535087753,"unused":false,"waiting":0,"newKeyAt":1798535087631,"newer":0,"hasCode":false,"auth":"signedIn","restored":false,"missing":0,"codeMark":"unseen","apart":null,"codeShown":1798362263201,"wantsPassword":false,"codeLater":1798448681003,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null}
+
+      at Object.info (lab/code.test.ts:356:13)
+
+  console.info
+    server: 45.962 POST /api/v2/confirm | 45.980 GET /api/v2/records | 46.000 POST /api/v2/next | 46.003 GET /api/v2/vault | 46.036 GET /api/v2/records | 46.053 POST /api/v2/next/records | 46.067 POST /api/v2/next/take | 46.284 GET /api/v1/health | 46.349 GET /api/v1/auth/session | 46.439 GET /api/v2/vault/removal | 46.693 GET /api/v2/records | 46.711 POST /api/v2/next/take | 46.753 GET /api/v2/records | 46.779 PUT /api/v2/now | 46.902 GET /api/v2/records | 46.951 POST /api/v2/confirm | 46.966 GET /api/v2/records | 46.988 POST /api/v2/next | 46.991 GET /api/v2/vault | 47.079 GET /api/v2/records | 47.094 POST /api/v2/next/records | 47.104 POST /api/v2/next/take | 47.289 GET /api/v1/health | 47.290 GET /api/v1/auth/session | 47.372 GET /api/v2/vault/removal | 47.588 GET /api/v2/records | 47.598 GET /api/v2/vault | 47.638 GET /api/v2/records | 47.662 PUT /api/v2/now | 47.746 GET /api/v2/records
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    server: 47.880 GET /api/v2/records | 48.554 GET /api/v1/health | 48.701 GET /api/v1/auth/session | 48.870 GET /api/v2/vault/removal | 49.235 GET /api/v2/records | 49.519 GET /api/v2/records | 49.747 GET /api/v1/health | 49.749 GET /api/v1/auth/session | 49.820 GET /api/v2/vault/removal | 50.045 GET /api/v2/records | 50.085 GET /api/v2/records | 50.107 POST /api/v2/next | 51.242 POST /api/v2/confirm | 51.262 GET /api/v2/records | 51.287 POST /api/v2/next | 51.289 GET /api/v2/vault | 51.321 GET /api/v2/records | 51.337 POST /api/v2/next/records | 51.346 POST /api/v2/next/take | 51.372 GET /api/v2/records | 51.397 PUT /api/v2/now | 52.814 GET /api/v2/records | 52.834 PUT /api/v2/now | 52.854 GET /api/v2/records | 52.874 GET /api/v2/records | 52.956 GET /api/v2/records | 52.980 GET /api/v2/records | 54.646 GET /api/v2/records
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    server: 55.007 GET /api/v1/health | 55.030 GET /api/v1/auth/session | 55.125 GET /api/v2/vault/removal | 55.410 GET /api/v2/records | 55.430 POST /api/v2/records | 55.451 PUT /api/v2/now
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    server: 02.136 GET /api/v1/health | 02.304 POST /api/v1/auth/login | 02.390 GET /api/v2/vault | 02.665 GET /api/v1/health | 02.668 GET /api/v1/auth/session | 02.691 GET /api/v2/vault | 03.212 GET /api/v2/vault | 03.271 GET /api/v2/records | 03.309 PUT /api/v2/now | 03.336 GET /api/v2/vault/removal | 03.644 GET /api/v2/records
+
+      at Object.info (lab/code.test.ts:224:27)
+
+PASS lab/code.test.ts (98.322 s)
+  ✓ two tabs that sign up at the same moment end up with one key, and both work (41849 ms)
+  ✓ signing up on the screens shows no code at any step (13442 ms)
+  ✓ nothing logged: nothing is asked, even days later (4368 ms)
+  ✓ asks on the second day in a browser, and "Later" means tomorrow (10479 ms)
+  ✓ closed in the middle of making the code: nothing is lost, and it asks again (1821 ms)
+  ✓ "Save it now" asks for the password, shows the code, and the other tab goes on by itself (7029 ms)
+  ✓ Today doesn’t ask again, and the promise and the code have their place in Settings (7027 ms)
+  ✓ that code, typed after signing in again, opens everything (1834 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        98.478 s
+Ran all test suites.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.
