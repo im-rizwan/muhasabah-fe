@@ -69,6 +69,8 @@ describe.each([['phone', false], ['browser', true]] as const)('on a %s', (_name,
   it.each(steps.flatMap((what) => [[what, 'before'], [what, 'after']] as const))('the answer to %s is lost %s it arrived: no code is shown that doesn’t count, and nothing is lost', async (what, when) => {
     const { server, device } = await having(browser, 'one');
     server.cut = { what, when };
+    const since = device.state.codeShown;
+    clock.now += 2 * DAY_MS;
     const got = await device.keep.firstCode().catch(() => null);
     if (got) expect(await other(server, device.state.code!)).toEqual({ ok: true, has: ['one'] });
     else expect(device.state.code).toBeNull();
@@ -78,7 +80,8 @@ describe.each([['phone', false], ['browser', true]] as const)('on a %s', (_name,
     await device.keep.send();
     expect(device.state).toMatchObject({ standing: 'open', changingKey: false, unused: false });
     if (!got) {
-      expect(device.state.codeMark).toBe('unseen');
+      // Asked again at once, not days after this try
+      expect(device.state).toMatchObject({ codeMark: 'unseen', codeShown: since });
       expect(await device.keep.firstCode()).toBe(true);
       expect(await other(server, device.state.code!)).toEqual({ ok: true, has: ['one', 'two'] });
     }
