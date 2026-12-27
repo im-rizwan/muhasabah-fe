@@ -1,0 +1,126 @@
+  console.info
+    firefox 162.0
+
+      at Object.info (lab/code.test.ts:215:11)
+
+  console.info
+    keys sent at sign-up by two tabs: 2
+
+      at Object.info (lab/code.test.ts:246:11)
+
+  console.info
+    steps: /onboarding/verified, /onboarding/about, /onboarding/where, /onboarding/start
+
+      at Object.info (lab/code.test.ts:297:11)
+
+  console.info
+    before: {"apart":null,"auth":"signedIn","behind":"elsewhere","changingKey":false,"codeKept":false,"codeLater":1798443735961,"codeMark":"unseen","codeShown":1798530142113,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":null,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:349:13)
+
+FAIL lab/code.test.ts (169.253 s)
+  ✓ two tabs that sign up at the same moment end up with one key, and both work (37013 ms)
+  ✓ signing up on the screens shows no code at any step (12599 ms)
+  ✓ nothing logged: nothing is asked, even days later (4862 ms)
+  ✓ asks on the second day in a browser, and "Later" means tomorrow (12265 ms)
+  ✕ closed in the middle of making the code: nothing is lost, and it asks again (21680 ms)
+  ✕ "Save it now" asks for the password, shows the code, and the other tab goes on by itself (22396 ms)
+  ✓ Today doesn’t ask again, and the promise and the code have their place in Settings (7385 ms)
+  ✕ that code, typed after signing in again, opens everything (32537 ms)
+
+  ● closed in the middle of making the code: nothing is lost, and it asks again
+
+    nothing was sent
+
+    [0m [90m 341 |[39m     [36mconst[39m held [33m=[39m catchNext([32m'POST /api/v2/next/take'[39m[33m,[39m when)[33m;[39m
+     [90m 342 |[39m     [36mawait[39m a[33m.[39mstart([32m'firstCode'[39m[33m,[39m [33mPASSWORD[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 343 |[39m     [36mawait[39m [33mPromise[39m[33m.[39mrace([held[33m.[39mcaught[33m,[39m sleep([35m20[39m_000)[33m.[39mthen(() [33m=>[39m [33mPromise[39m[33m.[39mreject([36mnew[39m [33mError[39m([32m'nothing was sent'[39m)))])[33m;[39m
+     [90m     |[39m                                                                              [31m[1m^[22m[39m
+     [90m 344 |[39m     [36mawait[39m a[33m.[39mrefresh()[33m;[39m
+     [90m 345 |[39m     held[33m.[39mrelease([32m'cut'[39m)[33m;[39m
+     [90m 346 |[39m     [36mawait[39m a[33m.[39msettled()[33m;[39m[0m
+
+      at lab/code.test.ts:343:78
+
+  ● "Save it now" asks for the password, shows the code, and the other tab goes on by itself
+
+    Never saw this browser ever forgets. At /today: Skip to content
+    Tuesday 29 December · 20 Rajab
+    Good morning, qzname
+    Q
+    Open Muhasabah on your other device
+    Our server lost your newest key, and this device doesn’t have everything needed to put it back. What you log here is kept, and goes up once your other device has been online.
+    Your prayer times aren’t set up yet
+    Choose whether we calculate them for where you live, or you enter your masjid’s times. It takes a minute.
+    Set up prayer times
+    Salah today
+    Fajr
+    الفجر
+    Log when ready
+    Dhuhr
+    الظهر
+    Log when ready
+    Asr
+    العصر
+    Log when ready
+    Maghrib
+    المغرب
+    Log when ready
+    Isha
+    العشاء
+    Log when ready
+    Your routine
+    Choose one to three small things to do most days. They’ll wait for you here, each one tap to log.
+    Choose a routine
+    Tasks
+    Add a task
+    Intentions
+    Hold an intention
+    Log something
+    Quran
+    Dhikr
+    Fast
+    Giving
+    Study
+    Move
+    Sleep
+    More
+    Today
+    Plan
+    Worship
+    Growth
+    Rhythm
+
+    [0m [90m 158 |[39m     }
+     [90m 159 |[39m     [36mawait[39m [36mthis[39m[33m.[39mpicture([32m`stuck-${++stuck}`[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 160 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`Never saw ${words}. At ${await this.run('return location.pathname')}: ${text.slice(0, 1500)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 161 |[39m   }
+     [90m 162 |[39m   [36mprivate[39m [36masync[39m find(script[33m:[39m string[33m,[39m arg[33m:[39m string[33m,[39m ms [33m=[39m [35m15[39m_000)[33m:[39m [33mPromise[39m[33m<[39m[33mstring[39m[33m>[39m {
+     [90m 163 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) {[0m
+
+      at lab/code.test.ts:160:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● that code, typed after signing in again, opens everything
+
+    It stayed at {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":null,"codeMark":null,"codeShown":null,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":false,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":null,"standing":"locked","unused":false,"waiting":0,"wantsPassword":false}
+
+    [0m [90m 145 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 146 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m ((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)[33m.[39m[36mcatch[39m(() [33m=>[39m [36mnull[39m)) [33m&&[39m is(s)) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 147 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 148 |[39m   }
+     [90m 149 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 150 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/code.test.ts:147:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 5 passed, 8 total
+Snapshots:   0 total
+Time:        169.351 s
+Ran all test suites.
