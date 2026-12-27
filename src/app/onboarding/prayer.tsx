@@ -21,8 +21,10 @@ import {
   PRAYERS,
   suggestedAsr,
   suggestedMethod,
+  toHHMM,
 } from '@/features/onboarding/prayer-methods';
 import { TimeField } from '@/features/onboarding/TimeField';
+import { timeParts } from '@/features/prayer-times/time';
 import { useOnboardingStore } from '@/store/onboarding';
 import { makeStyles } from '@/theme';
 
@@ -114,7 +116,10 @@ export default function Prayer() {
                       {p.label}
                     </Text>
                     <Text variant="label" tabular>
-                      {formatPreviewTime(preview[p.key])}
+                      {timeParts(toHHMM(preview[p.key]))?.time}
+                    </Text>
+                    <Text variant="caption" color="inkMuted">
+                      {timeParts(toHHMM(preview[p.key]))?.half}
                     </Text>
                   </View>
                 ))}

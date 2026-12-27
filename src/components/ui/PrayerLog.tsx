@@ -16,12 +16,12 @@ export interface PrayerLogItem {
   name: string;
   /** The prayer's name in Arabic, shown beside it (from the API, never typed). */
   arabic?: string;
-  /** Local time, already formatted, e.g. "05:12". */
+  /** Local time, already formatted, e.g. "5:12 AM". */
   time: string;
   status: PrayerStatus;
   /** The open prayer whose time it is now: its circle takes the accent. */
   due?: boolean;
-  /** Said under the name in place of the status's own words, e.g. "Now, until 15:42" or "Prayed · Home". */
+  /** Said under the name in place of the status's own words, e.g. "Now, until 3:42 PM" or "Prayed · Home". */
   note?: string;
 }
 

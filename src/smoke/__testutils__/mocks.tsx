@@ -43,6 +43,7 @@ jest.mock('../../../modules/reminders', () => ({
     status: async () => ({ allowed: true, late: 0, next: null }),
     openNotificationSettings: async () => undefined,
     openBatterySettings: async () => undefined,
+    openAlarmSettings: async () => undefined,
     requestPermission: async () => true,
   },
 }));

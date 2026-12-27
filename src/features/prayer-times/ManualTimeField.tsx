@@ -8,6 +8,7 @@ import { TimeInput } from '@/components/web/TimeInput';
 import { Text } from '@/components/ui/Text';
 import { hhmmToDate, toHHMM } from '@/features/onboarding/prayer-methods';
 import { useTheme } from '@/theme';
+import { displayTime } from './time';
 
 interface ManualTimeFieldProps {
   /** "Isha" */
@@ -28,8 +29,8 @@ export function parseTyped(text: string): string | null {
 
 /**
  * PT-Manual and PT-Manual-time: a SelectField with a clock that opens a time
- * picker in a sheet ("Isha time", 24-hour, "Save Isha time" / "Cancel").
- * Android opens its own 24-hour dialog instead, as onboarding's TimeField
+ * picker in a sheet ("Isha time", "Save Isha time" / "Cancel").
+ * Android opens its own dialog instead, as onboarding's TimeField
  * does; the web preview types HH:MM. An empty field reads "Add a time".
  */
 export function ManualTimeField({ label, value, onChange, error }: ManualTimeFieldProps) {
@@ -43,7 +44,7 @@ export function ManualTimeField({ label, value, onChange, error }: ManualTimeFie
       DateTimePickerAndroid.open({
         value: hhmmToDate(fallback),
         mode: 'time',
-        is24Hour: true,
+        is24Hour: false,
         onChange: (event, date) => {
           if (event.type === 'set' && date) onChange(toHHMM(date));
         },
@@ -63,7 +64,7 @@ export function ManualTimeField({ label, value, onChange, error }: ManualTimeFie
 
   return (
     <>
-      <SelectField label={label} icon="clock" value={value ?? undefined} placeholder="Add a time" error={error} onPress={openPicker} />
+      <SelectField label={label} icon="clock" value={displayTime(value) || undefined} placeholder="Add a time" error={error} onPress={openPicker} />
       {Platform.OS === 'android' ? null : (
         <Sheet
           visible={open}
@@ -81,8 +82,7 @@ export function ManualTimeField({ label, value, onChange, error }: ManualTimeFie
               mode="time"
               display="spinner"
               themeVariant={isDark ? 'dark' : 'light'}
-              is24Hour
-              locale="en_GB"
+              locale="en_US"
               accessibilityLabel={`${label} time`}
               onChange={(_e, date) => date && setDraft(toHHMM(date))}
             />
@@ -90,7 +90,7 @@ export function ManualTimeField({ label, value, onChange, error }: ManualTimeFie
             <TimeInput label={`${label} time`} value={draft} onChange={setDraft} autoFocus />
           )}
           <Text variant="caption" color="inkMuted" align="center">
-            24-hour time, as your masjid lists it
+            As your masjid lists it
           </Text>
         </Sheet>
       )}

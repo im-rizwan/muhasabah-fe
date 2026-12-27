@@ -48,7 +48,7 @@ describe('what Connection says', () => {
     expect(v.headline).toEqual({
       kind: 'card',
       title: 'Everything is synced',
-      body: 'Last synced at 16:42 today. What you log is saved on this device first, then sent to your account.',
+      body: 'Last synced at 4:42\u00a0PM today. What you log is saved on this device first, then sent to your account.',
     });
     expect(v.server).toEqual({ icon: 'check', value: 'Working' });
     expect(v.data).toEqual({ icon: 'check', value: 'Working' });
@@ -73,7 +73,7 @@ describe('what Connection says', () => {
       body: 'Your saved data can’t be reached right now. Your entries are safe on this device, and they’ll go up by themselves when it’s back.',
     });
     expect(v.server).toEqual({ icon: 'check', value: 'Working' });
-    expect(v.data).toEqual({ icon: 'clock', value: 'Waiting', subtitle: 'Not reachable since 16:50' });
+    expect(v.data).toEqual({ icon: 'clock', value: 'Waiting', subtitle: 'Not reachable since 4:50\u00a0PM' });
   });
 
   it('the saved data down with nothing waiting', () => {
@@ -83,7 +83,7 @@ describe('what Connection says', () => {
   it('the server can’t be reached (offline): both rows wait, entries are safe', () => {
     const v = view({ server: 'unreachable', data: null, serverDownSince: at(16, 30) }, { pendingCount: 1, state: 'offline' });
     expect(v.headline).toMatchObject({ kind: 'notice', title: 'Some entries are waiting to sync', body: expect.stringContaining('Your entries are safe on this device') });
-    expect(v.server).toEqual({ icon: 'clock', value: 'Waiting', subtitle: 'Not reachable since 16:30' });
+    expect(v.server).toEqual({ icon: 'clock', value: 'Waiting', subtitle: 'Not reachable since 4:30\u00a0PM' });
     expect(v.data).toEqual({ icon: 'clock', value: 'Waiting' });
   });
 
@@ -134,9 +134,9 @@ describe('what Connection says', () => {
 
   it('says when, in the device’s clock', () => {
     expect(syncedWhen(at(16, 42), at(16, 42) + 59_000)).toBe('just now');
-    expect(syncedWhen(at(9, 5), NOW)).toBe('at 9:05 today');
-    expect(syncedWhen(at(21, 5, 13), NOW)).toBe('yesterday at 21:05');
-    expect(syncedWhen(at(9, 30, 10), NOW)).toBe('on 10 December at 9:30');
+    expect(syncedWhen(at(9, 5), NOW)).toBe('at 9:05\u00a0AM today');
+    expect(syncedWhen(at(21, 5, 13), NOW)).toBe('yesterday at 9:05\u00a0PM');
+    expect(syncedWhen(at(9, 30, 10), NOW)).toBe('on 10 December at 9:30\u00a0AM');
   });
 
   it('sums it up for the Settings row (ST-Settings: "Everything synced")', () => {

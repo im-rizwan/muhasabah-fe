@@ -153,7 +153,7 @@ describe('health', () => {
   it('turns local times into UTC and back', () => {
     const t = { day: '2026-12-13', time: '23:10' };
     expect(fromIso(toIso(t))).toEqual(t);
-    expect(clock('05:20')).toBe('5:20');
+    expect(clock('05:20')).toBe('5:20\u00a0AM');
   });
   it('works out the night and its errors', () => {
     const bed = { day: '2026-12-13', time: '23:10' };
@@ -260,7 +260,7 @@ describe('health', () => {
     expect(groups.map((g) => g.title)).toEqual(['Today', 'Sunday 13 December']);
     expect(groups[0]!.items.map((r) => r.kind)).toEqual(['sleep', 'move', 'fitrah']);
     expect(groups[0]!.items.map(rowText)).toEqual([
-      { title: 'Sleep', subtitle: '6 hr 10 min · 23:10 to 5:20 · Rested' },
+      { title: 'Sleep', subtitle: '6 hr 10 min · 11:10\u00a0PM to 5:20\u00a0AM · Rested' },
       { title: 'Walking', subtitle: '30 minutes · Moderate' },
       { title: 'Fitrah', subtitle: 'Miswak' },
     ]);
