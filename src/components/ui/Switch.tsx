@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { I18nManager, Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { interpolate, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useReturns } from '@/components/motion/useInFront';
 import { colors, makeStyles, useTheme } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Icon } from './Icon';
@@ -46,10 +47,43 @@ function defaultPlatform(): SwitchPlatform {
  * a switch with its on/off state.
  */
 export function Switch({ label, description, checked, defaultChecked = false, onChange, disabled = false, platform, style }: SwitchProps) {
-  const theme = useTheme();
   const styles = useStyles();
   const [on, setOn] = useControllable(checked, defaultChecked, onChange);
-  const shape = platform ?? defaultPlatform();
+  const returns = useReturns();
+
+  const toggle = () => {
+    haptics.selection();
+    setOn(!on);
+  };
+
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={description}
+      accessibilityState={{ checked: on, disabled }}
+      {...ariaChecked(on)}
+      {...spacePresses(disabled)}
+      disabled={disabled}
+      onPress={toggle}
+      style={[styles.row, style]}
+    >
+      <View style={styles.text}>
+        <Text color={disabled ? 'inkDisabled' : 'ink'}>{label}</Text>
+        {description ? (
+          <Text variant="caption" color={disabled ? 'inkDisabled' : 'inkMuted'}>
+            {description}
+          </Text>
+        ) : null}
+      </View>
+      <Track key={returns} on={on} disabled={disabled} shape={platform ?? defaultPlatform()} />
+    </Pressable>
+  );
+}
+
+function Track({ on, disabled, shape }: { on: boolean; disabled: boolean; shape: SwitchPlatform }) {
+  const theme = useTheme();
+  const styles = useStyles();
   const c = theme.colors;
 
   const progress = useSharedValue(on ? 1 : 0);
@@ -77,43 +111,16 @@ export function Switch({ label, description, checked, defaultChecked = false, on
     };
   });
 
-  const toggle = () => {
-    haptics.selection();
-    setOn(!on);
-  };
-
-  return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityLabel={label}
-      accessibilityHint={description}
-      accessibilityState={{ checked: on, disabled }}
-      {...ariaChecked(on)}
-      {...spacePresses(disabled)}
-      disabled={disabled}
-      onPress={toggle}
-      style={[styles.row, style]}
-    >
-      <View style={styles.text}>
-        <Text color={disabled ? 'inkDisabled' : 'ink'}>{label}</Text>
-        {description ? (
-          <Text variant="caption" color={disabled ? 'inkDisabled' : 'inkMuted'}>
-            {description}
-          </Text>
-        ) : null}
-      </View>
-      {shape === 'android' ? (
-        <Animated.View style={[styles.track, styles.androidTrack, disabled && styles.disabled, trackStyle]}>
-          <Animated.View style={[styles.androidThumb, androidThumb]}>
-            {on ? <Icon name="check" size={ANDROID.check} color="accent" /> : null}
-          </Animated.View>
-        </Animated.View>
-      ) : (
-        <Animated.View style={[styles.track, styles.iosTrack, disabled && styles.disabled, trackStyle]}>
-          <Animated.View testID="switch-knob" style={[styles.iosThumb, iosThumb]} />
-        </Animated.View>
-      )}
-    </Pressable>
+  return shape === 'android' ? (
+    <Animated.View style={[styles.track, styles.androidTrack, disabled && styles.disabled, trackStyle]}>
+      <Animated.View style={[styles.androidThumb, androidThumb]}>
+        {on ? <Icon name="check" size={ANDROID.check} color="accent" /> : null}
+      </Animated.View>
+    </Animated.View>
+  ) : (
+    <Animated.View style={[styles.track, styles.iosTrack, disabled && styles.disabled, trackStyle]}>
+      <Animated.View testID="switch-knob" style={[styles.iosThumb, iosThumb]} />
+    </Animated.View>
   );
 }
 
