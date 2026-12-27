@@ -1,0 +1,2 @@
+12-27 23:22:49.646  8020  8046 I ReactNativeJS: '[lab]', 'HAS', '{"status":"signedIn","standing":"locked"}'
+12-27 23:22:49.730  8020  8046 I ReactNativeJS: '[lab]', 'DONE', 'has'
