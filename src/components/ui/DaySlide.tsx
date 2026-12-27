@@ -14,6 +14,7 @@ import {
   type PieceState, type SlidePiece, type SlidePlan, type SlideSim,
 } from './day-slide';
 import { iconPaths } from './icons.generated';
+import { openPiece } from './pieces';
 import { Text } from './Text';
 
 export interface DaySlideProps<P extends SlidePiece> {
@@ -365,11 +366,9 @@ interface PieceColors {
   clear: string;
 }
 
-/** What isn't done is a quiet shape on the page, never a warning: the line's own colour, thinned to sit on the canvas. */
 function pieceColors(theme: Theme): PieceColors {
-  const line = theme.colors.lineStrong;
-  const [off, on] = theme.id === 'dark' ? [0.44, 0.84] : theme.id === 'contrast' ? [0.45, 0.85] : [0.27, 0.56];
-  return { off: withAlpha(line, off), offOn: withAlpha(line, on), soft: theme.colors.accentSoft, edge: theme.colors.accent, clear: withAlpha(line, 0) };
+  const { off, on } = openPiece(theme);
+  return { off, offOn: on, soft: theme.colors.accentSoft, edge: theme.colors.accent, clear: withAlpha(theme.colors.lineStrong, 0) };
 }
 
 const Piece = memo(function Piece({ k, state, sim, frame, off, offOn, soft, edge, clear }: { k: number; state: PieceState } & Moving & PieceColors) {

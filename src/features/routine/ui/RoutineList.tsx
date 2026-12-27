@@ -1,10 +1,11 @@
 import { useMemo, useRef } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { CheckRow } from '@/components/ui/CheckRow';
 import { ListRow } from '@/components/ui/ListGroup';
 import type { IconName } from '@/components/ui/Icon';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
+import { WeekPieces } from '@/components/ui/WeekPieces';
 import type { DaySummary } from '@/api/tracking-summary';
 import type { Day } from '@/features/shared/dates';
 import { makeStyles } from '@/theme';
@@ -59,11 +60,20 @@ export function RoutineList({ day, summary, sheets, title = 'Your routine', abou
   );
 }
 
+/** Past this text size the week's pieces go under the words. */
+const BESIDE_UP_TO = 1.4;
+
 function RoutineRow({ row: { item, credit }, thisWeek, divider, onMark, onPress }: { row: DayItem; thisWeek: boolean; divider: boolean; onMark: () => void; onPress: () => void }) {
   const styles = useStyles();
+  const { fontScale } = useWindowDimensions();
   const { span, amount, target, kept } = credit;
   const progress = progressWords(credit);
-  const about = [progress, weekWords(credit, thisWeek), item.part === 'ANY' ? null : PART_WORDS[item.part]].filter(Boolean).join(' · ');
+  // The week is drawn, and said whole to a screen reader
+  const week = weekWords(credit, thisWeek);
+  const pieces = week && credit.week ? <WeekPieces {...credit.week} label={thisWeek ? 'this week' : 'that week'} /> : null;
+  const under = fontScale > BESIDE_UP_TO;
+  const part = item.part === 'ANY' ? null : PART_WORDS[item.part];
+  const about = [progress, part].filter(Boolean).join(' · ');
   const said = isSimple(span) ? (kept ? 'Done' : 'Not yet') : kept ? `Done, ${progress}` : amount > 0 ? progress! : `Not yet, ${progress}`;
   return (
     <CheckRow
@@ -73,7 +83,7 @@ function RoutineRow({ row: { item, credit }, thisWeek, divider, onMark, onPress 
       markHint={kept ? 'Takes it back' : 'Marks it done'}
       onMark={onMark}
       onPress={onPress}
-      pressLabel={[item.name, about || null].filter(Boolean).join(', ')}
+      pressLabel={[item.name, [progress, week, part].filter(Boolean).join(' · ') || null].filter(Boolean).join(', ')}
       divider={divider}
     >
       <View style={styles.rowWords}>
@@ -83,7 +93,9 @@ function RoutineRow({ row: { item, credit }, thisWeek, divider, onMark, onPress 
             {about}
           </Text>
         ) : null}
+        {pieces && under ? <View style={styles.pieces}>{pieces}</View> : null}
       </View>
+      {under ? null : pieces}
     </CheckRow>
   );
 }
@@ -92,5 +104,6 @@ const useStyles = makeStyles((t) => ({
   section: { gap: t.space[2] },
   card: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, overflow: 'hidden' },
   rowWords: { flex: 1, minWidth: 0 },
+  pieces: { alignSelf: 'flex-start', paddingTop: t.space[1] },
   words: { paddingHorizontal: t.space[1] },
 }));
