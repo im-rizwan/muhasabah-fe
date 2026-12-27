@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
-import { Platform } from 'react-native';
+import { findNodeHandle, Platform, type View } from 'react-native';
 
-const native = Platform.OS === 'android' ? requireOptionalNativeModule<{ setDark(dark: boolean): Promise<void> }>('SystemBars') : null;
+const native = Platform.OS === 'android' ? requireOptionalNativeModule<{ setDark(dark: boolean): Promise<void>; keepEdgeSwipes?(view: number): Promise<void> }>('SystemBars') : null;
 
 /**
  * Android sets the icons on its own bars when a window opens and leaves them
@@ -11,4 +11,15 @@ const native = Platform.OS === 'android' ? requireOptionalNativeModule<{ setDark
  */
 export function setSystemBarsDark(dark: boolean): void {
   native?.setDark(dark).catch(() => undefined);
+}
+
+/**
+ * A swipe that begins on this view is the view's own, also at the very edge of
+ * the screen, where Android's back swipe would take it and close the app.
+ * Android allows it for a strip up to 200 high. iPhones have no such swipe on
+ * a page that has nothing behind it.
+ */
+export function keepEdgeSwipes(view: View | null): void {
+  const handle = native?.keepEdgeSwipes && view ? findNodeHandle(view) : null;
+  if (handle !== null) native?.keepEdgeSwipes?.(handle).catch(() => undefined);
 }

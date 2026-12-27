@@ -15,6 +15,7 @@ The whole day as one bar to slide along. Each thing of the day is a piece of it:
 **Do**
 - Keep the lists under it. There each thing has its name in full and a circle to press once; a small piece has no name until it's touched.
 - Let a finger that goes up or down first scroll the page.
+- On Android, keep the phone's back swipe off the bar itself: it begins over Fajr and Isha, and would close the app.
 - Put things where they belong in the day: morning ones after Fajr, daytime ones after Dhuhr, evening ones after Maghrib, and those for any time shared out between the prayers, so that the five never crowd together.
 - Under reduced motion every piece is where it ends at once; sliding, the button and the pull still work.
 - To a screen reader it is one slider: "Asr, Now, not logged yet. 7 left". A swipe moves along the day, a double tap does what it's on.

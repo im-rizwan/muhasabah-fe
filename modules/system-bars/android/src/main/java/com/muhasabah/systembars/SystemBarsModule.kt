@@ -1,5 +1,6 @@
 package com.muhasabah.systembars
 
+import android.graphics.Rect
 import android.os.Build
 import android.view.View
 import android.view.WindowInsetsController
@@ -11,7 +12,8 @@ import expo.modules.kotlin.modules.ModuleDefinition
 
 /**
  * Light or dark icons on the clock's strip and on the phone's own buttons at the foot, in every
- * window the app has open: a form is a window of its own.
+ * window the app has open: a form is a window of its own. And views whose sideways swipes are
+ * their own, also where the phone's back swipe begins.
  */
 class SystemBarsModule : Module() {
   override fun definition() = ModuleDefinition {
@@ -29,6 +31,19 @@ class SystemBarsModule : Module() {
           WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark
+          }
+        }
+      }
+      return@AsyncFunction
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("keepEdgeSwipes") { tag: Int ->
+      // There is no back swipe before Android 10
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        appContext.findView<View>(tag)?.let { view ->
+          view.systemGestureExclusionRects = listOf(Rect(0, 0, view.width, view.height))
+          view.addOnLayoutChangeListener { v, left, top, right, bottom, _, _, _, _ ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) v.systemGestureExclusionRects = listOf(Rect(0, 0, right - left, bottom - top))
           }
         }
       }
