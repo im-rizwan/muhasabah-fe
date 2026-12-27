@@ -1,0 +1,300 @@
+12-27 22:21:17.678  6208  6208 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:21:17.680  6208  6208 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:21:17.681  6208  6208 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:21:17.682  6208  6208 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:21:17.682  6208  6208 D AndroidRuntime: Shutting down VM
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: Process: com.muhasabah.app, PID: 6208
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	existing SO sources: 
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 		SoSource 0: ApplicationSoSource[DirectorySoSource[root = /data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/lib/arm64 flags = 0]]
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 		SoSource 1: DirectApkSoSource[root = [/data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/base.apk!/lib/x86_64]]
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 		SoSource 2: DirectorySoSource[root = /system/lib64 flags = 3]
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 		SoSource 3: DirectorySoSource[root = /vendor/lib64 flags = 3]
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	Native lib dir: /data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/lib/arm64
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.doLoadLibraryBySoName(SoLoader.java:1216)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryBySoNameImpl(SoLoader.java:1078)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryBySoName(SoLoader.java:943)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryOnAndroid(SoLoader.java:859)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:842)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:812)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxInterop.<clinit>(ReactNativeFeatureFlagsCxxInterop.kt:28)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxAccessor.override(ReactNativeFeatureFlagsCxxAccessor.kt:945)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlags.override(ReactNativeFeatureFlags.kt:600)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load(DefaultNewArchitectureEntryPoint.kt:101)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load(DefaultNewArchitectureEntryPoint.kt:43)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative(ReactNativeApplicationEntryPoint.java:31)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.muhasabah.app.MainApplication.onCreate(MainApplication.kt:37)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6998)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 22:21:17.682  6208  6208 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 22:21:43.488  6302  6302 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:21:43.491  6302  6302 I AndroidRuntime: Using default boot image
+12-27 22:21:43.491  6302  6302 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:21:43.574  6302  6302 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:21:44.608  6302  6302 D AndroidRuntime: Shutting down VM
+12-27 22:21:45.802  6330  6330 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:21:45.802  6330  6330 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:21:45.802  6330  6330 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:21:45.802  6330  6330 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:21:45.803  6330  6330 D AndroidRuntime: Shutting down VM
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: Process: com.muhasabah.app, PID: 6330
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	existing SO sources: 
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 		SoSource 0: ApplicationSoSource[DirectorySoSource[root = /data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/lib/arm64 flags = 0]]
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 		SoSource 1: DirectApkSoSource[root = [/data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/base.apk!/lib/x86_64]]
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 		SoSource 2: DirectorySoSource[root = /system/lib64 flags = 3]
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 		SoSource 3: DirectorySoSource[root = /vendor/lib64 flags = 3]
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	Native lib dir: /data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/lib/arm64
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.doLoadLibraryBySoName(SoLoader.java:1216)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryBySoNameImpl(SoLoader.java:1078)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryBySoName(SoLoader.java:943)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryOnAndroid(SoLoader.java:859)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:842)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:812)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxInterop.<clinit>(ReactNativeFeatureFlagsCxxInterop.kt:28)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxAccessor.override(ReactNativeFeatureFlagsCxxAccessor.kt:945)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlags.override(ReactNativeFeatureFlags.kt:600)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load(DefaultNewArchitectureEntryPoint.kt:101)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load(DefaultNewArchitectureEntryPoint.kt:43)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative(ReactNativeApplicationEntryPoint.java:31)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.muhasabah.app.MainApplication.onCreate(MainApplication.kt:37)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6998)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 22:21:45.806  6330  6330 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 22:21:58.247  6367  6367 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:21:58.250  6367  6367 I AndroidRuntime: Using default boot image
+12-27 22:21:58.250  6367  6367 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:21:58.334  6367  6367 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:21:59.354  6367  6367 D AndroidRuntime: Shutting down VM
+12-27 22:22:41.345  6474  6474 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:22:41.346  6474  6474 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:22:41.346  6474  6474 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:22:41.346  6474  6474 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:22:41.346  6474  6474 D AndroidRuntime: Shutting down VM
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: Process: com.muhasabah.app, PID: 6474
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	existing SO sources: 
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 		SoSource 0: ApplicationSoSource[DirectorySoSource[root = /data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/lib/arm64 flags = 0]]
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 		SoSource 1: DirectApkSoSource[root = [/data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/base.apk!/lib/x86_64]]
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 		SoSource 2: DirectorySoSource[root = /system/lib64 flags = 3]
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 		SoSource 3: DirectorySoSource[root = /vendor/lib64 flags = 3]
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	Native lib dir: /data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/lib/arm64
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.doLoadLibraryBySoName(SoLoader.java:1216)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryBySoNameImpl(SoLoader.java:1078)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryBySoName(SoLoader.java:943)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryOnAndroid(SoLoader.java:859)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:842)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:812)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxInterop.<clinit>(ReactNativeFeatureFlagsCxxInterop.kt:28)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxAccessor.override(ReactNativeFeatureFlagsCxxAccessor.kt:945)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlags.override(ReactNativeFeatureFlags.kt:600)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load(DefaultNewArchitectureEntryPoint.kt:101)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load(DefaultNewArchitectureEntryPoint.kt:43)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative(ReactNativeApplicationEntryPoint.java:31)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.muhasabah.app.MainApplication.onCreate(MainApplication.kt:37)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6998)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 22:22:41.347  6474  6474 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 22:22:52.444  7138  7138 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:22:52.445  7138  7138 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:22:52.445  7138  7138 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:22:52.446  7138  7138 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:22:52.446  7138  7138 D AndroidRuntime: Shutting down VM
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: Process: com.muhasabah.app, PID: 7138
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	existing SO sources: 
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 		SoSource 0: ApplicationSoSource[DirectorySoSource[root = /data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/lib/arm64 flags = 0]]
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 		SoSource 1: DirectApkSoSource[root = [/data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/base.apk!/lib/x86_64]]
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 		SoSource 2: DirectorySoSource[root = /system/lib64 flags = 3]
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 		SoSource 3: DirectorySoSource[root = /vendor/lib64 flags = 3]
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	Native lib dir: /data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/lib/arm64
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.doLoadLibraryBySoName(SoLoader.java:1216)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryBySoNameImpl(SoLoader.java:1078)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryBySoName(SoLoader.java:943)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryOnAndroid(SoLoader.java:859)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:842)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:812)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxInterop.<clinit>(ReactNativeFeatureFlagsCxxInterop.kt:28)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxAccessor.override(ReactNativeFeatureFlagsCxxAccessor.kt:945)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlags.override(ReactNativeFeatureFlags.kt:600)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load(DefaultNewArchitectureEntryPoint.kt:101)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load(DefaultNewArchitectureEntryPoint.kt:43)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative(ReactNativeApplicationEntryPoint.java:31)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.muhasabah.app.MainApplication.onCreate(MainApplication.kt:37)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6998)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 22:22:52.446  7138  7138 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 22:23:01.247  7185  7185 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:01.251  7185  7185 I AndroidRuntime: Using default boot image
+12-27 22:23:01.251  7185  7185 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:01.333  7185  7185 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:02.355  7185  7185 D AndroidRuntime: Shutting down VM
+12-27 22:23:04.253  7213  7213 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:04.257  7213  7213 I AndroidRuntime: Using default boot image
+12-27 22:23:04.257  7213  7213 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:04.333  7213  7213 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:05.350  7213  7213 D AndroidRuntime: Shutting down VM
+12-27 22:23:07.253  7235  7235 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:07.256  7235  7235 I AndroidRuntime: Using default boot image
+12-27 22:23:07.256  7235  7235 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:07.334  7235  7235 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:08.350  7235  7235 D AndroidRuntime: Shutting down VM
+12-27 22:23:10.247  7260  7260 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:10.250  7260  7260 I AndroidRuntime: Using default boot image
+12-27 22:23:10.250  7260  7260 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:10.328  7260  7260 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:11.345  7260  7260 D AndroidRuntime: Shutting down VM
+12-27 22:23:13.275  7281  7281 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:13.278  7281  7281 I AndroidRuntime: Using default boot image
+12-27 22:23:13.278  7281  7281 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:13.355  7281  7281 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:14.368  7281  7281 D AndroidRuntime: Shutting down VM
+12-27 22:23:16.267  7302  7302 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:16.271  7302  7302 I AndroidRuntime: Using default boot image
+12-27 22:23:16.271  7302  7302 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:16.348  7302  7302 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:17.361  7302  7302 D AndroidRuntime: Shutting down VM
+12-27 22:23:19.275  7323  7323 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:19.278  7323  7323 I AndroidRuntime: Using default boot image
+12-27 22:23:19.278  7323  7323 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:19.355  7323  7323 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:20.370  7323  7323 D AndroidRuntime: Shutting down VM
+12-27 22:23:22.271  7344  7344 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:22.274  7344  7344 I AndroidRuntime: Using default boot image
+12-27 22:23:22.274  7344  7344 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:22.352  7344  7344 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:23.365  7344  7344 D AndroidRuntime: Shutting down VM
+12-27 22:23:25.266  7365  7365 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:25.269  7365  7365 I AndroidRuntime: Using default boot image
+12-27 22:23:25.269  7365  7365 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:25.348  7365  7365 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:26.363  7365  7365 D AndroidRuntime: Shutting down VM
+12-27 22:23:30.754  7394  7394 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:30.757  7394  7394 I AndroidRuntime: Using default boot image
+12-27 22:23:30.757  7394  7394 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:30.840  7394  7394 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:31.866  7394  7394 D AndroidRuntime: Shutting down VM
+12-27 22:23:33.784  7415  7415 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:33.788  7415  7415 I AndroidRuntime: Using default boot image
+12-27 22:23:33.788  7415  7415 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:33.866  7415  7415 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:34.883  7415  7415 D AndroidRuntime: Shutting down VM
+12-27 22:23:36.787  7436  7436 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:36.790  7436  7436 I AndroidRuntime: Using default boot image
+12-27 22:23:36.790  7436  7436 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:36.869  7436  7436 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:37.887  7436  7436 D AndroidRuntime: Shutting down VM
+12-27 22:23:39.788  7458  7458 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:39.791  7458  7458 I AndroidRuntime: Using default boot image
+12-27 22:23:39.791  7458  7458 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:39.868  7458  7458 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:40.887  7458  7458 D AndroidRuntime: Shutting down VM
+12-27 22:23:42.785  7479  7479 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:42.788  7479  7479 I AndroidRuntime: Using default boot image
+12-27 22:23:42.788  7479  7479 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:42.865  7479  7479 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:43.883  7479  7479 D AndroidRuntime: Shutting down VM
+12-27 22:23:45.782  7500  7500 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:45.785  7500  7500 I AndroidRuntime: Using default boot image
+12-27 22:23:45.785  7500  7500 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:45.862  7500  7500 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:46.883  7500  7500 D AndroidRuntime: Shutting down VM
+12-27 22:23:48.781  7521  7521 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:48.785  7521  7521 I AndroidRuntime: Using default boot image
+12-27 22:23:48.785  7521  7521 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:48.862  7521  7521 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:49.877  7521  7521 D AndroidRuntime: Shutting down VM
+12-27 22:23:51.775  7542  7542 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:51.779  7542  7542 I AndroidRuntime: Using default boot image
+12-27 22:23:51.779  7542  7542 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:51.857  7542  7542 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:52.884  7542  7542 D AndroidRuntime: Shutting down VM
+12-27 22:23:54.781  7563  7563 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:23:54.785  7563  7563 I AndroidRuntime: Using default boot image
+12-27 22:23:54.785  7563  7563 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:23:54.863  7563  7563 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 22:23:55.879  7563  7563 D AndroidRuntime: Shutting down VM
+12-27 22:24:37.248  8198  8198 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 22:24:37.251  8198  8198 I AndroidRuntime: Using default boot image
+12-27 22:24:37.251  8198  8198 I AndroidRuntime: Leaving lock profiling enabled
+12-27 22:24:37.331  8198  8198 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-27 22:24:37.368  8198  8198 I AndroidRuntime: VM exiting with result code 0.
+12-27 22:24:37.730  8213  8213 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:24:37.733  8213  8213 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:24:37.733  8213  8213 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:24:37.733  8213  8213 W SoLoader: Running a recovery step for libreactnative.so due to com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:24:37.734  8213  8213 D AndroidRuntime: Shutting down VM
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: Process: com.muhasabah.app, PID: 8213
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: com.facebook.soloader.SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	existing SO sources: 
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 		SoSource 0: ApplicationSoSource[DirectorySoSource[root = /data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/lib/arm64 flags = 0]]
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 		SoSource 1: DirectApkSoSource[root = [/data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/base.apk!/lib/x86_64]]
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 		SoSource 2: DirectorySoSource[root = /system/lib64 flags = 3]
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 		SoSource 3: DirectorySoSource[root = /vendor/lib64 flags = 3]
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	Native lib dir: /data/app/~~DwhKij-S-Gz5jwE1zxvRPQ==/com.muhasabah.app-johuTTrDjC-6zulLrRHMKg==/lib/arm64
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.doLoadLibraryBySoName(SoLoader.java:1216)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryBySoNameImpl(SoLoader.java:1078)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryBySoName(SoLoader.java:943)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibraryOnAndroid(SoLoader.java:859)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:842)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:812)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxInterop.<clinit>(ReactNativeFeatureFlagsCxxInterop.kt:28)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsCxxAccessor.override(ReactNativeFeatureFlagsCxxAccessor.kt:945)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.react.internal.featureflags.ReactNativeFeatureFlags.override(ReactNativeFeatureFlags.kt:600)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load(DefaultNewArchitectureEntryPoint.kt:101)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load(DefaultNewArchitectureEntryPoint.kt:43)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative(ReactNativeApplicationEntryPoint.java:31)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.muhasabah.app.MainApplication.onCreate(MainApplication.kt:37)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1316)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6998)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 22:24:37.734  8213  8213 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)

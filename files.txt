@@ -1,0 +1,85 @@
+install old: Performing Streamed Install
+Success
+    DONE in
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    DONE has
+== 1.0.0 after some use
+  muhasabah.sync.locked: 185 bytes in use, 185 not zero
+  prayer-times.locked: 310 bytes in use, 308 not zero
+  reference.locked: 175 bytes in use, 175 not zero
+  reminders.locked: 3797 bytes in use, 3781 not zero
+  rhythm-insights.locked: 1357 bytes in use, 1353 not zero
+  worship-lists.locked: 13562 bytes in use, 13505 not zero
+  worship.locked: 136 bytes in use, 133 not zero
+  databases: ['/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db', '/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal', '/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm']
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-muhasabah.lastEmail', 'key_v1-muhasabah.lastActiveAt', 'key_v1-muhasabah.vault.3f1c7f6e-1111-4222-8333-444455556666', 'key_v1-muhasabah.sessionUser', 'key_v1-muhasabah.accessToken', 'key_v1-muhasabah.lastKept', 'key_v1-device-key.v1', 'key_v1-muhasabah.refreshToken']
+   muhasabah.reminders.locked.xml ['cleaned', 'state', 'plan', 'on']
+  alarms: 0  other files: []
+offline: connect: Network is unreachable
+kinds: x86_64,arm64-v8a
+install the finished file over it: Performing Streamed Install
+Success
+['primaryCpuAbi=arm64-v8a', 'versionCode=2', 'minSdk=24', 'targetSdk=36', 'versionName=1.1.0']
+Today shows: []
+Worship shows: ['Muhasabah keeps stopping', 'App info', 'Close app']
+== the finished file, after some use
+  muhasabah.sync.locked: 185 bytes in use, 185 not zero
+  prayer-times.locked: 310 bytes in use, 308 not zero
+  reference.locked: 175 bytes in use, 175 not zero
+  reminders.locked: 7308 bytes in use, 7287 not zero
+  rhythm-insights.locked: 1357 bytes in use, 1353 not zero
+  worship-lists.locked: 13562 bytes in use, 13505 not zero
+  worship.locked: 136 bytes in use, 133 not zero
+  databases: ['/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db', '/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal', '/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm']
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-muhasabah.lastEmail', 'key_v1-muhasabah.lastActiveAt', 'key_v1-muhasabah.vault.3f1c7f6e-1111-4222-8333-444455556666', 'key_v1-muhasabah.sessionUser', 'key_v1-muhasabah.accessToken', 'key_v1-muhasabah.lastKept', 'key_v1-device-key.v1', 'key_v1-muhasabah.refreshToken']
+   muhasabah.reminders.locked.xml ['cleaned', 'state', 'plan', 'on']
+  alarms: 0  other files: []
+  pieces of 16 bytes noted: {'muhasabah.sync.locked': 10, 'prayer-times.locked': 18, 'reminders.locked': 456, 'rhythm-insights.locked': 84, 'worship-lists.locked': 846, 'worship.locked': 7}
+  of muhasabah.sync.locked, 10 pieces: still found {'/files/mmkv/muhasabah.sync.locked': 10}
+  of prayer-times.locked, 18 pieces: still found {'/files/mmkv/prayer-times.locked': 18}
+  of reminders.locked, 456 pieces: still found {'/files/mmkv/reminders.locked': 456}
+  of rhythm-insights.locked, 84 pieces: still found {'/files/mmkv/rhythm-insights.locked': 84}
+  of worship-lists.locked, 846 pieces: still found {'/files/mmkv/worship-lists.locked': 846}
+  of worship.locked, 7 pieces: still found {'/files/mmkv/worship.locked': 7}
+NOT FOUND Sign out of this phone | ['Sun, Dec 27', 'Sun, Dec 27', 'Gmail', 'Gmail', 'Photos', 'Photos', 'YouTube', 'YouTube', 'Home', 'Phone', 'Phone', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Predicted app: Muhasabah', 'Muhasabah', 'Search', 'Google app', 'Voice search', 'Google Lens']
+NOT FOUND Sign out | ['Sun, Dec 27', 'Sun, Dec 27', 'Gmail', 'Gmail', 'Photos', 'Photos', 'YouTube', 'YouTube', 'Home', 'Phone', 'Phone', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Predicted app: Muhasabah', 'Muhasabah', 'Search', 'Google app', 'Voice search', 'Google Lens']
+== the finished file, signed out
+  muhasabah.sync.locked: 185 bytes in use, 185 not zero
+  prayer-times.locked: 310 bytes in use, 308 not zero
+  reference.locked: 175 bytes in use, 175 not zero
+  reminders.locked: 7308 bytes in use, 7287 not zero
+  rhythm-insights.locked: 1357 bytes in use, 1353 not zero
+  worship-lists.locked: 13562 bytes in use, 13505 not zero
+  worship.locked: 136 bytes in use, 133 not zero
+  databases: ['/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db', '/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal', '/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm']
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-muhasabah.lastEmail', 'key_v1-muhasabah.lastActiveAt', 'key_v1-muhasabah.vault.3f1c7f6e-1111-4222-8333-444455556666', 'key_v1-muhasabah.sessionUser', 'key_v1-muhasabah.accessToken', 'key_v1-muhasabah.lastKept', 'key_v1-device-key.v1', 'key_v1-muhasabah.refreshToken']
+   muhasabah.reminders.locked.xml ['cleaned', 'state', 'plan', 'on']
+  alarms: 0  other files: []
+  of muhasabah.sync.locked, 10 pieces: still found {'/files/mmkv/muhasabah.sync.locked': 10}
+  of prayer-times.locked, 18 pieces: still found {'/files/mmkv/prayer-times.locked': 18}
+  of reminders.locked, 456 pieces: still found {'/files/mmkv/reminders.locked': 456}
+  of rhythm-insights.locked, 84 pieces: still found {'/files/mmkv/rhythm-insights.locked': 84}
+  of worship-lists.locked, 846 pieces: still found {'/files/mmkv/worship-lists.locked': 846}
+  of worship.locked, 7 pieces: still found {'/files/mmkv/worship.locked': 7}
+== the finished file, at the next start
+  muhasabah.sync.locked: 185 bytes in use, 185 not zero
+  prayer-times.locked: 310 bytes in use, 308 not zero
+  reference.locked: 175 bytes in use, 175 not zero
+  reminders.locked: 7308 bytes in use, 7287 not zero
+  rhythm-insights.locked: 1357 bytes in use, 1353 not zero
+  worship-lists.locked: 13562 bytes in use, 13505 not zero
+  worship.locked: 136 bytes in use, 133 not zero
+  databases: ['/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db', '/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal', '/data/data/com.muhasabah.app/files/SQLite/muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-shm']
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-muhasabah.lastEmail', 'key_v1-muhasabah.lastActiveAt', 'key_v1-muhasabah.vault.3f1c7f6e-1111-4222-8333-444455556666', 'key_v1-muhasabah.sessionUser', 'key_v1-muhasabah.accessToken', 'key_v1-muhasabah.lastKept', 'key_v1-device-key.v1', 'key_v1-muhasabah.refreshToken']
+   muhasabah.reminders.locked.xml ['cleaned', 'state', 'plan', 'on']
+  alarms: 0  other files: []
+  of muhasabah.sync.locked, 10 pieces: still found {'/files/mmkv/muhasabah.sync.locked': 10}
+  of prayer-times.locked, 18 pieces: still found {'/files/mmkv/prayer-times.locked': 18}
+  of reminders.locked, 456 pieces: still found {'/files/mmkv/reminders.locked': 456}
+  of rhythm-insights.locked, 84 pieces: still found {'/files/mmkv/rhythm-insights.locked': 84}
+  of worship-lists.locked, 846 pieces: still found {'/files/mmkv/worship-lists.locked': 846}
+  of worship.locked, 7 pieces: still found {'/files/mmkv/worship.locked': 7}
