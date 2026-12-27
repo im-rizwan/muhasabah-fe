@@ -107,7 +107,7 @@ export default function Verify() {
 
   const footer = (
     <Text variant="caption" color="inkMuted" align="center">
-      Can’t find it? Check spam or promotions. The email comes from Muhasabah. If you already have an account, it tells you how to get back in.
+      Can’t find it? Check spam or promotions. The email comes from Muhasabah. Nothing after a few minutes? Send a new code. If you already have an account, it tells you how to get back in.
     </Text>
   );
 

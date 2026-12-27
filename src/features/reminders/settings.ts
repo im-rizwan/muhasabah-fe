@@ -12,6 +12,8 @@ export interface ReminderSettings {
   on: boolean;
   /** They have been offered reminders on this phone, and answered. The app never asks twice. */
   offered: boolean;
+  /** They know how many come and that it's theirs to choose: false only for someone whose reminders were on before there were levels. */
+  told: boolean;
   /** Says that a prayer's time has begun. Fajr's comes even in quiet hours, so it is on only for someone who chose it. */
   calls: Record<Slot, boolean>;
   /** Asks once, a while into its time, whether it was prayed. */
@@ -50,6 +52,7 @@ export interface ReminderSettings {
 export const DEFAULTS: ReminderSettings = {
   on: false,
   offered: false,
+  told: false,
   calls: { FAJR: false, ZUHR: true, ASR: true, MAGHRIB: true, ISHA: true },
   prayers: { FAJR: true, ZUHR: true, ASR: true, MAGHRIB: true, ISHA: true },
   whole: false,
@@ -103,9 +106,9 @@ export const useReminderSettings = create<SettingsState>((set, get) => ({
   },
 }));
 
-/** A change for this account, on the screen or, after an answer on a reminder, without one. */
+/** A change for this account, on the screen or, after an answer on a reminder, without one. Whoever makes one knows the choice is there. */
 export function saveSettings(userId: string, next: Partial<ReminderSettings>): void {
-  const settings = { ...readSettings(userId), ...next, since: format(new Date(), "yyyy-MM-dd'T'HH:mm") };
+  const settings = { ...readSettings(userId), told: true, ...next, since: format(new Date(), "yyyy-MM-dd'T'HH:mm") };
   store().set(keyOf(userId), JSON.stringify(settings));
   if (useReminderSettings.getState().userId === userId) useReminderSettings.setState({ settings });
 }
