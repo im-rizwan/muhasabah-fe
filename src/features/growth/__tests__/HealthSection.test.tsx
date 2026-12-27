@@ -102,7 +102,7 @@ it('shows the empty state with the four tiles, and logs last night’s sleep', a
     body: { bedtime: toIso({ day: yesterday, time: '22:30' }), wakeupTime: toIso({ day: t, time: '05:30' }), sleepQuality: 4, date: t },
   });
   expect(useToastStore.getState().current).toMatchObject({ message: 'Sleep logged for last night', action: 'Undo' });
-  expect(await screen.findByText('7 hr · 22:30 to 5:30 · Rested')).toBeTruthy();
+  expect(await screen.findByText('7 hr · 10:30 PM to 5:30 AM · Rested')).toBeTruthy();
   expect(screen.getByText('Nights logged')).toBeTruthy();
 });
 
@@ -110,7 +110,7 @@ it('lists one row per thing logged, with time moved and nights logged', async ()
   serve({ sleep: [night], fitness: [walk] });
   jest.spyOn(growthApi, 'sleepLogs').mockResolvedValue({ ...page([night]), total: 14 });
   await renderSection(<HealthSection />);
-  expect(await screen.findByText('6 hr 10 min · 23:10 to 5:20 · Rested')).toBeTruthy();
+  expect(await screen.findByText('6 hr 10 min · 11:10 PM to 5:20 AM · Rested')).toBeTruthy();
   expect(screen.getByText('30 minutes · Moderate')).toBeTruthy();
   expect(screen.getByText('30 min')).toBeTruthy();
   expect(await screen.findByText('14')).toBeTruthy();
@@ -119,7 +119,7 @@ it('lists one row per thing logged, with time moved and nights logged', async ()
 it('edits a sleep log; a wake-up before bed is an error that holds Save', async () => {
   serve({ sleep: [night] });
   await renderSection(<HealthSection />);
-  await fireEvent.press(await screen.findByText('6 hr 10 min · 23:10 to 5:20 · Rested'));
+  await fireEvent.press(await screen.findByText('6 hr 10 min · 11:10 PM to 5:20 AM · Rested'));
   expect(screen.getByText(/^Sleep, .+ night$/)).toBeTruthy();
   expect(screen.getByText('6 hr 10 min of sleep')).toBeTruthy();
   // Went to bed at 23:10 on the day they woke up: after waking

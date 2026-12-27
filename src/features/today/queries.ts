@@ -27,8 +27,9 @@ export function usePrayerLocations() {
 /**
  * Back after 2+ quiet days (TD-Return): nothing logged yesterday or the day
  * before, on an account older than that. No count of days away is kept.
+ * Null until it's known.
  */
-export function useQuietDays(today: string, accountStart: string | null) {
+export function useQuietDays(today: string, accountStart: string | null): boolean | null {
   const from = addDays(today, -2);
   const to = addDays(today, -1);
   const eligible = !!accountStart && accountStart <= from;
@@ -37,5 +38,6 @@ export function useQuietDays(today: string, accountStart: string | null) {
     queryFn: () => trackingSummaryApi.days(from, to),
     enabled: eligible,
   });
-  return eligible && !!data && data.days.every((d) => d.total === 0);
+  if (!eligible) return false;
+  return data ? data.days.every((d) => d.total === 0) : null;
 }
