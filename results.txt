@@ -1,0 +1,48 @@
+  console.info
+    firefox 162.0
+
+      at Object.info (lab/code.test.ts:219:11)
+
+  console.info
+    slow to open: {"age":16005,"asked":["v1/health at 633 for 7","v1/auth/session at 663 for 4"],"at":"http://localhost:8123/","boot":"null","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 0 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 0 ms"],"frame":"frames come","held":["muhasabahID6/sending 98e9c15a-7725-4400-af33-fd72837cf52f"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.refreshToken","muhasabah.lastActiveAt","muhasabah.accessToken"],"pending":["muhasabahID6/sending 98e9c15a-7725-4400-af33-fd72837cf52f","muhasabahID6/sending cd4ba913-1ee2-412b-99e5-4d78bc9ff173"],"reason":null,"said":["pageshow false 620","boot 654","session 667","kept? 667","kept 671","shelf 673","ledger 674"],"seen":"visible","state":{"apart":null,"auth":"booting","behind":null,"changingKey":false,"codeKept":false,"codeLater":null,"codeMark":null,"codeShown":null,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":false,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":null,"standing":"asking","unused":false,"waiting":0,"wantsPassword":false},"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience."}
+
+      at Tab.info (lab/code.test.ts:123:68)
+
+  console.info
+    keys sent at sign-up by two tabs: 2
+
+      at Object.info (lab/code.test.ts:253:11)
+
+  console.info
+    steps: /onboarding/verified, /onboarding/about, /onboarding/where, /onboarding/start
+
+      at Object.info (lab/code.test.ts:304:11)
+
+  console.info
+    before: answers without a status: post http://localhost:8123/api/v2/next/take; {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":1798448086505,"codeMark":"unseen","codeShown":1798361668562,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":1798534493673,"newer":0,"restored":false,"sending":false,"sentAt":1798534493920,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:356:13)
+
+  console.info
+    after: answers without a status: post http://localhost:8123/api/v2/next/take post http://localhost:8123/api/v2/next/take; {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":1798448086505,"codeMark":"unseen","codeShown":1798361668562,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":1798534494993,"newer":0,"restored":false,"sending":false,"sentAt":1798534495251,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:356:13)
+
+PASS lab/code.test.ts (112.021 s)
+  ✓ two tabs that sign up at the same moment end up with one key, and both work (36869 ms)
+  ✓ signing up on the screens shows no code at any step (12373 ms)
+  ✓ nothing logged: nothing is asked, even days later (4458 ms)
+  ✓ asks on the second day in a browser, and "Later" means tomorrow (12333 ms)
+  ✓ closed in the middle of making the code: nothing is lost, and it asks again (2650 ms)
+  ✓ "Save it now" asks for the password, shows the code, and the other tab goes on by itself (7056 ms)
+  ✓ Today doesn’t ask again, and the promise and the code have their place in Settings (7330 ms)
+  ✓ that code, typed after signing in again, opens everything (2315 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        112.11 s
+Ran all test suites.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.
