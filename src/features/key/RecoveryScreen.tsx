@@ -124,7 +124,8 @@ export function RecoveryScreen() {
         ) : null}
         <ListGroup footer={changingKey ? 'A new code is getting ready. You can ask for another one once that’s done.' : undefined}>
           {unseen ? null : <ListRow title="I lost my code" subtitle="Get a new one" chevron onPress={changingKey ? undefined : lost} />}
-          <ListRow title={unseen ? 'A phone was lost or stolen' : 'Someone may have seen it'} subtitle={unseen ? 'Lock everything with a new key' : 'Or a phone was lost: lock everything with a new key'} chevron onPress={changingKey ? undefined : () => setAsking('key')} />
+          {/* The server's email about a new code sends people to this row by its name, whatever this device knows */}
+          <ListRow title="Someone may have seen it" subtitle="Or a phone was lost: lock everything with a new key" chevron onPress={changingKey ? undefined : () => setAsking('key')} />
         </ListGroup>
       </SettingsScreen>
 

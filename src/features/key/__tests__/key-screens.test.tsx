@@ -343,6 +343,8 @@ describe('someone who signed up without a code', () => {
     const { device } = await having({ unseen: true });
     await renderScreen(<RecoveryScreen />);
     expect(screen.queryByText('I lost my code')).toBeNull();
+    // The server's email names this row, also when this device knows of no code
+    expect(screen.getByText('Someone may have seen it')).toBeTruthy();
     await press('Show my code');
     const code = await shown();
     await fireEvent.press(screen.getByLabelText(/^(Back|Go back)$/));
