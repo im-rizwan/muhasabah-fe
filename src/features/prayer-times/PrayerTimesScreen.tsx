@@ -25,6 +25,7 @@ import { isWakingError } from '@/features/shared/server-waking';
 import { localDay } from '@/features/today/date';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useOfflineMutation } from '@/sync';
+import { stillHere } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
 import { useOnboardingStore } from '@/store/onboarding';
 import { makeStyles } from '@/theme';
@@ -42,7 +43,7 @@ import {
   pageKind,
   serviceDownBody,
 } from './state';
-import { clockOf, FIVE } from './time';
+import { clockOf, COLUMN_MAX_SCALE, FIVE } from './time';
 import { useSuggestedAsr, useSuggestedMethod } from './useSuggestedMethod';
 import { TAP } from '@/utils/pointer';
 
@@ -154,9 +155,10 @@ export function PrayerTimesScreen() {
 
   const refresh = async () => {
     setRefreshing(true);
+    const same = stillHere();
     try {
       const fresh = await prayerTimesApi.refresh();
-      timesCache.set(fresh);
+      if (same()) timesCache.set(fresh);
       queryClient.setQueryData(prayerTimesKeys.today, fresh);
       setRefreshFailed(false);
       void queryClient.invalidateQueries({ queryKey: prayerTimesKeys.config });
@@ -294,17 +296,17 @@ export function PrayerTimesScreen() {
                         accessible
                         accessibilityLabel={`${c.label} ${c.at}${c.adj ? `, adjusted ${c.adj} minutes` : ''}`}
                       >
-                        <Text variant="caption" color="inkMuted">
+                        <Text variant="caption" color="inkMuted" maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                           {c.label}
                         </Text>
-                        <Text variant="label" tabular>
+                        <Text variant="label" tabular maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                           {c.time}
                         </Text>
-                        <Text variant="caption" color="inkMuted">
+                        <Text variant="caption" color="inkMuted" maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                           {c.half}
                         </Text>
                         {c.adj ? (
-                          <Text variant="caption" color="accentInk" tabular>
+                          <Text variant="caption" color="accentInk" tabular maxFontSizeMultiplier={COLUMN_MAX_SCALE}>
                             {c.adj}
                           </Text>
                         ) : null}

@@ -1,6 +1,7 @@
 import type { RoutineCalendar } from '@/api/routine';
 import type { Day } from '@/features/shared/dates';
-import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
+import type { KeyValueStorage } from '@/services/kv-storage';
+import { personalStorage } from '@/services/personal';
 import type { PlanInput } from './plan';
 
 /**
@@ -9,7 +10,7 @@ import type { PlanInput } from './plan';
  * became (for its Undo). By account, on this phone only.
  */
 let storage: KeyValueStorage | null = null;
-const store = () => (storage ??= createKeyValueStorage('reminders'));
+const store = () => (storage ??= personalStorage('reminders'));
 
 function read<T>(key: string): T | null {
   try {
@@ -46,7 +47,4 @@ export const memory = {
   answers: (userId: string) => read<SavedAnswer[]>(`answers.${userId}`) ?? [],
   addAnswer: (userId: string, answer: SavedAnswer) => write(`answers.${userId}`, [...memory.answers(userId), answer].slice(-ANSWERS_KEPT)),
   dropAnswer: (userId: string, tap: string) => write(`answers.${userId}`, memory.answers(userId).filter((a) => a.tap !== tap)),
-
-  /** Signed out or deleted: only the settings stay, for the next time (forgetSettings takes those too). */
-  forget: (userId: string) => ['basis', 'skipped', 'answers'].forEach((name) => store().remove(`${name}.${userId}`)),
 };

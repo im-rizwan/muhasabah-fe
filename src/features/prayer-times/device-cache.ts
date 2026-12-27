@@ -1,5 +1,6 @@
 import type { TodayPrayerTimes } from '@/api/prayer-times';
-import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
+import type { KeyValueStorage } from '@/services/kv-storage';
+import { personalStorage } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
 
 /**
@@ -12,7 +13,7 @@ const KEY = 'today-times';
 
 let storage: KeyValueStorage | null = null;
 function store(): KeyValueStorage {
-  storage ??= createKeyValueStorage('prayer-times');
+  storage ??= personalStorage('prayer-times');
   return storage;
 }
 

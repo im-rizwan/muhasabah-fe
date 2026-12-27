@@ -20,6 +20,7 @@ import { queryClient } from '@/api/query-client';
 import { ToastHost } from '@/components/ui/Toast';
 import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
 import { RemovalSheet } from '@/features/key/RemovalSheet';
+import { useNoRemindersSignedOut } from '@/features/reminders/ReminderSync';
 import { watchKeep } from '@/ledger/here';
 import { ServerWakingHost } from '@/features/shared/server-waking';
 import { WebPageTitle } from '@/features/web/WebPageTitle';
@@ -40,6 +41,7 @@ export default function RootLayout() {
   // start waking it now, and whenever the app comes back, so it is up by the time it's needed
   // What a person logs goes up and comes in whenever it can
   useEffect(watchKeep, []);
+  useNoRemindersSignedOut();
   useEffect(() => {
     warmUp();
     const sub = AppState.addEventListener('change', (state) => {

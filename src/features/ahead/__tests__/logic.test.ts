@@ -118,7 +118,7 @@ describe('the words', () => {
     expect(titleOf(at(0))).toBe('Beyond 63 lunar years');
     expect(bodyOf(at(8950))).toMatch(/illustration, not a prediction/);
     expect(WHY).toMatch(/It isn’t a promise: only Allah knows/);
-    expect(WHY_SMALL).toMatch(/Bukhari 3536 · Tirmidhi 3550, graded Good/);
+    expect(WHY_SMALL).toMatch(/^Bukhari 3536\. These are years/);
   });
   it('count one day as one', () => {
     expect(lineOf(at(8950))).toBe('If you lived 63 years, today is one of 8,950 days ahead');
