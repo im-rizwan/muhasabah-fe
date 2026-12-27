@@ -1,0 +1,135 @@
+
+b'Performing Streamed Install\nSuccess\n'
+android 14
+ ['com.google.android.youtube', 'com.android.chrome']
+tap Use without an account (540, 2093)
+tap Accept & continue None
+tap No thanks None
+tap Got it None
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Add your place', 'Add your place', 'With your place, the pause can say when a prayer is in. It’s worked out on this phone.', 'See where your time goes', 'Your phone already notes which apps you open and for how long. If you allow it, Pause trial shows it to you here.', 'It can’t see what’s in your apps: no messages, pictures or searches.', 'It stays on this phone. We never receive it.', 'You can take it back in your phone’s settings at any time.']
+shot first
+== PASS opens, and says it is apart from Muhasabah
+tap Add your place (541, 1340)
+shot place
+tap Use my current location (540, 711)
+tap Turn on None
+tap Use my current location (576, 710)
+tap Turn on None
+tap Use my current location (576, 710)
+tap Turn on None
+shot no-fix
+tap Find it (540, 1416)
+['Back to Pause before apps', 'Pause before apps', 'Your place', 'Only used to work out your prayer times on this phone.', 'busy', 'Use my current location', 'Or your city', 'Or your city', 'Pune', 'Country', 'Country', 'India', 'busy', 'Find it', 'Pune', 'The times are on the first page. Compare them with Muhasabah.', 'Asr', 'Asr', 'Shafi’i, Maliki, Hanbali, The earlier time, Suggested', 'Shafi’i, Maliki, Hanbali', 'The earlier time', 'Suggested', 'Hanafi, The later time', 'Hanafi', 'The later time', 'Calculation method']
+shot place-found
+tap Hanafi (585, 2219)
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Pune, Asr: Hanafi', 'Pune', 'Asr: Hanafi', 'Fajr, 5:47\xa0AM', 'Fajr', '5:47\xa0AM', 'Dhuhr, 12:36\xa0PM', 'Dhuhr', '12:36\xa0PM', 'Asr, 4:30\xa0PM', 'Asr', '4:30\xa0PM', 'Maghrib, 6:06\xa0PM', 'Maghrib', '6:06\xa0PM', 'Isha, 7:20\xa0PM', 'Isha', '7:20\xa0PM', 'Your phone, on a usual day', 'Today 1 min', '1 min', 'Chrome, 1 min', 'Chrome', '1 min', 'From your phone’s own record of the last days. It isn’t kept in Pause trial.', 'Apps to pause before', 'Choose apps']
+shot home
+shot home-more
+== PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:36\xa0PM', 'Asr': '4:30\xa0PM', 'Maghrib': '6:06\xa0PM', 'Isha': '7:20\xa0PM'})
+tap Choose apps (541, 2128)
+shot choose
+tap Chrome (599, 978)
+tap Pause before these apps (541, 811)
+shot on
+== PASS it runs
+clock Mon Dec 28 16:40:01 IST 2026
+shot asr
+asr True ['Before Chrome', ' ', 'Asr is in', 'Until 6:07\xa0PM', 'I’ve prayed', 'Pray first', 'Open Chrome in 2', 'No more pauses today']
+== PASS Asr is in, with its end (['Before Chrome', ' ', 'Asr is in', 'Until 6:07\xa0PM', 'I’ve prayed'])
+== PASS Pray first is there, and so is Open
+shot asr-ready
+== PASS Open waits the usual few seconds and no longer
+tap I’ve prayed (540, 1213)
+shot asr-prayed
+[]
+== FAIL after I’ve prayed, the ordinary pause
+tap Leave it for now (540, 1917)
+== PASS asked again
+== PASS and not about Asr any more
+clock Mon Dec 28 18:20:01 IST 2026
+shot maghrib
+maghrib True ['Before Chrome', ' ', 'Maghrib is in', 'Until 7:20\xa0PM', 'I’ve prayed', 'Pray first', 'Open Chrome in 2', 'No more pauses today']
+== PASS then Maghrib
+tap Pray first (540, 1917)
+== PASS Pray first goes to the home screen (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+clock Mon Dec 28 22:10:01 IST 2026
+shot isha
+isha True ['Before Chrome', ' ', 'Isha is in', 'I’ve prayed', 'Pray first', 'Open Chrome in 2', 'No more pauses today']
+== PASS Isha, without an end
+clock Tue Dec 29 02:30:01 IST 2026
+shot late-night
+late-night True []
+== PASS deep in the night, the ordinary pause (['Before Chrome', ' ', 'Breathe out', 'Is this what you want right now?'])
+clock Fri Jan  1 13:10:01 IST 2027
+shot friday
+friday True ['Before Chrome', ' ', 'It’s Friday, and Dhuhr is in', 'I’ve prayed', 'Pray first', 'Open Chrome in 3', 'No more pauses today']
+== PASS Friday
+clock Sat Jan  2 16:40:01 IST 2027
+shot asr-dark
+asr-dark False ['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com', 'Facebook', 'Navigate: YouTube: m.youtube.com', 'YouTube', 'Navigate: Amazon.com: www.amazon.com', 'Amazon.com', 'Navigate: Wikipedia: en.m.wikipedia.org', 'Wikipedia', 'Navigate: ESPN.com: www.espn.com', 'ESPN.com', 'Discover', 'Options for Discover', 'Close', 'Get better suggestions', 'Sync to get the most relevant content from Google', 'Turn on sync', 'FIFA World Cup, YouTube, 19h', 'Share Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Card Menu Historic 150th Goal! | Paraguay v France | 2026 World Cup Highlights', 'Switch or close tabs', 'More options']
+clock Sun Jan  3 16:40:01 IST 2027
+shot asr-large
+asr-large True ['Before Chrome', '1 min today', 'Asr is in', 'Until 6:10\xa0PM', 'I’ve prayed', 'Pray first', 'Open Chrome in 2', 'No more pauses today']
+clock Sun Dec 27 22:52:01 IST 2026
+clock Sun Dec 27 10:30:01 IST 2026
+tap Chrome, Pause (541, 1284)
+shot app-sheet
+tap 15 min a day (540, 1150)
+shot limited
+== PASS the limit is on the list
+['Before Chrome', '1 min today', 'That’s the 1 min of Chrome you chose for today', 'It opens again tomorrow.', 'Leave it until tomorrow', 'I need it today']
+['Before Chrome', '1 min today', 'That’s the 1 min of Chrome you chose for today', 'It opens again tomorrow.', 'Leave it until tomorrow', 'I need it today']
+shot limit-middle
+== PASS and says so
+tap Two minutes to finish None
+== FAIL two minutes to finish
+== FAIL it goes on (('com.muhasabah.pausetrial', 'com.muhasabah.pause.PauseActivity'))
+== PASS and closes again
+shot limit-again
+== PASS finishing comes once a day
+tap Leave it until tomorrow (540, 2075)
+== PASS leaving goes home (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+== PASS closed at the next opening
+== PASS by the limit
+shot limit
+tap Chrome, Pause (541, 255)
+tap 1 h a day (540, 1419)
+shot slowly
+== PASS more time waits a minute
+tap Keep my limit (540, 2048)
+clock Sun Dec 27 11:30:01 UTC 2026
+== FAIL a restart gives no time back (['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com'])
+shot limit-after-restart
+tap I need it today None
+clock Mon Dec 28 09:00:01 UTC 2026
+== FAIL the next day begins anew (['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com'])
+== PASS no crash
+== PASS never frozen
+PASS opens, and says it is apart from Muhasabah
+PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:36\xa0PM', 'Asr': '4:30\xa0PM', 'Maghrib': '6:06\xa0PM', 'Isha': '7:20\xa0PM'})
+PASS it runs
+PASS Asr is in, with its end (['Before Chrome', ' ', 'Asr is in', 'Until 6:07\xa0PM', 'I’ve prayed'])
+PASS Pray first is there, and so is Open
+PASS Open waits the usual few seconds and no longer
+FAIL after I’ve prayed, the ordinary pause
+PASS asked again
+PASS and not about Asr any more
+PASS then Maghrib
+PASS Pray first goes to the home screen (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS Isha, without an end
+PASS deep in the night, the ordinary pause (['Before Chrome', ' ', 'Breathe out', 'Is this what you want right now?'])
+PASS Friday
+PASS the limit is on the list
+PASS and says so
+FAIL two minutes to finish
+FAIL it goes on (('com.muhasabah.pausetrial', 'com.muhasabah.pause.PauseActivity'))
+PASS and closes again
+PASS finishing comes once a day
+PASS leaving goes home (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS closed at the next opening
+PASS by the limit
+PASS more time waits a minute
+FAIL a restart gives no time back (['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com'])
+FAIL the next day begins anew (['Search or type web address', 'Start voice search', 'Search with your camera using Google Lens', 'Navigate: Facebook: m.facebook.com'])
+PASS no crash
+PASS never frozen
