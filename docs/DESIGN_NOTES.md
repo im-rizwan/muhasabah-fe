@@ -123,6 +123,12 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **Why:** the owner asked to see what is left of the day, and to feel each thing being done. They turned down pictures and patterns and chose this bar on 27 December.
 - **Sliding ticks in the hand on Android too** (`haptics.pass`, the system's lightest tick), because the finger covers the piece it is on; the last thing of the day gives one soft double tap (`haptics.whole`).
 
+### A habit's week is drawn, not written
+
+- **Design:** "2 of 3 this week" among the words under the habit.
+- **App:** three small pieces at the end of its row, two of them full (`WeekPieces`). A screen reader still hears the words.
+- **Why:** the owner asked on 27 December for progress to be seen where it was only said, in the shape of the day's own bar.
+
 ### The dhikr counter buzzes on Android too
 
 - **Design guide (1-platforms.md):** haptics are listed for iOS only; Android answers a press with a ripple.
