@@ -1,3 +1,4 @@
+import '@/lab/clock';
 import { reloadAppAsync } from 'expo';
 import { AppRegistry } from 'react-native';
 import { phoneUnlocked, startWhenOpened } from '@/services/unlocked';
@@ -6,6 +7,7 @@ import { phoneUnlocked, startWhenOpened } from '@/services/unlocked';
 if (phoneUnlocked()) {
   // Answers given on a reminder can start the app without its screens: this has to be known first
   const { answerFirst } = require('@/features/reminders/background') as typeof import('@/features/reminders/background');
+  require('@/lab/web');
   if (answerFirst) {
     (require('@/features/reminders/AnswerFirst') as typeof import('@/features/reminders/AnswerFirst')).registerAfter(answerFirst, () => {
       // Everything a normal start sets up, then the same app
