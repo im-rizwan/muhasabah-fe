@@ -323,6 +323,16 @@ describe('keeping a verse', () => {
     expect(written).toEqual([['worship.quran.note', { surah: 67, verse: 13, text: 'Before I speak today.', date: today() }]]);
   });
 
+  it('a verse that fills the sheet by itself stands under the note', async () => {
+    await open(<ReaderScreen at={{ surah: 2, verse: 282 }} visit={new Reading()} />);
+    await fireEvent.press(screen.getByLabelText('More for verse 282'));
+    await settle();
+    await fireEvent.press(screen.getByText('Write a private note'));
+    await settle(600);
+    const all = JSON.stringify(screen.toJSON());
+    expect(all.lastIndexOf(arabic(2, 282))).toBeGreaterThan(all.indexOf('What it says to you today'));
+  });
+
   it('a note that is there opens to be read, changed or deleted, with an Undo', async () => {
     kept.notes = [{ surah: 67, verse: 13, date: '2026-12-14', at: 1, text: 'Before I speak.' }];
     await open(<ReaderScreen at={{ surah: 67, verse: 13 }} visit={new Reading()} />);
@@ -417,6 +427,9 @@ describe('choosing a place', () => {
     await fireEvent.changeText(screen.getByLabelText('A surah, a verse or any words'), 'refuge');
     await fireEvent.press(screen.getByText('Search the verses for “refuge”'));
     expect(mockRouter.push).toHaveBeenCalledWith('/quran/search#refuge');
+    // Return comes before the list has caught up with the last letters
+    await fireEvent(screen.getByLabelText('A surah, a verse or any words'), 'submitEditing', { nativeEvent: { text: '2:255' } });
+    expect(mockRouter.dismissTo).toHaveBeenLastCalledWith(expect.stringMatching(/^\/quran\/read#2:255\./));
   });
 });
 

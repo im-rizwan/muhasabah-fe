@@ -44,7 +44,11 @@ export function FindScreen() {
         {/* With the web's side menu, Find is a place of its own, with nothing to close back to */}
         {column.wide ? null : <IconButton icon="close" label="Close" onPress={() => goBackOr('/today')} />}
       </View>
-      <SearchField label="What are you looking for?" placeholder="What are you looking for?" value={typed} onChangeText={setTyped} autoFocus onSubmitEditing={() => found[0] && goInstead(found[0].href)} />
+      <SearchField label="What are you looking for?" placeholder="What are you looking for?" value={typed} onChangeText={setTyped} autoFocus onSubmitEditing={(e) => {
+          // What stands in the field: a quick return comes before the list has caught up
+          const [first] = findPlaces(groups, e.nativeEvent.text.trim());
+          if (first) goInstead(first.href);
+        }} />
       {words ? (
         <>
           <Text variant="caption" color="inkMuted" accessibilityLiveRegion="polite" style={styles.said}>

@@ -68,20 +68,59 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
     if (top < box.clientHeight && below >= 0) setSpan((s) => (s[0] > 0 ? [Math.max(0, s[0] - BACK), s[1]] : s));
   }, [mode, opened, topInset, bottomInset]);
 
-  // What was at the top stays there while verses are added above it
-  const before = useRef({ from, height: 0 });
-  useLayoutEffect(() => {
+  // What was at the top stays there: while verses are added above it, and when some above it turn out taller (a font that
+  // comes late in Safari, a window made narrower). Where each row stood is remembered, and the page scrolls as far as it moved
+  /** Someone has moved it. Until then the verse that was opened belongs at the top, even if the window was smaller at first and grew. */
+  const moved = useRef(false);
+  const put = useRef(0);
+  const stood = useRef<{ from: number; rows: { top: number; end: number }[] }>({ from, rows: [] });
+  const keep = useCallback(() => {
     const box = scroller.current?.getScrollableNode() as HTMLElement | undefined;
-    const height = (inner.current as unknown as HTMLElement | null)?.offsetHeight;
-    if (!box || height === undefined) return;
-    if (from < before.current.from) box.scrollTop += height - before.current.height;
-    before.current = { from, height };
-  });
+    const rows = (inner.current as unknown as HTMLElement | null)?.children;
+    if (!box?.clientHeight || !rows) return;
+    const now = Array.from(rows, (r) => ({ top: (r as HTMLElement).offsetTop, end: (r as HTMLElement).offsetTop + (r as HTMLElement).offsetHeight }));
+    const was = stood.current;
+    const at = was.rows.findIndex((r) => r.end > box.scrollTop);
+    const row = now[was.from + at - list.current[0]!.at];
+    const mine = now[opened - list.current[0]!.at];
+    if (!moved.current && mine) box.scrollTop = mine.top;
+    else if (at >= 0 && row && row.top !== was.rows[at]!.top) box.scrollTop += row.top - was.rows[at]!.top;
+    put.current = box.scrollTop;
+    stood.current = { from: list.current[0]!.at, rows: now };
+  }, [opened]);
+  useLayoutEffect(keep);
+  useEffect(() => {
+    const box = scroller.current?.getScrollableNode() as HTMLElement | undefined;
+    if (!box) return undefined;
+    const hand = () => {
+      moved.current = true;
+    };
+    for (const by of HANDS) box.addEventListener(by, hand, { passive: true });
+    return () => {
+      for (const by of HANDS) box.removeEventListener(by, hand);
+    };
+  }, []);
+  const onScroll = useCallback(() => {
+    const box = scroller.current?.getScrollableNode() as HTMLElement | undefined;
+    // At its very end the browser may have pulled it back by itself
+    if (box && Math.abs(box.scrollTop - put.current) > 1 && box.scrollTop < box.scrollHeight - box.clientHeight - 1) moved.current = true;
+    look();
+  }, [look]);
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined' || !inner.current) return undefined;
+    const watch = new ResizeObserver(() => {
+      keep();
+      look();
+    });
+    watch.observe(inner.current as unknown as HTMLElement);
+    watch.observe(scroller.current?.getScrollableNode() as HTMLElement);
+    return () => watch.disconnect();
+  }, [keep, look]);
   // The first look, and again after each addition: a tall window may need more at once
   useEffect(look, [look, from, to, foot]);
 
   return (
-    <ScrollView ref={scroller} testID="verses" onScroll={look} scrollEventThrottle={50} style={NO_ANCHOR} contentContainerStyle={{ paddingTop: topInset, paddingBottom: bottomInset + foot }}>
+    <ScrollView ref={scroller} testID="verses" onScroll={onScroll} scrollEventThrottle={50} style={NO_ANCHOR} contentContainerStyle={{ paddingTop: topInset }}>
       <View ref={inner}>
         {shownUnits.map((u) => (
           <View key={u.at}>
@@ -89,9 +128,13 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
           </View>
         ))}
       </View>
+      {/* A view and not padding: Safari doesn't scroll as far as padding under what overflows */}
+      <View style={{ height: bottomInset + foot }} />
     </ScrollView>
   );
 }
 
+/** What someone moves a page with. */
+const HANDS = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
 // Some browsers keep the place by themselves; both together would jump
 const NO_ANCHOR = { flex: 1, overflowAnchor: 'none' } as object;

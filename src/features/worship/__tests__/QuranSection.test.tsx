@@ -156,7 +156,8 @@ it('begins with where they stopped, and the ways in (picture 02)', async () => {
 it('for someone who hasn’t read here yet, it begins at the beginning', async () => {
   serve([]);
   await renderSection(<QuranSection />);
-  await fireEvent.press(await screen.findByRole('button', { name: 'Start reading' }));
+  // Pressable once the app knows where they were
+  await fireEvent.press(await screen.findByRole('button', { name: 'Start reading', disabled: false }));
   expect(router.push).toHaveBeenLastCalledWith(expect.stringMatching(/^\/quran\/read#1:1\./));
 });
 

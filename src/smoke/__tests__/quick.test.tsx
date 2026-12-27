@@ -70,6 +70,12 @@ it('Find takes their own words, and leaves no page of its own behind', async () 
   await waitFor(() => expect(pathname()).toBe('/plan'));
 }, SMOKE_TEST_TIMEOUT_MS);
 
+it('a return right after the last letter goes by what stands in the field', async () => {
+  await open('/find');
+  await act(async () => void fireEvent(screen.getByLabelText('What are you looking for?'), 'submitEditing', { nativeEvent: { text: 'kaaba ' } }));
+  await waitFor(() => expect(pathname()).toBe('/qibla'));
+}, SMOKE_TEST_TIMEOUT_MS);
+
 it('Find goes to another tab without a second set of tabs on top', async () => {
   await open('/plan');
   await press(await button('Find anything'));
