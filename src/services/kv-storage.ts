@@ -22,6 +22,9 @@ export interface KeyValueStorage {
   getString(key: string): string | undefined;
   set(key: string, value: string): void;
   remove(key: string): void;
+  keys(): string[];
+  /** Empties it, and the file with it. */
+  clear(): void;
 }
 
 export function memoryStorage(): KeyValueStorage {
@@ -31,6 +34,8 @@ export function memoryStorage(): KeyValueStorage {
     getString: (key) => map.get(key),
     set: (key, value) => void map.set(key, value),
     remove: (key) => void map.delete(key),
+    keys: () => [...map.keys()],
+    clear: () => map.clear(),
   };
 }
 
@@ -54,5 +59,7 @@ export function createKeyValueStorage(id: string): KeyValueStorage {
     getString: (key) => mmkv.getString(key),
     set: (key, value) => mmkv.set(key, value),
     remove: (key) => void mmkv.remove(key),
+    keys: () => mmkv.getAllKeys(),
+    clear: () => mmkv.clearAll(),
   };
 }

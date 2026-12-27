@@ -1,5 +1,6 @@
 import '../__testutils__/mocks';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { PermissionsAndroid } from 'react-native';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
 import { useReminderSettings } from '@/features/reminders/settings';
@@ -84,6 +85,18 @@ describe('in step with the day', () => {
     const before = cleared;
     await act(async () => void useAuthStore.setState({ status: 'signedOut', user: null }));
     await settle();
+    expect(cleared).toBeGreaterThan(before);
+  });
+
+  it('and when the account is deleted, which leaves the app’s pages before anyone is signed out', async () => {
+    await setUp();
+    await openApp('/today');
+    await press(await turnOn());
+    const before = cleared;
+    await act(async () => router.replace('/goodbye'));
+    await settle();
+    expect(screen.getByText('Your account has been deleted')).toBeTruthy();
+    expect(useAuthStore.getState().status).toBe('signedOut');
     expect(cleared).toBeGreaterThan(before);
   });
 });

@@ -2,3 +2,5 @@
 export function ReminderSync(): null {
   return null;
 }
+
+export function useNoRemindersSignedOut(): void {}

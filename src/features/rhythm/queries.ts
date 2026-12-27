@@ -5,7 +5,8 @@ import { AppState } from 'react-native';
 import { rhythmApi, rhythmKeys, type RangeInsights } from '@/api/rhythm';
 import { trackingPrayerKeys, type PrayerStatusRef } from '@/api/tracking-prayers';
 import { savedStatuses } from '@/features/shared/prayer-statuses';
-import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
+import type { KeyValueStorage } from '@/services/kv-storage';
+import { personalStorage, stillHere } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
 import { deviceCopied } from '@/features/worship/deviceCopy';
 import { outbox } from '@/sync';
@@ -75,7 +76,7 @@ const INDEX = 'index';
 
 let storage: KeyValueStorage | null = null;
 function store(): KeyValueStorage {
-  storage ??= createKeyValueStorage('rhythm-insights');
+  storage ??= personalStorage('rhythm-insights');
   return storage;
 }
 
@@ -125,13 +126,14 @@ export function answerAskedAt(start: Day, end: Day): number {
   return askedAtOf.get(keyOf(start, end)) ?? 0;
 }
 
-/** Reads the range and keeps the answer, unless the account changed while it was on its way (a cold start can take a minute). */
+/** Reads the range and keeps the answer, unless the person signed out, or erased what they had, while it was counted. */
 export async function readAndKeep(start: Day, end: Day): Promise<RangeInsights> {
   const askedBy = useAuthStore.getState().user?.id ?? null;
   const askedAt = Date.now();
+  const same = stillHere();
   const data = await rhythmApi.insights(start, end, localDay());
   askedAtOf.set(keyOf(start, end), Math.max(askedAt, askedAtOf.get(keyOf(start, end)) ?? 0));
-  if (askedBy && useAuthStore.getState().user?.id === askedBy) keep(start, end, askedBy, data);
+  if (askedBy && same() && useAuthStore.getState().user?.id === askedBy) keep(start, end, askedBy, data);
   return data;
 }
 

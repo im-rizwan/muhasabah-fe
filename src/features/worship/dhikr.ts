@@ -1,5 +1,6 @@
 import { plainDigits } from '@/utils/digits';
-import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
+import type { KeyValueStorage } from '@/services/kv-storage';
+import { personalStorage } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
 import type { DhikrType } from '@/api/worship';
 import { TAP } from '@/utils/pointer';
@@ -87,7 +88,7 @@ let storage: KeyValueStorage | null = null;
 const KEY = 'dhikr.counter';
 
 function store(): KeyValueStorage {
-  storage ??= createKeyValueStorage('worship');
+  storage ??= personalStorage('worship');
   return storage;
 }
 

@@ -10,6 +10,7 @@ import { carryEmail } from '@/features/auth/carried-email';
 import { forgetReturnTo } from '@/features/web/return-to';
 import { keep, onRecords } from '@/ledger/here';
 import type { Account } from '@/ledger/keep';
+import { forgetChoices, forgetOthers } from '@/services/personal';
 import { lastActiveStore, lastEmailStore, lastKeptStore, SESSION_LIFETIME_MS, sessionUserStore, tokenStore } from '@/services/tokens';
 import { discardQueueOnSignOut, setSyncOwnerResolver } from '@/sync';
 import { onReconnect } from '@/sync/connection';
@@ -123,6 +124,7 @@ function keepUser(user: User): void {
 
 /** Opens the person's entries on this device. Gives who they are, with what they said about themselves. */
 async function opened(user: AccountAnswer): Promise<User> {
+  forgetOthers(user.id);
   if (!answersHere()) return user as User;
   await Promise.all([keep.open(accountOf(user)), lastKeptStore.set(user.id)]);
   return keep.person();
@@ -249,6 +251,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (run !== epoch) return;
     set({ lastEmail });
     if (!tokens) {
+      // Someone's records may still be here, locked, because they weren't sent
+      forgetOthers(await lastKeptStore.get());
+      if (run !== epoch) return;
       set({ status: 'signedOut', user: null });
       return;
     }
@@ -367,6 +372,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     epoch += 1;
     stopCheckingSession();
     rejectPendingReauth(get().reauth);
+    const { user } = get();
+    if (user) forgetChoices(user.id);
     await discardQueueOnSignOut({ tryFirst: false });
     await Promise.all([keep.leave({ tryFirst: false, losing: true }), lastKeptStore.clear()]);
     await Promise.all([tokenStore.clear(), lastEmailStore.clear(), lastActiveStore.clear()]);

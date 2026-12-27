@@ -25,6 +25,7 @@ import { isWakingError } from '@/features/shared/server-waking';
 import { localDay } from '@/features/today/date';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useOfflineMutation } from '@/sync';
+import { stillHere } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
 import { useOnboardingStore } from '@/store/onboarding';
 import { makeStyles } from '@/theme';
@@ -154,9 +155,10 @@ export function PrayerTimesScreen() {
 
   const refresh = async () => {
     setRefreshing(true);
+    const same = stillHere();
     try {
       const fresh = await prayerTimesApi.refresh();
-      timesCache.set(fresh);
+      if (same()) timesCache.set(fresh);
       queryClient.setQueryData(prayerTimesKeys.today, fresh);
       setRefreshFailed(false);
       void queryClient.invalidateQueries({ queryKey: prayerTimesKeys.config });

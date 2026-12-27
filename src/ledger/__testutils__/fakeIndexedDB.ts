@@ -93,7 +93,8 @@ class Transaction {
   onerror: (() => void) | null = null;
   onabort: (() => void) | null = null;
   error: Error | null = null;
-  private readonly asked: (() => void)[] = [];
+  private readonly asked: { work: () => void; fail: () => void }[] = [];
+  private committed = false;
   private readonly before = new Map<string, Rows>();
   private over = false;
   constructor(private readonly at: FakeIndexedDB, private readonly stores: Map<string, Store>, private readonly names: Set<string>, private readonly writes: boolean) {
@@ -101,15 +102,16 @@ class Transaction {
     setImmediate(this.begin);
   }
   private readonly begin = () => {
+    if (this.over) return;
     if (this.writes && [...this.names].some((name) => this.stores.get(name)!.writers[0] !== this)) return void setImmediate(this.begin);
     for (const name of this.names) this.before.set(name, new Map(this.stores.get(name)!.rows));
     this.step();
   };
   private readonly step = () => {
     if (this.over) return;
-    const work = this.asked.shift();
-    if (work) {
-      work();
+    const next = this.asked.shift();
+    if (next) {
+      next.work();
       // Whoever waits for the answer may ask for more before it closes
       setImmediate(this.step);
       return;
@@ -123,22 +125,43 @@ class Transaction {
       this.onabort?.();
     } else this.oncomplete?.();
   };
+  /** What was asked for and not answered yet fails, and so does the transaction. */
   abort = () => {
+    if (this.over || this.committed) throw new Error('InvalidStateError');
     this.over = true;
-    this.asked.length = 0;
+    const unanswered = this.asked.splice(0);
     for (const [name, rows] of this.before) this.stores.get(name)!.rows = rows;
-    if (this.writes) for (const name of this.names) this.stores.get(name)!.writers.shift();
+    if (this.writes)
+      for (const name of this.names) {
+        const { writers } = this.stores.get(name)!;
+        writers.splice(writers.indexOf(this), 1);
+      }
+    setImmediate(() => {
+      for (const { fail } of unanswered) fail();
+      this.onabort?.();
+    });
+  };
+  /** Nothing more is asked, and it ends by itself. */
+  commit = () => {
+    if (this.over || this.committed) throw new Error('InvalidStateError');
+    this.committed = true;
   };
   objectStore(name: string) {
     if (!this.names.has(name)) throw new Error('NotFoundError');
     const store = this.stores.get(name)!;
     const ask = <T>(work: () => T, write = false): Request<T> => {
-      if (this.over) throw new Error('TransactionInactiveError');
+      if (this.over || this.committed) throw new Error('TransactionInactiveError');
       if (write && !this.writes) throw new Error('ReadOnlyError');
       const request = new Request<T>();
-      this.asked.push(() => {
-        request.result = work();
-        request.onsuccess?.();
+      this.asked.push({
+        work: () => {
+          request.result = work();
+          request.onsuccess?.();
+        },
+        fail: () => {
+          request.error = new Error('AbortError');
+          request.onerror?.();
+        },
       });
       return request;
     };

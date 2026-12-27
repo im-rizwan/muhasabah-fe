@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { isApiError } from '@/api/errors';
 import { prayerTimesApi, prayerTimesKeys, type TodayPrayerTimes } from '@/api/prayer-times';
+import { stillHere } from '@/services/personal';
 import { timesCache } from './device-cache';
 
 /**
@@ -11,9 +12,10 @@ import { timesCache } from './device-cache';
 export type TimesResult = TodayPrayerTimes & { local?: { savedAt: number } };
 
 export async function fetchTodayTimes(): Promise<TimesResult> {
+  const same = stillHere();
   try {
     const times = await prayerTimesApi.today();
-    timesCache.set(times);
+    if (same()) timesCache.set(times);
     return times;
   } catch (error) {
     const saved = timesCache.get();
