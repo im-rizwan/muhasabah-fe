@@ -7,6 +7,7 @@ import {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import { useInFront } from './useInFront';
 
 /**
  * One clock drives every ambient animation on a screen (Motif, Loader), so a
@@ -27,8 +28,9 @@ const CLOCK_WRAP_MS = 1_260_000;
 
 export function useAmbientClock(running: boolean): SharedValue<number> {
   const clock = useSharedValue(0);
+  const inFront = useInFront();
   useEffect(() => {
-    if (!running) {
+    if (!running || !inFront) {
       cancelAnimation(clock);
       clock.value = 0;
       return undefined;
@@ -36,7 +38,7 @@ export function useAmbientClock(running: boolean): SharedValue<number> {
     clock.value = 0;
     clock.value = withRepeat(withTiming(CLOCK_WRAP_MS, { duration: CLOCK_WRAP_MS, easing: Easing.linear }), -1, false);
     return () => cancelAnimation(clock);
-  }, [running, clock]);
+  }, [running, inFront, clock]);
   return clock;
 }
 
