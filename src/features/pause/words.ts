@@ -45,5 +45,5 @@ export const NOTIFICATION = {
   about: 'Android asks for this while the pause is on. You can switch it off here, and the pause goes on working.',
   title: 'Pause before apps is on',
   body: 'Tap to change it or switch it off',
-  page: 'muhasabah:///settings/pause',
+  page: 'pausetrial:///',
 } as const;

@@ -1,46 +1,36 @@
 {
   "expo": {
-    "name": "Muhasabah",
-    "slug": "muhasabah-mobile",
-    "version": "1.1.0",
+    "name": "Pause trial",
+    "slug": "pause-trial",
+    "version": "0.1.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/trial/icon.png",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./assets/splash-mark.png",
+      "image": "./assets/trial/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#f8f6f1",
       "dark": {
-        "image": "./assets/splash-mark-dark.png",
+        "image": "./assets/trial/splash.png",
         "backgroundColor": "#1a1917"
-      }
-    },
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.muhasabah.app",
-      "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "We use this only to work out your prayer times. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it."
-      },
-      "icon": {
-        "light": "./assets/icon.png",
-        "dark": "./assets/icon-dark.png",
-        "tinted": "./assets/icon-tinted.png"
       }
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundImage": "./assets/adaptive-icon-background.png",
-        "backgroundColor": "#f8f6f1"
+        "foregroundImage": "./assets/trial/adaptive.png",
+        "monochromeImage": "./assets/trial/mono.png",
+        "backgroundColor": "#b5562f"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.muhasabah.app",
-      "versionCode": 2,
+      "package": "com.muhasabah.pausetrial",
+      "versionCode": 1,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE"
       ],
       "softwareKeyboardLayoutMode": "resize"
     },
@@ -48,28 +38,22 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro"
     },
-    "scheme": "muhasabah",
+    "scheme": "pausetrial",
     "plugins": [
       [
         "expo-router",
         {
-          "root": "src/app"
+          "root": "src/trial"
         }
       ],
       "expo-secure-store",
-      [
-        "expo-sqlite",
-        {
-          "useSQLCipher": true
-        }
-      ],
       "expo-font",
       "expo-localization",
       "@react-native-community/datetimepicker",
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "We use this only to work out your prayer times. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it.",
+          "locationWhenInUsePermission": "Only used to work out your prayer times on this phone.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }
@@ -77,12 +61,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-mark.png",
+          "image": "./assets/trial/splash.png",
           "imageWidth": 72,
           "resizeMode": "contain",
           "backgroundColor": "#f8f6f1",
           "dark": {
-            "image": "./assets/splash-mark-dark.png",
+            "image": "./assets/trial/splash.png",
             "backgroundColor": "#1a1917"
           }
         }
