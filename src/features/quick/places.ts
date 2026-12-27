@@ -32,7 +32,7 @@ export interface Place {
 
 /** What decides whether a place is shown. */
 export interface Who {
-  /** Excused days are for women, and for someone who has some already. */
+  /** Excused days are for women, for someone who hasn't said, and for someone who has some already. */
   excused: boolean;
   /** Their entries are locked with a code of their own. */
   code: boolean;
