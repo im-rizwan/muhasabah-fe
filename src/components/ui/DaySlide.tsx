@@ -8,6 +8,7 @@ import { makeStyles, useTheme, type Theme } from '@/theme';
 import { decorativeSvgProps } from '@/utils/a11y';
 import { withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
+import { keepEdgeSwipes } from '@/utils/system-bars';
 import {
   BAR_HEIGHT, DOT, holdSim, kickSim, letGo, MIDDLE, moveSim, NAMES_TOP, newSim, pieceAt, planOf, SCROLL_FROM, SLIDE_FROM, stepSim, upNext, WHOLE_HEIGHT, WHOLE_ROUND,
   type PieceState, type SlidePiece, type SlidePlan, type SlideSim,
@@ -311,6 +312,7 @@ function Bar({ pieces, width, chosen, kick, left, title, onChoose, onHold, onPre
   return (
     <GestureDetector gesture={gesture} touchAction="pan-y" userSelect="none">
       <View
+        ref={keepEdgeSwipes}
         collapsable={false}
         style={styles.pieces}
         testID="day-slide-bar"
@@ -385,7 +387,6 @@ const Piece = memo(function Piece({ k, state, sim, frame, off, offOn, soft, edge
       borderTopRightRadius: s.right[k]!,
       borderBottomRightRadius: s.right[k]!,
       backgroundColor: state === 'later' ? clear : state === 'open' || state === 'missed' ? tone : soft,
-      borderColor: state === 'later' ? tone : state === 'due' ? edge : clear,
       transform: [{ translateX: s.x[k]! }, { translateY: s.y[k]! }],
     };
   });
@@ -395,11 +396,32 @@ const Piece = memo(function Piece({ k, state, sim, frame, off, offOn, soft, edge
     return { opacity: f > 0 ? 1 : 0, transform: [{ translateY: (1 - f) * (s.hh[k] ?? 0) }] };
   });
   return (
-    <Animated.View style={[styles.piece, state === 'later' && styles.hollow, state === 'due' && styles.due, place]} testID={`day-piece-${state}`}>
+    <Animated.View style={[styles.piece, place]} testID={`day-piece-${state}`}>
       <Animated.View style={[styles.fill, fill]} />
+      {state === 'due' || state === 'later' ? <Edge k={k} due={state === 'due'} sim={sim} frame={frame} off={off} offOn={offOn} edge={edge} /> : null}
     </Animated.View>
   );
 });
+
+/**
+ * The line round a prayer whose time it is, or hasn't come. A view of its own:
+ * on Android a view that clips and then loses its border draws nothing inside
+ * it any more, and the prayer would stay empty once it's logged.
+ */
+function Edge({ k, due, sim, frame, off, offOn, edge }: { k: number; due: boolean } & Moving & Pick<PieceColors, 'off' | 'offOn' | 'edge'>) {
+  const styles = useStyles();
+  const line = useAnimatedStyle(() => {
+    const s = seen(sim, frame);
+    return {
+      borderColor: due ? edge : interpolateColor(Math.max(0, Math.min(1, s.sit[k] ?? 0)), [0, 1], [off, offOn]),
+      borderTopLeftRadius: s.left[k] ?? 0,
+      borderBottomLeftRadius: s.left[k] ?? 0,
+      borderTopRightRadius: s.right[k] ?? 0,
+      borderBottomRightRadius: s.right[k] ?? 0,
+    };
+  });
+  return <Animated.View style={[styles.edge, due ? styles.due : styles.hollow, line]} />;
+}
 
 const Name = memo(function Name({ k, name, on, sim, frame, run }: { k: number; name: string; on: boolean; run: () => void } & Moving) {
   const styles = useStyles();
@@ -548,6 +570,7 @@ const useStyles = makeStyles((t) => {
     pieces: { height: BAR_HEIGHT },
     fillAll: { ...corner, right: 0, bottom: 0 },
     piece: { ...corner, overflow: 'hidden' },
+    edge: { ...corner, right: 0, bottom: 0 },
     hollow: { borderWidth: 1.5 },
     due: { borderWidth: 2 },
     fill: { ...corner, right: 0, height: FILL_HEIGHT, backgroundColor: t.colors.accent },
