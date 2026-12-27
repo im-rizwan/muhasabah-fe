@@ -37,6 +37,23 @@ def lab(what, wait=60, fresh=True):
     return log
 def go(page, name, wait=5): sh(f"am start -W -a android.intent.action.VIEW -d 'muhasabah://{page}' {APP}"); time.sleep(wait); shot(name)
 HOME = f'/data/data/{APP}'
+before = {}
+def keep_pieces():
+    """16 bytes at a time, what the small files hold now: none of it may still be anywhere once somebody left."""
+    before.clear()
+    for f in sh(f'ls {HOME}/files/mmkv').split():
+        if f.endswith('.crc') or f.startswith('reference'): continue
+        raw = adb('exec-out', f'cat {HOME}/files/mmkv/{f}'); used = int(sh(f'od -An -tu4 -j28 -N4 {HOME}/files/mmkv/{f}.crc').strip() or 0)
+        before[f] = {raw[i:i + 16] for i in range(16, 4 + used - 15, 16)}
+    say('  pieces of 16 bytes noted:', {f: len(p) for f, p in before.items()})
+def look_for_pieces():
+    for f, p in before.items():
+        found = {}
+        for g in sh(f'find {HOME} -type f').split():
+            if '/lib/' in g or '/code_cache/' in g: continue
+            raw = adb('exec-out', f'cat {g}'); here = sum(1 for x in p if x in raw)
+            if here: found[g.replace(HOME, '')] = here
+        say(f'  of {f}, {len(p)} pieces: still found', found or 'none')
 def files(when):
     say('==', when)
     for f in sh(f'ls {HOME}/files/mmkv').split():
@@ -60,10 +77,11 @@ lab('in', 90); use(); lab('has'); say('server:', server('about')); files('1.0.0 
 say('install new over it:', adb('install', '-r', NEW).decode().strip()); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
 adb('reverse', '--remove-all'); say('-- without the internet, so from the phone alone'); lab('has'); go('today', 'over-today', 8); go('rhythm', 'over-rhythm', 7)
 adb('reverse', 'tcp:3611', 'tcp:3611'); say('-- with the server'); lab('has'); use(); files('1.1.0 over it, after some use')
+keep_pieces(); look_for_pieces()
 go('account', 'account'); tap('Sign out of this phone'); shot('asks'); tap('Sign out', last=True); time.sleep(6); shot('signed-out')
-files('1.1.0 signed out'); lab('has'); lab('login'); lab('has', fresh=False); files('signed in again with the password only'); shot('locked')
+files('1.1.0 signed out'); look_for_pieces(); sh(f'am force-stop {APP}'); look_for_pieces(); lab('has'); lab('login'); lab('has', fresh=False); files('signed in again with the password only'); shot('locked')
 # Another account, to delete
 sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); files('another account, after some use')
-go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); shot('password'); sh('input keyevent 111'); tap('Send confirmation code'); time.sleep(3); shot('code')
-sh('input text 123456'); time.sleep(1); sh('input keyevent 111'); shot('typed'); tap('Delete my account permanently'); time.sleep(7); shot('deleted'); say('server:', server('about'))
-files('the account deleted'); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot('next-start'); files('and at the next start')
+keep_pieces(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); shot('password'); sh('input keyevent 66'); time.sleep(3); shot('code')
+sh('input text 123456'); time.sleep(1); shot('typed'); sh('input keyevent 4'); time.sleep(1); shot('no-keyboard'); tap('Delete my account permanently'); time.sleep(7); shot('deleted'); say('server:', server('about'))
+files('the account deleted'); look_for_pieces(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot('next-start'); files('and at the next start')
