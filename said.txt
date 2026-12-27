@@ -1,0 +1,32 @@
+shot week
+== PASS the row says the week in words (Gym: Not yet, 40 minutes | Gym, 40 minutes · 0 of 3 this week | Gym)
+film week
+shot week-done
+== PASS and counts the day (Gym: Done, 40 minutes | Gym, 40 minutes · 1 of 3 this week | Gym)
+shot week
+== PASS sliding names another thing (Log Asr as prayed to Isha. Begins at 7:32 PM)
+== PASS and finishes nothing
+shot slid
+== PASS with the phone’s own back swipe on, a slide from the first piece stays on Today (Log Asr as prayed to Maghrib. Begins at 6:04 PM)
+== FAIL with the phone’s own back swipe on, a slide from the very edge of the screen stays on Today (Log Asr as prayed to )
+== PASS and from the last piece (Log Asr as prayed)
+shot after-the-edge
+== PASS anywhere else on the page the back swipe is still the phone’s
+== PASS it opens on the prayer whose time it is (Log Asr as prayed)
+shot asr-done
+== PASS the logged prayer is filled ((44, 93, 91))
+== PASS Undo takes it back (Log Asr as prayed)
+shot undone
+shot from-the-list
+== PASS its circle in the list does the same
+shot from-the-list-after
+== PASS a scroll that starts on the bar scrolls the page
+== PASS and does nothing
+shot scrolled
+shot nearly
+last ('Call my mother is done', 944, 529, [860, 445, 1028, 613])
+film whole
+== PASS the whole day says so
+shot whole
+== PASS nothing crashed
+== PASS no errors from the app’s code
