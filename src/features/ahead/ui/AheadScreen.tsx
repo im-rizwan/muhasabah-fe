@@ -5,19 +5,17 @@ import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { goBackOr } from '@/features/navigation';
 import { useRhythmToday } from '@/features/rhythm/queries';
-import { AGE_63_REFERENCE, UNTIL_THE_LAST } from '@/features/welcome/sacred';
+import { UNTIL_THE_LAST } from '@/features/welcome/sacred';
 import { Quote } from '@/features/welcome/ui/Quote';
 import { makeStyles } from '@/theme';
-import { AGE, aheadOf } from '../logic';
+import { aheadOf } from '../logic';
 import { useTimeAhead } from '../mutations';
-import { AHEAD_DAYS_HREF } from '../routes';
+import { bodyOf, INTRO, TITLE, titleOf } from '../words';
 import { useBirthForm } from './BirthFields';
-import { LifeView } from './LifeView';
-
-export const ABOUT = `The Prophet ﷺ died at ${AGE} (${AGE_63_REFERENCE}). This lays the same length of life over yours, one box for each day, to see how much a day weighs. The years are those of the Islamic calendar, and 63 of them are about 61 of the usual kind. It isn’t a prediction. Only Allah knows how long anyone has.`;
+import { LifeView, Why63 } from './LifeView';
 
 /**
- * /rhythm/ahead: a life in days, if a person is given sixty-three years. Asked
+ * /rhythm/ahead: a life as boxes, if a person lived sixty-three years. Asked
  * for, never shown unasked; one press hides it again and removes the date.
  * The number is true at every age, and it always ends on today, with a way to
  * use it and the way back that stays open.
@@ -29,7 +27,7 @@ export function AheadScreen() {
   const form = useBirthForm(today, turnOn);
   if (!birth) {
     return (
-      <SettingsScreen backLabel="Rhythm" onBack={() => goBackOr('/rhythm')} title="The time ahead" body={ABOUT}>
+      <SettingsScreen backLabel="Rhythm" onBack={() => goBackOr('/rhythm')} title={TITLE} body={INTRO}>
         {form.fields}
         <Button variant="primary" size="lg" block onPress={form.show}>
           Show me
@@ -37,12 +35,14 @@ export function AheadScreen() {
         <Button variant="quiet" size="lg" block onPress={() => goBackOr('/rhythm')}>
           Not now
         </Button>
+        <Why63 />
       </SettingsScreen>
     );
   }
+  const ahead = aheadOf(birth, today);
   return (
-    <SettingsScreen backLabel="Rhythm" onBack={() => goBackOr('/rhythm')} title="The time ahead">
-      <LifeView ahead={aheadOf(birth, today)} onOpenDays={() => router.push(AHEAD_DAYS_HREF)} />
+    <SettingsScreen backLabel="Rhythm" onBack={() => goBackOr('/rhythm')} title={titleOf(ahead)} body={bodyOf(ahead)}>
+      <LifeView ahead={ahead} birth={birth} />
       <Button variant="primary" size="lg" block onPress={() => router.navigate('/today')}>
         Use today well
       </Button>
@@ -51,9 +51,6 @@ export function AheadScreen() {
         <Text color="inkMuted">Whatever is behind you, today is open.</Text>
       </View>
       <Quote of={UNTIL_THE_LAST} />
-      <Text variant="caption" color="inkMuted">
-        {ABOUT}
-      </Text>
       <Button variant="quiet" block onPress={turnOff}>
         Hide this and remove my date of birth
       </Button>
