@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  REVIEWED: 7b97a5d4fec52912fd1e25718da546414c39df44
+  REVIEWED: ccf36eda896057f38d6cb4906ee6e7941ba2642d
   EXPO_NO_TELEMETRY: 1
 jobs:
   apk:
