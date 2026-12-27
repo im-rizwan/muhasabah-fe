@@ -9,6 +9,7 @@ import { routineOn, type DayItem } from '@/features/routine/logic';
 import { fromDay, shiftDay, weekStart, type Day } from '@/features/shared/dates';
 import { askedOf, weekOf } from '@/ledger/calendar';
 import { spanOn } from '@/features/routine/credit';
+import { leftOut } from '@/ledger/falls';
 import { isFriday, localDay, parseDay } from '@/features/today/date';
 import { logsBySlot, PRAYER_LABEL, SLOTS, type Slot } from '@/features/today/prayers';
 import { ownItemsOn, type OwnTap, type RemindedThing } from './own';
@@ -508,7 +509,7 @@ export function makePlan(input: PlanInput): NativePlan {
 
 /** Where the week stands on a day of it for what is asked so many times a week, as far as today tells. */
 function weekStands({ today, routine }: PlanInput, day: Day, item: RoutineItem) {
-  const week = weekOf(item.spans, day, () => false);
+  const week = weekOf(item, day, () => false);
   if (!week || !today || weekStart(today.date) !== weekStart(day)) return week;
   const before = today.weeks?.find((w) => w.itemId === item.id)?.before ?? 0;
   const kept = day > today.date && routineOn(routine, today.date, today).some((r) => r.item.id === item.id && r.credit.kept);
@@ -527,6 +528,7 @@ function itemsOn(day: Day, input: PlanInput, times: DayTimes | null, next: DayTi
   // What this week has enough of already isn't asked about on the rest of its days
   const weeks = new Map(input.routine.map((item) => [item.id, spanOn(item, day)?.excused ? null : weekStands(input, day, item)]));
   const wanted = routineOn(input.routine, day, isToday ? (input.today ?? undefined) : undefined).filter(({ item, credit }) => {
+    if (leftOut(item.kind, day, credit.span.ramadan)) return false;
     const week = weeks.get(item.id);
     return week ? week.before < week.of : credit.planned;
   });

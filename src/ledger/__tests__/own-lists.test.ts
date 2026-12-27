@@ -1,6 +1,6 @@
 import type { OwnEntry, OwnItem, OwnList } from '@/api/own';
 import type { RangeInsights } from '@/api/rhythm';
-import type { RoutineItem } from '@/api/routine';
+import type { RoutineCalendar, RoutineItem } from '@/api/routine';
 import { daySummary, ownList, rangeInsights, routineItem } from '@/api/schemas';
 import type { DaySummary } from '@/api/tracking-summary';
 import { eachDay } from '@/features/rhythm/dates';
@@ -285,5 +285,66 @@ describe('a habit every few days, or on dates of a month', () => {
     const p = await Person.make();
     const body = { kind: 'CUSTOM', name: 'Plants', unit: 'TIMES', target: 1, days: ALL, startDate: START };
     for (const more of [{ every: { days: 1, from: START } }, { every: { days: 400, from: START } }, { month: { of: 'ISLAMIC', on: [] } }, { month: { of: 'CALENDAR', on: [32] } }, { month: { of: 'MOON', on: [1] } }]) expect(await p.refusal('POST', '/routine/items', { ...body, ...more })).not.toBe('taken');
+  });
+});
+
+describe('a fast is never asked for on Eid', () => {
+  const fast = async (p: Person, more: object, startDate = START) => ((p.today = startDate), await p.send<RoutineItem>('POST', '/routine/items', { kind: 'FASTING', name: 'Fast', unit: 'TIMES', target: 1, days: ALL, startDate, ...more })).id;
+  const row = async (p: Person, id: string, from: Day, to: Day) => (await p.report(from, to)).routine?.items.find((i) => i.id === id);
+  const askedOn = async (p: Person, id: string, from: Day, to: Day) => {
+    const found: Day[] = [];
+    for (const d of eachDay(from, to)) if ((await row(p, id, d, d))?.planned) found.push(d);
+    return found;
+  };
+  /** Eid al-Fitr is 9 March 2027 in the calendar, Eid al-Adha 16 May. */
+  it.each([
+    ['every other day: the count goes on underneath', { every: { days: 2, from: '2027-03-05' } }, '2027-03-05', '2027-03-15', ['2027-03-05', '2027-03-07', '2027-03-11', '2027-03-13', '2027-03-15']],
+    ['Mondays and Thursdays, as it was before', { days: [1, 4] }, '2027-05-10', '2027-05-27', ['2027-05-10', '2027-05-13', '2027-05-24', '2027-05-27']],
+    ['every day', {}, '2027-05-14', '2027-05-22', ['2027-05-14', '2027-05-15', '2027-05-21', '2027-05-22']],
+    ['the white days', { month: { of: 'ISLAMIC', on: [13, 14, 15] } }, '2027-05-01', '2027-05-31', ['2027-05-21']],
+    ['a date of the calendar month', { month: { of: 'CALENDAR', on: [9, 11] } }, '2027-03-01', '2027-03-31', ['2027-03-11']],
+  ])('%s', async (_name, more, from, to, asked) => {
+    const p = await Person.make();
+    const id = await fast(p, more, from);
+    p.today = '2027-06-10';
+    expect(await askedOn(p, id, from, to)).toEqual(asked);
+    expect(await row(p, id, from, to)).toMatchObject({ planned: asked.length, kept: 0 });
+  });
+
+  it('so many times a week: a week with Eid in it asks for fewer, and never on the day', async () => {
+    const p = await Person.make();
+    const id = await fast(p, { perWeek: 5 }, '2027-05-03');
+    p.today = '2027-06-10';
+    // Monday 17 to Sunday 23 May has three days left for it
+    expect((await askedOn(p, id, '2027-05-17', '2027-05-23')).every((d) => d > '2027-05-20')).toBe(true);
+    expect((await row(p, id, '2027-05-17', '2027-05-23'))!.planned).toBe(2);
+    expect((await row(p, id, '2027-05-24', '2027-05-30'))!.planned).toBe(5);
+    expect((await p.day('2027-05-18')).weeks).toMatchObject([{ of: 2, before: 0 }]);
+  });
+
+  it('a routine for a while: not in the ten days of Dhul Hijjah, and in Ramadan as long as theirs lasts', async () => {
+    const p = await Person.make();
+    const id = await fast(p, { days: [1] });
+    const plan = { as: 'OWN', unit: 'TIMES', target: 1, days: ALL, from: START };
+    for (const [kind, name, startDate, endDate] of [['OWN', 'Ten days', '2027-05-07', '2027-05-16'], ['RAMADAN', 'Ramadan', '2027-02-09', '2027-03-09']]) {
+      const { versions } = await p.send<RoutineCalendar>('POST', '/routine/versions', { kind, name });
+      const versionId = versions.find((v) => v.name === name)!.id;
+      await p.send('PUT', `/routine/versions/${versionId}/items/${id}`, plan);
+      await p.send('POST', '/routine/switches', { versionId, startDate, endDate });
+    }
+    p.today = '2027-06-10';
+    expect(await askedOn(p, id, '2027-05-13', '2027-05-24')).toEqual(['2027-05-13', '2027-05-14', '2027-05-15', '2027-05-24']);
+    // The moon came a day later where they are, and they said so: the 30th fast is asked for, and Eid the day after isn't
+    expect(await askedOn(p, id, '2027-03-06', '2027-03-16')).toEqual(['2027-03-06', '2027-03-07', '2027-03-08', '2027-03-09', '2027-03-15']);
+  });
+
+  it('what is fasted on a day left out is kept as done, and nothing else is moved', async () => {
+    const p = await Person.make();
+    const id = await fast(p, {}, '2027-05-14');
+    const walk = (await p.send<RoutineItem>('POST', '/routine/items', { kind: 'CUSTOM', name: 'Walk', unit: 'TIMES', target: 1, days: ALL, startDate: '2027-05-14' })).id;
+    p.today = '2027-05-25';
+    for (const d of ['2027-05-15', '2027-05-20', '2027-05-21']) await p.send('PUT', `/routine/items/${id}/days/${d}`, { amount: 1 });
+    expect(await row(p, id, '2027-05-14', '2027-05-22')).toMatchObject({ planned: 4, kept: 2, amount: 3, keptDays: ['2027-05-15', '2027-05-20', '2027-05-21'] });
+    expect(await row(p, walk, '2027-05-14', '2027-05-22')).toMatchObject({ planned: 9 });
   });
 });

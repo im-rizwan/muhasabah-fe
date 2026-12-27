@@ -1,3 +1,4 @@
+import type { RoutineKind } from '@/api/schemas';
 import type { Day } from '@/features/shared/dates';
 import { dayNumber, islamicDay, type IslamicDay } from './islamic';
 
@@ -15,8 +16,6 @@ export interface Falls {
   month?: {
     of: 'ISLAMIC' | 'CALENDAR';
     on: readonly number[];
-    /** Dates of the year it is left out on, "12/13" for the 13th of Dhul Hijjah. */
-    not?: readonly string[];
   };
 }
 export const MOST_BETWEEN = 90;
@@ -50,19 +49,42 @@ export function fallsOn({ days, every, month }: Falls, day: Day): boolean {
   let { date, length } = facts;
   if (month.of === 'ISLAMIC') {
     const islamic = (facts.islamic ??= islamicDay(day));
-    if (month.not?.includes(`${islamic.month}/${islamic.day}`)) return false;
     ({ day: date, length } = islamic);
   }
   return month.on.includes(date) || (date === length && month.on.some((d) => d > length));
 }
 
+/**
+ * The days no fast is asked for, by month and day: both Eids, and the three
+ * days after Eid al-Adha. In many countries the moon is seen a day later than
+ * this calendar has it, so each has one day more: 2 Shawwal and 14 Dhul Hijjah.
+ */
+const NO_FAST = new Set(['10/1', '10/2', '12/10', '12/11', '12/12', '12/13', '12/14']);
+
+/**
+ * A fast is never asked for on those days, whichever way its days are set. It
+ * counts as a day it wasn't for: never missed, and what is fasted all the same
+ * still counts. Every so many days goes on counting underneath, so the days
+ * after it are the ones they would have been. While the person's own Ramadan
+ * is on (`ramadan`), Shawwal hasn't begun where they are, and they are asked.
+ */
+export function leftOut(kind: RoutineKind | undefined, day: Day, ramadan = false): boolean {
+  if (kind !== 'FASTING') return false;
+  const facts = factsOf(day);
+  const { month, day: date } = (facts.islamic ??= islamicDay(day));
+  return !(ramadan && month === 10) && NO_FAST.has(`${month}/${date}`);
+}
+
+/** Whether a habit is asked on a day by the plan it has then. (So many times a week hangs on the rest of the week too: calendar.ts.) */
+export const asksOn = (kind: RoutineKind, span: Falls & { excused?: boolean; ramadan?: boolean }, day: Day): boolean => !span.excused && fallsOn(span, day) && !leftOut(kind, day, span.ramadan);
+
 /** The next days it falls on, from a day on. */
-export function nextDays(falls: Falls, from: Day, count: number, within = 400): Day[] {
+export function nextDays(falls: Falls, from: Day, count: number, kind?: RoutineKind, within = 400): Day[] {
   const found: Day[] = [];
   const start = dayNumber(from);
   for (let i = 0; i < within && found.length < count; i += 1) {
     const day = new Date((start + i) * 86_400_000).toISOString().slice(0, 10);
-    if (fallsOn(falls, day)) found.push(day);
+    if (fallsOn(falls, day) && !leftOut(kind, day)) found.push(day);
   }
   return found;
 }

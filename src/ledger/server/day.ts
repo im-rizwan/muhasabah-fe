@@ -70,7 +70,7 @@ function weeksOf(ledger: Ledger, date: Day) {
       return !!creditOf({ ...h, spans }, day, record, record?.ticks?.[h.id])?.kept;
     };
     // Also on a day that isn't of such a week (Travel, excused): the rest of the week goes on from what was done
-    return [{ itemId: h.id, ...(weekOf(spans, date, kept) ?? { before: doneBefore(spans, date, kept), of: 0, due: 0, after: 0 }) }];
+    return [{ itemId: h.id, ...(weekOf({ ...h, spans }, date, kept) ?? { before: doneBefore(spans, date, kept), of: 0, due: 0, after: 0 }) }];
   });
   return weeks.length ? { weeks } : null;
 }

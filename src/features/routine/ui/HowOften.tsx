@@ -9,11 +9,11 @@ import { ariaToggle } from '@/components/web/aria';
 import { CountRow } from '@/features/shared/FormParts';
 import { fromDay, shiftDay, today as todayOf, weekStart, type Day } from '@/features/shared/dates';
 import { hijriMonthName } from '@/features/shared/hijri';
-import { fallsOn, MOST_BETWEEN, nextDays } from '@/ledger/falls';
+import { fallsOn, leftOut, MOST_BETWEEN, nextDays } from '@/ledger/falls';
 import { islamicDay } from '@/ledger/islamic';
 import { makeStyles } from '@/theme';
 import { haptics } from '@/utils/haptics';
-import { EVERY_DAY, everyWords, NO_FAST, WEEK, weeklyWords, WHITE_DAYS, type When } from '../logic';
+import { EVERY_DAY, everyWords, WEEK, weeklyWords, WHITE_DAYS, type When } from '../logic';
 import { WeekdayPicker } from './WeekdayPicker';
 
 export type Way = 'days' | 'week' | 'every' | 'month';
@@ -38,7 +38,7 @@ export interface HowOftenProps {
   ways?: readonly Way[];
   /** Another way beside them: on no days of its own. `null` as a value is that. */
   never?: string;
-  /** It is a fast: the days no one fasts are left out by themselves. */
+  /** It is a fast: Eid is left out by itself. */
   fast?: boolean;
 }
 
@@ -47,7 +47,7 @@ export function HowOften({ value, onChange, ways, never, fast = false }: HowOfte
   const styles = useStyles();
   const way = value && wayOf(value);
   const today = todayOf();
-  const month = (m: Omit<NonNullable<When['month']>, 'not'>) => onChange({ days: [...EVERY_DAY], month: { ...m, ...(fast && m.of === 'ISLAMIC' ? { not: [...NO_FAST] } : null) } });
+  const month = (m: NonNullable<When['month']>) => onChange({ days: [...EVERY_DAY], month: m });
 
   function choose(next: Way) {
     if (next === way) return;
@@ -85,7 +85,7 @@ export function HowOften({ value, onChange, ways, never, fast = false }: HowOfte
           </Text>
         </>
       ) : way === 'every' ? (
-        <Every every={value.every!} today={today} onChange={(every) => onChange({ days: [...EVERY_DAY], every })} />
+        <Every every={value.every!} fast={fast} today={today} onChange={(every) => onChange({ days: [...EVERY_DAY], every })} />
       ) : way === 'month' ? (
         <InMonth month={value.month!} fast={fast} today={today} onChange={month} />
       ) : (
@@ -98,11 +98,16 @@ export function HowOften({ value, onChange, ways, never, fast = false }: HowOfte
           ) : null}
         </>
       )}
+      {fast ? (
+        <Text variant="caption" color="inkMuted">
+          Both Eids and the three days after Eid al-Adha are left out, with one day more for where the moon is later. They never count as missed.
+        </Text>
+      ) : null}
     </View>
   );
 }
 
-function Every({ every, today, onChange }: { every: NonNullable<When['every']>; today: Day; onChange: (every: NonNullable<When['every']>) => void }) {
+function Every({ every, fast, today, onChange }: { every: NonNullable<When['every']>; fast: boolean; today: Day; onChange: (every: NonNullable<When['every']>) => void }) {
   const styles = useStyles();
   const first = weekStart(today);
   const days = Array.from({ length: WEEKS_SHOWN * 7 }, (_, i) => shiftDay(first, i));
@@ -123,7 +128,7 @@ function Every({ every, today, onChange }: { every: NonNullable<When['every']>; 
           <View key={w} style={styles.weekRow}>
             {days.slice(w * 7, w * 7 + 7).map((day) => {
               const past = day < today;
-              const on = !past && fallsOn({ days: [], every }, day);
+              const on = !past && fallsOn({ days: [], every }, day) && !(fast && leftOut('FASTING', day));
               const words = format(fromDay(day), 'EEEE d MMMM');
               return (
                 <Pressable
@@ -167,7 +172,7 @@ function InMonth({ month, fast, today, onChange }: { month: NonNullable<When['mo
   const last = islamic ? 30 : 31;
   const on = [...month.on];
   const white = islamic && on.length === 3 && WHITE_DAYS.every((d) => on.includes(d));
-  const next = on.length ? nextDays({ days: [], month }, today, 3) : [];
+  const next = on.length ? nextDays({ days: [], month }, today, 3, fast ? 'FASTING' : undefined) : [];
   return (
     <>
       <SegmentedControl block label="Which month" options={CALENDARS} value={month.of} onChange={(of) => onChange({ of, on: of === 'ISLAMIC' ? on.filter((d) => d <= 30) : on })} />
@@ -216,7 +221,7 @@ function InMonth({ month, fast, today, onChange }: { month: NonNullable<When['mo
       ) : null}
       {islamic ? (
         <Text variant="caption" color="inkMuted">
-          {`By a calculated calendar, which can be a day apart from the moon where you live.${fast ? ' Eid days, and the three days after Eid al-Adha, are left out.' : ''}`}
+          By a calculated calendar, which can be a day apart from the moon where you live.
         </Text>
       ) : on.some((d) => d > 28) ? (
         <Text variant="caption" color="inkMuted">

@@ -162,7 +162,7 @@ export function periodGoal(d: Pick<ItemDraft, 'kind' | 'name' | 'period'> & When
   const length = PERIODS.find((p) => p.value === d.period)!.days;
   if (!length) return null;
   const endDate = shiftDay(startDate, length - 1);
-  const planned = plannedDays({ ...whenOf(d), ...(d.days.length ? null : { days: [...EVERY_DAY] }) }, startDate, endDate);
+  const planned = plannedDays({ ...whenOf(d), ...(d.days.length ? null : { days: [...EVERY_DAY] }) }, startDate, endDate, d.kind);
   if (planned === 0) return null;
   return { kind: 'KEEP', title: `${cleanName(d.name)} for ${PERIOD_WORDS[d.period]}`, itemIds: [itemId], unit: null, target: kindTarget(planned, d.kind), startDate, endDate, steps: [], createdAt };
 }

@@ -2,7 +2,7 @@ import type { FivePrayer, Goal, RoutineItem, RoutineKind, RoutinePart, RoutineSp
 import type { DaySummary } from '@/api/tracking-summary';
 import type { IconName } from '@/components/ui/Icon';
 import { fromDay, shiftDay, type Day } from '@/features/shared/dates';
-import { fallsOn, nextDays } from '@/ledger/falls';
+import { fallsOn, leftOut, nextDays } from '@/ledger/falls';
 import { creditDay, latestSpan, type DayCredit } from './credit';
 import { shortDay } from './words';
 
@@ -140,8 +140,6 @@ export function daysWords(days: readonly number[]): string {
 
 /** The white days, in the middle of each Islamic month. */
 export const WHITE_DAYS: readonly number[] = [13, 14, 15];
-/** Both Eids and the three days after Eid al-Adha: nobody is asked to fast on them. */
-export const NO_FAST: readonly string[] = ['10/1', '12/10', '12/11', '12/12', '12/13'];
 
 /** Which days a plan is on. */
 export type When = Pick<RoutineSpan, 'days' | 'perWeek' | 'every' | 'month'>;
@@ -164,9 +162,9 @@ export function monthWords({ of, on }: NonNullable<RoutineSpan['month']>): strin
 /** "1st", "2nd", "13th". */
 export const ordinal = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
 /** "Next on Sunday": for what isn't on days one knows by heart. */
-export function nextOn(span: When, day: Day): string | null {
+export function nextOn(span: When, day: Day, kind?: RoutineKind): string | null {
   if (!span.every && !span.month) return null;
-  const [next] = nextDays(span, day, 1);
+  const [next] = nextDays(span, day, 1, kind);
   return next === undefined ? null : next === day ? 'Today' : `Next ${shortDay(next, day)}`;
 }
 export const weeklyWords = (n: number): string => (n === 1 ? 'Once a week' : n === 2 ? 'Twice a week' : `${n} times a week`);
@@ -193,7 +191,7 @@ export function byPart(a: RoutineItem, b: RoutineItem): number {
 /**
  * What the routine holds on a day: everything planned for it, and anything
  * done though it wasn't. What is asked so many times a week is there every
- * day of it, and on an excused day everything still can be done. The five prayers are left out: they have a card of
+ * day of it (a fast not on Eid), and on an excused day everything still can be done. The five prayers are left out: they have a card of
  * their own, and are logged there.
  */
 export function routineOn(items: readonly RoutineItem[] | undefined, day: Day, summary: DaySummary | undefined): DayItem[] {
@@ -203,7 +201,7 @@ export function routineOn(items: readonly RoutineItem[] | undefined, day: Day, s
     .sort(byPart)
     .flatMap((item) => {
       const credit = creditDay(item, day, summary);
-      return credit && (credit.planned || credit.amount > 0 || credit.week || (credit.span.excused && fallsOn(credit.span, day))) ? [{ item, credit }] : [];
+      return credit && (credit.planned || credit.amount > 0 || ((credit.week || (credit.span.excused && fallsOn(credit.span, day))) && !leftOut(item.kind, day, credit.span.ramadan))) ? [{ item, credit }] : [];
     });
 }
 
@@ -308,11 +306,10 @@ export function milestonesAt(target: number): number[] {
 }
 
 /** How many days it is asked on between two days, both included. */
-export function plannedDays({ perWeek, ...falls }: When, start: Day, end: Day): number {
-  if (perWeek) return Math.round(((Math.round((fromDay(end).getTime() - fromDay(start).getTime()) / 86_400_000) + 1) * perWeek) / 7);
+export function plannedDays({ perWeek, ...falls }: When, start: Day, end: Day, kind?: RoutineKind): number {
   let n = 0;
-  for (let d = start; d <= end; d = shiftDay(d, 1)) if (fallsOn(falls, d)) n += 1;
-  return n;
+  for (let d = start; d <= end; d = shiftDay(d, 1)) if ((perWeek || fallsOn(falls, d)) && !leftOut(kind, d)) n += 1;
+  return perWeek ? Math.round((n * perWeek) / 7) : n;
 }
 
 /**

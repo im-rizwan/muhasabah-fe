@@ -113,7 +113,7 @@ export function RoutineSection({ startLogging, onStarted }: GrowthSectionProps) 
 }
 
 /** A thing's line, with its next day when that isn't one known by heart. */
-const rowWords = (item: RoutineItem, day: string) => [planWords(item), nextOn(latestSpan(item), day)].filter(Boolean).join(' · ');
+const rowWords = (item: RoutineItem, day: string) => [planWords(item), nextOn(latestSpan(item), day, item.kind)].filter(Boolean).join(' · ');
 
 function Kind({ picture, title, about, children }: { picture: 'always' | 'while'; title: string; about: string; children: ReactNode }) {
   return (

@@ -3,7 +3,7 @@ import { spanOn } from '@/features/routine/credit';
 import type { FitnessUnit, RoutineUnit } from '@/api/schemas';
 import type { DayRecord, HabitPlan, RoutineSpan, SleepEntry, Tick } from './record';
 import { askedOf, weekOf } from './calendar';
-import { fallsOn } from './falls';
+import { asksOn, leftOut } from './falls';
 
 /**
  * How a habit's day is counted, from the day's own record. A habit is done by
@@ -121,8 +121,8 @@ export function creditInWeek(habit: HabitPlan, span: RoutineSpan, day: Day, reco
   };
   const credit = at(day, span);
   if (!span.perWeek || span.excused) return credit;
-  const week = weekOf(habit.spans, day, (d) => at(d, spanOn(habit, d)!).kept)!;
-  return { ...credit, planned: askedOf(week, credit.kept) };
+  const week = weekOf(habit, day, (d) => at(d, spanOn(habit, d)!).kept)!;
+  return { ...credit, planned: !leftOut(habit.kind, day, span.ramadan) && askedOf(week, credit.kept) };
 }
 
 /** The same with its span already found: a year of days asks for thousands of these. */
@@ -133,5 +133,5 @@ export function creditIn(habit: HabitPlan, span: RoutineSpan, day: Day, record: 
       ? count(span.steps, (s) => !!tick?.steps.includes(s.id) || (s.refId !== null && dhikrOf(logs, s.refId) >= s.count))
       : // An amount ticked in another unit (pages before, minutes now) doesn't add up
         loggedAmount(habit, span, logs) + (tick?.unit === span.unit ? tick.amount : 0);
-  return { amount, target: span.target, planned: !span.excused && fallsOn(span, day), kept: amount >= span.target };
+  return { amount, target: span.target, planned: asksOn(habit.kind, span, day), kept: amount >= span.target };
 }
