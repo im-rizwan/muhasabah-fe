@@ -1,0 +1,13 @@
+393 x 659 Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+PASS slide: shows another thing (Isha)
+PASS slide: finishes nothing by itself (7 left)
+PASS slide: one tap finishes (6 left)
+PASS slide: pulling up finishes (5 left)
+PASS rows: sliding across finishes (6 left)
+PASS rows: one tap finishes (5 left)
+PASS pull: across finishes (6 left)
+PASS pull: one tap finishes (5 left)
+PASS slide: the last one completes the day (All done)
+PASS rows: the last one completes the day (All done)
+PASS pull: the last one completes the day (All done)
+PASS no errors on the page
