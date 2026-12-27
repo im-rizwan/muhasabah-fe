@@ -1,0 +1,45 @@
+PASS slide: nothing wider than 360
+PASS rows: nothing wider than 360
+PASS pull: nothing wider than 360
+film slide-scrub: 140 frames in 2.5 s
+PASS slide: sliding shows another thing (Asr to Isha)
+PASS slide: sliding alone finishes nothing (7 left)
+PASS slide: button is 44 or more
+film slide-done: 91 frames in 1.7 s
+PASS slide: one tap finishes the open prayer (7 left to 6 left)
+PASS slide: goes on to the next thing (Evening adhkar)
+PASS slide: a scroll that starts on the bar finishes nothing (6 left)
+film slide-pull: 84 frames in 1.6 s
+PASS slide: pulling a bar up finishes it (5 left)
+PASS slide: once, not twice (6)
+PASS slide: a later prayer waits and says when (Maghrib begins at 6:04 PM.)
+PASS slide: then its time comes (Maghrib)
+PASS rows: a short slide finishes nothing
+film rows-swipe: 54 frames in 1.3 s
+PASS rows: a long slide finishes it (6 left)
+film rows-tap: 35 frames in 0.7 s
+PASS rows: one tap finishes (5 left)
+PASS rows: the page scrolls under the finger (659)
+PASS rows: and nothing is finished by it (8)
+PASS rows: what is left is 44 or more (46)
+PASS pull: a short pull goes back
+film pull-across: 77 frames in 1.7 s
+PASS pull: across finishes the open prayer (6 left)
+PASS pull: undo is there
+film pull-tap: 63 frames in 1.3 s
+PASS pull: one tap does it too (5 left)
+PASS pull: undo takes it back (6 left)
+film slide-whole: 165 frames in 2.9 s
+PASS slide: the last one completes the day (All done)
+PASS slide: and one can be taken back (1 left)
+film rows-whole: 114 frames in 2.1 s
+PASS rows: the last one completes the day (All done)
+PASS rows: and one can be taken back (1 left)
+film pull-whole: 90 frames in 1.7 s
+PASS pull: the last one completes the day (All done)
+PASS keys: the slider says what it is on (Evening adhkar, not done yet. 7 left)
+PASS keys: Enter finishes it (6 left)
+PASS slide: whole at once with reduced motion
+PASS rows: whole at once with reduced motion
+PASS pull: whole at once with reduced motion
+PASS no errors on the page
