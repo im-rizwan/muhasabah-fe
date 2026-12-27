@@ -1,3 +1,4 @@
+import { done, page, transact } from '@/vault/browser-db';
 import { utf8 } from '@/vault/bytes';
 import { webCipher } from '@/vault/webCipher';
 import { SavedInBetween, type Change, type Shelf } from './ledger';
@@ -23,17 +24,6 @@ interface Row {
 }
 const nameOf = (userId: string) => `muhasabah-${userId}`;
 
-const done = <T>(request: IDBRequest<T>): Promise<T> =>
-  new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('IndexedDB'));
-  });
-const finished = (tx: IDBTransaction): Promise<void> =>
-  new Promise((resolve, reject) => {
-    tx.oncomplete = () => resolve();
-    tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('IndexedDB'));
-  });
-
 export interface Browser {
   indexedDB: IDBFactory;
   crypto: Crypto;
@@ -57,12 +47,13 @@ export async function openShelf(userId: string, { indexedDB, crypto, locks }: Br
     crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
   ]);
   // Two tabs opening at once: whichever puts its keys down first, both use those
-  const tx = db.transaction('about', 'readwrite');
-  const about = tx.objectStore('about');
-  let keys = (await done(about.get('keys'))) as { row: CryptoKey; name: CryptoKey } | undefined;
-  if (!keys) await done(about.put((keys = { row: madeRow, name: madeName }), 'keys'));
-  await finished(tx);
-  const { row: rowKey, name: nameKey } = keys;
+  const { row: rowKey, name: nameKey } = await transact(db, 'about', 'readwrite', async (tx) => {
+    const about = tx.objectStore('about');
+    const there = (await done(about.get('keys'))) as { row: CryptoKey; name: CryptoKey } | undefined;
+    const keys = there ?? { row: madeRow, name: madeName };
+    if (!there) await done(about.put(keys, 'keys'));
+    return keys;
+  });
 
   const cipher = webCipher(crypto);
   const text = new TextDecoder();
@@ -73,8 +64,9 @@ export async function openShelf(userId: string, { indexedDB, crypto, locks }: Br
 
   return {
     all: async () => {
-      const tx = db.transaction(['rows', 'about']);
-      const [rows, count] = await Promise.all([done(tx.objectStore('rows').getAll() as IDBRequest<Row[]>), done(tx.objectStore('about').get('saves') as IDBRequest<number | undefined>)]);
+      const [rows, count] = await transact(db, ['rows', 'about'], 'readonly', (tx) =>
+        Promise.all([done(tx.objectStore('rows').getAll() as IDBRequest<Row[]>), done(tx.objectStore('about').get('saves') as IDBRequest<number | undefined>)]),
+      );
       saves = count ?? 0;
       return Promise.all(
         rows.map(async ({ id, nonce, box }) => {
@@ -93,47 +85,27 @@ export async function openShelf(userId: string, { indexedDB, crypto, locks }: Br
           return { id, nonce, box: await cipher.lock(rowKey, nonce, utf8(JSON.stringify([name, json])), utf8(id)) };
         }),
       );
-      const tx = db.transaction(['rows', 'about'], 'readwrite', { durability: 'strict' });
-      const store = tx.objectStore('rows');
-      for (const row of rows) {
-        if (typeof row === 'string') store.delete(row);
-        else store.put(row);
-      }
-      const before = (await done(tx.objectStore('about').get('saves') as IDBRequest<number | undefined>)) ?? 0;
-      // Tabs take turns, so this never happens, except when one went on without its turn (inTurn). What another saved is never written over
-      if (locks && saves >= 0 && before !== saves) {
-        tx.abort();
-        throw new SavedInBetween();
-      }
-      const count = before + 1;
-      tx.objectStore('about').put(count, 'saves');
-      await finished(tx);
-      saves = count;
+      saves = await transact(db, ['rows', 'about'], 'readwrite', async (tx) => {
+        const before = (await done(tx.objectStore('about').get('saves') as IDBRequest<number | undefined>)) ?? 0;
+        // Tabs take turns, so this never happens, except when one went on without its turn (inTurn). What another saved is never written over
+        if (locks && saves >= 0 && before !== saves) {
+          tx.abort();
+          throw new SavedInBetween();
+        }
+        const store = tx.objectStore('rows');
+        for (const row of rows) {
+          if (typeof row === 'string') store.delete(row);
+          else store.put(row);
+        }
+        tx.objectStore('about').put(before + 1, 'saves');
+        return before + 1;
+      });
     },
     alone: locks ? (work) => inTurn(locks, nameOf(userId), work, 10_000) : undefined,
     oneTab: locks ? (work) => inTurn(locks, `${nameOf(userId)}/sending`, work, 30_000) : undefined,
-    stale: async () => ((await done(db.transaction('about').objectStore('about').get('saves') as IDBRequest<number | undefined>)) ?? 0) !== saves,
+    stale: async () => ((await transact(db, 'about', 'readonly', (tx) => done(tx.objectStore('about').get('saves') as IDBRequest<number | undefined>))) ?? 0) !== saves,
     close: async () => db.close(),
   };
-}
-
-/**
- * A page that is being left holds nobody up. Firefox doesn't give the turn of
- * such a page to the next one, so the page lets go of it by itself, and takes no
- * new one unless it is shown again (the browser's Back button can do that).
- */
-const page = { left: null as Promise<void> | null, shown: () => {}, letGo: new Set<() => void>() };
-export function leavePage(): void {
-  page.left ??= new Promise((resolve) => (page.shown = resolve));
-  for (const letGo of [...page.letGo]) letGo();
-}
-export function showPage(): void {
-  page.left = null;
-  page.shown();
-}
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  window.addEventListener('pagehide', leavePage);
-  window.addEventListener('pageshow', showPage);
 }
 
 /** The turns some tab fell asleep in, by the browser's locks, with the last of this tab's own work: they aren't waited for again. */
