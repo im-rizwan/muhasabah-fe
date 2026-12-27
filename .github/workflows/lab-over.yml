@@ -72,7 +72,7 @@ jobs:
           (emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -cores 4 -memory 4096 > /tmp/emu.log 2>&1 &)
           for i in $(seq 90); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done
           sleep 10; adb logcat -G 16M; curl -s localhost:3611/about
-          code=0; python3 lab/over.py old.apk new.apk || code=$?
+          code=0; python3 lab/over.py old.apk new.apk full || code=$?
           adb logcat -d | grep -iE 'ReactNative|AndroidRuntime|FATAL' | tail -300 > shots/logcat.txt; exit $code
       - name: Sheets
         if: always()

@@ -1,7 +1,7 @@
 """1.1.0 over 1.0.0, and what signing out and deleting the account leave in the phone's files. over.py old.apk new.apk"""
 import re, subprocess, sys, time, json, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
-APP = 'com.muhasabah.app'; OLD, NEW = sys.argv[1:3]; out = Path('shots'); out.mkdir(exist_ok=True); said = []; n = 0
+APP = 'com.muhasabah.app'; OLD, NEW = sys.argv[1:3]  # and a third word: only the phone with no room left; out = Path('shots'); out.mkdir(exist_ok=True); said = []; n = 0
 def adb(*a, t=90):
     try: return subprocess.run(['adb', *a], capture_output=True, timeout=t).stdout
     except subprocess.TimeoutExpired: return b''
@@ -72,26 +72,28 @@ def use():
     shot('counted'); go('today', 'today', 6)
 adb('root'); time.sleep(4); adb('wait-for-device'); sh('mkdir -p /mnt/lab; mount -t tmpfs -o mode=0777 tmpfs /mnt/lab'); adb('reverse', 'tcp:3611', 'tcp:3611')
 sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0')
-say('install old:', adb('install', OLD).decode().strip()); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
-lab('in', 90); use(); lab('has'); say('server:', server('about')); files('1.0.0 after some use')
-say('install new over it:', adb('install', '-r', NEW).decode().strip()); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
-adb('reverse', '--remove-all'); say('-- without the internet, so from the phone alone'); lab('has'); go('today', 'over-today', 8); go('rhythm', 'over-rhythm', 7)
-adb('reverse', 'tcp:3611', 'tcp:3611'); say('-- with the server'); lab('has'); use(); files('1.1.0 over it, after some use')
-keep_pieces(); look_for_pieces()
-go('account', 'account'); tap('Sign out of this phone'); shot('asks'); tap('Sign out', last=True); time.sleep(6); shot('signed-out')
-files('1.1.0 signed out'); look_for_pieces(); sh(f'am force-stop {APP}'); look_for_pieces(); lab('has'); lab('login'); lab('has', fresh=False); files('signed in again with the password only'); shot('locked')
-# Another account, to delete
-sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); files('another account, after some use')
-keep_pieces(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); shot('password'); sh('input keyevent 66'); time.sleep(3); shot('code')
-sh('input text 123456'); time.sleep(1); shot('typed'); tap('Delete my account permanently'); time.sleep(7); shot('deleted'); say('server:', server('about'))
-files('the account deleted'); look_for_pieces(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot('next-start'); files('and at the next start')
-
+def everything():
+    say('install old:', adb('install', OLD).decode().strip()); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
+    lab('in', 90); use(); lab('has'); say('server:', server('about')); files('1.0.0 after some use')
+    say('install new over it:', adb('install', '-r', NEW).decode().strip()); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
+    adb('reverse', '--remove-all'); say('-- without the internet, so from the phone alone'); lab('has'); go('today', 'over-today', 8); go('rhythm', 'over-rhythm', 7)
+    adb('reverse', 'tcp:3611', 'tcp:3611'); say('-- with the server'); lab('has'); use(); files('1.1.0 over it, after some use')
+    keep_pieces(); look_for_pieces()
+    go('account', 'account'); tap('Sign out of this phone'); shot('asks'); tap('Sign out', last=True); time.sleep(6); shot('signed-out')
+    files('1.1.0 signed out'); look_for_pieces(); sh(f'am force-stop {APP}'); look_for_pieces(); lab('has'); lab('login'); lab('has', fresh=False); files('signed in again with the password only'); shot('locked')
+    # Another account, to delete
+    sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); files('another account, after some use')
+    keep_pieces(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); shot('password'); sh('input keyevent 66'); time.sleep(3); shot('code')
+    sh('input text 123456'); time.sleep(1); shot('typed'); tap('Delete my account permanently'); time.sleep(7); shot('deleted'); say('server:', server('about'))
+    files('the account deleted'); look_for_pieces(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot('next-start'); files('and at the next start')
+if len(sys.argv) < 4: everything()
+else: say('install new:', adb('install', NEW).decode().strip())
 # A phone with no room left (security review, 104): what apps may use of its storage is taken, down to the last 4 KB
 def fill():
     for size in ('1G', '256M', '64M', '16M', '4M', '1M', '256K', '64K', '16K', '4K'):
         said_ = sh(f"su 2000 sh -c 'i=0; while [ $i -lt 40 ] && fallocate -l {size} /data/local/tmp/fill.{size}.$i 2>/dev/null; do i=$((i+1)); done; rm -f /data/local/tmp/fill.{size}.$i; echo $i'").strip()
         print('fill', size, said_, flush=True)
-    uid = re.search(r'userId=(\d+)', sh(f'dumpsys package {APP}')).group(1)
+    uid = sh(f'stat -c %u {HOME}').strip()
     say('  room left:', sh('df -k /data | tail -1').split()[3], 'KB; the app can write 32 KB more:', sh(f"su {uid} sh -c 'dd if=/dev/zero of={HOME}/cache/probe bs=32k count=1 2>&1; ls -l {HOME}/cache/probe; rm -f {HOME}/cache/probe'").strip().replace('\n', ' | ')[:300])
 def empty(): sh('rm -f /data/local/tmp/fill.*'); time.sleep(1)
 def fresh(): sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); keep_pieces()
