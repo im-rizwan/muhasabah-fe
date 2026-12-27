@@ -35,7 +35,7 @@ export const PAUSE = {
   },
 } as const;
 
-export const PRAYER = { in: '{prayer} is in', until: 'Until {time}', friday: 'It’s Friday, and Dhuhr is in' } as const;
+export const PRAYER = { in: '{prayer} is in', until: 'Until {time}', friday: 'It’s Friday' } as const;
 
 export const BREATH = { in: 'Breathe in', out: 'Breathe out', body: 'Is this what you want right now?' } as const;
 
