@@ -86,9 +86,10 @@ Slow, soft and always optional: the app should feel like it is breathing, never 
 - **Response** (`duration-fast`, 120ms): presses, toggles, the small settle of a prayer mark when it is logged, with a light haptic.
 - **Joy** (under a second, once, never in the way of the next press): when something is marked, a few small tiles open round its circle and fade, in the accent. A prayer's have gold (`dawn`) among them and take a little longer. A prayer made up gets the same as one on time.
 - **Transition** (`duration-base` 220ms, `duration-slow` 360ms, `ease-standard`): chips, tabs, sheets, pages. Between the five tabs, and between the parts of one, the new page comes in 20px from the side it stands on as the other fades; the pill in the tab bar and the line under the section tabs slide along. Cards arriving on a screen fade up 8px with a 70ms stagger (`mh-enter`, set `--i` per card).
-- **Ambient** (`duration-ambient`, 6s, always alternating): only inside Motif and DayArc. Arches breathe by under 2%, the sun or moon drifts 5px, presence squares and stars twinkle on staggered delays, the "now" dot on the DayArc sends out a slow ring. One ambient element per screen at most.
+- **Touch** (DaySlide only): the pieces of the day follow the finger on springs, and a wave runs through them when one is done. It is the one place that overshoots, for under two seconds and only from the person's own hand.
+- **Ambient** (`duration-ambient`, 6s, always alternating): only inside Motif. Arches breathe by under 2%, the sun or moon drifts 5px, presence squares and stars twinkle on staggered delays. One ambient element per screen at most.
 
-Never: bounce, spring overshoot beyond the 6% settle of a logged mark, confetti, parallax tied to scrolling, or anything faster than 120ms or brighter than the palette. Under reduced motion (every platform's setting), ambient motion stops entirely, entrances become instant, and skeletons hold still.
+Never: bounce, spring overshoot beyond the 6% settle of a logged mark (DaySlide apart), confetti, parallax tied to scrolling, or anything faster than 120ms or brighter than the palette. Under reduced motion (every platform's setting), ambient motion stops entirely, entrances become instant, and skeletons hold still.
 
 ## Iconography
 
