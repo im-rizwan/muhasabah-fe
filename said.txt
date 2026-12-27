@@ -1,0 +1,178 @@
+
+b'Performing Streamed Install\nSuccess\n'
+android 14
+ ['com.google.android.youtube', 'com.android.chrome']
+tap Use without an account (540, 2093)
+tap Accept & continue None
+tap No thanks None
+tap Got it None
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Add your place', 'Add your place', 'With your place, the pause can say when a prayer is in. It’s worked out on this phone.', 'See where your time goes', 'Your phone already notes which apps you open and for how long. If you allow it, Pause trial shows it to you here.', 'It can’t see what’s in your apps: no messages, pictures or searches.', 'It stays on this phone. We never receive it.', 'You can take it back in your phone’s settings at any time.']
+shot first
+== PASS opens, and says it is apart from Muhasabah
+tap Add your place (541, 1340)
+shot place
+tap Use my current location (540, 711)
+tap Turn on None
+tap Use my current location (576, 710)
+tap Turn on None
+tap Use my current location (576, 710)
+tap Turn on None
+shot no-fix
+tap Find it (540, 1416)
+['Back to Pause before apps', 'Pause before apps', 'Your place', 'Only used to work out your prayer times on this phone.', 'busy', 'Use my current location', 'Or your city', 'Or your city', 'Pune', 'Country', 'Country', 'India', 'busy', 'Find it', 'Pune', 'The times are on the first page. Compare them with Muhasabah.', 'Asr', 'Asr', 'Shafi’i, Maliki, Hanbali, The earlier time, Suggested', 'Shafi’i, Maliki, Hanbali', 'The earlier time', 'Suggested', 'Hanafi, The later time', 'Hanafi', 'The later time', 'Calculation method']
+shot place-found
+tap Hanafi (585, 2219)
+['Trial', 'Pause before apps', 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.', 'Apart from Muhasabah', 'This trial has no account and can’t go online. It can’t see your Muhasabah entries or change them: “I’ve prayed” only tells the pause, so log your prayers in Muhasabah as usual.', 'Your place and prayer times', 'Pune, Asr: Hanafi', 'Pune', 'Asr: Hanafi', 'Fajr, 5:47\xa0AM', 'Fajr', '5:47\xa0AM', 'Dhuhr, 12:36\xa0PM', 'Dhuhr', '12:36\xa0PM', 'Asr, 4:30\xa0PM', 'Asr', '4:30\xa0PM', 'Maghrib, 6:06\xa0PM', 'Maghrib', '6:06\xa0PM', 'Isha, 7:20\xa0PM', 'Isha', '7:20\xa0PM', 'Your phone, on a usual day', 'Today 1 min', '1 min', 'Chrome, 1 min', 'Chrome', '1 min', 'From your phone’s own record of the last days. It isn’t kept in Pause trial.', 'Apps to pause before', 'Choose apps']
+shot home
+shot home-more
+== PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:36\xa0PM', 'Asr': '4:30\xa0PM', 'Maghrib': '6:06\xa0PM', 'Isha': '7:20\xa0PM'})
+tap Choose apps (541, 2128)
+shot choose
+tap Chrome (599, 978)
+tap Pause before these apps (541, 685)
+shot on
+== PASS it runs
+== PASS before the restart
+----- before Sun Dec 27 23:56:22 IST 2026
+SYSTEM_ALERT_WINDOW: allow; time=+2s245ms ago
+GET_USAGE_STATS: allow; time=+31ms ago
+
+running   * ServiceRecord{4b5420f u0 com.muhasabah.pausetrial/com.muhasabah.pause.PauseService}
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.muhasabah.pausetrial; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.muhasabah.pausetrial/com.muhasabah.pause.PauseService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7310 types=40000000 foregroundNoti=Notification(channel=pause shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0xff2c5d5b category=service groupKey=silent vis=PRIVATE)
+
+12-27 23:50:51.035   543   543 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-27 23:50:51.171   543   543 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-27 23:50:51.171   543   543 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 23:50:56.341   543   543 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 23:50:56.341   543   543 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 23:50:56.382   543   543 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 23:50:56.387   543   543 E AppIdleHistory: 	at com.android.server.usage.UsageStatsService.onBootPhase(UsageStatsService.java:368)
+12-27 23:50:56.396   543   543 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 15ms
+12-27 23:50:56.546   543   543 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 23:50:56.546   543   543 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 23:50:56.622   543   543 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 23:50:56.622   543   543 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 23:50:57.173   543   543 D SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService
+12-27 23:50:57.173   543   543 V SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 23:50:57.333   543   543 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService
+12-27 23:50:57.333   543   543 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+
+----- up Sun Dec 27 18:27:25 UTC 2026
+SYSTEM_ALERT_WINDOW: default
+GET_USAGE_STATS: default; time=+4m46s148ms ago
+
+running 
+12-27 18:26:41.314   543   543 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-27 18:26:41.412   543   543 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-27 18:26:41.412   543   543 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.141   543   543 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 18:26:42.141   543   543 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.171   543   543 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 18:26:42.179   543   543 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 8ms
+12-27 18:26:42.333   543   543 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 18:26:42.333   543   543 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.375   543   599 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 18:26:42.375   543   599 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 18:26:42.376   543   599 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 18:26:42.376   543   599 V SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed took to complete: 1ms
+12-27 18:26:42.446   543   543 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 18:26:42.446   543   543 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.651   543   543 D SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService
+12-27 18:26:42.651   543   543 V SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.931   543   543 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService
+12-27 18:26:42.931   543   543 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.973   543   543 V StorageManagerService: Package com.muhasabah.pausetrial does not have legacy storage
+
+== FAIL after the restart, clock left alone
+----- after Sun Dec 27 18:27:42 UTC 2026
+SYSTEM_ALERT_WINDOW: default
+GET_USAGE_STATS: default; time=+5m3s171ms ago
+
+running 
+12-27 18:26:41.314   543   543 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-27 18:26:41.412   543   543 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-27 18:26:41.412   543   543 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.141   543   543 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 18:26:42.141   543   543 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.171   543   543 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 18:26:42.179   543   543 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 8ms
+12-27 18:26:42.333   543   543 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 18:26:42.333   543   543 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.375   543   599 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 18:26:42.375   543   599 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 18:26:42.376   543   599 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 18:26:42.376   543   599 V SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed took to complete: 1ms
+12-27 18:26:42.446   543   543 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 18:26:42.446   543   543 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.651   543   543 D SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService
+12-27 18:26:42.651   543   543 V SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.931   543   543 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService
+12-27 18:26:42.931   543   543 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.973   543   543 V StorageManagerService: Package com.muhasabah.pausetrial does not have legacy storage
+12-27 18:26:49.806   543   563 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.usage.UsageStatsService
+12-27 18:26:49.806   543   563 V ActivityManagerTiming: OnBootPhase_1000_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:50.476   543   571 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.usage.UsageStatsService
+12-27 18:26:50.476   543   571 V SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:50.571   543   570 I UsageStatsService: User[0] Rollover scheduled @ 2026-12-28 18:21:02(1798482062282)
+12-27 18:26:50.672   543   570 I UsageStatsService: User[0] Flushing usage stats to disk
+12-27 18:26:50.859   543   571 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.usage.UsageStatsService
+12-27 18:26:50.859   543   571 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:56.648   543  2319 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usage.UsageStatsService
+12-27 18:26:56.648   543  2319 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:27:07.627   543   572 I ActivityManager: Start proc 3792:com.muhasabah.pausetrial/u0a192 for broadcast {com.muhasabah.pausetrial/com.muhasabah.pause.PauseReceiver}
+12-27 18:27:07.693  3792  3792 I abah.pausetrial: Using CollectorTypeCC GC.
+12-27 18:27:07.693  3792  3792 W abah.pausetrial: Unexpected CPU variant for x86: x86_64.
+12-27 18:27:07.693  3792  3792 W abah.pausetrial: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 18:27:07.695  3792  3792 E abah.pausetrial: Not starting debugger since process cannot load the jdwp agent.
+12-27 18:27:07.892  3792  3792 D nativeloader: Configuring clns-6 for other apk /data/app/~~h58A8B5GKQHd0QHYcxba9Q==/com.muhasabah.pausetrial-S6w1jmbgs-ML_HTpOPYW2w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~h58A8B5GKQHd0QHYcxba9Q==/com.muhasabah.pausetrial-S6w1jmbgs-ML_HTpOPYW2w==/lib/x86_64:/data/app/~~h58A8B5GKQHd0QHYcxba9Q==/com.muhasabah.pausetrial-S6w1jmbgs-ML_HTpOPYW2w==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.muhasabah.pausetrial
+12-27 18:27:07.898  3792  3792 V GraphicsEnvironment: ANGLE GameManagerService for com.muhasabah.pausetrial: false
+12-27 18:27:07.898  3792  3792 V GraphicsEnvironment: com.muhasabah.pausetrial is not listed in per-application setting
+12-27 18:27:07.923  3792  3792 W SoLoader: Recording new base apk path: /data/app/~~h58A8B5GKQHd0QHYcxba9Q==/com.muhasabah.pausetrial-S6w1jmbgs-ML_HTpOPYW2w==/base.apk
+12-27 18:27:07.923  3792  3792 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~h58A8B5GKQHd0QHYcxba9Q==/com.muhasabah.pausetrial-S6w1jmbgs-ML_HTpOPYW2w==/base.apk!/lib/x86_64]]
+12-27 18:27:07.941  3792  3792 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~h58A8B5GKQHd0QHYcxba9Q==/com.muhasabah.pausetrial-S6w1jmbgs-ML_HTpOPYW2w==/lib/x86_64 flags = 0]]
+12-27 18:27:13.401  3792  4189 D ProfileInstaller: Skipping profile installation for com.muhasabah.pausetrial
+12-27 18:27:26.627  4396  4396 F DEBUG   : Cmdline: grep -iE pausetrial|W/pause| pause *:|PauseService|PauseReceiver|UsageStatsService
+12-27 18:27:37.757   543   625 D ActivityManager: freezing 3792 com.muhasabah.pausetrial
+
+shot after
+== FAIL a minute later
+----- later Sun Dec 27 18:28:59 UTC 2026
+SYSTEM_ALERT_WINDOW: default
+GET_USAGE_STATS: default; time=+6m19s645ms ago
+
+running 
+12-27 18:26:41.314   543   543 I SystemServiceManager: Starting com.android.server.usage.UsageStatsService
+12-27 18:26:41.412   543   543 D SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService
+12-27 18:26:41.412   543   543 V SystemServerTiming: OnBootPhase_200_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.141   543   543 D SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService
+12-27 18:26:42.141   543   543 V SystemServerTiming: OnBootPhase_480_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.171   543   543 D SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService
+12-27 18:26:42.179   543   543 V SystemServerTiming: OnBootPhase_500_com.android.server.usage.UsageStatsService took to complete: 8ms
+12-27 18:26:42.333   543   543 D SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService
+12-27 18:26:42.333   543   543 V SystemServerTiming: OnBootPhase_520_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.375   543   599 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 18:26:42.375   543   599 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 18:26:42.376   543   599 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package com.muhasabah.pausetrial changed
+12-27 18:26:42.376   543   599 V SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.muhasabah.pausetrial changed took to complete: 1ms
+12-27 18:26:42.446   543   543 D SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService
+12-27 18:26:42.446   543   543 V SystemServerTiming: OnBootPhase_550_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.651   543   543 D SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService
+12-27 18:26:42.651   543   543 V SystemServerTiming: OnBootPhase_600_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.931   543   543 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService
+12-27 18:26:42.931   543   543 V SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-27 18:26:42.973   543   543 V StorageManagerService: Package com.muhasabah.pausetrial does not have legacy storage
+
+      package=com.android.chrome totalTimeUsed="00:14" lastTimeUsed="2026-12-27 18:28:46" totalTimeVisible="00:16" lastTimeVisible="2026-12-27 18:28:46" lastTimeComponentUsed="2026-12-27 18:28:46" totalTimeFS="00:00" lastTimeFS="1970-01-01 00:00:00" appLaunchCount=2 
+      package=com.android.chrome 
+ Currently Active:com.android.chrome, 
+  package=com.android.chrome u=0 bucket=10 reason=u-si used=+13s127ms usedByUser=+13s127ms usedScr=+13s989ms lastPred=<uninitialized> expiryTimes=(10:-1h57m52s696ms) lastJob=+1m23s407ms lastInformedBucket=-1 nextEstimatedLaunchTime=+23h58m30s597ms idle=n
+  package=com.google.android.trichromelibrary_567263637 u=0 bucket=50 reason=d used=<uninitialized> usedByUser=<uninitialized> usedScr=<uninitialized> lastPred=<uninitialized> expiryTimes=<none> lastJob=-24855d3h14m7s257ms lastInformedBucket=-1 idle=y
+
+PASS opens, and says it is apart from Muhasabah
+PASS the five times of the place ({'Fajr': '5:47\xa0AM', 'Dhuhr': '12:36\xa0PM', 'Asr': '4:30\xa0PM', 'Maghrib': '6:06\xa0PM', 'Isha': '7:20\xa0PM'})
+PASS it runs
+PASS before the restart
+FAIL after the restart, clock left alone
+FAIL a minute later
