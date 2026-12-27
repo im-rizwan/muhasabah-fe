@@ -120,7 +120,7 @@ check('Undo brings the question back', ok and 'Have you prayed Maghrib' in poste
 check('and nothing stays logged', len(sent('POST /tracking/prayers/daily', 'MAGHRIB')) == len(sent('DELETE /tracking/prayers/daily'))); collapse(); shell('logcat -c')
 
 # Good night, and fewer tomorrow
-due('2026-12-14/night', 'Good night'); shot('good-night'); press('Fewer tomorrow'); time.sleep(20)
+clock(when(of('2026-12-14/night')) - dt.timedelta(minutes=8)); time.sleep(10); due('2026-12-14/night', 'Good night'); shot('good-night'); press('Fewer tomorrow'); time.sleep(20)
 check('Fewer brings the next level down, app closed', not any(k.endswith('/before') for k in items()) and any(k.endswith('/now') for k in items()), str(len(day('2026-12-16')))); collapse()
 
 # In an hour
