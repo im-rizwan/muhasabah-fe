@@ -1,0 +1,1 @@
+12-27 22:05:16.129  1036  1036 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
