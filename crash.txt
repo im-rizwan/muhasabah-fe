@@ -1,0 +1,31 @@
+--------- beginning of crash
+12-27 08:33:13.787  8718  8718 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x746d9b45c000 in tid 8718 (m.muhasabah.app), pid 8718 (m.muhasabah.app)
+12-27 08:33:14.722  8759  8759 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 08:33:14.723  8759  8759 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 08:33:14.723  8759  8759 F DEBUG   : Revision: '0'
+12-27 08:33:14.723  8759  8759 F DEBUG   : ABI: 'x86_64'
+12-27 08:33:14.723  8759  8759 F DEBUG   : Timestamp: 2026-12-27 08:33:13.877909281+0000
+12-27 08:33:14.723  8759  8759 F DEBUG   : Process uptime: 2s
+12-27 08:33:14.723  8759  8759 F DEBUG   : Cmdline: com.muhasabah.app
+12-27 08:33:14.723  8759  8759 F DEBUG   : pid: 8718, tid: 8718, name: m.muhasabah.app  >>> com.muhasabah.app <<<
+12-27 08:33:14.723  8759  8759 F DEBUG   : uid: 10192
+12-27 08:33:14.724  8759  8759 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x0000746d9b45c000
+12-27 08:33:14.724  8759  8759 F DEBUG   :     rax 0000000000000001  rbx 0000000000000080  rcx 0000746d9b45bff8  rdx 0000000000000000
+12-27 08:33:14.724  8759  8759 F DEBUG   :     r8  0000000000000400  r9  0000746d97990140  r10 0000000000002000  r11 0000000000000246
+12-27 08:33:14.724  8759  8759 F DEBUG   :     r12 0000746d9b45bff8  r13 0000746d979901a0  r14 00007468e4fff020  r15 00007ffca25f08f8
+12-27 08:33:14.724  8759  8759 F DEBUG   :     rdi 0000000000000000  rsi 00007468e4ffefd0
+12-27 08:33:14.724  8759  8759 F DEBUG   :     rbp 00007468e4fff010  rsp 00007468e4ffefd0  rip 0000746d97981d45
+12-27 08:33:14.724  8759  8759 F DEBUG   : 12 total frames
+12-27 08:33:14.724  8759  8759 F DEBUG   : backtrace:
+12-27 08:33:14.724  8759  8759 F DEBUG   :       #00 pc 00000000000cfd45  /apex/com.android.runtime/lib64/bionic/libc.so (android_unsafe_frame_pointer_chase+117) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 08:33:14.724  8759  8759 F DEBUG   :       #01 pc 0000000000051a77  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::AllocationMetadata::CallSiteInfo::RecordBacktrace(unsigned long (*)(unsigned long*, unsigned long))+87) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 08:33:14.725  8759  8759 F DEBUG   :       #02 pc 000000000005230c  /apex/com.android.runtime/lib64/bionic/libc.so (gwp_asan::GuardedPoolAllocator::deallocate(void*)+380) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 08:33:14.725  8759  8759 F DEBUG   :       #03 pc 000000000010d333  /data/app/~~lpXh4-GhwktDIQnA88dhzA==/com.muhasabah.app-kdKPQa4xdT8L_dU40ZMSAw==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 08:33:14.725  8759  8759 F DEBUG   :       #04 pc 000000000011003f  /data/app/~~lpXh4-GhwktDIQnA88dhzA==/com.muhasabah.app-kdKPQa4xdT8L_dU40ZMSAw==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 08:33:14.725  8759  8759 F DEBUG   :       #05 pc 000000000013415e  /data/app/~~lpXh4-GhwktDIQnA88dhzA==/com.muhasabah.app-kdKPQa4xdT8L_dU40ZMSAw==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 08:33:14.725  8759  8759 F DEBUG   :       #06 pc 0000000000120fe8  /data/app/~~lpXh4-GhwktDIQnA88dhzA==/com.muhasabah.app-kdKPQa4xdT8L_dU40ZMSAw==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 08:33:14.725  8759  8759 F DEBUG   :       #07 pc 00000000001382b0  /data/app/~~lpXh4-GhwktDIQnA88dhzA==/com.muhasabah.app-kdKPQa4xdT8L_dU40ZMSAw==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 08:33:14.725  8759  8759 F DEBUG   :       #08 pc 0000000000120dd0  /data/app/~~lpXh4-GhwktDIQnA88dhzA==/com.muhasabah.app-kdKPQa4xdT8L_dU40ZMSAw==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 08:33:14.725  8759  8759 F DEBUG   :       #09 pc 00000000002599b3  /data/app/~~lpXh4-GhwktDIQnA88dhzA==/com.muhasabah.app-kdKPQa4xdT8L_dU40ZMSAw==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 08:33:14.726  8759  8759 F DEBUG   :       #10 pc 0000000000191a79  /data/app/~~lpXh4-GhwktDIQnA88dhzA==/com.muhasabah.app-kdKPQa4xdT8L_dU40ZMSAw==/base.apk!libhermesvm.so (offset 0x1bec000) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
+12-27 08:33:14.726  8759  8759 F DEBUG   :       #11 pc 00000000000afe8e  /data/app/~~lpXh4-GhwktDIQnA88dhzA==/com.muhasabah.app-kdKPQa4xdT8L_dU40ZMSAw==/base.apk!libhermesvm.so (offset 0x1bec000) (hoost_make_fcontext+46) (BuildId: 8d927b4d4757e3548fed384ed5666d66ee44c365)
