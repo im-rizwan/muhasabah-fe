@@ -1,0 +1,232 @@
+  console.info
+    Safari 27.2
+
+      at Object.info (lab/code.test.ts:219:11)
+
+  console.info
+    slow to open: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"asking","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":16443,"frame":"frames come","pending":["muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending 0ace4125-07d9-4b02-a0f6-0f35ef9ae935"],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 2 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 2 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 309 for 15","v1/auth/session at 315 for 14"],"seen":"visible","boot":"null","said":["pageshow false 181","boot 237","session 331","kept? 331","key db? 331","key db 339","key got 357","kept 359","rows open? 360","rows open 360","keys made 363","keys got 368","keys done 369","shelf 369","ledger 370"],"held":["muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.accessToken","muhasabah.lastKept","muhasabah.refreshToken","muhasabah.lastActiveAt","muhasabah.lastEmail"]}
+
+      at Tab.info (lab/code.test.ts:123:68)
+
+  console.info
+    keys sent at sign-up by two tabs: 2
+
+      at Object.info (lab/code.test.ts:253:11)
+
+  console.info
+    slow to open: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":16453,"frame":"frames come","pending":[],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 4 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 8 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 423 for 23","v1/auth/session at 424 for 39"],"seen":"visible","boot":"null","said":["pageshow false 234","boot 395","session 465","kept? 473","key db? 473","key db 480","key got 497","kept 501","rows open? 501","rows open 512","keys made 512"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+      at Tab.info (lab/code.test.ts:123:68)
+
+  console.info
+    server: 14.974 GET /api/v1/health | 17.265 GET /api/v1/health | 17.588 POST /api/v1/auth/login | 17.844 GET /api/v2/vault | 17.852 GET /api/v1/health | 18.198 PUT /api/v2/vault | 18.566 GET /api/v1/health | 18.571 GET /api/v1/auth/session | 48.291 GET /api/v2/vault | 48.298 PUT /api/v2/vault | 48.366 GET /api/v2/vault/removal | 48.504 GET /api/v2/vault/removal | 48.538 GET /api/v2/records | 48.604 PUT /api/v2/now | 48.648 GET /api/v2/records | 48.691 GET /api/v2/records | 50.621 GET /api/v2/records | 50.680 GET /api/v2/records | 50.880 GET /api/v2/records | 50.983 GET /api/v2/records | 51.028 PUT /api/v2/now | 51.063 PUT /api/v2/now | 51.090 GET /api/v2/records | 51.136 GET /api/v2/records | 51.182 GET /api/v2/records | 51.250 GET /api/v2/records | 51.299 GET /api/v2/records | 51.336 GET /api/v2/records | 51.391 GET /api/v2/records | 51.427 GET /api/v2/records | 51.461 GET /api/v2/records | 51.544 GET /api/v2/records | 51.576 GET /api/v2/records | 51.602 GET /api/v2/records | 51.723 GET /api/v2/records | 52.119 GET /api/v1/health | 52.136 GET /api/v1/auth/session
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":22115,"frame":"frames come","pending":[],"at":"http://localhost:8123/verify","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 4 ms"],"text":"Back\nStep 2 of 7 · Confirm your email\nCheck your email\nWe’ve written to lab@example.com. The email has a 6‑digit code. Change email\n1\n2\n3\n4\n5\n6\nConfirming\nCan’t find it? Check spam or promotions. The email comes from Muhasabah. Nothing after a few minutes? Send a new code. If you already have an acc","reason":null,"asked":["v1/health at 247 for 20","v1/auth/register at 1338 for 9","v1/auth/verify-email at 2016 for 35"],"seen":"visible","boot":"null","said":["pageshow false 185","kept? 2053","key db? 2053","key db 2065","key got 2125","kept 2138","rows open? 2138","rows open 2139","keys made 2140"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+      at info (lab/code.test.ts:163:13)
+
+  console.info
+    server: 45.246 GET /api/v1/health | 48.432 GET /api/v1/health | 49.512 POST /api/v1/auth/register | 50.208 POST /api/v1/auth/verify-email
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    slow to open: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":16049,"frame":"frames come","pending":[],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 3 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 311 for 76","v1/auth/session at 311 for 79"],"seen":"visible","boot":"null","said":["pageshow false 220","boot 275","session 391","kept? 391","key db? 391","key db 397","key got 422","kept 426","rows open? 427","rows open 427","keys made 428"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+      at Tab.info (lab/code.test.ts:123:68)
+
+  console.info
+    server: 10.711 GET /api/v1/health | 10.713 GET /api/v1/auth/session
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    slow to open: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":16004,"frame":"frames come","pending":[],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 3 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 302 for 5","v1/auth/session at 366 for 15"],"seen":"visible","boot":"null","said":["pageshow false 259","boot 336","session 382","kept? 382","key db? 382","key db 394","key got 423","kept 430","rows open? 430","rows open 431","keys made 431"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+      at Tab.info (lab/code.test.ts:123:68)
+
+  console.info
+    server: 02.953 GET /api/v1/health | 03.026 GET /api/v1/auth/session
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    server: 55.165 POST /api/v2/confirm
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    slow to open: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":17047,"frame":"frames come","pending":[],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 3 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 976 for 138","v1/auth/session at 1108 for 10"],"seen":"visible","boot":"null","said":["pageshow false 679","boot 990","session 1121","kept? 1122","key db? 1123","key db 1138","key got 1171","kept 1174","rows open? 1178","rows open 1179","keys made 1183"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+      at Tab.info (lab/code.test.ts:123:68)
+
+  console.info
+    server: 16.705 GET /api/v1/health | 16.708 GET /api/v1/auth/session
+
+      at Object.info (lab/code.test.ts:224:27)
+
+  console.info
+    slow to open: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":15834,"frame":"frames come","pending":[],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 0 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 2 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 280 for 6","v1/auth/session at 352 for 6"],"seen":"visible","boot":"null","said":["pageshow false 238","boot 323","session 359","kept? 359","key db? 359","key db 367","key got 392","kept 403","rows open? 403","rows open 403","keys made 403"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+      at Tab.info (lab/code.test.ts:123:68)
+
+  console.info
+    server: 09.531 GET /api/v1/health | 09.601 GET /api/v1/auth/session
+
+      at Object.info (lab/code.test.ts:224:27)
+
+FAIL lab/code.test.ts (473.29 s)
+  ✕ two tabs that sign up at the same moment end up with one key, and both work (92523 ms)
+  ✕ signing up on the screens shows no code at any step (25575 ms)
+  ✕ nothing logged: nothing is asked, even days later (52322 ms)
+  ✕ asks on the second day in a browser, and "Later" means tomorrow (52481 ms)
+  ✕ closed in the middle of making the code: nothing is lost, and it asks again (20067 ms)
+  ✕ "Save it now" asks for the password, shows the code, and the other tab goes on by itself (53942 ms)
+  ✕ Today doesn’t ask again, and the promise and the code have their place in Settings (52173 ms)
+  ✕ that code, typed after signing in again, opens everything (110132 ms)
+
+  ● two tabs that sign up at the same moment end up with one key, and both work
+
+    The app never started: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":52968,"frame":"frames come","pending":[],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 7 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 423 for 23","v1/auth/session at 424 for 39"],"seen":"visible","boot":"null","said":["pageshow false 234","boot 395","session 465","kept? 473","key db? 473","key db 480","key got 497","kept 501","rows open? 501","rows open 512","keys made 512"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+    [0m [90m 125 |[39m       [36mawait[39m sleep([35m250[39m)[33m;[39m
+     [90m 126 |[39m     }
+    [31m[1m>[22m[39m[90m 127 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`The app never started: ${JSON.stringify(await this.lab('why').catch(String))}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 128 |[39m   }
+     [90m 129 |[39m   [36masync[39m run[33m<[39m[33mT[39m [33m=[39m any[33m>[39m(script[33m:[39m string[33m,[39m args[33m:[39m unknown[] [33m=[39m [])[33m:[39m [33mPromise[39m[33m<[39m[33mT[39m[33m>[39m {
+     [90m 130 |[39m     [36mawait[39m [36mthis[39m[33m.[39mat()[33m;[39m[0m
+
+      at Tab.<anonymous> (lab/code.test.ts:127:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● signing up on the screens shows no code at any step
+
+    Never saw Email confirmed. At /verify: Back
+    Step 2 of 7 · Confirm your email
+    Check your email
+    We’ve written to lab@example.com. The email has a 6‑digit code. Change email
+    1
+    2
+    3
+    4
+    5
+    6
+    Confirming
+    Can’t find it? Check spam or promotions. The email comes from Muhasabah. Nothing after a few minutes? Send a new code. If you already have an account, it tells you how to get back in.
+
+    [0m [90m 162 |[39m     [36mawait[39m [36mthis[39m[33m.[39mpicture([32m`stuck-${++stuck}`[39m)[33m;[39m
+     [90m 163 |[39m     console[33m.[39minfo([33mJSON[39m[33m.[39mstringify([36mawait[39m [36mthis[39m[33m.[39mlab([32m'why'[39m)[33m.[39m[36mcatch[39m([33mString[39m)))[33m;[39m
+    [31m[1m>[22m[39m[90m 164 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`Never saw ${words}. At ${await this.run('return location.pathname')}: ${text.slice(0, 1500)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 165 |[39m   }
+     [90m 166 |[39m   [36mprivate[39m [36masync[39m find(script[33m:[39m string[33m,[39m arg[33m:[39m string[33m,[39m ms [33m=[39m [35m15[39m_000)[33m:[39m [33mPromise[39m[33m<[39m[33mstring[39m[33m>[39m {
+     [90m 167 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) {[0m
+
+      at lab/code.test.ts:164:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● nothing logged: nothing is asked, even days later
+
+    The app never started: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":52270,"frame":"frames come","pending":[],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 5 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 311 for 76","v1/auth/session at 311 for 79"],"seen":"visible","boot":"null","said":["pageshow false 220","boot 275","session 391","kept? 391","key db? 391","key db 397","key got 422","kept 426","rows open? 427","rows open 427","keys made 428"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+    [0m [90m 125 |[39m       [36mawait[39m sleep([35m250[39m)[33m;[39m
+     [90m 126 |[39m     }
+    [31m[1m>[22m[39m[90m 127 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`The app never started: ${JSON.stringify(await this.lab('why').catch(String))}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 128 |[39m   }
+     [90m 129 |[39m   [36masync[39m run[33m<[39m[33mT[39m [33m=[39m any[33m>[39m(script[33m:[39m string[33m,[39m args[33m:[39m unknown[] [33m=[39m [])[33m:[39m [33mPromise[39m[33m<[39m[33mT[39m[33m>[39m {
+     [90m 130 |[39m     [36mawait[39m [36mthis[39m[33m.[39mat()[33m;[39m[0m
+
+      at Tab.<anonymous> (lab/code.test.ts:127:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● asks on the second day in a browser, and "Later" means tomorrow
+
+    The app never started: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":52427,"frame":"frames come","pending":[],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 5 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 302 for 5","v1/auth/session at 366 for 15"],"seen":"visible","boot":"null","said":["pageshow false 259","boot 336","session 382","kept? 382","key db? 382","key db 394","key got 423","kept 430","rows open? 430","rows open 431","keys made 431"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+    [0m [90m 125 |[39m       [36mawait[39m sleep([35m250[39m)[33m;[39m
+     [90m 126 |[39m     }
+    [31m[1m>[22m[39m[90m 127 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`The app never started: ${JSON.stringify(await this.lab('why').catch(String))}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 128 |[39m   }
+     [90m 129 |[39m   [36masync[39m run[33m<[39m[33mT[39m [33m=[39m any[33m>[39m(script[33m:[39m string[33m,[39m args[33m:[39m unknown[] [33m=[39m [])[33m:[39m [33mPromise[39m[33m<[39m[33mT[39m[33m>[39m {
+     [90m 130 |[39m     [36mawait[39m [36mthis[39m[33m.[39mat()[33m;[39m[0m
+
+      at Tab.<anonymous> (lab/code.test.ts:127:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● closed in the middle of making the code: nothing is lost, and it asks again
+
+    nothing was sent
+
+    [0m [90m 348 |[39m     [36mconst[39m held [33m=[39m catchNext([32m'POST /api/v2/next/take'[39m[33m,[39m when)[33m;[39m
+     [90m 349 |[39m     [36mawait[39m a[33m.[39mstart([32m'firstCode'[39m[33m,[39m [33mPASSWORD[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 350 |[39m     [36mawait[39m [33mPromise[39m[33m.[39mrace([held[33m.[39mcaught[33m,[39m sleep([35m20[39m_000)[33m.[39mthen(() [33m=>[39m [33mPromise[39m[33m.[39mreject([36mnew[39m [33mError[39m([32m'nothing was sent'[39m)))])[33m;[39m
+     [90m     |[39m                                                                              [31m[1m^[22m[39m
+     [90m 351 |[39m     [36mawait[39m a[33m.[39mrefresh()[33m;[39m
+     [90m 352 |[39m     held[33m.[39mrelease([32m'cut'[39m)[33m;[39m
+     [90m 353 |[39m     [36mawait[39m a[33m.[39msettled()[33m;[39m[0m
+
+      at lab/code.test.ts:350:78
+
+  ● "Save it now" asks for the password, shows the code, and the other tab goes on by itself
+
+    The app never started: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":53498,"frame":"frames come","pending":[],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 5 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 976 for 138","v1/auth/session at 1108 for 10"],"seen":"visible","boot":"null","said":["pageshow false 679","boot 990","session 1121","kept? 1122","key db? 1123","key db 1138","key got 1171","kept 1174","rows open? 1178","rows open 1179","keys made 1183"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+    [0m [90m 125 |[39m       [36mawait[39m sleep([35m250[39m)[33m;[39m
+     [90m 126 |[39m     }
+    [31m[1m>[22m[39m[90m 127 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`The app never started: ${JSON.stringify(await this.lab('why').catch(String))}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 128 |[39m   }
+     [90m 129 |[39m   [36masync[39m run[33m<[39m[33mT[39m [33m=[39m any[33m>[39m(script[33m:[39m string[33m,[39m args[33m:[39m unknown[] [33m=[39m [])[33m:[39m [33mPromise[39m[33m<[39m[33mT[39m[33m>[39m {
+     [90m 130 |[39m     [36mawait[39m [36mthis[39m[33m.[39mat()[33m;[39m[0m
+
+      at Tab.<anonymous> (lab/code.test.ts:127:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Today doesn’t ask again, and the promise and the code have their place in Settings
+
+    The app never started: {"state":{"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null},"age":52020,"frame":"frames come","pending":[],"at":"http://localhost:8123/","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 1 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 3 ms"],"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience.","reason":null,"asked":["v1/health at 280 for 6","v1/auth/session at 352 for 6"],"seen":"visible","boot":"null","said":["pageshow false 238","boot 323","session 359","kept? 359","key db? 359","key db 367","key got 392","kept 403","rows open? 403","rows open 403","keys made 403"],"held":["muhasabahID6 bb519bc0-82c0-4707-945e-16bf467e9d45","muhasabahID6/sending bb519bc0-82c0-4707-945e-16bf467e9d45"],"local":["muhasabah.lastKept","muhasabah.lastEmail","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.sessionUser","muhasabah.lastActiveAt"]}
+
+    [0m [90m 125 |[39m       [36mawait[39m sleep([35m250[39m)[33m;[39m
+     [90m 126 |[39m     }
+    [31m[1m>[22m[39m[90m 127 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`The app never started: ${JSON.stringify(await this.lab('why').catch(String))}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 128 |[39m   }
+     [90m 129 |[39m   [36masync[39m run[33m<[39m[33mT[39m [33m=[39m any[33m>[39m(script[33m:[39m string[33m,[39m args[33m:[39m unknown[] [33m=[39m [])[33m:[39m [33mPromise[39m[33m<[39m[33mT[39m[33m>[39m {
+     [90m 130 |[39m     [36mawait[39m [36mthis[39m[33m.[39mat()[33m;[39m[0m
+
+      at Tab.<anonymous> (lab/code.test.ts:127:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● that code, typed after signing in again, opens everything
+
+    POST /session/FD547636-C9ED-483D-BFEC-DA2E41819CE4/execute/async: timeout
+
+    [0m [90m 78 |[39m   })[33m;[39m
+     [90m 79 |[39m   [36mconst[39m { value } [33m=[39m [33mJSON[39m[33m.[39mparse(answer) [36mas[39m { value[33m:[39m any }[33m;[39m
+    [31m[1m>[22m[39m[90m 80 |[39m   [36mif[39m (status [33m!==[39m [35m200[39m) [36mthrow[39m [36mnew[39m [33mError[39m([32m`${method} ${at}: ${value?.error} ${String(value?.message).slice(0, 500)}`[39m)[33m;[39m
+     [90m    |[39m                             [31m[1m^[22m[39m
+     [90m 81 |[39m   [36mreturn[39m value [36mas[39m [33mT[39m[33m;[39m
+     [90m 82 |[39m }
+     [90m 83 |[39m [36mconst[39m [33mCAPS[39m[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m object[33m>[39m [33m=[39m {[0m
+
+      at lab/code.test.ts:80:29
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 8 total
+Snapshots:   0 total
+Time:        473.501 s
+Ran all test suites.
