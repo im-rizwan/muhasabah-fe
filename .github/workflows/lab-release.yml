@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  REVIEWED: a727a54030c4aa4f67e5f55e63d22ab26f3c8ca9
+  REVIEWED: 7b97a5d4fec52912fd1e25718da546414c39df44
   EXPO_NO_TELEMETRY: 1
 jobs:
   apk:
@@ -25,14 +25,14 @@ jobs:
         run: git status --porcelain | tee /dev/stderr | (! grep -v '^??')
       - run: cd android && ./gradlew assembleRelease --console=plain -q -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "muhasabah-1.0.0-${REVIEWED:0:7}-release.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "muhasabah-1.1.0-${REVIEWED:0:7}-release.apk"
           sha256sum muhasabah-*.apk; ls -l muhasabah-*.apk
           $(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1) verify --print-certs muhasabah-*.apk
       - name: What is in the file
         run: |
           apk=$(ls muhasabah-*.apk); b=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
           $b/aapt2 dump badging $apk | grep -E "^package|sdkVersion|targetSdk|application-label:|debuggable|native-code"
-          $b/aapt2 dump permissions $apk; $b/aapt2 dump xmltree $apk --file AndroidManifest.xml | grep -iE "allowBackup|debuggable|cleartext|extractNative" || true
+          $b/aapt2 dump permissions $apk; $b/aapt2 dump xmltree $apk --file AndroidManifest.xml | grep -iE "allowBackup|debuggable|cleartext|extractNative|gwpAsan" || true
           unzip -lv $apk | sort -k3 -rn | head -45
           unzip -p $apk assets/index.android.bundle > /tmp/b; head -c 8 /tmp/b | xxd
           for w in muhasabah-api.onrender.com track-your-life.onrender.com access-demo web-demo qzhabit "end-to-end"; do echo "$w: $(grep -aoF "$w" /tmp/b | wc -l)"; done
