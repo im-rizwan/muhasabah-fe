@@ -42,7 +42,10 @@ export const planFields = {
         .array(z.number().int().min(1).max(31))
         .min(1, 'Choose at least one date')
         .transform((d) => [...new Set(d)].sort((a, b) => a - b)),
+<<<<<<< HEAD
       not: z.array(z.string().regex(/^\d{1,2}\/\d{1,2}$/)).max(20).optional(),
+=======
+>>>>>>> feat/own-lists
     })
     .refine((m) => m.of === 'CALENDAR' || m.on.every((d) => d <= 30), 'An Islamic month has at most 30 days')
     .optional(),

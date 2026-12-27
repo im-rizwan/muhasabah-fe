@@ -47,7 +47,11 @@ const itemRow = (i: OwnThing, uses: Uses): OwnItem => {
   const use = uses.get(i.id);
   return {
     id: i.id, name: i.name, kind: i.kind, word: i.word ?? null, pair: !!i.pair, perDay: i.perDay ?? 1, archivedAt: archivedAt(i), createdAt: iso(i.at),
+<<<<<<< HEAD
     when: i.when ? { days: [...i.when.days], ...(i.when.every ? { every: i.when.every } : null), ...(i.when.month ? { month: { ...i.when.month, on: [...i.when.month.on], ...(i.when.month.not ? { not: [...i.when.month.not] } : null) } } : null) } as OwnItem['when'] : null,
+=======
+    when: i.when ? { days: [...i.when.days], ...(i.when.every ? { every: i.when.every } : null), ...(i.when.month ? { month: { ...i.when.month, on: [...i.when.month.on] } } : null) } as OwnItem['when'] : null,
+>>>>>>> feat/own-lists
     uses: use?.n ?? 0,
     last: use ? ownRow(use.day, use.entry) : null,
   };
@@ -59,7 +63,11 @@ const when = z
   .object({
     days: z.array(z.number().int().min(0).max(6)).transform((d) => [...new Set(d)].sort((a, b) => a - b)),
     every: z.object({ days: z.number().int().min(2).max(MOST_BETWEEN), from: is.day('from') }).optional(),
+<<<<<<< HEAD
     month: z.object({ of: z.enum(['ISLAMIC', 'CALENDAR']), on: z.array(z.number().int().min(1).max(31)).min(1, 'Choose at least one date'), not: z.array(z.string().regex(/^\d{1,2}\/\d{1,2}$/)).max(20).optional() }).optional(),
+=======
+    month: z.object({ of: z.enum(['ISLAMIC', 'CALENDAR']), on: z.array(z.number().int().min(1).max(31)).min(1, 'Choose at least one date') }).optional(),
+>>>>>>> feat/own-lists
   })
   .refine((w) => w.every || w.month || w.days.length, 'Choose at least one day');
 const itemFields = { name: is.text(1, 80), kind, word: is.text(1, 24).optional(), pair: z.boolean().optional(), when: when.optional(), perDay: z.number().int().min(1).max(6).optional() };

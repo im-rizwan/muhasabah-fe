@@ -20,7 +20,7 @@ export function ReminderOffer() {
   const { turnOn, notNow, asking } = useTurnOn();
   return (
     <Card title="Log without opening the app">
-      <Text color="inkMuted">The phone asks “Have you prayed Asr?”, and one tap logs it. Six a day at most, none about what’s already logged.</Text>
+      <Text color="inkMuted">The phone says when a prayer begins, then asks “Have you prayed Asr?”, and one tap logs it. About ten a day, none about what’s already logged.</Text>
       <Button variant="primary" block loading={asking} onPress={() => void turnOn()}>
         Turn on reminders
       </Button>

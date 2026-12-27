@@ -265,7 +265,7 @@ export interface GoalRecord extends Dated {
   steps: Goal['steps'];
 }
 /** What is asked, without when. */
-export type PlanSize = Omit<RoutineSpan, 'startDate' | 'endDate' | 'excused' | 'versionId'>;
+export type PlanSize = Omit<RoutineSpan, 'startDate' | 'endDate' | 'excused' | 'versionId' | 'ramadan'>;
 
 /** What a version says of one habit, by the habit's id. One that is as usual has none (or one that was dropped). */
 export interface VersionItem extends Dated {

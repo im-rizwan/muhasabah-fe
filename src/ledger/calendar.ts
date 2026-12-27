@@ -1,5 +1,6 @@
 import { addDays, weekStart } from '@/features/rhythm/dates';
 import type { Day } from '@/features/shared/dates';
+import { leftOut } from './falls';
 import { plainText } from './merge';
 import type { CalendarRecord, ExcusedRow, HabitPlan, PlanSize, RoutineSpan, SwitchRow, VersionItem, VersionRecord } from './record';
 
@@ -96,7 +97,7 @@ function planOn(habit: HabitPlan, calendar: Calendar, day: Day): Omit<RoutineSpa
     versionId = on!.id;
   }
   if (!plan) return null;
-  return { ...plan, ...(versionId ? { versionId } : null), ...(isExcused(calendar, day) ? { excused: true as const } : null) };
+  return { ...plan, ...(versionId ? { versionId } : null), ...(isExcused(calendar, day) ? { excused: true as const } : null), ...(habit.kind === 'FASTING' && on?.kind === 'RAMADAN' ? { ramadan: true as const } : null) };
 }
 
 /** Why a habit that has a size asks for nothing on a day: it's excused, or its version leaves it out. */
@@ -129,10 +130,12 @@ export interface Week {
  * comes after the day (excused days from Friday on, Travel, a pause) never
  * changes whether the day itself was asked.
  */
-export function weekOf(spans: readonly RoutineSpan[], day: Day, keptOn: (day: Day) => boolean): Week | null {
-  const perWeek = spans.find((s) => covers(s, day))?.perWeek;
+export function weekOf({ kind, spans }: Pick<HabitPlan, 'kind' | 'spans'>, day: Day, keptOn: (day: Day) => boolean): Week | null {
+  const on = (d: Day) => spans.find((s) => covers(s, d));
+  const perWeek = on(day)?.perWeek;
   if (!perWeek) return null;
-  const week = weekAround(day);
+  // Eid is known beforehand: a fast has a shorter week from its first day on
+  const week = weekAround(day).filter((d) => !leftOut(kind, d, on(d)?.ramadan));
   const asks = (d: Day) => spans.some((s) => covers(s, d) && !s.excused);
   return {
     before: doneBefore(spans, day, keptOn),

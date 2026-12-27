@@ -10,7 +10,11 @@ import type { RoutineEntry, RoutineItem, RoutineSpan, RoutineUnit } from '@/api/
 import type { DaySummary } from '@/api/tracking-summary';
 import type { Day } from '@/features/shared/dates';
 import { askedOf } from '@/ledger/calendar';
+<<<<<<< HEAD
 import { fallsOn } from '@/ledger/falls';
+=======
+import { asksOn, leftOut } from '@/ledger/falls';
+>>>>>>> feat/own-lists
 
 /** The span that covers a day; null before it began, while paused, or once taken out. */
 export function spanOn(item: Pick<RoutineItem, 'spans'>, day: Day): RoutineSpan | null {
@@ -128,8 +132,13 @@ export function creditDay(item: RoutineItem, day: Day, summary: DaySummary | und
   const kept = amount >= span.target;
   const credit = { span, amount, logged, target: span.target, steps, kept };
   const week = span.perWeek && !span.excused ? summary?.weeks?.find((w) => w.itemId === item.id) : undefined;
+<<<<<<< HEAD
   if (week) return { ...credit, planned: askedOf({ after: 6, due: week.of, ...week }, kept), week: { done: week.before + (kept ? 1 : 0), of: week.of } };
   return { ...credit, planned: !span.excused && fallsOn(span, day) };
+=======
+  if (week) return { ...credit, planned: !leftOut(item.kind, day, span.ramadan) && askedOf({ after: 6, due: week.of, ...week }, kept), week: { done: week.before + (kept ? 1 : 0), of: week.of } };
+  return { ...credit, planned: asksOn(item.kind, span, day) };
+>>>>>>> feat/own-lists
 }
 
 export function entryOf(summary: DaySummary | undefined, itemId: string): RoutineEntry | undefined {

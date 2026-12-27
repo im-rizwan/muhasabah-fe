@@ -11,12 +11,12 @@ const span = (o: Partial<RoutineSpan>): RoutineSpan => ({ startDate: '2026-12-01
 /** Which days of this week (Mon 21 to Sun 27 Dec) the evening asks, seen from `at`; and which Today and Rhythm would say are needed, nothing more done. */
 function both(spans: RoutineSpan[], at: string, done: string[]) {
   const gym = { id: 'w', kind: 'CUSTOM', name: 'Walk', refId: null, part: 'ANY', sortOrder: 0, archivedAt: null, createdAt: '2026-12-01T00:00:00.000Z', spans } as RoutineItem;
-  const week = weekOf(spans, at, (d) => done.includes(d))!;
+  const week = weekOf(gym, at, (d) => done.includes(d))!;
   const today = { date: at, dailyPrayers: [], otherPrayers: [], quran: [], dhikr: [], fasting: [], charity: [], study: [], skills: [], fitness: [], nutrition: [], sleep: [], fitrah: [], tasks: [], routine: done.includes(at) ? [{ itemId: 'w', amount: 1, unit: 'TIMES', steps: [], date: at }] : [], weeks: [{ itemId: 'w', ...week }] } as unknown as DaySummary;
   const [y, m, d] = at.split('-').map(Number);
   const { items } = makePlan({ now: new Date(y!, m! - 1, d!, 14), owner: 'me', place: { latitude: 28.61, longitude: 77.21, timezone: 'Asia/Kolkata' }, config: { id: 'c', calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', asrMethod: null, fajrAdjustment: 0, zuhrAdjustment: 0, asrAdjustment: 0, maghribAdjustment: 0, ishaAdjustment: 0 } as never, times: null, routine: [gym], today, done: done.includes(at) ? [`${at}/habit/w`] : [], skipped: [], settings: { ...DEFAULTS, on: true, offered: true } });
   const evening = items.filter((i) => i.id.endsWith('/evening') && i.id >= at && i.id < '2026-12-28' && JSON.stringify(i).includes('Walk')).map((i) => i.id.slice(8, 10)).join(' ');
-  const needed = eachDay(at, '2026-12-27').filter((x) => { const w = weekOf(spans, x, (q) => done.includes(q)); return w && !done.includes(x) && askedOf(w, false); }).map((x) => x.slice(8)).join(' ');
+  const needed = eachDay(at, '2026-12-27').filter((x) => { const w = weekOf(gym, x, (q) => done.includes(q)); return w && !done.includes(x) && askedOf(w, false); }).map((x) => x.slice(8)).join(' ');
   return { evening, needed };
 }
 it.each([
