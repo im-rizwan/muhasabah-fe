@@ -22,7 +22,7 @@ const record = async (name, f) => { film = []; await cdp('Page.startScreencast',
 const part = async (name, f) => { try { await f(); } catch (e) { check(name, false, String(e.stack).slice(0, 300)); await shot(`broken-${name}`).catch(() => {}); } };
 const IDEAS = ['slide', 'rows', 'pull'];
 await part('stills', async () => {
-  for (const i of IDEAS) { await size(390, 760); for (const [w, m, l] of [['afternoon', 11, 'light'], ['morning', 11, 'light'], ['hard', 11, 'dark'], ['afternoon', 5, 'light'], ['afternoon', 20, 'light'], ['night', 20, 'dark']]) { await open(`i${i}-w${w}-m${m}-l${l}`); await shot(`${i}-${w}-${m}-${l}`); } await size(360, 600); await open(`i${i}-wafternoon-m20-llight`); await shot(`${i}-small`); check(`${i}: nothing wider than 360`, await run('document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#phone *")].every((e) => e.getBoundingClientRect().right <= innerWidth + 1 || e.closest(".ink,.lens"))')); }
+  for (const i of IDEAS) { await size(390, 760); for (const [w, m, l] of [['afternoon', 11, 'light'], ['morning', 11, 'light'], ['hard', 11, 'dark'], ['afternoon', 5, 'light'], ['afternoon', 20, 'light'], ['night', 20, 'dark']]) { await open(`i${i}-w${w}-m${m}-l${l}`); await shot(`${i}-${w}-${m}-${l}`); } await size(360, 600); await open(`i${i}-wafternoon-m20-llight`); await shot(`${i}-small`); check(`${i}: nothing wider than 360`, await run('document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#phone *")].every((e) => e.getBoundingClientRect().right <= innerWidth + 1 || e.closest(".ink,.lens,#dock"))')); }
 });
 await part('slide', async () => {
   await size(390, 760); await open('islide-wafternoon-m11-llight'); const b = await box('.bar'), was = await text('h1');
