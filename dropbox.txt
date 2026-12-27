@@ -1,0 +1,10 @@
+total 16
+drwxrwx--x  2 system system 4096 2026-12-27 12:36 .
+drwxrwx--x 50 system system 4096 2026-12-27 12:36 ..
+Drop box contents: 37 entries
+Max entries: 1000
+Low priority rate limit period: 2000 ms
+Low priority tags: {data_app_wtf, keymaster, system_server_wtf, system_app_strictmode, system_app_wtf, system_server_strictmode, data_app_strictmode, netstats}
+Searching for: data_app_crash data_app_native_crash
+
+(No entries found.)

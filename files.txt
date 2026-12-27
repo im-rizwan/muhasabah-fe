@@ -1,0 +1,26 @@
+== after a day of use
+muhasabah.sync.locked: 0 bytes in use
+prayer-times.locked: 0 bytes in use
+reference.locked: 0 bytes in use
+reminders.locked: 0 bytes in use
+rhythm-insights.locked: 0 bytes in use
+worship-lists.locked: 0 bytes in use
+worship.locked: 0 bytes in use
+NOT FOUND Sign out
+NOT FOUND Sign out
+== signed out
+muhasabah.sync.locked: 0 bytes in use
+prayer-times.locked: 0 bytes in use
+reference.locked: 0 bytes in use
+reminders.locked: 0 bytes in use
+rhythm-insights.locked: 0 bytes in use
+worship-lists.locked: 0 bytes in use
+worship.locked: 0 bytes in use
+== and the app closed
+muhasabah.sync.locked: 0 bytes in use
+prayer-times.locked: 0 bytes in use
+reference.locked: 0 bytes in use
+reminders.locked: 0 bytes in use
+rhythm-insights.locked: 0 bytes in use
+worship-lists.locked: 0 bytes in use
+worship.locked: 0 bytes in use
