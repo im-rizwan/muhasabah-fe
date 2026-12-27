@@ -4,12 +4,14 @@ import { forgetChoices, forgetOthers, forgetPersonal, personalStorage, someoneIs
 
 const mockFiles = new Map<string, Map<string, string>>();
 const mockBroken = new Set<string>();
+/** Files that still hold the words of what was only removed from them. */
+const mockTraces = new Set<string>();
 jest.mock('../kv-storage', () => ({
   createKeyValueStorage: (id: string) => {
     if (mockBroken.has(id)) throw new Error('This file could not be opened');
     const map = mockFiles.get(id) ?? new Map<string, string>();
     mockFiles.set(id, map);
-    return { persistent: true, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void map.delete(k), keys: () => [...map.keys()], clear: () => map.clear() };
+    return { persistent: true, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void (map.delete(k), mockTraces.add(id)), keys: () => [...map.keys()], clear: (keep: readonly string[] = []) => (mockTraces.delete(id), map.forEach((_, k) => void (keep.includes(k) || map.delete(k)))) };
   },
 }));
 
@@ -31,15 +33,27 @@ function fill(...owners: string[]) {
 }
 beforeEach(() => {
   mockBroken.clear();
+  mockTraces.clear();
   someoneIsHere();
 });
 
 it('empties every file, and leaves only how someone wants to be reminded', () => {
   fill('me', 'other');
+  // As an earlier version left them
+  for (const id of NAMES) mockTraces.add(id);
   forgetPersonal();
   expect(left()).toEqual({ reminders: ['settings.me', 'settings.other'] });
+  expect([...mockTraces]).toEqual([]);
   forgetChoices('me');
   expect(left()).toEqual({ reminders: ['settings.other'] });
+  expect([...mockTraces]).toEqual([]);
+});
+
+it('at a start with nobody signed in, takes also the words out of files that have nothing in them any more', () => {
+  fill();
+  for (const id of NAMES) mockTraces.add(id);
+  forgetOthers(null);
+  expect([...mockTraces]).toEqual([]);
 });
 
 it('takes nothing more about someone who left, until somebody’s records are open', () => {

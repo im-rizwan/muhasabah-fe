@@ -437,6 +437,7 @@ export class Outbox {
     this.detach();
     this.reset();
     this.state.ownerId = null;
+    this.deps.storage.clear();
     this.persist();
   }
 
@@ -1223,6 +1224,8 @@ export class Outbox {
       const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
       // Saved before entries carried their owner: they were the queue's
       for (const e of entries) if (e.ownerId === undefined) e.ownerId = ownerId;
+      // Nobody's, and empty: what an earlier version sent for someone could still be in the file
+      if (ownerId === null && !entries.length) this.deps.storage.clear();
       return {
         ownerId,
         entries,

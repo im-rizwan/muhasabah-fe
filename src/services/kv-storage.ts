@@ -23,8 +23,12 @@ export interface KeyValueStorage {
   set(key: string, value: string): void;
   remove(key: string): void;
   keys(): string[];
-  /** Empties it, and the file with it. */
-  clear(): void;
+  /**
+   * Leaves only `keep`, and nothing of the rest in the file either: removing a
+   * key only writes down that it is gone, and what was there stays readable
+   * for whoever has the phone's key.
+   */
+  clear(keep?: readonly string[]): void;
 }
 
 export function memoryStorage(): KeyValueStorage {
@@ -35,9 +39,12 @@ export function memoryStorage(): KeyValueStorage {
     set: (key, value) => void map.set(key, value),
     remove: (key) => void map.delete(key),
     keys: () => [...map.keys()],
-    clear: () => map.clear(),
+    clear: (keep = []) => map.forEach((_, key) => void (keep.includes(key) || map.delete(key))),
   };
 }
+
+/** A page of a phone's memory, the largest there is (iPhones, and Android from 15 on). */
+const BLANK = ' '.repeat(16_384);
 
 /** 32 characters, the most it takes: another key than the database's, from the same one. */
 const fileKey = (): string => [...sha256(new TextEncoder().encode(`muhasabah files ${deviceKey()}`))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
@@ -60,6 +67,13 @@ export function createKeyValueStorage(id: string): KeyValueStorage {
     set: (key, value) => mmkv.set(key, value),
     remove: (key) => void mmkv.remove(key),
     keys: () => mmkv.getAllKeys(),
-    clear: () => mmkv.clearAll(),
+    clear: (keep = []) => {
+      const kept = keep.map((key) => [key, mmkv.getString(key)] as const);
+      // Emptying cuts the file down to one page and calls that page empty, with what it held still in it. So it is written over once
+      mmkv.clearAll();
+      mmkv.set('-', BLANK);
+      mmkv.clearAll();
+      for (const [key, value] of kept) if (value !== undefined) mmkv.set(key, value);
+    },
   };
 }

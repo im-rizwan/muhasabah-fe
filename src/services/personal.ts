@@ -59,7 +59,8 @@ export function forgetPersonal({ again = false } = {}): void {
 /** The account is deleted: there is no next time. */
 export function forgetChoices(userId: string): void {
   try {
-    (open.get('reminders') ?? createKeyValueStorage('reminders')).remove(`settings.${userId}`);
+    const file = open.get('reminders') ?? createKeyValueStorage('reminders');
+    file.clear(file.keys().filter((key) => key !== `settings.${userId}`));
   } catch {
     // Nothing could be written there either
   }
@@ -78,9 +79,8 @@ function forget(staying: string | null): void {
         if (owner === SHARED) return staying === null && !key.startsWith('settings.');
         return staying === null || owner !== staying;
       });
-      // Empties the file, and not only its list of what's in it
-      if (gone.length === keys.length) file.clear();
-      else for (const key of gone) file.remove(key);
+      // Also with nothing to remove when nobody is here: earlier versions only removed keys, which leaves their old words in the file
+      if (gone.length || staying === null) file.clear(keys.filter((key) => !gone.includes(key)));
     } catch (error) {
       // One that can't be opened must not keep the others from being emptied
       if (__DEV__) console.warn(`[personal] "${id}" could not be emptied`, error);
