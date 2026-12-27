@@ -7,7 +7,7 @@ import android.content.Intent
 /**
  * Everything that wakes the reminders while the app is closed: an alarm, a
  * press on a button, the phone starting, the app being updated, the clock or
- * the time zone changing. Works without starting the app's own code.
+ * the time zone changing, or being let come to the minute. Works without starting the app's own code.
  */
 class ReminderReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
