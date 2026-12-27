@@ -60,11 +60,7 @@ export interface ItemVars {
   when: When | null;
   perDay: number;
 }
-<<<<<<< HEAD
-const plainWhen = ({ days, every, month }: When) => ({ days: [...days], ...(every ? { every } : null), ...(month ? { month: { of: month.of, on: [...month.on], ...(month.not ? { not: [...month.not] } : null) } } : null) });
-=======
 const plainWhen = ({ days, every, month }: When) => ({ days: [...days], ...(every ? { every } : null), ...(month ? { month: { of: month.of, on: [...month.on] } } : null) });
->>>>>>> feat/own-lists
 
 export const createItem = defineOfflineMutation<ItemVars & { listId: string; createdAt: string }, OwnItem>({
   key: 'own.item.create',

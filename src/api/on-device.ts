@@ -21,11 +21,7 @@ export interface PlanBody {
   /** Every so many days, counted from a day. */
   every?: { days: number; from: string };
   /** Dates in the Islamic or the calendar month. */
-<<<<<<< HEAD
-  month?: { of: 'ISLAMIC' | 'CALENDAR'; on: number[]; not?: string[] };
-=======
   month?: { of: 'ISLAMIC' | 'CALENDAR'; on: number[] };
->>>>>>> feat/own-lists
 }
 
 interface AboutBody {

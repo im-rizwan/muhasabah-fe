@@ -3,11 +3,7 @@ import { spanOn } from '@/features/routine/credit';
 import type { FitnessUnit, RoutineUnit } from '@/api/schemas';
 import type { DayRecord, HabitPlan, RoutineSpan, SleepEntry, Tick } from './record';
 import { askedOf, weekOf } from './calendar';
-<<<<<<< HEAD
-import { fallsOn } from './falls';
-=======
 import { asksOn, leftOut } from './falls';
->>>>>>> feat/own-lists
 
 /**
  * How a habit's day is counted, from the day's own record. A habit is done by
@@ -137,9 +133,5 @@ export function creditIn(habit: HabitPlan, span: RoutineSpan, day: Day, record: 
       ? count(span.steps, (s) => !!tick?.steps.includes(s.id) || (s.refId !== null && dhikrOf(logs, s.refId) >= s.count))
       : // An amount ticked in another unit (pages before, minutes now) doesn't add up
         loggedAmount(habit, span, logs) + (tick?.unit === span.unit ? tick.amount : 0);
-<<<<<<< HEAD
-  return { amount, target: span.target, planned: !span.excused && fallsOn(span, day), kept: amount >= span.target };
-=======
   return { amount, target: span.target, planned: asksOn(habit.kind, span, day), kept: amount >= span.target };
->>>>>>> feat/own-lists
 }

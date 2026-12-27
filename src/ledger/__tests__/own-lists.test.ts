@@ -1,10 +1,6 @@
 import type { OwnEntry, OwnItem, OwnList } from '@/api/own';
 import type { RangeInsights } from '@/api/rhythm';
-<<<<<<< HEAD
-import type { RoutineItem } from '@/api/routine';
-=======
 import type { RoutineCalendar, RoutineItem } from '@/api/routine';
->>>>>>> feat/own-lists
 import { daySummary, ownList, rangeInsights, routineItem } from '@/api/schemas';
 import type { DaySummary } from '@/api/tracking-summary';
 import { eachDay } from '@/features/rhythm/dates';
@@ -291,8 +287,6 @@ describe('a habit every few days, or on dates of a month', () => {
     for (const more of [{ every: { days: 1, from: START } }, { every: { days: 400, from: START } }, { month: { of: 'ISLAMIC', on: [] } }, { month: { of: 'CALENDAR', on: [32] } }, { month: { of: 'MOON', on: [1] } }]) expect(await p.refusal('POST', '/routine/items', { ...body, ...more })).not.toBe('taken');
   });
 });
-<<<<<<< HEAD
-=======
 
 describe('a fast is never asked for on Eid', () => {
   const fast = async (p: Person, more: object, startDate = START) => ((p.today = startDate), await p.send<RoutineItem>('POST', '/routine/items', { kind: 'FASTING', name: 'Fast', unit: 'TIMES', target: 1, days: ALL, startDate, ...more })).id;
@@ -354,4 +348,3 @@ describe('a fast is never asked for on Eid', () => {
     expect(await row(p, walk, '2027-05-14', '2027-05-22')).toMatchObject({ planned: 9 });
   });
 });
->>>>>>> feat/own-lists

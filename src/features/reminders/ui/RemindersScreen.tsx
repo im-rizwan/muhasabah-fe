@@ -18,11 +18,7 @@ import { longDay, shiftDay, today } from '@/features/shared/dates';
 import { PRAYER_LABEL, SLOTS } from '@/features/today/prayers';
 import { makeStyles } from '@/theme';
 import { habitTimes } from '../habits';
-<<<<<<< HEAD
-import { canRemind, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
-=======
 import { canRemind, openAlarms, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
->>>>>>> feat/own-lists
 import { ownTimes, thingsToRemind } from '../own';
 import { useReminderSettings } from '../settings';
 import { listed } from '../words';

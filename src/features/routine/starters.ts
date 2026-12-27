@@ -1,10 +1,6 @@
 import type { FivePrayer, RoutineKind, RoutinePart, RoutineStep, RoutineUnit } from '@/api/routine';
 import type { ListName } from '@/api/lists';
-<<<<<<< HEAD
-import { EVERY_DAY, FIVE, NO_FAST, WHITE_DAYS, type When } from './logic';
-=======
 import { EVERY_DAY, FIVE, WHITE_DAYS, type When } from './logic';
->>>>>>> feat/own-lists
 
 /**
  * What a routine can begin with: small sizes, on purpose. Each is only a
@@ -83,11 +79,7 @@ export const STARTER_GROUPS: readonly StarterGroup[] = [
     title: 'More good habits',
     starters: [
       { ...base, id: 'fast', title: 'Fast', hint: 'Mondays and Thursdays', kind: 'FASTING', unit: 'TIMES', days: [1, 4] },
-<<<<<<< HEAD
-      { ...base, id: 'white-days', title: 'Fast the white days', hint: '13, 14 and 15 of each Islamic month', kind: 'FASTING', unit: 'TIMES', month: { of: 'ISLAMIC', on: [...WHITE_DAYS], not: [...NO_FAST] } },
-=======
       { ...base, id: 'white-days', title: 'Fast the white days', hint: '13, 14 and 15 of each Islamic month', kind: 'FASTING', unit: 'TIMES', month: { of: 'ISLAMIC', on: [...WHITE_DAYS] } },
->>>>>>> feat/own-lists
       { ...base, id: 'charity', title: 'Give something', hint: 'Fridays', kind: 'CHARITY', unit: 'TIMES', days: [5] },
       { ...base, id: 'own', title: 'Something of my own', hint: 'Any habit, counted your own way', kind: 'CUSTOM', unit: 'TIMES', own: true, example: 'Read before bed' },
     ],

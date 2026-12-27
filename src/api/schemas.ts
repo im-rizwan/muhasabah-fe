@@ -509,13 +509,8 @@ export const routineSpan = z.object({
   word: z.string().optional(),
   /** Every so many days, counted from a day; `days` is then every day. */
   every: z.object({ days: z.number().int().min(2), from: day }).optional(),
-<<<<<<< HEAD
-  /** Dates in the Islamic or the calendar month; `not`: dates of the year it is left out on ("12/13"). */
-  month: z.object({ of: z.enum(['ISLAMIC', 'CALENDAR']), on: z.array(z.number().int().min(1).max(31)), not: z.array(z.string()).optional() }).optional(),
-=======
   /** Dates in the Islamic or the calendar month. */
   month: z.object({ of: z.enum(['ISLAMIC', 'CALENDAR']), on: z.array(z.number().int().min(1).max(31)) }).optional(),
->>>>>>> feat/own-lists
   /** An excused day: it can be done, and nothing is asked. */
   excused: z.literal(true).optional(),
   /** The version of the routine this comes from; the usual one has none. */
@@ -610,11 +605,7 @@ export type OwnKind = z.infer<typeof ownKind>;
 const falls = z.object({
   days: z.array(z.number().int().min(0).max(6)),
   every: z.object({ days: z.number().int().min(2), from: day }).optional(),
-<<<<<<< HEAD
-  month: z.object({ of: z.enum(['ISLAMIC', 'CALENDAR']), on: z.array(z.number().int()), not: z.array(z.string()).optional() }).optional(),
-=======
   month: z.object({ of: z.enum(['ISLAMIC', 'CALENDAR']), on: z.array(z.number().int()) }).optional(),
->>>>>>> feat/own-lists
 });
 export const ownEntry = z.object({
   id,

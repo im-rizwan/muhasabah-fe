@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 import type { RoutineKind } from '@/api/schemas';
->>>>>>> feat/own-lists
 import type { Day } from '@/features/shared/dates';
 import { dayNumber, islamicDay, type IslamicDay } from './islamic';
 
@@ -19,11 +16,6 @@ export interface Falls {
   month?: {
     of: 'ISLAMIC' | 'CALENDAR';
     on: readonly number[];
-<<<<<<< HEAD
-    /** Dates of the year it is left out on, "12/13" for the 13th of Dhul Hijjah. */
-    not?: readonly string[];
-=======
->>>>>>> feat/own-lists
   };
 }
 export const MOST_BETWEEN = 90;
@@ -57,19 +49,11 @@ export function fallsOn({ days, every, month }: Falls, day: Day): boolean {
   let { date, length } = facts;
   if (month.of === 'ISLAMIC') {
     const islamic = (facts.islamic ??= islamicDay(day));
-<<<<<<< HEAD
-    if (month.not?.includes(`${islamic.month}/${islamic.day}`)) return false;
-=======
->>>>>>> feat/own-lists
     ({ day: date, length } = islamic);
   }
   return month.on.includes(date) || (date === length && month.on.some((d) => d > length));
 }
 
-<<<<<<< HEAD
-/** The next days it falls on, from a day on. */
-export function nextDays(falls: Falls, from: Day, count: number, within = 400): Day[] {
-=======
 /**
  * The days no fast is asked for, by month and day: both Eids, and the three
  * days after Eid al-Adha. In many countries the moon is seen a day later than
@@ -96,16 +80,11 @@ export const asksOn = (kind: RoutineKind, span: Falls & { excused?: boolean; ram
 
 /** The next days it falls on, from a day on. */
 export function nextDays(falls: Falls, from: Day, count: number, kind?: RoutineKind, within = 400): Day[] {
->>>>>>> feat/own-lists
   const found: Day[] = [];
   const start = dayNumber(from);
   for (let i = 0; i < within && found.length < count; i += 1) {
     const day = new Date((start + i) * 86_400_000).toISOString().slice(0, 10);
-<<<<<<< HEAD
-    if (fallsOn(falls, day)) found.push(day);
-=======
     if (fallsOn(falls, day) && !leftOut(kind, day)) found.push(day);
->>>>>>> feat/own-lists
   }
   return found;
 }

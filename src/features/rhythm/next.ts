@@ -4,11 +4,7 @@ import type { IconName } from '@/components/ui/Icon';
 import { latestSpan, spanOn } from '@/features/routine/credit';
 import { amountWords, goalState, ICON_OF, isPaused, nextMilestone, nextSize, nextWords } from '@/features/routine/logic';
 import { areaInfo, AREAS } from './areas';
-<<<<<<< HEAD
-import { fallsOn } from '@/ledger/falls';
-=======
 import { asksOn } from '@/ledger/falls';
->>>>>>> feat/own-lists
 import { eachDay, maxDay, minDay, type Day } from './dates';
 import type { InsightDay } from './shades';
 import { PRAYER_WORDS } from './reports';
@@ -55,11 +51,7 @@ function sinceSize({ data, firstDay, today }: Pick<NextInput, 'data' | 'firstDay
   const planned = eachDay(firstDay ? maxDay(data.startDate, firstDay) : data.startDate, minDay(data.endDate, today)).filter((d) => {
     const span = spanOn(item, d);
     if (!span || span.excused || span.unit !== usual.unit || span.target !== usual.target || span.perWeek !== usual.perWeek) return false;
-<<<<<<< HEAD
-    return (asked ? asked.has(d) : fallsOn(span, d)) && (d < today || kept.has(d));
-=======
     return (asked ? asked.has(d) : asksOn(item.kind, span, d)) && (d < today || kept.has(d));
->>>>>>> feat/own-lists
   });
   return { kept: planned.filter((d) => kept.has(d)).length, planned: planned.length };
 }
