@@ -5,7 +5,7 @@
 
 Worship › Dhikr is a counter that saves as a log.
 Chips = GET /customization/dhikr-types (defaults, then your own; 'Add' = POST). The counter shows arabicText where an item has it.
-The whole circle is the button (light haptic each tap, a slightly stronger one at every 33). 33 beads fill around the edge, then start again; the caption counts rounds in words. No sound, no celebration, no target.
+The whole circle is the button (light haptic each tap, a slightly stronger one each time the circle is full). One point for each count, as many as the number chosen under it (33, 100, 1,000 or any other), fills around the edge, then starts again; past a hundred it goes round in hundreds and a small ring inside keeps them. The caption says how far it goes ("of 100"), then counts rounds in words. No sound, and it can always be counted past the number.
 Save = POST {dhikrTypeId, count, date: today}; the counter goes back to 0, the day's list updates, Toast with Undo. 'Start again' clears the count without saving.
 Type a number: for a tasbih or fingers; presets 33 / 100 / 1000; any day; at most 100,000.
 A count left unsaved is kept on the device if the app closes.

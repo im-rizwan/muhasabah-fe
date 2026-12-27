@@ -74,3 +74,32 @@ it('presses nothing on a row that isn’t ready', async () => {
   expect(screen.getByRole('checkbox', { name: 'Isha: Upcoming' })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Isha' })).toBeDisabled();
 });
+
+describe('the small tiles that open round a circle', () => {
+  const tiles = () => screen.queryByTestId('mark-tiles', { includeHiddenElements: true });
+
+  it('come with a mark, a prayer made up as much as any, and not with one that was there already', async () => {
+    const { rerender } = await render(<Mark state="done" />);
+    expect(tiles()).toBeNull();
+    await rerender(<Mark state="open" />);
+    expect(tiles()).toBeNull();
+    await rerender(<Mark state="done" />);
+    expect(tiles()).toBeTruthy();
+    await rerender(<Mark state="missed" sacred />);
+    expect(tiles()).toBeNull();
+    await rerender(<Mark state="later" sacred />);
+    expect(tiles()).toBeTruthy();
+  });
+
+  it('stay away under reduced motion', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const at = (state: 'open' | 'done') => (
+      <ThemeProvider>
+        <Mark state={state} />
+      </ThemeProvider>
+    );
+    const { rerender } = await render(at('open'));
+    await rerender(at('done'));
+    expect(tiles()).toBeNull();
+  });
+});

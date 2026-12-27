@@ -2,7 +2,6 @@ import type { Sex } from '@/api/schemas';
 import type { TodayPrayerTimes } from '@/api/prayer-times';
 import type { DailyPrayerLog, DailyPrayerName, PrayerStatusName } from '@/api/tracking-prayers';
 import type { PrayerName } from '@/api/types';
-import type { DayArcPrayer } from '@/components/ui/DayArc';
 import type { PrayerStatus } from '@/components/ui/PrayerLog';
 import { displayTime, nowMinutes, toMinutes } from '@/features/prayer-times/time';
 import { dayOf } from './date';
@@ -138,19 +137,6 @@ function sinceFajr(fajr: number, t: number): number {
   return t >= fajr ? t - fajr : t + 1440 - fajr;
 }
 
-export interface ArcModel {
-  prayers: DayArcPrayer[];
-  now: number;
-  /** "Asr now", or "Asr at 3:42 PM" when nothing waits */
-  title: string;
-  /** "Log when ready", or "in 1 h 42 min" */
-  note: string;
-  /** What comes after the prayer that waits: "Fajr tomorrow at 5:12 AM" */
-  then?: string;
-  /** Said in place of each prayer's state, where the arc isn't the day in the list. */
-  ariaLabel?: string;
-}
-
 /** "in 1 h 42 min", "in 8 min", "now" on the minute itself. */
 export function timeLeft(minutes: number): string {
   if (minutes < 1) return 'now';
@@ -161,22 +147,15 @@ export function timeLeft(minutes: number): string {
 
 const atTime = (label: string, at: string | null, tomorrow = false) => `${label}${tomorrow ? ' tomorrow' : ''} at ${displayTime(at)}`;
 
-/** Where each prayer sits on the arc (Fajr at 0, Isha at 1), and how far the day has come. Null without times. */
+/** The day's times as minutes since its Fajr. Null without times. */
 function spaced(prayers: DayPrayer[]) {
   const mins = prayers.map((p) => toMinutes(p.at));
   if (mins.some((m) => Number.isNaN(m))) return null;
   const fajr = mins[0]!;
-  const since = mins.map((m) => sinceFajr(fajr, m));
-  const span = since[since.length - 1]! || 1;
-  return {
-    fajr,
-    since,
-    span,
-    arc: prayers.map((p, i) => ({ name: p.label, at: Math.min(1, since[i]! / span), status: p.status })),
-  };
+  return { fajr, since: mins.map((m) => sinceFajr(fajr, m)) };
 }
 
-export interface ArcInput {
+export interface ComingInput {
   prayers: DayPrayer[];
   now: Date;
   tomorrowFajr: string | null;
@@ -188,16 +167,15 @@ export interface ArcInput {
 }
 
 /**
- * The arc's spacing from the real times and the words in it. They lead with
- * the prayer whose time it is, for as long as it isn't logged, with what comes
- * next under it. Otherwise with the next one: "tomorrow" is said when it is
- * tomorrow's. After midnight that is last night's Isha until Fajr, and the arc
- * is still that day's, with the sun at its end. Null without times.
+ * The prayer that comes next, over the day's pieces: "Maghrib at 6:04 PM" while
+ * a prayer waits to be logged, and how long it is until then when none does.
+ * "Tomorrow" is said when it is tomorrow's. Null without times.
  */
-export function buildArc({ prayers, now, tomorrowFajr, sunrise, yesterday = null, excused = false }: ArcInput): ArcModel | null {
+export function comingNext({ prayers, now, tomorrowFajr, sunrise, yesterday = null, excused = false }: ComingInput): string | null {
   const day = spaced(prayers);
   if (!day) return null;
   const nowMin = nowMinutes(now);
+  const inWords = (what: string, minutes: number) => `${what}, ${timeLeft(minutes)}`;
   if (nowMin < day.fajr) {
     const before = yesterday && spaced(yesterday);
     const isha = yesterday?.[yesterday.length - 1];
@@ -205,30 +183,22 @@ export function buildArc({ prayers, now, tomorrowFajr, sunrise, yesterday = null
     if (before && isha && !excused) {
       const at = toMinutes(isha.at);
       // Far north its time may come only after midnight
-      if (at < before.fajr && nowMin < at)
-        return { prayers: before.arc, now: Math.min(1, sinceFajr(before.fajr, nowMin) / before.span), ...words(atTime(isha.label, isha.at), timeLeft(at - nowMin)) };
-      if (isha.status === 'open') return { prayers: before.arc, now: 1, ...words(`${isha.label}, last night`, NOT_YET, fajr) };
+      if (at < before.fajr && nowMin < at) return inWords(atTime(isha.label, isha.at), at - nowMin);
+      if (isha.status === 'open') return fajr;
     }
-    return { prayers: day.arc, now: 0, title: fajr, note: timeLeft(day.fajr - nowMin) };
+    return inWords(fajr, day.fajr - nowMin);
   }
   const elapsed = sinceFajr(day.fajr, nowMin);
-  const nextAt = day.since.findIndex((s) => s > elapsed);
-  const next = prayers[nextAt];
+  const next = prayers[day.since.findIndex((s) => s > elapsed)];
   const at = next ? next.at : (tomorrowFajr ?? prayers[0]!.at);
   const comes = next ? atTime(next.label, at) : atTime(prayers[0]!.label, at, true);
-  const place = { prayers: day.arc, now: Math.min(1, elapsed / day.span) };
-  const due = excused ? undefined : prayers[rowWords(prayers, now, sunrise).findIndex((w) => w.due)];
-  if (due) return { ...place, title: `${due.label} now`, note: NOT_YET, then: comes };
-  const left = timeLeft((toMinutes(at) - nowMin + 1440) % 1440);
-  // "Fajr tomorrow at 5:12 AM" is too wide for the arc in one line
-  return next ? { ...place, title: comes, note: left } : { ...place, title: `${prayers[0]!.label} tomorrow`, note: `At ${displayTime(at)}, ${left}` };
+  // The last one of the day: tomorrow's Fajr is far off, and its hours say nothing
+  if (!next || (!excused && rowWords(prayers, now, sunrise).some((w) => w.due))) return comes;
+  return inWords(comes, (toMinutes(at) - nowMin + 1440) % 1440);
 }
 
-/** Under the arc: the prayer it leads with waits to be logged. */
-const NOT_YET = 'Not logged yet';
-/** The same in the list, where its circle is beside it. */
+/** In the list, where its circle is beside it. */
 const LOG_WORDS = 'Log when ready';
-const words = (title: string, note: string, then?: string) => ({ title, note, then, ariaLabel: [title, note, then].filter(Boolean).join(', ') });
 
 /** What the row for last night's Isha says, above the new day's five. */
 export function lastNightWords(isha: DayPrayer): RowWords {

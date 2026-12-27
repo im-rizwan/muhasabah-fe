@@ -1,6 +1,6 @@
 import type { DailyPrayerLog } from '@/api/tracking-prayers';
 import { toMinutes } from '@/features/prayer-times/time';
-import { buildArc, buildDay, logsBySlot, nextOpen, nightBegun, rowWords, slotOf, statusOfLog, STATUS_TO_API } from '../prayers';
+import { buildDay, comingNext, logsBySlot, nextOpen, nightBegun, rowWords, slotOf, statusOfLog, STATUS_TO_API } from '../prayers';
 
 jest.mock('@/services/kv-storage', () => {
   const actual = jest.requireActual('@/services/kv-storage');
@@ -68,79 +68,64 @@ describe('buildDay', () => {
   });
 });
 
-describe('buildArc', () => {
+describe('comingNext', () => {
   const day = (now: Date | null, logs: DailyPrayerLog[] = [], of = times) => buildDay({ day: '2026-12-14', times: of, logs, friday: null, now });
   const sunrise = '06:55';
-  const arcAt = (now: Date, logs: DailyPrayerLog[] = [], more: Partial<Parameters<typeof buildArc>[0]> = {}) => buildArc({ prayers: day(now, logs), now, tomorrowFajr: '05:40', sunrise, ...more })!;
-  const line = (arc: ReturnType<typeof arcAt>) => [arc.title, arc.note, arc.then].filter(Boolean).join(' | ');
+  const next = (now: Date, logs: DailyPrayerLog[] = [], more: Partial<Parameters<typeof comingNext>[0]> = {}) => comingNext({ prayers: day(now, logs), now, tomorrowFajr: '05:40', sunrise, ...more });
 
-  // Rizwan's first evening: Isha open, and the arc said "Fajr at 5:12"
-  it('leads with the prayer whose time it is, with the next one under it, all day long', () => {
-    expect(line(arcAt(at(5, 38)))).toBe('Fajr now | Not logged yet | Dhuhr at 12:33\u00a0PM');
-    expect(line(arcAt(at(12, 33)))).toBe('Dhuhr now | Not logged yet | Asr at 3:42\u00a0PM');
-    expect(line(arcAt(at(17, 0)))).toBe('Asr now | Not logged yet | Maghrib at 6:04\u00a0PM');
-    expect(line(arcAt(at(18, 4)))).toBe('Maghrib now | Not logged yet | Isha at 7:32\u00a0PM');
-    expect(line(arcAt(at(23, 22)))).toBe('Isha now | Not logged yet | Fajr tomorrow at 5:40\u00a0AM');
+  // Rizwan's first evening: Isha open, and Today said "Fajr at 5:12"
+  it('says when the next one is, and only that, while a prayer waits to be logged', () => {
+    expect(next(at(5, 38))).toBe('Dhuhr at 12:33\u00a0PM');
+    expect(next(at(12, 33))).toBe('Asr at 3:42\u00a0PM');
+    expect(next(at(17, 0))).toBe('Maghrib at 6:04\u00a0PM');
+    expect(next(at(18, 4))).toBe('Isha at 7:32\u00a0PM');
+    expect(next(at(23, 22))).toBe('Fajr tomorrow at 5:40\u00a0AM');
   });
 
-  it('once it’s logged, whatever as, leads with the next one, and says when that is tomorrow’s', () => {
-    expect(line(arcAt(at(14, 0), [log('ZUHR', 'PRAYED_ON_TIME')]))).toBe('Asr at 3:42\u00a0PM | in 1 h 42 min');
-    expect(line(arcAt(at(14, 0), [log('ZUHR', 'MISSED')]))).toBe('Asr at 3:42\u00a0PM | in 1 h 42 min');
-    expect(line(arcAt(at(23, 22), [log('ISHA', 'PRAYED_ON_TIME')]))).toBe('Fajr tomorrow | At 5:40\u00a0AM, in 6 h 18 min');
+  it('once it’s logged, whatever as, says how long it is until then; tomorrow’s is only tomorrow’s', () => {
+    expect(next(at(14, 0), [log('ZUHR', 'PRAYED_ON_TIME')])).toBe('Asr at 3:42\u00a0PM, in 1 h 42 min');
+    expect(next(at(14, 0), [log('ZUHR', 'MISSED')])).toBe('Asr at 3:42\u00a0PM, in 1 h 42 min');
+    expect(next(at(23, 22), [log('ISHA', 'PRAYED_ON_TIME')])).toBe('Fajr tomorrow at 5:40\u00a0AM');
   });
 
-  it('between sunrise and Dhuhr no prayer’s time runs: the next one leads, also when Fajr isn’t logged', () => {
-    expect(line(arcAt(at(6, 54)))).toBe('Fajr now | Not logged yet | Dhuhr at 12:33\u00a0PM');
-    expect(line(arcAt(at(6, 55)))).toBe('Dhuhr at 12:33\u00a0PM | in 5 h 38 min');
+  it('between sunrise and Dhuhr no prayer’s time runs, also when Fajr isn’t logged', () => {
+    expect(next(at(6, 54))).toBe('Dhuhr at 12:33\u00a0PM');
+    expect(next(at(6, 55))).toBe('Dhuhr at 12:33\u00a0PM, in 5 h 38 min');
   });
 
-  it('says the same as the list, at every minute of the day', () => {
-    for (let m = toMinutes(times.fajr); m < 1440; m += 1) {
+  it('agrees with the list at every minute of the day about whether a prayer waits', () => {
+    for (let m = toMinutes(times.fajr); m < toMinutes(times.isha); m += 1) {
       const now = at(Math.floor(m / 60), m % 60);
-      const due = rowWords(day(now), now, sunrise).findIndex((w) => w.due);
-      expect(arcAt(now).title.endsWith(' now')).toBe(due >= 0);
-      if (due >= 0) expect(arcAt(now).title).toBe(`${day(now)[due]!.label} now`);
+      expect(next(now)!.includes(', in ')).toBe(!rowWords(day(now), now, sunrise).some((w) => w.due));
     }
   });
 
   it('on excused days no prayer is said to be waiting', () => {
-    expect(line(arcAt(at(23, 22), [], { excused: true }))).toBe('Fajr tomorrow | At 5:40\u00a0AM, in 6 h 18 min');
+    expect(next(at(14, 0), [], { excused: true })).toBe('Asr at 3:42\u00a0PM, in 1 h 42 min');
   });
 
-  it('places the prayers by their real times, and the sun between them', () => {
-    const arc = arcAt(at(14, 0));
-    expect(arc.prayers[0]).toMatchObject({ name: 'Fajr', at: 0 });
-    expect(arc.prayers[4]).toMatchObject({ name: 'Isha', at: 1 });
-    expect(arc.now).toBeGreaterThan(arc.prayers[1]!.at);
-    expect(arc.now).toBeLessThan(arc.prayers[2]!.at);
-    expect(arcAt(at(23, 22)).now).toBe(1);
-  });
-
-  it('after midnight last night’s Isha still leads until Fajr, with the sun at the end of that day', () => {
-    const now = at(0, 30);
-    expect(arcAt(now, [], { yesterday: day(null) })).toMatchObject({ title: 'Isha, last night', note: 'Not logged yet', then: 'Fajr at 5:38\u00a0AM', now: 1, ariaLabel: 'Isha, last night, Not logged yet, Fajr at 5:38\u00a0AM' });
-    const done = arcAt(now, [], { yesterday: day(null, [log('ISHA', 'PRAYED_ON_TIME')]) });
-    expect(done).toMatchObject({ title: 'Fajr at 5:38\u00a0AM', note: 'in 5 h 8 min', now: 0 });
-    expect(done.then).toBeUndefined();
+  it('after midnight it is this morning’s Fajr, with no hours to it while last night’s Isha waits', () => {
+    expect(next(at(0, 30), [], { yesterday: day(null) })).toBe('Fajr at 5:38\u00a0AM');
+    expect(next(at(0, 30), [], { yesterday: day(null, [log('ISHA', 'PRAYED_ON_TIME')]) })).toBe('Fajr at 5:38\u00a0AM, in 5 h 8 min');
     // Nothing known of yesterday, or someone who began today
-    expect(arcAt(at(4, 0))).toMatchObject({ title: 'Fajr at 5:38\u00a0AM', now: 0 });
-    expect(line(arcAt(at(5, 37), [], { yesterday: day(null) }))).toBe('Isha, last night | Not logged yet | Fajr at 5:38\u00a0AM');
+    expect(next(at(4, 0))).toBe('Fajr at 5:38\u00a0AM, in 1 h 38 min');
   });
 
   it('far north, an Isha that begins after midnight is still to come until then, and never open on the day after', () => {
     const north = { ...times, fajr: '02:40', maghrib: '22:10', isha: '00:20' };
     const five = (now: Date) => day(now, [log('MAGHRIB', 'PRAYED_ON_TIME')], north);
-    expect(line(buildArc({ prayers: five(at(23, 50)), now: at(23, 50), tomorrowFajr: '02:41', sunrise: '04:30' })!)).toBe('Isha at 12:20\u00a0AM | in 30 min');
+    const said = (now: Date, yesterday: ReturnType<typeof day> | null = null) => comingNext({ prayers: five(now), now, tomorrowFajr: '02:41', sunrise: '04:30', yesterday });
+    expect(said(at(23, 50))).toBe('Isha at 12:20\u00a0AM, in 30 min');
     expect(five(at(0, 30))[4]!.status).toBe('upcoming');
     const yesterday = day(null, [], north);
-    expect(line(buildArc({ prayers: five(at(0, 5)), now: at(0, 5), tomorrowFajr: '02:41', sunrise: '04:30', yesterday })!)).toBe('Isha at 12:20\u00a0AM | in 15 min');
-    expect(line(buildArc({ prayers: five(at(0, 30)), now: at(0, 30), tomorrowFajr: '02:41', sunrise: '04:30', yesterday })!)).toBe('Isha, last night | Not logged yet | Fajr at 2:40\u00a0AM');
+    expect(said(at(0, 5), yesterday)).toBe('Isha at 12:20\u00a0AM, in 15 min');
+    expect(said(at(0, 30), yesterday)).toBe('Fajr at 2:40\u00a0AM');
     expect([nightBegun(yesterday[4], north.fajr, at(0, 5)), nightBegun(yesterday[4], north.fajr, at(0, 20))]).toEqual([false, true]);
   });
 
   it('is null without times', () => {
     const d = buildDay({ day: '2026-12-14', times: null, logs: [], friday: null, now: at(9, 0) });
-    expect(buildArc({ prayers: d, now: at(9, 0), tomorrowFajr: null, sunrise: null })).toBeNull();
+    expect(comingNext({ prayers: d, now: at(9, 0), tomorrowFajr: null, sunrise: null })).toBeNull();
   });
 });
 
