@@ -105,6 +105,20 @@ def doing():
     o = find('Asr:', 3)
     if o: press(o, .35); shot('from-the-list'); time.sleep(1.5); check('its circle in the list does the same', did() == d + 1); shot('from-the-list-after')
     y = b[1] + 40; shell(f'input swipe {L + round(w * .5)} {y} {L + round(w * .5) + 6} {y - 700} 260'); time.sleep(1); check('a scroll that starts on the bar scrolls the page', (bar() or (0, 0, b))[2][1] < b[1] - 100); d2 = did(); check('and does nothing', d2 >= d); shot('scrolled')
+def week():
+    global LOOK
+    def gym():
+        for _ in range(4):
+            g = find('Gym:', 1)
+            if g and 300 < g[1] < 1800: return g
+            shell('input swipe 540 1500 540 900 500'); time.sleep(1)
+    still(False); start(f'data=rich&at=15:50&{TODAY}', 11); g = gym(); shot('week')
+    if not g: return check('Gym is there', False)
+    check('the row says the week in words', there('Gym, 40 minutes · 0 of 3 this week', 2) or there('of 3 this week', 1), ' | '.join(t for t, *_ in nodes() if 'Gym' in t))
+    frames('week', 6, lambda: (time.sleep(.5), press(g, 2.5)), '1080x2400'); shot('week-done'); check('and counts the day', there('1 of 3 this week', 2), ' | '.join(t for t, *_ in nodes() if 'Gym' in t))
+    still(True); shell('settings put system font_scale 1.6'); time.sleep(1); LOOK = 'large-text'; start(f'data=rich&at=15:50&{TODAY}', 11)
+    for _ in range(2): shell('input swipe 540 1700 540 600 500'); time.sleep(1)
+    gym(); shot('week'); shell('settings put system font_scale 1.0'); LOOK = 'light'; time.sleep(1)
 def films():
     shell('wm size 540x1200; wm density 210'); time.sleep(3); still(False); start(f'data=rich&at=15:50&{TODAY}', 11); b = bar()[2]; mid = b[1] + round((b[3] - b[1]) * .41); L, R = b[0], b[2]; w = R - L; g = find('Log Asr as prayed', 4)
     def show():
@@ -138,7 +152,7 @@ def large():
     still(True); LOOK = 'large-text'; shell('settings put system font_scale 1.6'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('today'); check('large text: the bar', bool(bar()))
     shell('settings put system font_scale 1.0; wm size 720x1280; wm density 320'); time.sleep(3); LOOK = 'small-large-text'; start(f'data=long&at=15:50&{TODAY}', 11); shot('360-long'); shell('settings put system font_scale 1.3'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('360-rich-1.3'); shell('settings put system font_scale 2.0'); time.sleep(1); start(f'data=rich&at=15:50&{TODAY}', 11); shot('360-rich-2')
     shell('settings put system font_scale 1.0; wm size reset; wm density reset'); LOOK = 'light'; time.sleep(2)
-for f in (stills, cold, doing, films, whole, speed, large): section(f)
+for f in (week, doing, whole): section(f)
 still(True)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])

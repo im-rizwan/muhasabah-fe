@@ -63,6 +63,13 @@ await part('the whole day', async () => {
     await shot(`${name}-after`); const ps = await pieces(); check(`${name}: the day closes up into one`, ps.every((p) => p.s === 'done') && ps.every((p, i) => !i || p.l <= ps[i - 1].r + 0.5), await said());
   }
 });
+await part('week', async () => {
+  const gym = `[...document.querySelectorAll('[role=checkbox]')].find((e) => /^Gym:/.test(e.getAttribute('aria-label')))`, count = (k) => run(`document.querySelectorAll('[data-testid="week-piece-${k}"]').length`);
+  for (const [name, w, theme] of [['week-light', 390, 'light'], ['week-dark-360', 360, 'dark']]) {
+    await size(w, 844); await open(`data=rich&at=15:50&theme=${theme}`); await run(`(${gym}).scrollIntoView({ block: 'center' }); 1`); await sleep(600); await shot(name); const a = await count('done'), g = await box(gym);
+    await record(name, async () => { await sleep(300); await tap(g.x, g.y); await sleep(1500); }); await shot(`${name}-done`); check(`${name}: a piece fills`, (await count('done')) === a + 1, `${a} to ${await count('done')} of ${a + (await count('open')) + 1}`); check(`${name}: nothing wider than the page`, (await run('document.documentElement.scrollWidth - innerWidth')) <= 0);
+  }
+});
 await part('speed', async () => {
   for (const [name, q] of [['11', 'data=rich'], ['long', 'data=long']]) { await size(390, 844); await open(`${q}&at=15:50&theme=light`); const b = await box(Q('day-slide-bar')); const scrub = async () => { for (let i = 0; i < 3; i += 1) { await drag([...line([b.l + 10, b.y], [b.l + b.w - 10, b.y], 50), ...line([b.l + b.w - 10, b.y], [b.l + 10, b.y], 50)], 8); await touch('touchEnd'); } };
     console.log(`${name} (${(await pieces()).length}) at full speed, ms a frame, middle / 95th / longest:`, await speed(scrub)); await cdp('Emulation.setCPUThrottlingRate', { rate: 6 }); const slow = await speed(scrub); console.log(`${name} on a machine six times slower:`, slow); check(`${name}: keeps up on a slow machine`, Number(slow.split(' / ')[0]) <= 34, slow); await cdp('Emulation.setCPUThrottlingRate', { rate: 1 }); }
