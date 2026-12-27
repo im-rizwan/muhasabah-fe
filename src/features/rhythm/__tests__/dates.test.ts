@@ -1,3 +1,4 @@
+import { hijriFor } from '@/features/shared/hijri';
 import { addDays, addMonths, daysFrom, eachDay, isDay, longDay, monthEnd, rangeLength, rangeWords, weekPlace, weekStart, weekday } from '../dates';
 import {
   canGoEarlier,
@@ -147,4 +148,18 @@ describe('ranges', () => {
     expect(earliestPickable(today)).toBe('2025-12-14');
     expect(clampCustom({ preset: 'pick', start: '2024-01-01', end: '2027-01-01' }, today)).toEqual({ preset: 'pick', start: '2025-12-14', end: today });
   });
+});
+
+it('finds the same Ramadan as a look at every single day, without looking at every day', () => {
+  const slow = (today: string) => {
+    let end = today;
+    while (hijriFor(end).month !== 9) end = addDays(end, -1);
+    let start = end;
+    while (hijriFor(addDays(start, -1)).month === 9) start = addDays(start, -1);
+    return { year: hijriFor(end).year, start, end };
+  };
+  for (let i = 0; i < 1200; i += 7) {
+    const day = addDays('2025-01-01', i);
+    expect(latestRamadan(day)).toEqual(slow(day));
+  }
 });

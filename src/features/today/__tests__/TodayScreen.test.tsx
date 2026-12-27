@@ -441,6 +441,12 @@ describe('TD-Today', () => {
     // Nothing is taken away: the whole day is there to begin from
     expect(screen.getByText('Log something')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Quran' })).toBeTruthy();
+    // It stays while they log, so the circles don't move under the finger; its button goes on to what is still open
+    mockApi({ summary: summaryOf('2026-12-14', { dailyPrayers: [dayLog('ZUHR', 's-on')] }) });
+    await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: /^Dhuhr: / })));
+    expect(await screen.findByRole('checkbox', { name: /^Dhuhr: Prayed/ })).toBeTruthy();
+    expect(screen.getByText('Welcome back')).toBeTruthy();
+    expect(screen.queryByText('Log Dhuhr')).toBeNull();
   });
 
   it('TD-Friday: the Jumu’ah banner and Jumu’ah in place of Dhuhr', async () => {
