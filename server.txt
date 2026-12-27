@@ -1,0 +1,2 @@
+GET /api/v2/vault: VAULT_NOT_FOUND
+GET /api/v2/vault: VAULT_NOT_FOUND
