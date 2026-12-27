@@ -1,0 +1,16 @@
+PASS Quick stands beside the tabs
+PASS its sheet opens
+PASS two presses to the Qibla (/qibla)
+PASS Close is Today (/today?data=rich)
+PASS Growth opens (/growth)
+PASS the browser’s Back is Today (/today?data=rich)
+PASS kaaba finds the Qibla
+PASS the address says no words (/find)
+PASS both are on Sign in
+PASS the Qibla opens (Qibla | Which way depends on where you are | Your browser’s location is all it needs. | Your browser couldn’t tell exactly where you are. | Try again)
+PASS Close is Sign in (/sign-in?account=signedOut)
+PASS it reads
+PASS its address says no verse (/open/read)
+PASS copy, and no bookmark
+PASS the side menu has Growth and Find
+PASS no errors in the browser’s console
