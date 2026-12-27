@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
+import { useInFront } from '@/components/motion/useInFront';
 import { makeStyles, useTheme, type Theme } from '@/theme';
 import { decorativeSvgProps } from '@/utils/a11y';
 import { upcomingRing } from './Mark';
@@ -168,11 +169,13 @@ export function DayArc({ prayers, now, title, note, then, ariaLabel }: DayArcPro
 
 function Pulse({ cx, cy, color }: { cx: number; cy: number; color: string }) {
   const progress = useSharedValue(0);
+  const inFront = useInFront();
   useEffect(() => {
     progress.value = 0;
+    if (!inFront) return undefined;
     progress.value = withRepeat(withTiming(1, { duration: PULSE_MS, easing: EASE_OUT }), -1, false);
     return () => cancelAnimation(progress);
-  }, [progress]);
+  }, [progress, inFront]);
   const props = useAnimatedProps(() => ({
     r: NOW_R * (1 + (PULSE_SCALE - 1) * progress.value),
     opacity: PULSE_OPACITY * (1 - progress.value),
