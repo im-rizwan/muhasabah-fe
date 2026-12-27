@@ -1,0 +1,49 @@
+shot rich-1550
+== PASS light data=rich&at=15:50: the bar is there (Log Asr as prayed)
+shot rich-1550
+== PASS dark data=rich&at=15:50: the bar is there (Log Asr as prayed)
+shot rich-2112
+== PASS dark data=rich&at=21:12: the bar is there (Log Isha as prayed)
+shot long-1550
+== PASS light data=long&at=15:50: the bar is there (Log Asr as prayed)
+shot fresh-1550
+== PASS light data=fresh&at=15:50: the bar is there (Log Asr as prayed)
+== PASS opened eight times with the movement on, everything is shown each time (yyyyyyyy)
+shot with-the-offer
+== PASS sliding names another thing (Log Asr as prayed to Isha. Begins at 7:32 PM)
+== PASS and finishes nothing
+shot slid
+== FAIL a slide from the first piece, with the phone’s own back swipe on, stays on Today
+== FAIL and a little further in it slides
+shot after-the-edge
+== PASS it opens on the prayer whose time it is (Log Asr as prayed)
+== PASS one tap on the round button logs it (Drink water is done)
+shot asr-done
+== FAIL press "Undo" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM, in 2 h 14 min | 12 left | 12 | left | Drink water | 8 glasses | Drink water is done | Your day, Drink water, 8 glasses. 12 left | Maghrib | Dhuhr | Isha | Fajr | Asr | Salah today | Fajr: Praye)
+shot from-the-list
+== FAIL its circle in the list does the same
+== PASS a scroll that starts on the bar scrolls the page
+== PASS and does nothing
+shot scrolled
+film slide
+== PASS pulled up on the phone, it is done (12 left | left | Your day, Asr, Now · Not logged yet. 12 left)
+shot after-the-pull
+film asr
+shot nearly
+last ('Call my mother is done', 472, 265, [430, 223, 514, 307])
+film whole
+== PASS the whole day says so
+shot whole
+rich sliding  Total frames rendered: 159 Janky frames: 144 (90.57%) 50th percentile: 113ms 90th percentile: 150ms 95th percentile: 150ms 99th percentile: 200ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+rich at rest  Total frames rendered: 1 Janky frames: 1 (100.00%) 50th percentile: 32ms 90th percentile: 32ms 95th percentile: 32ms 99th percentile: 32ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+rich scrolling the page, to compare  Total frames rendered: 171 Janky frames: 156 (91.23%) 50th percentile: 85ms 90th percentile: 105ms 95th percentile: 113ms 99th percentile: 200ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+long sliding  Total frames rendered: 151 Janky frames: 144 (95.36%) 50th percentile: 117ms 90th percentile: 150ms 95th percentile: 150ms 99th percentile: 200ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+long at rest  Total frames rendered: 1 Janky frames: 1 (100.00%) 50th percentile: 32ms 90th percentile: 32ms 95th percentile: 32ms 99th percentile: 32ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+long scrolling the page, to compare  Total frames rendered: 174 Janky frames: 155 (89.08%) 50th percentile: 85ms 90th percentile: 109ms 95th percentile: 129ms 99th percentile: 150ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+shot today
+== PASS large text: the bar
+shot 360-long
+shot 360-rich-1.3
+shot 360-rich-2
+== PASS nothing crashed
+== PASS no errors from the app’s code
