@@ -70,8 +70,8 @@ function RoutineRow({ row: { item, credit }, thisWeek, divider, onMark, onPress 
   const progress = progressWords(credit);
   // The week is drawn, and said whole to a screen reader
   const week = weekWords(credit, thisWeek);
-  const pieces = week && credit.week ? <WeekPieces {...credit.week} label={thisWeek ? 'this week' : 'that week'} /> : null;
   const under = fontScale > BESIDE_UP_TO;
+  const pieces = week && credit.week ? <WeekPieces {...credit.week} label={thisWeek ? 'this week' : 'that week'} under={under} /> : null;
   const part = item.part === 'ANY' ? null : PART_WORDS[item.part];
   const about = [progress, part].filter(Boolean).join(' · ');
   const said = isSimple(span) ? (kept ? 'Done' : 'Not yet') : kept ? `Done, ${progress}` : amount > 0 ? progress! : `Not yet, ${progress}`;

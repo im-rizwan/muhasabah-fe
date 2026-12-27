@@ -12,6 +12,8 @@ export interface WeekPiecesProps {
   of: number;
   /** Under them: "this week". */
   label: string;
+  /** They stand under a row's words, so they begin where the words do. */
+  under?: boolean;
 }
 
 const WIDTH = 8;
@@ -31,10 +33,10 @@ export const weekPieces = (done: number, of: number): boolean[] => Array.from({ 
  * back. The row that holds them says the same in words to a screen reader, so
  * they are hidden from it.
  */
-export function WeekPieces({ done, of, label }: WeekPiecesProps) {
+export function WeekPieces({ done, of, label, under }: WeekPiecesProps) {
   const styles = useStyles();
   return (
-    <View style={styles.box} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden testID="week-pieces">
+    <View style={[styles.box, under && styles.under]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden testID="week-pieces">
       <View style={styles.row}>
         {weekPieces(done, of).map((full, k) => (
           <Piece key={k} full={full} />
@@ -74,6 +76,7 @@ function Piece({ full }: { full: boolean }) {
 
 const useStyles = makeStyles((t) => ({
   box: { alignItems: 'center', gap: 2 },
+  under: { alignItems: 'flex-start' },
   // A week runs from left to right in every layout
   row: { flexDirection: 'row', gap: t.space[1], direction: 'ltr' },
   piece: { width: WIDTH, height: HEIGHT, borderRadius: WIDTH / 2, overflow: 'hidden' },
