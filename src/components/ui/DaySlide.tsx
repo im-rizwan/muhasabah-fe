@@ -358,6 +358,8 @@ interface PieceColors {
   /** The chosen one, while it isn't done. */
   offOn: string;
   soft: string;
+  /** Round the prayer whose time it is. */
+  edge: string;
   clear: string;
 }
 
@@ -365,10 +367,10 @@ interface PieceColors {
 function pieceColors(theme: Theme): PieceColors {
   const line = theme.colors.lineStrong;
   const [off, on] = theme.id === 'dark' ? [0.44, 0.84] : theme.id === 'contrast' ? [0.45, 0.85] : [0.27, 0.56];
-  return { off: withAlpha(line, off), offOn: withAlpha(line, on), soft: theme.colors.accentSoft, clear: withAlpha(line, 0) };
+  return { off: withAlpha(line, off), offOn: withAlpha(line, on), soft: theme.colors.accentSoft, edge: theme.colors.accent, clear: withAlpha(line, 0) };
 }
 
-const Piece = memo(function Piece({ k, state, sim, frame, off, offOn, soft, clear }: { k: number; state: PieceState } & Moving & PieceColors) {
+const Piece = memo(function Piece({ k, state, sim, frame, off, offOn, soft, edge, clear }: { k: number; state: PieceState } & Moving & PieceColors) {
   const styles = useStyles();
   const place = useAnimatedStyle(() => {
     const s = seen(sim, frame);
@@ -383,7 +385,7 @@ const Piece = memo(function Piece({ k, state, sim, frame, off, offOn, soft, clea
       borderTopRightRadius: s.right[k]!,
       borderBottomRightRadius: s.right[k]!,
       backgroundColor: state === 'later' ? clear : state === 'open' || state === 'missed' ? tone : soft,
-      borderColor: state === 'later' ? tone : undefined,
+      borderColor: state === 'later' ? tone : state === 'due' ? edge : clear,
       transform: [{ translateX: s.x[k]! }, { translateY: s.y[k]! }],
     };
   });
@@ -547,7 +549,7 @@ const useStyles = makeStyles((t) => {
     fillAll: { ...corner, right: 0, bottom: 0 },
     piece: { ...corner, overflow: 'hidden' },
     hollow: { borderWidth: 1.5 },
-    due: { borderWidth: 2, borderColor: t.colors.accent },
+    due: { borderWidth: 2 },
     fill: { ...corner, right: 0, height: FILL_HEIGHT, backgroundColor: t.colors.accent },
     name: { ...corner, top: NAMES_TOP },
     dot: { ...corner, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: t.colors.ink },
