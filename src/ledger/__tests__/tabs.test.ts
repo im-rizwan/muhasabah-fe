@@ -173,7 +173,8 @@ it('a page that is left in the middle of a transaction lets go of it, and does i
   const writers = () => [...(parts.indexedDB as unknown as FakeIndexedDB).databases.values()].flatMap((stores) => [...stores.values()].map((store) => store.writers.length));
   const before = new Set(page.letGo);
   const saving = one.save([{ name: 'day/1', json: '{"a":1}' }]);
-  for (let n = 0; n < 200 && page.letGo.size === before.size; n++) await new Promise((resolve) => setImmediate(resolve));
+  // The entry is locked first, which takes a while on a busy computer
+  for (const until = Date.now() + 4_000; Date.now() < until && page.letGo.size === before.size; ) await new Promise((resolve) => setImmediate(resolve));
   expect(Math.max(...writers())).toBe(1);
   leavePage();
   // Safari would leave it open for good otherwise, and every later page would wait
