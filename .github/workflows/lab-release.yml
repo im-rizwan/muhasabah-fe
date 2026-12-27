@@ -23,7 +23,7 @@ jobs:
       - run: npx expo prebuild --platform android --clean
       - name: Nothing of the source was changed
         run: git status --porcelain | tee /dev/stderr | (! grep -v '^??')
-      - run: cd android && ./gradlew assembleRelease --console=plain -q -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - run: cd android && df -h / | tail -1; ./gradlew --stacktrace assembleRelease --console=plain -q -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - run: |
           cp android/app/build/outputs/apk/release/app-release.apk "muhasabah-1.1.0-${REVIEWED:0:7}-release.apk"
           sha256sum muhasabah-*.apk; ls -l muhasabah-*.apk
