@@ -124,7 +124,7 @@ it('takes on the further choices, all of them off until then', async () => {
   await press(screen.getByRole('radio', { name: 'Ramadan' }));
   await waitFor(() => expect(plan().season?.from.startsWith('2027-02')).toBe(true));
   await screen.findByText(/^From 8 February( 2027)? to \d+ March( 2027)?, by the calendar in Muhasabah/);
-  await press(screen.getByRole('radio', { name: 'All year' }));
+  await press(screen.getByRole('radio', { name: 'Year-round' }));
   await waitFor(() => expect(plan().season).toBeNull());
 });
 

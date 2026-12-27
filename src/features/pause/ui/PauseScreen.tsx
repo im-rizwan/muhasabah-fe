@@ -44,11 +44,11 @@ const TIMES = [1, 3, 5, 10].map((n) => ({ value: String(n), label: n === 1 ? 'On
 const WAITS = [0, 5, 10].map((n) => ({ value: String(n), label: n ? `${n} seconds` : 'None' }));
 const AFTERS = [0, 15, 30, 60].map((n) => ({ value: String(n), label: n === 0 ? 'Always' : n === 60 ? '1 h' : `${n} min` }));
 const HOURS = [
-  { value: 'day', label: 'All day' },
+  { value: 'day', label: 'Anytime' },
   { value: 'night', label: 'At night' },
 ];
 const SEASONS = [
-  { value: 'ALWAYS', label: 'All year' },
+  { value: 'ALWAYS', label: 'Year-round' },
   { value: 'RAMADAN', label: 'Ramadan' },
   { value: 'LAST_TEN', label: 'Last ten nights' },
 ];
@@ -207,7 +207,7 @@ function Ready({ alone, knows: { status, days, apps }, settings, change, refresh
           ) : null}
 
           {settings.on && season && over ? (
-            <Notice icon="moon" title={`${sentence(SEASON_NAME[season.kind])} ${season.kind === 'RAMADAN' ? 'is' : 'are'} over`} actionLabel="Go on all year" onAction={() => change({ season: null })}>
+            <Notice icon="moon" title={`${sentence(SEASON_NAME[season.kind])} ${season.kind === 'RAMADAN' ? 'is' : 'are'} over`} actionLabel="Keep it on" onAction={() => change({ season: null })}>
               The pause has ended with {season.kind === 'RAMADAN' ? 'it' : 'them'}. You can keep it, or leave it as it is.
             </Notice>
           ) : null}
