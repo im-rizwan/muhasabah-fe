@@ -1,0 +1,134 @@
+  console.info
+    Safari 27.2
+
+      at Object.info (lab/code.test.ts:213:11)
+
+  console.info
+    before: {"changingKey":false,"full":false,"logged":true,"sending":false,"failed":false,"standing":"open","sentAt":1798443356416,"unused":false,"waiting":0,"newKeyAt":1798443356177,"newer":0,"hasCode":false,"auth":"signedIn","restored":false,"missing":0,"codeMark":"unseen","apart":null,"codeShown":1798443355569,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null}
+
+      at Object.info (lab/code.test.ts:334:13)
+
+  console.info
+    after: {"changingKey":false,"full":false,"logged":true,"sending":false,"failed":false,"standing":"open","sentAt":1798443357256,"unused":false,"waiting":0,"newKeyAt":1798443357032,"newer":0,"hasCode":false,"auth":"signedIn","restored":false,"missing":0,"codeMark":"unseen","apart":null,"codeShown":1798443356472,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null}
+
+      at Object.info (lab/code.test.ts:334:13)
+
+FAIL lab/code.test.ts (168.102 s)
+  ✕ two tabs that sign up at the same moment end up with one key, and both work (36371 ms)
+  ✕ signing up on the screens shows no code at any step (31273 ms)
+  ✓ nothing logged: nothing is asked, even days later (3330 ms)
+  ✕ asks on the second day in a browser, and "Later" means tomorrow (24471 ms)
+  ✓ closed in the middle of making the code: nothing is lost, and it asks again (1762 ms)
+  ✕ "Save it now" asks for the password, shows the code, and the other tab goes on by itself (21911 ms)
+  ✓ Today doesn’t ask again, and the promise and the code have their place in Settings (6824 ms)
+  ✕ that code, typed after signing in again, opens everything (32179 ms)
+
+  ● two tabs that sign up at the same moment end up with one key, and both work
+
+    It stayed at {"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"closed","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"booting","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null}
+
+    [0m [90m 143 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 144 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m (is((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)))) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 145 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 146 |[39m   }
+     [90m 147 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 148 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/code.test.ts:145:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● signing up on the screens shows no code at any step
+
+    The app never started
+
+    [0m [90m 121 |[39m       [36mawait[39m sleep([35m250[39m)[33m;[39m
+     [90m 122 |[39m     }
+    [31m[1m>[22m[39m[90m 123 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m'The app never started'[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 124 |[39m   }
+     [90m 125 |[39m   [36masync[39m run[33m<[39m[33mT[39m [33m=[39m any[33m>[39m(script[33m:[39m string[33m,[39m args[33m:[39m unknown[] [33m=[39m [])[33m:[39m [33mPromise[39m[33m<[39m[33mT[39m[33m>[39m {
+     [90m 126 |[39m     [36mawait[39m [36mthis[39m[33m.[39mat()[33m;[39m[0m
+
+      at Tab.<anonymous> (lab/code.test.ts:123:11)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● asks on the second day in a browser, and "Later" means tomorrow
+
+    Never saw this browser ever forgets. At /onboarding/about: Back
+    Step 3 of 7 · About you
+    A little about you
+    A few quick screens, then your day is ready.
+    What should we call you?
+    Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine.
+    Your age (optional)
+    Only you can see it.
+    Male or female (optional)
+    Male
+    Female
+    So we can offer what fits you, such as excused days and Friday prayer.
+    Continue
+
+    [0m [90m 156 |[39m     }
+     [90m 157 |[39m     [36mawait[39m [36mthis[39m[33m.[39mpicture([32m`stuck-${++stuck}`[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 158 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`Never saw ${words}. At ${await this.run('return location.pathname')}: ${text.slice(0, 1500)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 159 |[39m   }
+     [90m 160 |[39m   [36mprivate[39m [36masync[39m find(script[33m:[39m string[33m,[39m arg[33m:[39m string[33m,[39m ms [33m=[39m [35m15[39m_000)[33m:[39m [33mPromise[39m[33m<[39m[33mstring[39m[33m>[39m {
+     [90m 161 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) {[0m
+
+      at lab/code.test.ts:158:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● "Save it now" asks for the password, shows the code, and the other tab goes on by itself
+
+    Never saw this browser ever forgets. At /onboarding/about: Back
+    Step 3 of 7 · About you
+    A little about you
+    A few quick screens, then your day is ready.
+    What should we call you?
+    Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine.
+    Your age (optional)
+    Only you can see it.
+    Male or female (optional)
+    Male
+    Female
+    So we can offer what fits you, such as excused days and Friday prayer.
+    Continue
+
+    [0m [90m 156 |[39m     }
+     [90m 157 |[39m     [36mawait[39m [36mthis[39m[33m.[39mpicture([32m`stuck-${++stuck}`[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 158 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`Never saw ${words}. At ${await this.run('return location.pathname')}: ${text.slice(0, 1500)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 159 |[39m   }
+     [90m 160 |[39m   [36mprivate[39m [36masync[39m find(script[33m:[39m string[33m,[39m arg[33m:[39m string[33m,[39m ms [33m=[39m [35m15[39m_000)[33m:[39m [33mPromise[39m[33m<[39m[33mstring[39m[33m>[39m {
+     [90m 161 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) {[0m
+
+      at lab/code.test.ts:158:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● that code, typed after signing in again, opens everything
+
+    It stayed at {"changingKey":false,"full":false,"logged":false,"sending":false,"failed":false,"standing":"locked","sentAt":null,"unused":false,"waiting":0,"newKeyAt":null,"newer":0,"hasCode":false,"auth":"signedIn","restored":false,"missing":0,"codeMark":null,"apart":null,"codeShown":null,"wantsPassword":false,"codeLater":null,"damaged":0,"codeKept":false,"leaving":0,"hasKey":false,"behind":null}
+
+    [0m [90m 143 |[39m     [36mlet[39m s[33m:[39m any[33m;[39m
+     [90m 144 |[39m     [36mfor[39m ([36mconst[39m end [33m=[39m [33mDate[39m[33m.[39mnow() [33m+[39m ms[33m;[39m [33mDate[39m[33m.[39mnow() [33m<[39m end[33m;[39m [36mawait[39m sleep([35m200[39m)) [36mif[39m (is((s [33m=[39m [36mawait[39m [36mthis[39m[33m.[39mlab([32m'state'[39m)))) [36mreturn[39m s[33m;[39m
+    [31m[1m>[22m[39m[90m 145 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m`It stayed at ${JSON.stringify(s)}`[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 146 |[39m   }
+     [90m 147 |[39m   settled [33m=[39m () [33m=>[39m [36mthis[39m[33m.[39muntil((s) [33m=>[39m s[33m.[39mstanding [33m===[39m [32m'open'[39m [33m&&[39m [33m![39ms[33m.[39mwaiting [33m&&[39m [33m![39ms[33m.[39mfailed [33m&&[39m [33m![39ms[33m.[39msending [33m&&[39m [33m![39ms[33m.[39mchangingKey)[33m;[39m
+     [90m 148 |[39m   cdp [33m=[39m [36masync[39m (cmd[33m:[39m string[33m,[39m params[33m:[39m object) [33m=>[39m ([36mawait[39m [36mthis[39m[33m.[39mat()[33m,[39m wd([32m'POST'[39m[33m,[39m [32m`${session}/goog/cdp/execute`[39m[33m,[39m { cmd[33m,[39m params }))[33m;[39m[0m
+
+      at lab/code.test.ts:145:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 3 passed, 8 total
+Snapshots:   0 total
+Time:        168.286 s
+Ran all test suites.
