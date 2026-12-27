@@ -46,7 +46,7 @@ export default function Trial() {
           ))}
         </View>
       ) : null}
-      <PauseBody />
+      <PauseBody alone />
     </KeyboardAwareScrollView>
   );
 }

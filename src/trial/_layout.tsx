@@ -10,6 +10,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBarScrim } from '@/components/layout/StatusBarScrim';
 import { usePauseSettings } from '@/features/pause/settings';
+import { NOTHING_KNOWN } from '@/features/pause/plan';
 import { Tell } from '@/features/pause/Tell';
 import { useNow } from '@/features/today/useNow';
 import { localDay } from '@/features/today/date';
@@ -48,11 +49,11 @@ function Themed() {
   useEffect(() => setSystemBarsDark(theme.isDark), [theme.isDark]);
   const place = usePlace((s) => s.place);
   const day = localDay(useNow());
-  const prayers = useMemo(() => (place ? knownFrom(place, day) : null), [place, day]);
+  const known = useMemo(() => (place ? knownFrom(place, day) : NOTHING_KNOWN), [place, day]);
   return (
     <>
       <StatusBar style={theme.isDark ? 'light' : 'dark'} />
-      <Tell prayers={prayers} />
+      <Tell known={known} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.canvas }, animation: theme.reduceMotion ? 'fade' : 'default' }} />
       <StatusBarScrim />
     </>

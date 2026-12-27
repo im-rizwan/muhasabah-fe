@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { AsrMethod, CalculationMethod, PrayerName } from '@/api/types';
 import { calculateDay } from '@/features/onboarding/prayer-methods';
-import type { PrayerKnown } from '@/features/pause/plan';
+import { nights } from '@/features/pause/night';
+import type { Known } from '@/features/pause/plan';
 import { prayerTimes } from '@/features/pause/prayers';
 import type { PlanInput } from '@/features/reminders/plan';
 import type { Day } from '@/features/shared/dates';
@@ -37,9 +38,10 @@ export const usePlace = create<{ place: TrialPlace | null; set: (place: TrialPla
 
 const DAYS = 60;
 
-export function knownFrom(place: TrialPlace, day: Day): PrayerKnown {
+export function knownFrom(place: TrialPlace, day: Day): Known {
   const config = { calculationMode: 'AUTOMATIC', apiMethod: place.apiMethod, asrMethod: place.asrMethod } as unknown as PlanInput['config'];
-  return { times: prayerTimes(day, { place: { latitude: place.latitude, longitude: place.longitude, timezone: null }, config, times: null }, DAYS), done: [] };
+  const basis = { place: { latitude: place.latitude, longitude: place.longitude, timezone: null }, config, times: null };
+  return { prayers: { times: prayerTimes(day, basis, DAYS), done: [] }, nights: nights(day, basis, DAYS), instead: {} };
 }
 
 export function todayAt(place: TrialPlace, day: Day): Record<PrayerName, Date> {
