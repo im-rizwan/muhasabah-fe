@@ -41,8 +41,8 @@ const WIDEST = 19;
 const LEAST_GAP = 2.5;
 const ROUND = 14;
 /** Everything done: the pieces close up into one bar. */
-const WHOLE_HEIGHT = 60;
-const WHOLE_ROUND = 20;
+export const WHOLE_HEIGHT = 60;
+export const WHOLE_ROUND = 20;
 const SEAM = 1.4;
 
 /** Sideways this far and it's a slide; up or down this far first and it's the page that is scrolled. */
