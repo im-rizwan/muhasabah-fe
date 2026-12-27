@@ -52,7 +52,7 @@ const buzz = (p) => { try { navigator.vibrate?.(p); } catch { /* not every phone
 const label = (i) => `${i.name}, ${i.done ? 'done' : i.prayer ? (begun(i) ? 'not logged yet' : `begins at ${clock(i.at)}`) : [i.sub, 'not done yet'].filter(Boolean).join(', ')}`;
 let hush;
 function say(words, action, run) {
-  const s = $('#say'); $('p', s).textContent = words; const b = $('button', s); b.hidden = !action; b.textContent = action ?? '';
+  const s = $('#say'); $('p', s).textContent = words; const b = $('button', s);  s.style.pointerEvents = action ? '' : 'none'; b.hidden = !action; b.textContent = action ?? '';
   b.onclick = () => { s.classList.remove('on'); run?.(); }; s.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => s.classList.remove('on'), 5000);
 }
 /** One thing done, or taken back */
@@ -209,6 +209,7 @@ function Rows(root) {
   rows.onpointerup = end; rows.onpointercancel = end;
   rows.onclick = (e) => { const b = e.target.closest('.rw'); if (b && performance.now() - dragged > 120) press(items[b.dataset.id], { currentTarget: b, clientX: e.clientX, clientY: e.clientY }); };
   head(); paint();
+  { const o = open(), far = o ? rows.offsetTop + row(o).offsetTop + 100 - ($('#phone').clientHeight - 90) : 0; if (far > 0) requestAnimationFrame(() => { root.scrollTop = far; }); }
   return {
     name: 'rows',
     change(i) {

@@ -15,6 +15,7 @@ jobs:
         include:
           - { browser: chrome, os: ubuntu-latest }
           - { browser: safari, os: macos-latest }
+          - { browser: iphone, os: macos-latest }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -26,6 +27,7 @@ jobs:
         run: |
           mkdir -p shots
           if [ "$BROWSER" = chrome ]; then "$CHROMEWEBDRIVER/chromedriver" --port=9515 > /tmp/driver.log 2>&1 & else sudo safaridriver --enable; safaridriver --port 9515 > /tmp/driver.log 2>&1 & fi
+          if [ "$BROWSER" = iphone ]; then U=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-7]' | tail -1 | grep -oE '[0-9A-F-]{36}'); xcrun simctl list devices available | grep "$U"; xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" > /dev/null; fi
           (cd page && python3 -m http.server 8123 > /dev/null 2>&1 &)
           for u in localhost:9515/status localhost:8123; do for i in $(seq 30); do curl -sf $u > /dev/null && break; sleep 1; done; done
           node lab/try-$BROWSER.mjs 2>&1 | tee shots/said.txt; exit ${PIPESTATUS[0]}

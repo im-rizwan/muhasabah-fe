@@ -26,7 +26,7 @@ await part('stills', async () => {
 });
 await part('slide', async () => {
   await size(390, 760); await open('islide-wafternoon-m11-llight'); const b = await box('.bar'), was = await text('h1');
-  await record('slide-scrub', async () => { await drag([...line([b.l + 20, b.y], [b.l + b.w - 20, b.y], 36), ...line([b.l + b.w - 20, b.y], [b.l + b.w * .55, b.y], 14)], 22); await sleep(250); }); await touch('touchEnd'); await sleep(500);
+  await record('slide-scrub', async () => { await drag([...line([b.l + 20, b.y], [b.l + b.w - 20, b.y], 36), ...line([b.l + b.w - 20, b.y], [b.l + b.w * .85, b.y], 6)], 22); await sleep(250); }); await touch('touchEnd'); await sleep(500);
   check('slide: sliding shows another thing', (await text('h1')) !== was, `${was} to ${await text('h1')}`); check('slide: sliding alone finishes nothing', (await text('.top b')) === '7 left', await text('.top b')); await shot('slide-after-scrub');
   await open('islide-wafternoon-m11-llight'); let g = await box('.do'); check('slide: button is 44 or more', g.w >= 44); const c0 = await text('.top b');
   await record('slide-done', async () => { await tap(g.x, g.y); await sleep(1500); }); check('slide: one tap finishes the open prayer', (await text('.top b')) === '6 left', `${c0} to ${await text('.top b')}`); check('slide: goes on to the next thing', (await text('h1')) !== 'Asr', await text('h1'));
