@@ -24,14 +24,15 @@ def tap(text, last=False, scrolls=8):
     say('NOT FOUND', text); return False
 DIR = f'/data/data/{APP}/files/mmkv'
 def files(when):
-    """The first four bytes of each file say how much is in it."""
+    """MMKV writes how much is in a file beside it, in the .crc, 28 bytes in. What isn't zero in the file itself is counted too."""
     say('==', when)
     for f in sh(f'ls {DIR}').split():
         if f.endswith('.crc'): continue
-        head = sh(f'od -An -tu4 -N4 {DIR}/{f}').strip(); say(f'{f}: {head} bytes in use')
+        used = sh(f'od -An -tu4 -j28 -N4 {DIR}/{f}.crc').strip()
+        rest = run('adb', 'exec-out', f'cat {DIR}/{f}'); say(f'{f}: {used} bytes in use, {sum(1 for b in rest if b)} of {len(rest)} bytes not zero')
 run('adb', 'root'); time.sleep(5); run('adb', 'wait-for-device')
-go('first', '/today', wait=25); go('rhythm', '/rhythm'); go('dhikr', '/worship?section=dhikr'); go('today', '/today')
+go('first', '/today', wait=25); go('rhythm', '/rhythm'); go('dhikr', '/worship?section=dhikr'); [(sh('input tap 540 900'), time.sleep(.3)) for _ in range(5)]; shot('counted'); go('today', '/today')
 files('after a day of use')
-go('settings', '/settings', wait=8); tap('Sign out'); shot('asks'); tap('Sign out', last=True, scrolls=0); time.sleep(6); shot('signed-out')
+go('account', '/account', wait=8); tap('Sign out'); shot('asks'); tap('Sign out', last=True, scrolls=0); time.sleep(6); shot('signed-out')
 files('signed out')
 sh(f'am force-stop {APP}'); time.sleep(1); files('and the app closed')
