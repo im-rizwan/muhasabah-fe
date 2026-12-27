@@ -1,0 +1,31 @@
+12-27 18:27:05.185 10095 10095 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x76dab7e5a4d0
+12-27 18:27:05.185 10095 10095 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x76dab7e669d0
+12-27 18:27:05.185 10095 10095 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x76dab7e69840
+12-27 18:27:05.217 10095 10095 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x76dab7e5a4d0
+12-27 18:27:05.217 10095 10095 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x76dab7e669d0
+12-27 18:27:05.217 10095 10095 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x76dab7e69840
+12-27 18:27:05.226 10095 10095 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x76dab7e5a4d0
+12-27 18:27:05.226 10095 10095 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x76dab7e669d0
+12-27 18:27:05.226 10095 10095 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x76dab7e69840
+12-27 18:27:05.229 10095 10095 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x76dab7e5a4d0
+12-27 18:27:05.229 10095 10095 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x76dab7e669d0
+12-27 18:27:05.229 10095 10095 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x76dab7e69840
+12-27 18:27:05.549 10095 10120 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-27 18:27:05.549 10095 10120 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-27 18:27:05.549 10095 10120 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardToolbarGroupViewManager
+12-27 18:27:05.553 10095 10120 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-27 18:27:05.554 10095 10120 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class java.com.reactnativekeyboardcontroller.ClippingScrollViewDecoratorViewManager
+12-27 18:27:05.561 10095 10120 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-27 18:27:05.563 10095 10120 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-27 18:27:05.563 10095 10120 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class org.reactnative.maskedview.RNCMaskedViewManager
+12-27 18:27:05.745 10095 10120 I ReactNativeJS: Running "main"
+12-27 18:27:05.834 10095 10121 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-27 18:27:05.835 10095 10121 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-27 18:27:05.843 10095 10095 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{21153fc V.E...... ......ID 0,0-1080,2400 #1}
+12-27 18:27:05.936 10095 10120 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x76dab7e5a4d0
+12-27 18:27:05.936 10095 10120 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x76dab7e669d0
+12-27 18:27:05.936 10095 10120 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x76dab7e69840
+12-27 18:27:06.159 10095 10120 I ReactNativeJNI: instanceHandle is null, event of type topTransitionProgress will be dropped
+12-27 18:27:06.159 10095 10120 I ReactNativeJNI: instanceHandle is null, event of type topSvgLayout will be dropped
+12-27 18:27:06.159 10095 10120 I ReactNativeJNI: instanceHandle is null, event of type topSvgLayout will be dropped
+12-27 18:27:06.891 10095 10120 I ReactNativeJS: '[lab]', 'DONE', 'in'
