@@ -1,3 +1,4 @@
+import { done, transact } from './browser-db';
 import { fromUtf8, utf8 } from './bytes';
 import type { Held, KeyStore, Next } from './held';
 import { webCipher } from './webCipher';
@@ -43,12 +44,6 @@ const together = (pairs: Pair[], { pair, before, next, old, ...rest }: Note): He
 const nameOf = (userId: string) => `muhasabah-key-${userId}`;
 const TIE = utf8('muhasabah browser key note');
 
-const done = <T>(request: IDBRequest<T>): Promise<T> =>
-  new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('IndexedDB'));
-  });
-
 export function browserKeyStore(userId: string, { indexedDB, crypto }: { indexedDB: IDBFactory; crypto: Crypto } = globalThis): KeyStore<CryptoKey> {
   const cipher = webCipher(crypto);
   /** Only for "until I close this tab". Otherwise another tab may have saved a newer one, so the browser's own is read each time. */
@@ -58,14 +53,7 @@ export function browserKeyStore(userId: string, { indexedDB, crypto }: { indexed
     opening.onupgradeneeded = () => void opening.result.createObjectStore('key');
     const db = await done(opening);
     try {
-      const tx = db.transaction('key', mode, { durability: 'strict' });
-      const result = await done(work(tx.objectStore('key')));
-      await new Promise<void>((resolve, reject) => {
-        tx.oncomplete = () => resolve();
-        tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('IndexedDB'));
-        tx.commit?.();
-      });
-      return result;
+      return await transact(db, 'key', mode, (tx) => done(work(tx.objectStore('key'))));
     } finally {
       db.close();
     }
