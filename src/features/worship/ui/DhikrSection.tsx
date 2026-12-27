@@ -87,9 +87,9 @@ export function DhikrSection() {
   const showSkeleton = useDelayed(pending);
 
   function onCount() {
-    const next = Math.min(count + 1, MAX_DHIKR_COUNT);
-    countHaptic(next, goal);
-    setCount(next);
+    countHaptic(Math.min(count + 1, MAX_DHIKR_COUNT), goal);
+    // From what stands, not from what is drawn: two quick taps can land before a slow phone has drawn the first
+    setCount((n) => Math.min(n + 1, MAX_DHIKR_COUNT));
   }
 
   /** What is counted already stays counted: only the circle changes. */
