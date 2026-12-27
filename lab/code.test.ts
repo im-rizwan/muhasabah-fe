@@ -108,7 +108,8 @@ class Tab {
   async go(path: string) {
     await this.at();
     await wd('POST', `${session}/url`, { url: `http://localhost:${PORT}${path}` });
-    await this.ready();
+    // Only the first page reads the session: any other shows itself before that
+    for (let n = 0; n < 120 && !(await this.run('return !!window.lab').catch(() => false)); n++) await sleep(250);
   }
   async refresh() {
     await this.at();
@@ -127,6 +128,7 @@ class Tab {
     return wd<T>('POST', `${session}/execute/sync`, { script, args });
   }
   /** Calls one of src/lab/web.ts and waits for its answer. */
+  /** While a page loads itself again there is nothing to ask. */
   async lab<T = any>(what: string, ...args: unknown[]): Promise<T> {
     await this.at();
     const { ok, error } = await wd('POST', `${session}/execute/async`, {
@@ -141,7 +143,7 @@ class Tab {
   start = (what: string, ...args: unknown[]) => this.run(`window.lab[arguments[0]](...arguments[1])`.replace(/^/, 'void '), [what, args]);
   async until(is: (s: any) => boolean, ms = 30_000): Promise<any> {
     let s: any;
-    for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) if (is((s = await this.lab('state')))) return s;
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) if ((s = await this.lab('state').catch(() => null)) && is(s)) return s;
     throw new Error(`It stayed at ${JSON.stringify(s)}`);
   }
   settled = () => this.until((s) => s.standing === 'open' && !s.waiting && !s.failed && !s.sending && !s.changingKey);
@@ -223,8 +225,14 @@ afterAll(async () => {
 it('two tabs that sign up at the same moment end up with one key, and both work', async () => {
   await a.load();
   b = await Tab.open();
-  await a.start('signIn', EMAIL, PASSWORD);
+  // The one signs up. While its key is on the way to the server, the other opens and looks for one too
+  const held = catchNext('PUT /api/v2/vault', 'before');
   await b.start('signIn', EMAIL, PASSWORD);
+  await Promise.race([held.caught, sleep(20_000).then(() => Promise.reject(new Error('no key was sent')))]);
+  await a.load();
+  await sleep(2000);
+  held.release('answer');
+  for (const tab of [a, b]) await tab.settled();
   for (const tab of [a, b]) expect(await tab.until((s) => s.standing === 'open')).toMatchObject({ codeMark: 'unseen', hasCode: false });
   await a.lab('onboard', 'qzname');
   await a.lab('add', 'qz-a');
@@ -290,6 +298,13 @@ it('signing up on the screens shows no code at any step', async () => {
 });
 
 it('nothing logged: nothing is asked, even days later', async () => {
+  // Also when the screens before stopped halfway
+  await a.load();
+  if ((await a.lab('state')).auth !== 'signedIn') {
+    await a.lab('signIn', EMAIL, PASSWORD);
+    await a.settled();
+    await a.lab('onboard', 'qzname').catch(() => undefined);
+  }
   await a.later(3);
   await a.lab('go', '/today');
   await sleep(2500);
