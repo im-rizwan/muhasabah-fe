@@ -81,6 +81,7 @@ describe('a past day', () => {
 });
 
 describe('the time ahead', () => {
+  const layOut = (view: Parameters<typeof fireEvent>[0]) => void fireEvent(view, 'layout', { nativeEvent: { layout: { width: 318, height: 500, x: 0, y: 0 } } });
   const fill = async (day: string, month: string, year: string) => {
     await fireEvent.changeText(screen.getByLabelText('Day'), day);
     await fireEvent.changeText(screen.getByLabelText('Month'), month);
@@ -93,27 +94,39 @@ describe('the time ahead', () => {
     await openApp('/rhythm/ahead');
     expect(await screen.findByText('When were you born?')).toBeTruthy();
     await fill('2', '5', '1990');
-    expect(await screen.findByText('8,950')).toBeTruthy();
+    expect(await screen.findByLabelText(/^13,375 days lived, and 8,950 days ahead .* Each box is one month\.$/)).toBeTruthy();
+    expect(screen.getByText('Why 63?')).toBeTruthy();
     expect(useAuthStore.getState().user).toMatchObject({ birthDate: '1990-05-02T00:00:00.000Z', timeAhead: true });
     await press(screen.getByRole('button', { name: 'Hide this and remove my date of birth' }));
     expect(await screen.findByText('When were you born?')).toBeTruthy();
     expect(useAuthStore.getState().user).toMatchObject({ birthDate: null, timeAhead: false });
   });
 
-  it('shows the true number to every age, with words for it, and opens each day up close', async () => {
+  it('shows the true number to every age, in years, months, weeks and days', async () => {
     await setUp();
     await openApp('/rhythm/ahead');
     await screen.findByText('When were you born?');
     await fill('2', '5', '1950');
     expect(await screen.findByText('You’ve been given more')).toBeTruthy();
-    expect(screen.getByText(/given to you beyond 63 lunar years/)).toBeTruthy();
-    await press(screen.getByRole('link', { name: 'See every day up close' }));
-    await act(async () => void fireEvent(await screen.findByTestId('life-days'), 'layout', { nativeEvent: { layout: { width: 350, height: 700, x: 0, y: 0 } } }));
+    expect(screen.getByText('Beyond 63 lunar years')).toBeTruthy();
+    // The switch changes the size of the boxes and nothing else
+    for (const [name, box] of [['Years', 'year'], ['Weeks', 'week'], ['Months', 'month']] as const) {
+      await press(screen.getByRole('radio', { name }));
+      expect(screen.getByLabelText(new RegExp(`^27,\\d{3} days lived\\..* Each box is one ${box}\\.$`))).toBeTruthy();
+      expect(screen.getByText('Beyond 63 lunar years')).toBeTruthy();
+    }
+    await press(screen.getByRole('radio', { name: 'Days' }));
+    await act(async () => layOut(screen.getByTestId('life')));
     expect(await screen.findByLabelText(/^Lunar year 79 of your life.*days gone by, today, and/)).toBeTruthy();
-    await press(screen.getByRole('button', { name: 'Back to The time ahead' }));
+    // Only the years near today are drawn, and scrolling up draws those before them
+    expect(screen.queryByLabelText(/^Lunar year 1 of your life/)).toBeNull();
+    await act(async () => void fireEvent.scroll(screen.getByTestId('life-days'), { nativeEvent: { contentOffset: { x: 0, y: 0 } } }));
+    expect(screen.getByLabelText(/^Lunar year 1 of your life.*days lived$/)).toBeTruthy();
+    expect(screen.queryByLabelText(/^Lunar year 79 of your life/)).toBeNull();
+    await press(screen.getByRole('button', { name: 'Go to today' }));
     // Rhythm leads with it
     await act(async () => router.replace('/rhythm'));
-    expect(await screen.findByRole('button', { name: /^The time ahead: / })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Beyond 63 lunar years\. / })).toBeTruthy();
   });
 
   it('keeps nothing for someone younger than an account can be', async () => {
@@ -140,7 +153,7 @@ describe('the time ahead', () => {
     expect(await screen.findByText('You’ve been given more')).toBeTruthy();
     await press(screen.getByRole('button', { name: 'Change the date' }));
     await fill('2', '5', '1992');
-    expect(await screen.findByText('Your days')).toBeTruthy();
+    expect(await screen.findByLabelText(/days lived, and .* ahead/)).toBeTruthy();
     expect(useAuthStore.getState().user).toMatchObject({ birthDate: '1992-05-02T00:00:00.000Z' });
     await press(screen.getByRole('button', { name: 'Choose what to do with them' }));
     expect(await screen.findByText('What would you like to begin with?')).toBeTruthy();
@@ -150,8 +163,8 @@ describe('the time ahead', () => {
     await setUp();
     await openApp('/today');
     await screen.findByRole('checkbox', { name: /^Quran/ });
-    expect(screen.queryByText(/if you’re given 63 lunar years/)).toBeNull();
+    expect(screen.queryByText(/If you lived 63 years/)).toBeNull();
     await act(async () => useAuthStore.getState().setUser({ ...useAuthStore.getState().user!, birthDate: '1990-05-02T00:00:00.000Z', timeAhead: true }));
-    expect(await screen.findByText(/^Today is one of 8,9\d\d days ahead, if you’re given 63 lunar years$/)).toBeTruthy();
+    expect(await screen.findByText(/^If you lived 63 years, today is one of 8,9\d\d days ahead$/)).toBeTruthy();
   });
 });

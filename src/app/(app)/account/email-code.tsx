@@ -151,7 +151,7 @@ export default function EmailCode() {
       </Button>
       {confirming ? null : (
         <Text variant="caption" color="inkMuted" align="center">
-          If that address already has an account, the email says so and has no code. Codes last 10 minutes.{' '}
+          If that address already has an account, the email says so and has no code. Codes last 10 minutes. Nothing after a few minutes? Send a new one.{' '}
           {sending ? (
             'Sending code'
           ) : timer.resendIn > 0 ? (
