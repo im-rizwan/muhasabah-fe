@@ -1,0 +1,54 @@
+  console.info
+    chrome 159.0.8154.58
+
+      at Object.info (lab/code.test.ts:219:11)
+
+  console.info
+    slow to open: {"age":15501,"asked":["v1/health at 177 for 8","v1/auth/session at 209 for 2"],"at":"http://localhost:8123/","boot":"null","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 0 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 0 ms"],"frame":"frames come","held":["muhasabahID6/sending 4265FC9BD7C639FFB02A3F0909862464"],"local":["muhasabah.lastEmail","muhasabah.lastActiveAt","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.lastKept"],"pending":["muhasabahID6/sending 4265FC9BD7C639FFB02A3F0909862464","muhasabahID6/sending A72454BB46FF8CE72CE0AA5888CBC37C"],"reason":null,"said":["pageshow false 160","boot 204","session 211","kept? 211","kept 213","shelf 213","ledger 214"],"seen":"visible","state":{"apart":null,"auth":"booting","behind":null,"changingKey":false,"codeKept":false,"codeLater":null,"codeMark":null,"codeShown":null,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":false,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":null,"standing":"asking","unused":false,"waiting":0,"wantsPassword":false},"text":"Muhasabah\nA merciful place for honest reflection.\nWaking things up\nThe first open after a while can take up to a minute. Thank you for your patience."}
+
+      at Tab.info (lab/code.test.ts:123:68)
+
+  console.info
+    keys sent at sign-up by two tabs: 2
+
+      at Object.info (lab/code.test.ts:253:11)
+
+  console.info
+    steps: /onboarding/verified, /onboarding/about, /onboarding/where, /onboarding/start
+
+      at Object.info (lab/code.test.ts:304:11)
+
+  console.info
+    thirty reloads, the slowest took 476 ms
+
+      at Object.info (lab/code.test.ts:359:11)
+
+  console.info
+    before: answers without a status:null; {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":1798449249175,"codeMark":"unseen","codeShown":1798362834056,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":1798535681167,"newer":0,"restored":false,"sending":false,"sentAt":1798535681205,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:375:13)
+
+  console.info
+    after: answers without a status:null; {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":1798449249175,"codeMark":"unseen","codeShown":1798362834056,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":1798535681721,"newer":0,"restored":false,"sending":false,"sentAt":1798535681914,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:375:13)
+
+PASS lab/code.test.ts (105.452 s)
+  ✓ two tabs that sign up at the same moment end up with one key, and both work (34551 ms)
+  ✓ signing up on the screens shows no code at any step (11260 ms)
+  ✓ nothing logged: nothing is asked, even days later (3341 ms)
+  ✓ asks on the second day in a browser, and "Later" means tomorrow (9223 ms)
+  ✓ reloaded again and again in the middle of whatever it was writing: it always opens (26987 ms)
+  ✓ closed in the middle of making the code: nothing is lost, and it asks again (1195 ms)
+  ✓ "Save it now" asks for the password, shows the code, and the other tab goes on by itself (5816 ms)
+  ✓ Today doesn’t ask again, and the promise and the code have their place in Settings (7249 ms)
+  ✓ that code, typed after signing in again, opens everything (1477 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        105.521 s
+Ran all test suites.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.
