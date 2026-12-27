@@ -174,7 +174,7 @@ it('a page that is left in the middle of a transaction lets go of it, and does i
   const before = new Set(page.letGo);
   const saving = one.save([{ name: 'day/1', json: '{"a":1}' }]);
   // The entry is locked first, which takes a while on a busy computer
-  for (const until = Date.now() + 4_000; Date.now() < until && page.letGo.size === before.size; ) await new Promise((resolve) => setImmediate(resolve));
+  for (const until = jest.getRealSystemTime() + 4_000; jest.getRealSystemTime() < until && page.letGo.size === before.size; ) await new Promise((resolve) => setImmediate(resolve));
   expect(Math.max(...writers())).toBe(1);
   leavePage();
   // Safari would leave it open for good otherwise, and every later page would wait
