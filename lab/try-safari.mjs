@@ -1,0 +1,10 @@
+/** The same page in Safari's engine: it opens, one tap finishes, nothing breaks. */
+import fs from 'node:fs';
+const D = 'http://localhost:9515', sleep = (ms) => new Promise((r) => setTimeout(r, ms)); let failed = 0; const check = (w, ok, x = '') => { if (!ok) failed += 1; console.log(`${ok ? 'PASS' : 'FAIL'} ${w}${x !== '' ? ` (${x})` : ''}`); };
+const wd = async (m, p, b) => { const r = await fetch(D + p, { method: m, headers: { 'content-type': 'application/json' }, body: b && JSON.stringify(b) }); const v = (await r.json()).value; if (!r.ok) throw new Error(JSON.stringify(v).slice(0, 300)); return v; };
+const at = `/session/${(await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } })).sessionId}`, run = (script, ...args) => wd('POST', `${at}/execute/sync`, { script, args });
+await wd('POST', `${at}/window/rect`, { width: 430, height: 900 }); let n = 0; const shot = async (k) => fs.writeFileSync(`shots/${++n}-${k}.png`, Buffer.from(await wd('GET', `${at}/screenshot`), 'base64'));
+for (const i of ['slide', 'rows', 'pull']) for (const [m, w] of [[11, 'afternoon'], [20, 'night']]) {
+  try { await wd('POST', `${at}/url`, { url: `http://localhost:8123/index.html?${i}${m}#i${i}-w${w}-m${m}-llight` }); await sleep(1500); await run('window.E=[];addEventListener("error",(e)=>E.push(e.message))'); await shot(`${i}-${m}`); const was = await run('return document.querySelector(".top b").textContent'); await run(`const e = document.querySelector(${JSON.stringify({ slide: '.do', rows: '.rw.now', pull: '#knob' }[i])}); e.click();`); await sleep(1800); check(`${i} ${m}: one press`, (await run('return document.querySelector(".top b").textContent')) !== was, `${was} to ${await run('return document.querySelector(".top b").textContent')}`); check(`${i} ${m}: no errors`, (await run('return E.join()')) === '', await run('return E.join()')); await shot(`${i}-${m}-after`); } catch (e) { check(`${i} ${m}`, false, String(e)); }
+}
+process.exit(failed ? 1 : 0);

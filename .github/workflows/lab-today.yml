@@ -1,0 +1,37 @@
+# A tappable mock-up tried in real browsers at phone size. Runs only on this branch, which is never merged. Publishes nothing.
+name: Today bar lab
+on:
+  push:
+    branches: [lab-today]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chrome, os: ubuntu-latest }
+          - { browser: safari, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Try it
+        env: { BROWSER: '${{ matrix.browser }}' }
+        run: |
+          mkdir -p shots
+          if [ "$BROWSER" = chrome ]; then "$CHROMEWEBDRIVER/chromedriver" --port=9515 > /tmp/driver.log 2>&1 & else sudo safaridriver --enable; safaridriver --port 9515 > /tmp/driver.log 2>&1 & fi
+          (cd page && python3 -m http.server 8123 > /dev/null 2>&1 &)
+          for u in localhost:9515/status localhost:8123; do for i in $(seq 30); do curl -sf $u > /dev/null && break; sleep 1; done; done
+          node lab/try-$BROWSER.mjs 2>&1 | tee shots/said.txt; exit ${PIPESTATUS[0]}
+      - name: Keep the pictures
+        if: always()
+        run: |
+          branch="shots/today-${{ matrix.browser }}-$GITHUB_RUN_NUMBER"; cd shots && git init -q -b "$branch" && git add . 
+          git -c user.name=screens -c user.email=screens@users.noreply.github.com commit -qm "Pictures from $GITHUB_SHA"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "$branch"; echo "$branch"
