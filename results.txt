@@ -1,0 +1,13 @@
+FAIL sliding (Error: page.goto: Could not connect to localhost: Connection refused
+Call log:
+  - navigating to "http://localhost:8123/today?reset=1&data=rich&at=15:50&theme=light", waiting until "load"
+)
+FAIL doing (Error: page.goto: Could not connect to localhost: Connection refused
+Call log:
+  - navigating to "http://localhost:8123/today?reset=1&data=rich&at=15:50&theme=dark", waiting until "load"
+)
+FAIL long (Error: page.goto: Could not connect to localhost: Connection refused
+Call log:
+  - navigating to "http://localhost:8123/today?reset=1&data=long&at=15:50&theme=light", waiting until "load"
+)
+PASS no errors on the page
