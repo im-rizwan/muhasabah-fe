@@ -1,0 +1,48 @@
+  console.info
+    chrome 159.0.8154.58
+
+      at Object.info (lab/code.test.ts:217:11)
+
+  console.info
+    slow to open: {"age":15537,"boot":"null","databases":["muhasabah-3f1c7f6e-1111-4222-8333-444455556666 opens in 0 ms","muhasabah-key-3f1c7f6e-1111-4222-8333-444455556666 opens in 0 ms"],"held":["muhasabahID6/sending F6983471A0AC041AA2527A94ADBB95A8"],"local":["muhasabah.lastEmail","muhasabah.lastActiveAt","muhasabah.accessToken","muhasabah.refreshToken","muhasabah.lastKept"],"pending":["muhasabahID6/sending F6983471A0AC041AA2527A94ADBB95A8","muhasabahID6/sending 4B5D98FE32E5E5541ADF30660E06E3A1"],"reason":null,"state":{"apart":null,"auth":"booting","behind":null,"changingKey":false,"codeKept":false,"codeLater":null,"codeMark":null,"codeShown":null,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":false,"missing":0,"newKeyAt":null,"newer":0,"restored":false,"sending":false,"sentAt":null,"standing":"asking","unused":false,"waiting":0,"wantsPassword":false}}
+
+      at Tab.info (lab/code.test.ts:121:29)
+
+  console.info
+    keys sent at sign-up by two tabs: 2
+
+      at Object.info (lab/code.test.ts:248:11)
+
+  console.info
+    steps: /onboarding/verified, /onboarding/about, /onboarding/where, /onboarding/start
+
+      at Object.info (lab/code.test.ts:299:11)
+
+  console.info
+    before: answers without a status:null; {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":1798444846444,"codeMark":"unseen","codeShown":1798358430705,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":1798531251901,"newer":0,"restored":false,"sending":false,"sentAt":1798531252088,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:351:13)
+
+  console.info
+    after: answers without a status:null; {"apart":null,"auth":"signedIn","behind":null,"changingKey":false,"codeKept":false,"codeLater":1798444846444,"codeMark":"unseen","codeShown":1798358430705,"damaged":0,"failed":false,"full":false,"hasCode":false,"hasKey":false,"leaving":0,"logged":true,"missing":0,"newKeyAt":1798531252621,"newer":0,"restored":false,"sending":false,"sentAt":1798531252835,"standing":"open","unused":false,"waiting":0,"wantsPassword":false}
+
+      at Object.info (lab/code.test.ts:351:13)
+
+PASS lab/code.test.ts (89.052 s)
+  ✓ two tabs that sign up at the same moment end up with one key, and both work (35587 ms)
+  ✓ signing up on the screens shows no code at any step (11655 ms)
+  ✓ nothing logged: nothing is asked, even days later (3691 ms)
+  ✓ asks on the second day in a browser, and "Later" means tomorrow (9718 ms)
+  ✓ closed in the middle of making the code: nothing is lost, and it asks again (1565 ms)
+  ✓ "Save it now" asks for the password, shows the code, and the other tab goes on by itself (6259 ms)
+  ✓ Today doesn’t ask again, and the promise and the code have their place in Settings (6961 ms)
+  ✓ that code, typed after signing in again, opens everything (1548 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        89.142 s
+Ran all test suites.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.
