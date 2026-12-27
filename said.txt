@@ -1,0 +1,33 @@
+shot rich-1550
+== PASS light data=rich&at=15:50: the bar is there (Log Asr as prayed)
+shot rich-1550
+== PASS dark data=rich&at=15:50: the bar is there (Log Asr as prayed)
+shot rich-2112
+== PASS dark data=rich&at=21:12: the bar is there (Log Isha as prayed)
+shot long-1550
+== PASS light data=long&at=15:50: the bar is there (Log Asr as prayed)
+shot fresh-1550
+== PASS light data=fresh&at=15:50: the bar is there (Log Asr as prayed)
+== FAIL doing (TypeError("'NoneType' object is not subscriptable"))
+shot broken-doing
+film slide
+== PASS pulled up on the phone, it is done (12 left | left | Your day, Asr, Now · Not logged yet. 12 left)
+shot after-the-pull
+== FAIL films (TypeError("'NoneType' object is not subscriptable"))
+shot broken-films
+no more to press 
+shot nearly
+last None
+== FAIL the whole day says so
+shot whole
+rich sliding  Total frames rendered: 134 Janky frames: 130 (97.01%) 50th percentile: 150ms 90th percentile: 150ms 95th percentile: 150ms 99th percentile: 300ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+rich at rest  Total frames rendered: 1 Janky frames: 1 (100.00%) 50th percentile: 32ms 90th percentile: 32ms 95th percentile: 32ms 99th percentile: 32ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+rich scrolling the page, to compare  Total frames rendered: 143 Janky frames: 138 (96.50%) 50th percentile: 105ms 90th percentile: 150ms 95th percentile: 150ms 99th percentile: 300ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+== FAIL long: the bar
+shot today
+== PASS large text: the bar
+shot 360-long
+shot 360-rich-1.3
+shot 360-rich-2
+== PASS nothing crashed
+== PASS no errors from the app’s code

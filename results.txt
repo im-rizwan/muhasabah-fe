@@ -1,0 +1,13 @@
+PASS light data=rich&at=15:50: the bar is there (Log Asr as prayed)
+PASS dark data=rich&at=15:50: the bar is there (Log Asr as prayed)
+PASS dark data=rich&at=21:12: the bar is there (Log Isha as prayed)
+PASS light data=long&at=15:50: the bar is there (Log Asr as prayed)
+PASS light data=fresh&at=15:50: the bar is there (Log Asr as prayed)
+FAIL doing (TypeError("'NoneType' object is not subscriptable"))
+PASS pulled up on the phone, it is done (12 left | left | Your day, Asr, Now · Not logged yet. 12 left)
+FAIL films (TypeError("'NoneType' object is not subscriptable"))
+FAIL the whole day says so
+FAIL long: the bar
+PASS large text: the bar
+PASS nothing crashed
+PASS no errors from the app’s code
