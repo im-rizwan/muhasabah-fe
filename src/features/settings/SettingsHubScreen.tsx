@@ -46,7 +46,7 @@ export function SettingsHubScreen() {
   // The day's times this device already has (no fetch of its own): their source says the mode before the settings load
   const times = useTodayTimes(false);
   const sync = useSyncStatus();
-  const { standing, codeKept, apart } = keep.state();
+  const { standing, codeKept, codeMark, apart } = keep.state();
   const reminders = useRemindersLine();
   const calendar = useCalendar();
   const excused = calendar.data?.excused;
@@ -97,7 +97,7 @@ export function SettingsHubScreen() {
         <ListRow icon="tasks" title="Your lists" subtitle="Places you pray, dhikr, fasts, food and more" chevron onPress={() => router.push(YOUR_LISTS_HREF)} />
         <ListRow icon="mail" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
         <ListRow icon="eye-off" title="Your privacy" subtitle={PRIVACY.row} chevron onPress={() => router.push(PRIVACY_HREF)} />
-        {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? 'You started again on this device' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
+        {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? 'You started again on this device' : codeMark === 'unseen' ? 'Save one, so a new device can open your entries' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
       </ListGroup>
     </ScrollView>

@@ -22,7 +22,7 @@ async function twoTabs({ days = 0, locks = true } = {}) {
   await phone.keep.send();
   const parts = browser(locks);
   const a = await tab(server, parts);
-  await a.keep.unlock(phone.keep.recoveryCode()!);
+  await a.keep.unlock(phone.firstCode);
   await a.keep.send();
   const b = await tab(server, parts);
   await b.keep.send();

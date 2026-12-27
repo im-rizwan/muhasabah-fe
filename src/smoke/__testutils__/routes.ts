@@ -49,7 +49,6 @@ export const ROUTES: SmokeRoute[] = [
 
   { file: './onboarding/verified.tsx', url: '/onboarding/verified', access: 'onboarding', title: 'Email confirmed' },
   // Only for someone whose device has just made their key: the walk's server answers everything itself
-  { file: './onboarding/code.tsx', url: '/onboarding/code', access: 'onboarding', title: 'A little about you', lands: '/onboarding/about' },
   { file: './onboarding/about.tsx', url: '/onboarding/about', access: 'onboarding', title: 'A little about you' },
   { file: './onboarding/where.tsx', url: '/onboarding/where', access: 'onboarding', title: 'Where are you based?' },
   { file: './onboarding/prayer.tsx', url: '/onboarding/prayer', access: 'onboarding', title: 'How should we set your prayer times?' },

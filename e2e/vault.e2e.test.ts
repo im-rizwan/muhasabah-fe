@@ -119,7 +119,7 @@ async function phoneWith(...names: string[]) {
   for (const name of names) await phone.add(`my ${name}`);
   await phone.keep.send();
   expect(phone.state).toMatchObject({ standing: 'open', failed: false, waiting: 0 });
-  return { email, phone, code: phone.keep.recoveryCode()! };
+  return { email, phone, code: phone.firstCode };
 }
 async function other(code: string, browser = false) {
   const next = await device(browser);
@@ -202,8 +202,7 @@ real('the app against the real server', () => {
   it.each(['begin', 'ready', 'take'] as const)('32, 37: a browser makes a new key and the answer to "%s" is lost', async (step) => {
     await person();
     const web = await device(true);
-    const code = web.state.code!;
-    await web.keep.begin(code);
+    const code = web.firstCode;
     await web.add('my one');
     await web.keep.send();
     lose = step;
@@ -289,7 +288,7 @@ real('the app against the real server', () => {
     await second.keep.send();
     expect(second.standing).toBe('erased');
     await second.keep.carryOn();
-    await second.keep.unlock(phone.keep.recoveryCode()!);
+    await second.keep.unlock(phone.firstCode);
     await second.keep.send();
     await phone.keep.send();
     expect(await phone.has()).toEqual(['one', 'unsent']);

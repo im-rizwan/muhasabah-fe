@@ -146,7 +146,7 @@ export function TodayScreen() {
   const offerReminders = useReminderOffer();
   const remindersRead = useRemindersRead();
   const elsewhere = useElsewhere();
-  const keyNeeds = useKeyNeed('today') !== null;
+  const keyNeed = useKeyNeed('today');
   const [moreOpen, setMoreOpen] = useState(false);
   const pending = useRef<LogTarget | null>(null);
   const tasks = useTasksOn(today);
@@ -194,6 +194,9 @@ export function TodayScreen() {
   // Nobody comes back from days nothing was asked on
   const back = quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
   const above = useSteady(back ? 'welcome' : offerReminders && timesOk && !firstDay ? 'reminders' : null, logs === 'known' && !!timesOk && remindersRead && quiet !== null && routine.known, today);
+  // Saving a code can wait for the next look at Today: the first thing logged must not bring it up over the prayers. It goes when it's dealt with
+  const asksCode = useSteady(keyNeed === 'save', logs === 'known', today);
+  const keyNeeds = keyNeed === 'save' ? asksCode : keyNeed !== null;
   if (loadingFirst) return showLoader ? <TodayLoading /> : <View style={styles.blank} />;
 
   const returning = above === 'welcome';

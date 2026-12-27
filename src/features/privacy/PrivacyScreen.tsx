@@ -13,7 +13,7 @@ import { LOCKED, PRIVACY, SEEN, WEB_IS_WEAKER } from './words';
  */
 export function PrivacyScreen() {
   const web = Platform.OS === 'web';
-  const { standing } = keep.state();
+  const { standing, codeMark } = keep.state();
   return (
     <SettingsScreen backLabel="Settings" onBack={() => goBackOr(SETTINGS_HREF)} title="Your privacy" body={PRIVACY.page}>
       <ListGroup title="Only you can read" footer="We can’t open it, and neither can the companies that run our server for us.">
@@ -29,7 +29,7 @@ export function PrivacyScreen() {
       <ListGroup title="In your hands" footer={web ? 'Anyone who uses this browser while you’re signed in can read what you’ve logged.' : 'Anyone who can unlock your phone can read what’s in the app.'}>
         {web ? null : <ListRow icon="bell" title="Reminders" subtitle="They can show on your lock screen. You choose what they say" chevron onPress={() => router.push(REMINDERS_HREF)} />}
         {standing === 'closed' ? null : (
-          <ListRow icon="phone" title={web ? 'If you lose this browser' : 'If you lose this phone'} subtitle="We can’t open your entries for you. Your recovery code can" chevron onPress={() => router.push(RECOVERY_HREF)} />
+          <ListRow icon="phone" title={web ? 'If you lose this browser' : 'If you lose this phone'} subtitle={codeMark === 'unseen' ? 'We can’t open your entries for you. Save a recovery code that can' : 'We can’t open your entries for you. Your recovery code can'} chevron onPress={() => router.push(RECOVERY_HREF)} />
         )}
       </ListGroup>
     </SettingsScreen>

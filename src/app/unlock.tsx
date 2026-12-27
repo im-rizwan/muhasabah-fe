@@ -30,7 +30,7 @@ export default function Unlock() {
   if (standing === 'erased') return <Erased />;
   // Someone who started again may still find their code (Settings)
   if (standing === 'locked' || apart) return <Locked back={!!apart} />;
-  if (standing === 'open' || standing === 'closed' || standing === 'code') return <Onward />;
+  if (standing === 'open' || standing === 'closed') return <Onward />;
   return <Waiting failed={failed} fetching={standing === 'arriving'} />;
 }
 

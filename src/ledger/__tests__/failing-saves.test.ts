@@ -9,7 +9,7 @@ type Shelfed = { ledger: { shelf: { save: (c: { name: string; json: string | nul
 const inside = (d: Device) => (d.keep as unknown as Shelfed).ledger;
 async function setUp() {
   const server = new FakeAccount(); const phone = await new Device(server).open(); await phone.add('my one'); await phone.keep.send(); const parts = browser();
-  const a = await tab(server, parts); await a.keep.unlock(phone.keep.recoveryCode()!); await a.keep.send(); const b = await tab(server, parts); await b.keep.send(); return { server, phone, parts, a, b };
+  const a = await tab(server, parts); await a.keep.unlock(phone.firstCode); await a.keep.send(); const b = await tab(server, parts); await b.keep.send(); return { server, phone, parts, a, b };
 }
 /** The next `n` saves that hold a record fail as on a full disk. */
 const failing = (d: Device, n = 1) => { const { shelf } = inside(d); const save = shelf.save; let left = n; shelf.save = async (c) => { if (left > 0 && c.some((x) => !x.name.startsWith('~'))) { left -= 1; throw new Error('QuotaExceededError'); } return save(c); }; };
@@ -36,7 +36,7 @@ it('B4 refused twice over, then asked again with the same key: once', async () =
   const rows = (await inside(b).rows()).filter((r) => r.name.startsWith('day/')); expect(JSON.parse(rows[0]!.json).quran).toHaveLength(1); expect(await a.has()).toEqual(['b1', 'b2', 'one']);
 });
 it('B6 as B1, and this device then saves something: another new device still gets what the phone had sent', async () => {
-  const { phone, a, server } = await setUp(); const code = phone.keep.recoveryCode()!; await phone.add('my two'); await phone.keep.send();
+  const { phone, a, server } = await setUp(); const code = phone.firstCode; await phone.add('my two'); await phone.keep.send();
   failing(a); await a.keep.send().catch(() => undefined); await a.keep.send(); await a.again(); await a.add('my three'); await a.keep.send();
   const c = await new Device(server).open(); await c.keep.unlock(code); await c.keep.send(); expect(await c.has()).toEqual(['one', 'three', 'two']);
 });

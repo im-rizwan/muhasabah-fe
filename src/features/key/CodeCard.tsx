@@ -8,22 +8,28 @@ import { makeStyles } from '@/theme';
 const spoken = (code: string) => code.split('-').map((group) => [...group].join(' ')).join(', ');
 
 /**
- * A code to write down or to type on another device, in its groups of four.
  * On the phone it goes on through the system's own sheet: a password manager,
- * a note, a printer, or Copy. In a browser it is copied.
+ * a note, a printer, or Copy. In a browser it is copied. False when they
+ * closed the sheet, as far as the phone says, or it couldn't be copied.
+ */
+export async function handOver(code: string, name: string): Promise<boolean> {
+  if (Platform.OS !== 'web') return Share.share({ message: code, title: name }).then(({ action }) => action !== Share.dismissedAction, () => false);
+  try {
+    await navigator.clipboard.writeText(code);
+    toast.show({ message: 'Code copied', icon: 'check' });
+    return true;
+  } catch {
+    toast.show({ message: 'Couldn’t copy it. Select the code and copy it yourself.', icon: 'alert' });
+    return false;
+  }
+}
+
+/**
+ * A code to write down or to type on another device, in its groups of four.
  */
 export function CodeCard({ code, name, save = true }: { code: string; name: string; save?: boolean }) {
   const styles = useStyles();
   const groups = code.split('-');
-  const keepIt = async () => {
-    if (Platform.OS !== 'web') return void Share.share({ message: code, title: name }).catch(() => undefined);
-    try {
-      await navigator.clipboard.writeText(code);
-      toast.show({ message: 'Code copied', icon: 'check' });
-    } catch {
-      toast.show({ message: 'Couldn’t copy it. Select the code and copy it yourself.', icon: 'alert' });
-    }
-  };
   return (
     <View style={styles.card}>
       <View accessible accessibilityLabel={`${name}: ${spoken(code)}`} style={styles.groups}>
@@ -34,7 +40,7 @@ export function CodeCard({ code, name, save = true }: { code: string; name: stri
         ))}
       </View>
       {save ? (
-        <Button size="md" onPress={() => void keepIt()}>
+        <Button size="md" onPress={() => void handOver(code, name)}>
           {Platform.OS === 'web' ? 'Copy' : 'Save or copy'}
         </Button>
       ) : null}
