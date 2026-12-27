@@ -1,0 +1,3 @@
+install old: Performing Streamed Install
+Success
+['versionCode=1', 'minSdk=24', 'targetSdk=36', 'versionName=1.0.0']
