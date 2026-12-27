@@ -2,11 +2,11 @@ import '../__testutils__/mocks';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { PermissionsAndroid } from 'react-native';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
-import { useReminderSettings } from '@/features/reminders/settings';
+import { saveSettings, useReminderSettings } from '@/features/reminders/settings';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { openApp, pathname, press, settle, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
-import { SMOKE_NEW_USER } from '../__testutils__/server';
+import { SMOKE_NEW_USER, SMOKE_USER } from '../__testutils__/server';
 
 /** Reminders in the real app: asked for once, set in Settings, and in step with what is logged. */
 const { native } = jest.requireMock<{ native: Record<string, (...args: unknown[]) => Promise<unknown>> }>('../../../modules/reminders');
@@ -60,6 +60,36 @@ describe('asked once', () => {
     await press(await screen.findByRole('switch', { name: 'Reminders' }));
     await press(await screen.findByRole('button', { name: 'Open phone settings' }));
     expect(open).toHaveBeenCalled();
+  });
+});
+
+describe('for someone whose reminders were on before there were levels', () => {
+  const had = async (more: object = {}) => {
+    await setUp();
+    saveSettings(SMOKE_USER.id, { on: true, offered: true, told: false, ...more });
+    await openApp('/today');
+  };
+
+  it('says once what changed, and one press brings back what they had', async () => {
+    await had();
+    await screen.findByText(/say when a prayer’s time begins, and ask where you prayed.*about ten a day/);
+    await press(screen.getByRole('button', { name: 'Go back to how it was' }));
+    expect(settings()).toMatchObject({ on: true, told: true, details: 'prayed', calls: { FAJR: false, ZUHR: false, ISHA: false }, prayers: { FAJR: true, ISHA: true } });
+    expect(screen.queryByText('Your reminders do more now')).toBeNull();
+  });
+
+  it('leads to the levels, and isn’t there on coming back', async () => {
+    await had();
+    await press(await screen.findByRole('button', { name: 'Choose how many' }));
+    await waitFor(() => expect(pathname()).toBe('/settings/reminders'));
+    expect(settings()).toMatchObject({ told: true, details: 'where', calls: { ZUHR: true } });
+  });
+
+  it('names only what is new to them, and nothing when nothing is', async () => {
+    await had({ calls: { FAJR: true, ZUHR: false, ASR: false, MAGHRIB: false, ISHA: false } });
+    await screen.findByText(/^They ask where you prayed once you say you have\. You choose/);
+    await act(async () => useReminderSettings.getState().change({ told: false, discreet: true }));
+    expect(screen.queryByText('Your reminders do more now')).toBeNull();
   });
 });
 
