@@ -1,0 +1,34 @@
+preview pressed at 2326: fine ['mCurrentFocus=Window{d1c2e33 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}']
+preview pressed at 2325: fine ['mCurrentFocus=Window{d1c2e33 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}']
+preview pressed at 2367: fine ['mCurrentFocus=Window{d1c2e33 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}']
+preview pressed at 2325: fine ['mCurrentFocus=Window{d1c2e33 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}']
+preview pressed at 2370: fine ['mCurrentFocus=Window{d1c2e33 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}']
+preview pressed at 2370: fine ['mCurrentFocus=Window{d1c2e33 u0 com.muhasabah.app/com.muhasabah.app.MainActivity}']
+no button
+no button
+no button
+no button
+no button
+no button
+pause swipe 540 2396 540 1300 120: FROZEN ['mCurrentFocus=null']
+pause tap 540 2380: fine ['mCurrentFocus=Window{5c67a17 u0 com.android.chrome/com.google.android.apps.chrome.Main}']
+pause swipe 540 2396 540 1900 700: fine ['mCurrentFocus=Window{6aa78a0 u0 com.muhasabah.app/com.muhasabah.pause.PauseActivity}']
+pause keyevent APP_SWITCH: fine ['mCurrentFocus=Window{3335f3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}']
+pause swipe 540 2396 540 1300 120: fine ['mCurrentFocus=Window{6c68e87 u0 com.muhasabah.app/com.muhasabah.pause.PauseActivity}']
+pause tap 540 2380: fine ['mCurrentFocus=Window{5c67a17 u0 com.android.chrome/com.google.android.apps.chrome.Main}']
+pause swipe 540 2396 540 1900 700: fine ['mCurrentFocus=Window{e18fb1 u0 com.google.android.calendar/com.google.android.calendar.allinone.AllInOneCalendarActivity}']
+pause keyevent APP_SWITCH: fine ['mCurrentFocus=Window{3335f3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}']
+pause swipe 540 2396 540 1300 120: fine ['mCurrentFocus=Window{e18fb1 u0 com.google.android.calendar/com.google.android.calendar.allinone.AllInOneCalendarActivity}']
+pause tap 540 2380: fine ['mCurrentFocus=Window{ae88338 u0 com.muhasabah.app/com.muhasabah.pause.PauseActivity}']
+pause swipe 540 2396 540 1900 700: fine ['mCurrentFocus=Window{72b1ecf u0 com.muhasabah.app/com.muhasabah.pause.PauseActivity}']
+pause keyevent APP_SWITCH: fine ['mCurrentFocus=Window{985c246 u0 com.muhasabah.app/com.muhasabah.pause.PauseActivity}']
+pause swipe 540 2396 540 1300 120: fine ['mCurrentFocus=Window{e18fb1 u0 com.google.android.calendar/com.google.android.calendar.allinone.AllInOneCalendarActivity}']
+pause tap 540 2380: fine ['mCurrentFocus=Window{da219fe u0 com.muhasabah.app/com.muhasabah.pause.PauseActivity}']
+pause swipe 540 2396 540 1900 700: fine ['mCurrentFocus=Window{3335f3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}']
+pause keyevent APP_SWITCH: fine ['mCurrentFocus=Window{3335f3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}']
+pause swipe 540 2396 540 1300 120: fine ['mCurrentFocus=Window{e18fb1 u0 com.google.android.calendar/com.google.android.calendar.allinone.AllInOneCalendarActivity}']
+pause tap 540 2380: fine ['mCurrentFocus=Window{710355a u0 com.muhasabah.app/com.muhasabah.pause.PauseActivity}']
+pause swipe 540 2396 540 1900 700: fine ['mCurrentFocus=Window{e18fb1 u0 com.google.android.calendar/com.google.android.calendar.allinone.AllInOneCalendarActivity}']
+pause keyevent APP_SWITCH: fine ['mCurrentFocus=Window{3335f3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}']
+== preview: frozen 0 of 6
+== pause: frozen 1 of 20
