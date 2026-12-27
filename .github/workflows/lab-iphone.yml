@@ -1,0 +1,25 @@
+# The pause on Apple's side: rules tried, every part compiled. Runs only on this branch, which is never merged.
+name: iPhone lab
+on:
+  push:
+    branches: [lab-iphone]
+permissions:
+  contents: read
+jobs:
+  swift:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: ls -d /Applications/Xcode*.app; xcodebuild -version; xcodebuild -showsdks | grep -i ios
+      - name: The rules
+        run: cd modules/pause/ios && swiftc Shared/PauseRules.swift Tests/main.swift -o /tmp/t && /tmp/t
+      - name: Every part, for a real iPhone and for the simulator
+        if: always()
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
+          cd modules/pause/ios; code=0
+          for sdk in "iphoneos arm64-apple-ios16.4" "iphonesimulator arm64-apple-ios16.4-simulator"; do set -- $sdk
+            for p in Page Buttons Monitor; do echo "== $p, $1"; xcrun -sdk $1 swiftc -typecheck -application-extension -module-name P -target $2 Shared/*.swift Extensions/MuhasabahPause$p/*.swift || code=1; done
+            echo "== Report, $1"; xcrun -sdk $1 swiftc -typecheck -parse-as-library -application-extension -module-name P -target $2 Extensions/MuhasabahPauseReport/*.swift || code=1
+          done; exit $code
