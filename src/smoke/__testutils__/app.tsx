@@ -14,6 +14,7 @@ import { __resetRhythmCopiesForTests } from '@/features/rhythm/queries';
 import { __resetConnectionCheckForTests } from '@/features/settings/connection';
 import { __resetDeviceCopiesForTests } from '@/features/worship/deviceCopy';
 import { welcomeFlag } from '@/services/flags';
+import { someoneIsHere } from '@/services/personal';
 import { lastActiveStore, sessionUserStore, tokenStore } from '@/services/tokens';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
@@ -63,6 +64,7 @@ export async function setUp({ account = 'signedIn', server = 'typical', user = S
   else markReachable();
   await welcomeFlag.markSeen();
   if (account !== 'signedOut') {
+    someoneIsHere();
     await tokenStore.set({ accessToken: 'access-smoke', refreshToken: 'refresh-smoke' });
     await sessionUserStore.set(user);
     await lastActiveStore.set(Date.now());

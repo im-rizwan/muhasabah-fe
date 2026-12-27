@@ -1,0 +1,317 @@
+import { renderHook } from '@testing-library/react-native';
+import { webcrypto } from 'node:crypto';
+import { authApi } from '@/api/auth';
+import { http, request } from '@/api/client';
+import { queryClient } from '@/api/query-client';
+import { rhythmApi } from '@/api/rhythm';
+import { memory } from '@/features/reminders/memory';
+import { useReminderSettings } from '@/features/reminders/settings';
+import { fetchTodayTimes } from '@/features/prayer-times/queries';
+import { logDailyPrayer } from '@/features/today/mutations';
+import { useCountAhead } from '@/features/rhythm/ahead';
+import { readAndKeep, savedInsights } from '@/features/rhythm/queries';
+import { readAndKeep as keepList } from '@/features/worship/deviceCopy';
+import { writeUnsavedCount } from '@/features/worship/dhikr';
+import { keep } from '@/ledger/here';
+import { MemoryShelf } from '@/ledger/ledger';
+import { lastKeptStore, tokenStore } from '@/services/tokens';
+import { outbox } from '@/sync';
+import { FakeBackend } from '@/vault/__testutils__/backend';
+import { useAuthStore } from '../auth';
+
+/**
+ * "This device forgets your key and your entries": a phone, whose files outlive
+ * the app, with the app's own code for everything it keeps beside the records
+ * (security review, 95).
+ */
+const mockNotes = new Map<string, string>();
+const mockShelves = new Map<string, unknown>();
+let mockKey: string | null = null;
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
+jest.mock('@/services/kv-storage', () => {
+  // Opened while the app is loaded, before this file's own lines
+  const files = new Map<string, Map<string, string>>();
+  return {
+    ...jest.requireActual('@/services/kv-storage'),
+    files,
+    createKeyValueStorage: (id: string) => {
+      const map = files.get(id) ?? new Map<string, string>();
+      files.set(id, map);
+      return { persistent: true, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void map.delete(k), keys: () => [...map.keys()], clear: () => map.clear() };
+    },
+  };
+});
+const { files: mockFiles } = jest.requireMock<{ files: Map<string, Map<string, string>> }>('@/services/kv-storage');
+jest.mock('@/services/secure-storage', () => ({
+  secureStorage: { get: async (k: string) => mockNotes.get(k) ?? null, set: async (k: string, v: string) => void mockNotes.set(k, v), remove: async (k: string) => void mockNotes.delete(k) },
+}));
+jest.mock('@/vault/device-cipher', () => ({ deviceCipher: () => (jest.requireActual('@/vault/webCipher') as typeof import('@/vault/webCipher')).webCipher(jest.requireActual<typeof import('node:crypto')>('node:crypto').webcrypto as never) }));
+jest.mock('@/vault/key-store', () => ({
+  keyStore: (cipher: never) => (jest.requireActual('@/vault/held') as typeof import('@/vault/held')).phoneKeyStore(cipher, { get: async () => mockKey, set: async (v: string) => void (mockKey = v), remove: async () => void (mockKey = null) }),
+}));
+jest.mock('@/ledger/shelf', () => ({
+  openShelf: async (id: string) => {
+    const { MemoryShelf: Shelf } = jest.requireActual('@/ledger/ledger') as { MemoryShelf: typeof MemoryShelf };
+    const shelf = mockShelves.get(id) ?? new Shelf();
+    mockShelves.set(id, shelf);
+    return Object.assign(shelf as object, { close: async () => undefined });
+  },
+  removeShelf: async (id: string) => void mockShelves.delete(id),
+}));
+
+const EMAIL = 'someone@example.org';
+const PASSWORD = 'Correct-horse-9';
+const [START, END] = ['2026-12-01', '2026-12-27'];
+const auth = () => useAuthStore.getState();
+let backend: FakeBackend;
+let me = '';
+
+/** Everything in the app's own files but the statuses, which are everyone's, and what waits to be sent. */
+const left = () => [...mockFiles].flatMap(([id, map]) => (['reference', 'muhasabah.sync'].includes(id) ? [] : [...map.keys()].map((key) => `${id}/${key}`))).sort();
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const pray = (prayerName: string) => request('POST /tracking/prayers/daily', { body: { prayerName, prayerStatusId: 'PRAYED_ON_TIME', date: END } as never });
+
+/** What a day of use leaves on the phone, by the app's own ways. */
+async function use() {
+  await readAndKeep(START, END);
+  await keepList('dhikr-types', 'account', () => request('GET /customization/dhikr-types' as never));
+  writeUnsavedCount({ typeId: 'x', typeName: 'qzdhikr', count: 21 });
+  await fetchTodayTimes();
+  memory.setBasis(me, { place: {}, config: null, times: null, routine: [], today: null, done: [] } as never);
+  memory.addAnswer(me, { tap: 't', kind: 'prayer', date: END, clientId: 'c' });
+  useReminderSettings.getState().load(me);
+  useReminderSettings.getState().change({ on: true });
+}
+const FULL = () => ['prayer-times/today-times', `reminders/answers.${me}`, `reminders/basis.${me}`, `reminders/settings.${me}`, `rhythm-insights/${START}_${END}`, 'rhythm-insights/index', 'worship-lists/dhikr-types', 'worship/dhikr.counter'].sort();
+
+beforeEach(async () => {
+  Object.defineProperty(globalThis, 'crypto', { value: globalThis.crypto ?? webcrypto, configurable: true });
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  await keep.close();
+  await tokenStore.clear();
+  queryClient.clear();
+  for (const kept of [mockFiles, mockNotes, mockShelves]) kept.forEach((v, k) => (v instanceof Map ? v.clear() : (kept as Map<string, unknown>).delete(k)));
+  mockKey = null;
+  useReminderSettings.setState({ userId: null });
+  backend = new FakeBackend(EMAIL, PASSWORD);
+  http.defaults.adapter = backend.adapter;
+  await auth().startSession(await authApi.verifyEmail(EMAIL, '123456'));
+  me = auth().user!.id;
+  expect(keep.state.getState().standing).toBe('open');
+  await request('POST /users/onboarding', { body: { displayName: 'Zubaydah', age: 35, city: 'Pune', country: 'India', latitude: 18.5273, longitude: 73.8561 } });
+  await request('PUT /prayer-times/config', { body: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', asrMethod: 'HANAFI' } as never });
+  await pray('FAJR');
+  await keep.send();
+  await use();
+  expect(left()).toEqual(FULL());
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+  outbox.clear();
+});
+
+describe('nothing is left', () => {
+  it('after signing out, but how they want to be reminded', async () => {
+    await auth().signOut();
+    expect(auth().status).toBe('signedOut');
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+    // And nothing comes back with the password alone
+    await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+    expect(keep.state.getState().standing).toBe('locked');
+    expect(savedInsights(START, END)).toBeUndefined();
+  });
+
+  it('after signing out everywhere', async () => {
+    await auth().signOut({ reason: 'everywhere', local: true });
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+  });
+
+  it('after deleting the account, not even that', async () => {
+    await auth().forgetAccount();
+    expect(left()).toEqual([]);
+  });
+
+  it('when something couldn’t be sent and they said that it may go', async () => {
+    backend.offline = true;
+    await pray('ASR');
+    await auth().signOut({ losing: true });
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+  });
+});
+
+describe('what was still being read when they left', () => {
+  /** The answer comes at `when`. Until then every reader waits. */
+  function slow() {
+    const real = rhythmApi.insights;
+    let come!: () => void;
+    const held = new Promise<void>((r) => (come = r));
+    jest.spyOn(rhythmApi, 'insights').mockImplementation(async (...args) => {
+      const answer = await real(...args);
+      await held;
+      return answer;
+    });
+    return come;
+  }
+
+  it('isn’t kept when it comes while the server is still being told', async () => {
+    const come = slow();
+    const counting = readAndKeep(START, END);
+    const real = backend.adapter;
+    let status = '';
+    http.defaults.adapter = async (config) => {
+      if (config.url?.includes('logout')) {
+        // The records are gone, and the app still knows who it was
+        status = auth().status;
+        come();
+        await counting;
+        memory.setBasis(me, {} as never);
+        writeUnsavedCount({ typeId: 'x', count: 22 });
+        await wait(20);
+      }
+      return real(config);
+    };
+    await auth().signOut();
+    expect(status).toBe('signedIn');
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+  });
+
+  it('isn’t kept when it comes afterwards, nor after the account is deleted', async () => {
+    const come = slow();
+    const counting = readAndKeep(START, END);
+    await auth().forgetAccount();
+    come();
+    await counting;
+    expect(left()).toEqual([]);
+  });
+
+  it('isn’t kept after signing out and in again as the same person', async () => {
+    const come = slow();
+    const counting = readAndKeep(START, END);
+    await auth().signOut();
+    await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+    come();
+    await counting;
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+  });
+
+  it('Rhythm’s count after a log doesn’t begin once they left', async () => {
+    const { unmount } = await renderHook(() => useCountAhead());
+    const asked = jest.spyOn(rhythmApi, 'insights');
+    outbox.attach(me);
+    const log = (prayerName: 'ASR' | 'ISHA') => outbox.enqueue(logDailyPrayer, { date: END, prayerName, prayerStatusId: 'PRAYED_ON_TIME', statusName: 'PRAYED_ON_TIME' });
+    log('ASR');
+    await wait(600);
+    expect(asked).toHaveBeenCalledTimes(1);
+    // The last log is still being saved when they sign out: signing out sends it, and 350 ms later Rhythm would be counted
+    log('ISHA');
+    await auth().signOut();
+    await wait(600);
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+    await unmount();
+  });
+});
+
+describe('at the start', () => {
+  const started = async () => {
+    await keep.close();
+    (tokenStore as { load(): Promise<unknown> }).load();
+    useAuthStore.setState({ status: 'booting', user: null });
+    await auth().boot();
+  };
+  const stranger = () => {
+    mockFiles.get('worship')!.set('dhikr.counter', JSON.stringify({ owner: 'other', typeName: 'qzdhikr', count: 5 }));
+    mockFiles.get('rhythm-insights')!.set('2026-01-01_2026-01-31', JSON.stringify({ owner: 'other', data: {} }));
+    mockFiles.get('reminders')!.set('basis.other', '{}');
+  };
+
+  it('what an earlier version left is removed when nobody is signed in', async () => {
+    // As 1.0.0 signed out: the key, the records and the session go, and these files stay
+    const kept = [...mockFiles].map(([id, map]) => [id, new Map(map)] as const);
+    await auth().signOut();
+    for (const [id, map] of kept) map.forEach((v, k) => mockFiles.get(id)!.set(k, v));
+    expect(left()).toEqual(FULL());
+    await started();
+    expect(auth().status).toBe('signedOut');
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+  });
+
+  it('and when somebody else is, while their own stay', async () => {
+    stranger();
+    await started();
+    expect(auth().status).toBe('signedIn');
+    expect(left()).toEqual(FULL().filter((key) => key !== 'worship/dhikr.counter'));
+    expect(savedInsights(START, END)).toBeDefined();
+  });
+
+  it('with the password only, on a phone where an earlier version left them', async () => {
+    const kept = [...mockFiles].map(([id, map]) => [id, new Map(map)] as const);
+    await auth().signOut();
+    for (const [id, map] of kept) map.forEach((v, k) => mockFiles.get(id)!.set(k, v));
+    await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+    expect(keep.state.getState().standing).toBe('locked');
+    expect(savedInsights(START, END)).toBeUndefined();
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+  });
+});
+
+describe('from nothing', () => {
+  it('whoever erases their history doesn’t get the old numbers, also not from a count that was under way', async () => {
+    const real = rhythmApi.insights;
+    let come!: () => void;
+    const held = new Promise<void>((r) => (come = r));
+    const spy = jest.spyOn(rhythmApi, 'insights').mockImplementation(async (...args) => {
+      const answer = await real(...args);
+      await held;
+      return answer;
+    });
+    const counting = readAndKeep(START, END);
+    await keep.confirm(PASSWORD);
+    expect(await keep.startAgain()).toBeNull();
+    come();
+    await counting;
+    expect(savedInsights(START, END)).toBeUndefined();
+    expect(left()).toEqual([`reminders/settings.${me}`]);
+    // What they do from here on is kept again
+    spy.mockRestore();
+    await readAndKeep(START, END);
+    expect(savedInsights(START, END)).toBeDefined();
+  });
+
+  it('whoever starts again without the code doesn’t either', async () => {
+    const kept = [...mockFiles].map(([id, map]) => [id, new Map(map)] as const);
+    await auth().signOut();
+    for (const [id, map] of kept) map.forEach((v, k) => mockFiles.get(id)!.set(k, v));
+    await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+    await keep.confirm(PASSWORD);
+    expect(await keep.startAgain()).toMatch(/^2027-/);
+    expect(keep.state.getState()).toMatchObject({ standing: 'open', apart: { due: expect.any(String) } });
+    expect(savedInsights(START, END)).toBeUndefined();
+    await readAndKeep(START, END);
+    expect(savedInsights(START, END)).toBeDefined();
+  });
+});
+
+describe('the records stay, locked, and so may these', () => {
+  it('when something couldn’t be sent and nobody said that it may go', async () => {
+    backend.offline = true;
+    await pray('ASR');
+    await auth().signOut({ local: true });
+    expect(mockKey).not.toBeNull();
+    expect(await lastKeptStore.get()).toBe(me);
+    expect(left()).toEqual(FULL());
+  });
+
+  it('when the server ended the session, also at the next start', async () => {
+    await auth().signOut({ local: true, keepEntries: true });
+    expect(left()).toEqual(FULL());
+    useAuthStore.setState({ status: 'booting', user: null });
+    await auth().boot();
+    expect(auth().status).toBe('signedOut');
+    expect(left()).toEqual(FULL());
+    // Signed in again: everything is where it was
+    await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+    expect(keep.state.getState().standing).toBe('open');
+    expect(savedInsights(START, END)).toBeDefined();
+  });
+});

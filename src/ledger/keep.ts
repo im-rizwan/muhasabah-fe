@@ -87,6 +87,8 @@ export interface KeepParts {
   world: World;
   /** Records came in, or the person's own details may be others now. */
   changed(): void;
+  /** Their records leave this device, so whatever the app keeps beside them does too. `again`: they go on here, from nothing. */
+  forgotten?(how: { again: boolean }): void;
   now?: () => number;
 }
 
@@ -169,6 +171,8 @@ export class Keep {
         void this.come();
         return;
       }
+      // Without the key nothing of before can be opened here, and nothing copied from it may be shown
+      this.parts.forgotten?.({ again: true });
       this.set({ standing: 'asking' });
       await this.come();
     }
@@ -277,7 +281,10 @@ export class Keep {
    */
   async leave({ tryFirst, losing = false }: { tryFirst: boolean; losing?: boolean }): Promise<boolean> {
     const { account, store, ledger } = this;
-    if (!account) return true;
+    if (!account) {
+      this.parts.forgotten?.({ again: false });
+      return true;
+    }
     if (tryFirst && this.held && this.state.getState().waiting) {
       let timer: ReturnType<typeof setTimeout> | undefined;
       await Promise.race([this.send(), new Promise((resolve) => (timer = setTimeout(resolve, LAST_TRY_MS)))]);
@@ -287,6 +294,7 @@ export class Keep {
     const unsent = !!ledger && !!store && (await ledger.turn(async () => waiting(ledger).length)) > 0;
     await this.close();
     if (unsent && !losing) return false;
+    this.parts.forgotten?.({ again: false });
     await store?.clear();
     await this.parts.removeShelf(account.id);
     return true;

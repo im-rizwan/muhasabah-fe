@@ -1,4 +1,5 @@
-import { createKeyValueStorage, type KeyValueStorage } from '@/services/kv-storage';
+import type { KeyValueStorage } from '@/services/kv-storage';
+import { personalStorage, stillHere } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
 
 /**
@@ -25,7 +26,7 @@ interface Saved {
 
 let storage: KeyValueStorage | null = null;
 function store(): KeyValueStorage {
-  storage ??= createKeyValueStorage('worship-lists');
+  storage ??= personalStorage('worship-lists');
   return storage;
 }
 
@@ -52,8 +53,9 @@ export function savedCopy<T>(name: string, owner: Owner): T | undefined {
  */
 export async function readAndKeep<T>(name: string, owner: Owner, read: () => Promise<T>): Promise<T> {
   const askedBy = ownerOf(owner);
+  const same = stillHere();
   const data = await read();
-  if (ownerOf(owner) !== askedBy) return data;
+  if (!same() || ownerOf(owner) !== askedBy) return data;
   try {
     const saved: Saved = { owner: askedBy, data };
     store().set(name, JSON.stringify(saved));
