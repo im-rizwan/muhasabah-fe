@@ -1,0 +1,10 @@
+PASS nothing is wider than the page (0)
+PASS nothing is wider than the page (0)
+PASS Plan opens (/plan)
+PASS Worship opens (/worship)
+PASS Growth opens (/growth)
+PASS Rhythm opens (/rhythm)
+PASS Today opens (/today?data=rich&theme=light&reset=1)
+PASS Dhikr opens
+PASS reduced motion: the page is there at once
+PASS no errors in the browser’s console
