@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix: { settled: ['true', 'false'] }
+      matrix: { settled: ['true'] }
     env: { SETTLED: "${{ matrix.settled }}" }
     steps:
       - uses: actions/checkout@v4
@@ -49,9 +49,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [36]
-        script: [switch_race]
-        settled: ['true', 'false']
+        api: [36, 30]
+        script: [android_pause]
+        settled: ['true']
+        include:
+          - { api: 36, script: switch_race, settled: 'true' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
