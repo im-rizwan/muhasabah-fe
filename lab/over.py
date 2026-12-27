@@ -83,5 +83,5 @@ files('1.1.0 signed out'); look_for_pieces(); sh(f'am force-stop {APP}'); look_f
 # Another account, to delete
 sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); files('another account, after some use')
 keep_pieces(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); shot('password'); sh('input keyevent 66'); time.sleep(3); shot('code')
-sh('input text 123456'); time.sleep(1); shot('typed'); sh('input keyevent 4'); time.sleep(1); shot('no-keyboard'); tap('Delete my account permanently'); time.sleep(7); shot('deleted'); say('server:', server('about'))
+sh('input text 123456'); time.sleep(1); shot('typed'); tap('Delete my account permanently'); time.sleep(7); shot('deleted'); say('server:', server('about'))
 files('the account deleted'); look_for_pieces(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot('next-start'); files('and at the next start')
