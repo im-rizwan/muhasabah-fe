@@ -1,4 +1,4 @@
-"""Many starts, each with the app busy for 2.6 seconds at another moment: does Today ever open empty?"""
+"""Many starts with the phone's animations off, each with the app busy for 2.6 seconds at another moment: does Today ever open empty?"""
 import subprocess, time, re
 from pathlib import Path
 APP = 'com.muhasabah.app'; out = Path('shots'); out.mkdir(exist_ok=True)
@@ -6,6 +6,7 @@ def run(*a, t=90):
     try: return subprocess.run(a, capture_output=True, timeout=t).stdout
     except subprocess.TimeoutExpired: return b''
 said = []
+run('adb', 'shell', 'settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0')
 for i in range(24):
     busy = '' if i < 6 else f'{400 + 250 * (i - 6)}' + ('.6500' if i % 2 else '')
     run('adb', 'shell', f'am force-stop {APP}')
