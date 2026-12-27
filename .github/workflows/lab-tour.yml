@@ -10,7 +10,7 @@ env:
 jobs:
   android:
     if: ${{ !contains(github.event.head_commit.message, '[ios]') }}
-    strategy: { fail-fast: false, matrix: { moves: ['4.5.1', '4.5.5'], motion: ['1', '0'] } }
+    strategy: { fail-fast: false, matrix: { sampler: ['always', 'never'], motion: ['1', '0'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -35,10 +35,10 @@ jobs:
           done
           ls $ANDROID_HOME/emulator/emulator
       - run: npm ci
-      - run: npm install --no-save --save-exact react-native-reanimated@${{ matrix.moves }} && grep '"version"' node_modules/react-native-reanimated/package.json
+      - run: grep '"version"' node_modules/react-native-reanimated/package.json && sed -i "s/= 'never'/= '${{ matrix.sampler }}'/" plugins/with-steady-start.js && grep gwpAsan plugins/with-steady-start.js
       - id: built
         uses: actions/cache/restore@v4
-        with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "tour-${{ matrix.moves }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/stall.py') }}" }
+        with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "tour-${{ matrix.sampler }}-${{ hashFiles('src/**', 'modules/*/*/src/**', 'modules/*/ios/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/stall.py') }}" }
       - name: Preview build
         if: steps.built.outputs.cache-matched-key == ''
         run: |
@@ -68,7 +68,7 @@ jobs:
           exit $code
       - name: Sheets
         if: always()
-        run: lab/publish.sh starts-${{ matrix.moves }}-motion-${{ matrix.motion }}
+        run: lab/publish.sh starts-sampler-${{ matrix.sampler }}-motion-${{ matrix.motion }}
   ios:
     if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     runs-on: macos-26
