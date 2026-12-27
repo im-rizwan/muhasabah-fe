@@ -384,12 +384,13 @@ export function TodayScreen() {
             <ElsewhereNotice />
           </Enter>
         ) : null}
+        {/* The day comes first: an offer stands under it, so answering one never moves it */}
+        {slideBlock()}
         {above === 'reminders' && offerReminders ? (
           <Enter index={i++}>
             <ReminderOffer />
           </Enter>
         ) : null}
-        {slideBlock()}
         {columns ? (
           <View style={styles.grid} testID="today-columns">
             <View style={styles.column}>
