@@ -8,6 +8,7 @@ import { __setAdapterForTests } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { __resetWakeForTests } from '@/api/wake';
 import { useToastStore } from '@/components/ui/Toast';
+import { __resetClosedNotesForTests } from '@/features/shared/closed-notes';
 import { carryEmail } from '@/features/auth/carried-email';
 import { DEFAULTS, useReminderSettings } from '@/features/reminders/settings';
 import { __resetRhythmCopiesForTests } from '@/features/rhythm/queries';
@@ -98,6 +99,7 @@ export async function tearDown(): Promise<void> {
   __resetDeviceCopiesForTests();
   __resetRhythmCopiesForTests();
   __resetConnectionCheckForTests();
+  __resetClosedNotesForTests();
 }
 
 let mounted: Awaited<ReturnType<typeof render>> | null = null;

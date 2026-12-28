@@ -17,6 +17,7 @@ import { CodeCard, handOver } from './CodeCard';
 import { CodeField } from './CodeField';
 import { ADD_DEVICE_HREF } from './home';
 import { ApartNotice, KeyNeedNotice, useAskUnseen } from './KeyNeed';
+import { RemovalNotice } from './RemovalSheet';
 import { useConfirmed } from './useConfirmed';
 import { records, WHY } from './words';
 
@@ -91,7 +92,8 @@ export function RecoveryScreen() {
             : 'It opens your entries on a new device when you don’t have this one. We don’t have it, and neither does this device.'
         }
       >
-        <KeyNeedNotice at="recovery" onNewKey={changingKey ? undefined : () => setAsking('key')} />
+        <RemovalNotice />
+        <KeyNeedNotice onNewKey={changingKey ? undefined : () => setAsking('key')} />
         {confirmed.failed ? <Notice {...fallbackNotice(confirmed.failed)} /> : null}
 
         {codeMark === 'shown' ? (

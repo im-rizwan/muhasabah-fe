@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View, type AccessibilityActionEvent } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector, PointerType } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolateColor, runOnJS, runOnUI, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { ariaSlider } from '@/components/web/aria';
@@ -10,7 +10,7 @@ import { withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { keepEdgeSwipes } from '@/utils/system-bars';
 import {
-  BAR_HEIGHT, DOT, holdSim, kickSim, letGo, MIDDLE, moveSim, NAMES_TOP, newSim, pieceAt, planOf, SCROLL_FROM, SLIDE_FROM, stepSim, upNext, WHOLE_HEIGHT, WHOLE_ROUND,
+  BAR_HEIGHT, DOT, holdSim, kickSim, letGo, MIDDLE, moveSim, NAMES_TOP, newSim, planOf, SCROLL_FROM, SLIDE_FROM, stepSim, tapAt, upNext, WHOLE_HEIGHT, WHOLE_ROUND,
   type PieceState, type SlidePiece, type SlidePlan, type SlideSim,
 } from './day-slide';
 import { iconPaths } from './icons.generated';
@@ -22,6 +22,8 @@ export interface DaySlideProps<P extends SlidePiece> {
   pieces: readonly P[];
   /** The same as pressing its circle in the list. */
   onPress: (piece: P) => void;
+  /** A tap on the piece itself: the same as pressing its words in the list, which opens what there is to choose. */
+  onOpen: (piece: P) => void;
   /** Top left: the prayer that comes next. */
   next: string | null;
   /** Top right: "7 left", "1 done today". The number rolls as it changes. */
@@ -30,13 +32,19 @@ export interface DaySlideProps<P extends SlidePiece> {
   whole: { title: string; words: string };
 }
 
-const BUTTON = 64;
-const BUTTON_ICON = 28;
+/** What a finger can press, and what is seen of it. */
+const BUTTON = 48;
+const BUTTON_SEEN = 44;
+const BUTTON_ICON = 20;
 const UNDO_PATH = 'M8 5L4 9l4 4 M4 9h9.5a5.5 5.5 0 0 1 0 11H9';
 /** After one thing is done, how long it stays before the next takes its place. */
 const MOVE_ON_MS = 850;
 /** A second press this soon is the same press. */
 const LOCK_MS = 320;
+/** A tap can take its time: only a slide or a scroll makes it something else. */
+const TAP_MS = 5000;
+/** On the web Enter and Space also come as a tap in the middle of the bar. They have a meaning of their own here (ariaSlider). */
+const BY_KEY = PointerType.KEY;
 const WHOLE_LOCK_MS = 1500;
 /** The day closes up after its last wave. */
 const WHOLE_BUZZ_MS = 480;
@@ -52,15 +60,17 @@ const FILL_HEIGHT = 220;
  * The day as one bar you slide along. Each thing of the day is a piece of it,
  * the five prayers tall. The pieces grow under a finger, and the words over the
  * bar name the one it's on; the round button does it, and so does pulling the
- * piece up. It fills, leaps, and a wave runs out through the rest; when the last
- * one is done they all close up into one.
+ * piece up. A tap on a piece opens what its row in the list opens, to log it
+ * another way or to change it. A done one fills, leaps, and a wave runs out
+ * through the rest; when the last one is done they all close up into one.
  *
  * Everything in it can be done in the lists too, where each thing has its name
  * and a circle of its own: this shows the day, and is another way in. To a
  * screen reader the bar is one slider: a swipe moves along the day and says
- * where each thing stands, a double tap does it.
+ * where each thing stands, a double tap opens it, and what the round button does
+ * is among its actions.
  */
-export function DaySlide<P extends SlidePiece>({ pieces, onPress, next, count, whole }: DaySlideProps<P>) {
+export function DaySlide<P extends SlidePiece>({ pieces, onPress, onOpen, next, count, whole }: DaySlideProps<P>) {
   const styles = useStyles();
   const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(0);
@@ -87,6 +97,14 @@ export function DaySlide<P extends SlidePiece>({ pieces, onPress, next, count, w
     if (piece.state === 'open' || piece.state === 'due') haptics.mark();
     setPicked(piece.id);
     onPress(piece);
+  };
+
+  const open = (id: string | undefined) => {
+    const piece = pieces.find((p) => p.id === id);
+    if (!piece?.options) return;
+    // It stays the chosen one for as long as they are in it
+    clearTimeout(later.current);
+    onOpen(piece);
   };
 
   // A prayer's time comes in while they're here: it is what matters now
@@ -170,6 +188,7 @@ export function DaySlide<P extends SlidePiece>({ pieces, onPress, next, count, w
               if (on) clearTimeout(later.current);
             }}
             onPress={press}
+            onOpen={open}
           />
         ) : null}
       </View>
@@ -188,9 +207,10 @@ interface BarProps {
   onChoose: (id: string) => void;
   onHold: (on: boolean) => void;
   onPress: (id: string | undefined) => void;
+  onOpen: (id: string | undefined) => void;
 }
 
-function Bar({ pieces, width, chosen, kick, left, title, onChoose, onHold, onPress }: BarProps) {
+function Bar({ pieces, width, chosen, kick, left, title, onChoose, onHold, onPress, onOpen }: BarProps) {
   const theme = useTheme();
   const styles = useStyles();
   const calm = theme.reduceMotion;
@@ -252,10 +272,11 @@ function Bar({ pieces, width, chosen, kick, left, title, onChoose, onHold, onPre
     [sim]
   );
 
-  const doIt = useRef({ onChoose, onHold, onPress, ids: plan.ids });
-  doIt.current = { onChoose, onHold, onPress, ids: plan.ids };
+  const doIt = useRef({ onChoose, onHold, onPress, onOpen, ids: plan.ids });
+  doIt.current = { onChoose, onHold, onPress, onOpen, ids: plan.ids };
   const chose = useCallback((k: number) => doIt.current.ids[k] !== undefined && doIt.current.onChoose(doIt.current.ids[k]!), []);
   const pressed = useCallback((k: number) => doIt.current.onPress(doIt.current.ids[k]), []);
+  const opened = useCallback((k: number) => doIt.current.onOpen(doIt.current.ids[k]), []);
   const held = useCallback((on: boolean) => doIt.current.onHold(on), []);
   const gesture = useMemo(() => {
     const slide = Gesture.Pan()
@@ -288,16 +309,28 @@ function Bar({ pieces, width, chosen, kick, left, title, onChoose, onHold, onPre
     const tap = Gesture.Tap()
       .withTestId('day-slide-tap')
       .enabled(!plan.whole)
-      .onEnd((e, ok) => {
-        if (!ok) return;
-        const k = pieceAt(planV.value, e.x);
-        if (k === sim.value.sel) return;
-        sim.value.sel = k;
-        runOnJS(chose)(k);
+      .maxDuration(TAP_MS)
+      // Moved further than this it is a slide, or the page's scroll, and opens nothing
+      .maxDistance(SLIDE_FROM)
+      .onBegin((e) => {
+        sim.value.press = e.pointerType === BY_KEY ? -1 : tapAt(sim.value, planV.value, e.x, e.y);
+        run();
+      })
+      .onEnd((_, ok) => {
+        const k = sim.value.press;
+        if (!ok || k < 0) return;
+        if (k !== sim.value.sel) {
+          sim.value.sel = k;
+          runOnJS(chose)(k);
+        }
+        runOnJS(opened)(k);
+      })
+      .onFinalize(() => {
+        sim.value.press = -1;
         run();
       });
     return Gesture.Race(slide, tap);
-  }, [plan.whole, sim, planV, run, chose, pressed, held]);
+  }, [plan.whole, sim, planV, run, chose, pressed, opened, held]);
 
   const piece = pieces[at];
   const said = [[title, piece?.words].filter(Boolean).join(', '), left].filter(Boolean).join('. ');
@@ -306,7 +339,8 @@ function Bar({ pieces, width, chosen, kick, left, title, onChoose, onHold, onPre
     const { actionName } = e.nativeEvent;
     if (actionName === 'increment') go(at + 1);
     else if (actionName === 'decrement') go(at - 1);
-    else if (actionName === 'activate') onPress(piece?.id);
+    else if (actionName === 'activate') onOpen(piece?.id);
+    else if (actionName === 'do') onPress(piece?.id);
   };
   const colors = pieceColors(theme);
 
@@ -325,10 +359,10 @@ function Bar({ pieces, width, chosen, kick, left, title, onChoose, onHold, onPre
               accessibilityLabel: 'Your day',
               accessibilityValue: { text: said },
               accessibilityHint: 'Moves through your day, one thing at a time',
-              accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }, ...(piece?.action ? [{ name: 'activate', label: piece.action }] : [])],
+              accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }, ...(piece?.options ? [{ name: 'activate', label: piece.options }] : []), ...(piece?.action ? [{ name: 'do', label: piece.action }] : [])],
               onAccessibilityAction: onAction,
-              onAccessibilityTap: () => onPress(piece?.id),
-              ...ariaSlider({ at: at + 1, of: pieces.length, text: said, onMove: (to) => go(to - 1), onPress: () => onPress(piece?.id) }),
+              onAccessibilityTap: () => onOpen(piece?.id),
+              ...ariaSlider({ at: at + 1, of: pieces.length, text: said, onMove: (to) => go(to - 1), onPress: () => onOpen(piece?.id) }),
             })}
       >
         <View style={styles.fillAll} pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -495,11 +529,15 @@ function Do({ piece, onPress }: { piece: SlidePiece; onPress: () => void }) {
         disabled={waits}
         onPress={onPress}
         testID="day-slide-do"
-        style={({ pressed }) => [styles.do, ready ? styles.doReady : waits ? styles.doWaits : styles.doOther, pressed && ready && styles.doPressed, pressed && !theme.reduceMotion && styles.doGives]}
+        style={styles.do}
       >
-        <Svg width={BUTTON_ICON} height={BUTTON_ICON} viewBox="0 0 24 24" fill="none" {...decorativeSvgProps}>
-          <Path d={path} stroke={ready ? c.onAccent : waits ? c.inkMuted : c.accentInk} strokeWidth={ready || state === 'done' ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round" />
-        </Svg>
+        {({ pressed }) => (
+          <View style={[styles.disc, ready ? styles.doReady : waits ? styles.doWaits : styles.doOther, pressed && ready && styles.doPressed, pressed && !theme.reduceMotion && styles.doGives]}>
+            <Svg width={BUTTON_ICON} height={BUTTON_ICON} viewBox="0 0 24 24" fill="none" {...decorativeSvgProps}>
+              <Path d={path} stroke={ready ? c.onAccent : waits ? c.inkMuted : c.accentInk} strokeWidth={ready || state === 'done' ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
+          </View>
+        )}
       </Pressable>
     </Animated.View>
   );
@@ -566,7 +604,7 @@ const useStyles = makeStyles((t) => {
     words: { flex: 1, minWidth: 0 },
     // The day runs from left to right in every layout
     bar: { height: BAR_HEIGHT, marginTop: t.space[2], direction: 'ltr' },
-    pieces: { height: BAR_HEIGHT },
+    pieces: { height: BAR_HEIGHT, cursor: 'pointer' },
     fillAll: { ...corner, right: 0, bottom: 0 },
     piece: { ...corner, overflow: 'hidden' },
     edge: { ...corner, right: 0, bottom: 0 },
@@ -576,7 +614,9 @@ const useStyles = makeStyles((t) => {
     name: { ...corner, top: NAMES_TOP },
     dot: { ...corner, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: t.colors.ink },
     one: { ...corner, right: 0, height: WHOLE_HEIGHT, borderRadius: WHOLE_ROUND, backgroundColor: t.colors.accent },
-    do: { width: BUTTON, height: BUTTON, borderRadius: BUTTON / 2, alignItems: 'center', justifyContent: 'center' },
+    // Its disc ends where the bar does
+    do: { width: BUTTON, height: BUTTON, marginRight: (BUTTON_SEEN - BUTTON) / 2, borderRadius: BUTTON / 2, alignItems: 'center', justifyContent: 'center' },
+    disc: { width: BUTTON_SEEN, height: BUTTON_SEEN, borderRadius: BUTTON_SEEN / 2, alignItems: 'center', justifyContent: 'center' },
     doReady: { backgroundColor: t.colors.accent },
     doPressed: { backgroundColor: t.colors.accentPressed },
     doOther: { backgroundColor: t.colors.accentSoft },

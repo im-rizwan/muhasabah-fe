@@ -570,8 +570,8 @@ real('the app against the real server', () => {
     // The answer to that got lost: the same code again, and a new one
     expect(await answer(authApi.verifyEmail(begun, code))).toBe('EMAIL_TAKEN');
     expect(await answer(authApi.resendVerification(begun))).toBe('EMAIL_TAKEN');
-    // Changing an address says it too. Whether that stays is still Rizwan's to decide: without it, 'ok'
-    expect(['EMAIL_TAKEN', 'ok']).toContain(await answer(usersApi.requestEmailChange(begun, PASSWORD)));
+    // Changing an address says it too (Rizwan, 28 December 2026: "say it there too")
+    expect(await answer(usersApi.requestEmailChange(begun, PASSWORD))).toBe('EMAIL_TAKEN');
     // A sign-up from before the app was closed goes on with its number, and one that the server doesn't know has run out
     const kept = `kept.${email}`;
     await authApi.register(kept, PASSWORD);
