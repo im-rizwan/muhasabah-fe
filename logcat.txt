@@ -1,0 +1,27 @@
+12-28 16:41:26.097  4617  4617 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7f828fc324d0
+12-28 16:41:26.097  4617  4617 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7f828fc3e9d0
+12-28 16:41:26.097  4617  4617 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7f828fc41840
+12-28 16:41:26.110  4617  4617 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7f828fc324d0
+12-28 16:41:26.110  4617  4617 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7f828fc3e9d0
+12-28 16:41:26.110  4617  4617 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7f828fc41840
+12-28 16:41:26.117  4617  4617 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7f828fc324d0
+12-28 16:41:26.117  4617  4617 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7f828fc3e9d0
+12-28 16:41:26.117  4617  4617 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7f828fc41840
+12-28 16:41:26.123  4617  4617 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7f828fc324d0
+12-28 16:41:26.123  4617  4617 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7f828fc3e9d0
+12-28 16:41:26.123  4617  4617 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7f828fc41840
+12-28 16:41:27.359  4617  4655 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-28 16:41:27.360  4617  4655 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-28 16:41:27.361  4617  4655 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardToolbarGroupViewManager
+12-28 16:41:27.376  4617  4655 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-28 16:41:27.379  4617  4655 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class java.com.reactnativekeyboardcontroller.ClippingScrollViewDecoratorViewManager
+12-28 16:41:27.390  4617  4655 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-28 16:41:27.394  4617  4655 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-28 16:41:27.395  4617  4655 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class org.reactnative.maskedview.RNCMaskedViewManager
+12-28 16:41:28.108  4617  4655 I ReactNativeJS: Running "main"
+12-28 16:41:28.365  4617  4617 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{a2c17ba V.E...... ......ID 0,0-1080,2400 #1}
+12-28 16:41:29.080  4617  4655 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7f828fc324d0
+12-28 16:41:29.080  4617  4655 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7f828fc3e9d0
+12-28 16:41:29.081  4617  4655 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7f828fc41840
+12-28 16:41:30.887  4617  4655 I ReactNativeJNI: instanceHandle is null, event of type topAppear will be dropped
+12-28 16:41:31.817  4617  4655 I ReactNativeJS: '[lab]', 'DONE', 'in'
