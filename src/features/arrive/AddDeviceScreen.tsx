@@ -191,6 +191,11 @@ export function AddDeviceScreen() {
         {trouble ? <Notice {...fallbackNotice(trouble)} /> : null}
         {now.at === 'looking' ? null : <Text color="inkMuted">Only scan a screen of your own that’s in front of you. Never a code that someone sent you, or that a website asks you to scan.</Text>}
         {now.at === 'start' ? (
+          <Text variant="caption" color="inkMuted">
+            Your phone may ask about pictures and video. Muhasabah only reads the code, and keeps no picture.
+          </Text>
+        ) : null}
+        {now.at === 'start' ? (
           <ListGroup footer="Works once, for ten minutes. You type it on the other device after signing in there.">
             <ListRow icon="lock" title="Get a code to type instead" chevron onPress={() => void code()} />
           </ListGroup>
