@@ -214,7 +214,7 @@ async function reads(seconds: number, surah: number, from: number, to: number) {
 describe('leaving', () => {
   beforeEach(() => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
-    useWaiting.setState({ waiting: [], logged: [], pace: null, open: [] });
+    useWaiting.setState({ waiting: [], pace: null, open: [] });
     keep.state.setState({ standing: 'open' });
     let row: string | null = null;
     jest.spyOn(keep, 'beside').mockImplementation(async (_, change) => (row = change(row)));
@@ -289,6 +289,11 @@ describe('leaving', () => {
     await back();
     await fireEvent.press(screen.getByText('Log it'));
     expect(written.map(([, v]) => v)).toEqual([expect.objectContaining({ fromVerse: 1, toVerse: 3 }), expect.objectContaining({ fromVerse: 4, toVerse: 5 })]);
+    // Opened again and read once more, they were read once more
+    await away();
+    await start();
+    await reads(30, 67, 1, 3);
+    expect(screen.getByText('Read 1 to 3')).toBeTruthy();
   });
 
   it('two surahs in one visit are both offered, and one can be left out', async () => {

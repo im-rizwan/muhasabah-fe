@@ -19,12 +19,12 @@ beforeEach(() => {
 afterEach(async () => {
   await tearDown();
   keep.state.setState({ standing: 'closed' });
-  useWaiting.setState({ waiting: [], logged: [], pace: null, open: [] });
+  useWaiting.setState({ waiting: [], pace: null, open: [] });
   jest.useRealTimers();
 });
 const at = (surah: number, verse: number) => indexOf({ surah, verse });
 const DAY = '2026-12-14';
-const left = (day: string, from: number, to: number) => JSON.stringify({ waiting: [{ id: 'v', day, runs: [{ from, to }] }], logged: [], pace: null });
+const left = (day: string, from: number, to: number) => JSON.stringify({ waiting: [{ id: 'v', day, runs: [{ from, to }] }], pace: null });
 
 const summary = (p: Awaited<ReturnType<typeof phone>>, date: string) => p.send<DaySummary>('GET', '/tracking/summary', undefined, { date });
 
@@ -52,7 +52,7 @@ it('after the app was closed, Today offers it, and the habit and the day’s pil
   expect(toDo()).toBe(before - 1);
   const day = await summary(p, DAY);
   expect(day.quran).toEqual([expect.objectContaining({ fromVerse: 1, toVerse: 15, versesCount: 15 })]);
-  expect(JSON.parse(row!)).toMatchObject({ waiting: [], logged: [{ runs: [{ from: at(67, 1), to: at(67, 15) }] }] });
+  expect(row).toBeNull();
   expect(screen.queryByText('You read Al-Mulk 1 to 15')).toBeNull();
 });
 

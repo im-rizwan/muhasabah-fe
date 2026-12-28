@@ -56,8 +56,8 @@ function Offer() {
   const { runs, ids, day } = now;
   const log = (read: readonly Run[], how: string) => {
     setSheet(false);
-    void waiting.done(ids, read);
-    logReading(read, how, day, () => void waiting.unlogged(read));
+    void waiting.done(ids);
+    logReading(read, how, day);
   };
   const no = () => {
     setSheet(false);

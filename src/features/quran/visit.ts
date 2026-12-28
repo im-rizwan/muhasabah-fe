@@ -24,7 +24,6 @@ export class Visit {
 
   begin(): void {
     if (!this.kept || this.stop) return;
-    for (const { runs } of useWaiting.getState().logged) this.reading.skip(runs);
     this.reading.adopt(waiting.open(this.id, this.day));
     this.stop = this.reading.subscribe(() => {
       this.timer ??= setTimeout(this.hold, APART);
@@ -51,7 +50,7 @@ export class Visit {
     this.reading.settle(runs);
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-    if (this.here()) void waiting.done([this.id], runs);
+    if (this.here()) void waiting.done([this.id]);
     this.day = today();
     return day;
   }

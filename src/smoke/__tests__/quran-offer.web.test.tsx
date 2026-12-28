@@ -10,11 +10,11 @@ import { openWeb, settle, setUp, tearDownWeb, WIDTHS } from '../__testutils__/we
 afterEach(async () => {
   await tearDownWeb();
   keep.state.setState({ standing: 'closed' });
-  useWaiting.setState({ waiting: [], logged: [], pace: null, open: [] });
+  useWaiting.setState({ waiting: [], pace: null, open: [] });
 });
 
 it.each([WIDTHS.phone, WIDTHS.desktop])('%i wide: the next page offers what was read, and a press on the cross ends it', async (width) => {
-  let row: string | null = JSON.stringify({ waiting: [{ id: 'v', day: today(), runs: [{ from: indexOf({ surah: 67, verse: 1 }), to: indexOf({ surah: 67, verse: 12 }) }] }], logged: [], pace: null });
+  let row: string | null = JSON.stringify({ waiting: [{ id: 'v', day: today(), runs: [{ from: indexOf({ surah: 67, verse: 1 }), to: indexOf({ surah: 67, verse: 12 }) }] }], pace: null });
   jest.spyOn(keep, 'beside').mockImplementation(async (_, change) => (row = change(row)));
   await setUp({ server: 'typical' });
   keep.state.setState({ standing: 'open' });
