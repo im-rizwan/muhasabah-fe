@@ -162,8 +162,8 @@ def android(p, apk):
     seen = any(t.startswith('Let ') for t in phone.texts()); phone.shot('let-it-in'); say('  phone:', phone.texts()[:12])
     if not check('Android: its camera read the code from the browser’s screen', seen): return
     check('chromium: says that the phone has read it', w.says('Now say yes on your phone.')); w.shot('scanned')
-    phone.tap('Let it in'); time.sleep(2); phone.shot('asks-for-the-password'); phone.tap('Your password', tries=3) or phone.tap('Password', tries=2); phone.sh('input text Correct-horse-9'); time.sleep(1); phone.sh('input keyevent 66'); time.sleep(3)
-    if not any('is coming in' in t for t in phone.texts()): phone.shot('after-password'); say('  phone:', phone.texts()[:20]); phone.tap('Continue', tries=2); phone.tap('Let it in', tries=2)
+    yes = next((t for t in ('Let it in', 'It’s mine, let it in') if t in phone.texts()), 'Let it in'); say('  the button says:', yes); phone.tap(yes); time.sleep(3); phone.shot('asks-for-the-password'); phone.tap('Your password', tries=3) or phone.tap('Password', tries=2); phone.sh('input text Correct-horse-9'); time.sleep(1); phone.sh('input keyevent 66'); time.sleep(3)
+    if not any('is coming in' in t for t in phone.texts()): phone.shot('after-password'); say('  phone:', phone.texts()[:20]); phone.tap('Continue', tries=2); phone.tap(yes, tries=2)
     check('Android: "… is coming in"', phone.wait('is coming in', 10)); phone.shot('coming-in')
     finish(w, 'lab@example.org', 'qzhabit'); nowhere(w, text); w.go('/account/devices'); w.shot('devices')
     phone.open('/account/devices'); time.sleep(5); phone.shot('devices-after')
