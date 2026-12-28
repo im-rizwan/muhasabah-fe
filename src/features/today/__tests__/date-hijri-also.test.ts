@@ -69,6 +69,8 @@ describe('Also today', () => {
   it('anything logged (not a held intention) counts for the return banner', () => {
     expect(loggedAnything(empty)).toBe(false);
     expect(loggedAnything({ ...empty, intentions: [{ id: 'h', intentionId: 'i' }] })).toBe(false);
+    // Where a habit with a number a week stands isn't one either: with one of those, nobody was ever welcomed back
+    expect(loggedAnything({ ...empty, weeks: [{ itemId: 'gym', before: 0, after: 6, due: 3 }] } as typeof empty)).toBe(false);
     expect(loggedAnything({ ...empty, tasks: [{ id: 't', title: 'Call home' }] })).toBe(true);
   });
 });

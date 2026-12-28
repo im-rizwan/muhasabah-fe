@@ -15,3 +15,9 @@ it('after closing one, the page is quiet for the rest of the day', () => {
   // What couldn't load doesn't count, and neither does what is closed on a sheet of its own
   expect(choose([note('friday')], { 'load:today': null }, DAY)).toBe('friday');
 });
+
+it('nothing comes up in the place of one that couldn’t wait', () => {
+  const notes = [note('load:today', { now: true }), note('friday')];
+  expect(choose(notes, {}, DAY)).toBeNull();
+  expect(choose(notes, { 'load:today': null }, DAY)).toBe('friday');
+});

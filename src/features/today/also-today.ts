@@ -83,8 +83,10 @@ export function alsoTodayRows(day: DaySummary | undefined): AlsoTodayRow[] {
   return rows;
 }
 
+/** Lists of the day's summary that aren't something logged: what is held, and where habits with a number a week stand. */
+const NOT_LOGS = ['intentions', 'weeks'];
 /** Anything at all logged today (prayers included): the return banner steps aside then. */
 export function loggedAnything(day: DaySummary | undefined): boolean {
   if (!day) return false;
-  return Object.entries(day).some(([k, v]) => k !== 'intentions' && Array.isArray(v) && v.length > 0);
+  return Object.entries(day).some(([k, v]) => !NOT_LOGS.includes(k) && Array.isArray(v) && v.length > 0);
 }
