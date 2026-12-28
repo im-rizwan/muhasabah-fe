@@ -1,0 +1,3 @@
+PASS the website makes no accounts
+FAIL web (Error: /session/2838cb9620194813374dccbb5e52029e/element/f.FFF0F4E4C33E1B97F5A9488DAAB5973B.d.028965C90AEBE41FA50D5DB0AE0327E3.e.7/value: element not interactable element not interactable
+  (Session info: chrome=159.0.8154.58))
