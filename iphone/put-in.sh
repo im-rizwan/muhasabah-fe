@@ -16,4 +16,12 @@ if [ "$CODE_SIGNING_ALLOWED" != "NO" ] && [ -n "$EXPANDED_CODE_SIGN_IDENTITY" ];
     [ -e "$part" ] || continue
     /usr/bin/codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --timestamp=none --preserve-metadata=identifier,flags "$part"
   done
+  # The second time, Xcode sees nothing new and leaves out its own signing. So the app never leaves here unsigned
+  rights="$TARGET_TEMP_DIR/$WRAPPER_NAME.xcent"
+  if [ -f "$rights" ]; then
+    /usr/bin/codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --timestamp=none --generate-entitlement-der --entitlements "$rights" "$to"
+  elif [ "$EXPANDED_CODE_SIGN_IDENTITY" = "-" ]; then
+    /usr/bin/codesign --force --sign - --timestamp=none "$to"
+  fi
+  # Without that file Xcode is about to make it, and signs the app itself after this
 fi
