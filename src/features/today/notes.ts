@@ -1,5 +1,7 @@
+import { differenceInCalendarDays } from 'date-fns';
 import type { StripNote } from '@/components/ui/NoteStrip';
 import { closeNote, useClosedNotes, type Closed } from '@/features/shared/closed-notes';
+import { parseDay } from './date';
 import { useSteady } from './useSteady';
 
 /** Something to say over the day. */
@@ -12,8 +14,16 @@ export interface TodayNote extends StripNote {
   now?: boolean;
   /** It still matters once closed: these words then lead to it from the end of the page. */
   after?: string;
+  /** Closed, it comes back after this many days for as long as it's still so. Without it, never for the same thing. */
+  again?: number;
   /** What else closing it settles. */
   onClose?: () => void;
+}
+
+/** Whether they closed this one, and it isn't time for it again. */
+function shut({ id, again }: TodayNote, closed: Closed, today: string): boolean {
+  const day = closed[id];
+  return day === null || (!!day && !(again && differenceInCalendarDays(parseDay(today), parseDay(day)) >= again));
 }
 
 /** Notes in the order in which they matter, and what of them stands over the day: one at most. */
@@ -21,8 +31,8 @@ export function choose(notes: readonly TodayNote[], closed: Closed, today: strin
   // They have just closed one: another in its place would only be one more to close
   if (Object.values(closed).includes(today)) return null;
   // And what stands under a more pressing one waits for another look: closing that one brings nothing else up
-  if (notes.some((n) => n.now && !(n.id in closed))) return null;
-  return notes.find((n) => !n.now && !(n.id in closed))?.id ?? null;
+  if (notes.some((n) => n.now && !shut(n, closed, today))) return null;
+  return notes.find((n) => !n.now && !shut(n, closed, today))?.id ?? null;
 }
 
 /**
@@ -33,7 +43,7 @@ export function choose(notes: readonly TodayNote[], closed: Closed, today: strin
 export function useNotes(notes: readonly TodayNote[], ready: boolean, today: string) {
   const closed = useClosedNotes();
   const held = useSteady(ready ? choose(notes, closed, today) : null, ready, today);
-  const over = notes.find((n) => n.now && !(n.id in closed)) ?? notes.find((n) => n.id === held && !(n.id in closed)) ?? null;
+  const over = notes.find((n) => n.now && !shut(n, closed, today)) ?? notes.find((n) => n.id === held && !shut(n, closed, today)) ?? null;
   return {
     over,
     /** What matters and doesn't stand over the day: closed, or waiting its turn. */
