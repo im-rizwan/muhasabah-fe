@@ -100,3 +100,41 @@ struct ShortcutRules {
     if let prayer { state.prayed = Array((state.prayed + [prayer.key]).sorted().suffix(Self.prayersKept)) }
   }
 }
+
+/**
+ Whether someone is in Muhasabah itself. It doesn't ask whether the pause is on: the automation lives in
+ Shortcuts, so iOS goes on starting us after they switched it off, signed out or deleted the account.
+ */
+struct Presence {
+  /** What they just did here may still go out once they leave. */
+  static let after: TimeInterval = 30
+
+  private(set) var here = false
+  private var last = Date.distantPast
+  private var pausing = false
+
+  func isQuiet(_ now: Date) -> Bool { pausing || !here && now.timeIntervalSince(last) > Self.after }
+
+  /** True when they are really here, and what waited may go. */
+  mutating func came() -> Bool {
+    if !pausing { here = true }
+    return here
+  }
+
+  mutating func left(_ now: Date) {
+    if here { last = now }
+    here = false
+  }
+
+  /** The automation ran: from now on anything sent would show when, also right after they left us. */
+  mutating func otherOpened() { last = .distantPast }
+
+  /** Before the pause comes to the front. */
+  mutating func pauseBegins() {
+    pausing = true
+    here = false
+    last = .distantPast
+  }
+
+  mutating func pauseEnds() { pausing = false }
+}

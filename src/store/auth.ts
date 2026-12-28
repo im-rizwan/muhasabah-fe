@@ -6,6 +6,7 @@ import { ApiError, isApiError } from '@/api/errors';
 import type { AccountAnswer, AuthResponse, User } from '@/api/types';
 import { queryClient } from '@/api/query-client';
 import { onServerAwake } from '@/api/wake';
+import { forgetBegun } from '@/features/auth/begun';
 import { carryEmail } from '@/features/auth/carried-email';
 import { forgetReturnTo } from '@/features/web/return-to';
 import { keep, onRecords } from '@/ledger/here';
@@ -342,6 +343,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     epoch += 1;
     stopCheckingSession();
     carryEmail('');
+    forgetBegun();
     unfinished.signedIn(response.user.id);
     await tokenStore.set(response.tokens);
     await Promise.all([lastEmailStore.set(response.user.email), lastActiveStore.set()]);

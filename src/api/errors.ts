@@ -15,6 +15,10 @@ export type ApiErrorCode =
   | 'SESSION_REVOKED' // 401 any signed-in call: signed out elsewhere
   | 'INVALID_PASSWORD' // 403 current password wrong (change password, delete, change email)
   | 'PASSWORD_UNCHANGED' // 422 new password equals the current one
+  | 'EMAIL_TAKEN' // 409 the address has an account: sign-up, its code, a new code, and changing the email
+  | 'SIGN_UP_NOT_FOUND' // 404 a new code for a sign-up that has run out
+  | 'EMAIL_LIMIT' // 503 today's emails are used up
+  | 'EMAIL_SERVICE_ERROR' // 503 the email couldn't be sent
   | 'INVALID_RESET_TOKEN' // 422 confirmed code older than 10 minutes
   | 'TERMS_NOT_AGREED' // 403 sign-up: without the version of the Terms that counts now (an older app)
   | 'SESSION_NOT_FOUND' // 404 device already signed out

@@ -15,6 +15,16 @@ export const WHY: Record<Why, string> = {
 /** "6 January", the day something waits for. */
 export const dayOf = (at: string): string => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 
+/** Where a code comes from. For the first days nobody has a recovery code, and someone who signed up in a browser has no phone to ask. */
+export const WHERE = 'On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code.';
+
+/** Without the key, the server erases what was logged this long after it has told them by email. */
+export const ERASED_AFTER_MS = 14 * 86_400_000;
+
+/** What is so about the earlier entries after starting again here. */
+export const earlier = (due: string | null | undefined): string =>
+  due ? `Your earlier entries are erased on ${dayOf(due)}` : due === null ? 'Your earlier entries are still there' : 'You began again on this device';
+
 /** "One change", "4 changes": things on this device that the server doesn't have. */
 export const changes = (n: number): string => (n === 1 ? 'One change' : `${n} changes`);
 /** "One record", "12 records": a record is about a day of entries. */

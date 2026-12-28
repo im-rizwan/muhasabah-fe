@@ -12,6 +12,7 @@ import { trackingSummaryApi, trackingSummaryKeys } from '@/api/tracking-summary'
 import { queryClient } from '@/api/query-client';
 import { timesCache } from '@/features/prayer-times/device-cache';
 import { fetchPrayerStatuses } from '@/features/shared/prayer-statuses';
+import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
@@ -21,7 +22,7 @@ import { buildDay, rowWords } from '../prayers';
 import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
 import { currentToast, dayLog, mockRoutine, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
-import { LOAD_ERROR_COPY } from '@/features/shared/LoadError';
+import { __resetClosedNotesForTests, closeNote } from '@/features/shared/closed-notes';
 
 __serverAnswersForTests();
 
@@ -125,6 +126,8 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup();
   resetScreenState();
   timesCache.clear();
+  // What they closed in one test isn't closed in the next
+  __resetClosedNotesForTests();
   jest.restoreAllMocks();
   jest.useRealTimers();
   mockPush.mockReset();
@@ -434,6 +437,24 @@ describe('TD-Today', () => {
     expect(screen.getByRole('button', { name: 'Hold an intention' })).toBeTruthy();
   });
 
+  it('121: after starting again, the day the earlier entries go stands there in place of Welcome back', async () => {
+    mockApi();
+    jest.spyOn(trackingSummaryApi, 'days').mockResolvedValue({ startDate: '2026-12-12', endDate: '2026-12-13', days: [] });
+    keep.state.setState({ standing: 'open', apart: { due: '2027-01-11T10:00:00.000Z' } });
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Your earlier entries are erased on 11 January')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Get them back$/ })).toBeTruthy();
+    expect(screen.queryByText('Welcome back')).toBeNull();
+    // Closed for the day, and nothing takes its place
+    await act(async () => fireEvent.press(screen.getByTestId('note-close')));
+    await act(async () => jest.advanceTimersByTime(400));
+    expect(screen.queryByText(/are erased on/)).toBeNull();
+    expect(screen.queryByText('Welcome back')).toBeNull();
+    // Its way back stays at the end of the page
+    expect(screen.getByText('Get your earlier entries back')).toBeTruthy();
+    await act(async () => keep.state.setState({ standing: 'closed', apart: null }));
+  });
+
   it('TD-Return: after two quiet days, Welcome back offers the open prayer and no count of days', async () => {
     mockApi();
     jest.spyOn(trackingSummaryApi, 'days').mockResolvedValue({
@@ -443,7 +464,7 @@ describe('TD-Today', () => {
     });
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Welcome back')).toBeTruthy();
-    expect(screen.getByText('There is nothing to catch up on. Begin wherever you are.')).toBeTruthy();
+    expect(screen.getByLabelText('Welcome back. There is nothing to catch up on. Begin wherever you are. Log Dhuhr')).toBeTruthy();
     expect(screen.getByText('Log Dhuhr')).toBeTruthy();
     // Nothing is taken away: the whole day is there to begin from
     expect(screen.getByText('Log something')).toBeTruthy();
@@ -487,7 +508,50 @@ describe('TD-Today', () => {
     });
   });
 
-  it('prayer times not set up: a Notice that leads to Prayer times', async () => {
+  it('a note over the day closes at once, nothing takes its place that day, and it doesn’t come back for the same thing', async () => {
+    const friday = async (day: number) => {
+      at(new Date(2026, 11, day, 11, 0));
+      mockApi({ summary: summaryOf(`2026-12-${day}`), times: new ApiError(404, 'NOT_FOUND', 'Not configured') });
+      const view = await renderScreen(<TodayScreen />);
+      await screen.findByText('Salah today');
+      return view;
+    };
+    const first = await friday(18);
+    // Both have something to say, and one says it; the other is a line at the end of the page meanwhile
+    expect(await screen.findByText('Your prayer times aren’t set up yet')).toBeTruthy();
+    expect(screen.queryByText('It’s Jumu’ah')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Set up prayer times' })).toBeNull();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Close “Your prayer times aren’t set up yet”' })));
+    expect(screen.queryByTestId('note-strip')).toBeNull();
+    // What matters is still found: the last lines of Today lead there
+    await act(async () => fireEvent.press(screen.getByRole('link', { name: 'Set up prayer times' })));
+    expect(mockPush).toHaveBeenCalledWith('/prayer-times');
+    await first.unmount();
+
+    // Come back the same day: the page stays quiet. A week later Friday says its own, and the closed one doesn't come back
+    const again = await friday(18);
+    expect(screen.queryByTestId('note-strip')).toBeNull();
+    await again.unmount();
+    await friday(25);
+    expect(await screen.findByText('It’s Jumu’ah')).toBeTruthy();
+    expect(screen.queryByText('Your prayer times aren’t set up yet')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Set up prayer times' })).toBeTruthy();
+  });
+
+  it('a day that can’t load says so even when something else was closed that day, and closes too', async () => {
+    closeNote('friday:2026-12-14', '2026-12-14');
+    mockApi();
+    jest.spyOn(trackingSummaryApi, 'day').mockImplementation(fail500);
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Couldn’t load today', {}, { timeout: 4000 })).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByTestId('note-close')));
+    expect(screen.queryByText('Couldn’t load today')).toBeNull();
+    const calls = jest.mocked(trackingSummaryApi.day).mock.calls.length;
+    await act(async () => fireEvent.press(screen.getByRole('link', { name: 'Couldn’t load today. Try again' })));
+    expect(jest.mocked(trackingSummaryApi.day).mock.calls.length).toBeGreaterThan(calls);
+  }, 20_000);
+
+  it('prayer times not set up: a note that leads to Prayer times', async () => {
     mockApi({ times: new ApiError(404, 'NOT_FOUND', 'Not configured') });
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Your prayer times aren’t set up yet')).toBeTruthy();
@@ -505,7 +569,7 @@ describe('TD-Today', () => {
     );
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Couldn’t load today', {}, { timeout: 4000 })).toBeTruthy();
-    expect(screen.getByText('Your entries are safe. This is only about showing them here.')).toBeTruthy();
+    expect(screen.getByLabelText('Couldn’t load today. Your entries are safe. Try again')).toBeTruthy();
     // flows/00: never the danger Notice, which is announced as an alert
     expect(screen.queryByRole('alert')).toBeNull();
     // B2: logging never waits for the day's logs; the tap is blind (it never overwrites a log already there)
@@ -607,7 +671,7 @@ describe('TD-Today', () => {
     // Queries pause offline: the day can't load, so it says so instead of loading forever
     expect(await screen.findByText('Couldn’t load today')).toBeTruthy();
     // The shared LoadError's offline words: logging still saves on the device
-    expect(screen.getAllByText(LOAD_ERROR_COPY.offline).length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText(/Logging still works/).length).toBeGreaterThan(0);
     await act(async () => {
       await new Promise((r) => setTimeout(r, 600));
     });
