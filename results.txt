@@ -1,0 +1,35 @@
+install: Performing Streamed Install
+Success
+  phone says: DONE up
+PASS Android: signing up still works in the app, with browsers refused 
+  phone says: DONE code
+PASS Android: and with the emailed code the account is there 
+the wall: ['OK', 'OK']
+  phone: ['Back', 'Back', 'Let Chrome on Linux in?', 'It will open everything you’ve logged, and stay signed in until you sign it out.', 'This screen may not be near you', 'It’s on another network than this phone. That’s normal if one of them uses mobile data. But if someone sent you the code, or is telling you what to press, stop: they could read everything you log.', 'Stop', 'Stop', 'It’s mine, let it in', 'It’s mine, let it in']
+PASS Android: its camera read the code from the browser’s screen 
+PASS chromium: says that the phone has read it 
+  the button says: It’s mine, let it in
+  NOT FOUND Your password | ['Your password first', 'Your password first', 'Close', 'So that nobody who picks up your device can do this.', 'Password', 'Password', 'Show password', 'Continue', 'Continue']
+PASS Android: "… is coming in" 
+PASS chromium: asks "Is this you?" 
+PASS chromium: signed in and open (http://localhost:8082/today)
+PASS chromium: shows what was logged on the phone 
+PASS chromium: the QR code is not in what was sent (5777 letters looked at)
+PASS chromium: the QR code is not in the addresses (250 letters looked at)
+PASS chromium: the QR code is not in the log (2 letters looked at)
+PASS chromium: the QR code is not in what the browser keeps (19287 letters looked at)
+PASS Android: the code isn’t in the phone’s log (10284619 letters looked at)
+PASS Android: nor in its files 
+  Google’s sender in the log: 5
+    12-28 08:27:47.212  5288  6290 W TransportRuntime: Transport backend 'cct' is not registered
+    12-28 08:27:47.212  5288  6290 W TransportRuntime: Transport backend 'cct' is not registered
+    12-28 08:27:47.801  5288  6290 W TransportRuntime: Transport backend 'cct' is not registered
+    12-28 08:27:48.227  5288  6290 W TransportRuntime: Transport backend 'cct' is not registered
+    12-28 08:27:48.229  5288  6290 W TransportRuntime: Transport backend 'cct' is not registered
+PASS Android: a scanner reads the code from its screen (63 letters)
+PASS Android: the other phone lets it in (let in {"device":"Android phone or tablet","near":false})
+PASS Android: asks "Is this you?" 
+  phone says: HAS {"status":"signedIn","standing":"open","waiting":0,"codeMark":"unseen","email":"partner@example.org","prayers":1,"items":[]} | DONE has
+PASS Android: has what was logged on the other phone 
+PASS Android: without the camera it offers the code to type 
+BAD 0

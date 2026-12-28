@@ -1,0 +1,122 @@
+ran 001_platform.sql
+ran 002_accounts.sql
+ran 003_mail.sql
+ran 004_vault.sql
+ran 005_catalogue.sql
+ran 006_copies.sql
+ran 007_newcomers.sql
+ran 008_counts_stay.sql
+the database is up to date
+{"time":"2026-12-28T08:26:38.859804462Z","level":"INFO","msg":"started","mode":"test","port":"3611"}
+{"time":"2026-12-28T08:26:51.693121822Z","level":"INFO","msg":"request","request":"0e5bec51-bdbf-425d-b29f-9d33cc2e7a37","pattern":"POST /api/v1/auth/register","status":201,"ms":55,"proxies":0}
+{"time":"2026-12-28T08:26:51.95310991Z","level":"INFO","msg":"request","request":"db0644c2-7bd9-44de-b786-0f04485854eb","pattern":"POST /api/v1/auth/verify-email","status":200,"ms":6,"proxies":0}
+{"time":"2026-12-28T08:26:51.997225464Z","level":"INFO","msg":"request","request":"5da4ef30-1eff-4cee-b215-48020e0772fc","pattern":"POST /api/v1/auth/login","status":200,"ms":38,"proxies":0}
+{"time":"2026-12-28T08:26:52.018416437Z","level":"WARN","msg":"request","request":"9597e192-9b8a-4376-8052-bf966ad24a4e","pattern":"GET /api/v2/vault","status":404,"ms":6,"proxies":0}
+{"time":"2026-12-28T08:26:52.062429159Z","level":"INFO","msg":"request","request":"9f98e17b-b541-4117-af3e-45b5c03ecfb4","pattern":"PUT /api/v2/vault","status":201,"ms":10,"proxies":0}
+{"time":"2026-12-28T08:26:52.071692098Z","level":"INFO","msg":"request","request":"85a0342b-6e09-41a3-9b1c-0df4c59aee67","pattern":"GET /api/v2/records","status":200,"ms":3,"proxies":0}
+{"time":"2026-12-28T08:26:52.101280681Z","level":"INFO","msg":"request","request":"a6ee0ba8-0bd9-4f1c-9fae-f992cbafebed","pattern":"PUT /api/v2/now","status":200,"ms":13,"proxies":0}
+{"time":"2026-12-28T08:26:52.106700864Z","level":"INFO","msg":"request","request":"990cb3da-11c9-441a-8467-b75c2a8bda7f","pattern":"GET /api/v2/records","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T08:26:58.873552526Z","level":"INFO","msg":"job done","job":"clean limits","ms":9}
+{"time":"2026-12-28T08:26:58.878686487Z","level":"INFO","msg":"database size","percent":0,"mb":8}
+{"time":"2026-12-28T08:26:58.879420167Z","level":"INFO","msg":"job done","job":"watch size","ms":2}
+{"time":"2026-12-28T08:26:58.882239607Z","level":"INFO","msg":"job done","job":"clean journal","ms":1}
+{"time":"2026-12-28T08:26:58.900615884Z","level":"INFO","msg":"job done","job":"clean mail","ms":10}
+{"time":"2026-12-28T08:26:58.914861862Z","level":"INFO","msg":"job done","job":"clean accounts","ms":12}
+{"time":"2026-12-28T08:26:58.93680425Z","level":"INFO","msg":"job done","job":"clean vault","ms":19}
+{"time":"2026-12-28T08:26:58.938807844Z","level":"INFO","msg":"job done","job":"waiting addresses","ms":1}
+{"time":"2026-12-28T08:26:58.941053554Z","level":"INFO","msg":"job done","job":"waiting removals","ms":1}
+{"time":"2026-12-28T08:27:07.643947571Z","level":"INFO","msg":"request","request":"3b83d061-7912-40c9-850e-adcbc209cb27","pattern":"POST /api/v1/auth/register","status":201,"ms":67,"proxies":0}
+{"time":"2026-12-28T08:27:08.392590003Z","level":"INFO","msg":"request","request":"5087a8ca-3bac-45f3-8d03-46aef8cbc819","pattern":"POST /api/v1/auth/verify-email","status":200,"ms":9,"proxies":0}
+{"time":"2026-12-28T08:27:08.602419735Z","level":"INFO","msg":"request","request":"fc02ab9a-ae29-4fd2-97a8-57a318a6ef1c","pattern":"POST /api/v1/auth/login","status":200,"ms":42,"proxies":0}
+{"time":"2026-12-28T08:27:09.360034102Z","level":"WARN","msg":"request","request":"fbcb010d-fb00-4f2c-beb3-32fa37b515aa","pattern":"GET /api/v2/vault","status":404,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:27:09.388700738Z","level":"INFO","msg":"request","request":"3fce7cca-ceeb-4c05-937a-d557e100b970","pattern":"PUT /api/v2/vault","status":201,"ms":6,"proxies":0}
+{"time":"2026-12-28T08:27:09.439200253Z","level":"INFO","msg":"request","request":"743b3ecb-dbfa-49ce-8082-122edcb4f8d9","pattern":"GET /api/v2/records","status":200,"ms":3,"proxies":0}
+{"time":"2026-12-28T08:27:09.441463639Z","level":"INFO","msg":"request","request":"0299652c-16c9-4acd-9e2a-15a8967518dc","pattern":"GET /api/v2/vault/removal","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:27:09.461621541Z","level":"INFO","msg":"request","request":"01a7b2a9-f197-45db-b7fb-147fbf00baf8","pattern":"GET /api/v2/vault/removal","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T08:27:09.610692108Z","level":"INFO","msg":"request","request":"3a6bcf43-0ad7-429f-becc-4a0cd638fe8b","pattern":"PUT /api/v2/now","status":200,"ms":45,"proxies":0}
+{"time":"2026-12-28T08:27:09.632336671Z","level":"INFO","msg":"request","request":"74135022-cf56-43d5-970f-160f41f71c79","pattern":"GET /api/v2/records","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:27:09.89322811Z","level":"INFO","msg":"request","request":"0fef4e81-e3d8-428e-8212-77d6b1d0e096","pattern":"GET /api/v2/records","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:27:10.437489498Z","level":"INFO","msg":"request","request":"a741bee7-333d-46d9-9518-2112f90b3a7b","pattern":"GET /api/v2/records","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:27:16.50711264Z","level":"INFO","msg":"request","request":"8feded95-81bd-4f87-a18e-1539c3ded2a4","pattern":"GET /api/v2/records","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:27:16.97651266Z","level":"INFO","msg":"request","request":"6f69f8e3-24da-4e0e-b845-86793d91a439","pattern":"GET /api/v2/records","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T08:27:20.906488709Z","level":"INFO","msg":"request","request":"71492592-9ec8-4fb5-92eb-363cf382c018","pattern":"GET /api/v2/records","status":200,"ms":4,"proxies":0}
+{"time":"2026-12-28T08:27:21.073080583Z","level":"INFO","msg":"request","request":"b2f6510d-789b-4b39-ba42-378adc9b1c30","pattern":"GET /api/v1/auth/sessions","status":200,"ms":5,"proxies":0}
+{"time":"2026-12-28T08:27:21.136710763Z","level":"INFO","msg":"request","request":"17366eae-a66c-4fc1-9fe5-1e8bd0c181f5","pattern":"GET /api/v2/records","status":200,"ms":6,"proxies":0}
+{"time":"2026-12-28T08:27:25.254002051Z","level":"INFO","msg":"request","request":"e25bd59a-7abe-4251-aa40-324e02f8b4da","pattern":"GET /api/v2/records","status":200,"ms":3,"proxies":0}
+{"time":"2026-12-28T08:27:25.526666944Z","level":"INFO","msg":"request","request":"15f1462c-2fb7-4dff-a415-7aa47eb5374b","pattern":"GET /api/v2/records","status":200,"ms":12,"proxies":0}
+{"time":"2026-12-28T08:27:31.875129866Z","level":"INFO","msg":"request","request":"497642a6-fcc5-479c-a2cb-b4e35d340c2d","pattern":"GET /api/v2/records","status":200,"ms":5,"proxies":0}
+{"time":"2026-12-28T08:27:37.221884483Z","level":"INFO","msg":"request","request":"13d5d753-c466-40b8-9cc4-b186748e5670","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:37.22368423Z","level":"INFO","msg":"request","request":"d9dfc9c2-a4f2-4aa5-a8bd-30b805217f18","pattern":"POST /api/v2/arrivals","status":201,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:39.237015371Z","level":"INFO","msg":"request","request":"b964c14a-3d23-406f-b595-c6fbaed21ab2","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:39.238479891Z","level":"INFO","msg":"request","request":"5b330a00-8663-4be9-a580-74e6f25b5148","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:41.241769733Z","level":"INFO","msg":"request","request":"be933d77-6c08-4362-9dc6-10a7a5699b2b","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:41.574697864Z","level":"INFO","msg":"request","request":"90a4ce47-3afe-431b-ab4c-647759fc3090","pattern":"GET /api/v2/records","status":200,"ms":21,"proxies":0}
+{"time":"2026-12-28T08:27:43.247930558Z","level":"INFO","msg":"request","request":"d0484f69-1060-43d5-9b50-c740c89e2b24","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:45.254213932Z","level":"INFO","msg":"request","request":"93c17d93-511f-4f1a-9b5c-39ca572a5086","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:47.258681045Z","level":"INFO","msg":"request","request":"a4c50e6e-c58d-4756-b58c-c331d79023c1","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:48.586945008Z","level":"INFO","msg":"request","request":"acad0894-d9ac-4f46-8aef-aa31cc74c3b8","pattern":"POST /api/v2/arrivals/look","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:27:49.263480606Z","level":"INFO","msg":"request","request":"275c355f-2f33-4f46-9bc6-7b6aed1cd050","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:51.267673115Z","level":"INFO","msg":"request","request":"49fe4535-a757-4727-9bca-be17bff4e1da","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:53.273740973Z","level":"INFO","msg":"request","request":"1637650d-cfc0-44df-83d0-167689c9f5ef","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:55.278577148Z","level":"INFO","msg":"request","request":"47a55ec1-0201-44dd-898b-04b91692c6ee","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:57.281081737Z","level":"INFO","msg":"request","request":"3e3933bd-cf42-40e5-ade9-1a3a884f0539","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:27:59.283157403Z","level":"INFO","msg":"request","request":"ba5882ed-fd83-465e-85dc-cd723eb0d374","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:01.285738835Z","level":"INFO","msg":"request","request":"64f1fc8b-de95-481d-8f0a-211d5afb0d38","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:01.730300489Z","level":"WARN","msg":"request","request":"11e7da5f-0fda-423f-87cf-ecba8bb1efdc","pattern":"POST /api/v2/arrivals/let-in","status":403,"ms":5,"proxies":0}
+{"time":"2026-12-28T08:28:03.288064672Z","level":"INFO","msg":"request","request":"e1be7265-3799-4491-a61d-b83e9554b3cd","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:05.290666058Z","level":"INFO","msg":"request","request":"bba38e68-cc87-4819-bab5-4e3695f6b38e","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:07.293079903Z","level":"INFO","msg":"request","request":"41a55e4f-5252-4e57-98fa-02c7ab0fe54f","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:09.29551786Z","level":"INFO","msg":"request","request":"6be45ac9-e42f-4acf-a6ea-ee4c3d20651d","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:11.29779601Z","level":"INFO","msg":"request","request":"0566fb2e-9998-4053-9de5-3f9bc82c6391","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:13.300335703Z","level":"INFO","msg":"request","request":"b0a8d27c-9b01-4b4c-afe5-c8d566e2c73d","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:15.302701932Z","level":"INFO","msg":"request","request":"6c2f8e2f-44bc-4dbb-9657-4d51739abc31","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:17.304786355Z","level":"INFO","msg":"request","request":"ab25fd0d-47ec-48eb-b37b-3ed7eb7207d2","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:19.308267728Z","level":"INFO","msg":"request","request":"9070142b-e1c7-481c-ae06-436202c19fb2","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:21.312092815Z","level":"INFO","msg":"request","request":"a0eb86fd-ee9a-463c-9ea3-91d624f21b25","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:23.314879294Z","level":"INFO","msg":"request","request":"0ab35c25-be4b-4790-9717-ef6e4da7a981","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:24.276877967Z","level":"INFO","msg":"request","request":"8c7eafe4-5ee2-409f-b1c3-0378da2a7958","pattern":"POST /api/v2/confirm","status":200,"ms":41,"proxies":0}
+{"time":"2026-12-28T08:28:24.350576555Z","level":"INFO","msg":"request","request":"b41e31de-ce0d-4ad6-9d86-9dbea0b9f346","pattern":"POST /api/v2/arrivals/let-in","status":200,"ms":4,"proxies":0}
+{"time":"2026-12-28T08:28:25.318110765Z","level":"INFO","msg":"request","request":"2c439b6e-7eaf-4494-b437-32bd700b0a2d","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:31.824204185Z","level":"INFO","msg":"request","request":"7773067e-b8e7-49d9-a817-eef5af2256f4","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:31.828564295Z","level":"INFO","msg":"request","request":"4edc790e-4f61-4662-a398-1c195f7e19db","pattern":"POST /api/v2/arrivals/enter","status":200,"ms":3,"proxies":0}
+{"time":"2026-12-28T08:28:31.845180115Z","level":"INFO","msg":"request","request":"048e0be7-6489-4285-a9a3-73714845a47c","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:31.847459437Z","level":"INFO","msg":"request","request":"09e37141-59d1-47da-9c04-e44189fa63f6","pattern":"GET /api/v2/vault","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T08:28:31.850246383Z","level":"INFO","msg":"request","request":"6618614e-20c7-498e-9301-9214162f4916","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:31.850791674Z","level":"INFO","msg":"request","request":"4fac9430-d2e3-47f7-bc7a-7e78f466f0ef","pattern":"POST /api/v2/arrivals/over","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:31.85331997Z","level":"INFO","msg":"request","request":"24ca9ed2-dd92-4cc4-8aba-9a023991ed2e","pattern":"GET /api/v2/vault","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T08:28:31.885724454Z","level":"INFO","msg":"request","request":"f1d1a37e-819d-4484-8994-3587d666cc9e","pattern":"POST /api/v2/arrivals/over","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:31.893234641Z","level":"INFO","msg":"request","request":"1b45887f-5eac-44c4-8adb-d722aee411e8","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:31.895651028Z","level":"INFO","msg":"request","request":"ae6526af-4980-49b9-8860-7d40f5aec1f9","pattern":"GET /api/v2/records","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T08:28:31.910225451Z","level":"INFO","msg":"request","request":"38e705ce-ae8f-400c-8cea-d62b44c55281","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:31.913178488Z","level":"INFO","msg":"request","request":"522abf8b-26d1-4d67-b584-847756d7cf9c","pattern":"GET /api/v2/vault/removal","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:28:37.258578559Z","level":"INFO","msg":"request","request":"e10892f4-7c42-4fd9-968b-46e0fdc1abb5","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:37.260090499Z","level":"INFO","msg":"request","request":"b183b97f-7a4d-42e4-8127-b3315b68ff50","pattern":"GET /api/v1/auth/session","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:37.314831516Z","level":"INFO","msg":"request","request":"4cd60622-f533-4756-b0f9-890dcb486089","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:37.320292775Z","level":"INFO","msg":"request","request":"3ef2a96e-0087-4f1e-9b6e-929cae3bfd11","pattern":"GET /api/v2/vault/removal","status":200,"ms":6,"proxies":0}
+{"time":"2026-12-28T08:28:37.321363785Z","level":"INFO","msg":"request","request":"d31917bb-8ff5-4b70-aa57-d8c81a5daed6","pattern":"GET /api/v1/auth/sessions","status":200,"ms":5,"proxies":0}
+{"time":"2026-12-28T08:28:37.345602312Z","level":"INFO","msg":"request","request":"7afb109c-55ea-4ef4-beb0-eb7cb4e51c78","pattern":"GET /api/v2/records","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:28:39.227039045Z","level":"INFO","msg":"request","request":"9e37571b-5f4e-4f37-893e-0fa4b389ffdb","pattern":"GET /api/v2/records","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:28:39.351580552Z","level":"INFO","msg":"request","request":"db8add89-bdf4-41f1-819b-a431f220b9e5","pattern":"GET /api/v2/records","status":200,"ms":3,"proxies":0}
+{"time":"2026-12-28T08:28:56.71517146Z","level":"INFO","msg":"request","request":"0a4fcc0a-0855-4d8c-a294-9e33194c5324","pattern":"POST /api/v2/arrivals","status":201,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:28:58.756900026Z","level":"INFO","msg":"request","request":"1553387c-a476-4f74-a6a4-95d0303ca818","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:29:00.771942716Z","level":"INFO","msg":"request","request":"131188bf-4512-4586-9f02-15c242c5734d","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:29:02.481290694Z","level":"INFO","msg":"request","request":"369ba4f3-2a56-4081-a204-06e06ec874b7","pattern":"POST /api/v2/arrivals/look","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:29:02.793790032Z","level":"INFO","msg":"request","request":"c5944929-acf6-4372-9451-3ecd9af9eb63","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:29:04.805180809Z","level":"INFO","msg":"request","request":"1562d3ef-09bb-4e8c-866a-414569bcd17a","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:29:05.537475541Z","level":"INFO","msg":"request","request":"0a109cca-7216-46f3-a5c1-bdc65d2fabf8","pattern":"POST /api/v2/confirm","status":200,"ms":47,"proxies":0}
+{"time":"2026-12-28T08:29:05.563533652Z","level":"INFO","msg":"request","request":"2549559c-2014-46f8-bc97-c29e38f4b2b8","pattern":"POST /api/v2/arrivals/let-in","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:29:06.824789603Z","level":"INFO","msg":"request","request":"ffc51a89-06bc-41de-8fc0-7979f4714e59","pattern":"POST /api/v2/arrivals/collect","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:29:11.210138359Z","level":"INFO","msg":"request","request":"1c88fa06-f2ee-4724-a85f-30422e96c471","pattern":"POST /api/v2/arrivals/enter","status":200,"ms":6,"proxies":0}
+{"time":"2026-12-28T08:29:11.312399516Z","level":"INFO","msg":"request","request":"bcbc5048-1ad7-4985-85c9-499803a0a51a","pattern":"GET /api/v2/vault","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T08:29:11.337463268Z","level":"INFO","msg":"request","request":"fe164657-a7b5-41e1-ab1d-e25170d6e54d","pattern":"POST /api/v2/arrivals/over","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:29:11.34386549Z","level":"INFO","msg":"request","request":"9a60995b-33ff-4de1-9f7d-1536b448a19e","pattern":"GET /api/v2/vault","status":200,"ms":4,"proxies":0}
+{"time":"2026-12-28T08:29:11.497355496Z","level":"INFO","msg":"request","request":"3cc943b5-89d5-4902-8638-353617a02c62","pattern":"POST /api/v2/arrivals/over","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T08:29:11.51132347Z","level":"INFO","msg":"request","request":"52c4904d-d9a0-4831-82b2-f4204640d1bb","pattern":"GET /api/v2/records","status":200,"ms":9,"proxies":0}
+{"time":"2026-12-28T08:29:11.636103238Z","level":"INFO","msg":"request","request":"d273a390-4097-4463-a66c-6d7053dbcaa9","pattern":"GET /api/v2/vault/removal","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T08:29:20.940055609Z","level":"INFO","msg":"request","request":"1b0d529d-30e1-4534-bbca-770ba752e34f","pattern":"GET /api/v2/records","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:29:21.050449065Z","level":"INFO","msg":"request","request":"07dda71c-21c8-4317-8520-6fddfd319d07","pattern":"GET /api/v1/auth/session","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T08:29:21.056012141Z","level":"INFO","msg":"request","request":"56eadb11-2d9f-4f7c-a52b-f2051d2bbbe3","pattern":"GET /api/v2/records","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:29:21.468703122Z","level":"INFO","msg":"request","request":"82a6ba94-35fd-47c0-82b0-74e35a03ca6a","pattern":"GET /api/v2/records","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T08:29:21.967956172Z","level":"INFO","msg":"request","request":"26a6d90b-a504-42de-8b3f-d93c98541049","pattern":"GET /api/v2/records","status":200,"ms":7,"proxies":0}
+{"time":"2026-12-28T08:29:28.574773676Z","level":"INFO","msg":"request","request":"9f2cf610-b389-441b-9a81-ff679134c3c7","pattern":"GET /api/v2/records","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T08:29:34.23539301Z","level":"INFO","msg":"request","request":"a987b8c7-188d-44af-bb04-efef6e3d7ba4","pattern":"GET /api/v2/records","status":200,"ms":4,"proxies":0}

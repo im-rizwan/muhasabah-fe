@@ -1,0 +1,500 @@
+12-28 08:27:46.172  5288  6205 W CameraX : 	at androidx.camera.core.CameraExecutor$1$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 08:27:46.172  5288  6205 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 08:27:46.172  5288  6205 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found. Cams:1 Id:10  Lens:1 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@6f799d1} LensFilter:0
+12-28 08:27:46.172  5288  6205 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:109)
+12-28 08:27:46.172  5288  6205 W CameraX : 	at androidx.camera.core.impl.CameraValidatorImpl.validateOnFirstInit(CameraValidator.kt:128)
+12-28 08:27:46.172  5288  6205 W CameraX : 	... 10 more
+12-28 08:27:46.172  5288  6205 I CameraPresencePrvdr: Shutting down CameraPresenceProvider monitoring.
+12-28 08:27:46.172  5288  6205 I CameraPresenceSrc: Last observer removed. Stopping monitoring.
+12-28 08:27:46.172  5288  6205 I PipePresenceSrc: Stopping camera ID flow collection.
+12-28 08:27:46.675  5288  6205 D CXCP    : Created CameraPipe in 0.209 ms
+12-28 08:27:46.675  5288  6205 D CXCP    : Camera2DeviceCache: Expected minimum camera count = 2
+12-28 08:27:46.676  5288  6205 D CXCP    : Created CameraFactoryAdapter in 0.012 ms
+12-28 08:27:46.676  5288  6205 W CXCP    : Failed to query camera ID list: Invalid list returned: [CameraId-10].
+12-28 08:27:46.676  5288  6205 D CXCP    : Loading metadata for CameraId-10
+12-28 08:27:46.677  5288  6205 I CXCP    : Loaded metadata for CameraId-10 in 0.897 ms
+12-28 08:27:46.677  5288  6205 D CXCP    : Updated available camera list: [] -> [10]
+12-28 08:27:46.678  5288  6205 D CameraQuirks: camera2 CameraQuirks = CloseCaptureSessionOnVideoQuirk | FinalizeSessionOnCloseQuirk
+12-28 08:27:46.678  5288  6205 D CXCP    : Committed new surface combination map. Total cameras: 1
+12-28 08:27:46.678  5288  6205 D CameraRepository: Added camera: 10
+12-28 08:27:46.678  5288  6205 D CameraQuirks: camera2 CameraQuirks = CloseCaptureSessionOnVideoQuirk | FinalizeSessionOnCloseQuirk
+12-28 08:27:46.679  5288  6205 D CXCP    : Created CameraInternalAdapter<CameraId-10(11)> for CameraId-10
+12-28 08:27:46.679  5288  6205 W CXCP    : Failed to query camera ID list: Invalid list returned: [CameraId-10].
+12-28 08:27:46.679  5288  6205 D CXCP    : Loaded ConcurrentCameraIdsSet {}
+12-28 08:27:46.679  5288  6205 I CameraPresencePrvdr: Starting CameraPresenceProvider monitoring.
+12-28 08:27:46.679  5288  6205 I CameraPresenceSrc: First observer added. Starting monitoring.
+12-28 08:27:46.679  5288  6205 I PipePresenceSrc: Starting to collect camera ID flow.
+12-28 08:27:46.679  5288  6205 D CameraValidator: Verifying camera lens facing on emu64xa
+12-28 08:27:46.679  5288  6205 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-28 08:27:46.679  5288  6205 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found. Cams:1 Id:10  Lens:1 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@6f799d1} LensFilter:0
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:109)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at androidx.camera.core.impl.CameraValidatorImpl.validateOnFirstInit(CameraValidator.kt:128)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$3$androidx-camera-core-CameraX(CameraX.java:485)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at androidx.camera.core.CameraExecutor$1.lambda$newThread$0(CameraExecutor.java:76)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at androidx.camera.core.CameraExecutor$1$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 08:27:46.679  5288  6205 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 08:27:46.679  5288  6205 W CameraX : Retry init. Start time 107122 current time 112357
+12-28 08:27:46.679  5288  6205 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-28 08:27:46.679  5288  6205 W CameraX : 	at androidx.camera.core.impl.CameraValidatorImpl.validateOnFirstInit(CameraValidator.kt:136)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$3$androidx-camera-core-CameraX(CameraX.java:485)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at androidx.camera.core.CameraExecutor$1.lambda$newThread$0(CameraExecutor.java:76)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at androidx.camera.core.CameraExecutor$1$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 08:27:46.679  5288  6205 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found. Cams:1 Id:10  Lens:1 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@6f799d1} LensFilter:0
+12-28 08:27:46.679  5288  6205 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:109)
+12-28 08:27:46.679  5288  6205 W CameraX : 	at androidx.camera.core.impl.CameraValidatorImpl.validateOnFirstInit(CameraValidator.kt:128)
+12-28 08:27:46.679  5288  6205 W CameraX : 	... 10 more
+12-28 08:27:46.679  5288  6205 I CameraPresencePrvdr: Shutting down CameraPresenceProvider monitoring.
+12-28 08:27:46.680  5288  6205 I CameraPresenceSrc: Last observer removed. Stopping monitoring.
+12-28 08:27:46.680  5288  6205 I PipePresenceSrc: Stopping camera ID flow collection.
+12-28 08:27:47.182  5288  6205 D CXCP    : Created CameraPipe in 0.150 ms
+12-28 08:27:47.183  5288  6205 D CXCP    : Camera2DeviceCache: Expected minimum camera count = 2
+12-28 08:27:47.183  5288  6205 D CXCP    : Created CameraFactoryAdapter in 0.013 ms
+12-28 08:27:47.184  5288  6205 W CXCP    : Failed to query camera ID list: Invalid list returned: [CameraId-10].
+12-28 08:27:47.184  5288  6205 D CXCP    : Loading metadata for CameraId-10
+12-28 08:27:47.185  5288  6205 I CXCP    : Loaded metadata for CameraId-10 in 0.826 ms
+12-28 08:27:47.185  5288  6205 D CXCP    : Updated available camera list: [] -> [10]
+12-28 08:27:47.185  5288  6205 D CameraQuirks: camera2 CameraQuirks = CloseCaptureSessionOnVideoQuirk | FinalizeSessionOnCloseQuirk
+12-28 08:27:47.185  5288  6205 D CXCP    : Committed new surface combination map. Total cameras: 1
+12-28 08:27:47.185  5288  6205 D CameraRepository: Added camera: 10
+12-28 08:27:47.185  5288  6205 D CameraQuirks: camera2 CameraQuirks = CloseCaptureSessionOnVideoQuirk | FinalizeSessionOnCloseQuirk
+12-28 08:27:47.186  5288  6205 D CXCP    : Created CameraInternalAdapter<CameraId-10(12)> for CameraId-10
+12-28 08:27:47.186  5288  6205 W CXCP    : Failed to query camera ID list: Invalid list returned: [CameraId-10].
+12-28 08:27:47.186  5288  6205 D CXCP    : Loaded ConcurrentCameraIdsSet {}
+12-28 08:27:47.186  5288  6205 I CameraPresencePrvdr: Starting CameraPresenceProvider monitoring.
+12-28 08:27:47.186  5288  6205 I CameraPresenceSrc: First observer added. Starting monitoring.
+12-28 08:27:47.186  5288  6205 I PipePresenceSrc: Starting to collect camera ID flow.
+12-28 08:27:47.186  5288  6205 D CameraValidator: Verifying camera lens facing on emu64xa
+12-28 08:27:47.186  5288  6205 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-28 08:27:47.186  5288  6205 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found. Cams:1 Id:10  Lens:1 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@6f799d1} LensFilter:0
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:109)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at androidx.camera.core.impl.CameraValidatorImpl.validateOnFirstInit(CameraValidator.kt:128)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$3$androidx-camera-core-CameraX(CameraX.java:485)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at androidx.camera.core.CameraExecutor$1.lambda$newThread$0(CameraExecutor.java:76)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at androidx.camera.core.CameraExecutor$1$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 08:27:47.186  5288  6205 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 08:27:47.187  5288  6205 E CameraX : The device might underreport the amount of the cameras. Finish the initialize task since we are already reaching the maximum number of retries.
+12-28 08:27:47.187  5288  6205 D CameraPresencePrvdr: Registered state observer for camera: 10
+12-28 08:27:47.188  5288  6289 I CXCP    : New camera 10 detected
+12-28 08:27:47.188  5288  6285 W CXCP    : Failed to query camera ID list: Invalid list returned: [CameraId-10].
+12-28 08:27:47.188  5288  6289 W CXCP    : Failed to query camera ID list: Invalid list returned: [CameraId-10].
+12-28 08:27:47.188  5288  6285 D CXCP    : Emitting camera ID list: [CameraId-10]
+12-28 08:27:47.188  5288  6289 D CXCP    : Emitting camera ID list: [CameraId-10]
+12-28 08:27:47.189  5288  6205 D PipePresenceSrc: Flow emitted new camera set: CameraIdentifier{cameraIds=10}
+12-28 08:27:47.189  5288  6205 I PipePresenceSrc: Handling first camera set, triggering fresh query.
+12-28 08:27:47.189  5288  6205 D PipePresenceSrc: [FetchData] Refreshed camera list from hardware: [CameraIdentifier{cameraIds=10}]
+12-28 08:27:47.194  5288  6292 I DynamiteModule: Considering local module com.google.mlkit.dynamite.barcode:10000 and remote module com.google.mlkit.dynamite.barcode:0
+12-28 08:27:47.194  5288  6292 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.barcode
+12-28 08:27:47.202  5288  5288 W CXCP    : Detaching [] from UseCaseManager<CameraGraphConfigProvider<CameraId-10>> (Ignored)
+12-28 08:27:47.203  5288  5288 D ResolvedFeatureGroup: resolveFeatureGroup: sessionConfig = SessionConfig@e16b65 {useCases=[Preview:androidx.camera.core.Preview-588458be-2923-4a38-baf7-d2c8bcb39c24, ImageCapture:androidx.camera.core.ImageCapture-a929fbb4-4cf2-497f-a6ff-93024aa11f1f, ImageAnalysis:androidx.camera.core.ImageAnalysis-8b7e691a-0b86-446a-a433-7cea7b510c1e], frameRateRange=[0, 0], requiredFeatureGroup=[], preferredFeatureGroup=[], effects=[], viewPort=null}, lensFacing = 1
+12-28 08:27:47.203  5288  5288 D CameraUseCaseAdapter: addUseCases: appUseCasesToAdd = [Preview:androidx.camera.core.Preview-588458be-2923-4a38-baf7-d2c8bcb39c24, ImageCapture:androidx.camera.core.ImageCapture-a929fbb4-4cf2-497f-a6ff-93024aa11f1f, ImageAnalysis:androidx.camera.core.ImageAnalysis-8b7e691a-0b86-446a-a433-7cea7b510c1e], featureGroup = null
+12-28 08:27:47.206  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = Preview:androidx.camera.core.Preview-588458be-2923-4a38-baf7-d2c8bcb39c24
+12-28 08:27:47.206  5288  5288 D SupportedOutputSizesCollector: useCaseConfig = androidx.camera.core.impl.PreviewConfig@dd10249, candidateSizes = [1280x960, 1280x720, 640x480, 352x288, 320x240]
+12-28 08:27:47.206  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = ImageCapture:androidx.camera.core.ImageCapture-a929fbb4-4cf2-497f-a6ff-93024aa11f1f
+12-28 08:27:47.206  5288  5288 D SupportedOutputSizesCollector: useCaseConfig = androidx.camera.core.impl.ImageCaptureConfig@71d617c, candidateSizes = [1280x960, 1280x720, 640x480, 352x288, 320x240]
+12-28 08:27:47.206  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = ImageAnalysis:androidx.camera.core.ImageAnalysis-8b7e691a-0b86-446a-a433-7cea7b510c1e
+12-28 08:27:47.206  5288  5288 D SupportedOutputSizesCollector: useCaseConfig = androidx.camera.core.impl.ImageAnalysisConfig@d1e7a05, candidateSizes = [1280x960, 1280x720, 640x480, 352x288, 320x240]
+12-28 08:27:47.207  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = Preview:androidx.camera.core.Preview-588458be-2923-4a38-baf7-d2c8bcb39c24
+12-28 08:27:47.207  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = ImageCapture:androidx.camera.core.ImageCapture-a929fbb4-4cf2-497f-a6ff-93024aa11f1f
+12-28 08:27:47.207  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = ImageAnalysis:androidx.camera.core.ImageAnalysis-8b7e691a-0b86-446a-a433-7cea7b510c1e
+12-28 08:27:47.207  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = Preview:androidx.camera.core.Preview-588458be-2923-4a38-baf7-d2c8bcb39c24
+12-28 08:27:47.207  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = ImageCapture:androidx.camera.core.ImageCapture-a929fbb4-4cf2-497f-a6ff-93024aa11f1f
+12-28 08:27:47.208  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = ImageAnalysis:androidx.camera.core.ImageAnalysis-8b7e691a-0b86-446a-a433-7cea7b510c1e
+12-28 08:27:47.208  5288  5288 D CXCP    : DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-588458be-2923-4a38-baf7-d2c8bcb39c24 to no compatible HDR dynamic ranges.
+12-28 08:27:47.208  5288  5288 D CXCP    : resolvedDynamicRanges = {androidx.camera.core.impl.ImageCaptureConfig@71d617c=DynamicRange@405aa5a{encoding=SDR, bitDepth=8}, androidx.camera.core.impl.ImageAnalysisConfig@d1e7a05=DynamicRange@405aa5a{encoding=SDR, bitDepth=8}, androidx.camera.core.impl.PreviewConfig@dd10249=DynamicRange@405aa5a{encoding=SDR, bitDepth=8}}
+12-28 08:27:47.208  5288  5288 D CXCP    : resolveSpecsBySettings: featureSettings = FeatureSettings(cameraMode=0, requiredMaxBitDepth=8, hasVideoCapture=false, videoStabilization=UNSPECIFIED, isUltraHdrOn=false, isHighSpeedOn=false, isFeatureComboInvocation=false, requiresFeatureComboQuery=false, targetFpsRange=[0, 0], isStrictFpsRequired=false)
+12-28 08:27:47.209  5288  5288 D CameraQuirks: camera2 CameraQuirks = CloseCaptureSessionOnVideoQuirk | FinalizeSessionOnCloseQuirk
+12-28 08:27:47.209  5288  5288 D CameraQuirks: camera2 CameraQuirks = CloseCaptureSessionOnVideoQuirk | FinalizeSessionOnCloseQuirk
+12-28 08:27:47.209  5288  5288 D CameraQuirks: camera2 CameraQuirks = CloseCaptureSessionOnVideoQuirk | FinalizeSessionOnCloseQuirk
+12-28 08:27:47.210  5288  5288 W CXCP    : Detaching [] from UseCaseManager<CameraGraphConfigProvider<CameraId-10>> (Ignored)
+12-28 08:27:47.210  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = Preview:androidx.camera.core.Preview-588458be-2923-4a38-baf7-d2c8bcb39c24
+12-28 08:27:47.210  5288  5288 D Preview : onSuggestedStreamSpecUpdated: primaryStreamSpec = StreamSpec{resolution=1280x960, originalConfiguredResolution=1280x960, dynamicRange=DynamicRange@405aa5a{encoding=SDR, bitDepth=8}, sessionType=0, expectedFrameRateRange=[0, 0], implementationOptions=androidx.camera.camera2.impl.Camera2ImplConfig@6ef2ab2, zslDisabled=false}, secondaryStreamSpec null
+12-28 08:27:47.210  5288  5288 D DeferrableSurface: Surface created[total_surfaces=1, used_surfaces=0](androidx.camera.core.processing.SurfaceEdge$SettableSurface@a839a03}
+12-28 08:27:47.211  5288  5288 D DeferrableSurface: Surface created[total_surfaces=2, used_surfaces=0](androidx.camera.core.SurfaceRequest$2@89bd35f}
+12-28 08:27:47.211  5288  5288 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@89bd35f}
+12-28 08:27:47.211  5288  5288 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@89bd35f
+12-28 08:27:47.212  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = ImageCapture:androidx.camera.core.ImageCapture-a929fbb4-4cf2-497f-a6ff-93024aa11f1f
+12-28 08:27:47.212  5288  6290 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 08:27:47.212  5288  6290 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 08:27:47.212  5288  5288 D ImageCapture: onSuggestedStreamSpecUpdated: primaryStreamSpec = StreamSpec{resolution=1280x960, originalConfiguredResolution=1280x960, dynamicRange=DynamicRange@405aa5a{encoding=SDR, bitDepth=8}, sessionType=0, expectedFrameRateRange=[0, 0], implementationOptions=androidx.camera.camera2.impl.Camera2ImplConfig@1fdac98, zslDisabled=false}, secondaryStreamSpec null
+12-28 08:27:47.212  5288  5288 D ImageCapture: createPipeline(cameraId: 10, streamSpec: StreamSpec{resolution=1280x960, originalConfiguredResolution=1280x960, dynamicRange=DynamicRange@405aa5a{encoding=SDR, bitDepth=8}, sessionType=0, expectedFrameRateRange=[0, 0], implementationOptions=androidx.camera.camera2.impl.Camera2ImplConfig@1fdac98, zslDisabled=false})
+12-28 08:27:47.213  5288  5288 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@928fcf1}
+12-28 08:27:47.213  5288  5288 D UseCase : applyFeaturesToConfig: mFeatureGroup = null, this = ImageAnalysis:androidx.camera.core.ImageAnalysis-8b7e691a-0b86-446a-a433-7cea7b510c1e
+12-28 08:27:47.213  5288  5288 D ImageAnalysis: onSuggestedStreamSpecUpdated: primaryStreamSpec = StreamSpec{resolution=1280x960, originalConfiguredResolution=1280x960, dynamicRange=DynamicRange@405aa5a{encoding=SDR, bitDepth=8}, sessionType=0, expectedFrameRateRange=[0, 0], implementationOptions=androidx.camera.camera2.impl.Camera2ImplConfig@56cf57, zslDisabled=false}, secondaryStreamSpec null
+12-28 08:27:47.214  5288  5288 D DeferrableSurface: Surface created[total_surfaces=4, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@c6cfa44}
+12-28 08:27:47.214  5288  5288 D CXCP    : Attaching [Preview:androidx.camera.core.Preview-588458be-2923-4a38-baf7-d2c8bcb39c24, ImageCapture:androidx.camera.core.ImageCapture-a929fbb4-4cf2-497f-a6ff-93024aa11f1f, ImageAnalysis:androidx.camera.core.ImageAnalysis-8b7e691a-0b86-446a-a433-7cea7b510c1e] from UseCaseManager<CameraGraphConfigProvider<CameraId-10>>
+12-28 08:27:47.214  5288  5288 D CXCP    : Configured UseCaseCamera-1
+12-28 08:27:47.215  5288  5288 D CXCP    : setFlashAsync: flashMode = 2, requestControl = androidx.camera.camera2.impl.DeferredUseCaseCameraRequestControl@e06524f
+12-28 08:27:47.215  5288  6205 W CXCP    : Expected stream use case for androidx.camera.core.SurfaceRequest$2@89bd35f, null cannot be set!
+12-28 08:27:47.215  5288  6205 W CXCP    : Expected stream use case for androidx.camera.core.impl.ImmediateSurface@928fcf1, null cannot be set!
+12-28 08:27:47.215  5288  6205 W CXCP    : Expected stream use case for androidx.camera.core.impl.ImmediateSurface@c6cfa44, null cannot be set!
+12-28 08:27:47.215  5288  5288 D CXCP    : Notifying [] camera control ready
+12-28 08:27:47.215  5288  5288 D ImageCapture: onCameraControlReady
+12-28 08:27:47.215  5288  5288 D CXCP    : setFlashAsync: flashMode = 2, requestControl = androidx.camera.camera2.impl.DeferredUseCaseCameraRequestControl@e06524f
+12-28 08:27:47.217  5288  5288 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 1280, 960), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, isMirroring=false}
+12-28 08:27:47.217  5288  5288 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 1280, 960), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, isMirroring=false} 1280x960 false
+12-28 08:27:47.218  5288  6205 I CXCP    : CameraGraph-1 (Camera 10)
+12-28 08:27:47.218  5288  6205 I CXCP    :   Metadata.Key(androidx.camera.camera2.pipe.captureRequestTag) android.hardware.camera2.CaptureRequest.setTag.CX
+12-28 08:27:47.218  5288  6205 D CXCP    : Camera graph updated from null to CameraGraph-1
+12-28 08:27:47.218  5288  6205 I CXCP    : Starting CameraGraph-1
+12-28 08:27:47.218  5288  6205 D CXCP    : GraphProcessor(cameraGraph: CameraGraph-1) onGraphStarting
+12-28 08:27:47.218  5288  6205 D CXCP    : CameraGraph-1 state updated to GRAPH_STARTING
+12-28 08:27:47.218  5288  6205 D CXCP    : Updated current camera internal state to CombinedCameraState(state=OPENING, error=null)
+12-28 08:27:47.219  5288  6205 D CXCP    : Started Camera2CameraController(CameraGraph-1)
+12-28 08:27:47.219  5288  6205 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@89bd35f
+12-28 08:27:47.219  5288  6205 D DeferrableSurface: New surface in use[total_surfaces=4, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@928fcf1}
+12-28 08:27:47.219  5288  6205 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@928fcf1
+12-28 08:27:47.219  5288  6205 D DeferrableSurface: New surface in use[total_surfaces=4, used_surfaces=3](androidx.camera.core.impl.ImmediateSurface@c6cfa44}
+12-28 08:27:47.219  5288  6205 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@c6cfa44
+12-28 08:27:47.219  5288  6205 D CXCP    : Configured androidx.camera.camera2.impl.UseCaseCameraRequestControlImpl@6bec537
+12-28 08:27:47.219  5288  6205 D CXCP    : UseCaseCameraRequestControlImpl#removeParametersAsync: [DEFAULT] keys = [CaptureRequest.Key(android.control.zoomRatio), CaptureRequest.Key(android.control.settingsOverride)]
+12-28 08:27:47.220  5288  6205 D CXCP    : UseCaseCameraState#updateState: parameters = {}, internalParameters = {Metadata.Key(camerax.tag_bundle)=android.hardware.camera2.CaptureRequest.setTag.CX}, streams = null, template = RequestTemplate(value=1)
+12-28 08:27:47.220  5288  6205 D CXCP    : UseCaseCameraRequestControlImpl#setParametersAsync: [DEFAULT] values = {CaptureRequest.Key(android.control.aeExposureCompensation)=0}, optionPriority = OPTIONAL
+12-28 08:27:47.220  5288  6205 D CXCP    : UseCaseCameraState#updateState: parameters = {CaptureRequest.Key(android.control.aeExposureCompensation)=0}, internalParameters = {Metadata.Key(camerax.tag_bundle)=android.hardware.camera2.CaptureRequest.setTag.CX}, streams = null, template = RequestTemplate(value=1)
+12-28 08:27:47.220  5288  6205 D CXCP    : UseCaseCameraRequestControlImpl#updateCamera2ConfigAsync
+12-28 08:27:47.221  5288  6205 D CXCP    : UseCaseCameraState#updateState: parameters = {CaptureRequest.Key(android.control.aeExposureCompensation)=0}, internalParameters = {Metadata.Key(camerax.tag_bundle)=android.hardware.camera2.CaptureRequest.setTag.CX}, streams = null, template = RequestTemplate(value=1)
+12-28 08:27:47.221  5288  6205 D CXCP    : UseCaseCameraRequestControlImpl: Building SessionConfig...
+12-28 08:27:47.221  5288  6205 D CXCP    : UseCaseCameraRequestControlImpl: SessionConfig built. Updating state...
+12-28 08:27:47.221  5288  6205 D CXCP    : UseCaseCameraRequestControlImpl: State update processing.
+12-28 08:27:47.221  5288  6205 D CXCP    : UseCaseCameraState#updateState: parameters = {CaptureRequest.Key(android.control.aeExposureCompensation)=0}, internalParameters = {Metadata.Key(camerax.tag_bundle)=android.hardware.camera2.CaptureRequest.setTag.CX}, streams = [Stream-1, Stream-3], template = RequestTemplate(value=1)
+12-28 08:27:47.221  5288  6205 D CXCP    : UseCaseCameraRequestControlImpl#setParametersAsync: [DEFAULT] values = {CaptureRequest.Key(android.control.aeMode)=1, CaptureRequest.Key(android.control.afMode)=1, CaptureRequest.Key(android.control.awbMode)=1}, optionPriority = OPTIONAL
+12-28 08:27:47.222  5288  6205 D CXCP    : UseCaseCameraState#updateState: parameters = {CaptureRequest.Key(android.control.aeExposureCompensation)=0, CaptureRequest.Key(android.control.aeMode)=1, CaptureRequest.Key(android.control.afMode)=1, CaptureRequest.Key(android.control.awbMode)=1}, internalParameters = {Metadata.Key(camerax.tag_bundle)=android.hardware.camera2.CaptureRequest.setTag.CX}, streams = null, template = RequestTemplate(value=1)
+12-28 08:27:47.222  5288  6205 D CXCP    : UseCaseCameraState: Updating 3A modes: AE(AeMode(value=1), changed=true), AF(AfMode(value=1), changed=true), AWB(AwbMode(value=1), changed=true)
+12-28 08:27:47.222  5288  6205 D CXCP    : UseCaseCameraRequestControlImpl#updateCamera2ConfigAsync
+12-28 08:27:47.222  5288  6205 D CXCP    : UseCaseCameraState#updateState: parameters = {CaptureRequest.Key(android.control.aeExposureCompensation)=0, CaptureRequest.Key(android.control.aeMode)=1, CaptureRequest.Key(android.control.afMode)=1, CaptureRequest.Key(android.control.awbMode)=1}, internalParameters = {Metadata.Key(camerax.tag_bundle)=android.hardware.camera2.CaptureRequest.setTag.CX}, streams = null, template = RequestTemplate(value=1)
+12-28 08:27:47.222  5288  6205 D CXCP    : UseCaseCameraRequestControlImpl#setParametersAsync: [DEFAULT] values = {CaptureRequest.Key(android.control.zoomRatio)=1.0}, optionPriority = OPTIONAL
+12-28 08:27:47.222  5288  6205 D CXCP    : UseCaseCameraState#updateState: parameters = {CaptureRequest.Key(android.control.aeExposureCompensation)=0, CaptureRequest.Key(android.control.aeMode)=1, CaptureRequest.Key(android.control.afMode)=1, CaptureRequest.Key(android.control.awbMode)=1, CaptureRequest.Key(android.control.zoomRatio)=1.0}, internalParameters = {Metadata.Key(camerax.tag_bundle)=android.hardware.camera2.CaptureRequest.setTag.CX}, streams = null, template = RequestTemplate(value=1)
+12-28 08:27:47.223  5288  6285 D CXCP    : PruningProcessingQueue: Pruning [RequestOpen(virtualCamera=VirtualCamera-1, sharedCameraIds=[], graphListener=GraphProcessor(cameraGraph: CameraGraph-1), isPrewarm=false, isForegroundObserver=androidx.camera.camera2.pipe.compat.Camera2CameraController$$ExternalSyntheticLambda1@c3e6e28)]
+12-28 08:27:47.223  5288  6287 D CXCP    : Camera 10 has become available
+12-28 08:27:47.223  5288  6286 D CXCP    : Camera2CameraController(CameraGraph-1) (CameraId-10) camera status changed: CameraAvailable(camera=CameraId-10)
+12-28 08:27:47.223  5288  6288 D CXCP    : PruningProcessingQueue: Processing RequestOpen(virtualCamera=VirtualCamera-1, sharedCameraIds=[], graphListener=GraphProcessor(cameraGraph: CameraGraph-1), isPrewarm=false, isForegroundObserver=androidx.camera.camera2.pipe.compat.Camera2CameraController$$ExternalSyntheticLambda1@c3e6e28)
+12-28 08:27:47.223  5288  6288 I CXCP    : PruningCamera2DeviceManager#processRequestOpen(CameraId-10)
+12-28 08:27:47.223  5288  6286 D CXCP    : Camera2CameraController(CameraGraph-1): Not restarting. Controller state = androidx.camera.camera2.pipe.CameraController$ControllerState$STARTED@d0b54e6, last camera error = null, camera availability = CameraAvailable(camera=CameraId-10), last camera priorities changed = null, current timestamp = TimestampNs(value=112900874483).
+12-28 08:27:47.223  5288  6288 D CXCP    : Opening CameraId-10 with retries...
+12-28 08:27:47.224  5288  6288 I CXCP    : Opening CameraId-10
+12-28 08:27:47.224  5288  6294 D CXCP    : CameraId-10 has become available! Notifying listeners...
+12-28 08:27:47.226   549  2493 W System.err: 	at com.android.server.devicepolicy.DevicePolicyManagerService.getCameraDisabled(DevicePolicyManagerService.java:9311)
+12-28 08:27:47.226   549  2493 W System.err: 	at android.app.admin.DevicePolicyManager.getCameraDisabled(DevicePolicyManager.java:8423)
+12-28 08:27:47.226   549  2493 W System.err: 	at com.android.server.camera.CameraServiceProxy$2.isCameraDisabled(CameraServiceProxy.java:622)
+12-28 08:27:47.226   549  2493 W System.err: 	at android.hardware.ICameraServiceProxy$Stub.onTransact(ICameraServiceProxy.java:174)
+12-28 08:27:47.226   473   524 I CameraService: CameraService::connect call (PID 5288 "com.muhasabah.app", camera ID 10) and Camera API version 2
+12-28 08:27:47.227   473   524 I Camera2ClientBase: Camera 10: Opened. Client: com.muhasabah.app (PID 5288, UID 10192)
+12-28 08:27:47.227   473   524 I CameraDeviceClient: CameraDeviceClient 10: Opened
+12-28 08:27:47.227   473   524 I CameraService: makeClient: Camera2 API, override to portrait 1
+12-28 08:27:47.232  5288  6289 I CXCP    : Unavailable camera 10 detected
+12-28 08:27:47.233   549  2493 V CameraService_proxy: Disable Rotate and Crop to avoid conflicts with WM force rotation treatment.
+12-28 08:27:47.233  5288  6289 W CXCP    : Failed to query camera ID list: Invalid list returned: [CameraId-10].
+12-28 08:27:47.233  5288  6289 D CXCP    : Emitting camera ID list: [CameraId-10]
+12-28 08:27:47.233  5288  6205 D CXCP    : SurfaceActive androidx.camera.core.SurfaceRequest$2@89bd35f in androidx.camera.camera2.impl.UseCaseSurfaceManager@29524ca
+12-28 08:27:47.233  5288  6205 D DeferrableSurface: use count+1, useCount=3 androidx.camera.core.SurfaceRequest$2@89bd35f
+12-28 08:27:47.233  5288  6205 D CXCP    : SurfaceActive androidx.camera.core.impl.ImmediateSurface@928fcf1 in androidx.camera.camera2.impl.UseCaseSurfaceManager@29524ca
+12-28 08:27:47.233  5288  6205 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.impl.ImmediateSurface@928fcf1
+12-28 08:27:47.233  5288  6205 D CXCP    : SurfaceActive androidx.camera.core.impl.ImmediateSurface@c6cfa44 in androidx.camera.camera2.impl.UseCaseSurfaceManager@29524ca
+12-28 08:27:47.233  5288  6205 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.impl.ImmediateSurface@c6cfa44
+12-28 08:27:47.233  5288  6205 D DeferrableSurface: use count-1,  useCount=2 closed=false androidx.camera.core.SurfaceRequest$2@89bd35f
+12-28 08:27:47.233  5288  6205 D DeferrableSurface: use count-1,  useCount=1 closed=false androidx.camera.core.impl.ImmediateSurface@928fcf1
+12-28 08:27:47.233  5288  6205 D DeferrableSurface: use count-1,  useCount=1 closed=false androidx.camera.core.impl.ImmediateSurface@c6cfa44
+12-28 08:27:47.234  5288  6286 D CXCP    : Camera 10 has become unavailable
+12-28 08:27:47.234  5288  6286 D CXCP    : Camera2CameraController(CameraGraph-1) (CameraId-10) camera status changed: CameraUnavailable(camera=CameraId-10)
+12-28 08:27:47.234  5288  6286 D CXCP    : Camera2CameraController(CameraGraph-1): Not restarting. Controller state = androidx.camera.camera2.pipe.CameraController$ControllerState$STARTED@d0b54e6, last camera error = null, camera availability = CameraUnavailable(camera=CameraId-10), last camera priorities changed = null, current timestamp = TimestampNs(value=112911377013).
+12-28 08:27:47.235   473   524 D cameraserver: FGS Logger Transaction failed
+12-28 08:27:47.235   473   524 D cameraserver: -129
+12-28 08:27:47.236  5288  6287 D CXCP    : tryOpenCamera: openCamera() for CameraId-10 returned
+12-28 08:27:47.238  5288  6205 I CXCP    : Opened CameraId-10 in 14.998 ms
+12-28 08:27:47.239  5288  6286 D CXCP    : tryOpenCamera: CameraId-10 opened
+12-28 08:27:47.239  5288  6286 I CXCP    : Camera open completed: OpenCameraResult(cameraState=CameraState-1, errorCode=null)
+12-28 08:27:47.240  5288  6286 I CXCP    : PruningCameraDeviceManager: CameraId-10 opened successfully
+12-28 08:27:47.240  5288  6286 I CXCP    : Creating CameraCaptureSession from CameraId-10 using CaptureSessionState-1 with {Stream-1=Surface(name=null)/@0x3a6da40, Stream-2=Surface(name=null)/@0x83f5a6c, Stream-3=Surface(name=null)/@0xc0e9835}
+12-28 08:27:47.243   473   524 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 2304: Forcing asynchronous mode forstream
+12-28 08:27:47.243   473   524 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x4 to IMPLEMENTATION_DEFINED
+12-28 08:27:47.245   370   400 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=3, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=1, .multiResolutionInputImage=false }
+12-28 08:27:47.245   370   400 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=0, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x900, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-28 08:27:47.245   370   400 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=BLOB, .usage=0x3, .dataSpace={ .low=0x0, .s=2, .t=3, .r=1 }, .rotation=0, .physicalCameraId='', .bufferSize=1228808, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-28 08:27:47.245   370   400 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=2, .streamType=0, .width=1280, .height=960, .format=YCBCR_420_888, .usage=0x3, .dataSpace={ .low=0x0, .s=2, .t=3, .r=1 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-28 08:27:47.581  5288  5383 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.muhasabah.app/shared_prefs/com.google.mlkit.internal.xml: [<1: 0, <2: 0, <4: 0, <8: 0, <16: 0, <32: 0, <64: 0, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-28 08:27:47.607   473   524 D Camera3-Device: Set real time priority for request queue thread (tid 6300)
+12-28 08:27:47.609  5288  6205 W m.muhasabah.app: Long monitor contention with owner CXCP-02 (6286) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1387) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 367ms
+12-28 08:27:47.610  5288  6205 D CXCP    : GraphProcessor(cameraGraph: CameraGraph-1) onGraphStarted
+12-28 08:27:47.610  5288  6205 D CXCP    : CameraGraph-1 state updated to GRAPH_STARTED
+12-28 08:27:47.610  5288  6205 D CXCP    : Updated current camera internal state to CombinedCameraState(state=OPEN, error=null)
+12-28 08:27:47.611  5288  6288 D CXCP    : GraphRequestProcessor-1 submitting Camera2CaptureSequence-1
+12-28 08:27:47.612  5288  6288 D CXCP    : GraphRequestProcessor-1 submitted Camera2CaptureSequence-1
+12-28 08:27:47.801  5288  6290 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 08:27:48.227  5288  6290 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 08:27:48.229  5288  6290 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 08:27:48.429  5288  5288 D SurfaceViewImpl: Surface closed androidx.camera.core.SurfaceRequest@ea13ffe
+12-28 08:27:48.429  5288  5288 D DeferrableSurface: surface closed,  useCount=2 closed=true androidx.camera.core.SurfaceRequest$2@89bd35f
+12-28 08:27:48.434  5288  5288 D DeferrableSurface: surface closed,  useCount=0 closed=true androidx.camera.core.processing.SurfaceEdge$SettableSurface@a839a03
+12-28 08:27:48.435  5288  5288 D DeferrableSurface: Surface terminated[total_surfaces=3, used_surfaces=3](androidx.camera.core.processing.SurfaceEdge$SettableSurface@a839a03}
+12-28 08:27:48.435  5288  5288 D DeferrableSurface: use count-1,  useCount=1 closed=true androidx.camera.core.SurfaceRequest$2@89bd35f
+12-28 08:27:48.435  5288  5288 D DeferrableSurface: surface closed,  useCount=1 closed=true androidx.camera.core.impl.ImmediateSurface@928fcf1
+12-28 08:27:48.436  5288  5288 D DeferrableSurface: surface closed,  useCount=1 closed=true androidx.camera.core.impl.ImmediateSurface@c6cfa44
+12-28 08:27:48.436  5288  5288 D CXCP    : Detaching [Preview:androidx.camera.core.Preview-588458be-2923-4a38-baf7-d2c8bcb39c24, ImageCapture:androidx.camera.core.ImageCapture-a929fbb4-4cf2-497f-a6ff-93024aa11f1f, ImageAnalysis:androidx.camera.core.ImageAnalysis-8b7e691a-0b86-446a-a433-7cea7b510c1e] from UseCaseManager<CameraGraphConfigProvider<CameraId-10>>
+12-28 08:27:48.440  5288  6205 D CXCP    : UseCaseCameraRequestControl: closed
+12-28 08:27:48.440  5288  6205 D CXCP    : Closing UseCaseCamera-1
+12-28 08:27:48.441  5288  6205 I CXCP    : Closing CameraGraph-1
+12-28 08:27:48.446  5288  6205 D CXCP    : Closed Camera2CameraController(CameraGraph-1)
+12-28 08:27:48.447  5288  6286 D CXCP    : GraphProcessor(cameraGraph: CameraGraph-1) onGraphStopping
+12-28 08:27:48.447   473   524 E Camera3-OutputStream: returnBufferCheckedLocked: Stream 0: Error queueing buffer to native window: No such device (-19)
+12-28 08:27:48.447  5288  6286 D CXCP    : CameraGraph-1 state updated to GRAPH_STOPPING
+12-28 08:27:48.447  5288  6286 D CXCP    : Updated current camera internal state to CombinedCameraState(state=CLOSING, error=null)
+12-28 08:27:48.448  5288  5288 W CXCP    : Attach [] from UseCaseManager<CameraGraphConfigProvider<CameraId-10>> (Ignored)
+12-28 08:27:48.448  5288  5288 W CXCP    : Detaching [] from UseCaseManager<CameraGraphConfigProvider<CameraId-10>> (Ignored)
+12-28 08:27:48.455  5288  6296 D CXCP    : Camera2CaptureSequenceProcessor-1#stopRepeating
+12-28 08:27:48.456  5288  6296 D CXCP    : Camera2CaptureSequenceProcessor-1#abortCaptures
+12-28 08:27:48.487   473  6300 E Camera3-OutputStream: getBufferLockedCommon: Stream 0: Can't dequeue next output buffer: No such device (-19)
+12-28 08:27:48.508  5288  6286 D CXCP    : GraphProcessor(cameraGraph: CameraGraph-1) onGraphStopped
+12-28 08:27:48.508  5288  6286 D CXCP    : CameraGraph-1 state updated to GRAPH_STOPPED
+12-28 08:27:48.508  5288  6286 D CXCP    : Updated current camera internal state to CombinedCameraState(state=CLOSED, error=null)
+12-28 08:27:48.509  5288  6286 I CXCP    : Disconnecting VirtualCamera-1
+12-28 08:27:48.509  5288  6286 D CXCP    : Camera2CameraController(CameraGraph-1) is closed
+12-28 08:27:48.509  5288  6286 D CXCP    : Camera2CameraController(CameraGraph-1) finalized
+12-28 08:27:48.513  5288  6205 D CXCP    : SurfaceInactive androidx.camera.core.SurfaceRequest$2@89bd35f in androidx.camera.camera2.impl.UseCaseSurfaceManager@29524ca
+12-28 08:27:48.513  5288  6205 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.SurfaceRequest$2@89bd35f
+12-28 08:27:48.513  5288  6205 D DeferrableSurface: Surface no longer in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.SurfaceRequest$2@89bd35f}
+12-28 08:27:48.513  5288  6205 D DeferrableSurface: Surface terminated[total_surfaces=2, used_surfaces=2](androidx.camera.core.SurfaceRequest$2@89bd35f}
+12-28 08:27:48.513  5288  6205 D CXCP    : SurfaceInactive androidx.camera.core.impl.ImmediateSurface@928fcf1 in androidx.camera.camera2.impl.UseCaseSurfaceManager@29524ca
+12-28 08:27:48.513  5288  6205 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.impl.ImmediateSurface@928fcf1
+12-28 08:27:48.513  5288  6205 D DeferrableSurface: Surface no longer in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@928fcf1}
+12-28 08:27:48.513  5288  6205 D DeferrableSurface: Surface terminated[total_surfaces=1, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@928fcf1}
+12-28 08:27:48.513  5288  6205 D CXCP    : SurfaceInactive androidx.camera.core.impl.ImmediateSurface@c6cfa44 in androidx.camera.camera2.impl.UseCaseSurfaceManager@29524ca
+12-28 08:27:48.513  5288  6205 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.impl.ImmediateSurface@c6cfa44
+12-28 08:27:48.513  5288  6205 D DeferrableSurface: Surface no longer in use[total_surfaces=1, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@c6cfa44}
+12-28 08:27:48.513  5288  6205 D DeferrableSurface: Surface terminated[total_surfaces=0, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@c6cfa44}
+12-28 08:27:48.513  5288  6205 D CXCP    : androidx.camera.camera2.impl.UseCaseSurfaceManager@29524ca remove surface listener
+12-28 08:27:48.518   473   524 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (13) samples:
+12-28 08:27:48.518   473   524 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-28 08:27:48.518   473   524 I CameraLatencyHistogram:      46.15   0.00   7.69   7.69   7.69   7.69   0.00   7.69   0.00   15.38 (%)
+12-28 08:27:48.518   473   524 I CameraLatencyHistogram: Stream 0 latency histogram for wait on max_buffers (3) samples:
+12-28 08:27:48.518   473   524 I CameraLatencyHistogram:        33     66     99    132    165    198    231    264    297    inf (max ms)
+12-28 08:27:48.518   473   524 I CameraLatencyHistogram:      0.00   33.33   33.33   33.33   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-28 08:27:48.526   473   524 I CameraLatencyHistogram: Stream 2 dequeueBuffer latency histogram (12) samples:
+12-28 08:27:48.526   473   524 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-28 08:27:48.526   473   524 I CameraLatencyHistogram:      58.33   8.33   0.00   8.33   0.00   0.00   0.00   0.00   0.00   25.00 (%)
+12-28 08:27:48.526   473   524 I CameraLatencyHistogram: Stream 2 latency histogram for wait on max_buffers (1) samples:
+12-28 08:27:48.526   473   524 I CameraLatencyHistogram:        33     66     99    132    165    198    231    264    297    inf (max ms)
+12-28 08:27:48.526   473   524 I CameraLatencyHistogram:      100.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-28 08:27:48.531   370   400 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=1, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=2, .multiResolutionInputImage=false }
+12-28 08:27:48.531   370   400 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=3, .streamType=0, .width=320, .height=240, .format=IMPLEMENTATION_DEFINED, .usage=0x800, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-28 08:27:48.571   473   524 D Camera3-Device: Set real time priority for request queue thread (tid 6300)
+12-28 08:27:48.812  6326  6326 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:27:48.816  6326  6326 I AndroidRuntime: Using default boot image
+12-28 08:27:48.816  6326  6326 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:27:48.904  6326  6326 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:27:48.929  6326  6326 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:27:49.509  5288  6286 D CXCP    : PruningProcessingQueue: Pruning [RequestClose(activeCamera=ActiveCamera(cameraId=CameraId-10)@6fdb158)]
+12-28 08:27:49.510  5288  6287 D CXCP    : PruningProcessingQueue: Processing RequestClose(activeCamera=ActiveCamera(cameraId=CameraId-10)@6fdb158)
+12-28 08:27:49.510  5288  6287 I CXCP    : PruningCamera2DeviceManager#processRequestClose(CameraId-10)
+12-28 08:27:49.510  5288  6287 D CXCP    : handleQuirksBeforeClosing(android.hardware.camera2.impl.CameraDeviceImpl@b9bd5fc)
+12-28 08:27:49.510  5288  6287 D CXCP    : closeCameraDevice(10)
+12-28 08:27:49.511  5288  6295 I CXCP    : Closing Camera 10
+12-28 08:27:49.511   473   524 D Camera2ClientBase: Camera 10: start to disconnect
+12-28 08:27:49.511   473   524 D Camera2ClientBase: Camera 10: serializationLock acquired
+12-28 08:27:49.511   473   524 D Camera2ClientBase: Camera 10: Shutting down
+12-28 08:27:49.511   473   524 D Camera2ClientBase: Camera 10: start to cacheDump
+12-28 08:27:49.516   473   524 I Camera3-Device: disconnectImpl: E
+12-28 08:27:49.516   473   524 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (12) samples:
+12-28 08:27:49.516   473   524 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-28 08:27:49.516   473   524 I CameraLatencyHistogram:      100.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-28 08:27:49.546   473   524 I Camera3-Device: disconnectImpl: X
+12-28 08:27:49.547   473   524 I CameraService: disconnect: Disconnected client for camera 10 for PID 5288
+12-28 08:27:49.547   473   524 D cameraserver: FGS Logger Transaction failed
+12-28 08:27:49.547   473   524 D cameraserver: -129
+12-28 08:27:49.547  5288  6289 I CXCP    : New camera 10 detected
+12-28 08:27:49.547  5288  6289 W CXCP    : Failed to query camera ID list: Invalid list returned: [CameraId-10].
+12-28 08:27:49.547  5288  6289 D CXCP    : Emitting camera ID list: [CameraId-10]
+12-28 08:27:49.548  5288  6205 D CXCP    : CameraId-10: onClosed
+12-28 08:27:49.548  5288  6295 D CXCP    : CXCP#CameraDevice-10#close - 36.884 ms
+12-28 08:27:49.548  5288  6205 D CXCP    : CameraState-1: onFinalized
+12-28 08:27:49.946  6326  6326 D AndroidRuntime: Shutting down VM
+12-28 08:27:50.849  6352  6352 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:27:50.853  6352  6352 I AndroidRuntime: Using default boot image
+12-28 08:27:50.853  6352  6352 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:27:50.916  6352  6352 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:27:50.942  6352  6352 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:27:51.962  6352  6352 D AndroidRuntime: Shutting down VM
+12-28 08:27:53.137  6378  6378 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:27:53.141  6378  6378 I AndroidRuntime: Using default boot image
+12-28 08:27:53.141  6378  6378 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:27:53.224  6378  6378 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:27:53.250  6378  6378 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:27:54.275  6378  6378 D AndroidRuntime: Shutting down VM
+12-28 08:27:55.316  6399  6399 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:27:55.320  6399  6399 I AndroidRuntime: Using default boot image
+12-28 08:27:55.320  6399  6399 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:27:55.380  6399  6399 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:27:55.404  6399  6399 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:27:56.426  6399  6399 D AndroidRuntime: Shutting down VM
+12-28 08:27:57.329  6420  6420 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:27:57.333  6420  6420 I AndroidRuntime: Using default boot image
+12-28 08:27:57.333  6420  6420 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:27:57.398  6420  6420 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:27:57.423  6420  6420 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:27:58.463  6420  6420 D AndroidRuntime: Shutting down VM
+12-28 08:27:59.411  6442  6442 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:27:59.414  6442  6442 I AndroidRuntime: Using default boot image
+12-28 08:27:59.414  6442  6442 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:27:59.471  6442  6442 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:27:59.496  6442  6442 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:28:00.514  6442  6442 D AndroidRuntime: Shutting down VM
+12-28 08:28:01.525  5288  5288 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.views.modal.ReactModalHostView$DialogRootViewGroup{3b9a337 V.E...... ......ID 0,0-0,0 #a14}
+12-28 08:28:01.582  5288  5288 E unknown:UIManagerHelper: 	at com.reactnativekeyboardcontroller.listeners.FocusedInputObserver.<init>(FocusedInputObserver.kt:46)
+12-28 08:28:01.582  5288  5288 E unknown:UIManagerHelper: 	at com.reactnativekeyboardcontroller.listeners.KeyboardAnimationCallback.<init>(KeyboardAnimationCallback.kt:129)
+12-28 08:28:01.582  5288  5288 E unknown:UIManagerHelper: 	at com.reactnativekeyboardcontroller.modal.ModalAttachedWatcher.onEventDispatch(ModalAttachedWatcher.kt:58)
+12-28 08:28:03.154  5735  6479 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1, mlkit.barcode.ui:-1
+12-28 08:28:03.198  5735  6479 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr, mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+mlkit.ocr.common+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 08:28:03.207  5735  6479 W ZappDownloader: No successful module downloads for requested features [vision.ocr, mlkit.barcode.ui].
+12-28 08:28:03.207  5735  6479 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:28:03.209  5735  6479 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui, vision.ocr]
+12-28 08:28:03.209  5735  6475 W Vision  : Request for optional module download of barcode_ui failed. Request again.
+12-28 08:28:03.212  5735  6475 I Vision  : Schedule retrying download barcode_ui,ocr at 128889 with backoff 20 seconds
+12-28 08:28:06.193  6486  6486 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:28:06.196  6486  6486 I AndroidRuntime: Using default boot image
+12-28 08:28:06.196  6486  6486 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:28:06.280  6486  6486 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:28:06.306  6486  6486 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:28:07.346  6486  6486 D AndroidRuntime: Shutting down VM
+12-28 08:28:09.248  6508  6508 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:28:09.251  6508  6508 I AndroidRuntime: Using default boot image
+12-28 08:28:09.251  6508  6508 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:28:09.307  6508  6508 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:28:09.332  6508  6508 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:28:10.348  6508  6508 D AndroidRuntime: Shutting down VM
+12-28 08:28:12.251  6529  6529 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:28:12.255  6529  6529 I AndroidRuntime: Using default boot image
+12-28 08:28:12.255  6529  6529 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:28:12.329  6529  6529 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:28:12.355  6529  6529 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:28:13.380  6529  6529 D AndroidRuntime: Shutting down VM
+12-28 08:28:15.290  6550  6550 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:28:15.294  6550  6550 I AndroidRuntime: Using default boot image
+12-28 08:28:15.294  6550  6550 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:28:15.352  6550  6550 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:28:15.377  6550  6550 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:28:16.394  6550  6550 D AndroidRuntime: Shutting down VM
+12-28 08:28:17.555  6575  6575 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:28:17.559  6575  6575 I AndroidRuntime: Using default boot image
+12-28 08:28:17.559  6575  6575 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:28:17.647  6575  6575 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:28:17.673  6575  6575 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:28:18.730  6575  6575 D AndroidRuntime: Shutting down VM
+12-28 08:28:24.480  5288  5288 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view com.facebook.react.views.modal.ReactModalHostView$DialogRootViewGroup{3b9a337 V.E...... ......ID 0,0-1080,2400 #a14}
+12-28 08:28:27.208  6625  6625 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:28:27.212  6625  6625 I AndroidRuntime: Using default boot image
+12-28 08:28:27.212  6625  6625 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:28:27.289  6625  6625 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:28:27.314  6625  6625 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:28:28.336  6625  6625 D AndroidRuntime: Shutting down VM
+12-28 08:28:29.239  6646  6646 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:28:29.243  6646  6646 I AndroidRuntime: Using default boot image
+12-28 08:28:29.243  6646  6646 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:28:29.315  6646  6646 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:28:29.340  6646  6646 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:28:30.369  6646  6646 D AndroidRuntime: Shutting down VM
+12-28 08:28:38.236  5735  6673 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1, mlkit.barcode.ui:-1
+12-28 08:28:38.250  5735  6673 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr, mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+mlkit.ocr.common+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 08:28:38.255  5735  6673 W ZappDownloader: No successful module downloads for requested features [vision.ocr, mlkit.barcode.ui].
+12-28 08:28:38.255  5735  6673 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:28:38.257  5735  6673 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui, vision.ocr]
+12-28 08:28:38.258  5735  6672 W Vision  : Request for optional module download of barcode_ui failed. Request again.
+12-28 08:28:38.258  5735  6672 I Vision  : Schedule retrying download barcode_ui,ocr at 163936 with backoff 40 seconds
+12-28 08:28:45.550   904   970 V WindowManagerShell: Transition requested: android.os.BinderProxy@1e2d304 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=0 lastActiveTime=106833 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@2f740ed} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:28:45.647   473  6321 D Camera2ClientBase: Camera 10: start to disconnect
+12-28 08:28:45.647   473  6321 D Camera2ClientBase: Camera 10: serializationLock acquired
+12-28 08:28:45.647   473  6321 D Camera2ClientBase: Camera 10: Shutting down
+12-28 08:28:45.647   473  6321 I Camera3-Device: disconnectImpl: E
+12-28 08:28:45.647   473  6321 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 10 completed. Client was: com.muhasabah.app (PID 5288, UID 10192)
+12-28 08:28:45.647   473  6321 I Camera3-Device: disconnectImpl: E
+12-28 08:28:45.647   473  6321 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-28 08:28:45.777   549   566 V WindowManager: Sent Transition #17 createdAt=12-28 08:28:45.545 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah:///... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=0 lastActiveTime=106833 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{32e3800 Task{341b9b8 #8 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:28:46.113   904   970 V WindowManagerShell: Transition requested: android.os.BinderProxy@9b1582a TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://welcome/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=171720 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@3db861b} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{b3683b8 com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:28:46.357   549   566 V WindowManager: Sent Transition #18 createdAt=12-28 08:28:46.032 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://welcome/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=171720 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{94ac2f2 Task{c17cb5c #9 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{566ed43 com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:28:46.578  6874  6874 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7249caa574d0
+12-28 08:28:46.578  6874  6874 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7249caa639d0
+12-28 08:28:46.578  6874  6874 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7249caa66840
+12-28 08:28:46.592  6874  6874 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7249caa574d0
+12-28 08:28:46.592  6874  6874 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7249caa639d0
+12-28 08:28:46.592  6874  6874 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7249caa66840
+12-28 08:28:46.598  6874  6874 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7249caa574d0
+12-28 08:28:46.598  6874  6874 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7249caa639d0
+12-28 08:28:46.598  6874  6874 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7249caa66840
+12-28 08:28:46.604  6874  6874 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7249caa574d0
+12-28 08:28:46.604  6874  6874 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7249caa639d0
+12-28 08:28:46.604  6874  6874 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7249caa66840
+12-28 08:28:46.651  1180  1180 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHwAAABDCAMAAABp7JH0AAAApVBMVEVaFBT/////thL/uhJRABSwcxP/swD/uBH/sQBTAhP/vRGhZSJNABP/tQBKABNIABRWDBNNABf/v0H/4K7/2p3/vTr/1pP/+Oz/8+D/1Iv/79b/+vL/3ab/uSL/xFf/4rSpbBz/5b3DhB3jnxv/xl//yGfSkBuPVBvxqxpuMR2ZXBxlJh2DRxn/znr/6cjIiRlBABV3OyB+Qx5YEhtfHx2MUSG3eiTZfgC7AAAFnUlEQVRogZWZaV/iMBDGSQsUKlK6uuuBLIoHqKwHHt//o21ncjRtn0lq3ulvmCf5dzKZTAankyQ6Jktlx1nYfMVG5z18Jsn430CtepitnfjpODzNS7bq4bOyfRmol/g0j/868d/H4WlesNWf8BSNuBoodc+WqTgSj7uhnomWPnfZZUbzvCfxJYmnryNhbCqfE8v9iiea3ULLB7I8d9xX15LL0UOlPrkhcXVSzTPbvQ3xKCrD8Z0R/8XUsxUynj3mleUfxz3/FDwO33iaisXZZX49HMAxY8tlI9bz/QJYFrvMcr+sDNPrKfY4GJr1DNwnSp+x5XSbMyNLPat+mW7QTIejmjt/nLng8cl4ZHF1UTlNbwtsW6aOe4Uo291mFXdku3ivuZPH/BnxsSyVFVfMcosxOVumnm6uqz/zg8T9+HeUe2mjyIjTZs9WJbR1lJh6vn/ORe6bmvuxyF37W9fi6o7Ab2Z4pinvSqX+VtSTktYX4n7qcUfu6gi24kuKufwdfiTLnWzS1xnHVZQ7b7ZHZFS6nGnF1RVvdhhz06eUuZ+Qv6/F4jHC/cykGexuQbtnfNIQ56wtbPaPnLlr6np9guOD5U67Nx0hb17eqMUvebN/IlDzW4pPQ71a33eY+68I9cyeVLW4+kcx94BibnrEW53QbBcmriLc+1D3xWl3VAkZ/IC5J5zWS7s+wfWeXF+FqL/W2doXX9MvjlBiYO6JA8Prw1ujXDF3po4NauoNcTWWEsOUslpiqFvucGGae4D6l0bTFaeyIv8APxl85rqIMDkwxp3DJ0D9DIjfRLi7cNTccTCvaGeIGct8FiCuKNHgeGfu7ujh/RxYWiJS33vUW+IR7plTK1Yi9y/9haIpsCPO3J8Q94+0kQRC3BPeGUIS8qm3xIk7zDOcZvJ6WlHuIeqngjhxT8GxzgGXeR8kxr0P9bY4cc8B9xb1an0h7iL1sj5ygbjAfXpUrSb3NyEDxHVSoNg4NKh3xO8gdz4G08Y2KLk+BRLR4/5cFF9D7mXeSbwcV6g+1QeuWNh71DviS8SdS75W6uO4SkHx0a/Eg+JUrrgU7lbJ1Ns08L3gB9S74sx924RG5WtHR3PvHP+ciKPXKUEccOcLU+fA4ZKkG++UEbIkdqERxF2Z6K2RqOcdZzPIna8Ur7GrnCRuCmTvV3S9AV9Xz6nFXVP/6kUdiLsi1eHCfPH/9cGP7l0ciaZtIop3uMMVSkQ0dVQS8P43DSNZvM29wNRh3tPUtyL1REXEW9wl6jD3/Ig6EucWQH1dNnkU+ONyvsmECh588QDUofhVgztVJkJBveWT2+P+M+pQXDcgzFY1ORydnfzNG8eQrjn6UofiDe5DmfrMv8XwkKlPAXUsztxNKVJI57aORFJ36axd6XlDX3RVD3GPu65YvmXqvpqmDq/4z3yR6SPucQ/WyEmLe6fSq6lfA+qC+KnjXshlsKFeR1iAeoGoC+Lnlruuz79xfU7+OB2aW9SM+rlpf+qCODVosl0ZpX5855e7MeovPcUt92IXvGhP1urOlV3ctMrlS26HuiRuuMeoT5Ze2aWpw07eJ6QuiWvuRYD63LTy6mPoA1V6IeqiOHN/f5Op721TicrdZI7ra5/6pCsiiTP378fAXTQzTSV7/MP6OkhdFNctnZHYdSpWtoFqucP6WlM/wtRlcX6dkqkf6lYecy9wfR2kLovbV0F8+eAbsmnlMff9XKr0dCRyy7y3uH0VDFA37Q19DL1JlZ6hfvMj8YtxoKl08JtK9Di1O4g1h0g9IH6pXwVH82l3zBvtDX5zIoV0AGynpUQ9IK65p99HYDztEq+pxK9tRH33hIw3EvWQ+EXgjTXxqNevu/ITK6QeEr8MPy/XTSXzwhoY7jm0t7jKQv789kbkRd97CO4vfhFakEfdvu8GxLHAf+HCkRYR9p2wAAAAAElFTkSuQmCC,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=washington commanders,group_id=web71836,response_id=31054f26-9433-47fd-8e97-82e9a56021c0,support_query_builder=false,} searchAction=Washington Commanders searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: caad592a-1d14-4197-b8a1-2b1fa6e5efbe
+12-28 08:28:47.002  6874  6916 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-28 08:28:47.003  6874  6916 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-28 08:28:47.003  6874  6916 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardToolbarGroupViewManager
+12-28 08:28:47.007  6874  6916 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-28 08:28:47.008  6874  6916 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class java.com.reactnativekeyboardcontroller.ClippingScrollViewDecoratorViewManager
+12-28 08:28:47.015  6874  6916 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-28 08:28:47.017  6874  6916 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-28 08:28:47.017  6874  6916 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class org.reactnative.maskedview.RNCMaskedViewManager
+12-28 08:28:47.252  6874  6916 I ReactNativeJS: Running "main"
+12-28 08:28:47.387  6874  6917 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-28 08:28:47.387  6874  6917 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-28 08:28:47.414  6874  6874 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{f449d35 V.E...... ......ID 0,0-1080,2400 #1}
+12-28 08:28:47.427  6874  6916 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7249caa574d0
+12-28 08:28:47.427  6874  6916 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7249caa639d0
+12-28 08:28:47.427  6874  6916 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7249caa66840
+12-28 08:28:54.245  6979  6979 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:28:54.248  6979  6979 I AndroidRuntime: Using default boot image
+12-28 08:28:54.248  6979  6979 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:28:54.333  6979  6979 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:28:54.359  6979  6979 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:28:55.403  6979  6979 D AndroidRuntime: Shutting down VM
+12-28 08:28:56.432  6874  6916 I ReactNativeJNI: instanceHandle is null, event of type topSvgLayout will be dropped
+12-28 08:29:05.424  5735  5805 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MapsCoreDynamite.integ:231112103100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:29:05.688  7043  7043 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:29:05.692  7043  7043 I AndroidRuntime: Using default boot image
+12-28 08:29:05.692  7043  7043 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:29:05.782  7043  7043 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:29:05.809  7043  7043 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:29:07.709  7043  7043 D AndroidRuntime: Shutting down VM
+12-28 08:29:08.878  7069  7069 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:29:08.882  7069  7069 I AndroidRuntime: Using default boot image
+12-28 08:29:08.882  7069  7069 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:29:08.967  7069  7069 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:29:08.995  7069  7069 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:29:10.022  7069  7069 D AndroidRuntime: Shutting down VM
+12-28 08:29:11.220  6874  6916 I ReactNativeJNI: instanceHandle is null, event of type topTransitionProgress will be dropped
+12-28 08:29:26.258  7128  7128 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:29:26.262  7128  7128 I AndroidRuntime: Using default boot image
+12-28 08:29:26.262  7128  7128 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:29:26.342  7128  7128 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:29:26.368  7128  7128 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:29:27.385  7128  7128 D AndroidRuntime: Shutting down VM
+12-28 08:29:28.270   904   970 V WindowManagerShell: Transition requested: android.os.BinderProxy@66c5bcb TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://welcome/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=2 lastActiveTime=213946 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a1d1fa8} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{1fbdac1 com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:29:28.360   549   566 V WindowManager: Sent Transition #22 createdAt=12-28 08:29:28.267 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://welcome/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=2 lastActiveTime=213946 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{94ac2f2 Task{c17cb5c #9 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{c8f26ca com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:29:31.818  7159  7159 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:29:31.822  7159  7159 I AndroidRuntime: Using default boot image
+12-28 08:29:31.822  7159  7159 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:29:31.890  7159  7159 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:29:31.919  7159  7159 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:29:32.945  7159  7159 D AndroidRuntime: Shutting down VM
+12-28 08:29:33.827   905   905 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.CAMERA uid=10192 selectedPrecision=0 package=com.muhasabah.app presentedButtons=44 clickedButton=8 isPermissionRationaleShown=false sessionId=-3563666560566150945 targetSdk=36
+12-28 08:29:33.828   905   905 V GrantPermissionsViewModel: Permission grant result requestId=-3563666560566150945 callingUid=10192 callingPackage=com.muhasabah.app permission=android.permission.CAMERA isImplicit=false result=6 isPermissionRationaleShown=false
+12-28 08:29:37.637  7198  7198 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:29:37.641  7198  7198 I AndroidRuntime: Using default boot image
+12-28 08:29:37.641  7198  7198 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:29:37.725  7198  7198 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:29:37.751  7198  7198 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:29:38.779  7198  7198 D AndroidRuntime: Shutting down VM
