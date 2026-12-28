@@ -272,7 +272,7 @@ export class Keep {
     const marks: Change[] = [];
     // The first device there is has nothing to fetch
     if (held.codeShown && !ledger.aside.has(HERE)) marks.push({ name: HERE, json: '1' });
-    for (const name of [APART, APART_CLOSED]) if (ledger.aside.has(name)) marks.push({ name, json: null });
+    if (ledger.aside.has(APART)) marks.push({ name: APART, json: null });
     if (marks.length) await ledger.turn(() => ledger.save(marks));
     if (visit !== this.visit) return;
     this.told();
@@ -767,12 +767,6 @@ export class Keep {
     // At once here too: whatever is told of the records before this is saved must not bring the old one back
     ledger.aside.set(MINE, mine);
     void ledger.turn(() => ledger.save([{ name: MINE, json: mine }])).catch(() => undefined);
-  }
-  /** Today's notice about the earlier entries is closed until tomorrow. Nothing is answered by it, and nothing is sent. */
-  async apartCanWait(): Promise<void> {
-    const { ledger } = this;
-    await ledger?.turn(() => ledger.save([{ name: APART_CLOSED, json: String(this.now()) }]));
-    this.told();
   }
   async codeKept(typed: string): Promise<Tried> {
     return this.oneTab(async () => {

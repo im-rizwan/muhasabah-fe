@@ -40,7 +40,8 @@ final class UITests: XCTestCase {
     lab("out", 6); lab("login", 8); check("locked", has("Open your entries")); hide(); shot("locked"); press("I don’t have a code", 2); check("the phone first", has("Use my other phone")); shot("without"); press("Erase my earlier entries"); check("asked twice", has("Erase your earlier entries?") && !waits()); shot("sure")
     press("Keep my entries"); check("nothing happened", !waits()); press("I don’t have a code", 2); press("Erase my earlier entries"); start("Erase them on", 5); check("now it waits", waits()); shot("begun")
     lab("onboard", 8); check("Today says the day", has("Your earlier entries are erased on")); shot("today-after"); restart(); check("also after a restart", has("Your earlier entries are erased on"))
-    press("Close for today", 2); check("closes for the day", !has("Your earlier entries are erased on", 2)); shot("closed"); app.open(URL(string: "muhasabah://settings")!); Thread.sleep(forTimeInterval: 4); check("Settings says the day", has("Your earlier entries are erased on")); shot("settings"); start("Recovery code", 2); shot("settings-code")
+    start("Close “Your earlier", 2); check("closes for the day", !has("Your earlier entries are erased on", 2)); shot("closed"); app.open(URL(string: "muhasabah://settings")!); Thread.sleep(forTimeInterval: 4); check("Settings says the day", has("Your earlier entries are erased on")); shot("settings"); start("Recovery code", 2); shot("settings-code")
     press("Get them back", 2); check("back to the lock", has("Open your entries")); hide(); shot("back"); press("Use my other phone instead", 4); check("the scan opens there too", has("Nothing to type here")); shot("scan")
+    _ = server("stop"); restart(); check("stopped: it is still open", has("Your earlier entries are still there")); shot("stopped"); restart(); check("and at the second start", has("Your earlier entries are still there")); shot("stopped-twice")
   }
 }

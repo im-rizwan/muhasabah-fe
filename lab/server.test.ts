@@ -15,6 +15,8 @@ it('serves', async () => {
       if (at === '/reset') return (backend = new FakeBackend('lab@example.org', 'Correct-horse-9')), say(200, {});
       // Somebody without the key asks
       if (at === '/wait') return say(200, await backend.account.api.remove());
+      // The first phone keeps the entries
+      if (at === '/stop') return (backend.account.waits = { removalDue: null, emailChangeDue: null }), say(200, {});
       if (at === '/about') return say(200, { vault: !!backend.account.vault, waits: backend.account.waits, records: backend.account.records.rows.size });
       if (/health/.test(at)) return say(200, { status: 'ok', database: 'connected' });
       if (!at.startsWith('/api')) {
