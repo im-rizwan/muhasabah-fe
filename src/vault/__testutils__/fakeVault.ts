@@ -74,7 +74,7 @@ export class FakeAccount {
     const { writeTokenHash: _hash, ...rest } = this.vault!;
     const { rows, now } = this.records;
     const lowest = Math.min(rest.keyNumber, ...[...rows.values()].map((r) => r.keyNumber), now?.keyNumber ?? rest.keyNumber);
-    return { ...rest, earlierWraps: this.journal.filter((w) => w.keyNumber < rest.keyNumber && w.keyNumber > lowest), removalDue: null, generation: this.records.generation };
+    return { ...rest, earlierWraps: this.journal.filter((w) => w.keyNumber < rest.keyNumber && w.keyNumber > lowest), removalDue: this.waits.removalDue, generation: this.records.generation };
   };
 
   readonly api: VaultApi = {

@@ -256,6 +256,26 @@ it('someone signed in already, whose entries are locked here, needs no other ses
   expect(server.seen.some((s) => s.includes('/arrivals/enter'))).toBe(false);
 });
 
+it('121: whoever started again here can still get their entries back with a scan', async () => {
+  const { server, phone } = await world();
+  const second = await new Device(server).open();
+  await second.keep.startAgain();
+  await second.add('my new');
+  on(second, 'signedIn');
+  await renderScreen(<WithYourPhone />);
+  await find('a QR code');
+  const { readScan } = jest.requireActual<typeof import('@/vault/codes')>('@/vault/codes');
+  const read = readScan(mockShown.text);
+  if (!read.ok) throw new Error();
+  await phone.keep.lookAt(read.publicKey);
+  await phone.keep.letIn(read.publicKey);
+  await press('Yes, open them');
+  await until(() => expect(mockRouter.replace).toHaveBeenCalled());
+  await second.keep.send();
+  expect(second.state.apart).toBeNull();
+  expect(await second.has()).toEqual([...(await phone.has()), 'new'].sort());
+});
+
 describe('on the phone that has the key', () => {
   const arrives = async (server: FakeAccount) => {
     const { Arrival } = jest.requireActual<typeof import('@/vault/scan')>('@/vault/scan');
