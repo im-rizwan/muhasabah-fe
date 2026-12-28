@@ -43,7 +43,18 @@ final class PausePresence {
 
 public class PauseAppDelegateSubscriber: ExpoAppDelegateSubscriber {
   public func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-    PausePresence.shared.start()
+    let env = ProcessInfo.processInfo.environment
+    if let file = env["LAB_PLAN"], let data = FileManager.default.contents(atPath: file), let plan = try? JSONDecoder().decode(ShortcutPlan.self, from: data) { ShortcutShelf.shared.setPlan(plan) }
+    NSLog("LAB start, plan on: %@, quiet: %@", String(describing: ShortcutShelf.shared.plan?.on), String(PausePresence.shared.isQuiet))
+    if env["LAB_LATE"] == "1" {
+      // As if iOS had started it in the background: nobody comes for 15 seconds
+      DispatchQueue.main.asyncAfter(deadline: .now() + 15) { NSLog("LAB comes"); PausePresence.shared.start(); NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil) }
+    } else { PausePresence.shared.start() }
+    if env["LAB_PAUSE"] == "stay" {
+      PausePresence.shared.otherOpened(); PausePresence.shared.pauseBegins()
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1) { PauseByShortcut.show(before: "instagram") }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 15) { NSLog("LAB stays"); PausePresence.shared.pauseEnds(stays: true) }
+    }
     return true
   }
 }
