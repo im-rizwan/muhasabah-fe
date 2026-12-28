@@ -112,14 +112,6 @@ describe.each([['phone', false], ['browser', true]] as const)('on a %s', (_name,
     server.offline = false;
     expect(await device.keep.firstCode()).toBe(true);
   });
-
-  it('“Later” is remembered', async () => {
-    const { device } = await having(browser, 'one');
-    clock.now += 2 * DAY_MS;
-    await device.keep.codeCanWait();
-    await device.again();
-    expect(device.state.codeLater).toBe(clock.now);
-  });
 });
 
 it('a phone keeps its key and sends nothing again: only the lock with the code is new', async () => {

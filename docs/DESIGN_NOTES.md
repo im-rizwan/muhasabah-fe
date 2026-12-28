@@ -123,6 +123,15 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **Why:** the owner asked to see what is left of the day, and to feel each thing being done. They turned down pictures and patterns and chose this bar on 27 December.
 - **Sliding ticks in the hand on Android too** (`haptics.pass`, the system's lightest tick), because the finger covers the piece it is on; the last thing of the day gives one soft double tap (`haptics.whole`).
 - **A tap on a piece opens its row's sheet** (28 December, asked for by the owner after a day with it), so a prayer can be logged late, not prayed or made up from the bar. It opens the sheet of a Quran habit too, where the row's words go on reading: a tap on the bar never leaves Today.
+- **The round button is 44 to look at** and 48 to touch (28 December; it was 64, which the owner found too big beside the name).
+
+### What Today has to say is one low line, and closes
+
+- **Design:** a ReturnBanner or a Notice over the day, each with a paragraph and buttons, and a card of three buttons about reminders.
+- **App:** one `NoteStrip` at a time over the day (`features/today/notes.ts`), with a cross. The page it leads to has the paragraph.
+- **Why:** the owner asked for it on 28 December: whatever comes up must close at once and leave the bar and the list in sight.
+- **Closed is for good, for the same thing.** What still matters is a quiet line at the end of Today, and has its place in Settings: the recovery code (also after "Later" was a week's rest until now), prayer times that aren't set, another place while travelling, and what couldn't load.
+- **A history about to be erased** still comes up as a sheet at the start, because it can't be missed. It can be closed now, and then leads from the end of Today and from Settings, Recovery code. Signed out neither is there, so there it comes up at each start.
 
 ### A habit's week is drawn, not written
 
