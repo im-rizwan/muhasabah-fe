@@ -75,6 +75,9 @@ class IPhone:
     def files(self, words):
         home = subprocess.run(['xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data'], capture_output=True, text=True).stdout.strip()
         return subprocess.run(['grep', '-rlis', words, home], capture_output=True, text=True).stdout.split()
+ADDRESS = 'lab@example.org'
+def suggest(on):
+    for d in ('com.apple.Preferences', 'com.apple.WebUI'): subprocess.run(['xcrun', 'simctl', 'spawn', 'booted', 'defaults', 'write', d, 'AutoFillPasswords', '-bool', str(on).lower()])
 def rows(): return sql('SELECT count(*) FROM accounts.newcomer') + '+' + sql('SELECT count(*) FROM accounts.account')
 def go(phone):
     for agent in ('Muhasabah/1.1.0 (Android 14)', 'Muhasabah/1.1.0 (iPhone; iOS 18)'):
@@ -91,10 +94,22 @@ def go(phone):
     check('the box is there, and not ticked', phone.ticked() is False)
     if phone.name == 'iPhone':
         # What the app itself has of a typed address: the way to Sign in takes it along
-        for how in ('type', 'slow'):
-            phone.field('Email'); phone.ask(f'{how} lab@example.org'); time.sleep(2); say(f'  typed ({how}): the field has', phone.values()); phone.shot(f'email-{how}')
-            phone.ask('type \n'); phone.tap('Sign in'); time.sleep(2); say('  the app has', phone.values()); phone.shot(f'taken-along-{how}')
+        def once(how, then=''):
+            phone.field('Email'); time.sleep(1); speed = phone.ask(f'{how} {ADDRESS}'); time.sleep(1.5); there = phone.values().split(' | ')[0]
+            if then: phone.field('Password'); time.sleep(3); phone.shot('password-suggested')
+            phone.ask('type \n'); phone.tap('Sign in'); time.sleep(2); app = phone.values().split(' | ')[0]
+            say(f'  {how}{then} ({speed}):', 'the field has', there, '/ the app has', app)
             phone.restart(); phone.open('/register'); phone.tap('18 or over'); phone.tap('Continue'); time.sleep(1)
+            return there == app == ADDRESS
+        def many(what, how, n, then=''): good = sum(once(how, then) for _ in range(n)); return check(what, good == n, f'{good} of {n}')
+        suggest(True); phone.restart(); phone.open('/register'); phone.tap('18 or over'); phone.tap('Continue')
+        many('with the iPhone suggesting a password, 8 keys a second', 'speed 8', 3, ', then the password field')
+        suggest(False)
+        many('8 keys a second, 100 words a minute', 'speed 8', 4)
+        many('12 keys a second', 'speed 12', 4)
+        many('20 keys a second', 'speed 20', 4)
+        many('one key right after the other', 'single', 3)
+        many('60 keys a second, as only a robot types', 'speed 60', 5)
         phone.field('Email'); phone.write('lab@example.org'); phone.tap('Show password'); time.sleep(1); phone.ask('last'); phone.ask('slow Correct-horse-9'); say('  the fields have', phone.values())
     else: phone.field('Email'); phone.write('lab@example.org')
     if phone.name == 'Android': phone.field('Password'); phone.write('Correct-horse-9')
@@ -105,7 +120,8 @@ def go(phone):
     got = sql("SELECT count(*) || ' ' || max(agreed) FROM accounts.newcomer"); check('the sign-up holds the day of the Terms', got == '1 2027-01-15', got)
     code = sql('SELECT code_hash FROM accounts.newcomer ORDER BY created_at DESC LIMIT 1')
     if phone.name == 'Android': phone.field('Email')
-    phone.write(code); time.sleep(6); phone.shot('confirmed')
+    phone.ask(f'keys {code}') if phone.name == 'iPhone' else phone.write(code)
+    time.sleep(6); phone.shot('confirmed')
     got = sql("SELECT email || ' ' || agreed FROM accounts.account"); check('and so does the account', got == 'lab@example.org 2027-01-15', got)
     (LAB / 'said.txt').write_text(''); phone.open('/?lab=rest')
     for _ in range(100):
