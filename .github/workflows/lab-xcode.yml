@@ -4,7 +4,7 @@ on:
   push:
     branches: [lab-xcode]
 permissions:
-  contents: read
+  contents: write
   actions: read
 env:
   EXPO_NO_TELEMETRY: 1
@@ -23,6 +23,8 @@ jobs:
       - name: Pack
         run: |
           for k in phone lab; do mkdir -p /tmp/$k && ditto -x -k /tmp/apps/app-$k/app.zip /tmp/$k; done
+          # The lab's app again, with today's lab.ts: only its JavaScript is new
+          mkdir /tmp/js && cp -R "$PWD" /tmp/js/fe && (cd /tmp/js/fe && python3 lab/patch.py && npx expo export:embed --platform ios --dev false --minify true --bytecode true --entry-file index.ts --bundle-output /tmp/lab/Muhasabah.app/main.jsbundle --assets-dest /tmp/lab/Muhasabah.app)
           iphone/pack.sh "/tmp/lab-pack" /tmp/phone/Muhasabah.app /tmp/lab/Muhasabah.app
           iphone/pack.sh "/tmp/out/Muhasabah for iPhone" /tmp/phone/Muhasabah.app
           cat "/tmp/out/Muhasabah for iPhone/start/Info.plist"
@@ -59,6 +61,9 @@ jobs:
           id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | head -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot $id; xcrun simctl bootstatus $id -b | tail -1; for i in $(seq 60); do curl -s localhost:3611/about && break; sleep 3; done || true; cat shots/server.txt
           python3 lab/iphone.py $app
+      - name: Sheets
+        if: always()
+        run: lab/publish.sh iphone-${{ matrix.mac }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ matrix.mac }}', path: shots, retention-days: 2 }

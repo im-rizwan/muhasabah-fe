@@ -1,12 +1,13 @@
 /** For the lab only: signs in, uses the app and says what it has, all with the app's own code. Asked by ?lab=… in the app's address. */
-import { Linking } from 'react-native';
+import { router } from 'expo-router';
+import { Linking, Platform, Settings } from 'react-native';
 import { authApi } from '@/api/auth';
 import { request } from '@/api/client';
 import { useReminderSettings } from '@/features/reminders/settings';
 import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 const ask = request as unknown as (route: string, options?: object) => Promise<any>;
-const say = (...a: unknown[]) => console.log('[lab]', ...a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))));
+const say = (...a: unknown[]): void => { const line = a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '); console.log('[lab]', line); if (Platform.OS === 'ios') void fetch('http://localhost:3611/said', { method: 'POST', body: line }).catch(() => undefined); };
 const day = (back: number) => { const d = new Date(Date.now() - back * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const until = async (ok: () => boolean) => { for (let i = 0; i < 100 && !ok(); i++) await new Promise((r) => setTimeout(r, 200)); };
 const login = async () => { await until(() => useAuthStore.getState().status !== 'booting'); say('AT', useAuthStore.getState().status); const answer = await authApi.login('lab@example.org', 'Correct-horse-9'); say('AT', 'answered'); await useAuthStore.getState().startSession(answer); say('AT', 'started'); };
@@ -63,5 +64,12 @@ const take = (url: string | null) => {
   if (!what) return;
   WHAT[what]!().then(() => say('DONE', what), (e: unknown) => say('FAILED', what, String(e), (e as Error)?.stack?.slice(0, 600) ?? ''));
 };
-void Linking.getInitialURL().then(take);
-Linking.addEventListener('url', ({ url }) => take(url));
+// An iPhone asks before it opens an address, so there it comes with the start: simctl launch booted <id> -lab in -go /today
+if (Platform.OS === 'ios') {
+  const [what, go] = [String(Settings.get('lab') ?? ''), String(Settings.get('go') ?? '')];
+  if (what) take(`?lab=${what}`);
+  if (go) setTimeout(() => router.navigate(go as never), 5000);
+} else {
+  void Linking.getInitialURL().then(take);
+  Linking.addEventListener('url', ({ url }) => take(url));
+}

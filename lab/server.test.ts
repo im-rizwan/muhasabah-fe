@@ -3,6 +3,7 @@ import http from 'node:http';
 import { FakeBackend } from '../src/vault/__testutils__/backend';
 const make = () => new FakeBackend('lab@example.org', 'Correct-horse-9');
 let backend = make();
+let said: string[] = [];
 it('serves', async () => {
   const server = http.createServer((req, res) => {
     const parts: Buffer[] = [];
@@ -10,6 +11,7 @@ it('serves', async () => {
     req.on('end', async () => {
       const say = (status: number, body: unknown) => (res.writeHead(status, { 'content-type': 'application/json' }), res.end(JSON.stringify(body)));
       const path = req.url!.split('?')[0]!;
+      if (path === '/said') return req.method === 'POST' ? (said.push(Buffer.concat(parts).toString()), say(200, {})) : (say(200, said), void (said = []));
       if (path === '/reset') return (backend = make()), say(200, {});
       if (path === '/about') return say(200, { vault: !!backend.account.vault, deleted: backend.deleted, records: backend.account.records.rows.size, asked: backend.sent.length });
       if (/health/.test(path)) return say(200, { status: 'ok', database: 'connected' });
