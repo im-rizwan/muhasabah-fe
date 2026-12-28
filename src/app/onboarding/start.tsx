@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
-import { OnlyHere } from '@/features/key/KeyNeed';
 import { START_WORDS, useStartRoutine } from '@/features/routine/ui/StartScreen';
 
 /**
@@ -22,7 +21,6 @@ export default function Start() {
       body={START_WORDS}
       footer={
         <>
-          <OnlyHere />
           <Button variant="primary" size="lg" block disabled={routine.count === 0} loading={routine.waiting} onPress={routine.start}>
             {routine.startLabel}
           </Button>

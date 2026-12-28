@@ -8,7 +8,7 @@ import { ACCOUNT, clock, DAY_MS, Device } from '@/ledger/__testutils__/device';
 import type { Keep } from '@/ledger/keep';
 import { useAuthStore } from '@/store/auth';
 import { FakeAccount } from '@/vault/__testutils__/fakeVault';
-import { keyNeed, KeyNeedNotice, OnlyHere, SaveCodeEarly } from '../KeyNeed';
+import { keyNeed, KeyNeedNotice, SaveCodeEarly } from '../KeyNeed';
 import { RecoveryScreen } from '../RecoveryScreen';
 import { SignOutSheet } from '../SignOutSheet';
 
@@ -485,18 +485,4 @@ it('a phone doesn’t offer it early: it keeps its key, and asks on the third da
   await device.pray('FAJR');
   await renderScreen(<SaveCodeEarly />);
   expect(screen.queryByText('Save your recovery code now')).toBeNull();
-});
-
-it.each([
-  [false, /^For now, only this phone can open what you log\. On day three/],
-  [true, /^For now, only this browser can open what you log\. Tomorrow/],
-])('says once, as signing up ends, that only this device can open it (browser: %s)', async (browser, words) => {
-  const { device } = await having({ unseen: true, browser, names: [] });
-  await renderScreen(<OnlyHere />);
-  expect(screen.getByText(words)).toBeTruthy();
-  await screen.unmount();
-  // Not to someone who has a code
-  await device.keep.codeSaved();
-  await renderScreen(<OnlyHere />);
-  expect(screen.queryByText(words)).toBeNull();
 });

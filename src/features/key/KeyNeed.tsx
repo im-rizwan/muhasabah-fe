@@ -2,7 +2,6 @@ import { differenceInCalendarDays } from 'date-fns';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Notice } from '@/components/ui/Notice';
-import { Text } from '@/components/ui/Text';
 import { LinkButton } from '@/components/ui/TextLink';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { keep } from '@/ledger/here';
@@ -79,19 +78,6 @@ function useSaveCode() {
   return { save, confirmed };
 }
 
-/** Said once, as signing up ends: until the card comes, what they log can be lost with this device. */
-export function OnlyHere() {
-  const { codeMark, joined, hasKey } = keep.state();
-  if (codeMark !== 'unseen' || joined) return null;
-  return (
-    <Text variant="caption" color="inkMuted" align="center">
-      {hasKey
-        ? 'For now, only this phone can open what you log. On day three we’ll help you save a code, in case you lose it.'
-        : 'For now, only this browser can open what you log. Tomorrow we’ll help you save a code, in case it forgets you.'}
-    </Text>
-  );
-}
-
 /** Whether a browser offers the code before it asks for it. Someone may log on one day only, and Safari clears a site after a week without a visit. */
 export const offersEarly = (state: KeepState, now: number): boolean =>
   state.standing === 'open' && !state.apart && !state.hasKey && !state.joined && state.codeMark === 'unseen' && state.toLose && keyNeed(state, 'today', now) === null;
@@ -140,8 +126,8 @@ export function KeyNeedNotice({ at = 'today', onNewKey }: { at?: At; onNewKey?: 
             {...(codeMark === 'unseen' && !confirmed.busy ? { secondaryLabel: 'Later', onSecondary: () => void keep.codeCanWait() } : null)}
           >
             {hasKey
-              ? 'What you’ve logged is locked, and only you have the key. Save one code, once, and a new phone can open it too. Without it, nobody can open it if this phone is gone, and we can’t either.'
-              : 'What you’ve logged is locked, and only you have the key. A browser can clear it by itself. Save one code, once, and any device can open it. Without it, nobody can, and we can’t either.'}
+              ? 'What you’ve logged is locked, and only you have the key. Save one code, once, and a new phone can open it too.'
+              : 'What you’ve logged is locked, and only you have the key. A browser can clear it by itself. Save one code, once, and any device can open what you’ve logged.'}
           </Notice>
         );
       case 'theirs':
