@@ -52,7 +52,7 @@ await part('sheets', async () => {
   await press('How it looks'); await shot('looks'); await press('Show the translation'); await shot('looks-arabic'); await press('Close', 1200); await shot('arabic-alone'); await press('How it looks'); await press('Show the translation'); await press('Close');
 });
 const text = (re) => run(`${SEEN} const re = new RegExp(arguments[0]); return [...document.querySelectorAll('[dir=auto]')].filter(seen).map((e) => e.textContent.trim()).find((t) => re.test(t)) ?? null`, re);
-const nums = (t) => (t ?? '').match(/\d+/g)?.slice(-2).join(' ');
+const nums = (t) => (t ?? '').replace(/\d+:/g, '').match(/\d+/g)?.slice(-2).join(' ');
 const reads = async (times = 3) => { for (let i = 0; i < times; i++) { await sleep(6000); await scroll(400); } await sleep(3000); };
 await part('leaving', async () => {
   await go('/worship?data=rich&section=quran'); await run('localStorage.clear()'); await go('/worship?data=rich&section=quran'); await press((await has('Carry on reading', 12000)) ? 'Carry on reading' : 'Start reading', 2500); await reads(); let p = await text('^Read (verse )?\\d'); await shot('the-page'); check('the page shows what counts', !!p, p);

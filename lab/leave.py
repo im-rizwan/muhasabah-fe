@@ -32,7 +32,7 @@ def went(): shell('input keyevent BACK')
 def place():
     r = [x[0] for x in refs()]; return f'{r[0]}..{r[-1].split()[-1]}' if r else '-'
 def pill(): return next((t for t in words() if re.match(r'Read (verse )?\d', t)), None)
-def said_range(t): return [int(x) for x in re.findall(r'\d+', t or '')][-2:]
+def said_range(t): return [int(x) for x in re.findall(r'\d+', re.sub(r'\d+:', '', t or ''))][-2:]
 def leave(name, how, moments=(1,), want=True):
     """What the page says, then leaving, then what is asked: they must be the same."""
     p = pill(); shot(name + '-page'); how(); time.sleep(moments[0]); shot(name); w = words(); o = next((t for t in w if t.startswith('You read')), None)

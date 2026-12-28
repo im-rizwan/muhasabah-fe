@@ -62,7 +62,7 @@ final class UITests: XCTestCase {
     open("%2Fquran%2Fread%2367%3A13.1", 8)
     open("%2Fquran%2Fbookmarks"); shot("bookmarks")
   }
-  func numbers(_ t: String) -> [String] { Array(t.components(separatedBy: CharacterSet.decimalDigits.inverted).filter { !$0.isEmpty }.suffix(2)) }
+  func numbers(_ t: String) -> [String] { Array(t.replacingOccurrences(of: "[0-9]+:", with: "", options: .regularExpression).components(separatedBy: CharacterSet.decimalDigits.inverted).filter { !$0.isEmpty }.suffix(2)) }
   func said(_ pattern: String) -> String { let e = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", pattern)).firstMatch; return e.exists ? e.label : "" }
   func read() { for _ in 0..<2 { Thread.sleep(forTimeInterval: 9); drag(0.75, 0.4, slow: true) }; Thread.sleep(forTimeInterval: 9) }
   func test0Leaving() {
