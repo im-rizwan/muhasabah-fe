@@ -108,7 +108,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: im-rizwan/track-your-life
-          ref: 6de0fd04d178bf7d24c5344e225315c98f20478c
+          ref: 39d4cd96f11e59a52df63651de877205c23d4d1d
           path: backend
       - uses: actions/setup-node@v4
         with:
