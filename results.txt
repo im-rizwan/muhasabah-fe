@@ -1,0 +1,15 @@
+PASS home and return: nothing is asked in the reader
+PASS home-return-back: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS killed-by-the-phone: the next opening asks it on Today (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS killed-by-the-phone: it is the line at the foot, with one press to log ( / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / Press to change it / Log it / Log it / Don’t log it)
+PASS killed-by-the-phone: one press logs it (/ Now, until 3:42 PM / 12:33 PM / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / Al-Mulk 1 to 4 logged / Undo / Undo)
+PASS closed-at-once: the next opening asks it on Today (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS closed-at-once: it is the line at the foot, with one press to log ( / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / Press to change it / Log it / Log it / Don’t log it)
+PASS its words open the sheet
+PASS closed without an answer it still asks
+PASS closed-at-once: one press logs it (/ Now, until 3:42 PM / 12:33 PM / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / Al-Mulk 1 to 4 logged / Undo / Undo)
+PASS choosing another surah asks nothing yet
+PASS two surahs in one visit are both asked (Read 11 verses; You read 11 verses)
+PASS two surahs: one press logs it (/ Now, until 3:42 PM / 12:33 PM / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / Al-Mulk 1 to 4 logged / Undo / Undo)
+PASS "I read up to here" counts to there (Read 1 to 2)
+PASS from-quick: asked exactly what the page showed (page: Read 9 verses; asked: You read 9 verses)
