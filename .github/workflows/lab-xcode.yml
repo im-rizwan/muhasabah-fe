@@ -10,12 +10,14 @@ env:
   EXPO_NO_TELEMETRY: 1
 jobs:
   whole:
-    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15] } }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
       - run: npm ci
       - run: npx expo prebuild --platform ios --clean
       - name: Build for an iPhone, as it is
@@ -71,9 +73,9 @@ jobs:
       - name: Sheets
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: lab/publish.sh iphone-macos-26
+        run: lab/publish.sh iphone-${{ matrix.mac }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'shots-macos-26', path: shots, retention-days: 2 }
+        with: { name: 'shots-${{ matrix.mac }}', path: shots, retention-days: 2 }
       - uses: actions/upload-artifact@v4
-        with: { name: 'Muhasabah for iPhone', path: /tmp/Muhasabah-for-iPhone.zip, retention-days: 2, compression-level: 0 }
+        with: { name: 'Muhasabah for iPhone ${{ matrix.mac }}', path: /tmp/Muhasabah-for-iPhone.zip, retention-days: 2, compression-level: 0 }
