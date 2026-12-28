@@ -19,7 +19,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.muhasabah.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "We use this only to work out your prayer times and the way to the Qibla. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it."
+        "NSLocationWhenInUseUsageDescription": "We use this only to work out your prayer times and the way to the Qibla. To find your city we ask a map service, without your name or account. It’s saved locked, so we can’t read it.",
+        "NSCameraUsageDescription": "We use the camera only to read the code that a new device of yours shows. No picture is taken or kept."
       },
       "icon": {
         "light": "./assets/icon.png",
@@ -41,7 +42,8 @@
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
       ],
       "softwareKeyboardLayoutMode": "resize"
     },
@@ -84,6 +86,15 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "We use the camera only to read the code that a new device of yours shows. No picture is taken or kept.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-mark.png",
@@ -98,7 +109,8 @@
       ],
       "./plugins/with-release-signing",
       "./plugins/with-steady-start",
-      "./plugins/with-shortcuts"
+      "./plugins/with-shortcuts",
+      "./plugins/with-quiet-scanner"
     ],
     "experiments": {
       "typedRoutes": true

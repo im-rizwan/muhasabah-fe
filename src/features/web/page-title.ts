@@ -7,7 +7,7 @@ const APP = 'Muhasabah';
 const EXACT: Record<string, string> = {
   '/welcome': 'Welcome',
   '/sign-in': 'Sign in',
-  '/register': 'Create your account',
+  '/register': 'Start on your phone',
   '/verify': 'Check your email',
   '/forgot': 'Reset your password',
   '/reset-code': 'Enter your code',
@@ -49,6 +49,8 @@ const EXACT: Record<string, string> = {
   '/account/email-code': 'Change email',
   '/account/password': 'Change password',
   '/account/devices': 'Signed-in devices',
+  '/account/add-device': 'Add a device',
+  '/with-your-phone': 'Sign in with your phone',
   '/way-back': 'The way back',
   '/prayer-times': 'Prayer times',
   '/prayer-times/method': 'Calculation method',

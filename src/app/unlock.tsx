@@ -11,7 +11,7 @@ import { Switch } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { CodeField } from '@/features/key/CodeField';
-import { homeHref } from '@/features/key/home';
+import { homeHref, WITH_PHONE_HREF } from '@/features/key/home';
 import { SignOutSheet } from '@/features/key/SignOutSheet';
 import { changes, WHY } from '@/features/key/words';
 import { takeReturnTo } from '@/features/web/return-to';
@@ -123,6 +123,9 @@ function Locked({ back }: { back: boolean }) {
           <>
             <Button variant="primary" size="lg" block loading={busy} onPress={() => void open()}>
               {busy ? 'Opening' : 'Open'}
+            </Button>
+            <Button variant="secondary" size="lg" block icon="phone" onPress={() => router.push(WITH_PHONE_HREF)}>
+              {web ? 'Use my phone instead' : 'Use my other phone instead'}
             </Button>
             {back ? null : (
               <Button variant="quiet" size="lg" block onPress={() => setWithout(true)}>

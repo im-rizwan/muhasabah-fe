@@ -34,6 +34,8 @@ it('blocks every permission the app does not use (no storage, no overlay)', () =
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
+      // The camera only looks for a QR code (plugins/with-quiet-scanner.js)
+      'android.permission.RECORD_AUDIO',
     ]),
   );
   // Reminders (docs/REMINDERS.md) show notifications, and set them again after a restart

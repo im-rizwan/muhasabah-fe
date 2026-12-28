@@ -9,7 +9,7 @@ import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { Text } from '@/components/ui/Text';
 import { YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
-import { RECOVERY_HREF } from '@/features/key/home';
+import { ADD_DEVICE_HREF, RECOVERY_HREF } from '@/features/key/home';
 import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, PRIVACY_HREF, REMINDERS_HREF } from '@/features/navigation';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
 import { PRIVACY } from '@/features/privacy/words';
@@ -47,7 +47,7 @@ export function SettingsHubScreen() {
   // The day's times this device already has (no fetch of its own): their source says the mode before the settings load
   const times = useTodayTimes(false);
   const sync = useSyncStatus();
-  const { standing, codeKept, codeMark, apart } = keep.state();
+  const { standing, codeKept, codeMark, apart, hasKey } = keep.state();
   const reminders = useRemindersLine();
   const calendar = useCalendar();
   const excused = calendar.data?.excused;
@@ -97,6 +97,7 @@ export function SettingsHubScreen() {
         {excused && (user?.sex === 'FEMALE' || excused.length) ? <ListRow icon="sleep" title="Excused days" subtitle={excusedWords(calendar.data!, today())} chevron onPress={() => router.push(`${EXCUSED_HREF}?from=settings` as Href)} /> : null}
         <ListRow icon="tasks" title="Choices when you log" subtitle="Places you pray, dhikr, fasts, food and more" chevron onPress={() => router.push(YOUR_LISTS_HREF)} />
         <ListRow icon="mail" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
+        {hasKey && !apart ? <ListRow icon="laptop" title="Add a device" subtitle="Scan a browser or your other phone" chevron onPress={() => router.push(ADD_DEVICE_HREF)} /> : null}
         <ListRow icon="eye-off" title="Your privacy" subtitle={PRIVACY.row} chevron onPress={() => router.push(PRIVACY_HREF)} />
         {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? 'You started again on this device' : codeMark === 'unseen' ? 'Save one, so a new device can open your entries' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />

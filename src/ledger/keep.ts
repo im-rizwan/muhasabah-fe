@@ -1,9 +1,10 @@
 import { create } from 'zustand';
-import type { VaultApi, Waits } from '@/api/vault';
+import type { Asking, VaultApi, Waits } from '@/api/vault';
 import type { Day } from '@/features/shared/dates';
 import { Door, refuses, Taken, Unused, type Doorway, type Tried } from '@/vault/door';
 import type { Cipher } from '@/vault/format';
 import { syncKeys, type Held, type KeyStore } from '@/vault/held';
+import { scanId, type Left } from '@/vault/scan';
 import { Ledger, NOBODY, present, ROW_KEYS, type Change, type Shelf } from './ledger';
 import { localServer, type Answered, type Asked, type World } from './server';
 import { dayIn } from './server/profile';
@@ -628,6 +629,19 @@ export class Keep {
     if (this.store && !this.store.keepsAccountKey) this.store.forNow = forNow;
     return this.tried((door) => (typed.replace(/[^a-z0-9]/gi, '').length > LONGEST_TRANSFER ? door.withRecoveryCode(typed) : door.withTransferCode(typed)));
   };
+  /** `asking` or `locked`: with what a phone left after scanning this device. False when it isn't for this account as it is now. */
+  async unlockScanned(left: Left, { forNow = false } = {}): Promise<boolean> {
+    const { visit, door } = this;
+    if (!door) return false;
+    // It has the key already, from an earlier time
+    const { standing } = this.state.getState();
+    if (standing === 'open' || standing === 'arriving') return this.held?.vaultId === left.vaultId;
+    if (this.store && !this.store.keepsAccountKey) this.store.forNow = forNow;
+    const held = await door.withScan(left);
+    if (!held || visit !== this.visit) return false;
+    await this.enter(held);
+    return true;
+  }
   private async tried(work: (door: Door) => Promise<Tried>): Promise<Tried> {
     const { visit } = this;
     const tried = await work(this.door!);
@@ -744,6 +758,12 @@ export class Keep {
   }
   confirm = (password: string) => this.parts.api.confirm(password);
   leaveKey = () => this.door!.leaveKey(this.held!);
+  /** A new device's QR code was scanned on this phone: who is asking to come in. */
+  lookAt = (publicKey: Uint8Array): Promise<Asking> => this.parts.api.look(scanId(publicKey));
+  /** No. If that doesn't get through, it runs out by itself. */
+  turnAway = (publicKey: Uint8Array): Promise<void> => this.parts.api.turnAway(scanId(publicKey)).catch(() => undefined);
+  /** Yes: that device gets the key, and is signed in to this account. */
+  letIn = (publicKey: Uint8Array): Promise<void> => this.door!.letIn(this.held!, publicKey, this.account!.email);
   /**
    * "I lost my code" (`code`) and "someone may have it, or one of my devices"
    * (`key`). Gives a code to write down, and changes nothing before `agree`.

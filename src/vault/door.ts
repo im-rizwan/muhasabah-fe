@@ -5,6 +5,7 @@ import { fromBase64, toBase64, toBase64Url } from './bytes';
 import { readRecoveryCode, readTransferCode, recoveryCode, recoveryKey, transferBytes, transferCode, transferId, transferKey } from './codes';
 import { CannotOpen, idForServer, lockTransfer, openTransfer, unwrap, wrap, wrapKey, tokenHash, type Cipher } from './format';
 import { madeFrom, type Held, type KeyStore, type Next } from './held';
+import { lockFor, scanId, type Left } from './scan';
 
 /**
  * How a device gets to an account's key, and what it does with it: makes it
@@ -224,6 +225,17 @@ export class Door {
   }
 
   /**
+   * The key that a phone left for this device after scanning it (`scan.ts`).
+   * Null when it isn't the present key of this account: another account's, or
+   * another key took its place in these minutes.
+   */
+  async withScan({ accountKey, unseen, vaultId, keyNumber }: Left): Promise<Held | null> {
+    const vault = await this.api.read();
+    if (!isVault(vault) || vault.vaultId !== vaultId || vault.keyNumber !== keyNumber) return null;
+    return this.entered(vault, accountKey, null, unseen);
+  }
+
+  /**
    * The account keys before this one, each locked with the one after it. A
    * restored server hands out more than one. A wrap that doesn't open isn't
    * this account's, whoever put it there, and the way ends there.
@@ -281,6 +293,11 @@ export class Door {
     const box = await lockTransfer(this.cipher, transferKey(bytes, held.vaultId), { accountKey, unseen: held.code === 'unseen' }, held.vaultId, held.keyNumber);
     const { expiresAt } = await this.api.leave(idForServer(transferId(bytes, held.vaultId)), box, held.token);
     return { code: transferCode(bytes), expiresAt };
+  }
+  /** For a device whose QR code was scanned here: the key, locked for that device alone. */
+  async letIn(held: Held, theirs: Uint8Array, email: string): Promise<void> {
+    const forThem = { accountKey: this.accountKeyOf(held), unseen: held.code === 'unseen', email };
+    await this.api.letIn(scanId(theirs), await lockFor(this.cipher, theirs, forThem, held.vaultId, held.keyNumber), held.token);
   }
   private accountKeyOf(held: Held): Uint8Array {
     if (!held.account) throw new Error('Only a phone can do this');

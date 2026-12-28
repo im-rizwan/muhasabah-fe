@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { Platform } from 'react-native';
 import { authApi } from '@/api/auth';
 import { isApiError } from '@/api/errors';
 import { AuthScreen } from '@/components/layout/AuthScreen';
@@ -15,6 +16,7 @@ import { TextField } from '@/components/ui/TextField';
 import { carriedEmail, carryEmail } from '@/features/auth/carried-email';
 import { Config } from '@/constants/config';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
+import { StartOnPhone } from '@/features/auth/StartOnPhone';
 import { goBackOr } from '@/features/navigation';
 import { passwordRequirements } from '@/utils/password-rules';
 import { messages, registerSchema } from '@/utils/validators';
@@ -26,8 +28,11 @@ interface Form {
 
 type Failure = { error: unknown } | null;
 
+/** The website makes no accounts: people begin in the phone app. */
+export default Platform.OS === 'web' ? StartOnPhone : Register;
+
 /** Screens 07–10: Create account (POST /auth/register). */
-export default function Register() {
+function Register() {
   const [failure, setFailure] = useState<Failure>(null);
   const { control, handleSubmit, watch, setError, formState } = useForm<Form>({
     resolver: zodResolver(registerSchema) as never,
