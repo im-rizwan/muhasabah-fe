@@ -19,7 +19,7 @@ import { SignOutSheet } from '../SignOutSheet';
 /** What Today says about it. */
 function OnToday() {
   const { note, sheet } = useKeyNote();
-  const { over, close } = useNotes(note ? [note] : [], true, localDay());
+  const { over, close } = useNotes(note ? [note] : [], true, localDay(new Date(Date.now())));
   return (
     <>
       <NoteStrip note={over} onClose={close} />
@@ -283,8 +283,20 @@ it('says what the person can do about records that are not here, and about a ser
 describe('someone who signed up without a code', () => {
   const shared = (action: string) => jest.spyOn(Share, 'share').mockResolvedValue({ action } as never);
   const card = 'If you ever lose this phone';
+  /** Closes what Today says, and looks every day after: how many days it stayed away. */
+  async function closedFor(): Promise<number> {
+    await renderScreen(<OnToday />);
+    await act(async () => fireEvent.press(screen.getByTestId('note-close')));
+    expect(screen.queryByTestId('note-close')).toBeNull();
+    for (let day = 0; day < 30; day++, clock.now += DAY_MS) {
+      await screen.unmount();
+      await renderScreen(<OnToday />);
+      if (screen.queryByTestId('note-close')) return day;
+    }
+    return 30;
+  }
 
-  it('is asked on Today from the third day on, once there is something to lose', async () => {
+  it('is asked on Today on the third day, once there is something to lose, and a week after they closed it', async () => {
     const { device } = await having({ unseen: true, names: [] });
     const asked = async () => {
       const { unmount } = await renderScreen(<OnToday />);
@@ -299,15 +311,17 @@ describe('someone who signed up without a code', () => {
     clock.now -= 2 * DAY_MS;
     for (let day = 1; day <= 4; day++, clock.now += DAY_MS) days.push(await asked());
     expect(days).toEqual([false, false, true, true]);
+    expect(await closedFor()).toBe(7);
   });
 
-  it('is asked a day sooner in a browser', async () => {
+  it('is asked a day sooner in a browser, and again the next day', async () => {
     const { device } = await having({ unseen: true, browser: true });
     await device.pray('FAJR');
     const state = () => keyNeed(device.state, 'today', clock.now);
     expect(state()).toBeNull();
     clock.now += DAY_MS;
     expect(state()).toBe('save');
+    expect(await closedFor()).toBe(1);
   });
 
   it('gives their password, sees one code, saves it, and it opens a new phone', async () => {

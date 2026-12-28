@@ -18,9 +18,11 @@ const REMIND_AFTER = 7 * DAY;
 /**
  * Signing up shows no recovery code. Today asks to save one from this day on.
  * Sooner in a browser: it can lose its storage any week, and then nobody can
- * open what was logged. Closed, it is the last line on Today until it's done.
+ * open what was logged. Closed, it asks again after that many days, and until it's done it is the
+ * last line on Today: whoever loses their only device without a code loses
+ * every entry.
  */
-const ASK = { phone: 3, browser: 2 } as const;
+const ASK = { phone: { day: 3, again: 7 }, browser: { day: 2, again: 1 } } as const;
 const daysBetween = (from: number, to: number) => differenceInCalendarDays(to, from);
 /** A copy follows within hours, or with the nightly one where there was one already that day. */
 const COPIED_AFTER = 1.2 * DAY;
@@ -46,7 +48,7 @@ export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
 }
 function aboutCode({ codeKept, codeShown, codeMark, code, hasKey, toLose }: KeepState, now: number): 'save' | 'check' | null {
   if (codeMark === 'unseen') {
-    const day = hasKey ? ASK.phone : ASK.browser;
+    const { day } = hasKey ? ASK.phone : ASK.browser;
     // Nothing made, nothing to lose yet
     return toLose && codeShown !== null && daysBetween(codeShown, now) >= day - 1 ? 'save' : null;
   }
@@ -133,7 +135,7 @@ export function useKeyNote(): { note: TodayNote | null; sheet: ReactNode } {
   if (need === 'apart') return { note: apartNote(apart?.due, localDay(new Date())), sheet: null };
   const open = () => router.push(RECOVERY_HREF);
   const saves = need === 'save' && (hasKey || !joined);
-  const note: TodayNote = { id: `key:${need}`, icon: 'lock', onAction: open, ...about(need, { hasKey, joined, records: records(leaving).toLowerCase() }) };
+  const note: TodayNote = { id: `key:${need}`, icon: 'lock', again: need === 'save' && !hasKey ? ASK.browser.again : ASK.phone.again, onAction: open, ...about(need, { hasKey, joined, records: records(leaving).toLowerCase() }) };
   if (saves) note.onAction = save;
   if (need === 'password') note.onAction = () => void confirmed.run(() => keep.goOn());
   if (confirmed.busy) return { note: { ...note, action: 'One moment', onAction: () => undefined }, sheet: confirmed.sheet };
