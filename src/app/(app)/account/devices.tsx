@@ -14,7 +14,7 @@ import { Notice } from '@/components/ui/Notice';
 import { Text } from '@/components/ui/Text';
 import { toast } from '@/components/ui/Toast';
 import { deviceIcon, lastActive, sortSessions } from '@/features/account/devices';
-import { useSessions } from '@/features/account/sessions';
+import { useSessionsNow } from '@/features/account/sessions';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { ADD_DEVICE_HREF } from '@/features/key/home';
 import { useNoCode } from '@/features/key/KeyNeed';
@@ -30,7 +30,7 @@ const DISC = 40;
 /** Screens 50–53: Signed-in devices. Device and last-active time only, never a location. */
 export default function Devices() {
   const styles = useStyles();
-  const sessions = useSessions();
+  const sessions = useSessionsNow();
   const [removing, setRemoving] = useState<string | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
   const [confirmAll, setConfirmAll] = useState(false);
