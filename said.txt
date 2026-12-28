@@ -1,0 +1,32 @@
+shot back-button-page
+shot back-button
+== PASS back-button: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+== PASS back-button: one press logs it (/ Now, until 3:42 PM / 12:33 PM / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / Al-Mulk 1 to 4 logged / Undo / Undo)
+shot back-gesture-page
+shot back-gesture
+== PASS back-gesture: asked exactly what the page showed (page: Read 1 to 3; asked: You read Al-Mulk 1 to 3)
+== PASS back-gesture: one press logs it (/ Now, until 3:42 PM / 12:33 PM / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / Al-Mulk 1 to 3 logged / Undo / Undo)
+shot the-bars-back-page
+shot the-bars-back
+== PASS the-bars-back: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+== PASS after "Not now" nothing asks
+shot back-twice-fast-page
+shot back-twice-fast
+== FAIL back-twice-fast: asked exactly what the page showed (page: Read 1 to 4; asked: None)
+== FAIL back-twice-fast: it is the line at the foot, with one press to log (uhr: Now, until 3:42 PM / Dhuhr, 12:33 PM, Now, until 3:42 PM / Dhuhr / الظهر / Now, until 3:42 PM / 12:33 PM / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick)
+== FAIL press "Log it" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Asr at 3:42 PM | 14 left | 14 | left | Dhuhr | Now · Not logged yet | Log Dhuhr as prayed | Your day, Dhuhr, Now · Not logged yet. 14 left | Maghrib | Dhuhr | Isha | Fajr | Asr | Log without opening the app | The )
+== PASS back-twice-fast: one press logs it (M, Now, until 3:42 PM / Dhuhr / الظهر / Now, until 3:42 PM / 12:33 PM / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick)
+shot screen-off-then-back-page
+shot screen-off-then-back
+== PASS screen-off-then-back: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+shot dark
+shot dark-and-light-then-back-page
+shot dark-and-light-then-back
+== PASS dark-and-light-then-back: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+shot pressed-the-pill
+== PASS a press on the page’s own line asks
+shot changed
+== PASS one verse later (Read 1 to 4 You read Al-Mulk 1 to 5)
+shot logged-on-the-page
+== PASS the reader stays, and counts from nothing (None)
+== FAIL reading on counts only what is new (Read 1 to 4 then None)
