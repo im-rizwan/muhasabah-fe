@@ -1,0 +1,38 @@
+PASS a 1.1.0 phone can make no account once the day is set ((403, 'TERMS_NOT_AGREED'))
+PASS a 1.1.0 phone can make no account once the day is set ((403, 'TERMS_NOT_AGREED'))
+PASS it asks the age first 
+PASS no email or password yet, and Europe is named (['How old are you?', 'We ask this before you make an account.', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.', 'How old are you?', 'We ask this before you make an account.', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.'])
+PASS nothing happens without an answer 
+PASS under 18: a kind no 
+PASS and no second try right away 
+PASS the server heard nothing of it (0+0)
+  files on the phone that say "under 18": []
+PASS after the app was closed it asks again 
+PASS 18 or over: the form 
+  the box: checkbox, unchecked|false
+PASS the box is there, and not ticked 
+PASS without the tick it says what is missing 
+PASS and nothing was sent (0+0)
+  the box: checkbox, checked|false
+FAIL ticked 
+  not seen: Check your email | ['Step 1 of 7 · Your account', 'Create your account', 'Only you can read what you log. We’ll send a 6-digit code to confirm your email.', 'Email', 'This email looks incomplete. Check the part after the @.', 'Password', 'Your password needs the items not yet ticked.', 'I’m 18 or over. I agree to the Terms, and to Muhasabah keeping my entries as the Privacy Policy says.', 'Already have an account? Sign in', 'Step 1 of 7 · Your account', 'Create your account', 'Only you can read what you log. We’ll send a 6-digit code to confirm your email.', 'Email', 'This email looks incomplete. Check the part after the @.', 'Password', 'Your password needs the items not yet ticked.', 'I’m 18 or over. I agree to the Terms, and to Muhasabah keeping my entries as the Privacy Policy says.', 'Already have an account? Sign in']
+FAIL then the code is on its way 
+FAIL the sign-up holds the day of the Terms 
+  no answer to type 
+  no answer to shot /Users/runner/work/muhasabah-fe/muhasabah-fe/shots/light-11-iphone-confirmed.png
+FAIL and so does the account 
+  no answer to open muhasabah:///?lab=rest
+  phone says: 
+  no answer to open muhasabah://settings/privacy
+  no answer to wait 20 Your privacy
+  no answer to texts
+  not seen: Your privacy | ['']
+FAIL Your privacy is there 
+  no answer to up
+  no answer to wait 5 Privacy Policy
+  no answer to texts
+  not seen: Privacy Policy | ['']
+FAIL and links both pages 
+  no answer to shot /Users/runner/work/muhasabah-fe/muhasabah-fe/shots/light-12-iphone-your-privacy.png
+  no answer to end
+BAD 6

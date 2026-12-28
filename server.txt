@@ -1,0 +1,22 @@
+ran 001_platform.sql
+ran 002_accounts.sql
+ran 003_mail.sql
+ran 004_vault.sql
+ran 005_catalogue.sql
+ran 006_copies.sql
+ran 007_newcomers.sql
+ran 008_counts_stay.sql
+ran 009_agreed.sql
+the database is up to date
+{"time":"2026-12-28T09:29:52.245281Z","level":"INFO","msg":"started","mode":"test","port":"3611"}
+{"time":"2026-12-28T09:30:12.857741Z","level":"INFO","msg":"job done","job":"clean limits","ms":395}
+{"time":"2026-12-28T09:30:13.016899Z","level":"INFO","msg":"database size","percent":0,"mb":8}
+{"time":"2026-12-28T09:30:13.024361Z","level":"INFO","msg":"job done","job":"watch size","ms":134}
+{"time":"2026-12-28T09:30:13.265825Z","level":"INFO","msg":"job done","job":"clean journal","ms":174}
+{"time":"2026-12-28T09:30:13.750582Z","level":"INFO","msg":"job done","job":"clean mail","ms":366}
+{"time":"2026-12-28T09:30:14.001622Z","level":"INFO","msg":"job done","job":"clean accounts","ms":173}
+{"time":"2026-12-28T09:30:14.118337Z","level":"INFO","msg":"job done","job":"clean vault","ms":98}
+{"time":"2026-12-28T09:30:14.180137Z","level":"INFO","msg":"job done","job":"waiting addresses","ms":42}
+{"time":"2026-12-28T09:30:14.242249Z","level":"INFO","msg":"job done","job":"waiting removals","ms":45}
+{"time":"2026-12-28T09:31:13.865155Z","level":"WARN","msg":"request","request":"98092bd8-a4a9-4673-a0e2-5194f1d4574c","pattern":"POST /api/v1/auth/register","status":403,"ms":681,"proxies":0}
+{"time":"2026-12-28T09:31:14.05865Z","level":"WARN","msg":"request","request":"256178de-38b6-4aeb-ab0d-732146f96c3f","pattern":"POST /api/v1/auth/register","status":403,"ms":42,"proxies":0}
