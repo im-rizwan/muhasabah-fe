@@ -67,7 +67,7 @@ test('the internet goes while a new phone fetches: it says so and goes on by its
   const second = new Device(server);
   await second.keep.open(ACCOUNT);
   server.offline = true;
-  await second.keep.unlock(phone.keep.recoveryCode()!);
+  await second.keep.unlock(phone.firstCode);
   await second.keep.send();
   expect(second.keep.state.getState()).toMatchObject({ standing: 'arriving', failed: true });
   server.offline = false;
@@ -86,17 +86,14 @@ test('signing up without the server: it waits, and goes on when asked again', as
   expect(phone.standing).toBe('open');
 });
 
-test('a browser that makes the first key keeps nothing before the code was typed back', async () => {
+test('a browser that makes the first key is open at once, and remembers that nobody has a code', async () => {
   const server = new FakeAccount();
-  const browser = new Device(server, true);
-  await browser.keep.open(ACCOUNT);
-  const { standing, code } = browser.keep.state.getState();
-  expect(standing).toBe('code');
-  expect(server.vault).toBeNull();
-  expect(browser.shelves.get('u1')?.rows.size).toBe(0);
-  expect(await browser.keep.begin(code!.replace(/.$/, (last) => (last === 'Z' ? 'Y' : 'Z')))).toMatchObject({ ok: false });
-  expect(await browser.keep.begin(code!)).toMatchObject({ ok: true });
-  expect(browser.keep.state.getState()).toMatchObject({ standing: 'open', code: null, codeKept: true, hasKey: false });
+  const browser = await new Device(server, true).open();
+  expect(browser.state).toMatchObject({ standing: 'open', code: null, codeMark: 'unseen', codeKept: false, hasKey: false, logged: false });
+  await browser.pray('FAJR');
+  expect(browser.state.logged).toBe(true);
+  await browser.again();
+  expect(browser.state).toMatchObject({ standing: 'open', codeMark: 'unseen', logged: true });
 });
 
 test('on a computer that others use, nothing is left when the tab is closed', async () => {
@@ -141,7 +138,7 @@ test('start again: gone at once with the key, and another device hears of it ins
   // Its old copy goes, because they say so
   await second.keep.over();
   expect(second.standing).toBe('locked');
-  await second.keep.unlock(phone.keep.recoveryCode()!);
+  await second.keep.unlock(phone.firstCode);
   await second.keep.send();
   expect(second.keep.person().isOnboarded).toBe(false);
 });
@@ -171,14 +168,14 @@ test('without the key, starting again waits, and this phone works by itself unti
   expect(second.keep.state.getState()).toMatchObject({ standing: 'open', apart: null, waiting: 0 });
   const third = new Device(server);
   await third.keep.open(ACCOUNT);
-  await third.keep.unlock(second.keep.recoveryCode()!);
+  await third.keep.unlock(second.firstCode);
   await third.keep.send();
   expect(await third.prayers()).toEqual(['ISHA']);
 });
 
 test('they find their code after all: both histories are one', async () => {
   const { server, phone } = await first();
-  const code = phone.keep.recoveryCode()!;
+  const code = phone.firstCode;
   const second = new Device(server);
   await second.keep.open(ACCOUNT);
   await second.keep.startAgain();

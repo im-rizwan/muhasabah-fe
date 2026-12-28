@@ -10,6 +10,7 @@ tapEverything([
   { url: '/settings/lists/dhikr-types', title: 'Dhikr' },
   { url: '/settings/profile', title: 'Where you live' },
   { url: '/settings/reminders', title: 'Reminders' },
+  { url: '/settings/privacy', title: 'Your privacy' },
   { url: '/way-back', title: 'The way back is always open' },
   { url: '/settings/connection', title: 'Connection' },
   { url: '/account/devices', title: 'Signed-in devices' },

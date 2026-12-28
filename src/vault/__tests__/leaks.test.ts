@@ -25,7 +25,14 @@ const files = new FakeIndexedDB();
 const mockParts = { indexedDB: files, crypto: webcrypto, locks: new FakeLocks() };
 const mockNotes = new Map<string, string>();
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
-jest.mock('@/vault/device-cipher', () => ({ deviceCipher: () => (jest.requireActual('@/vault/webCipher') as typeof import('@/vault/webCipher')).webCipher(jest.requireActual<typeof import('node:crypto')>('node:crypto').webcrypto as unknown as Crypto) }));
+/** Every recovery code that is made, also the first one, which nobody sees. */
+const mockCodes: string[] = [];
+jest.mock('@/vault/device-cipher', () => {
+  const { webCipher } = jest.requireActual<typeof import('@/vault/webCipher')>('@/vault/webCipher');
+  const { listening } = jest.requireActual<typeof import('@/ledger/__testutils__/device')>('@/ledger/__testutils__/device');
+  const cipher = listening(webCipher(jest.requireActual<typeof import('node:crypto')>('node:crypto').webcrypto as unknown as Crypto), { push: (code: string) => mockCodes.push(code) } as string[]);
+  return { deviceCipher: () => cipher };
+});
 jest.mock('@/ledger/shelf', () => {
   const rows = jest.requireActual<typeof import('@/ledger/locked-rows')>('@/ledger/locked-rows');
   return { openShelf: (id: string) => rows.openShelf(id, mockParts as never), removeShelf: (id: string) => rows.removeShelf(id, mockParts as never) };
@@ -112,14 +119,13 @@ beforeEach(() => {
 it('nothing readable, no key and no code leaves the app or stays in the browser', async () => {
   const backend = new FakeBackend(EMAIL, PASSWORD);
   http.defaults.adapter = backend.adapter;
-  const codes: string[] = [];
+  const codes = mockCodes;
   const today = new Date().toISOString().slice(0, 10);
 
-  // Signing up in a browser: the code first
+  // Signing up in a browser: nobody is shown a code
   await useAuthStore.getState().startSession(await authApi.verifyEmail(EMAIL, '123456'));
-  expect(keep.state.getState().standing).toBe('code');
-  codes.push(keep.state.getState().code!);
-  expect(await keep.begin(codes[0]!)).toMatchObject({ ok: true });
+  expect(keep.state.getState()).toMatchObject({ standing: 'open', code: null, codeMark: 'unseen' });
+  expect(codes).toHaveLength(1);
 
   // One of everything
   await request('POST /users/onboarding', { body: { displayName: 'Zubaydah', age: 35, city: 'Quillfordshire', country: 'Zanzoria', latitude: 18.5273, longitude: 73.8561 } });
@@ -161,13 +167,21 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   // A refused request, whose message might go somewhere
   await expect(log('tasks', { title: '' })).rejects.toThrow();
 
-  // Another code, which in a browser means another key
+  // The first code they see, which in a browser means another key
   await keep.send();
+  backend.account.confirmed = false;
+  await expect(keep.firstCode()).rejects.toMatchObject({ code: 'CONFIRM_PASSWORD' });
+  await keep.confirm(PASSWORD);
+  expect(await keep.firstCode()).toBe(true);
+  expect(keep.state.getState().code).toBe(codes.at(-1));
+  expect(keep.state.getState()).toMatchObject({ changingKey: false, waiting: 0, codeMark: 'shown' });
+  await keep.codeSaved();
+  expect(keep.state.getState()).toMatchObject({ code: null, codeMark: null });
+  // And another
   backend.account.confirmed = false;
   await expect(keep.another('code')).rejects.toMatchObject({ code: 'CONFIRM_PASSWORD' });
   await keep.confirm(PASSWORD);
-  codes.push(await keep.another('code'));
-  expect(await keep.agree(codes[1]!)).toMatchObject({ ok: true });
+  expect(await keep.agree(await keep.another('code'))).toMatchObject({ ok: true });
   expect(keep.state.getState()).toMatchObject({ changingKey: false, waiting: 0 });
   // Another email, at once because this browser has the key
   await usersApi.requestEmailChange(EMAIL, PASSWORD);

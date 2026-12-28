@@ -73,6 +73,7 @@ export function watchKeep(): void {
     looking = on ? setInterval(() => !stale() && go(), LOOK_MS) : null;
   };
   AppState.addEventListener('change', (next) => {
+    keep.hideCode();
     look(next === 'active');
     go();
   });

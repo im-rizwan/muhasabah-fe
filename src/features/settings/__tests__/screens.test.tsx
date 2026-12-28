@@ -144,6 +144,7 @@ describe('Settings (ST-Settings)', () => {
       ['Account, Email, password and devices', '/account'],
       ['Prayer times, Calculated for Pune', '/prayer-times'],
       ['Your lists, Places you pray, dhikr, fasts, food and more', '/settings/lists'],
+      ['Your privacy, Only you can read what you log', '/settings/privacy'],
       ['Connection, Everything synced', '/settings/connection'],
     ];
     for (const [name, href] of opens) {

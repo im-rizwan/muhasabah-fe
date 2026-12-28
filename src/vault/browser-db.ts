@@ -34,11 +34,15 @@ export const done = <T>(request: IDBRequest<T>): Promise<T> =>
 /**
  * One transaction, all of it or nothing. `work` may wait for the transaction's
  * own requests only. Cut off because the page was left, it did nothing, and is
- * done again if the page comes back.
+ * done again if the page comes back. Not so with `again` false: then it fails,
+ * because meanwhile another page may have written something newer.
  */
-export async function transact<T>(db: IDBDatabase, stores: string | string[], mode: IDBTransactionMode, work: (tx: IDBTransaction) => Promise<T>): Promise<T> {
+export async function transact<T>(db: IDBDatabase, stores: string | string[], mode: IDBTransactionMode, work: (tx: IDBTransaction) => Promise<T>, { again = true } = {}): Promise<T> {
   for (;;) {
-    while (page.left) await page.left;
+    while (page.left) {
+      if (!again) throw new Error('The page was left');
+      await page.left;
+    }
     const tx = db.transaction(stores, mode, { durability: 'strict' });
     const over = new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve();
@@ -62,7 +66,7 @@ export async function transact<T>(db: IDBDatabase, stores: string | string[], mo
       await over;
       return result;
     } catch (error) {
-      if (!cut) throw error;
+      if (!cut || !again) throw error;
     } finally {
       page.letGo.delete(letGo);
     }

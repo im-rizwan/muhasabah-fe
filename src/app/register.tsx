@@ -68,7 +68,7 @@ export default function Register() {
       steps={{ count: 7, filled: 1, label: 'Step 1 of 7' }}
       overline="Step 1 of 7 · Your account"
       title="Create your account"
-      body="Your reflections stay private. We’ll send a 6-digit code to confirm your email."
+      body="Only you can read what you log. We’ll send a 6-digit code to confirm your email."
       footer={
         <Text color="inkMuted" align="center">
           Already have an account?{' '}
