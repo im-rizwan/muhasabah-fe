@@ -9,7 +9,7 @@ env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   android:
-    if: ${{ !contains(github.event.head_commit.message, '[ios]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[ios]') && !contains(github.event.head_commit.message, '[web]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -63,7 +63,7 @@ jobs:
         if: always()
         run: lab/publish.sh exists-android
   ios:
-    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[android]') && !contains(github.event.head_commit.message, '[web]') }}
     strategy:
       fail-fast: false
       matrix:
