@@ -22,8 +22,6 @@ if [ "$CODE_SIGNING_ALLOWED" != "NO" ] && [ -n "$EXPANDED_CODE_SIGN_IDENTITY" ];
     /usr/bin/codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --timestamp=none --generate-entitlement-der --entitlements "$rights" "$to"
   elif [ "$EXPANDED_CODE_SIGN_IDENTITY" = "-" ]; then
     /usr/bin/codesign --force --sign - --timestamp=none "$to"
-  else
-    echo "error: Xcode has no signing for the app yet. In Signing & Capabilities, choose your name under Team. Then choose Product > Clean Build Folder, and press Play again."
-    exit 1
   fi
+  # Without that file Xcode is about to make it, and signs the app itself after this
 fi
