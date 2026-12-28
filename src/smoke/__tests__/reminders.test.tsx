@@ -3,7 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { PermissionsAndroid } from 'react-native';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
-import { saveSettings, useReminderSettings } from '@/features/reminders/settings';
+import { saveSettings, settingsFrom, useReminderSettings } from '@/features/reminders/settings';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { openApp, pathname, press, settle, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
@@ -90,6 +90,18 @@ describe('for someone whose reminders were on before there were levels', () => {
     await had({ calls: { FAJR: true, ZUHR: false, ASR: false, MAGHRIB: false, ISHA: false } });
     await screen.findByText(/^They ask where you prayed once you say you have\. You choose/);
     await act(async () => useReminderSettings.getState().change({ told: false, discreet: true }));
+    expect(screen.queryByText('Your reminders do more now')).toBeNull();
+  });
+
+  it('someone who had the calls with 1.1.0 hears only of what is new, and keeps them on going back', async () => {
+    const calls = { FAJR: false, ZUHR: true, ASR: true, MAGHRIB: true, ISHA: true };
+    // As 1.1.0 kept them: with the calls, and without anything of the levels. As 1.0.0 did, there were none
+    const kept = settingsFrom(JSON.stringify({ on: true, offered: true, calls, since: '' }));
+    expect([kept.hadCalls, settingsFrom(JSON.stringify({ on: true, offered: true })).hadCalls, settingsFrom(JSON.stringify({ calls, told: true })).hadCalls]).toEqual([true, undefined, undefined]);
+    await had(kept);
+    await screen.findByText(/^They ask where you prayed once you say you have\./);
+    await press(screen.getByRole('button', { name: 'Go back to how it was' }));
+    expect(settings()).toMatchObject({ told: true, details: 'prayed', calls: { FAJR: false, ZUHR: true, ISHA: true } });
     expect(screen.queryByText('Your reminders do more now')).toBeNull();
   });
 });
