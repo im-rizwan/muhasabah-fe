@@ -128,7 +128,7 @@ it('every way is a button too: yesterday, the week, several at once and moving',
   await press(screen.getByRole('button', { name: 'Back to today' }));
   await settle(500);
   await ways(/^Move something/);
-  await press((await screen.findAllByRole('button', { name: 'Walk' })).at(-1)!);
+  await press((await screen.findAllByRole('button', { name: 'Walk' }))[0]!);
   await press(await screen.findByRole('button', { name: 'After Isha' }));
   await settle(400);
   const order: string[] = [];
