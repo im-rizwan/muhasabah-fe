@@ -133,6 +133,8 @@ export interface SlideSim {
   kept: number[];
   keptTill: number;
   running: boolean;
+  /** Which run of frames is the one that draws: another that is still about to come stops. */
+  loop: number;
   gone: boolean;
   /** Takes the finger from the page, or leaves it to it. */
   manager: { activate: () => void; fail: () => void } | null;
@@ -256,7 +258,7 @@ export function newSim(plan: SlidePlan, sel: number, old?: { sim: SlideSim; ids:
   };
   const nones = () => zeros().map(() => -1);
   const sim: SlideSim = {
-    sel, hand: old ? old.sim.hand : newHand(), kept: nones(), keptTill: 0, carried: -1, put: -1, running: false, gone: false, manager: old ? old.sim.manager : null, clock: 0, kicks: [],
+    sel, hand: old ? old.sim.hand : newHand(), kept: nones(), keptTill: 0, carried: -1, put: -1, running: false, loop: 0, gone: false, manager: old ? old.sim.manager : null, clock: 0, kicks: [],
     fuse: plan.whole ? 1 : 0,
     mag: zeros(), magV: zeros(), sit: zeros(), sitV: zeros(), jump: zeros(), jumpV: zeros(), fill: zeros(), fillV: zeros(), out: zeros(), outV: zeros(), seat: zeros().map(() => 1), seatV: zeros(), room: zeros(), roomV: zeros(),
     nameW: zeros(), nameOn: zeros(), x: zeros(), y: zeros(), ww: zeros(), hh: zeros(), left: zeros(), right: zeros(), nameX: zeros(),

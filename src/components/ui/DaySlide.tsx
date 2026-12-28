@@ -139,6 +139,7 @@ export function DaySlide<P extends SlidePiece>({ pieces, onPress, onOpen, onFill
       } else if (!piece) {
         continue;
       } else if (word === 'choose') {
+        if (piece.id === chosen?.id) continue;
         haptics.pass(piece.prayer);
         move(piece.id);
       } else if (word === 'held') {
@@ -363,10 +364,12 @@ function Bar({ pieces, width, chosen, kick, left, title, amount, onChoose, onPre
     const now = sim.value;
     if (now.running) return;
     now.running = true;
+    now.loop += 1;
+    const mine = now.loop;
     let last = 0;
     const tick = (t: number) => {
       const s = sim.value;
-      if (s.gone) return;
+      if (s.gone || s.loop !== mine) return;
       const waits = handTick(s.hand, planV.value, Date.now());
       listen();
       const busy = stepSim(s, planV.value, last ? (t - last) / 1000 : 0.016);
@@ -390,6 +393,7 @@ function Bar({ pieces, width, chosen, kick, left, title, amount, onChoose, onPre
         const made = newSim(next, sel, { sim: s, ids: was.ids });
         made.clock = s.clock;
         made.running = s.running;
+        made.loop = s.loop;
         sim.value = made;
       } else {
         agreeSim(s, was, next);
@@ -402,15 +406,19 @@ function Bar({ pieces, width, chosen, kick, left, title, amount, onChoose, onPre
       run();
     })(plan, at, kickAt);
   }, [plan, at, kick, planV, sim, run]);
-  useEffect(
-    () => () => {
-      runOnUI(() => {
+  // It stops drawing when it goes, and goes on if it comes back: an effect can be run again without the bar being made anew
+  useEffect(() => {
+    const live = (on: boolean) =>
+      runOnUI((yes: boolean) => {
         'worklet';
-        sim.value.gone = true;
-      })();
-    },
-    [sim]
-  );
+        const s = sim.value;
+        if (yes && s.gone) s.running = false;
+        s.gone = !yes;
+        if (yes) run();
+      })(on);
+    live(true);
+    return () => live(false);
+  }, [sim, run]);
 
   const gesture = useMemo(() => {
     /** Every touch goes to one reader (day-hand.ts): it says when the bar takes the finger from the page, and what comes of it. */

@@ -250,6 +250,9 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
       h.ax = x;
       h.ay = y;
       say(h, 'claim');
+      // The one it came down on is named too, and not only the next it gets to
+      h.k = at;
+      say(h, 'choose');
     } else if (Math.abs(dy) >= SCROLL_FROM) {
       h.mode = 'page';
       say(h, 'leave');
