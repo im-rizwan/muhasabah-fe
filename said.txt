@@ -1,0 +1,47 @@
+shot three-seconds-end
+shot three-seconds-1s
+== SEEN three-seconds: 1s: - [Worship / Your profile and settings / A / Worship]
+PLACE three-seconds: the top was at -; Worship says Page 1 · Juz 1 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 December / Reading · 10 verses · Juz 15 / Yusuf
+shot eight-seconds-end
+shot eight-seconds-1s
+== SEEN eight-seconds: 1s: - [Worship / Your profile and settings / A / Worship]
+PLACE eight-seconds: the top was at Al-Mulk, verse 1..1; Worship says Where you stopped / Al-Mulk, verse 1 / Page 562 · Juz 29 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 Decem
+shot twelve-seconds-end
+shot twelve-seconds-1s
+== SEEN twelve-seconds: 1s: - [Worship / Your profile and settings / A / Worship]
+PLACE twelve-seconds: the top was at Al-Mulk, verse 1..1; Worship says Where you stopped / Al-Mulk, verse 1 / Page 562 · Juz 29 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 Decem
+shot one-verse-20s-end
+shot one-verse-20s-1s
+== SEEN one-verse-20s: 1s: You read Al-Mulk 1 to 2 [You read Al-Mulk 1 to 2 / You read Al-Mulk 1 to 2 / Close / Change it if you read more]
+PLACE one-verse-20s: the top was at -; Worship says Where you stopped / Al-Mulk, verse 1 / Page 562 · Juz 29 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 Decem
+shot three-verses-14s-end
+shot three-verses-14s-1s
+== SEEN three-verses-14s: 1s: You read Al-Mulk 1 to 4 [You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / Close / Change it if you read more]
+PLACE three-verses-14s: the top was at -; Worship says Where you stopped / Al-Mulk, verse 3 / Page 562 · Juz 29 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 Decem
+shot slow-steady-scroll-end
+shot slow-steady-scroll-1s
+== SEEN slow-steady-scroll: 1s: You read Al-Mulk 1 to 6 [You read Al-Mulk 1 to 6 / You read Al-Mulk 1 to 6 / Close / Change it if you read more]
+PLACE slow-steady-scroll: the top was at -; Worship says Where you stopped / Al-Mulk, verse 5 / Page 562 · Juz 29 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 Decem
+shot slow-scroll-from-elsewhere-end
+shot slow-scroll-from-elsewhere-1s
+== SEEN slow-scroll-from-elsewhere: 1s: You read Al-Mulk 1 to 7 [You read Al-Mulk 1 to 7 / You read Al-Mulk 1 to 7 / Close / Change it if you read more]
+PLACE slow-scroll-from-elsewhere: the top was at -; Worship says Where you stopped / Al-Mulk, verse 6 / Page 562 · Juz 29 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 Decem
+shot fast-reader-end
+shot fast-reader-1s
+== SEEN fast-reader: 1s: You read Al-Mulk 1 to 10 [You read Al-Mulk 1 to 10 / You read Al-Mulk 1 to 10 / Close / Change it if you read more]
+PLACE fast-reader: the top was at -; Worship says Where you stopped / Al-Mulk, verse 8 / Page 562 · Juz 29 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 Decem
+shot slow-reader-end
+shot slow-reader-1s
+== SEEN slow-reader: 1s: You read Al-Mulk 1 to 4 [You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / Close / Change it if you read more]
+PLACE slow-reader: the top was at -; Worship says Where you stopped / Al-Mulk, verse 3 / Page 562 · Juz 29 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 Decem
+shot skimmed-end
+shot skimmed-1s
+== SEEN skimmed: 1s: - [Worship / Your profile and settings / A / Worship]
+PLACE skimmed: the top was at -; Worship says Page 1 · Juz 1 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 December / Reading · 10 verses · Juz 15 / Yusuf
+shot flung-then-read-end
+shot flung-then-read-1s
+== SEEN flung-then-read: 1s: You read Al-Qalam 4 to 11 [You read Al-Qalam 4 to 11 / You read Al-Qalam 4 to 11 / Close / Change it if you read more]
+PLACE flung-then-read: the top was at -; Worship says Where you stopped / Al-Qalam, verse 8 / Page 564 · Juz 29 / Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 Dece
+shot from-quick-1s
+shot from-quick-5s
+== SEEN from-quick: 1s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]  ||  5s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]
