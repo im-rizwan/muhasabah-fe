@@ -20,6 +20,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 #bar>span{position:absolute;top:110px;left:0;font-size:13px;font-weight:500;color:var(--mut);white-space:nowrap}#bar>span.on{color:var(--accent);font-weight:600}
 #dot{position:absolute;top:0;left:0;width:6px;height:6px;border-radius:3px;background:var(--ink)}
 #bubble{position:absolute;top:0;left:0;z-index:5;min-width:56px;padding:6px 12px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:20px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
+.top,.lens{transition:opacity .16s}.filling .top,.filling .lens{opacity:.12}#bar>i.out::after{content:"";position:absolute;inset:0;border:2px solid var(--accent);border-radius:inherit}
 [hidden]{display:none!important}
 #understood{display:flex;gap:10px;align-items:baseline;margin:12px 0 0;padding:11px 14px;border-radius:14px;background:var(--soft);font-size:15px}#understood span{color:var(--mut);flex:none}#read{font-weight:600}
 dl{margin:20px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 14px;font-size:15px}dt{font-weight:600}dd{margin:0;color:var(--mut)}
@@ -266,6 +267,7 @@ function handMove(h, day, id, x, y, t, at, middles) {
             h.mode = 'carry';
             h.n = h.was = h.k;
             h.changed = t;
+            say(h, 'place', h.k, h.n);
         }
     }
     if (h.mode === 'fill') {
@@ -399,8 +401,8 @@ const WHOLE_HEIGHT = 60;
 const WHOLE_ROUND = 20;
 const SEAM = 1.4;
 /** Held up over the thumb by this much while it is carried, so that it is seen. */
-const OVER_THUMB = 46;
-const CARRIED = 1.3;
+const OVER_THUMB = 60;
+const CARRIED = 1.55;
 /** What a hand did is shown until the day has it, and no longer than this if it never does. */
 const KEEP = 1.2;
 function planOf(pieces, width, calm, { before = false, after = false } = {}) {
@@ -488,6 +490,7 @@ function drawSim(s, plan, dt) {
             s.x[k] = at + (s.hand.x - big / 2 - at) * o;
             s.y[k] = s.y[k] + (s.hand.y - OVER_THUMB - h / 2 - s.y[k]) * o;
             s.ww[k] = big;
+            s.left[k] = s.right[k] = Math.min(big / 2, ROUND);
         }
         s.left[k] = round + (k === 0 ? WHOLE_ROUND * s.fuse : 0);
         s.right[k] = round + (k === n - 1 ? WHOLE_ROUND * s.fuse : 0);
@@ -786,14 +789,14 @@ function words(title, line) {
 function draw() {
   for (let k = 0; k < plan.ids.length; k += 1) {
     const { e, f, n } = els[k], s = e.style;
-    s.width = `${sim.ww[k]}px`; s.height = `${sim.hh[k]}px`; s.transform = `translate(${sim.x[k]}px,${sim.y[k]}px)`; s.borderRadius = `${sim.left[k]}px ${sim.right[k]}px ${sim.right[k]}px ${sim.left[k]}px`; s.setProperty('--sit', Math.max(0, Math.min(1, sim.sit[k]))); s.zIndex = sim.carried === k ? 3 : 1;
+    s.width = `${sim.ww[k]}px`; s.height = `${sim.hh[k]}px`; s.transform = `translate(${sim.x[k]}px,${sim.y[k]}px)`; s.borderRadius = `${sim.left[k]}px ${sim.right[k]}px ${sim.right[k]}px ${sim.left[k]}px`; s.setProperty('--sit', Math.max(0, Math.min(1, sim.sit[k]))); s.zIndex = sim.carried === k ? 3 : 1; e.classList.toggle('out', sim.out[k] > 0.05);
     s.boxShadow = sim.out[k] > 0.05 ? `0 ${8 * sim.out[k]}px ${20 * sim.out[k]}px #0003` : '';
     const full = Math.max(0, Math.min(1, sim.fill[k])); f.style.transform = `translateY(${(1 - full) * sim.hh[k]}px)`; f.style.opacity = full > 0 ? 1 : 0;
     if (plan.prayer[k]) { n.style.transform = `translateX(${sim.nameX[k]}px)`; n.style.opacity = sim.nameOn[k]; n.className = k === sim.sel ? 'on' : ''; }
   }
   const d = $('#dot').style; d.opacity = sim.dotOn; d.transform = `translate(${sim.dotX}px,${sim.dotY}px)`;
   const h = sim.hand, b = $('#bubble'), on = h.mode === 'fill' && plan.steps[h.k] > 1; b.hidden = !on;
-  if (on) b.style.transform = `translate(${Math.max(34, Math.min(W - 34, h.x))}px,${h.y - 74}px) translate(-50%,-50%)`;
+  if (on) b.style.transform = `translate(${Math.max(52, Math.min(W - 52, h.x))}px,${h.y - 78}px) translate(-50%,-50%)`; document.body.classList.toggle('filling', on);
 }
 function run() { if (raf) return; last = 0; raf = requestAnimationFrame(tick); }
 function tick(t) {
@@ -808,8 +811,8 @@ function hear() {
     const d = day[k];
     if (word === 'claim' && sim.hand.mode === 'slide') read('Sliding');
     if (word === 'choose') { picked = d.id; sim.sel = k; words(); buzz(d.prayer ? 14 : 6); }
-    if (word === 'held') { picked = d.id; sim.sel = k; buzz(22); words(d.name, d.prayer ? (stateOf(d) === 'done' ? 'Pull down to take it back' : stateOf(d) === 'later' ? `Begins at ${d.time}` : 'Pull up to log it') : 'Up to fill, along for several, down to move'); read('Held'); }
-    if (word === 'step') { buzz(8); if (d.steps > 1) { words(d.name, amount(d, n)); $('#bubble').textContent = n * d.size; } else words(d.name, n === (d.prayer ? +(stateOf(d) === 'done') : d.at) ? wordsOf(d) : n ? 'Let go, and it’s done' : 'Let go, and it’s taken back'); read(n ? 'Filling' : 'Emptying'); }
+    if (word === 'held') { $('#bubble').textContent = d.steps > 1 ? `${d.at * d.size} of ${d.steps * d.size}` : ''; picked = d.id; sim.sel = k; buzz(22); words(d.name, d.prayer ? (stateOf(d) === 'done' ? 'Pull down to take it back' : stateOf(d) === 'later' ? `Begins at ${d.time}` : 'Pull up to log it') : 'Up to fill, along for several, down to move'); read('Held'); }
+    if (word === 'step') { buzz(8); if (d.steps > 1) { words(d.name, amount(d, n)); $('#bubble').textContent = `${n * d.size} of ${d.steps * d.size}`; } else words(d.name, n === (d.prayer ? +(stateOf(d) === 'done') : d.at) ? wordsOf(d) : n ? 'Let go, and it’s done' : 'Let go, and it’s taken back'); read(n ? 'Filling' : 'Emptying'); }
     if (word === 'paint') { buzz(8); words(n ? `${n} at once` : 'None', n ? 'Let go, and they’re done' : 'Let go to leave them'); read('Several at once'); }
     if (word === 'place') { buzz(8); words(d.name, whereWords(k, n)); read('Moving'); }
     if (word === 'open') open(d);
