@@ -1,0 +1,16 @@
+PASS hold and up fills (6 | Filled to 6 | Drink water / 6 of 8 glasses)
+PASS the page stood still
+PASS undo
+PASS hold and along does several, no prayers (6 at once [["Fajr","done"],["adhkar",1],["phone",1],["quran",5],["Dhuhr","open"],["water",8],["istighfar",12],["call",1],["Asr","due"],["gym",1],["learn",0],["Maghrib","later"],["read",0],["sleep",0],["Isha","later"]])
+PASS one undo takes all back
+PASS hold and down moves (Moved Fajr adhkar phone quran Dhuhr water istighfar call Asr learn Maghrib read gym sleep Isha)
+PASS a prayer is pulled up (Pulled up: done)
+PASS a tap opens (A tap)
+PASS a slide slides (Gym / When you’re ready)
+PASS a scroll scrolls (185 Left to the page, to scroll)
+PASS 25 of each on a very full day ({"tap":0,"slide":0,"scroll":0,"fill":0,"sweep":0,"move":0})
+film fill: 141 frames in 2.5 s
+film sweep: 151 frames in 2.5 s
+film move: 179 frames in 3.0 s
+PASS nothing wider than the page
+PASS no errors
