@@ -1,0 +1,15 @@
+PASS back-button: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS back-button: one press logs it (/ Now, until 3:42 PM / 12:33 PM / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / Al-Mulk 1 to 4 logged / Undo / Undo)
+FAIL back-gesture: asked exactly what the page showed (page: None; asked: None)
+FAIL press "Log it" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Asr at 3:42 PM | 14 left | 14 | left | Dhuhr | Now · Not logged yet | Log Dhuhr as prayed | Your day, Dhuhr, Now · Not logged yet. 14 left | Maghrib | Dhuhr | Isha | Fajr | Asr | Log without opening the app | The )
+PASS back-gesture: one press logs it (M, Now, until 3:42 PM / Dhuhr / الظهر / Now, until 3:42 PM / 12:33 PM / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick)
+PASS the-bars-back: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS after "Not now" nothing asks
+PASS back-twice-fast: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS back-twice-fast: it is the line at the foot, with one press to log ( / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / Press to change it / Log it / Log it / Don’t log it)
+PASS back-twice-fast: one press logs it (/ Now, until 3:42 PM / 12:33 PM / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / Al-Mulk 1 to 4 logged / Undo / Undo)
+PASS screen-off-then-back: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS dark-and-light-then-back: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+FAIL press "Read 1 to 3" (Back | Al-Mulk, Page 562 · Juz 29 | Al-Mulk | Page 562 · Juz 29 | How it looks | [He] who created death and life to test you [as to] which of you is best in deed - and He is the Exalted in Might, the Forgiving - | Al-Mulk, verse 3, read | 67:3 | More for verse 3 | ٱلَّذِي خَلَقَ سَبۡعَ سَمَٰوَٰتٖ طِ)
+FAIL a press on the page’s own line asks
+FAIL a (IndexError('list index out of range'))
