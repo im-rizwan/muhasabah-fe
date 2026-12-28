@@ -109,7 +109,6 @@ struct PauseView: View {
         if prayer != nil { Button { keep { $0.havePrayed() } } label: { wide(words.prayer.prayed, fill: "accentSoft", ink: "accent") } }
         Button { go() } label: { wide(left > 0 ? named(words.openIn).replacingOccurrences(of: "{n}", with: "\(left)") : named(words.open), fill: nil, ink: "accent") }
           .disabled(left > 0)
-          .opacity(left > 0 ? 0.6 : 1)
         Button {
           keep { $0.rest() }
           go()
@@ -161,13 +160,14 @@ private struct Breath: View {
 
   var body: some View {
     ZStack {
-      Circle().fill(fill).frame(width: 200, height: 200).scaleEffect(still ? 0.85 : isIn ? 1 : 0.6)
+      Circle().fill(fill).frame(width: 200, height: 200).scaleEffect(still ? 0.85 : isIn ? 1 : 0.6).animation(.easeInOut(duration: 4), value: isIn)
       Text(isIn ? words.0 : words.1).font(.headline).foregroundStyle(ink)
     }
     .accessibilityElement(children: .combine)
     .task {
       while !Task.isCancelled {
-        withAnimation(.easeInOut(duration: 4)) { isIn.toggle() }
+        // Only the circle moves: two words fading into each other for four seconds can't be read
+        isIn.toggle()
         try? await Task.sleep(nanoseconds: 4_000_000_000)
       }
     }
