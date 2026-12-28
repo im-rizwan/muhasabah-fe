@@ -1,0 +1,159 @@
+install: Performing Streamed Install
+Success
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 1
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 2
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 3
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 4
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 5
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 6
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 7
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 8
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 9
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 10
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: 1+0 records in | 1+0 records out | 32768 bytes (32 K) copied, 0.001 s, 31 M/s | -rw-rw-rw- 1 u0_a192 u0_a192_cache 32768 2026-12-28 04:02 /data/data/com.muhasabah.app/cache/probe
+## start 11
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 12
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 13
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 14
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 15
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 16
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 17
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 18
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 19
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 20
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 21
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 22
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+## start 23
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+## start 24
+    GOT muhasabah:///?lab=in
+    AT signedOut
+    AT answered
+    AT started
+    DONE in
+BAD 0
