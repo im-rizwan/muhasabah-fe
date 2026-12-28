@@ -22,6 +22,8 @@ const FILES: Record<string, (key: string, value: any) => Whose> = {
   worship: (_, v) => v?.owner,
   /** The day's times, which show roughly where someone lives. */
   'prayer-times': (_, v) => v?.userId,
+  /** Before which apps they want a pause, by account. Goes at every sign-out, unlike the reminders' choices. */
+  pause: (key) => key.slice(key.indexOf('.') + 1),
   /** What the reminders are planned from. How someone wants to be reminded stays for the next time (forgetChoices). */
   reminders: (key) => (key.startsWith('settings.') ? SHARED : key.slice(key.indexOf('.') + 1)),
 };
@@ -44,6 +46,12 @@ export function stillHere(): () => boolean {
   return () => mine === visit;
 }
 
+const alsoForget = new Set<() => void>();
+/** For what a part of the app holds elsewhere: in memory, or with the phone's own part. Called once the files are emptied. */
+export function whenForgotten(forgets: () => void): void {
+  alsoForget.add(forgets);
+}
+
 /** Someone's records are open. */
 export function someoneIsHere(): void {
   shut = false;
@@ -54,6 +62,7 @@ export function forgetPersonal({ again = false } = {}): void {
   visit += 1;
   shut = !again;
   forget(null);
+  for (const forgets of alsoForget) forgets();
 }
 
 /** The account is deleted: there is no next time. */

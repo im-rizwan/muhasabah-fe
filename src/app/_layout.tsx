@@ -20,6 +20,7 @@ import { queryClient } from '@/api/query-client';
 import { ToastHost } from '@/components/ui/Toast';
 import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
 import { RemovalSheet } from '@/features/key/RemovalSheet';
+import { useNoPauseSignedOut } from '@/features/pause/PauseSync';
 import { useNoRemindersSignedOut } from '@/features/reminders/ReminderSync';
 import { watchKeep } from '@/ledger/here';
 import { useIconShortcuts } from '@/features/quick/useIconShortcuts';
@@ -43,6 +44,7 @@ export default function RootLayout() {
   // What a person logs goes up and comes in whenever it can
   useEffect(watchKeep, []);
   useNoRemindersSignedOut();
+  useNoPauseSignedOut();
   useEffect(() => {
     warmUp();
     const sub = AppState.addEventListener('change', (state) => {

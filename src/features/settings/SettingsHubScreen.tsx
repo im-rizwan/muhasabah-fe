@@ -10,7 +10,9 @@ import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { Text } from '@/components/ui/Text';
 import { YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
 import { RECOVERY_HREF } from '@/features/key/home';
-import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, PRIVACY_HREF, REMINDERS_HREF } from '@/features/navigation';
+import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, PAUSE_HREF, PRIVACY_HREF, REMINDERS_HREF } from '@/features/navigation';
+import { usePauseLine } from '@/features/pause/line';
+import { canPause } from '@/features/pause/phone';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
 import { PRIVACY } from '@/features/privacy/words';
 import { useRemindersLine } from '@/features/reminders/line';
@@ -49,6 +51,7 @@ export function SettingsHubScreen() {
   const sync = useSyncStatus();
   const { standing, codeKept, codeMark, apart } = keep.state();
   const reminders = useRemindersLine();
+  const pause = usePauseLine();
   const calendar = useCalendar();
   const excused = calendar.data?.excused;
 
@@ -94,6 +97,7 @@ export function SettingsHubScreen() {
       <ListGroup>
         <ListRow icon="clock" title="Prayer times" subtitle={prayerLine} chevron onPress={() => router.push('/prayer-times')} />
         <ListRow icon="bell" title="Reminders" subtitle={reminders} chevron onPress={() => router.push(REMINDERS_HREF)} />
+        {canPause ? <ListRow icon="moon" title="Pause before apps" subtitle={pause} chevron onPress={() => router.push(PAUSE_HREF)} /> : null}
         {excused && (user?.sex === 'FEMALE' || excused.length) ? <ListRow icon="sleep" title="Excused days" subtitle={excusedWords(calendar.data!, today())} chevron onPress={() => router.push(`${EXCUSED_HREF}?from=settings` as Href)} /> : null}
         <ListRow icon="tasks" title="Choices when you log" subtitle="Places you pray, dhikr, fasts, food and more" chevron onPress={() => router.push(YOUR_LISTS_HREF)} />
         <ListRow icon="mail" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
@@ -101,7 +105,7 @@ export function SettingsHubScreen() {
         {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? 'You started again on this device' : codeMark === 'unseen' ? 'Save one, so a new device can open your entries' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
       </ListGroup>
-      {Platform.OS === 'web' ? <PhoneOnly>The phone app also reminds you, turns with you to the Qibla, and opens without internet.</PhoneOnly> : null}
+      {Platform.OS === 'web' ? <PhoneOnly>The phone app also reminds you, turns with you to the Qibla, and opens without internet. On Android it can pause before apps that take too much of your day.</PhoneOnly> : null}
     </ScrollView>
   );
 }
