@@ -1,0 +1,13 @@
+FAIL press "Carry on reading" (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | Page 1 · Juz 1 | الفاتحة | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26)
+SEEN home-and-return: 3s: - [Al-Kahf, Reading · 10 vers / Mon / 14 / Al-Kahf]
+SEEN home-return-back: 1s: - [Monday 14 December · 5 Raj / Good afternoon, Aisha / Your profile and settings / A]
+FAIL press "Carry on reading" (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | Page 1 · Juz 1 | الفاتحة | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26)
+SEEN home-then-killed-by-the-phone: 8s: - [Worship / Your profile and settings / A / Worship]  ||  14s: - [Worship / Your profile and settings / A / Worship]
+FAIL press "Carry on reading" (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | Page 1 · Juz 1 | الفاتحة | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26)
+SEEN swiped-away: 8s: - [Al-Kahf, Reading · 10 vers / Mon / 14 / Al-Kahf]  ||  14s: - [Al-Kahf, Reading · 10 vers / Mon / 14 / Al-Kahf]
+FAIL press "Carry on reading" (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | Page 1 · Juz 1 | الفاتحة | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26)
+SEEN closed-at-once: 8s: - [Monday 14 December · 5 Raj / Good afternoon, Aisha / Your profile and settings / A]  ||  14s: - [Monday 14 December · 5 Raj / Good afternoon, Aisha / Your profile and settings / A]
+SEEN from-choosing: 1s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]
+FAIL press "Carry on reading" (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | Page 1 · Juz 1 | الفاتحة | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26)
+SEEN title-choosing: 0s: - [This week / Log by hand / Log by hand / Al-Kahf, Reading · 10 vers]
+SEEN two-places-in-one-visit: 1s: - [This week / Log by hand / Log by hand / Al-Kahf, Reading · 10 vers]
