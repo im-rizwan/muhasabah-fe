@@ -161,13 +161,14 @@ private struct Breath: View {
 
   var body: some View {
     ZStack {
-      Circle().fill(fill).frame(width: 200, height: 200).scaleEffect(still ? 0.85 : isIn ? 1 : 0.6)
+      Circle().fill(fill).frame(width: 200, height: 200).scaleEffect(still ? 0.85 : isIn ? 1 : 0.6).animation(.easeInOut(duration: 4), value: isIn)
       Text(isIn ? words.0 : words.1).font(.headline).foregroundStyle(ink)
     }
     .accessibilityElement(children: .combine)
     .task {
       while !Task.isCancelled {
-        withAnimation(.easeInOut(duration: 4)) { isIn.toggle() }
+        // Only the circle moves: two words fading into each other for four seconds can't be read
+        isIn.toggle()
         try? await Task.sleep(nanoseconds: 4_000_000_000)
       }
     }
