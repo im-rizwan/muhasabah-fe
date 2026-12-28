@@ -41,7 +41,7 @@ jobs:
         with: { path: app.apk, key: "${{ steps.built.outputs.cache-primary-key }}" }
   over:
     needs: build
-    strategy: { fail-fast: false, matrix: { part: [starts-old, starts-new, starts-old2, starts-new2] } }
+    strategy: { fail-fast: false, matrix: { part: [deletes-new1, deletes-new2, deletes-new3, deletes-old1, deletes-old2] } }
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:

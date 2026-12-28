@@ -34,6 +34,7 @@ def lab(what, wait=60, fresh=True):
         if any(l.startswith(('DONE', 'FAILED')) for l in log): break
         time.sleep(1)
     for l in log or ['no answer']: say('   ', l)
+    if not any(l.startswith('DONE') for l in log): shot('no-answer'); say(sh('dumpsys activity activities | grep -E "ResumedActivity|mCurrentFocus"')); say(sh('logcat -d | grep -vE "jni_lib_merge|PropertyUpdater" | grep -iE "ReactNative|muhasabah|AndroidRuntime|ANR|ActivityTaskManager|SecureStore|expo" | tail -80'))
     return log
 def go(page, name, wait=5): sh(f"am start -W -a android.intent.action.VIEW -d 'muhasabah://{page}' {APP}"); time.sleep(wait); shot(name)
 HOME = f'/data/data/{APP}'
@@ -121,7 +122,7 @@ def no_room():
     say('install new:', adb('install', NEW).decode().strip())
     fresh(); go('account', 'account'); fill(); tap('Sign out of this phone'); tap('Sign out', last=True); time.sleep(7); fill(); afterwards('no-room-signed-out')
     say('-- the same person signs in again'); lab('login'); lab('has', fresh=False); files('the same person again, with the password only'); look_for_pieces(); shot('same-person')
-def deletes():
+def deletes(NEW=NEW):
     """Several times, because a full phone refuses some writes and takes others."""
     say('install new:', adb('install', NEW).decode().strip())
     for time_ in range(1, 6):
@@ -139,4 +140,4 @@ def starts(apk):
         if not any('DONE in' in x for x in said[-6:]):
             bad += 1; shot(f'bad-{i}'); say('server:', server('about')); say(sh('logcat -d | grep -v "jni_lib_merge\\|PropertyUpdater" | grep -iE "ReactNative|muhasabah|AndroidRuntime|OkHttp|ANR|SecureStore|expo" | tail -60'))
     say('BAD', bad)
-{'starts-old': lambda: starts(OLD), 'starts-new': lambda: starts(NEW), 'starts-old2': lambda: starts(OLD), 'starts-new2': lambda: starts(NEW), 'all': everything, 'full': no_room, 'deletes': deletes, 'look': look, 'dark': look}[PART]()
+{**{f'deletes-new{i}': deletes for i in (1, 2, 3)}, **{f'deletes-old{i}': lambda: deletes(OLD) for i in (1, 2)}, 'starts-old': lambda: starts(OLD), 'starts-new': lambda: starts(NEW), 'starts-old2': lambda: starts(OLD), 'starts-new2': lambda: starts(NEW), 'all': everything, 'full': no_room, 'deletes': deletes, 'look': look, 'dark': look}[PART]()
