@@ -90,7 +90,12 @@ def lab(phone, what, wait=70):
         time.sleep(.5)
     say('  phone says:', got.strip().replace('\n', ' | ') or 'nothing'); return got
 def sign_up(phone):
-    if not check(f'{phone.name}: signing up still works in the app, with browsers refused', 'DONE' in lab(phone, 'up')): phone.shot('sign-up')
+    got = lab(phone, 'up', 40)
+    if not got.strip() and phone.name == 'Android':
+        # Seen before on one of the test machines: the first request never reaches the server. The app's or the machine's?
+        say('  silence. The same address from the phone, without the app:', phone.sh('toybox nc -w 5 localhost 3611 </dev/null; echo nc $?; curl -sm 8 localhost:3611/health; echo curl $?').strip()[-300:]); say('  ', phone.adb('reverse', '--list').decode().strip())
+        phone.sh(f'am force-stop {APP}'); got = lab(phone, 'up')
+    if not check(f'{phone.name}: signing up still works in the app, with browsers refused', 'DONE' in got): phone.shot('sign-up')
     code = ''
     for _ in range(50):
         code = sql("SELECT code_hash FROM accounts.newcomer ORDER BY created_at DESC LIMIT 1")
