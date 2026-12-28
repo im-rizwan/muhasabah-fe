@@ -40,7 +40,6 @@
       "versionCode": 3,
       "allowBackup": false,
       "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.RECORD_AUDIO"
@@ -110,7 +109,8 @@
       "./plugins/with-release-signing",
       "./plugins/with-steady-start",
       "./plugins/with-shortcuts",
-      "./plugins/with-quiet-scanner"
+      "./plugins/with-quiet-scanner",
+      ["./plugins/with-pause-iphone", { "screenTime": false }]
     ],
     "experiments": {
       "typedRoutes": true

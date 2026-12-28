@@ -42,6 +42,7 @@ import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { OwnDay } from '@/features/own/ui/OwnLists';
 import { useOwnSheets } from '@/features/own/ui/useOwnSheets';
 import { rowsOn } from '@/features/own/logic';
+import { EveningLine } from '@/features/pause/ui/EveningLine';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
 import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
@@ -438,6 +439,7 @@ export function TodayScreen() {
             {alsoBlock()}
           </>
         )}
+        <EveningLine now={now} />
         <SaveCodeEarly />
       </TabScreen>
 
