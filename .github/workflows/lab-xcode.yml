@@ -57,7 +57,7 @@ jobs:
           cd $GITHUB_WORKSPACE; app=/tmp/ds/Build/Products/Release-iphonesimulator/Muhasabah.app; codesign --verify --deep --strict --verbose=2 $app
           (npx jest --rootDir . --testMatch '**/lab/server.test.ts' --forceExit > shots/server.txt 2>&1 &)
           id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | head -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot $id; xcrun simctl bootstatus $id -b | tail -1; curl -s localhost:3611/about
+          xcrun simctl boot $id; xcrun simctl bootstatus $id -b | tail -1; for i in $(seq 60); do curl -s localhost:3611/about && break; sleep 3; done || true; cat shots/server.txt
           python3 lab/iphone.py $app
       - uses: actions/upload-artifact@v4
         if: always()
