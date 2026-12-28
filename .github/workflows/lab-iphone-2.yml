@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   app:
-    strategy: { fail-fast: false, matrix: { screen: ['false', 'true'] } }
+    strategy: { fail-fast: false, matrix: { screen: ['false'] } }
     runs-on: macos-26
     timeout-minutes: 80
     env: { GH_TOKEN: '${{ github.token }}', S: '${{ matrix.screen }}' }
