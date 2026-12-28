@@ -137,13 +137,20 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 
 ## Onboarding and Profile
 
-### Minimum age 13 (decided change)
+### Minimum age 18 (decided change)
 
 - **Design (Auth-Profile-about-errors, screen 20; PR-Profile-errors; flows/13):** "Enter an age between 6 and 120, or leave it blank." on About you, and "Age can be from 6 to 120" on Profile. flows/13 says "Age optional, 6 to 120".
-- **App:** the same sentences with 13: "Enter an age between 13 and 120, or leave it blank." and "Age can be from 13 to 120". Age is still optional; an empty field is fine.
-- **Why:** the owner decided on 16 December that Muhasabah is for people aged 13 and over (the PRD said 6). The backend refuses an age under 13 too.
-- **Older accounts:** an account saved before this may hold an age under 13. It is kept as it is. Profile checks the age only when it is changed, so the name and place can still be saved; a new age has to be 13 to 120, or left empty.
-- **The age helper** on About you said it was for "simpler wording for children". Nothing uses the age that way and no one under 13 has an account, so it now reads "Only you can see it."
+- **App:** the same sentences with 18: "Enter an age between 18 and 120, or leave it blank." and "Age can be from 18 to 120". Age is still optional; an empty field is fine.
+- **Why:** the owner decided on 24 December that Muhasabah is for people aged 18 and over (13 since 16 December, and 6 in the PRD). The question before sign-up asks for that; the age here stays a number they may give.
+- **Older accounts:** an account saved before this may hold an age under 18. It is kept as it is. Profile checks the age only when it is changed, so the name and place can still be saved; a new age has to be 18 to 120, or left empty. The ledger under the screens still takes 13 (`src/ledger/server`): an age that an older version left waiting to be sent must not be refused after an update.
+- **The age helper** on About you said it was for "simpler wording for children". Nothing uses the age that way and no one under 18 can make an account, so it now reads "Only you can see it."
+### Signing up asks two things more
+
+- **Design (07):** email, password and "By continuing, you agree to the Terms and Privacy Policy."
+- **App:** first a page of its own, "How old are you?", with "Under 18" and "18 or over" and neither chosen. Only an adult goes on to the email address and the password. Anybody else reads "Muhasabah is for adults for now". That answer is neither sent nor kept: it's forgotten when the app is closed.
+- **App:** a box to tick, never ticked beforehand, in place of "By continuing, you agree". It's there once a build knows both pages and their day (`EXPO_PUBLIC_TERMS_URL`, `EXPO_PUBLIC_PRIVACY_URL`, `EXPO_PUBLIC_TERMS_VERSION`), and that day goes to the server with the sign-up.
+- **Why:** the owner's decisions of 24 and 28 December.
+
 - **Steps:** setting up is five pages (account, email, about you, where you are, prayer times), and the last three all said "Step 3 of 3". They now count to 5.
 
 ## Rhythm (page 15)

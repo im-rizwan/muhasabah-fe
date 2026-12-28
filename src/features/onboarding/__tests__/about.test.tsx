@@ -38,7 +38,7 @@ const NEW_USER: User = {
   createdAt: '2026-12-16T09:00:00.000Z',
   updatedAt: '2026-12-16T09:00:00.000Z',
 };
-const AGE_ERROR = 'Enter an age between 13 and 120, or leave it blank.';
+const AGE_ERROR = 'Enter an age between 18 and 120, or leave it blank.';
 
 beforeEach(() => {
   useOnboardingStore.getState().reset();
@@ -56,28 +56,28 @@ async function fillAndContinue(age: string) {
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
 }
 
-describe('About you (screens 19–20): minimum age 13', () => {
-  it('refuses 12 with the designed sentence, and stays on the step', async () => {
+describe('About you (screens 19–20): minimum age 18', () => {
+  it('refuses 17 with the designed sentence, and stays on the step', async () => {
     await renderScreen(<About />);
-    await fillAndContinue('12');
+    await fillAndContinue('17');
     expect(await screen.findByText(AGE_ERROR)).toBeTruthy();
     expect(mockRouter.push).not.toHaveBeenCalled();
     expect(useOnboardingStore.getState().age).toBe('');
   });
 
-  it('refuses 6, the old minimum', async () => {
+  it('refuses 13, the old minimum', async () => {
     await renderScreen(<About />);
-    await fillAndContinue('6');
+    await fillAndContinue('13');
     expect(await screen.findByText(AGE_ERROR)).toBeTruthy();
     expect(mockRouter.push).not.toHaveBeenCalled();
   });
 
-  it('takes 13 and goes on to Where you are', async () => {
+  it('takes 18 and goes on to Where you are', async () => {
     await renderScreen(<About />);
-    await fillAndContinue('13');
+    await fillAndContinue('18');
     expect(screen.queryByText(AGE_ERROR)).toBeNull();
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding/where');
-    expect(useOnboardingStore.getState()).toMatchObject({ displayName: 'Aisha', age: '13' });
+    expect(useOnboardingStore.getState()).toMatchObject({ displayName: 'Aisha', age: '18' });
   });
 
   it('age stays optional: an empty age goes on too', async () => {

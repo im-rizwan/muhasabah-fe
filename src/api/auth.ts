@@ -23,9 +23,13 @@ const signUpOf = (email: string) => {
 };
 
 export const authApi = {
-  /** 201. 409 when the email has an account (Notice with Sign in / Reset password). */
-  register: async (email: string, password: string) => {
-    const answer = await request('POST /auth/register', { body: { email, password }, config: PUBLIC });
+  /**
+   * 201, the same for an address that has an account: that is told by email.
+   * `agreed` is the version of the Terms they ticked (features/auth/agreement.ts).
+   * 403 TERMS_NOT_AGREED when the server wants another one.
+   */
+  register: async (email: string, password: string, agreed?: string) => {
+    const answer = await request('POST /auth/register', { body: { email, password, ...(agreed ? { agreed } : null) }, config: PUBLIC });
     remember(email, (answer as { signUp?: unknown }).signUp);
     return answer;
   },

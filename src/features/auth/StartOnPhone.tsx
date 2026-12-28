@@ -7,6 +7,7 @@ import { Strong, Text } from '@/components/ui/Text';
 import { WITH_PHONE_HREF } from '@/features/key/home';
 import { goBackOr } from '@/features/navigation';
 import { makeStyles } from '@/theme';
+import { NOT_OFFERED } from './agreement';
 
 /**
  * The website makes no accounts (Rizwan, 28 December 2026): people sign up in
@@ -44,6 +45,9 @@ export function StartOnPhone() {
         <Text>3. Scan the code with your phone, and your entries are here.</Text>
       </View>
       <PhoneOnly>Your phone holds the key to what you log, so nobody else can read it. A browser can lose that key, so an account begins on the phone.</PhoneOnly>
+      <Text variant="caption" color="inkMuted">
+        {NOT_OFFERED}
+      </Text>
     </AuthScreen>
   );
 }

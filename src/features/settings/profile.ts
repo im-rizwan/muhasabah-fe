@@ -35,7 +35,7 @@ export const PROFILE_MESSAGES = {
   nameCharacters: 'Use letters, spaces, hyphens and apostrophes',
   nameEmpty: messages.nameEmpty,
   nameLength: messages.nameLength,
-  age: `Age can be from ${AGE_MIN} to ${AGE_MAX}`, // the design's words, 13 for its 6 (DESIGN_NOTES: minimum age 13)
+  age: `Age can be from ${AGE_MIN} to ${AGE_MAX}`, // the design's words, 18 for its 6 (DESIGN_NOTES: minimum age 18)
   // PROPOSED: a new country clears the city, which then has to be chosen again
   city: 'Choose your city.',
 } as const;
@@ -68,8 +68,8 @@ export function ageOf(value: string): number | null {
 /**
  * The checks Save runs. City and country come from the sheets and the device, already checked;
  * a new country clears the city, so a country with no city is the one place check.
- * The age is checked only when it isn't the saved one (`saved`): an account saved under the old
- * 6+ rule may hold an age under 13, and Save leaves an unchanged age out of what it sends, as the
+ * The age is checked only when it isn't the saved one (`saved`): an account saved under an
+ * older rule may hold an age under 18, and Save leaves an unchanged age out of what it sends, as the
  * backend leaves it unchecked, so the rest of the profile can still be saved.
  */
 export function profileErrors(form: ProfileForm, saved?: ProfileForm): ProfileErrors {
