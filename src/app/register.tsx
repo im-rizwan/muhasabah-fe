@@ -4,23 +4,24 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Keyboard, Platform } from 'react-native';
 import { authApi } from '@/api/auth';
-import { isApiError } from '@/api/errors';
+import { hasCode, isApiError } from '@/api/errors';
 import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { PasswordField } from '@/components/ui/PasswordField';
-import { Text } from '@/components/ui/Text';
+import { Strong, Text } from '@/components/ui/Text';
 import { InlineLink } from '@/components/ui/TextLink';
 import { TextField } from '@/components/ui/TextField';
 import { AgeQuestion, saidUnder, TooYoung } from '@/features/auth/AgeQuestion';
 import { AgreeBox } from '@/features/auth/AgreeBox';
 import { agreement } from '@/features/auth/agreement';
+import { codeSent } from '@/features/auth/begun';
 import { carriedEmail, carryEmail } from '@/features/auth/carried-email';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { StartOnPhone } from '@/features/auth/StartOnPhone';
 import { goBackOr } from '@/features/navigation';
 import { passwordRequirements } from '@/utils/password-rules';
-import { messages, registerSchema } from '@/utils/validators';
+import { messages, normaliseEmail, registerSchema } from '@/utils/validators';
 
 interface Form {
   email: string;
@@ -41,6 +42,8 @@ function SignUp() {
 
 /** Screens 07–10: Create account (POST /auth/register). */
 function Register() {
+  // The address that the server says has an account. Another one typed over it goes on as usual
+  const [taken, setTaken] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure>(null);
   const terms = agreement();
   const [agreed, setAgreed] = useState(false);
@@ -52,15 +55,22 @@ function Register() {
   });
   const password = watch('password');
   const email = watch('email');
+  const isTaken = taken !== null && normaliseEmail(email) === taken;
 
   const send = handleSubmit(async (values) => {
     setFailure(null);
     if (terms && !agreed) return;
     try {
       await authApi.register(values.email, values.password, terms?.version);
-      carryEmail(values.email);
+      codeSent(values.email);
       router.push('/verify');
     } catch (error) {
+      if (hasCode(error, 'EMAIL_TAKEN')) {
+        setTaken(values.email);
+        // It would lie over what this says
+        Keyboard.dismiss();
+        return;
+      }
       if (isApiError(error) && error.isUnprocessable) {
         // Server-side validation: same placement as the client's (flows.md, Step 1)
         if (/email/i.test(error.message)) setError('email', { message: messages.emailIncomplete });
@@ -84,6 +94,12 @@ function Register() {
     router.replace('/sign-in');
   };
 
+  // Over this page, so that Back leads to what they typed
+  const over = (to: '/sign-in' | '/forgot') => {
+    carryEmail(normaliseEmail(email));
+    router.push(to);
+  };
+
   return (
     <AuthScreen
       navLabel="Create account"
@@ -93,12 +109,14 @@ function Register() {
       title="Create your account"
       body="Only you can read what you log. We’ll send a 6-digit code to confirm your email."
       footer={
-        <Text color="inkMuted" align="center">
-          Already have an account?{' '}
-          <InlineLink strong onPress={toSignIn}>
-            Sign in
-          </InlineLink>
-        </Text>
+        isTaken ? null : (
+          <Text color="inkMuted" align="center">
+            Already have an account?{' '}
+            <InlineLink strong onPress={toSignIn}>
+              Sign in
+            </InlineLink>
+          </Text>
+        )
       }
     >
       <Controller
@@ -156,9 +174,23 @@ function Register() {
         />
       ) : null}
       {failure ? <Notice {...fallbackNotice(failure.error)} /> : null}
-      <Button variant="primary" size="lg" block loading={formState.isSubmitting} onPress={onSubmit}>
-        {formState.isSubmitting ? 'Creating your account' : 'Create account'}
-      </Button>
+      {isTaken ? (
+        <>
+          <Notice icon="mail" title="You already have an account">
+            It’s with <Strong>{taken}</Strong>. Sign in, or correct the email above if that’s a typing mistake.
+          </Notice>
+          <Button variant="primary" size="lg" block onPress={() => over('/sign-in')}>
+            Sign in
+          </Button>
+          <Button variant="quiet" size="lg" block onPress={() => over('/forgot')}>
+            Forgot password?
+          </Button>
+        </>
+      ) : (
+        <Button variant="primary" size="lg" block loading={formState.isSubmitting} onPress={onSubmit}>
+          {formState.isSubmitting ? 'Creating your account' : 'Create account'}
+        </Button>
+      )}
     </AuthScreen>
   );
 }

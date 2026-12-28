@@ -46,38 +46,32 @@ beforeEach(() => {
 });
 afterEach(__resetClosedNotesForTests);
 
-it('comes up once by itself; closed, Today and Recovery code lead back to it until it is stopped', async () => {
+it('comes up at every start until it is answered; closed, Today and Recovery code lead back to it', async () => {
   const first = await start();
-  expect(screen.getByText('It was me')).toBeTruthy();
   expect(note).toBeNull();
-  await press('It was me');
-  expect(note).toMatchObject({ after: title, action: 'Stop it' });
+  // Closing answers nothing
+  await act(async () => fireEvent.press(screen.getByLabelText('Close')));
+  expect(note).toMatchObject({ after: title, action: 'Choose' });
+  expect(mockKeep.stop).not.toHaveBeenCalled();
   await first.unmount();
 
-  await start();
+  const second = await start();
+  await press('Erase them');
   expect(note).toMatchObject({ after: title });
-  expect(screen.queryByText('It was me')).toBeNull();
+  expect(mockKeep.stop).not.toHaveBeenCalled();
   // The page's own notice opens it again, and there it can be stopped
-  await press('Stop it');
-  await act(async () => fireEvent.press(screen.getAllByText('Stop it').at(-1)!));
+  await press('Choose');
+  await press('Keep my entries');
   expect(mockKeep.stop).toHaveBeenCalledTimes(1);
   expect(note).toBeNull();
+  await second.unmount();
 });
 
-it('another day is another thing: it comes up again', async () => {
-  const first = await start();
-  await press('It was me');
-  await first.unmount();
-  mockKeep.waits.mockResolvedValue({ ...erased, removalDue: '2027-02-10T10:00:00.000Z' });
-  await start();
-  expect(screen.getByText('Your entries will be erased on 10 February')).toBeTruthy();
-});
-
-it('signed out there is nowhere else to find it, so it comes up each time', async () => {
+it('signed out it comes up each time too', async () => {
   useAuthStore.setState({ status: 'signedOut', user: null });
   const first = await start();
-  await press('It was me');
+  await press('Erase them');
   await first.unmount();
   await start();
-  expect(screen.getByText('It was me')).toBeTruthy();
+  expect(screen.getByText('Erase them')).toBeTruthy();
 });
