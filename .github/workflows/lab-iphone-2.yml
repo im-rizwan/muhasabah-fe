@@ -44,7 +44,7 @@ jobs:
       - name: On a simulated iPhone
         if: matrix.screen == 'false'
         run: |
-          mkdir -p /tmp/shots; cat > /tmp/serve.py <<'P'
+          set +e; mkdir -p /tmp/shots; cat > /tmp/serve.py <<'P'
           import http.server,datetime
           class H(http.server.BaseHTTPRequestHandler):
               def do_GET(s):
@@ -67,4 +67,4 @@ jobs:
           xcrun simctl ui $D content_size large; go page page ""; sleep 14; shot page
           grep -h LAB /tmp/shots/*.txt; cat /tmp/shots/server.txt; ls ~/Library/Logs/DiagnosticReports | grep -i muhas || echo "no crash"
           cd /tmp/shots; for f in *.png; do sips -Z 1300 $f >/dev/null; done; git init -q -b shots/iphone-2-$GITHUB_RUN_NUMBER; git add .; git -c user.name=screens -c user.email=screens@users.noreply.github.com commit -qm "The pause through Shortcuts on a simulated iPhone"
-          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD
+          ls; git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD
