@@ -11,6 +11,7 @@ import { PasswordField } from '@/components/ui/PasswordField';
 import { Text } from '@/components/ui/Text';
 import { InlineLink, LinkButton } from '@/components/ui/TextLink';
 import { TextField } from '@/components/ui/TextField';
+import { codeSent } from '@/features/auth/begun';
 import { carriedEmail, carryEmail } from '@/features/auth/carried-email';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { SignInNotice, signInOutcome, type SignInOutcome } from '@/features/auth/sign-in-outcome';
@@ -18,6 +19,7 @@ import { goBackOr } from '@/features/navigation';
 import { homeHref, WITH_PHONE_HREF } from '@/features/key/home';
 import { OpenNow } from '@/features/quick/OpenNow';
 import { takeReturnTo } from '@/features/web/return-to';
+import { useWaitUntil } from '@/hooks/useCodeTimer';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { signInSchema } from '@/utils/validators';
@@ -31,6 +33,8 @@ const web = Platform.OS === 'web';
 
 // Screen 26: "Forgot password?" is a 32pt-tall link, right-aligned under the field.
 const FORGOT_LINK_HEIGHT = 32;
+/** PASSWORD_RESET_REQUIRED holds for this long. */
+const LIMITED_FOR_MS = 15 * 60 * 1000;
 
 /** Screens 26–32 and 54: Sign in (POST /auth/login). */
 export default function SignIn() {
@@ -39,6 +43,8 @@ export default function SignIn() {
   const lastEmail = useAuthStore((s) => s.lastEmail);
   const reason = useAuthStore((s) => s.signedOutReason);
   const [outcome, setOutcome] = useState<SignInOutcome | null>(null);
+  const [limitedUntil, setLimitedUntil] = useState<number | null>(null);
+  const limit = useWaitUntil(limitedUntil);
   const [sendingCode, setSendingCode] = useState(false);
   const [codeError, setCodeError] = useState<unknown>(null);
 
@@ -65,9 +71,18 @@ export default function SignIn() {
       // The page a web visitor opened before signing in (return-to.ts); empty on the phone
       router.replace(homeHref(takeReturnTo()));
     } catch (error) {
-      setOutcome(signInOutcome(error));
+      const refused = signInOutcome(error);
+      setOutcome(refused);
+      if (refused.kind === 'limited') setLimitedUntil(Date.now() + LIMITED_FOR_MS);
     }
   });
+
+  // The notice says "try your password again in 15 minutes": then the fields are back
+  useEffect(() => {
+    if (limitedUntil === null || !limit.over) return;
+    setLimitedUntil(null);
+    setOutcome((o) => (o?.kind === 'limited' ? null : o));
+  }, [limitedUntil, limit.over]);
 
   const toForgot = () => {
     carryEmail(email.trim());
@@ -85,7 +100,7 @@ export default function SignIn() {
     setCodeError(null);
     try {
       await authApi.resendVerification(email.trim().toLowerCase());
-      carryEmail(email.trim().toLowerCase());
+      codeSent(email.trim().toLowerCase());
       router.push('/verify');
     } catch (error) {
       setCodeError(error);
@@ -126,6 +141,10 @@ export default function SignIn() {
       // PROPOSED copy: arriving from Verify with an already-confirmed email (flows.md: "Sign in with a note")
       <Notice tone="success" icon="check" title="Your email is already confirmed">
         Sign in to continue.
+      </Notice>
+    ) : params.note === 'again' ? (
+      <Notice icon="lock" title="Sign in to go on">
+        Type your password once more, and we’ll send you a new code.
       </Notice>
     ) : null;
 
