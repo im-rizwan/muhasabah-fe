@@ -1,0 +1,14 @@
+== warm 11:51:36
+11:52:00 GET /v1/health
+== plain-no-plan 11:52:21
+11:52:30 GET /v1/health
+== late-no-plan 11:52:55
+11:53:18 GET /v1/health
+== late-off 11:53:31
+11:53:50 GET /v1/health
+== plain-off 11:54:07
+11:54:15 GET /v1/health
+== plain-on 11:54:48
+11:54:57 GET /v1/health
+== pause-stays 11:55:31
+11:55:51 GET /v1/health
