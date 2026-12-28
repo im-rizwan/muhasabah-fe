@@ -1,0 +1,5 @@
+PASS the website makes no accounts
+PASS Forgot has the address
+PASS and Sign in leads back with it (/sign-in)
+PASS the code page (/reset-code)
+PASS says nothing of signing up again
