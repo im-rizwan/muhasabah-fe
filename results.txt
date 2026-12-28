@@ -1,0 +1,78 @@
+PASS lab in 
+    DONE, in
+PASS Today 
+PASS the phone with the entries asks 
+PASS says the day 
+PASS stopped 
+PASS lab out 
+    DONE, out
+PASS lab login 
+    DONE, login
+PASS locked 
+PASS the phone first 
+PASS asked twice 
+PASS nothing happened 
+PASS now it waits 
+PASS lab onboard 
+    DONE, onboard
+PASS Today says the day 
+PASS also without the internet 
+PASS closes for the day 
+PASS Settings says the day 
+PASS back to the lock 
+PASS the scan opens there too 
+PASS stopped: it is still open 
+PASS and at the second start 
+PASS and without the internet 
+PASS lab in 
+    DONE, in
+PASS Today 
+PASS the phone with the entries asks 
+PASS says the day 
+PASS stopped 
+PASS lab out 
+    DONE, out
+PASS lab login 
+    DONE, login
+PASS locked 
+PASS the phone first 
+PASS asked twice 
+PASS nothing happened 
+PASS now it waits 
+PASS lab onboard 
+    DONE, onboard
+PASS Today says the day 
+PASS also without the internet 
+PASS closes for the day 
+PASS Settings says the day 
+PASS back to the lock 
+PASS the scan opens there too 
+PASS stopped: it is still open 
+PASS and at the second start 
+PASS and without the internet 
+PASS lab in 
+    DONE, in
+PASS Today 
+PASS the phone with the entries asks 
+PASS says the day 
+PASS stopped 
+PASS lab out 
+    DONE, out
+PASS lab login 
+    DONE, login
+PASS locked 
+PASS the phone first 
+PASS asked twice 
+PASS nothing happened 
+PASS now it waits 
+PASS lab onboard 
+    DONE, onboard
+PASS Today says the day 
+PASS also without the internet 
+PASS closes for the day 
+FAIL Settings says the day Settings | Close settings | Qzname, Pune, India · Edit your profile | Q | Qzname | Pune, India · Edit your profile | Prayer times, Calculated for Pune | Prayer times | Calculated for Pune | Reminders, Off | Reminders | Off | Pause before apps, Off. See how long you use your phone | Pause before apps | Off. See how long you use your phone | Choices when you log, Places you pray, dhikr, fasts, food 
+PASS back to the lock 
+PASS the scan opens there too 
+PASS stopped: it is still open 
+PASS and at the second start 
+PASS and without the internet 
