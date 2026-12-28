@@ -60,7 +60,7 @@ it('shows the phone’s use, suggests the one that takes most, and turns on in t
   await openApp('/settings/pause');
   await screen.findByLabelText('Instagram, 3 h 10 min');
   // Less than it is now, and never a harsh cut
-  screen.getByRole('button', { name: 'Try 2 h a day' });
+  screen.getByRole('button', { name: 'Try a 2 h limit' });
   await press(screen.getByRole('button', { name: 'Add a pause' }));
   expect(screen.queryByRole('button', { name: 'Add a pause' })).toBeNull();
   expect(plan()).toMatchObject({ on: false, apps: { 'com.instagram.android': 'Instagram' } });
@@ -134,7 +134,7 @@ it('takes on the further choices, all of them off until then', async () => {
 it('takes the limit it suggests, and holds nobody to it until it is switched on', async () => {
   await setUp();
   await openApp('/settings/pause');
-  await press(await screen.findByRole('button', { name: 'Try 2 h a day' }));
+  await press(await screen.findByRole('button', { name: 'Try a 2 h limit' }));
   await screen.findByRole('button', { name: /^Instagram, Pause · 2 h a day/ });
   expect(plan()).toMatchObject({ on: false, limits: {} });
   await press(await screen.findByRole('switch', { name: 'Pauses and limits' }));

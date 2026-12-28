@@ -1,4 +1,6 @@
-# What to ask Apple for, before the pause can run on an iPhone
+# What to ask Apple for, before the pause can use Screen Time on an iPhone
+
+Until then the pause comes through Apple's Shortcuts app, which needs none of this (`PAUSE.md`, "The iPhone").
 
 Read on 27 December 2026, on Apple's own pages. Nothing here has been sent or signed.
 

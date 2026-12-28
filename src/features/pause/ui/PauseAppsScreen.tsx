@@ -11,7 +11,7 @@ import { native, type PhoneApp } from '../../../../modules/pause';
 import { useIcons, usePhone } from '../phone';
 import { usePauseSettings } from '../settings';
 import { minutesWords, usageOf } from '../usage';
-import { ICON } from './PauseScreen';
+import { ICON, NotHere } from './PauseScreen';
 import { useSlowly } from './useSlowly';
 
 /** Pause before apps › Choose apps: the phone's own menu, the most used first. */
@@ -39,9 +39,7 @@ export function PauseAppsScreen() {
       body={native ? 'Calls, messages and your phone’s settings aren’t here: they always open at once.' : undefined}
     >
       {!native ? (
-        <Notice icon="moon" title="Only on Android">
-          This list comes from an Android phone.
-        </Notice>
+        <NotHere />
       ) : !knows ? null : (
         <>
           <TextField label="Find an app" value={looking} onChangeText={setLooking} autoCorrect={false} />
