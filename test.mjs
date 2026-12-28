@@ -19,6 +19,8 @@ const drag = async (pts, ms = 16) => { await touch('touchStart', ...pts[0]); for
 const line = (a, b, k) => Array.from({ length: k + 1 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / k, a[1] + ((b[1] - a[1]) * i) / k]);
 const box = (e) => run(`(() => { const r = (${e}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, l: r.x, t: r.y, w: r.width, h: r.height }; })()`);
 
+const part = async (name, f) => { try { await f(); } catch (e) { check(name, false, String(e.stack).slice(0, 300)); await shot('broken').catch(() => {}); } };
+const record = async (name, f) => { film = []; await cdp('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: W * 3, maxHeight: H * 3 }); await sleep(120); await f(); await cdp('Page.stopScreencast'); const l = film; film = null; fs.mkdirSync(`shots/film-${name}`, { recursive: true }); l.forEach(([t, d], i) => fs.writeFileSync(`shots/film-${name}/${String(i).padStart(3, '0')}-${Math.round((t - l[0][0]) * 1000)}.jpg`, Buffer.from(d, 'base64'))); console.log(`film ${name}: ${l.length} frames in ${l.length ? (l.at(-1)[0] - l[0][0]).toFixed(1) : 0} s`); };
 await size(390, 844); await cdp('Page.navigate', { url: 'http://localhost:8123/' }); await sleep(2500);
 const st = () => run('JSON.stringify(__bar())').then(JSON.parse), read = () => run("document.querySelector('#read').textContent"), said = () => run("document.querySelector('#title').textContent + ' / ' + document.querySelector('#line').textContent");
 const b = async () => box("document.querySelector('#bar')"); const at = async (id) => { const s = await st(), r = await b(); return [r.l + s.base[s.day.findIndex((d) => d[0] === id)], r.t + 54]; }; const val = async (id) => (await st()).day.find((d) => d[0] === id)[1];
