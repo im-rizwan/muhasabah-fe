@@ -1,0 +1,90 @@
+Cmdline: /system/bin/simpleperf record -g -o /data/local/tmp/p.data -p 3204 --duration 15
+Arch: x86_64
+Event: cpu-clock (type 1, config 0x0, config1 0x0, config2: 0x0)
+Samples: 954
+Event count: 238500000
+
+Children  Self   Sample  Symbol
+99.48%    0.21%  2       android.os.Looper.loopOnce
+99.48%    0.21%  2       art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)
+99.48%    0.00%  0       android.os.Looper.loop
+96.96%    1.15%  11      art_jni_trampoline
+96.12%    1.26%  12      art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)
+96.12%    0.00%  0       _JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)
+96.12%    0.00%  0       __libc_init
+96.12%    0.00%  0       _jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)
+96.12%    0.00%  0       android.app.ActivityThread.main
+96.12%    0.00%  0       android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)
+96.12%    0.00%  0       art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)
+96.12%    0.00%  0       art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)
+96.12%    0.00%  0       art_quick_invoke_static_stub
+96.12%    0.00%  0       com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run
+96.12%    0.00%  0       com.android.internal.os.ZygoteInit.main
+96.12%    0.00%  0       main
+58.39%    0.10%  1       android.os.Handler.dispatchMessageImpl
+58.39%    0.00%  0       android.os.Handler.dispatchMessage
+55.97%    4.40%  42      nterp_helper
+55.45%    0.42%  4       android.view.Choreographer.doFrame
+55.45%    0.00%  0       android.view.Choreographer$FrameDisplayEventReceiver.run
+51.15%    0.00%  0       android.view.Choreographer.doCallbacks
+47.27%    0.21%  2       android.view.Choreographer$CallbackRecord.run
+46.44%    0.00%  0       com.facebook.react.modules.core.ReactChoreographer$$ExternalSyntheticLambda0.doFrame
+46.02%    0.10%  1       com.facebook.react.modules.core.ReactChoreographer.$r8$lambda$nSkFhrr5T7rop_XKwzlLov4NLLw
+45.91%    0.63%  6       com.facebook.react.modules.core.ReactChoreographer.frameCallback$lambda$1
+44.86%    0.00%  0       com.facebook.react.uimanager.GuardedFrameCallback.doFrame
+44.55%    0.00%  0       com.swmansion.worklets.runloop.AnimationFrameQueue$mChoreographerCallback$1.doFrameGuarded
+44.55%    0.00%  0       com.swmansion.worklets.runloop.AnimationFrameQueue.access$executeQueue
+44.13%    0.42%  4       com.swmansion.worklets.runloop.AnimationFrameQueue.executeQueue
+40.88%    0.10%  1       facebook::jni::detail::FunctionWrapper<void (*)(facebook::jni::alias_ref<facebook::jni::detail::JTypeFor<facebook::jni::HybridClass<worklets::AnimationFrameCallback, facebook::jni::detail::BaseHybridClass>::JavaPart, facebook::jni::JObject, void>::_javaobject*>, double&&), facebook::jni::detail::JTypeFor<facebook::jni::HybridClass<worklets::AnimationFrameCallback, facebook::jni::detail::BaseHybridClass>::JavaPart, facebook::jni::JObject, void>::_javaobject*, void, double>::call(_JNIEnv*, _jobject*, double, void (*)(facebook::jni::alias_ref<facebook::jni::detail::JTypeFor<facebook::jni::HybridClass<worklets::AnimationFrameCallback, facebook::jni::detail::BaseHybridClass>::JavaPart, facebook::jni::JObject, void>::_javaobject*>, double&&))
+40.46%    0.21%  2       facebook::jni::detail::MethodWrapper<void (worklets::AnimationFrameCallback::*)(double), &worklets::AnimationFrameCallback::onAnimationFrame(double), worklets::AnimationFrameCallback, void, double>::dispatch(facebook::jni::alias_ref<facebook::jni::detail::JTypeFor<facebook::jni::HybridClass<worklets::AnimationFrameCallback, facebook::jni::detail::BaseHybridClass>::JavaPart, facebook::jni::JObject, void>::_javaobject*>, double&&)
+38.16%    0.73%  7       facebook::jsi::WithRuntimeDecorator<worklets::AroundLock, facebook::jsi::Runtime, facebook::jsi::Runtime>::call(facebook::jsi::Function const&, facebook::jsi::Value const&, facebook::jsi::Value const*, unsigned long)
+38.16%    0.00%  0       libworklets.so[+83ae1]
+37.00%    0.63%  6       facebook::jsi::WithRuntimeDecorator<worklets::WorkletsReentrancyCheck, facebook::jsi::Runtime, facebook::jsi::Runtime>::call(facebook::jsi::Function const&, facebook::jsi::Value const&, facebook::jsi::Value const*, unsigned long)
+35.43%    0.31%  3       android.os.MessageQueue.nextLegacy
+35.43%    0.00%  0       android.os.MessageQueue.next
+35.12%    0.00%  0       libhermesvm.so[+d051d]
+35.01%    0.00%  0       libhermesvm.so[+1a0792]
+34.70%    0.00%  0       libhermesvm.so[+1ac8d4]
+34.28%    3.98%  38      android::Looper::pollOnce(int, int*, int*, void**)
+34.28%    0.00%  0       android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int) (.__uniq.190462215528616872930035678816392364378)
+31.55%    0.21%  2       art_quick_invoke_stub
+29.04%    2.31%  22      art::JValue art::InvokeVirtualOrInterfaceWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)
+28.30%    0.00%  0       libhermesvm.so[+1a06b5]
+28.09%    0.00%  0       libhermesvm.so[+1ad0a0]
+27.15%    0.31%  3       art::JNI<false>::CallVoidMethodV(_JNIEnv*, _jobject*, _jmethodID*, __va_list_tag*)
+27.15%    0.00%  0       _JNIEnv::CallVoidMethod(_jobject*, _jmethodID*, ...)
+26.42%    0.00%  0       libhermesvm.so[+d8744]
+26.42%    0.00%  0       libhermesvm.so[+d8a56]
+26.21%    0.00%  0       libworklets.so[+d7a64]
+25.79%    0.00%  0       libworklets.so[+87375]
+24.74%    0.10%  1       worklets::AnimationFrameBatchinator::addToBatch(facebook::jsi::Function&&)
+24.74%    0.00%  0       libworklets.so[+8356a]
+21.80%    0.21%  2       do_syscall_64
+21.80%    0.00%  0       entry_SYSCALL_64_after_hwframe
+21.17%    0.10%  1       x64_sys_call
+19.08%    0.21%  2       android::DisplayEventDispatcher::handleEvent(int, int, void*)
+18.97%    0.00%  0       libworklets.so[+f0cc4]
+18.66%    0.31%  3       com.swmansion.worklets.WorkletsModule.requestAnimationFrame
+18.34%    0.10%  1       com.swmansion.worklets.runloop.AnimationFrameQueue.requestAnimationFrame
+18.03%    0.00%  0       com.swmansion.worklets.runloop.AnimationFrameQueue.scheduleQueueExecution
+17.30%    0.10%  1       com.facebook.react.modules.core.ReactChoreographer.postFrameCallback
+17.19%    0.00%  0       com.facebook.react.modules.core.ReactChoreographer.postFrameCallbackOnChoreographer
+16.67%    0.00%  0       com.facebook.react.internal.AndroidChoreographerProvider$AndroidChoreographer.postFrameCallback
+16.35%    0.00%  0       android.view.Choreographer.postCallbackDelayedInternal
+16.35%    0.00%  0       android.view.Choreographer.postFrameCallback
+16.14%    0.00%  0       android.view.Choreographer.scheduleFrameLocked
+15.83%    0.00%  0       android::nativeScheduleVsync(_JNIEnv*, _jclass*, long) (.__uniq.90440561212854663225003719316179048247)
+15.51%    0.42%  4       android::DisplayEventDispatcher::scheduleVsync()
+14.15%    0.84%  8       android::NativeDisplayEventReceiver::dispatchVsync(long, android::PhysicalDisplayId, unsigned int, android::gui::VsyncEventData)
+14.15%    0.63%  6       android::gui::BpDisplayEventConnection::requestNextVsync()
+11.32%    0.42%  4       android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, android::Parcel*, unsigned int)
+11.32%    0.00%  0       android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)
+10.80%    0.10%  1       ioctl
+10.69%    0.21%  2       __ioctl
+10.38%    0.10%  1       __se_sys_ioctl
+10.38%    0.00%  0       __x64_sys_ioctl
+9.33%     0.10%  1       binder_ioctl
+9.22%     2.31%  22      __epoll_pwait
+8.18%     0.00%  0       binder_ioctl_write_read.cold
+7.97%     0.84%  8       binder_transaction
+7.02%     0.21%  2       android.view.DisplayEventReceiver.dispatchVsync
