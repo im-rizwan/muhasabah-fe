@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { forgetChoices, forgetOthers, forgetPersonal, personalStorage, someoneIsHere, stillHere } from '../personal';
+import { forgetChoices, forgetOthers, forgetPersonal, personalStorage, someoneIsHere, stillHere, whenForgotten } from '../personal';
 
 const mockFiles = new Map<string, Map<string, string>>();
 const mockBroken = new Set<string>();
@@ -15,7 +15,7 @@ jest.mock('../kv-storage', () => ({
   },
 }));
 
-const NAMES = ['rhythm-insights', 'worship-lists', 'worship', 'prayer-times', 'reminders'];
+const NAMES = ['rhythm-insights', 'worship-lists', 'worship', 'prayer-times', 'pause', 'reminders'];
 const left = () => Object.fromEntries(NAMES.map((id) => [id, [...(mockFiles.get(id)?.keys() ?? [])]]).filter(([, keys]) => keys!.length));
 /** As the app writes them, for two people on one phone. */
 function fill(...owners: string[]) {
@@ -28,6 +28,7 @@ function fill(...owners: string[]) {
     put('worship-lists', `dhikr-${owner}`, { owner, data: [] });
     put('worship', `count-${owner}`, { owner, count: 12 });
     put('prayer-times', `times-${owner}`, { userId: owner, times: {} });
+    put('pause', `settings.${owner}`, { on: true, apps: {} });
     for (const kind of ['basis', 'skipped', 'answers', 'settings']) put('reminders', `${kind}.${owner}`, {});
   }
 }
@@ -77,13 +78,22 @@ it('says of something asked before that it isn’t theirs any more, also when th
   expect(left()).toMatchObject({ worship: ['new'] });
 });
 
+it('tells the parts of the app that hold something elsewhere, once the files are empty', () => {
+  fill('me');
+  const heard: number[] = [];
+  whenForgotten(() => heard.push(mockFiles.get('pause')!.size));
+  forgetPersonal({ again: true });
+  forgetPersonal();
+  expect(heard).toEqual([0, 0]);
+});
+
 it('at the start removes what others left, and what belongs to nobody', () => {
   fill('me', 'other');
   mockFiles.get('worship')!.set('nobody', JSON.stringify({ owner: null, count: 3 }));
   mockFiles.get('worship')!.set('damaged', '{');
   forgetOthers('me');
   expect(left()).toEqual({
-    'rhythm-insights': ['index', 'range-me'], 'worship-lists': ['surahs', 'dhikr-me'], worship: ['count-me'], 'prayer-times': ['times-me'],
+    'rhythm-insights': ['index', 'range-me'], 'worship-lists': ['surahs', 'dhikr-me'], worship: ['count-me'], 'prayer-times': ['times-me'], pause: ['settings.me'],
     reminders: ['basis.me', 'skipped.me', 'answers.me', 'settings.me', 'settings.other'],
   });
   forgetOthers(null);
