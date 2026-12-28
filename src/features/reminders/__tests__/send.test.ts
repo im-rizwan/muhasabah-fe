@@ -1,6 +1,7 @@
 /** What runs after an answer while the app is closed: save, plan again, send. */
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
+import { forgetPersonal } from '@/services/personal';
 import { memory } from '../memory';
 import { sendAnswers } from '../send';
 import { DEFAULTS, useReminderSettings } from '../settings';
@@ -33,7 +34,7 @@ beforeEach(() => {
   mockPhone.taps = [tap];
   mockPhone.plans = [];
   outbox.clear();
-  memory.forget('me');
+  forgetPersonal({ again: true });
   memory.setBasis('me', { place: { latitude: 28.61, longitude: 77.21, timezone: 'Asia/Kolkata' }, config: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', asrMethod: null, fajrAdjustment: 0, zuhrAdjustment: 0, asrAdjustment: 0, maghribAdjustment: 0, ishaAdjustment: 0 } as never, times: null, routine: [], today: null, done: [] });
   useReminderSettings.setState({ userId: null, settings: DEFAULTS });
   useReminderSettings.getState().load('me');

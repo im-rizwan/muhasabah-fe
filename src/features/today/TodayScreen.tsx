@@ -39,7 +39,7 @@ import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
 import { KeyNeedNotice, useKeyNeed } from '@/features/key/KeyNeed';
 import { ElsewhereNotice, useElsewhere } from '@/features/reminders/ui/ElsewhereNotice';
-import { ReminderOffer, useReminderOffer } from '@/features/reminders/ui/ReminderOffer';
+import { ReminderOffer, useReminderOffer, useRemindersRead } from '@/features/reminders/ui/ReminderOffer';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { alsoTodayRows, loggedAnything } from './also-today';
@@ -53,7 +53,9 @@ import { buildArc, buildDay, fridayPrayer, nextOpen, rowWords } from './prayers'
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
 import { useDaySummary, useQuietDays } from './queries';
 import { useTodayColumns } from './dashboard';
+import { useLastNight } from './useLastNight';
 import { useNow } from './useNow';
+import { useSteady } from './useSteady';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES, QUICK_TILES, type LogTarget } from './routes';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useShortcut } from '@/components/web/shortcuts';
@@ -139,10 +141,10 @@ export function TodayScreen() {
       }),
     [today, timesOk, summary.data, pendingLogs, friday, user?.sex, now, statuses.nameOf]
   );
-  const arc = useMemo(() => (timesOk ? buildArc(prayers, now, timesOk.tomorrowFajr) : null), [prayers, now, timesOk]);
   const logging = usePrayerLogging(today, prayers, 'Today', logs === 'known');
 
   const offerReminders = useReminderOffer();
+  const remindersRead = useRemindersRead();
   const elsewhere = useElsewhere();
   const keyNeeds = useKeyNeed('today') !== null;
   const [moreOpen, setMoreOpen] = useState(false);
@@ -160,6 +162,11 @@ export function TodayScreen() {
   const routine = useRoutineSheets(today, summary.data);
   const goals = useGoalSheets({ onAddToRoutine: () => routine.add() });
   const changeExcusedM = useOfflineMutation(changeExcused);
+  const night = useLastNight(today, now, timesOk, accountStart, routine.calendar);
+  const arc = useMemo(
+    () => (timesOk ? buildArc({ prayers, now, tomorrowFajr: timesOk.tomorrowFajr, sunrise: timesOk.sunrise, yesterday: night.prayers, excused: !!excusedOn(routine.calendar, today) }) : null),
+    [prayers, now, timesOk, night.prayers, routine.calendar, today]
+  );
   const go = (target: LogTarget) => {
     // Planned right here; the others open their own log sheet
     if (target === 'task') plan.addTask();
@@ -182,11 +189,14 @@ export function TodayScreen() {
   // an earlier one left open isn't guessed at, and a second L finds nothing to log
   const current = timesOk ? [...prayers].reverse().find((p) => p.status !== 'upcoming') : undefined;
   const due = logs === 'known' && current?.status === 'open' ? current : null;
-  useShortcut('l', () => due && logging.log(due, 'prayed'), !!due);
+  const waiting = night.row?.prayer.status === 'open' ? night.row : null;
+  useShortcut('l', () => (waiting ? waiting.onMark() : due && logging.log(due, 'prayed')), !!(waiting ?? due));
+  // Nobody comes back from days nothing was asked on
+  const back = quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
+  const above = useSteady(back ? 'welcome' : offerReminders && timesOk && !firstDay ? 'reminders' : null, logs === 'known' && !!timesOk && remindersRead && quiet !== null && routine.known, today);
   if (loadingFirst) return showLoader ? <TodayLoading /> : <View style={styles.blank} />;
 
-  // Nobody comes back from days nothing was asked on
-  const returning = quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
+  const returning = above === 'welcome';
   const offer = returning ? nextOpen(prayers) : null;
   const rows = alsoTodayRows(summary.data);
   const name = firstName(user?.displayName);
@@ -215,10 +225,11 @@ export function TodayScreen() {
         prayers={prayers}
         words={rowWords(prayers, now, timesOk?.sunrise)}
         logging={logging}
+        before={night.row}
         header={
           arc ? (
             <View style={styles.arc}>
-              <DayArc title={arc.title} note={arc.note} now={arc.now} prayers={arc.prayers} />
+              <DayArc {...arc} />
             </View>
           ) : null
         }
@@ -344,7 +355,7 @@ export function TodayScreen() {
             <ElsewhereNotice />
           </Enter>
         ) : null}
-        {offerReminders && timesOk && !returning && !firstDay ? (
+        {above === 'reminders' && offerReminders ? (
           <Enter index={i++}>
             <ReminderOffer />
           </Enter>
@@ -375,6 +386,7 @@ export function TodayScreen() {
       </TabScreen>
 
       {logging.sheets}
+      {night.sheets}
       {plan.sheets}
       {routine.sheets}
       {goals.sheets}

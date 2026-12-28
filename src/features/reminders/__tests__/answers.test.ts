@@ -10,6 +10,7 @@ import { routineKeys, type RoutineItem } from '@/api/routine';
 import { trackingSummaryKeys, type DaySummary } from '@/api/tracking-summary';
 import { outbox } from '@/sync';
 import { takeAnswers, type Tap } from '../answers';
+import { forgetPersonal } from '@/services/personal';
 import { memory, type Basis } from '../memory';
 import type { ActionId, HabitTap } from '../plan';
 
@@ -55,7 +56,7 @@ beforeEach(() => {
   mockStatuses.list = [{ id: 'st-on-time', name: 'PRAYED_ON_TIME' }];
   queryClient.clear();
   outbox.clear();
-  memory.forget(ME);
+  forgetPersonal({ again: true });
   memory.setBasis(ME, basis());
 });
 

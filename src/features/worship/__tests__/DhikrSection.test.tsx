@@ -72,6 +72,18 @@ it('counts on the circle and saves the count as a log, back to 0, with Undo', as
   expect(await screen.findByText('21')).toBeTruthy();
 });
 
+it('loses no tap when several land before the circle is drawn again', async () => {
+  await renderSection(<DhikrSection />);
+  await screen.findByText('ARABIC-S', { includeHiddenElements: true });
+  await fireEvent.press(counter('Subhanallah', '0'));
+  // Together, as on a slow phone: each of them hears the circle as it was drawn after the first
+  const circle = counter('Subhanallah', '1');
+  await act(async () => {
+    for (let i = 0; i < 3; i += 1) void fireEvent.press(circle);
+  });
+  expect(counter('Subhanallah', '4')).toBeTruthy();
+});
+
 it('says rounds in words and starts again without saving', async () => {
   await renderSection(<DhikrSection />);
   const circle = await screen.findByRole('button', { name: /Count one more/ });

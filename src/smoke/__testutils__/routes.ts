@@ -53,8 +53,8 @@ export const ROUTES: SmokeRoute[] = [
   { file: './onboarding/about.tsx', url: '/onboarding/about', access: 'onboarding', title: 'A little about you' },
   { file: './onboarding/where.tsx', url: '/onboarding/where', access: 'onboarding', title: 'Where are you based?' },
   { file: './onboarding/prayer.tsx', url: '/onboarding/prayer', access: 'onboarding', title: 'How should we set your prayer times?' },
-  { file: './onboarding/reminders.tsx', url: '/onboarding/reminders', access: 'onboarding', title: 'Log without opening the app', web: { lands: '/onboarding/ahead', title: 'See your life in days?' } },
-  { file: './onboarding/ahead.tsx', url: '/onboarding/ahead', access: 'onboarding', title: 'See your life in days?' },
+  { file: './onboarding/reminders.tsx', url: '/onboarding/reminders', access: 'onboarding', title: 'Log without opening the app', web: { lands: '/onboarding/ahead', title: 'If you lived 63 years' } },
+  { file: './onboarding/ahead.tsx', url: '/onboarding/ahead', access: 'onboarding', title: 'If you lived 63 years' },
   { file: './onboarding/start.tsx', url: '/onboarding/start', access: 'onboarding', title: 'What would you like to begin with?' },
 
   { file: './(app)/(tabs)/today/index.tsx', url: '/today', access: 'signedIn', title: 'Good afternoon, Aisha', waitsForData: true },
@@ -93,9 +93,7 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/prayer-times/method.tsx', url: '/prayer-times/method', access: 'signedIn', title: 'Calculation method' },
   { file: './(app)/quran/surah.tsx', url: '/quran/surah', access: 'signedIn', title: 'Choose a surah' },
   { file: './(app)/rhythm/day/[day].tsx', url: '/rhythm/day/2026-12-10', access: 'signedIn', title: 'Thursday 10 December' },
-  { file: './(app)/rhythm/ahead.tsx', url: '/rhythm/ahead', access: 'signedIn', title: 'The time ahead' },
-  // Every day of it: with no date of birth yet, that is asked for first
-  { file: './(app)/rhythm/ahead-days.tsx', url: '/rhythm/ahead-days', access: 'signedIn', title: 'The time ahead', lands: '/rhythm/ahead' },
+  { file: './(app)/rhythm/ahead.tsx', url: '/rhythm/ahead', access: 'signedIn', title: 'If you lived 63 years' },
   { file: './(app)/rhythm/[report].tsx', url: '/rhythm/prayer', access: 'signedIn', title: 'Each prayer', titles: { empty: 'Nothing logged on these dates', error: 'Prayer', offline: 'Prayer', waking: 'Prayer' } },
   { file: './(app)/settings/index.tsx', url: '/settings', access: 'signedIn', title: 'Settings' },
   { file: './(app)/settings/connection.tsx', url: '/settings/connection', access: 'signedIn', title: 'Connection' },

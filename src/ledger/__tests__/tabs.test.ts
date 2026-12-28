@@ -1,7 +1,9 @@
+import { leavePage, page, showPage } from '@/vault/browser-db';
 import { FakeAccount } from '@/vault/__testutils__/fakeVault';
 import { clock, DAY_MS, Device, today } from '../__testutils__/device';
+import type { FakeIndexedDB } from '../__testutils__/fakeIndexedDB';
 import { browser, tab } from '../__testutils__/tab';
-import { leavePage, openShelf, showPage } from '../locked-rows';
+import { openShelf } from '../locked-rows';
 
 /** The app open in more than one tab of a browser: one set of rows and one key, and each tab with its own memory. */
 const START = clock.now;
@@ -162,6 +164,29 @@ it('68: nothing begins on a page that was left', async () => {
   showPage();
   await waits;
   expect(seen).toEqual(['work']);
+});
+
+it('a page that is left in the middle of a transaction lets go of it, and does it again when it comes back', async () => {
+  const parts = browser();
+  const [one, two] = [await openShelf('u9', parts), await openShelf('u9', parts)];
+  await one.all();
+  const writers = () => [...(parts.indexedDB as unknown as FakeIndexedDB).databases.values()].flatMap((stores) => [...stores.values()].map((store) => store.writers.length));
+  const before = new Set(page.letGo);
+  const saving = one.save([{ name: 'day/1', json: '{"a":1}' }]);
+  // The entry is locked first, which takes a while on a busy computer
+  for (const until = jest.getRealSystemTime() + 4_000; jest.getRealSystemTime() < until && page.letGo.size === before.size; ) await new Promise((resolve) => setImmediate(resolve));
+  expect(Math.max(...writers())).toBe(1);
+  leavePage();
+  // Safari would leave it open for good otherwise, and every later page would wait
+  for (let n = 0; n < 20; n++) await new Promise((resolve) => setImmediate(resolve));
+  expect(Math.max(...writers())).toBe(0);
+  expect((parts.indexedDB as unknown as FakeIndexedDB).databases.get('muhasabah-u9')!.get('rows')!.rows.size).toBe(0);
+  // The next page is another one: here it shares this module
+  showPage();
+  await saving;
+  expect(await two.all()).toEqual([{ name: 'day/1', json: '{"a":1}' }]);
+  expect(await one.stale!()).toBe(false);
+  expect(page.letGo).toEqual(before);
 });
 
 it('68: a tab that died with the rows in its hands holds up nobody for long, and nothing is written over', async () => {

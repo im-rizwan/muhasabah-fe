@@ -4,7 +4,7 @@ import { makePlan } from '@/features/reminders/plan';
 import { DEFAULTS } from '@/features/reminders/settings';
 import { askedOf, weekOf } from '@/ledger/calendar';
 import { eachDay } from '@/features/rhythm/dates';
-jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => ({ getString: () => undefined, set: () => undefined, remove: () => undefined }) }));
+jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => ({ getString: () => undefined, set: () => undefined, remove: () => undefined, clear: () => undefined }) }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 const span = (o: Partial<RoutineSpan>): RoutineSpan => ({ startDate: '2026-12-01', endDate: null, unit: 'TIMES', target: 1, days: [0, 1, 2, 3, 4, 5, 6], prayers: [], steps: [], ...o });

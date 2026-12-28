@@ -56,6 +56,11 @@ beforeEach(async () => {
   setSessionExpiredHandler(null);
 });
 
+it('an answer without a status, as Firefox gives for a page that goes away, is no answer', async () => {
+  fakeServer(() => ({ status: 0, data: '' }));
+  await expect(api.post('/tracking/quran', {})).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
+});
+
 it('unwraps the envelope, sends the bearer token and the app User-Agent', async () => {
   const calls = fakeServer(() => ok({ isOnboarded: true }));
   await expect(api.get('/users/onboarding/status')).resolves.toEqual({ isOnboarded: true });

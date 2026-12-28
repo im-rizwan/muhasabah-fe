@@ -342,6 +342,8 @@ const needsAttention = useSyncStatus((s) => s.needsAttention); // parked writes:
 const storedOnDevice = useSyncStatus((s) => s.storedOnDevice); // false: MMKV didn't open, unsent writes are lost if the app closes
 ```
 
+**What is kept beside the records** (Rhythm's numbers, the person's own lists, an unsaved count, the day's times, what reminders are planned from) goes when the records go: `services/personal.ts`. A new file about a person goes through `personalStorage` and gets its owner there; `personal.test.ts` fails for one that doesn't. Something that is read slowly and then kept asks `stillHere()` first. MMKV only writes behind what is there: `remove` leaves the old words in the file, and so does its own `clearAll`. To forget something, call `clear(keep)` of `services/kv-storage.ts`, which writes over them.
+
 Everyday screens show nothing extra: the offline note in the confirmation toast and the sync error toast are the whole pattern (`flows/14-connection.md`). Settings › Connection (module 13/14, `src/features/settings/connection.ts`) uses the status above, GET /health and /health/db (`src/api/health.ts`) and `retrySync()`. `state` stays `'error'` while writes are parked. `storedOnDevice` is false in Expo Go and Jest (no MMKV native module); in a store build it is a fault, and Settings should say so (copy to come from design).
 
 ### The server waking up

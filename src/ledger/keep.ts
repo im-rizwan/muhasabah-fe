@@ -87,6 +87,8 @@ export interface KeepParts {
   world: World;
   /** Records came in, or the person's own details may be others now. */
   changed(): void;
+  /** Their records leave this device, so whatever the app keeps beside them does too. `again`: they go on here, from nothing. */
+  forgotten?(how: { again: boolean }): void;
   now?: () => number;
 }
 
@@ -131,6 +133,8 @@ export class Keep {
   private without = 0;
   /** Records from before a sign-in "only until I close this tab", still in the browser because they weren't sent. */
   private leftover: string | null = null;
+  /** Accounts that are to leave this device, until their key and their records are gone. One that couldn't go is tried again. */
+  private readonly leaving = new Map<string, KeyStore | null>();
   private readonly now: () => number;
 
   constructor(private readonly parts: KeepParts) {
@@ -147,6 +151,8 @@ export class Keep {
       return;
     }
     await this.close();
+    // They're back: what is here now is theirs again
+    this.leaving.delete(account.id);
     const visit = ++this.visit;
     this.account = account;
     this.cipher = this.parts.cipher();
@@ -169,6 +175,8 @@ export class Keep {
         void this.come();
         return;
       }
+      // Without the key nothing of before can be opened here, and nothing copied from it may be shown
+      this.parts.forgotten?.({ again: true });
       this.set({ standing: 'asking' });
       await this.come();
     }
@@ -274,10 +282,17 @@ export class Keep {
    * the key and the records. False when something couldn't be sent, and nobody
    * said that it may be lost (`losing`): then everything stays, as it does for
    * a device that the server signed out.
+   *
+   * Throws when the device refused to remove something. All the rest is gone
+   * then, and asked again it tries what is left.
    */
   async leave({ tryFirst, losing = false }: { tryFirst: boolean; losing?: boolean }): Promise<boolean> {
     const { account, store, ledger } = this;
-    if (!account) return true;
+    if (!account) {
+      this.parts.forgotten?.({ again: false });
+      await this.remove();
+      return true;
+    }
     if (tryFirst && this.held && this.state.getState().waiting) {
       let timer: ReturnType<typeof setTimeout> | undefined;
       await Promise.race([this.send(), new Promise((resolve) => (timer = setTimeout(resolve, LAST_TRY_MS)))]);
@@ -285,11 +300,33 @@ export class Keep {
     }
     // Asked of the shelf: another tab may have logged something that this one hasn't seen
     const unsent = !!ledger && !!store && (await ledger.turn(async () => waiting(ledger).length)) > 0;
-    await this.close();
+    if (!unsent || losing) this.leaving.set(account.id, store);
+    // A file that couldn't be closed says so when it is to be removed
+    await this.close().catch((error: unknown) => {
+      if (unsent && !losing) throw error;
+    });
     if (unsent && !losing) return false;
-    await store?.clear();
-    await this.parts.removeShelf(account.id);
+    this.parts.forgotten?.({ again: false });
+    await this.remove();
     return true;
+  }
+
+  /**
+   * The records and the key of everyone who is to leave, each whatever becomes
+   * of the other. On a phone the records first: that needs no room, and leaves
+   * some for the keychain, which refuses without. In a browser both at once,
+   * because the records may have to wait for another tab.
+   */
+  private async remove(): Promise<void> {
+    const failed: unknown[] = [];
+    for (const [id, store] of [...this.leaving]) {
+      const records = this.parts.removeShelf(id);
+      const key = (store?.keepsAccountKey ? records.catch(() => undefined) : Promise.resolve()).then(() => store?.clear());
+      const refused = (await Promise.allSettled([records, key])).filter((one) => one.status === 'rejected');
+      if (!refused.length) this.leaving.delete(id);
+      failed.push(...refused.map((one) => one.reason as unknown));
+    }
+    if (failed.length) throw failed[0];
   }
 
   // ── Answering the app ──────────────────────────────────────────────────────
@@ -678,9 +715,9 @@ export class Keep {
   async over(): Promise<void> {
     const { account, store } = this;
     if (!account) return;
+    this.leaving.set(account.id, store);
     await this.close();
-    await store?.clear();
-    await this.parts.removeShelf(account.id);
+    await this.remove();
     await this.open(account);
   }
 }
