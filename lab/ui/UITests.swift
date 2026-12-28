@@ -27,10 +27,15 @@ final class UITests: XCTestCase {
         let button = app.buttons[rest].firstMatch
         if button.waitForExistence(timeout: 8) { button.tap() } else if matching(rest).firstMatch.exists { matching(rest).firstMatch.tap() } else { answer = "no" }
       case "up": app.swipeUp(velocity: .fast); app.swipeUp(velocity: .fast)
-      case "type": app.typeText(rest)
+      case "type": if app.keyboards.count > 0 { app.typeText(rest) } else { answer = "no" }
+      case "slow": for c in rest { app.typeText(String(c)); Thread.sleep(forTimeInterval: 0.25) }
+      case "values": answer = (app.textFields.allElementsBoundByIndex + app.secureTextFields.allElementsBoundByIndex).map { "\($0.value ?? "")" }.joined(separator: " | ")
       case "field":
         let field = rest == "Password" ? app.secureTextFields.firstMatch : app.textFields.firstMatch
         if field.waitForExistence(timeout: 8) { field.tap() } else { answer = "no" }
+      case "last":
+        let all = app.textFields.allElementsBoundByIndex
+        if let field = all.last { field.tap() } else { answer = "no" }
       case "ticked":
         let box = matching(rest).firstMatch
         answer = box.exists ? "\(box.value ?? "")|\(box.isSelected)" : "no"

@@ -67,9 +67,10 @@ class IPhone:
     def wait(self, words, secs=20): return self.ask(f'wait {secs} {words}', secs + 30) == 'yes' or bool(say('  not seen:', words, '|', self.texts()[:30]))
     def tap(self, words, **_): return self.ask(f'tap {words}') == 'yes' or bool(say('  NOT FOUND', words, '|', self.texts()[:30]))
     def field(self, name): self.ask(f'field {name}') == 'yes' or say('  no field', name)
-    def write(self, text): self.ask(f'type {text}'); time.sleep(1)
+    def write(self, text): self.ask(f'slow {text}'); time.sleep(1)
+    def values(self): return self.ask('values')
     def go(self): self.ask('type \n'); time.sleep(2)
-    def ticked(self): got = self.ask(f'ticked {AGREE}'); say('  the box:', got); return None if got in ('no', '') else got.startswith(('1|', 'checked', 'true')) or got.endswith('|true')
+    def ticked(self): got = self.ask(f'ticked {AGREE}'); say('  the box:', got); return None if got in ('no', '') else ', checked' in got
     def restart(self): self.ask('launch'); time.sleep(5)
     def files(self, words):
         home = subprocess.run(['xcrun', 'simctl', 'get_app_container', 'booted', APP, 'data'], capture_output=True, text=True).stdout.strip()
@@ -88,7 +89,16 @@ def go(phone):
     phone.restart(); phone.open('/register'); check('after the app was closed it asks again', phone.wait('How old are you?'))
     phone.tap('18 or over'); phone.shot('adult-chosen'); phone.tap('Continue'); check('18 or over: the form', phone.wait('Create your account')); phone.shot('form')
     check('the box is there, and not ticked', phone.ticked() is False)
-    phone.field('Email'); phone.write('lab@example.org'); phone.field('Password'); phone.write('Correct-horse-9'); phone.shot('typing')
+    if phone.name == 'iPhone':
+        # What the app itself has of a typed address: the way to Sign in takes it along
+        for how in ('type', 'slow'):
+            phone.field('Email'); phone.ask(f'{how} lab@example.org'); time.sleep(2); say(f'  typed ({how}): the field has', phone.values()); phone.shot(f'email-{how}')
+            phone.ask('type \n'); phone.tap('Sign in'); time.sleep(2); say('  the app has', phone.values()); phone.shot(f'taken-along-{how}')
+            phone.restart(); phone.open('/register'); phone.tap('18 or over'); phone.tap('Continue'); time.sleep(1)
+        phone.field('Email'); phone.write('lab@example.org'); phone.tap('Show password'); time.sleep(1); phone.ask('last'); phone.ask('slow Correct-horse-9'); say('  the fields have', phone.values())
+    else: phone.field('Email'); phone.write('lab@example.org')
+    if phone.name == 'Android': phone.field('Password'); phone.write('Correct-horse-9')
+    phone.shot('typing')
     phone.go(); check('without the tick it says what is missing', phone.wait('Please tick the box')); phone.shot('not-ticked'); check('and nothing was sent', rows() == '0+0', rows())
     phone.tap(AGREE); check('ticked', phone.ticked() is True); phone.shot('ticked'); phone.tap('Create account')
     check('then the code is on its way', phone.wait('Check your email')); phone.shot('check-your-email')

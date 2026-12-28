@@ -1,5 +1,4 @@
 import { Platform } from 'react-native';
-import { Config } from '@/constants/config';
 
 /**
  * What the app promises about privacy, in one place, so that every screen says
@@ -34,7 +33,7 @@ export const LOCKED = [
 
 /** What the server and the services the app asks do learn. */
 export const SEEN = [
-  { icon: 'mail', title: 'Your email address', subtitle: Config.termsVersion ? 'And the day you made your account and agreed to the Terms' : 'And the day you made your account' },
+  { icon: 'mail', title: 'Your email address', subtitle: 'And the day you made your account' },
   { icon: 'globe', title: 'When your devices connect', subtitle: 'What kind of device it is, and roughly where from' },
   { icon: 'lock', title: 'How much is locked', subtitle: 'And when it’s sent, never what’s inside' },
   { icon: 'location', title: 'A place you look up', subtitle: 'A map service gets the city or your location, without your account' },

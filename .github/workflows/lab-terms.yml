@@ -172,6 +172,7 @@ jobs:
           mkdir -p /tmp/lab; xcodebuild build-for-testing -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab-build -quiet
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
           xcrun simctl install booted built/Muhasabah.app
+          for d in com.apple.Preferences com.apple.WebUI; do xcrun simctl spawn booted defaults write $d AutoFillPasswords -bool false; done
           PATH=$PATH lab/services.sh $PWD/programs; rm -f /tmp/lab/ready /tmp/lab/ask
           xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab-build -quiet > shots/presses.txt 2>&1 &
           code=0; /tmp/v/bin/python lab/run.py ios built/Muhasabah.app || code=$?
