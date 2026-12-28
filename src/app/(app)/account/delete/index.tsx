@@ -15,7 +15,7 @@ import { makeStyles, size as sizes } from '@/theme';
 const DELETED: { icon: IconName; label: string }[] = [
   { icon: 'salah', label: 'Every prayer, Quran and dhikr log' },
   { icon: 'journal', label: 'All your reflections and notes' },
-  { icon: 'intention', label: 'Your intentions, tasks and skills' },
+  { icon: 'intention', label: 'Your lists, intentions, tasks and skills' },
   { icon: 'rhythm', label: 'Your rhythm, health and sleep history' },
 ];
 
