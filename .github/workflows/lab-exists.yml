@@ -111,3 +111,21 @@ jobs:
       - name: Sheets
         if: always()
         run: lab/publish.sh exists-ios
+  web:
+    if: ${{ !contains(github.event.head_commit.message, '[android]') && !contains(github.event.head_commit.message, '[ios]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: EXPO_PUBLIC_API_URL=http://localhost:3611/api/v1 npx expo export --platform web --output-dir dist
+      - env: { BROWSER: chrome }
+        run: |
+          mkdir -p shots; ("$CHROMEWEBDRIVER/chromedriver" --port=9515 > /tmp/driver.log 2>&1 &) ; (node lab/server.mjs > shots/server.txt 2>&1 &)
+          for i in $(seq 30); do curl -sf localhost:9515/status > /dev/null && break; sleep 1; done
+          node lab/web.mjs
+      - name: Sheets
+        if: always()
+        run: lab/publish.sh exists-web

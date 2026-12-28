@@ -1,8 +1,14 @@
 /** The server's answers for signing up, as ANSWERS.md has them, chosen by the start of the address. */
-import http from 'node:http';
+import fs from 'node:fs'; import http from 'node:http'; import path_ from 'node:path';
+const DIST = path_.resolve('dist'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const tries = {}; const asked = [];
 http.createServer((q, r) => {
   let t = ''; q.on('data', (d) => (t += d)).on('end', () => {
+    if (q.method === 'GET' && !q.url.startsWith('/api') && q.url !== '/asked' && fs.existsSync(DIST)) {
+      let f = path_.join(DIST, decodeURIComponent(new URL(q.url, 'http://x').pathname));
+      if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path_.join(DIST, 'index.html');
+      r.writeHead(200, { 'content-type': T[path_.extname(f)] ?? 'application/octet-stream' }); return void fs.createReadStream(f).pipe(r);
+    }
     const path = q.url.split('?')[0], b = t ? JSON.parse(t) : {};
     const say = (s, o) => { asked.push(`${q.method} ${path} ${JSON.stringify({ ...b, password: b.password && 'set' })} -> ${s}`); r.writeHead(s, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); };
     const ok = (data) => say(200, { success: true, data }), no = (s, code) => say(s, { success: false, error: { code, message: code } });
