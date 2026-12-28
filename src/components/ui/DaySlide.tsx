@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View, type AccessibilityActionEvent } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector, PointerType } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolateColor, runOnJS, runOnUI, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { ariaSlider } from '@/components/web/aria';
@@ -41,6 +41,8 @@ const MOVE_ON_MS = 850;
 const LOCK_MS = 320;
 /** A tap can take its time: only a slide or a scroll makes it something else. */
 const TAP_MS = 5000;
+/** On the web Enter and Space also come as a tap in the middle of the bar. They have a meaning of their own here (ariaSlider). */
+const BY_KEY = PointerType.KEY;
 const WHOLE_LOCK_MS = 1500;
 /** The day closes up after its last wave. */
 const WHOLE_BUZZ_MS = 480;
@@ -309,7 +311,7 @@ function Bar({ pieces, width, chosen, kick, left, title, onChoose, onHold, onPre
       // Moved further than this it is a slide, or the page's scroll, and opens nothing
       .maxDistance(SLIDE_FROM)
       .onBegin((e) => {
-        sim.value.press = tapAt(sim.value, planV.value, e.x, e.y);
+        sim.value.press = e.pointerType === BY_KEY ? -1 : tapAt(sim.value, planV.value, e.x, e.y);
         run();
       })
       .onEnd((_, ok) => {
