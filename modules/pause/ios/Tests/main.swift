@@ -134,12 +134,12 @@ tired = byShortcut("2026-12-27 23:59", tired.state)
 check("rests for the day", tired.comes(before: "instagram"), false)
 tired = byShortcut("2026-12-28 00:00", tired.state)
 check("and not longer", tired.comes(before: "instagram"), true)
-let day: (inout ShortcutPlan) -> Void = {
+let nightly: (inout ShortcutPlan) -> Void = {
   $0.hours = .init(spans: [.init(from: "2026-12-27T19:20", until: "2026-12-28T05:40")], otherwise: .init(from: "22:00", until: "06:00"))
   $0.prayers = .init(times: [.init(key: "2026-12-27/ISHA", from: "2026-12-27T19:20", until: "2026-12-28T00:10", title: "Isha is in", body: "")], done: [])
 }
-check("only at night", ["2026-12-27 19:19", "2026-12-27 19:20"].map { time in var n = byShortcut(time, .init(), day); return n.comes(before: "x") }, [false, true])
-var isha = byShortcut("2026-12-27 20:00", .init(), day)
+check("only at night", ["2026-12-27 19:19", "2026-12-27 19:20"].map { time in var n = byShortcut(time, .init(), nightly); return n.comes(before: "x") }, [false, true])
+var isha = byShortcut("2026-12-27 20:00", .init(), nightly)
 check("says which prayer is in", isha.prayer?.title, "Isha is in")
 isha.havePrayed()
 check("until they've prayed", isha.prayer, nil)
