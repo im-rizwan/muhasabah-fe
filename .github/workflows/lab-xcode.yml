@@ -5,40 +5,20 @@ on:
     branches: [lab-xcode]
 permissions:
   contents: read
+  actions: read
 env:
   EXPO_NO_TELEMETRY: 1
 jobs:
-  build:
-    strategy: { matrix: { kind: [phone, lab] } }
-    runs-on: macos-26
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '22', cache: npm }
-      - run: npm ci
-      - if: matrix.kind == 'lab'
-        run: python3 lab/patch.py
-      - run: npx expo prebuild --platform ios --clean
-      - name: Build
-        run: |
-          xcodebuild -version
-          if [ ${{ matrix.kind }} = phone ]; then to="-sdk iphoneos CODE_SIGNING_ALLOWED=NO"; else to="-sdk iphonesimulator -arch arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES"; fi
-          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release $to -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
-          ls build/Build/Products/*/Muhasabah.app | head -60; du -sh build/Build/Products/*/Muhasabah.app
-          cd build/Build/Products/*/ && ditto -c -k --keepParent Muhasabah.app /tmp/app.zip
-      - uses: actions/upload-artifact@v4
-        with: { name: 'app-${{ matrix.kind }}', path: /tmp/app.zip, retention-days: 2, compression-level: 0 }
   sign:
-    needs: build
-    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15] } }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - uses: actions/download-artifact@v4
-        with: { path: /tmp/apps }
+        with: { path: /tmp/apps, run-id: 52236838435, github-token: '${{ github.token }}' }
       - run: npm ci
       - name: Pack
         run: |
@@ -73,6 +53,6 @@ jobs:
           python3 lab/iphone.py $app
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: shots, path: shots, retention-days: 2 }
+        with: { name: 'shots-${{ matrix.mac }}', path: shots, retention-days: 2 }
       - uses: actions/upload-artifact@v4
-        with: { name: 'Muhasabah for iPhone', path: /tmp/Muhasabah-for-iPhone.zip, retention-days: 2, compression-level: 0 }
+        with: { name: 'Muhasabah for iPhone ${{ matrix.mac }}', path: /tmp/Muhasabah-for-iPhone.zip, retention-days: 2, compression-level: 0 }
