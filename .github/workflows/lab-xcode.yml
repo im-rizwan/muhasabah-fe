@@ -67,6 +67,7 @@ jobs:
           echo "== with rights, as an account gives them"; make CODE_SIGN_ENTITLEMENTS=/tmp/rights.plist
           echo "== and again"; make CODE_SIGN_ENTITLEMENTS=/tmp/rights.plist
           echo "== a newer app in the same folder"; echo '{"newer":true}' > app/iphoneos/Muhasabah.app/newer.json; make CODE_SIGN_ENTITLEMENTS=/tmp/rights.plist; ls $app/newer.json
+          echo '== the action for Shortcuts'; diff -r /tmp/phone/Muhasabah.app/Metadata.appintents $app/Metadata.appintents && echo it is there, unchanged; ls $app/Metadata.appintents; grep -rao 'com\.muhasabah[a-z.]*' $app/Metadata.appintents | sort | uniq -c
           for f in $app/Frameworks/*; do codesign --verify --strict $f && echo "ok $(basename $f)"; done
           plutil -p $app/Info.plist
           diff -rq /tmp/phone/Muhasabah.app $app || true
