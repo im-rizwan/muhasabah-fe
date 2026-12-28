@@ -26,6 +26,7 @@ const LEFT_OUT: Record<string, string> = {
   './(app)/rhythm/[report].tsx': 'one report, from Rhythm',
   './(app)/rhythm/day/[day].tsx': 'one day, from Rhythm',
   './(app)/settings/lists/[list].tsx': 'one list, from Your lists',
+  './(app)/settings/pause-apps.tsx': 'choosing the apps, from Pause before apps',
   './(app)/account/email.tsx': 'from Account',
   './(app)/account/email-code.tsx': 'a step of changing the email',
   './(app)/account/delete/confirm.tsx': 'a step of deleting the account',
@@ -64,11 +65,13 @@ it('takes a new section of Growth in by itself', () => {
 });
 
 describe('what someone types', () => {
-  const groups = groupsFor({ excused: true, code: true, key: true });
+  const groups = groupsFor({ excused: true, code: true, key: true, pause: true });
   const first = (typed: string) => findPlaces(groups, typed)[0]?.id;
 
   it.each([
     ['qibla', 'qibla'],
+    ['screen time', 'pause'],
+    ['instagram', 'pause'],
     ['kaaba', 'qibla'],
     ['Kibla', 'qibla'],
     ['mecca direction', 'qibla'],
@@ -103,7 +106,7 @@ describe('what someone types', () => {
   });
 
   it('leaves out what isn’t for them', () => {
-    const others = groupsFor({ excused: false, code: false, key: false });
+    const others = groupsFor({ excused: false, code: false, key: false, pause: false });
     expect(findPlaces(others, 'excused days')).toEqual([]);
     expect(findPlaces(others, 'recovery code')).toEqual([]);
   });
