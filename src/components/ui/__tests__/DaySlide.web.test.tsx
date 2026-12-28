@@ -8,17 +8,18 @@ afterEach(async () => {
   await tearDownWeb();
 });
 
-const PIECES: SlidePiece[] = ['Fajr', 'Quran', 'Walk'].map((name) => ({ id: name, name, prayer: name === 'Fajr', state: 'open', amount: 0, words: 'Not yet', action: `Do ${name}` }));
+const PIECES: SlidePiece[] = ['Fajr', 'Quran', 'Walk'].map((name) => ({ id: name, name, prayer: name === 'Fajr', state: 'open', amount: 0, words: 'Not yet', action: `Do ${name}`, options: `Options for ${name}` }));
 
-/** On the web it is a slider with keys: the arrows go along the day, Enter does what it's on. */
+/** On the web it is a slider with keys: the arrows go along the day, Enter opens what it's on, as a tap on it does; the round button is the next stop. */
 it('goes by the keyboard', async () => {
   // jsdom lays nothing out: every element is as wide as the bar
   window.ResizeObserver = class { constructor(private seen: (e: { target: Element }[]) => void) {} observe(target: Element) { this.seen([{ target }]); } unobserve() {} disconnect() {} } as never;
   jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(320);
   const onPress = jest.fn();
+  const onOpen = jest.fn();
   render(
     <ThemeProvider>
-      <DaySlide pieces={PIECES} onPress={onPress} next={null} count={{ number: 3, words: 'left' }} whole={{ title: '', words: '' }} />
+      <DaySlide pieces={PIECES} onPress={onPress} onOpen={onOpen} next={null} count={{ number: 3, words: 'left' }} whole={{ title: '', words: '' }} />
     </ThemeProvider>
   );
   const slider = await screen.findByRole('slider', { name: 'Your day' });
@@ -32,7 +33,10 @@ it('goes by the keyboard', async () => {
   expect(slider.getAttribute('aria-valuenow')).toBe('3');
   key('ArrowLeft');
   key('Enter');
-  expect(onPress).toHaveBeenCalledWith(expect.objectContaining({ id: 'Quran' }));
+  expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'Quran' }));
+  key(' ');
+  expect(onOpen).toHaveBeenCalledTimes(2);
+  expect(onPress).not.toHaveBeenCalled();
   key('Home');
   expect(slider.getAttribute('aria-valuenow')).toBe('1');
 });

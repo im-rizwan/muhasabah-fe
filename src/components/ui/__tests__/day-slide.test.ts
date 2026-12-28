@@ -1,6 +1,6 @@
-import { holdSim, kickSim, letGo, moveSim, newSim, pieceAt, planOf, PULL, stepSim, upNext, type PieceState, type SlidePiece, type SlidePlan, type SlideSim } from '../day-slide';
+import { holdSim, kickSim, letGo, moveSim, newSim, pieceAt, planOf, PULL, stepSim, tapAt, upNext, type PieceState, type SlidePiece, type SlidePlan, type SlideSim } from '../day-slide';
 
-const piece = (id: string, state: PieceState = 'open', prayer = false, amount = 0): SlidePiece => ({ id, name: id, prayer, state, amount, words: '', action: state === 'later' ? null : id });
+const piece = (id: string, state: PieceState = 'open', prayer = false, amount = 0): SlidePiece => ({ id, name: id, prayer, state, amount, words: '', action: state === 'later' ? null : id, options: state === 'later' ? null : id });
 /** A day of `n` pieces, its five prayers spread through it. */
 const dayOf = (n: number, state: (k: number) => PieceState = () => 'open') => Array.from({ length: n }, (_, k) => piece(`p${k}`, state(k), k % Math.ceil(n / 5) === 0));
 const settle = (sim: SlideSim, plan: SlidePlan, seconds = 6) => {
@@ -84,6 +84,55 @@ describe('a finger on it', () => {
     const later = start();
     later.to('e');
     expect(later.to('e', 300 - PULL * 2).pressed).toBe(-1);
+  });
+});
+
+describe('a tap', () => {
+  const pieces = [piece('Fajr', 'done', true, 1), piece('b'), piece('c'), piece('Dhuhr', 'due', true), piece('d'), piece('Asr', 'later', true)];
+  const start = (sel = 3) => {
+    const plan = planOf(pieces, 320, false);
+    const sim = newSim(plan, sel);
+    plan.ids.forEach((_, k) => { if (plan.prayer[k]) sim.nameW[k] = 40; });
+    settle(sim, plan);
+    return { plan, sim, middle: (k: number) => sim.x[k]! + sim.ww[k]! / 2 };
+  };
+
+  it('is on the piece it looks to be on, wherever that one was drawn', () => {
+    for (const n of [11, 26]) {
+      const plan = planOf(dayOf(n), 320, false);
+      const sim = newSim(plan, 4);
+      settle(sim, plan);
+      plan.ids.forEach((_, k) => expect(tapAt(sim, plan, sim.x[k]! + sim.ww[k]! / 2, 54)).toBe(k));
+    }
+  });
+
+  it('is on a prayer by its name, and off either end on the last one there', () => {
+    const { plan, sim, middle } = start();
+    expect(tapAt(sim, plan, sim.nameX[3]! + 1, 118)).toBe(3);
+    expect(tapAt(sim, plan, middle(1), 34)).toBe(1);
+    // Off either end is the last one there
+    expect(tapAt(sim, plan, -20, 54)).toBe(0);
+    expect(tapAt(sim, plan, 400, 54)).toBe(5);
+  });
+
+  it('on a full day, high up beside a prayer it is the prayer, and level with a small piece it is that one', () => {
+    const plan = planOf(dayOf(26), 320, false);
+    const sim = newSim(plan, 20);
+    settle(sim, plan);
+    expect([plan.prayer[6], plan.prayer[7]]).toEqual([true, false]);
+    expect(tapAt(sim, plan, sim.x[7]!, 10)).toBe(6);
+    expect(tapAt(sim, plan, sim.x[7]!, 54)).toBe(7);
+  });
+
+  it('grows the piece while the finger is down, and a slide lets go of it', () => {
+    const { plan, sim } = start();
+    const was = sim.ww[1]!;
+    sim.press = 1;
+    settle(sim, plan);
+    expect(sim.ww[1]).toBeGreaterThan(was + 8);
+    fits(sim, plan);
+    holdSim(sim, 300);
+    expect(sim.press).toBe(-1);
   });
 });
 

@@ -188,14 +188,15 @@ export function TodayScreen() {
     prayers: excused ? [] : prayers,
     words,
     onPrayer: logging.onMark,
-    lastNight: night.row && nightWaits ? { prayer: night.row.prayer, onMark: night.row.onMark } : null,
+    onOpenPrayer: logging.onRowPress,
+    lastNight: night.row && nightWaits ? { prayer: night.row.prayer, onMark: night.row.onMark, onRowPress: night.row.onRowPress } : null,
     things: [
-      ...routineThings(routineOn(routine.items, today, routineDay), resolve, routine.toggle),
-      ...ownThings(rowsOn(own.lists, today, summary.data), today, resolve, own.toggle),
+      ...routineThings(routineOn(routine.items, today, routineDay), resolve, routine.toggle, (r) => routine.openDay(r.item)),
+      ...ownThings(rowsOn(own.lists, today, summary.data), today, resolve, own.toggle, (r) => own.openThing(r.list, r.item)),
       // One left from an earlier day joins once it's done: it can add to the day and never weigh on it
       ...(tasks.data ?? []).map((t): DayThing => {
         const done = statusOf(t, statusRefs) === 'done';
-        return { id: resolve(t.id), name: t.title, part: 'ANY', amount: done ? 1 : 0, done, words: null, onPress: () => plan.toggleTask(t, true) };
+        return { id: resolve(t.id), name: t.title, part: 'ANY', amount: done ? 1 : 0, done, words: null, onPress: () => plan.toggleTask(t, true), onOpen: () => plan.openTask(t) };
       }),
     ],
   });
@@ -257,7 +258,7 @@ export function TodayScreen() {
   const slideBlock = () =>
     pieces.length ? (
       <Enter index={i++} style={[columns && styles.slideWide, logs === 'loading' && styles.waits]}>
-        <DaySlide key={`${today} ${logs === 'loading'}`} pieces={pieces} onPress={(p) => p.onPress()} next={next} count={count} whole={WHOLE_DAY} />
+        <DaySlide key={`${today} ${logs === 'loading'}`} pieces={pieces} onPress={(p) => p.onPress()} onOpen={(p) => p.onOpen()} next={next} count={count} whole={WHOLE_DAY} />
       </Enter>
     ) : null;
   const dayBlock = () => (
