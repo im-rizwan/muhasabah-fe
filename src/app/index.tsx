@@ -55,7 +55,11 @@ export default function Opening() {
         let live = true;
         // Closed while they looked for the code: back to the page that asks for it
         void Promise.all([resumeBegun(), welcomeFlag.seen().catch(() => false)]).then(
-          ([begun, seen]) => live && router.replace(begun ? '/verify' : seen ? '/sign-in' : '/welcome')
+          ([begun, seen]) => {
+            if (!live) return;
+            if (begun) router.replace('/verify');
+            else router.replace(seen ? '/sign-in' : '/welcome');
+          }
         );
         return () => {
           live = false;

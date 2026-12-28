@@ -142,6 +142,10 @@ export default function SignIn() {
       <Notice tone="success" icon="check" title="Your email is already confirmed">
         Sign in to continue.
       </Notice>
+    ) : params.note === 'taken' ? (
+      <Notice icon="mail" title="You already have an account">
+        So no code is needed. Sign in, or choose a new password if you’ve forgotten it.
+      </Notice>
     ) : params.note === 'again' ? (
       <Notice icon="lock" title="Sign in to go on">
         Type your password once more, and we’ll send you a new code.

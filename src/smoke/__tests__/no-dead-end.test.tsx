@@ -140,7 +140,7 @@ describe('the page for the code', () => {
     if (what === 'the code') await type();
     else await press(button('Send a new code'));
     expect(pathname()).toBe('/sign-in');
-    expect(screen.getByText('Your email is already confirmed')).toBeTruthy();
+    expect(screen.getByText(what === 'the code' ? 'Your email is already confirmed' : 'You already have an account')).toBeTruthy();
     expect(screen.getByLabelText('Email').props.value).toBe(EMAIL);
     expect(await signUpStore.get()).toBeNull();
   });
