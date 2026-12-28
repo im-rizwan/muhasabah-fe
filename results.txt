@@ -1,0 +1,28 @@
+PASS the page shows what counts (Read 1 to 2)
+PASS Back asks exactly that (Read 1 to 2; You read Yunus 1 to 2)
+PASS after a swipe back the next page asks (Read 3 to 4; You read Yunus 3 to 4)
+PASS one press logs it
+PASS the app was closed: Today asks (Read 1 to 6; You read Ar-Rahman 1 to 6)
+PASS and Not now ends it
+SEEN slow and back: on screen Al-Mulk, verse 2, read@256 Al-Mulk, verse 2, read@256 Al-Mulk, verse 3@512 Al-Mulk, verse 3@512
+FAIL Al-Fatihah opens at its first verse (Al-Fatihah, verse 1, read@293 Al-Fatihah, verse 1, read@293 Al-Fatihah, verse 2, read@470 Al-Fatihah, verse 2, read@470 Al-Fatihah, verse 3, read@622 Al-Fatihah, verse 3, read@622 Al-Fatihah, verse 4@774 Al-Fatihah, verse 4@774)
+PASS scrolling goes on (Al-Baqarah, verse 4, read@234 Al-Baqarah, verse 4, read@234 Al-Baqarah, verse 5, read@515 Al-Baqarah, verse 5, read@515 Al-Baqarah, verse 6@746 Al-Baqarah, verse 6@746)
+PASS flings end on verses (Al-Baqarah, verse 27@593 Al-Baqarah, verse 27@593)
+FAIL opens at 67:13 exactly (Al-Mulk, verse 13, read@143 Al-Mulk, verse 13, read@143 Al-Mulk, verse 14, read@374 Al-Mulk, verse 14, read@374 Al-Mulk, verse 15, read@551 Al-Mulk, verse 15, read@551 Al-Mulk, verse 16@807 Al-Mulk, verse 16@807)
+after one slow pull: Al-Mulk, verse 12, read@245 Al-Mulk, verse 12, read@245 Al-Mulk, verse 13, read@476 Al-Mulk, verse 13, read@476 Al-Mulk, verse 14, read@707 Al-Mulk, verse 14, read@707
+PASS nothing moves by itself afterwards (At-Tahrim, verse 7@304 At-Tahrim, verse 7@304 At-Tahrim, verse 8@560 At-Tahrim, verse 8@560)
+PASS no jump to another surah (At-Tahrim, verse 7@304)
+PASS the verse says so
+PASS Save note is above the keyboard ((24.0, 447.0, 354.0, 52.0) (0.0, 583.0, 402.0, 233.0))
+PASS the Arabic alone stays at Al-Mulk, page 563
+PASS three pulls up are a few pages
+PASS the longest verse: Save note is above the keyboard ((24.0, 447.0, 354.0, 52.0) keyboard 583.0)
+PASS and so is what is typed ((25.0, 189.0, 352.0, 44.0))
+PASS 2:255 opens at the top (Al-Baqarah, verse 255@143 Al-Baqarah, verse 255@143)
+FAIL 36:1 opens at the top (Ya-Sin, verse 1, read@355 Ya-Sin, verse 1, read@355)
+FAIL 114:1 opens at the top (An-Nas, verse 1, read@355 An-Nas, verse 1, read@355)
+FAIL 114:6 opens at the top (An-Nas, verse 6, read@143 An-Nas, verse 6, read@143)
+PASS 2:255 opens at the top (Al-Baqarah, verse 255@143 Al-Baqarah, verse 255@143)
+PASS verses are found
+PASS iPhone asks its own question
+PASS from where they are
