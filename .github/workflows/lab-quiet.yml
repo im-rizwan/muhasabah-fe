@@ -1,0 +1,77 @@
+name: Quiet lab
+on:
+  push:
+    branches: [lab-quiet]
+permissions:
+  contents: write
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version; cd modules/pause/ios && swiftc Shared/PauseRules.swift Shortcut/ShortcutRules.swift Tests/main.swift -o /tmp/t && /tmp/t
+  app:
+    strategy: { fail-fast: false, matrix: { screen: ['false'], mac: ['macos-15', 'macos-26-intel'] } }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 80
+    env: { GH_TOKEN: '${{ github.token }}', S: '${{ matrix.screen }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - name: The rules
+        run: cd modules/pause/ios && swiftc Shared/PauseRules.swift Shortcut/ShortcutRules.swift Tests/main.swift -o /tmp/t && /tmp/t
+      - run: npm ci
+      - run: |
+          sed -i '' "s/\"screenTime\": false/\"screenTime\": $S/" app.json; grep -n screenTime app.json; npx expo prebuild --platform ios --clean
+        env: { EXPO_NO_TELEMETRY: '1' }
+      - uses: actions/cache@v4
+        with: { path: ~/Library/Caches/CocoaPods, key: "pods-${{ hashFiles('package-lock.json') }}" }
+      - run: cat ios/Muhasabah/*.entitlements ios/Podfile.properties.json; cd ios && pod install
+      - name: Build
+        env: { EXPO_PUBLIC_API_URL: 'http://127.0.0.1:8099/v1' }
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
+          set -o pipefail; cd ios
+          xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=$(uname -m) -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES > /tmp/build.log 2>&1 || { grep -E "error:|warning: .*[Pp]ause" /tmp/build.log | sort -u | head -60; tail -30 /tmp/build.log; exit 1; }
+          set +o pipefail
+          grep -E "warning: .*[Pp]ause|modules/pause.*warning" /tmp/build.log | sort -u | head
+          A=/tmp/dd/Build/Products/Release-iphonesimulator/Muhasabah.app; ls $A/PlugIns $A/Extensions || true
+          echo "== entitlements"; codesign -d --entitlements - $A 2>/dev/null || true
+          echo "== linked"; otool -L $A/Muhasabah | grep -iE "FamilyControls|ManagedSettings|DeviceActivity|AppIntents" || echo none
+          echo "== names left"; strings -a $A/Muhasabah | grep -iE "FamilyControls|ManagedSettings|DeviceActivity" | head -5
+          echo "== the action"; find $A -name "*.actionsdata"
+          python3 - $A/Metadata.appintents/*.actionsdata <<'P'
+          import json,sys
+          for f in sys.argv[1:]:
+              print(json.dumps(json.load(open(f)).get('actions'))[:3000])
+          P
+      - name: On a simulated iPhone
+        if: matrix.screen == 'false'
+        run: |
+          set +e; mkdir -p /tmp/shots; cat > /tmp/serve.py <<'P'
+          import http.server,datetime
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_GET(s):
+                  open('/tmp/shots/server.txt','a').write(f'{datetime.datetime.now():%H:%M:%S} {s.command} {s.path}\n')
+                  s.send_response(200); s.send_header('content-type','application/json'); s.end_headers(); s.wfile.write(b'{"status":"ok"}')
+              do_POST=do_GET
+              def log_message(s,*a): pass
+          http.server.HTTPServer(('127.0.0.1',8099),H).serve_forever()
+          P
+          (python3 /tmp/serve.py &) ; node lab/plan.js
+          D=$(xcrun simctl list devices available | grep -E "iPhone 1[67] Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
+          xcrun simctl install $D /tmp/dd/Build/Products/Release-iphonesimulator/Muhasabah.app
+          node -e "const p=require('./lab/plans.json').breath;require('fs').writeFileSync('/tmp/off.json',JSON.stringify({...p,on:false}))"
+          go() { echo "== $1 $(date +%T)" | tee -a /tmp/shots/server.txt; xcrun simctl terminate $D com.muhasabah.app 2>/dev/null; (SIMCTL_CHILD_LAB_LATE=$2 SIMCTL_CHILD_LAB_PLAN=$3 SIMCTL_CHILD_LAB_PAUSE=$4 xcrun simctl launch --console $D com.muhasabah.app > /tmp/shots/$1.txt 2>&1 &); sleep 32; xcrun simctl io $D screenshot /tmp/shots/$1.png 2>/dev/null; }
+          go warm "" "" ""
+          go plain-no-plan "" "" ""
+          go late-no-plan 1 "" ""
+          go late-off 1 /tmp/off.json ""
+          go plain-off "" /tmp/off.json ""
+          go plain-on "" /tmp/breath.json ""
+          go pause-stays "" /tmp/breath.json stay
+          grep -H LAB /tmp/shots/*.txt; cat /tmp/shots/server.txt; ls ~/Library/Logs/DiagnosticReports | grep -i muhas || echo "no crash"
+          cd /tmp/shots; for f in *.png; do sips -Z 1300 $f >/dev/null; done; git init -q -b shots/quiet-$(uname -m)-$GITHUB_RUN_NUMBER; git add .; git -c user.name=screens -c user.email=screens@users.noreply.github.com commit -qm "The pause through Shortcuts on a simulated iPhone"
+          ls; git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD
