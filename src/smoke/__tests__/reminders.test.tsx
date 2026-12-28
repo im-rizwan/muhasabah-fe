@@ -31,6 +31,10 @@ afterEach(async () => {
 
 const settings = () => useReminderSettings.getState().settings;
 const turnOn = () => screen.findByRole('button', { name: 'Turn on reminders' });
+/** The same, as Today offers it. */
+const offered = () => screen.findByRole('button', { name: /^Log without opening the app\..* Turn on about ten a day$/ });
+const news = 'Your reminders do more now';
+const says = (words: RegExp) => screen.findByRole('button', { name: words });
 
 describe('asked once', () => {
   it('in the first steps, after the prayer times, and goes on whatever the answer', async () => {
@@ -41,12 +45,12 @@ describe('asked once', () => {
     expect(settings()).toMatchObject({ on: true, offered: true });
   });
 
-  it('on Today for someone who already had the app; "Not now" is the last they hear of it', async () => {
+  it('on Today for someone who already had the app; closing it is the last they hear of it', async () => {
     await setUp();
     await openApp('/today');
-    await turnOn();
-    await press(screen.getByRole('button', { name: 'Not now' }));
-    expect(screen.queryByRole('button', { name: 'Turn on reminders' })).toBeNull();
+    await offered();
+    await press(screen.getByRole('button', { name: 'Close “Log without opening the app”' }));
+    expect(screen.queryByText('Log without opening the app')).toBeNull();
     expect(settings()).toMatchObject({ on: false, offered: true });
     expect(plans).toEqual([]);
   });
@@ -66,31 +70,39 @@ describe('asked once', () => {
 
 describe('for someone whose reminders were on before there were levels', () => {
   const had = async (more: object = {}) => {
-    await setUp();
+    // At home, wherever this runs: travelling is said first
+    await setUp({ user: { ...SMOKE_USER, timezone: null } });
     saveSettings(SMOKE_USER.id, { on: true, offered: true, told: false, ...more });
     await openApp('/today');
   };
 
   it('says once what changed, and one press brings back what they had', async () => {
     await had();
-    await screen.findByText(/say when a prayer’s time begins, and ask where you prayed.*about ten a day/);
+    await says(/They say when a prayer’s time begins, and ask where you prayed.*about ten a day\. Choose how many$/);
     await press(screen.getByRole('button', { name: 'Go back to how it was' }));
     expect(settings()).toMatchObject({ on: true, told: true, details: 'prayed', calls: { FAJR: false, ZUHR: false, ISHA: false }, prayers: { FAJR: true, ISHA: true } });
-    expect(screen.queryByText('Your reminders do more now')).toBeNull();
+    expect(screen.queryByText(news)).toBeNull();
+  });
+
+  it('closed, it keeps them like this, and doesn’t come back', async () => {
+    await had();
+    await press(await screen.findByRole('button', { name: `Close “${news}”` }));
+    expect(screen.queryByText(news)).toBeNull();
+    expect(settings()).toMatchObject({ on: true, told: true, details: 'where', calls: { ZUHR: true } });
   });
 
   it('leads to the levels, and isn’t there on coming back', async () => {
     await had();
-    await press(await screen.findByRole('button', { name: 'Choose how many' }));
+    await press(await says(/Choose how many$/));
     await waitFor(() => expect(pathname()).toBe('/settings/reminders'));
     expect(settings()).toMatchObject({ told: true, details: 'where', calls: { ZUHR: true } });
   });
 
   it('names only what is new to them, and nothing when nothing is', async () => {
     await had({ calls: { FAJR: true, ZUHR: false, ASR: false, MAGHRIB: false, ISHA: false } });
-    await screen.findByText(/^They ask where you prayed once you say you have\. You choose/);
+    await says(/They ask where you prayed once you say you have\. Choose how many$/);
     await act(async () => useReminderSettings.getState().change({ told: false, discreet: true }));
-    expect(screen.queryByText('Your reminders do more now')).toBeNull();
+    expect(screen.queryByText(news)).toBeNull();
   });
 
   it('someone who had the calls with 1.1.0 hears only of what is new, and keeps them on going back', async () => {
@@ -99,10 +111,10 @@ describe('for someone whose reminders were on before there were levels', () => {
     const kept = settingsFrom(JSON.stringify({ on: true, offered: true, calls, since: '' }));
     expect([kept.hadCalls, settingsFrom(JSON.stringify({ on: true, offered: true })).hadCalls, settingsFrom(JSON.stringify({ calls, told: true })).hadCalls]).toEqual([true, undefined, undefined]);
     await had(kept);
-    await screen.findByText(/^They ask where you prayed once you say you have\./);
+    await says(/They ask where you prayed once you say you have\. /);
     await press(screen.getByRole('button', { name: 'Go back to how it was' }));
     expect(settings()).toMatchObject({ told: true, details: 'prayed', calls: { FAJR: false, ZUHR: true, ISHA: true } });
-    expect(screen.queryByText('Your reminders do more now')).toBeNull();
+    expect(screen.queryByText(news)).toBeNull();
   });
 });
 
@@ -123,7 +135,7 @@ describe('in step with the day', () => {
   it('takes every reminder away on signing out, and forgets what they were made from', async () => {
     await setUp();
     await openApp('/today');
-    await press(await turnOn());
+    await press(await offered());
     const before = cleared;
     await act(async () => void useAuthStore.setState({ status: 'signedOut', user: null }));
     await settle();
@@ -133,7 +145,7 @@ describe('in step with the day', () => {
   it('and when the account is deleted, which leaves the app’s pages before anyone is signed out', async () => {
     await setUp();
     await openApp('/today');
-    await press(await turnOn());
+    await press(await offered());
     const before = cleared;
     await act(async () => router.replace('/goodbye'));
     await settle();

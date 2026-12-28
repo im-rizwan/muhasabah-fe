@@ -374,3 +374,45 @@ describe('signing out after the server ended the session', () => {
     expect(await phone.prayers()).toEqual(['FAJR']);
   });
 });
+
+/** 122: "stopped" was kept as a row that the next start left out, so the phone locked itself with what was logged since behind it. */
+test('after a stop, a phone that started again stays open at every start, also without internet', async () => {
+  const { server, phone } = await first();
+  await phone.add('my old');
+  await phone.keep.send();
+  const second = await new Device(server).open();
+  await second.keep.startAgain();
+  await second.add('my new');
+  await phone.keep.stop();
+  for (const offline of [false, false, true, true, false]) {
+    server.offline = offline;
+    second.start();
+    await second.open();
+    await second.keep.come();
+    expect(second.state).toMatchObject({ standing: 'open', apart: { due: null } });
+    expect(await second.has()).toEqual(['new']);
+  }
+  await second.keep.unlock(phone.firstCode);
+  await second.keep.send();
+  expect(second.state).toMatchObject({ standing: 'open', apart: null, waiting: 0 });
+  expect(await second.has()).toEqual(['new', 'old']);
+});
+
+test('with no room to write the day down, the phone says it all the same, and once more at the next start', async () => {
+  const { server, phone } = await first();
+  const second = await new Device(server).open();
+  await second.keep.startAgain();
+  const shelf = second.shelves.get(ACCOUNT.id)!;
+  const { save } = shelf;
+  shelf.save = async () => Promise.reject(new Error('full'));
+  await phone.keep.stop();
+  await second.keep.come();
+  expect(second.state).toMatchObject({ standing: 'open', apart: { due: null }, failed: false });
+  second.start();
+  await second.open();
+  await second.keep.come();
+  expect(second.state).toMatchObject({ standing: 'open', apart: { due: null } });
+  shelf.save = save;
+  await second.add('my new');
+  expect(await second.has()).toEqual(['new']);
+});

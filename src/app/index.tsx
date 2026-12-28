@@ -6,6 +6,7 @@ import { Loader } from '@/components/ui/Loader';
 import { Motif } from '@/components/ui/Motif';
 import { Text } from '@/components/ui/Text';
 import { homeHref } from '@/features/key/home';
+import { resumeBegun } from '@/features/auth/begun';
 import { OpenNow } from '@/features/quick/OpenNow';
 import { takeReturnTo } from '@/features/web/return-to';
 import { welcomeFlag } from '@/services/flags';
@@ -52,10 +53,14 @@ export default function Opening() {
         router.replace(homeHref(takeReturnTo()));
       } else if (status === 'signedOut') {
         let live = true;
-        welcomeFlag
-          .seen()
-          .catch(() => false)
-          .then((seen) => live && router.replace(seen ? '/sign-in' : '/welcome'));
+        // Closed while they looked for the code: back to the page that asks for it
+        void Promise.all([resumeBegun(), welcomeFlag.seen().catch(() => false)]).then(
+          ([begun, seen]) => {
+            if (!live) return;
+            if (begun) router.replace('/verify');
+            else router.replace(seen ? '/sign-in' : '/welcome');
+          }
+        );
         return () => {
           live = false;
         };
