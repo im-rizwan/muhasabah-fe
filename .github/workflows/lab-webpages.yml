@@ -1,0 +1,38 @@
+# Pictures of the website's pages, with the made-up server. Runs only on this branch, which is never merged. Publishes nothing.
+name: Web pages
+on:
+  push:
+    branches: [lab-webpages]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: node scripts/build-web-demo.mjs && ls && cat .gitignore | grep dist
+      - run: |
+          d=$(ls -d dist* | head -1); mkdir -p shots
+          cat > /tmp/serve.py <<'P'
+          import http.server, os, sys
+          os.chdir(sys.argv[1])
+          class H(http.server.SimpleHTTPRequestHandler):
+              def translate_path(self, p):
+                  f = super().translate_path(p); return f if os.path.isfile(f) else os.path.join(os.getcwd(), 'index.html')
+          http.server.ThreadingHTTPServer(('', 8080), H).serve_forever()
+          P
+          python3 /tmp/serve.py $d & sleep 2
+          shot() { timeout 60 google-chrome --headless=new --no-sandbox --user-data-dir=/tmp/p$RANDOM --hide-scrollbars --window-size=$3 --virtual-time-budget=20000 --screenshot=shots/$1.png "http://localhost:8080$2" >/dev/null 2>&1; }
+          n=10
+          for size in 1280,900 500,900; do
+            for p in 'settings /settings?data=rich' 'reminders /settings/reminders?data=rich' 'pause /settings/pause?data=rich' 'qibla /qibla?data=rich' 'add-device /account/add-device?data=rich' 'privacy /settings/privacy?data=rich' 'register /register?account=signedOut' 'with-phone /with-your-phone?account=signedOut' 'sign-in /sign-in?account=signedOut' 'today /today?data=rich' 'lists /growth?section=lists&data=rich' 'find /find?data=rich'; do
+              set -- $p; n=$((n+1)); shot "$n-$1-${size%,*}" "$2" $size & [ $((n % 4)) = 0 ] && wait
+            done
+          done; wait; ls -la shots
+      - run: bash lab/publish.sh webpages
