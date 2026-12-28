@@ -133,7 +133,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - run: npm ci
-      - run: node scripts/build-web-demo.mjs
+      - run: python3 lab/patch.py && node scripts/build-web-demo.mjs
       - uses: actions/upload-artifact@v4
         with: { name: demo, path: dist-demo, retention-days: 2 }
   browser:

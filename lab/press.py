@@ -40,7 +40,7 @@ def back(): shell('input keyevent BACK'); time.sleep(1.3)
 def up(ms=300): shell(f'input swipe 540 1700 540 700 {ms}'); time.sleep(1.2)     # reads on
 def down(ms=300): shell(f'input swipe 540 700 540 1700 {ms}'); time.sleep(1.2)   # goes back up
 def start(q, wait=9): shell(f'am force-stop {APP}'); shell(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?{q}' {APP}"); time.sleep(wait)
-def refs(): return [(m.group(1), b) for t, _x, _y, b in nodes() if (m := re.match(r'(.+, verse \d+)(, bookmarked)?$', t))]
+def refs(): return [(m.group(1), b) for t, _x, _y, b in nodes() if (m := re.match(r'(.+, verse \d+)(, bookmarked)?(, read)?$', t))]
 def section(f):
     try: f()
     except Exception as e: check(f.__name__, False, repr(e)[:300]); shot('broken-' + f.__name__)

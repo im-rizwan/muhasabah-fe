@@ -14,7 +14,7 @@ const press = async (words, wait = 700) => { const e = await find(words); if (!e
 const type = async (words, text) => { const e = await find(words); if (!e) return check(`type in "${words}"`, false); await wd('POST', `${at}/element/${e}/value`, { text }); await sleep(700); };
 const has = async (words, ms = 4000) => !!(await find(words, ms));
 const url = () => run('return location.pathname + location.search + location.hash');
-const refs = () => run(`${SEEN} return [...document.querySelectorAll('[aria-label]')].filter((e) => /, verse \\d+(, bookmarked)?$/.test(e.getAttribute('aria-label')) && seen(e)).map((e) => [e.getAttribute('aria-label'), Math.round(e.getBoundingClientRect().top)]).filter(([, y]) => y >= 0 && y < innerHeight)`);
+const refs = () => run(`${SEEN} return [...document.querySelectorAll('[aria-label]')].filter((e) => /, verse \\d+(, bookmarked)?(, read)?$/.test(e.getAttribute('aria-label')) && seen(e)).map((e) => [e.getAttribute('aria-label').replace(/, read$/, ''), Math.round(e.getBoundingClientRect().top)]).filter(([, y]) => y >= 0 && y < innerHeight)`);
 const LIST = `document.querySelector('[data-testid=verses]')`;
 const scroll = async (by, wait = 400) => { await run(`${LIST}.scrollBy(0, arguments[0])`, by); await sleep(wait); };
 const size = (width, height) => wd('POST', `${at}/window/rect`, { width, height });
@@ -51,11 +51,16 @@ await part('sheets', async () => {
   if (await has('Footnote', 1500)) { await press('Footnote'); await shot('footnote'); await press('Close'); } else { await scroll(900); if (await has('Footnote', 1500)) { await press('Footnote'); await shot('footnote'); await press('Close'); } }
   await press('How it looks'); await shot('looks'); await press('Show the translation'); await shot('looks-arabic'); await press('Close', 1200); await shot('arabic-alone'); await press('How it looks'); await press('Show the translation'); await press('Close');
 });
+const text = (re) => run(`${SEEN} const re = new RegExp(arguments[0]); return [...document.querySelectorAll('[dir=auto]')].filter(seen).map((e) => e.textContent.trim()).find((t) => re.test(t)) ?? null`, re);
+const nums = (t) => (t ?? '').match(/\d+/g)?.slice(-2).join(' ');
+const reads = async (times = 3) => { for (let i = 0; i < times; i++) { await sleep(6000); await scroll(400); } await sleep(3000); };
 await part('leaving', async () => {
-  await go('/worship?data=rich&section=quran'); await press((await has('Carry on reading', 12000)) ? 'Carry on reading' : 'Start reading', 2500); for (let i = 0; i < 3; i++) { await sleep(6000); await scroll(500); } await sleep(4000);
-  await press('Back', 1200); await shot('read-sheet'); check('leaving asks what was read', await has('You read')); await press('Log it', 1800); await shot('logged'); check('it is back, with the place', (await url()).startsWith('/worship') && (await has('Carry on reading')), await url());
-  await press('Carry on reading', 2500); for (let i = 0; i < 3; i++) { await sleep(6000); await scroll(500); } await wd('POST', `${at}/back`, {}); await sleep(1800); await shot('browser-back'); check('the browser’s own Back goes back at once', (await url()).startsWith('/worship'), await url()); console.log('asked at the foot:', await has('You read', 1500));
-  await wd('POST', `${at}/forward`, {}); await sleep(2500); await shot('browser-forward'); check('and Forward opens the reader again', (await url()).startsWith('/quran/read') && (await refs()).length > 0, `${await url()} ${JSON.stringify((await refs())[0])}`);
+  await go('/worship?data=rich&section=quran'); await run('localStorage.clear()'); await go('/worship?data=rich&section=quran'); await press((await has('Carry on reading', 12000)) ? 'Carry on reading' : 'Start reading', 2500); await reads(); let p = await text('^Read (verse )?\\d'); await shot('the-page'); check('the page shows what counts', !!p, p);
+  await press('Back', 1200); await shot('read-sheet'); let o = await text('^You read'); check('Back asks exactly that', nums(o) === nums(p), `${p}; ${o}`); await press('Log it', 1800); await shot('logged'); check('it is back, with the place', (await url()).startsWith('/worship') && (await has('Carry on reading')), await url());
+  await press('Carry on reading', 2500); await reads(); p = await text('^Read (verse )?\\d'); await wd('POST', `${at}/back`, {}); await sleep(1800); await shot('browser-back'); o = await text('^You read'); check('the browser’s own Back goes at once, and the next page asks', (await url()).startsWith('/worship') && nums(o) === nums(p), `${await url()} ${p}; ${o}`); await sleep(9000); check('it waits for an answer', !!(await text('^You read')));
+  await press('Log it', 1500); check('one press logs it', !!(await text('logged$')) && !(await text('^You read')));
+  await wd('POST', `${at}/forward`, {}); await sleep(2500); check('Forward opens the reader again', (await url()).startsWith('/quran/read') && (await refs()).length > 0, `${await url()} ${JSON.stringify((await refs())[0])}`); await reads(); p = await text('^Read (verse )?\\d'); await sleep(3500);
+  await go('/today?data=rich'); await has('Good', 20000); await sleep(2500); await shot('page-closed'); o = await text('^You read'); check('the page was closed: the next opening asks on Today', !!p && nums(o) === nums(p), `${p}; ${o}`); await press('You read', 1000); await shot('its-sheet'); await press('To verse, one earlier'); await press('Not now', 1000); check('“Not now” ends it', !(await text('^You read')));
 });
 await part('choosing', async () => {
   await go('/quran/choose?data=rich'); await has('A surah', 20000); await shot('choose'); await type('A surah', 'mulk'); await shot('typed'); await press('Al-Mulk', 1500).catch(() => {}); if (!(await url()).startsWith('/quran/read')) await press('67, Al-Mulk', 1500); check('a surah opens', (await url()).startsWith('/quran/read'), await url());

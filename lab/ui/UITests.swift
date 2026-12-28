@@ -30,7 +30,7 @@ final class UITests: XCTestCase {
   }
   /// The verses in sight, from the top: "Al-Mulk, verse 13@210"
   func refs() -> [String] {
-    app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", ".+, verse [0-9]+(, bookmarked)?")).allElementsBoundByIndex.filter { $0.frame.minY > 40 && $0.frame.maxY < 860 }.sorted { $0.frame.minY < $1.frame.minY }.map { "\($0.label)@\(Int($0.frame.minY))" }
+    app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", ".+, verse [0-9]+(, bookmarked)?(, read)?")).allElementsBoundByIndex.filter { $0.frame.minY > 40 && $0.frame.maxY < 860 }.sorted { $0.frame.minY < $1.frame.minY }.map { "\($0.label)@\(Int($0.frame.minY))" }
   }
 
   func test1Reading() {
@@ -60,12 +60,22 @@ final class UITests: XCTestCase {
     let kb = app.keyboards.firstMatch.frame.minY, save = app.buttons["Save note"].firstMatch.frame
     check("the longest verse: Save note is above the keyboard", save.maxY <= kb && save.minY > 0, "\(save) keyboard \(kb)"); check("and so is what is typed", long.frame.maxY <= save.minY && long.frame.minY > 60, "\(long.frame)")
     open("%2Fquran%2Fread%2367%3A13.1", 8)
-    open("%2Fworship%3Fsection%3Dquran", 11); press(any("Carry on reading").exists ? "Carry on reading" : "Start reading", 3)
-    Thread.sleep(forTimeInterval: 7); drag(0.8, 0.4); Thread.sleep(forTimeInterval: 7); drag(0.8, 0.4); Thread.sleep(forTimeInterval: 5)
-    press("Back", 2); shot("read-sheet"); check("leaving asks what was read", any("You read").exists); press("Log it", 3); shot("logged"); check("the place is kept", any("Carry on reading").exists)
-    press("Carry on reading", 3); Thread.sleep(forTimeInterval: 8); drag(0.8, 0.4); Thread.sleep(forTimeInterval: 8)
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))); Thread.sleep(forTimeInterval: 2); shot("swiped-back"); say("after the swipe, asked at the foot: \(any("You read").exists)")
     open("%2Fquran%2Fbookmarks"); shot("bookmarks")
+  }
+  func numbers(_ t: String) -> [String] { Array(t.components(separatedBy: CharacterSet.decimalDigits.inverted).filter { !$0.isEmpty }.suffix(2)) }
+  func said(_ pattern: String) -> String { let e = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", pattern)).firstMatch; return e.exists ? e.label : "" }
+  func read() { for _ in 0..<2 { Thread.sleep(forTimeInterval: 9); drag(0.75, 0.4, slow: true) }; Thread.sleep(forTimeInterval: 9) }
+  func test0Leaving() {
+    let page = "Read (verse )?[0-9].*", asks = "You read .*"
+    open("%2Fworship%3Fsection%3Dquran", 14); press("Surahs", 2); press("67, Al-Mulk", 3); if refs().isEmpty { press("Al-Mulk", 3) }
+    read(); var p = said(page); shot("the-page"); check("the page shows what counts", !p.isEmpty, p)
+    press("Back", 1.5); shot("read-sheet"); check("Back asks exactly that", numbers(said(asks)) == numbers(p) && !p.isEmpty, "\(p); \(said(asks))"); press("Log it", 1.2); shot("logged"); Thread.sleep(forTimeInterval: 6)
+    press("Carry on reading", 3); read(); p = said(page)
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))); Thread.sleep(forTimeInterval: 2)
+    shot("swiped-back"); check("after a swipe back the next page asks", numbers(said(asks)) == numbers(p) && !p.isEmpty, "\(p); \(said(asks))"); press("Log it", 1); shot("logged-at-the-foot"); check("one press logs it", !said(".*logged").isEmpty)
+    open("%2Fquran%2Fread%2355%3A1.1"); read(); p = said(page); XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 3)
+    open("%2Ftoday", 12); shot("app-closed"); check("the app was closed: Today asks", numbers(said(asks)) == numbers(p) && !p.isEmpty, "\(p); \(said(asks))"); press("You read", 2); shot("its-sheet"); press("Not now", 2); check("and Not now ends it", said(asks).isEmpty)
+    open("%2Fquran%2Fread%2367%3A1.1"); drag(0.75, 0.55, slow: true); drag(0.75, 0.55, slow: true); let at = refs(); press("Back", 1.5); if !said(asks).isEmpty { press("Not now", 2) }; shot("slow-and-back"); say("SEEN slow and back: on screen \(at.joined(separator: " "))")
   }
   func test3Choosing() {
     open("%2Fquran%2Fchoose"); shot("choose"); press("Juz"); shot("choose-juz")
