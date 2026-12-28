@@ -3,6 +3,7 @@ import { ScrollView, View, type ScrollViewProps } from 'react-native';
 import { Arrive } from '@/components/motion/Arrive';
 import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme';
+import { BackLink } from './BackLink';
 import { ProfileButton } from './ProfileButton';
 import { useScreenInsets } from './screen-insets';
 import { useTabBarInset } from './tab-bar-inset';
@@ -33,6 +34,8 @@ export interface TabScreenProps {
    * minimum: its row is as high as title-1 and the profile button (36).
    */
   titleMinHeight?: boolean;
+  /** For a page over the tabs that looks like one of them (Growth): a way back above the title, and no room left for the bar. */
+  onBack?: () => void;
   /**
    * The part of the tab that is open, as its place in the switcher's row: when
    * it changes, the new part comes in from the side it stands on.
@@ -51,7 +54,7 @@ export interface TabScreenProps {
  * sections `gap` apart, scrolling beneath the floating tab bar with room to
  * clear it.
  */
-export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, titleMinHeight = false, part, children, scrollProps, webWidth = 'reading' }: TabScreenProps) {
+export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8, titleMinHeight = false, onBack, part, children, scrollProps, webWidth = 'reading' }: TabScreenProps) {
   const styles = useStyles();
   const insets = useScreenInsets();
   const tabBar = useTabBarInset();
@@ -63,9 +66,14 @@ export function TabScreen({ overline, title, hero, accessory, switcher, gap = 8,
     <ScrollView
       style={styles.scroll}
       {...scrollProps}
-      contentContainerStyle={[styles.content, styles[`gap${gap}`], { paddingTop: column.top ?? insets.top, paddingBottom: tabBar.bottom }, column.container]}
+      contentContainerStyle={[styles.content, styles[`gap${gap}`], { paddingTop: column.top ?? insets.top, paddingBottom: onBack ? insets.bottom : tabBar.bottom }, column.container]}
     >
       {hero}
+      {onBack && !column.wide ? (
+        <View style={styles.back}>
+          <BackLink onPress={onBack} inset="settings" />
+        </View>
+      ) : null}
       <View style={[styles.header, hero ? styles.headerUnderHero : null]}>
         {overline ? (
           <Text variant="overline" color="inkMuted">
@@ -99,6 +107,8 @@ const useStyles = makeStyles((t) => ({
   gap6: { gap: t.space[6] },
   gap8: { gap: t.space[8] },
   header: { gap: t.space[1] },
+  // Its chevron stands where the title starts, and the title follows close under it
+  back: { marginHorizontal: -t.space[2], marginBottom: -t.space[4] },
   // The header tucks up under the Motif (TD-Today: margin-top -space-4)
   headerUnderHero: { marginTop: -t.space[4] },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: t.space[3] },

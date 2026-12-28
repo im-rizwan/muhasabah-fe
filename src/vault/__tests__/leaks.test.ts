@@ -45,9 +45,9 @@ jest.mock('@/services/secure-storage', () => ({
 const EMAIL = 'someone@example.org';
 const PASSWORD = 'Correct-horse-9';
 /** Words only this person would write. */
-const MINE = ['Zubaydah', 'Quillfordshire', 'Zanzoria', 'qzmother', 'qzhalaqah', 'qzpaper', 'qzhabit', 'qzgoal', 'qzstep', 'qzskill', 'qztopic', 'qzlist', 'qznote', 'qzintention', 'qzfood', 'HANAFI', 'qzlaps', 'qzversion', 'FEMALE', 'TRAVEL', 'qzword', 'qzclinic', 'qztablet', 'qzunit', 'qzfeeling'];
+const MINE = ['Zubaydah', 'Quillfordshire', 'Zanzoria', 'qzmother', 'qzhalaqah', 'qzpaper', 'qzhabit', 'qzgoal', 'qzstep', 'qzskill', 'qztopic', 'qzlist', 'qznote', 'qzintention', 'qzfood', 'HANAFI', 'qzlaps', 'qzversion', 'FEMALE', 'TRAVEL', 'qzword', 'qzclinic', 'qztablet', 'qzunit', 'qzfeeling', 'qzverse'];
 /** Words that would show what kind of thing a box holds, and numbers that say where or who someone is. */
-const KINDS = ['prayer', 'fajr', 'quran', 'dhikr', 'fasting', 'charity', 'sleep', 'habit', 'intention', 'displayName', 'birthDate', 'latitude', '1991-03-07', '18.5273', '73.8561', 'excused', 'calendar', 'perWeek', 'version', 'movedFor', 'ISLAMIC', 'AMOUNT', 'perDay', '118.25'];
+const KINDS = ['prayer', 'fajr', 'quran', 'dhikr', 'fasting', 'charity', 'sleep', 'habit', 'intention', 'surah', 'verseNotes', 'marks', '"place"', 'displayName', 'birthDate', 'latitude', '1991-03-07', '18.5273', '73.8561', 'excused', 'calendar', 'perWeek', 'version', 'movedFor', 'ISLAMIC', 'AMOUNT', 'perDay', '118.25'];
 
 /** Every address the app may call, with the names of what may be in the body and in our own headers. */
 const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
@@ -137,6 +137,10 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   const log = (area: string, body: object) => add(`/tracking/${area}`, { date: today, notes: 'qznote', ...body });
   await log('prayers/daily', { prayerName: 'FAJR', prayerStatusId: 'PRAYED_ON_TIME', khushuRating: 4 });
   await log('quran', { surahNumber: 18, quranActivityTypeId: 'RECITATION', versesCount: 10 });
+  await log('quran', { surahNumber: 67, quranActivityTypeId: 'RECITATION', versesCount: 15, fromVerse: 1, toVerse: 15 });
+  await request('PUT /quran/place', { body: { surah: 67, verse: 16, date: today } });
+  await request('PUT /quran/marks/{verse}', { path: { verse: '67:13' }, body: { on: true, date: today } });
+  await request('PUT /quran/notes/{verse}', { path: { verse: '67:13' }, body: { text: 'qzverse, before I speak', date: today } });
   await log('dhikr', { dhikrTypeId: dhikr, count: 33 });
   await log('nutrition', { nutritionFoodId: food, quantity: 'qzpaper' });
   await log('sleep', { bedtime: `${today}T00:10:00.000Z`, wakeupTime: `${today}T00:50:00.000Z`, sleepQuality: 3 });
@@ -202,6 +206,8 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   expect(await request('GET /routine/calendar')).toMatchObject({ versions: [{ name: 'qzversion' }], switches: [{ versionId: version }], excused: [{ startDate: today }] });
   expect(await request('GET /routine/items')).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'qzlaps', spans: [expect.objectContaining({ perWeek: 3, word: 'qzword' })] })]));
   expect(await request('GET /own/lists')).toMatchObject([{ name: 'qzclinic', items: [{ name: 'qztablet', word: 'qzunit', perDay: 2, uses: 1, last: { n: 118.25, notes: 'qzfeeling' } }] }]);
+
+  expect(await request('GET /quran/kept')).toMatchObject({ places: [{ surah: 67, verse: 16 }], marks: [{ surah: 67, verse: 13 }], notes: [{ text: 'qzverse, before I speak' }] });
 
   // ── What left ──
   expect(backend.sent.length).toBeGreaterThan(15);

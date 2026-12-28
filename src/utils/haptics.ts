@@ -8,13 +8,15 @@ import { Platform } from 'react-native';
  *   intention is logged; .selection on segmented controls"); on Android a press
  *   answers with its pressed colour alone, and the web has neither. So every
  *   call here does nothing off iOS, and callers don't check the platform.
- *   Two exceptions also buzz on Android: the circles that mark a prayer or a
+ *   Three exceptions also buzz on Android: the circles that mark a prayer or a
  *   task done (`mark`), the app's most repeated press, and the dhikr counter
  *   (`count`), where flows/07 gives "a light haptic each tap, a slightly
  *   stronger one each time the circle is full" on every platform, because counting without
  *   looking at the screen is what a tasbih is for. The web has none.
- *   And so does sliding
- *   along the day (`pass`, `whole`): the finger covers the piece it is on.
+ *   And so does sliding along the day (`pass`, `whole`): the finger covers the
+ *   piece it is on.
+ *   And so does turning to face the Qibla (`facing`): the hand knows it before
+ *   the eye does, and someone who can't see the dial needs it.
  * - A log buzzes once. A log is saved by a primary Button, which already gives
  *   the light impact (Button README), so features don't add their own. The logs
  *   made without a Button carry their own: the dhikr counter's circle and the
@@ -24,7 +26,7 @@ import { Platform } from 'react-native';
  *   Nothing buzzes for editing a list, choosing a day or an error.
  */
 const enabled = (): boolean => Platform.OS === 'ios';
-/** The dhikr counter and the marks: iOS and Android. */
+/** The dhikr counter, the marks and the Qibla: iOS and Android. */
 const handEnabled = (): boolean => Platform.OS === 'ios' || Platform.OS === 'android';
 
 export const haptics = {
@@ -59,6 +61,11 @@ export const haptics = {
   whole(): void {
     if (!handEnabled()) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+  },
+  /** Turned to face the Qibla: once as it begins, on iOS and Android. */
+  facing(): void {
+    if (!handEnabled()) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
   },
   /** A selection tick, from the choosing controls only. */
   selection(): void {

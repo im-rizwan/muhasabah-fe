@@ -15,18 +15,20 @@ export interface ListGroupProps {
   children: ReactNode;
   /** The section's heading above the group (SectionTitle). */
   title?: string;
+  /** A quiet control beside the heading. */
+  action?: ReactNode;
   /** Explains consequences in plain words. */
   footer?: string;
 }
 
 /** A titled group of ListRows on a surface card (inset grouped list). */
-export function ListGroup({ children, title, footer }: ListGroupProps) {
+export function ListGroup({ children, title, action, footer }: ListGroupProps) {
   const styles = useStyles();
   const rows = Children.toArray(children).filter(isValidElement) as ReactElement<ListRowProps>[];
   return (
     <View style={styles.group}>
       {title ? (
-        <SectionTitle>{title}</SectionTitle>
+        <SectionTitle action={action}>{title}</SectionTitle>
       ) : null}
       <View style={styles.rows}>
         {rows.map((row, i) => cloneElement(row, { key: row.key ?? i, divider: i > 0 }))}
@@ -52,6 +54,7 @@ export interface ListRowProps {
   value?: string;
   /** A trailing control such as a Switch. */
   trailing?: ReactNode;
+  /** An arrow at the end: there when a press opens something. False for one that does something at once (Copy). */
   chevron?: boolean;
   onPress?: () => void;
   /**
@@ -95,7 +98,7 @@ export function ListRow({ title, subtitle, icon, lead, spokenLead, value, traili
       </View>
       {value ? <Text style={styles.value}>{value}</Text> : null}
       {trailing}
-      {(onPress && tone !== 'action') || chevron ? (
+      {(chevron ?? (!!onPress && tone !== 'action')) ? (
         <Icon name="chevron-right" size={sizes.iconSm} color="inkMuted" />
       ) : null}
     </>

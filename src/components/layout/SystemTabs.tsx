@@ -1,8 +1,9 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useEffect, useState } from 'react';
+import { openQuick } from '@/features/quick/QuickSheet';
 import { useTheme } from '@/theme';
 import { withAlpha } from '@/utils/color';
-import { TABS, TAB_TEMPLATE_ICONS } from './tabs';
+import { QUICK, TABS, TAB_TEMPLATE_ICONS } from './tabs';
 
 /**
  * TabScreen already pads its content by the safe area, on every platform. Left
@@ -13,14 +14,16 @@ import { TABS, TAB_TEMPLATE_ICONS } from './tabs';
  * The icons arrive a moment after iOS has laid the bar out without them, and it
  * then leaves the open tab's label cut to "Tod…" until something changes. A
  * tint nobody can tell apart from the first makes it lay the bar out again.
+ * On the first start after an install the icons can take seconds, and then other
+ * labels are cut too, so it's done three times.
  */
 const ALMOST_OPAQUE = 0.99;
-const ICONS_IN_MS = 600;
-function useSecondLayout(): boolean {
+const ICONS_IN_MS = [600, 1800, 4000];
+function useLaidOutAgain(): boolean {
   const [again, setAgain] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setAgain(true), ICONS_IN_MS);
-    return () => clearTimeout(timer);
+    const timers = ICONS_IN_MS.map((ms) => setTimeout(() => setAgain((on) => !on), ms));
+    return () => timers.forEach(clearTimeout);
   }, []);
   return again;
 }
@@ -31,11 +34,13 @@ function useSecondLayout(): boolean {
  * order, labels and line icons as the capsule; the selected tab is tinted
  * accent; labels stay visible (the bar never minimises); no badges. A press on
  * the open tab returns its stack to the top and scrolls to the top, as the
- * system does. Content leaves room for the bar from the safe area (TabStack).
+ * system does. The fifth item is Quick, which is no page: the bar doesn't select
+ * it (`disabled`) but still says it was pressed, and that opens the sheet over
+ * the page they are on. Content leaves room for the bar from the safe area (TabStack).
  */
 export function SystemTabs() {
   const theme = useTheme();
-  const laidOut = useSecondLayout();
+  const laidOut = useLaidOutAgain();
   return (
     <NativeTabs tintColor={laidOut ? theme.colors.accent : withAlpha(theme.colors.accent, ALMOST_OPAQUE)} minimizeBehavior="never">
       {TABS.map((tab) => (
@@ -45,6 +50,10 @@ export function SystemTabs() {
           <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       ))}
+      <NativeTabs.Trigger name={QUICK.id} disabled listeners={{ tabPress: openQuick }} disableAutomaticContentInsets>
+        <NativeTabs.Trigger.Icon src={TAB_TEMPLATE_ICONS[QUICK.icon]} renderingMode="template" />
+        <NativeTabs.Trigger.Label>{QUICK.label}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

@@ -113,6 +113,8 @@ const LATER = '~codelater';
 const SOON = { least: 1_000, most: 3_000 };
 /** After a failure: again by itself after this long, and at once when the connection comes back. */
 const AGAIN = [5_000, 15_000, 60_000, 300_000];
+/** Where someone is in the Quran (server/quran.ts). */
+const PLACE = '/quran/place';
 const LAST_TRY_MS = 4_000;
 /** So long the first code can be read without the password again. As long as a code for another device. */
 const SHOWN_FOR = 10 * 60_000;
@@ -283,6 +285,7 @@ export class Keep {
     this.timer = this.account = this.cipher = this.store = this.door = this.held = this.ledger = this.shelf = this.answer = null;
     this.failures = this.without = 0;
     this.leftover = null;
+    this.onlyPlace = false;
     this.state.setState(NOTHING, true);
     this.hideCode({ always: true });
     // After whatever is being written
@@ -351,8 +354,10 @@ export class Keep {
     // Logged after they asked to erase everything, and before anyone knew whether that went through: not part of it
     if (asked.method !== 'GET' && answered.status < 400 && ledger?.aside.get(ERASING) === '1') await ledger.turn(() => ledger.save([{ name: ERASING, json: '2' }]));
     if (visit === this.visit && asked.method !== 'GET' && answered.status < 400) {
+      const before = this.state.getState().waiting;
       this.told();
-      this.soon();
+      if (asked.path !== PLACE) this.soon();
+      else if (!before && !this.timer) this.onlyPlace = true;
     }
     return answered;
   }
@@ -380,8 +385,17 @@ export class Keep {
     });
   }
 
+  /**
+   * All that waits is where someone is reading, which changes with every verse.
+   * Sent each time, a server could see from the saves alone who reads the Quran,
+   * when and for how long, and on which days they don't. So it waits for the
+   * next thing they do, or until they leave the app, and meanwhile nothing is
+   * asked either.
+   */
+  onlyPlace = false;
   private soon(ms = SOON.least + Math.random() * (SOON.most - SOON.least)): void {
     if (!this.held) return;
+    this.onlyPlace = false;
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.send(), ms);
   }
@@ -411,6 +425,7 @@ export class Keep {
     if (!ledger || !door || !this.held) return;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+    this.onlyPlace = false;
     this.set({ sending: true });
     try {
       const result = await this.oneTab(async () => {

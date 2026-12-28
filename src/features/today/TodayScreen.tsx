@@ -32,6 +32,11 @@ import { useOfflineMutation } from '@/sync';
 import { goalsForToday, routineOn } from '@/features/routine/logic';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { AheadLine } from '@/features/ahead/ui/AheadCard';
+import { QiblaButton } from '@/features/qibla/ui/QiblaButton';
+import { readHref } from '@/features/quran/routes';
+import { useQuranKept } from '@/features/worship/queries';
+import { spanWords } from '@/features/worship/quran';
+import { surah as surahOf } from '@/ledger/catalogue';
 import { RoutineList } from '@/features/routine/ui/RoutineList';
 import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { OwnDay } from '@/features/own/ui/OwnLists';
@@ -49,7 +54,7 @@ import { makeStyles } from '@/theme';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { alsoTodayRows, loggedAnything } from './also-today';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
-import { dayCount, dayPieces, isEvening, routineThings, WHOLE_DAY, type DayThing } from './day-pieces';
+import { dayCount, dayPieces, isEvening, ownThings, routineThings, WHOLE_DAY, type DayThing } from './day-pieces';
 import { dayOf, firstName, greeting, isFriday, localDay, longDay, parseDay } from './date';
 import { hijriLabel } from '@/features/shared/hijri';
 import { LoadError, useHeldError } from '@/features/shared/LoadError';
@@ -75,7 +80,7 @@ const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; 
   },
   noLocation: {
     title: 'Add your city to calculate times',
-    body: 'Calculated times depend on where you are. Your city is used for prayer times and nothing else.',
+    body: 'Calculated times depend on where you are. Your city is used for prayer times and the Qibla, and nothing else.',
     action: 'Add your city',
   },
   manualIncomplete: {
@@ -168,6 +173,7 @@ export function TodayScreen() {
   const routineDay = useDayForRoutine(today, summary.data);
   const routine = useRoutineSheets(today, summary.data);
   const own = useOwnSheets(today, summary.data);
+  const kept = useQuranKept();
   const goals = useGoalSheets({ onAddToRoutine: () => routine.add() });
   const changeExcusedM = useOfflineMutation(changeExcused);
   const night = useLastNight(today, now, timesOk, accountStart, routine.calendar);
@@ -184,6 +190,7 @@ export function TodayScreen() {
     lastNight: night.row && nightWaits ? { prayer: night.row.prayer, onMark: night.row.onMark } : null,
     things: [
       ...routineThings(routineOn(routine.items, today, routineDay), resolve, routine.toggle),
+      ...ownThings(rowsOn(own.lists, today, summary.data), today, resolve, own.toggle),
       // One left from an earlier day joins once it's done: it can add to the day and never weigh on it
       ...(tasks.data ?? []).map((t): DayThing => {
         const done = statusOf(t, statusRefs) === 'done';
@@ -254,7 +261,7 @@ export function TodayScreen() {
     ) : null;
   const dayBlock = () => (
     <Enter index={i++} style={styles.section}>
-      <SectionTitle>Salah today</SectionTitle>
+      <SectionTitle action={<QiblaButton />}>Salah today</SectionTitle>
       <DayPrayers state={logs} prayers={prayers} words={words} logging={logging} before={night.row} />
     </Enter>
   );
@@ -274,6 +281,8 @@ export function TodayScreen() {
       </View>
     </Enter>
   );
+  const place = kept.data?.places[0];
+  const reading = place ? { words: `Carry on from ${spanWords(surahOf(place.surah)!.name, place.verse, place.verse)}`, onPress: () => router.push(readHref(place)) } : null;
   // Nothing to say until the device knows whether there is a routine
   const hasRoutine = routine.items.some((r) => !r.archivedAt);
   const about = aboutToday(routine.calendar, today);
@@ -293,7 +302,7 @@ export function TodayScreen() {
             Are they still what you need? Either answer is fine.
           </Notice>
         ) : null}
-        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} about={about && { ...about, onPress: () => router.push(about.href) }} canAdd /> : <StartSmallCard />}
+        {hasRoutine ? <RoutineList day={today} summary={routineDay} sheets={routine} about={about && { ...about, onPress: () => router.push(about.href) }} canAdd reading={reading} /> : <StartSmallCard />}
         <AheadLine />
       </Enter>
     );
@@ -310,21 +319,30 @@ export function TodayScreen() {
         <GoalsToday sheets={goals} today={today} />
       </Enter>
     ) : null;
+  // The tiles come before what's logged: under it they moved further down with every log, two screens away on a full day
   const alsoBlock = () => (
-    <Enter index={i++} style={styles.section}>
-      <SectionTitle>{rows.length ? 'Also today' : 'Log something'}</SectionTitle>
-      {rows.length ? (
-        <ListGroup>
-          {rows.map((r) => (
-            <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => router.push(SEE_ROUTES[r.id])} />
-          ))}
-        </ListGroup>
-      ) : firstDay ? (
-        <Text color="inkMuted" style={styles.words}>
-          Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.
-        </Text>
-      ) : null}
-      <QuickLog label="Log something" items={QUICK_TILES} onSelect={(id) => (id === 'more' ? setMoreOpen(true) : go(id as LogTarget))} />
+    <Enter index={i++}>
+      <View style={styles.blocks}>
+        <View style={styles.section}>
+          <SectionTitle>Log something</SectionTitle>
+          {!rows.length && firstDay ? (
+            <Text color="inkMuted" style={styles.words}>
+              Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.
+            </Text>
+          ) : null}
+          <QuickLog label="Log something" items={QUICK_TILES} onSelect={(id) => (id === 'more' ? setMoreOpen(true) : go(id as LogTarget))} />
+        </View>
+        {rows.length ? (
+          <View style={styles.section}>
+            <SectionTitle>Also today</SectionTitle>
+            <ListGroup>
+              {rows.map((r) => (
+                <ListRow key={r.id} icon={r.icon} title={r.title} subtitle={r.subtitle} chevron onPress={() => router.push(SEE_ROUTES[r.id])} />
+              ))}
+            </ListGroup>
+          </View>
+        ) : null}
+      </View>
     </Enter>
   );
   const intentionsBlock = () => (

@@ -8,7 +8,7 @@ Paste this file into the session, or say: "Follow docs/MOBILE_MCP_TEST_PLAN.md s
 
 - React Native's `accessibilityLabel` is the element's **content-desc**; visible words are its **text**. Ask the MCP server for the elements on screen and tap by label or text, not by coordinates, wherever you can. The labels below are the app's own, copied from the code.
 - Buttons whose label carries a state read like `Dhuhr: Log when ready` (the circle) and `Dhuhr, 13:05, Log when ready` (the row). Match the start (`Dhuhr:`), since the time and state change.
-- Sheets slide up from the bottom; close one with Back or by finishing it. The tab bar (`Today`, `Worship`, `Growth`, `Rhythm`, in a group labelled `Main`) hides in focused screens such as Settings.
+- Sheets slide up from the bottom; close one with Back or by finishing it. The tab bar (`Today`, `Plan`, `Worship`, `Rhythm`, in a group labelled `Main`, with the button `Quick` beside it) hides in focused screens such as Settings.
 - After every tap that saves, a toast shows at the bottom for a few seconds: read it before it goes.
 - Times show as AM and PM everywhere, whatever the phone's own clock is set to.
 
@@ -96,11 +96,11 @@ Result codes for the report: **PASS**, **FAIL** (with what you saw), **BLOCKED**
 | D14 📸 | Section **Fasts** → **Log a fast** → **Monday or Thursday** → **Save fast** | "Fasts in <month>" and "Fasts this year" count 1; logging a second on the same day warns "There’s already a fast on this day" with **Open that one** / **Log another** |
 | D15 | Section **Giving** → **Log giving** → **Sadaqah** → **Save** | Listed with no amount anywhere (by design) |
 
-## E. Growth (tab **Growth**; section tabs Study, Skills, Health, Intentions)
+## E. Growth (**Quick** → **Growth**; section tabs Study, Skills, Health, Intentions)
 
 | # | Do | Expect |
 | --- | --- | --- |
-| E1 📸 | Tab **Growth** → **Study** | Empty: "No study logged yet" and **Log study** |
+| E1 📸 | **Quick** → **Growth** → **Study** | Empty: "No study logged yet" and **Log study** |
 | E2 | **Log study** → subject **Tafsir** → way **Book** → `How long, 15 minutes more` twice → **Save** | "Tafsir, today", "Book · 30 min", Undo in the toast |
 | E3 | Add a subject from the **Add** chip (`Add a subject`, **Name**), **Add subject** | It's chosen |
 | E4 | Open the log → **Save changes** / **Clear this log** | Works, with Undo on clear |

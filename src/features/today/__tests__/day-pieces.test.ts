@@ -1,6 +1,7 @@
 import type { PrayerStatus } from '@/components/ui/PrayerLog';
+import type { DueRow } from '@/features/own/logic';
 import type { DayItem } from '@/features/routine/logic';
-import { dayCount, dayPieces, routineThings, type DayThing, type PiecesInput } from '../day-pieces';
+import { dayCount, dayPieces, ownThings, routineThings, type DayThing, type PiecesInput } from '../day-pieces';
 import { PRAYER_LABEL, SLOTS, type DayPrayer } from '../prayers';
 
 const five = (...statuses: PrayerStatus[]) => SLOTS.map(({ slot }, i) => ({ slot, label: PRAYER_LABEL[slot], time: '6:04 PM', status: statuses[i] ?? 'upcoming' }) as DayPrayer);
@@ -67,6 +68,22 @@ describe('where a thing stands', () => {
     expect(things[0]).toMatchObject({ id: 's-walk', name: 'walk', part: 'DAY', amount: 0.25, done: false });
     things[0]!.onPress();
     expect(toggle).toHaveBeenCalledWith(expect.objectContaining({ item: expect.objectContaining({ name: 'walk' }) }));
+  });
+
+  it('takes from their own lists what is for today, and says what a press does', () => {
+    const list = { id: 'l', name: 'Health', archivedAt: null };
+    const daily = { days: [0, 1, 2, 3, 4, 5, 6], every: null };
+    const row = (name: string, over: object, logged = 0) => ({ list, item: { id: `local-${name}`, name, kind: 'DONE', perDay: 1, when: daily, archivedAt: null, ...over }, logged: Array(logged).fill({}) }) as unknown as DueRow;
+    const toggle = jest.fn();
+    const things = ownThings([row('Vitamin D', { perDay: 2 }, 1), row('Weight', { kind: 'AMOUNT' }), row('Tablet', { perDay: 2 }, 2), row('Headache', { when: null }, 1)], '2026-12-28', (id) => id.replace('local-', 's-'), toggle);
+    expect(things.map((t) => t.id)).toEqual(['s-Vitamin D', 's-Weight', 's-Tablet']);
+    const [vitamin, weight, tablet] = day({ prayers: [], things });
+    expect(vitamin).toMatchObject({ state: 'open', amount: 0.5, words: '1 of 2', action: 'Vitamin D is done' });
+    // These open a sheet, so the button doesn't say that it ticks
+    expect(weight).toMatchObject({ state: 'open', action: 'Log Weight' });
+    expect(tablet).toMatchObject({ state: 'done', amount: 1, words: '2 of 2', action: 'Open Tablet' });
+    things[1]!.onPress();
+    expect(toggle).toHaveBeenCalledWith(expect.objectContaining({ item: expect.objectContaining({ name: 'Weight' }) }));
   });
 });
 

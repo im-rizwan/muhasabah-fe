@@ -1,5 +1,6 @@
 import type { QuranLog, ReferenceRow, Surah } from '@/api/worship';
 import { dayHeading, type Day } from '@/features/shared/dates';
+import { spanOf } from '@/quran/places';
 
 /** The app's words for each activity (flows/06), in the order the chips show. */
 export const ACTIVITY_WORDS: Record<string, string> = {
@@ -36,6 +37,14 @@ export function quranRowSubtitle(log: QuranLog, activity: ReferenceRow | undefin
   if (log.juzzNumber) parts.push(`Juz ${log.juzzNumber}`);
   return parts.filter(Boolean).join(' · ');
 }
+
+/** "Al-Mulk 1 to 15" when it is known which verses, else "Al-Mulk". */
+export function quranRowTitle(log: QuranLog): string {
+  const span = spanOf(log.versesCount, log.fromVerse, log.toVerse);
+  return span ? spanWords(log.surahName, span.from, span.to) : log.surahName;
+}
+/** "Al-Mulk 15", "Al-Mulk 1 to 15" */
+export const spanWords = (surahName: string, from: number, to: number): string => (from === to ? `${surahName} ${from}` : `${surahName} ${from} to ${to}`);
 
 /** "18 · Al-Kahf" for the Surah field. */
 export function surahValue(s: Pick<Surah, 'number' | 'name'>): string {

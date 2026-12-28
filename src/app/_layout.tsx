@@ -22,6 +22,7 @@ import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
 import { RemovalSheet } from '@/features/key/RemovalSheet';
 import { useNoRemindersSignedOut } from '@/features/reminders/ReminderSync';
 import { watchKeep } from '@/ledger/here';
+import { useIconShortcuts } from '@/features/quick/useIconShortcuts';
 import { ServerWakingHost } from '@/features/shared/server-waking';
 import { WebPageTitle } from '@/features/web/WebPageTitle';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
@@ -80,6 +81,7 @@ function ThemedApp() {
   }, [theme.colors.canvas]);
 
   useEffect(() => setSystemBarsDark(theme.isDark), [theme.isDark]);
+  useIconShortcuts();
 
   return (
     <>

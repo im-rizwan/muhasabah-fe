@@ -1,6 +1,8 @@
 import type { SlidePiece } from '@/components/ui/day-slide';
 import type { RoutinePart } from '@/api/routine';
 import { progressWords, type DayItem } from '@/features/routine/logic';
+import { isDue, type DueRow } from '@/features/own/logic';
+import type { Day } from '@/features/shared/dates';
 import type { DayPrayer, RowWords, Slot } from './prayers';
 
 /**
@@ -24,6 +26,8 @@ export interface DayThing {
   done: boolean;
   /** "2 of 4 pages"; null for one that is only done or not. */
   words: string | null;
+  /** What a press does, where it isn't ticking it or taking it back. */
+  action?: string;
   onPress: () => void;
 }
 
@@ -68,7 +72,7 @@ const thingPiece = (t: DayThing): DayPiece => ({
   amount: t.done ? 1 : Math.max(0, Math.min(0.94, t.amount)),
   state: t.done ? 'done' : 'open',
   words: t.words ?? (t.done ? 'Done' : WHEN_READY),
-  action: t.done ? `Take back ${t.name}` : `${t.name} is done`,
+  action: t.action ?? (t.done ? `Take back ${t.name}` : `${t.name} is done`),
   onPress: t.onPress,
 });
 
@@ -113,6 +117,19 @@ export const routineThings = (rows: readonly DayItem[], resolve: (id: string) =>
   rows
     .filter((r) => r.credit.planned)
     .map((r) => ({ id: resolve(r.item.id), name: r.item.name, part: r.item.part, amount: r.credit.amount / r.credit.target, done: r.credit.kept, words: progressWords(r.credit), onPress: () => toggle(r) }));
+
+/** What their own lists have for today. One that was logged without being for today isn't a piece: nothing waited for it. */
+export const ownThings = (rows: readonly DueRow[], day: Day, resolve: (id: string) => string, toggle: (row: DueRow) => void): DayThing[] =>
+  rows
+    .filter((r) => !r.list.archivedAt && isDue(r.item, day))
+    .map((r) => {
+      const { id, name, kind, perDay } = r.item;
+      const times = r.logged.length;
+      const done = times >= perDay;
+      // What a press does there (useOwnSheets, toggle): only one that is ticked is ticked here too, and several of a day are taken back in its sheet
+      const opens = kind !== 'DONE' ? (done ? `Open ${name}` : `Log ${name}`) : times > 1 && done ? `Open ${name}` : undefined;
+      return { id: resolve(id), name, part: 'ANY', amount: Math.min(times, perDay) / perDay, done, words: perDay > 1 ? `${Math.min(times, perDay)} of ${perDay}` : null, ...(opens && { action: opens }), onPress: () => toggle(r) };
+    });
 
 export interface DayCount {
   /** Rolls when it changes; null when there is nothing to count. */

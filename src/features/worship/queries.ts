@@ -59,6 +59,12 @@ export function useQuranRange(startDate: Day, endDate: Day, enabled = true) {
   });
 }
 
+/**
+ * Where someone stopped in the Quran, what they bookmarked and what they wrote about a verse.
+ * `asked` is false where nobody is signed in: then nothing is opened.
+ */
+export const useQuranKept = (asked = true) => useQuery({ queryKey: quranKeys.kept, queryFn: worshipApi.quranKept, enabled: asked });
+
 /** How many readings a range holds: the empty state looks back a whole year, not only this month. */
 export function useQuranCount(startDate: Day, endDate: Day) {
   return useQuery({
