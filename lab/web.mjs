@@ -27,7 +27,7 @@ at = `/session/${(await wd('POST', '/session', { capabilities: { alwaysMatch: ca
 const text = () => run('return document.body.innerText').then((t) => t.slice(0, 400).replace(/\n/g, ' | '));
 await part('web', async () => {
   await go('/register'); check('the website makes no accounts', await has('Start on your phone', 25000)); await shot('register');
-  await go('/sign-in'); await has('Email', 25000); await type('Email', 'has@lab.example'); await shot('sign-in');
+  await go('/sign-in'); await has('Email', 25000); await run('document.querySelector("input").focus()'); await wd('POST', `${at}/element/${Object.values(await wd('GET', `${at}/element/active`))[0]}/value`, { text: 'has@lab.example' }); await sleep(500); await shot('sign-in');
   await press('Forgot password?', 1500); check('Forgot has the address', (await run('return document.querySelector("input").value')) === 'has@lab.example'); await shot('forgot');
   await press('Sign in', 1500); check('and Sign in leads back with it', (await url()) === '/sign-in' && (await run('return document.querySelector("input").value')) === 'has@lab.example', await url());
   await press('Forgot password?', 1500); await press('Send reset code', 2500); await shot('reset-code'); check('the code page', (await url()) === '/reset-code', await url()); check('says nothing of signing up again', !(await text()).includes('Never typed the code'));
