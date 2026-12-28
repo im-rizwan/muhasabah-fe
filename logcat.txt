@@ -1,0 +1,500 @@
+12-28 08:57:58.771   541  4041 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.camera.CameraServiceProxy took to complete: 0ms
+12-28 08:58:00.516  1120  1151 I CameraManagerGlobal: Connecting to camera service
+12-28 08:58:01.545  1120  1151 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CameraFlashNotificationPreferenceController
+12-28 08:58:01.855  1120  1151 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.SmartAutoRotateCameraStateController
+12-28 08:58:01.914  1561  3476 I GmsDebugLogger: [53] +mlkit.barcode.ui:0
+12-28 08:58:03.174   541  1805 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-28 08:58:04.529  1561  2859 I ModuleSetMgr: Download of container feature cameraconnectivity_impl is disabled.
+12-28 08:58:04.529  1561  2859 I ModuleSetMgr: Download of container feature mlkit.docscan.crop is disabled.
+12-28 08:58:04.529  1561  2859 I ModuleSetMgr: Download of container feature mlkit.docscan.enhance is disabled.
+12-28 08:58:04.680  1561  3667 I ModuleSetMgr: Download of container feature cameraconnectivity_impl is disabled.
+12-28 08:58:04.680  1561  3667 I ModuleSetMgr: Download of container feature mlkit.docscan.crop is disabled.
+12-28 08:58:04.680  1561  3667 I ModuleSetMgr: Download of container feature mlkit.docscan.enhance is disabled.
+12-28 08:58:04.837  1561  3788 I GmsDebugLogger: [101] +mlkit.ocr.common:1
+12-28 08:58:06.054  1561  4669 I ModuleSetMgr: Download of container feature cameraconnectivity_impl is disabled.
+12-28 08:58:06.063  1561  4669 I ModuleSetMgr: Download of container feature mlkit.docscan.crop is disabled.
+12-28 08:58:06.063  1561  4669 I ModuleSetMgr: Download of container feature mlkit.docscan.enhance is disabled.
+12-28 08:58:06.184  1561  2774 I ModuleSetMgr: Download of container feature cameraconnectivity_impl is disabled.
+12-28 08:58:06.185  1561  2774 I ModuleSetMgr: Download of container feature mlkit.docscan.crop is disabled.
+12-28 08:58:06.185  1561  2774 I ModuleSetMgr: Download of container feature mlkit.docscan.enhance is disabled.
+12-28 08:58:07.427   895   960 V WindowManagerShell: Transition requested: android.os.BinderProxy@9546d6f TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://register/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=51445 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@5249a7c} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{f8fbf05 com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:58:07.786   541   558 V WindowManager: Sent Transition #7 createdAt=12-28 08:58:07.358 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://register/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=51445 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8273a8 Task{e31c8af #8 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{2b89ec1 com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:58:07.958  4743  4743 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db6844a4d0
+12-28 08:58:07.958  4743  4743 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db684569d0
+12-28 08:58:07.958  4743  4743 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db68459840
+12-28 08:58:07.985  4743  4743 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db6844a4d0
+12-28 08:58:07.985  4743  4743 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db684569d0
+12-28 08:58:07.985  4743  4743 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db68459840
+12-28 08:58:07.993  4743  4743 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db6844a4d0
+12-28 08:58:07.993  4743  4743 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db684569d0
+12-28 08:58:07.993  4743  4743 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db68459840
+12-28 08:58:07.997  4743  4743 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db6844a4d0
+12-28 08:58:07.997  4743  4743 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db684569d0
+12-28 08:58:07.997  4743  4743 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db68459840
+12-28 08:58:08.615  4743  4798 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-28 08:58:08.616  4743  4798 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-28 08:58:08.616  4743  4798 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardToolbarGroupViewManager
+12-28 08:58:08.621  4743  4798 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-28 08:58:08.623  4743  4798 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class java.com.reactnativekeyboardcontroller.ClippingScrollViewDecoratorViewManager
+12-28 08:58:08.632  4743  4798 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-28 08:58:08.634  4743  4798 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-28 08:58:08.635  4743  4798 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class org.reactnative.maskedview.RNCMaskedViewManager
+12-28 08:58:08.944  4743  4798 I ReactNativeJS: Running "main"
+12-28 08:58:09.154  4743  4743 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{1f9e4b8 V.E...... ......ID 0,0-1080,2400 #1}
+12-28 08:58:09.286  4743  4798 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db6844a4d0
+12-28 08:58:09.286  4743  4798 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db684569d0
+12-28 08:58:09.286  4743  4798 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db68459840
+12-28 08:58:13.729  4972  4972 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:13.733  4972  4972 I AndroidRuntime: Using default boot image
+12-28 08:58:13.733  4972  4972 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:13.792  4972  4972 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:13.823  4972  4972 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:14.853  4972  4972 D AndroidRuntime: Shutting down VM
+12-28 08:58:16.189  5107  5107 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:16.193  5107  5107 I AndroidRuntime: Using default boot image
+12-28 08:58:16.193  5107  5107 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:16.265  5107  5107 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:16.311  5107  5107 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:17.269   541  2253 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-28 08:58:17.367  5107  5107 D AndroidRuntime: Shutting down VM
+12-28 08:58:18.445  5212  5212 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:18.456  5212  5212 I AndroidRuntime: Using default boot image
+12-28 08:58:18.456  5212  5212 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:18.601  5212  5212 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:18.684  5212  5212 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:19.740  5212  5212 D AndroidRuntime: Shutting down VM
+12-28 08:58:22.353  5476  5476 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:22.358  5476  5476 I AndroidRuntime: Using default boot image
+12-28 08:58:22.358  5476  5476 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:22.433  5476  5476 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:22.464  5476  5476 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:23.062  1561  3752 I ModuleSetMgr: Download of container feature cameraconnectivity_impl is disabled.
+12-28 08:58:23.062  1561  3752 I ModuleSetMgr: Download of container feature mlkit.docscan.crop is disabled.
+12-28 08:58:23.062  1561  3752 I ModuleSetMgr: Download of container feature mlkit.docscan.enhance is disabled.
+12-28 08:58:23.504  5476  5476 D AndroidRuntime: Shutting down VM
+12-28 08:58:23.710  5592  5652 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: maps_core:-1, mlkit.barcode.ui:0, tflite_dynamite:-1, mlkit.ocr.common:1, vision.ocr:-1
+12-28 08:58:23.900  5592  5652 I ChimeraConfigurator: Detected pending changes for urgent request: [maps_core, mlkit.barcode.ui, tflite_dynamite, mlkit.ocr.common, vision.ocr]. Pending module sets: container:2318189190800+maps_core+mlkit.barcode.ui+mlkit.ocr.common+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 08:58:24.164  5592  5652 W ZappDownloader: No successful module downloads for requested features [maps_core, mlkit.barcode.ui, tflite_dynamite, mlkit.ocr.common, vision.ocr].
+12-28 08:58:24.165  5592  5652 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MapsCoreDynamite.integ:231112103100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:58:24.469  5759  5759 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:24.475  5759  5759 I AndroidRuntime: Using default boot image
+12-28 08:58:24.475  5759  5759 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:24.555  5759  5759 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:24.589  5759  5759 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:24.729  5592  5652 I GmsDebugLogger: [83] 1 [maps_core, mlkit.barcode.ui, mlkit.ocr.common, tflite_dynamite, vision.ocr]
+12-28 08:58:24.801  5592  5660 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: mlkit.barcode.ui:0
+12-28 08:58:24.815  5592  5660 I ChimeraConfigurator: Detected pending changes for urgent request: [mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite
+12-28 08:58:24.824  5592  5660 W ZappDownloader: No successful module downloads for requested features [mlkit.barcode.ui].
+12-28 08:58:24.824  5592  5660 I GmsDebugLogger: [30] [VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:58:24.827  5592  5660 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-28 08:58:24.921  5592  5660 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 08:58:24.963  5592  5660 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-28 08:58:25.020  5592  5660 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: mlkit.barcode.ui:0
+12-28 08:58:25.034  5592  5660 I ChimeraConfigurator: Detected pending changes for urgent request: [mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite
+12-28 08:58:25.043  5592  5660 W ZappDownloader: No successful module downloads for requested features [mlkit.barcode.ui].
+12-28 08:58:25.043  5592  5660 I GmsDebugLogger: [30] [VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:58:25.045  5592  5660 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-28 08:58:25.112  5592  5660 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 08:58:25.121  5592  5660 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-28 08:58:25.138  5592  5654 I GmsDebugLogger: [53] +mlkit.barcode.ui:-1
+12-28 08:58:25.153  5592  5660 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: mlkit.barcode.ui:-1
+12-28 08:58:25.165  5592  5660 I ChimeraConfigurator: Detected pending changes for urgent request: [mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite
+12-28 08:58:25.179  5592  5660 W ZappDownloader: No successful module downloads for requested features [mlkit.barcode.ui].
+12-28 08:58:25.179  5592  5660 I GmsDebugLogger: [30] [VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:58:25.183  5592  5660 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-28 08:58:25.186  5592  5650 W Vision  : Request for optional module download of barcode_ui failed. Request again.
+12-28 08:58:25.187  5592  5650 I Vision  : Schedule retrying download barcode_ui,ocr at 69262 with backoff 10 seconds
+12-28 08:58:25.561   541   633 D ActivityManager: freezing 3621 com.android.camera2
+12-28 08:58:25.613  5759  5759 D AndroidRuntime: Shutting down VM
+12-28 08:58:28.379  5906  5906 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:28.384  5906  5906 I AndroidRuntime: Using default boot image
+12-28 08:58:28.384  5906  5906 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:28.453  5906  5906 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:28.488  5906  5906 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:29.518  5906  5906 D AndroidRuntime: Shutting down VM
+12-28 08:58:31.986  5958  5958 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:31.990  5958  5958 I AndroidRuntime: Using default boot image
+12-28 08:58:31.990  5958  5958 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:32.051  5958  5958 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:32.080  5958  5958 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:33.101  5958  5958 D AndroidRuntime: Shutting down VM
+12-28 08:58:34.169  5592  6011 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1, mlkit.barcode.ui:-1
+12-28 08:58:34.191  5592  6011 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr, mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+mlkit.ocr.common+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 08:58:34.218  5592  6011 W ZappDownloader: No successful module downloads for requested features [vision.ocr, mlkit.barcode.ui].
+12-28 08:58:34.219  5592  6011 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:58:34.220  5592  6011 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui, vision.ocr]
+12-28 08:58:34.222  5592  6002 W Vision  : Request for optional module download of barcode_ui failed. Request again.
+12-28 08:58:34.222  5592  6002 I Vision  : Schedule retrying download barcode_ui,ocr at 78298 with backoff 10 seconds
+12-28 08:58:34.391  6027  6027 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:34.397  6027  6027 I AndroidRuntime: Using default boot image
+12-28 08:58:34.397  6027  6027 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:34.476  6027  6027 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:34.505  6027  6027 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:35.551  6027  6027 D AndroidRuntime: Shutting down VM
+12-28 08:58:44.308  6127  6127 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:44.312  6127  6127 I AndroidRuntime: Using default boot image
+12-28 08:58:44.312  6127  6127 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:44.378  6127  6127 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:44.405  6127  6127 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:45.421  6127  6127 D AndroidRuntime: Shutting down VM
+12-28 08:58:46.069  5592  5954 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1, mlkit.barcode.ui:-1
+12-28 08:58:46.076  5592  5954 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr, mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+mlkit.ocr.common+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 08:58:46.088  5592  5954 W ZappDownloader: No successful module downloads for requested features [vision.ocr, mlkit.barcode.ui].
+12-28 08:58:46.088  5592  5954 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:58:46.089  5592  5954 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui, vision.ocr]
+12-28 08:58:46.090  5592  5946 W Vision  : Request for optional module download of barcode_ui failed. Request again.
+12-28 08:58:46.091  5592  5946 I Vision  : Schedule retrying download barcode_ui,ocr at 90166 with backoff 10 seconds
+12-28 08:58:46.386   895   960 V WindowManagerShell: Transition requested: android.os.BinderProxy@2823471 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://register/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=0 lastActiveTime=51560 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@dd0f256} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:58:46.607   541   558 V WindowManager: Sent Transition #9 createdAt=12-28 08:58:46.385 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://register/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=0 lastActiveTime=51560 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8273a8 Task{e31c8af #8 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:58:47.425   895   960 V WindowManagerShell: Transition requested: android.os.BinderProxy@37a00bf TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://register/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=91497 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@9e6b38c} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{c374ad5 com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:58:47.561   541   558 V WindowManager: Sent Transition #10 createdAt=12-28 08:58:47.416 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://register/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=91497 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{1b169b9 Task{b83837c #9 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{4d691fe com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 08:58:47.679  6185  6185 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db65da74d0
+12-28 08:58:47.679  6185  6185 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db65db39d0
+12-28 08:58:47.679  6185  6185 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db65db6840
+12-28 08:58:47.699  6185  6185 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db65da74d0
+12-28 08:58:47.699  6185  6185 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db65db39d0
+12-28 08:58:47.699  6185  6185 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db65db6840
+12-28 08:58:47.709  6185  6185 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db65da74d0
+12-28 08:58:47.709  6185  6185 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db65db39d0
+12-28 08:58:47.709  6185  6185 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db65db6840
+12-28 08:58:47.720  6185  6185 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db65da74d0
+12-28 08:58:47.720  6185  6185 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db65db39d0
+12-28 08:58:47.720  6185  6185 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db65db6840
+12-28 08:58:48.017  6185  6209 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-28 08:58:48.017  6185  6209 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-28 08:58:48.017  6185  6209 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardToolbarGroupViewManager
+12-28 08:58:48.020  6185  6209 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-28 08:58:48.021  6185  6209 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class java.com.reactnativekeyboardcontroller.ClippingScrollViewDecoratorViewManager
+12-28 08:58:48.026  6185  6209 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-28 08:58:48.027  6185  6209 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-28 08:58:48.027  6185  6209 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class org.reactnative.maskedview.RNCMaskedViewManager
+12-28 08:58:48.205  6185  6209 I ReactNativeJS: Running "main"
+12-28 08:58:48.282  6185  6210 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-28 08:58:48.282  6185  6210 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-28 08:58:48.292  6185  6185 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{973a6f5 V.E...... ......ID 0,0-1080,2400 #1}
+12-28 08:58:48.295  6185  6209 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db65da74d0
+12-28 08:58:48.295  6185  6209 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db65db39d0
+12-28 08:58:48.295  6185  6209 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db65db6840
+12-28 08:58:52.665  6246  6246 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:52.670  6246  6246 I AndroidRuntime: Using default boot image
+12-28 08:58:52.670  6246  6246 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:52.726  6246  6246 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:52.750  6246  6246 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:53.774  6246  6246 D AndroidRuntime: Shutting down VM
+12-28 08:58:54.673  6269  6269 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:54.676  6269  6269 I AndroidRuntime: Using default boot image
+12-28 08:58:54.676  6269  6269 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:54.730  6269  6269 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:54.754  6269  6269 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:55.772  6269  6269 D AndroidRuntime: Shutting down VM
+12-28 08:58:56.114  5592  6288 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1, mlkit.barcode.ui:-1
+12-28 08:58:56.122  5592  6288 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr, mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+mlkit.ocr.common+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 08:58:56.126  5592  6288 W ZappDownloader: No successful module downloads for requested features [vision.ocr, mlkit.barcode.ui].
+12-28 08:58:56.126  5592  6288 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:58:56.129  5592  6288 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui, vision.ocr]
+12-28 08:58:56.130  5592  6287 W Vision  : Request for optional module download of barcode_ui failed. Request again.
+12-28 08:58:56.130  5592  6287 I Vision  : Schedule retrying download barcode_ui,ocr at 100206 with backoff 20 seconds
+12-28 08:58:58.533  6354  6354 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:58:58.538  6354  6354 I AndroidRuntime: Using default boot image
+12-28 08:58:58.538  6354  6354 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:58:58.609  6354  6354 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:58:58.642  6354  6354 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:58:59.667  6354  6354 D AndroidRuntime: Shutting down VM
+12-28 08:59:02.087  6395  6395 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:02.090  6395  6395 I AndroidRuntime: Using default boot image
+12-28 08:59:02.090  6395  6395 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:02.146  6395  6395 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:02.189  6395  6395 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:03.311  6395  6395 D AndroidRuntime: Shutting down VM
+12-28 08:59:04.451  6420  6420 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:04.454  6420  6420 I AndroidRuntime: Using default boot image
+12-28 08:59:04.454  6420  6420 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:04.510  6420  6420 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:04.534  6420  6420 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:05.561  6420  6420 D AndroidRuntime: Shutting down VM
+12-28 08:59:06.461  6441  6441 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:06.464  6441  6441 I AndroidRuntime: Using default boot image
+12-28 08:59:06.464  6441  6441 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:06.518  6441  6441 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:06.542  6441  6441 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:07.569  6441  6441 D AndroidRuntime: Shutting down VM
+12-28 08:59:12.577  6502  6502 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:12.580  6502  6502 I AndroidRuntime: Using default boot image
+12-28 08:59:12.580  6502  6502 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:12.634  6502  6502 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:12.658  6502  6502 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:13.702  6502  6502 D AndroidRuntime: Shutting down VM
+12-28 08:59:19.695  6549  6549 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:19.698  6549  6549 I AndroidRuntime: Using default boot image
+12-28 08:59:19.698  6549  6549 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:19.753  6549  6549 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:19.778  6549  6549 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:20.817  6549  6549 D AndroidRuntime: Shutting down VM
+12-28 08:59:23.290  6576  6576 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:23.294  6576  6576 I AndroidRuntime: Using default boot image
+12-28 08:59:23.294  6576  6576 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:23.350  6576  6576 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:23.378  6576  6576 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:24.412  6576  6576 D AndroidRuntime: Shutting down VM
+12-28 08:59:25.842  6597  6597 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:25.846  6597  6597 I AndroidRuntime: Using default boot image
+12-28 08:59:25.846  6597  6597 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:25.901  6597  6597 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:25.925  6597  6597 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:26.964  6597  6597 D AndroidRuntime: Shutting down VM
+12-28 08:59:28.376  6618  6618 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:28.380  6618  6618 I AndroidRuntime: Using default boot image
+12-28 08:59:28.380  6618  6618 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:28.435  6618  6618 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:28.460  6618  6618 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:29.494  6618  6618 D AndroidRuntime: Shutting down VM
+12-28 08:59:30.896  6639  6639 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:30.899  6639  6639 I AndroidRuntime: Using default boot image
+12-28 08:59:30.900  6639  6639 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:30.955  6639  6639 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:30.979  6639  6639 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:31.139  5592  6658 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1, mlkit.barcode.ui:-1
+12-28 08:59:31.146  5592  6658 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr, mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+mlkit.ocr.common+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 08:59:31.151  5592  6658 W ZappDownloader: No successful module downloads for requested features [vision.ocr, mlkit.barcode.ui].
+12-28 08:59:31.151  5592  6658 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 08:59:31.152  5592  6658 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui, vision.ocr]
+12-28 08:59:31.153  5592  6657 W Vision  : Request for optional module download of barcode_ui failed. Request again.
+12-28 08:59:31.153  5592  6657 I Vision  : Schedule retrying download barcode_ui,ocr at 135229 with backoff 40 seconds
+12-28 08:59:32.012  6639  6639 D AndroidRuntime: Shutting down VM
+12-28 08:59:33.414  6664  6664 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:33.417  6664  6664 I AndroidRuntime: Using default boot image
+12-28 08:59:33.417  6664  6664 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:33.473  6664  6664 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:33.497  6664  6664 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:34.526  6664  6664 D AndroidRuntime: Shutting down VM
+12-28 08:59:35.932  6685  6685 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:35.936  6685  6685 I AndroidRuntime: Using default boot image
+12-28 08:59:35.936  6685  6685 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:35.991  6685  6685 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:36.015  6685  6685 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:37.067  6685  6685 D AndroidRuntime: Shutting down VM
+12-28 08:59:38.482  6707  6707 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:38.486  6707  6707 I AndroidRuntime: Using default boot image
+12-28 08:59:38.486  6707  6707 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:38.541  6707  6707 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:38.566  6707  6707 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:39.604  6707  6707 D AndroidRuntime: Shutting down VM
+12-28 08:59:41.014  6728  6728 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:41.017  6728  6728 I AndroidRuntime: Using default boot image
+12-28 08:59:41.017  6728  6728 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:41.073  6728  6728 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:41.098  6728  6728 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:42.129  6728  6728 D AndroidRuntime: Shutting down VM
+12-28 08:59:43.530  6749  6749 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:43.533  6749  6749 I AndroidRuntime: Using default boot image
+12-28 08:59:43.533  6749  6749 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:43.589  6749  6749 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:43.613  6749  6749 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:44.650  6749  6749 D AndroidRuntime: Shutting down VM
+12-28 08:59:45.927  6774  6774 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:45.931  6774  6774 I AndroidRuntime: Using default boot image
+12-28 08:59:45.931  6774  6774 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:45.988  6774  6774 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:46.012  6774  6774 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:47.041  6774  6774 D AndroidRuntime: Shutting down VM
+12-28 08:59:49.465  6802  6802 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:49.469  6802  6802 I AndroidRuntime: Using default boot image
+12-28 08:59:49.469  6802  6802 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:49.524  6802  6802 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:49.548  6802  6802 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:50.589  6802  6802 D AndroidRuntime: Shutting down VM
+12-28 08:59:51.718  6827  6827 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:51.722  6827  6827 I AndroidRuntime: Using default boot image
+12-28 08:59:51.722  6827  6827 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:51.798  6827  6827 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:51.823  6827  6827 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:52.852  6827  6827 D AndroidRuntime: Shutting down VM
+12-28 08:59:55.295  6856  6856 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:55.300  6856  6856 I AndroidRuntime: Using default boot image
+12-28 08:59:55.301  6856  6856 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:55.357  6856  6856 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:55.381  6856  6856 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:56.464  6856  6856 D AndroidRuntime: Shutting down VM
+12-28 08:59:57.927  6908  6908 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 08:59:57.931  6908  6908 I AndroidRuntime: Using default boot image
+12-28 08:59:57.931  6908  6908 I AndroidRuntime: Leaving lock profiling enabled
+12-28 08:59:57.985  6908  6908 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 08:59:58.009  6908  6908 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 08:59:59.046  6908  6908 D AndroidRuntime: Shutting down VM
+12-28 09:00:00.448  6938  6938 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:00:00.451  6938  6938 I AndroidRuntime: Using default boot image
+12-28 09:00:00.451  6938  6938 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:00:00.506  6938  6938 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:00:00.531  6938  6938 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:00:01.566  6938  6938 D AndroidRuntime: Shutting down VM
+12-28 09:00:02.971  6960  6960 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:00:02.974  6960  6960 I AndroidRuntime: Using default boot image
+12-28 09:00:02.974  6960  6960 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:00:03.029  6960  6960 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:00:03.053  6960  6960 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:00:04.080  6960  6960 D AndroidRuntime: Shutting down VM
+12-28 09:00:05.483  6986  6986 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:00:05.486  6986  6986 I AndroidRuntime: Using default boot image
+12-28 09:00:05.486  6986  6986 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:00:05.541  6986  6986 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:00:05.565  6986  6986 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:00:06.613  6986  6986 D AndroidRuntime: Shutting down VM
+12-28 09:00:08.021  7007  7007 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:00:08.024  7007  7007 I AndroidRuntime: Using default boot image
+12-28 09:00:08.024  7007  7007 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:00:08.080  7007  7007 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:00:08.104  7007  7007 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:00:09.134  7007  7007 D AndroidRuntime: Shutting down VM
+12-28 09:00:10.575  7029  7029 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:00:10.578  7029  7029 I AndroidRuntime: Using default boot image
+12-28 09:00:10.578  7029  7029 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:00:10.634  7029  7029 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:00:10.657  7029  7029 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:00:11.684  7029  7029 D AndroidRuntime: Shutting down VM
+12-28 09:00:13.110  7050  7050 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:00:13.114  7050  7050 I AndroidRuntime: Using default boot image
+12-28 09:00:13.114  7050  7050 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:00:13.168  7050  7050 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:00:13.192  7050  7050 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:00:14.221  7050  7050 D AndroidRuntime: Shutting down VM
+12-28 09:00:15.624  7071  7071 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:00:15.627  7071  7071 I AndroidRuntime: Using default boot image
+12-28 09:00:15.627  7071  7071 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:00:15.682  7071  7071 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:00:15.706  7071  7071 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:00:16.735  7071  7071 D AndroidRuntime: Shutting down VM
+12-28 09:00:17.974  7096  7096 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:00:17.977  7096  7096 I AndroidRuntime: Using default boot image
+12-28 09:00:17.977  7096  7096 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:00:18.035  7096  7096 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:00:18.060  7096  7096 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:00:19.095  7096  7096 D AndroidRuntime: Shutting down VM
+12-28 09:00:23.882  5592  7136 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1, mlkit.barcode.ui:-1
+12-28 09:00:23.890  5592  7136 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr, mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+mlkit.ocr.common+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 09:00:23.895  5592  7136 W ZappDownloader: No successful module downloads for requested features [vision.ocr, mlkit.barcode.ui].
+12-28 09:00:23.895  5592  7136 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 09:00:23.897  5592  7136 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui, vision.ocr]
+12-28 09:00:23.898  5592  7135 W Vision  : Request for optional module download of barcode_ui failed. Request again.
+12-28 09:00:23.899  5592  7135 I Vision  : Schedule retrying download barcode_ui,ocr at 187975 with backoff 80 seconds
+12-28 09:00:23.959  5592  5773 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MapsCoreDynamite.integ:231112103100800],[MlkitBarcodeUi.optional:231818100000]
+12-28 09:00:28.989  6185  6209 I ReactNativeJNI: instanceHandle is null, event of type topAttached will be dropped
+12-28 09:00:28.990  6185  6209 I ReactNativeJNI: instanceHandle is null, event of type topSvgLayout will be dropped
+12-28 09:00:28.990  6185  6209 I ReactNativeJNI: instanceHandle is null, event of type topSvgLayout will be dropped
+12-28 09:01:05.901  7182  7182 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:05.905  7182  7182 I AndroidRuntime: Using default boot image
+12-28 09:01:05.905  7182  7182 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:05.960  7182  7182 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:05.985  7182  7182 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:07.009  7182  7182 D AndroidRuntime: Shutting down VM
+12-28 09:01:08.406  7203  7203 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:08.409  7203  7203 I AndroidRuntime: Using default boot image
+12-28 09:01:08.410  7203  7203 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:08.464  7203  7203 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:08.488  7203  7203 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:09.519  7203  7203 D AndroidRuntime: Shutting down VM
+12-28 09:01:10.923  7224  7224 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:10.926  7224  7224 I AndroidRuntime: Using default boot image
+12-28 09:01:10.926  7224  7224 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:10.981  7224  7224 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:11.005  7224  7224 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:12.030  7224  7224 D AndroidRuntime: Shutting down VM
+12-28 09:01:13.431  7245  7245 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:13.434  7245  7245 I AndroidRuntime: Using default boot image
+12-28 09:01:13.434  7245  7245 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:13.488  7245  7245 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:13.511  7245  7245 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:14.541  7245  7245 D AndroidRuntime: Shutting down VM
+12-28 09:01:15.941  7268  7268 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:15.944  7268  7268 I AndroidRuntime: Using default boot image
+12-28 09:01:15.944  7268  7268 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:15.999  7268  7268 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:16.022  7268  7268 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:17.050  7268  7268 D AndroidRuntime: Shutting down VM
+12-28 09:01:18.458  7289  7289 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:18.462  7289  7289 I AndroidRuntime: Using default boot image
+12-28 09:01:18.462  7289  7289 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:18.517  7289  7289 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:18.540  7289  7289 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:19.568  7289  7289 D AndroidRuntime: Shutting down VM
+12-28 09:01:20.995  7311  7311 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:20.998  7311  7311 I AndroidRuntime: Using default boot image
+12-28 09:01:20.998  7311  7311 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:21.053  7311  7311 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:21.077  7311  7311 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:22.102  7311  7311 D AndroidRuntime: Shutting down VM
+12-28 09:01:23.520  7334  7334 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:23.523  7334  7334 I AndroidRuntime: Using default boot image
+12-28 09:01:23.523  7334  7334 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:23.578  7334  7334 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:23.601  7334  7334 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:24.627  7334  7334 D AndroidRuntime: Shutting down VM
+12-28 09:01:26.025  7355  7355 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:26.029  7355  7355 I AndroidRuntime: Using default boot image
+12-28 09:01:26.029  7355  7355 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:26.084  7355  7355 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:26.107  7355  7355 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:27.129  7355  7355 D AndroidRuntime: Shutting down VM
+12-28 09:01:31.485  7386  7386 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:31.488  7386  7386 I AndroidRuntime: Using default boot image
+12-28 09:01:31.488  7386  7386 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:31.544  7386  7386 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:31.568  7386  7386 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:32.590  7386  7386 D AndroidRuntime: Shutting down VM
+12-28 09:01:33.990  7407  7407 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:33.994  7407  7407 I AndroidRuntime: Using default boot image
+12-28 09:01:33.994  7407  7407 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:34.048  7407  7407 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:34.072  7407  7407 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:35.094  7407  7407 D AndroidRuntime: Shutting down VM
+12-28 09:01:36.510  7428  7428 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:36.514  7428  7428 I AndroidRuntime: Using default boot image
+12-28 09:01:36.514  7428  7428 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:36.568  7428  7428 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:36.592  7428  7428 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:37.614  7428  7428 D AndroidRuntime: Shutting down VM
+12-28 09:01:38.704   895   960 V WindowManagerShell: Transition requested: android.os.BinderProxy@369fbca TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://register/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=0 lastActiveTime=91605 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@713f13b} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 09:01:38.867   541   558 V WindowManager: Sent Transition #13 createdAt=12-28 09:01:38.703 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://register/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=0 lastActiveTime=91605 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{1b169b9 Task{b83837c #9 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 09:01:42.094   895   960 V WindowManagerShell: Transition requested: android.os.BinderProxy@58a8a83 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://register/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=266170 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6831400} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{de7b439 com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 09:01:42.221   541   558 V WindowManager: Sent Transition #15 createdAt=12-28 09:01:42.091 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=muhasabah://register/... flg=0x10000000 pkg=com.muhasabah.app cmp=com.muhasabah.app/.MainActivity } baseActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} topActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.muhasabah.app/com.muhasabah.app.MainActivity} numActivities=1 lastActiveTime=266170 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8555612 Task{896d0ae #10 type=standard A=10192:com.muhasabah.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{7b51e3 com.muhasabah.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 09:01:42.331  7549  7549 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db646154d0
+12-28 09:01:42.331  7549  7549 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db646219d0
+12-28 09:01:42.331  7549  7549 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db64624840
+12-28 09:01:42.340  7549  7549 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db646154d0
+12-28 09:01:42.340  7549  7549 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db646219d0
+12-28 09:01:42.340  7549  7549 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db64624840
+12-28 09:01:42.344  7549  7549 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db646154d0
+12-28 09:01:42.344  7549  7549 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db646219d0
+12-28 09:01:42.344  7549  7549 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db64624840
+12-28 09:01:42.351  7549  7549 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db646154d0
+12-28 09:01:42.351  7549  7549 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db646219d0
+12-28 09:01:42.351  7549  7549 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db64624840
+12-28 09:01:42.657  7549  7573 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.OverKeyboardViewManager
+12-28 09:01:42.657  7549  7573 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.views.overlay.OverKeyboardHostShadowNode
+12-28 09:01:42.657  7549  7573 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardToolbarGroupViewManager
+12-28 09:01:42.661  7549  7573 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardBackgroundViewManager
+12-28 09:01:42.662  7549  7573 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class java.com.reactnativekeyboardcontroller.ClippingScrollViewDecoratorViewManager
+12-28 09:01:42.669  7549  7573 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardGestureAreaViewManager
+12-28 09:01:42.670  7549  7573 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativekeyboardcontroller.KeyboardControllerViewManager
+12-28 09:01:42.671  7549  7573 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class org.reactnative.maskedview.RNCMaskedViewManager
+12-28 09:01:42.855  7549  7573 I ReactNativeJS: Running "main"
+12-28 09:01:42.935  7549  7574 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-28 09:01:42.935  7549  7574 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-28 09:01:42.948  7549  7549 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.runtime.ReactSurfaceView{fce8293 V.E...... ......ID 0,0-1080,2400 #1}
+12-28 09:01:42.955  7549  7573 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x77db646154d0
+12-28 09:01:42.955  7549  7573 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x77db646219d0
+12-28 09:01:42.955  7549  7573 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x77db64624840
+12-28 09:01:47.547  7622  7622 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:47.551  7622  7622 I AndroidRuntime: Using default boot image
+12-28 09:01:47.551  7622  7622 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:47.611  7622  7622 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:47.640  7622  7622 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:48.660  7622  7622 D AndroidRuntime: Shutting down VM
+12-28 09:01:51.081  7651  7651 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 09:01:51.084  7651  7651 I AndroidRuntime: Using default boot image
+12-28 09:01:51.084  7651  7651 I AndroidRuntime: Leaving lock profiling enabled
+12-28 09:01:51.140  7651  7651 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 09:01:51.164  7651  7651 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 09:01:52.198  7651  7651 D AndroidRuntime: Shutting down VM
+12-28 09:01:57.046   895   960 V WindowManagerShell: Transition requested: android.os.BinderProxy@6bffc8e TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=https://example.org/... flg=0x10800000 cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } baseActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.document.ChromeLauncherActivity} topActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.document.ChromeLauncherActivity} origActivity=ComponentInfo{com.android.chrome/com.google.android.apps.chrome.IntentDispatcher} realActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.document.ChromeLauncherActivity} numActivities=1 lastActiveTime=281121 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@285fcaf} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{46418bc com.google.android.apps.chrome.IntentDispatcher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 09:01:57.617   541   558 V WindowManager: Sent Transition #16 createdAt=12-28 09:01:57.042 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=https://example.org/... flg=0x10800000 cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } baseActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.document.ChromeLauncherActivity} topActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.document.ChromeLauncherActivity} origActivity=ComponentInfo{com.android.chrome/com.google.android.apps.chrome.IntentDispatcher} realActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.document.ChromeLauncherActivity} numActivities=1 lastActiveTime=281121 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{b1b993c Task{574f14d #11 type=standard A=10150:com.android.chrome}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{3d8b6c5 com.google.android.apps.chrome.IntentDispatcher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 09:01:57.707  7549  7572 I ReactNativeJNI: Memory warning (pressure level: TRIM_MEMORY_UI_HIDDEN) received by JS VM, ignoring because it's non-severe
