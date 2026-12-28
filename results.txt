@@ -1,0 +1,38 @@
+PASS the page for the emailed code leads to the phone, too (http://localhost:8082/register)
+PASS the server refuses a browser: register (403 SIGN_UP_ON_PHONE)
+PASS the server refuses a browser: resend-verification (403 SIGN_UP_ON_PHONE)
+PASS the server refuses a browser: verify-email (403 SIGN_UP_ON_PHONE)
+PASS chromium: a scanner reads the code from the screen (63 letters)
+PASS chromium: says that the phone has read it 
+PASS chromium: the phone lets it in (let in {"device":"Chrome on Linux","near":true})
+PASS chromium: asks "Is this you?" 
+PASS chromium: signed in and open (http://localhost:8082/onboarding/about)
+PASS chromium: the QR code is not in what was sent (9926 letters looked at)
+PASS chromium: the QR code is not in the addresses (874 letters looked at)
+PASS chromium: the QR code is not in the log (246 letters looked at)
+PASS chromium: the QR code is not in what the browser keeps (11043 letters looked at)
+PASS chromium: after a reload still open (http://localhost:8082/onboarding/about)
+PASS chromium: the picture of the code is worth nothing now (failed ApiError: This QR code was used, or it has run out ARRIVAL_NOT_FOUND)
+PASS firefox: a scanner reads the code from the screen (63 letters)
+PASS firefox: says that the phone has read it 
+PASS firefox: the phone lets it in (let in {"device":"Firefox on Linux","near":false})
+PASS firefox: asks "Is this you?" 
+PASS firefox: signed in and open (http://localhost:8082/onboarding/about)
+PASS firefox: the QR code is not in what was sent (2606 letters looked at)
+PASS firefox: the QR code is not in the addresses (278 letters looked at)
+PASS firefox: the QR code is not in the log (171 letters looked at)
+PASS firefox: the QR code is not in what the browser keeps (1217 letters looked at)
+PASS firefox: after a reload closed again, as "only until I close this tab" keeps nothing (http://localhost:8082/unlock)
+PASS firefox: the picture of the code is worth nothing now (failed ApiError: This QR code was used, or it has run out ARRIVAL_NOT_FOUND)
+PASS webkit: a scanner reads the code from the screen (63 letters)
+PASS webkit: says that the phone has read it 
+PASS webkit: the phone lets it in (let in {"device":"Safari on macOS","near":true})
+PASS webkit: asks "Is this you?" 
+PASS webkit: signed in and open (http://localhost:8082/onboarding/about)
+PASS webkit: the QR code is not in what was sent (2230 letters looked at)
+PASS webkit: the QR code is not in the addresses (523 letters looked at)
+PASS webkit: the QR code is not in the log (2 letters looked at)
+PASS webkit: the QR code is not in what the browser keeps (10990 letters looked at)
+PASS webkit: after a reload still open (http://localhost:8082/onboarding/about)
+PASS webkit: the picture of the code is worth nothing now (failed ApiError: This QR code was used, or it has run out ARRIVAL_NOT_FOUND)
+BAD 0

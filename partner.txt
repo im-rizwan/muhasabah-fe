@@ -1,0 +1,9 @@
+PASS lab/partner.test.ts (78.911 s)
+  ✓ lets in whoever shows a code (73899 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        79.33 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
