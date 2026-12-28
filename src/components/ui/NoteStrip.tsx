@@ -98,7 +98,7 @@ function Strip({ note, onClose, onHeight }: { note: StripNote; onClose: () => vo
         <Text style={[tone === 'neutral' ? styles.title : styles.greeting, { color: p.fg }]}>{title}</Text>
         <Text variant="label" weight={400} style={{ color: tone === 'neutral' ? theme.colors.inkMuted : p.fg }}>
           {large && action ? null : words}
-          {large || !action ? '' : ' '}
+          {large || !action || !words ? '' : ' '}
           {action ? (
             <Text variant="label" weight={600} style={[styles.action, { color: tone === 'neutral' ? theme.colors.accent : p.fg }]}>
               {action}
@@ -112,7 +112,7 @@ function Strip({ note, onClose, onHeight }: { note: StripNote; onClose: () => vo
     <View style={[styles.strip, { backgroundColor: p.bg, borderColor: p.border }]} onLayout={(e) => onHeight(e.nativeEvent.layout.height)} accessibilityLiveRegion="polite">
       <View style={styles.main}>
         {onAction ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${words} ${action}`} onPress={onAction} style={(s) => [styles.says, fade, (s.pressed || isHovered(s)) && styles.pressed]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={[`${title}.`, words, action].filter(Boolean).join(' ')} onPress={onAction} style={(s) => [styles.says, fade, (s.pressed || isHovered(s)) && styles.pressed]}>
             {says}
           </Pressable>
         ) : (
