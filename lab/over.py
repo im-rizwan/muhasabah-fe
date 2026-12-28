@@ -73,19 +73,36 @@ def use():
     go('rhythm', 'rhythm', 7); go('worship?section=dhikr', 'dhikr', 6)
     for _ in range(5): sh('input tap 540 900'); time.sleep(.4)
     shot('counted'); go('today', 'today', 6)
+def quran():
+    go('quran/read#18:10', 'quran', 7); go('today', 'today', 5)
+def swipe(): sh('input swipe 540 1700 540 600 500'); time.sleep(2)
+def look():
+    """Every new part, once, as someone sees it."""
+    say('install new:', adb('install', NEW).decode().strip()); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS')
+    if PART == 'dark': sh('cmd uimode night yes'); sh('settings put system font_scale 1.3')
+    lab('in', 90); lab('more'); lab('has')
+    go('today', 'today', 7)
+    for i in range(4): swipe(); shot(f'today-{i + 2}')
+    go('today', 'today-again', 4); tap('Quick'); shot('quick'); sh('input keyevent 4'); time.sleep(1)
+    for page, name in (('growth?section=lists', 'my-lists'), ('quran/read#18:10', 'reader'), ('quran/choose', 'choose'), ('quran/bookmarks', 'bookmarks'), ('qibla', 'qibla'), ('find', 'find'), ('plan', 'plan'), ('worship', 'worship'), ('worship?section=quran', 'worship-quran'), ('worship?section=dhikr', 'dhikr'), ('rhythm', 'rhythm'), ('settings', 'settings'), ('settings/privacy', 'privacy'), ('settings/reminders', 'reminders'), ('settings/lists', 'choices'), ('rhythm/ahead', 'ahead')): go(page, name, 5)
+    go('rhythm', 'rhythm-again', 4)
+    for i in range(3): swipe(); shot(f'rhythm-{i + 2}')
+    # The bar of the day under a finger, and a prayer logged from its circle
+    go('today', 'slide-before', 5); sh('input swipe 200 700 850 700 900'); time.sleep(1); shot('slide-after')
+    say('closed by itself:', sh('logcat -d | grep -c "FATAL EXCEPTION"').strip())
 adb('root'); time.sleep(4); adb('wait-for-device'); sh('mkdir -p /mnt/lab; mount -t tmpfs -o mode=0777 tmpfs /mnt/lab'); adb('reverse', 'tcp:3611', 'tcp:3611')
 sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0')
 def everything():
     say('install old:', adb('install', OLD).decode().strip()); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
-    lab('in', 90); use(); lab('has'); say('server:', server('about')); files('1.0.0 after some use')
+    lab('in', 90); use(); lab('has'); say('server:', server('about')); files('the old one after some use')
     say('install new over it:', adb('install', '-r', NEW).decode().strip()); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
     adb('reverse', '--remove-all'); say('-- without the internet, so from the phone alone'); lab('has'); go('today', 'over-today', 8); go('rhythm', 'over-rhythm', 7)
-    adb('reverse', 'tcp:3611', 'tcp:3611'); say('-- with the server'); lab('has'); use(); files('1.1.0 over it, after some use')
+    adb('reverse', 'tcp:3611', 'tcp:3611'); say('-- with the server'); lab('has'); lab('more'); lab('has'); use(); quran(); files('the new one over it, after some use')
     keep_pieces(); look_for_pieces()
     go('account', 'account'); tap('Sign out of this phone'); shot('asks'); tap('Sign out', last=True); time.sleep(6); shot('signed-out')
-    files('1.1.0 signed out'); look_for_pieces(); sh(f'am force-stop {APP}'); look_for_pieces(); lab('has'); lab('login'); lab('has', fresh=False); files('signed in again with the password only'); shot('locked')
+    files('signed out'); look_for_pieces(); sh(f'am force-stop {APP}'); look_for_pieces(); lab('has'); lab('login'); lab('has', fresh=False); files('signed in again with the password only'); shot('locked')
     # Another account, to delete
-    sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); files('another account, after some use')
+    sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); lab('more'); use(); quran(); files('another account, after some use')
     keep_pieces(); go('account/delete', 'delete'); tap('Continue'); time.sleep(1); tap('Your password', last=True); sh('input text Correct-horse-9'); time.sleep(1); shot('password'); sh('input keyevent 66'); time.sleep(3); shot('code')
     sh('input text 123456'); time.sleep(1); shot('typed'); tap('Delete my account permanently'); time.sleep(7); shot('deleted'); say('server:', server('about'))
     files('the account deleted'); look_for_pieces(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot('next-start'); files('and at the next start')
@@ -97,7 +114,7 @@ def fill():
     uid = sh(f'stat -c %u {HOME}').strip()
     say('  room left:', sh('df -k /data | tail -1').split()[3], 'KB; the app can write 32 KB more:', sh(f"su {uid} sh -c 'dd if=/dev/zero of={HOME}/cache/probe bs=32k count=1 2>&1; ls -l {HOME}/cache/probe; rm -f {HOME}/cache/probe'").strip().replace('\n', ' | ')[:300])
 def empty(): sh('rm -f /data/local/tmp/fill.*'); time.sleep(1)
-def fresh(): sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); use(); keep_pieces()
+def fresh(): sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); lab('in', 90); lab('more'); use(); quran(); keep_pieces()
 def afterwards(name):
     shot(name); files(name); look_for_pieces(); empty(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); shot(name + '-start'); files(name + ', at the next start with room again'); look_for_pieces()
 def no_room():
@@ -114,4 +131,4 @@ def deletes():
         if any(t == 'Try again' for t, *_ in nodes()):
             empty(); tap('Try again'); time.sleep(4); say('after room and Try again:', [t for t, *_ in nodes()]); files(f'deleted {time_}, tried again'); shot(f'again-{time_}')
         empty(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); files(f'deleted {time_}, at the next start with room again'); look_for_pieces()
-{'all': everything, 'full': no_room, 'deletes': deletes}[PART]()
+{'all': everything, 'full': no_room, 'deletes': deletes, 'look': look, 'dark': look}[PART]()

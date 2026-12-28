@@ -1,4 +1,4 @@
-# 1.1.0 installed over 1.0.0 on an emulator, and what signing out leaves. Runs only on this branch, which is never merged.
+# The full build installed over 1.1.0 on an emulator, and what signing out leaves. Runs only on this branch, which is never merged.
 name: Over the old one
 on:
   push:
@@ -10,7 +10,7 @@ env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   build:
-    strategy: { matrix: { commit: ['32b41ee67a1005f3600199cfb295f1d9cfa130ce', '1ce9acc6791df5912cdce817493325f42c0ef241'] } }
+    strategy: { matrix: { commit: ['1ce9acc6791df5912cdce817493325f42c0ef241', '09a3ea48ba808f7a31833cf4d5ddc7a1574cba0e'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -41,7 +41,7 @@ jobs:
         with: { path: app.apk, key: "${{ steps.built.outputs.cache-primary-key }}" }
   over:
     needs: build
-    strategy: { fail-fast: false, matrix: { part: [all, full, deletes] } }
+    strategy: { fail-fast: false, matrix: { part: [all, full, deletes, look, dark] } }
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -49,10 +49,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - uses: actions/cache/restore@v4
-        with: { path: app.apk, key: "over-32b41ee67a1005f3600199cfb295f1d9cfa130ce-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
+        with: { path: app.apk, key: "over-1ce9acc6791df5912cdce817493325f42c0ef241-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk old.apk
       - uses: actions/cache/restore@v4
-        with: { path: app.apk, key: "over-1ce9acc6791df5912cdce817493325f42c0ef241-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
+        with: { path: app.apk, key: "over-09a3ea48ba808f7a31833cf4d5ddc7a1574cba0e-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk new.apk && npm ci
       - name: Emulator's parts
         run: |

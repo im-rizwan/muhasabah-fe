@@ -27,6 +27,24 @@ const WHAT: Record<string, () => Promise<void>> = {
     useReminderSettings.getState().change({ on: true, offered: true });
   },
   login,
+  /** What only the full build has: a list of their own, a place, a bookmark and a note in the Quran, a habit every few days. */
+  async more() {
+    await until(() => keep.state.getState().standing === 'open');
+    const list = await ask('POST /own/lists', { body: { name: 'qzclinic', icon: 'health' } });
+    const put = (body: object) => ask('POST /own/lists/{id}/items', { path: { id: list.id }, body });
+    const every = { days: [0, 1, 2, 3, 4, 5, 6] };
+    const tablet = await put({ name: 'qztablet', kind: 'DONE', when: every, perDay: 2 });
+    const weight = await put({ name: 'qzweight', kind: 'AMOUNT', word: 'kg', when: every });
+    await ask('POST /own/entries', { body: { itemId: tablet.id, date: day(0), t: '08:10' } });
+    await ask('POST /own/entries', { body: { itemId: weight.id, date: day(1), n: 72.4 } });
+    await ask('PUT /quran/place', { body: { surah: 18, verse: 10, date: day(0) } });
+    await ask('PUT /quran/marks/{verse}', { path: { verse: '67:13' }, body: { on: true, date: day(0) } });
+    await ask('PUT /quran/notes/{verse}', { path: { verse: '67:16' }, body: { text: 'qzverse', date: day(0) } });
+    await ask('POST /routine/items', { body: { kind: 'QURAN', name: 'Quran', startDate: day(0), unit: 'PAGES', target: 5, days: [0, 1, 2, 3, 4, 5, 6] } });
+    await ask('POST /routine/items', { body: { kind: 'MOVEMENT', name: 'Walk', startDate: day(0), unit: 'TIMES', target: 1, days: [0, 1, 2, 3, 4, 5, 6], perWeek: 3 } });
+    useReminderSettings.getState().change({ own: { [tablet.id]: { at: ['08:00', '20:00'], named: true } } } as never);
+    await keep.send();
+  },
   async has() {
     await until(() => useAuthStore.getState().status !== 'booting');
     const { status, user } = useAuthStore.getState();
@@ -35,6 +53,8 @@ const WHAT: Record<string, () => Promise<void>> = {
     const prayers = await ask('GET /tracking/prayers/daily', { query: { limit: 100 } });
     const [types, dhikr, items] = [await ask('GET /customization/dhikr-types'), await ask('GET /tracking/dhikr', { query: { limit: 100 } }), await ask('GET /routine/items')];
     say('HAS', { status, standing, waiting, name: user?.displayName, city: user?.city, prayers: prayers.items.length, days: [...new Set(prayers.items.map((p: { date: string }) => p.date.slice(0, 10)))].length, list: types.some((t: { name: string }) => t.name === 'qzlist'), dhikr: dhikr.items.map((d: { count: number; notes: string }) => [d.count, d.notes]), habit: items.some((i: { name: string }) => i.name === 'qzhabit') });
+    const [lists, kept] = await Promise.all([ask('GET /own/lists').catch(() => null), ask('GET /quran/kept').catch(() => null)]);
+    say('AND', { lists: lists?.map((l: any) => [l.name, l.items.map((i: any) => [i.name, i.uses])]), kept: kept && [kept.places.length, kept.marks.length, kept.notes.map((n: any) => n.text)], reminders: useReminderSettings.getState().settings });
   },
 };
 const take = (url: string | null) => {
