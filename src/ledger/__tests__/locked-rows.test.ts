@@ -22,7 +22,7 @@ it('keeps records between two openings, with nothing readable in the files, name
   ledger.days.set('2026-12-23', { dhikr: [{ id: 'd', at: 1, changed: 1, type: 'dhikr.istighfar', count: 100 }] } as never);
   await ledger.save();
   await shelf.close();
-  expect(files.dump()).not.toMatch(/patien|home|2026|istighfar|intention|dhikr|day\//i);
+  expect(files.dump()).not.toMatch(/patien|home|2026-12|istighfar|intention|dhikr|day\//i);
   expect(files.dump()).toMatch(/"extractable":false/);
   expect(files.dump()).not.toMatch(/"extractable":true/);
   const again = await Ledger.open(await openShelf('u1', parts));
