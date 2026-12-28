@@ -67,4 +67,12 @@ final class UITests: XCTestCase {
     }
     check("20 slides open nothing", slid == 0, "\(slid) did, \(moved) moved the bar"); check("20 scrolls from the bar open nothing", scrolled == 0, "\(scrolled) did"); shot("after")
   }
+  func test3Notes() {
+    for (name, q) in [("welcome", "data=returning&at=15:50"), ("friday", "data=rich&at=11:00&day=2027-01-01"), ("offer", "data=rich&at=15:50&day=2027-01-05")] {
+      open("?\(q)&go=%2Ftoday", 14); let c = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Close “")).firstMatch
+      guard c.waitForExistence(timeout: 6), bar.exists else { check("\(name): a note is there", false, words()); continue }
+      shot(name); let y = bar.frame.minY; check("\(name): its cross is 44 or more to touch", c.frame.width >= 44 && c.frame.height >= 44, "\(c.frame)"); c.tap(); Thread.sleep(forTimeInterval: 1.0); shot(name + "-closed")
+      check("\(name): one press closes it, and the day comes up", !c.exists && bar.frame.minY < y - 40, "\(y) to \(bar.frame.minY)")
+    }
+  }
 }
