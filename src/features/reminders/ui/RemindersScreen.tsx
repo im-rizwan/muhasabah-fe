@@ -4,6 +4,7 @@ import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { Notice } from '@/components/ui/Notice';
+import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
@@ -57,9 +58,9 @@ export function RemindersScreen() {
 
   if (!canRemind) {
     return frame(
-      <Notice icon="bell" title="Reminders come from the phone app">
+      <PhoneOnly icon="bell" title="Reminders come from the phone app">
         A website can’t remind you by itself. Turn them on in Muhasabah on your phone, under Settings.
-      </Notice>
+      </PhoneOnly>
     );
   }
 

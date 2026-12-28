@@ -1,11 +1,12 @@
 import { router, type Href } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useScreenInsets } from '@/components/layout/screen-insets';
 import { useWebColumn } from '@/components/layout/web-column';
 import { Avatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { Text } from '@/components/ui/Text';
 import { YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
 import { RECOVERY_HREF } from '@/features/key/home';
@@ -104,6 +105,7 @@ export function SettingsHubScreen() {
         {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? 'You started again on this device' : codeMark === 'unseen' ? 'Save one, so a new device can open your entries' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
       </ListGroup>
+      {Platform.OS === 'web' ? <PhoneOnly>The phone app also reminds you, turns with you to the Qibla, and opens without internet.</PhoneOnly> : null}
     </ScrollView>
   );
 }

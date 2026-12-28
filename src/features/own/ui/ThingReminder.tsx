@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SectionTitle } from '@/components/ui/SectionTitle';
+import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { Switch } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
 import { ownTimes } from '@/features/reminders/own';
@@ -46,9 +47,10 @@ export function useThingReminder() {
   };
 }
 
-/** Shown on a phone, for a thing that has its days. */
+/** For a thing that has its days. The website says where reminders are. */
 export function ThingReminder({ draft, reminder }: { draft: ItemDraft; reminder: ReturnType<typeof useThingReminder> }) {
-  if (!canRemind || !draft.when) return null;
+  if (!draft.when) return null;
+  if (!canRemind) return <PhoneOnly>In the phone app you can be reminded on those days.</PhoneOnly>;
   const { draft: on, setDraft } = reminder;
   const at = on ? fitting(on.at, draft.perDay) : [];
   return (
