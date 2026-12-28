@@ -1,0 +1,78 @@
+# The finished app for an iPhone, not signed, inside the small Xcode project that signs it on a Mac. Runs only on this branch, which is never merged. Publishes nothing.
+name: iPhone
+on:
+  push:
+    branches: [lab-iphone]
+permissions:
+  contents: read
+env:
+  EXPO_NO_TELEMETRY: 1
+jobs:
+  build:
+    strategy: { matrix: { kind: [phone, lab] } }
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - if: matrix.kind == 'lab'
+        run: python3 lab/patch.py
+      - run: npx expo prebuild --platform ios --clean
+      - name: Build
+        run: |
+          xcodebuild -version
+          if [ ${{ matrix.kind }} = phone ]; then to="-sdk iphoneos CODE_SIGNING_ALLOWED=NO"; else to="-sdk iphonesimulator -arch arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES"; fi
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release $to -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          ls build/Build/Products/*/Muhasabah.app | head -60; du -sh build/Build/Products/*/Muhasabah.app
+          cd build/Build/Products/*/ && ditto -c -k --keepParent Muhasabah.app /tmp/app.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: 'app-${{ matrix.kind }}', path: /tmp/app.zip, retention-days: 2, compression-level: 0 }
+  sign:
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/apps }
+      - run: npm ci
+      - name: Pack
+        run: |
+          for k in phone lab; do mkdir -p /tmp/$k && ditto -x -k /tmp/apps/app-$k/app.zip /tmp/$k; done
+          iphone/pack.sh "/tmp/lab-pack" /tmp/phone/Muhasabah.app /tmp/lab/Muhasabah.app
+          iphone/pack.sh "/tmp/out/Muhasabah for iPhone" /tmp/phone/Muhasabah.app
+          cat "/tmp/out/Muhasabah for iPhone/start/Info.plist"
+          cd /tmp/out && ditto -c -k --keepParent "Muhasabah for iPhone" /tmp/Muhasabah-for-iPhone.zip; ls -l /tmp/Muhasabah-for-iPhone.zip; shasum -a 256 /tmp/Muhasabah-for-iPhone.zip
+      - name: For an iPhone, signed without an account
+        run: |
+          # As after a download in a browser: every file carries the note of where it came from
+          mkdir /tmp/down && cd /tmp/down && ditto -x -k /tmp/Muhasabah-for-iPhone.zip . && cd "Muhasabah for iPhone"
+          xattr -wr com.apple.quarantine '0081;00000000;Safari;' .
+          for time in first again; do
+            xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphoneos -destination generic/platform=iOS -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES -quiet; echo "$time: $?"
+          done
+          app=/tmp/dd/Build/Products/Release-iphoneos/Muhasabah.app
+          codesign --verify --deep --strict --verbose=2 $app; codesign -dvv $app 2>&1 | head -20; codesign -d --entitlements - $app 2>&1 | tail -8
+          for f in $app/Frameworks/*; do codesign --verify --strict $f && echo "ok $(basename $f)"; done
+          plutil -p $app/Info.plist
+          diff -rq /tmp/phone/Muhasabah.app $app || true
+          otool -l $app/Muhasabah | grep -A4 LC_BUILD_VERSION; lipo -archs $app/Muhasabah
+          strings -a $app/main.jsbundle | grep -o "muhasabah-api.onrender.com\|localhost:3611" | sort | uniq -c
+      - name: On a simulator, through the same project
+        run: |
+          mkdir -p shots; cd /tmp/lab-pack
+          xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/ds CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO -quiet; echo $?
+          cd $GITHUB_WORKSPACE; app=/tmp/ds/Build/Products/Release-iphonesimulator/Muhasabah.app; codesign --verify --deep --strict --verbose=2 $app
+          (npx jest --rootDir . --testMatch '**/lab/server.test.ts' --forceExit > shots/server.txt 2>&1 &)
+          id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot $id; xcrun simctl bootstatus $id -b | tail -1; curl -s localhost:3611/about
+          python3 lab/iphone.py $app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots, retention-days: 2 }
+      - uses: actions/upload-artifact@v4
+        with: { name: 'Muhasabah for iPhone', path: /tmp/Muhasabah-for-iPhone.zip, retention-days: 2, compression-level: 0 }
