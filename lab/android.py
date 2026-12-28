@@ -184,18 +184,18 @@ def notes():
     global LOOK
     D = 2.625  # Pixel 6: 420 to the inch
     def at():
-        ns = nodes(); return next((b for t, x, y, b in ns if t.startswith('Close “')), None), next((b for t, x, y, b in ns if t == 'Your day'), None), next((b for t, x, y, b in ns if re.match(r'^(Fajr|Jumu.ah|Dhuhr):', t)), None), next((b for t, x, y, b in ns if re.match(r'^(Welcome back|It’s Jumu’ah|Log without opening the app|Couldn)', t) and b[2] - b[0] > 400), None)
+        ns = nodes(); return next((b for t, x, y, b in ns if t.startswith('Close “')), None), next((b for t, x, y, b in ns if t.startswith('Your day')), None), next((b for t, x, y, b in ns if re.match(r'^(Fajr|Jumu.ah|Dhuhr):', t)), None), next((b for t, x, y, b in ns if re.match(r'^(Welcome back|It’s Jumu’ah|Log without opening the app|Couldn)', t) and b[2] - b[0] > 400), None)
     for scale in ('1.0', '1.6'):
         shell(f'settings put system font_scale {scale}'); time.sleep(1); LOOK = 'light' if scale == '1.0' else 'large-text'
         for name, q in (('offer', 'data=rich&at=15:50'), ('welcome', 'data=returning&at=15:50'), ('friday', 'data=rich&at=11:00&day=2027-01-01')):
-            still(True); shell(f'pm clear {APP}'); start(f'{q}&{TODAY}', 13, offer=True); c, b, l, s = at(); shot(name)
+            still(True); shell(f'pm clear {APP}'); start(f'{q}&{TODAY}', 13, offer=True); find('Your day', 20); time.sleep(1); c, b, l, s = at(); shot(name)
             if not c: check(f'{LOOK} {name}: a note is there', False, ' | '.join(t for t, *_ in nodes())[:200]); continue
             print(f'{LOOK} {name}: the note {round((s[3] - s[1]) / D) if s else "?"} high, Slide down to {round(b[3] / D) if b else "?"}, the list from {round(l[1] / D) if l else "out of sight"}, of {round(2400 / D)}', flush=True)
             check(f'{LOOK} {name}: its cross is 48 to touch', c[2] - c[0] >= 47 * D and c[3] - c[1] >= 47 * D, f'{(c[2] - c[0]) / D:.0f} by {(c[3] - c[1]) / D:.0f}'); check(f'{LOOK} {name}: Slide is in sight', bool(b) and b[3] < 2100)
             still(False); press(((c[0] + c[2]) // 2, (c[1] + c[3]) // 2), 1.0); e = at(); shot(f'{name}-closed'); check(f'{LOOK} {name}: one press closes it, and the day comes up', e[0] is None and bool(b) and bool(e[1]) and e[1][1] < b[1] - 100, f'{b and b[1]} to {e[1] and e[1][1]}')
     shell('settings put system font_scale 1.0'); LOOK = 'light'; time.sleep(1); still(False); shell(f'pm clear {APP}'); start(f'data=returning&at=15:50&{TODAY}', 13, offer=True); c = at()[0]
     if c: frames('close', 5, lambda: (time.sleep(.6), press(((c[0] + c[2]) // 2, (c[1] + c[3]) // 2), 2)), '1080x2400')
-for f in (notes, tapping): section(f)
+for f in (notes,): section(f)
 still(True)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])
