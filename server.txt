@@ -1,0 +1,12 @@
+GET /api/v2/vault: VAULT_NOT_FOUND
+GET /api/v2/records: GET /v2/records without a session: undefined
+GET /api/v2/records: GET /v2/records without a session: undefined
+GET /api/v2/records: GET /v2/records without a session: undefined
+GET /api/v2/vault: VAULT_NOT_FOUND
+GET /api/v2/vault: GET /v2/vault without a session: undefined
+GET /api/v2/vault: GET /v2/vault without a session: undefined
+GET /api/v2/vault: GET /v2/vault without a session: undefined
+GET /api/v2/vault: VAULT_NOT_FOUND
+GET /api/v2/vault: GET /v2/vault without a session: undefined
+GET /api/v2/vault: GET /v2/vault without a session: undefined
+GET /api/v2/vault: GET /v2/vault without a session: undefined

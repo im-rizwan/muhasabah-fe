@@ -1,0 +1,87 @@
+PASS lab in 
+    DONE, in
+PASS Today 
+PASS the phone with the entries asks 
+PASS says the day 
+PASS stopped 
+PASS lab out 
+    DONE, out
+PASS lab login 
+    DONE, login
+FAIL locked Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Your name | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | Skip if you prefer | Only you can see it. | Male or female (optional) | 
+FAIL press I don Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Your name | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | Skip if you prefer | Only you can see it. | Male or female (optional) | 
+FAIL the phone first Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Qzname | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | 35 | Only you can see it. | Male or female (optional) | Male | Male | Femal
+FAIL press Erase my earlier entries Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Qzname | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | 35 | Only you can see it. | Male or female (optional) | Male | Male | Femal
+FAIL asked twice Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Qzname | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | 35 | Only you can see it. | Male or female (optional) | Male | Male | Femal
+FAIL press Keep my entries Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Qzname | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | 35 | Only you can see it. | Male or female (optional) | Male | Male | Femal
+FAIL nothing happened Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Qzname | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | 35 | Only you can see it. | Male or female (optional) | Male | Male | Femal
+FAIL press I don Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Qzname | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | 35 | Only you can see it. | Male or female (optional) | Male | Male | Femal
+FAIL press Erase my earlier entries Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Qzname | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | 35 | Only you can see it. | Male or female (optional) | Male | Male | Femal
+FAIL press Erase them on Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Qzname | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | 35 | Only you can see it. | Male or female (optional) | Male | Male | Femal
+FAIL now it waits Back | Back | Step 3 of 7 | Step 3 of 7 · About you | A little about you | A few quick screens, then your day is ready. | What should we call you? | What should we call you? | Qzname | Shown only to you, in greetings like “Good evening, Āʼishah”. Any language or script is fine. | Your age (optional) | Your age (optional) | 35 | Only you can see it. | Male or female (optional) | Male | Male | Femal
+FAIL lab onboard Monday 28 December · 19 Rajab | Good evening, Qzname | Your profile and settings | Q | Log without opening the app. One tap on a reminder logs the prayer. Turn on about ten a day | Log without opening the app | One tap on a reminder logs the prayer. Turn on about ten a day | Close “Log without opening the app” | Fajr tomorrow at 5:48 AM | 1 done today | 1 | done today | Isha | Now · Not logged yet
+    FAILED, onboard, ApiError: User has already completed onboarding, ApiError: User has already completed onboarding\n    at toApiError (address at index.android.bundle:1:1428871)\n    at ?anon_0_send (address at index.android.bundle:1:3878960)\n    at throw (native)\n    at anonymous (address at InternalBytecode.js:1:9017)\n    at step (address at InternalBytecode.js:1:6731)\n    at anonymous (address at InternalBytecode.js:1:7923)\n    at tryCallOne (address at InternalBytecode.js:1:1296)\n    at anonymous (address at InternalBytecode.js:1:4984)
+FAIL Today says the day Monday 28 December · 19 Rajab | Good evening, Qzname | Your profile and settings | Q | Log without opening the app. One tap on a reminder logs the prayer. Turn on about ten a day | Log without opening the app | One tap on a reminder logs the prayer. Turn on about ten a day | Close “Log without opening the app” | Fajr tomorrow at 5:48 AM | 1 done today | 1 | done today | Isha | Now · Not logged yet
+FAIL also without the internet One moment | Checking whether you have entries on another device. | Muhasabah can’t be reached right now | It goes on by itself once there’s a connection. | Try again | Try again | Sign out | Sign out
+FAIL press Close “Your earlier Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open | Open | Use my other phone instead | Use my other phone instead | I don’t have a code | I don’t h
+PASS closes for the day 
+FAIL Settings says the day Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open | Open | Use my other phone instead | Use my other phone instead | I don’t have a code | I don’t h
+FAIL press Recovery code Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open | Open | Use my other phone instead | Use my other phone instead | I don’t have a code | I don’t h
+FAIL press Get them back Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open | Open | Use my other phone instead | Use my other phone instead | I don’t have a code | I don’t h
+PASS back to the lock 
+PASS the scan opens there too 
+FAIL stopped: it is still open Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open | Open | Use my other phone instead | Use my other phone instead | I don’t have a code | I don’t h
+FAIL and at the second start Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open | Open | Use my other phone instead | Use my other phone instead | I don’t have a code | I don’t h
+FAIL and without the internet One moment | Checking whether you have entries on another device. | Muhasabah can’t be reached right now | It goes on by itself once there’s a connection. | Try again | Try again | Sign out | Sign out
+PASS lab in 
+    DONE, in
+PASS Today 
+PASS the phone with the entries asks 
+PASS says the day 
+PASS stopped 
+PASS lab out 
+    DONE, out
+PASS lab login 
+    DONE, login
+PASS locked 
+PASS the phone first 
+PASS asked twice 
+PASS nothing happened 
+PASS now it waits 
+PASS lab onboard 
+    DONE, onboard
+PASS Today says the day 
+PASS also without the internet 
+PASS closes for the day 
+PASS Settings says the day 
+PASS back to the lock 
+PASS the scan opens there too 
+PASS stopped: it is still open 
+PASS and at the second start 
+PASS and without the internet 
+PASS lab in 
+    DONE, in
+PASS Today 
+PASS the phone with the entries asks 
+PASS says the day 
+PASS stopped 
+PASS lab out 
+    DONE, out
+PASS lab login 
+    DONE, login
+PASS locked 
+PASS the phone first 
+PASS asked twice 
+PASS nothing happened 
+PASS now it waits 
+PASS lab onboard 
+    DONE, onboard
+PASS Today says the day 
+PASS also without the internet 
+PASS closes for the day 
+FAIL Settings says the day Settings | Close settings | Qzname, Pune, India · Edit your profile | Q | Qzname | Pune, India · Edit your profile | Prayer times, Calculated for Pune | Prayer times | Calculated for Pune | Reminders, Off | Reminders | Off | Pause before apps, Off. See how long you use your phone | Pause before apps | Off. See how long you use your phone | Choices when you log, Places you pray, dhikr, fasts, food 
+PASS back to the lock 
+PASS the scan opens there too 
+PASS stopped: it is still open 
+PASS and at the second start 
+PASS and without the internet 
