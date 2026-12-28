@@ -114,7 +114,7 @@ class Android:
         try: return subprocess.run(['adb', *a], capture_output=True, timeout=t).stdout
         except subprocess.TimeoutExpired: return b''
     def sh(self, c): return self.adb('shell', c).decode(errors='replace').replace('\r', '')
-    def open(self, path): self.sh(f"am start -W -a android.intent.action.VIEW -d 'muhasabah://{'/' if '?' in path else ''}{path.lstrip('/') if '?' not in path else path}' {APP}")
+    def open(self, path): self.sh(f"am start -W -a android.intent.action.VIEW -d 'muhasabah://{path if '?' in path else path.lstrip('/')}' {APP}")
     def shot(self, name): f = pic(f'android-{name}'); f.write_bytes(self.adb('exec-out', 'screencap', '-p')); return f
     def nodes(self):
         self.sh('uiautomator dump /mnt/lab/u.xml')
@@ -180,7 +180,7 @@ class IPhone:
             if (LAB / 'answer').exists(): return (LAB / 'answer').read_text()
             time.sleep(.1)
         say('  no answer to', what); return ''
-    def open(self, path): self.ask(f"open muhasabah://{'/' if '?' in path else ''}{path.lstrip('/') if '?' not in path else path}")
+    def open(self, path): self.ask(f"open muhasabah://{path if '?' in path else path.lstrip('/')}")
     def shot(self, name): f = pic(f'iphone-{name}'); self.ask(f'shot {f.absolute()}'); return f
     def texts(self): return self.ask('texts').split('\n')
     def wait(self, words, secs=20): return self.ask(f'wait {secs} {words}', secs + 30) == 'yes' or bool(say('  not seen:', words, '|', self.texts()[:30]))
