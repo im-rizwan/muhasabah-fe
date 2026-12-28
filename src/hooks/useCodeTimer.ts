@@ -55,7 +55,8 @@ export function useWaitUntil(until: number | null): { minutes: number; over: boo
   const now = useNow(until !== null);
   if (until === null) return { minutes: 0, over: true };
   const ms = Math.max(0, until - now);
-  return { minutes: Math.max(1, Math.ceil(ms / 60000)), over: ms === 0 };
+  // `now` may be a tick old, which would make 5 minutes 6 for a moment
+  return { minutes: Math.max(1, Math.ceil((ms - TICK_MS) / 60000)), over: ms === 0 };
 }
 
 /** "0:42", as in "You can send a new code in 0:42". */

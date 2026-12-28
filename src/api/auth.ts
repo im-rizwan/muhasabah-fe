@@ -10,42 +10,54 @@ import { withKey } from './vault';
 /**
  * The number of each sign-up begun since the app was opened. The code in the
  * email works only together with it, so nobody else's password can end up on
- * the account. In memory alone: someone who closed the app signs in, and the
- * right password gives the number again.
+ * the account. In memory here; features/auth/begun.ts keeps the one that waits
+ * for its code, and otherwise the right password gives the number again.
  */
 const signUps = new Map<string, string>();
 const remember = (email: string, signUp: unknown) => {
   if (typeof signUp === 'string') signUps.set(email.toLowerCase(), signUp);
 };
-const signUpOf = (email: string) => {
+const withSignUp = (email: string) => {
   const signUp = signUps.get(email.toLowerCase());
   return signUp ? { signUp } : null;
 };
 
+/**
+ * Asks the server to say it when an address has an account: 409 EMAIL_TAKEN,
+ * and 404 SIGN_UP_NOT_FOUND. Without it an app from before gets the old answers.
+ */
+const SAY = { sayIfTaken: true };
+
 export const authApi = {
   /**
-   * 201, the same for an address that has an account: that is told by email.
+   * 201 for a new address, and for one that was never confirmed.
+   * 409 EMAIL_TAKEN when it has an account (Rizwan, 28 December 2026: "Say it straight away"),
+   * though not always: past 10 a day for one network and 50 for everybody it is 201 there too,
+   * so that nobody can check a long list of addresses. Then only the email tells.
    * `agreed` is the version of the Terms they ticked (features/auth/agreement.ts).
    * 403 TERMS_NOT_AGREED when the server wants another one.
    */
   register: async (email: string, password: string, agreed?: string) => {
-    const answer = await request('POST /auth/register', { body: { email, password, ...(agreed ? { agreed } : null) }, config: PUBLIC });
+    const answer = await request('POST /auth/register', { body: { email, password, ...SAY, ...(agreed ? { agreed } : null) }, config: PUBLIC });
     remember(email, (answer as { signUp?: unknown }).signUp);
     return answer;
   },
-  /** Whether this app began a sign-up with that address since it was opened. */
-  signingUp: (email: string) => signUps.has(email.toLowerCase()),
+  /** The number of the sign-up that this app began with that address. */
+  signUpOf: (email: string) => signUps.get(email.toLowerCase()) ?? null,
+  /** Goes on with a sign-up from before the app was closed (features/auth/begun.ts). */
+  goOnWith: remember,
 
-  /** 200 signs in. 422 wrong or expired code, or a confirmed address. 429 too many tries. */
+  /** 200 signs in. 422 wrong or expired code. 409 EMAIL_TAKEN: confirmed already (422 too, from an older server). 429 too many tries. */
   verifyEmail: (email: string, otp: string) =>
-    request('POST /auth/verify-email', { body: { email, otp, ...signUpOf(email) }, config: PUBLIC }),
+    request('POST /auth/verify-email', { body: { email, otp, ...SAY, ...withSignUp(email) }, config: PUBLIC }),
 
   /**
-   * Always the same vague success. 429 after 5 codes in 15 minutes.
+   * 409 EMAIL_TAKEN, 404 SIGN_UP_NOT_FOUND and 503 say why no code comes; an older server
+   * answers 200 whatever happens. 429 after 5 codes in 15 minutes.
    * TODO(api-issue-42): no server cooldown; the client waits 60 s between sends.
    */
   resendVerification: (email: string) =>
-    request('POST /auth/resend-verification', { body: { email, ...signUpOf(email) }, config: PUBLIC }),
+    request('POST /auth/resend-verification', { body: { email, ...SAY, ...withSignUp(email) }, config: PUBLIC }),
 
   /**
    * 401 INVALID_CREDENTIALS | PASSWORD_RESET_REQUIRED (no code is sent by itself) |

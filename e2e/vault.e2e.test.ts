@@ -530,16 +530,14 @@ real('the app against the real server', () => {
     const { resetToken } = await authApi.verifyResetOtp(email, mailed('PASSWORD_RESET'));
     await tokenStore.set((await authApi.resetPassword(resetToken, PASSWORD)).tokens);
     expect(await sessions()).toEqual([true]);
-    // An address that has an account: the same answer, and an email without a code
+    // An address that has an account
     const taken = `taken.${email}`;
     await authApi.register(taken, PASSWORD);
     await authApi.verifyEmail(taken, signUpCode());
-    await usersApi.requestEmailChange(taken, PASSWORD);
-    // The server keeps a code there too, so that nobody can feel a difference. It does nothing, and isn't in the email
-    expect(await refused(usersApi.confirmEmailChange(mailed('EMAIL_CHANGE')))).toMatch(/^4/);
+    // The server says so, or it keeps a code there too, so that nobody can feel a difference. It does nothing, and isn't in the email
+    if ((await refused(usersApi.requestEmailChange(taken, PASSWORD))) !== '409 EMAIL_TAKEN') expect(await refused(usersApi.confirmEmailChange(mailed('EMAIL_CHANGE')))).toMatch(/^4/);
     expect(address()).toBe(email);
-    await authApi.register(email, PASSWORD);
-    expect(await refused(authApi.verifyEmail(email, '123456'))).toMatch(/^422/);
+    if ((await refused(authApi.register(email, PASSWORD))) !== '409 EMAIL_TAKEN') expect(await refused(authApi.verifyEmail(email, '123456'))).toMatch(/^422/);
     // Five wrong passwords, then not even the right one
     for (let n = 0; n < 4; n++) expect(await refused(authApi.login(email, 'Wrong-dawn24'))).toBe('401 INVALID_CREDENTIALS');
     expect(await refused(authApi.login(email, 'Wrong-dawn24'))).toBe('401 PASSWORD_RESET_REQUIRED');
@@ -552,6 +550,35 @@ real('the app against the real server', () => {
     expect((await authApi.sessions()).length).toBe(here);
     await authApi.logoutAll();
     expect(sql(`SELECT count(*) FROM accounts.session s JOIN accounts.account a ON a.id = s.user_id WHERE a.email = '${taken}'`)).toBe('0');
+  });
+
+  it('an address that has an account is told at once, by a server that can, and nobody else is', async () => {
+    const answer = (work: Promise<unknown>) => work.then(() => 'ok', (e: { code?: string }) => e.code);
+    const email = await person();
+    const says = (await answer(authApi.register(email, PASSWORD))) === 'EMAIL_TAKEN';
+    // A server from before says nothing, so the page for the code has to
+    if (!says) return;
+    expect(await answer(usersApi.requestEmailChange(`other.${email}`, PASSWORD))).toBe('ok');
+    // Begun and never confirmed: again, and the code still works after a wrong one
+    const begun = `begun.${email}`;
+    expect(await answer(authApi.register(begun, PASSWORD))).toBe('ok');
+    expect(await answer(authApi.register(begun, PASSWORD))).toBe('ok');
+    expect(await answer(authApi.resendVerification(begun))).toBe('ok');
+    const code = signUpCode();
+    expect(await answer(authApi.verifyEmail(begun, code === '123456' ? '654321' : '123456'))).toBe('OPERATIONAL_ERROR');
+    expect(await answer(authApi.verifyEmail(begun, code))).toBe('ok');
+    // The answer to that got lost: the same code again, and a new one
+    expect(await answer(authApi.verifyEmail(begun, code))).toBe('EMAIL_TAKEN');
+    expect(await answer(authApi.resendVerification(begun))).toBe('EMAIL_TAKEN');
+    // Changing an address says it too. Whether that stays is still Rizwan's to decide: without it, 'ok'
+    expect(['EMAIL_TAKEN', 'ok']).toContain(await answer(usersApi.requestEmailChange(begun, PASSWORD)));
+    // A sign-up from before the app was closed goes on with its number, and one that the server doesn't know has run out
+    const kept = `kept.${email}`;
+    await authApi.register(kept, PASSWORD);
+    authApi.goOnWith(kept, authApi.signUpOf(kept));
+    expect(await answer(authApi.resendVerification(kept))).toBe('ok');
+    authApi.goOnWith(kept, 'AAAAAAAAAAAAAAAAAAAAAA');
+    expect(await answer(authApi.resendVerification(kept))).toBe('SIGN_UP_NOT_FOUND');
   });
 
   it('what Settings, Connection asks', async () => {
