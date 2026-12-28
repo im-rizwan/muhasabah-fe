@@ -3,6 +3,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { authApi } from '@/api/auth';
 import { ApiError } from '@/api/errors';
 import { arrivalApi } from '@/api/vault';
+import { useAuthStore } from '@/store/auth';
 import { openWeb, pathname, setUp, settle, tearDownWeb } from '@/smoke/__testutils__/web';
 
 /** The website makes no accounts: they begin in the phone app, and a scan brings a browser in. */
@@ -58,8 +59,8 @@ it('sends somebody who never confirmed their email back to the phone', async () 
 });
 
 it('shows a code to scan, which is nowhere in the address or in what the server is given', async () => {
-  const begin = jest.spyOn(arrivalApi, 'begin').mockResolvedValue({ expiresIn: 120 } as never);
-  jest.spyOn(arrivalApi, 'collect').mockResolvedValue({ status: 'waiting' } as never);
+  const begin = jest.spyOn(arrivalApi, 'begin').mockResolvedValue(undefined);
+  jest.spyOn(arrivalApi, 'collect').mockResolvedValue({ state: 'waiting' });
   await openWeb('/register');
   await press('Sign in with your phone');
   expect(pathname()).toBe('/with-your-phone');
@@ -68,4 +69,18 @@ it('shows a code to scan, which is nowhere in the address or in what the server 
   expect(window.location.search + window.location.hash).toBe('');
   const given = JSON.stringify(begin.mock.calls);
   expect(given).not.toMatch(/MUHASABAH1/);
+});
+
+it('opens by its address, and from Sign in opened by its address, before anybody looked who is signed in', async () => {
+  jest.spyOn(arrivalApi, 'begin').mockResolvedValue(undefined);
+  jest.spyOn(arrivalApi, 'collect').mockResolvedValue({ state: 'waiting' });
+  useAuthStore.setState({ status: 'booting', user: null });
+  const { unmount } = await openWeb('/with-your-phone');
+  expect(screen.getByRole('img', { name: 'A QR code for your phone to scan' })).toBeTruthy();
+  await act(async () => unmount());
+  useAuthStore.setState({ status: 'booting', user: null });
+  await openWeb('/sign-in');
+  await press('Sign in with your phone');
+  expect(pathname()).toBe('/with-your-phone');
+  expect(screen.getByRole('img', { name: 'A QR code for your phone to scan' })).toBeTruthy();
 });
