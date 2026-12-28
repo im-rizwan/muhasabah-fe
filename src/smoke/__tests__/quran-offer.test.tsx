@@ -31,6 +31,8 @@ const summary = (p: Awaited<ReturnType<typeof phone>>, date: string) => p.send<D
 async function today(json: string) {
   const p = await phone(new Date(2026, 11, 14, 14, 0));
   await p.habit({ name: 'Quran', kind: 'QURAN', unit: 'PAGES', target: 1 }, '2026-12-13');
+  // Someone who was here this morning: after days away nothing is counted
+  await p.send('POST', '/tracking/prayers/daily', { prayerName: 'FAJR', prayerStatusId: 'PRAYED_ON_TIME', date: DAY });
   row = json;
   keep.state.setState({ standing: 'open' });
   await openApp('/today');

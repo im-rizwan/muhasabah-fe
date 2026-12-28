@@ -11,12 +11,13 @@ const NAME = '~reading';
 /** Every way the app has to speak to the server, counted. */
 function counted(server: FakeAccount) {
   const asked: string[] = [];
-  server.api = new Proxy(server.api, {
-    get: (api, name: string) => {
-      const was = (api as never as Record<string, unknown>)[name];
-      return typeof was === 'function' ? (...args: unknown[]) => (asked.push(name), (was as (...a: unknown[]) => unknown).apply(api, args)) : was;
+  const api = new Proxy(server.api, {
+    get: (was_, name: string) => {
+      const was = (was_ as never as Record<string, unknown>)[name];
+      return typeof was === 'function' ? (...args: unknown[]) => (asked.push(name), (was as (...a: unknown[]) => unknown).apply(was_, args)) : was;
     },
   });
+  Object.assign(server, { api });
   return asked;
 }
 

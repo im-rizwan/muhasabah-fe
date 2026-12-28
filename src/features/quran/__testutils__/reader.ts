@@ -9,10 +9,10 @@ export interface Book {
   tall: (verse: number) => number;
 }
 export function bookOf(texts: QuranTexts, english: Translation): Book {
-  const arabic = (v: number) => texts.arabic(verseAt(v).surah)[verseAt(v).verse - 1]!;
+  const words = (v: number) => texts.counts(verseAt(v).surah)[verseAt(v).verse - 1]!;
   return {
-    words: (v) => Math.max(1, arabic(v).split(/\s+/).length - 1),
-    tall: (v) => 64 + Math.ceil(arabic(v).length / 62) * 54 + Math.ceil(english.verses(verseAt(v).surah)[verseAt(v).verse - 1]!.length / 46) * 25 + (verseAt(v).verse === 1 ? 190 : 0),
+    words,
+    tall: (v) => 64 + Math.ceil(words(v) / 8) * 54 + Math.ceil(english.verses(verseAt(v).surah)[verseAt(v).verse - 1]!.length / 46) * 25 + (verseAt(v).verse === 1 ? 190 : 0),
   };
 }
 

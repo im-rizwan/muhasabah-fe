@@ -26,20 +26,11 @@ export function useVisit(kept = true): Visit {
   return visit;
 }
 
-const counts = new WeakMap<Quran, Map<number, number>>();
-/** Arabic words in a verse; its number at the end isn't one. */
-export function wordsOf(quran: Quran): (verse: number) => number {
-  let known = counts.get(quran);
-  if (!known) counts.set(quran, (known = new Map()));
-  return (index) => {
-    let n = known.get(index);
-    if (n === undefined) {
-      const { surah, verse } = verseAt(index);
-      known.set(index, (n = Math.max(1, quran.texts.arabic(surah)[verse - 1]!.split(/\s+/).length - 1)));
-    }
-    return n;
-  };
-}
+/** Arabic words in a verse. */
+const wordsIn = ({ texts }: Quran) => (index: number): number => {
+  const { surah, verse } = verseAt(index);
+  return texts.counts(surah)[verse - 1]!;
+};
 
 /**
  * Looks at what is on the screen, while the reader is what someone sees. `resting`: something lies over it.
@@ -56,7 +47,7 @@ export function useWatch({ visit, opened, view, mode, quran, resting }: { visit:
   useFocusEffect(
     useCallback(() => {
       if (!kept || !quran) return undefined;
-      const words = wordsOf(quran);
+      const words = wordsIn(quran);
       reading.words = words;
       let last = Date.now();
       const look = () => {
