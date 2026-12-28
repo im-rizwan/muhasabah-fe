@@ -1,0 +1,63 @@
+import XCTest
+
+/// Signing up with every answer the server can give, on a simulator, pressed as a person would.
+final class UITests: XCTestCase {
+  let app = XCUIApplication(bundleIdentifier: "com.muhasabah.app")
+  let look = ProcessInfo.processInfo.environment["LOOK"] ?? "light"
+  static var number = 0
+  override func setUp() { continueAfterFailure = true }
+  func shot(_ name: String) {
+    UITests.number += 1
+    try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: String(format: "/tmp/lab/shots/%@-%02d-%@.png", look, UITests.number, name)))
+  }
+  func say(_ line: String) {
+    let h = FileHandle(forWritingAtPath: "/tmp/lab/shots/results.txt")!
+    h.seekToEndOfFile(); h.write((line + "\n").data(using: .utf8)!); h.closeFile()
+  }
+  func words() -> String { app.staticTexts.allElementsBoundByIndex.prefix(14).map { $0.label }.joined(separator: " | ") }
+  func check(_ what: String, _ ok: Bool) { say((ok ? "PASS " : "FAIL ") + what + (ok ? "" : " (\(words()))")); if !ok { shot("failed") } }
+  func any(_ part: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
+  func has(_ part: String, _ wait: TimeInterval = 7) -> Bool { any(part).waitForExistence(timeout: wait) }
+  /// The last one on the page with these words: "Sign in" is a title, a link and a button
+  func press(_ label: String, _ wait: TimeInterval = 1.6) {
+    let all = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label))
+    guard all.firstMatch.waitForExistence(timeout: 6) else { return check("press \(label)", false) }
+    let e = all.allElementsBoundByIndex.last { $0.isHittable } ?? all.firstMatch
+    e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); Thread.sleep(forTimeInterval: wait)
+  }
+  func hide() { if app.keyboards.firstMatch.exists { app.swipeDown(velocity: .fast); Thread.sleep(forTimeInterval: 0.8) }; if app.keyboards.firstMatch.exists { app.staticTexts.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8) } }
+  func notNow() { let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]; if b.waitForExistence(timeout: 1.5) { b.tap() }; let c = app.buttons["Not Now"]; if c.exists { c.tap() } }
+  func email() -> String { app.textFields.firstMatch.value as? String ?? "" }
+  func form(_ who: String) {
+    app.terminate(); app.launch(); Thread.sleep(forTimeInterval: 5)
+    // Whatever the last one left: the code page, Sign in, or the opening pages
+    if has("Change email", 2) { press("Change email") } else if has("Skip", 1) { press("Skip"); press("Create account") } else { hide(); press("Create an account") }
+    if has("How old are you?") { press("18 or over"); press("Continue") }
+    let e = app.textFields.firstMatch; e.tap(); if let old = e.value as? String, old.contains("@"), !old.contains("you@") { e.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
+    e.typeText("\(who)@lab.example\n"); let p = app.secureTextFields.firstMatch; p.tap(); p.typeText("Quiet-dawn24"); hide()
+    let box = app.switches.firstMatch.exists ? app.switches.firstMatch : app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "18", "agree")).firstMatch
+    if box.exists { box.tap() }
+    if who == "has" { shot("typed") }
+    press("Create account", 3); notNow()
+  }
+  func code(_ c: String) { let f = app.textFields.firstMatch; f.tap(); f.typeText(c); Thread.sleep(forTimeInterval: 3) }
+  func test1() {
+    guard look == "light" else { return }
+    form("has"); check("it says so on the page", has("You already have an account")); shot("taken"); check("what was typed is there", email() == "has@lab.example")
+    press("Sign in"); check("Sign in has the address", has("Welcome back") && email() == "has@lab.example"); shot("sign-in"); press("Back"); check("Back: the page as it was", has("You already have an account"))
+    press("Forgot password?"); check("Forgot has it too", has("Reset your password") && email() == "has@lab.example"); shot("forgot"); press("Sign in"); check("from there to Sign in", has("Welcome back"))
+    form("quiet"); check("201 for an address: the code page", has("No code in the email?")); shot("code-keyboard"); hide(); shot("code")
+    code("111111"); check("a wrong code says what to do", has("That code isn")); hide(); shot("wrong")
+    app.terminate(); app.launch(); Thread.sleep(forTimeInterval: 5); check("closed and opened again: the code page", has("quiet@lab.example")); hide(); shot("again")
+    check("too old", has("This code has expired", 95)); shot("expired"); press("Send a new code", 3); check("a new one", has("New code sent")); hide(); shot("resent")
+    press("Sign in"); check("Sign in from the code page", has("Welcome back")); press("Back"); press("Change email"); check("Change email", has("How old are you?")); app.terminate(); app.launch(); check("and then it opens on Sign in", has("Welcome back", 12)); shot("left")
+    form("done"); code("123456"); check("confirmed already", has("Your email is already confirmed")); shot("confirmed")
+    form("lost"); code("123456"); check("no answer", has("Couldn", 15)); hide(); shot("no-answer"); press("Confirm email", 3); check("it may have worked", has("may be confirmed already")); hide(); shot("maybe")
+    form("old"); hide(); Thread.sleep(forTimeInterval: 6); press("Send a new code", 3); check("run out", has("This sign-up has run out")); shot("run-out"); press("Create your account again"); check("begins again", has("How old are you?"))
+    form("full"); hide(); Thread.sleep(forTimeInterval: 6); press("Send a new code", 3); check("no more emails", has("any more emails today")); shot("no-emails")
+  }
+  func test2() {
+    guard look != "light" else { return }
+    form("has"); shot("taken"); app.swipeUp(); Thread.sleep(forTimeInterval: 1); shot("taken-below"); form("quiet"); hide(); shot("code"); app.swipeUp(); Thread.sleep(forTimeInterval: 1); shot("code-below")
+  }
+}

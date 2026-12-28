@@ -1,0 +1,23 @@
+/** The server's answers for signing up, as ANSWERS.md has them, chosen by the start of the address. */
+import http from 'node:http';
+const tries = {}; const asked = [];
+http.createServer((q, r) => {
+  let t = ''; q.on('data', (d) => (t += d)).on('end', () => {
+    const path = q.url.split('?')[0], b = t ? JSON.parse(t) : {};
+    const say = (s, o) => { asked.push(`${q.method} ${path} ${JSON.stringify({ ...b, password: b.password && 'set' })} -> ${s}`); r.writeHead(s, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); };
+    const ok = (data) => say(200, { success: true, data }), no = (s, code) => say(s, { success: false, error: { code, message: code } });
+    if (path === '/asked') { r.end(asked.join('\n')); return; }
+    if (/health/.test(path)) return ok({ status: 'ok', database: 'connected' });
+    const who = String(b.email ?? '').split('@')[0], n = (tries[path + who] = (tries[path + who] ?? 0) + 1);
+    if (path.endsWith('/auth/register')) return who === 'has' && b.sayIfTaken ? no(409, 'EMAIL_TAKEN') : ok({ email: b.email, message: '', signUp: `N-${who}` });
+    if (path.endsWith('/auth/verify-email')) {
+      if (b.signUp !== `N-${who}`) return no(422, 'OPERATIONAL_ERROR');
+      if (who === 'lost' && n === 1) return void (asked.push('verify-email: no answer'), q.socket.destroy());
+      return who === 'done' ? no(409, 'EMAIL_TAKEN') : no(422, 'OPERATIONAL_ERROR');
+    }
+    if (path.endsWith('/auth/resend-verification')) return who === 'old' ? no(404, 'SIGN_UP_NOT_FOUND') : who === 'full' ? no(503, 'EMAIL_LIMIT') : ok({ message: '' });
+    if (path.endsWith('/auth/login')) return no(401, 'INVALID_CREDENTIALS');
+    if (path.endsWith('/auth/forgot-password')) return ok({ message: '' });
+    return no(404, 'OPERATIONAL_ERROR');
+  });
+}).listen(3611);
