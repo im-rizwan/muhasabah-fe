@@ -1,0 +1,106 @@
+phone 26.5 iPhone18,3
+PASS the age is asked first 
+PASS then the form 
+PASS no box to agree, because the pages are not public 
+  the fields have lab@example.org | Correct-horse-9
+FAIL the server made a code (0)
+FAIL the account is there 
+== fill
+    GOT ?lab=fill
+    FAILED fill ApiError: Nothing is open on this device ApiError: Nothing is open on this device
+        at toApiError (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:65098:12)
+        at ?anon_0_send (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:59568:36)
+        at throw (native)
+        at anonymous (address at InternalBytecode.js:1:9013)
+        at step (address at InternalBytecode.js:1:6731)
+        at anonymous (address at InternalBytecode.js:1:7923)
+        at tryCallOne (address at InternalBytecode.js:1:1296)
+        at anonymous (address at Internal
+FAIL fill went through 
+== more
+    GOT ?lab=more
+    FAILED more ApiError: Nothing is open on this device ApiError: Nothing is open on this device
+        at toApiError (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:65098:12)
+        at ?anon_0_send (/Users/runner/work/muhasabah-fe/muhasabah-fe/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:59568:36)
+        at throw (native)
+        at anonymous (address at InternalBytecode.js:1:9013)
+        at step (address at InternalBytecode.js:1:6731)
+        at anonymous (address at InternalBytecode.js:1:7923)
+        at tryCallOne (address at InternalBytecode.js:1:1296)
+        at anonymous (address at Internal
+FAIL more went through 
+== has
+    GOT ?lab=has
+    HAS {"status":"signedOut","standing":"closed"}
+    DONE has
+PASS has went through 
+FAIL it has everything 
+  files of the pause before: []
+  NOT FOUND switch Pause before apps | ['Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account']
+FAIL the switch can be pressed 
+  NOT FOUND tap See how it looks | ['Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account']
+FAIL the look at it 
+  NOT FOUND tap Leave it for now | ['Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account']
+FAIL the plan is kept ([])
+FAIL and nobody can read it in the files (['sh: -c: line 0: unexpected EOF while looking for matching `"\'', 'sh: -c: line 1: syntax error: unexpected end of file'])
+FAIL still on after a start (no)
+PASS pause on: nothing is sent while nobody is here ([])
+  after they came: 0 []
+FAIL with the pause on, all goes once they are here 
+FAIL logged, left at once, back after 5 seconds: the entry arrives (while away [], after coming back [])
+FAIL logged, left at once, back after 45 seconds: the entry arrives (while away [], after coming back [])
+== has
+    GOT ?lab=has
+    HAS {"status":"signedOut","standing":"closed"}
+    DONE has
+PASS has went through 
+install again over it 
+== has
+    GOT ?lab=has
+    HAS {"status":"signedOut","standing":"closed"}
+    DONE has
+PASS has went through 
+PASS nothing is lost 
+FAIL the pause is still on (no)
+PASS no words of an entry in the files ([''])
+PASS and none on the server (7144 bytes, set())
+  NOT FOUND tap Sign out of this iPhone | ['Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account']
+FAIL Sign out is there 
+FAIL it asks first (['Password', 'New to Muhasabah? Create an account', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account'])
+  NOT FOUND last-button Sign out | ['Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Email', 'Password', 'New to Muhasabah? Create an account']
+PASS signed out 
+PASS the plan of the pause is gone ([])
+PASS no words left in the files ([''])
+  files left: ./.com.apple.mobile_container_manager.metadata.plist
+./Library/Saved Application State/com.muhasabah.app.trial.savedState/KnownSceneSessions/data.data
+./Library/Preferences/com.muhasabah.app.trial.plist
+./Library/SplashBoard/Snapshots/com.muhasabah.app.trial - {DEFAULT GROUP}/47E73D6A-A71C-49D6-BD5F-86D4C0A83CD6@3x.ktx
+./Library/SplashBoard/Snapshots/com.muhasabah.app.trial - {DEFAULT GROUP}/5A9B0200-3059-49E9-B3D5-3EEF919ADFF3@3x.ktx
+./Library/HTTPStorages/com.muhasabah.app.trial/httpstorages.sqlite-wal
+./Library/HTTPStorages/com.muhasabah.app.trial/httpstorages.sqlite
+./Library/HTTPStorages/com.muhasabah.app.trial/httpstorages.sqlite-shm
+./Documents/mmkv/muhasabah.sync.locked
+./Documents/mmkv/reminders.locked
+./Documents/mmkv/worship-lists.locked
+./Documents/mmkv/muhasabah.sync.locked.crc
+./Documents/mmkv/prayer-times.locked
+./Documents/mmkv/reminders.locked.crc
+./Documents/mmkv/worship.locked.crc
+./Documents/mmkv/rhythm-insights.locked.crc
+./Documents/mmkv/pause.locked.crc
+./Documents/mmkv/prayer-times.locked.crc
+./Documents/mmkv/worship-lists.locked.crc
+./Documents/mmkv/pause.locked
+./Documents/mmkv/leaving.locked
+./Documents/mmkv/worship.locked
+./Documents/mmkv/rhythm-insights.locked
+./Documents/mmkv/leaving.locked.crc
+PASS signed out with the pause on: nothing is sent while nobody is here ([])
+  after they came: 0 []
+  a usual start, signed out, asks: []
+  not seen: Sign in | ['A quiet place to return to yourself', 'Muhasabah means taking account of yourself: a few honest minutes with your day, before it slips by.', 'O you who have believed, fear Allāh. And let every soul look to what it has put forth for tomorrow - and fear Allāh. Indeed, Allāh is Aware of what you do.', 'Quran 59:18 · English translation, Noor International Center, V1.1.2 · QuranEnc.com', 'A quiet place to return to yourself', 'Muhasabah means taking account of yourself: a few honest minutes with your day, before it slips by.', 'O you who have believed, fear Allāh. And let every soul look to what it has put forth for tomorrow - and fear Allāh. Indeed, Allāh is Aware of what you do.', 'Quran 59:18 · English translation, Noor International Center, V1.1.2 · QuranEnc.com']
+FAIL it stays signed out 
+PASS and the plan stays gone ([])
+crashes 0
+PASS no crash 
+BAD 17
