@@ -1,0 +1,14 @@
+393 x 659 Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+PASS sliding names another thing (Asr, Now · Not logged yet. 14 left to Before I sleep, 4 adhkar. 14 left)
+PASS and finishes nothing
+PASS a finger that goes up or down first is the page’s
+PASS pulling a piece up does it (Asr, Now · Not logged yet. 13 left)
+PASS a tap on each piece opens its own sheet, and one to come opens none (16 of 18. )
+PASS a tap logs nothing
+PASS one tap does it (The white tablet, 1 of 2. 13 left)
+FAIL notes (TimeoutError: locator.boundingBox: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid=note-strip]')
+)
+PASS nothing wider than the page
+PASS no errors on the page
