@@ -1,12 +1,12 @@
 name: iPhone lab 2
 on:
   push:
-    branches: [lab-iphone-2]
+    branches: [lab-iphone-3]
 permissions:
   contents: write
 jobs:
   app:
-    strategy: { fail-fast: false, matrix: { screen: ['false'], mac: ['macos-26', 'macos-26-intel'] } }
+    strategy: { fail-fast: false, matrix: { screen: ['false'], mac: ['macos-26'] } }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 80
     env: { GH_TOKEN: '${{ github.token }}', S: '${{ matrix.screen }}' }
