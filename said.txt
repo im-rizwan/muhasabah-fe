@@ -1,0 +1,109 @@
+PASS asr: 18 pieces, none over another and none past the edge (0, narrowest 10.3, top 102)
+PASS asr: nothing wider than the page
+asr | Asr, Now · Not logged yet. 14 left | ddoooooooddodloool
+PASS asr-dark: 18 pieces, none over another and none past the edge (0, narrowest 10.3, top 102)
+PASS asr-dark: nothing wider than the page
+asr-dark | Asr, Now · Not logged yet. 14 left | ddoooooooddodloool
+PASS morning: 18 pieces, none over another and none past the edge (0, narrowest 10.3, top 102)
+PASS morning: nothing wider than the page
+morning | No phone before Fajr, When you’re ready. 14 left | ddoooloooldodloool
+PASS evening: 18 pieces, none over another and none past the edge (0, narrowest 10.3, top 102)
+PASS evening: nothing wider than the page
+evening | Isha, Now · Not logged yet. 4 done today | ddoooooooododooood
+PASS after-midnight: 18 pieces, none over another and none past the edge (0, narrowest 10.3, top 102)
+PASS after-midnight: nothing wider than the page
+after-midnight | No phone before Fajr, When you’re ready. 14 left | ddoooloooldodloool
+PASS long: 31 pieces, none over another and none past the edge (0, narrowest 6.4, top 138)
+PASS long: nothing wider than the page
+long | Asr, Now · Not logged yet. 22 left | ddoooddoooooododdddoooolooodool
+PASS long-360: 31 pieces, none over another and none past the edge (0, narrowest 5.8, top 138)
+PASS long-360: nothing wider than the page
+long-360 | Asr, Now · Not logged yet. 22 left | ddoooddoooooododdddoooolooodool
+PASS first-day: 5 pieces, none over another and none past the edge (0, narrowest 39.9, top 102)
+PASS first-day: nothing wider than the page
+first-day | Asr, Now · Not logged yet. 5 left | oodll
+PASS returning: 13 pieces, none over another and none past the edge (0, narrowest 13.5, top 210)
+PASS returning: nothing wider than the page
+returning | Asr, Now · Not logged yet | oooooodoolool
+PASS week: 18 pieces, none over another and none past the edge (0, narrowest 9.4, top 138)
+PASS week: nothing wider than the page
+week | Asr, Now · Not logged yet. 14 left | ddoooooooddodloool
+film scrub: 207 frames in 3.6 s
+PASS sliding names another thing (Asr, Now · Not logged yet. 14 left to Dhuhr, Not logged yet. 14 left)
+PASS sliding alone finishes nothing
+PASS the page keeps its place while sliding
+PASS rich: a tap on each of 18 pieces opens its own sheet, and one to come opens none (16 opened, 2 to come. )
+rich: not the same as the row: Quran: the row opens no sheet, now at /worship; Fast: Log a fast differs
+PASS rich: a tap logs nothing
+PASS long: a tap on each of 31 pieces opens its own sheet, and one to come opens none (29 opened, 2 to come. )
+long: not the same as the row: Quran: the row opens no sheet, now at /worship; Fast: the row opens no sheet, now at /worship
+PASS long: a tap logs nothing
+PASS 40 slides open nothing (0 did)
+PASS 40 scrolls from the bar open nothing (0 did)
+PASS 40 taps, short and long, with a little movement, each open a sheet (0 did not)
+PASS a prayer’s name under the bar is a part of it (3)
+film tap-fajr: 32 frames in 1.0 s
+film tap-done: 18 frames in 0.7 s
+PASS its choice is on the bar
+PASS a click opens it on a wide window (Quran)
+PASS and the pointer says it can be pressed
+PASS Enter opens what the arrows are on (Istighfar: Istighfar)
+PASS and Escape comes back to the bar (Your day)
+PASS so does Space
+welcome: note 84, Slide from 210 to 454, the list's first row at 537 of 844
+PASS welcome: low, with Slide and the list in sight (84 high)
+PASS welcome: the cross is 48 by 48 (48 by 48)
+film close-welcome: 16 frames in 0.7 s
+PASS welcome: one press closes it, and the day comes up
+welcome closed: note none, Slide from 102 to 346, the list's first row at 429 of 844
+welcome-dark-360: note 84, Slide from 246 to 490, the list's first row at 573 of 740
+PASS welcome-dark-360: low, with Slide and the list in sight (84 high)
+PASS welcome-dark-360: the cross is 48 by 48 (48 by 48)
+film close-welcome-dark-360: 16 frames in 0.7 s
+PASS welcome-dark-360: one press closes it, and the day comes up
+welcome-dark-360 closed: note none, Slide from 138 to 382, the list's first row at 465 of 740
+friday: note 84, Slide from 210 to 454, the list's first row at 537 of 844
+PASS friday: low, with Slide and the list in sight (84 high)
+PASS friday: the cross is 48 by 48 (48 by 48)
+film close-friday: 17 frames in 0.8 s
+PASS friday: one press closes it, and the day comes up
+friday closed: note none, Slide from 102 to 346, the list's first row at 429 of 844
+friday-360: note 84, Slide from 210 to 454, the list's first row at 537 of 740
+PASS friday-360: low, with Slide and the list in sight (84 high)
+PASS friday-360: the cross is 48 by 48 (48 by 48)
+film close-friday-360: 17 frames in 0.8 s
+PASS friday-360: one press closes it, and the day comes up
+friday-360 closed: note none, Slide from 102 to 346, the list's first row at 429 of 740
+PASS Enter on the cross closes it
+PASS the round button is 48 to touch (48)
+PASS and 44 to look at
+PASS it ends where the bar ends (370 and 370)
+PASS the button is 44 or more (48)
+film done: 100 frames in 2.1 s
+PASS one tap does the one whose time it is (Asr, Now · Not logged yet. 14 left to The white tablet, 1 of 2. 13 left)
+PASS Undo is offered
+PASS Undo takes it back, on the bar too (Asr, Now · Not logged yet. 14 left)
+film pull: 121 frames in 2.0 s
+PASS pulling a piece up does it, once (No phone before Fajr, Done. 13 left)
+PASS a scroll that starts on the bar scrolls the page (0 to 245)
+PASS and does nothing
+PASS a tick in the list shows on the bar (Asr, Prayed. 13 left)
+PASS a prayer to come only says when (Maghrib, Begins at 6:04 PM. 13 left)
+whole before the last Call my mother, When you’re ready. 1 left ddddddddddddddddod
+film whole: 168 frames in 3.2 s
+PASS whole: the day closes up into one (Fajr tomorrow at 5:38 AM | All done | Everything for today is done | May Allah accept it | Fajr | Dhuhr | Asr | Maghrib | Isha)
+whole-still before the last Call my mother, When you’re ready. 1 left ddddddddddddddddod
+PASS whole-still: the day closes up into one (Fajr tomorrow at 5:38 AM | All done | Everything for today is done | May Allah accept it | Fajr | Dhuhr | Asr | Maghrib | Isha)
+film week-light: 39 frames in 1.1 s
+PASS week-light: a piece fills (0 to 1 of 3)
+PASS week-light: nothing wider than the page
+film week-dark-360: 39 frames in 1.1 s
+PASS week-dark-360: a piece fills (0 to 1 of 3)
+PASS week-dark-360: nothing wider than the page
+11 (18) at full speed, ms a frame, middle / 95th / longest: 17 / 17 / 17
+11 on a machine six times slower: 0 / 17 / 33
+PASS 11: keeps up on a slow machine (0 / 17 / 33)
+long (31) at full speed, ms a frame, middle / 95th / longest: 17 / 17 / 17
+long on a machine six times slower: 0 / 17 / 34
+PASS long: keeps up on a slow machine (0 / 17 / 34)
+PASS no errors on the page
