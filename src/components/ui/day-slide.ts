@@ -28,9 +28,9 @@ export interface SlidePiece {
   action: string | null;
   /** What a tap on the piece itself opens, said whole: "Options for Asr". Null for one that has nothing to choose yet. */
   options: string | null;
-  /** How many steps up it fills in under a pull: 5 for five pages, 1 for one that is done or not, 0 for one a pull can't do. */
-  steps: number;
-  /** How many of them are done. */
+  /** Where a pull stops, from none of it to the whole: two for one that is done or not, none for one a pull can't do. `part` is how full it is there, 0 to 1. */
+  stops: readonly { part: number; words: string }[];
+  /** Which of them it is at. */
   at: number;
   /** A sweep over it does it: everything that is done with one press, and never a prayer. */
   paints: boolean;
@@ -65,6 +65,8 @@ const CARRIED = 1.55;
 const KEEP = 1.2;
 
 export interface SlidePlan extends HandDay {
+  /** How full each piece is at each of its stops. */
+  parts: number[][];
   ids: string[];
   prayer: boolean[];
   done: boolean[];
@@ -101,7 +103,8 @@ export function planOf(pieces: readonly SlidePiece[], width: number, calm: boole
     w,
     h: pieces.map((p) => (p.prayer ? PRAYER_HEIGHT : THING_HEIGHT)),
     base,
-    steps: pieces.map((p) => p.steps),
+    steps: pieces.map((p) => Math.max(0, p.stops.length - 1)),
+    parts: pieces.map((p) => p.stops.map((s) => s.part)),
     at: pieces.map((p) => p.at),
     paints: pieces.map((p) => p.paints),
     moves: pieces.map((p) => p.moves),
@@ -131,6 +134,8 @@ export interface SlideSim {
   keptTill: number;
   running: boolean;
   gone: boolean;
+  /** Takes the finger from the page, or leaves it to it. */
+  manager: { activate: () => void; fail: () => void } | null;
   clock: number;
   kicks: Kick[];
   fuse: number;
@@ -215,7 +220,6 @@ export function drawSim(s: SlideSim, plan: SlidePlan, dt: number): void {
       s.x[k] = at + (s.hand.x - big / 2 - at) * o;
       s.y[k] = s.y[k]! + (s.hand.y - OVER_THUMB - h / 2 - s.y[k]!) * o;
       s.ww[k] = big;
-      s.left[k] = s.right[k] = Math.min(big / 2, ROUND);
     }
     s.left[k] = round + (k === 0 ? WHOLE_ROUND * s.fuse : 0);
     s.right[k] = round + (k === n - 1 ? WHOLE_ROUND * s.fuse : 0);
@@ -252,7 +256,7 @@ export function newSim(plan: SlidePlan, sel: number, old?: { sim: SlideSim; ids:
   };
   const nones = () => zeros().map(() => -1);
   const sim: SlideSim = {
-    sel, hand: old ? old.sim.hand : newHand(), kept: nones(), keptTill: 0, carried: -1, put: -1, running: false, gone: false, clock: 0, kicks: [],
+    sel, hand: old ? old.sim.hand : newHand(), kept: nones(), keptTill: 0, carried: -1, put: -1, running: false, gone: false, manager: old ? old.sim.manager : null, clock: 0, kicks: [],
     fuse: plan.whole ? 1 : 0,
     mag: zeros(), magV: zeros(), sit: zeros(), sitV: zeros(), jump: zeros(), jumpV: zeros(), fill: zeros(), fillV: zeros(), out: zeros(), outV: zeros(), seat: zeros().map(() => 1), seatV: zeros(), room: zeros(), roomV: zeros(),
     nameW: zeros(), nameOn: zeros(), x: zeros(), y: zeros(), ww: zeros(), hh: zeros(), left: zeros(), right: zeros(), nameX: zeros(),
@@ -324,7 +328,7 @@ function fillTo(s: SlideSim, plan: SlidePlan, k: number, swept: readonly number[
   const { hand } = s;
   if (hand.mode === 'fill' && hand.k === k) {
     const steps = plan.steps[k]!;
-    if (steps > 1) return hand.n / steps;
+    if (steps > 1) return plan.parts[k]![hand.n] ?? 0;
     const pulled = Math.max(0, Math.min(1, Math.abs(hand.pull) / PULL));
     return plan.at[k] ? (hand.pull < 0 ? 1 - pulled : 1) : hand.pull > 0 ? pulled : 0;
   }
@@ -336,6 +340,13 @@ function fillTo(s: SlideSim, plan: SlidePlan, k: number, swept: readonly number[
 export function keepSim(s: SlideSim, k: number, amount: number): void {
   'worklet';
   s.kept[k] = amount;
+  s.keptTill = s.clock + KEEP;
+}
+
+/** Put down at a place: its room stays open there until the day has it in it. */
+export function putSim(s: SlideSim, place: number): void {
+  'worklet';
+  s.put = place;
   s.keptTill = s.clock + KEEP;
 }
 

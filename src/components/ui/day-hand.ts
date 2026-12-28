@@ -22,6 +22,8 @@ export const SCROLL_FROM = 10;
 /** At rest this long, within this much, and it is held. A slow slide is never at rest, however slow. */
 export const HOLD_MS = 350;
 export const HOLD_STILL = 3;
+/** Frames further apart than this: the phone was busy, and what the finger did meanwhile is still to be heard. */
+const BUSY_MS = 90;
 /** From held, this far one way says which way it is. */
 export const TURN_FROM = 14;
 /** While sliding, a pull is this far up or down with no more than SIDE along: a thumb's own arc is flatter. */
@@ -77,7 +79,9 @@ export type HandWord =
   /** The day before (-1) or after (1). */
   | 'roll'
   /** Two fingers: how far apart they are now, beside how far they were; and that they have gone. */
-  | 'pinch' | 'pinched';
+  | 'pinch' | 'pinched'
+  /** The finger has gone, or was taken: whatever was shown for it is over. */
+  | 'rest';
 
 export interface HandSays {
   word: HandWord;
@@ -102,6 +106,8 @@ export interface Hand {
   rx: number;
   ry: number;
   rt: number;
+  /** When time was last looked at: a moment in which the phone was busy isn't one in which a finger rested. */
+  tt: number;
   /** The second one's place. */
   x2: number;
   y2: number;
@@ -129,7 +135,7 @@ export interface Hand {
 
 export function newHand(): Hand {
   'worklet';
-  return { mode: 'none', id: -1, id2: -1, x0: 0, y0: 0, t0: 0, x: 0, y: 0, rx: 0, ry: 0, rt: 0, x2: 0, y2: 0, apart: 0, ax: 0, ay: 0, k: -1, n: 0, was: 0, changed: 0, pull: 0, off: false, past: 0, since: 0, rolled: false, says: [] };
+  return { mode: 'none', id: -1, id2: -1, x0: 0, y0: 0, t0: 0, x: 0, y: 0, rx: 0, ry: 0, rt: 0, tt: 0, x2: 0, y2: 0, apart: 0, ax: 0, ay: 0, k: -1, n: 0, was: 0, changed: 0, pull: 0, off: false, past: 0, since: 0, rolled: false, says: [] };
 }
 
 function say(h: Hand, word: HandWord, k = h.k, n = 0, all?: number[]): void {
@@ -161,7 +167,7 @@ export function handDown(h: Hand, id: number, k: number, x: number, y: number, t
     h.id2 = -1;
     h.x0 = h.x = h.rx = h.ax = x;
     h.y0 = h.y = h.ry = h.ay = y;
-    h.t0 = h.rt = t;
+    h.t0 = h.rt = h.tt = t;
     h.k = k;
     h.pull = 0;
     h.off = false;
@@ -295,7 +301,7 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
       h.n = h.was = h.k;
       h.changed = t;
       if (day.paints[h.k]) say(h, 'paint', h.k, 1);
-    } else if (dy < 0 || !day.moves[h.k] || (day.at[h.k] ?? 0) >= (day.steps[h.k] ?? 0)) {
+    } else if (dy < 0 || !day.moves[h.k]) {
       if ((day.steps[h.k] ?? 0) < 1) return;
       startFill(h, day, h.x0, h.y0, t);
     } else {
@@ -340,6 +346,8 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
 export function handTick(h: Hand, day: HandDay, t: number): boolean {
   'worklet';
   if (h.mode === 'wait') {
+    if (t - h.tt > BUSY_MS) h.rt += t - h.tt;
+    h.tt = t;
     if (t - h.rt < HOLD_MS) return true;
     h.mode = 'held';
     // What it does next is measured from where it rests, not from where it came down
@@ -360,6 +368,7 @@ export function handTick(h: Hand, day: HandDay, t: number): boolean {
 
 function rest(h: Hand): void {
   'worklet';
+  if (h.mode !== 'none' && h.mode !== 'page') say(h, 'rest');
   h.mode = 'none';
   h.id = h.id2 = -1;
   h.pull = 0;

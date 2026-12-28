@@ -17,6 +17,7 @@ import { QuickLog } from '@/components/ui/QuickLog';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import { LinkButton } from '@/components/ui/TextLink';
+import { toast } from '@/components/ui/Toast';
 import { isApiError } from '@/api/errors';
 import { timesProblem, usePrayerTimesConfig, useTodayTimes, type TimesProblem } from '@/features/prayer-times/queries';
 import { comingSoon, dayCaption, holdSpanLabel, statusOf, stillToDo } from '@/features/growth/intentions/logic';
@@ -57,11 +58,12 @@ import { makeStyles, useTheme } from '@/theme';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { alsoTodayRows, loggedAnything } from './also-today';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
-import { dayCount, dayPieces, isEvening, ownThings, routineThings, WHOLE_DAY, type DayThing } from './day-pieces';
+import { dayCount, dayPieces, isEvening, ownThings, routineThings, WHOLE_DAY, type DayPiece, type DayThing } from './day-pieces';
 import { dayOf, firstName, greeting, isFriday, localDay, longDay, parseDay } from './date';
 import { hijriLabel } from '@/features/shared/hijri';
 import { loadErrorNote, useHeldError } from '@/features/shared/LoadError';
 import { MoreSheet } from './MoreSheet';
+import { placed, useMoves } from './moved';
 import { useNotes, type TodayNote } from './notes';
 import { usePrayerLogging } from './PrayerSheets';
 import { buildDay, comingNext, fridayPrayer, nextOpen, rowWords } from './prayers';
@@ -195,22 +197,23 @@ export function TodayScreen() {
   const next = timesOk ? comingNext({ prayers, now, tomorrowFajr: timesOk.tomorrowFajr, sunrise: timesOk.sunrise, yesterday: night.prayers, excused: !!excused }) : null;
   // Last night's Isha is a piece of the day for as long as it could be prayed when they came: ticking it doesn't take it away
   const nightWaits = useSteady(night.row?.prayer.status === 'open', !!night.row, today);
-  const pieces = dayPieces({
+  const { moves, put } = useMoves(today);
+  const pieces = placed(dayPieces({
     prayers: excused ? [] : prayers,
     words,
     onPrayer: logging.onMark,
     onOpenPrayer: logging.onRowPress,
     lastNight: night.row && nightWaits ? { prayer: night.row.prayer, onMark: night.row.onMark, onRowPress: night.row.onRowPress } : null,
     things: [
-      ...routineThings(routineOn(routine.items, today, routineDay), resolve, routine.toggle, (r) => routine.openDay(r.item)),
-      ...ownThings(rowsOn(own.lists, today, summary.data), today, resolve, own.toggle, (r) => own.openThing(r.list, r.item)),
+      ...routineThings(routineOn(routine.items, today, routineDay), resolve, routine.toggle, (r) => routine.openDay(r.item), routine.byHand),
+      ...ownThings(rowsOn(own.lists, today, summary.data), today, resolve, own.toggle, (r) => own.openThing(r.list, r.item), own.byHand),
       // One left from an earlier day joins once it's done: it can add to the day and never weigh on it
       ...(tasks.data ?? []).map((t): DayThing => {
         const done = statusOf(t, statusRefs) === 'done';
-        return { id: resolve(t.id), name: t.title, part: 'ANY', amount: done ? 1 : 0, done, words: null, onPress: () => plan.toggleTask(t, true), onOpen: () => plan.openTask(t) };
+        return { id: resolve(t.id), name: t.title, part: 'ANY', amount: done ? 1 : 0, done, words: null, onPress: () => plan.toggleTask(t, true), onOpen: () => plan.openTask(t), hand: plan.byHand(t) };
       }),
     ],
-  });
+  }), moves, resolve);
   const go = (target: LogTarget) => {
     // Planned right here; the others open their own log sheet
     if (target === 'task') plan.addTask();
@@ -287,12 +290,28 @@ export function TodayScreen() {
   let i = 0;
 
   // Drawn in screen order where they're placed, so the blocks enter one after another as on the phone
+  const undo = (message: string, back: () => void) => toast.show({ message, action: 'Undo', onAction: back });
+  const fill = (p: DayPiece, stop: number) => {
+    const back = p.to?.(stop);
+    if (back) undo(`${p.name}: ${p.stops[stop]!.words}`, back);
+  };
+  /** Swept over together: said once, and taken back together. */
+  const several = (all: DayPiece[]) => {
+    const backs = all.flatMap((p) => p.to?.(p.stops.length - 1) ?? []);
+    if (backs.length) undo(backs.length === 1 ? `${all[0]!.name} is done` : `${backs.length} things are done`, () => backs.forEach((b) => b()));
+  };
+  const moveTo = (p: DayPiece, after: string | null) => {
+    const back = put(p.id, after);
+    const all = placed(pieces, [{ id: p.id, after }]);
+    const behind = all.slice(0, all.findIndex((x) => x.id === p.id)).reverse().find((x) => x.prayer);
+    undo(behind ? `${p.name} is after ${behind.name} today` : `${p.name} is first today`, back);
+  };
   // Someone back after a while is welcomed, and not told how much there is
   const count = returning ? { number: null, words: '' } : dayCount(pieces, isEvening(now));
   const slideBlock = () =>
     pieces.length ? (
-      <Enter index={i++} style={[columns && styles.slideWide, logs === 'loading' && styles.waits]}>
-        <DaySlide key={`${today} ${logs === 'loading'}`} pieces={pieces} onPress={(p) => p.onPress()} onOpen={(p) => p.onOpen()} next={next} count={count} whole={WHOLE_DAY} />
+      <Enter index={i++} style={[styles.over, columns && styles.slideWide, logs === 'loading' && styles.waits]}>
+        <DaySlide key={`${today} ${logs === 'loading'}`} pieces={pieces} onPress={(p) => p.onPress()} onOpen={(p) => p.onOpen()} onFill={fill} onSeveral={several} onMove={moveTo} next={next} count={count} whole={WHOLE_DAY} />
       </Enter>
     ) : null;
   const dayBlock = () => (
@@ -482,6 +501,8 @@ const useStyles = makeStyles((t) => ({
   slideWide: { width: '100%', maxWidth: 640 },
   // The day's logs are on their way: it has its room, and doesn't say yet what isn't done
   waits: { opacity: 0 },
+  // What a hand takes out of the bar hangs over what is under it
+  over: { zIndex: 1 },
   words: { paddingHorizontal: t.space[1], paddingBottom: t.space[1] },
   // Two equal columns, each stacking its sections as the page does; both start with a heading, so their cards line up
   grid: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space[8] },

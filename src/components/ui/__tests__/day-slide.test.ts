@@ -1,6 +1,13 @@
-import { holdSim, kickSim, letGo, moveSim, newSim, pieceAt, planOf, PULL, stepSim, tapAt, upNext, type PieceState, type SlidePiece, type SlidePlan, type SlideSim } from '../day-slide';
+import { handDown, handLost, handMove, heard } from '../day-hand';
+import { keepSim, kickSim, newSim, pieceAt, planOf, stepSim, tapAt, upNext, type PieceState, type SlidePiece, type SlidePlan, type SlideSim } from '../day-slide';
 
-const piece = (id: string, state: PieceState = 'open', prayer = false, amount = 0): SlidePiece => ({ id, name: id, prayer, state, amount, words: '', action: state === 'later' ? null : id, options: state === 'later' ? null : id });
+const piece = (id: string, state: PieceState = 'open', prayer = false, amount = 0): SlidePiece => ({ id, name: id, prayer, state, amount, words: '', action: state === 'later' ? null : id, options: state === 'later' ? null : id, stops: state === 'later' ? [] : [{ part: 0, words: '' }, { part: 1, words: '' }], at: state === 'done' ? 1 : 0, paints: !prayer && state === 'open', moves: !prayer });
+/** A finger sliding along the bar. */
+const slideTo = (sim: SlideSim, plan: SlidePlan, x: number) => {
+  if (sim.hand.mode === 'none') handDown(sim.hand, 1, pieceAt(plan, x), x < 20 ? x + 20 : x - 20, 54, 0);
+  handMove(sim.hand, plan, 1, x, 54, 10, pieceAt(plan, x), plan.base);
+  for (const { word, k } of heard(sim.hand)) if (word === 'choose') sim.sel = k;
+};
 /** A day of `n` pieces, its five prayers spread through it. */
 const dayOf = (n: number, state: (k: number) => PieceState = () => 'open') => Array.from({ length: n }, (_, k) => piece(`p${k}`, state(k), k % Math.ceil(n / 5) === 0));
 const settle = (sim: SlideSim, plan: SlidePlan, seconds = 6) => {
@@ -22,9 +29,8 @@ describe('where the pieces stand', () => {
     const plan = planOf(dayOf(n), width, false);
     const sim = newSim(plan, 0);
     fits(sim, plan);
-    holdSim(sim, 300);
     for (let x = 0; x <= width; x += width / 14) {
-      moveSim(sim, plan, x, 300);
+      slideTo(sim, plan, x);
       for (let i = 0; i < 12; i += 1) stepSim(sim, plan, 1 / 60);
       fits(sim, plan);
     }
@@ -50,40 +56,49 @@ describe('where the pieces stand', () => {
   });
 });
 
-describe('a finger on it', () => {
-  const day = [piece('a', 'done', true, 1), piece('b'), piece('c', 'due', true), piece('d'), piece('e', 'later', true)];
-  const start = () => {
-    const plan = planOf(day, 320, false);
+describe('what a hand does to it', () => {
+  const day = () => [piece('Fajr', 'done', true, 1), ...['a', 'b', 'c', 'd'].map((id) => piece(id)), piece('Dhuhr', 'due', true), piece('e')];
+  const grown = (k: number, to: Partial<SlidePiece>) => day().map((p, i) => (i === k ? { ...p, ...to } : p));
+
+  it('shows what lifting would do, and keeps it until the day says the same', () => {
+    const plan = planOf(grown(2, { stops: [0, 0.25, 0.5, 0.75, 1].map((part) => ({ part, words: '' })), at: 1, amount: 0.25 }), 320, false);
     const sim = newSim(plan, 2);
-    holdSim(sim, 300);
-    return { plan, sim, to: (id: string, y = 300) => moveSim(sim, plan, plan.base[plan.ids.indexOf(id)]!, y) };
-  };
-
-  it('chooses along the bar, and says so once for each piece', () => {
-    const { to, sim } = start();
-    expect(to('b')).toEqual({ chose: 1, pressed: -1 });
-    expect(to('b').chose).toBe(-1);
-    letGo(sim);
-    expect(to('d')).toEqual({ chose: -1, pressed: -1 });
+    Object.assign(sim.hand, { mode: 'fill', k: 2, n: 3, pull: 40 });
+    settle(sim, plan, 1);
+    expect(sim.fill[2]).toBeCloseTo(0.75);
+    handLost(sim.hand);
+    keepSim(sim, 2, 0.75);
+    settle(sim, plan, 0.8);
+    expect(sim.fill[2]).toBeCloseTo(0.75);
+    // It was never written: it doesn't go on showing what isn't so
+    settle(sim, plan, 3);
+    expect(sim.fill[2]).toBeCloseTo(0.25);
   });
 
-  it('pulled up finishes what is under it, once, and not a sideways step along the way', () => {
-    const { to } = start();
-    to('b');
-    expect(to('b', 300 - PULL + 2).pressed).toBe(-1);
-    // The finger drifts as it pulls: the piece it pulls on stays the one
-    expect(to('d', 300 - PULL - 2)).toEqual({ chose: -1, pressed: 1 });
-    expect(to('d', 300 - PULL - 30).pressed).toBe(-1);
+  it('a sweep fills what it has gone over, and lets go of it on the way back', () => {
+    const plan = planOf(day(), 320, false);
+    const sim = newSim(plan, 2);
+    Object.assign(sim.hand, { mode: 'paint', k: 1, n: 6 });
+    settle(sim, plan, 1);
+    // The prayer in between stays as it is
+    expect(sim.fill.map(Math.round)).toEqual([1, 1, 1, 1, 1, 0, 1]);
+    sim.hand.n = 2;
+    settle(sim, plan, 1);
+    expect(sim.fill.map(Math.round)).toEqual([1, 1, 1, 0, 0, 0, 0]);
   });
 
-  it('pulled down takes back what is done, and never finishes a prayer whose time hasn’t come', () => {
-    const { to } = start();
-    to('a');
-    expect(to('a', 300 - PULL * 2).pressed).toBe(-1);
-    expect(to('a', 300 + PULL * 2).pressed).toBe(0);
-    const later = start();
-    later.to('e');
-    expect(later.to('e', 300 - PULL * 2).pressed).toBe(-1);
+  it('a carried one leaves the row for the thumb, and the others make room where it would stand', () => {
+    const plan = planOf(day(), 320, false);
+    const sim = newSim(plan, 2);
+    Object.assign(sim.hand, { mode: 'carry', k: 2, n: 5, x: 250, y: 140 });
+    settle(sim, plan, 1);
+    expect(sim.x[2]! + sim.ww[2]! / 2).toBeCloseTo(250, 0);
+    expect(sim.y[2]! + sim.hh[2]!).toBeLessThan(140);
+    const row = [0, 1, 3, 4, 5, 6];
+    row.forEach((k, i) => i && expect(sim.x[k]! - sim.x[row[i - 1]!]! - sim.ww[row[i - 1]!]!).toBeGreaterThan(1));
+    // Its room is between Dhuhr and what comes after it
+    expect(sim.x[6]! - sim.x[5]! - sim.ww[5]!).toBeGreaterThan(plan.w[2]!);
+    expect(sim.x[6]! + sim.ww[6]!).toBeLessThanOrEqual(320.01);
   });
 });
 
@@ -125,14 +140,15 @@ describe('a tap', () => {
   });
 
   it('grows the piece while the finger is down, and a slide lets go of it', () => {
-    const { plan, sim } = start();
+    const { plan, sim, middle } = start();
     const was = sim.ww[1]!;
-    sim.press = 1;
-    settle(sim, plan);
+    handDown(sim.hand, 1, 1, middle(1), 54, 0);
+    settle(sim, plan, 0.6);
     expect(sim.ww[1]).toBeGreaterThan(was + 8);
     fits(sim, plan);
-    holdSim(sim, 300);
-    expect(sim.press).toBe(-1);
+    handLost(sim.hand);
+    settle(sim, plan);
+    expect(sim.ww[1]).toBeCloseTo(was, 1);
   });
 });
 

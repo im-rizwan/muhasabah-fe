@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import type { OwnEntry, OwnItem, OwnList } from '@/api/own';
 import type { DaySummary } from '@/api/tracking-summary';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
+import type { ByHand } from '@/features/today/by-hand';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { today, type Day } from '@/features/shared/dates';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
@@ -103,6 +104,29 @@ export function useOwnSheets(day: Day, summary: Pick<DaySummary, 'own'> | undefi
       return openThing(l, i);
     }
     add(l, i, day, { n: null, m: null, t: day === today() ? hhmm(new Date()) : null, notes: null });
+  }
+
+  /** What a hand on its piece of the day can do: so many times of it, now. One that asks for a number or words is logged in its sheet. */
+  function byHand({ list: l, item: i, logged }: DueRow): ByHand | null {
+    if (i.kind !== 'DONE') return null;
+    const n = logged.length;
+    const at = (id: string) => ({ id: resolve(id), itemId: resolve(i.id), date: day });
+    const log = (value: EntryValue) => logM.mutate({ ...value, itemId: resolve(i.id), date: day, listId: resolve(l.id), createdAt: new Date().toISOString() }, { toast: null }).clientId;
+    const of = Math.max(i.perDay, n);
+    return {
+      stops: Array.from({ length: of + 1 }, (_, k) => ({ part: Math.min(1, k / i.perDay), words: of > 1 ? `${k} of ${i.perDay}` : k ? 'Done' : 'Not done' })),
+      at: n,
+      to: (k) => {
+        if (k >= n) {
+          const made = Array.from({ length: k - n }, () => log({ n: null, m: null, t: day === today() ? hhmm(new Date()) : null, notes: null }));
+          return () => made.forEach((id) => clearM.mutate(at(id), { toast: null }));
+        }
+        // The last ones it was logged go first
+        const gone = [...logged].sort((a, b) => (a.t ?? '').localeCompare(b.t ?? '')).slice(k);
+        gone.forEach((e) => clearM.mutate(at(e.id), { toast: null }));
+        return () => gone.forEach((e) => log({ n: e.n, m: e.m, t: e.t, notes: e.notes }));
+      },
+    };
   }
 
   function saveLog(value: EntryValue) {
@@ -320,7 +344,7 @@ export function useOwnSheets(day: Day, summary: Pick<DaySummary, 'own'> | undefi
     </>
   );
 
-  return { query, lists, day, summary, toggle, openThing, addItem, makeList, editList, bringBack: (l: OwnList) => putAwayList(l, false), sheets };
+  return { query, lists, day, summary, toggle, byHand, openThing, addItem, makeList, editList, bringBack: (l: OwnList) => putAwayList(l, false), sheets };
 }
 
 export type OwnSheets = ReturnType<typeof useOwnSheets>;

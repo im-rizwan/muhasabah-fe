@@ -1,9 +1,10 @@
-import { FILL_TRAVEL, handDown, handLost, handMove, handTick, handUp, heard, HOLD_MS, newHand, notchOf, OFF, PULL, type HandSays } from '../day-hand';
+import { FILL_TRAVEL, handDown, handLost, handMove, handTick, handUp, heard, HOLD_MS, newHand, notchOf, OFF, PULL, type Hand, type HandSays } from '../day-hand';
 import { newSim, pieceAt, planOf, tapAt, type PieceState, type SlidePiece, type SlidePlan } from '../day-slide';
 
-const piece = (id: string, over: Partial<SlidePiece> = {}): SlidePiece => ({ id, name: id, prayer: false, state: 'open', amount: 0, words: '', action: id, options: id, steps: 1, at: 0, paints: true, moves: true, ...over });
-const prayer = (id: string, state: PieceState) => piece(id, { prayer: true, state, steps: state === 'later' ? 0 : 1, at: state === 'done' ? 1 : 0, paints: false, moves: false });
-const DAY = [prayer('Fajr', 'done'), piece('adhkar', { state: 'done', at: 1, paints: false }), piece('walk'), piece('water', { steps: 8, at: 2 }), prayer('Dhuhr', 'open'), piece('read', { steps: 5 }), piece('call'), prayer('Asr', 'due'), piece('gym'), piece('istighfar', { steps: 12 }), prayer('Maghrib', 'later'), piece('sleep'), prayer('Isha', 'later')];
+const stops = (n: number) => Array.from({ length: n ? n + 1 : 0 }, (_, k) => ({ part: k / n, words: `${k} of ${n}` }));
+const piece = (id: string, over: Partial<SlidePiece> = {}): SlidePiece => ({ id, name: id, prayer: false, state: 'open', amount: 0, words: '', action: id, options: id, stops: stops(1), at: 0, paints: true, moves: true, ...over });
+const prayer = (id: string, state: PieceState) => piece(id, { prayer: true, state, stops: stops(state === 'later' ? 0 : 1), at: state === 'done' ? 1 : 0, paints: false, moves: false });
+const DAY = [prayer('Fajr', 'done'), piece('adhkar', { state: 'done', at: 1, paints: false, moves: false }), piece('walk'), piece('water', { stops: stops(8), at: 2 }), prayer('Dhuhr', 'open'), piece('read', { stops: stops(5) }), piece('call'), prayer('Asr', 'due'), piece('gym'), piece('istighfar', { stops: stops(12) }), prayer('Maghrib', 'later'), piece('sleep'), prayer('Isha', 'later')];
 /** As many as a very full day has. */
 const FULL = [...DAY.slice(0, 7), ...Array.from({ length: 8 }, (_, i) => piece(`more${i}`)), ...DAY.slice(7)];
 const WIDTH = 350;
@@ -34,8 +35,12 @@ function finger(plan: SlidePlan, points: Point[], { from = 1000 } = {}): HandSay
     if (h.mode === 'page') return said;
   }
   handUp(h, plan, 7, from + points.at(-1)![2]);
-  return [...said, ...heard(h)];
+  return [...said, ...heard(h)].filter((s) => s.word !== 'rest');
 }
+/** Time goes by with the finger where it is. */
+const passes = (h: Hand, to: number, from = 0) => {
+  for (let t = from; t <= to; t += 16) handTick(h, plan, t);
+};
 const DOES = ['open', 'fill', 'several', 'move'];
 const did = (said: HandSays[]) => said.filter((s) => DOES.includes(s.word));
 const words = (said: HandSays[]) => [...new Set(said.map((s) => s.word))];
@@ -131,14 +136,14 @@ describe('what a finger means', () => {
     handMove(h, plan, 2, 10, 300, 100, 0, plan.base);
     handTick(h, plan, 900);
     handUp(h, plan, 2, 1000);
-    expect(heard(h).map((s) => s.word)).toEqual(['pinched']);
+    expect(heard(h).map((s) => s.word)).toEqual(['pinched', 'rest']);
     expect(h.mode).toBe('none');
   });
 
   it('a palm that lands while it fills changes nothing', () => {
     const h = newHand();
     handDown(h, 1, k('water'), x('water'), 54, 0);
-    handTick(h, plan, HOLD_MS + 1);
+    passes(h, HOLD_MS + 20);
     handMove(h, plan, 1, x('water'), 0, 400, 0, plan.base);
     handDown(h, 2, 0, 20, 100, 420);
     handMove(h, plan, 2, 90, 20, 430, 0, plan.base);
@@ -147,14 +152,25 @@ describe('what a finger means', () => {
     expect(did(heard(h))).toEqual([expect.objectContaining({ word: 'fill', k: k('water') })]);
   });
 
+  it('a moment in which the phone was busy is not a finger at rest', () => {
+    const h = newHand();
+    handDown(h, 1, 2, 100, 54, 0);
+    handTick(h, plan, 16);
+    // Half a second later the first frame comes, and only then what the finger did meanwhile
+    handTick(h, plan, 540);
+    expect(h.mode).toBe('wait');
+    handMove(h, plan, 1, 130, 54, 541, 3, plan.base);
+    expect(h.mode).toBe('slide');
+  });
+
   it('the phone taking the finger away does nothing', () => {
     const h = newHand();
     handDown(h, 1, k('water'), x('water'), 54, 0);
-    handTick(h, plan, HOLD_MS + 1);
+    passes(h, HOLD_MS + 20);
     handMove(h, plan, 1, x('water'), -40, 400, 0, plan.base);
     heard(h);
     handLost(h);
-    expect(heard(h)).toEqual([]);
+    expect(did(heard(h))).toEqual([]);
     expect(h.mode).toBe('none');
   });
 });
@@ -228,14 +244,14 @@ describe('many hands', () => {
   };
   const daysOf = (p: SlidePlan) => (p === full ? FULL : DAY);
   run('held and up only fills, to the step it showed', (r, p) => {
-    const { i, q, start, wait, still } = holding(r, p, (s) => s.steps > 0 && s.at < s.steps, daysOf(p));
-    const up = q.steps === 1 ? r.in(PULL + 12, 130) : r.in(30, 150);
+    const { i, q, start, wait, still } = holding(r, p, (s) => s.stops.length > 1 && s.at < s.stops.length - 1, daysOf(p));
+    const up = q.stops.length === 2 ? r.in(PULL + 12, 130) : r.in(30, 150);
     const top: [number, number] = [start[0] + r.shake(up * 0.3), start[1] - up];
     const ms = r.in(120, 900);
     const rest = along(top, top, wait + ms, r.in(90, 400), rate(r));
     return {
       points: steady(r, [[...start, 0], ...still, ...along(start, top, wait, ms, rate(r)), ...rest]),
-      ok: (said) => only('fill')(said) && did(said)[0]!.k === i && (q.steps === 1 || said.filter((s) => s.word === 'step').at(-1)!.n === did(said)[0]!.n),
+      ok: (said) => only('fill')(said) && did(said)[0]!.k === i && (q.stops.length === 2 || said.filter((s) => s.word === 'step').at(-1)!.n === did(said)[0]!.n),
     };
   });
   run('held and along only paints, and never a prayer', (r, p) => {
