@@ -1,19 +1,17 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { create } from 'zustand';
 import type { Waits } from '@/api/vault';
+import { __resetClosedNotesForTests } from '@/features/shared/closed-notes';
 import { renderScreen } from '@/features/today/test-utils';
-import { forgetPersonal } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
 import { RemovalNotice, RemovalSheet, useRemovalNote } from '../RemovalSheet';
 
-const mockKeep = { waits: jest.fn<Promise<Waits | null>, []>(), stop: jest.fn(async () => undefined), guard: async (): Promise<unknown> => mockKeep, state: (pick: (s: object) => unknown) => pick({ standing: 'open', apart: null }) };
+const mockState = create<{ standing: string; apart: null; mine: string | null }>(() => ({ standing: 'open', apart: null, mine: null }));
+const mockKeep = { waits: jest.fn<Promise<Waits | null>, []>(), stop: jest.fn(async () => undefined), guard: async (): Promise<unknown> => mockKeep, remember: (name: string, value: unknown) => mockState.setState({ mine: JSON.stringify({ [name]: value }) }), get state() { return mockState; } };
 jest.mock('@/ledger/here', () => ({ keep: new Proxy({}, { get: (_, name: string) => mockKeep[name as keyof typeof mockKeep] }), watchKeep: () => undefined, onRecords: () => () => undefined }));
 jest.mock('@/api/client', () => ({ ...jest.requireActual('@/api/client'), answersHere: () => true }));
 jest.mock('@/services/tokens', () => ({ ...jest.requireActual('@/services/tokens'), lastKeptStore: { get: async () => 'me' } }));
-jest.mock('@/services/kv-storage', () => {
-  const actual = jest.requireActual('@/services/kv-storage');
-  return { ...actual, createKeyValueStorage: () => actual.memoryStorage() };
-});
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('@expo-google-fonts/amiri', () => ({ Amiri_400Regular: 1 }));
 jest.mock('@expo-google-fonts/figtree', () => ({ Figtree_400Regular: 1, Figtree_500Medium: 1, Figtree_600SemiBold: 1 }));
@@ -46,7 +44,7 @@ beforeEach(() => {
   mockKeep.stop.mockClear();
   useAuthStore.setState({ status: 'signedIn', user: { id: 'me' } as never });
 });
-afterEach(() => forgetPersonal({ again: true }));
+afterEach(__resetClosedNotesForTests);
 
 it('comes up once by itself; closed, Today and Recovery code lead back to it until it is stopped', async () => {
   const first = await start();

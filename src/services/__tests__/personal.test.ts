@@ -15,7 +15,7 @@ jest.mock('../kv-storage', () => ({
   },
 }));
 
-const NAMES = ['rhythm-insights', 'worship-lists', 'worship', 'prayer-times', 'pause', 'notes', 'day', 'reminders'];
+const NAMES = ['rhythm-insights', 'worship-lists', 'worship', 'prayer-times', 'pause', 'reminders'];
 const left = () => Object.fromEntries(NAMES.map((id) => [id, [...(mockFiles.get(id)?.keys() ?? [])]]).filter(([, keys]) => keys!.length));
 /** As the app writes them, for two people on one phone. */
 function fill(...owners: string[]) {
@@ -29,8 +29,6 @@ function fill(...owners: string[]) {
     put('worship', `count-${owner}`, { owner, count: 12 });
     put('prayer-times', `times-${owner}`, { userId: owner, times: {} });
     put('pause', `settings.${owner}`, { on: true, apps: {} });
-    put('day', `moved.${owner}`, { day: '2026-12-18', moves: [] });
-    put('notes', `closed.${owner}`, { 'friday:2026-12-18': '2026-12-18' });
     for (const kind of ['basis', 'skipped', 'answers', 'settings']) put('reminders', `${kind}.${owner}`, {});
   }
 }
@@ -95,7 +93,7 @@ it('at the start removes what others left, and what belongs to nobody', () => {
   mockFiles.get('worship')!.set('damaged', '{');
   forgetOthers('me');
   expect(left()).toEqual({
-    'rhythm-insights': ['index', 'range-me'], 'worship-lists': ['surahs', 'dhikr-me'], worship: ['count-me'], 'prayer-times': ['times-me'], pause: ['settings.me'], notes: ['closed.me'], day: ['moved.me'],
+    'rhythm-insights': ['index', 'range-me'], 'worship-lists': ['surahs', 'dhikr-me'], worship: ['count-me'], 'prayer-times': ['times-me'], pause: ['settings.me'],
     reminders: ['basis.me', 'skipped.me', 'answers.me', 'settings.me', 'settings.other'],
   });
   forgetOthers(null);

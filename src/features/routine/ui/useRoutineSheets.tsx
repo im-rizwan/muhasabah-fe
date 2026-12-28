@@ -148,7 +148,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
       return { stops: counts.map((n) => ({ part: Math.min(1, n / target), words: n ? 'Done' : 'Not done' })), at: counts.indexOf(amount), to: (k) => set({ amount: Math.max(0, counts[k]! - logged), steps: [] }) };
     }
     // More than it asks stays as it is: a pull goes no further than the whole, and down from there
-    const counts = amountsTo(Math.max(target, amount), amount, logged);
+    const counts = amountsTo(Math.max(target, amount), amount, logged, span.unit === 'MINUTES' && target >= 15 ? 5 : 1);
     return {
       stops: counts.map((n) => ({ part: Math.min(1, n / target), words: stopWords(credit, n) })),
       at: counts.indexOf(amount),

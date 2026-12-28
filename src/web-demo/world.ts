@@ -179,7 +179,8 @@ export class World {
       if (rnd() < 0.2) this.fitrah(day, ['Miswak']);
       if (rnd() < 0.35) this.task(day, ['Read with the children', 'Visit Uncle Yusuf', 'Return the library books', 'Fix the kitchen tap'][Math.floor(rnd() * 4)]!, 'COMPLETED');
     }
-    this.hold(addDays(this.today, -2), made('in', 0), addDays(this.today, -2), addDays(this.today, 4));
+    // An intention being held is a day with something in it: nobody comes back to one
+    if (this.kind !== 'returning') this.hold(addDays(this.today, -2), made('in', 0), addDays(this.today, -2), addDays(this.today, 4));
     this.hold(addDays(this.today, -20), made('in', 1), addDays(this.today, -20), addDays(this.today, -6));
     if (this.kind === 'returning') return;
 

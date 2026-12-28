@@ -24,10 +24,6 @@ const FILES: Record<string, (key: string, value: any) => Whose> = {
   'prayer-times': (_, v) => v?.userId,
   /** Before which apps they want a pause, by account. Goes at every sign-out, unlike the reminders' choices. */
   pause: (key) => key.slice(key.indexOf('.') + 1),
-  /** What they put elsewhere in one day. */
-  day: (key) => key.slice(key.indexOf('.') + 1),
-  /** Which notes on Today they closed. */
-  notes: (key) => key.slice(key.indexOf('.') + 1),
   /** What the reminders are planned from. How someone wants to be reminded stays for the next time (forgetChoices). */
   reminders: (key) => (key.startsWith('settings.') ? SHARED : key.slice(key.indexOf('.') + 1)),
 };

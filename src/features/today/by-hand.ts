@@ -20,10 +20,11 @@ const WORTH = [1, 2, 5, 10, 15, 20, 25, 30, 50, 100, 200, 250, 500, 1000, 2000, 
 /**
  * The amounts on the way to `target`: every one of a few pages, every five of
  * twenty minutes, every 25 of 300. What it is at now is always among them, and
- * so is `least`, what can't be taken back here because it was logged elsewhere.
+ * so is `least`, what can't be taken back here because it was logged elsewhere. `by`: nobody counts minutes one by one.
  */
-export function amountsTo(target: number, now: number, least = 0): number[] {
-  const even = WORTH.find((w) => target % w === 0 && target / w <= MOST && target / w >= 3) ?? WORTH.find((w) => target / w <= MOST) ?? target;
+export function amountsTo(target: number, now: number, least = 0, by = 1): number[] {
+  const worth = WORTH.filter((w) => w >= by);
+  const even = worth.find((w) => target % w === 0 && target / w <= MOST && target / w >= 3) ?? worth.find((w) => target / w <= MOST) ?? target;
   const all = new Set([least, now, target]);
   for (let n = even; n < target; n += even) if (n > least) all.add(n);
   return [...all].filter((n) => n >= least).sort((a, b) => a - b);

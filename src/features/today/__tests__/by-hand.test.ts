@@ -4,6 +4,7 @@ import { placed } from '../moved';
 it('the stops on the way up are numbers people count in, with what it is at among them', () => {
   expect(amountsTo(5, 1)).toEqual([0, 1, 2, 3, 4, 5]);
   expect(amountsTo(20, 0)).toEqual([0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]);
+  expect(amountsTo(20, 7, 0, 5)).toEqual([0, 5, 7, 10, 15, 20]);
   expect(amountsTo(30, 0)).toEqual([0, 5, 10, 15, 20, 25, 30]);
   expect(amountsTo(300, 100)).toEqual([0, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300]);
   expect(amountsTo(33, 0)).toEqual([0, 5, 10, 15, 20, 25, 30, 33]);

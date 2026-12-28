@@ -63,7 +63,7 @@ import { dayOf, firstName, greeting, isFriday, localDay, longDay, parseDay } fro
 import { hijriLabel } from '@/features/shared/hijri';
 import { loadErrorNote, useHeldError } from '@/features/shared/LoadError';
 import { MoreSheet } from './MoreSheet';
-import { placed, useMoves } from './moved';
+import { placed, putAfter, useMoves } from './moved';
 import { useNotes, type TodayNote } from './notes';
 import { usePrayerLogging } from './PrayerSheets';
 import { buildDay, comingNext, fridayPrayer, nextOpen, rowWords } from './prayers';
@@ -197,7 +197,7 @@ export function TodayScreen() {
   const next = timesOk ? comingNext({ prayers, now, tomorrowFajr: timesOk.tomorrowFajr, sunrise: timesOk.sunrise, yesterday: night.prayers, excused: !!excused }) : null;
   // Last night's Isha is a piece of the day for as long as it could be prayed when they came: ticking it doesn't take it away
   const nightWaits = useSteady(night.row?.prayer.status === 'open', !!night.row, today);
-  const { moves, put } = useMoves(today);
+  const moves = useMoves(today);
   const pieces = placed(dayPieces({
     prayers: excused ? [] : prayers,
     words,
@@ -274,7 +274,7 @@ export function TodayScreen() {
             icon: 'moon',
             tone: 'sacred',
             title: 'It’s Jumu’ah',
-            words: user?.sex === 'FEMALE' ? 'Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.' : 'Surah Al-Kahf, salawat on the Prophet ﷺ, and an early start for the masjid, if you’d like.',
+            words: user?.sex === 'FEMALE' ? 'Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.' : 'Surah Al-Kahf, salawat on the Prophet ﷺ, and going early.',
           }
         : null,
       // Nobody is offered anything on their first day, or on the day they come back
@@ -301,7 +301,7 @@ export function TodayScreen() {
     if (backs.length) undo(backs.length === 1 ? `${all[0]!.name} is done` : `${backs.length} things are done`, () => backs.forEach((b) => b()));
   };
   const moveTo = (p: DayPiece, after: string | null) => {
-    const back = put(p.id, after);
+    const back = putAfter(today, p.id, after);
     const all = placed(pieces, [{ id: p.id, after }]);
     const behind = all.slice(0, all.findIndex((x) => x.id === p.id)).reverse().find((x) => x.prayer);
     undo(behind ? `${p.name} is after ${behind.name} today` : `${p.name} is first today`, back);
