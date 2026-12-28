@@ -14,8 +14,10 @@ import { useFirstLogDay } from '@/features/rhythm/queries';
 import { canLogOn } from '@/features/shared/dayOne';
 import { clearQuran, logQuran, updateQuran, type QuranVars } from '../mutations';
 import { useQuranActivityTypes, useQuranCount, useQuranRange, useSurahs } from '../queries';
-import { figure, groupByDay, juzFor, orderedActivities, quranRowSubtitle, quranStats, quranToast, suggestedJuz } from '../quran';
+import { figure, groupByDay, juzFor, orderedActivities, quranRowSubtitle, quranRowTitle, quranStats, quranToast, suggestedJuz } from '../quran';
 import { emptyQuranDraft, useQuranDraft, type QuranDraft } from '../quranDraft';
+import { QuranDoors } from '@/features/quran/ui/QuranDoors';
+import { spanOf } from '@/quran/places';
 import { DiaryList } from '@/features/shared/DiaryList';
 import { MonthHistory } from '@/features/shared/MonthHistory';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
@@ -96,7 +98,7 @@ export function QuranSection({ startLogging, startDay, onStarted }: { /** Open t
 
   function openEdit(l: QuranLog) {
     const day = l.date.slice(0, 10);
-    setDraft({ id: l.id, prevDate: day, activityId: l.quranActivityTypeId, surahNumber: l.surahNumber, verses: l.versesCount, juz: l.juzzNumber, date: day });
+    setDraft({ id: l.id, prevDate: day, activityId: l.quranActivityTypeId, surahNumber: l.surahNumber, verses: l.versesCount, from: spanOf(l.versesCount, l.fromVerse, l.toVerse)?.from ?? null, juz: l.juzzNumber, date: day });
     flow.show('log');
   }
 
@@ -127,6 +129,7 @@ export function QuranSection({ startLogging, startDay, onStarted }: { /** Open t
       quranActivityTypeId: activity.id,
       activity,
       versesCount: d.verses,
+      ...(d.from ? { fromVerse: d.from, toVerse: d.from + d.verses - 1 } : {}),
       juzzNumber: d.juz,
     };
   }
@@ -158,6 +161,8 @@ export function QuranSection({ startLogging, startDay, onStarted }: { /** Open t
                       quranActivityTypeId: before.quranActivityTypeId,
                       activity: ordered.find((a) => a.id === before.quranActivityTypeId),
                       versesCount: before.versesCount,
+                      fromVerse: before.fromVerse,
+                      toVerse: before.toVerse,
                       juzzNumber: before.juzzNumber,
                     },
                     { toast: null }
@@ -204,6 +209,8 @@ export function QuranSection({ startLogging, startDay, onStarted }: { /** Open t
                     quranActivityTypeId: before.quranActivityTypeId,
                     activity: ordered.find((a) => a.id === before.quranActivityTypeId),
                     versesCount: before.versesCount,
+                    fromVerse: before.fromVerse,
+                    toVerse: before.toVerse,
                     juzzNumber: before.juzzNumber,
                     notes: before.notes ?? null,
                   },
@@ -264,9 +271,10 @@ export function QuranSection({ startLogging, startDay, onStarted }: { /** Open t
     </>
   );
 
+  // Reading here logs itself, with a press. This is for a mushaf in the hand, listening, and what was read elsewhere
   const logButton = (
-    <Button variant="primary" size="lg" icon="plus" block onPress={() => openNew()}>
-      Log reading
+    <Button variant="secondary" size="lg" icon="plus" block onPress={() => openNew()}>
+      Log by hand
     </Button>
   );
 
@@ -275,19 +283,27 @@ export function QuranSection({ startLogging, startDay, onStarted }: { /** Open t
     // activities kept on the device (flows/00 "Offline: logging still works")
     return (
       <>
+        <QuranDoors />
         <LoadError what="Quran" error={loadError} onRetry={() => retryLoad([...loads, surahs, stats, pastYear])} />
         {logButton}
         {sheets}
       </>
     );
   }
-  if (pending) return showSkeleton ? <SectionSkeleton stats button rows={4} /> : null;
+  if (pending)
+    return (
+      <>
+        <QuranDoors />
+        {showSkeleton ? <SectionSkeleton stats button rows={4} /> : null}
+      </>
+    );
 
   if (empty) {
     return (
       <>
+        <QuranDoors />
         <EmptyState icon="quran" title="Your time with the Quran gathers here">
-          Reading, memorising, revising or listening. Log a few verses or a whole surah, whenever you like.
+          Read here and log it with one press, or write down what you read, memorised or listened to elsewhere.
         </EmptyState>
         {logButton}
         {sheets}
@@ -297,16 +313,22 @@ export function QuranSection({ startLogging, startDay, onStarted }: { /** Open t
 
   return (
     <>
+      <QuranDoors />
       <View style={styles.stats}>
         <StatCard value={figure(figures.verses)} label={`Verses this ${hijriName}`} style={styles.flex} />
         <StatCard value={figure(figures.surahs)} label={`Surahs this ${hijriName}`} style={styles.flex} />
       </View>
-      {logButton}
+      {groups.length ? null : logButton}
       <DiaryList
         groups={groups}
+        action={
+          <Button variant="quiet" size="sm" onPress={() => openNew()}>
+            Log by hand
+          </Button>
+        }
         row={(l) => ({
           key: l.id,
-          title: l.surahName,
+          title: quranRowTitle(l),
           subtitle: quranRowSubtitle(l, ordered.find((a) => a.id === l.quranActivityTypeId)),
           onPress: () => openEdit(l),
         })}

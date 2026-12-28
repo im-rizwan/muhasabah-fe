@@ -62,6 +62,8 @@ beforeEach(async () => {
   await tokenStore.set({ accessToken: 'access', refreshToken: 'refresh' });
   useAuthStore.setState({ status: 'signedIn', user: { ...ACCOUNT, isOnboarded: true, displayName: 'Zubaydah' } as never });
   phone = await new Device(backend.account).open();
+  // They were shown a code, and nobody knows whether they still have it
+  await phone.keep.codeSaved();
   await phone.add('my one');
   await phone.keep.send();
   mockHere.keep = phone.keep;

@@ -1,4 +1,7 @@
 import { leavePage, page, showPage } from '@/vault/browser-db';
+import { browserKeyStore } from '@/vault/browser-key-store';
+import { madeFrom } from '@/vault/held';
+import { webCipher } from '@/vault/webCipher';
 import { FakeAccount } from '@/vault/__testutils__/fakeVault';
 import { clock, DAY_MS, Device, today } from '../__testutils__/device';
 import type { FakeIndexedDB } from '../__testutils__/fakeIndexedDB';
@@ -24,7 +27,7 @@ async function twoTabs({ days = 0, locks = true } = {}) {
   await phone.keep.send();
   const parts = browser(locks);
   const a = await tab(server, parts);
-  await a.keep.unlock(phone.keep.recoveryCode()!);
+  await a.keep.unlock(phone.firstCode);
   await a.keep.send();
   const b = await tab(server, parts);
   await b.keep.send();
@@ -173,7 +176,8 @@ it('a page that is left in the middle of a transaction lets go of it, and does i
   const writers = () => [...(parts.indexedDB as unknown as FakeIndexedDB).databases.values()].flatMap((stores) => [...stores.values()].map((store) => store.writers.length));
   const before = new Set(page.letGo);
   const saving = one.save([{ name: 'day/1', json: '{"a":1}' }]);
-  for (let n = 0; n < 200 && page.letGo.size === before.size; n++) await new Promise((resolve) => setImmediate(resolve));
+  // The entry is locked first, which takes a while on a busy computer
+  for (const until = jest.getRealSystemTime() + 4_000; jest.getRealSystemTime() < until && page.letGo.size === before.size; ) await new Promise((resolve) => setImmediate(resolve));
   expect(Math.max(...writers())).toBe(1);
   leavePage();
   // Safari would leave it open for good otherwise, and every later page would wait
@@ -276,4 +280,22 @@ describe('75: a save that did not go through', () => {
     expect(await c.has()).toEqual(['before', 'from-b', 'one']);
     expect(await c.keep.leave({ tryFirst: true })).toBe(true);
   });
+});
+
+it('96: a key that a page was writing down when it was left is not written over a newer one', async () => {
+  const parts = browser();
+  const store = () => browserKeyStore('u9', parts as never);
+  const cipher = webCipher();
+  const held = async (keyNumber: number) => ({ vaultId: 'v', keyNumber, ...(await madeFrom(cipher, cipher.random(32))), recoveryWrap: `wrap ${keyNumber}` });
+  const [older, newer] = [await held(2), await held(3)];
+  const before = page.letGo.size;
+  const cut = store().save(older as never).then(() => 'saved', () => 'failed');
+  for (let n = 0; n < 500 && page.letGo.size === before; n++) await new Promise((resolve) => setImmediate(resolve));
+  expect(page.letGo.size).toBe(before + 1);
+  leavePage();
+  // The next page is another one: here it shares this module
+  showPage();
+  await store().save(newer as never);
+  expect(await cut).toBe('failed');
+  expect(await store().load()).toMatchObject({ keyNumber: 3, recoveryWrap: 'wrap 3' });
 });

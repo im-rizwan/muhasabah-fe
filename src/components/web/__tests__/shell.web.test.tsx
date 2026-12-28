@@ -17,7 +17,7 @@ describe('side menu (medium and wider)', () => {
     await setUp();
     await openWeb('/today', width);
     expect(nav()).not.toBeNull();
-    for (const name of ['Today', 'Plan', 'Worship', 'Growth', 'Rhythm', 'Settings']) expect(link(name)).toBeTruthy();
+    for (const name of ['Today', 'Plan', 'Worship', 'Growth', 'Rhythm', 'Find', 'Settings']) expect(link(name)).toBeTruthy();
     expect(link('Today').getAttribute('aria-current')).toBe('page');
     expect(link('Worship').getAttribute('aria-current')).toBeNull();
   });
@@ -59,7 +59,8 @@ describe('phone width', () => {
   it('has the app’s bottom bar, with the current tab marked, and no side menu', async () => {
     await setUp();
     await openWeb('/today', WIDTHS.phone);
-    for (const name of ['Today', 'Plan', 'Worship', 'Growth', 'Rhythm']) expect(tab(name)).toBeTruthy();
+    for (const name of ['Today', 'Plan', 'Worship', 'Rhythm']) expect(tab(name)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Quick' })).toBeTruthy();
     expect(within(nav()!).queryByRole('link')).toBeNull();
     expect(tab('Today').getAttribute('aria-current')).toBe('page');
     fireEvent.click(tab('Rhythm'));

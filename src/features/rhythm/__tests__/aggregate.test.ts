@@ -151,7 +151,7 @@ describe('reports', () => {
     expect(r.blocks[0]!.kind === 'bars' && r.blocks[0]!.items.map((i) => `${i.label} ${i.display}`)).toEqual(['Rested 6 nights', 'Okay 6 nights', 'Unsettled 2 nights']);
     expect(r.blocks[1]!.kind === 'bars' && r.blocks[1]!.items.map((i) => i.display)).toEqual(['7 hr', '4 hr', '1 hr']);
     expect(r.blocks[3]!.kind === 'list' && r.blocks[3]!.rows.map((x) => `${x.title} ${x.value}`)).toEqual(['Miswak 12 days', 'Clipping nails 2 times']);
-    expect(r.blocks[3]).toMatchObject({ footer: 'No calories, weight or targets, by design.' });
+    expect(r.blocks[3]).toMatchObject({ footer: 'The app counts no calories and sets no targets, by design.' });
     expect(typicalSleep(null)).toBeUndefined();
     expect(typicalSleep(50)).toBe('Usually about 1 hour');
   });

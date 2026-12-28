@@ -470,6 +470,29 @@ describe('Outbox', () => {
     expect(JSON.parse(t.storage.getString('outbox.v1') ?? '{}')).toMatchObject({ ownerId: null, entries: [] });
   });
 
+  it('takes the words of what it sent out of the file: at sign-out, and at a start with nobody and nothing in it', () => {
+    const storage = memoryStorage();
+    const wiped = jest.spyOn(storage, 'clear');
+    const make = () => new Outbox({ storage, queryClient: setup().queryClient, canSend: () => false, send: async () => ({}) });
+    const first = make();
+    first.attach('user-1');
+    first.enqueue(deletePrayer, { id: 'a' });
+    first.dispose();
+    wiped.mockClear();
+    // Something waits: it is all still there
+    const second = make();
+    expect(wiped).not.toHaveBeenCalled();
+    expect(second.pendingCount).toBe(1);
+    second.clear();
+    expect(wiped).toHaveBeenCalledTimes(1);
+    second.dispose();
+    make().dispose();
+    expect(wiped).toHaveBeenCalledTimes(2);
+    // Also when the phone had no room for it that time: the file is empty by now, and may still hold the words
+    make().dispose();
+    expect(wiped).toHaveBeenCalledTimes(3);
+  });
+
   it('holds new writes while the connection is known to be down', async () => {
     let online = false;
     const t = setup();

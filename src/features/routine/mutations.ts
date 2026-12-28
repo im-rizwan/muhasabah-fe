@@ -25,9 +25,9 @@ const usually = (item: RoutineItem): RoutineItem => (item.usual ? { ...item, usu
 const refresh = (): QueryKey[] => [routineKeys.items, routineKeys.goals, rhythmKeys.all];
 
 /** What it asks for, as every write of a plan carries it. */
-export type Plan = Pick<RoutineSpan, 'unit' | 'target' | 'days' | 'prayers' | 'steps' | 'perWeek' | 'word'>;
+export type Plan = Pick<RoutineSpan, 'unit' | 'target' | 'days' | 'prayers' | 'steps' | 'perWeek' | 'word' | 'every' | 'month'>;
 
-const sizeOf = ({ unit, target, days, prayers, steps, perWeek, word }: Plan): Plan => ({ unit, target, days, prayers, steps, ...(perWeek ? { perWeek } : null), ...(word ? { word } : null) });
+const sizeOf = ({ unit, target, days, prayers, steps, perWeek, word, every, month }: Plan): Plan => ({ unit, target, days, prayers, steps, ...(perWeek ? { perWeek } : null), ...(word ? { word } : null), ...(every ? { every } : null), ...(month ? { month } : null) });
 
 const planBody = (p: Plan) => ({
   unit: p.unit,
@@ -37,6 +37,8 @@ const planBody = (p: Plan) => ({
   ...(p.steps.length ? { steps: p.steps } : {}),
   ...(p.perWeek ? { perWeek: p.perWeek } : {}),
   ...(p.word ? { word: p.word } : {}),
+  ...(p.every ? { every: p.every } : {}),
+  ...(p.month ? { month: p.month } : {}),
 });
 
 // ── Items ─────────────────────────────────────────────────────────────────────

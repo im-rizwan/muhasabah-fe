@@ -6,6 +6,7 @@ import { Loader } from '@/components/ui/Loader';
 import { Motif } from '@/components/ui/Motif';
 import { Text } from '@/components/ui/Text';
 import { homeHref } from '@/features/key/home';
+import { OpenNow } from '@/features/quick/OpenNow';
 import { takeReturnTo } from '@/features/web/return-to';
 import { welcomeFlag } from '@/services/flags';
 import { useAuthStore } from '@/store/auth';
@@ -87,6 +88,9 @@ export default function Opening() {
           <Text variant="caption" color="inkMuted" align="center">
             The first open after a while can take up to a minute. Thank you for your patience.
           </Text>
+          <View style={styles.meanwhile}>
+            <OpenNow words="These open right away" />
+          </View>
         </Enter>
       ) : (
         <Enter index={4} style={styles.bottom}>
@@ -107,4 +111,5 @@ const useStyles = makeStyles((t) => ({
   // 56 from the bottom edge in the 844pt pictures, home indicator included
   bottom: { position: 'absolute', left: t.space[6], right: t.space[6], bottom: SLOW_BLOCK_BOTTOM, alignItems: 'center' },
   slow: { gap: t.space[2] },
+  meanwhile: { alignSelf: 'stretch', marginTop: t.space[4] },
 }));

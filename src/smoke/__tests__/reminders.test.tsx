@@ -3,11 +3,11 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { PermissionsAndroid } from 'react-native';
 import { trackingPrayersApi } from '@/api/tracking-prayers';
-import { useReminderSettings } from '@/features/reminders/settings';
+import { saveSettings, useReminderSettings } from '@/features/reminders/settings';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { openApp, pathname, press, settle, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
-import { SMOKE_NEW_USER } from '../__testutils__/server';
+import { SMOKE_NEW_USER, SMOKE_USER } from '../__testutils__/server';
 
 /** Reminders in the real app: asked for once, set in Settings, and in step with what is logged. */
 const { native } = jest.requireMock<{ native: Record<string, (...args: unknown[]) => Promise<unknown>> }>('../../../modules/reminders');
@@ -64,6 +64,36 @@ describe('asked once', () => {
   });
 });
 
+describe('for someone whose reminders were on before there were levels', () => {
+  const had = async (more: object = {}) => {
+    await setUp();
+    saveSettings(SMOKE_USER.id, { on: true, offered: true, told: false, ...more });
+    await openApp('/today');
+  };
+
+  it('says once what changed, and one press brings back what they had', async () => {
+    await had();
+    await screen.findByText(/say when a prayer’s time begins, and ask where you prayed.*about ten a day/);
+    await press(screen.getByRole('button', { name: 'Go back to how it was' }));
+    expect(settings()).toMatchObject({ on: true, told: true, details: 'prayed', calls: { FAJR: false, ZUHR: false, ISHA: false }, prayers: { FAJR: true, ISHA: true } });
+    expect(screen.queryByText('Your reminders do more now')).toBeNull();
+  });
+
+  it('leads to the levels, and isn’t there on coming back', async () => {
+    await had();
+    await press(await screen.findByRole('button', { name: 'Choose how many' }));
+    await waitFor(() => expect(pathname()).toBe('/settings/reminders'));
+    expect(settings()).toMatchObject({ told: true, details: 'where', calls: { ZUHR: true } });
+  });
+
+  it('names only what is new to them, and nothing when nothing is', async () => {
+    await had({ calls: { FAJR: true, ZUHR: false, ASR: false, MAGHRIB: false, ISHA: false } });
+    await screen.findByText(/^They ask where you prayed once you say you have\. You choose/);
+    await act(async () => useReminderSettings.getState().change({ told: false, discreet: true }));
+    expect(screen.queryByText('Your reminders do more now')).toBeNull();
+  });
+});
+
 describe('in step with the day', () => {
   it('plans the weeks ahead when turned on, and tells the phone the moment a prayer is logged', async () => {
     await setUp({ server: 'empty' });
@@ -107,8 +137,8 @@ it('doesn’t ask in the morning about an Isha logged since', async () => {
   jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue({ items: [{ id: 'x', prayerName: 'ISHA', prayerStatusId: 's', date: '2026-12-13T00:00:00.000Z' }], total: 1, page: 1, totalPages: 1, limit: 100 } as never);
   await openApp('/today');
   await act(async () => useReminderSettings.getState().change({ on: true, offered: true }));
-  await act(async () => void (await new Promise((r) => setTimeout(r, 500))));
-  expect(plans.at(-1)!.settled).toContain('2026-12-13/ISHA');
+  // As long as it takes: a fixed half second isn't enough on a busy computer
+  await waitFor(() => expect(plans.at(-1)!.settled).toContain('2026-12-13/ISHA'), { timeout: 10_000 });
 });
 
 describe('Settings › Reminders', () => {
@@ -116,11 +146,29 @@ describe('Settings › Reminders', () => {
     await setUp();
     await openApp('/settings/reminders');
     await press(await screen.findByRole('switch', { name: 'Reminders' }));
-    await screen.findByText('After each prayer');
+    await screen.findByRole('radio', { name: /^Steady/ });
   };
+
+  const eachKind = async () => press(await screen.findByRole('button', { name: 'Choose each kind yourself' }));
+
+  it('starts on Steady, changes to any of the five at once, and says when the mix is someone’s own', async () => {
+    await open();
+    expect(screen.getByRole('radio', { name: /^Steady/ })).toBeChecked();
+    await press(screen.getByRole('radio', { name: /^Always with you/ }));
+    expect(settings()).toMatchObject({ before: true, ending: true, inDay: 'often', night: true, talks: true, again: 'once' });
+    await press(screen.getByRole('radio', { name: /^One or two/ }));
+    expect(settings()).toMatchObject({ whole: true, prayers: { ASR: false }, before: false });
+    await press(screen.getByRole('radio', { name: /^Only whether you prayed/ }));
+    expect(settings().details).toBe('prayed');
+    await eachKind();
+    await press(screen.getByRole('switch', { name: 'Asr' }));
+    expect(settings()).toMatchObject({ whole: false, prayers: { ASR: true, ZUHR: false } });
+    await screen.findByText(/^You have your own mix/);
+  });
 
   it('has a switch for each prayer and habit, pausing, and what a reminder says', async () => {
     await open();
+    await eachKind();
     await press(screen.getByRole('switch', { name: 'Asr' }));
     expect(settings().prayers).toMatchObject({ ASR: false, ZUHR: true });
     await press(screen.getByRole('switch', { name: 'Asr begins' }));
@@ -150,6 +198,7 @@ describe('Settings › Reminders', () => {
     await press((await screen.findAllByRole('button', { name: 'Open phone settings' }))[0]!);
     expect(alarms).toHaveBeenCalled();
     expect(status).toHaveBeenCalled();
+    await eachKind();
     for (const name of ['Dhuhr', 'Asr', 'Maghrib', 'Isha']) await press(screen.getByRole('switch', { name: `${name} begins` }));
     expect(screen.queryByText('Have them come to the minute')).toBeNull();
   });

@@ -4,7 +4,7 @@ How components combine into the moments that matter. Each pattern names the comp
 
 ## Today
 
-The home screen answers one question: *what could I do next, gently?* From top: greeting in `display` serif with the Hijri and Gregorian date in `caption`, beside the Motif for the hour; a ReturnBanner if one applies; the DayArc with the next prayer; the PrayerLog; today's intentions as Chips; one Card inviting the evening reflection; an AyahCard on Fridays and in Ramadan. Nothing on Today shows totals from previous days.
+The home screen answers one question: *what could I do next, gently?* From top: greeting in `display` serif with the Hijri and Gregorian date in `caption`, beside the Motif for the hour; a ReturnBanner if one applies; the DaySlide with the prayer that comes next; the PrayerLog; today's intentions as Chips; one Card inviting the evening reflection; an AyahCard on Fridays and in Ramadan. Nothing on Today shows totals from previous days.
 
 ## Logging
 

@@ -10,6 +10,7 @@ import { keep } from '@/ledger/here';
 import { thisDeviceName } from '@/services/user-agent';
 import { useAuthStore } from '@/store/auth';
 import { RECOVERY_HREF } from './home';
+import { useAskUnseen } from './KeyNeed';
 import { changes } from './words';
 
 /**
@@ -19,7 +20,8 @@ import { changes } from './words';
  * (sign-out.static.test.ts). `everywhere`: every other device too.
  */
 export function SignOutSheet({ visible, onClose, everywhere = false }: { visible: boolean; onClose: () => void; everywhere?: boolean }) {
-  const { standing, waiting, codeKept, hasKey, changingKey } = keep.state();
+  const { standing, waiting, codeKept, codeMark, hasKey, changingKey } = keep.state();
+  useAskUnseen(visible && codeMark === 'unseen');
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<unknown>(null);
   const device = thisDeviceName();
@@ -42,7 +44,10 @@ export function SignOutSheet({ visible, onClose, everywhere = false }: { visible
   };
   // Its key is here, also while the entries are still on their way
   const doubt = (standing === 'open' || standing === 'arriving') && !codeKept;
+  // Nobody ever had a code: without another device, signing out would lose everything
+  const none = doubt && codeMark === 'unseen';
   const losing = unsent && !everywhere;
+  const careful = losing || none;
   return (
     <Sheet
       visible={visible}
@@ -50,12 +55,12 @@ export function SignOutSheet({ visible, onClose, everywhere = false }: { visible
       onClose={busy ? undefined : onClose}
       actions={
         <>
-          <Button variant={losing ? 'secondary' : 'primary'} size="lg" block loading={busy} onPress={() => void signOut()}>
+          <Button variant={careful ? 'secondary' : 'primary'} size="lg" block loading={busy} onPress={() => void signOut()}>
             {busy ? 'Signing out' : losing ? 'Sign out and lose them' : everywhere ? 'Sign out everywhere' : 'Sign out'}
           </Button>
           {busy ? null : (
-            <Button variant={losing ? 'primary' : 'secondary'} size="lg" block onPress={onClose}>
-              {losing ? 'Stay signed in' : 'Cancel'}
+            <Button variant={careful ? 'primary' : 'secondary'} size="lg" block onPress={onClose}>
+              {careful ? 'Stay signed in' : 'Cancel'}
             </Button>
           )}
         </>
@@ -85,10 +90,10 @@ export function SignOutSheet({ visible, onClose, everywhere = false }: { visible
       ) : doubt ? (
         <Notice
           icon="alert"
-          title="Do you still have your recovery code?"
+          title={none ? 'You don’t have a recovery code yet' : 'Do you still have your recovery code?'}
           {...(standing === 'open'
             ? {
-                actionLabel: 'Check it first',
+                actionLabel: none ? 'Save one first' : 'Check it first',
                 onAction: () => {
                   onClose();
                   router.push(RECOVERY_HREF);
@@ -96,7 +101,7 @@ export function SignOutSheet({ visible, onClose, everywhere = false }: { visible
               }
             : null)}
         >
-          Without it, or another device {everywhere ? 'where you’ve opened them' : 'that’s signed in'}, nobody can open what you’ve logged{hasKey ? '' : ', and a browser can’t show a code for another device'}.
+          Without it, or another device {everywhere ? 'where you’ve opened them' : 'that’s signed in'}, nobody can open what you’ve logged{hasKey || none ? '' : ', and a browser can’t show a code for another device'}.
         </Notice>
       ) : null}
       {trouble ? <Notice {...fallbackNotice(trouble)} /> : null}

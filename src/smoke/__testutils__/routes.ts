@@ -44,12 +44,17 @@ export const ROUTES: SmokeRoute[] = [
   { file: './reset-done.tsx', url: '/reset-done', access: 'public', title: 'Password changed' },
   // For a device that doesn't have the key: here it goes on to Today
   { file: './unlock.tsx', url: '/unlock', access: 'signedIn', title: 'Good afternoon, Aisha', lands: '/today', waitsForData: true },
+  // Without an account: the Qibla, the Quran, and the way in from the app's icon
+  { file: './open/qibla.tsx', url: '/open/qibla', access: 'public', title: 'Qibla' },
+  { file: './open/quran.tsx', url: '/open/quran', access: 'public', title: 'Your own place, bookmarks and notes are here once you sign in.' },
+  { file: './open/read.tsx', url: '/open/read', access: 'public', title: 'Al-Fatihah' },
+  { file: './open/search.tsx', url: '/open/search', access: 'public', title: 'Search' },
+  { file: './open/[place].tsx', url: '/open/prayer', access: 'start', title: 'Good afternoon, Aisha', lands: '/today', waitsForData: true },
   { file: './goodbye.tsx', url: '/goodbye', access: 'public', title: 'Your account has been deleted' },
   { file: './+not-found.tsx', url: '/no-such-page', access: 'public', title: 'This page isn’t here' },
 
   { file: './onboarding/verified.tsx', url: '/onboarding/verified', access: 'onboarding', title: 'Email confirmed' },
   // Only for someone whose device has just made their key: the walk's server answers everything itself
-  { file: './onboarding/code.tsx', url: '/onboarding/code', access: 'onboarding', title: 'A little about you', lands: '/onboarding/about' },
   { file: './onboarding/about.tsx', url: '/onboarding/about', access: 'onboarding', title: 'A little about you' },
   { file: './onboarding/where.tsx', url: '/onboarding/where', access: 'onboarding', title: 'Where are you based?' },
   { file: './onboarding/prayer.tsx', url: '/onboarding/prayer', access: 'onboarding', title: 'How should we set your prayer times?' },
@@ -60,7 +65,6 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/(tabs)/today/index.tsx', url: '/today', access: 'signedIn', title: 'Good afternoon, Aisha', waitsForData: true },
   { file: './(app)/(tabs)/plan/index.tsx', url: '/plan', access: 'signedIn', title: 'Plan' },
   { file: './(app)/(tabs)/worship/index.tsx', url: '/worship', access: 'signedIn', title: 'Worship' },
-  { file: './(app)/(tabs)/growth/index.tsx', url: '/growth', access: 'signedIn', title: 'Growth' },
   { file: './(app)/(tabs)/rhythm/index.tsx', url: '/rhythm', access: 'signedIn', title: 'Rhythm' },
   { file: './(app)/account/index.tsx', url: '/account', access: 'signedIn', title: 'Sign-in and security' },
   { file: './(app)/account/devices.tsx', url: '/account/devices', access: 'signedIn', title: 'Signed-in devices' },
@@ -71,11 +75,16 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/account/delete/index.tsx', url: '/account/delete', access: 'signedIn', title: 'Before you go' },
   { file: './(app)/account/delete/confirm.tsx', url: '/account/delete/confirm', access: 'signedIn', title: 'Confirm it’s you' },
   { file: './(app)/account/delete/code.tsx', url: '/account/delete/code', access: 'signedIn', title: 'Last check' },
+  // Growth has no tab: Quick, Find and Today's tiles open it over the tabs
+  { file: './(app)/growth/index.tsx', url: '/growth', access: 'signedIn', title: 'Growth' },
+  { file: './(app)/find.tsx', url: '/find', access: 'signedIn', title: 'Find' },
+  // Only there because Apple's tab bar wants a route behind every item
+  { file: './(app)/(tabs)/quick.tsx', url: '/quick', access: 'signedIn', title: 'Find', lands: '/find' },
   // Where these two lived before Plan had a tab of its own
   { file: './(app)/growth/intentions.tsx', url: '/growth/intentions', access: 'signedIn', title: 'Your intentions', lands: '/plan/intentions' },
   { file: './(app)/growth/tasks.tsx', url: '/growth/tasks', access: 'signedIn', title: 'Tasks', lands: '/plan/tasks' },
   { file: './(app)/plan/intentions.tsx', url: '/plan/intentions', access: 'signedIn', title: 'Your intentions' },
-  { file: './(app)/plan/version/[id].tsx', url: `/plan/version/${SMOKE_IDS.version}`, access: 'signedIn', title: 'Travel', waitsForData: true, titles: { empty: 'It isn’t here', error: 'Couldn’t load this version', offline: 'Couldn’t load this version' } },
+  { file: './(app)/plan/version/[id].tsx', url: `/plan/version/${SMOKE_IDS.version}`, access: 'signedIn', title: 'Travel', waitsForData: true, titles: { empty: 'It isn’t here', error: 'Couldn’t load this routine', offline: 'Couldn’t load this routine' } },
   { file: './(app)/plan/excused.tsx', url: '/plan/excused', access: 'signedIn', title: 'Excused days' },
   { file: './(app)/plan/start.tsx', url: '/plan/start', access: 'signedIn', title: 'Start small' },
   { file: './(app)/plan/tasks.tsx', url: '/plan/tasks', access: 'signedIn', title: 'Tasks' },
@@ -91,16 +100,22 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/prayer-times/adjust.tsx', url: '/prayer-times/adjust', access: 'signedIn', title: 'Adjust each prayer' },
   { file: './(app)/prayer-times/asr.tsx', url: '/prayer-times/asr', access: 'signedIn', title: 'Asr' },
   { file: './(app)/prayer-times/method.tsx', url: '/prayer-times/method', access: 'signedIn', title: 'Calculation method' },
+  { file: './(app)/qibla.tsx', url: '/qibla', access: 'signedIn', title: 'Qibla' },
+  { file: './(app)/quran/read.tsx', url: '/quran/read#67:13', access: 'signedIn', title: 'Al-Mulk' },
+  { file: './(app)/quran/bookmarks.tsx', url: '/quran/bookmarks', access: 'signedIn', title: 'Bookmarks' },
+  { file: './(app)/quran/choose.tsx', url: '/quran/choose', access: 'signedIn', title: 'Quran' },
+  { file: './(app)/quran/search.tsx', url: '/quran/search#refuge', access: 'signedIn', title: 'Search' },
   { file: './(app)/quran/surah.tsx', url: '/quran/surah', access: 'signedIn', title: 'Choose a surah' },
   { file: './(app)/rhythm/day/[day].tsx', url: '/rhythm/day/2026-12-10', access: 'signedIn', title: 'Thursday 10 December' },
   { file: './(app)/rhythm/ahead.tsx', url: '/rhythm/ahead', access: 'signedIn', title: 'If you lived 63 years' },
   { file: './(app)/rhythm/[report].tsx', url: '/rhythm/prayer', access: 'signedIn', title: 'Each prayer', titles: { empty: 'Nothing logged on these dates', error: 'Prayer', offline: 'Prayer', waking: 'Prayer' } },
   { file: './(app)/settings/index.tsx', url: '/settings', access: 'signedIn', title: 'Settings' },
   { file: './(app)/settings/connection.tsx', url: '/settings/connection', access: 'signedIn', title: 'Connection' },
+  { file: './(app)/settings/privacy.tsx', url: '/settings/privacy', access: 'signedIn', title: 'Your privacy' },
   { file: './(app)/settings/recovery.tsx', url: '/settings/recovery', access: 'signedIn', title: 'Recovery code' },
   { file: './(app)/settings/profile.tsx', url: '/settings/profile', access: 'signedIn', title: 'Where you live' },
   { file: './(app)/settings/reminders.tsx', url: '/settings/reminders', access: 'signedIn', title: 'Reminders' },
-  { file: './(app)/settings/lists/index.tsx', url: '/settings/lists', access: 'signedIn', title: 'Your lists' },
+  { file: './(app)/settings/lists/index.tsx', url: '/settings/lists', access: 'signedIn', title: 'Choices when you log' },
   { file: './(app)/settings/lists/[list].tsx', url: '/settings/lists/dhikr-types', access: 'signedIn', title: 'Dhikr' },
   { file: './(app)/way-back.tsx', url: '/way-back', access: 'signedIn', title: 'The way back is always open' },
 
@@ -148,7 +163,7 @@ export function paramsRead(file: string): Set<string> {
   const source = fs.readFileSync(path.join(APP_DIR, file), 'utf8');
   const keys = new Set<string>();
   for (const m of source.matchAll(/useLocalSearchParams<\{([^}]*)\}>/g)) {
-    for (const k of m[1].matchAll(/(\w+)\??\s*:/g)) keys.add(k[1]);
+    for (const k of m[1].matchAll(/(\w+|#)'?\??\s*:/g)) keys.add(k[1]);
   }
   return keys;
 }

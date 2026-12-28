@@ -25,7 +25,14 @@ const files = new FakeIndexedDB();
 const mockParts = { indexedDB: files, crypto: webcrypto, locks: new FakeLocks() };
 const mockNotes = new Map<string, string>();
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
-jest.mock('@/vault/device-cipher', () => ({ deviceCipher: () => (jest.requireActual('@/vault/webCipher') as typeof import('@/vault/webCipher')).webCipher(jest.requireActual<typeof import('node:crypto')>('node:crypto').webcrypto as unknown as Crypto) }));
+/** Every recovery code that is made, also the first one, which nobody sees. */
+const mockCodes: string[] = [];
+jest.mock('@/vault/device-cipher', () => {
+  const { webCipher } = jest.requireActual<typeof import('@/vault/webCipher')>('@/vault/webCipher');
+  const { listening } = jest.requireActual<typeof import('@/ledger/__testutils__/device')>('@/ledger/__testutils__/device');
+  const cipher = listening(webCipher(jest.requireActual<typeof import('node:crypto')>('node:crypto').webcrypto as unknown as Crypto), { push: (code: string) => mockCodes.push(code) } as string[]);
+  return { deviceCipher: () => cipher };
+});
 jest.mock('@/ledger/shelf', () => {
   const rows = jest.requireActual<typeof import('@/ledger/locked-rows')>('@/ledger/locked-rows');
   return { openShelf: (id: string) => rows.openShelf(id, mockParts as never), removeShelf: (id: string) => rows.removeShelf(id, mockParts as never) };
@@ -38,9 +45,9 @@ jest.mock('@/services/secure-storage', () => ({
 const EMAIL = 'someone@example.org';
 const PASSWORD = 'Correct-horse-9';
 /** Words only this person would write. */
-const MINE = ['Zubaydah', 'Quillfordshire', 'Zanzoria', 'qzmother', 'qzhalaqah', 'qzpaper', 'qzhabit', 'qzgoal', 'qzstep', 'qzskill', 'qztopic', 'qzlist', 'qznote', 'qzintention', 'qzfood', 'HANAFI', 'qzlaps', 'qzversion', 'FEMALE', 'TRAVEL', 'qzword'];
+const MINE = ['Zubaydah', 'Quillfordshire', 'Zanzoria', 'qzmother', 'qzhalaqah', 'qzpaper', 'qzhabit', 'qzgoal', 'qzstep', 'qzskill', 'qztopic', 'qzlist', 'qznote', 'qzintention', 'qzfood', 'HANAFI', 'qzlaps', 'qzversion', 'FEMALE', 'TRAVEL', 'qzword', 'qzclinic', 'qztablet', 'qzunit', 'qzfeeling', 'qzverse'];
 /** Words that would show what kind of thing a box holds, and numbers that say where or who someone is. */
-const KINDS = ['prayer', 'fajr', 'quran', 'dhikr', 'fasting', 'charity', 'sleep', 'habit', 'intention', 'displayName', 'birthDate', 'latitude', '1991-03-07', '18.5273', '73.8561', 'excused', 'calendar', 'perWeek', 'version', 'movedFor'];
+const KINDS = ['prayer', 'fajr', 'quran', 'dhikr', 'fasting', 'charity', 'sleep', 'habit', 'intention', 'surah', 'verseNotes', 'marks', '"place"', 'displayName', 'birthDate', 'latitude', '1991-03-07', '18.5273', '73.8561', 'excused', 'calendar', 'perWeek', 'version', 'movedFor', 'ISLAMIC', 'AMOUNT', 'perDay', '118.25'];
 
 /** Every address the app may call, with the names of what may be in the body and in our own headers. */
 const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
@@ -112,14 +119,13 @@ beforeEach(() => {
 it('nothing readable, no key and no code leaves the app or stays in the browser', async () => {
   const backend = new FakeBackend(EMAIL, PASSWORD);
   http.defaults.adapter = backend.adapter;
-  const codes: string[] = [];
+  const codes = mockCodes;
   const today = new Date().toISOString().slice(0, 10);
 
-  // Signing up in a browser: the code first
+  // Signing up in a browser: nobody is shown a code
   await useAuthStore.getState().startSession(await authApi.verifyEmail(EMAIL, '123456'));
-  expect(keep.state.getState().standing).toBe('code');
-  codes.push(keep.state.getState().code!);
-  expect(await keep.begin(codes[0]!)).toMatchObject({ ok: true });
+  expect(keep.state.getState()).toMatchObject({ standing: 'open', code: null, codeMark: 'unseen' });
+  expect(codes).toHaveLength(1);
 
   // One of everything
   await request('POST /users/onboarding', { body: { displayName: 'Zubaydah', age: 35, city: 'Quillfordshire', country: 'Zanzoria', latitude: 18.5273, longitude: 73.8561 } });
@@ -131,6 +137,10 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   const log = (area: string, body: object) => add(`/tracking/${area}`, { date: today, notes: 'qznote', ...body });
   await log('prayers/daily', { prayerName: 'FAJR', prayerStatusId: 'PRAYED_ON_TIME', khushuRating: 4 });
   await log('quran', { surahNumber: 18, quranActivityTypeId: 'RECITATION', versesCount: 10 });
+  await log('quran', { surahNumber: 67, quranActivityTypeId: 'RECITATION', versesCount: 15, fromVerse: 1, toVerse: 15 });
+  await request('PUT /quran/place', { body: { surah: 67, verse: 16, date: today } });
+  await request('PUT /quran/marks/{verse}', { path: { verse: '67:13' }, body: { on: true, date: today } });
+  await request('PUT /quran/notes/{verse}', { path: { verse: '67:13' }, body: { text: 'qzverse, before I speak', date: today } });
   await log('dhikr', { dhikrTypeId: dhikr, count: 33 });
   await log('nutrition', { nutritionFoodId: food, quantity: 'qzpaper' });
   await log('sleep', { bedtime: `${today}T00:10:00.000Z`, wakeupTime: `${today}T00:50:00.000Z`, sleepQuality: 3 });
@@ -148,6 +158,13 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   await request('PUT /routine/versions/{id}/items/{itemId}', { path: { id: version, itemId: habit }, body: { as: 'OUT', from: today } });
   await request('POST /routine/switches', { body: { versionId: version, startDate: today, endDate: today } });
   await request('POST /routine/excused', { body: { startDate: today } });
+  // A list of their own, a habit every few days, and one on dates of the Islamic month
+  await add('/routine/items', { kind: 'CUSTOM', name: 'qzhabit two', startDate: today, unit: 'TIMES', target: 1, days: [0], every: { days: 3, from: today } });
+  await add('/routine/items', { kind: 'CUSTOM', name: 'qzhabit three', startDate: today, unit: 'TIMES', target: 1, days: [0], month: { of: 'ISLAMIC', on: [13, 14, 15] } });
+  const clinic = await add('/own/lists', { name: 'qzclinic', icon: 'health', place: 'health' });
+  const inIt = async (body: object) => ((await request('POST /own/lists/{id}/items', { path: { id: clinic }, body } as never)) as { id: string }).id;
+  const tablet = await inIt({ name: 'qztablet', kind: 'AMOUNT', word: 'qzunit', when: { days: [0, 1, 2, 3, 4, 5, 6] }, perDay: 2 });
+  await add('/own/entries', { itemId: tablet, date: today, n: 118.25, notes: 'qzfeeling' });
   await keep.send();
   expect(keep.state.getState()).toMatchObject({ standing: 'open', waiting: 0, failed: false });
 
@@ -161,13 +178,21 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   // A refused request, whose message might go somewhere
   await expect(log('tasks', { title: '' })).rejects.toThrow();
 
-  // Another code, which in a browser means another key
+  // The first code they see, which in a browser means another key
   await keep.send();
+  backend.account.confirmed = false;
+  await expect(keep.firstCode()).rejects.toMatchObject({ code: 'CONFIRM_PASSWORD' });
+  await keep.confirm(PASSWORD);
+  expect(await keep.firstCode()).toBe(true);
+  expect(keep.state.getState().code).toBe(codes.at(-1));
+  expect(keep.state.getState()).toMatchObject({ changingKey: false, waiting: 0, codeMark: 'shown' });
+  await keep.codeSaved();
+  expect(keep.state.getState()).toMatchObject({ code: null, codeMark: null });
+  // And another
   backend.account.confirmed = false;
   await expect(keep.another('code')).rejects.toMatchObject({ code: 'CONFIRM_PASSWORD' });
   await keep.confirm(PASSWORD);
-  codes.push(await keep.another('code'));
-  expect(await keep.agree(codes[1]!)).toMatchObject({ ok: true });
+  expect(await keep.agree(await keep.another('code'))).toMatchObject({ ok: true });
   expect(keep.state.getState()).toMatchObject({ changingKey: false, waiting: 0 });
   // Another email, at once because this browser has the key
   await usersApi.requestEmailChange(EMAIL, PASSWORD);
@@ -180,6 +205,9 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   // All of it came back from the server, so all of it was in what left
   expect(await request('GET /routine/calendar')).toMatchObject({ versions: [{ name: 'qzversion' }], switches: [{ versionId: version }], excused: [{ startDate: today }] });
   expect(await request('GET /routine/items')).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'qzlaps', spans: [expect.objectContaining({ perWeek: 3, word: 'qzword' })] })]));
+  expect(await request('GET /own/lists')).toMatchObject([{ name: 'qzclinic', items: [{ name: 'qztablet', word: 'qzunit', perDay: 2, uses: 1, last: { n: 118.25, notes: 'qzfeeling' } }] }]);
+
+  expect(await request('GET /quran/kept')).toMatchObject({ places: [{ surah: 67, verse: 16 }], marks: [{ surah: 67, verse: 13 }], notes: [{ text: 'qzverse, before I speak' }] });
 
   // ── What left ──
   expect(backend.sent.length).toBeGreaterThan(15);

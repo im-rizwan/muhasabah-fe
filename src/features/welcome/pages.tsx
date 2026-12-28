@@ -1,16 +1,18 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { CheckRow } from '@/components/ui/CheckRow';
+import { Icon } from '@/components/ui/Icon';
 import { Motif } from '@/components/ui/Motif';
 import { RhythmCell, type PresenceLevel } from '@/components/ui/RhythmCalendar';
 import { Text } from '@/components/ui/Text';
-import { makeStyles } from '@/theme';
+import { PRIVACY } from '@/features/privacy/words';
+import { makeStyles, size as sizes } from '@/theme';
 import { BILAL, CHEERFUL_FACE, HASHR_18, ZUMAR_53, type Sacred } from './sacred';
 
 /**
  * The opening pages (screens 03 to 05, rewritten): what the word means and
  * why it matters, small things kept, the whole day in one place, what happens
- * on a hard day, and looking back. Five short pages for someone who has never
+ * on a hard day, looking back, and who can read it. Six short pages for someone who has never
  * heard of the app. Each has one idea, and at most one quote.
  */
 export interface WelcomePage {
@@ -59,6 +61,13 @@ export const PAGES: WelcomePage[] = [
     artMatters: true,
     title: 'See how far you’ve come',
     body: 'Your record starts on day one, so there’s nothing to catch up on. From then on, see what’s going well and one thing to try next. No feed, no followers.',
+  },
+  // Last, because Skip lands here too: nobody makes an account without having seen it
+  {
+    art: () => <OnlyYours />,
+    artMatters: true,
+    title: PRIVACY.title,
+    body: PRIVACY.promise,
   },
 ];
 
@@ -126,7 +135,43 @@ function Season({ height }: { height: number }) {
   );
 }
 
+// The locked entry: as many bars as a line of words, so it reads as one that can't be read
+const LOCKED_BARS = [44, 20, 64, 32, 52];
+const BAR_HEIGHT = 10;
+
+/** One entry as its owner sees it, and the same one as it reaches us. */
+function OnlyYours() {
+  const styles = useStyles();
+  return (
+    <View style={styles.pair} accessible accessibilityRole="image" accessibilityLabel="You see: Fajr, prayed on time. We see: a locked box.">
+      <Text variant="caption" color="inkMuted">
+        What you see
+      </Text>
+      <View style={[styles.card, styles.entry]}>
+        <Icon name="check" size={sizes.iconSm} color="accent" />
+        <Text style={styles.rowWords}>Fajr</Text>
+        <Text variant="caption" color="inkMuted">
+          On time
+        </Text>
+      </View>
+      <Text variant="caption" color="inkMuted" style={styles.second}>
+        What we see
+      </Text>
+      <View style={[styles.card, styles.entry]}>
+        <Icon name="lock" size={sizes.iconSm} color="inkMuted" />
+        {LOCKED_BARS.map((width, i) => (
+          <View key={i} style={[styles.bar, { width }]} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const useStyles = makeStyles((t) => ({
+  pair: { alignSelf: 'stretch', gap: t.space[1] },
+  entry: { flexDirection: 'row', alignItems: 'center', gap: t.space[3], minHeight: t.size.targetMin, paddingHorizontal: t.space[4], paddingVertical: t.space[3] },
+  second: { paddingTop: t.space[2] },
+  bar: { height: BAR_HEIGHT, flexShrink: 1, borderRadius: t.radius.xs, backgroundColor: t.colors.line },
   card: { alignSelf: 'stretch', backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, overflow: 'hidden' },
   rowWords: { flex: 1, minWidth: 0 },
   season: { flexDirection: 'row', gap: CELL_GAP },

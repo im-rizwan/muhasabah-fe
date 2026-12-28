@@ -26,7 +26,7 @@ jest.mock('@/services/kv-storage', () => {
     createKeyValueStorage: () => {
       const map = new Map<string, string>();
       maps.push(map);
-      return { persistent: false, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void map.delete(k), keys: () => [...map.keys()], clear: () => map.clear() };
+      return { persistent: false, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void map.delete(k), keys: () => [...map.keys()], clear: (keep: string[] = []) => map.forEach((_, k) => void (keep.includes(k) || map.delete(k))) };
     },
     __wipeForTests: () => maps.forEach((m) => m.clear()),
   };
@@ -47,6 +47,19 @@ jest.mock('../../../modules/reminders', () => ({
     requestPermission: async () => true,
   },
 }));
+// Where the phone is and its compass: not asked yet, and refused when it is (the Qibla has tests of its own with both)
+jest.mock('expo-location', () => {
+  const access = (canAskAgain: boolean) => async () => ({ status: canAskAgain ? 'undetermined' : 'denied', granted: false, canAskAgain });
+  return {
+    Accuracy: { Low: 2, Balanced: 3, Highest: 5 },
+    getForegroundPermissionsAsync: access(true),
+    requestForegroundPermissionsAsync: access(false),
+    hasServicesEnabledAsync: async () => true,
+    getLastKnownPositionAsync: async () => null,
+    getCurrentPositionAsync: async () => Promise.reject(new Error('Not allowed')),
+    watchHeadingAsync: async () => Promise.reject(new Error('Not allowed')),
+  };
+});
 // The phone's light or dark setting: light, until a test turns it (scheme.ts)
 jest.mock('react-native/Libraries/Utilities/useColorScheme', () => {
   const { useSyncExternalStore } = jest.requireActual('react');

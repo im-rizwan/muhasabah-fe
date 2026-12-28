@@ -1,7 +1,7 @@
 import type { Day } from '@/features/shared/dates';
 import { addDays } from '@/features/rhythm/dates';
 import { LIST_NAMES, LISTS } from './catalogue';
-import { AREA_KEYS, without, type AreaKey, type Ledger } from './ledger';
+import { ROW_KEYS, without, type RowKey, type Ledger } from './ledger';
 import { dayOf, saidOn } from './calendar';
 import type { DayRecord, PrayerEntry, SleepEntry, VersionItem } from './record';
 
@@ -21,7 +21,7 @@ export function settle(ledger: Ledger, days: Iterable<Day>): void {
   keepWhatIsUsed(ledger);
 }
 
-const take = (ledger: Ledger, day: Day, key: AreaKey, entry: { id: string; changed: number }) => {
+const take = (ledger: Ledger, day: Day, key: RowKey, entry: { id: string; changed: number }) => {
   const record = ledger.days.get(day)!;
   const rows = (record[key] as { id: string }[]).filter((e) => e.id !== entry.id);
   const rest = rows.length ? { ...record, [key]: rows } : (without(record, key) as DayRecord);
@@ -32,11 +32,11 @@ const older = <T extends { id: string; changed: number }>(a: T, b: T): T => (a.c
 
 /** One moved to another day here and changed on its old day there is on both: it stays where it was changed last. */
 function oneDayEach(ledger: Ledger, touched: readonly Day[]): void {
-  const known = new Set(touched.flatMap((day) => AREA_KEYS.flatMap((key) => (ledger.days.get(day)?.[key] ?? []).map((e) => e.id))));
+  const known = new Set(touched.flatMap((day) => ROW_KEYS.flatMap((key) => (ledger.days.get(day)?.[key] ?? []).map((e) => e.id))));
   if (!known.size) return;
-  const seen = new Map<string, { day: Day; key: AreaKey; entry: { id: string; changed: number } }>();
+  const seen = new Map<string, { day: Day; key: RowKey; entry: { id: string; changed: number } }>();
   for (const day of [...ledger.days.ids()].sort()) {
-    for (const key of AREA_KEYS) {
+    for (const key of ROW_KEYS) {
       for (const entry of ledger.days.get(day)?.[key] ?? []) {
         if (!known.has(entry.id)) continue;
         const other = seen.get(entry.id);
@@ -142,6 +142,7 @@ function keepWhatIsUsed(ledger: Ledger): void {
     lists: LIST_NAMES.flatMap((list) => (ledger.lists.get(LISTS[list].key)?.items ?? []).filter((i) => i.dropped !== undefined).map((item) => ({ list, item }))),
     skills: ledger.skills.ids().map((id) => ledger.skills.any(id)!).filter((s) => s.dropped !== undefined || s.topics.some((t) => t.dropped !== undefined)),
     intentions: ledger.intentions.ids().map((id) => ledger.intentions.any(id)!).filter((i) => i.dropped !== undefined),
+    owns: ledger.owns.ids().map((id) => ledger.owns.any(id)!).filter((l) => l.dropped !== undefined || l.items.some((i) => i.dropped !== undefined)),
     habits: ledger.habits.ids().map((id) => ledger.habits.any(id)!).filter((h) => h.dropped !== undefined),
   };
   if (!Object.values(dropped).some((d) => d.length)) return;
@@ -156,6 +157,7 @@ function keepWhatIsUsed(ledger: Ledger): void {
     for (const e of d.food ?? []) used.add(e.food);
     for (const e of d.fitrah ?? []) e.practices.forEach((p) => used.add(p));
     for (const e of d.tasks ?? []) used.add(e.intention);
+    for (const e of d.own ?? []) used.add(e.list).add(e.item);
     for (const id of Object.keys(d.ticks ?? {})) used.add(id);
   }
   for (const h of ledger.holds.values()) used.add(h.intention);
@@ -166,6 +168,11 @@ function keepWhatIsUsed(ledger: Ledger): void {
     const topics = s.topics.map((t) => (t.dropped !== undefined && used.has(t.id) ? back(t) : t));
     const revived = s.dropped !== undefined && (used.has(s.id) || topics.some((t) => used.has(t.id)));
     if (revived || topics.some((t, i) => t !== s.topics[i])) ledger.skills.set(s.id, { ...(revived ? back(s) : s), topics });
+  }
+  for (const l of dropped.owns) {
+    const items = l.items.map((i) => (i.dropped !== undefined && used.has(i.id) ? back(i) : i));
+    const revived = l.dropped !== undefined && used.has(l.id);
+    if (revived || items.some((i, x) => i !== l.items[x])) ledger.owns.set(l.id, { ...(revived ? back(l) : l), items });
   }
   for (const i of dropped.intentions) if (used.has(i.id)) ledger.intentions.set(i.id, back(i));
   for (const h of dropped.habits) if (used.has(h.id)) ledger.habits.set(h.id, back(h));

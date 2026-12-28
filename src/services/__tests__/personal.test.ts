@@ -4,12 +4,14 @@ import { forgetChoices, forgetOthers, forgetPersonal, personalStorage, someoneIs
 
 const mockFiles = new Map<string, Map<string, string>>();
 const mockBroken = new Set<string>();
+/** Files that still hold the words of what was only removed from them. */
+const mockTraces = new Set<string>();
 jest.mock('../kv-storage', () => ({
   createKeyValueStorage: (id: string) => {
     if (mockBroken.has(id)) throw new Error('This file could not be opened');
     const map = mockFiles.get(id) ?? new Map<string, string>();
     mockFiles.set(id, map);
-    return { persistent: true, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void map.delete(k), keys: () => [...map.keys()], clear: () => map.clear() };
+    return { persistent: true, getString: (k: string) => map.get(k), set: (k: string, v: string) => void map.set(k, v), remove: (k: string) => void (map.delete(k), mockTraces.add(id)), keys: () => [...map.keys()], clear: (keep: readonly string[] = []) => (mockTraces.delete(id), map.forEach((_, k) => void (keep.includes(k) || map.delete(k)))) };
   },
 }));
 
@@ -31,15 +33,27 @@ function fill(...owners: string[]) {
 }
 beforeEach(() => {
   mockBroken.clear();
+  mockTraces.clear();
   someoneIsHere();
 });
 
 it('empties every file, and leaves only how someone wants to be reminded', () => {
   fill('me', 'other');
+  // As an earlier version left them
+  for (const id of NAMES) mockTraces.add(id);
   forgetPersonal();
   expect(left()).toEqual({ reminders: ['settings.me', 'settings.other'] });
+  expect([...mockTraces]).toEqual([]);
   forgetChoices('me');
   expect(left()).toEqual({ reminders: ['settings.other'] });
+  expect([...mockTraces]).toEqual([]);
+});
+
+it('at a start with nobody signed in, takes also the words out of files that have nothing in them any more', () => {
+  fill();
+  for (const id of NAMES) mockTraces.add(id);
+  forgetOthers(null);
+  expect([...mockTraces]).toEqual([]);
 });
 
 it('takes nothing more about someone who left, until somebody’s records are open', () => {
@@ -88,6 +102,8 @@ it('a file that can’t be opened doesn’t keep the others from being emptied',
 
 /** What is kept on the device and isn't in personal.ts, and why it may be. */
 const MAY: Record<string, string> = {
+  leaving: 'who left and couldn’t be removed: an account’s id, until the next start has done it',
+  quran: 'how the reader looks (text size, translation): the same for everyone on the device',
   reference: 'the four words for a prayer’s status, the same for everyone',
   reminders: 'how someone wants to be reminded: stays for the next time, and goes with the account (forgetChoices)',
   'muhasabah.sync': 'what waits to be sent: emptied by the queue itself at every sign-out',

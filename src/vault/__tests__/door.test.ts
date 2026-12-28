@@ -1,4 +1,5 @@
 import { webcrypto } from 'node:crypto';
+import { listening } from '@/ledger/__testutils__/device';
 import { Ledger, MemoryShelf } from '@/ledger/ledger';
 import { makeReady, sync } from '@/ledger/sync';
 import { FakeAccount } from '../__testutils__/fakeVault';
@@ -7,7 +8,8 @@ import type { Cipher } from '../format';
 import { phoneKeyStore, syncKeys, type Held, type KeyStore } from '../held';
 import { webCipher } from '../webCipher';
 
-const cipher = webCipher(webcrypto as unknown as Crypto) as unknown as Cipher;
+const made: string[] = [];
+const cipher = listening(webCipher(webcrypto as unknown as Crypto) as unknown as Cipher, made);
 const DAY = '2026-12-23';
 
 /** A phone or a browser of one person: where it keeps its key and its records, and the door it goes through. */
@@ -45,7 +47,7 @@ const setUp = async () => {
   const phone = new Device(account, 'phone');
   const door = phone.door();
   const held = opened(await door.come());
-  return { account, phone, door, held, code: door.code()! };
+  return { account, phone, door, held, code: made.at(-1)! };
 };
 
 it('makes one key for a new account, and another phone gets in with the code', async () => {
@@ -95,22 +97,13 @@ it('gives way when another phone was first', async () => {
   expect(await loser.door().come()).toMatchObject({ is: 'locked' });
 });
 
-it('asks a browser for the code before anything is locked, and never keeps the account key there', async () => {
+it('sets a browser up without a code, and never keeps the account key there', async () => {
   const account = new FakeAccount();
   const web = new Device(account, 'browser');
-  const lost = await web.door().come();
-  // The page was closed before they wrote it down: nothing was locked, so another is made
   const door = web.door();
-  const way = await door.come();
-  if (lost.is !== 'new' || way.is !== 'new') throw new Error('Not new');
-  expect(way.code).not.toBe(lost.code);
-  expect(account.vault).toBeNull();
-  expect(await door.begin(way.held, lost.code)).toEqual({ ok: false, why: 'wrong' });
-  expect(account.vault).toBeNull();
-  const begun = await door.begin(way.held, way.code);
-  expect(begun.ok).toBe(true);
-  expect(account.vault).toMatchObject({ vaultId: way.held.vaultId });
-  expect(door.code()).toBeNull();
+  const held = opened(await door.come());
+  expect(held).toMatchObject({ code: 'unseen', keyNumber: 1 });
+  expect(account.vault).toMatchObject({ vaultId: held.vaultId });
   // What it stores: two keys that can't be read out or made into others, and the token
   for (const key of [web.kept!.records, web.kept!.ids] as CryptoKey[]) {
     expect(key.extractable).toBe(false);
@@ -118,7 +111,7 @@ it('asks a browser for the code before anything is locked, and never keeps the a
     expect(key.usages.filter((u) => /derive|wrap/i.test(u))).toEqual([]);
     for (const format of ['raw', 'jwk'] as const) await expect(webcrypto.subtle.exportKey(format, key as never)).rejects.toThrow();
   }
-  expect(Object.keys(web.kept!).sort()).toEqual(['codeKept', 'codeShown', 'ids', 'keyNumber', 'records', 'recoveryWrap', 'token', 'vaultId']);
+  expect(Object.keys(web.kept!).sort()).toEqual(['code', 'codeShown', 'ids', 'keyNumber', 'records', 'recoveryWrap', 'token', 'vaultId']);
   await expect(door.leaveKey(web.kept!)).rejects.toThrow('Only a phone');
 });
 
@@ -147,7 +140,7 @@ it('counts a code as kept only once it opened what the server has', async () => 
 it('never keeps the code, on a phone either', async () => {
   const { phone, held, code } = await setUp();
   expect(phone.text).not.toContain(code);
-  expect(phone.door().code()).toBeNull();
+  expect(phone.text).not.toContain(code.replace(/-/g, ''));
   expect(Object.keys(held.account!)).toEqual(['key']);
 });
 
@@ -174,4 +167,68 @@ it('never sends a key, a code or anything one could be made from', async () => {
   const all = account.seen.join('\n');
   const secrets = [held.account!.key, now.account!.key, code, fresh, transfer.code, ...[code, fresh, transfer.code].map((c) => c.replace(/-/g, '')), held.token, now.token];
   for (const secret of secrets) expect(all).not.toContain(secret);
+});
+
+describe('the first code that anyone sees', () => {
+  const opens = async (account: FakeAccount, code: string) => (await new Device(account, 'phone').door().withRecoveryCode(code)).ok;
+
+  it('counts before it is shown, and the unseen one no longer does', async () => {
+    const { account, phone, door, held, code: unseen } = await setUp();
+    const first = await door.firstCode(held);
+    expect([await opens(account, unseen), await opens(account, first.code!)]).toEqual([false, true]);
+    expect(first.held).toMatchObject({ code: 'shown', keyNumber: 1 });
+    expect(phone.text).not.toContain(first.code!);
+    // Only for someone who never had one: anything later is typed back first
+    await expect(door.firstCode(first.held)).rejects.toThrow('already');
+    const saved = await door.saved(first.held);
+    expect(saved.code).toBeUndefined();
+    await expect(door.firstCode(saved)).rejects.toThrow('already');
+  });
+
+  it('never takes the place of a code that another device made', async () => {
+    const { account, door, held } = await setUp();
+    const second = new Device(account, 'phone');
+    const there = second.door();
+    const got = await there.withTransferCode((await door.leaveKey(held)).code);
+    if (!got.ok) throw new Error(got.why);
+    const theirs = await there.another(got.held, 'code');
+    await there.agree(got.held, theirs);
+    const first = await door.firstCode(held);
+    expect(first.code).toBeNull();
+    expect(first.held.code).toBeUndefined();
+    expect(await opens(account, theirs)).toBe(true);
+  });
+
+  it('nor one that is made at the very same moment', async () => {
+    const { account, door, held } = await setUp();
+    const there = new Device(account, 'phone').door();
+    const got = await there.withTransferCode((await door.leaveKey(held)).code);
+    if (!got.ok) throw new Error(got.why);
+    const theirs = await there.another(got.held, 'code');
+    const { take, begin } = account.api;
+    // The other device's last step comes between this one's first and last
+    account.api.begin = async (...args) => {
+      const waiting = account.next!;
+      await begin(...args);
+      const mine = account.next!;
+      account.next = waiting;
+      await take({ next: waiting.id } as never, got.held.token);
+      account.next = mine;
+    };
+    const first = await door.firstCode(held).catch((error: unknown) => error);
+    expect(first).toMatchObject({ code: null });
+    expect(await opens(account, theirs)).toBe(true);
+  });
+
+  it.each(['before', 'after'] as const)('is still to be made when the answer to the last step is lost (%s)', async (when) => {
+    const { account, phone, door, held } = await setUp();
+    account.cut = { what: 'POST /next/take', when };
+    await expect(door.firstCode(held)).rejects.toThrow('NETWORK_ERROR');
+    // After a restart too: nobody saw a code, and what is on the server isn't taken for another device's
+    const kept = (await phone.store.load())!;
+    expect(kept.code).toBe('unseen');
+    const first = await phone.door().firstCode(kept);
+    expect(await opens(account, first.code!)).toBe(true);
+    expect(first.held.trying).toBeUndefined();
+  });
 });

@@ -1,5 +1,6 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Share } from 'react-native';
 import Unlock from '@/app/unlock';
 import { toast } from '@/components/ui/Toast';
 import { currentToast, renderScreen } from '@/features/today/test-utils';
@@ -7,7 +8,7 @@ import { ACCOUNT, clock, DAY_MS, Device } from '@/ledger/__testutils__/device';
 import type { Keep } from '@/ledger/keep';
 import { useAuthStore } from '@/store/auth';
 import { FakeAccount } from '@/vault/__testutils__/fakeVault';
-import { keyNeed, KeyNeedNotice } from '../KeyNeed';
+import { keyNeed, KeyNeedNotice, SaveCodeEarly } from '../KeyNeed';
 import { RecoveryScreen } from '../RecoveryScreen';
 import { SignOutSheet } from '../SignOutSheet';
 
@@ -59,11 +60,12 @@ afterEach(() => {
   mockHere.keep = null;
 });
 
-async function having({ browser = false, names = ['one'] } = {}) {
+/** `unseen`: as someone is after signing up. Otherwise they have the code of their first key, as everyone did before sign-up left it out. */
+async function having({ browser = false, names = ['one'], unseen = false } = {}) {
   const server = new FakeAccount();
   const device = await new Device(server, browser).open();
-  const code = device.state.code ?? device.keep.recoveryCode()!;
-  if (browser) await device.keep.begin(code);
+  const code = device.firstCode;
+  if (!unseen) await device.keep.codeSaved();
   for (const name of names) await device.add(`my ${name}`);
   await device.keep.send();
   mockHere.keep = device.keep;
@@ -259,4 +261,228 @@ it('says what the person can do about records that are not here, and about a ser
   expect(keyNeed({ ...state, missing: 2 }, 'today', now)).toBeNull();
   expect(keyNeed({ ...state, leaving: 3 }, 'today', now)).toBe('leaving');
   expect(keyNeed({ ...state, leaving: 3, behind: 'here' }, 'today', now)).toBe('theirs');
+});
+
+describe('someone who signed up without a code', () => {
+  const shared = (action: string) => jest.spyOn(Share, 'share').mockResolvedValue({ action } as never);
+  const card = 'If you ever lose this phone';
+
+  it('is asked on Today on the third day, once there is something to lose, and a week after “Later”', async () => {
+    const { device } = await having({ unseen: true, names: [] });
+    const asked = async () => {
+      const { unmount } = await renderScreen(<KeyNeedNotice />);
+      const there = screen.queryByText(card) !== null;
+      await unmount();
+      return there;
+    };
+    const days: boolean[] = [];
+    clock.now += 2 * DAY_MS;
+    expect(await asked()).toBe(false);
+    await device.pray('FAJR');
+    clock.now -= 2 * DAY_MS;
+    for (let day = 1; day <= 4; day++, clock.now += DAY_MS) days.push(await asked());
+    expect(days).toEqual([false, false, true, true]);
+    await renderScreen(<KeyNeedNotice />);
+    await press('Later');
+    expect(screen.queryByText(card)).toBeNull();
+    await screen.unmount();
+    clock.now += 6 * DAY_MS;
+    expect(await asked()).toBe(false);
+    clock.now += DAY_MS;
+    expect(await asked()).toBe(true);
+  });
+
+  it('is asked a day sooner in a browser, and again the next day', async () => {
+    const { device } = await having({ unseen: true, browser: true });
+    await device.pray('FAJR');
+    const state = () => keyNeed(device.state, 'today', clock.now);
+    expect(state()).toBeNull();
+    clock.now += DAY_MS;
+    expect(state()).toBe('save');
+    await act(async () => device.keep.codeCanWait());
+    expect(state()).toBeNull();
+    clock.now += DAY_MS;
+    expect(state()).toBe('save');
+  });
+
+  it('gives their password, sees one code, saves it, and it opens a new phone', async () => {
+    const { server, device } = await having({ unseen: true });
+    await device.pray('FAJR');
+    server.password = 'secret';
+    clock.now += 2 * DAY_MS;
+    const today = await renderScreen(<KeyNeedNotice />);
+    await press('Save it now');
+    await find('Your password first');
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'secret');
+    await press('Continue');
+    await until(() => expect(mockRouter.push).toHaveBeenCalledWith('/settings/recovery'));
+    await today.unmount();
+
+    await renderScreen(<RecoveryScreen />);
+    await find('Your way back in');
+    const code = await shown();
+    expect(await opens(server, code)).toBe(true);
+    const share = shared(Share.dismissedAction);
+    await press('Save it');
+    // They closed the phone's sheet: nothing was saved
+    expect(screen.queryByText('I’ve saved it')).toBeNull();
+    share.mockResolvedValue({ action: Share.sharedAction } as never);
+    await press('Save it');
+    expect(share).toHaveBeenLastCalledWith(expect.objectContaining({ message: code }));
+    await press('I’ve saved it');
+    expect(device.state).toMatchObject({ code: null, codeMark: null });
+    expect(await find('I lost my code')).toBeTruthy();
+    expect(keyNeed(device.state, 'today', clock.now)).toBeNull();
+    // Only typing it back proves that they have it: asked once, a week later
+    clock.now += 8 * DAY_MS;
+    expect(keyNeed(device.state, 'today', clock.now)).toBe('check');
+    share.mockRestore();
+  });
+
+  it('leaves the page without saying that they have it: Today offers the same code again, and after a restart asks whether they have it', async () => {
+    const { device } = await having({ unseen: true });
+    await renderScreen(<RecoveryScreen />);
+    expect(screen.queryByText('I lost my code')).toBeNull();
+    // The server's email names this row, also when this device knows of no code
+    expect(screen.getByText('Someone may have seen it')).toBeTruthy();
+    await press('Show my code');
+    const code = await shown();
+    await fireEvent.press(screen.getByLabelText(/^(Back|Go back)$/));
+    expect(keyNeed(device.state, 'today', clock.now)).toBe('save');
+    await screen.unmount();
+    await renderScreen(<KeyNeedNotice />);
+    expect(screen.queryByText('Later')).toBeNull();
+    await press('Save it now');
+    expect(device.state.code).toBe(code);
+    await screen.unmount();
+    await device.again();
+    expect(keyNeed(device.state, 'today', clock.now)).toBe('check');
+  });
+
+  it('is told before signing out that nobody could open their entries, with staying as the main button', async () => {
+    await having({ unseen: true });
+    await renderScreen(<SignOutSheet visible onClose={() => undefined} />);
+    expect(await find('You don’t have a recovery code yet')).toBeTruthy();
+    expect(screen.getByText('Stay signed in')).toBeTruthy();
+    await press('Save one first');
+    expect(mockRouter.push).toHaveBeenCalledWith('/settings/recovery');
+  });
+});
+
+describe('a second device, before anyone has a recovery code', () => {
+  /** A phone signed up, and let this device in with a ten-minute code. */
+  async function letIn({ browser = false } = {}) {
+    const { server, device: phone } = await having({ unseen: true });
+    await phone.pray('FAJR');
+    await phone.keep.send();
+    const { code } = await phone.keep.leaveKey();
+    const device = await new Device(server, browser).open();
+    await device.keep.unlock(code);
+    await device.keep.send();
+    mockHere.keep = device.keep;
+    return { server, phone, device };
+  }
+
+  it('without a code yet: names the phone and the browser where one can be had, before starting again too', async () => {
+    const { server } = await having({ unseen: true, browser: true });
+    mockHere.keep = (await new Device(server).open()).keep;
+    await renderScreen(<Unlock />);
+    const where = /On a phone: Settings, Recovery code, Add a device\. In the browser where you signed up: Settings, Recovery code, Show my code\./;
+    expect(await find(where)).toBeTruthy();
+    await press('I don’t have a code');
+    expect(await find(/Look first on every phone and browser/)).toBeTruthy();
+    expect(screen.getAllByText(where, { includeHiddenElements: true })).toHaveLength(2);
+  });
+
+  it.each([false, true])('says before signing out that there is none (browser: %s)', async (browser) => {
+    const { phone } = await letIn({ browser });
+    const sheet = await renderScreen(<SignOutSheet visible onClose={() => undefined} />);
+    expect(await find('You don’t have a recovery code yet')).toBeTruthy();
+    expect(screen.queryByText(/can’t show a code/)).toBeNull();
+    await sheet.unmount();
+    // The phone makes one meanwhile: now that wouldn't be so
+    await phone.keep.firstCode();
+    await renderScreen(<SignOutSheet visible onClose={() => undefined} />);
+    expect(await find('Do you still have your recovery code?')).toBeTruthy();
+  });
+
+  it('a browser sends them to the phone, and can make it when the phone is gone', async () => {
+    const { server, device } = await letIn({ browser: true });
+    clock.now += 2 * DAY_MS;
+    const today = await renderScreen(<KeyNeedNotice />);
+    expect(await find(/On your phone, open Settings, Recovery code, and save one/)).toBeTruthy();
+    expect(screen.queryByText('Save it now')).toBeNull();
+    await press('How to save one');
+    expect(mockRouter.push).toHaveBeenCalledWith('/settings/recovery');
+    await today.unmount();
+    await renderScreen(<RecoveryScreen />);
+    expect(await find(/any other device asks for it once/)).toBeTruthy();
+    await press('Make it here');
+    const code = await shown();
+    expect(await opens(server, code)).toBe(true);
+    expect(device.state.codeMark).toBe('shown');
+  });
+});
+
+describe('the first code, hidden again', () => {
+  it('goes from the page after ten minutes, which then asks whether they have it', async () => {
+    const { server } = await having({ unseen: true });
+    await renderScreen(<RecoveryScreen />);
+    await press('Show my code');
+    const code = await shown();
+    expect(await find(/If you get an email about a new recovery code or a new key, this is the one it means/)).toBeTruthy();
+    await act(async () => void (await jest.advanceTimersByTimeAsync(10 * 60_000)));
+    expect(await find('Did you save your code?')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Muhasabah recovery code: /)).toBeNull();
+    await press('Yes, check it');
+    await fireEvent.changeText(screen.getByLabelText('Recovery code'), code);
+    await press('Check');
+    await until(() => expect(currentToast()?.message).toBe('That’s the right code'));
+    expect(screen.queryByText('Did you save your code?')).toBeNull();
+    expect(await opens(server, code)).toBe(true);
+  });
+
+  it('and gives another one to someone who hasn’t', async () => {
+    const { server } = await having({ unseen: true });
+    await renderScreen(<RecoveryScreen />);
+    await press('Show my code');
+    const before = await shown();
+    await act(async () => void (await jest.advanceTimersByTimeAsync(10 * 60_000)));
+    await press('No, get a new one');
+    const code = await shown();
+    await type(code);
+    await until(() => expect(currentToast()?.message).toBe('Your new code works'));
+    expect([await opens(server, before), await opens(server, code)]).toEqual([false, true]);
+  });
+});
+
+it('a browser offers the code early, in one line, once something is logged', async () => {
+  const { server, device } = await having({ unseen: true, browser: true, names: [] });
+  const line = 'Save your recovery code now';
+  await renderScreen(<SaveCodeEarly />);
+  expect(screen.queryByText(line)).toBeNull();
+  await act(async () => device.pray('FAJR'));
+  expect(await find(line)).toBeTruthy();
+  // The card says it from the second day on
+  await screen.unmount();
+  clock.now += DAY_MS;
+  await renderScreen(<SaveCodeEarly />);
+  expect(screen.queryByText(line)).toBeNull();
+  await screen.unmount();
+  clock.now -= DAY_MS;
+  server.password = 'secret';
+  await renderScreen(<SaveCodeEarly />);
+  await press(line);
+  await find('Your password first');
+  await fireEvent.changeText(screen.getByLabelText('Password'), 'secret');
+  await press('Continue');
+  await until(() => expect(mockRouter.push).toHaveBeenCalledWith('/settings/recovery'));
+  expect(await opens(server, device.state.code!)).toBe(true);
+});
+
+it('a phone doesn’t offer it early: it keeps its key, and asks on the third day', async () => {
+  const { device } = await having({ unseen: true });
+  await device.pray('FAJR');
+  await renderScreen(<SaveCodeEarly />);
+  expect(screen.queryByText('Save your recovery code now')).toBeNull();
 });

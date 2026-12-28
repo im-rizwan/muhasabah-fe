@@ -62,3 +62,27 @@ export function spacePresses(disabled: boolean): object {
     },
   };
 }
+
+const SLIDES: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: 0, End: 0 };
+
+/** The ARIA slider: the arrows move one, Home and End go to the ends, and Enter or Space presses what it is on. */
+export function ariaSlider({ at, of, text, onMove, onPress }: { at: number; of: number; text: string; onMove: (to: number) => void; onPress: () => void }): object {
+  return {
+    tabIndex: 0,
+    'aria-valuemin': 1,
+    'aria-valuemax': of,
+    'aria-valuenow': at,
+    'aria-valuetext': text,
+    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target !== e.currentTarget) return;
+      const to = e.key === 'Home' ? 1 : e.key === 'End' ? of : at + (SLIDES[e.key] ?? 0);
+      if (e.key in SLIDES) {
+        e.preventDefault();
+        onMove(Math.max(1, Math.min(of, to)));
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!e.repeat) onPress();
+      }
+    },
+  };
+}

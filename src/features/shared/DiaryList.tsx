@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import type { ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
@@ -16,6 +17,8 @@ export interface DiaryListProps<T> {
   /** What there is, by day, newest day first. */
   groups: { day: Day; items: T[] }[];
   row: (item: T) => DiaryRow;
+  /** Beside the first heading: another way to add to it. */
+  action?: ReactNode;
 }
 
 /**
@@ -40,7 +43,7 @@ export function periodOf(day: Day, now: Date = new Date()): string {
  * their past this way, so a long history is a page to skim rather than a stack
  * of headings.
  */
-export function DiaryList<T>({ groups, row }: DiaryListProps<T>) {
+export function DiaryList<T>({ groups, row, action }: DiaryListProps<T>) {
   const now = new Date();
   const periods: { title: string; days: DiaryListProps<T>['groups'] }[] = [];
   for (const g of groups) {
@@ -51,8 +54,8 @@ export function DiaryList<T>({ groups, row }: DiaryListProps<T>) {
   }
   return (
     <>
-      {periods.map((p) => (
-        <ListGroup key={p.title} title={p.title}>
+      {periods.map((p, i) => (
+        <ListGroup key={p.title} title={p.title} action={i === 0 ? action : undefined}>
           {p.days.flatMap(({ day, items }) =>
             items.map((item, i) => {
               const { key, ...rest } = row(item);

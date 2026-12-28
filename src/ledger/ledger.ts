@@ -1,6 +1,6 @@
 import type { Day } from '@/features/shared/dates';
 import { BUILT_IN, LIST_NAMES, LISTS, type ListName } from './catalogue';
-import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, PlanSize, ProfileRecord, SkillRecord, VersionRecord } from './record';
+import type { CalendarRecord, DayRecord, GoalRecord, HabitRecord, HoldRecord, IntentionRecord, ListRecord, Named, OwnItem, OwnListRecord, PlanSize, ProfileRecord, SkillRecord, VersionRecord } from './record';
 import { calendarOf, spansOf, type Calendar } from './calendar';
 import { asDone } from './gifts';
 
@@ -82,10 +82,15 @@ function after<T extends object>(value: T, before: object | undefined): T {
   return was !== undefined && is !== undefined && is <= was && value !== before ? { ...value, changed: was + 1 } : value;
 }
 
+/** What a day holds beside what was done on it: places in the Quran, bookmarks and notes. A day with only these is a day nothing was logged on. */
+export type KeptKey = 'place' | 'marks' | 'verseNotes';
+export const KEPT_KEYS: readonly KeptKey[] = ['place', 'marks', 'verseNotes'];
 /** The areas of a day that hold a list of entries, and the entry each holds. */
-export type AreaKey = Exclude<keyof DayRecord, 'ticks' | 'sizes' | 'gone'>;
-export const AREA_KEYS: readonly AreaKey[] = ['prayers', 'otherPrayers', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'movement', 'food', 'sleep', 'fitrah', 'tasks'];
-export type EntryOf<K extends AreaKey> = NonNullable<DayRecord[K]>[number];
+export type AreaKey = Exclude<keyof DayRecord, 'ticks' | 'sizes' | 'gone' | KeptKey>;
+export const AREA_KEYS: readonly AreaKey[] = ['prayers', 'otherPrayers', 'quran', 'dhikr', 'fasting', 'charity', 'study', 'skills', 'movement', 'food', 'sleep', 'fitrah', 'tasks', 'own'];
+export type RowKey = AreaKey | KeptKey;
+export const ROW_KEYS: readonly RowKey[] = [...AREA_KEYS, ...KEPT_KEYS];
+export type EntryOf<K extends RowKey> = NonNullable<DayRecord[K]>[number];
 
 /** Nobody names one of these, so nothing of it needs to stay. */
 const bare = <T extends { id: string; at: number }>({ id, at }: T) => ({ id, at }) as Partial<T>;
@@ -108,6 +113,8 @@ export class Ledger {
 
   readonly days = new Records<DayRecord>('day', this.note);
   readonly lists = new Records<ListRecord>('list', this.note);
+  /** The lists the person made (server/own.ts), by the list's id. */
+  readonly owns = new Records<OwnListRecord>('own', this.note);
   readonly skills = new Records<SkillRecord>('skill', this.note);
   readonly intentions = new Records<IntentionRecord>('intention', this.note);
   readonly holds = new Records<HoldRecord>('hold', this.note, bare);
@@ -116,7 +123,7 @@ export class Ledger {
   readonly versions = new Records<VersionRecord>('version', this.note);
   readonly calendar = new Records<CalendarRecord>('calendar', this.note);
   readonly about = new Records<ProfileRecord>('profile', this.note);
-  private readonly kinds: Record<string, Records<any>> = { day: this.days, list: this.lists, skill: this.skills, intention: this.intentions, hold: this.holds, habit: this.habits, goal: this.goals, version: this.versions, calendar: this.calendar, profile: this.about };
+  private readonly kinds: Record<string, Records<any>> = { day: this.days, list: this.lists, own: this.owns, skill: this.skills, intention: this.intentions, hold: this.holds, habit: this.habits, goal: this.goals, version: this.versions, calendar: this.calendar, profile: this.about };
 
   /** Which day each entry is on. */
   private readonly whereabouts = new Map<string, Day>();
@@ -224,14 +231,14 @@ export class Ledger {
     const before = this.kinds[name.slice(0, cut)]!.any(id);
     this.kinds[name.slice(0, cut)]!.put(id, value);
     if (name.startsWith('day/')) {
-      for (const key of AREA_KEYS) for (const entry of (before as DayRecord | undefined)?.[key] ?? []) if (this.whereabouts.get(entry.id) === id) this.whereabouts.delete(entry.id);
+      for (const key of ROW_KEYS) for (const entry of (before as DayRecord | undefined)?.[key] ?? []) if (this.whereabouts.get(entry.id) === id) this.whereabouts.delete(entry.id);
       this.index(id, value as DayRecord);
     }
     this.version += 1;
   }
 
   private index(day: Day, record: DayRecord): void {
-    for (const key of AREA_KEYS) for (const entry of record[key] ?? []) this.whereabouts.set(entry.id, day);
+    for (const key of ROW_KEYS) for (const entry of record[key] ?? []) this.whereabouts.set(entry.id, day);
   }
 
   /** After entries were taken off or put on a day by hand. */
@@ -241,14 +248,14 @@ export class Ledger {
 
   // ── Entries ────────────────────────────────────────────────────────────────
 
-  find<K extends AreaKey>(key: K, id: string): { day: Day; entry: EntryOf<K> } | null {
+  find<K extends RowKey>(key: K, id: string): { day: Day; entry: EntryOf<K> } | null {
     const day = this.whereabouts.get(id);
     const entry = day === undefined ? undefined : (this.days.get(day)?.[key] as EntryOf<K>[] | undefined)?.find((e) => e.id === id);
     return entry ? { day: day!, entry } : null;
   }
 
   /** Every entry of an area with its day, newest day first and the newest entry of a day first. */
-  entries<K extends AreaKey>(key: K, from?: Day, to?: Day): { day: Day; entry: EntryOf<K> }[] {
+  entries<K extends RowKey>(key: K, from?: Day, to?: Day): { day: Day; entry: EntryOf<K> }[] {
     const found: { day: Day; entry: EntryOf<K> }[] = [];
     for (const day of this.days.ids()) {
       if ((from && day < from) || (to && day > to)) continue;
@@ -260,7 +267,7 @@ export class Ledger {
   }
 
   /** Puts an entry on a day: a new one at the end, a changed one where it was. */
-  write<K extends AreaKey>(key: K, day: Day, entry: EntryOf<K>): void {
+  write<K extends RowKey>(key: K, day: Day, entry: EntryOf<K>): void {
     const before = this.whereabouts.get(entry.id);
     if (before !== undefined && before !== day) this.remove(key, entry.id, entry.changed);
     const record = this.days.get(day) ?? {};
@@ -273,7 +280,7 @@ export class Ledger {
     this.whereabouts.set(entry.id, day);
   }
 
-  remove(key: AreaKey, id: string, asked: number): void {
+  remove(key: RowKey, id: string, asked: number): void {
     const day = this.whereabouts.get(id);
     const record = day === undefined ? undefined : this.days.get(day);
     if (!record) return;

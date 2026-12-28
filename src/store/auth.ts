@@ -14,6 +14,7 @@ import { forgetChoices, forgetOthers } from '@/services/personal';
 import { lastActiveStore, lastEmailStore, lastKeptStore, SESSION_LIFETIME_MS, sessionUserStore, tokenStore } from '@/services/tokens';
 import { discardQueueOnSignOut, setSyncOwnerResolver } from '@/sync';
 import { onReconnect } from '@/sync/connection';
+import { unfinished } from '@/services/unfinished';
 
 export type AuthStatus = 'booting' | 'signedOut' | 'signedIn';
 
@@ -74,6 +75,8 @@ interface AuthState {
  * queued writes) fails at once instead of opening "Please sign in again".
  */
 let signingOut = false;
+/** Whose account was deleted, until everything of it is gone: "Try again" comes when nobody is signed in any more. */
+let deleted: string | null = null;
 
 /**
  * How long sign-out waits for a refresh still out (refreshHttp allows 30 s
@@ -235,6 +238,34 @@ function rejectPendingReauth(pending: Reauth | null): void {
   pending?.reject(new ApiError(401, 'SESSION_EXPIRED', 'Signed out'));
 }
 
+/** One after another, each whatever became of the ones before. Then throws the first thing that went wrong. */
+async function everyOne(...steps: (() => Promise<unknown>)[]): Promise<void> {
+  const failed: unknown[] = [];
+  for (const step of steps) {
+    try {
+      await step();
+    } catch (error) {
+      failed.push(error);
+    }
+  }
+  if (failed.length) throw failed[0];
+}
+
+/** What the phone refused to remove the last time, before anything of it is read. Refused again, it waits for the next start. */
+async function finishLeaving(): Promise<void> {
+  for (const [id, { records, session, deleted }] of unfinished.all()) {
+    await everyOne(
+      ...(records ? [() => keep.finish(id), async () => void ((await lastKeptStore.get()) === id && (await lastKeptStore.clear()))] : []),
+      ...(session ? [tokenStore.clear] : []),
+      ...(session && deleted ? [lastEmailStore.clear, lastActiveStore.clear] : []),
+      async () => void (deleted && forgetChoices(id))
+    ).then(
+      () => unfinished.done(id),
+      () => undefined
+    );
+  }
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   status: 'booting',
   user: null,
@@ -247,6 +278,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   boot: async () => {
     const run = ++epoch;
     set({ bootError: null });
+    await finishLeaving();
     const [tokens, lastEmail] = await Promise.all([tokenStore.load(), lastEmailStore.get()]);
     if (run !== epoch) return;
     set({ lastEmail });
@@ -308,6 +340,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     epoch += 1;
     stopCheckingSession();
     carryEmail('');
+    unfinished.signedIn(response.user.id);
     await tokenStore.set(response.tokens);
     await Promise.all([lastEmailStore.set(response.user.email), lastActiveStore.set()]);
     const user = await opened(response.user);
@@ -334,6 +367,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     epoch += 1;
     stopCheckingSession();
     forgetReturnTo();
+    const leaving = get().user?.id;
     try {
       // Requests held by the sheet fail now; they would otherwise wait for good
       rejectPendingReauth(get().reauth);
@@ -341,10 +375,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const tokens = tokenStore.get();
       // Writes saved offline belong to this session: one short last try to send
       // them while it is still valid, then they are cleared (docs/ARCHITECTURE.md)
-      await discardQueueOnSignOut({ tryFirst: !!tokens && !local });
-      if (keepEntries) await keep.close();
-      // What couldn't be sent stays on the device, locked, unless they said that it may go
-      else if (await keep.leave({ tryFirst: !!tokens && !local, losing })) await lastKeptStore.clear();
+      // A step the phone refuses doesn't keep the next from being done. Then it says so, and pressing again does the rest.
+      await everyOne(
+        () => discardQueueOnSignOut({ tryFirst: !!tokens && !local }),
+        async () => {
+          if (keepEntries) await keep.close();
+          // What couldn't be sent stays on the device, locked, unless they said that it may go
+          else if (await keep.leave({ tryFirst: !!tokens && !local, losing })) await lastKeptStore.clear();
+        }
+      );
       if (tokens && !local) {
         // That last try may have started a refresh, which rotates the refresh token: wait for it, so
         // the logout ends the session's newest token (a refresh refused meanwhile leaves none to end).
@@ -353,8 +392,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         const current = tokenStore.get();
         // End the session on this device before asking the server to: a refresh that answers from
         // here on finds its session gone and stores nothing (refreshTokens checks), and the keychain
-        // writes run in order (tokenStore), so its tokens can never land after the clear
-        await tokenStore.clear();
+        // writes run in order (tokenStore), so its tokens can never land after the clear. Refused by the phone,
+        // it is tried once more below; the server is told either way
+        await tokenStore.clear().catch(() => undefined);
         // Best effort, and public (the refresh token is in the body): signed out locally whatever the server says
         if (current) await authApi.logout(current.refreshToken).catch(() => undefined);
       }
@@ -363,6 +403,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const pending = get().reauth;
       set({ status: 'signedOut', user: null, signedOutReason: reason, reauth: null, sessionUnchecked: false });
       rejectPendingReauth(pending);
+      if (leaving) unfinished.done(leaving);
+    } catch (error) {
+      if (leaving) unfinished.note(leaving, { records: !keepEntries && !keep.stays(leaving), session: true, deleted: false });
+      throw error;
     } finally {
       signingOut = false;
     }
@@ -373,14 +417,32 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     stopCheckingSession();
     rejectPendingReauth(get().reauth);
     const { user } = get();
-    if (user) forgetChoices(user.id);
-    await discardQueueOnSignOut({ tryFirst: false });
-    await Promise.all([keep.leave({ tryFirst: false, losing: true }), lastKeptStore.clear()]);
-    await Promise.all([tokenStore.clear(), lastEmailStore.clear(), lastActiveStore.clear()]);
+    if (user) {
+      forgetChoices(user.id);
+      deleted = user.id;
+    }
+    // The account is gone on the server. So everything goes here that can, and nobody stays signed in
+    const refused = await everyOne(
+      () => discardQueueOnSignOut({ tryFirst: false }),
+      () => keep.leave({ tryFirst: false, losing: true }),
+      lastKeptStore.clear,
+      tokenStore.clear,
+      lastEmailStore.clear,
+      lastActiveStore.clear
+    ).then(
+      () => null,
+      (error: unknown) => ({ error })
+    );
     queryClient.clear();
     const pending = get().reauth;
     set({ status: 'signedOut', user: null, signedOutReason: null, lastEmail: null, reauth: null, sessionUnchecked: false });
     rejectPendingReauth(pending);
+    if (refused) {
+      if (deleted) unfinished.note(deleted, { records: true, session: true, deleted: true });
+      throw refused.error;
+    }
+    if (deleted) unfinished.done(deleted);
+    deleted = null;
   },
 
   completeReauth: async (response) => {

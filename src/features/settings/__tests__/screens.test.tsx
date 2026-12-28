@@ -143,7 +143,8 @@ describe('Settings (ST-Settings)', () => {
       // Each row reads its subtitle too
       ['Account, Email, password and devices', '/account'],
       ['Prayer times, Calculated for Pune', '/prayer-times'],
-      ['Your lists, Places you pray, dhikr, fasts, food and more', '/settings/lists'],
+      ['Choices when you log, Places you pray, dhikr, fasts, food and more', '/settings/lists'],
+      ['Your privacy, Only you can read what you log', '/settings/privacy'],
       ['Connection, Everything synced', '/settings/connection'],
     ];
     for (const [name, href] of opens) {
@@ -214,7 +215,7 @@ describe('Profile', () => {
     expect(screen.getByText('Where you live')).toBeTruthy();
     expect(within(screen.getByRole('combobox', { name: 'Country' })).getByText('India')).toBeTruthy();
     expect(within(screen.getByRole('combobox', { name: 'City' })).getByText('Pune')).toBeTruthy();
-    expect(screen.getByText('Used for prayer times')).toBeTruthy();
+    expect(screen.getByText('Used for prayer times and the Qibla')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Use where I am now' })).toBeTruthy();
     expect(screen.getByText('Only you can see this.')).toBeTruthy();
     expect(screen.queryByText(/Prayer times will move/)).toBeNull();

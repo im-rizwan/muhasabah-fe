@@ -44,12 +44,23 @@ let keys: { public: string; secret: string };
 const at = (name: string) => `${VAULT_PG}/${name}`;
 const run = (program: string, args: string[], env: Record<string, string> = {}) => execFileSync(join(work, program), args, { env: { ...process.env, ...env } as NodeJS.ProcessEnv, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const sql = (text: string) => execFileSync('psql', ['-At', at(database), '-c', text], { encoding: 'utf8' }).trim();
+/** A code is made at its place in the line of emails, a moment after the answer. */
+function codeOf(text: string): string {
+  for (let n = 0; n < 100; n++) {
+    const code = sql(text);
+    if (/^\d{6}$/.test(code)) return code;
+    execFileSync('sleep', ['0.1']);
+  }
+  throw new Error('No code came');
+}
+/** A sign-up is no account yet, so its code can't be looked up by address. */
+const signUpCode = () => codeOf('SELECT code_hash FROM accounts.newcomer ORDER BY created_at DESC LIMIT 1');
 function fresh(): string {
   const name = `vault_e2e_${(databases += 1)}_test`;
   execFileSync('psql', ['-q', at('postgres'), '-c', `DROP DATABASE IF EXISTS ${name} WITH (FORCE)`, '-c', `CREATE DATABASE ${name}`], { stdio: 'ignore' });
   return name;
 }
-const SECRETS = { MODE: 'test', STRICT_LIMITS: 'false', DISABLE_EMAIL: 'true', EMAILS_PER_MONTH: '0', JWT_SECRET: 'e2e-'.repeat(10), JWT_REFRESH_SECRET: 'e2f-'.repeat(10) };
+const SECRETS = { MODE: 'test', STRICT_LIMITS: 'false', DISABLE_EMAIL: 'true', EMAILS_PER_MONTH: '0', EMAIL_EVERY_MS: '10', JWT_SECRET: 'e2e-'.repeat(10), JWT_REFRESH_SECRET: 'e2f-'.repeat(10) };
 async function start(name: string) {
   database = name;
   running = spawn(join(work, 'server'), [], { env: { ...process.env, ...SECRETS, DATABASE_URL: at(name), PORT: String(PORT) } as NodeJS.ProcessEnv, stdio: 'ignore' });
@@ -108,8 +119,8 @@ let people = 0;
 async function person(): Promise<string> {
   const email = `vault.${process.pid}.${(people += 1)}@example.com`;
   await authApi.register(email, PASSWORD);
+  await authApi.verifyEmail(email, signUpCode());
   user = sql(`SELECT id FROM accounts.account WHERE email = '${email}'`);
-  await authApi.verifyEmail(email, sql(`SELECT code_hash FROM accounts.code WHERE user_id = '${user}'`));
   await signIn(email);
   return email;
 }
@@ -119,7 +130,7 @@ async function phoneWith(...names: string[]) {
   for (const name of names) await phone.add(`my ${name}`);
   await phone.keep.send();
   expect(phone.state).toMatchObject({ standing: 'open', failed: false, waiting: 0 });
-  return { email, phone, code: phone.keep.recoveryCode()! };
+  return { email, phone, code: phone.firstCode };
 }
 async function other(code: string, browser = false) {
   const next = await device(browser);
@@ -202,8 +213,7 @@ real('the app against the real server', () => {
   it.each(['begin', 'ready', 'take'] as const)('32, 37: a browser makes a new key and the answer to "%s" is lost', async (step) => {
     await person();
     const web = await device(true);
-    const code = web.state.code!;
-    await web.keep.begin(code);
+    const code = web.firstCode;
     await web.add('my one');
     await web.keep.send();
     lose = step;
@@ -215,6 +225,60 @@ real('the app against the real server', () => {
     expect(web.state).toMatchObject({ standing: 'open', changingKey: false, unused: false, failed: false });
     expect([await opens(code), await opens(fresh)]).toEqual([false, true]);
     expect(await (await other(fresh)).has()).toEqual(['one']);
+  });
+
+  it.each([['phone', false], ['browser', true]] as const)('someone who signed up without a code gets one days later, and it opens everything (%s)', async (_name, browser) => {
+    await person();
+    const mine = await device(browser);
+    await mine.add('my one');
+    await mine.keep.send();
+    expect(mine.state).toMatchObject({ standing: 'open', codeMark: 'unseen', failed: false, waiting: 0 });
+    expect(await mine.keep.firstCode()).toBe(true);
+    const code = mine.state.code!;
+    expect([await opens(mine.firstCode), await opens(code)]).toEqual([false, true]);
+    expect(await (await other(code)).has()).toEqual(['one']);
+    await mine.keep.codeSaved();
+    await mine.again();
+    expect(mine.state).toMatchObject({ standing: 'open', codeMark: null, code: null, changingKey: false, failed: false });
+  });
+
+  it.each([false, true])('the first code never takes the place of one that another device made (browser: %s)', async (browser) => {
+    await person();
+    const mine = await device(browser);
+    await mine.keep.send();
+    const second = await other(mine.firstCode);
+    const theirs = await second.keep.another('code');
+    await second.keep.agree(theirs);
+    expect(await mine.keep.firstCode()).toBe(false);
+    expect(await opens(theirs)).toBe(true);
+  });
+
+  it.each([['phone', false], ['browser', true]] as const)('98: a %s that came in with a ten-minute code knows that there is no recovery code, and hears of the first', async (_name, browser) => {
+    await person();
+    const mine = await device();
+    await mine.add('my one');
+    await mine.keep.send();
+    const { code } = await mine.keep.leaveKey();
+    const second = await other(code, browser);
+    expect(second.state).toMatchObject({ standing: 'open', codeMark: 'unseen', joined: true });
+    expect(await second.has()).toEqual(['one']);
+    await mine.keep.firstCode();
+    await second.keep.askUnseen();
+    expect(second.state).toMatchObject({ codeMark: null, joined: false });
+    expect(await opens(mine.state.code!)).toBe(true);
+  });
+
+  it.each(['begin', 'take'] as const)('the first code, and the answer to "%s" is lost: they can try again', async (step) => {
+    await person();
+    const mine = await device();
+    await mine.add('my one');
+    await mine.keep.send();
+    lose = step;
+    await expect(mine.keep.firstCode()).rejects.toBeTruthy();
+    await mine.again();
+    expect(mine.state.codeMark).toBe('unseen');
+    expect(await mine.keep.firstCode()).toBe(true);
+    expect(await (await other(mine.state.code!)).has()).toEqual(['one']);
   });
 
   it('33: asks for the password before anything is made', async () => {
@@ -289,7 +353,7 @@ real('the app against the real server', () => {
     await second.keep.send();
     expect(second.standing).toBe('erased');
     await second.keep.carryOn();
-    await second.keep.unlock(phone.keep.recoveryCode()!);
+    await second.keep.unlock(phone.codes.at(-1)!);
     await second.keep.send();
     await phone.keep.send();
     expect(await phone.has()).toEqual(['one', 'unsent']);
@@ -306,7 +370,7 @@ real('the app against the real server', () => {
   });
 
   /** The code in the last email. */
-  const mailed = (purpose: string) => sql(`SELECT code_hash FROM accounts.code WHERE user_id = '${user}' AND purpose = '${purpose}' ORDER BY created_at DESC LIMIT 1`);
+  const mailed = (purpose: string) => codeOf(`SELECT code_hash FROM accounts.code WHERE user_id = '${user}' AND purpose = '${purpose}' ORDER BY created_at DESC LIMIT 1`);
   const address = () => sql(`SELECT email FROM accounts.account WHERE id = '${user}'`);
   const deletion = async (phone?: Device) => {
     await authApi.initiateDeletion(PASSWORD);
@@ -385,9 +449,11 @@ real('the app against the real server', () => {
     // An address that has an account: the same answer, and an email without a code
     const taken = `taken.${email}`;
     await authApi.register(taken, PASSWORD);
-    await authApi.verifyEmail(taken, sql(`SELECT code_hash FROM accounts.code c JOIN accounts.account a ON a.id = c.user_id WHERE a.email = '${taken}'`));
+    await authApi.verifyEmail(taken, signUpCode());
     await usersApi.requestEmailChange(taken, PASSWORD);
-    expect(mailed('EMAIL_CHANGE')).toBe('');
+    // The server keeps a code there too, so that nobody can feel a difference. It does nothing, and isn't in the email
+    expect(await refused(usersApi.confirmEmailChange(mailed('EMAIL_CHANGE')))).toMatch(/^4/);
+    expect(address()).toBe(email);
     await authApi.register(email, PASSWORD);
     expect(await refused(authApi.verifyEmail(email, '123456'))).toMatch(/^422/);
     // Five wrong passwords, then not even the right one
