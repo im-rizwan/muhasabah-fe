@@ -409,6 +409,21 @@ export class Keep {
     return answered;
   }
 
+  /**
+   * Something small beside their records, on this device alone: it is locked as they are, goes when they go, and is
+   * never sent, nor a reason to send. `change` gets what is there now, also from another tab. Null when nobody is here.
+   */
+  async beside(name: `~${string}`, change: (was: string | null) => string | null): Promise<string | null> {
+    const { ledger } = this;
+    if (!ledger) return null;
+    return ledger.turn(async () => {
+      const was = ledger.aside.get(name) ?? null;
+      const now = change(was);
+      if (now !== was) await ledger.save([{ name, json: now }]);
+      return now;
+    });
+  }
+
   /** The account, with what the person said about themselves. */
   person() {
     const account = this.account!;
