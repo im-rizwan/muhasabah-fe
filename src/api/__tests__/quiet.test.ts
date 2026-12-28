@@ -1,8 +1,10 @@
-let mockQuiet = true;
-let mockSeen = () => {};
-jest.mock('../../../modules/pause/iphone', () => ({ apple: null, UsualDay: null, shortcut: { isQuiet: () => mockQuiet, addListener: (_: string, f: () => void) => void (mockSeen = f) } }));
-import { mayBeSent, untilSeen } from '../quiet';
 import { http, __setAdapterForTests } from '../client';
+import { mayBeSent, untilSeen } from '../quiet';
+
+let mockQuiet = true;
+jest.mock('../../../modules/pause/iphone', () => ({ apple: null, UsualDay: null, shortcut: { isQuiet: () => mockQuiet, addListener: jest.fn() } }));
+const { shortcut } = jest.requireMock<{ shortcut: { addListener: jest.Mock } }>('../../../modules/pause/iphone');
+const seen = () => shortcut.addListener.mock.calls[0][1]();
 
 const sent: string[] = [];
 const settle = () => new Promise((r) => setTimeout(r, 20));
@@ -17,11 +19,11 @@ it('sends nothing while an iPhone runs the app only for a pause, and all of it o
   await settle();
   expect(sent).toEqual([]);
   // One more pause: still nobody here
-  mockSeen();
+  seen();
   await settle();
   expect(sent).toEqual([]);
   mockQuiet = false;
-  mockSeen();
+  seen();
   await Promise.all(asked);
   expect(sent.sort()).toEqual(['/health', '/health/db']);
 });
