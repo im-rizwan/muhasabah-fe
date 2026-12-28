@@ -53,6 +53,8 @@ const refreshHttp = createInstance();
 // response contract (validation.ts); release builds skip it.
 refreshHttp.interceptors.response.use(
   (response) => {
+    // As below: an answer without a status is a page that is being left, and there are no tokens in it to keep
+    if (!response.status) throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, response.config, response.request);
     checkResponse(response.config.method, response.config.url, response.status, response.data);
     return response;
   },

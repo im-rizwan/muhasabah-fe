@@ -20,8 +20,20 @@ it('says that everything is gone from this device only when it is', async () => 
   expect(screen.getByText('Your account has been deleted')).toBeTruthy();
   expect(screen.getByText(/gone from our server\. This device couldn’t remove everything/)).toBeTruthy();
   expect(screen.queryByText(/and from this device/)).toBeNull();
+  // What it can't take along is said either way
+  expect(screen.getByText(/backups go within 8 days/)).toBeTruthy();
   await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Try again' })));
   expect(forgetAccount).toHaveBeenCalledTimes(2);
   expect(screen.getByText(/gone from our server and from this device/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+});
+
+it('doesn’t say that anything is gone from this device while it is still being removed', async () => {
+  let done!: () => void;
+  useAuthStore.setState({ forgetAccount: () => new Promise<void>((r) => (done = r)) });
+  await renderScreen(<Goodbye />);
+  expect(screen.getByText(/being removed from this device now/)).toBeTruthy();
+  expect(screen.queryByText(/and from this device/)).toBeNull();
+  await act(async () => done());
+  expect(screen.getByText(/gone from our server and from this device/)).toBeTruthy();
 });

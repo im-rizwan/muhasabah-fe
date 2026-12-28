@@ -16,6 +16,7 @@ import { keep } from '@/ledger/here';
 import { MemoryShelf } from '@/ledger/ledger';
 import { phone } from '@/services/__testutils__/pages';
 import { lastKeptStore, tokenStore } from '@/services/tokens';
+import { unfinished } from '@/services/unfinished';
 import { outbox } from '@/sync';
 import { FakeBackend } from '@/vault/__testutils__/backend';
 import { useAuthStore } from '../auth';
@@ -66,7 +67,7 @@ let backend: FakeBackend;
 let me = '';
 
 /** Everything in the app's own files but the statuses, which are everyone's, and what waits to be sent. */
-const left = () => [...phone.files].flatMap(([id, { map }]) => (['reference.locked', 'muhasabah.sync.locked'].includes(id) ? [] : [...map.keys()].map((key) => `${id.replace('.locked', '')}/${key}`))).sort();
+const left = () => [...phone.files].flatMap(([id, { map }]) => (['reference.locked', 'muhasabah.sync.locked', 'leaving.locked'].includes(id) ? [] : [...map.keys()].map((key) => `${id.replace('.locked', '')}/${key}`))).sort();
 /** The files that still hold their words, whether or not the app finds them. */
 const words = () => [...phone.files].filter(([, file]) => /qzdhikr|PRAYED_ON|"owner":"/.test(file.bytes)).map(([id]) => id);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -194,6 +195,102 @@ describe('nothing is left', () => {
       await auth().forgetAccount();
       expect(here()).toEqual(GONE);
       expect(mockNotes.size).toBe(0);
+    });
+
+    /** The app is closed, and opened again: only what is on the phone is left of before. */
+    const restart = async () => {
+      await keep.close();
+      (keep as unknown as { leaving: Map<string, unknown> }).leaving.clear();
+      useAuthStore.setState({ status: 'booting', user: null, lastEmail: null });
+      await auth().boot();
+    };
+
+    it.each(['key', 'entries', 'muhasabah.lastKept', ...TOKENS, 'muhasabah.lastEmail', 'muhasabah.lastActiveAt'])('deleting the account: %s, and they close the app. The next start does the rest, once the phone lets it', async (what) => {
+      mockRefused.add(what);
+      await expect(auth().forgetAccount()).rejects.toThrow(what);
+      await restart();
+      expect(auth().status).toBe('signedOut');
+      mockRefused.clear();
+      await restart();
+      expect(auth()).toMatchObject({ status: 'signedOut', lastEmail: null });
+      expect([mockKey, mockShelves.size, mockNotes.size]).toEqual([null, 0, 0]);
+      expect(unfinished.all()).toEqual([]);
+      expect(left()).toEqual([]);
+    });
+
+    it.each(['key', 'entries', 'muhasabah.lastKept', ...TOKENS])('signing out: %s, and they close the app. The next start signs them out', async (what) => {
+      mockRefused.add(what);
+      await expect(auth().signOut()).rejects.toThrow(what);
+      mockRefused.clear();
+      await restart();
+      expect(auth().status).toBe('signedOut');
+      expect(here()).toEqual(GONE);
+      expect(unfinished.all()).toEqual([]);
+    });
+
+    // Security review, 106
+    it('signing out with something that wasn’t sent: it stays, however often the phone refuses the tokens', async () => {
+      backend.offline = true;
+      await pray('ASR');
+      mockRefused.add('muhasabah.accessToken');
+      const kept = () => ({ key: !!mockKey, entries: mockShelves.size > 0, whose: mockNotes.get('muhasabah.lastKept') });
+      await expect(auth().signOut({ local: true })).rejects.toThrow('Token');
+      await expect(auth().signOut({ local: true })).rejects.toThrow('Token');
+      expect(kept()).toEqual({ key: true, entries: true, whose: me });
+      mockRefused.clear();
+      await restart();
+      expect(auth().status).toBe('signedOut');
+      expect(kept()).toEqual({ key: true, entries: true, whose: me });
+      expect(left()).toEqual(FULL());
+      backend.offline = false;
+      await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+      expect(keep.state.getState()).toMatchObject({ standing: 'open' });
+      await keep.send();
+      expect(keep.state.getState().waiting).toBe(0);
+    });
+
+    it('and goes once they say that it may', async () => {
+      backend.offline = true;
+      await pray('ASR');
+      mockRefused.add('muhasabah.accessToken');
+      await expect(auth().signOut({ local: true })).rejects.toThrow('Token');
+      mockRefused.clear();
+      await auth().signOut({ local: true, losing: true });
+      expect(here()).toEqual(GONE);
+    });
+
+    it('somebody else signed in meanwhile stays signed in, and keeps everything', async () => {
+      mockRefused.add('key');
+      await expect(auth().forgetAccount()).rejects.toThrow('key');
+      mockRefused.clear();
+      const old = mockKey;
+      // The key of these tests has one place for everyone; a phone has one for each
+      mockKey = null;
+      backend = new FakeBackend('other@example.org', PASSWORD);
+      http.defaults.adapter = backend.adapter;
+      const answer = await authApi.verifyEmail('other@example.org', '123456');
+      const other = { ...answer.user, id: 'other' };
+      jest.spyOn(authApi, 'session').mockResolvedValue(other as never);
+      await auth().startSession({ ...answer, user: other });
+      expect(unfinished.all()).toEqual([[me, { records: true, session: false, deleted: true }]]);
+      writeUnsavedCount({ typeId: 'x', typeName: 'qzdhikr', count: 7 });
+      expect(old).not.toBeNull();
+      jest.spyOn(keep, 'finish').mockResolvedValue(undefined);
+      await restart();
+      expect(keep.finish).toHaveBeenCalledWith(me);
+      expect(auth()).toMatchObject({ status: 'signedIn', lastEmail: 'other@example.org' });
+      expect(left()).toContain('worship/dhikr.counter');
+      expect(unfinished.all()).toEqual([]);
+    });
+
+    it('signing in again as the same person ends it: nothing of theirs goes at the next start', async () => {
+      mockRefused.add('muhasabah.accessToken');
+      await expect(auth().signOut()).rejects.toThrow('Token');
+      mockRefused.clear();
+      await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+      expect(unfinished.all()).toEqual([]);
+      await restart();
+      expect(auth().status).toBe('signedIn');
     });
 
     it('what is asked again takes nothing of someone who has signed in again since', async () => {

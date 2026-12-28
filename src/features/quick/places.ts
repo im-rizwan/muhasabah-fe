@@ -73,6 +73,7 @@ const GROWTH_WORDS: Record<string, { icon: IconName; line?: string; words: strin
   study: { icon: 'learn', line: 'What you learned, and when', words: 'learning lectures books history' },
   skills: { icon: 'edit', line: 'Skills you’re working on', words: 'skill arabic practise practice hobby learn' },
   health: { icon: 'health', line: 'Sleep, movement, food and fitrah', words: 'body weight medicine medication sleep walk food fitness' },
+  lists: { icon: 'tasks', line: 'Anything of your own to keep track of', words: 'list custom own track tracker medicine medication tablet vitamin water weight blood pressure measure measurement' },
 };
 export const growthPlaces = (sections: readonly { id: string; label: string }[] = GROWTH_SECTIONS): Place[] =>
   sections.map(({ id, label }) => ({ ...(GROWTH_WORDS[id] ?? { icon: 'intention', words: '' }), id: `growth-${id}`, title: label, href: `/growth?section=${id}` as Href }));
@@ -105,7 +106,7 @@ const CHANGE: Place[] = [
   { id: 'method', title: 'How times are calculated', icon: 'clock', href: '/prayer-times/method', words: 'prayer times method angle karachi isna wrong masjid mosque' },
   { id: 'asr', title: 'Asr, Hanafi or standard', icon: 'salah', href: '/prayer-times/asr', words: 'hanafi shafi school madhab prayer time later' },
   { id: 'adjust', title: 'Adjust prayer times', icon: 'clock', href: '/prayer-times/adjust', words: 'minutes earlier later wrong correct' },
-  { id: 'lists', title: 'Your lists', icon: 'tasks', href: '/settings/lists', line: 'Places you pray, dhikr, food and more', words: 'custom add own names items choices' },
+  { id: 'lists', title: 'Choices when you log', icon: 'tasks', href: '/settings/lists', line: 'Places you pray, dhikr, food and more', words: 'your lists custom add own names items choices' },
   { id: 'settings', title: 'All settings', icon: 'settings', href: SETTINGS_HREF, words: 'preferences options profile' },
 ];
 
@@ -113,7 +114,8 @@ const ACCOUNT: Place[] = [
   { id: 'account', title: 'Account', icon: 'mail', href: '/account', line: 'Email, password, devices, signing out', words: 'sign out log out logout email security' },
   { id: 'password', title: 'Change password', icon: 'lock', href: '/account/password', words: 'security forgot' },
   { id: 'devices', title: 'Signed-in devices', icon: 'phone', href: '/account/devices', words: 'phone lost stolen session' },
-  { id: 'recovery', title: 'Recovery code', icon: 'lock', href: RECOVERY_HREF, words: 'key backup new phone encryption privacy', when: (who) => who.code },
+  { id: 'recovery', title: 'Recovery code', icon: 'lock', href: RECOVERY_HREF, words: 'key backup new phone encryption', when: (who) => who.code },
+  { id: 'privacy', title: 'Your privacy', icon: 'lock', href: '/settings/privacy', line: 'Who can read what you log', words: 'private locked encryption secret see read data safe' },
   { id: 'connection', title: 'Connection', icon: 'globe', href: CONNECTION_HREF, words: 'sync offline internet saved server' },
   { id: 'delete', title: 'Delete your account', icon: 'close', href: '/account/delete', words: 'remove erase leave' },
 ];

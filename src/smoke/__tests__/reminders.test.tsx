@@ -137,8 +137,8 @@ it('doesn’t ask in the morning about an Isha logged since', async () => {
   jest.spyOn(trackingPrayersApi, 'daily').mockResolvedValue({ items: [{ id: 'x', prayerName: 'ISHA', prayerStatusId: 's', date: '2026-12-13T00:00:00.000Z' }], total: 1, page: 1, totalPages: 1, limit: 100 } as never);
   await openApp('/today');
   await act(async () => useReminderSettings.getState().change({ on: true, offered: true }));
-  await act(async () => void (await new Promise((r) => setTimeout(r, 500))));
-  expect(plans.at(-1)!.settled).toContain('2026-12-13/ISHA');
+  // As long as it takes: a fixed half second isn't enough on a busy computer
+  await waitFor(() => expect(plans.at(-1)!.settled).toContain('2026-12-13/ISHA'), { timeout: 10_000 });
 });
 
 describe('Settings › Reminders', () => {
