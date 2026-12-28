@@ -3,6 +3,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { authApi } from '@/api/auth';
 import { ApiError } from '@/api/errors';
 import { arrivalApi } from '@/api/vault';
+import { NOT_OFFERED } from '@/features/auth/agreement';
 import { useAuthStore } from '@/store/auth';
 import { openWeb, pathname, setUp, settle, tearDownWeb } from '@/smoke/__testutils__/web';
 
@@ -29,6 +30,7 @@ const noForm = () => {
 it.each(['/register', '/verify', '/register?email=a@b.c', '/register/'])('makes no account at %s, however somebody came there', async (address) => {
   await openWeb(address);
   noForm();
+  expect(screen.getByText(NOT_OFFERED)).toBeTruthy();
   expect(pathname()).toBe('/register');
 });
 

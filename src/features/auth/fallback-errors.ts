@@ -31,6 +31,14 @@ export function fallbackNotice(error: unknown): Pick<NoticeProps, 'tone' | 'icon
       children: 'Please try again tomorrow. Nothing you entered has been lost.',
     };
   }
+  if (isApiError(error) && error.code === 'TERMS_NOT_AGREED') {
+    return {
+      tone: 'neutral',
+      icon: 'phone',
+      title: 'Please update Muhasabah',
+      children: 'Our Terms have changed since this version. Get the newest one, and then make your account there.',
+    };
+  }
   if (isApiError(error) && error.code === 'REMOVAL_HELD') {
     return {
       tone: 'neutral',

@@ -38,15 +38,15 @@ describe('about you (backend DISPLAY_NAME_PATTERN)', () => {
     expect(r.success && r.data.displayName).toBe('Aisha Rahman');
     expect(firstError(aboutSchema.safeParse({ displayName: 'A', age: '' }), 'displayName')).toBe(messages.nameLength);
   });
-  it('age is optional, whole, 13–120 (minimum 13, owner decision 16 Dec)', () => {
+  it('age is optional, whole, 18–120 (minimum 18, owner decision 24 Dec)', () => {
     expect(aboutSchema.safeParse({ displayName: 'Aisha', age: '' }).data?.age).toBeUndefined();
     expect(aboutSchema.safeParse({ displayName: 'Aisha', age: '29' }).data?.age).toBe(29);
-    expect(aboutSchema.safeParse({ displayName: 'Aisha', age: '13' }).data?.age).toBe(13);
-    expect(aboutSchema.safeParse({ displayName: 'Aisha', age: ' 13 ' }).data?.age).toBe(13);
+    expect(aboutSchema.safeParse({ displayName: 'Aisha', age: '18' }).data?.age).toBe(18);
+    expect(aboutSchema.safeParse({ displayName: 'Aisha', age: ' 18 ' }).data?.age).toBe(18);
     expect(aboutSchema.safeParse({ displayName: 'Aisha', age: '120' }).data?.age).toBe(120);
-    expect(messages.age).toBe('Enter an age between 13 and 120, or leave it blank.');
-    expect([AGE_MIN, AGE_MAX]).toEqual([13, 120]);
-    for (const bad of ['12', '6', '0', '5', '121', '2.5', 'ten', '-7']) {
+    expect(messages.age).toBe('Enter an age between 18 and 120, or leave it blank.');
+    expect([AGE_MIN, AGE_MAX]).toEqual([18, 120]);
+    for (const bad of ['17', '13', '6', '0', '5', '121', '2.5', 'ten', '-7']) {
       expect(firstError(aboutSchema.safeParse({ displayName: 'Aisha', age: bad }), 'age')).toBe(messages.age);
     }
   });
