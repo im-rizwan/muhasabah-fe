@@ -198,13 +198,16 @@ it('never shows the server anything it can read', async () => {
   await phone.sync();
   clock += DAY;
   await phone.sync();
-  const all = vault.seen.join('');
-  const boxes = [...vault.rows.values(), vault.now!].map((r) => Buffer.from(r.box, 'base64').toString('latin1')).join('');
+  // A box as its bytes: in base64, letters and a `/` make a short word by chance now and then
+  const sent = vault.seen.flatMap((body) => [JSON.parse(body)].flat() as { box: string }[]);
+  const boxes = [...sent, ...vault.rows.values(), vault.now!].map((r) => Buffer.from(r.box, 'base64').toString('latin1'));
+  const around = JSON.stringify(sent.map(({ box: _box, ...rest }) => rest));
+  expect(sent.length).toBeGreaterThan(3);
   for (const words of ['private', 'nobody', 'dhikr', 'subhanallah', '2026-12-20', 'day/', 'list/', 'now/']) {
-    expect(all).not.toContain(words);
-    expect(boxes).not.toContain(words);
+    expect(around).not.toContain(words);
+    expect(boxes.filter((box) => box.includes(words))).toEqual([]);
   }
-  const keys = vault.seen.flatMap((body) => [JSON.parse(body)].flat().map((sent) => Object.keys(sent as object).sort().join()));
+  const keys = sent.map((one) => Object.keys(one).sort().join());
   expect(new Set(keys)).toEqual(new Set(['base,box,keyNumber', 'base,box,id,keyNumber']));
 });
 
