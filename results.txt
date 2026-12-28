@@ -1,0 +1,12 @@
+PASS Today
+PASS the browser with the entries asks
+PASS stopped
+PASS locked
+PASS the phone first
+PASS asked twice
+PASS now it waits
+FAIL Today says the day
+FAIL press "Get them back" (Skip to content | Monday 28 December · 19 Rajab | Good afternoon, Qzname | Q | Welcome back | There is nothing to catch up on. Begin wherever you are. | Log Dhuhr | Asr at 4:31 PM | Dhuhr | Now · Not logged yet | Fajr | Dhuhr | Asr | Maghrib | Isha | Salah today | Qibla | Fajr | الفجر | Log when ready | 5:47 AM | Dhuhr | الظهر | Now, until 4:31)
+FAIL back to the lock (/today)
+FAIL press "Use my phone instead" (Skip to content | Monday 28 December · 19 Rajab | Good afternoon, Qzname | Q | Welcome back | There is nothing to catch up on. Begin wherever you are. | Log Dhuhr | Asr at 4:31 PM | Dhuhr | Now · Not logged yet | Fajr | Dhuhr | Asr | Maghrib | Isha | Salah today | Qibla | Fajr | الفجر | Log when ready | 5:47 AM | Dhuhr | الظهر | Now, until 4:31)
+FAIL the scan opens there too (/today)
