@@ -32,11 +32,19 @@ jobs:
           # As after a download in a browser: every file carries the note of where it came from
           mkdir /tmp/down && cd /tmp/down && ditto -x -k /tmp/Muhasabah-for-iPhone.zip . && cd "Muhasabah for iPhone"
           xattr -wr com.apple.quarantine '0081;00000000;Safari;' .
-          for time in first again; do
-            xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphoneos -destination generic/platform=iOS -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual AD_HOC_CODE_SIGNING_ALLOWED=YES | grep -E '^(CodeSign|PhaseScript|Process|/usr/bin/codesign|error|warning|\*\*)|codesign --force' ; echo "$time"
-          done
+          set +e
           app=/tmp/dd/Build/Products/Release-iphoneos/Muhasabah.app
-          codesign --verify --deep --strict --verbose=2 $app; codesign -dvv $app 2>&1 | head -20; codesign -d --entitlements - $app 2>&1 | tail -8
+          printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>get-task-allow</key><true/></dict></plist>' > /tmp/rights.plist
+          make() {
+            xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphoneos -destination generic/platform=iOS -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual AD_HOC_CODE_SIGNING_ALLOWED=YES "$@" | grep -E '^(CodeSign|PhaseScript|Process|error|warning|\*\*)|codesign --force|xcent'
+            codesign --verify --deep --strict --verbose=1 $app; codesign -dvv $app 2>&1 | grep -E 'Identifier|Signature|Sealed'; codesign -d --entitlements - $app 2>&1 | tail -4
+            cmp /tmp/phone/Muhasabah.app/main.jsbundle $app/main.jsbundle && echo the same code
+          }
+          echo "== first"; make
+          echo "== again"; make
+          echo "== with rights, as an account gives them"; make CODE_SIGN_ENTITLEMENTS=/tmp/rights.plist
+          echo "== and again"; make CODE_SIGN_ENTITLEMENTS=/tmp/rights.plist
+          echo "== a newer app in the same folder"; echo '{"newer":true}' > app/iphoneos/Muhasabah.app/newer.json; make CODE_SIGN_ENTITLEMENTS=/tmp/rights.plist; ls $app/newer.json
           for f in $app/Frameworks/*; do codesign --verify --strict $f && echo "ok $(basename $f)"; done
           plutil -p $app/Info.plist
           diff -rq /tmp/phone/Muhasabah.app $app || true
