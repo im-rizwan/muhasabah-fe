@@ -45,12 +45,12 @@ def surah(ref='67:1'):
 def fresh(): shell(f'am force-stop {APP}; pm clear {APP}')
 def a():
     fresh(); reader(); quiet(NORMAL); leave('back-button', went); logged('back-button')
-    reader(); gestures(); quiet(NORMAL); leave('back-gesture', swipe_back); logged('back-gesture'); gestures(False)
+    gestures(); reader(); quiet(NORMAL); leave('back-gesture', swipe_back); logged('back-gesture'); gestures(False)
     fresh(); reader(); quiet(NORMAL); leave('the-bars-back', lambda: tap('Back', 3, .3)); tap('Not now', 2, 1.5); check('after "Not now" nothing asks', offer() is None)
     fresh(); reader(); quiet(NORMAL); leave('back-twice-fast', lambda: shell('input keyevent BACK; sleep 0.3; input keyevent BACK'), (2,)); bar('back-twice-fast'); logged('back-twice-fast')
     fresh(); reader(); quiet(NORMAL); shell('input keyevent POWER'); time.sleep(4); shell('input keyevent WAKEUP; wm dismiss-keyguard'); time.sleep(1.5); leave('screen-off-then-back', went); tap('Not now', 2)
     fresh(); reader(); quiet(NORMAL); shell('cmd uimode night yes'); time.sleep(3); shot('dark'); shell('cmd uimode night no'); time.sleep(2); leave('dark-and-light-then-back', went); tap('Not now', 2)
-    fresh(); reader(); quiet(NORMAL); p = pill(); tap(p or 'Read', 2, 1.5); shot('pressed-the-pill'); check('a press on the page’s own line asks', offer() is not None); f = find('To verse, one later'); f and shell(f'input tap {f[0]} {f[1]}'); time.sleep(.8); shot('changed'); check('one verse later', said_range(offer())[-1] == said_range(p)[-1] + 1, f'{p} {offer()}'); tap('Log it', 2, 1.5); shot('logged-on-the-page'); check('the reader stays, and counts from nothing', pill() is None and bool(refs()), str(pill()))
+    fresh(); reader(); quiet(NORMAL); time.sleep(12); p = pill(); tap('Read 1', 2, 1.5); shot('pressed-the-pill'); check('a press on the page’s own line asks', offer() is not None); f = find('To verse, one later'); f and shell(f'input tap {f[0]} {f[1]}'); time.sleep(.8); shot('changed'); check('one verse later', said_range(offer())[-1] == said_range(p)[-1] + 1, f'{p} {offer()}'); tap('Log it', 2, 1.5); shot('logged-on-the-page'); check('the reader stays, and counts from nothing', pill() is None and bool(refs()), str(pill()))
     quiet([(12, 700, 700), (9, 0, 0)]); q = pill(); check('reading on counts only what is new', q is not None and said_range(q)[0] > said_range(p)[-1], f'{p} then {q}')
 def b():
     fresh(); reader(); quiet(NORMAL); home(); time.sleep(4); shell(f'am start -n {APP}/.MainActivity'); time.sleep(2); check('home and return: nothing is asked in the reader', offer() is None); leave('home-return-back', went); tap('Not now', 2)
