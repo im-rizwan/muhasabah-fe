@@ -1,0 +1,12 @@
+SEEN eight-seconds: 1s: You read Al-Mulk 1 to 2 [You read Al-Mulk 1 to 2 / You read Al-Mulk 1 to 2 / Close / Change it if you read more]
+SEEN one-screen-18s: 1s: You read Al-Mulk 1 to 2 [You read Al-Mulk 1 to 2 / You read Al-Mulk 1 to 2 / Close / Change it if you read more]
+SEEN one-screen-40s: 1s: You read Al-Mulk 1 to 2 [You read Al-Mulk 1 to 2 / You read Al-Mulk 1 to 2 / Close / Change it if you read more]
+SEEN fast-reader: 1s: You read Al-Mulk 1 to 10 [You read Al-Mulk 1 to 10 / You read Al-Mulk 1 to 10 / Close / Change it if you read more]
+SEEN slow-reader: 1s: You read Al-Mulk 1 to 5 [You read Al-Mulk 1 to 5 / You read Al-Mulk 1 to 5 / Close / Change it if you read more]
+SEEN skimmed: 1s: You read Al-Mulk 1 to 22 [You read Al-Mulk 1 to 22 / You read Al-Mulk 1 to 22 / Close / Change it if you read more]
+SEEN scrolled-then-read: 1s: You read Al-Mulk 27 to Al-Qalam 1 [You read Al-Mulk 27 to Al- / You read Al-Mulk 27 to Al- / Close / Change it if you read more]
+SEEN with-a-verses-sheet-between: 1s: You read Al-Mulk 1 to 5 [You read Al-Mulk 1 to 5 / You read Al-Mulk 1 to 5 / Close / Change it if you read more]
+SEEN with-looks-between: 1s: You read Al-Mulk 1 to 5 [You read Al-Mulk 1 to 5 / You read Al-Mulk 1 to 5 / Close / Change it if you read more]
+SEEN from-quick: 1s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]  ||  5s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]
+FAIL press "Quran" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Asr at 3:42 PM | 14 left | 14 | left | Dhuhr | Now · Not logged yet | Log Dhuhr as prayed | Your day, Dhuhr, Now · Not logged yet. 14 left | Maghrib | Dhuhr | Isha | Fajr | Asr | Log without opening the app | The )
+SEEN from-todays-row: 1s: - [Mon, Dec 28 / Mon, Dec 28 / Gmail / Gmail]  ||  5s: - [Mon, Dec 28 / Mon, Dec 28 / Gmail / Gmail]

@@ -1,0 +1,43 @@
+   on screen: ['Al-Mulk, verse 1..3']
+shot eight-seconds-1s
+== SEEN eight-seconds: 1s: You read Al-Mulk 1 to 2 [You read Al-Mulk 1 to 2 / You read Al-Mulk 1 to 2 / Close / Change it if you read more]
+   on screen: ['Al-Mulk, verse 1..3']
+shot one-screen-18s-1s
+== SEEN one-screen-18s: 1s: You read Al-Mulk 1 to 2 [You read Al-Mulk 1 to 2 / You read Al-Mulk 1 to 2 / Close / Change it if you read more]
+   on screen: ['Al-Mulk, verse 1..3']
+shot one-screen-40s-1s
+== SEEN one-screen-40s: 1s: You read Al-Mulk 1 to 2 [You read Al-Mulk 1 to 2 / You read Al-Mulk 1 to 2 / Close / Change it if you read more]
+   on screen: ['Al-Mulk, verse 1..3', 'Al-Mulk, verse 2..4', 'Al-Mulk, verse 4..6', 'Al-Mulk, verse 5..8', 'Al-Mulk, verse 7..9', 'Al-Mulk, verse 9..11']
+shot fast-reader-1s
+== SEEN fast-reader: 1s: You read Al-Mulk 1 to 10 [You read Al-Mulk 1 to 10 / You read Al-Mulk 1 to 10 / Close / Change it if you read more]
+   on screen: ['Al-Mulk, verse 1..3', 'Al-Mulk, verse 2..4', 'Al-Mulk, verse 3..5', 'Al-Mulk, verse 4..6']
+shot slow-reader-1s
+== SEEN slow-reader: 1s: You read Al-Mulk 1 to 5 [You read Al-Mulk 1 to 5 / You read Al-Mulk 1 to 5 / Close / Change it if you read more]
+   on screen: ['Al-Mulk, verse 1..3', 'Al-Mulk, verse 2..4', 'Al-Mulk, verse 4..6', 'Al-Mulk, verse 6..8', 'Al-Mulk, verse 7..10', 'Al-Mulk, verse 9..12', 'Al-Mulk, verse 11..14', 'Al-Mulk, verse 13..16', 'Al-Mulk, verse 15..18', 'Al-Mulk, verse 17..19', 'Al-Mulk, verse 19..21', 'Al-Mulk, verse 21..23']
+shot skimmed-1s
+== SEEN skimmed: 1s: You read Al-Mulk 1 to 22 [You read Al-Mulk 1 to 22 / You read Al-Mulk 1 to 22 / Close / Change it if you read more]
+   on screen: ['Al-Mulk, verse 27..29', 'Al-Mulk, verse 28..30', 'Al-Mulk, verse 30..1']
+shot scrolled-then-read-1s
+== SEEN scrolled-then-read: 1s: You read Al-Mulk 27 to Al-Qalam 1 [You read Al-Mulk 27 to Al- / You read Al-Mulk 27 to Al- / Close / Change it if you read more]
+   on screen: ['Al-Mulk, verse 1..3', 'Al-Mulk, verse 2..4']
+   on screen: ['Al-Mulk, verse 2..4', 'Al-Mulk, verse 4..5']
+shot with-a-verses-sheet-between-1s
+== SEEN with-a-verses-sheet-between: 1s: You read Al-Mulk 1 to 5 [You read Al-Mulk 1 to 5 / You read Al-Mulk 1 to 5 / Close / Change it if you read more]
+   on screen: ['Al-Mulk, verse 1..3', 'Al-Mulk, verse 2..4']
+   on screen: ['Al-Mulk, verse 2..4', 'Al-Mulk, verse 4..5']
+shot with-looks-between-1s
+== SEEN with-looks-between: 1s: You read Al-Mulk 1 to 5 [You read Al-Mulk 1 to 5 / You read Al-Mulk 1 to 5 / Close / Change it if you read more]
+shot today
+shot quick
+   on screen: ['Al-Fatihah, verse 1..4', 'Al-Fatihah, verse 3..7', 'Al-Fatihah, verse 5..7']
+shot from-quick-1s
+shot from-quick-5s
+== SEEN from-quick: 1s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]  ||  5s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]
+['Monday 14 December · 5 Rajab', 'Good afternoon, Aisha', 'Your profile and settings', 'A', 'Asr at 3:42\xa0PM', '14 left', '14', 'left', 'Dhuhr', 'Now · Not logged yet', 'Log Dhuhr as prayed', 'Your day, Dhuhr, Now · Not logged yet. 14 left', 'Maghrib', 'Dhuhr', 'Isha', 'Fajr', 'Asr', 'Log without opening the app', 'The phone says when a prayer begins, then asks “Have you prayed Asr?”, and one tap logs it. About ten a day, none about what’s already logged.', 'Turn on reminders', 'Turn on reminders', 'Not now', 'Not now', 'Salah today', 'Qibla', 'Qibla', 'Fajr: Prayed · Home', 'Fajr, 5:38\xa0AM, Prayed · Home', 'Fajr', 'الفجر', 'Prayed · Home', '5:38\xa0AM', 'Dhuhr: Now, until 3:42\xa0PM', 'Dhuhr, 12:33\xa0PM, Now, until 3:42\xa0PM', 'Dhuhr', 'الظهر', 'Now, until 3:42\xa0PM', '12:33\xa0PM', 'Main', 'Today', 'Today', 'Plan', 'Plan', 'Worship', 'Worship', 'Rhythm', 'Rhythm', 'Quick', 'Quick']
+row None
+== FAIL press "Quran" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Asr at 3:42 PM | 14 left | 14 | left | Dhuhr | Now · Not logged yet | Log Dhuhr as prayed | Your day, Dhuhr, Now · Not logged yet. 14 left | Maghrib | Dhuhr | Isha | Fajr | Asr | Log without opening the app | The )
+shot from-row
+   on screen: ['?', '?', '?']
+shot from-todays-row-1s
+shot from-todays-row-5s
+== SEEN from-todays-row: 1s: - [Mon, Dec 28 / Mon, Dec 28 / Gmail / Gmail]  ||  5s: - [Mon, Dec 28 / Mon, Dec 28 / Gmail / Gmail]
