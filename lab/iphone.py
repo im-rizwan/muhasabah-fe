@@ -2,8 +2,11 @@
 import subprocess, sys, time, re
 from pathlib import Path
 APP, ID, out = sys.argv[1], 'com.muhasabah.app.trial', Path('shots')
-def run(*a, t=120):
-    p = subprocess.run(a, capture_output=True, text=True, timeout=t); return (p.stdout + p.stderr).strip()
+def run(*a, t=180):
+    for _ in range(3):
+        try: p = subprocess.run(a, capture_output=True, text=True, timeout=t); return (p.stdout + p.stderr).strip()
+        except subprocess.TimeoutExpired: print('slow:', a, flush=True)
+    return 'no answer from the simulator'
 sim = lambda *a, **k: run('xcrun', 'simctl', *a, **k)
 said = []
 def say(*a): said.append(' '.join(map(str, a))); print(said[-1], flush=True); (out / 'said.txt').write_text('\n'.join(said))
