@@ -75,19 +75,10 @@ struct PausePage: Equatable {
 enum PausePress: Equatable { case primary, secondary, choice(Int) }
 enum PauseAnswer: Equatable { case close, drawAgain, open }
 
-struct PauseRules {
-  var plan: PausePlan
-  var state: PauseState
+/** What the time of day decides, for both ways an iPhone has: Apple's page, and the one through Shortcuts. */
+struct PauseClock {
   var now: Date
   var zone: TimeZone = .current
-
-  /** A second press counts for this long after the first. */
-  static let askedFor: TimeInterval = 60
-  /** Long enough to be a decision, and never longer. */
-  static let liftAfter: TimeInterval = 60
-  static let daysKept = 14
-
-  // MARK: The clock
 
   private func written(_ date: Date, _ format: String) -> String {
     let f = DateFormatter()
@@ -115,19 +106,51 @@ struct PauseRules {
     return calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))!
   }
 
-  // MARK: What is closed
+  func isIn(_ season: PausePlan.Season?) -> Bool { season.map { $0.from <= today && today <= $0.until } ?? true }
 
-  var inSeason: Bool { plan.season.map { $0.from <= today && today <= $0.until } ?? true }
-
-  /** Within the hours they want pauses in. Past the last night that is known, by the clock. */
-  var isTime: Bool {
-    guard let hours = plan.hours else { return true }
+  /** Past the last night that is known, by the clock. */
+  func isIn(_ hours: PausePlan.Hours?) -> Bool {
+    guard let hours else { return true }
     if hours.spans.contains(where: { $0.from <= wall && wall < $0.until }) { return true }
     if let last = hours.spans.map(\.until).max(), wall < last { return false }
     let time = String(wall.suffix(5))
     let (from, until) = (hours.otherwise.from, hours.otherwise.until)
     return from <= until ? from <= time && time < until : time >= from || time < until
   }
+
+  /** The prayer that is in, unless it is logged or they said here that they prayed it. */
+  func prayer(_ known: PausePlan.Prayers?, prayed: [String]) -> PausePlan.Prayer? {
+    guard let known, let one = known.times.last(where: { $0.from <= wall && wall < $0.until }) else { return nil }
+    return known.done.contains(one.key) || prayed.contains(one.key) ? nil : one
+  }
+}
+
+struct PauseRules {
+  var plan: PausePlan
+  var state: PauseState
+  var now: Date
+  var zone: TimeZone = .current
+
+  /** A second press counts for this long after the first. */
+  static let askedFor: TimeInterval = 60
+  /** Long enough to be a decision, and never longer. */
+  static let liftAfter: TimeInterval = 60
+  static let daysKept = 14
+
+  // MARK: The clock
+
+  private var clock: PauseClock { PauseClock(now: now, zone: zone) }
+  var today: String { clock.today }
+  var wall: String { clock.wall }
+  func date(ofWall wall: String) -> Date? { clock.date(ofWall: wall) }
+  var endOfToday: Date { clock.endOfToday }
+
+  // MARK: What is closed
+
+  var inSeason: Bool { clock.isIn(plan.season) }
+
+  /** Within the hours they want pauses in. */
+  var isTime: Bool { clock.isIn(plan.hours) }
 
   func isOver(_ app: String) -> Bool { plan.on && inSeason && plan.limit > 0 && state.reached[app] == today && state.lifted[app] != today }
 
@@ -149,11 +172,7 @@ struct PauseRules {
 
   // MARK: The page
 
-  var prayer: PausePlan.Prayer? {
-    guard let known = plan.prayers else { return nil }
-    guard let one = known.times.last(where: { $0.from <= wall && wall < $0.until }) else { return nil }
-    return known.done.contains(one.key) || state.prayed.contains(one.key) ? nil : one
-  }
+  var prayer: PausePlan.Prayer? { clock.prayer(plan.prayers, prayed: state.prayed) }
 
   private func wasAsked(_ app: String) -> Bool { state.asked[app].map { now >= $0 && now.timeIntervalSince($0) <= Self.askedFor } ?? false }
 

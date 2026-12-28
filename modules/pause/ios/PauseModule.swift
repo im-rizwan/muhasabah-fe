@@ -1,34 +1,67 @@
-import DeviceActivity
 import ExpoModulesCore
-import FamilyControls
 import SwiftUI
 import UIKit
+#if PAUSE_SCREEN_TIME
+import FamilyControls
+#endif
 
-/** What the app can ask of the pause on an iPhone (modules/pause/iphone.ts). */
+/**
+ What the app can ask of the pause on an iPhone (modules/pause/iphone.ts). There are two ways:
+ through Shortcuts, which needs nobody's permission, and with Apple's Screen Time, which is only
+ in a build made with `screenTime` on (plugins/with-pause-iphone.js).
+ */
 public class PauseModule: Module {
+  #if PAUSE_SCREEN_TIME
+  private static let screenTime = true
+  #else
+  private static let screenTime = false
+  #endif
+
   public func definition() -> ModuleDefinition {
     Name("MuhasabahPauseApple")
 
+    Constants(["screenTime": Self.screenTime, "shortcut": PauseByShortcut.canRun])
+
+    Events("onSeen")
+    OnCreate { PausePresence.shared.onSeen = { [weak self] in self?.sendEvent("onSeen", [:]) } }
+    OnDestroy { PausePresence.shared.onSeen = nil }
+
+    // Asked before anything is sent (src/api/quiet.ts)
+    Function("isQuiet") { () -> Bool in PausePresence.shared.isQuiet }
+
+    AsyncFunction("setShortcut") { (plan: String) in
+      guard let data = plan.data(using: .utf8), let plan = try? JSONDecoder().decode(ShortcutPlan.self, from: data) else { throw unreadable() }
+      ShortcutShelf.shared.setPlan(plan)
+    }
+    AsyncFunction("shortcutStatus") { () -> [String: Any] in
+      let state = ShortcutShelf.shared.state
+      return ["ran": state.ran, "turnedBack": json(state.back), "prayed": state.prayed, "restUntil": (state.restUntil?.timeIntervalSince1970 ?? 0) * 1000]
+    }
+    AsyncFunction("rest") { (until: Double) in ShortcutShelf.shared.change { $0.restUntil = until > 0 ? Date(timeIntervalSince1970: until / 1000) : nil } }
+    AsyncFunction("preview") { (app: String) in PauseByShortcut.preview(app) }.runOnQueue(.main)
+
+    AsyncFunction("clear") {
+      ShortcutShelf.shared.clear()
+      #if PAUSE_SCREEN_TIME
+      PauseShelf.alone { PauseShelf.clear() }
+      PauseShields.settle()
+      #endif
+    }
+
+    #if PAUSE_SCREEN_TIME
     AsyncFunction("setPlan") { (plan: String) in
-      guard let data = plan.data(using: .utf8), let plan = try? JSONDecoder().decode(PausePlan.self, from: data) else {
-        throw Exception(name: "ERR_PAUSE_PLAN", description: "The plan isn't readable")
-      }
+      guard let data = plan.data(using: .utf8), let plan = try? JSONDecoder().decode(PausePlan.self, from: data) else { throw unreadable() }
       PauseShelf.alone { PauseShelf.write(plan, .plan) }
       guard AuthorizationCenter.shared.authorizationStatus == .approved else { return }
-      PauseShields.settle()
-    }
-    AsyncFunction("clear") {
-      PauseShelf.alone { PauseShelf.clear() }
       PauseShields.settle()
     }
     AsyncFunction("status") { () -> [String: Any] in
       let chosen = PauseShields.chosen
       let state = PauseShields.rules()?.state ?? PauseState()
-      let back = (try? JSONSerialization.data(withJSONObject: state.back)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
       return [
         "allowed": AuthorizationCenter.shared.authorizationStatus == .approved,
         "chosen": chosen.applicationTokens.count + chosen.categoryTokens.count + chosen.webDomainTokens.count,
-        "turnedBack": back,
+        "turnedBack": json(state.back),
         "prayed": state.prayed,
       ]
     }
@@ -51,44 +84,9 @@ public class PauseModule: Module {
     }.runOnQueue(.main)
 
     View(UsualDayReport.self) {}
+    #endif
   }
 }
 
-private struct ChooseApps: View {
-  let title: String
-  @State var chosen: FamilyActivitySelection
-  let done: (FamilyActivitySelection?) -> Void
-
-  var body: some View {
-    NavigationStack {
-      FamilyActivityPicker(selection: $chosen)
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-          ToolbarItem(placement: .cancellationAction) { Button("Cancel") { done(nil) } }
-          ToolbarItem(placement: .confirmationAction) { Button("Done") { done(chosen) } }
-        }
-    }
-  }
-}
-
-/** The room on our page where Apple's part draws the phone's use (Extensions/MuhasabahPauseReport). */
-final class UsualDayReport: ExpoView {
-  private var host: UIViewController?
-
-  required init(appContext: AppContext? = nil) {
-    super.init(appContext: appContext)
-    let calendar = Calendar.current
-    let today = calendar.startOfDay(for: Date())
-    let week = DateInterval(start: calendar.date(byAdding: .day, value: -7, to: today)!, end: today)
-    let report = UIHostingController(rootView: DeviceActivityReport(DeviceActivityReport.Context("pause.usual"), filter: DeviceActivityFilter(segment: .daily(during: week))))
-    report.view.backgroundColor = .clear
-    addSubview(report.view)
-    host = report
-  }
-
-  override func layoutSubviews() {
-    super.layoutSubviews()
-    host?.view.frame = bounds
-  }
-}
+private func unreadable() -> Exception { Exception(name: "ERR_PAUSE_PLAN", description: "The plan isn't readable") }
+private func json(_ days: [String: Int]) -> String { (try? JSONSerialization.data(withJSONObject: days)).map { String(decoding: $0, as: UTF8.self) } ?? "{}" }
