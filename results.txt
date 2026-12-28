@@ -1,0 +1,26 @@
+install: Performing Streamed Install
+Success
+PASS a 1.1.0 phone can make no account once the day is set ((403, 'TERMS_NOT_AGREED'))
+PASS a 1.1.0 phone can make no account once the day is set ((403, 'TERMS_NOT_AGREED'))
+PASS it asks the age first 
+PASS no email or password yet, and Europe is named (['Back', 'Back', 'How old are you?', 'We ask this before you make an account.', 'How old are you?', 'Under 18', 'Under 18', '18 or over', '18 or over', 'Continue', 'Continue', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.'])
+PASS nothing happens without an answer 
+PASS under 18: a kind no 
+PASS and no second try right away 
+PASS the server heard nothing of it (0+0)
+  files on the phone that say "under 18": []
+PASS after the app was closed it asks again 
+PASS 18 or over: the form 
+PASS the box is there, and not ticked 
+PASS without the tick it says what is missing 
+PASS and nothing was sent (0+0)
+PASS ticked 
+  not seen: Check your email | ['Back', 'Back', 'Step 1 of 7', 'Step 1 of 7 · Your account', 'Create your account', 'Only you can read what you log. We’ll send a 6-digit code to confirm your email.', 'Email', 'Email', 'lab@example.org', 'Password', 'Password', '•••••••••••••••', 'Show password', '8 or more characters, done', '8 or more characters', 'Upper and lower case, done', 'Upper and lower case', 'A number, done', 'A number', 'A symbol, like ! or #, done', 'A symbol, like ! or #', 'I’m 18 or over. I agree to the Terms, and to Muhasabah keeping my entries as the Privacy Policy says.', 'I’m 18 or over. I agree to the Terms, and to Muhasabah keeping my entries as the Privacy Policy says.', 'I’m 18 or over. I agree to the ', 'Terms', ', and to Muhasabah keeping my entries as the ', 'Privacy Policy', ' says.', 'busy', 'Create account', 'Already have an account? Sign in', 'Sign in']
+FAIL then the code is on its way 
+PASS the sign-up holds the day of the Terms (1 2027-01-15)
+PASS and so does the account (lab@example.org 2027-01-15)
+  phone says: DONE rest
+
+PASS Your privacy is there 
+PASS and links both pages 
+BAD 1

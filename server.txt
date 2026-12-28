@@ -1,0 +1,35 @@
+ran 001_platform.sql
+ran 002_accounts.sql
+ran 003_mail.sql
+ran 004_vault.sql
+ran 005_catalogue.sql
+ran 006_copies.sql
+ran 007_newcomers.sql
+ran 008_counts_stay.sql
+ran 009_agreed.sql
+the database is up to date
+{"time":"2026-12-28T09:18:59.262732805Z","level":"INFO","msg":"started","mode":"test","port":"3611"}
+{"time":"2026-12-28T09:19:12.563526439Z","level":"WARN","msg":"request","request":"31e1733a-5cb5-4fa5-a6ce-b659210d8747","pattern":"POST /api/v1/auth/register","status":403,"ms":3,"proxies":0}
+{"time":"2026-12-28T09:19:12.573350199Z","level":"WARN","msg":"request","request":"02a707d9-7a3d-496b-9c42-f28ebd289840","pattern":"POST /api/v1/auth/register","status":403,"ms":3,"proxies":0}
+{"time":"2026-12-28T09:19:19.294855359Z","level":"INFO","msg":"job done","job":"clean limits","ms":22}
+{"time":"2026-12-28T09:19:19.298978135Z","level":"INFO","msg":"database size","percent":0,"mb":8}
+{"time":"2026-12-28T09:19:19.299230396Z","level":"INFO","msg":"job done","job":"watch size","ms":3}
+{"time":"2026-12-28T09:19:19.30472012Z","level":"INFO","msg":"job done","job":"clean journal","ms":3}
+{"time":"2026-12-28T09:19:19.32801773Z","level":"INFO","msg":"job done","job":"clean mail","ms":16}
+{"time":"2026-12-28T09:19:19.353214503Z","level":"INFO","msg":"job done","job":"clean accounts","ms":20}
+{"time":"2026-12-28T09:19:19.375878875Z","level":"INFO","msg":"job done","job":"clean vault","ms":17}
+{"time":"2026-12-28T09:19:19.382287519Z","level":"INFO","msg":"job done","job":"waiting addresses","ms":1}
+{"time":"2026-12-28T09:19:19.388802083Z","level":"INFO","msg":"job done","job":"waiting removals","ms":2}
+{"time":"2026-12-28T09:20:33.291398276Z","level":"INFO","msg":"request","request":"9c3e8c21-6be4-4519-9afc-8db11985f3b6","pattern":"POST /api/v1/auth/register","status":201,"ms":127,"proxies":0}
+{"time":"2026-12-28T09:21:23.75355823Z","level":"INFO","msg":"request","request":"db32d5a6-62aa-4abf-a52d-819e39989773","pattern":"POST /api/v1/auth/verify-email","status":200,"ms":41,"proxies":0}
+{"time":"2026-12-28T09:21:24.071897464Z","level":"WARN","msg":"request","request":"43c00c10-0858-462c-84cc-14b16f24e777","pattern":"GET /api/v2/vault","status":404,"ms":6,"proxies":0}
+{"time":"2026-12-28T09:21:24.093985867Z","level":"INFO","msg":"request","request":"b8f3ac3d-af55-435f-a74c-aefd732c7c4b","pattern":"PUT /api/v2/vault","status":201,"ms":9,"proxies":0}
+{"time":"2026-12-28T09:21:24.11475774Z","level":"INFO","msg":"request","request":"ed84dfdc-1c9c-471a-923d-a646be56e8f7","pattern":"GET /api/v2/records","status":200,"ms":6,"proxies":0}
+{"time":"2026-12-28T09:21:24.14620544Z","level":"INFO","msg":"request","request":"fbe22365-971c-4c80-a397-df247afecb5f","pattern":"GET /api/v2/vault/removal","status":200,"ms":4,"proxies":0}
+{"time":"2026-12-28T09:21:24.239829397Z","level":"INFO","msg":"request","request":"260cb6d0-927a-4c25-863f-321a5c7f9cac","pattern":"PUT /api/v2/now","status":200,"ms":53,"proxies":0}
+{"time":"2026-12-28T09:21:30.951448179Z","level":"INFO","msg":"request","request":"f83320af-0dcf-42a6-85ba-595a4b632436","pattern":"GET /api/v2/records","status":200,"ms":4,"proxies":0}
+{"time":"2026-12-28T09:21:31.016270275Z","level":"INFO","msg":"request","request":"d6f4d211-a97c-4a41-85d4-34986948658a","pattern":"GET /api/v1/auth/session","status":200,"ms":0,"proxies":0}
+{"time":"2026-12-28T09:21:31.144444441Z","level":"INFO","msg":"request","request":"daa7f013-2cda-46e9-bce5-3f18daff1143","pattern":"PUT /api/v2/now","status":200,"ms":95,"proxies":0}
+{"time":"2026-12-28T09:21:31.244464862Z","level":"INFO","msg":"request","request":"4c3b90fd-e03a-46c1-b822-d3e1088b09e6","pattern":"GET /api/v2/records","status":200,"ms":12,"proxies":0}
+{"time":"2026-12-28T09:21:34.964391785Z","level":"INFO","msg":"request","request":"15bcedaf-1085-4d0f-883c-053da03f2633","pattern":"GET /api/v2/records","status":200,"ms":2,"proxies":0}
+{"time":"2026-12-28T09:21:35.352877948Z","level":"INFO","msg":"request","request":"59ef904a-3c9b-48ec-aa43-5234497ccb67","pattern":"GET /api/v2/records","status":200,"ms":3,"proxies":0}
