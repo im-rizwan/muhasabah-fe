@@ -1,0 +1,31 @@
+== FAIL press "Carry on reading" (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | Page 1 · Juz 1 | الفاتحة | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26)
+   on screen: ['Al-Fatihah, verse 1..4', 'Al-Fatihah, verse 2..7', 'Al-Fatihah, verse 5..7']
+shot back-button-0s
+shot back-button-4s
+shot back-button-9s
+== SEEN back-button: 0s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]  ||  4s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]  ||  9s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]
+shot after-log-it-0s
+== SEEN after-log-it: 0s: - [Worship / Your profile and settings / A / Worship]
+== FAIL press "Carry on reading" (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | Page 1 · Juz 1 | الفاتحة | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26)
+   on screen: ['?', '?', '?']
+shot back-gesture-1s
+shot back-gesture-5s
+shot back-gesture-9s
+== SEEN back-gesture: 1s: - [Monday 14 December · 5 Raj / Good afternoon, Aisha / Your profile and settings / A]  ||  5s: - [Monday 14 December · 5 Raj / Good afternoon, Aisha / Your profile and settings / A]  ||  9s: - [Monday 14 December · 5 Raj / Good afternoon, Aisha / Your profile and settings / A]
+== FAIL press "Carry on reading" (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | Page 1 · Juz 1 | الفاتحة | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26)
+   on screen: ['?', '?', '?']
+== FAIL press "Back" (Al-Kahf, Reading · 10 verses · Juz 15, Today, Monday 14 December | Mon | 14 | Al-Kahf | Reading · 10 verses · Juz 15 | Earlier in December | Yusuf, Reading · 6 verses · Juz 12, Sunday 13 December | Sun | 13 | Yusuf | Reading · 6 verses · Juz 12 | Al-Baqarah, Reading · 10 verses · Juz 1, Thursday 10 )
+shot the-bars-back-0s
+shot the-bars-back-5s
+== SEEN the-bars-back: 0s: - [Al-Kahf, Reading · 10 vers / Mon / 14 / Al-Kahf]  ||  5s: - [Al-Kahf, Reading · 10 vers / Mon / 14 / Al-Kahf]
+== FAIL press "Carry on reading" (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | Page 1 · Juz 1 | الفاتحة | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26)
+   on screen: ['?', '?', '?']
+shot back-twice-fast-1s
+shot back-twice-fast-5s
+== SEEN back-twice-fast: 1s: - [Mon, Dec 28 / Mon, Dec 28 / Gmail / Gmail]  ||  5s: - [Mon, Dec 28 / Mon, Dec 28 / Gmail / Gmail]
+== FAIL press "Carry on reading" (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | Page 1 · Juz 1 | الفاتحة | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26)
+   on screen: ['?', '?', '?']
+shot screen-off-and-on-2s
+== SEEN screen-off-and-on: 2s: - [This week / Log by hand / Log by hand / Al-Kahf, Reading · 10 vers]
+shot screen-off-then-back-1s
+== SEEN screen-off-then-back: 1s: - [Monday 14 December · 5 Raj / Good afternoon, Aisha / Your profile and settings / A]
