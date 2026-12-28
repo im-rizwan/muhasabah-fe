@@ -272,7 +272,7 @@ describe('nothing is left', () => {
       const other = { ...answer.user, id: 'other' };
       jest.spyOn(authApi, 'session').mockResolvedValue(other as never);
       await auth().startSession({ ...answer, user: other });
-      expect(unfinished.all()).toEqual([[me, { records: true, session: false, deleted: true }]]);
+      expect(unfinished.all()).toEqual([[me, { records: true, stays: false, session: false, deleted: true }]]);
       writeUnsavedCount({ typeId: 'x', typeName: 'qzdhikr', count: 7 });
       expect(old).not.toBeNull();
       jest.spyOn(keep, 'finish').mockResolvedValue(undefined);
@@ -291,6 +291,53 @@ describe('nothing is left', () => {
       expect(unfinished.all()).toEqual([]);
       await restart();
       expect(auth().status).toBe('signedIn');
+    });
+
+    // Security review, 107
+    it('they stay after all, and what they log offline is there at the next start', async () => {
+      for (const what of ['key', 'entries', ...TOKENS]) mockRefused.add(what);
+      await expect(auth().signOut()).rejects.toThrow();
+      mockRefused.clear();
+      expect(unfinished.all()).toHaveLength(1);
+      // A change of theirs opens the entries again
+      auth().setUser({ ...auth().user!, city: 'Mumbai' });
+      await wait(50);
+      expect(keep.state.getState().standing).toBe('open');
+      expect(unfinished.all()).toEqual([]);
+      backend.offline = true;
+      await pray('ASR');
+      await pray('MAGHRIB');
+      await restart();
+      expect([auth().status, keep.state.getState().standing]).toEqual(['signedIn', 'open']);
+      expect(keep.state.getState().waiting).toBe(1);
+      expect((await request('GET /tracking/prayers/daily', { query: { limit: 10 } as never })).items.map((p) => p.prayerName).sort()).toEqual(['ASR', 'FAJR', 'MAGHRIB']);
+    });
+
+    it('the entries can’t be read for a moment while signing out: nothing went, and nothing goes at the next start', async () => {
+      backend.offline = true;
+      await pray('ASR');
+      const { ledger } = keep as unknown as { ledger: { turn: (work: () => Promise<unknown>) => Promise<unknown> } };
+      const turn = jest.spyOn(ledger, 'turn').mockRejectedValue(new Error('disk I/O error'));
+      await expect(auth().signOut()).rejects.toThrow('disk');
+      turn.mockRestore();
+      expect(unfinished.all()).toEqual([]);
+      await restart();
+      expect([auth().status, keep.state.getState().standing, keep.state.getState().waiting]).toEqual(['signedIn', 'open', 1]);
+    });
+
+    it('deleting the account does without reading them', async () => {
+      const { ledger } = keep as unknown as { ledger: { turn: (work: () => Promise<unknown>) => Promise<unknown> } };
+      jest.spyOn(ledger, 'turn').mockRejectedValue(new Error('disk I/O error'));
+      await auth().forgetAccount().catch(() => undefined);
+      expect([mockKey, mockShelves.size]).toEqual([null, 0]);
+    });
+
+    it('the phone refuses again at the next start: they are signed out all the same, and nothing of theirs is opened', async () => {
+      mockRefused.add('muhasabah.accessToken');
+      await expect(auth().signOut()).rejects.toThrow('Token');
+      await restart();
+      expect([auth().status, keep.state.getState().standing, mockShelves.size]).toEqual(['signedOut', 'closed', 0]);
+      expect(unfinished.all()).toHaveLength(1);
     });
 
     it('what is asked again takes nothing of someone who has signed in again since', async () => {

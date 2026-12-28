@@ -253,9 +253,10 @@ async function everyOne(...steps: (() => Promise<unknown>)[]): Promise<void> {
 
 /** What the phone refused to remove the last time, before anything of it is read. Refused again, it waits for the next start. */
 async function finishLeaving(): Promise<void> {
-  for (const [id, { records, session, deleted }] of unfinished.all()) {
+  for (const [id, { records, stays, session, deleted }] of unfinished.all()) {
     await everyOne(
-      ...(records ? [() => keep.finish(id), async () => void ((await lastKeptStore.get()) === id && (await lastKeptStore.clear()))] : []),
+      ...(records ? [() => keep.finish(id)] : []),
+      ...(stays ? [] : [async () => void ((await lastKeptStore.get()) === id && (await lastKeptStore.clear()))]),
       ...(session ? [tokenStore.clear] : []),
       ...(session && deleted ? [lastEmailStore.clear, lastActiveStore.clear] : []),
       async () => void (deleted && forgetChoices(id))
@@ -282,7 +283,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const [tokens, lastEmail] = await Promise.all([tokenStore.load(), lastEmailStore.get()]);
     if (run !== epoch) return;
     set({ lastEmail });
-    if (!tokens) {
+    // The session of someone who left, refused once more: theirs isn't opened again unless they sign in
+    if (!tokens || unfinished.all().some(([, { session }]) => session)) {
       // Someone's records may still be here, locked, because they weren't sent
       forgetOthers(await lastKeptStore.get());
       if (run !== epoch) return;
@@ -405,7 +407,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       rejectPendingReauth(pending);
       if (leaving) unfinished.done(leaving);
     } catch (error) {
-      if (leaving) unfinished.note(leaving, { records: !keepEntries && !keep.stays(leaving), session: true, deleted: false });
+      // Still open: it stopped before anything was to go, and they go on as before
+      if (leaving && !keep.has(leaving)) unfinished.note(leaving, { records: keep.leaves(leaving), stays: keepEntries || keep.stays(leaving), session: true, deleted: false });
       throw error;
     } finally {
       signingOut = false;
@@ -438,7 +441,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ status: 'signedOut', user: null, signedOutReason: null, lastEmail: null, reauth: null, sessionUnchecked: false });
     rejectPendingReauth(pending);
     if (refused) {
-      if (deleted) unfinished.note(deleted, { records: true, session: true, deleted: true });
+      if (deleted) unfinished.note(deleted, { records: true, stays: false, session: true, deleted: true });
       throw refused.error;
     }
     if (deleted) unfinished.done(deleted);
