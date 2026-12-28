@@ -1,0 +1,47 @@
+Muhasabah on your own iPhone, from your Mac
+
+It takes a cable, a free Apple account, and Xcode from the Mac's App Store. Nothing is paid.
+Your iPhone needs iOS 16.4 or later.
+
+
+Once, before the first time
+
+1. Install Xcode from the App Store and open it. When it asks which platforms you want, choose iOS. This is a long download.
+2. In Xcode, open Xcode > Settings > Accounts, press +, choose Apple Account and sign in.
+3. Connect the iPhone with the cable. On the iPhone, tap Trust.
+
+
+Put the app on the iPhone
+
+4. Unzip this download, and open Muhasabah.xcodeproj in the folder.
+5. Click the blue Muhasabah at the top left, then the tab "Signing & Capabilities". Under Team, choose your name (Personal Team).
+6. At the top of the window, click the device next to "Muhasabah" and choose your iPhone.
+7. Press the Play button. The first time, the iPhone asks for two things:
+   - Developer Mode: on the iPhone, open Settings > Privacy & Security > Developer Mode, turn it on and let it restart.
+     Then press Play again.
+   - "Untrusted Developer": on the iPhone, open Settings > General > VPN & Device Management, tap your Apple account and tap Trust.
+     Then open the app.
+   If the Mac asks for a password for "codesign", it is the password of your Mac. Choose Always Allow.
+
+
+After 7 days the app stops opening
+
+That is Apple's limit for a free account. Your entries stay on the iPhone.
+- Connect the iPhone, open the same project and press Play. The app opens again, with everything in it.
+- Never delete the app first: deleting it removes your entries and their key from the iPhone.
+- For a newer version, unzip the new download and do steps 4 to 7 with it. Choose the same Team, so that the entries stay.
+
+
+Save a recovery code on the first day
+
+In the app: Settings > Recovery code. With it, or with another device that is signed in, you can open your entries again
+if the app is ever deleted. You also need one of the two later, when the app comes from the App Store:
+for the iPhone that is another app, and it starts empty.
+
+
+If something doesn't work
+
+- "Failed to register bundle identifier": in "Signing & Capabilities", add your name to the end of Bundle Identifier,
+  for example com.muhasabah.app.trial.yourname. Keep that name from then on.
+- "Maximum number of apps for free development profiles": a free account can have 3 such apps on an iPhone. Delete another one.
+- "iOS ... is not installed" or the iPhone isn't in the list: Xcode > Settings > Components, and get the iOS that your iPhone has.
