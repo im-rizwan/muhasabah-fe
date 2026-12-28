@@ -3,8 +3,9 @@ import { addDays } from '@/features/rhythm/dates';
 import type { Day } from '@/features/shared/dates';
 import { fromBase64, fromBase64Url, toBase64, utf8 } from '@/vault/bytes';
 import { BOX_SIZES, CannotOpen, dayName, idForServer, lockRecord, MOST_IN_A_BOX, openRecord, recordId, sizeFor, type BoxSize, type Cipher, type Sealed } from '@/vault/format';
-import { STRANGE, UNSETTLED, type Change, type Ledger } from './ledger';
+import { ONLY_PLACE, STRANGE, UNSETTLED, type Change, type Ledger } from './ledger';
 import { merged, plainText } from './merge';
+import type { DayRecord } from './record';
 import { settle } from './settle';
 
 /**
@@ -22,6 +23,11 @@ import { settle } from './settle';
  *   records it belongs to. Every day since the last line (`LINE_DAYS`) is
  *   written with it, changed or not, all with one revision, and in boxes as
  *   large as their neighbours'.
+ *
+ * Where someone is in the Quran changes with every verse. A save for it alone,
+ * whenever it came, would say that they were reading, because nothing else is
+ * saved like that. So it starts none, and goes along with the next thing that
+ * does: something logged, or the first run of a new day (`resting`).
  *
  * What comes from the server is always joined with what is here, never put in
  * its place. So an old or a wrong answer can't take anything away.
@@ -136,7 +142,7 @@ interface Where {
   vaultId: string;
   key: number;
   /** What the box with today's changes held when this device last read or wrote it. */
-  now: { tag: string | null; c: number; hash: string; key: number; names: Record<string, string> };
+  now: { tag: string | null; c: number; hash: string; key: number; names: Record<string, string>; /** Of all in it but the records. */ head?: string };
   /** The most that any device has said there is. */
   claim?: Rows | null;
   /** There were records and no such box, which would have said what they are. */
@@ -282,10 +288,18 @@ const read = <T>(ledger: Ledger, name: string): T | undefined => {
 };
 const unsettled = (ledger: Ledger): string[] => [...ledger.aside.keys()].filter((name) => name.startsWith(UNSETTLED)).map((name) => name.slice(UNSETTLED.length));
 
-/** Records with a change that has not reached the server yet, in any form. */
+const rests = (ledger: Ledger, name: string): boolean => ledger.aside.get(UNSETTLED + name) === ONLY_PLACE;
+/** Records with a change that has not reached the server yet, in any form. Not those where only a place in the Quran is new. */
 export function waiting(ledger: Ledger): string[] {
   const there = read<Where>(ledger, WHERE)?.now.names ?? {};
-  return unsettled(ledger).filter((name) => there[name] !== hashOf(ledger.record(name)));
+  return unsettled(ledger).filter((name) => !rests(ledger, name) && there[name] !== hashOf(ledger.record(name)));
+}
+const headOf = ({ records: _records, ...head }: Now): string => hashOf(head);
+/** A day without the places in it, and without what a place left behind when it moved on to another day. */
+function withoutPlaces(ledger: Ledger, record: object): object {
+  const { place: _place, gone, ...rest } = record as DayRecord;
+  const others = Object.entries(gone ?? {}).filter(([id]) => !ledger.find('place', id));
+  return others.length ? { ...rest, gone: Object.fromEntries(others) } : rest;
 }
 
 export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer, today: () => Day): Promise<SyncResult> {
@@ -304,7 +318,11 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
     return k?.key === keyNumber ? k : { base: 0, c: 0, hash: '', key: keyNumber };
   };
   const remember = (box: string, k: Known): Change => ({ name: KNOWN + box, json: JSON.stringify(k) });
-  const mark = (name: string): Change => ({ name: UNSETTLED + name, json: '1' });
+  /** `there`: what the server has of it. Where only a place was missing there, and still is, that stays no reason to send. */
+  const mark = (name: string, there?: object): Change => {
+    const mine = there && rests(ledger, name) && ledger.record(name);
+    return { name: UNSETTLED + name, json: mine && hashOf(withoutPlaces(ledger, mine)) === hashOf(withoutPlaces(ledger, there)) ? ONLY_PLACE : '1' };
+  };
   const nowhere = (): Where['now'] => ({ tag: null, c: 0, hash: '', key: keyNumber, names: {} });
   let where = await turn(async () => read<Where>(ledger, WHERE));
   const kept = (): Change => ({ name: WHERE, json: JSON.stringify(where) });
@@ -390,7 +408,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
         changes.push(...join(name, contents, days));
         const mine = ledger.record(name);
         // Whether something is still missing there is seen when it is locked
-        if (mine && hashOf(mine) !== hash) changes.push(mark(name));
+        if (mine && hashOf(mine) !== hash) changes.push(mark(name, contents));
       }
       await finish([...changes, ...beside()], days);
     });
@@ -407,11 +425,13 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       const days = new Set<Day>();
       const changes: Change[] = [];
       let names: Record<string, string> = {};
+      let head: string | undefined;
       if (sealed && sealed.n === NOW) {
+        head = headOf(sealed.d as unknown as Now);
         const { since, first, rows, records } = sealed.d as unknown as Now;
         if (sealed.c < where!.now.c) result.older += 1;
         for (const [name, contents] of Object.entries(records)) {
-          changes.push(...join(name, contents, days), mark(name));
+          changes.push(...join(name, contents, days), mark(name, contents));
           names[name] = hashOf(contents);
         }
         const { lost: _found, older: was, ...rest } = where!;
@@ -426,7 +446,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
           first: !where!.first || first < where!.first ? first : where!.first,
         };
       } else names = {};
-      where = { ...where!, now: { tag: now.tag, c: Math.max(now.keyNumber === keyNumber ? (sealed?.c ?? 0) : 0, where!.now.c), hash: sealed ? hashOf(sealed.d) : '', key: now.keyNumber, names } };
+      where = { ...where!, now: { tag: now.tag, c: Math.max(now.keyNumber === keyNumber ? (sealed?.c ?? 0) : 0, where!.now.c), hash: sealed ? hashOf(sealed.d) : '', key: now.keyNumber, names, head } };
       changes.push(kept());
       await finish(changes, days);
     });
@@ -497,7 +517,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
         // Not there any more, for all this device knows. But its counter goes on from where it was
         boxes.push(k.key === keyNumber && same ? remember(name.slice(KNOWN.length), { base: 0, c: 0, ...topOf(0, k), hash: '', key: keyNumber }) : { name, json: null });
       }
-      await ledger.save([...boxes, ...ledger.names().map(mark), kept()]);
+      await ledger.save([...boxes, ...ledger.names().map((name) => mark(name)), kept()]);
     });
 
   const pull = async (): Promise<void> => {
@@ -742,6 +762,11 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
     records: Object.fromEntries((await changed()).map((name) => [name, ledger.record(name)!])),
   });
   const fits = (now: Now) => bytesOf(now) <= ROOM;
+  /** All that this holds and the server doesn't is where someone is in the Quran. */
+  const resting = (now: Now): boolean => {
+    const { key, head, names } = where!.now;
+    return key === keyNumber && head === headOf(now) && [...new Set([...Object.keys(names), ...Object.keys(now.records)])].every((name) => now.records[name] && (hashOf(now.records[name]) === names[name] || rests(ledger, name)));
+  };
 
   await pull();
   for (let round = 0; round < MOST_ROUNDS; round++) {
@@ -749,7 +774,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
     const day = today();
     const due = (!!where!.since && day > where!.since) || goneFromThere().length > 0;
     const waits = await turn(() => nowOf(day));
-    const all = !fits(waits);
+    const all = !fits(waits) && !resting(waits);
     if ((due || all) && !result.full && !(await tidy(day, all))) {
       await pull();
       continue;
@@ -758,7 +783,15 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
       const now = await nowOf(day);
       const hash = hashOf(now);
       // Too much for one box and no room for the records: it stays here until there is
-      if ((hash === where!.now.hash && where!.now.key === keyNumber) || !fits(now)) return null;
+      if (hash === where!.now.hash && where!.now.key === keyNumber) {
+        // What an earlier version of the app didn't write down
+        if (!where!.now.head) {
+          where = { ...where!, now: { ...where!.now, head: headOf(now) } };
+          await ledger.save([kept()]);
+        }
+        return null;
+      }
+      if (resting(now) || !fits(now)) return null;
       const c = where!.now.c + 1;
       const { box } = await lockedBox(keys, NOW, now, c, ROOMY);
       return { base: where!.now.tag, box, now, hash, c };
@@ -784,7 +817,7 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
     await turn(async () => {
       const { now, hash, c } = sending;
       const names = Object.fromEntries(Object.entries(now.records).map(([name, contents]) => [name, hashOf(contents)]));
-      where = { ...where!, since: now.since, first: now.first, now: { tag: saved.tag, c, hash, key: keyNumber, names } };
+      where = { ...where!, since: now.since, first: now.first, now: { tag: saved.tag, c, hash, key: keyNumber, names, head: headOf(now) } };
       await ledger.save([kept()]);
     });
     result.sent += 1;

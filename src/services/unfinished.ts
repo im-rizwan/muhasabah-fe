@@ -11,8 +11,10 @@ import { createKeyValueStorage, type KeyValueStorage } from './kv-storage';
  * removes both at once, or waits for the tab that still has them open.
  */
 export interface Unfinished {
-  /** Their entries and key. False when some weren't sent: those stay, locked. */
+  /** Their entries and key: only where the ledger itself has them down to go (`Keep.leaves`). */
   records: boolean;
+  /** Some weren't sent, so their entries stay here, locked, and it's still known whose they are. */
+  stays: boolean;
   /** They are still signed in here. False once somebody else is. */
   session: boolean;
   /** The account itself is gone, so nothing of theirs stays at all. */
@@ -44,7 +46,7 @@ export const unfinished = {
     const rest = this.all();
     if (rest.some(([one]) => one === id)) store().clear(rest.map(([one]) => one).filter((one) => one !== id));
   },
-  /** `id` is signed in here now: what is on the phone is theirs again, and nobody else's session is. */
+  /** `id` signed in here: what is on the phone is theirs again, and nobody else's session is. The same is done wherever their entries are opened (ledger/here.ts). */
   signedIn(id: string): void {
     this.done(id);
     for (const [one, what] of this.all()) if (what.session) this.note(one, { ...what, session: false });

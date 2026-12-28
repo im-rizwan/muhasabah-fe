@@ -4,6 +4,7 @@ import { queryClient } from '@/api/query-client';
 import { vaultApi } from '@/api/vault';
 import { onServerAwake } from '@/api/wake';
 import { forgetPersonal, someoneIsHere } from '@/services/personal';
+import { unfinished } from '@/services/unfinished';
 import { deviceCipher } from '@/vault/device-cipher';
 import { keyStore } from '@/vault/key-store';
 import type { Cipher } from '@/vault/format';
@@ -42,6 +43,7 @@ export const keep = new Keep({
     // What no page shows now is asked again when one does
     queryClient.removeQueries({ type: 'inactive' });
   },
+  back: (userId) => unfinished.done(userId),
 });
 setKeeper((asked) => keep.ask(asked));
 
@@ -70,7 +72,7 @@ export function watchKeep(): void {
   let looking: ReturnType<typeof setInterval> | null = null;
   const look = (on: boolean) => {
     if (looking) clearInterval(looking);
-    looking = on ? setInterval(() => !stale() && !keep.onlyPlace && go(), LOOK_MS) : null;
+    looking = on ? setInterval(() => !stale() && go(), LOOK_MS) : null;
   };
   AppState.addEventListener('change', (next) => {
     keep.hideCode();
@@ -80,8 +82,8 @@ export function watchKeep(): void {
   look(AppState.currentState !== 'background');
 }
 
-/** A page left open all day must not keep the server awake: nobody has touched it for a while. */
+/** A page left open all day must not keep the server awake: nobody has touched it for a while. Scrolling counts, or a long read would show as a silence. */
 const LEFT_ALONE_MS = 5 * 60_000;
 let touched = Date.now();
-if (Platform.OS === 'web' && typeof window !== 'undefined') for (const event of ['pointerdown', 'keydown'] as const) window.addEventListener(event, () => (touched = Date.now()), { passive: true });
+if (Platform.OS === 'web' && typeof window !== 'undefined') for (const event of ['pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(event, () => (touched = Date.now()), { passive: true });
 const stale = () => Platform.OS === 'web' && Date.now() - touched > LEFT_ALONE_MS;

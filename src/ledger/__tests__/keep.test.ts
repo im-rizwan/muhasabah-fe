@@ -89,11 +89,11 @@ test('signing up without the server: it waits, and goes on when asked again', as
 test('a browser that makes the first key is open at once, and remembers that nobody has a code', async () => {
   const server = new FakeAccount();
   const browser = await new Device(server, true).open();
-  expect(browser.state).toMatchObject({ standing: 'open', code: null, codeMark: 'unseen', codeKept: false, hasKey: false, logged: false });
+  expect(browser.state).toMatchObject({ standing: 'open', code: null, codeMark: 'unseen', codeKept: false, hasKey: false, toLose: false });
   await browser.pray('FAJR');
-  expect(browser.state.logged).toBe(true);
+  expect(browser.state.toLose).toBe(true);
   await browser.again();
-  expect(browser.state).toMatchObject({ standing: 'open', codeMark: 'unseen', logged: true });
+  expect(browser.state).toMatchObject({ standing: 'open', codeMark: 'unseen', toLose: true });
 });
 
 test('on a computer that others use, nothing is left when the tab is closed', async () => {
@@ -198,32 +198,118 @@ test('a phone with the key hears that something waits, and stops it', async () =
   expect(await phone.keep.waits()).toBeNull();
 });
 
-test('where someone is reading waits for the next thing they do: it is no save of its own', async () => {
-  const { server, phone } = await first();
-  const place = (verse: number) => phone.ask('PUT', '/quran/place', { surah: 67, verse, date: '2026-12-23' });
-  const seen = server.seen.length;
-  await place(1);
-  expect(phone.keep.onlyPlace).toBe(true);
-  await place(2);
-  await jest.advanceTimersByTimeAsync(10_000);
-  expect([server.seen.length, phone.state.waiting, phone.keep.onlyPlace]).toEqual([seen, 1, true]);
-  // The next thing takes it along
-  await phone.pray('ASR');
-  expect(phone.keep.onlyPlace).toBe(false);
-  await place(3);
-  expect(phone.keep.onlyPlace).toBe(false);
-  await jest.advanceTimersByTimeAsync(5_000);
-  await phone.keep.send();
-  expect(phone.state.waiting).toBe(0);
-  expect(server.seen.length).toBeGreaterThan(seen);
-  // And so does leaving the app, which sends whatever waits
-  await place(4);
-  await phone.keep.send();
-  expect([phone.state.waiting, phone.keep.onlyPlace]).toEqual([0, false]);
-  // An iPhone says "inactive" and then "background" as someone leaves, and "active" as they come back: one save in all
-  await place(5);
-  const saved = server.seen.length;
-  await Promise.all([phone.keep.send(), phone.keep.send()]);
-  await phone.keep.send();
-  expect(server.seen.length).toBe(saved + 1);
+// Security review, 109: a save that only reading makes says when someone reads, and for how long
+describe('where someone is reading is never a save of its own', () => {
+  const place = (phone: Device, verse: number) => phone.ask('PUT', '/quran/place', { surah: 67, verse, date: '2026-12-23' });
+  const verses = async (phone: Device): Promise<number[]> => ((await phone.ask('GET', '/quran/kept')).data.places as { verse: number }[]).map((p) => p.verse);
+  // Two things made at once would be in either order, which is a difference of its own
+  beforeEach(() => void (clock.now = NOW));
+  afterEach(() => void (clock.now = NOW));
+  const two = async () => {
+    const { server, phone } = await first();
+    const other = new Device(server);
+    await other.keep.open(ACCOUNT);
+    await other.keep.unlock((await phone.keep.leaveKey()).code);
+    await other.keep.send();
+    await phone.keep.send();
+    return { server, phone, other };
+  };
+
+  test('not while they read, not when they leave the app, and not at the next start', async () => {
+    const { server, phone } = await first();
+    const saves = server.seen.length;
+    await place(phone, 1);
+    await jest.advanceTimersByTimeAsync(10_000);
+    await place(phone, 2);
+    // Every minute it still asks for news, and as they leave
+    await phone.keep.send();
+    await phone.keep.send();
+    expect([server.seen.length, phone.state.waiting]).toEqual([saves, 0]);
+    phone.start();
+    await phone.keep.open(ACCOUNT);
+    await phone.keep.send();
+    expect(await verses(phone)).toContain(2);
+    expect([server.seen.length, phone.state.waiting]).toEqual([saves, 0]);
+  });
+
+  test('the next thing they do takes it along, and after that it rests again', async () => {
+    const { server, phone, other } = await two();
+    await place(phone, 3);
+    await phone.pray('ASR');
+    expect(phone.state.waiting).toBe(1);
+    await phone.keep.send();
+    await other.keep.send();
+    expect(await verses(other)).toEqual([3]);
+    const saves = server.seen.length;
+    await place(phone, 4);
+    await phone.keep.send();
+    expect([server.seen.length, phone.state.waiting]).toEqual([saves, 0]);
+  });
+
+  test('something logged first, and read on after it: both go', async () => {
+    const { phone, other } = await two();
+    await phone.pray('ASR');
+    await place(phone, 5);
+    expect(phone.state.waiting).toBe(1);
+    await phone.keep.send();
+    await other.keep.send();
+    expect([await other.prayers(), await verses(other)]).toEqual([['ASR', 'FAJR'], [5]]);
+  });
+
+  test('another device that logs something gets no save in answer', async () => {
+    const { server, phone, other } = await two();
+    clock.now += 1_000;
+    await place(phone, 6);
+    clock.now += 1_000;
+    await other.pray('ASR');
+    await other.keep.send();
+    const saves = server.seen.length;
+    await phone.keep.send();
+    expect(await phone.prayers()).toEqual(['ASR', 'FAJR']);
+    expect([server.seen.length, phone.state.waiting, await verses(phone)]).toEqual([saves, 0, [6]]);
+    // The next thing logged here brings it
+    clock.now += 1_000;
+    await phone.pray('ISHA');
+    await phone.keep.send();
+    await other.keep.send();
+    expect([await other.prayers(), await verses(other)]).toEqual([['ASR', 'FAJR', 'ISHA'], [6]]);
+  });
+
+  test('the first run of a new day takes it along, which it makes whatever was done', async () => {
+    const { phone, other } = await two();
+    await place(phone, 7);
+    jest.setSystemTime(NOW + 86_400_000);
+    clock.now = NOW + 86_400_000;
+    await phone.keep.send();
+    await other.keep.send();
+    expect(await verses(other)).toEqual([7]);
+  });
+
+  test('signing out makes no save for it, and doesn’t speak of something unsent', async () => {
+    const { server, phone } = await first();
+    await place(phone, 8);
+    const saves = server.seen.length;
+    expect(await phone.keep.leave({ tryFirst: true })).toBe(true);
+    expect([server.seen.length, phone.key]).toEqual([saves, null]);
+  });
+});
+
+// Security review, 108
+describe('whether there is something to lose', () => {
+  const made: [string, (phone: Device) => Promise<unknown>][] = [
+    ['a note on a verse', (p) => p.ask('PUT', '/quran/notes/2:255', { text: 'mine', date: '2026-12-23' })],
+    ['a bookmark', (p) => p.ask('PUT', '/quran/marks/67:1', { on: true, date: '2026-12-23' })],
+    ['a place in the Quran', (p) => p.ask('PUT', '/quran/place', { surah: 67, verse: 1, date: '2026-12-23' })],
+    ['a list', (p) => p.ask('POST', '/own/lists', { name: 'My medicines', icon: 'list' })],
+    ['a kind of dhikr', (p) => p.ask('POST', '/customization/dhikr-types', { name: 'mine' })],
+    ['a prayer', (p) => p.pray('FAJR')],
+  ];
+  test.each(made)('%s is, and what signing up asks for isn’t', async (_what, make) => {
+    const phone = new Device(new FakeAccount());
+    await phone.keep.open(ACCOUNT);
+    await phone.ask('POST', '/users/onboarding', JOIN);
+    expect(phone.state.toLose).toBe(false);
+    await make(phone);
+    expect(phone.state.toLose).toBe(true);
+  });
 });

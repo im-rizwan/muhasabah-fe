@@ -6,6 +6,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import { useSessions } from '@/features/account/sessions';
+import { useNoCode } from '@/features/key/KeyNeed';
 import { SignOutSheet } from '@/features/key/SignOutSheet';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { thisDeviceName } from '@/services/user-agent';
@@ -19,6 +20,7 @@ export default function Account() {
   const sessions = useSessions();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const device = thisDeviceName();
+  const noCode = useNoCode();
 
   return (
     <>
@@ -45,7 +47,7 @@ export default function Account() {
           />
         </ListGroup>
 
-        <ListGroup footer="Your entries stay with your account. To open them again after signing out, you’ll need your recovery code or another device.">
+        <ListGroup footer={`Your entries stay with your account. ${noCode ? 'You don’t have a recovery code yet: save one first, or only another device of yours can open them again.' : 'To open them again after signing out, you’ll need your recovery code or another device.'}`}>
           <ListRow title={`Sign out of this ${device}`} chevron onPress={() => setConfirmSignOut(true)} />
         </ListGroup>
 

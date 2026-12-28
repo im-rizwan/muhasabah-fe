@@ -12,6 +12,8 @@ import type { Desk } from './desk';
  * done, in that day's record, and none of it counts as something done that day.
  */
 
+/** Where someone is. It changes with every verse, so it is never sent by itself (sync.ts, `resting`). */
+export const PLACE = '/quran/place';
 /** Long enough for a page of thoughts, and short enough that no day outgrows its box because of one. */
 export const LONGEST_NOTE = 2000;
 /** Readings begun on one day. After that the one left longest ago gives its place to a new one. */

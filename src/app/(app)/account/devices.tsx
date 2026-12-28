@@ -15,6 +15,7 @@ import { toast } from '@/components/ui/Toast';
 import { deviceIcon, lastActive, sortSessions } from '@/features/account/devices';
 import { useSessions } from '@/features/account/sessions';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
+import { useNoCode } from '@/features/key/KeyNeed';
 import { SignOutSheet } from '@/features/key/SignOutSheet';
 import { goBackOr } from '@/features/navigation';
 import { thisDeviceName } from '@/services/user-agent';
@@ -31,6 +32,7 @@ export default function Devices() {
   const [actionError, setActionError] = useState<unknown>(null);
   const [confirmAll, setConfirmAll] = useState(false);
   const device = thisDeviceName();
+  const noCode = useNoCode();
 
   const remove = async (s: Session) => {
     setRemoving(s.id);
@@ -100,7 +102,7 @@ export default function Devices() {
             Sign out everywhere
           </Button>
           <Text variant="caption" color="inkMuted" align="center">
-            Includes this {device}. To open your entries again you’ll need your recovery code.
+            Includes this {device}. {noCode ? 'You don’t have a recovery code yet: save one first, or only another device of yours can open your entries again.' : 'To open your entries again you’ll need your recovery code.'}
           </Text>
         </View>
       </SettingsScreen>
