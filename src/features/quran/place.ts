@@ -45,15 +45,16 @@ export class PlaceKeeper {
     if (this.places.some((p) => p.id === this.id && p.index === opened)) this.kept = opened;
   }
 
-  /** The verse they are at, whenever it is looked at. `verses`: how many were read in this visit so far. */
-  look(index: number, verses: number): void {
+  /** The verse they are at, whenever it is looked at. `verses`: how many were read in this visit so far. `moved`: the
+   *  page isn't where it opened any more, also within one long verse. */
+  look(index: number, verses: number, moved: boolean): void {
     const read = verses > this.verses;
     this.verses = verses;
     if (index !== this.now) {
       this.now = index;
       this.since = Date.now();
     }
-    if (index !== this.opened || read) this.begun = true;
+    if (index !== this.opened || read || moved) this.begun = true;
     if (read && !this.far()) this.rooted = true;
     if (Date.now() - this.written >= APART) this.write(false);
   }

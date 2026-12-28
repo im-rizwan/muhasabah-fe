@@ -13,6 +13,8 @@ import { Visit } from './visit';
 export const READING = 'RECITATION';
 /** How often it is looked at what stands on the screen, in ms. */
 const LOOK_MS = 250;
+/** The page has been moved once this much more of the piece at the top is gone. */
+const MOVED = 0.05;
 /** Under a call, the app switcher or a dark screen nobody reads. */
 const AWAY: readonly string[] = ['background', 'inactive'];
 
@@ -50,6 +52,7 @@ export function useWatch({ visit, opened, view, mode, quran, resting }: { visit:
       const words = wordsIn(quran);
       reading.words = words;
       let last = Date.now();
+      let opening: Part | undefined;
       const look = () => {
         const now = Date.now();
         // A phone that slept in between saw nothing
@@ -57,7 +60,9 @@ export function useWatch({ visit, opened, view, mode, quran, resting }: { visit:
         last = now;
         if (rests.current || AWAY.includes(AppState.currentState) || !view.current.length) return;
         reading.look(seconds, sightOf(view.current, mode, words));
-        keeper.current?.look(reading.here, reading.total);
+        const [top] = view.current;
+        opening ??= top;
+        keeper.current?.look(reading.here, reading.total, top!.at !== opening!.at || Math.abs(top!.from - opening!.from) > MOVED);
       };
       const leave = () => {
         look();

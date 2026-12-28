@@ -196,7 +196,7 @@ describe('where they are', () => {
   const stay = async (k: PlaceKeeper, seconds: number, verse: number, read = false) => {
     if (read) verses += 1;
     for (let t = 0; t < seconds; t += 0.25) {
-      k.look(verse, verses);
+      k.look(verse, verses, false);
       await jest.advanceTimersByTimeAsync(250);
     }
   };
@@ -226,11 +226,18 @@ describe('where they are', () => {
     await done();
     expect(saved).toEqual([]);
   });
+  it('a verse longer than the page that was scrolled in is where they are, though it isn’t read', async () => {
+    const k = new PlaceKeeper([place('a', 67, 16)], at(2, 282));
+    k.look(at(2, 282), 0, true);
+    k.leave();
+    await done();
+    expect(saved).toEqual(['made1 2:282']);
+  });
   it('moved on by one verse and left at once, it is there, and the next screen shows it before it is saved', async () => {
     queryClient.setQueryData(quranKeys.kept, { places: [place('a', 67, 16)], marks: [], notes: [] });
     const k = new PlaceKeeper([place('a', 67, 16)], at(67, 16));
     await stay(k, 0.25, at(67, 16));
-    k.look(at(67, 17), 0);
+    k.look(at(67, 17), 0, true);
     k.leave();
     expect(shown()).toEqual(['67:17']);
     await done();
