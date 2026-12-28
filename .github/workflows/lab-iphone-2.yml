@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   app:
-    strategy: { fail-fast: false, matrix: { screen: ['false'], mac: ['macos-26'] } }
+    strategy: { fail-fast: false, matrix: { screen: ['false'], mac: ['macos-15'] } }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 80
     env: { GH_TOKEN: '${{ github.token }}', S: '${{ matrix.screen }}' }
@@ -55,7 +55,7 @@ jobs:
           http.server.HTTPServer(('127.0.0.1',8099),H).serve_forever()
           P
           (python3 /tmp/serve.py &) ; node lab/plan.js
-          D=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
+          D=$(xcrun simctl list devices available | grep -E "iPhone 1[67] Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
           xcrun simctl install $D /tmp/dd/Build/Products/Release-iphonesimulator/Muhasabah.app
           go() { echo "== $1 $(date +%T)" | tee -a /tmp/shots/server.txt; xcrun simctl terminate $D com.muhasabah.app 2>/dev/null; (SIMCTL_CHILD_LAB_PAUSE=$2 SIMCTL_CHILD_LAB_PLAN=$3 xcrun simctl launch --console $D com.muhasabah.app > /tmp/shots/$1.txt 2>&1 &); }
           shot() { xcrun simctl io $D screenshot /tmp/shots/$1.png 2>/dev/null; }
