@@ -1,0 +1,26 @@
+shot home-and-return-3s
+== SEEN home-and-return: 3s: - [Back / Al-Mulk, Page 562 · Juz 29 / Al-Mulk / Page 562 · Juz 29]
+shot home-return-back-1s
+== SEEN home-return-back: 1s: You read Al-Mulk 1 to 4 [You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / Close / Change it if you read more]
+alive: 
+shot home-then-killed-by-the-phone-8s
+shot home-then-killed-by-the-phone-14s
+== SEEN home-then-killed-by-the-phone: 8s: - [Back / Al-Mulk, Page 562 · Juz 29 / Al-Mulk / Page 562 · Juz 29]  ||  14s: - [Back / Al-Mulk, Page 562 · Juz 29 / Al-Mulk / Page 562 · Juz 29]
+alive: 6137
+
+shot swiped-away-8s
+shot swiped-away-14s
+== SEEN swiped-away: 8s: - [Back / Al-Mulk, Page 562 · Juz 29 / Al-Mulk / Page 562 · Juz 29]  ||  14s: - [Back / Al-Mulk, Page 562 · Juz 29 / Al-Mulk / Page 562 · Juz 29]
+shot closed-at-once-8s
+shot closed-at-once-14s
+== SEEN closed-at-once: 8s: - [Monday 14 December · 5 Raj / Good afternoon, Aisha / Your profile and settings / A]  ||  14s: - [Monday 14 December · 5 Raj / Good afternoon, Aisha / Your profile and settings / A]
+shot from-choosing-1s
+== SEEN from-choosing: 1s: You read Al-Fatihah 1 to 7 [You read Al-Fatihah 1 to 7 / You read Al-Fatihah 1 to 7 / Close / Change it if you read more]
+shot title-choosing-0s
+== SEEN title-choosing: 0s: - [Back / Quran / A surah, a verse or any wo / A surah, 2:255, or any wor]
+shot two-places-in-one-visit-1s
+== SEEN two-places-in-one-visit: 1s: You read Al-Mulk 1 to 4 [You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / Close / Change it if you read more]
+shot not-now-0s
+== SEEN not-now: 0s: - [Monday 14 December · 5 Raj / Good afternoon, Aisha / Your profile and settings / A]
+shot not-now-later-0s
+== SEEN not-now-later: 0s: - [Worship / Your profile and settings / A / Worship]
