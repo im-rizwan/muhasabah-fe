@@ -28,11 +28,14 @@ jobs:
           http.server.ThreadingHTTPServer(('', 8080), H).serve_forever()
           P
           python3 /tmp/serve.py $d & sleep 2
-          shot() { timeout 60 google-chrome --headless=new --no-sandbox --user-data-dir=/tmp/p$RANDOM --hide-scrollbars --window-size=$3 --virtual-time-budget=20000 --screenshot=shots/$1.png "http://localhost:8080$2" >/dev/null 2>&1; }
+          cat > /tmp/shot.sh <<'S'
+          timeout 60 google-chrome --headless=new --no-sandbox --user-data-dir=/tmp/p$1 --hide-scrollbars --window-size=$2 --virtual-time-budget=20000 --screenshot=shots/$1.png "http://localhost:8080$3" >/dev/null 2>&1
+          S
           n=10
           for size in 1280,900 500,900; do
             for p in 'settings /settings?data=rich' 'reminders /settings/reminders?data=rich' 'pause /settings/pause?data=rich' 'qibla /qibla?data=rich' 'add-device /account/add-device?data=rich' 'privacy /settings/privacy?data=rich' 'register /register?account=signedOut' 'with-phone /with-your-phone?account=signedOut' 'sign-in /sign-in?account=signedOut' 'today /today?data=rich' 'lists /growth?section=lists&data=rich' 'find /find?data=rich'; do
-              set -- $p; n=$((n+1)); shot "$n-$1-${size%,*}" "$2" $size & [ $((n % 4)) = 0 ] && wait
+              set -- $p; n=$((n+1)); echo "$n-$1-${size%,*} $size $2"
             done
-          done; wait; ls -la shots
+          done | xargs -P 4 -L 1 bash /tmp/shot.sh || true
+          ls -la shots
       - run: bash lab/publish.sh webpages
