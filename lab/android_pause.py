@@ -53,7 +53,13 @@ def wait_pause(secs=6):
     return False
 def launch(app): shell(f'monkey -p {app} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1')
 def home(): shell('input keyevent HOME'); time.sleep(1.5)
-def page(p='settings/pause'): shell(f"am start -a android.intent.action.VIEW -d 'muhasabah:///{p}' {APP}"); time.sleep(4)
+def page(p='settings/pause'):
+    shell(f"am start -a android.intent.action.VIEW -d 'muhasabah:///{p}' {APP}"); time.sleep(4)
+    # From the top: the page may still stand where it was left
+    for _ in range(5): shell('input swipe 540 700 540 1900 120')
+    time.sleep(1)
+def leave(): return tap('Leave it for now', 2) or tap('Pray first', 2)
+SWITCH = 'Pause before these apps'
 def service(): return 'PauseService' in shell(f'dumpsys activity services {APP}')
 def ops(name, mode): shell(f'appops set {APP} {name} {mode}')
 
@@ -114,9 +120,9 @@ time.sleep(5); shot('before-youtube-ready'); tap('Open YouTube'); time.sleep(2)
 check('then YouTube opens', front()[0] == YT, str(front())); time.sleep(9); check('and stays open', front()[0] == YT, str(front()))
 home(); time.sleep(4); launch(YT); check('back within ten minutes: no pause', not wait_pause(4)); home()
 
-launch(CH); check('the pause came before Chrome', wait_pause()); tap('Leave it for now'); time.sleep(1.5)
+launch(CH); check('the pause came before Chrome', wait_pause()); time.sleep(1); check('there is a way to leave', leave()); time.sleep(3)
 check('leaving goes home', front()[0] not in (CH, APP), str(front()))
-launch(CH); check('asked again at the next opening', wait_pause()); shell('input keyevent BACK'); time.sleep(3)
+launch(CH); time.sleep(3); check('asked again at the next opening', wait_pause()); shell('input keyevent BACK'); time.sleep(3)
 check('Back goes home too', front()[0] not in (CH, APP), str(front())); time.sleep(4); check('and no pause comes over the home screen', not paused(), str(front()))
 
 # Someone calls
@@ -162,12 +168,12 @@ crash = shell(f'logcat -d -b crash | grep -A12 {APP}'); check('no crash before t
 print(shell(f'dumpsys activity exit-info {APP}')[:3000])
 
 # After a restart, Muhasabah never opened
-home(); adb('reboot'); time.sleep(25); adb('wait-for-device', t=200)
+home(); shell('cmd appops write-settings'); time.sleep(3); adb('reboot'); time.sleep(25); adb('wait-for-device', t=200)
 for _ in range(60):
     if shell('getprop sys.boot_completed').strip() == '1': break
     time.sleep(3)
 time.sleep(30); adb('root'); time.sleep(3); adb('wait-for-device'); shell('wm dismiss-keyguard; input keyevent MENU'); home()
-check('it runs again after a restart', service())
+time.sleep(5); check('it runs again after a restart', service())
 launch(YT); check('and the pause comes', wait_pause(10)); time.sleep(1); shot('after-restart')
 tap('No more pauses today'); time.sleep(2); check('resting opens YouTube', front()[0] == YT, str(front())); home()
 launch(CH); check('and nothing else asks today', not wait_pause(4)); home()
@@ -175,20 +181,21 @@ shell(f'am kill {APP}'); page(); time.sleep(14); print(texts()); shot('resting')
 check('and how often they turned back', any('turned back once' in t for t in texts()) or tap('You turned back', 1, scroll=2))
 
 # Taken back in the phone's settings
-tap('Bring the pause back', scroll=2); home(); ops('GET_USAGE_STATS', 'ignore'); time.sleep(3); launch(CH)
+page(); tap('Bring the pause back', scroll=4); home(); ops('GET_USAGE_STATS', 'ignore'); time.sleep(3); launch(CH)
 check('without usage access everything opens as usual', not wait_pause(4)); time.sleep(1); check('and nothing runs', not service()); home()
 ops('GET_USAGE_STATS', 'allow'); page(); check('on again when it is allowed again', service())
-tap('Pause before these apps', scroll=3); time.sleep(2); check('off ends it', not service())
+page(); tap(SWITCH, scroll=6); time.sleep(2); check('off ends it', not service())
 home(); cost('switched off', 30)
 shell(f'simpleperf record -g -o /data/local/tmp/p.data -p $(pidof {APP}) --duration 15', t=90)
 (out / 'perf.txt').write_text(shell('simpleperf report -i /data/local/tmp/p.data --children --sort symbol -n 2>/dev/null | head -90', t=90))
 
 # Signing out: the pause ends, and the phone's own part keeps nothing
-tap('Pause before these apps', scroll=3); time.sleep(2); check('on once more', service())
+page(); tap(SWITCH, scroll=6); time.sleep(2); check('on once more', service())
 KEPT = f'/data/data/{APP}/shared_prefs/muhasabah.pause.locked.xml'
 check('what it keeps is locked', 'name="plan"' in shell(f'cat {KEPT}') and 'youtube' not in shell(f'cat {KEPT}').lower())
-page('settings'); tap('Sign out', scroll=8); time.sleep(2); shot('sign-out')
-for w in ('Sign out', 'Sign out anyway', 'Sign out and forget'): tap(w, 2)
+page('account'); tap('Sign out', scroll=8); time.sleep(2); shot('sign-out'); print(texts())
+for w in ('Sign out and lose them', 'Sign out'): 
+    if tap(w, 2): break
 time.sleep(5); shot('signed-out'); print(texts()[:12])
 check('signing out ends it', not service()); check('and the phone keeps nothing of it', '<string' not in shell(f'cat {KEPT}'), shell(f'cat {KEPT}')[:200])
 home(); launch(CH); check('no pause for nobody', not wait_pause(4)); home()
