@@ -134,7 +134,7 @@ describe('the time ahead', () => {
     await openApp('/rhythm/ahead');
     await screen.findByText('When were you born?');
     await fill('2', '5', '2015');
-    expect(screen.getByText('Muhasabah is for 13 and over. Your date wasn’t saved.')).toBeTruthy();
+    expect(screen.getByText('Muhasabah is for 18 and over. Your date wasn’t saved.')).toBeTruthy();
     expect(useAuthStore.getState().user?.birthDate ?? null).toBeNull();
   });
 
