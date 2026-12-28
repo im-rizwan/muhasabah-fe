@@ -1,5 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
 import { useGate } from '@/features/key/home';
+import { PauseSync } from '@/features/pause/PauseSync';
 import { ReminderSync } from '@/features/reminders/ReminderSync';
 import { useAuthStore } from '@/store/auth';
 import { useSyncEngine } from '@/sync';
@@ -41,6 +42,8 @@ export default function SignedInLayout() {
       />
       {/* Plans the phone's reminders and takes the answers given on them */}
       <ReminderSync />
+      {/* Tells the phone before which apps to pause; off until someone turns it on */}
+      <PauseSync />
     </>
   );
 }

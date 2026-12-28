@@ -14,6 +14,8 @@ export interface ReminderSettings {
   offered: boolean;
   /** They know how many come and that it's theirs to choose: false only for someone whose reminders were on before there were levels. */
   told: boolean;
+  /** They had the calls at each prayer's time before there were levels (1.1.0), so those aren't news. */
+  hadCalls?: boolean;
   /** Says that a prayer's time has begun. Fajr's comes even in quiet hours, so it is on only for someone who chose it. */
   calls: Record<Slot, boolean>;
   /** Asks once, a while into its time, whether it was prayed. */
@@ -87,9 +89,19 @@ const keyOf = (userId: string) => `settings.${userId}`;
 
 export function readSettings(userId: string): ReminderSettings {
   try {
-    const raw = store().getString(keyOf(userId));
+    return settingsFrom(store().getString(keyOf(userId)));
+  } catch {
+    return DEFAULTS;
+  }
+}
+
+/** What a phone kept, by this version or an earlier one. */
+export function settingsFrom(raw: string | undefined): ReminderSettings {
+  try {
     // Settings added by a later version start at their usual value
-    return raw ? { ...DEFAULTS, ...(JSON.parse(raw) as Partial<ReminderSettings>) } : DEFAULTS;
+    if (!raw) return DEFAULTS;
+    const kept = JSON.parse(raw) as Partial<ReminderSettings>;
+    return { ...DEFAULTS, ...kept, ...(kept.calls && kept.told === undefined ? { hadCalls: true } : null) };
   } catch {
     return DEFAULTS;
   }

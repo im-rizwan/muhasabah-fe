@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { Keyboard, Platform } from 'react-native';
 import { authApi } from '@/api/auth';
 import { isApiError } from '@/api/errors';
 import { AuthScreen } from '@/components/layout/AuthScreen';
@@ -12,9 +12,12 @@ import { PasswordField } from '@/components/ui/PasswordField';
 import { Text } from '@/components/ui/Text';
 import { InlineLink } from '@/components/ui/TextLink';
 import { TextField } from '@/components/ui/TextField';
+import { AgeQuestion, saidUnder, TooYoung } from '@/features/auth/AgeQuestion';
+import { AgreeBox } from '@/features/auth/AgreeBox';
+import { agreement } from '@/features/auth/agreement';
 import { carriedEmail, carryEmail } from '@/features/auth/carried-email';
-import { Config } from '@/constants/config';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
+import { StartOnPhone } from '@/features/auth/StartOnPhone';
 import { goBackOr } from '@/features/navigation';
 import { passwordRequirements } from '@/utils/password-rules';
 import { messages, registerSchema } from '@/utils/validators';
@@ -26,9 +29,22 @@ interface Form {
 
 type Failure = { error: unknown } | null;
 
+/** The website makes no accounts: people begin in the phone app. */
+export default Platform.OS === 'web' ? StartOnPhone : SignUp;
+
+/** The age first. Only an adult is asked for an email address and a password. */
+function SignUp() {
+  const [who, setWho] = useState<'adult' | 'under' | null>(saidUnder() ? 'under' : null);
+  if (who === 'under') return <TooYoung />;
+  return who === 'adult' ? <Register /> : <AgeQuestion onAdult={() => setWho('adult')} onUnder={() => setWho('under')} />;
+}
+
 /** Screens 07–10: Create account (POST /auth/register). */
-export default function Register() {
+function Register() {
   const [failure, setFailure] = useState<Failure>(null);
+  const terms = agreement();
+  const [agreed, setAgreed] = useState(false);
+  const [missed, setMissed] = useState(false);
   const { control, handleSubmit, watch, setError, formState } = useForm<Form>({
     resolver: zodResolver(registerSchema) as never,
     defaultValues: { email: carriedEmail(), password: '' },
@@ -37,10 +53,11 @@ export default function Register() {
   const password = watch('password');
   const email = watch('email');
 
-  const onSubmit = handleSubmit(async (values) => {
+  const send = handleSubmit(async (values) => {
     setFailure(null);
+    if (terms && !agreed) return;
     try {
-      await authApi.register(values.email, values.password);
+      await authApi.register(values.email, values.password, terms?.version);
       carryEmail(values.email);
       router.push('/verify');
     } catch (error) {
@@ -54,12 +71,18 @@ export default function Register() {
     }
   });
 
+  const onSubmit = () => {
+    const without = !!terms && !agreed;
+    setMissed(without);
+    // The keyboard may lie over what it says under the box
+    if (without) Keyboard.dismiss();
+    return send();
+  };
+
   const toSignIn = () => {
     carryEmail(email);
     router.replace('/sign-in');
   };
-
-  const link = (label: string, url: string) => <InlineLink onPress={() => Linking.openURL(url).catch(() => undefined)}>{label}</InlineLink>;
 
   return (
     <AuthScreen
@@ -120,16 +143,22 @@ export default function Register() {
           />
         )}
       />
+      {terms ? (
+        <AgreeBox
+          agreement={terms}
+          checked={agreed}
+          onChange={(on) => {
+            setAgreed(on);
+            setMissed(false);
+          }}
+          missed={missed}
+          disabled={formState.isSubmitting}
+        />
+      ) : null}
       {failure ? <Notice {...fallbackNotice(failure.error)} /> : null}
       <Button variant="primary" size="lg" block loading={formState.isSubmitting} onPress={onSubmit}>
         {formState.isSubmitting ? 'Creating your account' : 'Create account'}
       </Button>
-      {/* Nobody can agree to a page that isn't there: the line comes with both pages (backend-plan/BEFORE-LAUNCH.md) */}
-      {Config.termsUrl && Config.privacyUrl ? (
-        <Text variant="caption" color="inkMuted" align="center">
-          By continuing, you agree to the {link('Terms', Config.termsUrl)} and {link('Privacy Policy', Config.privacyUrl)}.
-        </Text>
-      ) : null}
     </AuthScreen>
   );
 }

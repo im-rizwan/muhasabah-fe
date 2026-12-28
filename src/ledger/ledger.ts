@@ -31,6 +31,8 @@ export class SavedInBetween extends Error {
 const ASIDE = '~';
 /** A record that isn't on the server yet as it is here, other than among today's changes (sync.ts). */
 export const UNSETTLED = '~unsettled/';
+/** The same, where only a place in the Quran is new. That is no reason to send: it goes along with something else (sync.ts, `resting`). */
+export const ONLY_PLACE = 'place';
 /** A record of a kind only a newer app knows: kept, sent and joined like any other, but not used. */
 export const STRANGE = '~strange/';
 
@@ -188,12 +190,12 @@ export class Ledger {
     return turn;
   }
 
-  /** Keeps what changed since the last time, and what is given beside it. Nothing is answered before this is done. */
-  async save(beside: Change[] = []): Promise<void> {
+  /** Keeps what changed since the last time, and what is given beside it. Nothing is answered before this is done. `rests`: whose change is no reason to send. */
+  async save(beside: Change[] = [], rests: (name: string) => boolean = () => false): Promise<void> {
     if (!this.dirty.size && !beside.length) return;
     // Never the name of something that isn't there
     const names = [...this.dirty].filter((name) => this.record(name));
-    const changes: Change[] = [...names.flatMap((name) => [{ name, json: JSON.stringify(this.record(name)) }, { name: UNSETTLED + name, json: '1' }]), ...beside];
+    const changes: Change[] = [...names.flatMap((name) => [{ name, json: JSON.stringify(this.record(name)) }, { name: UNSETTLED + name, json: rests(name) ? ONLY_PLACE : '1' }]), ...beside];
     this.dirty.clear();
     try {
       await this.shelf.save(changes);

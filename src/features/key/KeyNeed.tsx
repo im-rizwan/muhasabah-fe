@@ -40,17 +40,19 @@ export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
   if (state.restored) return 'restored';
   return state.damaged ? 'damaged' : state.missing ? 'missing' : null;
 }
-function aboutCode({ codeKept, codeShown, codeMark, codeLater, code, hasKey, logged }: KeepState, now: number): 'save' | 'check' | null {
+function aboutCode({ codeKept, codeShown, codeMark, codeLater, code, hasKey, toLose }: KeepState, now: number): 'save' | 'check' | null {
   if (codeMark === 'unseen') {
     const ask = hasKey ? ASK.phone : ASK.browser;
     const time = codeLater === null || daysBetween(codeLater, now) >= ask.again;
-    // Nothing logged, nothing to lose yet
-    return logged && codeShown !== null && daysBetween(codeShown, now) >= ask.day - 1 && time ? 'save' : null;
+    // Nothing made, nothing to lose yet
+    return toLose && codeShown !== null && daysBetween(codeShown, now) >= ask.day - 1 && time ? 'save' : null;
   }
   // They were shown one and left without saying that they have it: the same one, or whether they do
   if (codeMark === 'shown') return code ? 'save' : 'check';
   return !codeKept && codeShown !== null && now - codeShown > REMIND_AFTER ? 'check' : null;
 }
+/** Nobody has a recovery code yet, so nothing may tell them that they'll need theirs. */
+export const useNoCode = (): boolean => keep.state((s) => s.codeMark === 'unseen');
 export const useKeyNeed = (at: At): KeyNeed | null => keep.state((s) => keyNeed(s, at, Date.now()));
 
 /** Before the app says that nobody has a code: another device of theirs may have made one meanwhile. */
@@ -78,7 +80,7 @@ function useSaveCode() {
 
 /** Whether a browser offers the code before it asks for it. Someone may log on one day only, and Safari clears a site after a week without a visit. */
 export const offersEarly = (state: KeepState, now: number): boolean =>
-  state.standing === 'open' && !state.apart && !state.hasKey && !state.joined && state.codeMark === 'unseen' && state.logged && keyNeed(state, 'today', now) === null;
+  state.standing === 'open' && !state.apart && !state.hasKey && !state.joined && state.codeMark === 'unseen' && state.toLose && keyNeed(state, 'today', now) === null;
 
 /** The last line on Today in a browser, in the days before the card: there for whoever looks, and nobody has to. */
 export function SaveCodeEarly() {

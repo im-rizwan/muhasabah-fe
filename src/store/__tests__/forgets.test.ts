@@ -5,6 +5,7 @@ import { http, request } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { rhythmApi } from '@/api/rhythm';
 import { memory } from '@/features/reminders/memory';
+import { usePauseSettings } from '@/features/pause/settings';
 import { useReminderSettings } from '@/features/reminders/settings';
 import { fetchTodayTimes } from '@/features/prayer-times/queries';
 import { logDailyPrayer } from '@/features/today/mutations';
@@ -83,8 +84,10 @@ async function use() {
   memory.addAnswer(me, { tap: 't', kind: 'prayer', date: END, clientId: 'c' });
   useReminderSettings.getState().load(me);
   useReminderSettings.getState().change({ on: true });
+  usePauseSettings.getState().load(me);
+  usePauseSettings.getState().change({ on: true, apps: { 'com.instagram.android': 'Instagram' }, words: 'qzdhikr' });
 }
-const FULL = () => ['prayer-times/today-times', `reminders/answers.${me}`, `reminders/basis.${me}`, `reminders/settings.${me}`, `rhythm-insights/${START}_${END}`, 'rhythm-insights/index', 'worship-lists/dhikr-types', 'worship/dhikr.counter'].sort();
+const FULL = () => [`pause/settings.${me}`, 'prayer-times/today-times', `reminders/answers.${me}`, `reminders/basis.${me}`, `reminders/settings.${me}`, `rhythm-insights/${START}_${END}`, 'rhythm-insights/index', 'worship-lists/dhikr-types', 'worship/dhikr.counter'].sort();
 
 beforeEach(async () => {
   Object.defineProperty(globalThis, 'crypto', { value: globalThis.crypto ?? webcrypto, configurable: true });
@@ -98,6 +101,7 @@ beforeEach(async () => {
   for (const kept of [mockNotes, mockShelves]) kept.clear();
   mockKey = null;
   useReminderSettings.setState({ userId: null });
+  usePauseSettings.setState({ userId: null });
   backend = new FakeBackend(EMAIL, PASSWORD);
   http.defaults.adapter = backend.adapter;
   await auth().startSession(await authApi.verifyEmail(EMAIL, '123456'));
@@ -272,7 +276,7 @@ describe('nothing is left', () => {
       const other = { ...answer.user, id: 'other' };
       jest.spyOn(authApi, 'session').mockResolvedValue(other as never);
       await auth().startSession({ ...answer, user: other });
-      expect(unfinished.all()).toEqual([[me, { records: true, session: false, deleted: true }]]);
+      expect(unfinished.all()).toEqual([[me, { records: true, stays: false, session: false, deleted: true }]]);
       writeUnsavedCount({ typeId: 'x', typeName: 'qzdhikr', count: 7 });
       expect(old).not.toBeNull();
       jest.spyOn(keep, 'finish').mockResolvedValue(undefined);
@@ -291,6 +295,64 @@ describe('nothing is left', () => {
       expect(unfinished.all()).toEqual([]);
       await restart();
       expect(auth().status).toBe('signedIn');
+    });
+
+    // Security review, 107
+    it('they stay after all, and what they log offline is there at the next start', async () => {
+      for (const what of ['key', 'entries', ...TOKENS]) mockRefused.add(what);
+      await expect(auth().signOut()).rejects.toThrow();
+      mockRefused.clear();
+      expect(unfinished.all()).toHaveLength(1);
+      // A change of theirs opens the entries again
+      auth().setUser({ ...auth().user!, city: 'Mumbai' });
+      await wait(50);
+      expect(keep.state.getState().standing).toBe('open');
+      expect(unfinished.all()).toEqual([]);
+      backend.offline = true;
+      await pray('ASR');
+      await pray('MAGHRIB');
+      await restart();
+      expect([auth().status, keep.state.getState().standing]).toEqual(['signedIn', 'open']);
+      expect(keep.state.getState().waiting).toBe(1);
+      expect((await request('GET /tracking/prayers/daily', { query: { limit: 10 } as never })).items.map((p) => p.prayerName).sort()).toEqual(['ASR', 'FAJR', 'MAGHRIB']);
+    });
+
+    it('the entries can’t be read for a moment while signing out: nothing went, and nothing goes at the next start', async () => {
+      backend.offline = true;
+      await pray('ASR');
+      const { ledger } = keep as unknown as { ledger: { turn: (work: () => Promise<unknown>) => Promise<unknown> } };
+      const turn = jest.spyOn(ledger, 'turn').mockRejectedValue(new Error('disk I/O error'));
+      await expect(auth().signOut()).rejects.toThrow('disk');
+      turn.mockRestore();
+      expect(unfinished.all()).toEqual([]);
+      await restart();
+      expect([auth().status, keep.state.getState().standing, keep.state.getState().waiting]).toEqual(['signedIn', 'open', 1]);
+    });
+
+    it('deleting the account does without reading them', async () => {
+      const { ledger } = keep as unknown as { ledger: { turn: (work: () => Promise<unknown>) => Promise<unknown> } };
+      jest.spyOn(ledger, 'turn').mockRejectedValue(new Error('disk I/O error'));
+      await auth().forgetAccount().catch(() => undefined);
+      expect([mockKey, mockShelves.size]).toEqual([null, 0]);
+    });
+
+    // Security review, 113
+    it('the session ended and the phone kept the sign-in: "Sign out" after that takes the entries too', async () => {
+      mockRefused.add('muhasabah.accessToken');
+      await expect(auth().signOut({ local: true, keepEntries: true })).rejects.toThrow('Token');
+      expect(here()).toMatchObject({ key: true, entries: true });
+      mockRefused.clear();
+      await auth().signOut();
+      expect(here()).toEqual(GONE);
+      expect([auth().status, unfinished.all()]).toEqual(['signedOut', []]);
+    });
+
+    it('the phone refuses again at the next start: they are signed out all the same, and nothing of theirs is opened', async () => {
+      mockRefused.add('muhasabah.accessToken');
+      await expect(auth().signOut()).rejects.toThrow('Token');
+      await restart();
+      expect([auth().status, keep.state.getState().standing, mockShelves.size]).toEqual(['signedOut', 'closed', 0]);
+      expect(unfinished.all()).toHaveLength(1);
     });
 
     it('what is asked again takes nothing of someone who has signed in again since', async () => {

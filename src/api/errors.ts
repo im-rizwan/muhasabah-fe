@@ -16,6 +16,7 @@ export type ApiErrorCode =
   | 'INVALID_PASSWORD' // 403 current password wrong (change password, delete, change email)
   | 'PASSWORD_UNCHANGED' // 422 new password equals the current one
   | 'INVALID_RESET_TOKEN' // 422 confirmed code older than 10 minutes
+  | 'TERMS_NOT_AGREED' // 403 sign-up: without the version of the Terms that counts now (an older app)
   | 'SESSION_NOT_FOUND' // 404 device already signed out
   | 'RATE_LIMITED' // 429, wait in RateLimit-Reset
   | 'CONFLICT' // 409 from a unique constraint

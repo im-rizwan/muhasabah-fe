@@ -192,7 +192,7 @@ export async function openRecord<Key>(
 }
 
 /** What a wrapped key is for. One can't be passed off as another. */
-export type WrapFor = 'recovery-wrap' | 'previous-wrap' | 'transfer-wrap';
+export type WrapFor = 'recovery-wrap' | 'previous-wrap' | 'transfer-wrap' | 'scan-wrap';
 
 const wrapTie = (what: WrapFor, vaultId: string, keyNumber: number): Uint8Array =>
   tiedTo(what, uuidBytes(vaultId), u32(keyNumber));
@@ -242,6 +242,32 @@ export async function openTransfer(cipher: Cipher, withKey: Uint8Array, box: str
   const plain = await unboxed(cipher, await cipher.key(withKey), fromBase64(box), wrapTie('transfer-wrap', vaultId, keyNumber));
   if (plain.length !== 32 && plain.length !== 33) throw new CannotOpen('broken');
   return { accountKey: plain.slice(0, 32), unseen: plain[32] === 1 };
+}
+
+/**
+ * The account key for a new device that was scanned: as for `transfer-wrap`,
+ * and after it the address of the account it is for, so that the new device
+ * can say whose entries these are in the words of the phone, not the server.
+ */
+export async function lockForScan(cipher: Cipher, withKey: Uint8Array, { accountKey, unseen, email }: ForScan, vaultId: string, keyNumber: number): Promise<Uint8Array> {
+  if (accountKey.length !== 32) throw new RangeError('A key is 32 bytes');
+  const plain = joined(accountKey, Uint8Array.of(unseen ? 1 : 0), utf8(email));
+  return boxed(cipher, await cipher.key(withKey), plain, wrapTie('scan-wrap', vaultId, keyNumber));
+}
+export async function openForScan(cipher: Cipher, withKey: Uint8Array, box: Uint8Array, vaultId: string, keyNumber: number): Promise<ForScan> {
+  const plain = await unboxed(cipher, await cipher.key(withKey), box, wrapTie('scan-wrap', vaultId, keyNumber));
+  if (plain.length < 34 || plain[32]! > 1) throw new CannotOpen('broken');
+  try {
+    return { accountKey: plain.slice(0, 32), unseen: plain[32] === 1, email: fromUtf8(plain.subarray(33)) };
+  } catch {
+    throw new CannotOpen('broken');
+  }
+}
+export interface ForScan {
+  accountKey: Uint8Array;
+  /** Nobody has a recovery code yet. */
+  unseen: boolean;
+  email: string;
 }
 
 export const idForServer = (id: Uint8Array): string => toBase64Url(id);

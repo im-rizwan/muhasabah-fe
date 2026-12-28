@@ -10,7 +10,7 @@ import { useReminderSettings, type ReminderSettings } from '../settings';
 
 /** What comes now that didn't when they turned reminders on. */
 function added(s: ReminderSettings) {
-  return { calls: SLOTS.some(({ slot }) => slot !== 'FAJR' && s.calls[slot]), where: s.details === 'where' && !s.discreet };
+  return { calls: !s.hadCalls && SLOTS.some(({ slot }) => slot !== 'FAJR' && s.calls[slot]), where: s.details === 'where' && !s.discreet };
 }
 
 /** Whether someone's reminders do more than when they turned them on, and nobody has said so yet. */
@@ -33,9 +33,9 @@ export function ReminderNews() {
     router.push(REMINDERS_HREF);
   }
 
-  /** As it was: whether each prayer was prayed, and the evening. Fajr's own call is one they chose. */
+  /** As it was: whether each prayer was prayed, and the evening. Fajr's own call is one they chose, and so are all of them once they had them. */
   function goBack() {
-    change({ calls: { FAJR: settings.calls.FAJR, ZUHR: false, ASR: false, MAGHRIB: false, ISHA: false }, details: 'prayed' });
+    change({ ...(settings.hadCalls ? null : { calls: { FAJR: settings.calls.FAJR, ZUHR: false, ASR: false, MAGHRIB: false, ISHA: false } }), details: 'prayed' });
   }
 
   return (

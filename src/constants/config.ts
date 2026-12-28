@@ -22,14 +22,23 @@ export const Config = {
   appEnv: process.env.EXPO_PUBLIC_APP_ENV || (__DEV__ ? 'development' : 'production'),
   sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
   /**
-   * Links in "By continuing, you agree to the Terms and Privacy Policy"
-   * (screen 07). The line isn't shown until both are set.
+   * The Terms and the Privacy Policy, for the box at sign-up and Settings ›
+   * Your privacy, and the day on both pages ("2027-01-15"), which the server
+   * keeps with a new account. All three or none, and only once the pages are
+   * public (features/auth/agreement.ts).
    */
   termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? '',
   privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? '',
+  termsVersion: process.env.EXPO_PUBLIC_TERMS_VERSION ?? '',
   /**
    * Support address for "Contact support" (screen 32). Release builds set it in
    * eas.json and .env.production; without it the notice shows its title only.
    */
   supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? '',
+  /**
+   * Where the phone app can be had, for the website (components/ui/PhoneOnly.tsx).
+   * Empty until the apps are in the stores: until then the site only says that
+   * something is in the phone app.
+   */
+  phoneAppUrl: process.env.EXPO_PUBLIC_PHONE_APP_URL ?? '',
 };

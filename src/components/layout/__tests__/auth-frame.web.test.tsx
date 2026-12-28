@@ -10,7 +10,7 @@ const logo = () => screen.queryByRole('img', { name: 'Muhasabah' });
 
 it.each([
   ['/sign-in', 'Welcome back'],
-  ['/register', 'Create your account'],
+  ['/register', 'Start on your phone'],
   ['/forgot', 'Reset your password'],
   ['/welcome', 'A quiet place to return to yourself'],
 ])('shows %s as a card under the logo on a wide window', async (url, heading) => {

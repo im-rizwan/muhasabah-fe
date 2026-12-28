@@ -43,3 +43,10 @@ it('49: the right password gives the number again', async () => {
   await authApi.verifyEmail('d@e.f', '123456');
   expect(sent.at(-1)).toEqual(['/auth/verify-email', { email: 'd@e.f', otp: '123456', signUp: 'N2' }]);
 });
+
+it('sends the version of the Terms they ticked, and no word of it without one', async () => {
+  const sent = server({ '/auth/register': ok({ email: 'a@b.c', message: '', signUp: 'N3' }) });
+  await authApi.register('a@b.c', 'Quiet-dawn24', '2027-01-15');
+  await authApi.register('a@b.c', 'Quiet-dawn24');
+  expect(sent.map(([, body]) => body)).toEqual([{ email: 'a@b.c', password: 'Quiet-dawn24', agreed: '2027-01-15' }, { email: 'a@b.c', password: 'Quiet-dawn24' }]);
+});

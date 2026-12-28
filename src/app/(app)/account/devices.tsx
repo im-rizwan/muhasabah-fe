@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { authApi } from '@/api/auth';
@@ -13,10 +14,13 @@ import { Notice } from '@/components/ui/Notice';
 import { Text } from '@/components/ui/Text';
 import { toast } from '@/components/ui/Toast';
 import { deviceIcon, lastActive, sortSessions } from '@/features/account/devices';
-import { useSessions } from '@/features/account/sessions';
+import { useSessionsNow } from '@/features/account/sessions';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
+import { ADD_DEVICE_HREF } from '@/features/key/home';
+import { useNoCode } from '@/features/key/KeyNeed';
 import { SignOutSheet } from '@/features/key/SignOutSheet';
 import { goBackOr } from '@/features/navigation';
+import { keep } from '@/ledger/here';
 import { thisDeviceName } from '@/services/user-agent';
 import { makeStyles, size as sizes } from '@/theme';
 
@@ -26,11 +30,13 @@ const DISC = 40;
 /** Screens 50–53: Signed-in devices. Device and last-active time only, never a location. */
 export default function Devices() {
   const styles = useStyles();
-  const sessions = useSessions();
+  const sessions = useSessionsNow();
   const [removing, setRemoving] = useState<string | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
   const [confirmAll, setConfirmAll] = useState(false);
   const device = thisDeviceName();
+  const noCode = useNoCode();
+  const canAdd = keep.state((s) => s.hasKey && !s.apart);
 
   const remove = async (s: Session) => {
     setRemoving(s.id);
@@ -95,12 +101,18 @@ export default function Devices() {
 
         {actionError ? <Notice {...fallbackNotice(actionError)} /> : null}
 
+        {canAdd ? (
+          <Button variant="secondary" size="lg" block icon="plus" onPress={() => router.push(ADD_DEVICE_HREF)}>
+            Add a device
+          </Button>
+        ) : null}
+
         <View style={styles.all}>
           <Button variant="secondary" size="lg" block onPress={() => setConfirmAll(true)}>
             Sign out everywhere
           </Button>
           <Text variant="caption" color="inkMuted" align="center">
-            Includes this {device}. To open your entries again you’ll need your recovery code.
+            Includes this {device}. {noCode ? 'You don’t have a recovery code yet: save one first, or only another device of yours can open your entries again.' : 'To open your entries again you’ll need your recovery code.'}
           </Text>
         </View>
       </SettingsScreen>

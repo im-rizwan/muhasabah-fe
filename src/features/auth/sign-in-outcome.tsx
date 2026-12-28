@@ -1,6 +1,6 @@
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { isApiError } from '@/api/errors';
 import { Notice } from '@/components/ui/Notice';
 import { Text } from '@/components/ui/Text';
@@ -48,6 +48,14 @@ export function SignInNotice({ outcome, email, onResetPassword }: SignInNoticePr
         </Notice>
       );
     case 'unverified':
+      // The website finishes no sign-ups (StartOnPhone.tsx)
+      if (Platform.OS === 'web') {
+        return (
+          <Notice icon="phone" title="Finish signing up on your phone">
+            Your email isn’t confirmed yet. Sign in in the Muhasabah phone app, and it sends you a code.
+          </Notice>
+        );
+      }
       return (
         <Notice icon="bell" title="Confirm your email to continue">
           Your account is waiting. We’ll send a 6‑digit code to {email}.

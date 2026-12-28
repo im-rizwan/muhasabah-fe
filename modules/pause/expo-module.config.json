@@ -1,0 +1,19 @@
+{
+  "platforms": [
+    "apple",
+    "android"
+  ],
+  "apple": {
+    "modules": [
+      "PauseModule"
+    ],
+    "appDelegateSubscribers": [
+      "PauseAppDelegateSubscriber"
+    ]
+  },
+  "android": {
+    "modules": [
+      "com.muhasabah.pause.PauseModule"
+    ]
+  }
+}

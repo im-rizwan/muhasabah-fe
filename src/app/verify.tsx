@@ -1,5 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 import { authApi } from '@/api/auth';
 import { isApiError, type ApiError } from '@/api/errors';
 import { AuthScreen } from '@/components/layout/AuthScreen';
@@ -29,7 +30,14 @@ const minutesFrom = (error: ApiError, fallbackMinutes: number) =>
  * Screens 11–17: Verify email (POST /auth/verify-email, /resend-verification).
  * The code was sent just before arriving here (register, or "Send me a code" on Sign in).
  */
-export default function Verify() {
+export default Platform.OS === 'web' ? OnThePhone : Verify;
+
+/** A sign-up is finished where it began, and the website begins none. */
+function OnThePhone() {
+  return <Redirect href="/register" />;
+}
+
+function Verify() {
   const [email] = useState(carriedEmail);
   const otp = useRef<OTPInputHandle>(null);
   const timer = useCodeTimer();

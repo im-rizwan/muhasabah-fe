@@ -1,12 +1,14 @@
 import { create } from 'zustand';
-import type { VaultApi, Waits } from '@/api/vault';
+import type { Asking, VaultApi, Waits } from '@/api/vault';
 import type { Day } from '@/features/shared/dates';
 import { Door, refuses, Taken, Unused, type Doorway, type Tried } from '@/vault/door';
 import type { Cipher } from '@/vault/format';
 import { syncKeys, type Held, type KeyStore } from '@/vault/held';
-import { AREA_KEYS, Ledger, NOBODY, type Change, type Shelf } from './ledger';
+import { scanId, type Left } from '@/vault/scan';
+import { Ledger, NOBODY, present, ROW_KEYS, type Change, type Shelf } from './ledger';
 import { localServer, type Answered, type Asked, type World } from './server';
 import { dayIn } from './server/profile';
+import { PLACE } from './server/quran';
 import { forgetReady, hasRead, madeIt, lowered, makeReady, NewerKey, OlderKey, OtherVault, readAgain, readPast, sync, waiting, type SyncResult } from './sync';
 
 /** What the server knows about a person, all of it. */
@@ -41,8 +43,8 @@ export interface KeepState {
   joined: boolean;
   /** When they last put it off, in ms. */
   codeLater: number | null;
-  /** There is something on a day already: something to lose. */
-  logged: boolean;
+  /** They made something already: an entry, a note, a list, a habit. What signing up asks for doesn't count. */
+  toLose: boolean;
   /** The last try to reach the server failed. */
   failed: boolean;
   sending: boolean;
@@ -81,7 +83,7 @@ export interface KeepState {
    */
   apart: { due: string | null } | null;
 }
-const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, codeLater: null, logged: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
+const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, codeLater: null, toLose: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
 
 export interface KeepParts {
   /** `forNow`: nothing may stay in the browser after the tab is closed. */
@@ -96,6 +98,8 @@ export interface KeepParts {
   changed(): void;
   /** Their records leave this device, so whatever the app keeps beside them does too. `again`: they go on here, from nothing. */
   forgotten?(how: { again: boolean }): void;
+  /** Their records are opened here, whatever was to go when they last left. */
+  back?(userId: string): void;
   now?: () => number;
 }
 
@@ -113,8 +117,6 @@ const LATER = '~codelater';
 const SOON = { least: 1_000, most: 3_000 };
 /** After a failure: again by itself after this long, and at once when the connection comes back. */
 const AGAIN = [5_000, 15_000, 60_000, 300_000];
-/** Where someone is in the Quran (server/quran.ts). */
-const PLACE = '/quran/place';
 const LAST_TRY_MS = 4_000;
 /** So long the first code can be read without the password again. As long as a code for another device. */
 const SHOWN_FOR = 10 * 60_000;
@@ -150,6 +152,8 @@ export class Keep {
   private readonly leaving = new Map<string, KeyStore | null>();
   /** Who signed out while something of theirs couldn't be sent, and nobody said that it may be lost. Their entries stay, locked. */
   private staying: { id: string; store: KeyStore } | null = null;
+  /** Whose entries were closed here without them leaving, as when the server ended the session. "Sign out" can still come after that. */
+  private shut: { id: string; store: KeyStore } | null = null;
   /** When the code in `state` was put there, and what takes it away. */
   private codeSince: { at: number; timer: ReturnType<typeof setTimeout> } | null = null;
   private readonly now: () => number;
@@ -170,7 +174,8 @@ export class Keep {
     await this.close();
     // They're back: what is here now is theirs again
     this.leaving.delete(account.id);
-    this.staying = null;
+    this.staying = this.shut = null;
+    this.parts.back?.(account.id);
     const visit = ++this.visit;
     this.account = account;
     this.cipher = this.parts.cipher();
@@ -284,11 +289,11 @@ export class Keep {
   async close(): Promise<void> {
     this.visit += 1;
     if (this.timer) clearTimeout(this.timer);
-    const { shelf, ledger } = this;
+    const { shelf, ledger, account, store } = this;
+    if (account && store) this.shut = { id: account.id, store };
     this.timer = this.account = this.cipher = this.store = this.door = this.held = this.ledger = this.shelf = this.answer = null;
     this.failures = this.without = 0;
     this.leftover = null;
-    this.onlyPlace = false;
     this.state.setState(NOTHING, true);
     this.hideCode({ always: true });
     // After whatever is being written
@@ -299,12 +304,13 @@ export class Keep {
    * The person signs out: one short last try to send, then this device forgets
    * the key and the records. False when something couldn't be sent, and nobody
    * said that it may be lost (`losing`): then everything stays, as it does for
-   * a device that the server signed out.
+   * a device that the server signed out. `who` is leaving: their entries may
+   * be closed here already.
    *
    * Throws when the device refused to remove something. All the rest is gone
    * then, and asked again it tries what is left.
    */
-  async leave({ tryFirst, losing = false }: { tryFirst: boolean; losing?: boolean }): Promise<boolean> {
+  async leave({ tryFirst, losing = false, who }: { tryFirst: boolean; losing?: boolean; who?: string }): Promise<boolean> {
     const { account, store, ledger } = this;
     if (!account) {
       // Asked again after the device refused something else: that some couldn't be sent is as true as before
@@ -312,6 +318,15 @@ export class Keep {
         if (!losing) return false;
         this.leaving.set(this.staying.id, this.staying.store);
         this.staying = null;
+      } else if (this.shut && this.shut.id === who) {
+        const { shut } = this;
+        // Whether something of theirs wasn't sent is only known from the entries
+        if (!losing && (await this.unsentOf(shut.id))) {
+          this.staying = shut;
+          return false;
+        }
+        this.leaving.set(shut.id, shut.store);
+        this.shut = null;
       }
       this.parts.forgotten?.({ again: false });
       await this.remove();
@@ -323,21 +338,35 @@ export class Keep {
       clearTimeout(timer);
     }
     // Asked of the shelf: another tab may have logged something that this one hasn't seen
-    const unsent = !!ledger && !!store && (await ledger.turn(async () => waiting(ledger).length)) > 0;
-    if (!unsent || losing) this.leaving.set(account.id, store);
+    const unsent = !losing && !!ledger && !!store && (await ledger.turn(async () => waiting(ledger).length)) > 0;
+    if (!unsent) this.leaving.set(account.id, store);
     else this.staying = { id: account.id, store: store! };
     // A file that couldn't be closed says so when it is to be removed
     await this.close().catch((error: unknown) => {
-      if (unsent && !losing) throw error;
+      if (unsent) throw error;
     });
-    if (unsent && !losing) return false;
+    this.shut = null;
+    if (unsent) return false;
     this.parts.forgotten?.({ again: false });
     await this.remove();
     return true;
   }
 
+  private async unsentOf(id: string): Promise<boolean> {
+    const shelf = await this.parts.openShelf(id, false);
+    try {
+      return waiting(await Ledger.open(shelf)).length > 0;
+    } finally {
+      await shelf.close();
+    }
+  }
+
   /** Their entries stay here, locked, because some couldn't be sent. */
   stays = (id: string): boolean => this.staying?.id === id;
+  /** Their key and entries are to go, and something of that was refused. */
+  leaves = (id: string): boolean => this.leaving.has(id);
+  /** Their entries are open here. */
+  has = (id: string): boolean => this.account?.id === id;
 
   /** What the device refused to remove of someone who left, at a later start. Whoever is signed in by then loses nothing by it. */
   async finish(id: string): Promise<void> {
@@ -374,10 +403,8 @@ export class Keep {
     // Logged after they asked to erase everything, and before anyone knew whether that went through: not part of it
     if (asked.method !== 'GET' && answered.status < 400 && ledger?.aside.get(ERASING) === '1') await ledger.turn(() => ledger.save([{ name: ERASING, json: '2' }]));
     if (visit === this.visit && asked.method !== 'GET' && answered.status < 400) {
-      const before = this.state.getState().waiting;
       this.told();
       if (asked.path !== PLACE) this.soon();
-      else if (!before && !this.timer) this.onlyPlace = true;
     }
     return answered;
   }
@@ -398,24 +425,15 @@ export class Keep {
     this.set({
       waiting: ledger ? waiting(ledger).length : 0,
       codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? (joined ? Date.parse(this.account!.createdAt) : null), codeMark: held?.code ?? null, joined, codeLater: Number(ledger?.aside.get(LATER)) || null,
-      logged: !!ledger?.days.values().some((day) => AREA_KEYS.some((key) => day[key]?.length) || Object.keys(day.ticks ?? {}).length), hasKey: !!held?.account, changingKey: !!held?.next && !held.next.unused,
+      toLose: !!ledger && madeSomething(ledger), hasKey: !!held?.account, changingKey: !!held?.next && !held.next.unused,
       newKeyAt: Number(ledger?.aside.get(NEW_KEY)) || null,
       // Gone from memory once they have it, or it doesn't count any more
       ...(held?.code === 'shown' ? null : { code: null }),
     });
   }
 
-  /**
-   * All that waits is where someone is reading, which changes with every verse.
-   * Sent each time, a server could see from the saves alone who reads the Quran,
-   * when and for how long, and on which days they don't. So it waits for the
-   * next thing they do, or until they leave the app, and meanwhile nothing is
-   * asked either.
-   */
-  onlyPlace = false;
   private soon(ms = SOON.least + Math.random() * (SOON.most - SOON.least)): void {
     if (!this.held) return;
-    this.onlyPlace = false;
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.send(), ms);
   }
@@ -445,7 +463,6 @@ export class Keep {
     if (!ledger || !door || !this.held) return;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-    this.onlyPlace = false;
     this.set({ sending: true });
     try {
       const result = await this.oneTab(async () => {
@@ -612,6 +629,19 @@ export class Keep {
     if (this.store && !this.store.keepsAccountKey) this.store.forNow = forNow;
     return this.tried((door) => (typed.replace(/[^a-z0-9]/gi, '').length > LONGEST_TRANSFER ? door.withRecoveryCode(typed) : door.withTransferCode(typed)));
   };
+  /** `asking` or `locked`: with what a phone left after scanning this device. False when it isn't for this account as it is now. */
+  async unlockScanned(left: Left, { forNow = false } = {}): Promise<boolean> {
+    const { visit, door } = this;
+    if (!door) return false;
+    // It has the key already, from an earlier time
+    const { standing } = this.state.getState();
+    if (standing === 'open' || standing === 'arriving') return this.held?.vaultId === left.vaultId;
+    if (this.store && !this.store.keepsAccountKey) this.store.forNow = forNow;
+    const held = await door.withScan(left);
+    if (!held || visit !== this.visit) return false;
+    await this.enter(held);
+    return true;
+  }
   private async tried(work: (door: Door) => Promise<Tried>): Promise<Tried> {
     const { visit } = this;
     const tried = await work(this.door!);
@@ -728,6 +758,12 @@ export class Keep {
   }
   confirm = (password: string) => this.parts.api.confirm(password);
   leaveKey = () => this.door!.leaveKey(this.held!);
+  /** A new device's QR code was scanned on this phone: who is asking to come in. */
+  lookAt = (publicKey: Uint8Array): Promise<Asking> => this.parts.api.look(scanId(publicKey));
+  /** No. If that doesn't get through, it runs out by itself. */
+  turnAway = (publicKey: Uint8Array): Promise<void> => this.parts.api.turnAway(scanId(publicKey)).catch(() => undefined);
+  /** Yes: that device gets the key, and is signed in to this account. */
+  letIn = (publicKey: Uint8Array): Promise<void> => this.door!.letIn(this.held!, publicKey, this.account!.email);
   /**
    * "I lost my code" (`code`) and "someone may have it, or one of my devices"
    * (`key`). Gives a code to write down, and changes nothing before `agree`.
@@ -877,6 +913,12 @@ export class Lacking extends Error {
     super(`${count} records are not here`);
   }
 }
+/** Anything that would be gone with the key. Not what signing up asks for: who they are, and how their prayer times are worked out. */
+const madeSomething = ({ days, owns, habits, goals, intentions, skills, lists, calendar }: Ledger): boolean =>
+  [owns, habits, goals, intentions, skills].some((made) => made.values().length) ||
+  lists.values().some((list) => present(list.items ?? []).length) ||
+  calendar.values().some((c) => present(c.excused ?? []).length) ||
+  days.values().some((day) => ROW_KEYS.some((key) => day[key]?.length) || Object.keys(day.ticks ?? {}).length);
 /** The server answered, whatever it said. */
 const isAnswer = (error: unknown) => !['NETWORK_ERROR', 'TIMEOUT', 'CANCELLED', 'UNKNOWN', undefined].includes(codeOf(error)) && ((error as { status?: number }).status ?? 400) < 500;
 const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;

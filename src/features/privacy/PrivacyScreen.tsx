@@ -1,11 +1,15 @@
 import { router } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { Config } from '@/constants/config';
 import { RECOVERY_HREF } from '@/features/key/home';
 import { goBackOr, REMINDERS_HREF, SETTINGS_HREF } from '@/features/navigation';
 import { keep } from '@/ledger/here';
 import { LOCKED, PRIVACY, SEEN, WEB_IS_WEAKER } from './words';
+
+const open = (url: string) => void Linking.openURL(url).catch(() => undefined);
 
 /**
  * Settings › Your privacy: what only they can read, what we can see all the
@@ -32,6 +36,13 @@ export function PrivacyScreen() {
           <ListRow icon="phone" title={web ? 'If you lose this browser' : 'If you lose this phone'} subtitle={codeMark === 'unseen' ? 'We can’t open your entries for you. Save a recovery code that can' : 'We can’t open your entries for you. Your recovery code can'} chevron onPress={() => router.push(RECOVERY_HREF)} />
         )}
       </ListGroup>
+      {/* Only once they are public */}
+      {Config.privacyUrl || Config.termsUrl ? (
+        <ListGroup title="In full" footer="They open in your browser.">
+          {Config.privacyUrl ? <ListRow icon="eye-off" title="Privacy Policy" chevron onPress={() => open(Config.privacyUrl)} /> : null}
+          {Config.termsUrl ? <ListRow icon="journal" title="Terms" chevron onPress={() => open(Config.termsUrl)} /> : null}
+        </ListGroup>
+      ) : null}
     </SettingsScreen>
   );
 }

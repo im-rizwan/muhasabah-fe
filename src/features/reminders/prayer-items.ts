@@ -49,7 +49,7 @@ export interface Asking {
 }
 
 /** When each prayer's time begins and ends. Far north in summer or winter one may not exist that day: it is left out. */
-function spansOn(times: DayTimes, tomorrowFajr: number): Span[] {
+export function spansOn(times: DayTimes, tomorrowFajr: number): Span[] {
   const starts: Record<Slot, number> = { FAJR: times.fajr, ZUHR: times.zuhr, ASR: times.asr, MAGHRIB: times.maghrib, ISHA: times.isha };
   const ends: Record<Slot, number> = { FAJR: times.sunrise ?? times.fajr + FAJR_LASTS, ZUHR: times.asr, ASR: times.maghrib, MAGHRIB: times.isha, ISHA: DAY + tomorrowFajr };
   return SLOTS.map(({ slot }) => ({ slot, start: starts[slot], end: ends[slot] })).filter(({ start, end }) => !Number.isNaN(start) && !Number.isNaN(end));
