@@ -32,4 +32,10 @@ export const Config = {
    * eas.json and .env.production; without it the notice shows its title only.
    */
   supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? '',
+  /**
+   * Where the phone app can be had, for the website (components/ui/PhoneOnly.tsx).
+   * Empty until the apps are in the stores: until then the site only says that
+   * something is in the phone app.
+   */
+  phoneAppUrl: process.env.EXPO_PUBLIC_PHONE_APP_URL ?? '',
 };

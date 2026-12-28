@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { Loader } from '@/components/ui/Loader';
+import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { Text } from '@/components/ui/Text';
 import { EDIT_PROFILE_HREF, goBackOr } from '@/features/navigation';
 import { useDelayed } from '@/features/shared/useDelayed';
@@ -174,7 +175,7 @@ function InWords({ q }: { q: QiblaNow }) {
         <Text color="inkMuted" align="center">
           {q.from === 'here'
             ? `Your ${DEVICE} can’t place you exactly enough to give a direction this near. Follow the signs and the people around you.`
-            : 'This near, a saved city isn’t exact enough to give a direction. Your phone’s own place is.'}
+            : `This near, a saved city isn’t exact enough to give a direction. Your ${DEVICE}’s own place is.`}
         </Text>
       </>
     );
@@ -187,7 +188,7 @@ function InWords({ q }: { q: QiblaNow }) {
           Which way depends on where you are
         </Text>
         <Text color="inkMuted" align="center">
-          {signedIn ? 'Use your phone’s location, or add your city in your profile.' : `Your ${DEVICE}’s location is all it needs.`}
+          {signedIn ? `Use your ${DEVICE}’s location, or add your city in your profile.` : `Your ${DEVICE}’s location is all it needs.`}
         </Text>
       </>
     );
@@ -197,7 +198,7 @@ function InWords({ q }: { q: QiblaNow }) {
       <View style={styles.big}>{words}</View>
       {ask || q.from === null ? (
         <Card tone="raised" style={styles.card}>
-          {ask ? <Text>{ask.words}</Text> : null}
+          {ask ? ask.phoneOnly ? <PhoneOnly>{ask.words}</PhoneOnly> : <Text>{ask.words}</Text> : null}
           {ask?.action ? (
             <Button variant="primary" block onPress={q.useMyLocation}>
               {ask.action}
@@ -215,7 +216,7 @@ function InWords({ q }: { q: QiblaNow }) {
 }
 
 /** What the phone would need, and the one press that gives it. Null when there is nothing to do. */
-function askFor(q: QiblaNow): { words: string; action?: string } | null {
+function askFor(q: QiblaNow): { words: string; action?: string; phoneOnly?: boolean } | null {
   const web = Platform.OS === 'web';
   if (q.access === 'settings') {
     return web
@@ -224,12 +225,12 @@ function askFor(q: QiblaNow): { words: string; action?: string } | null {
   }
   if (q.access === 'off') return { words: 'Location is off for this whole phone. Turn it on in the phone’s settings, then try again.', action: 'Try again' };
   if (q.access === 'ask') {
-    if (web) return { words: 'The app on a phone turns with you. Here, your location gives the direction from exactly where you are. It isn’t sent to us or kept.', action: 'Use my location' };
+    if (web) return { phoneOnly: true, words: 'The phone app turns with you. Here, your location gives the direction from exactly where you are. It isn’t sent to us or kept.', action: 'Use my location' };
     return { words: q.bearing === null ? 'It stays on this phone.' : 'To turn with your phone, the compass needs your location. It stays on this phone.', action: 'Use my location' };
   }
   if (q.missed || (q.near && q.from === 'here')) return { words: `Your ${DEVICE} couldn’t tell exactly where ${web ? 'you are' : 'it is. Near a window or outside it finds out sooner'}.`, action: 'Try again' };
   if (q.compass === 'quiet') return { words: 'The compass isn’t answering. Turn your phone a little, or use this direction with a map.' };
-  return web ? { words: 'The app on a phone turns with you. Here, use this direction with a map or a compass.' } : { words: 'This phone has no compass the app can use. You can use this direction with a map or another compass.' };
+  return web ? { phoneOnly: true, words: 'The phone app turns with you. Here, use this direction with a map or a compass.' } : { words: 'This phone has no compass the app can use. You can use this direction with a map or another compass.' };
 }
 
 const useStyles = makeStyles((t) => ({
