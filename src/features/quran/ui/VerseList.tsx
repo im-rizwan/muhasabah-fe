@@ -1,7 +1,8 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { indexOf } from '@/quran/places';
-import { footFor, inSight, nextSpan, type Span } from '../span';
+import type { Part } from '../reading';
+import { footFor, inSight, nextSpan, partsIn, type Span } from '../span';
 import { FIRST, MORE, unit, unitCount, unitOf, units, type Unit } from '../units';
 import { UnitView, type Shown } from './UnitView';
 
@@ -11,6 +12,8 @@ export interface VerseListProps {
   start: number;
   /** The first and last verse in sight, by index, whenever they change. */
   onSeen: (first: number, last: number) => void;
+  /** Always holds what is on the screen, to be looked at whenever someone likes. */
+  view?: RefObject<readonly Part[]>;
   topInset?: number;
   bottomInset: number;
 }
@@ -24,7 +27,7 @@ export interface VerseListProps {
  * of what it hasn't drawn. Here everything that is laid out is there, so the phone itself keeps the first piece in sight
  * where it is (maintainVisibleContentPosition).
  */
-export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: VerseListProps) {
+export function VerseList({ shown, start, onSeen, view, topInset = 0, bottomInset }: VerseListProps) {
   const { mode } = shown;
   const count = unitCount(mode);
   const [span, setSpan] = useState<Span>(() => {
@@ -61,6 +64,7 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
     }
     const at = { span: n.span, heights, top: n.top - topInset, window: n.window, count, more: MORE[mode], foot: n.foot };
     const seen = inSight(at);
+    if (view) view.current = partsIn(at, n.window - topInset - bottomInset);
     if (seen && n.said !== String(seen)) {
       n.said = String(seen);
       const [first, last] = [unit(mode, seen[0]), unit(mode, seen[1])];
@@ -69,7 +73,7 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
     const next = nextSpan(at);
     // Nothing above while the page is still sliding in: Android may not have it on the screen yet, and then moves nothing along
     setSpan(n.settled || next[0] >= from ? next : [from, next[1]]);
-  }, [n, mode, count, topInset, bottomInset]);
+  }, [n, mode, count, view, topInset, bottomInset]);
   useEffect(() => {
     const timer = setTimeout(() => {
       n.settled = true;

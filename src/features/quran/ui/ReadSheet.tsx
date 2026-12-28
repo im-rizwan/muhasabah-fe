@@ -8,11 +8,13 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { useRoutine } from '@/features/routine/queries';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
-import { today } from '@/features/shared/dates';
+import { today, type Day } from '@/features/shared/dates';
 import { ChipGroup, SheetCaption } from '@/features/shared/FormParts';
 import { ACTIVITY_WORDS, versesText } from '@/features/worship/quran';
+import type { Quran } from '@/quran/useQuran';
 import { makeStyles } from '@/theme';
-import { pagesWords, readingWords, spansOf, ticks } from '../readings';
+import { countOf, type Run } from '../reading';
+import { dayWords, pagesWords, readingWords, runsWords, spansOf, ticks } from '../readings';
 import { READING } from '../useReading';
 import { VerseRange } from './VerseRange';
 
@@ -21,39 +23,61 @@ const HOW = [READING, 'MEMORIZATION', 'REVISION'];
 
 export interface ReadSheetProps {
   visible: boolean;
-  /** What was on screen, by index. */
-  read: { from: number; to: number };
-  onLog: (from: number, to: number, how: string) => void;
+  /** What was read, by index: one stretch, or a few that stand apart. */
+  read: readonly Run[];
+  /** The day it is logged on. */
+  day?: Day;
+  /** Shows how the last verse begins, so it is known again. */
+  quran?: Quran | null;
+  onLog: (runs: readonly Run[], how: string) => void;
+  /** "Not now". */
+  onNo: () => void;
+  /** Closed without an answer. */
   onClose: () => void;
   onClosed?: () => void;
 }
 
 /** "You read Al-Mulk 1 to 15" (picture 07): exactly that, to change and to log, or not. */
-export function ReadSheet({ visible, read, onLog, onClose, onClosed }: ReadSheetProps) {
-  const [{ from, to }, setSpan] = useState(read);
+export function ReadSheet({ visible, read, day = today(), quran, onLog, onNo, onClose, onClosed }: ReadSheetProps) {
+  const styles = useStyles();
+  const [runs, setRuns] = useState(read);
   const [how, setHow] = useState(READING);
   useEffect(() => {
-    if (visible) setSpan(read);
+    if (visible) setRuns(read);
   }, [visible, read]);
   return (
     <Sheet
       visible={visible}
-      title={`You read ${readingWords(from, to)}`}
+      title={`You read ${runsWords(runs)}${dayWords(day)}`}
       onClose={onClose}
       onClosed={onClosed}
       actions={
         <>
-          <Button variant="primary" size="lg" block onPress={() => onLog(from, to, how)}>
+          <Button variant="primary" size="lg" block onPress={() => onLog(runs, how)}>
             Log it
           </Button>
-          <Button variant="quiet" size="lg" block onPress={onClose}>
+          <Button variant="quiet" size="lg" block onPress={onNo}>
             Not now
           </Button>
         </>
       }
     >
       <SheetCaption>Change it if you read more or less</SheetCaption>
-      <VerseRange from={from} to={to} onChange={(a, b) => setSpan({ from: a, to: b })} />
+      {runs.map((run, i) => (
+        <View key={i} style={styles.run}>
+          {runs.length > 1 ? (
+            <View style={styles.head}>
+              <Text weight={600} style={styles.name}>
+                {readingWords(run.from, run.to)}
+              </Text>
+              <Button variant="quiet" size="sm" accessibilityLabel={`Leave out ${readingWords(run.from, run.to)}`} onPress={() => setRuns(runs.filter((_, n) => n !== i))}>
+                Leave out
+              </Button>
+            </View>
+          ) : null}
+          <VerseRange from={run.from} to={run.to} quran={quran} onChange={(from, to) => setRuns(runs.map((r, n) => (n === i ? { from, to } : r)))} />
+        </View>
+      ))}
       <ChipGroup heading="What you did" hideHeading>
         {HOW.map((h) => (
           <Chip key={h} selected={how === h} onChange={() => setHow(h)}>
@@ -61,22 +85,22 @@ export function ReadSheet({ visible, read, onLog, onClose, onClosed }: ReadSheet
           </Chip>
         ))}
       </ChipGroup>
-      {visible ? <WhatItIs from={from} to={to} /> : null}
+      {visible ? <WhatItIs runs={runs} day={day} /> : null}
     </Sheet>
   );
 }
 
-/** "15 verses, on pages 562 and 563." and what of today's routine that finishes. */
-function WhatItIs({ from, to }: { from: number; to: number }) {
+/** "15 verses, on pages 562 and 563." and what of that day's routine it finishes. */
+function WhatItIs({ runs, day }: { runs: readonly Run[]; day: Day }) {
   const styles = useStyles();
-  const day = today();
   const routine = useRoutine();
   const answer = useQuery({ queryKey: trackingSummaryKeys.day(day), queryFn: () => trackingSummaryApi.day(day) });
   const summary = useDayForRoutine(day, answer.data);
-  const names = useMemo(() => ticks(routine.data, day, summary, spansOf(from, to)), [routine.data, day, summary, from, to]);
+  const names = useMemo(() => ticks(routine.data, day, summary, runs.flatMap((r) => spansOf(r.from, r.to))), [routine.data, day, summary, runs]);
+  const [one] = runs;
   return (
     <View style={styles.what} accessibilityLiveRegion="polite">
-      <Text>{`${versesText(to - from + 1)}, ${pagesWords(from, to)}.`}</Text>
+      <Text>{`${versesText(countOf(runs))}${runs.length === 1 && one ? `, ${pagesWords(one.from, one.to)}` : ''}.`}</Text>
       {names.map((n) => (
         <Text key={n} variant="caption" color="inkMuted">
           {`This also ticks “${n}”.`}
@@ -88,4 +112,7 @@ function WhatItIs({ from, to }: { from: number; to: number }) {
 
 const useStyles = makeStyles((t) => ({
   what: { gap: t.space[1] },
+  run: { gap: t.space[2] },
+  head: { flexDirection: 'row', alignItems: 'center', gap: t.space[2] },
+  name: { flex: 1 },
 }));
