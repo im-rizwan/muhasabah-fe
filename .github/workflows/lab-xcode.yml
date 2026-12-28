@@ -25,21 +25,30 @@ jobs:
       - run: mkdir programs && cd backend/server && CGO_ENABLED=0 go build -o ../../programs/ ./cmd/server ./cmd/migrate && cd ../.. && mv backend /tmp/backend
       - run: cd modules/pause/ios && swiftc Shared/PauseRules.swift Shortcut/ShortcutRules.swift Tests/main.swift -o /tmp/t && /tmp/t
       - run: npm ci
-      - run: npx expo prebuild --platform ios --clean
+      - id: built
+        uses: actions/cache/restore@v4
+        with: { path: "/tmp/phone\n/tmp/lab-app", key: "whole-${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py', 'lab/lab.ts') }}" }
+      - if: steps.built.outputs.cache-hit != 'true'
+        run: npx expo prebuild --platform ios --clean
       - name: Build for an iPhone, as it is
+        if: steps.built.outputs.cache-hit != 'true'
         run: |
           xcodebuild -version
           cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
           mkdir -p /tmp/phone && ditto build/Build/Products/Release-iphoneos/Muhasabah.app /tmp/phone/Muhasabah.app; du -sh /tmp/phone/Muhasabah.app
       - name: Build for a simulator, with the lab in it
+        if: steps.built.outputs.cache-hit != 'true'
         run: |
           python3 lab/patch.py
           cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
-          mkdir -p /tmp/lab && ditto build/Build/Products/Release-iphonesimulator/Muhasabah.app /tmp/lab/Muhasabah.app
-          git checkout -q index.ts modules; rm -f src/lab.ts .env.production.local
+          mkdir -p /tmp/lab-app && ditto build/Build/Products/Release-iphonesimulator/Muhasabah.app /tmp/lab-app/Muhasabah.app
+          cd .. && git checkout -q index.ts modules; rm -f src/lab.ts .env.production.local
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: "/tmp/phone\n/tmp/lab-app", key: "${{ steps.built.outputs.cache-primary-key }}" }
       - name: Pack
         run: |
-          iphone/pack.sh "/tmp/lab-pack" /tmp/phone/Muhasabah.app /tmp/lab/Muhasabah.app
+          iphone/pack.sh "/tmp/lab-pack" /tmp/phone/Muhasabah.app /tmp/lab-app/Muhasabah.app
           iphone/pack.sh "/tmp/out/Muhasabah for iPhone" /tmp/phone/Muhasabah.app
           cat "/tmp/out/Muhasabah for iPhone/start/Info.plist"
           cd /tmp/out && ditto -c -k --keepParent "Muhasabah for iPhone" /tmp/Muhasabah-for-iPhone.zip; ls -l /tmp/Muhasabah-for-iPhone.zip; shasum -a 256 /tmp/Muhasabah-for-iPhone.zip
