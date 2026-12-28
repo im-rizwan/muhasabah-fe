@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
@@ -8,13 +9,14 @@ import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
-import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
+import { EDIT_PROFILE_HREF, goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { TimeField } from '@/features/onboarding/TimeField';
 import { useOwnLists } from '@/features/own/queries';
 import { displayTime } from '@/features/prayer-times/time';
 import { byPart, isPaused } from '@/features/routine/logic';
 import { useRoutine } from '@/features/routine/queries';
 import { longDay, shiftDay, today } from '@/features/shared/dates';
+import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { habitTimes } from '../habits';
 import { levelOf } from '../levels';
@@ -22,7 +24,7 @@ import { canRemind, openAlarms, openBattery, blockedKinds, openPhoneSettings, tr
 import { ownTimes, thingsToRemind } from '../own';
 import { useReminderSettings } from '../settings';
 import { listed } from '../words';
-import { ElsewhereNotice, useElsewhere } from './ElsewhereNotice';
+import { useElsewhere } from './useElsewhereNote';
 import { KindSwitches } from './KindSwitches';
 import { LevelPicker } from './LevelPicker';
 import { DETAILS_OPTIONS, LOCK_SCREEN_OPTIONS } from './options';
@@ -41,7 +43,9 @@ export function RemindersScreen() {
   const { turnOn, asking } = useTurnOn(refresh);
   const routine = useRoutine();
   const lists = useOwnLists().data;
+  const router = useRouter();
   const elsewhere = useElsewhere();
+  const city = useAuthStore((s) => s.user?.city);
   const day = today();
   const [adjusting, setAdjusting] = useState(false);
 
@@ -97,7 +101,11 @@ export function RemindersScreen() {
         </Notice>
       ) : null}
 
-      {elsewhere ? <ElsewhereNotice /> : null}
+      {elsewhere ? (
+        <Notice icon="location" title="Are you travelling?" actionLabel="Change your place" onAction={() => router.push(EDIT_PROFILE_HREF)}>
+          {`Your phone is in another time zone. Prayer times and reminders are still ${city ? `for ${city}` : 'for the place you gave'}.`}
+        </Notice>
+      ) : null}
 
       {!settings.on ? null : (
         <>

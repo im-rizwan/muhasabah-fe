@@ -2,15 +2,27 @@ import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Share } from 'react-native';
 import Unlock from '@/app/unlock';
+import { NoteStrip } from '@/components/ui/NoteStrip';
 import { toast } from '@/components/ui/Toast';
 import { currentToast, renderScreen } from '@/features/today/test-utils';
 import { ACCOUNT, clock, DAY_MS, Device } from '@/ledger/__testutils__/device';
 import type { Keep } from '@/ledger/keep';
 import { useAuthStore } from '@/store/auth';
 import { FakeAccount } from '@/vault/__testutils__/fakeVault';
-import { keyNeed, KeyNeedNotice, SaveCodeEarly } from '../KeyNeed';
+import { keyNeed, SaveCodeEarly, useKeyNote } from '../KeyNeed';
 import { RecoveryScreen } from '../RecoveryScreen';
 import { SignOutSheet } from '../SignOutSheet';
+
+/** What Today says about it. */
+function OnToday() {
+  const { note, sheet } = useKeyNote();
+  return (
+    <>
+      <NoteStrip note={note} onClose={() => undefined} />
+      {sheet}
+    </>
+  );
+}
 
 /**
  * What a person sees and does with their key, over the real keeper of keys and
@@ -188,11 +200,11 @@ it('asks for the password on the way, once', async () => {
 
 it('reminds on Today after a week, until they have shown that they have it', async () => {
   const { device, code } = await having();
-  const { unmount } = await renderScreen(<KeyNeedNotice />);
+  const { unmount } = await renderScreen(<OnToday />);
   expect(screen.queryByText('Do you still have your recovery code?')).toBeNull();
   clock.now += 8 * DAY_MS;
   await unmount();
-  await renderScreen(<KeyNeedNotice />);
+  await renderScreen(<OnToday />);
   await press('Check it');
   expect(mockRouter.push).toHaveBeenCalledWith('/settings/recovery');
   await act(async () => void (await device.keep.codeKept(code)));
@@ -267,10 +279,10 @@ describe('someone who signed up without a code', () => {
   const shared = (action: string) => jest.spyOn(Share, 'share').mockResolvedValue({ action } as never);
   const card = 'If you ever lose this phone';
 
-  it('is asked on Today on the third day, once there is something to lose, and a week after “Later”', async () => {
+  it('is asked on Today from the third day on, once there is something to lose', async () => {
     const { device } = await having({ unseen: true, names: [] });
     const asked = async () => {
-      const { unmount } = await renderScreen(<KeyNeedNotice />);
+      const { unmount } = await renderScreen(<OnToday />);
       const there = screen.queryByText(card) !== null;
       await unmount();
       return there;
@@ -282,24 +294,12 @@ describe('someone who signed up without a code', () => {
     clock.now -= 2 * DAY_MS;
     for (let day = 1; day <= 4; day++, clock.now += DAY_MS) days.push(await asked());
     expect(days).toEqual([false, false, true, true]);
-    await renderScreen(<KeyNeedNotice />);
-    await press('Later');
-    expect(screen.queryByText(card)).toBeNull();
-    await screen.unmount();
-    clock.now += 6 * DAY_MS;
-    expect(await asked()).toBe(false);
-    clock.now += DAY_MS;
-    expect(await asked()).toBe(true);
   });
 
-  it('is asked a day sooner in a browser, and again the next day', async () => {
+  it('is asked a day sooner in a browser', async () => {
     const { device } = await having({ unseen: true, browser: true });
     await device.pray('FAJR');
     const state = () => keyNeed(device.state, 'today', clock.now);
-    expect(state()).toBeNull();
-    clock.now += DAY_MS;
-    expect(state()).toBe('save');
-    await act(async () => device.keep.codeCanWait());
     expect(state()).toBeNull();
     clock.now += DAY_MS;
     expect(state()).toBe('save');
@@ -310,7 +310,7 @@ describe('someone who signed up without a code', () => {
     await device.pray('FAJR');
     server.password = 'secret';
     clock.now += 2 * DAY_MS;
-    const today = await renderScreen(<KeyNeedNotice />);
+    const today = await renderScreen(<OnToday />);
     await press('Save it now');
     await find('Your password first');
     await fireEvent.changeText(screen.getByLabelText('Password'), 'secret');
@@ -350,8 +350,7 @@ describe('someone who signed up without a code', () => {
     await fireEvent.press(screen.getByLabelText(/^(Back|Go back)$/));
     expect(keyNeed(device.state, 'today', clock.now)).toBe('save');
     await screen.unmount();
-    await renderScreen(<KeyNeedNotice />);
-    expect(screen.queryByText('Later')).toBeNull();
+    await renderScreen(<OnToday />);
     await press('Save it now');
     expect(device.state.code).toBe(code);
     await screen.unmount();
@@ -409,8 +408,8 @@ describe('a second device, before anyone has a recovery code', () => {
   it('a browser sends them to the phone, and can make it when the phone is gone', async () => {
     const { server, device } = await letIn({ browser: true });
     clock.now += 2 * DAY_MS;
-    const today = await renderScreen(<KeyNeedNotice />);
-    expect(await find(/On your phone, open Settings, Recovery code, and save one/)).toBeTruthy();
+    const today = await renderScreen(<OnToday />);
+    expect(await find('You don’t have a recovery code yet')).toBeTruthy();
     expect(screen.queryByText('Save it now')).toBeNull();
     await press('How to save one');
     expect(mockRouter.push).toHaveBeenCalledWith('/settings/recovery');
@@ -463,7 +462,7 @@ it('a browser offers the code early, in one line, once something is logged', asy
   expect(screen.queryByText(line)).toBeNull();
   await act(async () => device.pray('FAJR'));
   expect(await find(line)).toBeTruthy();
-  // The card says it from the second day on
+  // The note says it from the second day on
   await screen.unmount();
   clock.now += DAY_MS;
   await renderScreen(<SaveCodeEarly />);
