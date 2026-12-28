@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   page:
-    strategy: { fail-fast: false, matrix: { mac: ['macos-26', 'macos-15', 'macos-26-intel'] } }
+    strategy: { fail-fast: false, matrix: { mac: ['macos-15'] } }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 25
     env: { GH_TOKEN: '${{ github.token }}' }

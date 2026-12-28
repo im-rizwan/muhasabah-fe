@@ -109,7 +109,6 @@ struct PauseView: View {
         if prayer != nil { Button { keep { $0.havePrayed() } } label: { wide(words.prayer.prayed, fill: "accentSoft", ink: "accent") } }
         Button { go() } label: { wide(left > 0 ? named(words.openIn).replacingOccurrences(of: "{n}", with: "\(left)") : named(words.open), fill: nil, ink: "accent") }
           .disabled(left > 0)
-          .opacity(left > 0 ? 0.6 : 1)
         Button {
           keep { $0.rest() }
           go()
