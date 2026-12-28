@@ -18,7 +18,7 @@ export const messages = {
   nameCharacters: 'Names can use letters from any language, spaces, apostrophes and hyphens. Please remove numbers and symbols.', // 20
   nameEmpty: 'Enter the name you’d like us to use.', // PROPOSED
   nameLength: 'Use between 2 and 50 letters.', // PROPOSED
-  age: 'Enter an age between 13 and 120, or leave it blank.', // 20, with 13 for the design's 6 (DESIGN_NOTES: minimum age 13)
+  age: 'Enter an age between 18 and 120, or leave it blank.', // 20, with 18 for the design's 6 (DESIGN_NOTES: minimum age 18)
   cityEmpty: 'Enter your city or town.', // PROPOSED
   countryEmpty: 'Choose your country.', // PROPOSED
   codeIncomplete: 'Enter all 6 digits of the code.', // PROPOSED
@@ -60,13 +60,14 @@ export const displayNameField = z
   });
 
 /**
- * Muhasabah is for people aged 13 and over (owner decision, 16 December; the
- * PRD said 6). Age stays optional. The backend's ageSchema (common-schemas.ts).
+ * Muhasabah is for people aged 18 and over (owner decision, 24 December; 13
+ * before, and 6 in the PRD). Sign-up asks for that first
+ * (features/auth/AgeQuestion.tsx). The age itself stays optional.
  */
-export const AGE_MIN = 13;
+export const AGE_MIN = 18;
 export const AGE_MAX = 120;
 
-/** Optional; whole number 13–120 when given. */
+/** Optional; whole number 18–120 when given. */
 export const ageField = z
   .string()
   .transform((v) => v.trim())

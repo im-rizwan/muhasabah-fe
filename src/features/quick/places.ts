@@ -3,7 +3,7 @@ import type { IconName } from '@/components/ui/Icon';
 import { AHEAD_HREF } from '@/features/ahead/routes';
 import { GROWTH_SECTIONS } from '@/features/growth/sections';
 import { ADD_DEVICE_HREF, RECOVERY_HREF } from '@/features/key/home';
-import { CONNECTION_HREF, EDIT_PROFILE_HREF, REMINDERS_HREF, SETTINGS_HREF } from '@/features/navigation';
+import { CONNECTION_HREF, EDIT_PROFILE_HREF, PAUSE_HREF, REMINDERS_HREF, SETTINGS_HREF } from '@/features/navigation';
 import { QIBLA_HREF } from '@/features/qibla/routes';
 import { BOOKMARKS_HREF, CHOOSE_HREF, QURAN_HOME, SEARCH_HREF } from '@/features/quran/routes';
 import { EXCUSED_HREF, GOALS_HREF, ROUTINE_HREF } from '@/features/routine/routes';
@@ -38,6 +38,8 @@ export interface Who {
   code: boolean;
   /** This device has their key, so it can let another one in: a phone. */
   key: boolean;
+  /** This phone can pause before apps, or this is the website, whose page says that Android has it. An iPhone before iOS 26 has nothing. */
+  pause: boolean;
 }
 
 export interface PlaceGroup {
@@ -105,6 +107,7 @@ const BACK: Place[] = [
 const CHANGE: Place[] = [
   { id: 'place', title: 'Your place, when you travel', icon: 'location', href: EDIT_PROFILE_HREF, line: 'The city your times are for', words: 'city location country travel travelling traveling trip moved move house address profile name age' },
   { id: 'reminders', title: 'Reminders', icon: 'bell', href: REMINDERS_HREF, words: 'notifications notification alarm alert nudge remind adhan quiet sound' },
+  { id: 'pause', title: 'Pause before apps', icon: 'moon', href: PAUSE_HREF, words: 'screen time phone use limit block blocker instagram youtube tiktok whatsapp distraction focus scroll scrolling social media addiction', when: (who) => who.pause },
   { id: 'method', title: 'How times are calculated', icon: 'clock', href: '/prayer-times/method', words: 'prayer times method angle karachi isna wrong masjid mosque' },
   { id: 'asr', title: 'Asr, Hanafi or standard', icon: 'salah', href: '/prayer-times/asr', words: 'hanafi shafi school madhab prayer time later' },
   { id: 'adjust', title: 'Adjust prayer times', icon: 'clock', href: '/prayer-times/adjust', words: 'minutes earlier later wrong correct' },
