@@ -18,7 +18,7 @@ import { emailOnlySchema } from '@/utils/validators';
 export default function Forgot() {
   const [prefilled] = useState(() => !!carriedEmail());
   const [error, setError] = useState<unknown>(null);
-  const { control, handleSubmit, formState } = useForm<{ email: string }>({
+  const { control, handleSubmit, getValues, formState } = useForm<{ email: string }>({
     resolver: zodResolver(emailOnlySchema),
     defaultValues: { email: carriedEmail() },
     reValidateMode: 'onSubmit',
@@ -35,6 +35,12 @@ export default function Forgot() {
     }
   });
 
+  // Also reached from sign-up, so the page before isn't always Sign in
+  const toSignIn = () => {
+    carryEmail(getValues('email').trim());
+    router.dismissTo('/sign-in');
+  };
+
   return (
     <AuthScreen
       navLabel="Reset password"
@@ -45,7 +51,7 @@ export default function Forgot() {
       footer={
         <Text color="inkMuted" align="center">
           Remembered it?{' '}
-          <InlineLink strong onPress={() => goBackOr('/sign-in')}>
+          <InlineLink strong onPress={toSignIn}>
             Sign in
           </InlineLink>
         </Text>
@@ -70,7 +76,7 @@ export default function Forgot() {
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}
-            helper={prefilled ? 'We’ve filled in the email from the sign-in screen.' : undefined}
+            helper={prefilled ? 'We’ve filled in the email you typed.' : undefined}
             error={fieldState.error?.message}
             readOnly={formState.isSubmitting}
           />

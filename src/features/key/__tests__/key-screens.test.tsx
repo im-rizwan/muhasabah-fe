@@ -9,16 +9,20 @@ import { ACCOUNT, clock, DAY_MS, Device } from '@/ledger/__testutils__/device';
 import type { Keep } from '@/ledger/keep';
 import { useAuthStore } from '@/store/auth';
 import { FakeAccount } from '@/vault/__testutils__/fakeVault';
+import { localDay } from '@/features/today/date';
+import { useNotes } from '@/features/today/notes';
 import { keyNeed, SaveCodeEarly, useKeyNote } from '../KeyNeed';
 import { RecoveryScreen } from '../RecoveryScreen';
+import { RemovalSheet } from '../RemovalSheet';
 import { SignOutSheet } from '../SignOutSheet';
 
 /** What Today says about it. */
 function OnToday() {
   const { note, sheet } = useKeyNote();
+  const { over, close } = useNotes(note ? [note] : [], true, localDay());
   return (
     <>
-      <NoteStrip note={note} onClose={() => undefined} />
+      <NoteStrip note={over} onClose={close} />
       {sheet}
     </>
   );
@@ -41,6 +45,7 @@ jest.mock('@/ledger/here', () => ({
     },
   }),
 }));
+jest.mock('@/api/client', () => ({ ...jest.requireActual('@/api/client'), answersHere: () => true }));
 jest.mock('expo-router', () => {
   const { Text } = jest.requireActual('react-native');
   const router = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true, canDismiss: () => false, dismissTo: jest.fn() };
@@ -389,7 +394,7 @@ describe('a second device, before anyone has a recovery code', () => {
     const where = /On a phone: Settings, Recovery code, Add a device\. In the browser where you signed up: Settings, Recovery code, Show my code\./;
     expect(await find(where)).toBeTruthy();
     await press('I don’t have a code');
-    expect(await find(/Look first on every phone and browser/)).toBeTruthy();
+    expect(await find(/Any phone or browser where you’re still signed in can also give you a code/)).toBeTruthy();
     expect(screen.getAllByText(where, { includeHiddenElements: true })).toHaveLength(2);
   });
 
@@ -484,4 +489,121 @@ it('a phone doesn’t offer it early: it keeps its key, and asks on the third da
   await device.pray('FAJR');
   await renderScreen(<SaveCodeEarly />);
   expect(screen.queryByText('Save your recovery code now')).toBeNull();
+});
+
+describe('121: starting again is asked for by its name, twice, and can be undone', () => {
+  /** Another device of theirs, signed in with the password alone. */
+  async function withoutKey(browser = false) {
+    const { server, device: phone, code } = await having();
+    const second = await new Device(server, browser).open();
+    mockHere.keep = second.keep;
+    return { server, phone, code, second };
+  }
+  const hidden = { includeHiddenElements: true };
+  const closeIt = () => act(async () => fireEvent.press(screen.getByTestId('note-close')));
+
+  it('offers the other phone first, and one press erases nothing', async () => {
+    const { server, second } = await withoutKey();
+    await renderScreen(<Unlock />);
+    await press('I don’t have a code');
+    expect(screen.getAllByRole('button', hidden).map((b) => b.props.accessibilityLabel ?? '').join()).not.toMatch(/Start again/);
+    await press('Erase my earlier entries');
+    expect(await find('Erase your earlier entries?')).toBeTruthy();
+    expect(screen.getByText(/They’ll be erased on \d+ \w+, and you begin with nothing logged\. Until then you can stop it on a phone or browser that has them\./)).toBeTruthy();
+    expect(server.waits.removalDue).toBeNull();
+    await press('Keep my entries');
+    expect([server.waits.removalDue, second.state.apart]).toEqual([null, null]);
+    // Asked for once more, it begins at the first question again
+    await press('I don’t have a code');
+    await press('Use my other phone');
+    expect(mockRouter.push).toHaveBeenCalledWith('/with-your-phone');
+    expect(server.waits.removalDue).toBeNull();
+  });
+
+  it('Today says the day afterwards, also without the internet, and leads back to the entries', async () => {
+    const { server, second, code } = await withoutKey();
+    const page = await renderScreen(<Unlock />);
+    await press('I don’t have a code');
+    await press('Erase my earlier entries');
+    await press(/^Erase them on /);
+    await until(() => expect(second.state.apart).toEqual({ due: '2027-01-06T10:00:00.000Z' }));
+    await page.unmount();
+    server.offline = true;
+    await second.again();
+    mockHere.keep = second.keep;
+    const today = await renderScreen(<OnToday />);
+    expect(await find('Your earlier entries are erased on 6 January')).toBeTruthy();
+    await press('Get them back');
+    expect(mockRouter.push).toHaveBeenCalledWith('/unlock');
+    server.offline = false;
+    await act(async () => void (await second.keep.unlock(code)));
+    expect(screen.queryByText(/erased on/)).toBeNull();
+    await today.unmount();
+    // It still waits at the server, so this device asks as any other with the key does
+    await renderScreen(<RemovalSheet />);
+    await press('Keep my entries');
+    await until(() => expect(server.waits.removalDue).toBeNull());
+  });
+
+  it('closes for the day and comes back the next, without answering anything', async () => {
+    const { server, second, code } = await withoutKey();
+    await second.keep.startAgain();
+    const asked = server.seen.length;
+    const today = await renderScreen(<OnToday />);
+    await closeIt();
+    expect(screen.queryByText(/erased on/)).toBeNull();
+    expect([server.waits.removalDue, second.state.apart, server.seen.length]).toEqual(['2027-01-06T10:00:00.000Z', { due: '2027-01-06T10:00:00.000Z' }, asked]);
+    await today.unmount();
+    // Closed and opened again the same day: still closed, and Settings has it in full
+    await second.again();
+    mockHere.keep = second.keep;
+    const again = await renderScreen(<><OnToday /><RecoveryScreen /></>);
+    expect(screen.getAllByText('Your earlier entries are erased on 6 January')).toHaveLength(1);
+    expect(screen.getByText('Get them back')).toBeTruthy();
+    expect(screen.queryByTestId('note-close')).toBeNull();
+    await again.unmount();
+    clock.now += DAY_MS;
+    jest.setSystemTime(clock.now);
+    const next = await renderScreen(<OnToday />);
+    expect(await screen.findByTestId('note-close')).toBeTruthy();
+    // Stopped on the other phone a moment after it was closed: that is news
+    await closeIt();
+    server.waits = { removalDue: null, emailChangeDue: null };
+    await act(async () => void (await second.keep.come()));
+    expect(await find('Your earlier entries are still there')).toBeTruthy();
+    // Once the entries are back, nothing of it stays
+    await act(async () => void (await second.keep.unlock(code)));
+    expect(second.state).toMatchObject({ apart: null });
+    await next.unmount();
+  });
+
+  it('says so when another device kept them, and doesn’t say it before the server has', async () => {
+    const { second } = await withoutKey();
+    await second.keep.startAgain();
+    await renderScreen(<OnToday />);
+    await act(async () => second.keep.state.setState({ apart: {} }));
+    expect(screen.getByText('You began again on this device')).toBeTruthy();
+    expect(screen.queryByText(/still there/)).toBeNull();
+    await act(async () => second.keep.state.setState({ apart: { due: null } }));
+    expect(screen.getByText('Your earlier entries are still there')).toBeTruthy();
+  });
+
+  it('the phone that has them: whoever did it by mistake finds a button that fits', async () => {
+    const { server, phone, second } = await withoutKey();
+    await second.keep.startAgain();
+    mockHere.keep = phone.keep;
+    const first = await renderScreen(<RemovalSheet />);
+    expect(await find('Your entries will be erased on 6 January')).toBeTruthy();
+    expect(screen.getByText(/If you didn’t mean this, or it wasn’t you, press “Keep my entries”/)).toBeTruthy();
+    expect(screen.queryByText('It was me')).toBeNull();
+    // Letting it go on says the day, and it is asked again at the next start
+    await press('Erase them');
+    expect(currentToast()?.message).toMatch(/^That happens on 6 January\./);
+    expect(server.waits.removalDue).not.toBeNull();
+    await first.unmount();
+    await renderScreen(<RemovalSheet />);
+    await press('Keep my entries');
+    await until(() => expect(server.waits.removalDue).toBeNull());
+    expect(await phone.has()).toEqual(['one']);
+  });
 });

@@ -42,8 +42,9 @@ export default function WithYourPhone() {
 
 function Known() {
   // As it was when this page opened: signing in happens on it
-  const [start] = useState(() => ({ status: useAuthStore.getState().status, gate: gateOf(keep.state.getState()) }));
-  if (start.status === 'signedIn' && !start.gate) return <Redirect href="/today" />;
+  const [start] = useState(() => ({ status: useAuthStore.getState().status, gate: gateOf(keep.state.getState()), apart: !!keep.state.getState().apart }));
+  // After starting again here, a phone that has the earlier entries can still bring them back
+  if (start.status === 'signedIn' && !start.gate && !start.apart) return <Redirect href="/today" />;
   return <Showing signedIn={start.status === 'signedIn'} />;
 }
 

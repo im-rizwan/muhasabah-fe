@@ -56,7 +56,7 @@ const KINDS = ['prayer', 'fajr', 'quran', 'dhikr', 'fasting', 'charity', 'sleep'
 
 /** Every address the app may call, with the names of what may be in the body and in our own headers. */
 const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
-  'POST /v1/auth/verify-email': { body: ['email', 'otp'] },
+  'POST /v1/auth/verify-email': { body: ['email', 'otp', 'sayIfTaken'] },
   'POST /v1/auth/login': { body: ['email', 'password'] },
   'POST /v1/auth/logout': { body: ['refreshToken'] },
   'GET /v1/auth/session': {},

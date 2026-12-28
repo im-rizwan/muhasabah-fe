@@ -12,6 +12,7 @@ import { trackingSummaryApi, trackingSummaryKeys } from '@/api/tracking-summary'
 import { queryClient } from '@/api/query-client';
 import { timesCache } from '@/features/prayer-times/device-cache';
 import { fetchPrayerStatuses } from '@/features/shared/prayer-statuses';
+import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { outbox } from '@/sync';
 import { markReachable, markUnreachable } from '@/sync/connection';
@@ -434,6 +435,24 @@ describe('TD-Today', () => {
     await renderScreen(<TodayScreen />);
     expect(await screen.findByText('Quran, dhikr, a fast, a kindness, a walk. Whatever you’d like to keep track of, it starts here.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Hold an intention' })).toBeTruthy();
+  });
+
+  it('121: after starting again, the day the earlier entries go stands there in place of Welcome back', async () => {
+    mockApi();
+    jest.spyOn(trackingSummaryApi, 'days').mockResolvedValue({ startDate: '2026-12-12', endDate: '2026-12-13', days: [] });
+    keep.state.setState({ standing: 'open', apart: { due: '2027-01-11T10:00:00.000Z' } });
+    await renderScreen(<TodayScreen />);
+    expect(await screen.findByText('Your earlier entries are erased on 11 January')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Get them back$/ })).toBeTruthy();
+    expect(screen.queryByText('Welcome back')).toBeNull();
+    // Closed for the day, and nothing takes its place
+    await act(async () => fireEvent.press(screen.getByTestId('note-close')));
+    await act(async () => jest.advanceTimersByTime(400));
+    expect(screen.queryByText(/are erased on/)).toBeNull();
+    expect(screen.queryByText('Welcome back')).toBeNull();
+    // Its way back stays at the end of the page
+    expect(screen.getByText('Get your earlier entries back')).toBeTruthy();
+    await act(async () => keep.state.setState({ standing: 'closed', apart: null }));
   });
 
   it('TD-Return: after two quiet days, Welcome back offers the open prayer and no count of days', async () => {

@@ -131,7 +131,7 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **App:** one `NoteStrip` at a time over the day (`features/today/notes.ts`), with a cross. The page it leads to has the paragraph.
 - **Why:** the owner asked for it on 28 December: whatever comes up must close at once and leave the bar and the list in sight.
 - **Closed is for good, for the same thing.** What still matters is a quiet line at the end of Today, and has its place in Settings: the recovery code (also after "Later" was a week's rest until now), prayer times that aren't set, another place while travelling, and what couldn't load.
-- **A history about to be erased** still comes up as a sheet at the start, because it can't be missed. It can be closed now, and then leads from the end of Today and from Settings, Recovery code. Signed out neither is there, so there it comes up at each start.
+- **A history about to be erased** still comes up as a sheet at every start until its day, because it is a question ("Keep my entries" or "Erase them"). It can be closed, which answers nothing, and then leads from the end of Today and from Settings, Recovery code. On the device that began again, the day the earlier entries go stands before every other note: closed for the day, back the next, with "Get your earlier entries back" at the end of Today meanwhile.
 
 ### A habit's week is drawn, not written
 
