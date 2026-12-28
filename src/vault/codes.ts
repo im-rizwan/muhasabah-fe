@@ -38,6 +38,18 @@ function written(kind: Kind, bytes: Uint8Array): string {
   return (spelled(bytes, kind.characters) + checkOf(kind, bytes)).replace(/(.{4})(?=.)/g, '$1-');
 }
 
+/** The other way round. The bits left over have to be zeros, which `spelled` again shows. */
+function unspelled(text: string, bytes: Uint8Array): Uint8Array {
+  for (let i = 0; i < text.length; i++) {
+    const value = LETTERS.indexOf(text[i]);
+    for (let b = 0; b < 5; b++) {
+      const bit = i * 5 + b;
+      if (value & (16 >> b) && bit >> 3 < bytes.length) bytes[bit >> 3] |= 128 >> (bit & 7);
+    }
+  }
+  return bytes;
+}
+
 /** What was typed, without the spaces and dashes, in capitals. */
 const cleaned = (typed: string): string =>
   typed.toUpperCase().replace(/[\s\-–—]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
@@ -50,14 +62,7 @@ function read(kind: Kind, typed: string): Typed {
   const length = kind.characters + kind.check;
   if (text.length !== length) return { ok: false, why: text.length < length ? 'short' : 'long' };
 
-  const bytes = new Uint8Array(kind.bytes);
-  for (let i = 0; i < kind.characters; i++) {
-    const value = LETTERS.indexOf(text[i]);
-    for (let b = 0; b < 5; b++) {
-      const bit = i * 5 + b;
-      if (value & (16 >> b) && bit >> 3 < bytes.length) bytes[bit >> 3] |= 128 >> (bit & 7);
-    }
-  }
+  const bytes = unspelled(text.slice(0, kind.characters), new Uint8Array(kind.bytes));
   // Written again, it has to be the same: that covers the check and the bits left over.
   return written(kind, bytes).replace(/-/g, '') === text ? { ok: true, bytes } : { ok: false, why: 'mistake' };
 }
@@ -81,3 +86,23 @@ export const readTransferCode = (typed: string): Typed => read(TRANSFER, typed);
 /** Where the server keeps it, and what locks it. Neither gives away the other. */
 export const transferId = (bytes: Uint8Array, vaultId: string): Uint8Array => derived(bytes, `transfer-id/${vaultId.toLowerCase()}`, 16);
 export const transferKey = (bytes: Uint8Array, vaultId: string): Uint8Array => derived(bytes, `transfer-box/${vaultId.toLowerCase()}`);
+
+/**
+ * What a new device shows as a QR code: a public key made for this one time
+ * (`scan.ts`). It isn't a link, so a phone's own camera can't open anything
+ * with it, and it is made of the letters that a QR code holds most tightly.
+ */
+const SCAN = { mark: 'MUHASABAH', format: 1, characters: 52 } as const;
+export const scanText = (publicKey: Uint8Array): string => {
+  if (publicKey.length !== 32) throw new RangeError('A public key is 32 bytes');
+  return `${SCAN.mark}${SCAN.format}:${spelled(publicKey, SCAN.characters)}`;
+};
+/** `other`: not one of ours. `newer`: made by a newer app than this one. */
+export function readScan(text: string): { ok: true; publicKey: Uint8Array } | { ok: false; why: 'other' | 'newer' } {
+  const [, format, letters] = /^MUHASABAH(\d{1,4}):([0-9A-Z]+)$/.exec(text) ?? [];
+  if (!format || !letters) return { ok: false, why: 'other' };
+  if (Number(format) > SCAN.format) return { ok: false, why: 'newer' };
+  if (letters.length !== SCAN.characters || [...letters].some((letter) => !LETTERS.includes(letter))) return { ok: false, why: 'other' };
+  const publicKey = unspelled(letters, new Uint8Array(32));
+  return scanText(publicKey) === text ? { ok: true, publicKey } : { ok: false, why: 'other' };
+}

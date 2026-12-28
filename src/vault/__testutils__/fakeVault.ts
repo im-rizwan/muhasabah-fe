@@ -1,9 +1,12 @@
-import type { VaultApi, VaultNext, VaultState, VaultWrite, Waits } from '@/api/vault';
+import type { ArrivalApi, ArrivalState, Asking, VaultApi, VaultNext, VaultState, VaultWrite, Waits } from '@/api/vault';
+import type { AuthResponse } from '@/api/types';
 import { sha256 } from '@noble/hashes/sha2';
 import { FakeVault } from '@/ledger/__testutils__/vaultServer';
 import { checkOf } from '@/ledger/sync';
 import { fromBase64, fromBase64Url } from '../bytes';
 import { tokenHash } from '../format';
+
+const PERSON = { id: 'u1', isEmailVerified: true, lastLoginAt: null, isActive: true, createdAt: '2026-12-01T09:00:00.000Z', updatedAt: '2026-12-01T09:00:00.000Z' };
 
 export class Refused extends Error {
   constructor(readonly code: string, readonly details?: Record<string, unknown>) {
@@ -17,6 +20,12 @@ export class FakeAccount {
   erased: string | null = null;
   records = new FakeVault('');
   readonly transfers = new Map<string, string>();
+  /** New devices that show a QR code. */
+  readonly arrivals = new Map<string, { claim: string; scanned?: boolean; box?: string; vaultId?: string; keyNumber?: number }>();
+  /** What the server says about one. */
+  newcomer: Asking = { device: 'Chrome on Windows', near: true };
+  /** Who the session is for that a new device gets. Null: the phone that let it in is gone. */
+  session: AuthResponse | null = { user: { ...PERSON, email: 'a@b.c' }, tokens: { accessToken: 'access', refreshToken: 'refresh' } } as never;
   /** Everything that was ever sent, as text. */
   readonly seen: string[] = [];
   lose: 'before' | 'after' | null = null;
@@ -159,6 +168,22 @@ export class FakeAccount {
       }),
     collect: (id) => this.asked('POST /transfers/collect', { id }, () => this.transfers.get(id) ?? null),
     collected: (id) => this.asked('POST /transfers/done', { id }, () => void this.transfers.delete(id)),
+    look: (id) =>
+      this.asked('POST /arrivals/look', { id }, () => {
+        const a = this.arrivals.get(id);
+        if (!a || a.box) throw new Refused('ARRIVAL_NOT_FOUND');
+        a.scanned = true;
+        return this.newcomer;
+      }),
+    letIn: (id, box, token) =>
+      this.asked('POST /arrivals/let-in', { id, box }, () => {
+        const a = this.arrivals.get(id);
+        if (!a?.scanned || a.box) throw new Refused('ARRIVAL_NOT_FOUND');
+        this.known(token);
+        this.asks();
+        Object.assign(a, { box, vaultId: this.vault!.vaultId, keyNumber: this.vault!.keyNumber });
+      }),
+    turnAway: (id) => this.asked('POST /arrivals/turn-away', { id }, () => void this.arrivals.delete(id)),
     records: (token) => ({
       read: async (after, now) => {
         this.through();
@@ -182,6 +207,23 @@ export class FakeAccount {
         return this.records.server.olderNows();
       },
     }),
+  };
+
+  private claimed(id: string, claim: string) {
+    const a = this.arrivals.get(id);
+    return a?.claim === claim ? a : null;
+  }
+  /** The same server, for a device that isn't signed in yet. */
+  readonly arriving: ArrivalApi = {
+    begin: (id, claim) => this.asked('POST /arrivals', { id, claim }, () => void this.arrivals.set(id, { claim })),
+    collect: (id, claim) =>
+      this.asked('POST /arrivals/collect', { id, claim }, (): ArrivalState | null => {
+        const a = this.claimed(id, claim);
+        if (!a) return null;
+        return a.box ? { state: 'ready', box: a.box, vaultId: a.vaultId!, keyNumber: a.keyNumber! } : { state: a.scanned ? 'scanned' : 'waiting' };
+      }),
+    enter: (id, claim) => this.asked('POST /arrivals/enter', { id, claim }, () => (this.claimed(id, claim)?.box ? this.session : null)),
+    over: (id, claim) => this.asked('POST /arrivals/over', { id, claim }, () => void (this.claimed(id, claim) && this.arrivals.delete(id))),
   };
 
   copy = () => ({ vault: this.vault, records: this.records.copy() });

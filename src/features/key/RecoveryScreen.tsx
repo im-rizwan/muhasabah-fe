@@ -10,18 +10,17 @@ import { Text } from '@/components/ui/Text';
 import { toast } from '@/components/ui/Toast';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
-import { useWaitUntil } from '@/hooks/useCodeTimer';
 import { keep } from '@/ledger/here';
 import { Lacking } from '@/ledger/keep';
 import { Unused } from '@/vault/door';
 import { CodeCard, handOver } from './CodeCard';
 import { CodeField } from './CodeField';
-import { UNLOCK_HREF } from './home';
+import { ADD_DEVICE_HREF, UNLOCK_HREF } from './home';
 import { KeyNeedNotice, useAskUnseen } from './KeyNeed';
 import { useConfirmed } from './useConfirmed';
 import { dayOf, records, WHY } from './words';
 
-type Shown = { what: 'device'; code: string; until: number } | { what: 'recovery'; code: string; key: boolean } | null;
+type Shown = { code: string; key: boolean } | null;
 /** What they're about to do, explained first. */
 type Asking = 'code' | 'key';
 const CODE_NAME = 'Muhasabah recovery code';
@@ -39,16 +38,11 @@ export function RecoveryScreen() {
   const [lacking, setLacking] = useState<{ what: 'code' | 'key' | 'first'; count: number } | null>(null);
   const confirmed = useConfirmed();
 
-  const addDevice = () =>
-    confirmed.run(async () => {
-      const { code, expiresAt } = await keep.leaveKey();
-      setShown({ what: 'device', code, until: Date.parse(expiresAt) });
-    });
   const another = (what: 'code' | 'key', without = 0) =>
     confirmed.run(async () => {
       try {
         const code = await keep.another(what, { signOutOthers: what === 'key', without });
-        setShown({ what: 'recovery', code, key: what === 'key' || !hasKey });
+        setShown({ code, key: what === 'key' || !hasKey });
       } catch (e) {
         if (!(e instanceof Lacking)) throw e;
         setLacking({ what, count: e.count });
@@ -65,8 +59,7 @@ export function RecoveryScreen() {
     });
 
   if (first) return <FirstCode code={first} />;
-  if (shown?.what === 'recovery') return <NewCode code={shown.code} newKey={shown.key} onDone={() => setShown(null)} />;
-  if (shown?.what === 'device') return <DeviceCode code={shown.code} until={shown.until} onDone={() => setShown(null)} />;
+  if (shown) return <NewCode code={shown.code} newKey={shown.key} onDone={() => setShown(null)} />;
   if (apart) {
     return (
       <SettingsScreen backLabel="Settings" onBack={() => goBackOr(SETTINGS_HREF)} title="Recovery code" body="You started again on this device. What you log stays here for now.">
@@ -118,8 +111,8 @@ export function RecoveryScreen() {
         </ListGroup>
         )}
         {hasKey ? (
-          <ListGroup footer="Shows a code that works once, for ten minutes. Type it on your other phone or in the browser.">
-            <ListRow icon="phone" title="Add a device" chevron onPress={() => void addDevice()} />
+          <ListGroup footer="Scan the code that your other phone or the browser shows. Or get one here to type there.">
+            <ListRow icon="phone" title="Add a device" chevron onPress={() => router.push(ADD_DEVICE_HREF)} />
           </ListGroup>
         ) : null}
         <ListGroup footer={changingKey ? 'A new code is getting ready. You can ask for another one once that’s done.' : undefined}>
@@ -229,32 +222,6 @@ function CheckSheet({ visible, onClose }: { visible: boolean; onClose: () => voi
       />
       {trouble ? <Notice {...fallbackNotice(trouble)} /> : null}
     </Sheet>
-  );
-}
-
-function DeviceCode({ code, until, onDone }: { code: string; until: number; onDone: () => void }) {
-  const wait = useWaitUntil(until);
-  return (
-    <SettingsScreen
-      backLabel="Recovery code"
-      onBack={onDone}
-      title="Type this on your other device"
-      body="Update Muhasabah there first: an older version doesn’t know this code. Then sign in with your email and password, and it asks for the code."
-      footer={
-        <Button variant="primary" size="lg" block onPress={onDone}>
-          Done
-        </Button>
-      }
-    >
-      {wait.over ? (
-        <Notice icon="clock" title="This code has run out">
-          Go back and make another one.
-        </Notice>
-      ) : (
-        <CodeCard code={code} name="Code for another device" save={false} />
-      )}
-      {wait.over ? null : <Text color="inkMuted">It works once, for ten minutes. Don’t send it to anyone: whoever has it and your password can read what you log.</Text>}
-    </SettingsScreen>
   );
 }
 

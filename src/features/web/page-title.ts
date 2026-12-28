@@ -49,6 +49,8 @@ const EXACT: Record<string, string> = {
   '/account/email-code': 'Change email',
   '/account/password': 'Change password',
   '/account/devices': 'Signed-in devices',
+  '/account/add-device': 'Add a device',
+  '/with-your-phone': 'Sign in with your phone',
   '/way-back': 'The way back',
   '/prayer-times': 'Prayer times',
   '/prayer-times/method': 'Calculation method',

@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { authApi } from '@/api/auth';
 import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
@@ -15,7 +15,7 @@ import { carriedEmail, carryEmail } from '@/features/auth/carried-email';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { SignInNotice, signInOutcome, type SignInOutcome } from '@/features/auth/sign-in-outcome';
 import { goBackOr } from '@/features/navigation';
-import { homeHref } from '@/features/key/home';
+import { homeHref, WITH_PHONE_HREF } from '@/features/key/home';
 import { OpenNow } from '@/features/quick/OpenNow';
 import { takeReturnTo } from '@/features/web/return-to';
 import { useAuthStore } from '@/store/auth';
@@ -236,6 +236,9 @@ export default function SignIn() {
               {formState.isSubmitting ? 'Signing in' : 'Sign in'}
             </Button>
           )}
+          <Button variant="secondary" size="lg" block icon="phone" onPress={() => router.push(WITH_PHONE_HREF)}>
+            {Platform.OS === 'web' ? 'Sign in with your phone' : 'Sign in with your other phone'}
+          </Button>
         </>
       )}
     </AuthScreen>

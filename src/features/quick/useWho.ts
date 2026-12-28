@@ -8,6 +8,7 @@ import { groupsFor, type PlaceGroup } from './places';
 export function usePlaces(): PlaceGroup[] {
   const maybe = useAuthStore((s) => s.user?.sex !== 'MALE');
   const someExcused = !!useCalendar().data?.excused.length;
-  const { standing } = keep.state();
-  return useMemo(() => groupsFor({ excused: maybe || someExcused, code: standing !== 'closed' }), [maybe, someExcused, standing]);
+  const { standing, hasKey, apart } = keep.state();
+  const key = hasKey && !apart;
+  return useMemo(() => groupsFor({ excused: maybe || someExcused, code: standing !== 'closed', key }), [maybe, someExcused, standing, key]);
 }

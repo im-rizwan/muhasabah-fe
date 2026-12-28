@@ -2,7 +2,7 @@ import type { Href } from 'expo-router';
 import type { IconName } from '@/components/ui/Icon';
 import { AHEAD_HREF } from '@/features/ahead/routes';
 import { GROWTH_SECTIONS } from '@/features/growth/sections';
-import { RECOVERY_HREF } from '@/features/key/home';
+import { ADD_DEVICE_HREF, RECOVERY_HREF } from '@/features/key/home';
 import { CONNECTION_HREF, EDIT_PROFILE_HREF, REMINDERS_HREF, SETTINGS_HREF } from '@/features/navigation';
 import { QIBLA_HREF } from '@/features/qibla/routes';
 import { BOOKMARKS_HREF, CHOOSE_HREF, QURAN_HOME, SEARCH_HREF } from '@/features/quran/routes';
@@ -36,6 +36,8 @@ export interface Who {
   excused: boolean;
   /** Their entries are locked with a code of their own. */
   code: boolean;
+  /** This device has their key, so it can let another one in: a phone. */
+  key: boolean;
 }
 
 export interface PlaceGroup {
@@ -114,6 +116,7 @@ const ACCOUNT: Place[] = [
   { id: 'account', title: 'Account', icon: 'mail', href: '/account', line: 'Email, password, devices, signing out', words: 'sign out log out logout email security' },
   { id: 'password', title: 'Change password', icon: 'lock', href: '/account/password', words: 'security forgot' },
   { id: 'devices', title: 'Signed-in devices', icon: 'phone', href: '/account/devices', words: 'phone lost stolen session' },
+  { id: 'add-device', title: 'Add a device', icon: 'laptop', href: ADD_DEVICE_HREF, line: 'Scan a browser or your other phone', words: 'qr scan code computer laptop web browser new phone tablet link sign in', when: (who) => who.key },
   { id: 'recovery', title: 'Recovery code', icon: 'lock', href: RECOVERY_HREF, words: 'key backup new phone encryption', when: (who) => who.code },
   { id: 'privacy', title: 'Your privacy', icon: 'lock', href: '/settings/privacy', line: 'Who can read what you log', words: 'private locked encryption secret see read data safe' },
   { id: 'connection', title: 'Connection', icon: 'globe', href: CONNECTION_HREF, words: 'sync offline internet saved server' },
