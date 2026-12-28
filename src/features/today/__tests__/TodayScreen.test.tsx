@@ -21,8 +21,7 @@ import { buildDay, rowWords } from '../prayers';
 import { SalahDay } from '../SalahDay';
 import { TodayScreen } from '../TodayScreen';
 import { currentToast, dayLog, mockRoutine, PLACES, renderScreen, resetScreenState, signIn, STATUSES, summaryOf, TIMES, CONFIG } from '../test-utils';
-import { closeNote } from '@/features/shared/closed-notes';
-import { forgetPersonal } from '@/services/personal';
+import { __resetClosedNotesForTests, closeNote } from '@/features/shared/closed-notes';
 
 __serverAnswersForTests();
 
@@ -127,7 +126,7 @@ afterEach(() => {
   resetScreenState();
   timesCache.clear();
   // What they closed in one test isn't closed in the next
-  forgetPersonal({ again: true });
+  __resetClosedNotesForTests();
   jest.restoreAllMocks();
   jest.useRealTimers();
   mockPush.mockReset();

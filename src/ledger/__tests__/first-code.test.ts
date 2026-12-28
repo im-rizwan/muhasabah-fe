@@ -114,6 +114,25 @@ describe.each([['phone', false], ['browser', true]] as const)('on a %s', (_name,
   });
 });
 
+it.each([['phone', false], ['browser', true]] as const)('what only a %s remembers is there after a restart, isn’t sent, and goes when they leave', async (_name, browser) => {
+  const { server, device } = await having(browser, 'one');
+  const closed = { 'friday:2026-12-18': '2026-12-18' };
+  device.keep.remember('closed', closed);
+  device.keep.remember('other', 1);
+  // Something logged before it is written down doesn't bring the old one back
+  await device.pray('ASR');
+  expect(JSON.parse(device.state.mine!)).toEqual({ closed, other: 1 });
+  await device.keep.send();
+  await device.again();
+  expect(JSON.parse(device.state.mine!)).toEqual({ closed, other: 1 });
+  const next = await new Device(server).open();
+  await next.keep.unlock(device.firstCode);
+  await next.keep.send();
+  expect(next.state.mine).toBeNull();
+  await device.keep.leave({ tryFirst: true });
+  expect(device.state.mine).toBeNull();
+});
+
 it('a phone keeps its key and sends nothing again: only the lock with the code is new', async () => {
   const { server, device } = await having(false, 'one');
   const before = [...server.records.rows.values()].map((r) => r.box);
