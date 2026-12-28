@@ -1,0 +1,15 @@
+film tap-fajr
+shot fajr
+== PASS a tap on Fajr opens its choices (Fajr | Fajr | Close | Today at 5:38 AM · everything here is optional | How it went | Prayed | Prayed | Prayed later | Prayed later | Not prayed, Make it up when you can | Not prayed | Make it up when )
+film tap-done
+shot fajr-later
+== PASS and the choice is on the page (Fajr | Fajr | Fajr: Prayed later · Home | Fajr, 5:38 AM, Prayed later · Home | Fajr)
+== PASS 24 taps along the bar each open what they are on, and one to come opens none (20 opened, 4 to come. )
+== PASS and log nothing
+== PASS 30 slides open nothing (0 did)
+== PASS 30 scrolls from the bar open nothing (0 did)
+shot today
+shot fajr
+== PASS large text: it opens
+== PASS nothing crashed
+== PASS no errors from the app’s code
