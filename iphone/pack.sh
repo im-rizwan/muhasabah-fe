@@ -18,3 +18,5 @@ cp "$2/Info.plist" "$plist"
 plutil -convert xml1 "$plist"
 plutil -replace CFBundleIdentifier -string '$(PRODUCT_BUNDLE_IDENTIFIER)' "$plist"
 plutil -replace CFBundleExecutable -string '$(EXECUTABLE_NAME)' "$plist"
+# Xcode writes this one itself, from the project
+plutil -remove UIDeviceFamily "$plist"

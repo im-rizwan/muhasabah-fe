@@ -33,7 +33,7 @@ jobs:
           mkdir /tmp/down && cd /tmp/down && ditto -x -k /tmp/Muhasabah-for-iPhone.zip . && cd "Muhasabah for iPhone"
           xattr -wr com.apple.quarantine '0081;00000000;Safari;' .
           for time in first again; do
-            xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphoneos -destination generic/platform=iOS -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES -quiet; echo "$time: $?"
+            xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphoneos -destination generic/platform=iOS -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual AD_HOC_CODE_SIGNING_ALLOWED=YES | grep -E '^(CodeSign|PhaseScript|Process|/usr/bin/codesign|error|warning|\*\*)|codesign --force' ; echo "$time"
           done
           app=/tmp/dd/Build/Products/Release-iphoneos/Muhasabah.app
           codesign --verify --deep --strict --verbose=2 $app; codesign -dvv $app 2>&1 | head -20; codesign -d --entitlements - $app 2>&1 | tail -8
@@ -45,7 +45,7 @@ jobs:
       - name: On a simulator, through the same project
         run: |
           mkdir -p shots; cd /tmp/lab-pack
-          xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/ds CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO -quiet; echo $?
+          xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/ds CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet; echo $?
           cd $GITHUB_WORKSPACE; app=/tmp/ds/Build/Products/Release-iphonesimulator/Muhasabah.app; codesign --verify --deep --strict --verbose=2 $app
           (npx jest --rootDir . --testMatch '**/lab/server.test.ts' --forceExit > shots/server.txt 2>&1 &)
           id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | head -1 | grep -oE '[0-9A-F-]{36}')
