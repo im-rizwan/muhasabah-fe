@@ -63,6 +63,8 @@ export interface HandDay {
   /** There is a day before, and one after. */
   before: boolean;
   after: boolean;
+  /** Days are shown, and not one day's things: a finger can go along them and into one, and there is nothing to hold. */
+  quiet?: boolean;
 }
 
 export type HandWord =
@@ -349,6 +351,7 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
 export function handTick(h: Hand, day: HandDay, t: number): boolean {
   'worklet';
   if (h.mode === 'wait') {
+    if (day.quiet) return false;
     if (t - h.tt > BUSY_MS) h.rt += t - h.tt;
     h.tt = t;
     if (t - h.rt < HOLD_MS) return true;

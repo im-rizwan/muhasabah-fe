@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { prayerTimesKeys } from '@/api/prayer-times';
@@ -60,10 +60,15 @@ import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { alsoTodayRows, loggedAnything } from './also-today';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { dayCount, dayPieces, isEvening, ownThings, routineThings, WHOLE_DAY, type DayPiece, type DayThing } from './day-pieces';
-import { dayOf, firstName, greeting, isFriday, localDay, longDay, parseDay } from './date';
+import { addDays, dayOf, firstName, greeting, isFriday, localDay, longDay, parseDay } from './date';
 import { hijriLabel } from '@/features/shared/hijri';
 import { loadErrorNote, useHeldError } from '@/features/shared/LoadError';
 import { MoreSheet } from './MoreSheet';
+import { PastDay, type PastPieces } from './PastDay';
+import { SlideWays } from './SlideWays';
+import { useWeeks, weeksFrom } from './weeks';
+import { rhythmKeys } from '@/api/rhythm';
+import type { ZoomLevel } from '@/components/ui/day-zoom';
 import { placed, putAfter, useMoves } from './moved';
 import { useNotes, type TodayNote } from './notes';
 import { usePrayerLogging } from './PrayerSheets';
@@ -216,6 +221,29 @@ export function TodayScreen() {
       }),
     ],
   }), moves, resolve);
+  /** What the bar shows: today, unless they have gone to another day or stepped back to the weeks. It is today's again when they come back to the page. */
+  const [look, setLook] = useState<{ of: string; day: string; level: ZoomLevel }>({ of: today, day: today, level: 0 });
+  const shown = look.of === today ? look.day : today;
+  const level = look.of === today ? look.level : 0;
+  const lookAt = (to: { day?: string; level?: ZoomLevel }) => setLook((l) => ({ of: today, day: to.day ?? (l.of === today ? l.day : today), level: to.level ?? (l.of === today ? l.level : 0) }));
+  useFocusEffect(useCallback(() => () => setLook({ of: '', day: '', level: 0 }), []));
+  // Another day's things, and the weeks, are read once this page has settled: Today never waits for them
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (logs === 'loading') return undefined;
+    const soon_ = setTimeout(() => setSettled(true), 600);
+    return () => clearTimeout(soon_);
+  }, [logs]);
+  const yesterday = addDays(today, -1);
+  const oldest = accountStart ?? today;
+  const [past, setPast] = useState<PastPieces | null>(null);
+  const pastDay = shown === today ? yesterday : shown;
+  const pastPieces = past && past.day === pastDay ? past.pieces : null;
+  const cells = useWeeks(today, routine.calendar, settled, level > 0);
+  // What was logged a moment ago is on its day in the weeks too
+  useEffect(() => {
+    if (level > 0) void queryClient.invalidateQueries({ queryKey: rhythmKeys.range(weeksFrom(today), today) });
+  }, [level, queryClient, today]);
   const go = (target: LogTarget) => {
     // Planned right here; the others open their own log sheet
     if (target === 'task') plan.addTask();
@@ -311,10 +339,44 @@ export function TodayScreen() {
   };
   // Someone back after a while is welcomed, and not told how much there is
   const count = returning ? { number: null, words: '' } : dayCount(pieces, isEvening(now));
+  const inBar = shown === today ? pieces : (pastPieces ?? []);
+  const cellOf = cells?.findIndex((c) => c.day === shown) ?? -1;
+  const canBack = settled && !firstDay && shown > oldest && (shown === today ? pastPieces !== null : true);
   const slideBlock = () =>
     pieces.length ? (
       <Enter index={i++} style={[styles.over, columns && styles.slideWide, logs === 'loading' && styles.waits]}>
-        <DaySlide key={`${today} ${logs === 'loading'}`} pieces={pieces} onPress={(p) => p.onPress()} onOpen={(p) => p.onOpen()} onFill={fill} onSeveral={several} onMove={moveTo} next={next} count={count} whole={WHOLE_DAY} />
+        <DaySlide
+          key={`${today} ${logs === 'loading'}`}
+          day={shown}
+          dayName={shown === today ? null : shown === yesterday ? 'Yesterday' : longDay(shown)}
+          onToday={() => lookAt({ day: today, level: 0 })}
+          waits={shown !== today && !pastPieces}
+          days={cells && cellOf >= 0 ? { cells, shown: cellOf, level, onLevel: (to) => lookAt({ level: to }), onDay: (day) => lookAt({ day }) } : null}
+          onRoll={(way) => lookAt({ day: addDays(shown, way) })}
+          before={canBack}
+          after={shown < today}
+          more={
+            <SlideWays
+              pieces={inBar}
+              isToday={shown === today}
+              level={level}
+              before={canBack}
+              onSeveral={several}
+              onMove={moveTo}
+              onYesterday={() => lookAt({ day: yesterday, level: 0 })}
+              onLevel={(to) => lookAt({ level: to })}
+            />
+          }
+          pieces={inBar}
+          onPress={(p) => p.onPress()}
+          onOpen={(p) => p.onOpen()}
+          onFill={fill}
+          onSeveral={several}
+          onMove={moveTo}
+          next={next}
+          count={shown === today ? count : { number: null, words: '' }}
+          whole={shown === today ? WHOLE_DAY : { title: 'Everything that day is done', words: 'May Allah accept it' }}
+        />
       </Enter>
     ) : null;
   const dayBlock = () => (
@@ -466,6 +528,7 @@ export function TodayScreen() {
       {routine.sheets}
       {own.sheets}
       {goals.sheets}
+      {settled && !firstDay && pastDay >= oldest ? <PastDay key={pastDay} day={pastDay} onPieces={setPast} /> : null}
       <MoreSheet
         visible={moreOpen}
         onClose={() => setMoreOpen(false)}

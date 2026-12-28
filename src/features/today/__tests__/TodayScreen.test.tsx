@@ -604,7 +604,7 @@ describe('TD-Today', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
     expect(lastWrite(enqueue)).toMatchObject({ id: 'srv-z', body: { prayerStatusId: 's-late' } });
     await waitFor(() => expect(outbox.pendingCount).toBe(0));
-    expect(sent).toEqual(['POST /tracking/prayers/daily', 'PUT /tracking/prayers/daily/srv-z']);
+    expect(sent.filter((r) => !r.endsWith('/insights'))).toEqual(['POST /tracking/prayers/daily', 'PUT /tracking/prayers/daily/srv-z']);
     expect(await screen.findByRole('checkbox', { name: /^Dhuhr: Prayed later/ })).toBeTruthy();
   }, 20_000);
 
