@@ -42,7 +42,7 @@ def server(what): return json.loads(urllib.request.urlopen(f'http://localhost:36
 def lab(what, wait=60):
     adb('logcat', '-c'); sh(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?lab={what}' {APP}"); log = []
     for _ in range(wait):
-        log = [l.split('[lab] ', 1)[1] for l in sh('logcat -d -s ReactNativeJS:*').splitlines() if '[lab]' in l]
+        log = [l.split('[lab]', 1)[1].replace("'", '').strip(' ,') for l in sh('logcat -d -s ReactNativeJS:*').splitlines() if '[lab]' in l]
         if any(l.startswith(('DONE', 'FAILED')) for l in log): break
         time.sleep(1)
     check(f'lab {what}', any(l.startswith('DONE') for l in log)); say('   ', *log); time.sleep(3)
