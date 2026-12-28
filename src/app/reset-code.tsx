@@ -83,15 +83,17 @@ export default function ResetCode() {
       title="Enter your code"
       body={
         <>
-          We sent a 6‑digit code to <Strong>{email}</Strong>.
+          If <Strong>{email}</Strong> has an account, we’ve sent it a 6‑digit code.
         </>
       }
       footer={
         <Text variant="caption" color="inkMuted" align="center">
-          Can’t find it? Check the address above, then spam or promotions. The email comes from Muhasabah.{' '}
-          {Platform.OS === 'web' ? null : (
+          Can’t find it? Check spam or promotions. The email comes from Muhasabah. Nothing after a few minutes? Then there may be no account with this address. Look at it for a typing mistake
+          {Platform.OS === 'web' ? (
+            '.'
+          ) : (
             <>
-              Never typed the code from signing up? Then there’s no account yet: <InlineLink onPress={() => router.push('/register')}>create it again</InlineLink>.
+              , or <InlineLink onPress={() => router.push('/register')}>create your account</InlineLink>.
             </>
           )}
         </Text>
@@ -99,7 +101,7 @@ export default function ResetCode() {
     >
       {banner === 'sent' ? (
         <Notice tone="success" icon="check" title="Check your email">
-          If there’s an account for this email, a code is on its way. It works for 10 minutes.
+          The newest code works for 10 minutes.
         </Notice>
       ) : banner === 'resent' ? (
         <Notice tone="success" icon="check" title="New code sent">
