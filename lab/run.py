@@ -51,9 +51,11 @@ def finish(w, email, more='', now=False):
     check(f'{w.kind}: asks "Is this you?"', w.says('Is this you?') and w.says(email)); w.shot('is-it-you')
     if now: w.p.get_by_role('switch').last.click(); w.shot('only-this-tab')
     w.button('Yes, open them').click()
-    try: w.p.wait_for_url('**/today', timeout=30000)
+    # The made-up phone's account never answered the first questions, so there they are asked
+    then = '/today' if more else '/onboarding/about'
+    try: w.p.wait_for_url('**' + then, timeout=30000)
     except Exception: pass
-    w.p.wait_for_timeout(5000); w.shot('in'); check(f'{w.kind}: signed in, on Today', w.p.url.endswith('/today'), w.p.url)
+    w.p.wait_for_timeout(5000); w.shot('in'); check(f'{w.kind}: signed in and open', w.p.url.endswith(then), w.p.url)
     if more: check(f'{w.kind}: shows what was logged on the phone', w.says(more))
 def web(p):
     for kind in ('chromium', 'firefox', 'webkit'):
@@ -74,7 +76,7 @@ def web(p):
         partner(text); check(f'{kind}: says that the phone has read it', w.says('Now say yes on your phone.')); w.shot('scanned')
         got = partner_said(); check(f'{kind}: the phone lets it in', got.startswith('let in'), got)
         finish(w, 'partner@example.org', now=kind == 'firefox'); nowhere(w, text)
-        w.go('/account/add-device'); w.shot('add-device-page'); w.go('/today'); check(f'{kind}: still open after a reload', w.p.url.endswith('/today'), w.p.url)
+        w.go('/account/add-device'); w.shot('add-device-page'); w.go('/today'); after = '/unlock' if kind == 'firefox' else '/onboarding/about'; check(f'{kind}: after a reload ' + ('closed again, as "only until I close this tab" keeps nothing' if kind == 'firefox' else 'still open'), w.p.url.endswith(after), w.p.url)
         # The same picture, scanned once more
         partner(text); got = partner_said(); check(f'{kind}: the picture of the code is worth nothing now', 'ARRIVAL_NOT_FOUND' in got, got)
         w.b.close()
