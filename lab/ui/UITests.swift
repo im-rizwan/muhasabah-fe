@@ -1,0 +1,45 @@
+import XCTest
+
+/// Starting again, and getting the entries back, on a simulator, pressed as a person would.
+final class UITests: XCTestCase {
+  let app = XCUIApplication(bundleIdentifier: "com.muhasabah.app")
+  let look = ProcessInfo.processInfo.environment["LOOK"] ?? "light"
+  static var number = 0
+  override func setUp() { continueAfterFailure = true }
+  func shot(_ name: String) {
+    UITests.number += 1
+    try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: String(format: "/tmp/lab/shots/%@-%02d-%@.png", look, UITests.number, name)))
+  }
+  func say(_ line: String) {
+    let h = FileHandle(forWritingAtPath: "/tmp/lab/shots/results.txt")!
+    h.seekToEndOfFile(); h.write((line + "\n").data(using: .utf8)!); h.closeFile()
+  }
+  func words() -> String { app.staticTexts.allElementsBoundByIndex.prefix(14).map { $0.label }.joined(separator: " | ") }
+  func check(_ what: String, _ ok: Bool) { say((ok ? "PASS " : "FAIL ") + what + (ok ? "" : " (\(words()))")); if !ok { shot("failed") } }
+  func any(_ part: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
+  func has(_ part: String, _ wait: TimeInterval = 7) -> Bool { any(part).waitForExistence(timeout: wait) }
+  /// The last one on the page with these words: "Sign in" is a title, a link and a button
+  func press(_ label: String, _ wait: TimeInterval = 1.6) {
+    let all = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label))
+    guard all.firstMatch.waitForExistence(timeout: 6) else { return check("press \(label)", false) }
+    let e = all.allElementsBoundByIndex.last { $0.isHittable } ?? all.firstMatch
+    e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); Thread.sleep(forTimeInterval: wait)
+  }
+  func hide() { if app.keyboards.firstMatch.exists { app.swipeDown(velocity: .fast); Thread.sleep(forTimeInterval: 0.8) }; if app.keyboards.firstMatch.exists { app.staticTexts.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8) } }
+  func notNow() { let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]; if b.waitForExistence(timeout: 1.5) { b.tap() }; let c = app.buttons["Not Now"]; if c.exists { c.tap() } }
+  func server(_ what: String) -> String { (try? String(contentsOf: URL(string: "http://localhost:3611/\(what)")!, encoding: .utf8)) ?? "" }
+  func waits() -> Bool { !server("about").contains("\"removalDue\":null") }
+  func lab(_ what: String, _ wait: TimeInterval) { app.open(URL(string: "muhasabah:///?lab=\(what)")!); Thread.sleep(forTimeInterval: wait) }
+  func restart() { app.terminate(); app.launch(); Thread.sleep(forTimeInterval: 7) }
+  func start(_ label: String, _ wait: TimeInterval = 2) { let e = any(label); guard e.waitForExistence(timeout: 6) else { return check("press \(label)", false) }; e.tap(); Thread.sleep(forTimeInterval: wait) }
+  func test1() {
+    _ = server("reset"); app.launch(); Thread.sleep(forTimeInterval: 6); if look != "light" { lab("out", 6) }
+    lab("in", 14); check("Today", has("Fajr")); shot("today")
+    _ = server("wait"); restart(); check("the phone with the entries asks", has("Your entries will be erased on")); shot("waits"); press("Erase them"); check("says the day", has("That happens on")); shot("let-go")
+    restart(); press("Keep my entries"); check("stopped", !waits()); shot("kept")
+    lab("out", 6); lab("login", 8); check("locked", has("Open your entries")); hide(); shot("locked"); press("I don’t have a code", 2); check("the phone first", has("Use my other phone")); shot("without"); press("Erase my earlier entries"); check("asked twice", has("Erase your earlier entries?") && !waits()); shot("sure")
+    press("Keep my entries"); check("nothing happened", !waits()); press("I don’t have a code", 2); press("Erase my earlier entries"); start("Erase them on", 5); check("now it waits", waits()); shot("begun")
+    lab("onboard", 8); check("Today says the day", has("Your earlier entries are erased on")); shot("today-after"); restart(); check("also after a restart", has("Your earlier entries are erased on"))
+    press("Get them back", 2); check("back to the lock", has("Open your entries")); hide(); shot("back"); press("Use my other phone instead", 4); check("the scan opens there too", has("Nothing to type here")); shot("scan")
+  }
+}

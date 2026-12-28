@@ -133,7 +133,7 @@ export class FakeAccount {
     remove: (token) =>
       this.asked('POST /vault/removal', null, () => {
         if (!token) {
-          this.waits = { removalDue: '2027-01-06T10:00:00.000Z', kind: 'vault', emailChangeDue: null };
+          this.waits = { removalDue: new Date(Date.now() + 14 * 86400000).toISOString(), kind: 'vault', emailChangeDue: null };
           return { removalDue: this.waits.removalDue! };
         }
         this.known(token);
