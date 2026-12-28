@@ -10,7 +10,7 @@ env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   build:
-    strategy: { matrix: { commit: ['1ce9acc6791df5912cdce817493325f42c0ef241', 'f6ee19b82e51db855d5fbf39da63fdb0b38e8aa1'] } }
+    strategy: { matrix: { commit: ['09a3ea48ba808f7a31833cf4d5ddc7a1574cba0e', 'f6ee19b82e51db855d5fbf39da63fdb0b38e8aa1'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -41,7 +41,7 @@ jobs:
         with: { path: app.apk, key: "${{ steps.built.outputs.cache-primary-key }}" }
   over:
     needs: build
-    strategy: { fail-fast: false, matrix: { part: [all, full, deletes, look, dark] } }
+    strategy: { fail-fast: false, matrix: { part: [starts-old, starts-new, starts-old2, starts-new2] } }
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - uses: actions/cache/restore@v4
-        with: { path: app.apk, key: "over-1ce9acc6791df5912cdce817493325f42c0ef241-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
+        with: { path: app.apk, key: "over-09a3ea48ba808f7a31833cf4d5ddc7a1574cba0e-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk old.apk
       - uses: actions/cache/restore@v4
         with: { path: app.apk, key: "over-f6ee19b82e51db855d5fbf39da63fdb0b38e8aa1-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }

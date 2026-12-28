@@ -131,4 +131,12 @@ def deletes():
         if any(t == 'Try again' for t, *_ in nodes()):
             empty(); tap('Try again'); time.sleep(4); say('after room and Try again:', [t for t, *_ in nodes()]); files(f'deleted {time_}, tried again'); shot(f'again-{time_}')
         empty(); sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} 1'); time.sleep(8); files(f'deleted {time_}, at the next start with room again'); look_for_pieces()
-{'all': everything, 'full': no_room, 'deletes': deletes, 'look': look, 'dark': look}[PART]()
+def starts(apk):
+    say('install:', adb('install', apk).decode().strip()); bad = 0
+    for i in range(1, 25):
+        if i % 2: fill(); empty()
+        sh(f'pm clear {APP}'); server('reset'); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); say('## start', i); lab('in', 45)
+        if not any('DONE in' in x for x in said[-6:]):
+            bad += 1; shot(f'bad-{i}'); say('server:', server('about')); say(sh('logcat -d | grep -v "jni_lib_merge\\|PropertyUpdater" | grep -iE "ReactNative|muhasabah|AndroidRuntime|OkHttp|ANR|SecureStore|expo" | tail -60'))
+    say('BAD', bad)
+{'starts-old': lambda: starts(OLD), 'starts-new': lambda: starts(NEW), 'starts-old2': lambda: starts(OLD), 'starts-new2': lambda: starts(NEW), 'all': everything, 'full': no_room, 'deletes': deletes, 'look': look, 'dark': look}[PART]()

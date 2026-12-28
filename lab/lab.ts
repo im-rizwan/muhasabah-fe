@@ -9,7 +9,7 @@ const ask = request as unknown as (route: string, options?: object) => Promise<a
 const say = (...a: unknown[]) => console.log('[lab]', ...a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))));
 const day = (back: number) => { const d = new Date(Date.now() - back * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const until = async (ok: () => boolean) => { for (let i = 0; i < 100 && !ok(); i++) await new Promise((r) => setTimeout(r, 200)); };
-const login = async () => { await until(() => useAuthStore.getState().status !== 'booting'); await useAuthStore.getState().startSession(await authApi.login('lab@example.org', 'Correct-horse-9')); };
+const login = async () => { await until(() => useAuthStore.getState().status !== 'booting'); say('AT', useAuthStore.getState().status); const answer = await authApi.login('lab@example.org', 'Correct-horse-9'); say('AT', 'answered'); await useAuthStore.getState().startSession(answer); say('AT', 'started'); };
 const WHAT: Record<string, () => Promise<void>> = {
   async in() {
     await login();
@@ -59,6 +59,7 @@ const WHAT: Record<string, () => Promise<void>> = {
 };
 const take = (url: string | null) => {
   const what = /[?&]lab=(\w+)/.exec(url ?? '')?.[1];
+  say('GOT', url ?? 'nothing');
   if (!what) return;
   WHAT[what]!().then(() => say('DONE', what), (e: unknown) => say('FAILED', what, String(e), (e as Error)?.stack?.slice(0, 600) ?? ''));
 };
