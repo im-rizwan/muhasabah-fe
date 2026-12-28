@@ -108,7 +108,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: im-rizwan/track-your-life
-          ref: 39d4cd96f11e59a52df63651de877205c23d4d1d
+          ref: 939936f9e025409666e5f4369792635cc5d9cb1a
           path: backend
       - uses: actions/setup-node@v4
         with:
@@ -130,3 +130,19 @@ jobs:
           VAULT_PG: postgresql://postgres@localhost:5433
         # The app's timers (it looks for other devices' entries every minute) would keep it open once the tests are over
         run: npm run test:e2e -- e2e/vault --forceExit
+
+  two-servers:
+    name: An app for another server right after one for the live server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: |
+          npx expo export --platform web --output-dir a >/dev/null
+          EXPO_PUBLIC_API_URL=http://localhost:3611/api/v1 npx expo export --platform web --output-dir b >/dev/null
+          npx expo export --platform web --output-dir c >/dev/null
+          for d in a b c; do echo $d; cat $d/_expo/static/js/web/*.js | grep -o "apiUrl:[^,]*" | sort | uniq -c; done
+          cat b/_expo/static/js/web/*.js | grep -q 'apiUrl:"http://localhost:3611' && ! cat a/_expo/static/js/web/*.js c/_expo/static/js/web/*.js | grep -q localhost:3611
