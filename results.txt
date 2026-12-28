@@ -1,0 +1,42 @@
+PASS a 1.1.0 phone can make no account once the day is set ((403, 'TERMS_NOT_AGREED'))
+PASS a 1.1.0 phone can make no account once the day is set ((403, 'TERMS_NOT_AGREED'))
+PASS it asks the age first 
+PASS no email or password yet, and Europe is named (['How old are you?', 'We ask this before you make an account.', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.', 'How old are you?', 'We ask this before you make an account.', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.'])
+PASS nothing happens without an answer 
+PASS under 18: a kind no 
+PASS and no second try right away 
+PASS the server heard nothing of it (0+0)
+  files on the phone that say "under 18": []
+PASS after the app was closed it asks again 
+PASS 18 or over: the form 
+  the box: checkbox, unchecked|false
+PASS the box is there, and not ticked 
+  typed (type): the field has lample.org | 
+  the app has lample.org | 
+  typed (slow): the field has lab@example.org | 
+  the app has lab@example.org | 
+  the fields have lab@example.org | Correct-horse-9
+PASS without the tick it says what is missing 
+PASS and nothing was sent (0+0)
+  the box: checkbox, checked|false
+PASS ticked 
+PASS then the code is on its way 
+PASS the sign-up holds the day of the Terms (1 2027-01-15)
+  no answer to slow 540490
+  no answer to shot /Users/runner/work/muhasabah-fe/muhasabah-fe/shots/light-15-iphone-confirmed.png
+FAIL and so does the account 
+  no answer to open muhasabah:///?lab=rest
+  phone says: 
+  no answer to open muhasabah://settings/privacy
+  no answer to wait 20 Your privacy
+  no answer to texts
+  not seen: Your privacy | ['']
+FAIL Your privacy is there 
+  no answer to up
+  no answer to wait 5 Privacy Policy
+  no answer to texts
+  not seen: Privacy Policy | ['']
+FAIL and links both pages 
+  no answer to shot /Users/runner/work/muhasabah-fe/muhasabah-fe/shots/light-16-iphone-your-privacy.png
+  no answer to end
+BAD 3
