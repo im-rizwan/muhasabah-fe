@@ -1,0 +1,73 @@
+PASS day: 18 pieces, none over another and none past the edge (0, narrowest 10.3, top 102)
+PASS day: nothing wider than the page
+PASS day-dark-360: 18 pieces, none over another and none past the edge (0, narrowest 9.4, top 138)
+PASS day-dark-360: nothing wider than the page
+PASS long: 31 pieces, none over another and none past the edge (0, narrowest 6.4, top 138)
+PASS long: nothing wider than the page
+{"Fajr":38,"Morning adhkar":54,"No phone before Fajr":70,"Quran":90,"Istighfar":106,"Dhuhr":126,"Learn":150,"Fast":166,"Drink water":182,"Asr":202,"Vitamin D":226,"The white tablet":242,"Water the plants":262,"Maghrib":282,"Before I sleep":306,"Read with the children":322,"Call my mother":338,"Isha":358}
+film fill: 170 frames in 3.2 s
+PASS what is logged is what it showed (4 of 8 glasses)
+PASS Undo empties it
+film sweep: 165 frames in 3.1 s
+PASS several are done at once (4 to 10)
+PASS one Undo takes them all back (4)
+film carry: 253 frames in 4.7 s
+PASS it stands after Maghrib now ({"Fajr":38,"Morning adhkar":54,"Quran":70,"Istighfar":90,"Dhuhr":110,"Learn":134,"Fast":150,"Drink water":166,"Asr":186,"Vitamin D":210,"The white tablet":226,"Water the plants":242,"Maghrib":266,"No phone before Fajr":290,"Before I sleep":306,"Read with the children":322,"Call my mother":338,"Isha":358})
+PASS Undo puts it back
+film yesterday: 144 frames in 2.9 s
+PASS it is yesterday (Yesterday)
+PASS yesterday: 14 pieces, none over another and none past the edge (0, narrowest 12.7, top 102)
+PASS yesterday: nothing wider than the page
+film back-to-today: 145 frames in 2.8 s
+PASS and back past the other end (Maghrib at 6:04 PM)
+film week: 64 frames in 2.6 s
+PASS a pinch is the week (The week)
+film weeks: 57 frames in 2.3 s
+PASS another is the weeks (The last five weeks)
+PASS nothing wider than the page
+film into: 66 frames in 1.6 s
+PASS a tap goes into the day that was named (Thursday 3 December, A deeply present day / Thursday 3 December)
+PASS that day: 16 pieces, none over another and none past the edge (0, narrowest 11.4, top 102)
+PASS that day: nothing wider than the page
+PASS and back (Asr, Now · Not logged yet. 14 left)
+film all-at-once: 169 frames in 5.6 s
+PASS out and in again in two moves (Your day)
+PASS the button goes to the weeks
+FAIL with reduced motion the week is there at once
+FAIL two fingers on a trackpad: the week (The last five weeks)
+PASS and the page itself is not zoomed
+PASS the other mouse button does nothing (null)
+FAIL slides do nothing: 60 times, 3 wrong (The last five weeks ; The last five weeks ; a sheet: Vitamin D)
+PASS scrolls are the page’s: 40 times, 0 wrong
+PASS small slips of two fingers are nothing: 40 times, 0 wrong
+PASS pinches are one step: 40 times, 0 wrong
+PASS holding and letting go off the bar is nothing: 20 times, 0 wrong
+14 things, 1 times slower, slide: middle / 95th / longest ms 17 / 17 / 17
+14 things, 1 times slower, zoom: middle / 95th / longest ms 0 / 17 / 17
+FAIL Back to today is there to press
+14 things, 1 times slower, yesterday: middle / 95th / longest ms 0 / 17 / 17
+14 things, 1 times slower, sweep: middle / 95th / longest ms 0 / 17 / 17
+14 things, 6 times slower, slide: middle / 95th / longest ms 0 / 17 / 83
+PASS 14 things: slide keeps up on a slow machine (0 / 17 / 83)
+14 things, 6 times slower, zoom: middle / 95th / longest ms 0 / 17 / 133
+PASS 14 things: zoom keeps up on a slow machine (0 / 17 / 133)
+FAIL Back to today is there to press
+14 things, 6 times slower, yesterday: middle / 95th / longest ms 0 / 17 / 17
+PASS 14 things: yesterday keeps up on a slow machine (0 / 17 / 17)
+14 things, 6 times slower, sweep: middle / 95th / longest ms 17 / 17 / 17
+PASS 14 things: sweep keeps up on a slow machine (17 / 17 / 17)
+22 things, 1 times slower, slide: middle / 95th / longest ms 17 / 17 / 83
+22 things, 1 times slower, zoom: middle / 95th / longest ms 0 / 17 / 17
+FAIL Back to today is there to press
+22 things, 1 times slower, yesterday: middle / 95th / longest ms 0 / 17 / 17
+22 things, 1 times slower, sweep: middle / 95th / longest ms 0 / 17 / 17
+22 things, 6 times slower, slide: middle / 95th / longest ms 0 / 17 / 17
+PASS 22 things: slide keeps up on a slow machine (0 / 17 / 17)
+22 things, 6 times slower, zoom: middle / 95th / longest ms 0 / 17 / 133
+PASS 22 things: zoom keeps up on a slow machine (0 / 17 / 133)
+FAIL Back to today is there to press
+22 things, 6 times slower, yesterday: middle / 95th / longest ms 0 / 17 / 17
+PASS 22 things: yesterday keeps up on a slow machine (0 / 17 / 17)
+22 things, 6 times slower, sweep: middle / 95th / longest ms 0 / 17 / 17
+PASS 22 things: sweep keeps up on a slow machine (0 / 17 / 17)
+PASS no errors on the page
