@@ -285,6 +285,39 @@ describe('where someone is reading is never a save of its own', () => {
     expect(await verses(other)).toEqual([7]);
   });
 
+  // Security review, 111
+  test('both read on in the same place, on two days: whoever hears of the other last sends nothing back', async () => {
+    const { server, phone, other } = await two();
+    await place(phone, 1);
+    await phone.pray('ZUHR');
+    await phone.keep.send();
+    await other.keep.send();
+    const { id } = (await phone.ask('GET', '/quran/kept')).data.places[0] as { id: string };
+    const go = (d: Device, verse: number, date: string) => d.ask('PUT', '/quran/place', { surah: 67, verse, date, id });
+    clock.now += 1_000;
+    await go(phone, 5, '2026-12-24');
+    clock.now += 1_000;
+    await go(other, 9, '2026-12-23');
+    clock.now += 1_000;
+    await other.pray('ASR');
+    await other.keep.send();
+    const saves = server.seen.length;
+    await phone.keep.send();
+    expect(await verses(phone)).toEqual([9]);
+    expect([server.seen.length, phone.state.waiting]).toEqual([saves, 0]);
+    // What settling changes beside it still goes: the same prayer logged on both
+    clock.now += 1_000;
+    await go(phone, 12, '2026-12-24');
+    await other.pray('ISHA');
+    await other.keep.send();
+    clock.now += 1_000;
+    await phone.pray('ISHA');
+    await phone.keep.send();
+    await other.keep.send();
+    expect([await phone.prayers(), await other.prayers()]).toEqual([['ASR', 'FAJR', 'ISHA', 'ZUHR'], ['ASR', 'FAJR', 'ISHA', 'ZUHR']]);
+    expect([await verses(phone), await verses(other), phone.state.waiting, other.state.waiting]).toEqual([[12], [12], 0, 0]);
+  });
+
   test('signing out makes no save for it, and doesn’t speak of something unsent', async () => {
     const { server, phone } = await first();
     await place(phone, 8);
@@ -311,5 +344,33 @@ describe('whether there is something to lose', () => {
     expect(phone.state.toLose).toBe(false);
     await make(phone);
     expect(phone.state.toLose).toBe(true);
+  });
+});
+
+// Security review, 113
+describe('signing out after the server ended the session', () => {
+  test('forgets the key and the entries, which were only closed', async () => {
+    const { phone } = await first();
+    await phone.keep.close();
+    expect(await phone.keep.leave({ tryFirst: false, who: ACCOUNT.id })).toBe(true);
+    expect([phone.key, phone.shelves.size]).toEqual([null, 0]);
+  });
+  test('keeps them when something wasn’t sent, until they say that it may be lost', async () => {
+    const { server, phone } = await first();
+    server.offline = true;
+    await phone.pray('ASR');
+    await phone.keep.close();
+    expect(await phone.keep.leave({ tryFirst: false, who: ACCOUNT.id })).toBe(false);
+    expect([phone.key !== null, phone.shelves.size, phone.keep.stays(ACCOUNT.id)]).toEqual([true, 1, true]);
+    expect(await phone.keep.leave({ tryFirst: false, who: ACCOUNT.id, losing: true })).toBe(true);
+    expect([phone.key, phone.shelves.size]).toEqual([null, 0]);
+  });
+  test('and nothing goes of someone else, or of someone who came back meanwhile', async () => {
+    const { phone } = await first();
+    await phone.keep.close();
+    await phone.keep.leave({ tryFirst: false, who: 'someone else' });
+    await phone.keep.open(ACCOUNT);
+    await phone.keep.send();
+    expect(await phone.prayers()).toEqual(['FAJR']);
   });
 });

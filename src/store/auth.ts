@@ -383,7 +383,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         async () => {
           if (keepEntries) await keep.close();
           // What couldn't be sent stays on the device, locked, unless they said that it may go
-          else if (await keep.leave({ tryFirst: !!tokens && !local, losing })) await lastKeptStore.clear();
+          else if (await keep.leave({ tryFirst: !!tokens && !local, losing, who: leaving })) await lastKeptStore.clear();
         }
       );
       if (tokens && !local) {
@@ -427,7 +427,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // The account is gone on the server. So everything goes here that can, and nobody stays signed in
     const refused = await everyOne(
       () => discardQueueOnSignOut({ tryFirst: false }),
-      () => keep.leave({ tryFirst: false, losing: true }),
+      () => keep.leave({ tryFirst: false, losing: true, who: user?.id }),
       lastKeptStore.clear,
       tokenStore.clear,
       lastEmailStore.clear,
