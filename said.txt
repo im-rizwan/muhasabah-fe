@@ -1,0 +1,8 @@
+file:///home/runner/work/muhasabah-fe/muhasabah-fe/test.mjs:28
+await part('gestures', async () => {
+^
+
+ReferenceError: part is not defined
+    at file:///home/runner/work/muhasabah-fe/muhasabah-fe/test.mjs:28:1
+
+Node.js v22.24.0
