@@ -45,16 +45,26 @@ export function ShortcutBody() {
   const { status, refresh } = useStatus();
   const { settings, change } = usePauseSettings();
   const [noShortcuts, setNoShortcuts] = useState(false);
+  const [switchedOff, setSwitchedOff] = useState(false);
   if (!status) return null;
   const day = today();
+  const open = () => void Linking.openURL(SHORTCUTS).catch(() => setNoShortcuts(true));
+  const missing = 'Shortcuts isn’t on this iPhone. You can get it from the App Store: it’s Apple’s own app, and free.';
 
   return (
     <>
       <ListGroup footer="Nothing happens until you also set it up in Apple’s Shortcuts app, below.">
-        <SwitchRow label="Pause before apps" checked={settings.on} onChange={(on) => change({ on })} />
+        <SwitchRow label="Pause before apps" checked={settings.on} onChange={(on) => (setSwitchedOff(!on), change({ on }))} />
       </ListGroup>
 
-      {!settings.on ? null : (
+      {!settings.on ? (
+        // Only they can delete it, and until then iOS starts us each time that app opens (api/quiet.ts)
+        switchedOff || status.ran ? (
+          <Notice title="Remove the automation in Shortcuts too" actionLabel="Open Shortcuts" onAction={open}>
+            {noShortcuts ? missing : `If you made one, open Automation there and delete it. Until then your iPhone starts ${APP_NAME} for a moment each time that app opens. No pause comes.`}
+          </Notice>
+        ) : null
+      ) : (
         <>
           <SeasonOver settings={settings} day={day} onKeep={() => change({ season: null })} />
 
@@ -73,11 +83,11 @@ export function ShortcutBody() {
                   <Text style={styles.words}>{step}</Text>
                 </View>
               ))}
-              <Button block onPress={() => void Linking.openURL(SHORTCUTS).catch(() => setNoShortcuts(true))}>
+              <Button block onPress={open}>
                 Open Shortcuts
               </Button>
               <Text variant="caption" color="inkMuted">
-                {noShortcuts ? 'Shortcuts isn’t on this iPhone. You can get it from the App Store: it’s Apple’s own app, and free.' : 'Buttons can have other names on newer versions of iOS. To stop it for an app, delete its automation there.'}
+                {noShortcuts ? missing : 'Buttons can have other names on newer versions of iOS. To stop it for an app, delete its automation there.'}
               </Text>
             </Card>
           </View>
