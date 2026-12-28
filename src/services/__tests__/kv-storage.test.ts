@@ -1,3 +1,4 @@
+import { mmkv, phone } from '../__testutils__/pages';
 import type { KeyValueStorage } from '../kv-storage';
 
 jest.mock('../device-key', () => ({ deviceKey: () => 'a'.repeat(64) }));
@@ -47,44 +48,44 @@ it('is persistent when MMKV opens, locked with the phone’s key, and the readab
   expect(map.get('k')).toBe('v');
 });
 
-/** A file as MMKV keeps one: what is set or removed is written behind the rest, and emptying cuts it to one page that still holds what it held. */
-class Pages {
-  page = 4_096;
-  bytes = '';
-  used = 0;
-  map = new Map<string, string>();
-  private write(text: string): void {
-    this.bytes = this.bytes.slice(0, this.used) + text + this.bytes.slice(this.used + text.length);
-    this.used += text.length;
-  }
-  getString = (k: string) => this.map.get(k);
-  getAllKeys = () => [...this.map.keys()];
-  set = (k: string, v: string) => {
-    this.map.set(k, v);
-    this.write(`${k}=${v};`);
+describe('forgetting', () => {
+  const forget = (page = 4_096) => {
+    Object.assign(phone, { page, room: Infinity });
+    phone.files.clear();
+    const storage = load(() => mmkv)('test');
+    return { storage, file: phone.files.get('test.locked')! };
   };
-  remove = (k: string) => {
-    this.map.delete(k);
-    this.write(`${k}-;`);
-  };
-  clearAll = () => {
-    this.map.clear();
-    this.bytes = this.bytes.slice(0, this.page);
-    this.used = 0;
-  };
-}
-it.each([4_096, 16_384])('leaves nothing of what it forgets in the file, with pages of %i', (page) => {
-  const file = Object.assign(new Pages(), { page });
-  const storage = load(() => ({ existsMMKV: () => false, createMMKV: () => file }))('test');
-  storage.set('settings.me', 'at Fajr');
-  for (let n = 0; n < 900; n++) storage.set(`plan.${n}`, 'my evening walk');
-  storage.remove('plan.0');
-  expect(file.bytes).toContain('plan.0=my evening walk');
-  storage.clear(['settings.me', 'never there']);
-  expect(storage.keys()).toEqual(['settings.me']);
-  expect(storage.getString('settings.me')).toBe('at Fajr');
-  expect(file.bytes).not.toMatch(/plan|walk/);
-  storage.clear();
-  expect(storage.keys()).toEqual([]);
-  expect(file.bytes).not.toMatch(/Fajr/);
+
+  it.each([4_096, 16_384])('leaves nothing of it in the file, with pages of %i', (page) => {
+    const { storage, file } = forget(page);
+    storage.set('settings.me', 'at Fajr');
+    for (let n = 0; n < 900; n++) storage.set(`plan.${n}`, 'my evening walk');
+    storage.remove('plan.0');
+    expect(file.bytes).toContain('plan.0=my evening walk');
+    storage.clear(['settings.me', 'never there']);
+    expect(storage.keys()).toEqual(['settings.me']);
+    expect(storage.getString('settings.me')).toBe('at Fajr');
+    expect(file.bytes).not.toMatch(/plan|walk/);
+    storage.clear();
+    expect(storage.keys()).toEqual([]);
+    expect(file.bytes).not.toMatch(/Fajr/);
+  });
+
+  // Security review, 104
+  it('forgets on a phone with no room left too, keeps what stays, and takes the old words the next time', () => {
+    const { storage, file } = forget();
+    storage.set('settings.me', 'at Fajr');
+    storage.set('plan', 'my evening walk');
+    phone.room = 0;
+    expect(() => storage.set('long', 'x'.repeat(9_000))).toThrow();
+    storage.clear(['settings.me']);
+    expect(storage.keys()).toEqual(['settings.me']);
+    expect(storage.getString('settings.me')).toBe('at Fajr');
+    storage.clear();
+    expect(storage.keys()).toEqual([]);
+    expect(file.bytes).toMatch(/walk/);
+    phone.room = Infinity;
+    storage.clear();
+    expect(file.bytes).not.toMatch(/walk|Fajr/);
+  });
 });

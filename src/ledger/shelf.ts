@@ -13,7 +13,7 @@ export async function openShelf(userId: string): Promise<Shelf & { close(): Prom
   let db = await opened(file);
   if (!db) {
     // Restored to another phone, or its key is gone: nothing can read it any more. What it held is on the server
-    await SQLite.deleteDatabaseAsync(file);
+    await remove(file);
     db = await opened(file);
     if (!db) throw new Error('The storage on this phone could not be opened');
   }
@@ -62,8 +62,17 @@ async function opened(file: string): Promise<SQLite.SQLiteDatabase | null> {
 }
 
 /** Takes one account off this phone. */
-export const removeShelf = async (userId: string): Promise<void> => {
-  await SQLite.deleteDatabaseAsync(fileOf(userId)).catch((error: unknown) => {
-    if (!/not found|does not exist/i.test(String(error))) throw error;
-  });
-};
+export const removeShelf = (userId: string): Promise<void> => remove(fileOf(userId));
+
+/**
+ * The file, and those that SQLite keeps beside it while it's open. Closing it
+ * takes them along, but not on a phone with no room left, and
+ * `deleteDatabaseAsync` only takes the one file it is given.
+ */
+async function remove(file: string): Promise<void> {
+  for (const part of ['', '-wal', '-shm', '-journal']) {
+    await SQLite.deleteDatabaseAsync(file + part).catch((error: unknown) => {
+      if (!/not found|does not exist/i.test(String(error))) throw error;
+    });
+  }
+}

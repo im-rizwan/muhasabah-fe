@@ -49,7 +49,8 @@ function useSignOut() {
     void useAuthStore
       .getState()
       .signOut()
-      .then(() => router.replace('/sign-in'));
+      // Refused by the phone: the sheet asks once more, and says why it doesn't work
+      .then(() => router.replace('/sign-in'), () => setAsking(true));
   };
   return { signOut, sheet: <SignOutSheet visible={asking} onClose={() => setAsking(false)} /> };
 }

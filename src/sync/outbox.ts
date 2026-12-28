@@ -1217,14 +1217,18 @@ export class Outbox {
       outageUntil: 0,
     };
     const raw = this.deps.storage.getString(STORAGE_KEY);
-    if (!raw) return empty;
+    // Nothing in it, but what was sent for someone could still be in the file: it is written over at a start, for one that couldn't be before
+    if (!raw) {
+      this.deps.storage.clear();
+      return empty;
+    }
     try {
       const parsed = JSON.parse(raw) as Partial<Persisted>;
       const ownerId = parsed.ownerId ?? null;
       const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
       // Saved before entries carried their owner: they were the queue's
       for (const e of entries) if (e.ownerId === undefined) e.ownerId = ownerId;
-      // Nobody's, and empty: what an earlier version sent for someone could still be in the file
+      // Nobody's, and empty: the same
       if (ownerId === null && !entries.length) this.deps.storage.clear();
       return {
         ownerId,

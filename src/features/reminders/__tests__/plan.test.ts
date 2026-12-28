@@ -8,7 +8,7 @@ import { makePlan, PLAN_DAYS, timesOn, wallClock, type PlanInput, type PlanItem 
 import { DEFAULTS, type ReminderSettings } from '../settings';
 import { ALL_DONE, CHANNELS, EVENING, FEW_OPEN, GOING_QUIET, HOPE } from '../words';
 
-jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => ({ getString: () => undefined, set: () => undefined, remove: () => undefined }) }));
+jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => ({ getString: () => undefined, set: () => undefined, remove: () => undefined, clear: () => undefined }) }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 
