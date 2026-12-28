@@ -1,5 +1,5 @@
 import '../__testutils__/mocks';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { useToastStore } from '@/components/ui/Toast';
 import type { RoutineCalendar, RoutineItem } from '@/api/routine';
 import { eachDay } from '@/features/rhythm/dates';
@@ -143,10 +143,23 @@ it('excused days turned on by mistake are taken off alone, and Undo brings them 
   expect(await sizes(p, read, '2027-02-01', '2027-02-08')).toBe('5 x x x x x x x');
 });
 
-it('a day of an earlier week says “that week”', async () => {
+it('a habit of so many times a week is drawn as pieces that fill, on a day of an earlier week too', async () => {
   const p = await phone(new Date(2026, 11, 20, 14, 0));
   const gym = await p.habit({ name: 'Gym', unit: 'TIMES', target: 1, perWeek: 3 }, '2026-12-01');
   await p.tick(gym, '2026-12-08');
   await openApp('/rhythm/day/2026-12-09');
-  expect(await screen.findByText('1 of 3 that week')).toBeTruthy();
+  expect(await screen.findByText('that week', { includeHiddenElements: true })).toBeTruthy();
+  // Today is open under it, with a week of its own
+  const hidden = { includeHiddenElements: true };
+  const week = () => within(screen.getAllByTestId('week-pieces', hidden).find((w) => within(w).queryByText('that week', hidden))!);
+  const pieces = () => [week().queryAllByTestId('week-piece-done', hidden).length, week().queryAllByTestId('week-piece-open', hidden).length];
+  expect(pieces()).toEqual([1, 2]);
+  // To a screen reader the row says it in words
+  expect(await button(/^Gym, 1 of 3 that week/)).toBeTruthy();
+  await press(await screen.findByRole('checkbox', { name: 'Gym: Not yet' }));
+  await settle(200);
+  expect(pieces()).toEqual([2, 1]);
+  await press(await screen.findByRole('checkbox', { name: 'Gym: Done' }));
+  await settle(200);
+  expect(pieces()).toEqual([1, 2]);
 });
