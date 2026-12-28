@@ -1,5 +1,5 @@
 import AppIntents
-import MuhasabahPause
+internal import MuhasabahPause
 
 // Our action in Apple's Shortcuts app: "Pause before an app". It is copied into the app itself by
 // plugins/with-pause-iphone.js, because iOS finds actions only there. It needs no permission from Apple:
