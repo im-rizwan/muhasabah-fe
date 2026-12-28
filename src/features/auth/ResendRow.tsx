@@ -35,5 +35,6 @@ export function ResendRow({ resendIn, sending, onResend, hidden }: ResendRowProp
 }
 
 const useStyles = makeStyles((t) => ({
-  row: { minHeight: t.size.controlMd, alignItems: 'center', justifyContent: 'center' },
+  // A row, because a button that isn't `block` stands at the start of a column
+  row: { flexDirection: 'row', minHeight: t.size.controlMd, alignItems: 'center', justifyContent: 'center' },
 }));
