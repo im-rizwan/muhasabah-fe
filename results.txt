@@ -1,0 +1,23 @@
+PASS it says so on the page 
+PASS what was typed is there 
+PASS Sign in has the address 
+PASS Back: the page as it was 
+PASS Forgot has it too 
+PASS from there to Sign in 
+PASS again the page 
+PASS Create account is back 
+PASS 201 for an address: the code page 
+PASS a wrong code says what to do 
+PASS closed and opened again: the code page 
+PASS too old 
+PASS a new one 
+PASS Sign in from the code page 
+PASS Change email 
+PASS and then it opens on Sign in 
+PASS confirmed already 
+FAIL no answer Back | Back | Step 2 of 7 | Step 2 of 7 · Confirm your email | Check your email | We’ve written to lost@lab.example. If you’re new here, the email has a 6‑digit code. Change email | Change email | 1, 2, 3, 4, 5, 6, 123456 | 1 | 2 | 3 | 4 | 5 | 6 | That code isn’t right, or it has expired. Use the newest email, or send a new code. | busy | Confirm email | Send a new code | Send a new code | No code
+FAIL it may have worked Back | Back | Step 2 of 7 | Step 2 of 7 · Confirm your email | Check your email | We’ve written to lost@lab.example. If you’re new here, the email has a 6‑digit code. Change email | Change email | 1, 2, 3, 4, 5, 6, 123456 | 1 | 2 | 3 | 4 | 5 | 6 | That code isn’t right, or it has expired. Use the newest email, or send a new code. | busy | Confirm email | Send a new code | Send a new code | No code
+PASS run out 
+FAIL begins again Back | Back | Step 1 of 7 | Step 1 of 7 · Your account | Create your account | Only you can read what you log. We’ll send a 6-digit code to confirm your email. | Email | Email | old@lab.example | Password | Password | •••••••••••• | Show password | 8 or more characters, done | 8 or more characters | Upper and lower case, done | Upper and lower case | A number, done | A number | A symbol, like ! or
+PASS no more emails 
+PASS offline 
