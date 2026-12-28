@@ -349,7 +349,7 @@ export function buildReport(id: ReportId, data: RangeInsights, range: Pick<Range
             : []),
           ...(h.foods.length ? [list('Sunnah foods', h.foods.map((f) => ({ key: f.id, title: f.name, icon: 'health' as const, value: plural(f.days, 'day', 'days') })))] : []),
           ...(h.fitrah.length
-            ? [list('Fitrah', h.fitrah.map((f) => ({ key: f.id, title: f.name, icon: 'check' as const, value: fitrahValue(f) })), 'No calories, weight or targets, by design.')]
+            ? [list('Fitrah', h.fitrah.map((f) => ({ key: f.id, title: f.name, icon: 'check' as const, value: fitrahValue(f) })), 'The app counts no calories and sets no targets, by design.')]
             : []),
         ],
       };

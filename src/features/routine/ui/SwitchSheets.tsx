@@ -7,10 +7,8 @@ import { differenceInCalendarDays } from 'date-fns';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { ChipGroup, SheetCaption } from '@/features/shared/FormParts';
 import { dayWithToday, fromDay, shiftDay, today as todayOf, type Day } from '@/features/shared/dates';
-import type { useSheetFlow } from '@/features/shared/useSheetFlow';
 import type { RoutineCalendar, RoutineSwitch, VersionKind } from '@/api/routine';
 import { ramadan, versionOn, without } from '../versions';
-import { shortDay } from '../words';
 
 /** Its days, first and last. */
 export interface Dates {
@@ -36,10 +34,15 @@ export function firstDates(kind: VersionKind, today: Day): Dates {
   return { startDate: today, endDate: shiftDay(today, 6) };
 }
 
+export type DateSheet = 'dates' | 'first' | 'last';
+
 export interface SwitchSheetsProps {
-  flow: ReturnType<typeof useSheetFlow<'dates' | 'first' | 'last' | 'rename' | 'remove'>>;
+  /** The sheets it is part of (useSheetFlow). */
+  flow: { is: (sheet: DateSheet) => boolean; swap: (sheet: DateSheet) => void; close: () => void; onClosed: () => void; swapping: boolean };
   name: string;
   kind: VersionKind;
+  /** The days it is suggested for, when it isn't Ramadan's or a week from today. */
+  suggested?: Dates;
   /** The days it has already; null: it's being turned on. */
   row: RoutineSwitch | null;
   calendar: RoutineCalendar | undefined;
@@ -47,13 +50,13 @@ export interface SwitchSheetsProps {
 }
 
 /** From when to when a version is on. It always has a last day, so the usual routine comes back by itself. */
-export function SwitchSheets({ flow, name, kind, row, calendar, onSave }: SwitchSheetsProps) {
+export function SwitchSheets({ flow, name, kind, row, calendar, suggested, onSave }: SwitchSheetsProps) {
   const today = todayOf();
-  const [dates, setDates] = useState<Dates>(() => row ?? firstDates(kind, today));
+  const [dates, setDates] = useState<Dates>(() => row ?? suggested ?? firstDates(kind, today));
   // Afresh each time it's opened, not on the way back from choosing a day
   const using = flow.is('dates') || flow.is('first') || flow.is('last') || flow.swapping;
   useEffect(() => {
-    if (using) setDates(row ? { startDate: row.startDate, endDate: row.endDate } : firstDates(kind, today));
+    if (using) setDates(row ? { startDate: row.startDate, endDate: row.endDate } : (suggested ?? firstDates(kind, today)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [using]);
 
@@ -65,14 +68,15 @@ export function SwitchSheets({ flow, name, kind, row, calendar, onSave }: Switch
     setDates({ startDate, endDate: inMonth ? month.endDate : shiftDay(startDate, length - 1) });
   };
   // Another version may be on by then, under this one
-  const then = (row ? without(calendar, row, shiftDay(dates.endDate, 1)) : versionOn(calendar, shiftDay(dates.endDate, 1))?.version.name) ?? 'your usual routine';
+  const then = (row ? without(calendar, row, shiftDay(dates.endDate, 1)) : versionOn(calendar, shiftDay(dates.endDate, 1))?.version.name) ?? 'your everyday routine';
+  const bySuggestion = !!suggested && dates.startDate === suggested.startDate && dates.endDate === suggested.endDate;
   const byRamadan = !!month && dates.startDate <= month.endDate && dates.endDate >= month.startDate;
 
   return (
     <>
       <Sheet
         visible={flow.is('dates')}
-        title={row ? `When ${name} is on` : `Turn on ${name}`}
+        title={row ? `When ${name} is on` : `When is ${name}?`}
         size="large"
         onClose={flow.close}
         onClosed={flow.onClosed}
@@ -87,13 +91,13 @@ export function SwitchSheets({ flow, name, kind, row, calendar, onSave }: Switch
               onSave(dates);
             }}
           >
-            {row ? 'Save its days' : dates.startDate === today ? 'Turn it on' : `Turn it on from ${shortDay(dates.startDate, today)}`}
+            {row || dates.startDate !== today ? 'Save its days' : 'Start it today'}
           </Button>
         }
       >
         <SelectField label="First day" icon="clock" value={dayWithToday(dates.startDate)} disabled={begun} helper={begun ? 'It has begun, so its first day stays.' : undefined} onPress={() => flow.swap('first')} />
         <SelectField label="Last day" icon="clock" value={dayWithToday(dates.endDate)} onPress={() => flow.swap('last')} />
-        {byRamadan ? null : (
+        {byRamadan || bySuggestion ? null : (
           <ChipGroup heading="Or for">
             {LENGTHS.map((l) => (
               <Chip key={l.days} selected={length === l.days} disabled={shiftDay(dates.startDate, l.days - 1) < today} onChange={() => setDates({ ...dates, endDate: shiftDay(dates.startDate, l.days - 1) })}>
@@ -105,7 +109,9 @@ export function SwitchSheets({ flow, name, kind, row, calendar, onSave }: Switch
         <SheetCaption>
           {byRamadan
             ? 'These are Ramadan’s days in a calculated calendar. Where you live it may begin or end a day apart, so change them when you know.'
-            : `The day after, ${then} is back. You can end it sooner.`}
+            : bySuggestion
+              ? 'These are from a calculated calendar. Where you live they may be a day apart, so change them when you know.'
+              : `The day after, ${then} is back. You can end it sooner.`}
         </SheetCaption>
       </Sheet>
       <DayPickerSheet

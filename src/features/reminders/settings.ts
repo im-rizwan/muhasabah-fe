@@ -39,6 +39,8 @@ export interface ReminderSettings {
   evening: { on: boolean; at: string };
   /** Habits (routine item ids) with a time of their own, "HH:MM". The rest are in the evening. */
   habits: Record<string, string>;
+  /** Things in the person's own lists (their ids), each with the times of its day. */
+  own: Record<string, OwnReminder>;
   /** Nothing comes from `from` until `to`, except a habit at a time they chose themselves. */
   quiet: { from: string; to: string };
   /** Never names the prayer or the habit: only "A moment for you". */
@@ -47,6 +49,12 @@ export interface ReminderSettings {
   pausedUntil: Day | null;
   /** When reminders, or which of them come, last changed ("2026-12-22T16:27"): none from before it is shown after all. */
   since: string;
+}
+
+/** `at`: "HH:MM", as many as it is for in a day. `named`: its name may stand on the lock screen. */
+export interface OwnReminder {
+  at: string[];
+  named: boolean;
 }
 
 export const DEFAULTS: ReminderSettings = {
@@ -66,6 +74,7 @@ export const DEFAULTS: ReminderSettings = {
   talks: false,
   evening: { on: true, at: '21:00' },
   habits: {},
+  own: {},
   quiet: { from: '22:30', to: '07:00' },
   discreet: false,
   pausedUntil: null,

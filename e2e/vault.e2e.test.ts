@@ -116,8 +116,6 @@ const signIn = async (email: string) => {
   // Two devices of one person share a session here
 };
 let people = 0;
-/** An address has no account before its code was typed. In test mode the server keeps the code itself. */
-const signUpCode = () => sql('SELECT code_hash FROM accounts.newcomer ORDER BY created_at DESC LIMIT 1');
 async function person(): Promise<string> {
   const email = `vault.${process.pid}.${(people += 1)}@example.com`;
   await authApi.register(email, PASSWORD);

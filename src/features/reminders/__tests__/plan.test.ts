@@ -297,3 +297,15 @@ describe('the Hanafi Asr', () => {
     expect(Math.abs(timesOn('2026-12-24', { place, config: HANAFI, times: before })!.asr - shown('2026-12-24'))).toBeLessThan(1);
   });
 });
+
+it('says nothing of a fast on Eid, also with a time of its own and so many times a week', () => {
+  // Eid al-Fitr is Tuesday 9 March 2027 in the calendar, and the day after goes with it
+  const now = new Date(2027, 2, 5, 14, 0);
+  for (const over of [{}, { perWeek: 6 }, { every: { days: 2, from: '2027-03-05' } }] as Partial<RoutineSpan>[]) {
+    const fast = habit('f', 'Fast', { kind: 'FASTING', spans: [span({ unit: 'TIMES', target: 1, ...over })] });
+    const { items } = plan({ now, routine: [fast] }, { habits: { f: '20:00' } });
+    const days = items.filter((x) => JSON.stringify([x.title, x.body, x.about]).includes('Fast') || x.about.some((a) => a.endsWith('/habit/f'))).map((x) => x.at.slice(0, 10));
+    expect(days).toContain('2027-03-11');
+    expect(days.filter((d) => d === '2027-03-09' || d === '2027-03-10')).toEqual([]);
+  }
+});

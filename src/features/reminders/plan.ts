@@ -10,9 +10,11 @@ import { shiftDay, weekStart, type Day } from '@/features/shared/dates';
 import { localDay, parseDay } from '@/features/today/date';
 import { logsBySlot, SLOTS, type Slot } from '@/features/today/prayers';
 import { askedOf, weekOf } from '@/ledger/calendar';
+import { leftOut } from '@/ledger/falls';
 import { dayItems, eveningItems, greetingItem, lateItem, nightItems, openStep, ownItem, upNext } from './day-items';
 import { clearAt, COMPANY_DAYS, DAY, habitKey, PLAN_DAYS, prayerKey, wallClock, type DayPlan, type DayTimes, type NativePlan, type PlanInput, type PlanItem } from './item';
 import { rankOf } from './levels';
+import { ownItemsOn } from './own';
 import { prayedBy, prayerItems, wholeItem } from './prayer-items';
 import { BUTTON, CHANNELS, DISCREET, nextUp } from './words';
 
@@ -119,6 +121,8 @@ export function makePlan(input: PlanInput): NativePlan {
     for (let i = 0; i <= PLAN_DAYS; i += 1) {
       const day = shiftDay(first, i);
       if (settings.pausedUntil && day < settings.pausedUntil) continue;
+      // Before the excused days: a medicine is taken on those too
+      items.push(...ownItemsOn(day, input, PLAN_DAYS));
       if (input.excused?.(day)) continue;
       const near = i < COMPANY_DAYS;
       const one = itemsOn({ day, input, rank, times: timesOf(day), next: timesOf(shiftDay(day, 1)), taken: [] }, day === today, near);
@@ -142,7 +146,7 @@ export function makePlan(input: PlanInput): NativePlan {
 
 /** Where the week stands on a day of it for what is asked so many times a week, as far as today tells. */
 function weekStands({ today, routine }: PlanInput, day: Day, item: RoutineItem) {
-  const week = weekOf(item.spans, day, () => false);
+  const week = weekOf(item, day, () => false);
   if (!week || !today || weekStart(today.date) !== weekStart(day)) return week;
   const before = today.weeks?.find((w) => w.itemId === item.id)?.before ?? 0;
   const kept = day > today.date && routineOn(routine, today.date, today).some((r) => r.item.id === item.id && r.credit.kept);
@@ -158,6 +162,7 @@ function itemsOn(plan: DayPlan, isToday: boolean, near: boolean): { items: PlanI
   // What this week has enough of already isn't asked about on the rest of its days
   const weeks = new Map(input.routine.map((item) => [item.id, spanOn(item, day)?.excused ? null : weekStands(input, day, item)]));
   const wanted = routineOn(input.routine, day, isToday ? (input.today ?? undefined) : undefined).filter(({ item, credit }) => {
+    if (leftOut(item.kind, day, credit.span.ramadan)) return false;
     const week = weeks.get(item.id);
     return week ? week.before < week.of : credit.planned;
   });

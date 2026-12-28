@@ -6,6 +6,7 @@ import { fromMinutes, toMinutes } from '@/features/prayer-times/time';
 import { shiftDay, type Day } from '@/features/shared/dates';
 import type { Slot } from '@/features/today/prayers';
 import type { Rank } from './levels';
+import type { OwnTap, RemindedThing } from './own';
 import type { ReminderSettings } from './settings';
 import type { ChannelId } from './words';
 
@@ -39,6 +40,7 @@ export type TapData =
   /** Where the prayer just logged was prayed. The tap's `of` is the answer that logged it, its action `at:` and the place's id. */
   | { kind: 'place'; date: Day; slot: Slot; places: Place[] }
   | { kind: 'habits'; date: Day; items: HabitTap[] }
+  | { kind: 'own'; date: Day; items: OwnTap[] }
   /** How many reminders come. */
   | { kind: 'level' }
   | { kind: 'none' };
@@ -144,6 +146,8 @@ export interface PlanInput {
   /** The last times the server gave, for the day they name. */
   times: TodayPrayerTimes | null;
   routine: readonly RoutineItem[];
+  /** Things in the person's own lists that are for set days. */
+  own?: readonly RemindedThing[];
   /** Today's logs, for how far each habit has come; null when they aren't at hand. */
   today: DaySummary | null;
   /** What is already done (doneOn). */

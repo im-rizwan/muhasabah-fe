@@ -91,9 +91,13 @@ export function emptyGoal(kind: GoalKind, today: Day): GoalDraft {
 export function daysToKeep(items: readonly RoutineItem[], d: Pick<GoalDraft, 'startDate' | 'endDate'>): number {
   if (!items.length || !d.endDate) return 1;
   const { startDate, endDate } = d;
-  const spans = items.map(latestSpan);
-  const fixed = [...new Set(spans.filter((s) => !s.perWeek).flatMap((s) => s.days))];
-  return Math.max(1, plannedDays({ days: fixed }, startDate, endDate), ...spans.filter((s) => s.perWeek).map((s) => plannedDays(s, startDate, endDate)));
+  const plans = items.map((item) => ({ kind: item.kind, span: latestSpan(item) }));
+  // Days of the week together: Mondays for one and Thursdays for another are two days
+  const fixed = plans.filter(({ span: s }) => !s.perWeek && !s.every && !s.month);
+  const days = [...new Set(fixed.flatMap(({ span }) => span.days))];
+  // Only fasts among them: Eid is no day for any
+  const kind = fixed.every((p) => p.kind === 'FASTING') ? 'FASTING' : undefined;
+  return Math.max(1, plannedDays({ days }, startDate, endDate, kind), ...plans.filter((p) => !fixed.includes(p)).map((p) => plannedDays(p.span, startDate, endDate, p.kind)));
 }
 
 /** Whether something can be part of a goal with what was chosen already: a total only adds up what is counted the same way. */

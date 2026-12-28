@@ -14,6 +14,8 @@ When a prayer's time begins the phone says so. After each prayer it asks "Have y
 
 With three things in the routine; the lower number is a day when everything is answered at once. A level only sets the switches under it (`levels.ts`), and each can be changed by itself, so there is no level in what is kept. Never touched by a level: Fajr's call, a time someone chose, quiet hours, and how much a question asks.
 
+**Things in their own lists** (a medicine, a measurement) come at the times they set, twelve a day at most, whatever the level. They come in quiet hours, on excused days and to someone who hasn't answered for a while too, and their names are hidden unless the person says otherwise (`own.ts`).
+
 Nothing asks about what's already logged. "Not yet" brings one reminder, where it doesn't ask again by itself.
 
 **Someone whose reminders were on before there were levels** is told once, on Today: what comes now that didn't, with "Choose how many", "Keep them like this" and "Go back to how it was" (`ReminderNews.tsx`). Any change they make themselves counts as being told.

@@ -5,7 +5,7 @@ import { DEFAULTS, type ReminderSettings } from '../settings';
 import { CHANNELS } from '../words';
 import { atLevel, fewer, LEVEL_IDS, levelOf, rankOf, type LevelId } from '../levels';
 
-jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => ({ getString: () => undefined, set: () => undefined, remove: () => undefined }) }));
+jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => ({ getString: () => undefined, set: () => undefined, remove: () => undefined, clear: () => undefined }) }));
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: jest.fn() }));
 

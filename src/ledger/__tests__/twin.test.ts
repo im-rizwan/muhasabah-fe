@@ -5,6 +5,12 @@ import { rangeInsights } from '../insights';
 import type { HabitPlan } from '../record';
 import { bookOf, readTwins } from '../__testutils__/twin';
 
+// The server asked for a fast on Eid too. The app doesn't (own-lists.test.ts), and nothing else may differ
+jest.mock('../falls', () => {
+  const actual = jest.requireActual<typeof import('../falls')>('../falls');
+  return { ...actual, leftOut: () => false, asksOn: (_kind: unknown, span: Parameters<typeof actual.asksOn>[1], day: string) => !span.excused && actual.fallsOn(span, day) };
+});
+
 /**
  * The counting on the device against the server's own answers, for made-up
  * people: the empty, the new, a busy year, sizes changed, habits paused.

@@ -1,5 +1,5 @@
 import type { Day } from '@/features/shared/dates';
-import { addDays, weekday } from '@/features/rhythm/dates';
+import { addDays } from '@/features/rhythm/dates';
 import { spanOn } from '@/features/routine/credit';
 import { dayOf } from '../calendar';
 import { creditIn } from '../credit';
@@ -23,7 +23,7 @@ export function steady<A, R>({ ledger, now }: Desk, change: (asked: A) => R): (a
       const habit = ledger.habits.get(id);
       return habit ? spanOn(ledger.planned(habit), day) : null;
     };
-    const credit = (habit: HabitRecord, span: RoutineSpan, day: Day) => creditIn(habit, span, weekday(day), ledger.days.get(day), ledger.days.get(day)?.ticks?.[habit.id]);
+    const credit = (habit: HabitRecord, span: RoutineSpan, day: Day) => creditIn(habit, span, day, ledger.days.get(day), ledger.days.get(day)?.ticks?.[habit.id]);
     const before = days.flatMap((day) =>
       ledger.habits.values().flatMap((habit) => {
         const { id } = habit;

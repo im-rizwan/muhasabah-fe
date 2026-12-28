@@ -20,6 +20,7 @@ export const CHANNELS = [
   { id: 'calls', name: 'When a prayer begins', description: 'Says that its time has come', headsUp: true },
   { id: 'prayers', name: 'Prayers', description: 'Asks once after each prayer, with buttons to answer', headsUp: true },
   { id: 'evening', name: 'Your evening and habits', description: 'What is left of your routine', headsUp: true },
+  { id: 'own', name: 'Your lists', description: 'Things in your lists, at the times you chose', headsUp: true },
   { id: 'nudges', name: 'Asking again', description: 'While a question is open, and before a prayer’s time ends', headsUp: false },
   { id: 'company', name: 'Through the day', description: 'Before a prayer, good morning, good night and what could come next', headsUp: false },
 ] as const;
@@ -83,6 +84,9 @@ export const WHOLE = { title: 'Your prayers', said: 'All logged' } as const;
 export const askAll = (five: boolean) => (five ? 'Did you pray all five today?' : 'Did you pray each of today’s prayers so far?');
 export const askRest = 'Some of today is logged. Did you pray the rest?';
 export const askEach = (label: string) => ({ title: label, body: `Did you pray ${label} today?` });
+export const FROM_LISTS = 'From your lists';
+/** "It's time for Vitamin D." Never how much of anything, or that it is late. */
+export const fromLists = (names: readonly string[]) => `It’s time for ${listed(names)}.`;
 
 export const EVENING = 'Your evening';
 

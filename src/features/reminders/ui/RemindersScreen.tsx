@@ -9,6 +9,8 @@ import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import { goBackOr, SETTINGS_HREF } from '@/features/navigation';
 import { TimeField } from '@/features/onboarding/TimeField';
+import { useOwnLists } from '@/features/own/queries';
+import { displayTime } from '@/features/prayer-times/time';
 import { byPart, isPaused } from '@/features/routine/logic';
 import { useRoutine } from '@/features/routine/queries';
 import { longDay, shiftDay, today } from '@/features/shared/dates';
@@ -16,6 +18,7 @@ import { makeStyles } from '@/theme';
 import { habitTimes } from '../habits';
 import { levelOf } from '../levels';
 import { canRemind, openAlarms, openBattery, blockedKinds, openPhoneSettings, troubleOf, usePhoneStatus } from '../phone';
+import { ownTimes, thingsToRemind } from '../own';
 import { useReminderSettings } from '../settings';
 import { listed } from '../words';
 import { ElsewhereNotice, useElsewhere } from './ElsewhereNotice';
@@ -36,6 +39,7 @@ export function RemindersScreen() {
   const { status, refresh } = usePhoneStatus();
   const { turnOn, asking } = useTurnOn(refresh);
   const routine = useRoutine();
+  const lists = useOwnLists().data;
   const elsewhere = useElsewhere();
   const day = today();
   const [adjusting, setAdjusting] = useState(false);
@@ -64,6 +68,8 @@ export function RemindersScreen() {
   const habits = (routine.data ?? []).filter((i) => i.kind !== 'PRAYERS' && !i.archivedAt && !isPaused(i, day)).sort(byPart);
 
   const times = habitTimes(settings.habits);
+  const ownAt = ownTimes(settings.own);
+  const things = thingsToRemind(lists).filter((t) => ownAt[t.id]);
 
   function setHabit(id: string, at: string | null) {
     const { [id]: _was, ...rest } = times;
@@ -140,6 +146,23 @@ export function RemindersScreen() {
                 })}
               </ListGroup>
             </View>
+          ) : null}
+
+          {things.length ? (
+            <ListGroup title="From your lists" footer="Their times are in each list, under the thing itself. They come even in quiet hours.">
+              {things.map((thing) => (
+                <SwitchRow
+                  key={thing.id}
+                  label={thing.name}
+                  description={[...ownAt[thing.id]!.at].slice(0, thing.perDay).sort().map((at) => displayTime(at)).join(', ')}
+                  checked
+                  onChange={() => {
+                    const { [thing.id]: _off, ...rest } = ownAt;
+                    change({ own: rest });
+                  }}
+                />
+              ))}
+            </ListGroup>
           ) : null}
 
           <View style={styles.section}>

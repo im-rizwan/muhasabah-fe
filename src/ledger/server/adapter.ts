@@ -2,7 +2,7 @@ import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRe
 import type { Answered, Asked } from './index';
 
 /** What is answered here. Accounts, sessions, email changes and /health are the server's own. */
-const OURS = /^\/(tracking|customization|routine|reference|prayer-times)(\/|$)|^\/users\/(profile|onboarding)(\/|$)/;
+const OURS = /^\/(tracking|customization|routine|own|reference|prayer-times)(\/|$)|^\/users\/(profile|onboarding)(\/|$)/;
 export const answeredHere = (path: string): boolean => OURS.test(path);
 
 /** An answer as axios gives it: one that refuses is thrown, as it would be from the network. */
