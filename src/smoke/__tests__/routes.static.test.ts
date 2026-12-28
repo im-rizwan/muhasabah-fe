@@ -13,7 +13,7 @@ import { OPEN_QIBLA_HREF, QIBLA_HREF } from '@/features/qibla/routes';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { AHEAD_HREF } from '@/features/ahead/routes';
-import { RECOVERY_HREF, UNLOCK_HREF } from '@/features/key/home';
+import { ADD_DEVICE_HREF, RECOVERY_HREF, UNLOCK_HREF, WITH_PHONE_HREF } from '@/features/key/home';
 import { EXCUSED_HREF, GOALS_HREF, ROUTINE_HREF, START_HREF, versionHref } from '@/features/routine/routes';
 import { FIND_HREF } from '@/features/quick/go';
 import { GROUPS } from '@/features/quick/places';
@@ -130,6 +130,11 @@ const KNOWN: Record<string, () => string[]> = {
   SETTINGS_HREF: () => [SETTINGS_HREF],
   RECOVERY_HREF: () => [RECOVERY_HREF],
   UNLOCK_HREF: () => [UNLOCK_HREF],
+  ADD_DEVICE_HREF: () => [ADD_DEVICE_HREF],
+  WITH_PHONE_HREF: () => [WITH_PHONE_HREF],
+  // The page with a new device's QR code: back to where it was opened from
+  "signedIn ? UNLOCK_HREF : '/sign-in'": () => [UNLOCK_HREF, '/sign-in'],
+  DEVICES_HREF: () => ['/account/devices'],
   // Where someone begins: the gates of their key, setting up, or Today
   'homeHref()': () => HOMES,
   'homeHref(takeReturnTo())': () => HOMES,

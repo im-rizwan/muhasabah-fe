@@ -64,7 +64,7 @@ it('takes a new section of Growth in by itself', () => {
 });
 
 describe('what someone types', () => {
-  const groups = groupsFor({ excused: true, code: true });
+  const groups = groupsFor({ excused: true, code: true, key: true });
   const first = (typed: string) => findPlaces(groups, typed)[0]?.id;
 
   it.each([
@@ -103,7 +103,7 @@ describe('what someone types', () => {
   });
 
   it('leaves out what isn’t for them', () => {
-    const others = groupsFor({ excused: false, code: false });
+    const others = groupsFor({ excused: false, code: false, key: false });
     expect(findPlaces(others, 'excused days')).toEqual([]);
     expect(findPlaces(others, 'recovery code')).toEqual([]);
   });

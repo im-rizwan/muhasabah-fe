@@ -35,9 +35,10 @@ export const ROUTES: SmokeRoute[] = [
   { file: './index.tsx', url: '/', access: 'start', title: 'Good afternoon, Aisha', lands: '/today', waitsForData: true },
   { file: './welcome.tsx', url: '/welcome', access: 'public', title: 'A quiet place to return to yourself' },
   { file: './sign-in.tsx', url: '/sign-in', access: 'public', title: 'Welcome back' },
-  { file: './register.tsx', url: '/register', access: 'public', title: 'Create your account' },
+  { file: './with-your-phone.tsx', url: '/with-your-phone', access: 'public', title: 'Sign in with your other phone', web: { lands: '/with-your-phone', title: 'Sign in with your phone' } },
+  { file: './register.tsx', url: '/register', access: 'public', title: 'Create your account', web: { lands: '/register', title: 'Start on your phone' } },
   { file: './forgot.tsx', url: '/forgot', access: 'public', title: 'Reset your password' },
-  { file: './verify.tsx', url: '/verify', access: 'public', title: 'Check your email' },
+  { file: './verify.tsx', url: '/verify', access: 'public', title: 'Check your email', web: { lands: '/register', title: 'Start on your phone' } },
   { file: './reset-code.tsx', url: '/reset-code', access: 'public', title: 'Enter your code' },
   // Opened without a confirmed code (none in this state), it sends the person back to ask for one
   { file: './reset-password.tsx', url: '/reset-password', access: 'public', title: 'Reset your password', lands: '/forgot' },
@@ -68,6 +69,7 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/(tabs)/rhythm/index.tsx', url: '/rhythm', access: 'signedIn', title: 'Rhythm' },
   { file: './(app)/account/index.tsx', url: '/account', access: 'signedIn', title: 'Sign-in and security' },
   { file: './(app)/account/devices.tsx', url: '/account/devices', access: 'signedIn', title: 'Signed-in devices' },
+  { file: './(app)/account/add-device.tsx', url: '/account/add-device', access: 'signedIn', title: 'Add a device' },
   { file: './(app)/account/email.tsx', url: '/account/email', access: 'signedIn', title: 'Change email' },
   // Needs the new address from Change email: opened on its own, it goes back there
   { file: './(app)/account/email-code.tsx', url: '/account/email-code', access: 'signedIn', title: 'Change email', lands: '/account/email' },

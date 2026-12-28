@@ -1,6 +1,7 @@
 import { Config } from '@/constants/config';
 import { CursorAhead, type NowSaved, type VaultPage, type VaultSaved, type VaultServer } from '@/ledger/sync';
 import { http } from './client';
+import type { AuthResponse } from './types';
 import { type ApiError, isApiError, toApiError } from './errors';
 
 /**
@@ -63,6 +64,14 @@ export interface Waits {
   emailChangeDue: string | null;
 }
 
+/** A new device, as the server sees it. */
+export interface Asking {
+  /** "Chrome on Windows", from a list of the server's. The device can't choose the words. */
+  device: string;
+  /** It is in the same network as this phone. */
+  near: boolean;
+}
+
 export interface VaultApi {
   read(): Promise<VaultState | NoVault>;
   /** The first one, or one that the server lost. Never over another. */
@@ -84,6 +93,12 @@ export interface VaultApi {
   /** Null when the code is unknown, used or too old. */
   collect(id: string): Promise<string | null>;
   collected(id: string): Promise<void>;
+  /** A new device's QR code was scanned: who is asking? From here on nobody else can let it in. */
+  look(id: string): Promise<Asking>;
+  /** Yes to it: the account key, locked for that device alone. */
+  letIn(id: string, box: string, writeToken: string): Promise<void>;
+  /** No to it. That device then hears so. */
+  turnAway(id: string): Promise<void>;
   records(writeToken: string): VaultServer;
 }
 
@@ -132,6 +147,9 @@ export const vaultApi: VaultApi = {
     }
   },
   collected: (id) => call('POST', '/transfers/done', { data: { id } }),
+  look: (id) => call('POST', '/arrivals/look', { data: { id } }),
+  letIn: async (id, box, token) => void (await call('POST', '/arrivals/let-in', { data: { id, box }, token })),
+  turnAway: async (id) => void (await call('POST', '/arrivals/turn-away', { data: { id } })),
   records: (token) => ({
     read: async (after, now) => {
       try {
@@ -144,4 +162,29 @@ export const vaultApi: VaultApi = {
     saveNow: (now) => call<NowSaved>('PUT', '/now', { data: now, token }),
     olderNows: async () => (await call<{ copies: { keyNumber: number; box: string }[] }>('POST', '/records/older', { data: { now: true } })).copies,
   }),
+};
+
+// ── A new device, before it is signed in ─────────────────────────────────────
+
+export type ArrivalState =
+  | { state: 'waiting' | 'scanned' }
+  | { state: 'ready'; box: string; vaultId: string; keyNumber: number };
+/** Each request shows the claim: a random number that isn't in the QR code, so a picture of that gets nothing. */
+export interface ArrivalApi {
+  begin(id: string, claim: string): Promise<void>;
+  /** Null when it was used or has run out. */
+  collect(id: string, claim: string): Promise<ArrivalState | null>;
+  /** Signs this device in. The same answer again when it is asked again. Null when it may not any more. */
+  enter(id: string, claim: string): Promise<AuthResponse | null>;
+  over(id: string, claim: string): Promise<void>;
+}
+const orNull = <T>(error: unknown): T | null => {
+  if (isCode(error, 'ARRIVAL_NOT_FOUND')) return null;
+  throw error;
+};
+export const arrivalApi: ArrivalApi = {
+  begin: async (id, claim) => void (await call('POST', '/arrivals', { data: { id, claim }, signedOut: true })),
+  collect: (id, claim) => call<ArrivalState>('POST', '/arrivals/collect', { data: { id, claim }, signedOut: true }).catch(orNull<ArrivalState>),
+  enter: (id, claim) => call<AuthResponse>('POST', '/arrivals/enter', { data: { id, claim }, signedOut: true }).catch(orNull<AuthResponse>),
+  over: async (id, claim) => void (await call('POST', '/arrivals/over', { data: { id, claim }, signedOut: true })),
 };

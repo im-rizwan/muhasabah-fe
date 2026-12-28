@@ -6,6 +6,10 @@ import { useAuthStore } from '@/store/auth';
 
 export const UNLOCK_HREF = '/unlock' as const;
 export const RECOVERY_HREF = '/settings/recovery' as const;
+/** On the phone that has the key: scan a new device, or get a code for it. */
+export const ADD_DEVICE_HREF = '/account/add-device' as const;
+/** On a new device: shows the QR code for that phone. */
+export const WITH_PHONE_HREF = '/with-your-phone' as const;
 
 /** Where a signed-in person has to go before anything else, or null when their entries are open. */
 export function gateOf({ standing }: Pick<KeepState, 'standing'>): Href | null {
