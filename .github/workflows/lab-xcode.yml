@@ -9,42 +9,28 @@ permissions:
 env:
   EXPO_NO_TELEMETRY: 1
 jobs:
-  build:
-    strategy: { matrix: { kind: [phone, lab] } }
+  whole:
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - run: npm ci
-      - if: matrix.kind == 'lab'
-        run: python3 lab/patch.py
       - run: npx expo prebuild --platform ios --clean
-      - name: Build
+      - name: Build for an iPhone, as it is
         run: |
           xcodebuild -version
-          if [ ${{ matrix.kind }} = phone ]; then to="-sdk iphoneos CODE_SIGNING_ALLOWED=NO"; else to="-sdk iphonesimulator -arch arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES"; fi
-          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release $to -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
-          ls build/Build/Products/*/Muhasabah.app | head -60; du -sh build/Build/Products/*/Muhasabah.app
-          cd build/Build/Products/*/ && ditto -c -k --keepParent Muhasabah.app /tmp/app.zip
-      - uses: actions/upload-artifact@v4
-        with: { name: 'app-${{ matrix.kind }}', path: /tmp/app.zip, retention-days: 2, compression-level: 0 }
-  sign:
-    needs: build
-    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15] } }
-    runs-on: ${{ matrix.mac }}
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '22', cache: npm }
-      - uses: actions/download-artifact@v4
-        with: { path: /tmp/apps }
-      - run: npm ci
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          mkdir -p /tmp/phone && ditto build/Build/Products/Release-iphoneos/Muhasabah.app /tmp/phone/Muhasabah.app; du -sh /tmp/phone/Muhasabah.app
+      - name: Build for a simulator, with the lab in it
+        run: |
+          python3 lab/patch.py
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          mkdir -p /tmp/lab && ditto build/Build/Products/Release-iphonesimulator/Muhasabah.app /tmp/lab/Muhasabah.app
+          git checkout -q index.ts; rm -f src/lab.ts .env.production.local
       - name: Pack
         run: |
-          for k in phone lab; do mkdir -p /tmp/$k && ditto -x -k /tmp/apps/app-$k/app.zip /tmp/$k; done
           iphone/pack.sh "/tmp/lab-pack" /tmp/phone/Muhasabah.app /tmp/lab/Muhasabah.app
           iphone/pack.sh "/tmp/out/Muhasabah for iPhone" /tmp/phone/Muhasabah.app
           cat "/tmp/out/Muhasabah for iPhone/start/Info.plist"
@@ -85,9 +71,9 @@ jobs:
       - name: Sheets
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: lab/publish.sh iphone-${{ matrix.mac }}
+        run: lab/publish.sh iphone-macos-26
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'shots-${{ matrix.mac }}', path: shots, retention-days: 2 }
+        with: { name: 'shots-macos-26', path: shots, retention-days: 2 }
       - uses: actions/upload-artifact@v4
-        with: { name: 'Muhasabah for iPhone ${{ matrix.mac }}', path: /tmp/Muhasabah-for-iPhone.zip, retention-days: 2, compression-level: 0 }
+        with: { name: 'Muhasabah for iPhone', path: /tmp/Muhasabah-for-iPhone.zip, retention-days: 2, compression-level: 0 }
