@@ -443,7 +443,11 @@ describe('TD-Today', () => {
     expect(await screen.findByText('Your earlier entries are erased on 11 January')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Get them back' })).toBeTruthy();
     expect(screen.queryByText('Welcome back')).toBeNull();
-    await act(async () => keep.state.setState({ standing: 'closed', apart: null }));
+    // Closed for the day, and nothing takes its place
+    await act(async () => keep.state.setState({ apartClosed: Date.now() }));
+    expect(screen.queryByText(/are erased on/)).toBeNull();
+    expect(screen.queryByText('Welcome back')).toBeNull();
+    await act(async () => keep.state.setState({ standing: 'closed', apart: null, apartClosed: null }));
   });
 
   it('TD-Return: after two quiet days, Welcome back offers the open prayer and no count of days', async () => {

@@ -30,7 +30,7 @@ type At = 'today' | 'recovery';
 export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
   if (state.standing !== 'open') return null;
   // Settings has a page of its own for it (RecoveryScreen)
-  if (state.apart) return at === 'today' ? 'apart' : null;
+  if (state.apart) return at === 'today' && !closedToday(state, now) ? 'apart' : null;
   if (state.leaving) return state.behind ? 'theirs' : 'leaving';
   if (state.wantsPassword) return 'password';
   if (state.behind === 'elsewhere') return 'elsewhere';
@@ -41,6 +41,10 @@ export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
   if (state.newKeyAt && now - state.newKeyAt < COPIED_AFTER) return 'copy';
   if (state.restored) return 'restored';
   return state.damaged ? 'damaged' : state.missing ? 'missing' : null;
+}
+/** Closed on this very calendar day. With the clock put back it shows again, sooner than not at all. */
+function closedToday({ apartClosed }: KeepState, now: number): boolean {
+  return apartClosed !== null && daysBetween(apartClosed, now) === 0;
 }
 function aboutCode({ codeKept, codeShown, codeMark, codeLater, code, hasKey, toLose }: KeepState, now: number): 'save' | 'check' | null {
   if (codeMark === 'unseen') {
@@ -100,10 +104,16 @@ export function SaveCodeEarly() {
   );
 }
 
-/** They started again on this device: until when that can be undone, and how. On Today and in Settings, Recovery code. */
-export function ApartNotice({ due }: { due: string | null | undefined }) {
+/**
+ * They started again on this device: until when that can be undone, and how.
+ * On Today (with `onClose`) it is short and goes for the day. In Settings,
+ * Recovery code, it stands in full until it is settled.
+ */
+export function ApartNotice({ due, onClose }: { due: string | null | undefined; onClose?: () => void }) {
+  const back = { actionLabel: 'Get them back', onAction: () => router.push(UNLOCK_HREF) };
+  if (onClose) return <Notice icon="clock" title={earlier(due)} {...back} secondaryLabel="Close for today" onSecondary={onClose} />;
   return (
-    <Notice icon="clock" title={earlier(due)} actionLabel="Get them back" onAction={() => router.push(UNLOCK_HREF)}>
+    <Notice icon="clock" title={earlier(due)} {...back}>
       {due === null
         ? 'Another device of yours kept them. Open them here, and they join what you’ve logged since.'
         : due
@@ -146,7 +156,7 @@ export function KeyNeedNotice({ at = 'today', onNewKey }: { at?: At; onNewKey?: 
           </Notice>
         );
       case 'apart':
-        return <ApartNotice due={apart?.due} />;
+        return <ApartNotice due={apart?.due} onClose={() => void keep.apartCanWait()} />;
       case 'theirs':
         return (
           <Notice icon="lock" title="Your newest code has to go back in place" {...(open ?? goOn('Put it back'))}>

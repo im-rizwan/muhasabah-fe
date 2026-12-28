@@ -50,6 +50,7 @@ import { KeyNeedNotice, SaveCodeEarly, useKeyNeed } from '@/features/key/KeyNeed
 import { ElsewhereNotice, useElsewhere } from '@/features/reminders/ui/ElsewhereNotice';
 import { ReminderNews, useReminderNews } from '@/features/reminders/ui/ReminderNews';
 import { ReminderOffer, useReminderOffer, useRemindersRead } from '@/features/reminders/ui/ReminderOffer';
+import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
@@ -160,6 +161,7 @@ export function TodayScreen() {
   const remindersRead = useRemindersRead();
   const elsewhere = useElsewhere();
   const keyNeed = useKeyNeed('today');
+  const apart = keep.state((k) => !!k.apart);
   const [moreOpen, setMoreOpen] = useState(false);
   const pending = useRef<LogTarget | null>(null);
   const tasks = useTasksOn(today);
@@ -224,7 +226,7 @@ export function TodayScreen() {
   const waiting = night.row?.prayer.status === 'open' ? night.row : null;
   useShortcut('l', () => (waiting ? waiting.onMark() : due && logging.log(due, 'prayed')), !!(waiting ?? due));
   // Nobody comes back from days nothing was asked on, nor after beginning again a moment ago
-  const back = keyNeed !== 'apart' && quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
+  const back = !apart && quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
   const above = useSteady(back ? 'welcome' : offerReminders && timesOk && !firstDay ? 'reminders' : reminderNews && timesOk ? 'news' : null, logs === 'known' && !!timesOk && remindersRead && quiet !== null && routine.known, today);
   // Saving a code can wait for the next look at Today: the first thing logged must not bring it up over the prayers. It goes when it's dealt with
   const asksCode = useSteady(keyNeed === 'save', logs === 'known', today);

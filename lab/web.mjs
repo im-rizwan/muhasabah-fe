@@ -33,6 +33,7 @@ const part_ = async () => {
   await lab('out'); await lab('login', 7000); check('locked', await has('Open your entries', 15000)); await shot('locked');
   await press('I don’t have a code', 1200); await shot('without'); check('the phone first', await has('Use my phone')); await press('Erase my earlier entries', 1000); await shot('sure'); check('asked twice', (await has('Erase your earlier entries?')) && (await server('about')).waits.removalDue === null);
   await press('Erase them on', 3000); check('now it waits', !!(await server('about')).waits.removalDue); await lab('onboard', 6000); check('Today says the day', await has('Your earlier entries are erased on', 15000)); await shot('today-after');
+  await press('Close for today', 900); check('closes for the day', !(await has('Your earlier entries are erased on', 1500))); await shot('closed'); await go('/settings'); check('Settings says the day', await has('Recovery code', 15000)); await sleep(800); await shot('settings'); await press('Recovery code', 1500); await shot('settings-code');
   await press('Get them back', 1500); check('back to the lock', (await url()) === '/unlock', await url()); await shot('back'); await press('Use my phone instead', 3000); check('the scan opens there too', (await url()) === '/with-your-phone', await url()); await shot('scan');
 };
 await part('web', part_);

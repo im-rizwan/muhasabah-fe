@@ -82,8 +82,10 @@ export interface KeepState {
    * hasn't said yet). Until then this device works by itself, and sends nothing.
    */
   apart: { due?: string | null } | null;
+  /** When they closed Today's notice about that, in ms: for that day alone. It answers nothing. */
+  apartClosed: number | null;
 }
-const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, codeLater: null, toLose: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
+const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, codeLater: null, toLose: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null, apartClosed: null };
 
 export interface KeepParts {
   /** `forNow`: nothing may stay in the browser after the tab is closed. */
@@ -113,6 +115,8 @@ const ERASING = '~erasing';
 const NEW_KEY = '~newkey';
 /** When they put off saving a recovery code, in ms. */
 const LATER = '~codelater';
+/** When they closed the notice that their earlier entries will be erased, in ms. */
+const APART_CLOSED = '~apartclosed';
 /** A few taps go together, and not every phone sends in the same second after a prayer time. */
 const SOON = { least: 1_000, most: 3_000 };
 /** After a failure: again by itself after this long, and at once when the connection comes back. */
@@ -193,6 +197,7 @@ export class Keep {
       const ledger = await this.openLedger();
       if (visit !== this.visit) return;
       if (ledger.aside.has(APART)) {
+        this.told();
         this.set({ standing: 'open', apart: dueFrom(ledger.aside.get(APART)) });
         this.parts.changed();
         void this.come();
@@ -237,7 +242,9 @@ export class Keep {
       const { ledger } = this;
       const json = JSON.stringify(due);
       // So that the day is known without the internet too
-      if (ledger && ledger.aside.get(APART) !== json) await ledger.turn(() => ledger.save([{ name: APART, json }]));
+      // Another day, or stopped: that is news, also to someone who closed the notice today
+      if (ledger && ledger.aside.get(APART) !== json) await ledger.turn(() => ledger.save([{ name: APART, json }, { name: APART_CLOSED, json: null }]));
+      this.told();
       if (this.ledger === ledger && this.state.getState().apart) this.set({ apart: { due } });
     }
     else if (way.is === 'erased' && this.ledger?.aside.get(ERASING) === '1') await this.over();
@@ -268,7 +275,7 @@ export class Keep {
     const marks: Change[] = [];
     // The first device there is has nothing to fetch
     if (held.codeShown && !ledger.aside.has(HERE)) marks.push({ name: HERE, json: '1' });
-    if (ledger.aside.has(APART)) marks.push({ name: APART, json: null });
+    for (const name of [APART, APART_CLOSED]) if (ledger.aside.has(name)) marks.push({ name, json: null });
     if (marks.length) await ledger.turn(() => ledger.save(marks));
     if (visit !== this.visit) return;
     this.told();
@@ -433,7 +440,7 @@ export class Keep {
       waiting: ledger ? waiting(ledger).length : 0,
       codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? (joined ? Date.parse(this.account!.createdAt) : null), codeMark: held?.code ?? null, joined, codeLater: Number(ledger?.aside.get(LATER)) || null,
       toLose: !!ledger && madeSomething(ledger), hasKey: !!held?.account, changingKey: !!held?.next && !held.next.unused,
-      newKeyAt: Number(ledger?.aside.get(NEW_KEY)) || null,
+      newKeyAt: Number(ledger?.aside.get(NEW_KEY)) || null, apartClosed: Number(ledger?.aside.get(APART_CLOSED)) || null,
       // Gone from memory once they have it, or it doesn't count any more
       ...(held?.code === 'shown' ? null : { code: null }),
     });
@@ -755,6 +762,12 @@ export class Keep {
     await ledger?.turn(() => ledger.save([{ name: LATER, json: String(this.now()) }]));
     this.told();
   }
+  /** Today's notice about the earlier entries is closed until tomorrow. Nothing is answered by it, and nothing is sent. */
+  async apartCanWait(): Promise<void> {
+    const { ledger } = this;
+    await ledger?.turn(() => ledger.save([{ name: APART_CLOSED, json: String(this.now()) }]));
+    this.told();
+  }
   async codeKept(typed: string): Promise<Tried> {
     return this.oneTab(async () => {
       await this.latest();
@@ -880,7 +893,7 @@ export class Keep {
       throw error;
     }
     if (waits) {
-      await ledger!.turn(() => ledger!.save([{ name: APART, json: JSON.stringify(waits.removalDue) }]));
+      await ledger!.turn(() => ledger!.save([{ name: APART, json: JSON.stringify(waits.removalDue) }, { name: APART_CLOSED, json: null }]));
       this.set({ standing: 'open', apart: { due: waits.removalDue } });
       this.parts.changed();
       return waits.removalDue;

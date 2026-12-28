@@ -542,6 +542,38 @@ describe('121: starting again is asked for by its name, twice, and can be undone
     await until(() => expect(server.waits.removalDue).toBeNull());
   });
 
+  it('closes for the day and comes back the next, without answering anything', async () => {
+    const { server, second, code } = await withoutKey();
+    await second.keep.startAgain();
+    const asked = server.seen.length;
+    const today = await renderScreen(<KeyNeedNotice />);
+    await press('Close for today');
+    expect(screen.queryByText(/erased on/)).toBeNull();
+    expect([server.waits.removalDue, second.state.apart, server.seen.length]).toEqual(['2027-01-06T10:00:00.000Z', { due: '2027-01-06T10:00:00.000Z' }, asked]);
+    await today.unmount();
+    // Closed and opened again the same day: still closed, and Settings has it in full
+    await second.again();
+    mockHere.keep = second.keep;
+    const again = await renderScreen(<><KeyNeedNotice /><RecoveryScreen /></>);
+    expect(screen.getAllByText('Your earlier entries are erased on 6 January')).toHaveLength(1);
+    expect(screen.getByText('Get them back')).toBeTruthy();
+    expect(screen.queryByText('Close for today')).toBeNull();
+    await again.unmount();
+    clock.now += DAY_MS;
+    jest.setSystemTime(clock.now);
+    const next = await renderScreen(<KeyNeedNotice />);
+    expect(await find('Close for today')).toBeTruthy();
+    // Stopped on the other phone a moment after it was closed: that is news
+    await press('Close for today');
+    server.waits = { removalDue: null, emailChangeDue: null };
+    await act(async () => void (await second.keep.come()));
+    expect(await find('Your earlier entries are still there')).toBeTruthy();
+    // Once the entries are back, nothing of it stays
+    await act(async () => void (await second.keep.unlock(code)));
+    expect(second.state).toMatchObject({ apart: null, apartClosed: null });
+    await next.unmount();
+  });
+
   it('says so when another device kept them, and doesn’t say it before the server has', async () => {
     const { second } = await withoutKey();
     await second.keep.startAgain();
