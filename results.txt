@@ -1,0 +1,11 @@
+bar (20.0, 370.0, 362.0, 132.0) Asr, Now · Not logged yet. 14 left
+PASS a tap on Fajr opens its choices (Fajr | Fajr | Today at 5:38 AM · everything here is optional | Where | How present you felt | Note | Only you can see this. | Today at 5:38 AM · everything here is optional | Where | How present you felt | Note | Only you can see this.)
+PASS and the choice is on the page (Fajr, Prayed later. 14 left)
+PASS 24 taps along the bar each open what they are on, and one to come opens none (20 opened, 4 to come. )
+PASS 20 slides open nothing (0 did, 19 moved the bar)
+PASS 20 scrolls from the bar open nothing (0 did)
+PASS welcome: its cross is 44 or more to touch ((333.0, 153.0, 48.0, 48.0))
+PASS welcome: one press closes it, and the day comes up (370.0 to 264.0)
+PASS friday: its cross is 44 or more to touch ((333.0, 153.0, 48.0, 48.0))
+PASS friday: one press closes it, and the day comes up (372.0 to 264.0)
+FAIL offer: a note is there (Tuesday 5 January · 27 Rajab | Good afternoon, Aisha | Tuesday 5 January · 27 Rajab | Good afternoon, Aisha | Maghrib at 6:04 PM | Salah today | Your routine | 1 of 7 done | Medicines | Tasks | Coming up | Goals)
