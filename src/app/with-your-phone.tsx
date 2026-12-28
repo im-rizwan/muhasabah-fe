@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { AuthScreen } from '@/components/layout/AuthScreen';
 import { Button } from '@/components/ui/Button';
@@ -28,11 +28,32 @@ const QR = 248;
  * for a code. Nothing about it is in the address.
  */
 export default function WithYourPhone() {
+  const status = useAuthStore((s) => s.status);
+  const failed = useAuthStore((s) => s.bootError);
+  const [first] = useState(status);
+  // The first page that this browser opened: Sign in doesn't look whether somebody is signed in, so nobody has yet
+  useEffect(() => {
+    if (first === 'booting') void useAuthStore.getState().boot();
+  }, [first]);
+  if (status === 'booting') return failed ? <Redirect href="/" /> : <Looking />;
+  if (first === 'booting' && status === 'signedIn') return <Redirect href="/today" />;
+  return <Known />;
+}
+
+function Known() {
   // As it was when this page opened: signing in happens on it
   const [start] = useState(() => ({ status: useAuthStore.getState().status, gate: gateOf(keep.state.getState()) }));
-  if (start.status === 'booting') return <Redirect href="/" />;
   if (start.status === 'signedIn' && !start.gate) return <Redirect href="/today" />;
   return <Showing signedIn={start.status === 'signedIn'} />;
+}
+
+function Looking() {
+  const styles = useStyles();
+  return (
+    <View style={[styles.center, styles.looking]}>
+      <Loader size={28} />
+    </View>
+  );
 }
 
 function Showing({ signedIn }: { signedIn: boolean }) {
@@ -188,6 +209,7 @@ function IsItYou({ email, busy, onYes, onNo }: { email: string; busy: boolean; o
 
 const useStyles = makeStyles((t) => ({
   center: { alignItems: 'center' },
+  looking: { flex: 1, justifyContent: 'center', backgroundColor: t.colors.canvas },
   room: { width: QR, height: QR, alignItems: 'center', justifyContent: 'center' },
   steps: { gap: t.space[2] },
   who: { backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.line, borderRadius: t.radius.md, padding: t.space[4] },
