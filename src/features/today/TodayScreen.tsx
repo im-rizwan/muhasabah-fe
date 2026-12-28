@@ -271,7 +271,7 @@ export function TodayScreen() {
             icon: 'moon',
             tone: 'sacred',
             title: 'It’s Jumu’ah',
-            words: user?.sex === 'FEMALE' ? 'Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.' : 'Surah Al-Kahf, salawat on the Prophet ﷺ, and an early start for the masjid, if you’d like.',
+            words: user?.sex === 'FEMALE' ? 'Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.' : 'Surah Al-Kahf, salawat on the Prophet ﷺ, and going early.',
           }
         : null,
       // Nobody is offered anything on their first day, or on the day they come back

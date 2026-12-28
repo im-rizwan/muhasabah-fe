@@ -41,6 +41,8 @@ export interface KeepState {
   codeMark: 'unseen' | 'shown' | null;
   /** Nobody has a code, and this device came in with another's: there it can be made without a new key. */
   joined: boolean;
+  /** What only this device remembers for them, as it was written down: which notes they closed (`remember`). */
+  mine: string | null;
   /** They made something already: an entry, a note, a list, a habit. What signing up asks for doesn't count. */
   toLose: boolean;
   /** The last try to reach the server failed. */
@@ -81,7 +83,7 @@ export interface KeepState {
    */
   apart: { due: string | null } | null;
 }
-const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, toLose: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
+const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, mine: null, toLose: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
 
 export interface KeepParts {
   /** `forNow`: nothing may stay in the browser after the tab is closed. */
@@ -109,6 +111,8 @@ const APART = '~apart';
 const ERASING = '~erasing';
 /** When this browser made a new key, in ms. */
 const NEW_KEY = '~newkey';
+/** What only this device remembers for them. */
+const MINE = '~mine';
 /** A few taps go together, and not every phone sends in the same second after a prayer time. */
 const SOON = { least: 1_000, most: 3_000 };
 /** After a failure: again by itself after this long, and at once when the connection comes back. */
@@ -423,6 +427,7 @@ export class Keep {
       codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? (joined ? Date.parse(this.account!.createdAt) : null), codeMark: held?.code ?? null, joined,
       toLose: !!ledger && madeSomething(ledger), hasKey: !!held?.account, changingKey: !!held?.next && !held.next.unused,
       newKeyAt: Number(ledger?.aside.get(NEW_KEY)) || null,
+      ...(ledger ? { mine: ledger.aside.get(MINE) ?? null } : null),
       // Gone from memory once they have it, or it doesn't count any more
       ...(held?.code === 'shown' ? null : { code: null }),
     });
@@ -737,6 +742,20 @@ export class Keep {
       await this.latest();
       this.holds(await this.door!.saved(this.held!));
     });
+  }
+  /**
+   * Something about the app itself that only this device remembers, like a note
+   * they closed: locked beside their records, never sent, and gone with them.
+   * In a browser there is no other place that outlives the page.
+   */
+  remember(name: string, value: unknown): void {
+    const { ledger } = this;
+    const mine = JSON.stringify({ ...JSON.parse(this.state.getState().mine ?? '{}'), [name]: value });
+    this.set({ mine });
+    if (!ledger) return;
+    // At once here too: whatever is told of the records before this is saved must not bring the old one back
+    ledger.aside.set(MINE, mine);
+    void ledger.turn(() => ledger.save([{ name: MINE, json: mine }])).catch(() => undefined);
   }
   async codeKept(typed: string): Promise<Tried> {
     return this.oneTab(async () => {

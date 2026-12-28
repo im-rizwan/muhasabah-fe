@@ -22,7 +22,7 @@ export function useReminderOffer(): TodayNote | null {
         id: 'reminders',
         icon: 'bell',
         title: 'Log without opening the app',
-        words: 'The phone asks “Have you prayed Asr?”, and one tap logs it.',
+        words: 'One tap on a reminder logs the prayer.',
         // How many come belongs to the yes, also where large text leaves only the action
         action: 'Turn on about ten a day',
         onAction: () => void (asking || turnOn()),
