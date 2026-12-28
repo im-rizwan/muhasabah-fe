@@ -53,7 +53,7 @@ def form(who):
     if any('CheckBox' in c or 'I’m 18' in t or 'I agree' in t for t, _, _, c, _ in nodes()): tap('I', kind='CheckBox')
     shot(f'{who}-typed') if who == 'has' else None
     tap('Create account', last=True, wait=3)
-def code(c='123456'): field(0); keys(c); time.sleep(3)
+def code(c='123456'): sh('input tap 154 791'); time.sleep(1); keys(c); time.sleep(3) # its field can't be seen, only its boxes
 
 adb('root'); time.sleep(4); adb('wait-for-device'); adb('reverse', 'tcp:3611', 'tcp:3611')
 sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 1')

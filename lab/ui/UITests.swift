@@ -40,7 +40,8 @@ final class UITests: XCTestCase {
     if who == "has" { shot("typed") }
     press("Create account", 3); notNow()
   }
-  func code(_ c: String) { let f = app.textFields.firstMatch; f.tap(); f.typeText(c); Thread.sleep(forTimeInterval: 3) }
+  func code(_ c: String) { if !app.keyboards.firstMatch.exists { let f = app.textFields.firstMatch; if f.exists { f.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.33)).tap() }; Thread.sleep(forTimeInterval: 1) }
+    app.typeText(c); Thread.sleep(forTimeInterval: 3) }
   func test1() {
     guard look == "light" else { return }
     form("has"); check("it says so on the page", has("You already have an account")); shot("taken"); check("what was typed is there", email() == "has@lab.example")
