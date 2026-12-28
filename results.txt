@@ -1,0 +1,8 @@
+FAIL light offer: a note is there (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 14 left | 14 | left | Asr | Now · Not logged yet | Log Asr as prayed | Your day, Asr, Now · )
+FAIL light welcome: a note is there
+FAIL light friday: a note is there (Friday 1 January · 23 Rajab | Good morning, Aisha | Your profile and settings | A | It’s Jumu’ah | Surah Al-Kahf, salawat on the Prophet ﷺ, and an early start for the masjid, if you’d like. | Jumu’ah )
+FAIL large-text offer: a note is there (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 14 left | 14 | left | Asr | Now · Not logged yet | Log Asr as prayed | Your day, Asr, Now · )
+FAIL large-text welcome: a note is there (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 13 left | 13 | left | Asr | Now · Not logged yet | Log Asr as prayed | Your day, Asr, Now · )
+FAIL large-text friday: a note is there (Friday 1 January · 23 Rajab | Good morning, Aisha | Your profile and settings | A | It’s Jumu’ah | Surah Al-Kahf, salawat on the Prophet ﷺ, and an early start for the masjid, if you’d like. | Jumu’ah )
+PASS nothing crashed
+PASS no errors from the app’s code
