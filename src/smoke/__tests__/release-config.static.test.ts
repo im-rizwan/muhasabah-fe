@@ -28,14 +28,15 @@ it('turns Android backup off: tokens live in the keystore and cannot be restored
   expect(android.allowBackup).toBe(false);
 });
 
-it('blocks every permission the app does not use (no storage, no overlay)', () => {
+it('blocks every permission the app does not use (no storage)', () => {
   expect(android.blockedPermissions).toEqual(
     expect.arrayContaining([
-      'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
     ]),
   );
+  // The pause before other apps opens in front of them (docs/PAUSE.md): each person switches it on in the phone's settings, or never
+  expect(android.blockedPermissions).not.toContain('android.permission.SYSTEM_ALERT_WINDOW');
   // Reminders (docs/REMINDERS.md) show notifications, and set them again after a restart
   expect(android.blockedPermissions).not.toContain('android.permission.POST_NOTIFICATIONS');
   expect(android.blockedPermissions).not.toContain('android.permission.RECEIVE_BOOT_COMPLETED');
@@ -45,6 +46,12 @@ it('blocks every permission the app does not use (no storage, no overlay)', () =
   const location = app.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-location');
   expect(location[1].isAndroidBackgroundLocationEnabled).toBe(false);
   expect(location[1].isAndroidForegroundServiceEnabled ?? false).toBe(false);
+});
+
+it('leaves the iPhone’s pause out until Apple has allowed it: a build with it can’t be signed before (docs/PAUSE.md)', () => {
+  expect(JSON.stringify(app.plugins)).not.toMatch(/pause/);
+  expect(JSON.stringify(app.ios)).not.toMatch(/family-controls|application-groups/i);
+  expect(JSON.parse(fs.readFileSync(path.join(root, 'modules/pause/expo-module.config.json'), 'utf8')).platforms).toEqual(['android']);
 });
 
 it('leaves expo-notifications out: reminders are the app’s own module, and its Firebase library would add two more permissions and Google’s push service', () => {

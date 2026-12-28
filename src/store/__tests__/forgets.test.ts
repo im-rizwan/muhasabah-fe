@@ -5,6 +5,7 @@ import { http, request } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { rhythmApi } from '@/api/rhythm';
 import { memory } from '@/features/reminders/memory';
+import { usePauseSettings } from '@/features/pause/settings';
 import { useReminderSettings } from '@/features/reminders/settings';
 import { fetchTodayTimes } from '@/features/prayer-times/queries';
 import { logDailyPrayer } from '@/features/today/mutations';
@@ -83,8 +84,10 @@ async function use() {
   memory.addAnswer(me, { tap: 't', kind: 'prayer', date: END, clientId: 'c' });
   useReminderSettings.getState().load(me);
   useReminderSettings.getState().change({ on: true });
+  usePauseSettings.getState().load(me);
+  usePauseSettings.getState().change({ on: true, apps: { 'com.instagram.android': 'Instagram' }, words: 'qzdhikr' });
 }
-const FULL = () => ['prayer-times/today-times', `reminders/answers.${me}`, `reminders/basis.${me}`, `reminders/settings.${me}`, `rhythm-insights/${START}_${END}`, 'rhythm-insights/index', 'worship-lists/dhikr-types', 'worship/dhikr.counter'].sort();
+const FULL = () => [`pause/settings.${me}`, 'prayer-times/today-times', `reminders/answers.${me}`, `reminders/basis.${me}`, `reminders/settings.${me}`, `rhythm-insights/${START}_${END}`, 'rhythm-insights/index', 'worship-lists/dhikr-types', 'worship/dhikr.counter'].sort();
 
 beforeEach(async () => {
   Object.defineProperty(globalThis, 'crypto', { value: globalThis.crypto ?? webcrypto, configurable: true });
@@ -98,6 +101,7 @@ beforeEach(async () => {
   for (const kept of [mockNotes, mockShelves]) kept.clear();
   mockKey = null;
   useReminderSettings.setState({ userId: null });
+  usePauseSettings.setState({ userId: null });
   backend = new FakeBackend(EMAIL, PASSWORD);
   http.defaults.adapter = backend.adapter;
   await auth().startSession(await authApi.verifyEmail(EMAIL, '123456'));
