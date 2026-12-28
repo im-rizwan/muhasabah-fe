@@ -27,6 +27,8 @@ interface Form {
   password: string;
 }
 
+const web = Platform.OS === 'web';
+
 // Screen 26: "Forgot password?" is a 32pt-tall link, right-aligned under the field.
 const FORGOT_LINK_HEIGHT = 32;
 
@@ -140,7 +142,7 @@ export default function SignIn() {
         <Text color="inkMuted" align="center">
           New to Muhasabah?{' '}
           <InlineLink strong onPress={toRegister}>
-            Create an account
+            {web ? 'Start on your phone' : 'Create an account'}
           </InlineLink>
         </Text>
       }
@@ -227,7 +229,7 @@ export default function SignIn() {
           </View>
           {outcome ? <SignInNotice outcome={outcome} email={email.trim().toLowerCase()} onResetPassword={toForgot} /> : null}
           {codeError ? <Notice {...fallbackNotice(codeError)} /> : null}
-          {outcome?.kind === 'unverified' ? (
+          {outcome?.kind === 'unverified' && !web ? (
             <Button variant="primary" size="lg" block loading={sendingCode} onPress={sendCode}>
               {sendingCode ? 'Sending code' : 'Send me a code'}
             </Button>
@@ -237,7 +239,7 @@ export default function SignIn() {
             </Button>
           )}
           <Button variant="secondary" size="lg" block icon="phone" onPress={() => router.push(WITH_PHONE_HREF)}>
-            {Platform.OS === 'web' ? 'Sign in with your phone' : 'Sign in with your other phone'}
+            {web ? 'Sign in with your phone' : 'Sign in with your other phone'}
           </Button>
         </>
       )}

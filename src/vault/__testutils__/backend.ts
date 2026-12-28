@@ -10,7 +10,7 @@ export interface Sent {
   headers: Record<string, string>;
   body: unknown;
 }
-const STATUS: Record<string, number> = { VAULT_NOT_FOUND: 404, TRANSFER_NOT_FOUND: 404, WRITE_TOKEN_WRONG: 403, KEY_REPLACED: 403, NEXT_NOT_FOUND: 404, CONFIRM_PASSWORD: 403, INVALID_PASSWORD: 403, UNAUTHORIZED: 401, INVALID_CREDENTIALS: 401 };
+const STATUS: Record<string, number> = { VAULT_NOT_FOUND: 404, TRANSFER_NOT_FOUND: 404, ARRIVAL_NOT_FOUND: 404, WRITE_TOKEN_WRONG: 403, KEY_REPLACED: 403, NEXT_NOT_FOUND: 404, CONFIRM_PASSWORD: 403, INVALID_PASSWORD: 403, UNAUTHORIZED: 401, INVALID_CREDENTIALS: 401 };
 
 /**
  * The new server as ENCRYPTION.md describes it, at the end of the wire: signing
@@ -61,6 +61,15 @@ export class FakeBackend {
         return signedIn.user;
       case 'POST /v1/auth/logout':
         return null;
+    }
+    // A new device that shows a QR code isn't signed in. It has its claim, and says nothing else of itself
+    const arriving = what.startsWith('POST /v2/arrivals') ? what.slice('POST /v2/arrivals'.length) : null;
+    if (arriving !== null && ['', '/collect', '/enter', '/over'].includes(arriving)) {
+      if (header('Authorization')) throw new Error(`${what} says who is signed in`);
+      const { arriving: api } = this.account;
+      const answer = await (arriving === '' ? api.begin : arriving === '/collect' ? api.collect : arriving === '/enter' ? api.enter : api.over)(body.id, body.claim);
+      if (answer === null && (arriving === '/collect' || arriving === '/enter')) throw new Refused('ARRIVAL_NOT_FOUND');
+      return arriving === '/enter' ? signedIn : answer;
     }
     // At once with the key; without it both wait
     const has = async () => {

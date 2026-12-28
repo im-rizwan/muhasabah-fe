@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
-import { isApiError } from '@/api/errors';
 import type { Asking } from '@/api/vault';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { Button } from '@/components/ui/Button';
@@ -30,7 +29,7 @@ type At =
 type Hint = 'other' | 'newer' | 'run-out' | 'no-camera' | 'settings' | null;
 
 const DEVICES_HREF = '/account/devices';
-const runOut = (error: unknown) => isApiError(error) && error.code === 'ARRIVAL_NOT_FOUND';
+const runOut = (error: unknown) => (error as { code?: string } | null)?.code === 'ARRIVAL_NOT_FOUND';
 
 /**
  * On the phone that has the key: scans the QR code of a new device, says who

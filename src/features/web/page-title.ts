@@ -7,7 +7,7 @@ const APP = 'Muhasabah';
 const EXACT: Record<string, string> = {
   '/welcome': 'Welcome',
   '/sign-in': 'Sign in',
-  '/register': 'Create your account',
+  '/register': 'Start on your phone',
   '/verify': 'Check your email',
   '/forgot': 'Reset your password',
   '/reset-code': 'Enter your code',

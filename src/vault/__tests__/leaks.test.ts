@@ -5,7 +5,12 @@ import { authApi } from '@/api/auth';
 import { usersApi } from '@/api/users';
 import { responses } from '@/api/responses';
 import { checkConnectionNow, useConnectionCheck } from '@/features/settings/connection';
+import { arrivalApi } from '@/api/vault';
 import { keep } from '@/ledger/here';
+import { Device } from '@/ledger/__testutils__/device';
+import { readScan } from '@/vault/codes';
+import { deviceCipher } from '@/vault/device-cipher';
+import { Arrival } from '@/vault/scan';
 import { answeredHere } from '@/ledger/server/adapter';
 import { FakeIndexedDB, FakeLocks } from '@/ledger/__testutils__/fakeIndexedDB';
 import { useAuthStore } from '@/store/auth';
@@ -72,6 +77,14 @@ const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
   'POST /v2/transfers': { body: ['id', 'box'], headers: ['vault-write-token'] },
   'POST /v2/transfers/collect': { body: ['id'] },
   'POST /v2/transfers/done': { body: ['id'] },
+  // A new device that was scanned. The claim is random, and what the QR code says never goes (scan.test.ts)
+  'POST /v2/arrivals': { body: ['id', 'claim'] },
+  'POST /v2/arrivals/collect': { body: ['id', 'claim'] },
+  'POST /v2/arrivals/enter': { body: ['id', 'claim'] },
+  'POST /v2/arrivals/over': { body: ['id', 'claim'] },
+  'POST /v2/arrivals/look': { body: ['id'] },
+  'POST /v2/arrivals/let-in': { body: ['id', 'box'], headers: ['vault-write-token'] },
+  'POST /v2/arrivals/turn-away': { body: ['id'] },
 };
 const ALWAYS = ['accept', 'content-type', 'authorization', 'user-agent'];
 const BOXES = [4096, 16384, 65536];
@@ -225,6 +238,42 @@ it('nothing readable, no key and no code leaves the app or stays in the browser'
   absent(JSON.stringify([...mockNotes]), [...MINE, ...KINDS, ...secrets, PASSWORD], 'the browser’s notes');
   expect([...mockNotes.keys()].sort()).toEqual(['muhasabah.accessToken', 'muhasabah.lastActiveAt', 'muhasabah.lastEmail', 'muhasabah.lastKept', 'muhasabah.refreshToken', 'muhasabah.sessionUser']);
   expect(outbox.pendingCount).toBe(0);
+});
+
+it('a browser that comes in by a scan sends its id and its claim, and never what its code says', async () => {
+  const backend = new FakeBackend(EMAIL, PASSWORD);
+  http.defaults.adapter = backend.adapter;
+  await useAuthStore.getState().signOut({ local: true, losing: true });
+  console_.length = 0;
+  // The phone, with the same server behind it
+  const phone = await new Device(backend.account).open();
+  backend.account.confirmed = true;
+  const cipher = deviceCipher()!;
+  const random: Uint8Array[] = [];
+  const arrival = new Arrival(Object.assign(Object.create(cipher), { random: (n: number) => (random.push(cipher.random(n)), random.at(-1)!) }), arrivalApi);
+  await arrival.begin();
+  const read = readScan(arrival.text);
+  if (!read.ok) throw new Error();
+  await phone.keep.lookAt(read.publicKey);
+  expect(await arrival.look()).toEqual({ is: 'scanned' });
+  await phone.keep.letIn(read.publicKey);
+  const step = await arrival.look();
+  if (step.is !== 'ready') throw new Error(step.is);
+  await useAuthStore.getState().startSession((await arrival.enter())!);
+  expect(keep.state.getState().standing).toBe('locked');
+  expect(await keep.unlockScanned(step.left)).toBe(true);
+  await arrival.end();
+  expect(await arrival.look()).toEqual({ is: 'over' });
+  await keep.send();
+  expect(keep.state.getState()).toMatchObject({ standing: 'open', hasKey: false });
+
+  backend.sent.forEach(check);
+  const ways = (bytes: Uint8Array) => [Buffer.from(bytes).toString('base64').slice(0, -2), Buffer.from(bytes).toString('base64url'), Buffer.from(bytes).toString('hex')];
+  const [secret] = random;
+  const hidden = [arrival.text, arrival.text.slice(11), ...ways(read.publicKey), ...ways(secret!), ...ways(step.left.accountKey)];
+  for (const [where, text] of [['a request', JSON.stringify(backend.sent)], ['the console', console_.join('\n')], ['the database', files.dump()], ['the browser’s notes', JSON.stringify([...mockNotes])]] as const) {
+    for (const one of hidden) if (text.includes(one)) throw new Error(`what must stay here is in ${where}`);
+  }
 });
 
 it('the search itself finds a word however it is hidden', () => {
