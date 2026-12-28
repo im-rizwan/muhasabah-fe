@@ -8,8 +8,10 @@
  */
 import type { RoutineEntry, RoutineItem, RoutineSpan, RoutineUnit } from '@/api/routine';
 import type { DaySummary } from '@/api/tracking-summary';
-import { fromDay, type Day } from '@/features/shared/dates';
+import type { Day } from '@/features/shared/dates';
 import { askedOf } from '@/ledger/calendar';
+import { asksOn, leftOut } from '@/ledger/falls';
+import { pagesRead, spanOf, wholePages } from '@/quran/places';
 
 /** The span that covers a day; null before it began, while paused, or once taken out. */
 export function spanOn(item: Pick<RoutineItem, 'spans'>, day: Day): RoutineSpan | null {
@@ -42,9 +44,10 @@ export function loggedAmount(item: Pick<RoutineItem, 'kind' | 'refId'>, span: Ro
       return new Set(day.dailyPrayers.filter((p) => p.prayerStatus?.name !== 'MISSED').map((p) => slotOf(p.prayerName)).filter((s) => chosen.has(s))).size;
     }
     case 'QURAN':
-      // Pages and minutes can't be told from a count of verses, so a Quran log
-      // doesn't fill them in; it does show that Quran was read (TIMES)
       if (span.unit === 'VERSES') return sum(day.quran, (q) => q.versesCount);
+      // Pages can be told when it is known which verses, and minutes never; a
+      // log always shows that Quran was read (TIMES)
+      if (span.unit === 'PAGES') return wholePages(sum(day.quran, (q) => pagesRead(q.surahNumber, spanOf(q.versesCount, q.fromVerse, q.toVerse))));
       return span.unit === 'TIMES' ? day.quran.length : 0;
     case 'DHIKR':
       if (span.unit === 'COUNT') return sum(day.dhikr.filter((d) => mine(d.dhikrType?.id)), (d) => d.count);
@@ -97,7 +100,7 @@ export interface DayCredit {
   target: number;
   /** Ids of the steps done (a list only). */
   steps: string[];
-  /** It is asked today: it falls on this day of the week, or the rest of this week would be too short for it. */
+  /** It is asked today: it falls on this day, or the rest of this week would be too short for it. */
   planned: boolean;
   /** For so many times a week: the days done this week, this one too, and how many it is asked. */
   week?: { done: number; of: number };
@@ -127,8 +130,8 @@ export function creditDay(item: RoutineItem, day: Day, summary: DaySummary | und
   const kept = amount >= span.target;
   const credit = { span, amount, logged, target: span.target, steps, kept };
   const week = span.perWeek && !span.excused ? summary?.weeks?.find((w) => w.itemId === item.id) : undefined;
-  if (week) return { ...credit, planned: askedOf({ after: 6, due: week.of, ...week }, kept), week: { done: week.before + (kept ? 1 : 0), of: week.of } };
-  return { ...credit, planned: !span.excused && span.days.includes(fromDay(day).getDay()) };
+  if (week) return { ...credit, planned: (kept || !leftOut(item.kind, day, span.ramadan)) && askedOf({ after: 6, due: week.of, ...week }, kept), week: { done: week.before + (kept ? 1 : 0), of: week.of } };
+  return { ...credit, planned: asksOn(item.kind, span, day, kept) };
 }
 
 export function entryOf(summary: DaySummary | undefined, itemId: string): RoutineEntry | undefined {

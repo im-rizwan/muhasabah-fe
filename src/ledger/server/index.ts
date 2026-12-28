@@ -2,12 +2,15 @@ import { sha256 } from '@noble/hashes/sha2';
 import { utf8 } from '@/vault/bytes';
 import { uuid } from '@/utils/uuid';
 import type { Ledger } from '../ledger';
+import { waiting } from '../sync';
 import { answerer, type Answered, type Asked } from './answers';
 import { dayRoutes } from './day';
 import type { Desk } from './desk';
 import { listRoutes } from './lists';
 import { logRoutes } from './logs';
+import { ownRoutes } from './own';
 import { profileRoutes, type World } from './profile';
+import { PLACE, quranRoutes } from './quran';
 import { routineRoutes } from './routine';
 import { versionRoutes } from './versions';
 
@@ -28,11 +31,13 @@ export interface LocalServerOptions {
 /** Answers one person's requests from their records. One at a time, and nothing is answered before it is kept. */
 export function localServer({ ledger, userId, account, world, now = Date.now }: LocalServerOptions): (asked: Asked) => Promise<Answered> {
   const desk: Desk = { ledger, userId, account, now, newId };
-  const answer = answerer([...dayRoutes(desk), ...logRoutes(desk), ...listRoutes(desk), ...routineRoutes(desk), ...versionRoutes(desk), ...profileRoutes(desk, world)]);
+  const answer = answerer([...dayRoutes(desk), ...logRoutes(desk), ...listRoutes(desk), ...routineRoutes(desk), ...versionRoutes(desk), ...ownRoutes(desk), ...profileRoutes(desk, world), ...quranRoutes(desk)]);
   const once = (asked: Asked) =>
     ledger.turn(async () => {
+      // A record that has nothing else to send has nothing to send after this either
+      const waits = asked.method === 'PUT' && asked.path === PLACE ? new Set(waiting(ledger)) : null;
       const answered = await answer(asked);
-      await ledger.save();
+      await ledger.save([], (name) => !!waits && !waits.has(name));
       return answered;
     });
   return (asked) =>

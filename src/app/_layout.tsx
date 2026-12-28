@@ -20,8 +20,10 @@ import { queryClient } from '@/api/query-client';
 import { ToastHost } from '@/components/ui/Toast';
 import { SessionExpiredSheet } from '@/features/auth/SessionExpiredSheet';
 import { RemovalSheet } from '@/features/key/RemovalSheet';
+import { useNoPauseSignedOut } from '@/features/pause/PauseSync';
 import { useNoRemindersSignedOut } from '@/features/reminders/ReminderSync';
 import { watchKeep } from '@/ledger/here';
+import { useIconShortcuts } from '@/features/quick/useIconShortcuts';
 import { ServerWakingHost } from '@/features/shared/server-waking';
 import { WebPageTitle } from '@/features/web/WebPageTitle';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
@@ -42,6 +44,7 @@ export default function RootLayout() {
   // What a person logs goes up and comes in whenever it can
   useEffect(watchKeep, []);
   useNoRemindersSignedOut();
+  useNoPauseSignedOut();
   useEffect(() => {
     warmUp();
     const sub = AppState.addEventListener('change', (state) => {
@@ -80,6 +83,7 @@ function ThemedApp() {
   }, [theme.colors.canvas]);
 
   useEffect(() => setSystemBarsDark(theme.isDark), [theme.isDark]);
+  useIconShortcuts();
 
   return (
     <>

@@ -1,4 +1,5 @@
 import { daysFrom, isDay, type Day } from '@/features/rhythm/dates';
+import { AGE_MIN } from '@/utils/validators';
 
 /**
  * The time ahead: a life laid out to sixty-three, the age the Prophet ﷺ
@@ -22,8 +23,8 @@ const CYCLE_DAYS = 10631;
 export const lunarDays = (years: number) => Math.round((years * CYCLE_DAYS) / CYCLE_YEARS);
 export const LIFE_DAYS = lunarDays(AGE);
 
-/** The youngest and oldest an account can be (the API's own limits). */
-export const MIN_AGE = 13;
+/** The youngest and oldest a person here can be. The ledger's own check stays at 13, so that what an older version left waiting still goes through. */
+export const MIN_AGE = AGE_MIN;
 const MAX_AGE = 120;
 
 /** Years old, by the calendar on the wall. */

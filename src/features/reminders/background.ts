@@ -10,7 +10,9 @@ const run = async () => {
   try {
     // Read only when it's needed: every normal start passes through this file
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    await (require('./send') as typeof import('./send')).sendAnswers();
+    const { mayBeSent } = require('@/api/quiet') as typeof import('@/api/quiet');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    await mayBeSent(() => (require('./send') as typeof import('./send')).sendAnswers());
   } catch (error) {
     // The answer is still with the phone, and is taken the next time the app runs
     if (__DEV__) console.warn('[reminders] could not send yet', error);

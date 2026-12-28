@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenStack, ScreenStackItem } from 'react-native-screens';
@@ -28,7 +28,8 @@ export const GLASS_FILL = 0.8;
  * at 90% of the screen, never taller than the system allows, and scroll
  * inside), shows the system grabber and swipes
  * down to dismiss when it has `onClose` (and can't be swiped away without
- * one), keeps clear of the keyboard (the system does), and calls `onClosed`
+ * one), keeps clear of the keyboard (the system lifts it, and it gets no
+ * taller than what is left, so its actions stay in sight), and calls `onClosed`
  * once it has gone, so the next sheet in a flow opens after it. The title row,
  * body and stacked actions inside are the app's own. `solid` paints it with
  * surface-raised instead of glass, for sacred text.
@@ -41,7 +42,8 @@ export function SystemSheet({ visible, title, children, actions, onClose, onClos
   const styles = useStyles();
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const largeMax = Math.min(windowHeight * SYSTEM_SHEET_LARGE_MAX, windowHeight - insets.top - insets.bottom - theme.space[4]);
+  const [keyboard, setKeyboard] = useState(0);
+  const largeMax = Math.min(windowHeight * SYSTEM_SHEET_LARGE_MAX, windowHeight - insets.top - Math.max(insets.bottom, keyboard) - theme.space[4]);
   // The stack stays mounted until the sheet has gone; the sheet's screen only while it's presented.
   const [mounted, setMounted] = useState(visible);
   const [presented, setPresented] = useState(visible);
@@ -99,9 +101,36 @@ export function SystemSheet({ visible, title, children, actions, onClose, onClos
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
+  useEffect(() => {
+    if (!mounted) return undefined;
+    const subs = [
+      Keyboard.addListener('keyboardWillShow', (e) => setKeyboard(e.endCoordinates.height)),
+      Keyboard.addListener('keyboardWillHide', () => setKeyboard(0)),
+    ];
+    return () => {
+      subs.forEach((s) => s.remove());
+      setKeyboard(0);
+    };
+  }, [mounted]);
+  // Shorter with the keyboard up, its body may scroll: the field being typed in stays on show
+  const scroller = useRef<ScrollView>(null);
+  const content = useRef<View>(null);
+  function revealFocused(viewport: number) {
+    const field = keyboard ? TextInput.State.currentlyFocusedInput?.() : null;
+    if (!field || !content.current) return;
+    field.measureLayout(content.current, (_x, y, _w, height) => {
+      const foot = theme.space[4] + y + height + theme.space[8];
+      if (foot > viewport && height <= viewport) scroller.current?.scrollTo({ y: foot - viewport, animated: false });
+    });
+  }
+
   if (!mounted) return null;
 
-  const body = <View style={styles.body}>{children}</View>;
+  const body = (
+    <View ref={content} collapsable={false} style={styles.body}>
+      {children}
+    </View>
+  );
 
   return (
     <ScreenStack
@@ -170,8 +199,9 @@ export function SystemSheet({ visible, title, children, actions, onClose, onClos
               </View>
               {/* As tall as what's in it; past the screen's height it scrolls, with the title and actions in place */}
               <ScrollView
+                ref={scroller}
                 keyboardShouldPersistTaps="handled"
-                automaticallyAdjustKeyboardInsets
+                onLayout={(e) => revealFocused(e.nativeEvent.layout.height)}
                 alwaysBounceVertical={false}
                 style={styles.scroll}
                 contentContainerStyle={styles.scrollBody}

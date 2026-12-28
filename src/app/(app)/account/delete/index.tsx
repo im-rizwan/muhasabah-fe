@@ -8,6 +8,7 @@ import { Notice } from '@/components/ui/Notice';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import { goBackOr, keepAccount } from '@/features/navigation';
+import { useNoCode } from '@/features/key/KeyNeed';
 import { SignOutSheet } from '@/features/key/SignOutSheet';
 import { keep } from '@/ledger/here';
 import { makeStyles, size as sizes } from '@/theme';
@@ -15,7 +16,7 @@ import { makeStyles, size as sizes } from '@/theme';
 const DELETED: { icon: IconName; label: string }[] = [
   { icon: 'salah', label: 'Every prayer, Quran and dhikr log' },
   { icon: 'journal', label: 'All your reflections and notes' },
-  { icon: 'intention', label: 'Your intentions, tasks and skills' },
+  { icon: 'intention', label: 'Your lists, intentions, tasks and skills' },
   { icon: 'rhythm', label: 'Your rhythm, health and sleep history' },
 ];
 
@@ -25,6 +26,7 @@ export default function DeleteIntro() {
   // They started again without their code, and the server still has what was there before
   const waits = keep.state((k) => !!k.apart);
   const [signingOut, setSigningOut] = useState(false);
+  const noCode = useNoCode();
   return (
     <AuthScreen
       navLabel="Delete account"
@@ -70,7 +72,7 @@ export default function DeleteIntro() {
         actionLabel="Sign out instead"
         onAction={() => setSigningOut(true)}
       >
-        You can sign out and come back whenever you’re ready. You’ll need your recovery code to open your entries again.
+        You can sign out and come back whenever you’re ready. {noCode ? 'You don’t have a recovery code yet, so save one first: you’ll need it to open your entries again.' : 'You’ll need your recovery code to open your entries again.'}
       </Notice>
       <SignOutSheet visible={signingOut} onClose={() => setSigningOut(false)} />
     </AuthScreen>

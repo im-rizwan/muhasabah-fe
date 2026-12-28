@@ -276,7 +276,7 @@ export function ProfileScreen({ from }: { from?: ProfileFrom } = {}) {
             icon="location"
             value={form.city || undefined}
             placeholder="Choose your city"
-            helper="Used for prayer times"
+            helper="Used for prayer times and the Qibla"
             error={errors.city}
             onPress={() => setSheet('city')}
           />

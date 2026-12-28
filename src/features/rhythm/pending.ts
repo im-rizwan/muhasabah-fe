@@ -4,7 +4,8 @@ import { spanOn } from '@/features/routine/credit';
 import type { SetDayVars } from '@/features/routine/mutations';
 import type { QueuedMutation } from '@/sync/types';
 import type { InsightDay } from './shades';
-import { weekday, type Day } from './dates';
+import { asksOn, leftOut } from '@/ledger/falls';
+import type { Day } from './dates';
 
 /**
  * This device's logs that haven't reached the server yet, laid over a range's
@@ -170,10 +171,10 @@ export function withPendingRoutine(
     const kept = amount >= span.target;
     const row = rows.get(id) ?? { id, name: item.name, kind: item.kind, unit: span.unit, planned: 0, kept: 0, amount: 0, keptDays: [], partDays: [] };
     const was = row.keptDays.includes(v.date);
-    const planned = !span.excused && span.days.includes(weekday(v.date));
+    const planned = asksOn(item.kind, span, v.date, true);
     const change = kept === was ? 0 : kept ? 1 : -1;
-    // Today counts as planned only while it is kept (the server's rule): it joins, or leaves again, with the tick
-    const joins = planned && v.date === today ? change : 0;
+    // Today counts as planned only while it is kept (the server's rule), and so does a day left out for a fast: it joins, or leaves again, with the tick
+    const joins = planned && (v.date === today || leftOut(item.kind, v.date, span.ramadan)) ? change : 0;
     const without = (list: string[]) => list.filter((d) => d !== v.date);
     rows.set(id, {
       ...row,

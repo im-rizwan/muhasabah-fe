@@ -22,13 +22,12 @@ async function phoneWith(...names: string[]) {
   const phone = await new Device(server).open();
   for (const name of names) await phone.add(`my ${name}`);
   await phone.keep.send();
-  return { server, phone, code: phone.keep.recoveryCode()! };
+  return { server, phone, code: phone.firstCode };
 }
 async function browserWith(...names: string[]) {
   const server = new FakeAccount();
   const web = await new Device(server, true).open();
-  const code = web.state.code!;
-  await web.keep.begin(code);
+  const code = web.firstCode;
   for (const name of names) await web.add(`my ${name}`);
   await web.keep.send();
   return { server, web, code };
@@ -732,11 +731,11 @@ describe('erased', () => {
     await second.keep.carryOn();
     if (begun) {
       expect(second.standing).toBe('locked');
-      await second.keep.unlock(phone.keep.recoveryCode()!);
+      await second.keep.unlock(phone.codes.at(-1)!);
     }
     await second.keep.send();
     expect(second.standing).toBe('open');
-    expect(await (await other(server, begun ? phone.keep.recoveryCode()! : second.keep.recoveryCode()!)).has()).toEqual(['one', 'unsent']);
+    expect(await (await other(server, begun ? phone.codes.at(-1)! : second.firstCode)).has()).toEqual(['one', 'unsent']);
   });
 });
 

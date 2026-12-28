@@ -2,7 +2,9 @@ import type { FivePrayer, Goal, RoutineItem, RoutineKind, RoutinePart, RoutineSp
 import type { DaySummary } from '@/api/tracking-summary';
 import type { IconName } from '@/components/ui/Icon';
 import { fromDay, shiftDay, type Day } from '@/features/shared/dates';
+import { fallsOn, leftOut, nextDays } from '@/ledger/falls';
 import { creditDay, latestSpan, type DayCredit } from './credit';
+import { shortDay } from './words';
 
 // ── Words ─────────────────────────────────────────────────────────────────────
 
@@ -136,12 +138,39 @@ export function daysWords(days: readonly number[]): string {
   return chosen.map((d) => d.short).join(', ');
 }
 
-/** "Every day", "3 times a week", "Mondays and Thursdays". */
-export const whenWords = (span: Pick<RoutineSpan, 'days' | 'perWeek'>): string => (span.perWeek ? weeklyWords(span.perWeek) : daysWords(span.days));
+/** The white days, in the middle of each Islamic month. */
+export const WHITE_DAYS: readonly number[] = [13, 14, 15];
+
+/** Which days a plan is on. */
+export type When = Pick<RoutineSpan, 'days' | 'perWeek' | 'every' | 'month'>;
+
+/** The one way it says when, with nothing left of the others: in the order the server settles them. */
+export function whenOf({ days, perWeek, every, month }: When): When {
+  if (perWeek) return { days: [...EVERY_DAY], perWeek };
+  if (every) return { days: [...EVERY_DAY], every: { ...every } };
+  if (month) return { days: [...EVERY_DAY], month: { ...month, on: [...month.on].sort((a, b) => a - b) } };
+  return { days: [...days].sort((a, b) => a - b) };
+}
+/** "Every day", "3 times a week", "Mondays and Thursdays", "Every 3 days", "13, 14 and 15 of each Islamic month". */
+export const whenWords = (span: When): string => (span.perWeek ? weeklyWords(span.perWeek) : span.every ? everyWords(span.every.days) : span.month ? monthWords(span.month) : daysWords(span.days));
+/** "Every other day", "Every week", "Every 2 weeks", "Every 10 days". */
+export const everyWords = (n: number): string => (n === 2 ? 'Every other day' : n === 7 ? 'Every week' : n % 7 === 0 ? `Every ${n / 7} weeks` : `Every ${n} days`);
+export function monthWords({ of, on }: NonNullable<RoutineSpan['month']>): string {
+  const dates = on.length > 4 ? `${on.length} dates` : on.length === 1 ? ordinal(on[0]!) : `${on.slice(0, -1).join(', ')} and ${on[on.length - 1]}`;
+  return `${dates} of each ${of === 'ISLAMIC' ? 'Islamic ' : ''}month`;
+}
+/** "1st", "2nd", "13th". */
+export const ordinal = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
+/** "Next on Sunday": for what isn't on days one knows by heart. */
+export function nextOn(span: When, day: Day, kind?: RoutineKind): string | null {
+  if (!span.every && !span.month) return null;
+  const [next] = nextDays(span, day, 1, kind);
+  return next === undefined ? null : next === day ? 'Today' : `Next ${shortDay(next, day)}`;
+}
 export const weeklyWords = (n: number): string => (n === 1 ? 'Once a week' : n === 2 ? 'Twice a week' : `${n} times a week`);
 
 /** An item's line in the routine: "1 page · Every day · Morning". */
-export function planWords(item: Pick<RoutineItem, 'part' | 'spans' | 'usual'>, span: Pick<RoutineSpan, 'unit' | 'target' | 'word' | 'days' | 'perWeek'> = latestSpan(item)): string {
+export function planWords(item: Pick<RoutineItem, 'part' | 'spans' | 'usual'>, span: Pick<RoutineSpan, 'unit' | 'target' | 'word'> & When = latestSpan(item)): string {
   return [sizeWords(span), whenWords(span), item.part === 'ANY' ? null : PART_WORDS[item.part]].filter(Boolean).join(' · ');
 }
 
@@ -162,7 +191,7 @@ export function byPart(a: RoutineItem, b: RoutineItem): number {
 /**
  * What the routine holds on a day: everything planned for it, and anything
  * done though it wasn't. What is asked so many times a week is there every
- * day of it, and on an excused day everything still can be done. The five prayers are left out: they have a card of
+ * day of it (a fast not on Eid), and on an excused day everything still can be done. The five prayers are left out: they have a card of
  * their own, and are logged there.
  */
 export function routineOn(items: readonly RoutineItem[] | undefined, day: Day, summary: DaySummary | undefined): DayItem[] {
@@ -172,7 +201,7 @@ export function routineOn(items: readonly RoutineItem[] | undefined, day: Day, s
     .sort(byPart)
     .flatMap((item) => {
       const credit = creditDay(item, day, summary);
-      return credit && (credit.planned || credit.amount > 0 || credit.week || (credit.span.excused && credit.span.days.includes(fromDay(day).getDay()))) ? [{ item, credit }] : [];
+      return credit && (credit.planned || credit.amount > 0 || ((credit.week || (credit.span.excused && fallsOn(credit.span, day))) && !leftOut(item.kind, day, credit.span.ramadan))) ? [{ item, credit }] : [];
     });
 }
 
@@ -277,11 +306,10 @@ export function milestonesAt(target: number): number[] {
 }
 
 /** How many days it is asked on between two days, both included. */
-export function plannedDays({ days, perWeek }: Pick<RoutineSpan, 'days' | 'perWeek'>, start: Day, end: Day): number {
-  if (perWeek) return Math.round(((Math.round((fromDay(end).getTime() - fromDay(start).getTime()) / 86_400_000) + 1) * perWeek) / 7);
+export function plannedDays({ perWeek, ...falls }: When, start: Day, end: Day, kind?: RoutineKind): number {
   let n = 0;
-  for (let d = start; d <= end; d = shiftDay(d, 1)) if (days.includes(fromDay(d).getDay())) n += 1;
-  return n;
+  for (let d = start; d <= end; d = shiftDay(d, 1)) if ((perWeek || fallsOn(falls, d)) && !leftOut(kind, d)) n += 1;
+  return perWeek ? Math.round((n * perWeek) / 7) : n;
 }
 
 /**

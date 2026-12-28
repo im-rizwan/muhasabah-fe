@@ -1,3 +1,4 @@
+import { worshipApi } from '@/api/worship';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
@@ -7,6 +8,7 @@ import { listsApi } from '@/api/lists';
 import { queryClient } from '@/api/query-client';
 import type { DailyPrayerLog, PrayerLocation, PrayerStatusRef } from '@/api/tracking-prayers';
 import type { DaySummary } from '@/api/tracking-summary';
+import { ownApi } from '@/api/own';
 import { routineApi, type Goal, type RoutineItem } from '@/api/routine';
 import type { User } from '@/api/types';
 import { useToastStore } from '@/components/ui/Toast';
@@ -118,6 +120,8 @@ export function mockRoutine({ items = [] as RoutineItem[], goals = [] as Goal[] 
   jest.spyOn(routineApi, 'goals').mockResolvedValue(goals);
   jest.spyOn(routineApi, 'calendar').mockResolvedValue({ versions: [], switches: [], excused: [] });
   jest.spyOn(listsApi, 'read').mockResolvedValue([]);
+  jest.spyOn(ownApi, 'lists').mockResolvedValue([]);
+  jest.spyOn(worshipApi, 'quranKept').mockResolvedValue({ places: [], marks: [], notes: [] });
 }
 
 export async function renderScreen(ui: ReactElement) {

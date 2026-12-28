@@ -21,7 +21,7 @@ export interface SectionTitleProps {
 export function SectionTitle({ children, note, action, flush }: SectionTitleProps) {
   const styles = useStyles();
   return (
-    <View style={[styles.row, flush && styles.flush]}>
+    <View style={[styles.row, !note && styles.oneLine, flush && styles.flush]}>
       <Text variant="label" weight={600} accessibilityRole="header" aria-level={2} style={styles.title}>
         {children}
       </Text>
@@ -37,6 +37,8 @@ export function SectionTitle({ children, note, action, flush }: SectionTitleProp
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: t.space[3], paddingHorizontal: t.space[1] },
+  // A long title breaks into lines, and what is pressed stays beside it
+  oneLine: { flexWrap: 'nowrap' },
   flush: { paddingHorizontal: 0 },
   title: { flexShrink: 1 },
 }));

@@ -1,4 +1,5 @@
 import { phoneKeyStore, type Held, type KeyStore } from '@/vault/held';
+import { recoveryCode } from '@/vault/codes';
 import { webCipher } from '@/vault/webCipher';
 import type { FakeAccount } from '@/vault/__testutils__/fakeVault';
 import { Keep, type Account } from '../keep';
@@ -21,6 +22,19 @@ export const clock = {
 export const DAY_MS = 86_400_000;
 export const today = () => new Date(clock.now).toISOString().slice(0, 10);
 
+/** Notes the code of every account key that is made: 32 random bytes and then 16. The app throws the first one away unseen. */
+export function listening<C extends { random(n: number): Uint8Array }>(cipher: C, made: string[]): C {
+  let key = false;
+  return Object.assign(Object.create(cipher) as C, {
+    random: (n: number) => {
+      const bytes = cipher.random(n);
+      if (key && n === 16) made.push(recoveryCode(bytes));
+      key = n === 32;
+      return bytes;
+    },
+  });
+}
+
 /** A phone or a browser, whose storage outlives the app. */
 export class Device {
   readonly shelves = new Map<string, MemoryShelf>();
@@ -28,13 +42,19 @@ export class Device {
   key: string | null = null;
   kept: Held | null = null;
   changed = 0;
+  /** The codes of the keys made here, in the order they were made. */
+  readonly codes: string[] = [];
+  /** The one of the first key, which nobody sees in the app. */
+  get firstCode(): string {
+    return this.codes[0]!;
+  }
   keep: Keep;
   constructor(readonly server: FakeAccount, readonly browser = false) {
     this.keep = this.start();
   }
   /** The app is started, with what the device had. */
   start(): Keep {
-    const cipher = webCipher();
+    const cipher = listening(webCipher(), this.codes);
     const phone = phoneKeyStore(cipher, { get: async () => this.key, set: async (v) => void (this.key = v), remove: async () => void (this.key = null) });
     const browser: KeyStore = { keepsAccountKey: false, load: async () => this.kept, save: async (h) => void (this.kept = h), clear: async () => void (this.kept = null) };
     this.keep = new Keep({

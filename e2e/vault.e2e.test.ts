@@ -6,10 +6,13 @@ import { authApi } from '@/api/auth';
 import { http, setSessionExpiredHandler } from '@/api/client';
 import { healthApi } from '@/api/health';
 import { usersApi } from '@/api/users';
-import { vaultApi, type VaultApi } from '@/api/vault';
-import { clock, DAY_MS, Device, today } from '@/ledger/__testutils__/device';
+import { arrivalApi, vaultApi, type VaultApi } from '@/api/vault';
+import { ACCOUNT, clock, DAY_MS, Device, today } from '@/ledger/__testutils__/device';
 import { tokenStore } from '@/services/tokens';
 import type { FakeAccount } from '@/vault/__testutils__/fakeVault';
+import { readScan } from '@/vault/codes';
+import { Arrival, type Left } from '@/vault/scan';
+import { webCipher } from '@/vault/webCipher';
 import { nodeHttpAdapter } from './node-adapter';
 
 /**
@@ -130,7 +133,7 @@ async function phoneWith(...names: string[]) {
   for (const name of names) await phone.add(`my ${name}`);
   await phone.keep.send();
   expect(phone.state).toMatchObject({ standing: 'open', failed: false, waiting: 0 });
-  return { email, phone, code: phone.keep.recoveryCode()! };
+  return { email, phone, code: phone.firstCode };
 }
 async function other(code: string, browser = false) {
   const next = await device(browser);
@@ -184,6 +187,87 @@ real('the app against the real server', () => {
     expect([await opens(code), await opens(next)]).toEqual([false, true]);
   });
 
+  describe('a new device that shows a QR code', () => {
+    const shows = async () => {
+      const arrival = new Arrival(webCipher(), arrivalApi);
+      await arrival.begin();
+      const read = readScan(arrival.text);
+      if (!read.ok) throw new Error(read.why);
+      return { arrival, publicKey: read.publicKey };
+    };
+    const ready = async (arrival: Arrival): Promise<Left> => {
+      const step = await arrival.look();
+      if (step.is !== 'ready') throw new Error(step.is);
+      return step.left;
+    };
+
+    it.each([['phone', false], ['browser', true]] as const)('is signed in and open without a password or a code (%s), once', async (_name, browser) => {
+      const { email, phone } = await phoneWith('one');
+      const before = Number(sql(`SELECT count(*) FROM accounts.session WHERE user_id = '${user}'`));
+      const { arrival, publicKey } = await shows();
+      expect(await arrival.look()).toEqual({ is: 'waiting' });
+      expect(await phone.keep.lookAt(publicKey)).toMatchObject({ device: 'iPhone or iPad', near: true });
+      expect(await arrival.look()).toEqual({ is: 'scanned' });
+      await phone.keep.letIn(publicKey);
+      const left = await ready(arrival);
+      // The made-up phone's own address, sealed in with the key
+      expect(left).toMatchObject({ email: ACCOUNT.email, unseen: true });
+      // Nobody is signed in before the person says that it is them
+      expect(Number(sql(`SELECT count(*) FROM accounts.session WHERE user_id = '${user}'`))).toBe(before);
+      const phones = tokenStore.get()!;
+      const answer = await arrival.enter();
+      expect(answer!.user.email).toBe(email);
+      await tokenStore.set(answer!.tokens);
+      const second = await device(browser);
+      expect(await second.keep.unlockScanned(left)).toBe(true);
+      await arrival.end();
+      await second.add('my two');
+      await second.keep.send();
+      expect(await second.has()).toEqual(['one', 'two']);
+      expect(Number(sql(`SELECT count(*) FROM accounts.session WHERE user_id = '${user}'`))).toBe(before + 1);
+      // The picture of that code is worth nothing now, neither to look at nor to answer
+      expect(await arrival.look()).toEqual({ is: 'over' });
+      expect(await arrival.enter()).toBeNull();
+      await tokenStore.set(phones);
+      await expect(phone.keep.lookAt(publicKey)).rejects.toMatchObject({ status: 404, code: 'ARRIVAL_NOT_FOUND' });
+      await expect(phone.keep.letIn(publicKey)).rejects.toMatchObject({ status: 404 });
+      await phone.keep.send();
+      expect(await phone.has()).toEqual(['one', 'two']);
+    });
+
+    it('belongs to the first account that scans it, and stays shut after a no', async () => {
+      const { phone } = await phoneWith('one');
+      const mine = tokenStore.get()!;
+      const { arrival, publicKey } = await shows();
+      await phone.keep.lookAt(publicKey);
+      const stranger = await phoneWith('theirs');
+      await expect(stranger.phone.keep.lookAt(publicKey)).rejects.toMatchObject({ status: 404 });
+      await expect(stranger.phone.keep.letIn(publicKey)).rejects.toMatchObject({ status: 404 });
+      await tokenStore.set(mine);
+      await phone.keep.turnAway(publicKey);
+      expect(await arrival.look()).toEqual({ is: 'over' });
+      await expect(phone.keep.letIn(publicKey)).rejects.toMatchObject({ status: 404 });
+    });
+
+    it('needs the password on the phone when that was a while ago, and gets nothing from a phone whose key was replaced', async () => {
+      const { phone, code } = await phoneWith('one');
+      const second = await other(code);
+      const { arrival, publicKey } = await shows();
+      await phone.keep.lookAt(publicKey);
+      later();
+      await expect(phone.keep.letIn(publicKey)).rejects.toMatchObject({ code: 'CONFIRM_PASSWORD' });
+      expect(await arrival.look()).toEqual({ is: 'scanned' });
+      await phone.keep.confirm(PASSWORD);
+      await second.keep.agree(await second.keep.another('key'));
+      // A new key ends every scan that is under way, and the phone without it can't answer the next one either
+      expect(await arrival.look()).toEqual({ is: 'over' });
+      const next = await shows();
+      await phone.keep.lookAt(next.publicKey);
+      await expect(phone.keep.letIn(next.publicKey)).rejects.toMatchObject({ code: 'KEY_REPLACED' });
+      expect(await next.arrival.look()).toEqual({ is: 'scanned' });
+    });
+  });
+
   it('34, 4a: forty days, some without the app, and then two new keys', async () => {
     clock.now -= 40 * DAY_MS;
     const { phone } = await phoneWith('one');
@@ -213,8 +297,7 @@ real('the app against the real server', () => {
   it.each(['begin', 'ready', 'take'] as const)('32, 37: a browser makes a new key and the answer to "%s" is lost', async (step) => {
     await person();
     const web = await device(true);
-    const code = web.state.code!;
-    await web.keep.begin(code);
+    const code = web.firstCode;
     await web.add('my one');
     await web.keep.send();
     lose = step;
@@ -226,6 +309,60 @@ real('the app against the real server', () => {
     expect(web.state).toMatchObject({ standing: 'open', changingKey: false, unused: false, failed: false });
     expect([await opens(code), await opens(fresh)]).toEqual([false, true]);
     expect(await (await other(fresh)).has()).toEqual(['one']);
+  });
+
+  it.each([['phone', false], ['browser', true]] as const)('someone who signed up without a code gets one days later, and it opens everything (%s)', async (_name, browser) => {
+    await person();
+    const mine = await device(browser);
+    await mine.add('my one');
+    await mine.keep.send();
+    expect(mine.state).toMatchObject({ standing: 'open', codeMark: 'unseen', failed: false, waiting: 0 });
+    expect(await mine.keep.firstCode()).toBe(true);
+    const code = mine.state.code!;
+    expect([await opens(mine.firstCode), await opens(code)]).toEqual([false, true]);
+    expect(await (await other(code)).has()).toEqual(['one']);
+    await mine.keep.codeSaved();
+    await mine.again();
+    expect(mine.state).toMatchObject({ standing: 'open', codeMark: null, code: null, changingKey: false, failed: false });
+  });
+
+  it.each([false, true])('the first code never takes the place of one that another device made (browser: %s)', async (browser) => {
+    await person();
+    const mine = await device(browser);
+    await mine.keep.send();
+    const second = await other(mine.firstCode);
+    const theirs = await second.keep.another('code');
+    await second.keep.agree(theirs);
+    expect(await mine.keep.firstCode()).toBe(false);
+    expect(await opens(theirs)).toBe(true);
+  });
+
+  it.each([['phone', false], ['browser', true]] as const)('98: a %s that came in with a ten-minute code knows that there is no recovery code, and hears of the first', async (_name, browser) => {
+    await person();
+    const mine = await device();
+    await mine.add('my one');
+    await mine.keep.send();
+    const { code } = await mine.keep.leaveKey();
+    const second = await other(code, browser);
+    expect(second.state).toMatchObject({ standing: 'open', codeMark: 'unseen', joined: true });
+    expect(await second.has()).toEqual(['one']);
+    await mine.keep.firstCode();
+    await second.keep.askUnseen();
+    expect(second.state).toMatchObject({ codeMark: null, joined: false });
+    expect(await opens(mine.state.code!)).toBe(true);
+  });
+
+  it.each(['begin', 'take'] as const)('the first code, and the answer to "%s" is lost: they can try again', async (step) => {
+    await person();
+    const mine = await device();
+    await mine.add('my one');
+    await mine.keep.send();
+    lose = step;
+    await expect(mine.keep.firstCode()).rejects.toBeTruthy();
+    await mine.again();
+    expect(mine.state.codeMark).toBe('unseen');
+    expect(await mine.keep.firstCode()).toBe(true);
+    expect(await (await other(mine.state.code!)).has()).toEqual(['one']);
   });
 
   it('33: asks for the password before anything is made', async () => {
@@ -300,7 +437,7 @@ real('the app against the real server', () => {
     await second.keep.send();
     expect(second.standing).toBe('erased');
     await second.keep.carryOn();
-    await second.keep.unlock(phone.keep.recoveryCode()!);
+    await second.keep.unlock(phone.codes.at(-1)!);
     await second.keep.send();
     await phone.keep.send();
     expect(await phone.has()).toEqual(['one', 'unsent']);
@@ -398,8 +535,9 @@ real('the app against the real server', () => {
     await authApi.register(taken, PASSWORD);
     await authApi.verifyEmail(taken, signUpCode());
     await usersApi.requestEmailChange(taken, PASSWORD);
-    // Nobody is sent that code, and it wouldn't do anything
-    expect(await refused(usersApi.confirmEmailChange(mailed('EMAIL_CHANGE')))).toMatch(/^409/);
+    // The server keeps a code there too, so that nobody can feel a difference. It does nothing, and isn't in the email
+    expect(await refused(usersApi.confirmEmailChange(mailed('EMAIL_CHANGE')))).toMatch(/^4/);
+    expect(address()).toBe(email);
     await authApi.register(email, PASSWORD);
     expect(await refused(authApi.verifyEmail(email, '123456'))).toMatch(/^422/);
     // Five wrong passwords, then not even the right one

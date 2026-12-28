@@ -1,0 +1,38 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { tearDownWeb } from '@/smoke/__testutils__/web';
+import { ThemeProvider } from '@/theme';
+import { DaySlide } from '../DaySlide';
+import type { SlidePiece } from '../day-slide';
+
+afterEach(async () => {
+  await tearDownWeb();
+});
+
+const PIECES: SlidePiece[] = ['Fajr', 'Quran', 'Walk'].map((name) => ({ id: name, name, prayer: name === 'Fajr', state: 'open', amount: 0, words: 'Not yet', action: `Do ${name}` }));
+
+/** On the web it is a slider with keys: the arrows go along the day, Enter does what it's on. */
+it('goes by the keyboard', async () => {
+  // jsdom lays nothing out: every element is as wide as the bar
+  window.ResizeObserver = class { constructor(private seen: (e: { target: Element }[]) => void) {} observe(target: Element) { this.seen([{ target }]); } unobserve() {} disconnect() {} } as never;
+  jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(320);
+  const onPress = jest.fn();
+  render(
+    <ThemeProvider>
+      <DaySlide pieces={PIECES} onPress={onPress} next={null} count={{ number: 3, words: 'left' }} whole={{ title: '', words: '' }} />
+    </ThemeProvider>
+  );
+  const slider = await screen.findByRole('slider', { name: 'Your day' });
+  const key = (k: string) => act(() => void fireEvent.keyDown(slider, { key: k }));
+  expect(slider.getAttribute('tabindex')).toBe('0');
+  expect([slider.getAttribute('aria-valuenow'), slider.getAttribute('aria-valuemax'), slider.getAttribute('aria-valuetext')]).toEqual(['1', '3', 'Fajr, Not yet. 3 left']);
+  key('ArrowRight');
+  expect(slider.getAttribute('aria-valuetext')).toBe('Quran, Not yet. 3 left');
+  key('End');
+  key('ArrowRight');
+  expect(slider.getAttribute('aria-valuenow')).toBe('3');
+  key('ArrowLeft');
+  key('Enter');
+  expect(onPress).toHaveBeenCalledWith(expect.objectContaining({ id: 'Quran' }));
+  key('Home');
+  expect(slider.getAttribute('aria-valuenow')).toBe('1');
+});

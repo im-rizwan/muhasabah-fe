@@ -6,6 +6,10 @@ import 'react-native-gesture-handler/jestSetup';
 // expo-router's own test mocks: reanimated and expo-linking
 import 'expo-router/build/testing-library/mocks';
 
+// Every test here opens the whole app. The first ones of a file wait for it to be read, which takes a slow computer more
+// than jest's 5 seconds (SMOKE_TEST_TIMEOUT_MS in walk.tsx, for tests that name it)
+jest.setTimeout(15_000);
+
 // The keychain and MMKV, in memory
 jest.mock('@/services/secure-storage', () => {
   const store = new Map<string, string>();
@@ -47,6 +51,19 @@ jest.mock('../../../modules/reminders', () => ({
     requestPermission: async () => true,
   },
 }));
+// Where the phone is and its compass: not asked yet, and refused when it is (the Qibla has tests of its own with both)
+jest.mock('expo-location', () => {
+  const access = (canAskAgain: boolean) => async () => ({ status: canAskAgain ? 'undetermined' : 'denied', granted: false, canAskAgain });
+  return {
+    Accuracy: { Low: 2, Balanced: 3, Highest: 5 },
+    getForegroundPermissionsAsync: access(true),
+    requestForegroundPermissionsAsync: access(false),
+    hasServicesEnabledAsync: async () => true,
+    getLastKnownPositionAsync: async () => null,
+    getCurrentPositionAsync: async () => Promise.reject(new Error('Not allowed')),
+    watchHeadingAsync: async () => Promise.reject(new Error('Not allowed')),
+  };
+});
 // The phone's light or dark setting: light, until a test turns it (scheme.ts)
 jest.mock('react-native/Libraries/Utilities/useColorScheme', () => {
   const { useSyncExternalStore } = jest.requireActual('react');

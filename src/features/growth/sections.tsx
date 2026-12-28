@@ -1,5 +1,6 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { Day } from '@/features/shared/dates';
+import { OwnHere, OwnSection } from '@/features/own/ui/OwnLists';
 import { HealthSection } from './health/ui/HealthSection';
 import { SkillsSection } from './study/ui/SkillsSection';
 import { StudySection } from './study/ui/StudySection';
@@ -16,6 +17,8 @@ export interface GrowthSectionProps {
   startDay?: Day;
   /** Call once the sheet is open, so going back doesn't open it again. */
   onStarted?: () => void;
+  /** The person's own lists that stand in this section. It puts them after what it logs with, before what was logged. */
+  own?: ReactNode;
 }
 
 export interface GrowthSectionDef {
@@ -25,6 +28,15 @@ export interface GrowthSectionDef {
   Component: ComponentType<GrowthSectionProps>;
 }
 
+/** A part, with the person's own lists that stand in it. */
+const withOwn = (id: string, label: string, Section: ComponentType<GrowthSectionProps>): GrowthSectionDef => ({
+  id,
+  label,
+  Component: function WithOwn(props) {
+    return <Section {...props} own={<OwnHere place={id} />} />;
+  },
+});
+
 /**
  * The parts of Growth, in tab order: what the person learns and looks after.
  * (What they plan to do is in Plan.) A module adds its part by putting its
@@ -32,9 +44,10 @@ export interface GrowthSectionDef {
  * (`/growth?section=<id>`) and the section tabs all read this list.
  */
 export const GROWTH_SECTIONS: GrowthSectionDef[] = [
-  { id: 'study', label: 'Study', Component: StudySection },
-  { id: 'skills', label: 'Skills', Component: SkillsSection },
-  { id: 'health', label: 'Health', Component: HealthSection },
+  withOwn('study', 'Study', StudySection),
+  withOwn('skills', 'Skills', SkillsSection),
+  withOwn('health', 'Health', HealthSection),
+  { id: 'lists', label: 'My lists', Component: OwnSection },
 ];
 
 export const DEFAULT_GROWTH_SECTION = 'study';

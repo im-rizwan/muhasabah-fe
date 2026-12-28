@@ -27,8 +27,15 @@ export const PROFILE_FROM_PRAYER_TIMES_HREF = `${EDIT_PROFILE_HREF}?from=prayer-
 /** Settings › Connection (SV-Status). */
 export const CONNECTION_HREF = '/settings/connection' as const;
 
+/** Settings › Your privacy: what only they can read, and what we can see. */
+export const PRIVACY_HREF = '/settings/privacy' as const;
+
 /** Settings › Reminders. */
 export const REMINDERS_HREF = '/settings/reminders' as const;
+
+/** Settings › Pause before apps (Android only), and the page to choose them on. */
+export const PAUSE_HREF = '/settings/pause' as const;
+export const PAUSE_APPS_HREF = '/settings/pause-apps' as const;
 
 /**
  * Where the profile button in the tab screens' top bar goes (TabBar README:

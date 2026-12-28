@@ -57,7 +57,7 @@ export function ListScreen({ list, fromSettings }: ListScreenProps) {
   const { builtIn, yours, archived } = useMemo(() => splitList(query.data), [query.data]);
   const { pending, error } = sectionLoad([query]);
   const showSkeleton = useDelayed(pending);
-  const backLabel = fromSettings ? 'Settings' : 'Your lists';
+  const backLabel = fromSettings ? 'Settings' : 'Choices when you log';
   const back = () => goBackOr(fromSettings ? SETTINGS_FALLBACK : YOUR_LISTS_HREF);
 
   function open(item: CustomItem | null) {

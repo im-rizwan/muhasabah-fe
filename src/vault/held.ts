@@ -34,8 +34,17 @@ export interface Held<Key = unknown> {
   old?: Omit<Held<Key>, 'old' | 'before'>;
   /** When the person showed that they have the code, in ms. */
   codeKept?: number;
-  /** When the code was first shown. */
+  /** When the code was made, or first shown. Only the device that made the key has it. */
   codeShown?: number;
+  /**
+   * `unseen`: a key was made at sign-up, and nobody has ever seen a code for
+   * it, so losing every device loses everything. A device that came in with a
+   * transfer code has it too, without `codeShown`. `shown`: they were shown one,
+   * and haven't said that they have it.
+   */
+  code?: 'unseen' | 'shown';
+  /** The lock with a code that was on its way when the answer was lost. Nobody saw that code either. */
+  trying?: string;
 }
 
 export interface Next<Key = unknown> {

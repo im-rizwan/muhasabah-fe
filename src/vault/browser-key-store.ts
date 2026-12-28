@@ -53,7 +53,7 @@ export function browserKeyStore(userId: string, { indexedDB, crypto }: { indexed
     opening.onupgradeneeded = () => void opening.result.createObjectStore('key');
     const db = await done(opening);
     try {
-      return await transact(db, 'key', mode, (tx) => done(work(tx.objectStore('key'))));
+      return await transact(db, 'key', mode, (tx) => done(work(tx.objectStore('key'))), { again: mode === 'readonly' });
     } finally {
       db.close();
     }

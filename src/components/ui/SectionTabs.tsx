@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { makeStyles, useTheme } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
@@ -27,6 +28,8 @@ export interface SectionTabsProps {
 // .mh-stabs__tab: 44px tall, 2px underline. Android keeps 48dp targets.
 const UNDERLINE = 2;
 const HAIRLINE = 1;
+/** The line that slides is drawn this wide and scaled, so moving it lays nothing out again. */
+const LINE = 100;
 
 /**
  * Moves between the sections inside one tab. A row of text tabs with an
@@ -57,6 +60,19 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
     scroller.current?.scrollTo({ x: Math.max(0, x - theme.space[4]), animated: !theme.reduceMotion });
   }, [current, theme]);
 
+  // The underline slides to the current tab once the row has been measured; until then the tab draws its own
+  const [places, setPlaces] = useState<Record<string, { x: number; width: number }>>({});
+  const place = places[current];
+  const x = useSharedValue(0);
+  const width = useSharedValue(0);
+  useEffect(() => {
+    if (!place) return;
+    const go = (to: number) => (theme.reduceMotion || width.value === 0 ? to : withTiming(to, { duration: theme.duration.base, easing: theme.easing.standard }));
+    x.value = go(place.x + place.width / 2);
+    width.value = go(place.width);
+  }, [place, theme, x, width]);
+  const line = useAnimatedStyle(() => ({ transform: [{ translateX: x.value - LINE / 2 }, { scaleX: width.value / LINE }] }));
+
   return (
     <View style={[styles.wrap, style]}>
       <View style={styles.hairline} />
@@ -79,8 +95,9 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
               accessibilityState={{ selected: on }}
               {...ariaSelected(on)}
               onLayout={(e) => {
-                const x = e.nativeEvent.layout.x;
+                const { x, width: w } = e.nativeEvent.layout;
                 offsets.current[it.id] = x;
+                setPlaces((p) => (p[it.id]?.x === x && p[it.id]?.width === w ? p : { ...p, [it.id]: { x, width: w } }));
                 // First layout of a current tab that is off screen: jump to it without animation.
                 if (pending.current === it.id) {
                   pending.current = null;
@@ -94,7 +111,7 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
               }}
               // The label alone can be narrower than 44pt / 48dp: half the gap on each side widens the target.
               hitSlop={tabSlop}
-              style={[styles.tab, on && styles.tabOn]}
+              style={[styles.tab, on && !place && styles.tabOn]}
             >
               <Text variant="label" weight={on ? 600 : undefined} color={on ? 'ink' : 'inkMuted'} numberOfLines={1}>
                 {it.label}
@@ -102,6 +119,7 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
             </Pressable>
           );
         })}
+        {place ? <Animated.View pointerEvents="none" style={[styles.line, line]} testID="section-tabs-line" /> : null}
       </ScrollView>
     </View>
   );
@@ -119,5 +137,6 @@ const useStyles = makeStyles((t) => ({
     borderBottomWidth: UNDERLINE,
     borderBottomColor: 'transparent',
   },
+  line: { position: 'absolute', left: 0, bottom: 0, width: LINE, height: UNDERLINE, backgroundColor: t.colors.accent },
   tabOn: { borderBottomColor: t.colors.accent },
 }));

@@ -1,9 +1,10 @@
 import type { Day } from '@/features/shared/dates';
 import { spanOn } from '@/features/routine/credit';
-import { weekday } from '@/features/rhythm/dates';
 import type { FitnessUnit, RoutineUnit } from '@/api/schemas';
+import { pagesRead, spanOf, wholePages } from '@/quran/places';
 import type { DayRecord, HabitPlan, RoutineSpan, SleepEntry, Tick } from './record';
 import { askedOf, weekOf } from './calendar';
+import { asksOn, leftOut } from './falls';
 
 /**
  * How a habit's day is counted, from the day's own record. A habit is done by
@@ -14,7 +15,7 @@ import { askedOf, weekOf } from './calendar';
 export interface Credit {
   amount: number;
   target: number;
-  /** It falls on this day of the week, in a span that covers it. */
+  /** It falls on this day, in a span that covers it. */
   planned: boolean;
   /** The day reached its size. */
   kept: boolean;
@@ -48,8 +49,10 @@ function loggedAmount({ kind, refId }: HabitPlan, span: RoutineSpan, day: DayRec
       return done.length;
     }
     case 'QURAN':
-      // Pages and minutes can't be told from a count of verses; that Quran was read can
-      return span.unit === 'VERSES' ? sum(day.quran, (q) => q.verses) : span.unit === 'TIMES' ? (day.quran?.length ?? 0) : 0;
+      if (span.unit === 'VERSES') return sum(day.quran, (q) => q.verses);
+      // Pages can be told when it is known which verses, and minutes never; that Quran was read always can
+      if (span.unit === 'PAGES') return wholePages(sum(day.quran, (q) => pagesRead(q.surah, spanOf(q.verses, q.from, q.to))));
+      return span.unit === 'TIMES' ? (day.quran?.length ?? 0) : 0;
     case 'DHIKR':
       if (span.unit === 'COUNT') return sum(day.dhikr, (d) => (mine(d.type) ? d.count : 0));
       return span.unit === 'TIMES' && refId !== null ? count(day.dhikr, (d) => mine(d.type)) : 0;
@@ -110,28 +113,28 @@ const NOTHING: DayRecord = {};
 /** One habit on one day, or null when no span covers it: before it began, paused, or taken out. */
 export function creditOf(habit: HabitPlan, day: Day, record: DayRecord | undefined, tick: Tick | undefined): Credit | null {
   const span = spanOn(habit, day);
-  return span && creditIn(habit, span, weekday(day), record, tick);
+  return span && creditIn(habit, span, day, record, tick);
 }
 
 /** The same for something asked so many times a week: whether the day counts as asked hangs on the rest of its week. */
-export function creditInWeek(habit: HabitPlan, span: RoutineSpan, day: Day, on: number, recordOf: (day: Day) => DayRecord | undefined): Credit {
+export function creditInWeek(habit: HabitPlan, span: RoutineSpan, day: Day, recordOf: (day: Day) => DayRecord | undefined): Credit {
   const at = (d: Day, s: RoutineSpan) => {
     const record = recordOf(d);
-    return creditIn(habit, s, on, record, record?.ticks?.[habit.id]);
+    return creditIn(habit, s, d, record, record?.ticks?.[habit.id]);
   };
   const credit = at(day, span);
   if (!span.perWeek || span.excused) return credit;
-  const week = weekOf(habit.spans, day, (d) => at(d, spanOn(habit, d)!).kept)!;
-  return { ...credit, planned: askedOf(week, credit.kept) };
+  const week = weekOf(habit, day, (d) => at(d, spanOn(habit, d)!).kept)!;
+  return { ...credit, planned: (credit.kept || !leftOut(habit.kind, day, span.ramadan)) && askedOf(week, credit.kept) };
 }
 
-/** The same with its span and day of the week already found: a year of days asks for thousands of these. */
-export function creditIn(habit: HabitPlan, span: RoutineSpan, on: number, record: DayRecord | undefined, tick: Tick | undefined): Credit {
+/** The same with its span already found: a year of days asks for thousands of these. */
+export function creditIn(habit: HabitPlan, span: RoutineSpan, day: Day, record: DayRecord | undefined, tick: Tick | undefined): Credit {
   const logs = record ?? NOTHING;
   const amount =
     span.unit === 'STEPS'
       ? count(span.steps, (s) => !!tick?.steps.includes(s.id) || (s.refId !== null && dhikrOf(logs, s.refId) >= s.count))
       : // An amount ticked in another unit (pages before, minutes now) doesn't add up
         loggedAmount(habit, span, logs) + (tick?.unit === span.unit ? tick.amount : 0);
-  return { amount, target: span.target, planned: !span.excused && span.days.includes(on), kept: amount >= span.target };
+  return { amount, target: span.target, planned: asksOn(habit.kind, span, day, amount >= span.target), kept: amount >= span.target };
 }

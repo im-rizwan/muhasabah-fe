@@ -95,3 +95,25 @@ describe('at large text', () => {
     expect(sizes()[0]).toBe(24);
   });
 });
+
+describe('the pill behind the open tab', () => {
+  const measure = (width: number) => fireEvent(screen.getByLabelText('Main'), 'layout', { nativeEvent: { layout: { width, height: 70, x: 0, y: 0 } } });
+  const pill = () => screen.queryByTestId('tab-bar-pill', { includeHiddenElements: true });
+
+  it('is one place wide, and there once the bar has been measured', async () => {
+    await render(<TabBar items={items} value="today" platform="android" />);
+    expect(pill()).toBeNull();
+    // Until then the open tab has its own ground
+    expect(StyleSheet.flatten(screen.getByRole('tab', { name: 'Today' }).props.style).backgroundColor).toBeTruthy();
+    await measure(358);
+    // 358 less the border, the padding and the gaps, in four
+    expect(StyleSheet.flatten(pill()!.props.style)).toMatchObject({ width: (358 - 2 - 12 - 6) / 4 });
+    expect(StyleSheet.flatten(screen.getByRole('tab', { name: 'Today' }).props.style).backgroundColor).toBeUndefined();
+  });
+
+  it('isn’t there when no tab of the bar is open', async () => {
+    await render(<TabBar items={items} value="settings" platform="android" />);
+    await measure(358);
+    expect(pill()).toBeNull();
+  });
+});

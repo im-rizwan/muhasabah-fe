@@ -65,7 +65,7 @@ export const user = z.object({
   email: z.string(),
   isEmailVerified: z.boolean(),
   displayName: z.string().nullable(),
-  // No minimum here: an account saved before the 13+ rule may hold a lower age
+  // No minimum here: an account saved before the 18+ rule may hold a lower age
   age: z.number().int().nullable(),
   // Both may be missing from an account kept on the device by an earlier version
   /** Midnight UTC of the date of birth, given only for the time ahead; null otherwise. */
@@ -349,11 +349,27 @@ export const quranLog = z.object({
   quranActivityTypeId: id,
   quranActivityType: referenceRow.optional(),
   versesCount: z.number().int().positive(),
+  /** Which verses, when that is known. */
+  fromVerse: z.number().int().nullable().optional(),
+  toVerse: z.number().int().nullable().optional(),
   juzzNumber: z.number().int().nullable(),
   date: logDay,
   notes,
 });
 export type QuranLog = z.infer<typeof quranLog>;
+
+const verseAt = { surah: z.number().int().min(1).max(114), verse: z.number().int().min(1).max(286) };
+/** Where someone was reading: `id` goes along with one reading, however far it gets. */
+export const quranPlace = z.object({ id, ...verseAt, date: day, changed: z.number() });
+export type QuranPlace = z.infer<typeof quranPlace>;
+/** What a person keeps in the Quran beside what they log. Newest first, all of it. */
+export const quranKept = z.object({
+  /** Where they stopped, and where they were before. */
+  places: z.array(quranPlace),
+  marks: z.array(z.object({ ...verseAt, date: day, at: z.number() })),
+  notes: z.array(z.object({ ...verseAt, date: day, at: z.number(), text: z.string() })),
+});
+export type QuranKept = z.infer<typeof quranKept>;
 
 export const dhikrLog = z.object({
   id,
@@ -507,10 +523,16 @@ export const routineSpan = z.object({
   perWeek: z.number().int().min(1).max(6).optional(),
   /** What a count is called: "glasses". */
   word: z.string().optional(),
+  /** Every so many days, counted from a day; `days` is then every day. */
+  every: z.object({ days: z.number().int().min(2), from: day }).optional(),
+  /** Dates in the Islamic or the calendar month. */
+  month: z.object({ of: z.enum(['ISLAMIC', 'CALENDAR']), on: z.array(z.number().int().min(1).max(31)) }).optional(),
   /** An excused day: it can be done, and nothing is asked. */
   excused: z.literal(true).optional(),
   /** The version of the routine this comes from; the usual one has none. */
   versionId: id.optional(),
+  /** A fast while the person's own Ramadan is on: asked for also where the calendar already has Eid. */
+  ramadan: z.literal(true).optional(),
 });
 export type RoutineSpan = z.infer<typeof routineSpan>;
 
@@ -544,7 +566,7 @@ export type GoalStep = z.infer<typeof goalStep>;
 
 export const versionKind = z.enum(['RAMADAN', 'TRAVEL', 'HARD', 'OWN']);
 export type VersionKind = z.infer<typeof versionKind>;
-const planOfVersion = routineSpan.omit({ startDate: true, endDate: true, excused: true, versionId: true });
+const planOfVersion = routineSpan.omit({ startDate: true, endDate: true, excused: true, versionId: true, ramadan: true });
 /** Another way the routine can be for a while. Only what is different from the usual one is in it. */
 export const routineVersion = z.object({
   id,
@@ -590,6 +612,59 @@ export const goal = z.object({
 export type Goal = z.infer<typeof goal>;
 
 // ---------------------------------------------------------------------------
+// Lists of the person's own
+// ---------------------------------------------------------------------------
+
+/** What is kept of a thing: that it was done, how many, a measurement, a time, or a few words. */
+export const ownKind = z.enum(['DONE', 'COUNT', 'AMOUNT', 'TIME', 'NOTE']);
+export type OwnKind = z.infer<typeof ownKind>;
+const falls = z.object({
+  days: z.array(z.number().int().min(0).max(6)),
+  every: z.object({ days: z.number().int().min(2), from: day }).optional(),
+  month: z.object({ of: z.enum(['ISLAMIC', 'CALENDAR']), on: z.array(z.number().int()) }).optional(),
+});
+export const ownEntry = z.object({
+  id,
+  listId: id,
+  itemId: id,
+  date: day,
+  createdAt: dateTime,
+  /** A count or a measurement; `m` is the second of two (120/80). */
+  n: z.number().nullable(),
+  m: z.number().nullable(),
+  /** "HH:MM" */
+  t: z.string().nullable(),
+  notes: z.string().nullable(),
+});
+export type OwnEntry = z.infer<typeof ownEntry>;
+export const ownItem = z.object({
+  id,
+  name: z.string(),
+  kind: ownKind,
+  word: z.string().nullable(),
+  pair: z.boolean(),
+  /** The days it is for; null: whenever it happens. */
+  when: falls.nullable(),
+  perDay: z.number().int().positive(),
+  archivedAt: dateTime.nullable(),
+  createdAt: dateTime,
+  /** How often it was logged, and the newest of them. */
+  uses: z.number().int().nonnegative(),
+  last: ownEntry.nullable(),
+});
+export type OwnItem = z.infer<typeof ownItem>;
+export const ownList = z.object({
+  id,
+  name: z.string(),
+  icon: z.string(),
+  place: z.string().nullable(),
+  archivedAt: dateTime.nullable(),
+  createdAt: dateTime,
+  items: z.array(ownItem),
+});
+export type OwnList = z.infer<typeof ownList>;
+
+// ---------------------------------------------------------------------------
 // Day summaries (Today)
 // ---------------------------------------------------------------------------
 
@@ -604,7 +679,7 @@ export const daySummary = z.object({
   date: day,
   dailyPrayers: z.array(dailyPrayerLog),
   otherPrayers: z.array(z.object({ id, rakahs: z.number().int().nullable().optional(), otherPrayerType: named.nullable().optional() })),
-  quran: z.array(z.object({ id, surahName: z.string(), surahNumber: z.number().int(), versesCount: z.number().int() })),
+  quran: z.array(z.object({ id, surahName: z.string(), surahNumber: z.number().int(), versesCount: z.number().int(), fromVerse: z.number().int().nullable().optional(), toVerse: z.number().int().nullable().optional() })),
   dhikr: z.array(z.object({ id, count: z.number().int(), dhikrType: named.nullable().optional() })),
   fasting: z.array(z.object({ id, fastingType: named.nullable().optional() })),
   charity: z.array(z.object({ id, charityType: named.nullable().optional() })),
@@ -619,6 +694,8 @@ export const daySummary = z.object({
   intentions: z.array(z.object({ id, intentionId: id, intention: named.nullable().optional() })),
   /** What was ticked in the routine. */
   routine: z.array(routineEntry).optional(),
+  /** What was logged in lists of their own. */
+  own: z.array(ownEntry).optional(),
   /** For what is asked so many times a week: on how many days of this one it was done before this day, and on how many it is asked. */
   weeks: z.array(z.object({ itemId: id, before: z.number().int().nonnegative(), of: z.number().int().nonnegative(), due: z.number().int().nonnegative().optional(), after: z.number().int().nonnegative().optional() })).optional(),
 });
@@ -718,6 +795,36 @@ export const rangeInsights = z.object({
     fitrah: z.array(daysOf),
   }),
   tasks: z.object({ done: count }),
+  /** What was logged in lists of their own. It stands beside everything else and is in none of the numbers above. */
+  own: z
+    .array(
+      z.object({
+        id,
+        name: z.string(),
+        icon: z.string(),
+        place: z.string().nullable(),
+        archived: z.boolean(),
+        items: z.array(
+          z.object({
+            id,
+            name: z.string(),
+            kind: ownKind,
+            word: z.string().nullable(),
+            pair: z.boolean(),
+            /** The days it was logged, oldest first, and how often in all. */
+            days: z.array(day),
+            times: count,
+            /** Of a count: all of it together. */
+            total: z.number().nullable(),
+            /** The last of each day: a measurement, or a time in minutes. */
+            values: z.array(z.object({ date: day, n: z.number(), m: z.number().optional() })),
+            /** The newest few words, newest first. */
+            words: z.array(z.object({ date: day, text: z.string() })),
+          }),
+        ),
+      }),
+    )
+    .optional(),
   /** What was kept beside what was chosen, for each routine item that fell in the range. */
   routine: z
     .object({

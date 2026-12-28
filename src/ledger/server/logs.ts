@@ -3,6 +3,7 @@ import type { Day } from '@/features/shared/dates';
 import { CHOICES, surah, type ChoiceName, type ListName } from '../catalogue';
 import { without, type AreaKey, type Ledger } from '../ledger';
 import type { HoldRecord } from '../record';
+import { spanOf } from '@/quran/places';
 import { gone, made, notFound, ok, Refusal, route, wrong, type Route } from './answers';
 import * as is from './checks';
 import { choiceRow, intentionRow, listRow, ownIntention, putAway, skillRow, topicRow, usable } from './rows';
@@ -23,6 +24,8 @@ interface Field {
   to: string;
   check: ZodType;
   optional?: boolean;
+  /** Left out of an answer when there is none: the server this stands in for never knew it. */
+  later?: boolean;
   /** Refuses a value that doesn't stand for anything. `kept` is what the entry has now. */
   known?: (desk: Desk, value: any, kept: any, all: Record<string, any>) => void;
   /** What stands beside it in an answer: the whole item it names. */
@@ -43,6 +46,8 @@ interface Area {
   day?: ZodType;
   /** Rules over several fields. `was` is null for a new entry. */
   rule?: (desk: Desk, next: Kept, was: Kept | null, sent: Record<string, unknown>, day: Day, wasDay: Day | null) => void;
+  /** What no longer holds once something else was sent. */
+  tidy?: (next: Kept, sent: Record<string, unknown>) => Kept;
   /** Fields worked out from the others. */
   more?: (entry: Kept) => Record<string, unknown>;
 }
@@ -117,10 +122,16 @@ const AREAS: Area[] = [
       plain('surahNumber', 'surah', whole(1, 114)),
       choice('quranActivityTypeId', 'how', 'quran-activity-types', 'Invalid Quran activity type ID', 'quranActivityType'),
       plain('versesCount', 'verses', z.number().int().min(1)),
+      { ...plain('fromVerse', 'from', whole(1, 286), true), later: true },
+      { ...plain('toVerse', 'to', whole(1, 286), true), later: true },
       plain('juzzNumber', 'juz', whole(1, 30), true),
     ],
+    // Another surah or another count, without saying which verses: then that isn't known any more
+    tidy: (next, sent) => ((sent.surahNumber !== undefined || sent.versesCount !== undefined) && sent.fromVerse === undefined && sent.toVerse === undefined ? (without(without(next, 'from'), 'to') as Kept) : next),
     rule: (_desk, next, was, sent) => {
       const { name, verseCount, juzStart, juzEnd } = surah(next.surah)!;
+      if ((next.from ?? next.to) !== undefined && !spanOf(next.verses, next.from, next.to)) throw wrong('The first and last verse have to go together, and with how many that is', 'VERSES_NOT_THAT_MANY');
+      if (next.to > verseCount) throw new Refusal(422, `${name} has ${verseCount} verses`, 'VERSES_EXCEED_SURAH', { verseCount });
       if ((!was || sent.surahNumber !== undefined || sent.versesCount !== undefined) && next.verses > verseCount) throw new Refusal(422, `${name} has ${verseCount} verses`, 'VERSES_EXCEED_SURAH', { verseCount });
       if ((!was || sent.surahNumber !== undefined || sent.juzzNumber !== undefined) && next.juz !== undefined && (next.juz < juzStart || next.juz > juzEnd)) {
         throw new Refusal(422, `${name} is in ${juzStart === juzEnd ? `juz ${juzStart}` : `juz ${juzStart} to ${juzEnd}`}`, 'JUZ_NOT_IN_SURAH', { juzStart, juzEnd });
@@ -259,6 +270,7 @@ function rowOf(desk: Desk, area: Area, day: Day, entry: Kept): Record<string, un
   };
   for (const field of area.fields) {
     const value = entry[field.to];
+    if (field.later && value === undefined) continue;
     row[field.as] = value ?? null;
     if (field.shown) row[field.shown[0]] = value === undefined ? null : field.shown[1](desk, value);
   }
@@ -322,7 +334,8 @@ function routesOf(desk: Desk, area: Area): Route[] {
     route(`PUT ${at}/{id}`, { path: is.withId, body: update }, ({ path, body }) => {
       const { day: was, entry } = own(path.id!);
       know(body, entry);
-      const next = { ...merged(entry, body), changed: desk.now() };
+      const sent = { ...merged(entry, body), changed: desk.now() };
+      const next = area.tidy?.(sent, body) ?? sent;
       const on = body.date ?? was;
       area.rule?.(desk, next, entry, body, on, was);
       return ok(save(on, next), `${area.one} updated successfully`);

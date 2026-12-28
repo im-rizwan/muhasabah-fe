@@ -11,6 +11,7 @@ import { storedTokens, withRefreshLock } from './refresh-lock';
 import { checkResponse } from './validation';
 import { answeredHere, askedOf, delivered } from '@/ledger/server/adapter';
 import type { Answered, Asked } from '@/ledger/server';
+import { untilSeen } from './quiet';
 import { isServerCold, noteServerAnswered, shouldWaitForWake, waitForWake, watchRequest, type PingResult } from './wake';
 
 declare module 'axios' {
@@ -53,6 +54,8 @@ const refreshHttp = createInstance();
 // response contract (validation.ts); release builds skip it.
 refreshHttp.interceptors.response.use(
   (response) => {
+    // As below: an answer without a status is a page that is being left, and there are no tokens in it to keep
+    if (!response.status) throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, response.config, response.request);
     checkResponse(response.config.method, response.config.url, response.status, response.data);
     return response;
   },
@@ -322,6 +325,9 @@ http.interceptors.request.use((config) => {
   if (config.skipAuth) return config;
   return authorize(config, tokenStore.get()?.accessToken);
 });
+
+// Last here, so it is asked first (axios goes through them backwards)
+for (const instance of [http, refreshHttp]) instance.interceptors.request.use(async (config) => (await untilSeen(), config));
 
 /** Whether this request, which met a server still starting, should wait for it and be sent once more. */
 function mayWaitOut(config: InternalAxiosRequestConfig): boolean {

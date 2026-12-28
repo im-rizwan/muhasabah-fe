@@ -5,6 +5,7 @@ import { http, request } from '@/api/client';
 import { queryClient } from '@/api/query-client';
 import { rhythmApi } from '@/api/rhythm';
 import { memory } from '@/features/reminders/memory';
+import { usePauseSettings } from '@/features/pause/settings';
 import { useReminderSettings } from '@/features/reminders/settings';
 import { fetchTodayTimes } from '@/features/prayer-times/queries';
 import { logDailyPrayer } from '@/features/today/mutations';
@@ -16,6 +17,7 @@ import { keep } from '@/ledger/here';
 import { MemoryShelf } from '@/ledger/ledger';
 import { phone } from '@/services/__testutils__/pages';
 import { lastKeptStore, tokenStore } from '@/services/tokens';
+import { unfinished } from '@/services/unfinished';
 import { outbox } from '@/sync';
 import { FakeBackend } from '@/vault/__testutils__/backend';
 import { useAuthStore } from '../auth';
@@ -66,7 +68,7 @@ let backend: FakeBackend;
 let me = '';
 
 /** Everything in the app's own files but the statuses, which are everyone's, and what waits to be sent. */
-const left = () => [...phone.files].flatMap(([id, { map }]) => (['reference.locked', 'muhasabah.sync.locked'].includes(id) ? [] : [...map.keys()].map((key) => `${id.replace('.locked', '')}/${key}`))).sort();
+const left = () => [...phone.files].flatMap(([id, { map }]) => (['reference.locked', 'muhasabah.sync.locked', 'leaving.locked'].includes(id) ? [] : [...map.keys()].map((key) => `${id.replace('.locked', '')}/${key}`))).sort();
 /** The files that still hold their words, whether or not the app finds them. */
 const words = () => [...phone.files].filter(([, file]) => /qzdhikr|PRAYED_ON|"owner":"/.test(file.bytes)).map(([id]) => id);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -82,8 +84,10 @@ async function use() {
   memory.addAnswer(me, { tap: 't', kind: 'prayer', date: END, clientId: 'c' });
   useReminderSettings.getState().load(me);
   useReminderSettings.getState().change({ on: true });
+  usePauseSettings.getState().load(me);
+  usePauseSettings.getState().change({ on: true, apps: { 'com.instagram.android': 'Instagram' }, words: 'qzdhikr' });
 }
-const FULL = () => ['prayer-times/today-times', `reminders/answers.${me}`, `reminders/basis.${me}`, `reminders/settings.${me}`, `rhythm-insights/${START}_${END}`, 'rhythm-insights/index', 'worship-lists/dhikr-types', 'worship/dhikr.counter'].sort();
+const FULL = () => [`pause/settings.${me}`, 'prayer-times/today-times', `reminders/answers.${me}`, `reminders/basis.${me}`, `reminders/settings.${me}`, `rhythm-insights/${START}_${END}`, 'rhythm-insights/index', 'worship-lists/dhikr-types', 'worship/dhikr.counter'].sort();
 
 beforeEach(async () => {
   Object.defineProperty(globalThis, 'crypto', { value: globalThis.crypto ?? webcrypto, configurable: true });
@@ -97,6 +101,7 @@ beforeEach(async () => {
   for (const kept of [mockNotes, mockShelves]) kept.clear();
   mockKey = null;
   useReminderSettings.setState({ userId: null });
+  usePauseSettings.setState({ userId: null });
   backend = new FakeBackend(EMAIL, PASSWORD);
   http.defaults.adapter = backend.adapter;
   await auth().startSession(await authApi.verifyEmail(EMAIL, '123456'));
@@ -194,6 +199,160 @@ describe('nothing is left', () => {
       await auth().forgetAccount();
       expect(here()).toEqual(GONE);
       expect(mockNotes.size).toBe(0);
+    });
+
+    /** The app is closed, and opened again: only what is on the phone is left of before. */
+    const restart = async () => {
+      await keep.close();
+      (keep as unknown as { leaving: Map<string, unknown> }).leaving.clear();
+      useAuthStore.setState({ status: 'booting', user: null, lastEmail: null });
+      await auth().boot();
+    };
+
+    it.each(['key', 'entries', 'muhasabah.lastKept', ...TOKENS, 'muhasabah.lastEmail', 'muhasabah.lastActiveAt'])('deleting the account: %s, and they close the app. The next start does the rest, once the phone lets it', async (what) => {
+      mockRefused.add(what);
+      await expect(auth().forgetAccount()).rejects.toThrow(what);
+      await restart();
+      expect(auth().status).toBe('signedOut');
+      mockRefused.clear();
+      await restart();
+      expect(auth()).toMatchObject({ status: 'signedOut', lastEmail: null });
+      expect([mockKey, mockShelves.size, mockNotes.size]).toEqual([null, 0, 0]);
+      expect(unfinished.all()).toEqual([]);
+      expect(left()).toEqual([]);
+    });
+
+    it.each(['key', 'entries', 'muhasabah.lastKept', ...TOKENS])('signing out: %s, and they close the app. The next start signs them out', async (what) => {
+      mockRefused.add(what);
+      await expect(auth().signOut()).rejects.toThrow(what);
+      mockRefused.clear();
+      await restart();
+      expect(auth().status).toBe('signedOut');
+      expect(here()).toEqual(GONE);
+      expect(unfinished.all()).toEqual([]);
+    });
+
+    // Security review, 106
+    it('signing out with something that wasn’t sent: it stays, however often the phone refuses the tokens', async () => {
+      backend.offline = true;
+      await pray('ASR');
+      mockRefused.add('muhasabah.accessToken');
+      const kept = () => ({ key: !!mockKey, entries: mockShelves.size > 0, whose: mockNotes.get('muhasabah.lastKept') });
+      await expect(auth().signOut({ local: true })).rejects.toThrow('Token');
+      await expect(auth().signOut({ local: true })).rejects.toThrow('Token');
+      expect(kept()).toEqual({ key: true, entries: true, whose: me });
+      mockRefused.clear();
+      await restart();
+      expect(auth().status).toBe('signedOut');
+      expect(kept()).toEqual({ key: true, entries: true, whose: me });
+      expect(left()).toEqual(FULL());
+      backend.offline = false;
+      await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+      expect(keep.state.getState()).toMatchObject({ standing: 'open' });
+      await keep.send();
+      expect(keep.state.getState().waiting).toBe(0);
+    });
+
+    it('and goes once they say that it may', async () => {
+      backend.offline = true;
+      await pray('ASR');
+      mockRefused.add('muhasabah.accessToken');
+      await expect(auth().signOut({ local: true })).rejects.toThrow('Token');
+      mockRefused.clear();
+      await auth().signOut({ local: true, losing: true });
+      expect(here()).toEqual(GONE);
+    });
+
+    it('somebody else signed in meanwhile stays signed in, and keeps everything', async () => {
+      mockRefused.add('key');
+      await expect(auth().forgetAccount()).rejects.toThrow('key');
+      mockRefused.clear();
+      const old = mockKey;
+      // The key of these tests has one place for everyone; a phone has one for each
+      mockKey = null;
+      backend = new FakeBackend('other@example.org', PASSWORD);
+      http.defaults.adapter = backend.adapter;
+      const answer = await authApi.verifyEmail('other@example.org', '123456');
+      const other = { ...answer.user, id: 'other' };
+      jest.spyOn(authApi, 'session').mockResolvedValue(other as never);
+      await auth().startSession({ ...answer, user: other });
+      expect(unfinished.all()).toEqual([[me, { records: true, stays: false, session: false, deleted: true }]]);
+      writeUnsavedCount({ typeId: 'x', typeName: 'qzdhikr', count: 7 });
+      expect(old).not.toBeNull();
+      jest.spyOn(keep, 'finish').mockResolvedValue(undefined);
+      await restart();
+      expect(keep.finish).toHaveBeenCalledWith(me);
+      expect(auth()).toMatchObject({ status: 'signedIn', lastEmail: 'other@example.org' });
+      expect(left()).toContain('worship/dhikr.counter');
+      expect(unfinished.all()).toEqual([]);
+    });
+
+    it('signing in again as the same person ends it: nothing of theirs goes at the next start', async () => {
+      mockRefused.add('muhasabah.accessToken');
+      await expect(auth().signOut()).rejects.toThrow('Token');
+      mockRefused.clear();
+      await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+      expect(unfinished.all()).toEqual([]);
+      await restart();
+      expect(auth().status).toBe('signedIn');
+    });
+
+    // Security review, 107
+    it('they stay after all, and what they log offline is there at the next start', async () => {
+      for (const what of ['key', 'entries', ...TOKENS]) mockRefused.add(what);
+      await expect(auth().signOut()).rejects.toThrow();
+      mockRefused.clear();
+      expect(unfinished.all()).toHaveLength(1);
+      // A change of theirs opens the entries again
+      auth().setUser({ ...auth().user!, city: 'Mumbai' });
+      await wait(50);
+      expect(keep.state.getState().standing).toBe('open');
+      expect(unfinished.all()).toEqual([]);
+      backend.offline = true;
+      await pray('ASR');
+      await pray('MAGHRIB');
+      await restart();
+      expect([auth().status, keep.state.getState().standing]).toEqual(['signedIn', 'open']);
+      expect(keep.state.getState().waiting).toBe(1);
+      expect((await request('GET /tracking/prayers/daily', { query: { limit: 10 } as never })).items.map((p) => p.prayerName).sort()).toEqual(['ASR', 'FAJR', 'MAGHRIB']);
+    });
+
+    it('the entries can’t be read for a moment while signing out: nothing went, and nothing goes at the next start', async () => {
+      backend.offline = true;
+      await pray('ASR');
+      const { ledger } = keep as unknown as { ledger: { turn: (work: () => Promise<unknown>) => Promise<unknown> } };
+      const turn = jest.spyOn(ledger, 'turn').mockRejectedValue(new Error('disk I/O error'));
+      await expect(auth().signOut()).rejects.toThrow('disk');
+      turn.mockRestore();
+      expect(unfinished.all()).toEqual([]);
+      await restart();
+      expect([auth().status, keep.state.getState().standing, keep.state.getState().waiting]).toEqual(['signedIn', 'open', 1]);
+    });
+
+    it('deleting the account does without reading them', async () => {
+      const { ledger } = keep as unknown as { ledger: { turn: (work: () => Promise<unknown>) => Promise<unknown> } };
+      jest.spyOn(ledger, 'turn').mockRejectedValue(new Error('disk I/O error'));
+      await auth().forgetAccount().catch(() => undefined);
+      expect([mockKey, mockShelves.size]).toEqual([null, 0]);
+    });
+
+    // Security review, 113
+    it('the session ended and the phone kept the sign-in: "Sign out" after that takes the entries too', async () => {
+      mockRefused.add('muhasabah.accessToken');
+      await expect(auth().signOut({ local: true, keepEntries: true })).rejects.toThrow('Token');
+      expect(here()).toMatchObject({ key: true, entries: true });
+      mockRefused.clear();
+      await auth().signOut();
+      expect(here()).toEqual(GONE);
+      expect([auth().status, unfinished.all()]).toEqual(['signedOut', []]);
+    });
+
+    it('the phone refuses again at the next start: they are signed out all the same, and nothing of theirs is opened', async () => {
+      mockRefused.add('muhasabah.accessToken');
+      await expect(auth().signOut()).rejects.toThrow('Token');
+      await restart();
+      expect([auth().status, keep.state.getState().standing, mockShelves.size]).toEqual(['signedOut', 'closed', 0]);
+      expect(unfinished.all()).toHaveLength(1);
     });
 
     it('what is asked again takes nothing of someone who has signed in again since', async () => {

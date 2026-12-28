@@ -43,7 +43,9 @@ describe('after each prayer', () => {
   it('asks once, a while after it begins, and about Fajr only after sunrise', () => {
     const { items } = plan();
     expect(of(items, `${TODAY}/ASR`)).toMatchObject({ at: `${TODAY}T15:48`, title: 'Asr', body: 'Have you prayed Asr?', channel: 'prayers' });
-    expect(buttons(of(items, `${TODAY}/ASR`))).toEqual(['Prayed', 'Not yet']);
+    expect(buttons(of(items, `${TODAY}/ASR`))).toEqual(['On time', 'Prayed later', 'Not yet']);
+    expect(buttons(of(items, '2026-12-23/FAJR'))).toEqual(['On time', 'Made up', 'Not yet']);
+    expect(buttons(of(plan({}, { details: 'prayed' }).items, `${TODAY}/ASR`))).toEqual(['Prayed', 'Not yet']);
     expect(clock(of(items, `${TODAY}/MAGHRIB`))).toBe('17:55');
     expect(clock(of(items, `${TODAY}/ISHA`))).toBe('19:41');
     const fajr = of(items, '2026-12-23/FAJR')!;
@@ -78,7 +80,7 @@ describe('after each prayer', () => {
     const { items } = plan();
     const asr = of(items, `${TODAY}/ASR`)!;
     expect(asr.nudge).toMatchObject({ after: 45, latest: `${TODAY}T17:05`, gone: `${TODAY}T17:30`, body: 'There’s still time for Asr, until 5:30\u00a0PM.', channel: 'nudges' });
-    expect(buttons(asr.nudge)).toEqual(['Prayed']);
+    expect(buttons(asr.nudge)).toEqual(['On time', 'Prayed later']);
     const isha = of(items, `${TODAY}/ISHA`)!;
     expect(isha.nudge).toMatchObject({ latest: `${TODAY}T22:29`, body: 'There’s still time for Isha tonight.' });
     expect(of(items, '2026-12-23/FAJR')!.nudge).toBeUndefined();
@@ -90,7 +92,7 @@ describe('after each prayer', () => {
     expect(friday.body).toBe('Have you prayed Jumu’ah or Dhuhr?');
     expect(buttons(friday)).toEqual(['Jumu’ah', 'Dhuhr', 'Not yet']);
     expect(friday.data).toEqual({ kind: 'prayer', date: FRIDAY, slot: 'ZUHR', friday: true });
-    expect(buttons(of(items, `${TODAY}/MAGHRIB`))).toEqual(['Prayed', 'Not yet']);
+    expect(buttons(of(items, `${TODAY}/MAGHRIB`))).toEqual(['On time', 'Prayed later', 'Not yet']);
   });
 
   it('leaves out the prayers switched off', () => {
@@ -294,4 +296,16 @@ describe('the Hanafi Asr', () => {
     const before = { ...WORLD.times(place, { apiMethod: 'KARACHI', asrMethod: 'STANDARD' }, '2026-12-23'), date: '2026-12-23', source: 'API' } as TodayPrayerTimes;
     expect(Math.abs(timesOn('2026-12-24', { place, config: HANAFI, times: before })!.asr - shown('2026-12-24'))).toBeLessThan(1);
   });
+});
+
+it('says nothing of a fast on Eid, also with a time of its own and so many times a week', () => {
+  // Eid al-Fitr is Tuesday 9 March 2027 in the calendar, and the day after goes with it
+  const now = new Date(2027, 2, 5, 14, 0);
+  for (const over of [{}, { perWeek: 6 }, { every: { days: 2, from: '2027-03-05' } }] as Partial<RoutineSpan>[]) {
+    const fast = habit('f', 'Fast', { kind: 'FASTING', spans: [span({ unit: 'TIMES', target: 1, ...over })] });
+    const { items } = plan({ now, routine: [fast] }, { habits: { f: '20:00' } });
+    const days = items.filter((x) => JSON.stringify([x.title, x.body, x.about]).includes('Fast') || x.about.some((a) => a.endsWith('/habit/f'))).map((x) => x.at.slice(0, 10));
+    expect(days).toContain('2027-03-11');
+    expect(days.filter((d) => d === '2027-03-09' || d === '2027-03-10')).toEqual([]);
+  }
 });

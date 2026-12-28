@@ -143,7 +143,8 @@ describe('Settings (ST-Settings)', () => {
       // Each row reads its subtitle too
       ['Account, Email, password and devices', '/account'],
       ['Prayer times, Calculated for Pune', '/prayer-times'],
-      ['Your lists, Places you pray, dhikr, fasts, food and more', '/settings/lists'],
+      ['Choices when you log, Places you pray, dhikr, fasts, food and more', '/settings/lists'],
+      ['Your privacy, Only you can read what you log', '/settings/privacy'],
       ['Connection, Everything synced', '/settings/connection'],
     ];
     for (const [name, href] of opens) {
@@ -214,7 +215,7 @@ describe('Profile', () => {
     expect(screen.getByText('Where you live')).toBeTruthy();
     expect(within(screen.getByRole('combobox', { name: 'Country' })).getByText('India')).toBeTruthy();
     expect(within(screen.getByRole('combobox', { name: 'City' })).getByText('Pune')).toBeTruthy();
-    expect(screen.getByText('Used for prayer times')).toBeTruthy();
+    expect(screen.getByText('Used for prayer times and the Qibla')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Use where I am now' })).toBeTruthy();
     expect(screen.getByText('Only you can see this.')).toBeTruthy();
     expect(screen.queryByText(/Prayer times will move/)).toBeNull();
@@ -236,38 +237,38 @@ describe('Profile', () => {
     await fireEvent.changeText(screen.getByLabelText('Age (optional)'), '4');
     await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
     expect(screen.getByText('Use letters, spaces, hyphens and apostrophes')).toBeTruthy();
-    expect(screen.getByText('Age can be from 13 to 120')).toBeTruthy();
+    expect(screen.getByText('Age can be from 18 to 120')).toBeTruthy();
     expect(outbox.entries).toHaveLength(0);
     // Fixing a field clears its message
     await fireEvent.changeText(screen.getByLabelText('Age (optional)'), '30');
-    expect(screen.queryByText('Age can be from 13 to 120')).toBeNull();
+    expect(screen.queryByText('Age can be from 18 to 120')).toBeNull();
   });
 
-  it('minimum age 13: 12 is refused and nothing is sent; 13 is saved', async () => {
+  it('minimum age 18: 17 is refused and nothing is sent; 18 is saved', async () => {
     await openProfile();
-    await fireEvent.changeText(screen.getByLabelText('Age (optional)'), '12');
+    await fireEvent.changeText(screen.getByLabelText('Age (optional)'), '17');
     await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
-    expect(screen.getByText('Age can be from 13 to 120')).toBeTruthy();
+    expect(screen.getByText('Age can be from 18 to 120')).toBeTruthy();
     expect(outbox.entries).toHaveLength(0);
-    await fireEvent.changeText(screen.getByLabelText('Age (optional)'), '13');
+    await fireEvent.changeText(screen.getByLabelText('Age (optional)'), '18');
     await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(outbox.entries).toHaveLength(1));
-    expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/users/profile', body: { age: 13 } });
-    expect(screen.queryByText('Age can be from 13 to 120')).toBeNull();
+    expect(outbox.entries[0]).toMatchObject({ method: 'PUT', path: '/users/profile', body: { age: 18 } });
+    expect(screen.queryByText('Age can be from 18 to 120')).toBeNull();
     expect(currentToast()).toMatchObject({ message: 'Profile saved' });
   });
 
-  it('an account saved with an age under 13 (the old 6+ rule) can still save its name, and keeps its age', async () => {
-    const young: User = { ...AISHA, age: 9 };
+  it('an account saved with an age under 18 (an older rule) can still save its name, and keeps its age', async () => {
+    const young: User = { ...AISHA, age: 15 };
     useAuthStore.setState({ user: young });
     await openProfile({ profile: young });
-    expect(screen.getByDisplayValue('9')).toBeTruthy();
+    expect(screen.getByDisplayValue('15')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Your name'), 'Aisha');
     await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(outbox.entries).toHaveLength(1));
-    expect(screen.queryByText('Age can be from 13 to 120')).toBeNull();
+    expect(screen.queryByText('Age can be from 18 to 120')).toBeNull();
     expect(outbox.entries[0].body).toEqual({ displayName: 'Aisha' });
-    expect(useAuthStore.getState().user).toMatchObject({ displayName: 'Aisha', age: 9 });
+    expect(useAuthStore.getState().user).toMatchObject({ displayName: 'Aisha', age: 15 });
   });
 
   it('male or female is saved on its own, and can be taken back', async () => {

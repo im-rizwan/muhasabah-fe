@@ -1,8 +1,11 @@
+import { differenceInCalendarDays } from 'date-fns';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { Notice } from '@/components/ui/Notice';
+import { LinkButton } from '@/components/ui/TextLink';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { keep } from '@/ledger/here';
-import type { KeepState } from '@/ledger/keep';
+import { Lacking, type KeepState } from '@/ledger/keep';
 import { RECOVERY_HREF } from './home';
 import { useConfirmed } from './useConfirmed';
 import { records } from './words';
@@ -10,10 +13,17 @@ import { records } from './words';
 const DAY = 86_400_000;
 /** After this long without having typed it back, one reminder on Today. */
 const REMIND_AFTER = 7 * DAY;
+/**
+ * Signing up shows no recovery code. Today asks to save one on this day after
+ * it, and again this many days after "Later". Sooner in a browser: it can lose
+ * its storage any week, and then nobody can open what was logged.
+ */
+const ASK = { phone: { day: 3, again: 7 }, browser: { day: 2, again: 1 } } as const;
+const daysBetween = (from: number, to: number) => differenceInCalendarDays(to, from);
 /** A copy follows within hours, or with the nightly one where there was one already that day. */
 const COPIED_AFTER = 1.2 * DAY;
 
-export type KeyNeed = 'theirs' | 'leaving' | 'password' | 'elsewhere' | 'full' | 'unused' | 'changing' | 'copy' | 'restored' | 'damaged' | 'missing' | 'check';
+export type KeyNeed = 'theirs' | 'leaving' | 'password' | 'elsewhere' | 'full' | 'unused' | 'changing' | 'copy' | 'restored' | 'damaged' | 'missing' | 'save' | 'check';
 type At = 'today' | 'recovery';
 
 /** What about the key or the records needs the person, or a word: the most pressing one. Today shows only what they can do something about. */
@@ -24,23 +34,102 @@ export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
   if (state.behind === 'elsewhere') return 'elsewhere';
   if (state.full) return 'full';
   if (state.unused) return 'unused';
-  if (at === 'today') return !state.codeKept && state.codeShown !== null && now - state.codeShown > REMIND_AFTER ? 'check' : null;
+  if (at === 'today') return aboutCode(state, now);
   if (state.changingKey) return 'changing';
   if (state.newKeyAt && now - state.newKeyAt < COPIED_AFTER) return 'copy';
   if (state.restored) return 'restored';
   return state.damaged ? 'damaged' : state.missing ? 'missing' : null;
 }
+function aboutCode({ codeKept, codeShown, codeMark, codeLater, code, hasKey, toLose }: KeepState, now: number): 'save' | 'check' | null {
+  if (codeMark === 'unseen') {
+    const ask = hasKey ? ASK.phone : ASK.browser;
+    const time = codeLater === null || daysBetween(codeLater, now) >= ask.again;
+    // Nothing made, nothing to lose yet
+    return toLose && codeShown !== null && daysBetween(codeShown, now) >= ask.day - 1 && time ? 'save' : null;
+  }
+  // They were shown one and left without saying that they have it: the same one, or whether they do
+  if (codeMark === 'shown') return code ? 'save' : 'check';
+  return !codeKept && codeShown !== null && now - codeShown > REMIND_AFTER ? 'check' : null;
+}
+/** Nobody has a recovery code yet, so nothing may tell them that they'll need theirs. */
+export const useNoCode = (): boolean => keep.state((s) => s.codeMark === 'unseen');
 export const useKeyNeed = (at: At): KeyNeed | null => keep.state((s) => keyNeed(s, at, Date.now()));
+
+/** Before the app says that nobody has a code: another device of theirs may have made one meanwhile. */
+export function useAskUnseen(on: boolean): void {
+  useEffect(() => {
+    if (on) void keep.askUnseen();
+  }, [on]);
+}
+
+/** Straight to the code: their password first, if they haven't just given it. */
+function useSaveCode() {
+  const confirmed = useConfirmed();
+  const save = () =>
+    void confirmed.run(async () => {
+      try {
+        await keep.firstCode();
+      } catch (e) {
+        // Settings asks what to do about records that aren't here
+        if (!(e instanceof Lacking)) throw e;
+      }
+      router.push(RECOVERY_HREF);
+    });
+  return { save, confirmed };
+}
+
+/** Whether a browser offers the code before it asks for it. Someone may log on one day only, and Safari clears a site after a week without a visit. */
+export const offersEarly = (state: KeepState, now: number): boolean =>
+  state.standing === 'open' && !state.apart && !state.hasKey && !state.joined && state.codeMark === 'unseen' && state.toLose && keyNeed(state, 'today', now) === null;
+
+/** The last line on Today in a browser, in the days before the card: there for whoever looks, and nobody has to. */
+export function SaveCodeEarly() {
+  const on = keep.state((s) => offersEarly(s, Date.now()));
+  const { save, confirmed } = useSaveCode();
+  if (!on && !confirmed.busy) return null;
+  return (
+    <>
+      <LinkButton variant="caption" align="center" onPress={() => (confirmed.busy ? undefined : save())}>
+        {confirmed.busy ? 'One moment' : 'Save your recovery code now'}
+      </LinkButton>
+      {confirmed.failed ? <Notice {...fallbackNotice(confirmed.failed)} /> : null}
+      {confirmed.sheet}
+    </>
+  );
+}
 
 /** `onNewKey`: asks for a new key, the only thing that lets go of what never got here. */
 export function KeyNeedNotice({ at = 'today', onNewKey }: { at?: At; onNewKey?: () => void }) {
   const need = useKeyNeed(at);
-  const { leaving, damaged, missing } = keep.state();
-  const confirmed = useConfirmed();
+  const { leaving, damaged, missing, hasKey, codeMark, joined } = keep.state();
+  const { save: saveCode, confirmed } = useSaveCode();
+  useAskUnseen(need === 'save');
   const open = at === 'today' ? { actionLabel: 'Open', onAction: () => router.push(RECOVERY_HREF) } : null;
   const goOn = (label: string) => ({ actionLabel: confirmed.busy ? 'One moment' : label, onAction: () => void (confirmed.busy ? undefined : confirmed.run(() => keep.goOn())) });
   const notice = () => {
     switch (need) {
+      case 'save':
+        // A browser can make a code only with a new key, and the phone that let it in would have to ask for it
+        if (joined && !hasKey) {
+          return (
+            <Notice icon="lock" title="You don’t have a recovery code yet" {...open!} actionLabel="How to save one" secondaryLabel="Later" onSecondary={() => void keep.codeCanWait()}>
+              If you lose your phone, nobody can open what you’ve logged. On your phone, open Settings, Recovery code, and save one.
+            </Notice>
+          );
+        }
+        return (
+          <Notice
+            icon="lock"
+            title={hasKey ? 'If you ever lose this phone' : 'If this browser ever forgets you'}
+            actionLabel={confirmed.busy ? 'One moment' : 'Save it now'}
+            onAction={confirmed.busy ? undefined : saveCode}
+            {...(codeMark === 'unseen' && !confirmed.busy ? { secondaryLabel: 'Later', onSecondary: () => void keep.codeCanWait() } : null)}
+          >
+            {hasKey
+              ? 'What you’ve logged is locked, and only you have the key. Save one code, once, and a new phone can open it too.'
+              : 'What you’ve logged is locked, and only you have the key. A browser can clear it by itself. Save one code, once, and any device can open what you’ve logged.'}
+          </Notice>
+        );
       case 'theirs':
         return (
           <Notice icon="lock" title="Your newest code has to go back in place" {...(open ?? goOn('Put it back'))}>
