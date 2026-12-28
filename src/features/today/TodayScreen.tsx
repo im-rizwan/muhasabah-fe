@@ -33,6 +33,9 @@ import { goalsForToday, routineOn } from '@/features/routine/logic';
 import { GoalsToday } from '@/features/routine/ui/GoalsToday';
 import { AheadLine } from '@/features/ahead/ui/AheadCard';
 import { QiblaButton } from '@/features/qibla/ui/QiblaButton';
+import { useHadithShown } from '@/features/hadith/shown';
+import { HadithToday } from '@/features/hadith/ui/HadithToday';
+import { hadithOn } from '@/hadith/day';
 import { readHref } from '@/features/quran/routes';
 import { useQuranKept } from '@/features/worship/queries';
 import { spanWords } from '@/features/worship/quran';
@@ -174,6 +177,7 @@ export function TodayScreen() {
   const routine = useRoutineSheets(today, summary.data);
   const own = useOwnSheets(today, summary.data);
   const kept = useQuranKept();
+  const hadithShown = useHadithShown((s) => s.shown);
   const goals = useGoalSheets({ onAddToRoutine: () => routine.add() });
   const changeExcusedM = useOfflineMutation(changeExcused);
   const night = useLastNight(today, now, timesOk, accountStart, routine.calendar);
@@ -319,6 +323,14 @@ export function TodayScreen() {
         <GoalsToday sheets={goals} today={today} />
       </Enter>
     ) : null;
+  // After what the day asks: it is there to be read, and never in the way of a prayer or a routine
+  const hadith = hadithShown ? hadithOn(today) : null;
+  const hadithBlock = () =>
+    hadith ? (
+      <Enter index={i++}>
+        <HadithToday hadith={hadith} />
+      </Enter>
+    ) : null;
   // The tiles come before what's logged: under it they moved further down with every log, two screens away on a full day
   const alsoBlock = () => (
     <Enter index={i++}>
@@ -419,6 +431,7 @@ export function TodayScreen() {
               {dayBlock()}
               {goalsBlock()}
               {intentionsBlock()}
+              {hadithBlock()}
             </View>
             <View style={styles.column} testID="today-secondary">
               {routineBlock()}
@@ -435,6 +448,7 @@ export function TodayScreen() {
             {tasksBlock()}
             {goalsBlock()}
             {intentionsBlock()}
+            {hadithBlock()}
             {alsoBlock()}
           </>
         )}

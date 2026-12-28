@@ -12,7 +12,10 @@ import { RECOVERY_HREF } from '@/features/key/home';
 import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, PRIVACY_HREF, REMINDERS_HREF } from '@/features/navigation';
 import { usePrayerTimesConfig, useTodayTimes } from '@/features/prayer-times/queries';
 import { PRIVACY } from '@/features/privacy/words';
+import { useHadithShown } from '@/features/hadith/shown';
+import { HADITH_TITLE } from '@/features/hadith/words';
 import { useRemindersLine } from '@/features/reminders/line';
+import { SwitchRow } from '@/features/reminders/ui/SwitchRow';
 import { useCalendar } from '@/features/routine/queries';
 import { EXCUSED_HREF } from '@/features/routine/routes';
 import { excusedWords } from '@/features/routine/versions';
@@ -32,7 +35,7 @@ const PROFILE_ROW_MIN = 72;
 /**
  * ST-Settings: the hub behind the profile button on every tab. Who they are
  * (their profile), then Prayer times, Reminders, Your lists, Account, Your
- * privacy and Connection.
+ * privacy and Connection, and whether Today has the hadith of the day.
  * Every row opens its real screen, and nothing is here twice.
  */
 export function SettingsHubScreen() {
@@ -49,6 +52,7 @@ export function SettingsHubScreen() {
   const { standing, codeKept, codeMark, apart } = keep.state();
   const reminders = useRemindersLine();
   const calendar = useCalendar();
+  const hadith = useHadithShown();
   const excused = calendar.data?.excused;
 
   // The email stands in only when there is no name yet; initials are only ever the name's
@@ -99,6 +103,9 @@ export function SettingsHubScreen() {
         <ListRow icon="eye-off" title="Your privacy" subtitle={PRIVACY.row} chevron onPress={() => router.push(PRIVACY_HREF)} />
         {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? 'You started again on this device' : codeMark === 'unseen' ? 'Save one, so a new device can open your entries' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
+      </ListGroup>
+      <ListGroup>
+        <SwitchRow label={HADITH_TITLE} description="On Today, for this device" checked={hadith.shown} onChange={hadith.show} />
       </ListGroup>
     </ScrollView>
   );
