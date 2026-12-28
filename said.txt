@@ -1,0 +1,43 @@
+touch /dev/input/event2
+shot filling
+film fill
+shot filled
+== PASS water is filled by hand ( 4 of 8 glasses ;  Your day, Drink water, 4 of 8 glasses. 14 left )
+shot sweeping
+film sweep
+== PASS a sweep does several, and says so once (utine | Morning adhkar: Done | Morning adhkar, Morning | Morning adhkar | Morning | No phone before Fajr: Done | No phone before Fajr, Morning | No phone before Fajr | Morning | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick | 6 things are done | Undo | Undo)
+== PASS and no prayer (1 to 1)
+shot swept
+shot carrying
+film carry
+== PASS a thing is carried to after Maghrib (| Morning adhkar, Morning | Morning adhkar | Morning | No phone before Fajr: Not yet | No phone before Fajr, Morning | No phone before Fajr | Morning | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick | No phone before Fajr is after Maghrib today | Undo | Undo)
+shot carried
+film yesterday
+== PASS slid on into yesterday (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Yesterday | Back to today | Today | Fajr | Prayed | Take back Fajr | More ways to use the bar | Your day, Fajr, P)
+shot yesterday
+film back
+== PASS and back
+film week
+== PASS a pinch is the week (week)
+shot week
+film weeks
+== PASS another is the weeks (weeks)
+shot weeks
+film into
+== PASS a tap goes into a day (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Thursday 3 December | Back to today | Today | Morning adhkar | When you’re ready | Morning adhkar is done | More )
+shot into
+shot ways
+shot how
+== FAIL slides do nothing: 40 times, 2 wrong (Istighfar | Istighfar | Close | Today · 100 of 300 times | Count one more. Istighfar, 100 of 300 | أَسْتَغْفِرُ اللَّهَ  ; Learn | Learn | Close | Today · 15 minutes | 0 minutes | Your size: 15 | minutes, one minute fewer | minutes | 0 | minut)
+== PASS small slips of two fingers are nothing: 25 times, 0 wrong
+== FAIL scrolls are the page’s: 25 times, 1 wrong (Fajr: Prayed · Home | Fajr, 5:38 AM, Prayed · Home | Fajr | الفجر | Prayed · Home | 5:38 AM | Dhuhr: Log when ready | Dh)
+== PASS swept, and let go off the bar, is nothing: 15 times, 0 wrong
+sliding Total frames rendered: 45 Janky frames: 43 (95.56%) 50th percentile: 117ms 90th percentile: 150ms 95th percentile: 150ms 99th percentile: 200ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+zooming Total frames rendered: 30 Janky frames: 29 (96.67%) 50th percentile: 117ms 90th percentile: 600ms 95th percentile: 600ms 99th percentile: 650ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+shot day
+shot week
+shot weeks
+shot week
+shot weeks
+== PASS nothing crashed
+== PASS no errors from the app’s code
