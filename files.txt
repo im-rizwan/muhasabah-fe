@@ -1,0 +1,273 @@
+install new: Performing Streamed Install
+Success
+######## deleting on a full phone, time 1
+    DONE in
+    DONE more
+  pieces of 16 bytes noted: {'leaving.locked': 0, 'muhasabah.sync.locked': 10, 'prayer-times.locked': 18, 'quran.locked': 0, 'reminders.locked': 513, 'rhythm-insights.locked': 113, 'worship-lists.locked': 483, 'worship.locked': 7, 'muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db': 256, 'muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal': 11315}
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+server: {'vault': True, 'deleted': True, 'records': 0, 'asked': 32}
+the page says: ['Your account has been deleted', 'Your entries are gone from our server and from this device. The locked backups go within 8 days, and another phone or browser you used may still hold its own copy. Thank you for the time you spent here. May your path be blessed, and the door is always open if you return.', 'Close', 'Close']
+== deleted 1
+  leaving.locked: 0 bytes in use, 0 not zero
+  muhasabah.sync.locked: 151 bytes in use, 4080 not zero
+  prayer-times.locked: 0 bytes in use, 4079 not zero
+  quran.locked: 0 bytes in use, 0 not zero
+  reference.locked: 175 bytes in use, 173 not zero
+  reminders.locked: 0 bytes in use, 4080 not zero
+  rhythm-insights.locked: 0 bytes in use, 4074 not zero
+  worship-lists.locked: 0 bytes in use, 4081 not zero
+  worship.locked: 0 bytes in use, 4080 not zero
+  databases: []
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'com.muhasabah.app_preferences.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-device-key.v1']
+   muhasabah.reminders.locked.xml ['cleaned']
+  alarms: 0  other files: []
+  of leaving.locked, 0 pieces: still found none
+  of muhasabah.sync.locked, 10 pieces: still found {'/files/mmkv/muhasabah.sync.locked': 1}
+  of prayer-times.locked, 18 pieces: still found none
+  of quran.locked, 0 pieces: still found none
+  of reminders.locked, 513 pieces: still found none
+  of rhythm-insights.locked, 113 pieces: still found none
+  of worship-lists.locked, 483 pieces: still found none
+  of worship.locked, 7 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, 256 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal, 11315 pieces: still found none
+== deleted 1, at the next start with room again
+  leaving.locked: 0 bytes in use, 0 not zero
+  muhasabah.sync.locked: 0 bytes in use, 4067 not zero
+  prayer-times.locked: 0 bytes in use, 4077 not zero
+  quran.locked: 0 bytes in use, 0 not zero
+  reference.locked: 175 bytes in use, 173 not zero
+  reminders.locked: 0 bytes in use, 4077 not zero
+  rhythm-insights.locked: 0 bytes in use, 4077 not zero
+  worship-lists.locked: 0 bytes in use, 4077 not zero
+  worship.locked: 0 bytes in use, 4077 not zero
+  databases: []
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'com.muhasabah.app_preferences.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-device-key.v1']
+   muhasabah.reminders.locked.xml ['cleaned']
+  alarms: 0  other files: []
+  of leaving.locked, 0 pieces: still found none
+  of muhasabah.sync.locked, 10 pieces: still found none
+  of prayer-times.locked, 18 pieces: still found none
+  of quran.locked, 0 pieces: still found none
+  of reminders.locked, 513 pieces: still found none
+  of rhythm-insights.locked, 113 pieces: still found none
+  of worship-lists.locked, 483 pieces: still found none
+  of worship.locked, 7 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, 256 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal, 11315 pieces: still found none
+######## deleting on a full phone, time 2
+    DONE in
+    DONE more
+  pieces of 16 bytes noted: {'leaving.locked': 0, 'muhasabah.sync.locked': 10, 'prayer-times.locked': 18, 'quran.locked': 0, 'reminders.locked': 513, 'rhythm-insights.locked': 113, 'worship-lists.locked': 483, 'worship.locked': 7, 'muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db': 256, 'muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal': 11057}
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+server: {'vault': True, 'deleted': True, 'records': 0, 'asked': 31}
+the page says: ['Your account has been deleted', 'Your entries are gone from our server and from this device. The locked backups go within 8 days, and another phone or browser you used may still hold its own copy. Thank you for the time you spent here. May your path be blessed, and the door is always open if you return.', 'Close', 'Close']
+== deleted 2
+  leaving.locked: 0 bytes in use, 0 not zero
+  muhasabah.sync.locked: 151 bytes in use, 4072 not zero
+  prayer-times.locked: 0 bytes in use, 4074 not zero
+  quran.locked: 0 bytes in use, 0 not zero
+  reference.locked: 175 bytes in use, 175 not zero
+  reminders.locked: 0 bytes in use, 4074 not zero
+  rhythm-insights.locked: 0 bytes in use, 4074 not zero
+  worship-lists.locked: 0 bytes in use, 4074 not zero
+  worship.locked: 0 bytes in use, 4074 not zero
+  databases: []
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'com.muhasabah.app_preferences.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-device-key.v1']
+   muhasabah.reminders.locked.xml ['cleaned']
+  alarms: 0  other files: []
+  of leaving.locked, 0 pieces: still found none
+  of muhasabah.sync.locked, 10 pieces: still found {'/files/mmkv/muhasabah.sync.locked': 1}
+  of prayer-times.locked, 18 pieces: still found none
+  of quran.locked, 0 pieces: still found none
+  of reminders.locked, 513 pieces: still found none
+  of rhythm-insights.locked, 113 pieces: still found none
+  of worship-lists.locked, 483 pieces: still found none
+  of worship.locked, 7 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, 256 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal, 11057 pieces: still found none
+== deleted 2, at the next start with room again
+  leaving.locked: 0 bytes in use, 0 not zero
+  muhasabah.sync.locked: 0 bytes in use, 4075 not zero
+  prayer-times.locked: 0 bytes in use, 4075 not zero
+  quran.locked: 0 bytes in use, 0 not zero
+  reference.locked: 175 bytes in use, 175 not zero
+  reminders.locked: 0 bytes in use, 4075 not zero
+  rhythm-insights.locked: 0 bytes in use, 4075 not zero
+  worship-lists.locked: 0 bytes in use, 4075 not zero
+  worship.locked: 0 bytes in use, 4075 not zero
+  databases: []
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'com.muhasabah.app_preferences.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-device-key.v1']
+   muhasabah.reminders.locked.xml ['cleaned']
+  alarms: 0  other files: []
+  of leaving.locked, 0 pieces: still found none
+  of muhasabah.sync.locked, 10 pieces: still found none
+  of prayer-times.locked, 18 pieces: still found none
+  of quran.locked, 0 pieces: still found none
+  of reminders.locked, 513 pieces: still found none
+  of rhythm-insights.locked, 113 pieces: still found none
+  of worship-lists.locked, 483 pieces: still found none
+  of worship.locked, 7 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, 256 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal, 11057 pieces: still found none
+######## deleting on a full phone, time 3
+    no answer
+    FAILED more ApiError: Nothing is open on this device ApiError: Nothing is open on this device\n    at toApiError (address at index.android.bundle:1:1395905)\n    at ?anon_0_send (address at index.android.bundle:1:3728910)\n    at throw (native)\n    at anonymous (address at InternalBytecode.js:1:9017)\n    at step (address at InternalBytecode.js:1:6731)\n    at anonymous (address at InternalBytecode.js:1:7923)\n    at tryCallOne (address at InternalBytecode.js:1:1296)\n    at anonymous (address at InternalBytecode.js:1:4984)
+  pieces of 16 bytes noted: {'leaving.locked': 0, 'muhasabah.sync.locked': 0, 'prayer-times.locked': 0, 'reminders.locked': 0, 'rhythm-insights.locked': 0, 'worship-lists.locked': 0, 'worship.locked': 0}
+NOT FOUND Continue | ['Back', 'Back', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Qibla', 'Qibla', 'Quran', 'Quran', 'Email', 'Email', 'you@example.com', 'Password', 'Password', 'Show password', 'Forgot password?', 'Forgot password?', 'Sign in', 'Sign in', 'New to Muhasabah? Create an account', 'Create an account']
+NOT FOUND Your password | ['Back', 'Back', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Qibla', 'Qibla', 'Quran', 'Quran', 'Email', 'Email', 'you@example.com', 'Password', 'Password', 'Show password', 'Forgot password?', 'Forgot password?', 'Sign in', 'Sign in', 'New to Muhasabah? Create an account', 'Create an account']
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+NOT FOUND Delete my account permanently | ['Back', 'Back', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Qibla', 'Qibla', 'Quran', 'Quran', 'Email', 'Email', 'you@example.com', 'Password', 'Password', 'Show password', 'Forgot password?', 'Forgot password?', 'Sign in', 'Sign in', 'New to Muhasabah? Create an account', 'Create an account']
+server: {'vault': False, 'deleted': False, 'records': 0, 'asked': 0}
+the page says: ['Back', 'Back', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Qibla', 'Qibla', 'Quran', 'Quran', 'Email', 'Email', 'you@example.com', 'Password', 'Password', 'Show password', 'Forgot password?', 'Forgot password?', 'Sign in', 'Sign in', 'New to Muhasabah? Create an account', 'Create an account']
+== deleted 3
+  leaving.locked: 0 bytes in use, 0 not zero
+  muhasabah.sync.locked: 0 bytes in use, 4083 not zero
+  prayer-times.locked: 0 bytes in use, 4083 not zero
+  reminders.locked: 0 bytes in use, 4083 not zero
+  rhythm-insights.locked: 0 bytes in use, 4083 not zero
+  worship-lists.locked: 0 bytes in use, 4083 not zero
+  worship.locked: 0 bytes in use, 4083 not zero
+  databases: []
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-device-key.v1']
+   muhasabah.reminders.locked.xml ['cleaned']
+  alarms: 0  other files: []
+  of leaving.locked, 0 pieces: still found none
+  of muhasabah.sync.locked, 0 pieces: still found none
+  of prayer-times.locked, 0 pieces: still found none
+  of reminders.locked, 0 pieces: still found none
+  of rhythm-insights.locked, 0 pieces: still found none
+  of worship-lists.locked, 0 pieces: still found none
+  of worship.locked, 0 pieces: still found none
+== deleted 3, at the next start with room again
+  leaving.locked: 0 bytes in use, 0 not zero
+  muhasabah.sync.locked: 0 bytes in use, 4077 not zero
+  prayer-times.locked: 0 bytes in use, 4077 not zero
+  reminders.locked: 0 bytes in use, 4077 not zero
+  rhythm-insights.locked: 0 bytes in use, 4077 not zero
+  worship-lists.locked: 0 bytes in use, 4077 not zero
+  worship.locked: 0 bytes in use, 4077 not zero
+  databases: []
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-device-key.v1']
+   muhasabah.reminders.locked.xml ['cleaned']
+  alarms: 0  other files: []
+  of leaving.locked, 0 pieces: still found none
+  of muhasabah.sync.locked, 0 pieces: still found none
+  of prayer-times.locked, 0 pieces: still found none
+  of reminders.locked, 0 pieces: still found none
+  of rhythm-insights.locked, 0 pieces: still found none
+  of worship-lists.locked, 0 pieces: still found none
+  of worship.locked, 0 pieces: still found none
+######## deleting on a full phone, time 4
+    DONE in
+    DONE more
+  pieces of 16 bytes noted: {'leaving.locked': 0, 'muhasabah.sync.locked': 10, 'prayer-times.locked': 18, 'quran.locked': 0, 'reminders.locked': 513, 'rhythm-insights.locked': 113, 'worship-lists.locked': 483, 'worship.locked': 7, 'muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db': 256, 'muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal': 10287}
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+server: {'vault': True, 'deleted': True, 'records': 0, 'asked': 30}
+the page says: ['Your account has been deleted', 'Your entries are gone from our server and from this device. The locked backups go within 8 days, and another phone or browser you used may still hold its own copy. Thank you for the time you spent here. May your path be blessed, and the door is always open if you return.', 'Close', 'Close']
+== deleted 4
+  leaving.locked: 0 bytes in use, 0 not zero
+  muhasabah.sync.locked: 151 bytes in use, 4077 not zero
+  prayer-times.locked: 0 bytes in use, 4069 not zero
+  quran.locked: 0 bytes in use, 0 not zero
+  reference.locked: 175 bytes in use, 175 not zero
+  reminders.locked: 0 bytes in use, 4071 not zero
+  rhythm-insights.locked: 0 bytes in use, 4076 not zero
+  worship-lists.locked: 0 bytes in use, 4082 not zero
+  worship.locked: 0 bytes in use, 4084 not zero
+  databases: []
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'com.muhasabah.app_preferences.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-device-key.v1']
+   muhasabah.reminders.locked.xml ['cleaned']
+  alarms: 0  other files: []
+  of leaving.locked, 0 pieces: still found none
+  of muhasabah.sync.locked, 10 pieces: still found {'/files/mmkv/muhasabah.sync.locked': 1}
+  of prayer-times.locked, 18 pieces: still found none
+  of quran.locked, 0 pieces: still found none
+  of reminders.locked, 513 pieces: still found none
+  of rhythm-insights.locked, 113 pieces: still found none
+  of worship-lists.locked, 483 pieces: still found none
+  of worship.locked, 7 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, 256 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal, 10287 pieces: still found none
+== deleted 4, at the next start with room again
+  leaving.locked: 0 bytes in use, 0 not zero
+  muhasabah.sync.locked: 0 bytes in use, 4075 not zero
+  prayer-times.locked: 0 bytes in use, 4075 not zero
+  quran.locked: 0 bytes in use, 0 not zero
+  reference.locked: 175 bytes in use, 175 not zero
+  reminders.locked: 0 bytes in use, 4075 not zero
+  rhythm-insights.locked: 0 bytes in use, 4075 not zero
+  worship-lists.locked: 0 bytes in use, 4075 not zero
+  worship.locked: 0 bytes in use, 4075 not zero
+  databases: []
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'com.muhasabah.app_preferences.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-device-key.v1']
+   muhasabah.reminders.locked.xml ['cleaned']
+  alarms: 0  other files: []
+  of leaving.locked, 0 pieces: still found none
+  of muhasabah.sync.locked, 10 pieces: still found none
+  of prayer-times.locked, 18 pieces: still found none
+  of quran.locked, 0 pieces: still found none
+  of reminders.locked, 513 pieces: still found none
+  of rhythm-insights.locked, 113 pieces: still found none
+  of worship-lists.locked, 483 pieces: still found none
+  of worship.locked, 7 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db, 256 pieces: still found none
+  of muhasabah-3f1c7f6e-1111-4222-8333-444455556666.db-wal, 10287 pieces: still found none
+######## deleting on a full phone, time 5
+    no answer
+    FAILED more ApiError: Nothing is open on this device ApiError: Nothing is open on this device\n    at toApiError (address at index.android.bundle:1:1395905)\n    at ?anon_0_send (address at index.android.bundle:1:3728910)\n    at throw (native)\n    at anonymous (address at InternalBytecode.js:1:9017)\n    at step (address at InternalBytecode.js:1:6731)\n    at anonymous (address at InternalBytecode.js:1:7923)\n    at tryCallOne (address at InternalBytecode.js:1:1296)\n    at anonymous (address at InternalBytecode.js:1:4984)
+  pieces of 16 bytes noted: {'leaving.locked': 0, 'muhasabah.sync.locked': 0, 'prayer-times.locked': 0, 'reminders.locked': 0, 'rhythm-insights.locked': 0, 'worship-lists.locked': 0, 'worship.locked': 0}
+NOT FOUND Continue | ['Back', 'Back', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Qibla', 'Qibla', 'Quran', 'Quran', 'Email', 'Email', 'you@example.com', 'Password', 'Password', 'Show password', 'Forgot password?', 'Forgot password?', 'Sign in', 'Sign in', 'New to Muhasabah? Create an account', 'Create an account']
+NOT FOUND Your password | ['Back', 'Back', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Qibla', 'Qibla', 'Quran', 'Quran', 'Email', 'Email', 'you@example.com', 'Password', 'Password', 'Show password', 'Forgot password?', 'Forgot password?', 'Sign in', 'Sign in', 'New to Muhasabah? Create an account', 'Create an account']
+  room left: 142212 KB; the app can write 32 KB more: dd: /data/data/com.muhasabah.app/cache/probe: No space left on device | 0+0 records in | 0+0 records out | 0 bytes (0 B) copied, 0.001 s, 0 B/s
+NOT FOUND Delete my account permanently | ['Back', 'Back', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Qibla', 'Qibla', 'Quran', 'Quran', 'Email', 'Email', 'you@example.com', 'Password', 'Password', 'Show password', 'Forgot password?', 'Forgot password?', 'Sign in', 'Sign in', 'New to Muhasabah? Create an account', 'Create an account']
+server: {'vault': False, 'deleted': False, 'records': 0, 'asked': 0}
+the page says: ['Back', 'Back', 'Welcome back', 'Sign in to return to your day.', 'These open without signing in', 'Qibla', 'Qibla', 'Quran', 'Quran', 'Email', 'Email', 'you@example.com', 'Password', 'Password', 'Show password', 'Forgot password?', 'Forgot password?', 'Sign in', 'Sign in', 'New to Muhasabah? Create an account', 'Create an account']
+== deleted 5
+  leaving.locked: 0 bytes in use, 0 not zero
+  muhasabah.sync.locked: 0 bytes in use, 4073 not zero
+  prayer-times.locked: 0 bytes in use, 4073 not zero
+  reminders.locked: 0 bytes in use, 4073 not zero
+  rhythm-insights.locked: 0 bytes in use, 4073 not zero
+  worship-lists.locked: 0 bytes in use, 4073 not zero
+  worship.locked: 0 bytes in use, 4073 not zero
+  databases: []
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-device-key.v1']
+   muhasabah.reminders.locked.xml ['cleaned']
+  alarms: 0  other files: []
+  of leaving.locked, 0 pieces: still found none
+  of muhasabah.sync.locked, 0 pieces: still found none
+  of prayer-times.locked, 0 pieces: still found none
+  of reminders.locked, 0 pieces: still found none
+  of rhythm-insights.locked, 0 pieces: still found none
+  of worship-lists.locked, 0 pieces: still found none
+  of worship.locked, 0 pieces: still found none
+== deleted 5, at the next start with room again
+  leaving.locked: 0 bytes in use, 0 not zero
+  muhasabah.sync.locked: 0 bytes in use, 4069 not zero
+  prayer-times.locked: 0 bytes in use, 4069 not zero
+  reminders.locked: 0 bytes in use, 4069 not zero
+  rhythm-insights.locked: 0 bytes in use, 4069 not zero
+  worship-lists.locked: 0 bytes in use, 4069 not zero
+  worship.locked: 0 bytes in use, 4069 not zero
+  databases: []
+  prefs: ['SecureStore.xml', 'WebViewChromiumPrefs.xml', 'expo.modules.kotlin.PersistentDataManager.xml', 'expo_ui_preferences.xml', 'muhasabah.reminders.locked.xml']
+   SecureStore.xml ['key_v1-device-key.v1']
+   muhasabah.reminders.locked.xml ['cleaned']
+  alarms: 0  other files: []
+  of leaving.locked, 0 pieces: still found none
+  of muhasabah.sync.locked, 0 pieces: still found none
+  of prayer-times.locked, 0 pieces: still found none
+  of reminders.locked, 0 pieces: still found none
+  of rhythm-insights.locked, 0 pieces: still found none
+  of worship-lists.locked, 0 pieces: still found none
+  of worship.locked, 0 pieces: still found none
