@@ -2,6 +2,8 @@ import '../__testutils__/mocks';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { GROUPS } from '@/features/quick/places';
+import { openQuick } from '@/features/quick/QuickSheet';
+import { usesSystemGlass } from '@/theme/system-glass';
 import { openApp, pathname, press, settle, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
 import { guardConsole } from '../__testutils__/guard';
 import { unanswered } from '../__testutils__/server';
@@ -19,7 +21,9 @@ const button = (name: string | RegExp) => screen.findByRole('button', { name });
 async function open(on: string) {
   await setUp();
   await openApp(on);
-  await press(await button('Quick'));
+  // Apple's own bar has no button here to press: what it says to the app is tested in glass.test.tsx
+  if (usesSystemGlass()) await act(async () => openQuick());
+  else await press(await button('Quick'));
   await screen.findByRole('header', { name: 'Quick' });
 }
 
@@ -50,10 +54,10 @@ it.each(log.map((p) => [p.title, String(p.href).split('?')[0]]))('logging: %s', 
 
 it('Growth is there, with the parts it had as a tab, and Back comes back', async () => {
   await open('/plan');
-  await press(await button('Growth, Study, Skills, Health'));
+  await press(await button('Growth, Study, Skills, Health, My lists'));
   await settle();
   await waitFor(() => expect(pathname()).toBe('/growth'));
-  for (const name of ['Study', 'Skills', 'Health']) expect(screen.getByRole('tab', { name })).toBeTruthy();
+  for (const name of ['Study', 'Skills', 'Health', 'My lists']) expect(screen.getByRole('tab', { name })).toBeTruthy();
   await press(await button('Back'));
   await waitFor(() => expect(pathname()).toBe('/plan'));
 }, SMOKE_TEST_TIMEOUT_MS);
@@ -81,16 +85,20 @@ it('Find goes to another tab without a second set of tabs on top', async () => {
   await open('/plan');
   await press(await button('Find anything'));
   await settle();
-  await act(async () => void fireEvent.changeText(await screen.findByLabelText('What are you looking for?'), 'stats'));
+  const field = await screen.findByLabelText('What are you looking for?');
+  await act(async () => void fireEvent.changeText(field, 'stats'));
   await press(await button(/^Rhythm/));
   await waitFor(() => expect(pathname()).toBe('/rhythm'));
-  expect(screen.getAllByRole('button', { name: 'Quick', includeHiddenElements: true })).toHaveLength(1);
+  // One bar of either kind
+  const bars = usesSystemGlass() ? screen.container.queryAll((n) => n.type === 'RNSTabsHostIOS') : screen.getAllByRole('button', { name: 'Quick', includeHiddenElements: true });
+  expect(bars).toHaveLength(1);
 }, SMOKE_TEST_TIMEOUT_MS);
 
 it('any words can be looked for in the Quran', async () => {
   await setUp();
   await openApp('/find');
-  await act(async () => void fireEvent.changeText(await screen.findByLabelText('What are you looking for?'), 'conceal your speech'));
+  const field = await screen.findByLabelText('What are you looking for?');
+  await act(async () => void fireEvent.changeText(field, 'conceal your speech'));
   expect(screen.getByText(/^Nothing here is called/)).toBeTruthy();
   await press(await button(/^Search the Quran for/));
   await waitFor(() => expect(screen.getByLabelText('Words to look for').props.value).toBe('conceal your speech'));
