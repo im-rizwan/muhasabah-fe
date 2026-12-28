@@ -370,10 +370,18 @@ export async function sync(ledger: Ledger, keys: VaultKeys, server: VaultServer,
   };
   /** Puts right what two devices did that isn't allowed together, and keeps everything in one piece. */
   const finish = async (changes: Change[], days: Set<Day>) => {
+    const before = new Map(ledger.days.ids().map((day) => [`day/${day}`, ledger.record(`day/${day}`)!]));
     if (changes.length) settle(ledger, days);
-    // What settling changed is a change of this device's, and `save` keeps that version
-    const again = new Set(ledger.changedNames());
-    await ledger.save(changes.filter((c) => !again.has(c.name)));
+    // What settling changed is a change of this device's, and `save` keeps that version and marks it
+    const again = new Set(ledger.changedNames().flatMap((name) => [name, UNSETTLED + name]));
+    /** Settling only said where someone is, and nothing else waits there: still no reason to send. */
+    const onlyMoved = (name: string): boolean => {
+      const was = before.get(name) ?? {};
+      if (!name.startsWith('day/') || hashOf(withoutPlaces(ledger, was)) !== hashOf(withoutPlaces(ledger, ledger.record(name)!))) return false;
+      const said = changes.findLast((c) => c.name === UNSETTLED + name)?.json ?? ledger.aside.get(UNSETTLED + name);
+      return said !== '1' || where!.now.names[name] === hashOf(was);
+    };
+    await ledger.save(changes.filter((c) => !again.has(c.name)), onlyMoved);
   };
 
   /** Records from the server. `asked` says which box an id is, for those this device tried to save. */

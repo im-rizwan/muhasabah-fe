@@ -151,6 +151,8 @@ export class Keep {
   private readonly leaving = new Map<string, KeyStore | null>();
   /** Who signed out while something of theirs couldn't be sent, and nobody said that it may be lost. Their entries stay, locked. */
   private staying: { id: string; store: KeyStore } | null = null;
+  /** Whose entries were closed here without them leaving, as when the server ended the session. "Sign out" can still come after that. */
+  private shut: { id: string; store: KeyStore } | null = null;
   /** When the code in `state` was put there, and what takes it away. */
   private codeSince: { at: number; timer: ReturnType<typeof setTimeout> } | null = null;
   private readonly now: () => number;
@@ -171,7 +173,7 @@ export class Keep {
     await this.close();
     // They're back: what is here now is theirs again
     this.leaving.delete(account.id);
-    this.staying = null;
+    this.staying = this.shut = null;
     this.parts.back?.(account.id);
     const visit = ++this.visit;
     this.account = account;
@@ -286,7 +288,8 @@ export class Keep {
   async close(): Promise<void> {
     this.visit += 1;
     if (this.timer) clearTimeout(this.timer);
-    const { shelf, ledger } = this;
+    const { shelf, ledger, account, store } = this;
+    if (account && store) this.shut = { id: account.id, store };
     this.timer = this.account = this.cipher = this.store = this.door = this.held = this.ledger = this.shelf = this.answer = null;
     this.failures = this.without = 0;
     this.leftover = null;
@@ -300,12 +303,13 @@ export class Keep {
    * The person signs out: one short last try to send, then this device forgets
    * the key and the records. False when something couldn't be sent, and nobody
    * said that it may be lost (`losing`): then everything stays, as it does for
-   * a device that the server signed out.
+   * a device that the server signed out. `who` is leaving: their entries may
+   * be closed here already.
    *
    * Throws when the device refused to remove something. All the rest is gone
    * then, and asked again it tries what is left.
    */
-  async leave({ tryFirst, losing = false }: { tryFirst: boolean; losing?: boolean }): Promise<boolean> {
+  async leave({ tryFirst, losing = false, who }: { tryFirst: boolean; losing?: boolean; who?: string }): Promise<boolean> {
     const { account, store, ledger } = this;
     if (!account) {
       // Asked again after the device refused something else: that some couldn't be sent is as true as before
@@ -313,6 +317,15 @@ export class Keep {
         if (!losing) return false;
         this.leaving.set(this.staying.id, this.staying.store);
         this.staying = null;
+      } else if (this.shut && this.shut.id === who) {
+        const { shut } = this;
+        // Whether something of theirs wasn't sent is only known from the entries
+        if (!losing && (await this.unsentOf(shut.id))) {
+          this.staying = shut;
+          return false;
+        }
+        this.leaving.set(shut.id, shut.store);
+        this.shut = null;
       }
       this.parts.forgotten?.({ again: false });
       await this.remove();
@@ -331,10 +344,20 @@ export class Keep {
     await this.close().catch((error: unknown) => {
       if (unsent) throw error;
     });
+    this.shut = null;
     if (unsent) return false;
     this.parts.forgotten?.({ again: false });
     await this.remove();
     return true;
+  }
+
+  private async unsentOf(id: string): Promise<boolean> {
+    const shelf = await this.parts.openShelf(id, false);
+    try {
+      return waiting(await Ledger.open(shelf)).length > 0;
+    } finally {
+      await shelf.close();
+    }
   }
 
   /** Their entries stay here, locked, because some couldn't be sent. */

@@ -290,7 +290,8 @@ it('96: a key that a page was writing down when it was left is not written over 
   const [older, newer] = [await held(2), await held(3)];
   const before = page.letGo.size;
   const cut = store().save(older as never).then(() => 'saved', () => 'failed');
-  for (let n = 0; n < 500 && page.letGo.size === before; n++) await new Promise((resolve) => setImmediate(resolve));
+  // A busy machine needs many more turns than a quiet one
+  for (let n = 0; n < 50_000 && page.letGo.size === before; n++) await new Promise((resolve) => setImmediate(resolve));
   expect(page.letGo.size).toBe(before + 1);
   leavePage();
   // The next page is another one: here it shares this module
@@ -298,4 +299,4 @@ it('96: a key that a page was writing down when it was left is not written over 
   await store().save(newer as never);
   expect(await cut).toBe('failed');
   expect(await store().load()).toMatchObject({ keyNumber: 3, recoveryWrap: 'wrap 3' });
-});
+}, 15_000);

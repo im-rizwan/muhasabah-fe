@@ -332,6 +332,17 @@ describe('nothing is left', () => {
       expect([mockKey, mockShelves.size]).toEqual([null, 0]);
     });
 
+    // Security review, 113
+    it('the session ended and the phone kept the sign-in: "Sign out" after that takes the entries too', async () => {
+      mockRefused.add('muhasabah.accessToken');
+      await expect(auth().signOut({ local: true, keepEntries: true })).rejects.toThrow('Token');
+      expect(here()).toMatchObject({ key: true, entries: true });
+      mockRefused.clear();
+      await auth().signOut();
+      expect(here()).toEqual(GONE);
+      expect([auth().status, unfinished.all()]).toEqual(['signedOut', []]);
+    });
+
     it('the phone refuses again at the next start: they are signed out all the same, and nothing of theirs is opened', async () => {
       mockRefused.add('muhasabah.accessToken');
       await expect(auth().signOut()).rejects.toThrow('Token');
