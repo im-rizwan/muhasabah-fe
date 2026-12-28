@@ -35,6 +35,7 @@ public enum PauseByShortcut {
   public static func givenUp() { PausePresence.shared.pauseEnds(stays: false) }
 
   @MainActor public static func show(before app: String) { PauseWindow.show(app, isPreview: false) }
+  @MainActor static func labStay() { PauseWindow.end(stays: true, isPreview: false) }
   @MainActor static func preview(_ app: String) { PauseWindow.show(app, isPreview: true) }
 }
 
@@ -62,7 +63,7 @@ private enum PauseWindow {
     }
   }
 
-  private static func end(stays: Bool, isPreview: Bool) {
+  static func end(stays: Bool, isPreview: Bool) {
     guard window != nil else { return }
     window?.isHidden = true
     window = nil

@@ -23,6 +23,8 @@ import { RemovalSheet } from '@/features/key/RemovalSheet';
 import { useNoPauseSignedOut } from '@/features/pause/PauseSync';
 import { useNoRemindersSignedOut } from '@/features/reminders/ReminderSync';
 import { watchKeep } from '@/ledger/here';
+import { router } from 'expo-router';
+import { requireOptionalNativeModule } from 'expo';
 import { useIconShortcuts } from '@/features/quick/useIconShortcuts';
 import { ServerWakingHost } from '@/features/shared/server-waking';
 import { WebPageTitle } from '@/features/web/WebPageTitle';
@@ -84,6 +86,11 @@ function ThemedApp() {
 
   useEffect(() => setSystemBarsDark(theme.isDark), [theme.isDark]);
   useIconShortcuts();
+  useEffect(() => {
+    const m = requireOptionalNativeModule<{ lab: string; screenTime: boolean; shortcut: boolean }>('MuhasabahPauseApple');
+    console.log('LAB js', m?.lab, m?.screenTime, m?.shortcut);
+    if (m?.lab === 'page') setTimeout(() => router.navigate('/lab' as never), 3000);
+  }, []);
 
   return (
     <>
