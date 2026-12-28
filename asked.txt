@@ -1,0 +1,22 @@
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/register {"email":"has@lab.example","password":"set","sayIfTaken":true} -> 409
+POST /api/v1/auth/register {"email":"quiet@lab.example","password":"set","sayIfTaken":true} -> 200
+POST /api/v1/auth/verify-email {"email":"quiet@lab.example","otp":"111111","sayIfTaken":true,"signUp":"N-quiet"} -> 422
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/resend-verification {"email":"quiet@lab.example","sayIfTaken":true,"signUp":"N-quiet"} -> 200
+GET /api/v1/health {} -> 200
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/register {"email":"done@lab.example","password":"set","sayIfTaken":true} -> 200
+POST /api/v1/auth/verify-email {"email":"done@lab.example","otp":"123456","sayIfTaken":true,"signUp":"N-done"} -> 409
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/register {"email":"lost@lab.example","password":"set","sayIfTaken":true} -> 200
+verify-email: no answer
+verify-email: no answer
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/verify-email {"email":"lost@lab.example","otp":"123456","sayIfTaken":true,"signUp":"N-lost"} -> 422
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/register {"email":"old@lab.example","password":"set","sayIfTaken":true} -> 200
+POST /api/v1/auth/resend-verification {"email":"old@lab.example","sayIfTaken":true,"signUp":"N-old"} -> 404
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/register {"email":"full@lab.example","password":"set","sayIfTaken":true} -> 200
+POST /api/v1/auth/resend-verification {"email":"full@lab.example","sayIfTaken":true,"signUp":"N-full"} -> 503

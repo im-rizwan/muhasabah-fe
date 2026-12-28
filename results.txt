@@ -1,0 +1,27 @@
+PASS it says so on the page 
+PASS what was typed is there 
+PASS Sign in has the address 
+PASS Back: the page as it was 
+PASS Forgot has it too 
+PASS from there to Sign in 
+PASS again the page 
+PASS Create account is back 
+PASS 201 for an address: the code page 
+PASS a wrong code says what to do 
+PASS closed and opened again: the code page 
+PASS too old 
+PASS a new one 
+PASS Sign in from the code page 
+PASS Change email 
+PASS and then it opens on Sign in 
+PASS confirmed already 
+PASS no answer 
+PASS it may have worked 
+PASS run out 
+PASS begins again 
+PASS no more emails 
+PASS offline 
+FAIL press Skip Back | Back | Step 2 of 7 | Step 2 of 7 · Confirm your email | Check your email | We’ve written to full@lab.example. If you’re new here, the email has a 6‑digit code. Change email | Change email | Code from your email, empty | Confirm email | Confirm email | busy | Send a new code | Couldn’t reach Muhasabah | Check your connection and try again. Nothing you entered has been lost. | No code in the 
+FAIL press Create account Back | Back | Step 2 of 7 | Step 2 of 7 · Confirm your email | Check your email | We’ve written to full@lab.example. If you’re new here, the email has a 6‑digit code. Change email | Change email | Code from your email, empty | Confirm email | Confirm email | busy | Send a new code | Couldn’t reach Muhasabah | Check your connection and try again. Nothing you entered has been lost. | No code in the 
+FAIL press 18 or over Back | Back | Step 2 of 7 | Step 2 of 7 · Confirm your email | Check your email | We’ve written to full@lab.example. If you’re new here, the email has a 6‑digit code. Change email | Change email | Code from your email, empty | Confirm email | Confirm email | busy | Send a new code | Couldn’t reach Muhasabah | Check your connection and try again. Nothing you entered has been lost. | No code in the 
+FAIL press Continue Back | Back | Step 2 of 7 | Step 2 of 7 · Confirm your email | Check your email | We’ve written to full@lab.example. If you’re new here, the email has a 6‑digit code. Change email | Change email | Code from your email, empty | Confirm email | Confirm email | busy | Send a new code | Couldn’t reach Muhasabah | Check your connection and try again. Nothing you entered has been lost. | No code in the 
