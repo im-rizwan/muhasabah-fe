@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - id: built
         uses: actions/cache/restore@v4
-        with: { path: "/tmp/phone\n/tmp/lab-app", key: "whole-${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py', 'lab/lab.ts') }}" }
+        with: { path: "/tmp/phone\n/tmp/lab-app", key: "whole2-${{ matrix.mac }}-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py', 'lab/lab.ts') }}" }
       - if: steps.built.outputs.cache-hit != 'true'
         run: npx expo prebuild --platform ios --clean
       - name: Build for an iPhone, as it is
@@ -40,9 +40,18 @@ jobs:
         if: steps.built.outputs.cache-hit != 'true'
         run: |
           python3 lab/patch.py
+          # The bundler keeps an address it once built in, and that was the live server's
+          rm -rf "${TMPDIR:-/tmp}"/metro-* /tmp/metro-* node_modules/.cache; export EXTRA_PACKAGER_ARGS=--reset-cache
           cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
           mkdir -p /tmp/lab-app && ditto build/Build/Products/Release-iphonesimulator/Muhasabah.app /tmp/lab-app/Muhasabah.app
           cd .. && git checkout -q index.ts modules; rm -f src/lab.ts .env.production.local
+      - name: The lab knows only the lab's server, and this Mac can't reach the live one
+        run: |
+          strings -a /tmp/lab-app/Muhasabah.app/main.jsbundle | grep -o "[a-z-]*.onrender.com\|localhost:3611" | sort | uniq -c
+          strings -a /tmp/lab-app/Muhasabah.app/main.jsbundle | grep -q localhost:3611
+          ! strings -a /tmp/lab-app/Muhasabah.app/main.jsbundle | grep -q onrender.com
+          for h in muhasabah-api muhasabah-web-blvs; do printf '127.0.0.1 %s.onrender.com\n::1 %s.onrender.com\n' $h $h | sudo tee -a /etc/hosts; done; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
+          ! curl -s -m 10 https://muhasabah-api.onrender.com/api/v1/health
       - if: steps.built.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with: { path: "/tmp/phone\n/tmp/lab-app", key: "${{ steps.built.outputs.cache-primary-key }}" }

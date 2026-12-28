@@ -70,13 +70,14 @@ def go():
     if not wait('Check your email', 5): tap('Create account'); check('the code is on its way', wait('Check your email'))
     shot('check-your-email'); code = sql('SELECT code_hash FROM accounts.newcomer ORDER BY created_at DESC LIMIT 1'); check('the server made a code', bool(re.fullmatch(r'\d{6}', code)), len(code))
     ask(f'keys {code}'); time.sleep(8); shot('signed-up'); check('the account is there', sql('SELECT count(*) FROM accounts.account') == '1')
+    if bad: say('no account, so nothing after it means anything'); return
     # And uses it
     lab('fill'); lab('more'); had = lab('has'); check('it has everything', len(had) == 2 and '"standing":"open"' in had[0] and 'qzverse' in had[1])
     for address, name in (('/today', 'today'), ('/worship', 'worship'), ('/rhythm', 'rhythm'), ('/rhythm/ahead', 'ahead'), ('/quran/read#18:10', 'quran'), ('/qibla', 'qibla'), ('/settings', 'settings'), ('/settings/reminders', 'reminders'), ('/settings/recovery', 'recovery'), ('/account/add-device', 'add-device')): page(address, name)
     # The pause
     page('/settings/pause', 'pause-off'); say('  files of the pause before:', pause_files()); check('the switch can be pressed', tap('Pause before apps', 'switch')); time.sleep(3); shot('pause-on')
     ask('up'); time.sleep(1); shot('pause-page-below'); check('the look at it', tap('See how it looks')); time.sleep(3); shot('pause-preview'); time.sleep(8); shot('pause-preview-later'); tap('Leave it for now'); time.sleep(2); shot('pause-left')
-    check('the plan is kept', 'plan' in pause_files(), pause_files()); found = files('Breathe in|instagram://|breath"'); check('and nobody can read it in the files', found == [''], found)
+    check('the plan is kept', 'plan' in pause_files(), pause_files()); found = files('Breathe in|Breathe out|Is this what you want'); check('and nobody can read it in the files', found == [''], found)
     page('/settings/pause', 'pause-still-on'); on = ask('switched Pause before apps'); check('still on after a start', on.startswith('1'), on)
     check('with the pause on, all goes once they are here', len(nobody_here('pause on')) > 0)
     leave_at_once(5); leave_at_once(45)
