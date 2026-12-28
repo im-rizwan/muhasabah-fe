@@ -18,6 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
+      - uses: actions/checkout@v4
+        with: { repository: im-rizwan/track-your-life, ref: 39d4cd96f11e59a52df63651de877205c23d4d1d, path: backend }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: backend/server/go.mod, cache-dependency-path: backend/server/go.sum }
+      - run: mkdir programs && cd backend/server && CGO_ENABLED=0 go build -o ../../programs/ ./cmd/server ./cmd/migrate && cd ../.. && mv backend /tmp/backend
+      - run: cd modules/pause/ios && swiftc Shared/PauseRules.swift Shortcut/ShortcutRules.swift Tests/main.swift -o /tmp/t && /tmp/t
       - run: npm ci
       - run: npx expo prebuild --platform ios --clean
       - name: Build for an iPhone, as it is
@@ -30,7 +36,7 @@ jobs:
           python3 lab/patch.py
           cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO -quiet
           mkdir -p /tmp/lab && ditto build/Build/Products/Release-iphonesimulator/Muhasabah.app /tmp/lab/Muhasabah.app
-          git checkout -q index.ts; rm -f src/lab.ts .env.production.local
+          git checkout -q index.ts modules; rm -f src/lab.ts .env.production.local
       - name: Pack
         run: |
           iphone/pack.sh "/tmp/lab-pack" /tmp/phone/Muhasabah.app /tmp/lab/Muhasabah.app
@@ -61,19 +67,26 @@ jobs:
           diff -rq /tmp/phone/Muhasabah.app $app || true
           otool -l $app/Muhasabah | grep -A4 LC_BUILD_VERSION; lipo -archs $app/Muhasabah
           strings -a $app/main.jsbundle | grep -o "muhasabah-api.onrender.com\|localhost:3611" | sort | uniq -c
-      - name: On a simulator, through the same project
+      - name: On a simulator, through the same project, against the real server
+        env: { LAB_PG: 'postgresql://postgres@localhost:5433' }
         run: |
           mkdir -p shots; cd /tmp/lab-pack
           xcodebuild -project Muhasabah.xcodeproj -scheme Muhasabah -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/ds CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet; echo $?
           cd $GITHUB_WORKSPACE; app=/tmp/ds/Build/Products/Release-iphonesimulator/Muhasabah.app; codesign --verify --deep --strict --verbose=2 $app
-          (npx jest --rootDir . --testMatch '**/lab/server.test.ts' --forceExit > shots/server.txt 2>&1 &)
-          id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | head -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot $id; xcrun simctl bootstatus $id -b | tail -1; for i in $(seq 60); do curl -s localhost:3611/about && break; sleep 3; done || true; cat shots/server.txt
-          python3 lab/iphone.py $app
+          brew install postgresql@17 >/dev/null 2>&1; export PATH=$(brew --prefix postgresql@17)/bin:$PATH
+          initdb -D /tmp/pg -U postgres -A trust >/dev/null && pg_ctl -D /tmp/pg -o '-p 5433' -l /tmp/pg.log -w start
+          ruby lab/ui/project.rb || GEM_HOME=$(ls -d $(brew --prefix)/Cellar/cocoapods/*/libexec | tail -1) ruby lab/ui/project.rb
+          id=$(xcrun simctl list devices available | awk '/^-- /{on=/iOS 26/} on' | grep -E 'iPhone 1[67]( Pro)? \(' | tail -1 | grep -oE '[0-9A-F-]{36}'); xcrun simctl list devices available | grep $id
+          mkdir -p /tmp/lab; xcodebuild build-for-testing -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab-build -quiet
+          xcrun simctl boot $id; xcrun simctl bootstatus $id -b | tail -1; xcrun simctl install $id $app
+          for d in com.apple.Preferences com.apple.WebUI; do xcrun simctl spawn $id defaults write $d AutoFillPasswords -bool false; done
+          lab/services.sh $PWD/programs; rm -f /tmp/lab/ready /tmp/lab/ask
+          xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab-build -quiet > shots/presses.txt 2>&1 &
+          python3 lab/joined.py $app $id
       - name: Sheets
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: lab/publish.sh iphone-${{ matrix.mac }}
+        run: lab/publish.sh joined-${{ matrix.mac }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ matrix.mac }}', path: shots, retention-days: 2 }

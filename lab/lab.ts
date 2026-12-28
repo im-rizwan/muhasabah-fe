@@ -7,13 +7,16 @@ import { useReminderSettings } from '@/features/reminders/settings';
 import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 const ask = request as unknown as (route: string, options?: object) => Promise<any>;
-const say = (...a: unknown[]): void => { const line = a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '); console.log('[lab]', line); if (Platform.OS === 'ios') void fetch('http://localhost:3611/said', { method: 'POST', body: line }).catch(() => undefined); };
+const say = (...a: unknown[]): void => { const line = a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '); console.log('[lab]', line); if (Platform.OS === 'ios') void fetch('http://localhost:3612/say', { method: 'POST', body: line }).catch(() => undefined); };
 const day = (back: number) => { const d = new Date(Date.now() - back * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const until = async (ok: () => boolean) => { for (let i = 0; i < 100 && !ok(); i++) await new Promise((r) => setTimeout(r, 200)); };
 const login = async () => { await until(() => useAuthStore.getState().status !== 'booting'); say('AT', useAuthStore.getState().status); const answer = await authApi.login('lab@example.org', 'Correct-horse-9'); say('AT', 'answered'); await useAuthStore.getState().startSession(answer); say('AT', 'started'); };
 const WHAT: Record<string, () => Promise<void>> = {
   async in() {
     await login();
+    await WHAT.fill!();
+  },
+  async fill() {
     await until(() => keep.state.getState().standing === 'open');
     await ask('POST /users/onboarding', { body: { displayName: 'Qzname', age: 35, city: 'Pune', country: 'India', latitude: 18.5273, longitude: 73.8561 } });
     await ask('PUT /prayer-times/config', { body: { calculationMode: 'AUTOMATIC', apiMethod: 'KARACHI', asrMethod: 'HANAFI' } });
@@ -28,6 +31,13 @@ const WHAT: Record<string, () => Promise<void>> = {
     useReminderSettings.getState().change({ on: true, offered: true });
   },
   login,
+  /** One entry, eight seconds after the start, so that whoever asked can leave right after it. */
+  async one() {
+    await until(() => keep.state.getState().standing === 'open');
+    await new Promise((r) => setTimeout(r, 8000));
+    const types = await ask('GET /customization/dhikr-types');
+    await ask('POST /tracking/dhikr', { body: { date: day(0), dhikrTypeId: types.find((t: { name: string }) => t.name === 'qzlist').id, count: 7, notes: 'qznote' } });
+  },
   /** What only the full build has: a list of their own, a place, a bookmark and a note in the Quran, a habit every few days. */
   async more() {
     await until(() => keep.state.getState().standing === 'open');
