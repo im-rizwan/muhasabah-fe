@@ -1,0 +1,46 @@
+shot slow-0
+   slow 0 67:1: page Read 1 to 2; asked You read Al-Mulk 1 to 3; on screen ['Al-Mulk, verse 3', 'Al-Mulk, verse 4', 'Al-Mulk, verse 5']; carry on Al-Mulk, verse 4
+shot slow-1
+   slow 1 2:255: page Read verse 257; asked You read Al-Baqarah 257; on screen ['Al-Baqarah, verse 258']; carry on Al-Baqarah, verse 258
+shot slow-2
+   slow 2 18:1: page Read 1 to 4; asked You read Al-Kahf 1 to 4; on screen ['Al-Kahf, verse 6', 'Al-Kahf, verse 7', 'Al-Kahf, verse 8']; carry on Al-Kahf, verse 5
+shot slow-3
+   slow 3 55:1: page Read 1 to 7; asked You read Ar-Rahman 1 to 8; on screen ['Ar-Rahman, verse 6', 'Ar-Rahman, verse 7', 'Ar-Rahman, verse 8', 'Ar-Rahman, verse 9', 'Ar-Rahman, verse 10']; carry on Ar-Rahman, verse 9
+shot slow-4
+   slow 4 2:282: page None; asked None; on screen []; carry on Al-Baqarah, verse 282
+shot slow-5
+   slow 5 36:1: page Read 1 to 4; asked You read Ya-Sin 1 to 4; on screen ['Ya-Sin, verse 2', 'Ya-Sin, verse 3', 'Ya-Sin, verse 4', 'Ya-Sin, verse 5', 'Ya-Sin, verse 6']; carry on Ya-Sin, verse 5
+shot slow-6
+   slow 6 112:1: page Read 112:1 to 113:3; asked You read Al-Ikhlas 1 to Al-Falaq 4; on screen ['Al-Falaq, verse 1', 'Al-Falaq, verse 2', 'Al-Falaq, verse 3', 'Al-Falaq, verse 4', 'Al-Falaq, verse 5']; carry on Al-Falaq, verse 5
+shot slow-7
+   slow 7 67:1: page Read 1 to 4; asked You read Al-Mulk 1 to 4; on screen ['Al-Mulk, verse 4', 'Al-Mulk, verse 5', 'Al-Mulk, verse 6']; carry on Al-Mulk, verse 5
+shot slow-8
+   slow 8 2:255: page Read verse 256; asked You read Al-Baqarah 256; on screen ['Al-Baqarah, verse 258']; carry on Al-Baqarah, verse 257
+shot slow-9
+   slow 9 18:1: page Read 1 to 3; asked You read Al-Kahf 1 to 4; on screen ['Al-Kahf, verse 3', 'Al-Kahf, verse 4', 'Al-Kahf, verse 5', 'Al-Kahf, verse 6']; carry on Al-Kahf, verse 5
+shot slow-10
+   slow 10 55:1: page Read 1 to 8; asked You read Ar-Rahman 1 to 8; on screen ['Ar-Rahman, verse 6', 'Ar-Rahman, verse 7', 'Ar-Rahman, verse 8', 'Ar-Rahman, verse 9', 'Ar-Rahman, verse 10']; carry on Ar-Rahman, verse 9
+shot slow-11
+   slow 11 2:282: page None; asked None; on screen ['Al-Baqarah, verse 283']; carry on Al-Baqarah, verse 282
+== PASS slow scrolling and Back at once: the question is what the page showed (12 of 12)
+== PASS and "Carry on" is a verse that was on the screen (12 of 12)
+shot three-seconds
+SEEN three-seconds: page None; asked You read Al-Mulk 1
+== FAIL three-seconds isn’t asked (You read Al-Mulk 1)
+shot skimmed
+SEEN skimmed: page Read verse 1; asked You read Al-Mulk 1
+shot fast-reader
+SEEN fast-reader: page Read 1 to 8; asked You read Al-Mulk 1 to 8
+== PASS fast-reader is asked (You read Al-Mulk 1 to 8)
+shot slow-reader
+SEEN slow-reader: page Read 1 to 4; asked You read Al-Mulk 1 to 4
+== PASS slow-reader is asked (You read Al-Mulk 1 to 4)
+shot flung-then-read
+SEEN flung-then-read: page Read 8 verses; asked You read 8 verses
+== PASS flung-then-read is asked (You read 8 verses)
+== PASS the longest verse isn’t read before its end was there (None)
+shot longest
+shot arabic-alone
+shot arabic-alone-page
+shot arabic-alone
+== PASS arabic-alone: asked exactly what the page showed (page: Read 1 to 8; asked: You read Al-Mulk 1 to 8)
