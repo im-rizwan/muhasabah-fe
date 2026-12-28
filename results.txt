@@ -1,0 +1,6 @@
+bar (20.0, 264.0, 362.0, 132.0) Asr, Now · Not logged yet. 14 left
+PASS a tap on Fajr opens its choices (Fajr | Fajr | Today at 5:38 AM · everything here is optional | Where | How present you felt | Note | Only you can see this. | Today at 5:38 AM · everything here is optional | Where | How present you felt | Note | Only you can see this.)
+PASS and the choice is on the page (Fajr, Prayed later. 14 left)
+PASS 24 taps along the bar each open what they are on, and one to come opens none (20 opened, 4 to come. )
+PASS 20 slides open nothing (0 did, 19 moved the bar)
+PASS 20 scrolls from the bar open nothing (0 did)
