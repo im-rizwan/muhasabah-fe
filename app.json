@@ -110,6 +110,7 @@
       "./plugins/with-steady-start",
       "./plugins/with-shortcuts",
       "./plugins/with-quiet-scanner",
+      "./plugins/with-whole-words",
       ["./plugins/with-pause-iphone", { "screenTime": false }]
     ],
     "experiments": {
