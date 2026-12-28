@@ -19,8 +19,6 @@ export interface Waiting {
 }
 interface Kept {
   waiting: Waiting[];
-  /** Logged from the reader a little while ago, in ms. Seen again right after, those verses count nothing twice. */
-  logged: { runs: Run[]; at: number }[];
   /** How many words a second this person reads. */
   pace: number | null;
 }
@@ -28,15 +26,14 @@ interface Kept {
 const ROW = '~reading';
 /** After a week nobody knows any more what they read that day. */
 const DAYS = 7;
-const JUST_NOW = 30 * 60_000;
-const NOTHING: Kept = { waiting: [], logged: [], pace: null };
+const NOTHING: Kept = { waiting: [], pace: null };
 
 const isRun = (r: unknown): r is Run => Number.isInteger((r as Run)?.from) && Number.isInteger((r as Run)?.to);
 function parsed(json: string | null): Kept {
   try {
-    const { waiting = [], logged = [], pace = null } = JSON.parse(json ?? '{}') as Partial<Kept>;
-    const [oldest, now] = [shiftDay(today(), -DAYS), Date.now()];
-    return { waiting: waiting.filter((w) => w.day >= oldest && w.runs.length && w.runs.every(isRun)), logged: logged.filter((l) => now - l.at < JUST_NOW && l.runs.every(isRun)), pace };
+    const { waiting = [], pace = null } = JSON.parse(json ?? '{}') as Partial<Kept>;
+    const oldest = shiftDay(today(), -DAYS);
+    return { waiting: waiting.filter((w) => w.day >= oldest && w.runs.length && w.runs.every(isRun)), pace };
   } catch {
     return NOTHING;
   }
@@ -54,7 +51,7 @@ async function change(how: (was: Kept) => Kept): Promise<void> {
   try {
     const json = await keep.beside(ROW, (was) => {
       const now = how(parsed(was));
-      return now.waiting.length || now.logged.length || now.pace ? JSON.stringify({ waiting: now.waiting, logged: now.logged, pace: now.pace } satisfies Kept) : null;
+      return now.waiting.length || now.pace ? JSON.stringify({ waiting: now.waiting, pace: now.pace } satisfies Kept) : null;
     });
     // Another tab may have logged some of it. What this one did meanwhile comes with its own answer
     if (going === 1 && json) useWaiting.setState(parsed(json));
@@ -84,11 +81,8 @@ export const waiting = {
     change((was) => ({ ...was, pace: pace ?? was.pace, waiting: [...was.waiting.filter((w) => w.id !== id), ...(runs.length ? [{ id, day, runs: [...runs] }] : [])] })),
   /** They left the reader: from now on it is offered elsewhere. */
   close: (id: string) => useWaiting.setState((s) => ({ open: s.open.filter((o) => o !== id) })),
-  /** Logged, or let go (`runs` is empty then). */
-  done: (ids: readonly string[], runs: readonly Run[] = []) =>
-    change((was) => ({ ...was, waiting: was.waiting.filter((w) => !ids.includes(w.id)), logged: runs.length ? [...was.logged, { runs: [...runs], at: Date.now() }] : was.logged })),
-  /** That was undone. */
-  unlogged: (runs: readonly Run[]) => change((was) => ({ ...was, logged: was.logged.filter((l) => JSON.stringify(l.runs) !== JSON.stringify(runs)) })),
+  /** Logged, or let go. */
+  done: (ids: readonly string[]) => change((was) => ({ ...was, waiting: was.waiting.filter((w) => !ids.includes(w.id)) })),
 };
 
 export const joined = (all: readonly Waiting[]): Run[] => runsOf(all.flatMap(({ runs }) => runs.flatMap(({ from, to }) => Array.from({ length: to - from + 1 }, (_, i) => from + i))));

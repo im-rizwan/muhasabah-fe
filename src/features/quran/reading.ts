@@ -119,7 +119,7 @@ export class Reading {
   here = -1;
   /** Read and still to be logged. */
   readonly read = new Set<number>();
-  /** Logged already: seeing them again soon after counts nothing twice. */
+  /** Logged already in this visit: seeing them again counts nothing twice. */
   /** How many verses were read in this visit, logged or not. */
   total = 0;
   private readonly past = new Set<number>();
@@ -180,7 +180,8 @@ export class Reading {
 
   /** Each stretch that was read, in the Quran's order. Nothing after only a look. */
   runs = (): readonly Run[] => this.told;
-  has = (verse: number): boolean => this.told.some((r) => verse >= r.from && verse <= r.to);
+  /** Marked on the page: it counts, or it did and is logged by now. */
+  has = (verse: number): boolean => this.past.has(verse) || this.told.some((r) => verse >= r.from && verse <= r.to);
 
   /** "I read up to here", said on a verse: from where they began, and nothing after it. */
   upTo(verse: number): void {
@@ -212,8 +213,7 @@ export class Reading {
     this.spent = LOOK;
     this.tell();
   }
-  /** These were logged a little while ago. */
-  skip(runs: readonly Run[]): void {
+  private skip(runs: readonly Run[]): void {
     for (const { from, to } of runs) for (let v = from; v <= to; v++) this.past.add(v);
   }
   private goOn(verse: number): void {

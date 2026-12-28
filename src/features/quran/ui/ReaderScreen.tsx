@@ -24,7 +24,6 @@ import { verseName } from '../share';
 import { placeWords, type Mode } from '../units';
 import { ReadingContext, useWatch } from '../useReading';
 import type { Visit } from '../visit';
-import { waiting as readings } from '../waiting';
 import { useQuranWays } from '../ways';
 import { LooksSheet } from './LooksSheet';
 import { QuranBar } from './QuranBar';
@@ -190,7 +189,7 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Visit }) {
               read={read}
               quran={quran}
               onLog={(runs, how) => {
-                logReading(runs, how, visit.settle(runs), () => void readings.unlogged(runs));
+                logReading(runs, how, visit.settle(runs));
                 moveOn(runs.at(-1)!.to);
                 flow.close();
               }}

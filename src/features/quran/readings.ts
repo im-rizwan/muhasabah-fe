@@ -59,7 +59,7 @@ export function ticks(items: readonly RoutineItem[] | undefined, day: Day, summa
 }
 
 /** Logs what was read, with one Undo for all of it. `how` is an activity's id. */
-export function logReading(runs: readonly Run[], how: string, day: Day = today(), undone?: () => void): void {
+export function logReading(runs: readonly Run[], how: string, day: Day = today()): void {
   const made = runs.flatMap(({ from, to }) => spansOf(from, to)).map(
     (s) =>
       outbox.enqueue(logQuran, {
@@ -69,9 +69,6 @@ export function logReading(runs: readonly Run[], how: string, day: Day = today()
   toast.show({
     message: `${runsWords(runs)} logged`,
     action: 'Undo',
-    onAction: () => {
-      made.forEach((id) => outbox.enqueue(clearQuran, { id, date: day }));
-      undone?.();
-    },
+    onAction: () => made.forEach((id) => outbox.enqueue(clearQuran, { id, date: day })),
   });
 }
