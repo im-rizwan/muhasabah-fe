@@ -108,7 +108,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: im-rizwan/track-your-life
-          ref: ${{ vars.SERVER_REF || 'go-server' }}
+          ref: 6de0fd04d178bf7d24c5344e225315c98f20478c
           path: backend
       - uses: actions/setup-node@v4
         with:
