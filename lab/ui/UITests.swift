@@ -34,14 +34,16 @@ final class UITests: XCTestCase {
     if has("Change email", 2) { press("Change email") } else if has("Skip", 1) { press("Skip"); press("Create account") } else { hide(); press("Create an account") }
     if has("How old are you?") { press("18 or over"); press("Continue") }
     let e = app.textFields.firstMatch; e.tap(); if let old = e.value as? String, old.contains("@"), !old.contains("you@") { e.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
-    e.typeText("\(who)@lab.example\n"); let p = app.secureTextFields.firstMatch; p.tap(); p.typeText("Quiet-dawn24"); hide()
+    slow("\(who)@lab.example"); let p = app.secureTextFields.firstMatch; p.tap(); Thread.sleep(forTimeInterval: 1); slow("Quiet-dawn24"); hide()
     let box = app.switches.firstMatch.exists ? app.switches.firstMatch : app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "18", "agree")).firstMatch
     if box.exists { box.tap() }
     if who == "has" { shot("typed") }
     press("Create account", 3); notNow()
   }
+  /// A letter at a time, as a finger does: all at once, the simulator mixes them up
+  func slow(_ text: String) { for c in text { app.typeText(String(c)); Thread.sleep(forTimeInterval: 0.12) } }
   func code(_ c: String) { if !app.keyboards.firstMatch.exists { let f = app.textFields.firstMatch; if f.exists { f.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.33)).tap() }; Thread.sleep(forTimeInterval: 1) }
-    app.typeText(c); Thread.sleep(forTimeInterval: 3) }
+    slow(c); Thread.sleep(forTimeInterval: 3) }
   func test1() {
     guard look == "light" else { return }
     form("has"); check("it says so on the page", has("You already have an account")); shot("taken"); check("what was typed is there", email() == "has@lab.example")
