@@ -239,7 +239,7 @@ function DeviceCode({ code, until, onDone }: { code: string; until: number; onDo
       backLabel="Recovery code"
       onBack={onDone}
       title="Type this on your other device"
-      body="Sign in there with your email and password. It then asks for a code."
+      body="Update Muhasabah there first: an older version doesn’t know this code. Then sign in with your email and password, and it asks for the code."
       footer={
         <Button variant="primary" size="lg" block onPress={onDone}>
           Done
