@@ -1,0 +1,33 @@
+ran 001_platform.sql
+ran 002_accounts.sql
+ran 003_mail.sql
+ran 004_vault.sql
+ran 005_catalogue.sql
+ran 006_copies.sql
+ran 007_newcomers.sql
+ran 008_counts_stay.sql
+the database is up to date
+{"time":"2026-12-28T07:47:31.868177932Z","level":"INFO","msg":"started","mode":"test","port":"3611"}
+{"time":"2026-12-28T07:47:39.332241441Z","level":"INFO","msg":"request","request":"9a99ff33-7dbb-4849-871d-53dee6c41c54","pattern":"POST /api/v1/auth/register","status":201,"ms":44,"proxies":0}
+{"time":"2026-12-28T07:47:39.577845969Z","level":"INFO","msg":"request","request":"e615a480-dc11-47bb-8304-1b9c7898d5eb","pattern":"POST /api/v1/auth/verify-email","status":200,"ms":7,"proxies":0}
+{"time":"2026-12-28T07:47:39.619272406Z","level":"INFO","msg":"request","request":"096773bf-6fcc-4d2b-a73b-36cee0e34181","pattern":"POST /api/v1/auth/login","status":200,"ms":37,"proxies":0}
+{"time":"2026-12-28T07:47:39.643797335Z","level":"WARN","msg":"request","request":"c87d27ce-89fa-4069-9d19-5cd9b36ea74d","pattern":"GET /api/v2/vault","status":404,"ms":10,"proxies":0}
+{"time":"2026-12-28T07:47:39.66803532Z","level":"INFO","msg":"request","request":"dc6292b0-08f7-45b3-aa78-07a6bc0cd7c5","pattern":"PUT /api/v2/vault","status":201,"ms":11,"proxies":0}
+{"time":"2026-12-28T07:47:39.677999397Z","level":"INFO","msg":"request","request":"95236962-4bc1-44bf-b2f0-d8185aa1bb3c","pattern":"GET /api/v2/records","status":200,"ms":3,"proxies":0}
+{"time":"2026-12-28T07:47:39.688909452Z","level":"INFO","msg":"request","request":"169f9d75-d044-45cb-bcd1-27334f42602d","pattern":"PUT /api/v2/now","status":200,"ms":4,"proxies":0}
+{"time":"2026-12-28T07:47:39.694145635Z","level":"INFO","msg":"request","request":"808c8c42-fef4-446f-a496-f4d8c2ea913d","pattern":"GET /api/v2/records","status":200,"ms":1,"proxies":0}
+{"time":"2026-12-28T07:47:51.88477247Z","level":"INFO","msg":"job done","job":"clean limits","ms":13}
+{"time":"2026-12-28T07:47:51.887466725Z","level":"INFO","msg":"database size","percent":0,"mb":8}
+{"time":"2026-12-28T07:47:51.887664578Z","level":"INFO","msg":"job done","job":"watch size","ms":2}
+{"time":"2026-12-28T07:47:51.889599561Z","level":"INFO","msg":"job done","job":"clean journal","ms":1}
+{"time":"2026-12-28T07:47:51.899408553Z","level":"INFO","msg":"job done","job":"clean mail","ms":6}
+{"time":"2026-12-28T07:47:51.911468126Z","level":"INFO","msg":"job done","job":"clean accounts","ms":9}
+{"time":"2026-12-28T07:47:51.925826682Z","level":"INFO","msg":"job done","job":"clean vault","ms":12}
+{"time":"2026-12-28T07:47:51.927764535Z","level":"INFO","msg":"job done","job":"waiting addresses","ms":1}
+{"time":"2026-12-28T07:47:51.929923981Z","level":"INFO","msg":"job done","job":"waiting removals","ms":1}
+{"time":"2026-12-28T07:47:53.466743902Z","level":"INFO","msg":"request","request":"f3192979-c34c-4792-aebd-de07ae76a7e0","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T07:47:53.467488255Z","level":"WARN","msg":"request","request":"48b4c245-888e-49f0-a844-706fc7f63448","pattern":"POST /api/v1/auth/register","status":403,"ms":0,"proxies":0}
+{"time":"2026-12-28T07:47:53.470197626Z","level":"INFO","msg":"request","request":"c8d9b63b-e1f4-4552-8b6e-f03a87a742f6","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T07:47:53.470794451Z","level":"WARN","msg":"request","request":"ceb7d91c-0cab-4b9c-bd21-206dca72e935","pattern":"POST /api/v1/auth/resend-verification","status":403,"ms":0,"proxies":0}
+{"time":"2026-12-28T07:47:53.473191685Z","level":"INFO","msg":"request","request":"6a262a07-7c72-46c3-8e86-b2b1f76823d8","pattern":"OPTIONS","status":204,"ms":0,"proxies":0}
+{"time":"2026-12-28T07:47:53.473763353Z","level":"WARN","msg":"request","request":"d56b4a5f-d119-4ff3-b0c4-748425c3e814","pattern":"POST /api/v1/auth/verify-email","status":403,"ms":0,"proxies":0}
