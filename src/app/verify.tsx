@@ -67,15 +67,15 @@ function Verify() {
     }
   }, [pausedUntil, paused.over]);
 
-  const toSignIn = (note?: 'verified' | 'again') => {
+  const toSignIn = (note?: 'verified' | 'taken' | 'again') => {
     carryEmail(email);
     if (note) router.replace(`/sign-in?note=${note}`);
     else router.push('/sign-in');
   };
-  /** The address has an account by now: from the try whose answer was lost, or from another phone. */
-  const confirmedAlready = () => {
+  /** The address has an account: `verified` when a code was typed, by the try whose answer was lost or on another phone. */
+  const hasAccount = (note: 'verified' | 'taken') => {
     forgetBegun();
-    toSignIn('verified');
+    toSignIn(note);
   };
   const toForgot = () => {
     carryEmail(email);
@@ -106,7 +106,7 @@ function Verify() {
       await useAuthStore.getState().startSession(res);
       router.replace('/onboarding/verified');
     } catch (e) {
-      if (hasCode(e, 'EMAIL_TAKEN')) confirmedAlready();
+      if (hasCode(e, 'EMAIL_TAKEN')) hasAccount('verified');
       else if (isApiError(e) && e.isUnprocessable) {
         // Without the number of the sign-up no code is right: their password brings a new one (api/auth.ts)
         if (!authApi.signUpOf(email)) toSignIn('again');
@@ -136,7 +136,7 @@ function Verify() {
       setBanner({ kind: 'resent' });
       otp.current?.focus();
     } catch (e) {
-      if (hasCode(e, 'EMAIL_TAKEN')) confirmedAlready();
+      if (hasCode(e, 'EMAIL_TAKEN')) hasAccount('taken');
       else if (hasCode(e, 'SIGN_UP_NOT_FOUND')) setBanner({ kind: 'runOut' });
       else if (isApiError(e) && e.isRateLimited) setBanner({ kind: 'tooManyCodes', until: minutesFrom(e, 15) });
       else setBanner({ kind: 'other', error: e });
