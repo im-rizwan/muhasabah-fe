@@ -6,6 +6,10 @@ import 'react-native-gesture-handler/jestSetup';
 // expo-router's own test mocks: reanimated and expo-linking
 import 'expo-router/build/testing-library/mocks';
 
+// Every test here opens the whole app. The first ones of a file wait for it to be read, which takes a slow computer more
+// than jest's 5 seconds (SMOKE_TEST_TIMEOUT_MS in walk.tsx, for tests that name it)
+jest.setTimeout(15_000);
+
 // The keychain and MMKV, in memory
 jest.mock('@/services/secure-storage', () => {
   const store = new Map<string, string>();
