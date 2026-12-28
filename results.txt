@@ -1,0 +1,13 @@
+PASS iPhone: a scanner reads the code from its screen (63 letters)
+PASS iPhone: the other phone lets it in (let in {"device":"iPhone or iPad","near":true})
+PASS iPhone: asks "Is this you?" 
+  phone says: HAS {"status":"signedIn","standing":"open","waiting":0,"codeMark":"unseen","email":"partner@example.org","prayers":1,"items":[]} | DONE has
+PASS iPhone: has what was logged on the other phone 
+  phone: ['Add a device', 'Open Muhasabah in the browser or on your other phone, and press “Sign in with your phone” there. Then scan the code it shows.', 'Only scan a screen of your own that’s in front of you. Never a code that someone sent you, or that a website asks you to scan.', 'Add a device', 'Open Muhasabah in the browser or on your other phone, and press “Sign in with your phone” there. Then scan the code it shows.', 'Only scan a screen of your own that’s in front of you. Never a code that someone sent you, or that a website asks you to scan.']
+  phone says: DONE up
+PASS iPhone: signing up still works in the app, with browsers refused 
+  phone says: DONE code
+PASS iPhone: and with the emailed code the account is there 
+  phone says: HAS {"status":"signedIn","standing":"open","waiting":0,"codeMark":"unseen","email":"lab@example.org","prayers":0,"items":["qzhabit"]} | DONE has
+PASS iPhone: the new account has its entries 
+BAD 0
