@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  REVIEWED: 1ce9acc6791df5912cdce817493325f42c0ef241
+  REVIEWED: 336cacb7499ec0c1f036cdfda9d72d1b9e5f2771
   EXPO_NO_TELEMETRY: 1
 jobs:
   apk:
@@ -26,7 +26,7 @@ jobs:
         run: git status --porcelain | tee /dev/stderr | (! grep -v '^??')
       - run: cd android && df -h / | tail -1; ./gradlew --stacktrace assembleRelease --console=plain -q -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "muhasabah-1.1.0-${REVIEWED:0:7}-release.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "muhasabah-1.2.0-${REVIEWED:0:7}-release.apk"
           sha256sum muhasabah-*.apk; ls -l muhasabah-*.apk
           $(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1) verify --print-certs muhasabah-*.apk
       - name: What is in the file
@@ -36,6 +36,6 @@ jobs:
           $b/aapt2 dump permissions $apk; $b/aapt2 dump xmltree $apk --file AndroidManifest.xml | grep -iE "allowBackup|debuggable|cleartext|extractNative|gwpAsan" || true
           unzip -lv $apk | sort -k3 -rn | head -45
           unzip -p $apk assets/index.android.bundle > /tmp/b; head -c 8 /tmp/b | xxd
-          for w in muhasabah-api.onrender.com track-your-life.onrender.com access-demo web-demo qzhabit "end-to-end"; do echo "$w: $(grep -aoF "$w" /tmp/b | wc -l)"; done
+          for w in SHOW_LAB qzclinic localhost:3611 muhasabah-api.onrender.com track-your-life.onrender.com access-demo web-demo qzhabit "end-to-end"; do echo "$w: $(grep -aoF "$w" /tmp/b | wc -l)"; done
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: 'muhasabah-*.apk', retention-days: 2, compression-level: 0, if-no-files-found: error }
+        with: { name: apk, path: 'muhasabah-*.apk', retention-days: 14, compression-level: 0, if-no-files-found: error }
