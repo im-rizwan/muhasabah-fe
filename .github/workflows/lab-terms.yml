@@ -1,0 +1,181 @@
+# The age question and the box at sign-up, on a simulated Android phone and iPhone, against the real server's programs.
+# Runs only on this branch, which is never merged. No real account or server.
+name: Terms lab
+on:
+  push:
+    branches: [lab-terms]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  EXPO_PUBLIC_API_URL: http://localhost:3611/api/v1
+  EXPO_PUBLIC_TERMS_URL: https://example.org/terms
+  EXPO_PUBLIC_PRIVACY_URL: https://example.org/privacy
+  EXPO_PUBLIC_TERMS_VERSION: '2027-01-15'
+  SERVER: feat/terms-at-sign-up
+jobs:
+  checks:
+    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only checks') }}
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { what: [typecheck, lint, 'test -- --ci', 'test:web -- --ci'] } }
+    env: { EXPO_PUBLIC_API_URL: '', EXPO_PUBLIC_TERMS_URL: '', EXPO_PUBLIC_PRIVACY_URL: '', EXPO_PUBLIC_TERMS_VERSION: '' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm }
+      - run: npm ci && rm -rf lab
+      - run: npm run ${{ matrix.what }}
+  server:
+    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only server') }}
+    name: Against the new server, ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { include: [ { app: this app, ref: feat/terms-at-sign-up }, { app: version 1.1.0, ref: 01f9647e5e8a8e616a5df37330ae48db58158457 } ] } }
+    env: { EXPO_PUBLIC_API_URL: '', EXPO_PUBLIC_TERMS_URL: '', EXPO_PUBLIC_PRIVACY_URL: '', EXPO_PUBLIC_TERMS_VERSION: '' }
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5433:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.ref }}', fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with: { repository: im-rizwan/track-your-life, ref: '${{ env.SERVER }}', path: backend }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: backend/server/go.mod, cache-dependency-path: backend/server/go.sum }
+      - run: npm ci
+      - run: mkdir programs && cd backend/server && CGO_ENABLED=0 go build -o ../../programs/ ./cmd/server ./cmd/migrate ./cmd/backup
+      - env: { VAULT_SERVER: '${{ github.workspace }}/programs', VAULT_PG: 'postgresql://postgres@localhost:5433' }
+        run: npm run test:e2e -- e2e/vault --forceExit
+  apk:
+    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only android') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - id: built
+        uses: actions/cache@v4
+        with: { path: 'app.apk', key: "terms-apk-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py', 'lab/lab.ts') }}" }
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          npm ci && python3 lab/patch.py
+          npx expo prebuild --platform android --clean
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+          (cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --console=plain -q)
+          cp android/app/build/outputs/apk/release/app-release.apk app.apk
+      - name: What the finished app asks for and starts
+        run: |
+          A=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1); mkdir -p shots
+          { ls -l app.apk; $A dump permissions app.apk; echo; $A dump xmltree app.apk --file AndroidManifest.xml | grep -iE 'mlkit|datatransport|cct|gms|camera|required' ; } > shots/manifest.txt; cat shots/manifest.txt
+          ! grep -q 'RECORD_AUDIO' shots/manifest.txt && ! grep -q 'CctBackendFactory' shots/manifest.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: manifest, path: shots, retention-days: 5 }
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: app.apk, retention-days: 3 }
+  android:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services: &pg
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5433:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    env: { LAB_PG: 'postgresql://postgres@localhost:5433' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: im-rizwan/track-your-life, ref: '${{ env.SERVER }}', path: backend }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: backend/server/go.mod, cache-dependency-path: backend/server/go.sum }
+      - run: mkdir programs && cd backend/server && CGO_ENABLED=0 go build -o ../../programs/ ./cmd/server ./cmd/migrate && cd ../.. && mv backend /tmp/backend
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow
+      - name: Emulator's parts
+        run: |
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
+          yes | sdkmanager --licenses >/dev/null || true
+          for i in 1 2 3 4; do
+            sdkmanager --install emulator platform-tools 'system-images;android-34;google_apis;x86_64' >/dev/null && [ -x $ANDROID_HOME/emulator/emulator ] && break
+            rm -rf $ANDROID_HOME/emulator $ANDROID_HOME/.temp; sleep 20
+          done
+          ls $ANDROID_HOME/emulator/resources | head -40
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME shots
+          echo no | avdmanager create avd -n p -k 'system-images;android-34;google_apis;x86_64' -d pixel_6
+          sed -i '/hw.camera/d' $ANDROID_AVD_HOME/p.avd/config.ini; echo hw.camera.back=virtualscene >> $ANDROID_AVD_HOME/p.avd/config.ini
+          (emulator -avd p -camera-back virtualscene -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -cores 4 -memory 4096 > shots/emulator.txt 2>&1 &)
+          for i in $(seq 90); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done
+          sleep 10; adb logcat -G 16M; lab/services.sh $PWD/programs
+          code=0; /tmp/v/bin/python lab/run.py android app.apk || code=$?
+          adb logcat -d | grep -iE 'ReactNative|AndroidRuntime|FATAL|camera|barcode|mlkit|TransportR|cct' | tail -500 > shots/logcat.txt; exit $code
+      - name: Sheets
+        if: always()
+        run: lab/publish.sh terms-android
+  ios:
+    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only ios') }}
+    runs-on: macos-26
+    timeout-minutes: 120
+    env: { LAB_PG: 'postgresql://postgres@localhost:5433' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: im-rizwan/track-your-life, ref: '${{ env.SERVER }}', path: backend }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: backend/server/go.mod, cache-dependency-path: backend/server/go.sum }
+      - run: npm ci
+      - run: mkdir programs && cd backend/server && CGO_ENABLED=0 go build -o ../../programs/ ./cmd/server ./cmd/migrate && cd ../.. && mv backend /tmp/backend
+      - run: mkdir -p dist && echo none > dist/index.html
+      - id: built
+        uses: actions/cache/restore@v4
+        with: { path: built/Muhasabah.app, key: "terms-ios-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py', 'lab/lab.ts') }}" }
+      - if: steps.built.outputs.cache-matched-key == ''
+        run: |
+          cp index.ts /tmp/index.ts; python3 lab/patch.py
+          npx expo prebuild --platform ios --clean
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          cd .. && mkdir built && cp -R ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app built/
+          cp /tmp/index.ts index.ts; rm src/lab.ts
+      - uses: actions/cache/save@v4
+        if: steps.built.outputs.cache-matched-key == ''
+        with: { path: built/Muhasabah.app, key: "${{ steps.built.outputs.cache-primary-key }}" }
+      - name: Presses
+        run: |
+          mkdir -p shots; { plutil -p built/Muhasabah.app/Info.plist | grep -iE 'usage|camera|micro|transport' ; codesign -d --entitlements - built/Muhasabah.app 2>&1; ls built/Muhasabah.app/Frameworks; du -sh built/Muhasabah.app; } | tee shots/plist.txt || true
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow
+          brew install postgresql@17 >/dev/null 2>&1; export PATH=$(brew --prefix postgresql@17)/bin:$PATH
+          initdb -D /tmp/pg -U postgres -A trust >/dev/null && pg_ctl -D /tmp/pg -o '-p 5433' -l /tmp/pg.log -w start
+          export GEM_PATH="$(gem env gempath 2>/dev/null)"
+          ruby lab/ui/project.rb || GEM_HOME=$(ls -d /opt/homebrew/Cellar/cocoapods/*/libexec | tail -1) ruby lab/ui/project.rb
+          id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | head -1 | grep -oE '[0-9A-F-]{36}')
+          mkdir -p /tmp/lab; xcodebuild build-for-testing -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab-build -quiet
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcrun simctl install booted built/Muhasabah.app
+          PATH=$PATH lab/services.sh $PWD/programs; rm -f /tmp/lab/ready /tmp/lab/ask
+          xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab-build -quiet > shots/presses.txt 2>&1 &
+          code=0; /tmp/v/bin/python lab/run.py ios built/Muhasabah.app || code=$?
+          cp ~/Library/Logs/DiagnosticReports/Muhasabah* shots/ 2>/dev/null || true; for f in shots/*.ips; do [ -f "$f" ] && mv "$f" "$f.txt"; done; exit $code
+      - name: Sheets
+        if: always()
+        run: lab/publish.sh terms-ios
