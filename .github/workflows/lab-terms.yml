@@ -133,8 +133,9 @@ jobs:
         run: lab/publish.sh terms-android
   ios:
     if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only ios') }}
-    runs-on: macos-26
-    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { include: [ { on: macos-26-intel, arch: x86_64, key: terms-ios-x86_64- }, { on: macos-26, arch: arm64, key: terms-ios- } ] } }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 180
     env: { LAB_PG: 'postgresql://postgres@localhost:5433' }
     steps:
       - uses: actions/checkout@v4
@@ -149,12 +150,12 @@ jobs:
       - run: mkdir -p dist && echo none > dist/index.html
       - id: built
         uses: actions/cache/restore@v4
-        with: { path: built/Muhasabah.app, key: "terms-ios-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py', 'lab/lab.ts') }}" }
+        with: { path: built/Muhasabah.app, key: "${{ matrix.key }}${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'index.ts', 'app.json', 'package-lock.json', 'lab/patch.py', 'lab/lab.ts') }}" }
       - if: steps.built.outputs.cache-matched-key == ''
         run: |
           cp index.ts /tmp/index.ts; python3 lab/patch.py
           npx expo prebuild --platform ios --clean
-          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch arm64 -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          cd ios && xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -arch ${{ matrix.arch }} -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES COMPILER_INDEX_STORE_ENABLE=NO -quiet
           cd .. && mkdir built && cp -R ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app built/
           cp /tmp/index.ts index.ts; rm src/lab.ts
       - uses: actions/cache/save@v4
@@ -167,7 +168,7 @@ jobs:
           brew install postgresql@17 >/dev/null 2>&1; export PATH=$(brew --prefix postgresql@17)/bin:$PATH
           initdb -D /tmp/pg -U postgres -A trust >/dev/null && pg_ctl -D /tmp/pg -o '-p 5433' -l /tmp/pg.log -w start
           export GEM_PATH="$(gem env gempath 2>/dev/null)"
-          ruby lab/ui/project.rb || GEM_HOME=$(ls -d /opt/homebrew/Cellar/cocoapods/*/libexec | tail -1) ruby lab/ui/project.rb
+          ruby lab/ui/project.rb || GEM_HOME=$(ls -d $(brew --prefix)/Cellar/cocoapods/*/libexec | tail -1) ruby lab/ui/project.rb
           id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]( Pro)? \(' | head -1 | grep -oE '[0-9A-F-]{36}')
           mkdir -p /tmp/lab; xcodebuild build-for-testing -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab-build -quiet
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
@@ -179,4 +180,4 @@ jobs:
           cp ~/Library/Logs/DiagnosticReports/Muhasabah* shots/ 2>/dev/null || true; for f in shots/*.ips; do [ -f "$f" ] && mv "$f" "$f.txt"; done; exit $code
       - name: Sheets
         if: always()
-        run: lab/publish.sh terms-ios
+        run: lab/publish.sh terms-ios-${{ matrix.arch }}
