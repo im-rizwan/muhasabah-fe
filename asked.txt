@@ -1,0 +1,3 @@
+GET /api/v1/health {} -> 200
+GET /api/v1/health {} -> 200
+GET /api/v1/health {} -> 200
