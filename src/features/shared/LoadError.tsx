@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Notice } from '@/components/ui/Notice';
 import { isApiError } from '@/api/errors';
-import { isWakingError, WAKING_NOTICE } from '@/features/shared/server-waking';
+import { isWakingError, WAKING_COPY, WAKING_NOTICE } from '@/features/shared/server-waking';
 
 /**
  * The app's one "couldn't load" panel (flows/00-start-here, drawn on RH-Error,
@@ -34,6 +34,14 @@ export function loadErrorKind(error: unknown, offline = false): LoadErrorKind {
   if (isWakingError(error)) return 'waking';
   if (offline || (isApiError(error) && error.isNetwork)) return 'offline';
   return 'failed';
+}
+
+/** What a note over a page says about it, shorter: the entries are safe either way. */
+export function loadErrorNote(what: string, error: unknown, offline = false): { icon: 'alert' | 'clock'; title: string; words: string; action: string } {
+  const kind = loadErrorKind(error, offline);
+  const { action, title } = LOAD_ERROR_COPY;
+  if (kind === 'waking') return { icon: 'clock', title: WAKING_NOTICE.title, words: WAKING_COPY.body, action };
+  return { icon: 'alert', title: title(what), words: kind === 'offline' ? 'Check your connection. Logging still works.' : 'Your entries are safe.', action };
 }
 
 export interface LoadErrorProps {

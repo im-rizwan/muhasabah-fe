@@ -23,7 +23,7 @@ it('goes by the keyboard', async () => {
     </ThemeProvider>
   );
   const slider = await screen.findByRole('slider', { name: 'Your day' });
-  const key = (k: string) => act(() => void fireEvent.keyDown(slider, { key: k }));
+  const key = (k: string) => act(() => void (fireEvent.keyDown(slider, { key: k }), fireEvent.keyUp(slider, { key: k })));
   expect(slider.getAttribute('tabindex')).toBe('0');
   expect([slider.getAttribute('aria-valuenow'), slider.getAttribute('aria-valuemax'), slider.getAttribute('aria-valuetext')]).toEqual(['1', '3', 'Fajr, Not yet. 3 left']);
   key('ArrowRight');
@@ -34,6 +34,9 @@ it('goes by the keyboard', async () => {
   key('ArrowLeft');
   key('Enter');
   expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'Quran' }));
+  // The keys are not a tap in the middle of the bar as well
+  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(slider.getAttribute('aria-valuenow')).toBe('2');
   key(' ');
   expect(onOpen).toHaveBeenCalledTimes(2);
   expect(onPress).not.toHaveBeenCalled();
