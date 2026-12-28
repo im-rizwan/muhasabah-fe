@@ -32,6 +32,10 @@ class Browser:
     def shot(self, name): self.p.screenshot(path=pic(f'{self.kind}-{name}'))
     def button(self, name): return self.p.get_by_role('button', name=name, exact=True).last
     def qr(self): return self.p.get_by_role('img', name='A QR code for your phone to scan')
+    def shows(self):
+        try: self.qr().wait_for(timeout=20000)
+        except Exception:
+            self.shot('no-qr'); say('  no QR code:', self.p.url, '|', self.p.locator('body').inner_text()[:600].replace('\n', ' / ')); say('  log:', self.logged[-8:]); say('  requests:', [(m, u) for m, u, _ in self.requests if '3611' in u][-6:]); raise
     def says(self, words, ms=20000):
         try: self.p.get_by_text(words).last.wait_for(timeout=ms); return True
         except Exception: say('  not seen:', words, '|', self.p.url, '|', self.p.locator('body').inner_text()[:500].replace('\n', ' / ')); self.shot('not-seen'); return False
@@ -64,7 +68,7 @@ def web(p):
             for path in ('register', 'resend-verification', 'verify-email'):
                 got = w.p.evaluate('''async (path) => { const r = await fetch('http://localhost:3611/api/v1/auth/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'q@example.org', password: 'Correct-horse-9', otp: '123456', signUp: 'x' }) }); return r.status + ' ' + (await r.json()).error?.code; }''', path)
                 check(f'the server refuses a browser: {path}', got == '403 SIGN_UP_ON_PHONE', got)
-        w.go('/sign-in'); w.button('Sign in with your phone').click(); w.qr().wait_for(timeout=20000); w.shot('qr')
+        w.go('/sign-in'); w.button('Sign in with your phone').click(); w.shows(); w.shot('qr')
         file = LAB / f'{kind}.png'; w.p.screenshot(path=file); text = decode(file)
         check(f'{kind}: a scanner reads the code from the screen', text.startswith('MUHASABAH1:'), f'{len(text)} letters')
         partner(text); check(f'{kind}: says that the phone has read it', w.says('Now say yes on your phone.')); w.shot('scanned')
@@ -141,7 +145,7 @@ def android(p, apk):
     sql('UPDATE accounts.session SET password_until = NULL')
     phone.open('/settings'); time.sleep(4); phone.shot('settings'); phone.open('/account/devices'); time.sleep(4); phone.shot('devices')
     phone.open('/account/add-device'); time.sleep(4); phone.shot('add-a-device'); phone.tap('Scan the code'); time.sleep(3); phone.shot('may-it-use-the-camera')
-    w = Browser(p, 'chromium', scale=2); w.go('/with-your-phone'); w.qr().wait_for(timeout=20000); w.shot('waits')
+    w = Browser(p, 'chromium', scale=2); w.go('/with-your-phone'); w.shows(); w.shot('waits')
     text = poster = ''
     def show():
         """The browser's screen as it is now, on the wall that the phone's camera looks at."""
