@@ -41,8 +41,6 @@ export interface KeepState {
   codeMark: 'unseen' | 'shown' | null;
   /** Nobody has a code, and this device came in with another's: there it can be made without a new key. */
   joined: boolean;
-  /** When they last put it off, in ms. */
-  codeLater: number | null;
   /** They made something already: an entry, a note, a list, a habit. What signing up asks for doesn't count. */
   toLose: boolean;
   /** The last try to reach the server failed. */
@@ -83,7 +81,7 @@ export interface KeepState {
    */
   apart: { due: string | null } | null;
 }
-const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, codeLater: null, toLose: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
+const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, toLose: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
 
 export interface KeepParts {
   /** `forNow`: nothing may stay in the browser after the tab is closed. */
@@ -111,8 +109,6 @@ const APART = '~apart';
 const ERASING = '~erasing';
 /** When this browser made a new key, in ms. */
 const NEW_KEY = '~newkey';
-/** When they put off saving a recovery code, in ms. */
-const LATER = '~codelater';
 /** A few taps go together, and not every phone sends in the same second after a prayer time. */
 const SOON = { least: 1_000, most: 3_000 };
 /** After a failure: again by itself after this long, and at once when the connection comes back. */
@@ -424,7 +420,7 @@ export class Keep {
     this.hideCode();
     this.set({
       waiting: ledger ? waiting(ledger).length : 0,
-      codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? (joined ? Date.parse(this.account!.createdAt) : null), codeMark: held?.code ?? null, joined, codeLater: Number(ledger?.aside.get(LATER)) || null,
+      codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? (joined ? Date.parse(this.account!.createdAt) : null), codeMark: held?.code ?? null, joined,
       toLose: !!ledger && madeSomething(ledger), hasKey: !!held?.account, changingKey: !!held?.next && !held.next.unused,
       newKeyAt: Number(ledger?.aside.get(NEW_KEY)) || null,
       // Gone from memory once they have it, or it doesn't count any more
@@ -741,12 +737,6 @@ export class Keep {
       await this.latest();
       this.holds(await this.door!.saved(this.held!));
     });
-  }
-  /** "Later." */
-  async codeCanWait(): Promise<void> {
-    const { ledger } = this;
-    await ledger?.turn(() => ledger.save([{ name: LATER, json: String(this.now()) }]));
-    this.told();
   }
   async codeKept(typed: string): Promise<Tried> {
     return this.oneTab(async () => {

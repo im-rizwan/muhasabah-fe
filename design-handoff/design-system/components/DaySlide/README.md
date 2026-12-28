@@ -6,7 +6,7 @@ The whole day as one bar to slide along. Each thing of the day is a piece of it:
 
 **How it is used**
 - Slide: the pieces grow under the finger and the title over the bar names the one it's on. Sliding never does anything by itself.
-- The round button does the chosen thing, and so does pulling its piece up 72px. Pulling a done one down takes it back.
+- The round button, 44 to look at and 48 to touch, does the chosen thing, and so does pulling its piece up 72px. Pulling a done one down takes it back.
 - A tap on a piece chooses it and opens what its row in the list opens: the same sheet, so both always offer the same. A done one opens too, with what was chosen, to change it. A prayer still to come only gets its name, as its row can't be pressed either.
 - The piece grows as the finger comes down. A tap is on the nearest piece as it is drawn; a prayer's name under the bar is part of it. A finger that moves 7px is sliding or scrolling, and opens nothing.
 - What is done fills from below, leaps, and a wave runs out through the rest. After the last thing two waves run and all the pieces close up into one bar.

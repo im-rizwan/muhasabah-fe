@@ -32,8 +32,10 @@ export interface DaySlideProps<P extends SlidePiece> {
   whole: { title: string; words: string };
 }
 
-const BUTTON = 64;
-const BUTTON_ICON = 28;
+/** What a finger can press, and what is seen of it. */
+const BUTTON = 48;
+const BUTTON_SEEN = 44;
+const BUTTON_ICON = 20;
 const UNDO_PATH = 'M8 5L4 9l4 4 M4 9h9.5a5.5 5.5 0 0 1 0 11H9';
 /** After one thing is done, how long it stays before the next takes its place. */
 const MOVE_ON_MS = 850;
@@ -527,11 +529,15 @@ function Do({ piece, onPress }: { piece: SlidePiece; onPress: () => void }) {
         disabled={waits}
         onPress={onPress}
         testID="day-slide-do"
-        style={({ pressed }) => [styles.do, ready ? styles.doReady : waits ? styles.doWaits : styles.doOther, pressed && ready && styles.doPressed, pressed && !theme.reduceMotion && styles.doGives]}
+        style={styles.do}
       >
-        <Svg width={BUTTON_ICON} height={BUTTON_ICON} viewBox="0 0 24 24" fill="none" {...decorativeSvgProps}>
-          <Path d={path} stroke={ready ? c.onAccent : waits ? c.inkMuted : c.accentInk} strokeWidth={ready || state === 'done' ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round" />
-        </Svg>
+        {({ pressed }) => (
+          <View style={[styles.disc, ready ? styles.doReady : waits ? styles.doWaits : styles.doOther, pressed && ready && styles.doPressed, pressed && !theme.reduceMotion && styles.doGives]}>
+            <Svg width={BUTTON_ICON} height={BUTTON_ICON} viewBox="0 0 24 24" fill="none" {...decorativeSvgProps}>
+              <Path d={path} stroke={ready ? c.onAccent : waits ? c.inkMuted : c.accentInk} strokeWidth={ready || state === 'done' ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
+          </View>
+        )}
       </Pressable>
     </Animated.View>
   );
@@ -608,7 +614,9 @@ const useStyles = makeStyles((t) => {
     name: { ...corner, top: NAMES_TOP },
     dot: { ...corner, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: t.colors.ink },
     one: { ...corner, right: 0, height: WHOLE_HEIGHT, borderRadius: WHOLE_ROUND, backgroundColor: t.colors.accent },
-    do: { width: BUTTON, height: BUTTON, borderRadius: BUTTON / 2, alignItems: 'center', justifyContent: 'center' },
+    // Its disc ends where the bar does
+    do: { width: BUTTON, height: BUTTON, marginRight: (BUTTON_SEEN - BUTTON) / 2, borderRadius: BUTTON / 2, alignItems: 'center', justifyContent: 'center' },
+    disc: { width: BUTTON_SEEN, height: BUTTON_SEEN, borderRadius: BUTTON_SEEN / 2, alignItems: 'center', justifyContent: 'center' },
     doReady: { backgroundColor: t.colors.accent },
     doPressed: { backgroundColor: t.colors.accentPressed },
     doOther: { backgroundColor: t.colors.accentSoft },
