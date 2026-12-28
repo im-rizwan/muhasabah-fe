@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Platform, View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
 import { BarList } from '@/components/ui/BarList';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Notice } from '@/components/ui/Notice';
+import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
 import { goBackOr, PAUSE_APPS_HREF, SETTINGS_HREF } from '@/features/navigation';
@@ -42,13 +43,27 @@ export function PauseScreen() {
       body={canPause ? 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.' : undefined}
     >
       {!canPause ? (
-        <Notice icon="moon" title="Not on this device">
-          It works on an Android phone, and on an iPhone with iOS 26 or later. There it’s here too, under Settings.
-        </Notice>
+        <NotHere />
       ) : (
         <PauseBody />
       )}
     </SettingsScreen>
+  );
+}
+
+/** A website can't come before another app. It promises Android only, until the iPhone's way was tried on a real one (docs/PAUSE.md). */
+export function NotHere() {
+  if (Platform.OS !== 'web') {
+    return (
+      <Notice icon="moon" title="Not on this phone">
+        On an iPhone it needs iOS 26 or later.
+      </Notice>
+    );
+  }
+  return (
+    <PhoneOnly icon="moon" title="The pause comes with the phone app">
+      A website can’t open before another app. On an Android phone, turn it on in Muhasabah, under Settings. It also shows you there how long you use your phone.
+    </PhoneOnly>
   );
 }
 
@@ -162,7 +177,7 @@ function Ready({ alone, knows: { status, days, apps }, settings, change, refresh
           title={`${more.app.name}, ${minutesWords(more.average)} a day`}
           actionLabel="Add a pause"
           onAction={() => change({ apps: { ...settings.apps, [more.app.id]: more.app.name } })}
-          secondaryLabel={tryLimit ? `Try ${minutesWords(tryLimit)} a day` : undefined}
+          secondaryLabel={tryLimit ? `Try a ${minutesWords(tryLimit)} limit` : undefined}
           onSecondary={() => change({ apps: { ...settings.apps, [more.app.id]: more.app.name }, limits: { ...settings.limits, [more.app.id]: tryLimit! } })}
         >
           If that’s more than you’d like, a short pause before it can help{tryLimit ? ', or a daily limit with it' : ''}.
