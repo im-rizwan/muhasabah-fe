@@ -20,7 +20,8 @@ public class PauseModule: Module {
   public func definition() -> ModuleDefinition {
     Name("MuhasabahPauseApple")
 
-    Constants(["screenTime": Self.screenTime, "shortcut": PauseByShortcut.canRun])
+    Constant("screenTime") { Self.screenTime }
+    Constant("shortcut") { PauseByShortcut.canRun }
 
     Events("onSeen")
     OnCreate { PausePresence.shared.onSeen = { [weak self] in self?.sendEvent("onSeen", [:]) } }
