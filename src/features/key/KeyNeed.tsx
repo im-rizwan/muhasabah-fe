@@ -6,9 +6,9 @@ import { LinkButton } from '@/components/ui/TextLink';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { keep } from '@/ledger/here';
 import { Lacking, type KeepState } from '@/ledger/keep';
-import { RECOVERY_HREF } from './home';
+import { RECOVERY_HREF, UNLOCK_HREF } from './home';
 import { useConfirmed } from './useConfirmed';
-import { records } from './words';
+import { earlier, records } from './words';
 
 const DAY = 86_400_000;
 /** After this long without having typed it back, one reminder on Today. */
@@ -23,12 +23,14 @@ const daysBetween = (from: number, to: number) => differenceInCalendarDays(to, f
 /** A copy follows within hours, or with the nightly one where there was one already that day. */
 const COPIED_AFTER = 1.2 * DAY;
 
-export type KeyNeed = 'theirs' | 'leaving' | 'password' | 'elsewhere' | 'full' | 'unused' | 'changing' | 'copy' | 'restored' | 'damaged' | 'missing' | 'save' | 'check';
+export type KeyNeed = 'apart' | 'theirs' | 'leaving' | 'password' | 'elsewhere' | 'full' | 'unused' | 'changing' | 'copy' | 'restored' | 'damaged' | 'missing' | 'save' | 'check';
 type At = 'today' | 'recovery';
 
 /** What about the key or the records needs the person, or a word: the most pressing one. Today shows only what they can do something about. */
 export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
-  if (state.standing !== 'open' || state.apart) return null;
+  if (state.standing !== 'open') return null;
+  // Settings has a page of its own for it (RecoveryScreen)
+  if (state.apart) return at === 'today' ? 'apart' : null;
   if (state.leaving) return state.behind ? 'theirs' : 'leaving';
   if (state.wantsPassword) return 'password';
   if (state.behind === 'elsewhere') return 'elsewhere';
@@ -98,10 +100,23 @@ export function SaveCodeEarly() {
   );
 }
 
+/** They started again on this device: until when that can be undone, and how. On Today and in Settings, Recovery code. */
+export function ApartNotice({ due }: { due: string | null | undefined }) {
+  return (
+    <Notice icon="clock" title={earlier(due)} actionLabel="Get them back" onAction={() => router.push(UNLOCK_HREF)}>
+      {due === null
+        ? 'Another device of yours kept them. Open them here, and they join what you’ve logged since.'
+        : due
+          ? 'Until then you can stop it on a phone or browser that has them, or open them here.'
+          : 'Your earlier entries are erased 14 days after that. Until then you can stop it on a phone or browser that has them, or open them here.'}
+    </Notice>
+  );
+}
+
 /** `onNewKey`: asks for a new key, the only thing that lets go of what never got here. */
 export function KeyNeedNotice({ at = 'today', onNewKey }: { at?: At; onNewKey?: () => void }) {
   const need = useKeyNeed(at);
-  const { leaving, damaged, missing, hasKey, codeMark, joined } = keep.state();
+  const { leaving, damaged, missing, hasKey, codeMark, joined, apart } = keep.state();
   const { save: saveCode, confirmed } = useSaveCode();
   useAskUnseen(need === 'save');
   const open = at === 'today' ? { actionLabel: 'Open', onAction: () => router.push(RECOVERY_HREF) } : null;
@@ -130,6 +145,8 @@ export function KeyNeedNotice({ at = 'today', onNewKey }: { at?: At; onNewKey?: 
               : 'What you’ve logged is locked, and only you have the key. A browser can clear it by itself. Save one code, once, and any device can open what you’ve logged.'}
           </Notice>
         );
+      case 'apart':
+        return <ApartNotice due={apart?.due} />;
       case 'theirs':
         return (
           <Notice icon="lock" title="Your newest code has to go back in place" {...(open ?? goOn('Put it back'))}>

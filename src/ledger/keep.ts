@@ -78,10 +78,10 @@ export interface KeepState {
   restored: boolean;
   /**
    * They started again without a code. The earlier entries are erased on
-   * `due` (null: a device with the key stopped it). Until then this device
-   * works by itself, and sends nothing.
+   * `due` (null: a device with the key stopped it; left out: the server
+   * hasn't said yet). Until then this device works by itself, and sends nothing.
    */
-  apart: { due: string | null } | null;
+  apart: { due?: string | null } | null;
 }
 const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, codeLater: null, toLose: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
 
@@ -105,7 +105,7 @@ export interface KeepParts {
 
 /** Kept beside the records: this device has had all of them once, so it can open without the server. */
 const HERE = '~here';
-/** Kept beside them too: they started again on this device, and wait for the earlier vault to be erased. */
+/** Kept beside them too: they started again on this device, and wait for the earlier vault to be erased. With the day, as JSON ('1' from versions before 1.3). */
 const APART = '~apart';
 /** This device asked for everything to be erased. If the answer is lost, it knows who did it. */
 const ERASING = '~erasing';
@@ -193,7 +193,7 @@ export class Keep {
       const ledger = await this.openLedger();
       if (visit !== this.visit) return;
       if (ledger.aside.has(APART)) {
-        this.set({ standing: 'open', apart: { due: null } });
+        this.set({ standing: 'open', apart: dueFrom(ledger.aside.get(APART)) });
         this.parts.changed();
         void this.come();
         return;
@@ -232,7 +232,14 @@ export class Keep {
 
   private async through(way: Doorway): Promise<void> {
     if (way.is === 'open') return this.enter(way.held);
-    if (way.is === 'locked' && this.state.getState().apart) this.set({ apart: { due: way.removalDue ?? null } });
+    if (way.is === 'locked' && this.state.getState().apart) {
+      const due = way.removalDue ?? null;
+      const { ledger } = this;
+      const json = JSON.stringify(due);
+      // So that the day is known without the internet too
+      if (ledger && ledger.aside.get(APART) !== json) await ledger.turn(() => ledger.save([{ name: APART, json }]));
+      if (this.ledger === ledger && this.state.getState().apart) this.set({ apart: { due } });
+    }
     else if (way.is === 'erased' && this.ledger?.aside.get(ERASING) === '1') await this.over();
     else {
       this.told();
@@ -629,13 +636,13 @@ export class Keep {
     if (this.store && !this.store.keepsAccountKey) this.store.forNow = forNow;
     return this.tried((door) => (typed.replace(/[^a-z0-9]/gi, '').length > LONGEST_TRANSFER ? door.withRecoveryCode(typed) : door.withTransferCode(typed)));
   };
-  /** `asking` or `locked`: with what a phone left after scanning this device. False when it isn't for this account as it is now. */
+  /** `asking` or `locked`, or after starting again here: with what a phone left after scanning this device. False when it isn't for this account as it is now. */
   async unlockScanned(left: Left, { forNow = false } = {}): Promise<boolean> {
     const { visit, door } = this;
     if (!door) return false;
     // It has the key already, from an earlier time
-    const { standing } = this.state.getState();
-    if (standing === 'open' || standing === 'arriving') return this.held?.vaultId === left.vaultId;
+    const { standing, apart } = this.state.getState();
+    if (!apart && (standing === 'open' || standing === 'arriving')) return this.held?.vaultId === left.vaultId;
     if (this.store && !this.store.keepsAccountKey) this.store.forNow = forNow;
     const held = await door.withScan(left);
     if (!held || visit !== this.visit) return false;
@@ -873,7 +880,7 @@ export class Keep {
       throw error;
     }
     if (waits) {
-      await ledger!.turn(() => ledger!.save([{ name: APART, json: '1' }]));
+      await ledger!.turn(() => ledger!.save([{ name: APART, json: JSON.stringify(waits.removalDue) }]));
       this.set({ standing: 'open', apart: { due: waits.removalDue } });
       this.parts.changed();
       return waits.removalDue;
@@ -919,6 +926,11 @@ const madeSomething = ({ days, owns, habits, goals, intentions, skills, lists, c
   lists.values().some((list) => present(list.items ?? []).length) ||
   calendar.values().some((c) => present(c.excused ?? []).length) ||
   days.values().some((day) => ROW_KEYS.some((key) => day[key]?.length) || Object.keys(day.ticks ?? {}).length);
+/** The day as this device last heard it. */
+function dueFrom(json: string | undefined): { due?: string | null } {
+  const due: unknown = json === 'null' ? null : json?.startsWith('"') ? JSON.parse(json) : undefined;
+  return due === null || typeof due === 'string' ? { due } : {};
+}
 /** The server answered, whatever it said. */
 const isAnswer = (error: unknown) => !['NETWORK_ERROR', 'TIMEOUT', 'CANCELLED', 'UNKNOWN', undefined].includes(codeOf(error)) && ((error as { status?: number }).status ?? 400) < 500;
 const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;
