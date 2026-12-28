@@ -13,15 +13,13 @@ import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { CodeField } from '@/features/key/CodeField';
 import { homeHref, WITH_PHONE_HREF } from '@/features/key/home';
 import { SignOutSheet } from '@/features/key/SignOutSheet';
-import { changes, WHY } from '@/features/key/words';
+import { changes, dayOf, ERASED_AFTER_MS, WHERE, WHY } from '@/features/key/words';
 import { takeReturnTo } from '@/features/web/return-to';
 import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles } from '@/theme';
 
 const web = Platform.OS === 'web';
-/** Where a code comes from. For the first days nobody has a recovery code, and someone who signed up in a browser has no phone to ask. */
-const WHERE = 'On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code.';
 
 /** Signed in, and their entries aren't open on this device yet: finding out, a code, fetching them, or erased elsewhere. */
 export default function Unlock() {
@@ -153,17 +151,31 @@ function Locked({ back }: { back: boolean }) {
         ) : null}
         {trouble ? <Notice {...fallbackNotice(trouble)} /> : null}
       </AuthScreen>
-      <StartAgain visible={without} onClose={() => setWithout(false)} />
+      <WithoutCode visible={without} onClose={() => setWithout(false)} />
     </>
   );
 }
 
-/** Nobody can open the earlier entries without a code, so the way on is a new beginning. */
-function StartAgain({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+/**
+ * "I don't have a code" is true of most people whose entries are safe on their
+ * other phone. So that phone comes first, and erasing is asked twice, by its
+ * name and with the day.
+ */
+function WithoutCode({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  // The day that erasing would happen, once they've asked for it
+  const [sure, setSure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<unknown>(null);
   const { signOut, sheet } = useSignOut();
-  const start = async () => {
+  const close = () => {
+    setTrouble(null);
+    onClose();
+  };
+  const usePhone = () => {
+    close();
+    router.push(WITH_PHONE_HREF);
+  };
+  const erase = async () => {
     setBusy(true);
     setTrouble(null);
     try {
@@ -179,25 +191,50 @@ function StartAgain({ visible, onClose }: { visible: boolean; onClose: () => voi
   return (
     <Sheet
       visible={visible}
-      title="Without a code"
-      onClose={busy ? undefined : onClose}
+      title={sure ? 'Erase your earlier entries?' : 'Without a code'}
+      onClose={busy ? undefined : close}
+      onClosed={() => setSure(null)}
       actions={
-        <>
-          <Button variant="secondary" size="lg" block loading={busy} onPress={() => void start()}>
-            {busy ? 'Starting' : 'Start again from today'}
-          </Button>
-          <Button variant="quiet" size="lg" block onPress={signOut}>
-            Sign out
-          </Button>
-        </>
+        sure ? (
+          <>
+            <Button variant="primary" size="lg" block disabled={busy} onPress={close}>
+              Keep my entries
+            </Button>
+            <Button variant="danger-quiet" size="lg" block loading={busy} onPress={() => void erase()}>
+              {`Erase them on ${dayOf(sure)}`}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button variant="primary" size="lg" block icon="phone" onPress={usePhone}>
+              {web ? 'Use my phone' : 'Use my other phone'}
+            </Button>
+            <Button variant="quiet" size="lg" block onPress={() => setSure(new Date(Date.now() + ERASED_AFTER_MS).toISOString())}>
+              Erase my earlier entries
+            </Button>
+            <Button variant="quiet" size="lg" block onPress={signOut}>
+              Sign out
+            </Button>
+          </>
+        )
       }
     >
-      <Text color="inkMuted">Look first on every phone and browser where you’re still signed in to Muhasabah. Each can give you a code.</Text>
-      <Text color="inkMuted">{WHERE}</Text>
-      <Text color="inkMuted">
-        If there’s none, nobody can open your earlier entries, and we can’t either. You can start again from today. For your safety the earlier ones
-        are erased only after 14 days. If you find your code before then, you get everything back.
-      </Text>
+      {sure ? (
+        <>
+          <Text color="inkMuted">
+            They’ll be erased on {dayOf(sure)}, and you begin with nothing logged. Until then you can stop it on a phone or browser that has them.
+          </Text>
+          <Text color="inkMuted">After that day nobody can bring them back, and we can’t either.</Text>
+        </>
+      ) : (
+        <>
+          <Text color="inkMuted">
+            {web ? 'You may not need one. The phone where you use Muhasabah can open your entries here with a scan.' : 'You may not need one. If your entries are on another phone, it can open them here with a scan.'}
+          </Text>
+          <Text color="inkMuted">Any phone or browser where you’re still signed in can also give you a code. {WHERE}</Text>
+          <Text color="inkMuted">If your entries aren’t on any of them, nobody can open them, and we can’t either. Then you can erase them and begin again.</Text>
+        </>
+      )}
       {trouble ? <Notice {...fallbackNotice(trouble)} /> : null}
       {sheet}
     </Sheet>
