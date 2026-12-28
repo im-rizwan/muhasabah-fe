@@ -102,6 +102,8 @@ it('a file that can’t be opened doesn’t keep the others from being emptied',
 
 /** What is kept on the device and isn't in personal.ts, and why it may be. */
 const MAY: Record<string, string> = {
+  leaving: 'who left and couldn’t be removed: an account’s id, until the next start has done it',
+  quran: 'how the reader looks (text size, translation): the same for everyone on the device',
   reference: 'the four words for a prayer’s status, the same for everyone',
   reminders: 'how someone wants to be reminded: stays for the next time, and goes with the account (forgetChoices)',
   'muhasabah.sync': 'what waits to be sent: emptied by the queue itself at every sign-out',
