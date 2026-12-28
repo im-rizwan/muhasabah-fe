@@ -1,13 +1,13 @@
-// The four small parts of the pause that an iPhone runs apart from the app
-// (docs/PAUSE.md, "The iPhone"): the page before an app, its buttons, the watch
-// over the day, and the picture of the phone's use. Each is a target of its own
-// in the Xcode project, written anew on every prebuild from modules/pause/ios.
+// The pause on an iPhone (docs/PAUSE.md, "The iPhone"). Always: our action for Apple's Shortcuts app.
+// With `screenTime` on: the four small parts that an iPhone runs apart from the app, the page before an app,
+// its buttons, the watch over the day, and the picture of the phone's use. Each is a target of its own in the
+// Xcode project, written anew on every prebuild from modules/pause/ios.
 //
-// Nothing here asks Apple for anything. "Family Controls" has to be granted by
-// Apple for the app and for each of these four before a release.
+// Nothing here asks Apple for anything. "Family Controls" needs a paid account to be tried, and has to be
+// granted by Apple for the app and for each of these four before a release.
 const fs = require('fs');
 const path = require('path');
-const { withDangerousMod, withEntitlementsPlist, withXcodeProject } = require('expo/config-plugins');
+const { IOSConfig, withDangerousMod, withEntitlementsPlist, withPodfileProperties, withXcodeProject } = require('expo/config-plugins');
 
 const FROM = 'modules/pause/ios';
 const SHARED = ['PauseRules.swift', 'PauseShelf.swift', 'PauseShields.swift'];
@@ -147,7 +147,23 @@ function settings(objects, target, part, config) {
   }
 }
 
-module.exports = function withPauseIphone(config) {
+/** Our action in Shortcuts. iOS finds actions only in the app itself, so the file is copied into it. */
+const ACTION = 'PauseIntent.swift';
+function withAction(config) {
+  config = withDangerousMod(config, ['ios', (mod) => {
+    const { projectRoot, platformProjectRoot, projectName } = mod.modRequest;
+    fs.copyFileSync(path.join(projectRoot, FROM, 'App', ACTION), path.join(platformProjectRoot, projectName, ACTION));
+    return mod;
+  }]);
+  return withXcodeProject(config, (mod) => {
+    const { projectName } = mod.modRequest;
+    const filepath = `${projectName}/${ACTION}`;
+    if (!mod.modResults.hasFile(filepath)) IOSConfig.XcodeUtils.addBuildSourceFileToGroup({ filepath, groupName: projectName, project: mod.modResults });
+    return mod;
+  });
+}
+
+function withScreenTime(config) {
   config = withEntitlementsPlist(config, (mod) => {
     mod.modResults['com.apple.developer.family-controls'] = true;
     const groups = (mod.modResults['com.apple.security.application-groups'] ??= []);
@@ -163,6 +179,18 @@ module.exports = function withPauseIphone(config) {
     addParts(mod.modResults, mod);
     return mod;
   });
+}
+
+/**
+ * `screenTime` is the one switch. Off: no entitlement, no extension, and nothing of Apple's Screen Time in
+ * the app, so that a free Apple account can sign it. On: all of it, for an account that Apple allowed it.
+ */
+module.exports = function withPauseIphone(config, { screenTime = false } = {}) {
+  config = withPodfileProperties(config, (mod) => {
+    mod.modResults['pause.screenTime'] = String(screenTime);
+    return mod;
+  });
+  config = withAction(config);
+  return screenTime ? withScreenTime(config) : config;
 };
-module.exports.PARTS = PARTS;
-module.exports.groupOf = groupOf;
+Object.assign(module.exports, { PARTS, groupOf, ACTION });

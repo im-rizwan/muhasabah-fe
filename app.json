@@ -89,7 +89,8 @@
       ],
       "./plugins/with-release-signing",
       "./plugins/with-steady-start",
-      "./plugins/with-shortcuts"
+      "./plugins/with-shortcuts",
+      ["./plugins/with-pause-iphone", { "screenTime": false }]
     ],
     "experiments": {
       "typedRoutes": true

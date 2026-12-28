@@ -7,8 +7,8 @@ import { Switch } from '@/components/ui/Switch';
 import { TextField } from '@/components/ui/TextField';
 import { goBackOr, PAUSE_HREF } from '@/features/navigation';
 import { makeStyles } from '@/theme';
-import type { PhoneApp } from '../../../../modules/pause';
-import { canPause, useIcons, usePhone } from '../phone';
+import { native, type PhoneApp } from '../../../../modules/pause';
+import { useIcons, usePhone } from '../phone';
 import { usePauseSettings } from '../settings';
 import { minutesWords, usageOf } from '../usage';
 import { ICON } from './PauseScreen';
@@ -36,11 +36,11 @@ export function PauseAppsScreen() {
       backLabel="Pause before apps"
       onBack={() => goBackOr(PAUSE_HREF)}
       title="Choose apps"
-      body={canPause ? 'Calls, messages and your phone’s settings aren’t here: they always open at once.' : undefined}
+      body={native ? 'Calls, messages and your phone’s settings aren’t here: they always open at once.' : undefined}
     >
-      {!canPause ? (
-        <Notice icon="moon" title="Only on Android for now">
-          Your phone or browser doesn’t let Muhasabah do this.
+      {!native ? (
+        <Notice icon="moon" title="Only on Android">
+          This list comes from an Android phone.
         </Notice>
       ) : !knows ? null : (
         <>

@@ -12,6 +12,7 @@ jest.mock('../../../modules/pause', () => ({ native: null }));
 jest.mock('../../../modules/pause/iphone', () => ({
   apple: Object.fromEntries(['setPlan', 'clear', 'status', 'ask', 'choose'].map((name) => [name, jest.fn()])),
   UsualDay: 'UsualDay',
+  shortcut: null,
 }));
 const { apple } = jest.requireMock<{ apple: Record<string, jest.Mock> }>('../../../modules/pause/iphone');
 let iphone: { allowed: boolean; chosen: number; turnedBack: string; prayed: string[] };

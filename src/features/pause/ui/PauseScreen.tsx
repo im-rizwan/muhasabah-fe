@@ -13,7 +13,7 @@ import { goBackOr, PAUSE_APPS_HREF, SETTINGS_HREF } from '@/features/navigation'
 import { shiftDay, today } from '@/features/shared/dates';
 import { makeStyles } from '@/theme';
 import { native } from '../../../../modules/pause';
-import { UsualDay } from '../../../../modules/pause/iphone';
+import { shortcut, UsualDay } from '../../../../modules/pause/iphone';
 import { canPause, useIcons, usePhone, type PhoneKnows } from '../phone';
 import { averageOfChosen, calm, calmWords } from '../evening';
 import { limitsOf, limitToTry } from '../limits';
@@ -21,16 +21,16 @@ import { isOver } from '../season';
 import { usePauseSettings, type PauseSettings } from '../settings';
 import { averageOf, minutesWords, suggest, totalOf, turnedBack, usageOf } from '../usage';
 import { AppSheet } from './AppSheet';
+import { AGAINS, WAITS } from './choices';
 import { IphoneBody } from './IphoneBody';
+import { ShortcutBody } from './ShortcutBody';
 import { Choice, OFFERS, Offers, Prayers, SeasonOver, SwitchRow, TurnedBack, When } from './parts';
 import { APP_NAME } from '../words';
 import { useSlowly } from './useSlowly';
 
 /** Bars for this many apps; the rest are on the page to choose from. */
 const SHOWN = 5;
-const WAITS = [0, 5, 10].map((n) => ({ value: String(n), label: n ? `${n} seconds` : 'None' }));
 const AFTERS = [0, 15, 30, 60].map((n) => ({ value: String(n), label: n === 0 ? 'Always' : n === 60 ? '1 h' : `${n} min` }));
-const AGAINS = [5, 10, 30].map((n) => ({ value: String(n), label: `${n} min` }));
 
 /** Settings › Pause before apps: how long the phone was used, before which apps a pause comes, and what it offers. */
 export function PauseScreen() {
@@ -42,8 +42,8 @@ export function PauseScreen() {
       body={canPause ? 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.' : undefined}
     >
       {!canPause ? (
-        <Notice icon="moon" title="Only on Android for now">
-          Your phone or browser doesn’t let Muhasabah do this. On an Android phone it’s here, under Settings.
+        <Notice icon="moon" title="Not on this device">
+          It works on an Android phone, and on an iPhone with iOS 26 or later. There it’s here too, under Settings.
         </Notice>
       ) : (
         <PauseBody />
@@ -57,6 +57,7 @@ export function PauseBody({ alone = false }: { alone?: boolean }) {
   const { knows, refresh } = usePhone();
   const { settings, change } = usePauseSettings();
   if (UsualDay) return <IphoneBody />;
+  if (shortcut) return <ShortcutBody />;
   if (!knows) return null;
   return knows.status.use ? <Ready alone={alone} knows={knows} settings={settings} change={change} refresh={refresh} /> : <AskForUse />;
 }

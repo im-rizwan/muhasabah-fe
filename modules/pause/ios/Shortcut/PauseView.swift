@@ -6,7 +6,8 @@ struct PauseView: View {
   let app: String
   @State var rules: ShortcutRules
   let isPreview: Bool
-  let end: (PauseEnd) -> Void
+  /** They stay in Muhasabah. Going on to the app ends the page by itself. */
+  let stay: () -> Void
 
   @State private var card: ShortcutPlan.Card?
   @State private var left = 0
@@ -17,6 +18,7 @@ struct PauseView: View {
 
   private var words: ShortcutPlan.Words { rules.plan.words }
   private var name: String { PauseByShortcut.addresses[app]?.name ?? words.other }
+  private var prayer: PausePlan.Prayer? { isPreview ? nil : rules.prayer }
   private func named(_ s: String) -> String { s.replacingOccurrences(of: "{app}", with: name) }
   private func color(_ name: String) -> Color { Color(hex: rules.plan.colors[scheme == .dark ? "dark" : "light"]?[name]) ?? (name == "canvas" || name == "onAccent" ? Color(.systemBackground) : .primary) }
 
@@ -53,7 +55,7 @@ struct PauseView: View {
   @ViewBuilder private var middle: some View {
     if yourself {
       title(named(words.openYourself))
-    } else if let prayer = rules.prayer {
+    } else if let prayer {
       title(prayer.title)
       if !prayer.body.isEmpty { Text(prayer.body).foregroundStyle(color("inkMuted")).padding(.top, 12) }
     } else if let card {
@@ -101,10 +103,9 @@ struct PauseView: View {
   }
 
   @ViewBuilder private var buttons: some View {
-    let prayer = rules.prayer
     VStack(spacing: 12) {
       if !yourself {
-        Button { stay() } label: { wide(prayer == nil ? words.leave : words.prayer.first, fill: "accent", ink: "onAccent") }
+        Button { leave() } label: { wide(prayer == nil ? words.leave : words.prayer.first, fill: "accent", ink: "onAccent") }
         if prayer != nil { Button { keep { $0.havePrayed() } } label: { wide(words.prayer.prayed, fill: "accentSoft", ink: "accent") } }
         Button { go() } label: { wide(left > 0 ? named(words.openIn).replacingOccurrences(of: "{n}", with: "\(left)") : named(words.open), fill: nil, ink: "accent") }
           .disabled(left > 0)
@@ -131,13 +132,13 @@ struct PauseView: View {
     if !isPreview { ShortcutShelf.shared.change { $0 = next.state } }
   }
 
-  private func stay() {
+  private func leave() {
     keep { $0.leave() }
-    end(.stay)
+    stay()
   }
 
   private func go() {
-    if isPreview { return end(.stay) }
+    if isPreview { return stay() }
     // Written down first: opening it runs our action again
     keep { $0.go(to: app) }
     guard let url = PauseByShortcut.addresses[app].flatMap({ URL(string: $0.url) }) else {
@@ -145,7 +146,7 @@ struct PauseView: View {
       return
     }
     UIApplication.shared.open(url) { opened in
-      if opened { end(.gone) } else { yourself = true }
+      if !opened { yourself = true }
     }
   }
 }

@@ -6,7 +6,7 @@ import { PAUSE_HREF } from '@/features/navigation';
 import { whenForgotten } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
 import { native } from '../../../modules/pause';
-import { apple } from '../../../modules/pause/iphone';
+import { apple, shortcut } from '../../../modules/pause/iphone';
 import { useKnown } from './known';
 import { NOTHING_KNOWN } from './plan';
 import { canPause } from './phone';
@@ -27,7 +27,7 @@ async function follow(): Promise<void> {
 /** The phone's own part stops, and forgets the plan and what it counted. */
 function clearPhone(): void {
   void native?.clear().catch(() => undefined);
-  void apple?.clear().catch(() => undefined);
+  void (apple ?? shortcut)?.clear().catch(() => undefined);
 }
 whenForgotten(clearPhone);
 

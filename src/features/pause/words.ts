@@ -78,6 +78,12 @@ export const APPLE = {
   soon: 'Five minutes left of an app you set a limit for',
 } as const;
 
+/** More of the iPhone's page before an app, when it comes through Shortcuts. */
+export const SHORTCUT = {
+  openYourself: 'Go back to {app}, or open it again. It opens at once now.',
+  other: 'the app',
+} as const;
+
 export const NOTIFICATION = {
   channel: 'Pause before apps',
   about: 'Android asks for this while the pause is on. You can switch it off here, and the pause goes on working.',

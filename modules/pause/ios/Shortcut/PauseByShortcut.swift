@@ -42,6 +42,7 @@ public enum PauseByShortcut {
 @MainActor
 private enum PauseWindow {
   static var window: UIWindow?
+  static var leaving: NSObjectProtocol?
 
   static func show(_ app: String, isPreview: Bool) {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -51,26 +52,22 @@ private enum PauseWindow {
     }
     let new = UIWindow(windowScene: scene)
     new.windowLevel = .alert + 1
-    new.rootViewController = UIHostingController(rootView: PauseView(app: app, rules: rules, isPreview: isPreview) { end in close(end, app: app, isPreview: isPreview) })
+    new.rootViewController = UIHostingController(rootView: PauseView(app: app, rules: rules, isPreview: isPreview) { end(stays: true, isPreview: isPreview) })
     new.makeKeyAndVisible()
     window = new
+    // The other app, the home screen or a locked screen is in front: the next opening gets a page of its own
+    if let leaving { NotificationCenter.default.removeObserver(leaving) }
+    leaving = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+      MainActor.assumeIsolated { end(stays: false, isPreview: isPreview) }
+    }
   }
 
-  private static func close(_ end: PauseEnd, app: String, isPreview: Bool) {
-    let done = {
-      window?.isHidden = true
-      window = nil
-    }
-    if isPreview { return done() }
-    guard end == .stay else {
-      // The page stays until the other app is in front of it, so that ours doesn't show in between
-      PausePresence.shared.pauseEnds(stays: false)
-      DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: done)
-      return
-    }
-    done()
-    PausePresence.shared.pauseEnds(stays: true)
+  private static func end(stays: Bool, isPreview: Bool) {
+    guard window != nil else { return }
+    window?.isHidden = true
+    window = nil
+    if let leaving { NotificationCenter.default.removeObserver(leaving) }
+    leaving = nil
+    if !isPreview { PausePresence.shared.pauseEnds(stays: stays) }
   }
 }
-
-enum PauseEnd { case stay, gone }

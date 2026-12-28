@@ -1,6 +1,6 @@
 import Foundation
 
-// The rules, tried without an iPhone: swiftc Shared/PauseRules.swift Tests/main.swift -o /tmp/t && /tmp/t
+// The rules, tried without an iPhone: swiftc Shared/PauseRules.swift Shortcut/ShortcutRules.swift Tests/main.swift -o /tmp/t && /tmp/t
 var failed = 0
 func check<T: Equatable>(_ what: String, _ got: T, _ want: T) {
   if got == want { return print("ok   \(what)") }
@@ -101,6 +101,50 @@ check("only in its season", ["2027-02-07 23:59", "2027-02-08 00:00", "2027-03-09
 var old = rules(noon, { _ in }, PauseState(open: ["a": at("2026-12-27 11:00"), "b": at("2026-12-27 13:00")], reached: ["a": "2026-12-26"], lifted: ["a": "2026-12-26"], asked: ["a": at("2026-12-27 09:00")]))
 old.tidy()
 check("what is over is forgotten", old.state, PauseState(open: ["b": at("2026-12-27 13:00")]))
+
+// Through Shortcuts: iOS runs our action at each opening, also at the one that we cause ourselves
+let said = ShortcutPlan.Words(before: "Before {app}", leave: "Leave it for now", open: "Open {app}", openIn: "Open {app} in {n}", rest: "No more pauses today", prayer: .init(first: "Pray first", prayed: "I’ve prayed"), openYourself: "Open it again", other: "the app")
+func byShortcut(_ now: String, _ state: ShortcutState = ShortcutState(), _ change: (inout ShortcutPlan) -> Void = { _ in }) -> ShortcutRules {
+  var plan = ShortcutPlan(on: true, wait: 5000, again: 600_000, season: nil, hours: nil, prayers: nil, cards: [], words: said, colors: [:])
+  change(&plan)
+  return ShortcutRules(plan: plan, state: state, now: at(now), zone: zone)
+}
+var s = byShortcut(noon)
+check("a pause comes", s.comes(before: "instagram"), true)
+check("and it's known that the automation works", s.state.ran, true)
+s.go(to: "instagram")
+s = byShortcut("2026-12-27 12:00:02", s.state)
+check("our own opening asks nothing: it doesn't go in a circle", s.comes(before: "instagram"), false)
+check("another app is asked about", s.comes(before: "youtube"), true)
+s = byShortcut("2026-12-27 12:09", s.state)
+check("back within ten minutes, none", s.comes(before: "instagram"), false)
+s = byShortcut("2026-12-27 12:18", s.state)
+check("counted from the last time", s.comes(before: "instagram"), false)
+s = byShortcut("2026-12-27 12:29", s.state)
+check("then one again", s.comes(before: "instagram"), true)
+var never = byShortcut(noon) { $0.again = 0 }
+never.go(to: "x")
+never = byShortcut("2026-12-27 12:00:50", never.state) { $0.again = 0 }
+check("never a circle, whatever was chosen", never.comes(before: "x"), false)
+var off = byShortcut(noon) { $0.on = false }
+check("nothing while it's off", off.comes(before: "instagram"), false)
+var tired = byShortcut(noon)
+tired.rest()
+tired = byShortcut("2026-12-27 23:59", tired.state)
+check("rests for the day", tired.comes(before: "instagram"), false)
+tired = byShortcut("2026-12-28 00:00", tired.state)
+check("and not longer", tired.comes(before: "instagram"), true)
+let day: (inout ShortcutPlan) -> Void = {
+  $0.hours = .init(spans: [.init(from: "2026-12-27T19:20", until: "2026-12-28T05:40")], otherwise: .init(from: "22:00", until: "06:00"))
+  $0.prayers = .init(times: [.init(key: "2026-12-27/ISHA", from: "2026-12-27T19:20", until: "2026-12-28T00:10", title: "Isha is in", body: "")], done: [])
+}
+check("only at night", ["2026-12-27 19:19", "2026-12-27 19:20"].map { time in var n = byShortcut(time, .init(), day); return n.comes(before: "x") }, [false, true])
+var isha = byShortcut("2026-12-27 20:00", .init(), day)
+check("says which prayer is in", isha.prayer?.title, "Isha is in")
+isha.havePrayed()
+check("until they've prayed", isha.prayer, nil)
+isha.leave()
+check("counts turning back", isha.state.back, ["2026-12-27": 1])
 
 print(failed == 0 ? "all fine" : "\(failed) failed")
 exit(failed == 0 ? 0 : 1)

@@ -48,10 +48,9 @@ it('blocks every permission the app does not use (no storage)', () => {
   expect(location[1].isAndroidForegroundServiceEnabled ?? false).toBe(false);
 });
 
-it('leaves the iPhone’s pause out until Apple has allowed it: a build with it can’t be signed before (docs/PAUSE.md)', () => {
-  expect(JSON.stringify(app.plugins)).not.toMatch(/pause/);
+it('leaves Apple’s Screen Time out until Apple has allowed it: a free account can’t sign an app with it (docs/PAUSE.md)', () => {
+  expect(app.plugins).toContainEqual(['./plugins/with-pause-iphone', { screenTime: false }]);
   expect(JSON.stringify(app.ios)).not.toMatch(/family-controls|application-groups/i);
-  expect(JSON.parse(fs.readFileSync(path.join(root, 'modules/pause/expo-module.config.json'), 'utf8')).platforms).toEqual(['android']);
 });
 
 it('leaves expo-notifications out: reminders are the app’s own module, and its Firebase library would add two more permissions and Google’s push service', () => {
