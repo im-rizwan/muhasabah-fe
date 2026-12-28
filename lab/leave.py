@@ -22,31 +22,38 @@ def home(): shell('input keyevent HOME')
 def reopen(): shell(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1')
 def gestures(on=True): shell('cmd overlay enable com.android.internal.systemui.navbar.' + ('gestural' if on else 'threebutton')); time.sleep(3)
 
+def quiet(steps):
+    """Reads without looking at the page in between, so the seconds are real: (seconds on it, pixels moved then, how long the finger takes)."""
+    for secs, px, ms in steps:
+        time.sleep(secs)
+        if px: shell(f'input swipe 540 {1300 + px // 2} 540 {1300 - px // 2} {ms}')
+NORMAL = [(9, 800, 700), (9, 800, 700), (9, 0, 0)]
+def went(): shell('input keyevent BACK')
+def place():
+    r = [x[0] for x in refs()]; return f'{r[0]}..{r[-1].split()[-1]}' if r else '-'
 def a():
-    reader(None); tap('Carry on reading', 3) or tap('Start reading', 3); time.sleep(2); read(); back(); said('back-button', 0, 4, 9)
-    tap('Log it', 2, 2); said('after-log-it', 0)
-    reader(None); tap('Carry on reading', 3); time.sleep(2); read(); gestures(); shell('input swipe 2 1200 600 1200 200'); said('back-gesture', 1, 5, 9); gestures(False)
-    reader(None); tap('Carry on reading', 3); time.sleep(2); read(); tap('Back'); said('the-bars-back', 0, 5)
-    reader(None); tap('Carry on reading', 3); time.sleep(2); read(); shell('input swipe 540 1500 540 1200 300; input keyevent BACK; sleep .3; input keyevent BACK'); said('back-twice-fast', 1, 5)
-    reader(None); tap('Carry on reading', 3); time.sleep(2); read(); shell('input keyevent POWER'); time.sleep(4); shell('input keyevent WAKEUP; wm dismiss-keyguard'); said('screen-off-and-on', 2); back(); said('screen-off-then-back', 1)
+    reader(); quiet(NORMAL); went(); said('back-button', 0, 4); tap('Log it', 2, 2); said('after-log-it', 0)
+    reader(); gestures(); quiet(NORMAL); shell('input swipe 2 1200 700 1200 150'); said('back-gesture', 0, 5); gestures(False)
+    reader(); quiet(NORMAL); tap('Back', 3, .3); said('the-bars-back', 0, 5)
+    reader(); quiet(NORMAL); shell('input keyevent BACK; sleep 0.4; input keyevent BACK'); said('back-twice-fast', 1, 5)
+    reader(); quiet(NORMAL); shell('input keyevent POWER'); time.sleep(4); shell('input keyevent WAKEUP; wm dismiss-keyguard'); said('screen-off-and-on', 2); went(); said('screen-off-then-back', 1)
+    reader(); quiet(NORMAL); shell('cmd statusbar expand-notifications'); time.sleep(3); shell('cmd statusbar collapse'); went(); said('notifications-then-back', 1)
+    reader(); quiet(NORMAL); shell('cmd uimode night yes'); time.sleep(3); shell('cmd uimode night no'); time.sleep(2); went(); said('dark-and-light-then-back', 1)
 def b():
-    reader(None); tap('Carry on reading', 3); time.sleep(2); read(); home(); time.sleep(5); reopen(); said('home-and-return', 3); back(); said('home-return-back', 1)
-    reader(None); tap('Carry on reading', 3); time.sleep(2); read(); home(); time.sleep(3); shell(f'am kill {APP}'); time.sleep(2); print('alive:', shell(f'pidof {APP}')); reopen(); said('home-then-killed-by-the-phone', 8, 14)
-    reader(None); tap('Carry on reading', 3); time.sleep(2); read(); shell('input keyevent APP_SWITCH'); time.sleep(2); shell('input swipe 540 1200 540 100 200'); time.sleep(3); print('alive:', shell(f'pidof {APP}')); reopen(); said('swiped-away', 8, 14)
-    reader(None); tap('Carry on reading', 3); time.sleep(2); read(); shell(f'am force-stop {APP}'); time.sleep(2); reopen(); said('closed-at-once', 8, 14)
-    reader(None); tap('Surahs', 3, 2); tap('Al-Fatihah', 3, 4); read(); back(); said('from-choosing', 1)
-    reader(None); tap('Carry on reading', 3); time.sleep(2); read(); n = nodes(); t = [x for x in n if 'Page' in x[0]]; shell(f'input tap {t[0][1]} {t[0][2]}') if t else None; time.sleep(2); said('title-choosing', 0); f = find('A surah'); f and shell(f'input tap {f[0]} {f[1]}'); shell("input text '55:1'"); time.sleep(1); shell('input keyevent ENTER'); time.sleep(3); read(); back(); said('two-places-in-one-visit', 1)
+    reader(); quiet(NORMAL); home(); time.sleep(5); reopen(); said('home-and-return', 3); went(); said('home-return-back', 1)
+    reader(); quiet(NORMAL); home(); time.sleep(3); shell(f'am kill {APP}'); time.sleep(2); print('alive:', shell(f'pidof {APP}')); reopen(); said('home-then-killed-by-the-phone', 8, 14)
+    reader(); quiet(NORMAL); shell('input keyevent APP_SWITCH'); time.sleep(2); shell('input swipe 540 1200 540 100 200'); time.sleep(3); print('alive:', shell(f'pidof {APP}')); reopen(); said('swiped-away', 8, 14)
+    reader(); quiet(NORMAL); shell(f'am force-stop {APP}'); time.sleep(2); reopen(); said('closed-at-once', 8, 14)
+    start('data=rich&go=%2Fworship%3Fsection%3Dquran', 12); tap('Surahs', 3, 2); tap('Al-Fatihah', 3, 3); quiet(NORMAL); went(); said('from-choosing', 1)
+    reader(); quiet(NORMAL); t = [x for x in nodes() if 'Page' in x[0]]; t and shell(f'input tap {t[0][1]} {t[0][2]}'); time.sleep(2); said('title-choosing', 0); f = find('A surah'); f and shell(f'input tap {f[0]} {f[1]}'); shell("input text '55:1'"); time.sleep(1); shell('input keyevent ENTER'); time.sleep(3); quiet(NORMAL); went(); said('two-places-in-one-visit', 1)
+    reader(); quiet(NORMAL); went(); time.sleep(1.5); tap('Not now', 3, 2); said('not-now', 0); start('data=&go=%2Fworship%3Fsection%3Dquran'.replace('data=&', ''), 12); said('not-now-later', 0)
 def c():
-    for name, screens, secs, px in (('eight-seconds', 1, 7, 0), ('one-screen-18s', 1, 17, 0), ('one-screen-40s', 1, 38, 0), ('fast-reader', 6, 4, 1000), ('slow-reader', 4, 20, 700), ('skimmed', 12, .4, 1100), ('scrolled-then-read', 0, 0, 0)):
-        reader()
-        if name == 'scrolled-then-read':
-            for _ in range(5): up(150)
-            read(3, 9)
-        else: read(screens, secs, px)
-        back(); said(name, 1)
-    reader(); read(2, 9); tap('More for verse', 3, 2); back(); time.sleep(1); read(2, 6); back(); said('with-a-verses-sheet-between', 1)
-    reader(); read(2, 9); tap('How it looks', 3, 2); back(); time.sleep(1); read(2, 6); back(); said('with-looks-between', 1)
-    start('data=rich&go=%2Ftoday', 11); shot('today'); tap('Quick', 3, 2); shot('quick'); tap('Quran', 3, 4); read(); back(); said('from-quick', 1, 5)
-    start('data=rich&go=%2Ftoday', 11); print(words()); f = next((t for t in words() if 'Carry on from' in t or 'Quran' in t), None); print('row', f); tap(f or 'Quran', 3, 3); shot('from-row'); read(); back(); said('from-todays-row', 1, 5)
+    for name, steps in (('three-seconds', [(3, 0, 0)]), ('eight-seconds', [(8, 0, 0)]), ('twelve-seconds', [(12, 0, 0)]), ('one-verse-20s', [(20, 0, 0)]), ('three-verses-14s', [(5, 700, 700), (5, 700, 700), (4, 0, 0)]),
+        ('slow-steady-scroll', [(.5, 250, 900)] * 14), ('slow-scroll-from-elsewhere', [(1, 500, 1500)] * 8), ('fast-reader', [(4, 900, 500)] * 6), ('slow-reader', [(18, 600, 700)] * 4), ('skimmed', [(.3, 1100, 250)] * 10), ('flung-then-read', [(.3, 1200, 100)] * 5 + NORMAL)):
+        start('data=rich&go=%2Fworship%3Fsection%3Dquran', 12); tap('Surahs', 3, 2); f = find('A surah'); shell(f'input tap {f[0]} {f[1]}'); time.sleep(.5); shell("input text '67:1'"); time.sleep(1); shell('input keyevent ENTER'); time.sleep(2.5)
+        quiet(steps); shot(name + '-end'); went(); said(name, 1); now = place()
+        tap('Not now', 1, 2) if offer() else None; w = ' / '.join(t for t in words() if 'verse' in t or 'stopped' in t or 'Page' in t)[:120]
+        results.append(f'PLACE {name}: the top was at {now}; Worship says {w}'); print(results[-1], flush=True)
+    start('data=rich&go=%2Ftoday', 11); tap('Quick', 3, 2); tap('Quran', 3, 3); quiet(NORMAL); went(); said('from-quick', 1, 5)
 section({'a': a, 'b': b, 'c': c}[part])
 Path('shots/results.txt').write_text('\n'.join(results) + '\n')
