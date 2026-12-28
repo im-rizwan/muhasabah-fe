@@ -1,0 +1,10 @@
+2026-12-28 09:45:28.683 Muhasabah[1184:263106] You've implemented -[<UIApplicationDelegate> application:performFetchWithCompletionHandler:], but you still need to add "fetch" to the list of your supported UIBackgroundModes in your Info.plist.
+2026-12-28 09:45:28.684 Muhasabah[1184:263106] You've implemented -[<UIApplicationDelegate> application:didReceiveRemoteNotification:fetchCompletionHandler:], but you still need to add "remote-notification" to the list of your supported UIBackgroundModes in your Info.plist.
+2026-12-28 09:45:28.688 Muhasabah[1184:263106] _setUpFeatureFlags called with release level 2
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W1228 09:45:37.214823 188841984 ReactInstance.cpp:267] ReactInstance: evaluateJavaScript() with JS bundle
+I1228 09:45:41.445535 188841984 UIManagerBinding.cpp:143] instanceHandle is null, event of type topHeaderHeightChange will be dropped
+I1228 09:45:41.446403 188841984 UIManagerBinding.cpp:143] instanceHandle is null, event of type topSvgLayout will be dropped
+I1228 09:45:41.446972 188841984 UIManagerBinding.cpp:143] instanceHandle is null, event of type topSvgLayout will be dropped
+I1228 09:45:41.448370 188841984 UIManagerBinding.cpp:143] instanceHandle is null, event of type topHeaderHeightChange will be dropped
+com.muhasabah.app: 1184

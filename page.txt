@@ -1,0 +1,5 @@
+2026-12-28 09:48:17.878 Muhasabah[4477:272709] You've implemented -[<UIApplicationDelegate> application:performFetchWithCompletionHandler:], but you still need to add "fetch" to the list of your supported UIBackgroundModes in your Info.plist.
+2026-12-28 09:48:17.878 Muhasabah[4477:272709] You've implemented -[<UIApplicationDelegate> application:didReceiveRemoteNotification:fetchCompletionHandler:], but you still need to add "remote-notification" to the list of your supported UIBackgroundModes in your Info.plist.
+2026-12-28 09:48:17.880 Muhasabah[4477:272709] _setUpFeatureFlags called with release level 2
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W1228 09:48:23.579269 8318976 ReactInstance.cpp:267] ReactInstance: evaluateJavaScript() with JS bundle
