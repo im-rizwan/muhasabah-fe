@@ -63,6 +63,7 @@ jobs:
           python3 lab/iphone.py $app
       - name: Sheets
         if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: lab/publish.sh iphone-${{ matrix.mac }}
       - uses: actions/upload-artifact@v4
         if: always()
