@@ -178,7 +178,7 @@ export default function Welcome() {
           ) : (
             <>
               <Button variant="primary" size="lg" block onPress={() => leave('/register')}>
-                Create account
+                {Platform.OS === 'web' ? 'Start on your phone' : 'Create account'}
               </Button>
               <Button size="lg" block onPress={() => leave('/sign-in')}>
                 Sign in

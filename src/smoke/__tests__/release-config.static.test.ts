@@ -28,14 +28,17 @@ it('turns Android backup off: tokens live in the keystore and cannot be restored
   expect(android.allowBackup).toBe(false);
 });
 
-it('blocks every permission the app does not use (no storage, no overlay)', () => {
+it('blocks every permission the app does not use (no storage)', () => {
   expect(android.blockedPermissions).toEqual(
     expect.arrayContaining([
-      'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
+      // The camera only looks for a QR code (plugins/with-quiet-scanner.js)
+      'android.permission.RECORD_AUDIO',
     ]),
   );
+  // The pause before other apps opens in front of them (docs/PAUSE.md): each person switches it on in the phone's settings, or never
+  expect(android.blockedPermissions).not.toContain('android.permission.SYSTEM_ALERT_WINDOW');
   // Reminders (docs/REMINDERS.md) show notifications, and set them again after a restart
   expect(android.blockedPermissions).not.toContain('android.permission.POST_NOTIFICATIONS');
   expect(android.blockedPermissions).not.toContain('android.permission.RECEIVE_BOOT_COMPLETED');
@@ -45,6 +48,11 @@ it('blocks every permission the app does not use (no storage, no overlay)', () =
   const location = app.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-location');
   expect(location[1].isAndroidBackgroundLocationEnabled).toBe(false);
   expect(location[1].isAndroidForegroundServiceEnabled ?? false).toBe(false);
+});
+
+it('leaves Apple’s Screen Time out until Apple has allowed it: a free account can’t sign an app with it (docs/PAUSE.md)', () => {
+  expect(app.plugins).toContainEqual(['./plugins/with-pause-iphone', { screenTime: false }]);
+  expect(JSON.stringify(app.ios)).not.toMatch(/family-controls|application-groups/i);
 });
 
 it('leaves expo-notifications out: reminders are the app’s own module, and its Firebase library would add two more permissions and Google’s push service', () => {

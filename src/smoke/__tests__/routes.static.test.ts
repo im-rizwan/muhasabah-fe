@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { withDay } from '@/features/shared/logDay';
 import { isListName, LIST_NAMES } from '@/api/lists';
-import { EDIT_PROFILE_HREF, PROFILE_FROM_PRAYER_TIMES_HREF, PROFILE_HREF, CONNECTION_HREF, PRIVACY_HREF, REMINDERS_HREF, SETTINGS_HREF } from '@/features/navigation';
+import { EDIT_PROFILE_HREF, PROFILE_FROM_PRAYER_TIMES_HREF, PROFILE_HREF, CONNECTION_HREF, PAUSE_APPS_HREF, PAUSE_HREF, PRIVACY_HREF, REMINDERS_HREF, SETTINGS_HREF } from '@/features/navigation';
 import { PLAN_INTENTIONS } from '@/features/growth/intentions/ui/AllIntentionsScreen';
 import { ALL_INTENTIONS_HREF, PLAN_TASKS, tasksHref } from '@/features/growth/intentions/ui/usePlan';
 import { skillHref } from '@/features/growth/study/ui/SkillsSection';
@@ -13,7 +13,7 @@ import { OPEN_QIBLA_HREF, QIBLA_HREF } from '@/features/qibla/routes';
 import { isReportId, REPORT_IDS } from '@/features/rhythm/areas';
 import { dayHref, reportHref } from '@/features/rhythm/ui/RhythmScreen';
 import { AHEAD_HREF } from '@/features/ahead/routes';
-import { RECOVERY_HREF, UNLOCK_HREF } from '@/features/key/home';
+import { ADD_DEVICE_HREF, RECOVERY_HREF, UNLOCK_HREF, WITH_PHONE_HREF } from '@/features/key/home';
 import { EXCUSED_HREF, GOALS_HREF, ROUTINE_HREF, START_HREF, versionHref } from '@/features/routine/routes';
 import { FIND_HREF } from '@/features/quick/go';
 import { GROUPS } from '@/features/quick/places';
@@ -127,9 +127,16 @@ const KNOWN: Record<string, () => string[]> = {
   CONNECTION_HREF: () => [CONNECTION_HREF],
   PRIVACY_HREF: () => [PRIVACY_HREF],
   REMINDERS_HREF: () => [REMINDERS_HREF],
+  PAUSE_HREF: () => [PAUSE_HREF],
+  PAUSE_APPS_HREF: () => [PAUSE_APPS_HREF],
   SETTINGS_HREF: () => [SETTINGS_HREF],
   RECOVERY_HREF: () => [RECOVERY_HREF],
   UNLOCK_HREF: () => [UNLOCK_HREF],
+  ADD_DEVICE_HREF: () => [ADD_DEVICE_HREF],
+  WITH_PHONE_HREF: () => [WITH_PHONE_HREF],
+  // The page with a new device's QR code: back to where it was opened from
+  "signedIn ? UNLOCK_HREF : '/sign-in'": () => [UNLOCK_HREF, '/sign-in'],
+  DEVICES_HREF: () => ['/account/devices'],
   // Where someone begins: the gates of their key, setting up, or Today
   'homeHref()': () => HOMES,
   'homeHref(takeReturnTo())': () => HOMES,
