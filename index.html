@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hold, fill, sweep and move</title>
+<meta name="claude:search" content="A tappable mock-up of the day bar of a prayer and habit app. A person taps, slides, holds and pulls up to fill an amount, holds and sweeps to finish several things at once, or holds and pulls down to move one to another part of the day. Shows what each gesture was read as. Interactive prototype, sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f6f1,#1a1917);--surface:light-dark(#fdfcf9,#23211e);--rule:light-dark(#e2ddd2,#37342f);--accent:light-dark(#2c5d5b,#8fcdc3);--on:light-dark(#fbf9f3,#12302e);--soft:light-dark(#dcebe6,#213b38);--ink:light-dark(#24221e,#f2eee6);--mut:light-dark(#5e594f,#b5ad9f);--off:light-dark(#dcd8d0,#45413a);--sel:light-dark(#b9b3a8,#6c665b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{max-width:460px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px 120px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;justify-content:space-between;color:var(--mut);font-size:15px}#left{color:var(--accent);font-weight:600}
+.lens{min-height:86px;display:flex;flex-direction:column;justify-content:center}h1{font:400 30px/1.15 Newsreader,Georgia,serif;margin:0}#line{margin:2px 0 0;color:var(--mut);font-size:15px}
+#bar{position:relative;height:132px;margin-top:8px;touch-action:pan-y;cursor:pointer}
+#bar>i{position:absolute;top:0;left:0;overflow:hidden;background:color-mix(in srgb,var(--sel) calc(var(--sit,0)*100%),var(--off));will-change:transform}
+#bar>i>b{position:absolute;inset:0 0 auto;height:260px;background:var(--accent)}
+#bar>i.due{background:var(--soft)}#bar>i.done{background:var(--soft)}#bar>i.due::after,#bar>i.later::after{content:"";position:absolute;inset:0;border:2px solid var(--accent);border-radius:inherit}#bar>i.later{background:none}#bar>i.later::after{border:1.5px solid color-mix(in srgb,var(--sel) calc(var(--sit,0)*100%),var(--off))}
+#bar>span{position:absolute;top:110px;left:0;font-size:13px;font-weight:500;color:var(--mut);white-space:nowrap}#bar>span.on{color:var(--accent);font-weight:600}
+#dot{position:absolute;top:0;left:0;width:6px;height:6px;border-radius:3px;background:var(--ink)}
+#bubble{position:absolute;top:0;left:0;z-index:5;min-width:56px;padding:6px 12px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:20px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
+[hidden]{display:none!important}
+#understood{display:flex;gap:10px;align-items:baseline;margin:12px 0 0;padding:11px 14px;border-radius:14px;background:var(--soft);font-size:15px}#understood span{color:var(--mut);flex:none}#read{font-weight:600}
+dl{margin:20px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 14px;font-size:15px}dt{font-weight:600}dd{margin:0;color:var(--mut)}
+.set{display:flex;align-items:center;gap:6px;margin-top:18px;font-size:15px}.set>span{flex:1;color:var(--mut)}.set button{min-height:44px;padding:0 14px;border-radius:22px;box-shadow:inset 0 0 0 1px var(--rule)}.set button[aria-pressed=true]{background:var(--accent);color:var(--on);box-shadow:none;font-weight:600}.set+.set{margin-top:8px}
+h2{font-size:16px;font-weight:600;margin:26px 0 8px}#list{background:var(--surface);border-radius:16px;box-shadow:inset 0 0 0 1px var(--rule);overflow:hidden}
+#list button{display:flex;gap:14px;align-items:center;width:100%;padding:10px 16px;min-height:58px}#list button+button{border-top:1px solid var(--rule)}#list i{width:26px;height:26px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px var(--sel)}#list .done i{background:var(--accent);box-shadow:none}#list .due i{box-shadow:inset 0 0 0 2px var(--accent)}#list .later i{transform:scale(.4)}#list b{display:block;font-weight:500}#list small{color:var(--mut);font-size:14px}
+#say{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:428px;margin:auto;display:flex;align-items:center;gap:10px;padding:4px 6px 4px 18px;min-height:54px;border-radius:16px;background:var(--ink);color:var(--bg);opacity:0;transform:translateY(12px);pointer-events:none;transition:.22s;z-index:8}#say.on{opacity:1;transform:none;pointer-events:auto}#said{flex:1}#undo{min-height:44px;padding:0 14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#sheet{position:fixed;inset:0;z-index:10;visibility:hidden;transition:visibility .25s}#sheet.on{visibility:visible}#shade{position:absolute;inset:0;width:100%;background:#0006;opacity:0;transition:.25s}#sheet.on #shade{opacity:1}
+.card{position:absolute;left:0;right:0;bottom:0;max-width:460px;margin:auto;padding:18px 20px calc(24px + env(safe-area-inset-bottom));background:var(--surface);border-radius:26px 26px 0 0;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}#sheet.on .card{transform:none}.card header{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:18px}#close{min-height:44px;padding:0 6px;color:var(--accent);font-size:16px}
+#rows button{display:block;width:100%;min-height:54px;padding:0 4px;border-top:1px solid var(--rule)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<div class="top"><span>Maghrib at 6:04 PM</span><span id="left"></span></div>
+<div class="lens"><h1 id="title">Asr</h1><p id="line"></p></div>
+<div id="bar" role="group" aria-label="The day, to be used by hand; the list below has the same things as buttons"><div id="dot"></div><div id="bubble" hidden></div></div>
+<p id="understood"><span>It read that as</span><strong id="read" aria-live="polite">nothing yet</strong></p>
+<dl><dt>Tap</dt><dd>opens the options</dd><dt>Slide</dt><dd>moves along the day</dd><dt>Hold, then up</dt><dd>fills it, one step at a time</dd><dt>Hold, then along</dt><dd>does all you sweep over, except prayers</dd><dt>Hold, then down</dt><dd>takes it out, to put elsewhere today</dd></dl>
+<div class="set"><span>The day</span><button data-day="usual" aria-pressed="true">Usual</button><button data-day="full" aria-pressed="false">Very full</button></div>
+<div class="set"><span>How long to hold</span><button data-hold="250" aria-pressed="false">Short</button><button data-hold="350" aria-pressed="true">Middle</button><button data-hold="500" aria-pressed="false">Long</button></div>
+<h2>The same day as a list</h2><div id="list"></div>
+</main>
+<div id="say" role="status"><span id="said"></span><button id="undo">Undo</button></div>
+<div id="sheet" inert><button id="shade" aria-label="Close" tabindex="-1"></button><div class="card" role="dialog" aria-labelledby="head"><header><span id="head"></span><button id="close">Close</button></header><div id="rows"></div></div></div>
+<script>
+/**
+ * What a hand on the bar means (DaySlide). One reader for every gesture, in
+ * place of several that race each other: whatever a finger does, exactly one
+ * thing comes of it, and it is the same on iPhone, Android and the web.
+ *
+ * A finger comes down and nothing is decided yet. Then, whichever comes first:
+ * - it lifts: a tap, which opens the piece
+ * - it moves sideways: it slides along the day
+ * - it moves up or down: the page scrolls, and the bar has no part in it
+ * - it stays a moment: the piece is held, and what the finger does next says why:
+ *   up fills it, sideways paints the ones it sweeps over, down takes it out of
+ *   the row to put it elsewhere, and lifting opens it as a tap does
+ * - a second finger comes: the day is pinched
+ *
+ * Nothing is done until the finger lifts: what it shows then is what is done,
+ * and going back undoes it. Plain numbers and no React, run on the UI thread.
+ */
+/** Sideways this far and it slides; up or down this far first and it is the page's. */
+const SLIDE_FROM = 7;
+const SCROLL_FROM = 10;
+/** At rest this long, within this much, and it is held. A slow slide is never at rest, however slow. */
+let HOLD_MS = 350;
+const HOLD_STILL = 3;
+/** From held, this far one way says which way it is. */
+const TURN_FROM = 14;
+/** While sliding, a pull is this far up or down with no more than SIDE along: a thumb's own arc is flatter. */
+const PULL_FROM = 16;
+const SIDE = 9;
+/** Pulled this far, one that is only done or not is done; an amount goes through this much for the whole of it. */
+const PULL = 64;
+const FILL_TRAVEL = 128;
+const NOTCH_LEAST = 11;
+const NOTCH_MOST = 40;
+/** A finger that sweeps this far off the bar lets go of what it painted, or puts back what it carries. */
+const OFF = 110;
+/** What changed in the last moment before it lifts was the lifting. */
+const LIFT_MS = 70;
+/** Past the end of the bar by this much, for this long, and the day beside it comes. */
+const PAST = 12;
+const PAST_MS = 130;
+function newHand() {
+    return { mode: 'none', id: -1, id2: -1, x0: 0, y0: 0, t0: 0, x: 0, y: 0, rx: 0, ry: 0, rt: 0, x2: 0, y2: 0, apart: 0, ax: 0, ay: 0, k: -1, n: 0, was: 0, changed: 0, pull: 0, off: false, past: 0, since: 0, rolled: false, says: [] };
+}
+function say(h, word, k = h.k, n = 0, all) {
+    h.says.push({ word, k, n, all });
+}
+/** How far one step up is: twelve steps are close together, two or three are not far apart. */
+function notchOf(steps) {
+    return steps <= 1 ? PULL : Math.max(NOTCH_LEAST, Math.min(NOTCH_MOST, FILL_TRAVEL / steps));
+}
+function set(h, n, t) {
+    if (n === h.n)
+        return false;
+    h.was = h.n;
+    h.changed = t;
+    h.n = n;
+    return true;
+}
+/** A finger comes down on the piece at `k`. */
+function handDown(h, id, k, x, y, t) {
+    if (h.mode === 'none') {
+        h.mode = 'wait';
+        h.id = id;
+        h.id2 = -1;
+        h.x0 = h.x = h.rx = h.ax = x;
+        h.y0 = h.y = h.ry = h.ay = y;
+        h.t0 = h.rt = t;
+        h.k = k;
+        h.pull = 0;
+        h.off = false;
+        h.past = 0;
+        h.rolled = false;
+        return;
+    }
+    // A second finger pinches as long as the first has done nothing that lifting would do; a palm on the bar is nothing
+    if (h.id2 >= 0 || id === h.id || (h.mode !== 'wait' && h.mode !== 'slide' && h.mode !== 'held'))
+        return;
+    if (h.mode === 'wait')
+        say(h, 'claim');
+    h.mode = 'pinch';
+    h.past = 0;
+    h.id2 = id;
+    h.x2 = x;
+    h.y2 = y;
+    h.apart = Math.max(24, Math.hypot(h.x - x, h.y - y));
+}
+function startFill(h, day, ax, ay, t) {
+    h.mode = 'fill';
+    h.ax = ax;
+    h.ay = ay;
+    h.n = h.was = day.at[h.k] ?? 0;
+    h.changed = t;
+}
+/** Which step a pull of `up` from the step it stands at comes to. */
+function stepAt(h, day, up) {
+    const steps = day.steps[h.k] ?? 0;
+    const from = day.at[h.k] ?? 0;
+    if (steps < 1)
+        return from;
+    const notch = notchOf(steps);
+    // One that is only done or not is there once it is pulled the whole way
+    if (steps === 1)
+        return up >= PULL ? 1 : up <= -PULL ? 0 : h.n !== from && Math.abs(up) > PULL - 8 ? h.n : from;
+    const way = Math.sign(up) * Math.max(0, Math.abs(up) - PULL_FROM / 2);
+    const exact = from + way / notch;
+    // It has to be well past the middle between two steps to leave the one it is on, so a still thumb never flickers
+    const n = Math.abs(exact - h.n) > 0.62 ? Math.round(exact) : h.n;
+    return Math.max(0, Math.min(steps, n));
+}
+/** The place in the row, among the others, that a finger at `x` is over. `middles` are where the pieces stand. */
+function placeAt(h, day, middles, x) {
+    let n = 0;
+    for (let k = 0; k < middles.length; k += 1)
+        if (k !== h.k && middles[k] < x)
+            n += 1;
+    return Math.max(day.from, n);
+}
+/** The pieces a sweep has done, from the one it began on to the one it has got to: only those that can be. */
+function painted(h, day) {
+    const all = [];
+    if (h.mode !== 'paint' || h.off)
+        return all;
+    for (let k = Math.min(h.k, h.n); k <= Math.max(h.k, h.n); k += 1)
+        if (day.paints[k])
+            all.push(k);
+    return all;
+}
+/** It moves. `at` is the piece it would be on, sliding; `middles` where they all stand. */
+function handMove(h, day, id, x, y, t, at, middles) {
+    if (h.mode === 'pinch') {
+        if (id === h.id) {
+            h.x = x;
+            h.y = y;
+        }
+        else if (id === h.id2) {
+            h.x2 = x;
+            h.y2 = y;
+        }
+        else
+            return;
+        say(h, 'pinch', -1, Math.max(24, Math.hypot(h.x - h.x2, h.y - h.y2)) / h.apart);
+        return;
+    }
+    if (id !== h.id || h.mode === 'none' || h.mode === 'page' || h.mode === 'over')
+        return;
+    h.x = x;
+    h.y = y;
+    const dx = x - h.x0;
+    const dy = y - h.y0;
+    if (h.mode === 'wait') {
+        if (Math.abs(dx) >= SLIDE_FROM && Math.abs(dx) >= Math.abs(dy)) {
+            h.mode = 'slide';
+            h.ax = x;
+            h.ay = y;
+            say(h, 'claim');
+        }
+        else if (Math.abs(dy) >= SCROLL_FROM) {
+            h.mode = 'page';
+            say(h, 'leave');
+            return;
+        }
+        else {
+            if (Math.max(Math.abs(x - h.rx), Math.abs(y - h.ry)) > HOLD_STILL) {
+                h.rx = x;
+                h.ry = y;
+                h.rt = t;
+            }
+            return;
+        }
+    }
+    if (h.mode === 'slide') {
+        // Straight up or down with hardly any sideways is a pull on the piece it is on
+        if (Math.abs(x - h.ax) > SIDE) {
+            h.ax = x;
+            h.ay = y;
+        }
+        const up = h.ay - y;
+        if (Math.abs(up) >= PULL_FROM && !h.past && h.k >= 0) {
+            const ready = up > 0 ? (day.at[h.k] ?? 0) < (day.steps[h.k] ?? 0) : (day.at[h.k] ?? 0) > 0;
+            if (ready) {
+                startFill(h, day, h.ax, h.ay, t);
+            }
+            else {
+                h.ay = y;
+            }
+        }
+    }
+    if (h.mode === 'slide') {
+        if (at !== h.k) {
+            h.k = at;
+            h.ax = x;
+            h.ay = y;
+            say(h, 'choose');
+        }
+        const past = x < 0 && day.before ? x : x > day.width && day.after ? x - day.width : 0;
+        if (Math.abs(past) >= PAST && Math.abs(h.past) < PAST)
+            h.since = t;
+        h.past = past;
+        if (!past)
+            h.rolled = false;
+        return;
+    }
+    if (h.mode === 'held') {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < TURN_FROM)
+            return;
+        if (Math.abs(dx) >= Math.abs(dy)) {
+            h.mode = 'paint';
+            h.n = h.was = h.k;
+            h.changed = t;
+            if (day.paints[h.k])
+                say(h, 'paint', h.k, 1);
+        }
+        else if (dy < 0 || !day.moves[h.k] || (day.at[h.k] ?? 0) >= (day.steps[h.k] ?? 0)) {
+            if ((day.steps[h.k] ?? 0) < 1)
+                return;
+            startFill(h, day, h.x0, h.y0, t);
+        }
+        else {
+            h.mode = 'carry';
+            h.n = h.was = h.k;
+            h.changed = t;
+        }
+    }
+    if (h.mode === 'fill') {
+        h.pull = h.ay - y;
+        if (set(h, stepAt(h, day, h.pull), t))
+            say(h, 'step', h.k, h.n);
+        // Back where it was and on sideways: it slides again
+        if (h.n === (day.at[h.k] ?? 0) && Math.abs(h.pull) < PULL_FROM && Math.abs(x - h.ax) > TURN_FROM) {
+            h.mode = 'slide';
+            h.pull = 0;
+            h.ax = x;
+            h.ay = y;
+        }
+        return;
+    }
+    const off = Math.abs(dy) > OFF;
+    if (h.mode === 'paint') {
+        const count = painted(h, day).length;
+        if (!off)
+            set(h, at, t);
+        h.off = off;
+        const now = painted(h, day).length;
+        if (now !== count)
+            say(h, 'paint', h.n, now);
+        return;
+    }
+    if (h.mode === 'carry') {
+        // It hangs under the row, so it is only off when it is well below or over it
+        h.off = dy > OFF + 40 || dy < -OFF;
+        const n = h.off ? h.k : placeAt(h, day, middles, x);
+        if (set(h, n, t))
+            say(h, 'place', h.k, n);
+    }
+}
+/** Time passes with the finger down. True while there is something to wait for. */
+function handTick(h, day, t) {
+    if (h.mode === 'wait') {
+        if (t - h.rt < HOLD_MS)
+            return true;
+        h.mode = 'held';
+        // What it does next is measured from where it rests, not from where it came down
+        h.x0 = h.x;
+        h.y0 = h.y;
+        say(h, 'claim');
+        say(h, 'held');
+        return false;
+    }
+    if (h.mode === 'slide' && h.past && !h.rolled) {
+        if (Math.abs(h.past) < PAST || t - h.since < PAST_MS)
+            return true;
+        h.rolled = true;
+        say(h, 'roll', h.k, h.past < 0 ? -1 : 1);
+        return false;
+    }
+    return false;
+}
+function rest(h) {
+    h.mode = 'none';
+    h.id = h.id2 = -1;
+    h.pull = 0;
+    h.past = 0;
+    h.off = false;
+}
+/** The finger lifts: what stands is done. */
+function handUp(h, day, id, t) {
+    const { mode } = h;
+    if (mode === 'none')
+        return;
+    if (mode === 'pinch') {
+        if (id !== h.id && id !== h.id2)
+            return;
+        say(h, 'pinched', -1);
+        // The other one is still down, and means nothing any more
+        h.mode = 'over';
+        h.id = id === h.id ? h.id2 : h.id;
+        h.id2 = -1;
+        return;
+    }
+    if (id !== h.id)
+        return;
+    // The skin rolls as it leaves the glass: a step that only came then wasn't meant
+    if ((mode === 'fill' || mode === 'paint') && t - h.changed < LIFT_MS && Math.abs(h.n - h.was) === 1 && (mode === 'paint' || (day.steps[h.k] ?? 0) > 1)) {
+        h.n = h.was;
+        say(h, mode === 'fill' ? 'step' : 'paint', mode === 'fill' ? h.k : h.n, mode === 'fill' ? h.n : painted(h, day).length);
+    }
+    if (mode === 'wait' || mode === 'held')
+        say(h, 'open');
+    else if (mode === 'fill' && h.n !== (day.at[h.k] ?? 0))
+        say(h, 'fill', h.k, h.n);
+    else if (mode === 'paint' && painted(h, day).length)
+        say(h, 'several', h.k, painted(h, day).length, painted(h, day));
+    else if (mode === 'carry' && !h.off && h.n !== h.k)
+        say(h, 'move', h.k, h.n);
+    rest(h);
+}
+/** The phone took the finger (a call, the page's scroll, the way back): nothing comes of it. */
+function handLost(h) {
+    if (h.mode === 'pinch')
+        say(h, 'pinched', -1);
+    rest(h);
+}
+/** What it said since the last time, once. */
+function heard(h) {
+    const all = h.says;
+    h.says = [];
+    return all;
+}
+/**
+ * How DaySlide moves: where each piece of the day stands, and the springs that
+ * carry it there. Plain numbers and no React, run on the UI thread frame by
+ * frame, so a finger is followed even while the app is busy.
+ */
+
+const BAR_HEIGHT = 132;
+/** The line the pieces are centred on. */
+const MIDDLE = 54;
+const NAMES_TOP = 110;
+const NAME_HEIGHT = 18;
+const DOT = 6;
+const DOT_LOWEST = 104;
+const PRAYER_HEIGHT = 92;
+const THING_HEIGHT = 46;
+/** A prayer is this many times as wide as a thing, and the room between two is this much of a thing. */
+const PRAYER_UNITS = 2.1;
+const GAP_UNITS = 0.62;
+const WIDEST = 19;
+const LEAST_GAP = 2.5;
+const ROUND = 14;
+/** Everything done: the pieces close up into one bar. */
+const WHOLE_HEIGHT = 60;
+const WHOLE_ROUND = 20;
+const SEAM = 1.4;
+/** Held up over the thumb by this much while it is carried, so that it is seen. */
+const OVER_THUMB = 46;
+const CARRIED = 1.3;
+/** What a hand did is shown until the day has it, and no longer than this if it never does. */
+const KEEP = 1.2;
+function planOf(pieces, width, calm, { before = false, after = false } = {}) {
+    const n = pieces.length;
+    const units = pieces.reduce((sum, p) => sum + (p.prayer ? PRAYER_UNITS : 1), 0);
+    const unit = Math.min(WIDEST, width / (units + GAP_UNITS * (n - 1)));
+    const w = pieces.map((p) => (p.prayer ? PRAYER_UNITS : 1) * unit);
+    const gap = (width - w.reduce((a, b) => a + b, 0)) / Math.max(1, n - 1);
+    let x = 0;
+    const base = w.map((v) => {
+        const middle = x + v / 2;
+        x += v + gap;
+        return middle;
+    });
+    return {
+        ids: pieces.map((p) => p.id),
+        width,
+        prayer: pieces.map((p) => p.prayer),
+        done: pieces.map((p) => p.state === 'done'),
+        due: pieces.map((p) => p.state === 'due'),
+        amount: pieces.map((p) => (p.state === 'done' ? 1 : p.amount)),
+        w,
+        h: pieces.map((p) => (p.prayer ? PRAYER_HEIGHT : THING_HEIGHT)),
+        base,
+        steps: pieces.map((p) => p.steps),
+        at: pieces.map((p) => p.at),
+        paints: pieces.map((p) => p.paints),
+        moves: pieces.map((p) => p.moves),
+        // Nothing of the day stands before its first prayer
+        from: 1 + pieces.findIndex((p) => p.prayer && p.id !== 'last-night'),
+        before,
+        after,
+        whole: n > 0 && pieces.every((p) => p.state === 'done'),
+        calm,
+    };
+}
+// A worklet takes what it calls with it as it is written, so each stands under the ones it uses
+/** Where everything is drawn, from where the springs are. `dt` moves the names' own fading on. */
+function drawSim(s, plan, dt) {
+    const n = plan.ids.length;
+    const { width, prayer } = plan;
+    const c = s.carried;
+    const cw = c >= 0 ? plan.w[c] : 0;
+    let raw = 0;
+    let seats = 0;
+    for (let k = 0; k < n; k += 1) {
+        s.ww[k] = plan.w[k] * (1 + s.mag[k]) + s.sit[k] * (prayer[k] ? 4 : 13) * (1 - s.out[k]);
+        raw += s.ww[k] * s.seat[k] + cw * s.room[k];
+        seats += s.seat[k] + s.room[k];
+    }
+    let gap = (width - raw) / Math.max(1, seats - 1);
+    let scale = 1;
+    if (gap < LEAST_GAP) {
+        gap = LEAST_GAP;
+        scale = (width - LEAST_GAP * (seats - 1)) / raw;
+    }
+    const one = width / Math.max(1, n);
+    s.dotOn = 0;
+    let x = 0;
+    let among = 0;
+    for (let k = 0; k < n; k += 1) {
+        if (k !== c) {
+            x += s.room[among] * (cw * scale + gap);
+            among += 1;
+        }
+        let w = s.ww[k] * scale;
+        let at = x;
+        let h = plan.h[k] * (1 + 0.16 * s.mag[k]) + s.jump[k] + s.sit[k] * (prayer[k] ? 4 : 30) * (1 - s.out[k]);
+        x += (w + gap) * s.seat[k];
+        if (s.fuse > 0.001) {
+            at += (one * k - at) * s.fuse;
+            w += (one + (k < n - 1 ? SEAM : 0) - w) * s.fuse;
+            h += (WHOLE_HEIGHT + s.jump[k] - h) * s.fuse;
+        }
+        const round = Math.min(w / 2, ROUND) * (1 - s.fuse);
+        h = Math.max(w * (1 - s.fuse), h, 0);
+        s.ww[k] = w;
+        s.hh[k] = h;
+        s.x[k] = at;
+        s.y[k] = MIDDLE - h / 2 - s.jump[k] * 0.22 * (1 - s.fuse);
+        if (s.out[k] > 0.001) {
+            // It leaves the row for the finger, and stays whole and a little larger over the thumb
+            const o = s.out[k];
+            const big = w + (plan.w[k] * CARRIED - w) * o;
+            s.x[k] = at + (s.hand.x - big / 2 - at) * o;
+            s.y[k] = s.y[k] + (s.hand.y - OVER_THUMB - h / 2 - s.y[k]) * o;
+            s.ww[k] = big;
+        }
+        s.left[k] = round + (k === 0 ? WHOLE_ROUND * s.fuse : 0);
+        s.right[k] = round + (k === n - 1 ? WHOLE_ROUND * s.fuse : 0);
+        s.nameX[k] = Math.max(0, Math.min(width - s.nameW[k], at + w / 2 - s.nameW[k] / 2));
+        if (k === s.sel && !prayer[k] && s.fuse < 0.5 && s.out[k] < 0.1) {
+            s.dotOn = 1;
+            s.dotX = at + w / 2 - DOT / 2;
+            s.dotY = Math.min(DOT_LOWEST, MIDDLE + h / 2 + 5);
+        }
+    }
+    // Two names are never drawn over each other: the chosen prayer's comes first, then the one whose time it is
+    const shown = [];
+    const show = (k) => {
+        if (!prayer[k] || !s.nameW[k] || shown.indexOf(k) >= 0)
+            return;
+        for (const j of shown)
+            if (s.nameX[k] < s.nameX[j] + s.nameW[j] + 4 && s.nameX[j] < s.nameX[k] + s.nameW[k] + 4)
+                return;
+        shown.push(k);
+    };
+    if (s.sel >= 0)
+        show(s.sel);
+    for (let k = 0; k < n; k += 1)
+        if (plan.due[k])
+            show(k);
+    for (let k = 0; k < n; k += 1)
+        show(k);
+    for (let k = 0; k < n; k += 1) {
+        const to = shown.indexOf(k) >= 0 ? 1 - s.fuse : 0;
+        s.nameOn[k] = plan.calm ? to : s.nameOn[k] + (to - s.nameOn[k]) * Math.min(1, dt * 16);
+    }
+}
+function newSim(plan, sel, old) {
+    const n = plan.ids.length;
+    const zeros = () => {
+        const a = [];
+        for (let k = 0; k < n; k += 1)
+            a.push(0);
+        return a;
+    };
+    const nones = () => zeros().map(() => -1);
+    const sim = {
+        sel, hand: old ? old.sim.hand : newHand(), kept: nones(), keptTill: 0, carried: -1, put: -1, running: false, gone: false, clock: 0, kicks: [],
+        fuse: plan.whole ? 1 : 0,
+        mag: zeros(), magV: zeros(), sit: zeros(), sitV: zeros(), jump: zeros(), jumpV: zeros(), fill: zeros(), fillV: zeros(), out: zeros(), outV: zeros(), seat: zeros().map(() => 1), seatV: zeros(), room: zeros(), roomV: zeros(),
+        nameW: zeros(), nameOn: zeros(), x: zeros(), y: zeros(), ww: zeros(), hh: zeros(), left: zeros(), right: zeros(), nameX: zeros(),
+        dotX: 0, dotY: 0, dotOn: 0,
+    };
+    for (let k = 0; k < n; k += 1) {
+        sim.fill[k] = plan.amount[k];
+        sim.sit[k] = k === sel && !plan.whole ? 1 : 0;
+        // A thing that was there keeps its place in every spring when another comes or goes
+        const was = old ? old.ids.indexOf(plan.ids[k]) : -1;
+        if (was < 0)
+            continue;
+        sim.fill[k] = old.sim.fill[was];
+        sim.sit[k] = old.sim.sit[was];
+        sim.nameW[k] = old.sim.nameW[was];
+        sim.nameOn[k] = old.sim.nameOn[was];
+        sim.mag[k] = old.sim.mag[was];
+        sim.out[k] = old.sim.out[was];
+        sim.outV[k] = old.sim.outV[was];
+        // Put down where there was room for it: the room is its own now
+        if (sim.out[k] > 0)
+            sim.carried = k;
+    }
+    // The finger is on the same thing as before, wherever that stands now; on one that is gone it is on nothing
+    const { hand } = sim;
+    if (old && hand.mode !== 'none') {
+        const k = plan.ids.indexOf(old.ids[hand.k] ?? '');
+        if (k < 0 || hand.mode === 'carry' || hand.mode === 'paint')
+            handLost(hand);
+        else
+            hand.k = k;
+    }
+    drawSim(sim, plan, 1);
+    return sim;
+}
+/** Which piece a finger at `x` is on: the borders are halfway between two pieces. */
+function pieceAt(plan, x) {
+    const n = plan.ids.length;
+    for (let k = 0; k < n - 1; k += 1)
+        if (x < (plan.base[k] + plan.w[k] / 2 + plan.base[k + 1] - plan.w[k + 1] / 2) / 2)
+            return k;
+    return n - 1;
+}
+/**
+ * Which piece a tap is on: the nearest as they are drawn, so what looks
+ * pressed is pressed. A prayer's name under the bar is a part of it, and over
+ * or under a small piece the tall one beside it can be the nearer.
+ */
+function tapAt(s, plan, x, y) {
+    const off = (left, top, w, h) => {
+        const dx = Math.max(left - x, 0, x - left - w);
+        const dy = Math.max(top - y, 0, y - top - h);
+        return dx * dx + dy * dy;
+    };
+    let near = -1;
+    let least = Infinity;
+    for (let k = 0; k < plan.ids.length; k += 1) {
+        let d = off(s.x[k], s.y[k], s.ww[k], s.hh[k]);
+        if (plan.prayer[k] && s.nameOn[k] > 0.5)
+            d = Math.min(d, off(s.nameX[k], NAMES_TOP, s.nameW[k], NAME_HEIGHT));
+        if (d < least) {
+            least = d;
+            near = k;
+        }
+    }
+    return near;
+}
+/** A piece fills with what is done of it, and with what the hand on it is about to do. */
+function fillTo(s, plan, k, swept) {
+    const { hand } = s;
+    if (hand.mode === 'fill' && hand.k === k) {
+        const steps = plan.steps[k];
+        if (steps > 1)
+            return hand.n / steps;
+        const pulled = Math.max(0, Math.min(1, Math.abs(hand.pull) / PULL));
+        return plan.at[k] ? (hand.pull < 0 ? 1 - pulled : 1) : hand.pull > 0 ? pulled : 0;
+    }
+    if (swept.indexOf(k) >= 0)
+        return 1;
+    return s.kept[k] >= 0 ? s.kept[k] : plan.amount[k];
+}
+/** What the hand has done stays shown until the day has it too: it never falls back in between. */
+function keepSim(s, k, amount) {
+    s.kept[k] = amount;
+    s.keptTill = s.clock + KEEP;
+}
+/** The day has changed: what it says now is what is shown. */
+function agreeSim(s, was, plan) {
+    for (let k = 0; k < plan.ids.length; k += 1)
+        if (was.amount[k] !== plan.amount[k] || was.done[k] !== plan.done[k])
+            s.kept[k] = -1;
+}
+const STEP = 0.016;
+const LONGEST = 0.1;
+/** Moves everything on by `dt` seconds. True while anything is still moving. */
+function stepSim(s, plan, elapsed) {
+    const n = plan.ids.length;
+    const { hand } = s;
+    const live = hand.mode === 'slide' || hand.mode === 'fill' || hand.mode === 'held' || hand.mode === 'paint';
+    const swept = painted(hand, plan);
+    if (s.keptTill && s.clock > s.keptTill) {
+        s.keptTill = 0;
+        s.put = -1;
+        for (let k = 0; k < n; k += 1)
+            s.kept[k] = -1;
+    }
+    if (hand.mode === 'carry')
+        s.carried = hand.k;
+    /** Out of the row: under the finger, or put down and waiting for the day to have it there. */
+    const away = hand.mode === 'carry' || s.put >= 0;
+    const place = hand.mode === 'carry' ? hand.n : s.put;
+    /** The piece under a finger that hasn't decided yet. */
+    const press = hand.mode === 'wait' ? hand.k : -1;
+    if (plan.calm) {
+        s.kicks = [];
+        s.fuse = plan.whole ? 1 : 0;
+        for (let k = 0; k < n; k += 1) {
+            s.mag[k] = 0;
+            s.magV[k] = 0;
+            s.jump[k] = 0;
+            s.jumpV[k] = 0;
+            s.sitV[k] = 0;
+            s.fillV[k] = 0;
+            s.sit[k] = (k === s.sel || k === press) && !plan.whole ? 1 : 0;
+            s.fill[k] = fillTo(s, plan, k, swept);
+            s.out[k] = away && k === s.carried ? 1 : 0;
+            s.seat[k] = away && k === s.carried ? 0 : 1;
+            s.room[k] = away && k === place ? 1 : 0;
+        }
+        if (!away)
+            s.carried = -1;
+        drawSim(s, plan, 1);
+        return false;
+    }
+    const total = Math.min(LONGEST, Math.max(0.001, elapsed));
+    const steps = Math.ceil(total / STEP);
+    const dt = total / steps;
+    let busy = hand.mode !== 'none' && hand.mode !== 'page' && hand.mode !== 'over';
+    const spring = (a, v, k, to, stiff, damp) => {
+        v[k] = v[k] + ((to - a[k]) * stiff - v[k] * damp) * dt;
+        a[k] = a[k] + v[k] * dt;
+        if (Math.abs(to - a[k]) > 0.002 || Math.abs(v[k]) > 0.02)
+            busy = true;
+        else
+            a[k] = to;
+    };
+    for (let i = 0; i < steps; i += 1) {
+        s.clock += dt;
+        if (s.kicks.length) {
+            busy = true;
+            const wait = [];
+            for (const kick of s.kicks) {
+                if (s.clock < kick.at)
+                    wait.push(kick);
+                else if (kick.k < n)
+                    s.jumpV[kick.k] = s.jumpV[kick.k] + kick.v;
+            }
+            s.kicks = wait;
+        }
+        for (let k = 0; k < n; k += 1) {
+            const d = (plan.base[k] - (hand.mode === 'fill' ? plan.base[hand.k] : Math.max(0, Math.min(plan.width, hand.x)))) / Math.max(20, plan.width / 9);
+            const held = live && k === hand.k;
+            const lift = hand.mode === 'fill' ? Math.max(-14, Math.min(30, hand.pull * 0.3)) : hand.mode === 'held' ? 14 : 0;
+            const gone = away && k === s.carried;
+            spring(s.sit, s.sitV, k, (k === s.sel || k === press) && !plan.whole ? 1 : 0, 330, 25);
+            spring(s.mag, s.magV, k, live ? 1.15 * Math.exp(-d * d) : 0, live ? 420 : 240, live ? 34 : 24);
+            spring(s.jump, s.jumpV, k, held ? lift : 0, 210, held ? 16 : 9.5);
+            spring(s.fill, s.fillV, k, fillTo(s, plan, k, swept), 300, 26);
+            spring(s.out, s.outV, k, gone ? 1 : 0, 420, 34);
+            spring(s.seat, s.seatV, k, gone ? 0 : 1, 420, 41);
+            spring(s.room, s.roomV, k, away && k === place ? 1 : 0, 420, 41);
+        }
+        // The wave runs out first, then the day closes up
+        const to = plan.whole ? (s.kicks.length ? s.fuse : 1) : 0;
+        if (Math.abs(to - s.fuse) > 0.001)
+            s.fuse += (to - s.fuse) * Math.min(1, dt * 9);
+        else
+            s.fuse = to;
+        if (plan.whole && s.fuse < 1)
+            busy = true;
+        if (!plan.whole && s.fuse > 0)
+            busy = true;
+    }
+    if (!away && s.carried >= 0 && s.out[s.carried] < 0.01)
+        s.carried = -1;
+    drawSim(s, plan, total);
+    for (let k = 0; k < n; k += 1)
+        if (s.nameOn[k] > 0.01 && s.nameOn[k] < 0.99)
+            busy = true;
+    return busy;
+}
+/** One thing was done or taken back: it leaps, and a wave runs out from it through the day. */
+function kickSim(s, plan, k) {
+    if (plan.calm || k < 0)
+        return;
+    if (!plan.done[k]) {
+        s.jumpV[k] = s.jumpV[k] - 260;
+        return;
+    }
+    const n = plan.ids.length;
+    const prayer = plan.prayer[k];
+    const step = n > 12 ? 0.024 : 0.042;
+    s.jumpV[k] = s.jumpV[k] + (prayer ? 560 : 480);
+    for (let j = 0; j < n; j += 1) {
+        const d = Math.abs(j - k);
+        s.kicks.push({ at: s.clock + d * step, k: j, v: (prayer ? 440 : 280) * Math.exp(-d / (prayer ? 4.5 : 2.6)) });
+        // The last thing of the day: a second wave, as strong at its ends, before the day closes up
+        if (plan.whole)
+            s.kicks.push({ at: s.clock + 0.48 + d * step, k: j, v: 560 * Math.exp(-d / 40) });
+    }
+}
+/** What to show next: the prayer whose time it is, then what can be done now, from `after` on in the day's order, then what is still to come. */
+function upNext(pieces, after) {
+    const due = pieces.find((p) => p.state === 'due');
+    if (due)
+        return due;
+    const from = after ? pieces.findIndex((p) => p.id === after) : -1;
+    const open = pieces.filter((p) => p.state === 'open');
+    return open.find((p) => pieces.indexOf(p) > from) ?? open[0] ?? pieces.find((p) => p.state === 'later') ?? pieces.find((p) => p.state === 'missed') ?? null;
+}
+
+{
+/* The page around the bar: sample data, drawing and what each gesture does. The bar's own reading of a hand and its movement stand above, as the app has them. */
+const $ = (s) => document.querySelector(s), bar = $('#bar'), NS = 'http://www.w3.org/2000/svg';
+const T = (id, name, part, steps = 1, at = 0, unit = '', size = 1) => ({ id, name, part, steps, at, unit, size });
+const P = (id, time, state) => ({ id, name: id, prayer: true, time, state });
+const base = () => [P('Fajr', '5:38 AM', 'done'), T('adhkar', 'Morning adhkar', 'Fajr', 1, 1), T('phone', 'No phone before Fajr', 'Fajr'), T('quran', 'Quran', 'Fajr', 5, 1, 'pages'), P('Dhuhr', '12:33 PM', 'open'), T('water', 'Drink water', 'Dhuhr', 8, 3, 'glasses'), T('istighfar', 'Istighfar', 'Dhuhr', 12, 4, 'times', 25), T('call', 'Call my mother', 'Dhuhr'), P('Asr', '3:42 PM', 'due'), T('gym', 'Gym', 'Asr'), T('learn', 'Learn', 'Asr', 6, 0, 'minutes', 5), P('Maghrib', '6:04 PM', 'later'), T('read', 'Read a chapter', 'Maghrib'), T('sleep', 'Before I sleep', 'Maghrib'), P('Isha', '7:32 PM', 'later')];
+const more = () => { const d = base(), extra = ['Stretch', 'Vitamin D', 'Email the school', 'Plan tomorrow', 'Water the plants', 'Tidy the desk', 'Walk'].map((n) => T(n, n, '')); [2, 5, 6, 9, 11, 13, 14].forEach((at, i) => d.splice(at + i, 0, extra[i])); return d; };
+let day = base(), plan, sim, els = [], raf = 0, last = 0, W = 0, picked = 'Asr', undo = null, sayTimer, fromTouch = 0;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const stateOf = (d) => (d.prayer ? d.state : d.at >= d.steps ? 'done' : 'open');
+const amount = (d, n = d.at) => `${n * d.size} of ${d.steps * d.size} ${d.unit}`;
+const wordsOf = (d) => { const s = stateOf(d); if (d.prayer) return { done: d.how ?? 'Prayed', open: 'Not logged yet', due: 'Now · Not logged yet', later: `Begins at ${d.time}`, missed: 'Can still be made up' }[s]; return d.unit ? amount(d) : s === 'done' ? 'Done' : 'When you’re ready'; };
+const pieces = () => day.map((d) => { const s = stateOf(d); return { id: d.id, name: d.name, prayer: !!d.prayer, state: s, amount: d.prayer ? +(s === 'done') : Math.min(s === 'done' ? 1 : 0.94, d.at / d.steps), words: wordsOf(d), action: s === 'later' ? null : 'x', options: s === 'later' ? null : 'x', steps: d.prayer ? (s === 'later' || s === 'missed' ? 0 : 1) : d.steps, at: d.prayer ? +(s === 'done') : d.at, paints: !d.prayer && s !== 'done', moves: !d.prayer }; });
+
+function build() {
+  const all = pieces(), next = planOf(all, W, calm), sel = Math.max(0, all.findIndex((p) => p.id === picked));
+  if (!sim) sim = newSim(next, sel);
+  else if (plan.ids.join() !== next.ids.join()) { const made = newSim(next, sel, { sim, ids: plan.ids }); made.clock = sim.clock; sim = made; }
+  else agreeSim(sim, plan, next);
+  plan = next; sim.sel = sel;
+  while (els.length < all.length) { const e = document.createElement('i'), f = document.createElement('b'); e.append(f); bar.append(e); const n = document.createElement('span'); bar.append(n); els.push({ e, f, n }); }
+  els.forEach((x, k) => { const p = all[k]; x.e.hidden = !p; x.n.hidden = !p?.prayer; if (!p) return; x.e.className = p.state; if (p.prayer) { x.n.textContent = p.name; sim.nameW[k] = x.n.offsetWidth; } });
+  const left = all.filter((p) => p.state !== 'done').length; $('#left').textContent = left ? `${left} left` : 'All done';
+  words(); list(); run();
+}
+/** What stands over the bar. While a hand is doing something, that. */
+function words(title, line) {
+  const d = day.find((x) => x.id === picked) ?? day[0];
+  $('#title').textContent = title ?? (plan?.whole ? 'Everything for today is done' : d.name); $('#line').textContent = line ?? (plan?.whole ? 'May Allah accept it' : wordsOf(d));
+}
+function draw() {
+  for (let k = 0; k < plan.ids.length; k += 1) {
+    const { e, f, n } = els[k], s = e.style;
+    s.width = `${sim.ww[k]}px`; s.height = `${sim.hh[k]}px`; s.transform = `translate(${sim.x[k]}px,${sim.y[k]}px)`; s.borderRadius = `${sim.left[k]}px ${sim.right[k]}px ${sim.right[k]}px ${sim.left[k]}px`; s.setProperty('--sit', Math.max(0, Math.min(1, sim.sit[k]))); s.zIndex = sim.carried === k ? 3 : 1;
+    s.boxShadow = sim.out[k] > 0.05 ? `0 ${8 * sim.out[k]}px ${20 * sim.out[k]}px #0003` : '';
+    const full = Math.max(0, Math.min(1, sim.fill[k])); f.style.transform = `translateY(${(1 - full) * sim.hh[k]}px)`; f.style.opacity = full > 0 ? 1 : 0;
+    if (plan.prayer[k]) { n.style.transform = `translateX(${sim.nameX[k]}px)`; n.style.opacity = sim.nameOn[k]; n.className = k === sim.sel ? 'on' : ''; }
+  }
+  const d = $('#dot').style; d.opacity = sim.dotOn; d.transform = `translate(${sim.dotX}px,${sim.dotY}px)`;
+  const h = sim.hand, b = $('#bubble'), on = h.mode === 'fill' && plan.steps[h.k] > 1; b.hidden = !on;
+  if (on) b.style.transform = `translate(${Math.max(34, Math.min(W - 34, h.x))}px,${h.y - 74}px) translate(-50%,-50%)`;
+}
+function run() { if (raf) return; last = 0; raf = requestAnimationFrame(tick); }
+function tick(t) {
+  raf = 0; const waits = handTick(sim.hand, plan, performance.now()); hear();
+  const busy = stepSim(sim, plan, last ? (t - last) / 1000 : 0.016); last = t; draw(); if (busy || waits || sim.hand.mode !== 'none') raf = requestAnimationFrame(tick);
+}
+const buzz = (ms) => { try { if (fromTouch) navigator.vibrate?.(ms); } catch { /* no buzz here */ } };
+const read = (what) => { $('#read').textContent = what; };
+
+function hear() {
+  for (const { word, k, n, all } of heard(sim.hand)) {
+    const d = day[k];
+    if (word === 'claim' && sim.hand.mode === 'slide') read('Sliding');
+    if (word === 'choose') { picked = d.id; sim.sel = k; words(); buzz(d.prayer ? 14 : 6); }
+    if (word === 'held') { picked = d.id; sim.sel = k; buzz(22); words(d.name, d.prayer ? (stateOf(d) === 'done' ? 'Pull down to take it back' : stateOf(d) === 'later' ? `Begins at ${d.time}` : 'Pull up to log it') : 'Up to fill, along for several, down to move'); read('Held'); }
+    if (word === 'step') { buzz(8); if (d.steps > 1) { words(d.name, amount(d, n)); $('#bubble').textContent = n * d.size; } else words(d.name, n === (d.prayer ? +(stateOf(d) === 'done') : d.at) ? wordsOf(d) : n ? 'Let go, and it’s done' : 'Let go, and it’s taken back'); read(n ? 'Filling' : 'Emptying'); }
+    if (word === 'paint') { buzz(8); words(n ? `${n} at once` : 'None', n ? 'Let go, and they’re done' : 'Let go to leave them'); read('Several at once'); }
+    if (word === 'place') { buzz(8); words(d.name, whereWords(k, n)); read('Moving'); }
+    if (word === 'open') open(d);
+    if (word === 'fill') { keepSim(sim, k, d.prayer ? n : n / d.steps); change(() => { if (d.prayer) { d.was = d.state === 'done' ? d.was : d.state; d.state = n ? 'done' : d.was ?? 'open'; delete d.how; } else d.at = n; }, n === 0 ? `${d.name} is taken back` : d.steps > 1 ? `${d.name}: ${amount(d, n)}` : `${d.name} is done`, k); read(d.steps > 1 ? `Filled to ${n * d.size}` : n ? 'Pulled up: done' : 'Pulled down: taken back'); }
+    if (word === 'several') { all.forEach((j) => keepSim(sim, j, 1)); change(() => all.forEach((j) => { day[j].at = day[j].steps; }), all.length === 1 ? `${day[all[0]].name} is done` : `${all.length} things are done`, all[Math.floor(all.length / 2)]); read(`${all.length} at once`); }
+    if (word === 'move') { sim.put = n; sim.keptTill = sim.clock + 1.2; const where = whereWords(k, n); change(() => { const [one] = day.splice(k, 1); day.splice(n, 0, one); }, `${d.name} ${where[0].toLowerCase() + where.slice(1)}`); read('Moved'); }
+    if (word === 'leave') read('Left to the page, to scroll');
+  }
+  if (sim.hand.mode === 'none' || sim.hand.mode === 'page') return;
+}
+const whereWords = (k, n) => { const others = day.filter((_, j) => j !== k), before = others.slice(0, n).reverse().find((d) => d.prayer); return `${n === k ? 'Where it was, after' : 'After'} ${before?.name ?? 'Fajr'}, today only`; };
+function change(f, said, kicked) {
+  const was = JSON.stringify(day); f(); undo = () => { day = JSON.parse(was); build(); };
+  build(); const i = kicked === undefined ? -1 : kicked; if (i >= 0) { kickSim(sim, plan, i); run(); } note(said);
+}
+function note(said) { $('#said').textContent = said; $('#say').classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => $('#say').classList.remove('on'), 5000); }
+$('#undo').onclick = () => { undo?.(); undo = null; $('#say').classList.remove('on'); read('Taken back, all of it'); };
+
+/* A tap: the options, as the list has them */
+function open(d) {
+  picked = d.id; words(); read(stateOf(d) === 'later' ? 'A tap on one still to come' : 'A tap'); if (stateOf(d) === 'later') return build();
+  const rows = d.prayer ? [['done', 'Prayed'], ['done', 'Prayed later'], ['missed', 'Not prayed'], ['done', 'Made up']] : d.steps > 1 ? [...new Set([0, Math.round(d.steps / 2), d.steps])].map((n) => [n, amount(d, n)]) : [[1, 'Done'], [0, 'Not yet']];
+  $('#head').textContent = d.name; $('#rows').replaceChildren(...rows.map(([v, w]) => { const b = document.createElement('button'); b.textContent = w; b.onclick = () => { shut(); change(() => { if (d.prayer) { d.state = v; d.how = w; } else d.at = v; }, `${d.name}: ${w}`, day.indexOf(d)); }; return b; }));
+  build(); $('#sheet').classList.add('on'); $('#sheet').removeAttribute('inert');
+}
+const shut = () => { $('#sheet').classList.remove('on'); $('#sheet').setAttribute('inert', ''); };
+$('#shade').onclick = $('#close').onclick = shut; addEventListener('keydown', (e) => e.key === 'Escape' && shut());
+
+function list() { $('#list').replaceChildren(...day.map((d) => { const r = document.createElement('button'), s = stateOf(d); r.className = s; r.innerHTML = '<i></i><span><b></b><small></small></span>'; r.querySelector('b').textContent = d.name; r.querySelector('small').textContent = wordsOf(d); r.onclick = () => open(d); return r; })); }
+
+/* Fingers, or a mouse: every one of them goes to the same reader */
+const place = (e) => { const r = bar.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const down = (id, e) => { const [x, y] = place(e); handDown(sim.hand, id, tapAt(sim, plan, x, y), x, y, performance.now()); run(); };
+const move = (id, e) => { const [x, y] = place(e); handMove(sim.hand, plan, id, x, y, performance.now(), pieceAt(plan, x), plan.base); hear(); run(); };
+const up = (id) => { handUp(sim.hand, plan, id, performance.now()); hear(); if (sim.hand.mode === 'none' && !$('#say').classList.contains('on')) words(); run(); };
+const ours = () => !['none', 'wait', 'page'].includes(sim.hand.mode);
+bar.addEventListener('touchstart', (e) => { fromTouch = 1; for (const t of e.changedTouches) down(t.identifier, t); }, { passive: true });
+bar.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) move(t.identifier, t); if (ours() && e.cancelable) e.preventDefault(); }, { passive: false });
+bar.addEventListener('touchend', (e) => { for (const t of e.changedTouches) up(t.identifier); if (e.cancelable) e.preventDefault(); }, { passive: false });
+bar.addEventListener('touchcancel', () => { handLost(sim.hand); words(); run(); });
+bar.addEventListener('mousedown', (e) => { if (e.button) return; e.preventDefault(); down(-1, e); const m = (v) => move(-1, v), u = () => { up(-1); removeEventListener('mousemove', m); removeEventListener('mouseup', u); }; addEventListener('mousemove', m); addEventListener('mouseup', u); });
+bar.addEventListener('contextmenu', (e) => e.preventDefault());
+
+for (const b of document.querySelectorAll('[data-day]')) b.onclick = () => { mark('day', b); day = b.dataset.day === 'full' ? more() : base(); picked = 'Asr'; sim = undefined; build(); draw(); };
+for (const b of document.querySelectorAll('[data-hold]')) b.onclick = () => { mark('hold', b); HOLD_MS = +b.dataset.hold; };
+const mark = (kind, on) => document.querySelectorAll(`[data-${kind}]`).forEach((b) => b.setAttribute('aria-pressed', b === on));
+const sized = new ResizeObserver(() => { const w = bar.clientWidth; if (!w || w === W) return; W = w; sim = undefined; build(); draw(); }); sized.observe(bar);
+window.__bar = () => ({ mode: sim.hand.mode, day: day.map((d) => [d.id, d.prayer ? d.state : d.at]), base: plan.base, sheet: $('#sheet').classList.contains('on') });
+}
+
+</script></body></html>

@@ -1,0 +1,18 @@
+# The page to try holding on, in Chrome under real touches. Runs only on this branch, which is never merged. Publishes nothing.
+name: Hold page lab
+on: { push: { branches: [lab-hold] } }
+permissions: { contents: write }
+env: { GH_TOKEN: '${{ github.token }}' }
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: |
+          mkdir -p shots lab; cp sheets.py lab/; ("$CHROMEWEBDRIVER/chromedriver" --port=9515 > /tmp/d.log 2>&1 &); (python3 -m http.server 8123 > /dev/null 2>&1 &); sleep 3
+          node test.mjs 2>&1 | tee shots/said.txt; exit ${PIPESTATUS[0]}
+      - if: always()
+        run: bash publish.sh hold
