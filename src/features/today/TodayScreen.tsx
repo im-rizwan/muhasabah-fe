@@ -52,6 +52,7 @@ import { useRemovalNote } from '@/features/key/RemovalSheet';
 import { useElsewhereNote } from '@/features/reminders/ui/useElsewhereNote';
 import { useReminderNews } from '@/features/reminders/ui/useReminderNews';
 import { useReminderOffer, useRemindersRead } from '@/features/reminders/ui/useReminderOffer';
+import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 import { makeStyles, useTheme } from '@/theme';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
@@ -170,6 +171,7 @@ export function TodayScreen() {
   const remindersRead = useRemindersRead();
   const elsewhere = useElsewhereNote();
   const key = useKeyNote();
+  const apart = keep.state((k) => !!k.apart);
   const removal = useRemovalNote();
   const [moreOpen, setMoreOpen] = useState(false);
   const pending = useRef<LogTarget | null>(null);
@@ -235,8 +237,8 @@ export function TodayScreen() {
   const due = logs === 'known' && current?.status === 'open' ? current : null;
   const waiting = night.row?.prayer.status === 'open' ? night.row : null;
   useShortcut('l', () => (waiting ? waiting.onMark() : due && logging.log(due, 'prayed')), !!(waiting ?? due));
-  // Nobody comes back from days nothing was asked on
-  const back = quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
+  // Nobody comes back from days nothing was asked on, nor after beginning again a moment ago
+  const back = !apart && quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
   // Until everything that could be said is known, nothing is: it would push the day down once they have begun
   const allKnown = logs === 'known' && !times.isLoading && !config.isLoading && remindersRead && quiet !== null && routine.known;
   const returning = useSteady(back, allKnown, today);
@@ -246,6 +248,7 @@ export function TodayScreen() {
   // In the order in which they matter: one stands over the day at most (notes.ts)
   const notes = useNotes(
     [
+      apart ? key.note : null,
       dayFailed ? { id: `load:today:${today}`, now: true, ...failed('today', dayError, summary.fetchStatus === 'paused'), onAction: () => void summary.refetch() } : null,
       removal,
       returning
@@ -258,7 +261,7 @@ export function TodayScreen() {
             ...(offer ? { action: `Log ${offer.label}`, onAction: () => logging.log(offer, 'prayed') } : null),
           }
         : null,
-      key.note,
+      apart ? null : key.note,
       timesNotice
         ? { id: `times:${problem}`, icon: 'clock', title: timesNotice.title, words: timesNotice.body, action: timesNotice.action, onAction: () => router.push(PRAYER_TIMES_HREF), after: timesNotice.action }
         : timesFailed

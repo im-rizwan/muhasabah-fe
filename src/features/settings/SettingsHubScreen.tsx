@@ -10,6 +10,7 @@ import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { Text } from '@/components/ui/Text';
 import { YOUR_LISTS_HREF } from '@/features/lists/ui/ListScreen';
 import { ADD_DEVICE_HREF, RECOVERY_HREF } from '@/features/key/home';
+import { earlier } from '@/features/key/words';
 import { CONNECTION_HREF, EDIT_PROFILE_HREF, goBackOr, PAUSE_HREF, PRIVACY_HREF, REMINDERS_HREF } from '@/features/navigation';
 import { usePauseLine } from '@/features/pause/line';
 import { canPause } from '@/features/pause/phone';
@@ -103,7 +104,7 @@ export function SettingsHubScreen() {
         <ListRow icon="mail" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
         {hasKey && !apart ? <ListRow icon="laptop" title="Add a device" subtitle="Scan a browser or your other phone" chevron onPress={() => router.push(ADD_DEVICE_HREF)} /> : null}
         <ListRow icon="eye-off" title="Your privacy" subtitle={PRIVACY.row} chevron onPress={() => router.push(PRIVACY_HREF)} />
-        {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? 'You started again on this device' : codeMark === 'unseen' ? 'Save one, so a new device can open your entries' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
+        {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? earlier(apart.due) : codeMark === 'unseen' ? 'Save one, so a new device can open your entries' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
       </ListGroup>
       {Platform.OS === 'web' ? <PhoneOnly>The phone app also reminds you, turns with you to the Qibla, and opens without internet. On Android it can pause before apps that take too much of your day.</PhoneOnly> : null}
