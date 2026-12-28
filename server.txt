@@ -1,0 +1,20 @@
+ran 001_platform.sql
+ran 002_accounts.sql
+ran 003_mail.sql
+ran 004_vault.sql
+ran 005_catalogue.sql
+ran 006_copies.sql
+ran 007_newcomers.sql
+ran 008_counts_stay.sql
+ran 009_agreed.sql
+the database is up to date
+{"time":"2026-12-28T16:13:52.65024Z","level":"INFO","msg":"started","mode":"test","port":"3611"}
+{"time":"2026-12-28T16:14:12.808584Z","level":"INFO","msg":"job done","job":"clean limits","ms":42}
+{"time":"2026-12-28T16:14:12.820897Z","level":"INFO","msg":"database size","percent":0,"mb":8}
+{"time":"2026-12-28T16:14:12.821184Z","level":"INFO","msg":"job done","job":"watch size","ms":6}
+{"time":"2026-12-28T16:14:12.823439Z","level":"INFO","msg":"job done","job":"clean journal","ms":1}
+{"time":"2026-12-28T16:14:12.843949Z","level":"INFO","msg":"job done","job":"clean mail","ms":17}
+{"time":"2026-12-28T16:14:12.862349Z","level":"INFO","msg":"job done","job":"clean accounts","ms":15}
+{"time":"2026-12-28T16:14:12.878979Z","level":"INFO","msg":"job done","job":"clean vault","ms":14}
+{"time":"2026-12-28T16:14:12.880925Z","level":"INFO","msg":"job done","job":"waiting addresses","ms":1}
+{"time":"2026-12-28T16:14:12.882367Z","level":"INFO","msg":"job done","job":"waiting removals","ms":0}
