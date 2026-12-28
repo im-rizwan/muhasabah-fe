@@ -8,6 +8,10 @@ jobs:
   check:
     name: Typecheck, lint, unit tests
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,7 +24,7 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Unit tests
-        run: npx jest --ci
+        run: npx jest --ci --forceExit --shard=${{ matrix.part }}/8
 
   web:
     name: Web app (web tests, web build, the test copy builds without its fake server leaking)
@@ -47,6 +51,10 @@ jobs:
   smoke-ios-glass:
     name: Smoke tests as an iPhone on iOS 26 (Apple's tab bar and sheets)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,7 +71,7 @@ jobs:
           SMOKE_GLASS: '1'
         # The ignore list given here replaces the config's, so it repeats the web tests' pattern
         # (those run in the web job, under the browser environment)
-        run: npx jest --ci --testTimeout 15000 src/smoke --testPathIgnorePatterns /node_modules/ glass.test '\.web\.test\.tsx?$'
+        run: npx jest --ci --forceExit --shard=${{ matrix.part }}/4 --testTimeout 15000 src/smoke --testPathIgnorePatterns /node_modules/ glass.test '\.web\.test\.tsx?$'
 
   contract:
     name: API types match the backend's spec
