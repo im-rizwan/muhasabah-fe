@@ -1,0 +1,59 @@
+PASS a 1.1.0 phone can make no account once the day is set ((403, 'TERMS_NOT_AGREED'))
+PASS a 1.1.0 phone can make no account once the day is set ((403, 'TERMS_NOT_AGREED'))
+PASS it asks the age first 
+PASS no email or password yet, and Europe is named (['How old are you?', 'We ask this before you make an account.', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.', 'How old are you?', 'We ask this before you make an account.', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.'])
+PASS nothing happens without an answer 
+PASS under 18: a kind no 
+PASS and no second try right away 
+PASS the server heard nothing of it (0+0)
+  files on the phone that say "under 18": []
+PASS after the app was closed it asks again 
+PASS 18 or over: the form 
+  the box: checkbox, unchecked|false
+PASS the box is there, and not ticked 
+  NOT FOUND 18 or over | ['How old are you?', 'We ask this before you make an account.', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.', 'How old are you?', 'We ask this before you make an account.', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.']
+  no field Email
+  no field Password
+  NOT FOUND Sign in | ['How old are you?', 'We ask this before you make an account.', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.', 'How old are you?', 'We ask this before you make an account.', 'Muhasabah isn’t offered yet to people who live in the European Economic Area, the UK or Switzerland.']
+  speed 8, then the password field (7.6 keys a second): the field has  / the app has 
+  speed 8, then the password field (7.7 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 8, then the password field (7.7 keys a second): the field has lab@example.org / the app has lab@example.org
+FAIL with the iPhone suggesting a password, 8 keys a second (2 of 3)
+  speed 8 (7.6 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 8 (7.7 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 8 (7.7 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 8 (7.7 keys a second): the field has lab@example.org / the app has lab@example.org
+PASS 8 keys a second, 100 words a minute (4 of 4)
+  speed 12 (10.9 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 12 (10.9 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 12 (10.9 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 12 (11.0 keys a second): the field has lab@example.org / the app has lab@example.org
+PASS 12 keys a second (4 of 4)
+  speed 20 (16.5 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 20 (16.4 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 20 (16.5 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 20 (16.1 keys a second): the field has lab@example.org / the app has lab@example.org
+PASS 20 keys a second (4 of 4)
+  single (1.2 keys a second): the field has lab@example.org / the app has lab@example.org
+  single (1.5 keys a second): the field has lab@example.org / the app has lab@example.org
+  single (1.6 keys a second): the field has lab@example.org / the app has lab@example.org
+PASS one key right after the other (3 of 3)
+  speed 60 (33.4 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 60 (33.5 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 60 (32.5 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 60 (32.8 keys a second): the field has lab@example.org / the app has lab@example.org
+  speed 60 (33.3 keys a second): the field has lab@example.org / the app has lab@example.org
+PASS 60 keys a second, as only a robot types (5 of 5)
+  the fields have lab@example.org | Correct-horse-9
+PASS without the tick it says what is missing 
+PASS and nothing was sent (0+0)
+  the box: checkbox, checked|false
+PASS ticked 
+PASS then the code is on its way 
+PASS the sign-up holds the day of the Terms (1 2027-01-15)
+PASS and so does the account (lab@example.org 2027-01-15)
+  phone says: DONE rest
+
+PASS Your privacy is there 
+PASS and links both pages 
+BAD 1

@@ -1,0 +1,4 @@
+2026-12-28 14:28:46.064 xcodebuild[85904:851707] [MT] IDETestOperationsObserverDebug: 2006.422 elapsed -- Testing started completed.
+2026-12-28 14:28:46.065 xcodebuild[85904:851707] [MT] IDETestOperationsObserverDebug: 0.041 sec, +0.041 sec -- start
+2026-12-28 14:28:46.065 xcodebuild[85904:851707] [MT] IDETestOperationsObserverDebug: 2006.423 sec, +2006.382 sec -- end
+Testing started
