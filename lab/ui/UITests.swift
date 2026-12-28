@@ -53,8 +53,8 @@ final class UITests: XCTestCase {
     check("too old", has("This code has expired", 95)); shot("expired"); press("Send a new code", 3); check("a new one", has("New code sent")); hide(); shot("resent")
     press("Sign in"); check("Sign in from the code page", has("Welcome back")); press("Back"); press("Change email"); check("Change email", has("How old are you?")); app.terminate(); app.launch(); check("and then it opens on Sign in", has("Welcome back", 12)); shot("left")
     form("done"); code("123456"); check("confirmed already", has("Your email is already confirmed")); shot("confirmed")
-    form("lost"); code("123456"); check("no answer", has("Couldn", 15)); hide(); shot("no-answer"); press("Confirm email", 3); check("it may have worked", has("may be confirmed already")); hide(); shot("maybe")
-    form("old"); hide(); Thread.sleep(forTimeInterval: 6); press("Send a new code", 3); check("run out", has("This sign-up has run out")); shot("run-out"); press("Create your account again"); check("begins again", has("How old are you?"))
+    form("lost"); code("123456"); check("no answer", has("Couldn", 15)); hide(); shot("no-answer"); Thread.sleep(forTimeInterval: 6); press("Confirm email", 3); check("it may have worked", has("may be confirmed already")); hide(); shot("maybe")
+    form("old"); hide(); Thread.sleep(forTimeInterval: 6); press("Send a new code", 3); check("run out", has("This sign-up has run out")); shot("run-out"); press("Create your account again"); check("begins again", has("Create your account") && email() == "old@lab.example")
     form("full"); hide(); Thread.sleep(forTimeInterval: 6); press("Send a new code", 3); check("no more emails", has("any more emails today")); shot("no-emails")
   }
   func test2() {

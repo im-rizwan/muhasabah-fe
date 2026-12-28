@@ -18,7 +18,7 @@ http.createServer((q, r) => {
     if (path.endsWith('/auth/register')) return who === 'has' && b.sayIfTaken ? no(409, 'EMAIL_TAKEN') : ok({ email: b.email, message: '', signUp: `N-${who}` });
     if (path.endsWith('/auth/verify-email')) {
       if (b.signUp !== `N-${who}`) return no(422, 'OPERATIONAL_ERROR');
-      if (who === 'lost' && n === 1) return void (asked.push('verify-email: no answer'), q.socket.destroy());
+      if (who === 'lost' && Date.now() - (tries.lostAt ??= Date.now()) < 6000) /* the phone tries again by itself at once */ return void (asked.push('verify-email: no answer'), q.socket.destroy());
       return who === 'done' ? no(409, 'EMAIL_TAKEN') : no(422, 'OPERATIONAL_ERROR');
     }
     if (path.endsWith('/auth/resend-verification')) return who === 'old' ? no(404, 'SIGN_UP_NOT_FOUND') : who === 'full' ? no(503, 'EMAIL_LIMIT') : ok({ message: '' });
