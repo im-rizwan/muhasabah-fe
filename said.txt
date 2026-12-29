@@ -1,0 +1,44 @@
+touch /dev/input/event2
+shot filling
+film fill
+shot filled
+== FAIL water is filled by hand
+shot sweeping
+film sweep
+== FAIL a sweep does several, and says so once (routine | 1 of 8 done | Your routine | Morning adhkar: Done | Morning adhkar, Morning | Morning adhkar | Morning | No phone before Fajr: Not yet | No phone before Fajr, Morning | No phone before Fajr | Morning | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick)
+== PASS and no prayer (1 to 1)
+shot swept
+shot carrying
+film carry
+== FAIL a thing is carried to after Maghrib (routine | 1 of 8 done | Your routine | Morning adhkar: Done | Morning adhkar, Morning | Morning adhkar | Morning | No phone before Fajr: Not yet | No phone before Fajr, Morning | No phone before Fajr | Morning | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick)
+shot carried
+film yesterday
+== PASS slid on into yesterday (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Yesterday | Back to today | Today | Fajr | Prayed | Take back Fajr | More ways to use the bar | Your day, Fajr, P)
+shot yesterday
+film back
+== PASS and back
+film week
+== PASS a pinch is the week (week)
+shot week
+film weeks
+== PASS another is the weeks (weeks)
+shot weeks
+film into
+== PASS a tap goes into a day (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Friday 27 November | Back to today | Today | Istighfar | 220 of 300 times | Istighfar is done | More ways to use )
+shot into
+shot ways
+shot how
+== FAIL a finger that stops the page as it runs opens nothing on the bar: 20 times, 1 wrong (Dhuhr | Dhuhr | Close | Today at 12:33 PM · everything here is optional | How it)
+== PASS slides do nothing: 40 times, 0 wrong
+== PASS small slips of two fingers are nothing: 25 times, 0 wrong
+== FAIL scrolls are the page’s: 25 times, 4 wrong (Tasks | Call my mother: To do | Call my mother, Be gentle at home · High | Be gentle at home · High | Post the parcel to ; Medicines | Vitamin D: Done | Vitamin D, Today · Done at 8:10 AM | Vitamin D | Today · Done at 8:10 AM | The white table ; Your routine | Quran, 1 of 2 pages | Istighfar: 100 of 300 times | Istighfar, 100 of 300 times | Istighfar | 100 of 300 )
+== PASS swept, and let go off the bar, is nothing: 15 times, 0 wrong
+sliding Total frames rendered: 27 Janky frames: 26 (96.30%) 50th percentile: 150ms 90th percentile: 200ms 95th percentile: 300ms 99th percentile: 350ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+zooming Total frames rendered: 184 Janky frames: 179 (97.28%) 50th percentile: 121ms 90th percentile: 150ms 95th percentile: 150ms 99th percentile: 250ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+shot day
+shot week
+shot weeks
+shot week
+shot weeks
+== PASS nothing crashed
+== PASS no errors from the app’s code
