@@ -1,0 +1,94 @@
+phone 26.5 iPhone18,3
+PASS the age is asked first 
+PASS then the form 
+PASS no box to agree, because the pages are not public 
+  the fields have lab@example.org | Correct-horse-9
+PASS the server made a code (6)
+PASS the account is there 
+== fill
+    GOT ?lab=fill
+    DONE fill
+PASS fill went through 
+== more
+    GOT ?lab=more
+    DONE more
+PASS more went through 
+== has
+    GOT ?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":true,"offered":true,"told":true,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{"c2c43953bc6d5425fb83a3d16":{"at":["08:00","20:00"],"named":true}},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":"2026-12-29T10:56"}}
+    DONE has
+PASS has went through 
+PASS it has everything 
+  files of it before: ['plan']
+PASS an example can be seen 
+PASS and left 
+PASS Open Shortcuts can be pressed 
+PASS the plan is kept (['plan'])
+PASS and nobody can read it in the files ([''])
+  not seen: Set up another app | ['Screen time', 'Do you open some apps without thinking? Muhasabah can ask you first, each time you open one.', 'How long you use your iPhone is in Apple’s own Settings, under Screen Time. Apple doesn’t let us show it here.', 'Screen time', 'Do you open some apps without thinking? Muhasabah can ask you first, each time you open one.', 'How long you use your iPhone is in Apple’s own Settings, under Screen Time. Apple doesn’t let us show it here.']
+FAIL still on after a start 
+PASS pause on: nothing is sent while nobody is here ([])
+  after they came: 4 ['GET /api/v1/auth/session', 'GET /api/v2/records', 'GET /api/v2/vault/removal']
+PASS with the pause on, all goes once they are here 
+PASS logged, left at once, back after 5 seconds: the entry arrives (while away ['GET /api/v2/records', 'PUT /api/v2/now', 'GET /api/v2/records'], after coming back ['GET /api/v2/records'])
+PASS logged, left at once, back after 45 seconds: the entry arrives (while away ['GET /api/v2/records', 'PUT /api/v2/now', 'GET /api/v2/records'], after coming back ['GET /api/v2/records'])
+== has
+    GOT ?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[7,"qznote"],[7,"qznote"],[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":true,"offered":true,"told":true,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{"c2c43953bc6d5425fb83a3d16":{"at":["08:00","20:00"],"named":true}},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":"2026-12-29T10:56"}}
+    DONE has
+PASS has went through 
+install again over it 
+== has
+    GOT ?lab=has
+    HAS {"status":"signedIn","standing":"open","waiting":0,"name":"Qzname","city":"Pune","prayers":9,"days":3,"list":true,"dhikr":[[7,"qznote"],[7,"qznote"],[33,"qznote"]],"habit":true}
+    AND {"lists":[["qzclinic",[["qztablet",1],["qzweight",1]]]],"kept":[1,1,["qzverse"]],"reminders":{"on":true,"offered":true,"told":true,"calls":{"FAJR":false,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"prayers":{"FAJR":true,"ZUHR":true,"ASR":true,"MAGHRIB":true,"ISHA":true},"whole":false,"details":"where","again":"off","before":false,"ending":false,"greeting":false,"inDay":"off","night":false,"talks":false,"evening":{"on":true,"at":"21:00"},"habits":{},"own":{"c2c43953bc6d5425fb83a3d16":{"at":["08:00","20:00"],"named":true}},"quiet":{"from":"22:30","to":"07:00"},"discreet":false,"pausedUntil":null,"since":"2026-12-29T10:56"}}
+    DONE has
+PASS has went through 
+PASS nothing is lost 
+  not seen: Set up another app | ['Screen time', 'Do you open some apps without thinking? Muhasabah can ask you first, each time you open one.', 'How long you use your iPhone is in Apple’s own Settings, under Screen Time. Apple doesn’t let us show it here.', 'Screen time', 'Do you open some apps without thinking? Muhasabah can ask you first, each time you open one.', 'How long you use your iPhone is in Apple’s own Settings, under Screen Time. Apple doesn’t let us show it here.']
+FAIL it is still on 
+PASS no words of an entry in the files ([''])
+PASS and none on the server (42405 bytes, set())
+PASS Sign out is there 
+PASS it asks first (['Your entries stay with your account. You don’t have a recovery code yet: save one first, or only another device of yours can open them again.', 'Permanently removes your account and everything you’ve logged.', 'Account', 'Qzname', 'lab@example.org', 'Sign-in and security', 'Your entries stay with your account. You don’t have a recovery code yet: save one first, or only another device of yours can open them again.', 'Permanently removes your account and everything you’ve logged.'])
+PASS signed out 
+PASS the plan of the pause is gone ([])
+PASS no words left in the files ([''])
+  files left: ./.com.apple.mobile_container_manager.metadata.plist
+./Library/Saved Application State/com.muhasabah.app.trial.savedState/KnownSceneSessions/data.data
+./Library/Preferences/com.muhasabah.app.trial.plist
+./Library/SplashBoard/Snapshots/com.muhasabah.app.trial - {DEFAULT GROUP}/9CE34BE3-B4FD-436E-AED6-C40F840ADC05@3x.ktx
+./Library/SplashBoard/Snapshots/com.muhasabah.app.trial - {DEFAULT GROUP}/C0858FE2-AAB3-4E34-8993-F5A0A1488DC3@3x.ktx
+./Library/HTTPStorages/com.muhasabah.app.trial/httpstorages.sqlite-wal
+./Library/HTTPStorages/com.muhasabah.app.trial/httpstorages.sqlite
+./Library/HTTPStorages/com.muhasabah.app.trial/httpstorages.sqlite-shm
+./Documents/mmkv/muhasabah.sync.locked
+./Documents/mmkv/reminders.locked
+./Documents/mmkv/worship-lists.locked
+./Documents/mmkv/reference.locked.crc
+./Documents/mmkv/muhasabah.sync.locked.crc
+./Documents/mmkv/prayer-times.locked
+./Documents/mmkv/reminders.locked.crc
+./Documents/mmkv/worship.locked.crc
+./Documents/mmkv/rhythm-insights.locked.crc
+./Documents/mmkv/quran.locked
+./Documents/mmkv/pause.locked.crc
+./Documents/mmkv/reference.locked
+./Documents/mmkv/prayer-times.locked.crc
+./Documents/mmkv/worship-lists.locked.crc
+./Documents/mmkv/pause.locked
+./Documents/mmkv/leaving.locked
+./Documents/mmkv/worship.locked
+./Documents/mmkv/quran.locked.crc
+./Documents/mmkv/rhythm-insights.locked
+./Documents/mmkv/leaving.locked.crc
+PASS signed out with the pause on: nothing is sent while nobody is here ([])
+  after they came: 0 []
+  a usual start, signed out, asks: []
+PASS it stays signed out 
+PASS and the plan stays gone ([])
+crashes 0
+PASS no crash 
+BAD 2
