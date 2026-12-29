@@ -7,7 +7,7 @@ let last = 0;
 export function pageMoves(): void {
   last = Date.now();
 }
-/** Whether it was still moving when the finger came down, at `t` (Date.now). */
-export const pageRan = (t: number): boolean => t >= last && t - last < STILL_MS;
 /** Scrolling is told of every frame or two, later on a busy phone. */
-const STILL_MS = 120;
+const STILL_MS = 200;
+/** Whether it was still moving when the finger came down, at `t` (Date.now). A busy phone tells of it only after that, so a later word counts as well: nothing moves the page under a finger that only taps. */
+export const pageRan = (t: number): boolean => t - last < STILL_MS;

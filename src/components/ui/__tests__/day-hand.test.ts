@@ -70,6 +70,21 @@ describe('what a finger means', () => {
     expect(finger(plan, held([x('walk'), 54])).map((s) => s.word)).toEqual(['claim', 'held', 'open']);
   });
 
+  it('is held on a slow phone too, and not by one long frame', () => {
+    const at = (times: number[]) => {
+      const h = newHand();
+      handDown(h, 7, k('water'), x('water'), 54, 0);
+      for (const t of times) handTick(h, plan, t);
+      return h.mode;
+    };
+    // Every frame takes 150 ms
+    expect(at([150, 300])).toBe('wait');
+    expect(at([150, 300, 450])).toBe('held');
+    // The phone stood still for half a second: what the finger did in it is heard first
+    expect(at([500])).toBe('wait');
+    expect(at([500, 516, 532])).toBe('held');
+  });
+
   it('sideways slides, and up or down first is the page’s', () => {
     expect(words(finger(plan, [[100, 54, 0], [108, 55, 16], [180, 56, 100]]))).toEqual(['claim', 'choose']);
     expect(words(finger(plan, [[100, 54, 0], [103, 44, 16], [103, 0, 60]]))).toEqual(['leave']);
