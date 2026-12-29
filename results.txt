@@ -1,0 +1,209 @@
+o0: text field false, anything false
+o002: text field true, anything true type 49 (20.0, 120.0, 362.0, 60.0) hittable true
+o005: text field true, anything true type 49 (20.0, 180.0, 362.0, 60.0) hittable true
+o01: text field true, anything true type 49 (20.0, 240.0, 362.0, 60.0) hittable true
+o05: text field true, anything true type 49 (20.0, 300.0, 362.0, 60.0) hittable true
+o1: text field true, anything true type 49 (20.0, 360.0, 362.0, 60.0) hittable true
+o1view: text field true, anything true type 49 (20.0, 420.0, 362.0, 60.0) hittable true
+o1novalue: text field true, anything true type 49 (20.0, 480.0, 362.0, 60.0) hittable true
+o1nostate: text field true, anything true type 49 (20.0, 540.0, 362.0, 60.0) hittable true
+o1colour: text field true, anything true type 49 (20.0, 600.0, 362.0, 60.0) hittable true
+o002view: text field true, anything true type 49 (20.0, 660.0, 362.0, 60.0) hittable true
+o002novalue: text field true, anything true type 49 (20.0, 720.0, 362.0, 60.0) hittable true
+Attributes: Application, 0x106870510, pid: 77659, label: 'Muhasabah'
+Element subtree:
+ →Application, 0x106870510, pid: 77659, label: 'Muhasabah'
+    Window (Main), 0x10687a180, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x106870b10, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1068b8760, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1068b0b40, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1068b2690, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1068b7f20, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1068b7b00, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1068b76e0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x1068b72c0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x1068b6ea0, {{0.0, 0.0}, {402.0, 62.0}}, identifier: 'status-bar-scrim'
+                      Other, 0x1068ddbd0, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x1068e0980, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x1068b5cf0, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x1068e0560, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x1068de880, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x1068ddff0, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x1068b6a80, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Other, 0x1068b2f30, {{0.0, 0.0}, {402.0, 874.0}}
+                                      ScrollView, 0x1068b6660, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x1068b3770, {{0.0, 0.0}, {402.0, 874.0}}
+                                          Other, 0x1068b3350, {{0.0, 0.0}, {402.0, 874.0}}
+                                            Button, 0x1068b43d0, {{318.7, 70.0}, {71.3, 44.0}}, label: 'Skip'
+                                            Other, 0x1068eecc0, {{0.0, 114.0}, {402.0, 560.0}}
+                                              ScrollView, 0x1068b6240, {{0.0, 114.0}, {402.0, 560.0}}
+                                                Other, 0x1068ee8a0, {{0.0, 114.0}, {2412.0, 560.0}}
+                                                  Other, 0x10687c500, {{0.0, 114.0}, {2412.0, 560.0}}
+                                                    Other, 0x1068b8340, {{0.0, 114.0}, {402.0, 560.0}}
+                                                      ScrollView, 0x1068e9540, {{0.0, 114.0}, {402.0, 560.0}}
+                                                        Other, 0x1068e9e30, {{0.0, 114.0}, {402.0, 560.0}}
+                                                          Other, 0x1068ea250, {{0.0, 114.0}, {402.0, 560.0}}
+                                                            Other, 0x1068eaac0, {{24.0, 124.0}, {354.0, 184.0}}
+                                                            Other, 0x1068ee060, {{24.0, 332.0}, {354.0, 332.0}}
+                                                              StaticText, 0x1068eaee0, {{24.0, 332.0}, {354.0, 72.0}}, label: 'A quiet place to return to yourself'
+                                                                StaticText, 0x1068ebb40, {{24.0, 332.0}, {354.0, 72.0}}, label: 'A quiet place to return to yourself'
+                                                              StaticText, 0x1068ebf60, {{24.0, 412.0}, {354.0, 72.0}}, label: 'Muhasabah means taking account of yourself: a few honest minutes with your day, before it slips by.'
+                                                                StaticText, 0x1068ec380, {{24.0, 412.0}, {354.0, 72.0}}, label: 'Muhasabah means taking account of yourself: a few honest minutes with your day, before it slips by.'
+                                                              Other, 0x1068ed820, {{24.0, 504.0}, {354.0, 160.0}}
+                                                              StaticText, 0x1068edc40, {{42.0, 504.0}, {336.0, 116.0}}, label: 'O you who have believed, fear Allāh. And let every soul look to what it has put forth for tomorrow - and fear Allāh. Indeed, Allāh is Aware of what you do.'
+                                                                StaticText, 0x1068ecbc0, {{42.0, 504.0}, {336.0, 116.0}}, label: 'O you who have believed, fear Allāh. And let every soul look to what it has put forth for tomorrow - and fear Allāh. Indeed, Allāh is Aware of what you do.'
+                                                              StaticText, 0x1068ecfe0, {{42.0, 628.0}, {336.0, 36.0}}, label: 'Quran 59:18 · English translation, Noor International Center, V1.1.2 · QuranEnc.com'
+                                                                StaticText, 0x1068b8b80, {{42.0, 628.0}, {336.0, 36.0}}, label: 'Quran 59:18 · English translation, Noor International Center, V1.1.2 · QuranEnc.com'
+                                                        Other, 0x1068b8fa0, {{369.0, 114.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                                          Other, 0x1068b93c0, {{396.0, 117.0}, {3.0, 554.0}}
+                                                        Other, 0x1068b97e0, {{0.0, 641.0}, {402.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                                          Other, 0x1068ba060, {{3.0, 668.0}, {396.0, 3.0}}
+                                                        Other, 0x1068baa30, {{369.0, 114.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                                          Other, 0x1068bae50, {{396.0, 117.0}, {3.0, 554.0}}
+                                                        Other, 0x1068bc6c0, {{0.0, 641.0}, {402.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                                          Other, 0x1068bd320, {{3.0, 668.0}, {396.0, 3.0}}
+                                                Other, 0x1068bd740, {{369.0, 114.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 6 pages', value: 0%
+                                                  Other, 0x1068bdb60, {{396.0, 117.0}, {3.0, 554.0}}
+                                                Other, 0x1068bdf80, {{369.0, 114.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 6 pages', value: 0%
+                                                  Other, 0x1068be3a0, {{396.0, 117.0}, {3.0, 554.0}}
+                                            Image, 0x1068be7c0, {{20.0, 690.0}, {362.0, 6.0}}, label: 'Page 1 of 6'
+                                            Button, 0x1068bebe0, {{20.0, 716.0}, {362.0, 52.0}}, label: 'Continue'
+                                            Button, 0x1068bf000, {{20.0, 780.0}, {362.0, 52.0}}, label: 'I already have an account'
+                                        Other, 0x1068bf420, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                          Other, 0x1068bf840, {{396.0, 65.0}, {3.0, 772.0}}
+                                        Other, 0x1068bfc60, {{62.0, 807.0}, {278.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                          Other, 0x1068c0080, {{3.0, 834.0}, {396.0, 3.0}}
+                                        Other, 0x1068c04a0, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                          Other, 0x1068c08c0, {{396.0, 65.0}, {3.0, 772.0}}
+                                        Other, 0x1068c0ce0, {{62.0, 807.0}, {278.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                          Other, 0x1068c1100, {{3.0, 834.0}, {396.0, 3.0}}
+                          Other, 0x1068c1520, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x1068c1940, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x1068c1d60, {{20.0, 60.0}, {362.0, 814.0}}
+                        Other, 0x1068c2180, {{20.0, 60.0}, {362.0, 60.0}}
+                          Other, 0x1068c2de0, {{20.0, 60.0}, {51.0, 60.0}}
+                          Other, 0x1068c7950, {{79.0, 60.0}, {51.0, 60.0}}
+                          Other, 0x1068c7d70, {{138.0, 60.0}, {51.0, 60.0}}
+                          Other, 0x1068c8730, {{213.0, 60.0}, {51.0, 60.0}}
+                          Other, 0x106880550, {{272.0, 60.0}, {51.0, 60.0}}
+                          Other, 0x106881a50, {{331.0, 60.0}, {51.0, 60.0}}
+                          Other, 0x106881e70, {{197.0, 89.0}, {8.0, 2.0}}
+                        Other, 0x1068c96c0, {{20.0, 120.0}, {362.0, 60.0}}
+                          Other, 0x106888960, {{20.0, 120.0}, {51.0, 60.0}}
+                          Other, 0x1068ca740, {{20.0, 120.0}, {362.0, 60.0}}
+                            TextField, 0x1068c9ae0, {{20.0, 120.0}, {362.0, 60.0}}, label: 'probe o002.', value: empty
+                          Other, 0x1068cab60, {{79.0, 120.0}, {51.0, 60.0}}
+                          Other, 0x1068cb3a0, {{138.0, 120.0}, {51.0, 60.0}}
+                          Other, 0x1068cb7c0, {{213.0, 120.0}, {51.0, 60.0}}
+                          Other, 0x1068caf80, {{272.0, 120.0}, {51.0, 60.0}}
+                          Other, 0x1068cc0b0, {{331.0, 120.0}, {51.0, 60.0}}
+                          Other, 0x1068cc8f0, {{197.0, 149.0}, {8.0, 2.0}}
+                        Other, 0x1068cd350, {{20.0, 180.0}, {362.0, 60.0}}
+                          Other, 0x1068cd770, {{20.0, 180.0}, {51.0, 60.0}}
+                          Other, 0x1068ce420, {{20.0, 180.0}, {362.0, 60.0}}
+                            TextField, 0x1068ce840, {{20.0, 180.0}, {362.0, 60.0}}, label: 'probe o005.', value: empty
+                          Other, 0x1068cf0d0, {{79.0, 180.0}, {51.0, 60.0}}
+                          Other, 0x1068cf4f0, {{138.0, 180.0}, {51.0, 60.0}}
+                          Other, 0x106893eb0, {{213.0, 180.0}, {51.0, 60.0}}
+                          Other, 0x106882ef0, {{272.0, 180.0}, {51.0, 60.0}}
+                          Other, 0x106880db0, {{331.0, 180.0}, {51.0, 60.0}}
+                          Other, 0x1068d2d30, {{197.0, 209.0}, {8.0, 2.0}}
+                        Other, 0x1068d61a0, {{20.0, 240.0}, {362.0, 60.0}}
+                          Other, 0x1068d65c0, {{20.0, 240.0}, {51.0, 60.0}}
+                          Other, 0x1068d6ed0, {{20.0, 240.0}, {362.0, 60.0}}
+                            TextField, 0x1068d72f0, {{20.0, 240.0}, {362.0, 60.0}}, label: 'probe o01.', value: empty
+                          Other, 0x1068d7ba0, {{79.0, 240.0}, {51.0, 60.0}}
+                          Other, 0x1068d7fc0, {{138.0, 240.0}, {51.0, 60.0}}
+                          Other, 0x1068d83e0, {{213.0, 240.0}, {51.0, 60.0}}
+                          Other, 0x1068d8800, {{272.0, 240.0}, {51.0, 60.0}}
+                          Other, 0x1068d9040, {{331.0, 240.0}, {51.0, 60.0}}
+                          Other, 0x1068d8c20, {{197.0, 269.0}, {8.0, 2.0}}
+                        Other, 0x1068db3d0, {{20.0, 300.0}, {362.0, 60.0}}
+                          Other, 0x1068e11c0, {{20.0, 300.0}, {51.0, 60.0}}
+                          Other, 0x1068e0da0, {{20.0, 300.0}, {362.0, 60.0}}
+                            TextField, 0x1068e15e0, {{20.0, 300.0}, {362.0, 60.0}}, label: 'probe o05.', value: empty
+                          Other, 0x1068deca0, {{79.0, 300.0}, {51.0, 60.0}}
+                          Other, 0x1068df0c0, {{138.0, 300.0}, {51.0, 60.0}}
+                          Other, 0x1068df4e0, {{213.0, 300.0}, {51.0, 60.0}}
+                          Other, 0x1068df900, {{272.0, 300.0}, {51.0, 60.0}}
+                          Other, 0x1068dfd20, {{331.0, 300.0}, {51.0, 60.0}}
+                          Other, 0x1068e0140, {{197.0, 329.0}, {8.0, 2.0}}
+                        Other, 0x1068e2250, {{20.0, 360.0}, {362.0, 60.0}}
+                          Other, 0x1068e2670, {{20.0, 360.0}, {51.0, 60.0}}
+                          Other, 0x1068e2a90, {{20.0, 360.0}, {362.0, 60.0}}
+                            TextField, 0x1068e2eb0, {{20.0, 360.0}, {362.0, 60.0}}, label: 'probe o1.', value: empty
+                          Other, 0x1068e32d0, {{79.0, 360.0}, {51.0, 60.0}}
+                          Other, 0x1068e36f0, {{138.0, 360.0}, {51.0, 60.0}}
+                          Other, 0x1068e3b10, {{213.0, 360.0}, {51.0, 60.0}}
+                          Other, 0x1068e4c30, {{272.0, 360.0}, {51.0, 60.0}}
+                          Other, 0x1068d3370, {{331.0, 360.0}, {51.0, 60.0}}
+                          Other, 0x1068826b0, {{197.0, 389.0}, {8.0, 2.0}}
+                        Other, 0x1056579f0, {{20.0, 420.0}, {51.0, 60.0}}
+                        Other, 0x106894b10, {{20.0, 420.0}, {362.0, 60.0}}
+                          TextField, 0x1068e3f30, {{20.0, 420.0}, {362.0, 60.0}}, label: 'probe o1view.', value: empty
+                        Other, 0x1068e4810, {{79.0, 420.0}, {51.0, 60.0}}
+                        Other, 0x1068e5050, {{138.0, 420.0}, {51.0, 60.0}}
+                        Other, 0x1068e6d60, {{213.0, 420.0}, {51.0, 60.0}}
+                        Other, 0x1068e7180, {{272.0, 420.0}, {51.0, 60.0}}
+                        Other, 0x106894f30, {{331.0, 420.0}, {51.0, 60.0}}
+                        Other, 0x106893a90, {{197.0, 449.0}, {8.0, 2.0}}
+                        Other, 0x106893670, {{20.0, 480.0}, {362.0, 60.0}}
+                          Other, 0x1068adda0, {{20.0, 480.0}, {51.0, 60.0}}
+                          Other, 0x1068ae1c0, {{20.0, 480.0}, {362.0, 60.0}}
+                            TextField, 0x1068d15d0, {{20.0, 480.0}, {362.0, 60.0}}, label: 'probe o1novalue.'
+                          Other, 0x1068d0ba0, {{79.0, 480.0}, {51.0, 60.0}}
+                          Other, 0x1068cff30, {{138.0, 480.0}, {51.0, 60.0}}
+                          Other, 0x1068d19f0, {{213.0, 480.0}, {51.0, 60.0}}
+                          Other, 0x1068d2030, {{272.0, 480.0}, {51.0, 60.0}}
+                          Other, 0x11670eb90, {{331.0, 480.0}, {51.0, 60.0}}
+                          Other, 0x1167138a0, {{197.0, 509.0}, {8.0, 2.0}}
+                        Other, 0x1167139c0, {{20.0, 540.0}, {362.0, 60.0}}
+                          Other, 0x116713ae0, {{20.0, 540.0}, {51.0, 60.0}}
+                          Other, 0x116713c00, {{20.0, 540.0}, {362.0, 60.0}}
+                            TextField, 0x116713d60, {{20.0, 540.0}, {362.0, 60.0}}, label: 'probe o1nostate.', value: empty
+                          Other, 0x116713e80, {{79.0, 540.0}, {51.0, 60.0}}
+                          Other, 0x116713fa0, {{138.0, 540.0}, {51.0, 60.0}}
+                          Other, 0x1167140c0, {{213.0, 540.0}, {51.0, 60.0}}
+                          Other, 0x1167141e0, {{272.0, 540.0}, {51.0, 60.0}}
+                          Other, 0x116714300, {{331.0, 540.0}, {51.0, 60.0}}
+                          Other, 0x116714420, {{197.0, 569.0}, {8.0, 2.0}}
+                        Other, 0x116714540, {{20.0, 600.0}, {362.0, 60.0}}
+                          Other, 0x116714660, {{20.0, 600.0}, {51.0, 60.0}}
+                          Other, 0x116714780, {{20.0, 600.0}, {362.0, 60.0}}
+                            TextField, 0x1056527f0, {{20.0, 600.0}, {362.0, 60.0}}, label: 'probe o1colour.', value: empty
+                          Other, 0x105656c60, {{79.0, 600.0}, {51.0, 60.0}}
+                          Other, 0x1056568e0, {{138.0, 600.0}, {51.0, 60.0}}
+                          Other, 0x10565ad70, {{213.0, 600.0}, {51.0, 60.0}}
+                          Other, 0x10565b0e0, {{272.0, 600.0}, {51.0, 60.0}}
+                          Other, 0x10565b450, {{331.0, 600.0}, {51.0, 60.0}}
+                          Other, 0x10565b7b0, {{197.0, 629.0}, {8.0, 2.0}}
+                        Other, 0x1167148a0, {{20.0, 660.0}, {51.0, 60.0}}
+                        Other, 0x1167149c0, {{20.0, 660.0}, {362.0, 60.0}}
+                          TextField, 0x10565bb00, {{20.0, 660.0}, {362.0, 60.0}}, label: 'probe o002view.', value: empty
+                        Other, 0x10565be60, {{79.0, 660.0}, {51.0, 60.0}}
+                        Other, 0x105657670, {{138.0, 660.0}, {51.0, 60.0}}
+                        Other, 0x10565cfa0, {{213.0, 660.0}, {51.0, 60.0}}
+                        Other, 0x10565cc20, {{272.0, 660.0}, {51.0, 60.0}}
+                        Other, 0x10565c550, {{331.0, 660.0}, {51.0, 60.0}}
+                        Other, 0x10565d300, {{197.0, 689.0}, {8.0, 2.0}}
+                        Other, 0x10565d650, {{20.0, 720.0}, {362.0, 60.0}}
+                          Other, 0x10565d9d0, {{20.0, 720.0}, {51.0, 60.0}}
+                          Other, 0x10565dd20, {{20.0, 720.0}, {362.0, 60.0}}
+                            TextField, 0x10565e070, {{20.0, 720.0}, {362.0, 60.0}}, label: 'probe o002novalue.'
+                          Other, 0x10565e3e0, {{79.0, 720.0}, {51.0, 60.0}}
+                          Other, 0x10565e730, {{138.0, 720.0}, {51.0, 60.0}}
+                          Other, 0x10565eab0, {{213.0, 720.0}, {51.0, 60.0}}
+                          Other, 0x10565ee40, {{272.0, 720.0}, {51.0, 60.0}}
+                          Other, 0x10565f1b0, {{331.0, 720.0}, {51.0, 60.0}}
+                          Other, 0x10565f550, {{197.0, 749.0}, {8.0, 2.0}}
+    Window, 0x10565f8a0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10565fbf0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10565ff60, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x106870510, pid: 77659, label: 'Muhasabah'
+Query chain:
+ →Find: Application 'com.muhasabah.app'
+  Output: {
+    Application, 0x116713760, pid: 77659, label: 'Muhasabah'
+  }
+
