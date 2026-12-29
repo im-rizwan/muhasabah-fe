@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { ThemeProvider } from '@/theme';
-import { pageMoves, pageRan } from '@/utils/page-moves';
+import { PAGE_MOVES, pageRan } from '@/utils/page-moves';
 import { DaySlide } from '../DaySlide';
 import type { PieceState, SlidePiece } from '../day-slide';
 
@@ -213,7 +213,7 @@ it('the last thing of the day: it says so, and there is nothing left to slide or
 
 it('a finger that only stops the page as it runs on opens nothing', async () => {
   await open();
-  pageMoves();
+  PAGE_MOVES.onScroll();
   await tap(6);
   expect(opened).not.toHaveBeenCalled();
   await wait(300);
@@ -221,6 +221,15 @@ it('a finger that only stops the page as it runs on opens nothing', async () => 
   expect(opened).toHaveBeenCalledTimes(1);
   // A busy phone tells of the page's last move only after the finger came down
   expect(pageRan(Date.now() - 50)).toBe(false);
-  pageMoves();
+  PAGE_MOVES.onScroll();
   expect(pageRan(Date.now() - 50)).toBe(true);
+  // One that draws a frame only now and then is running until it says that it has stopped
+  await wait(300);
+  expect(pageRan(Date.now())).toBe(false);
+  PAGE_MOVES.onMomentumScrollBegin();
+  await wait(300);
+  expect(pageRan(Date.now())).toBe(true);
+  PAGE_MOVES.onMomentumScrollEnd();
+  expect(pageRan(Date.now() - 1)).toBe(true);
+  expect(pageRan(Date.now() + 1)).toBe(false);
 });
