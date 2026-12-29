@@ -27,12 +27,14 @@ export interface VerseSheetProps {
   /** Bookmarks and notes are the person's own: left out where nobody is signed in. */
   onMark?: (on: boolean) => void;
   onWrite?: () => void;
+  /** What they read goes up to this verse. */
+  onReadTo?: () => void;
   onClose: () => void;
   onClosed?: () => void;
 }
 
 /** What can be done with a verse (picture 05). */
-export function VerseSheet({ visible, verse, quran, marked: isMarked, noted, onMark, onWrite, onClose, onClosed }: VerseSheetProps) {
+export function VerseSheet({ visible, verse, quran, marked: isMarked, noted, onMark, onWrite, onReadTo, onClose, onClosed }: VerseSheetProps) {
   // On its way out it goes on saying what was pressed
   const said = useRef(isMarked);
   if (visible) said.current = isMarked;
@@ -50,6 +52,17 @@ export function VerseSheet({ visible, verse, quran, marked: isMarked, noted, onM
             onPress={() => {
               onClose();
               onMark(!marked);
+            }}
+          />
+        ) : null}
+        {onReadTo ? (
+          <ListRow
+            chevron={false}
+            icon="check"
+            title="I read up to here"
+            onPress={() => {
+              onClose();
+              onReadTo();
             }}
           />
         ) : null}

@@ -104,8 +104,6 @@ jobs:
           (node lab/server.mjs > /tmp/lab/shots/server.txt 2>&1 &)
           xcrun simctl location "$id" set 13.0827,80.2707; xcrun simctl status_bar booted override --time 9:41 || true
           for t in 1 2 3; do xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build > /tmp/lab/ui-light-$t.log 2>&1 || true; grep -nE 'error:|Failed to|Timed out|\*\* TEST' /tmp/lab/ui-light-$t.log | head -20; ls /tmp/lab/shots/light-* > /dev/null 2>&1 && break; sleep 45; done
-          xcrun simctl ui booted appearance dark; xcrun simctl ui booted content_size accessibility-medium
-          for t in 1 2 3; do TEST_RUNNER_LOOK=dark xcodebuild test-without-building -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build > /tmp/lab/ui-dark-$t.log 2>&1 || true; grep -nE 'error:|Failed to|Timed out|\*\* TEST' /tmp/lab/ui-dark-$t.log | head -20; ls /tmp/lab/shots/dark-* > /dev/null 2>&1 && break; sleep 45; done
           curl -s localhost:3611/asked > /tmp/lab/shots/asked.txt
           cp ~/Library/Logs/DiagnosticReports/Muhasabah* /tmp/lab/shots/ 2>/dev/null || true; for f in /tmp/lab/shots/Muhasabah*; do [ -f "$f" ] && mv "$f" "$f.txt"; done
           cat /tmp/lab/shots/results.txt; cp -r /tmp/lab/shots .

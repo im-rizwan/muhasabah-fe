@@ -75,17 +75,10 @@ final class UITests: XCTestCase {
   func at(_ x: Double, _ y: Double, _ held: Double = 0) { let c = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)); if held > 0 { c.press(forDuration: held) } else { c.tap() }; Thread.sleep(forTimeInterval: 4) }
   func test3() {
     guard look == "light" else { return }
-    for held in [0, 0.12] {
-      mark("ROUND held \(held)"); form("has"); mark("press Sign in"); press("Sign in", 5); shot("signin")
-      for n in 1...3 where has("Welcome back", 1) { mark("tap Back \(n)"); at(54, 93, held); shot("after-back-\(n)") }
-      mark("press Forgot"); if has("You already have an account", 1) { press("Forgot password?", 5); for n in 1...3 where has("Reset your password", 1) { mark("tap Back from Forgot \(n)"); at(54, 93, held) } }
+    app.launch(); Thread.sleep(forTimeInterval: 12); shot("probes")
+    for k in ["o0", "o002", "o005", "o01", "o05", "o1", "o1view", "o1novalue", "o1nostate", "o1colour", "o002view", "o002novalue"] {
+      let e = any("probe \(k)."); say("\(k): text field \(app.textFields["probe \(k)."].exists), anything \(e.exists)" + (e.exists ? " type \(e.elementType.rawValue) \(e.frame) hittable \(e.isHittable)" : ""))
     }
-    form("quiet"); Thread.sleep(forTimeInterval: 3); mark("CODE keyboard is \(app.keyboards.firstMatch.exists)")
-    for held in [0, 0.12] {
-      mark("swipe down"); app.swipeDown(velocity: .fast); Thread.sleep(forTimeInterval: 2); mark("keyboard is \(app.keyboards.firstMatch.exists)")
-      if app.keyboards.firstMatch.exists { mark("tap the title"); at(100, 200); mark("keyboard is \(app.keyboards.firstMatch.exists)") }
-      for x in [46.0, 230.0, 340.0] { mark("tap box at \(x), held \(held)"); at(x, 340, held); mark("keyboard is \(app.keyboards.firstMatch.exists)"); shot("box") ; if app.keyboards.firstMatch.exists { break } }
-      if app.keyboards.firstMatch.exists { slow("12"); shot("typed-12") }
-    }
+    say(app.debugDescription)
   }
 }

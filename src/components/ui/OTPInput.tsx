@@ -195,7 +195,8 @@ const useStyles = makeStyles((t) => ({
     left: 0,
     right: 0,
     bottom: 0,
-    opacity: 0,
+    // Nothing of it is seen. With none at all, neither VoiceOver nor TalkBack finds the field, and an iPhone gives it no touch, so no Paste either
+    opacity: 0.02,
     color: 'transparent',
   },
 }));
