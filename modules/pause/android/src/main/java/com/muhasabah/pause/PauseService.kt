@@ -11,7 +11,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
-import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -282,7 +281,7 @@ class PauseService : Service() {
         }
       )
     }
-    val open = Intent(Intent.ACTION_VIEW, Uri.parse(words.optString("page", SETTINGS_PAGE))).setPackage(packageName)
+    val open = OpenActivity.at(this, words.optString("page", SETTINGS_PAGE))
     return NotificationCompat.Builder(this, CHANNEL)
       .setSmallIcon(R.drawable.ic_pause)
       .setColor(0xFF2C5D5B.toInt())
@@ -326,6 +325,12 @@ class PauseService : Service() {
     /** App → when they were last in it by their own choice. In memory only: it is nobody's record. */
     val openedAt: MutableMap<String, Long> = java.util.concurrent.ConcurrentHashMap()
 
+    /** They pressed "Change or turn off this limit" for this app: the app's page asks once, and opens it. In memory only. */
+    @Volatile var wanted: String? = null
+
+    /** The notification or a limit's page asked for the page of this in the app. */
+    @Volatile var opened = false
+
     /** When it last looked. */
     @Volatile var lastLook = 0L
       private set
@@ -348,6 +353,8 @@ class PauseService : Service() {
     fun forget() {
       openedAt.clear()
       saw = null to 0L
+      wanted = null
+      opened = false
       synchronized(noted) { noted.clear() }
     }
 

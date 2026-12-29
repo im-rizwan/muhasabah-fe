@@ -38,6 +38,14 @@ export const PAUSE = {
   /** Comes first while a prayer is in and not logged. Going on waits no longer for it, and no less. */
   prayer: { first: 'Pray first', prayed: 'I’ve prayed', open: 'Open {app}', example: 'It’s time for Isha' },
   /** Once the time is over that they chose themselves. */
+  /** Where the phone doesn't let us leave the app for them. */
+  stay: {
+    home: 'Now go to your home screen',
+    homeBody: 'Your phone doesn’t let us close {app} for you. Swipe up from the bottom, or press the home button.',
+    change: 'Now open Muhasabah',
+    changeBody: 'Your phone doesn’t let us open it from here. Go to your home screen and tap Muhasabah. The right page is ready there.',
+    back: 'Back',
+  },
   limit: {
     body: '{app} opens again tomorrow.',
     close: 'Close {app}',

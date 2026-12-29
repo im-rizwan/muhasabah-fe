@@ -3,14 +3,12 @@ package com.muhasabah.pause
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -90,7 +88,7 @@ internal class PausePage(context: Context, private val asked: Asked, private val
     words = plan.optJSONObject("words") ?: return false
     colors = plan.optJSONObject("colors")?.optJSONObject(if (night) "dark" else "light") ?: JSONObject()
     setBackgroundColor(ground)
-    val name = plan.optJSONObject("apps")?.optString(app).orEmpty().ifEmpty { if (example == null) app else words.optString("other") }
+    val name = nameOf(plan)
     if (asked.isLimit) {
       drawLimit(plan.optJSONObject("limitTitles")?.optString(app).orEmpty(), name)
       return true
@@ -200,11 +198,26 @@ internal class PausePage(context: Context, private val asked: Asked, private val
       end(Left.OPEN)
     }, wide(8))
     content.addView(button(say.optString("change"), Kind.SMALL) {
-      val page = Uri.parse(say.optString("page")).buildUpon().appendQueryParameter("app", app).build()
-      context.startActivity(Intent(Intent.ACTION_VIEW, page).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      // Which one isn't in the address: Android writes those down
+      PauseService.wanted = app
+      context.startActivity(OpenActivity.at(context, say.optString("page")))
       end(Left.CHANGE)
     }, wide(4))
   }
+
+  /** The phone didn't go where they wanted to: they are told how, and the app stays behind the page until they went. */
+  fun stay(how: Left) {
+    val say = words.optJSONObject("stay") ?: return
+    val kind = if (how == Left.CHANGE) "change" else "home"
+    val name = nameOf(PauseStore.plan(context) ?: return)
+    main.removeCallbacksAndMessages(null)
+    val middle = fresh(name)
+    middle.addView(text(say.optString(kind), 28f, "ink", SERIF).apply { setLineSpacing(0f, 1.2f) })
+    middle.addView(text(say.optString(kind + "Body").replace("{app}", name), 17f, "inkMuted", SANS), below(16))
+    content.addView(button(say.optString("back"), Kind.PLAIN) { begin() }, wide(0))
+  }
+
+  private fun nameOf(plan: JSONObject) = plan.optJSONObject("apps")?.optString(app).orEmpty().ifEmpty { if (example == null) app else words.optString("other") }
 
   private fun leave() {
     if (example == null) PauseStore.turnBack(context)

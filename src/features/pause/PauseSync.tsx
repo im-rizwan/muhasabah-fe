@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 
 import { PAUSE_HREF } from '@/features/navigation';
 import { whenForgotten } from '@/services/personal';
@@ -12,16 +12,17 @@ import { canPause } from './phone';
 import { Tell } from './Tell';
 import { usePauseSettings } from './settings';
 
-/** The standing notification opens this address, and "Change or turn off this limit" the same one with the app's name. */
+/** The standing notification opens this address, and so does "Change or turn off this limit". */
 const HERE = `muhasabah://${PAUSE_HREF}`;
 let followed = false;
+const asksForPage = async () => (await native?.opened().catch(() => false)) ?? false;
 
-/** With the app closed, the check of who is signed in ends on Today: from there it goes on to where the press meant. */
+/** With the app closed, the check of who is signed in ends on Today: from there it goes on to where the press meant. The address alone can get lost, so the phone's part is asked too. */
 async function follow(): Promise<void> {
   if (followed) return;
   followed = true;
-  const [page, app] = ((await Linking.getInitialURL().catch(() => null)) ?? '').split('?app=');
-  if (page === HERE) router.navigate(app ? { pathname: PAUSE_HREF, params: { app: decodeURIComponent(app) } } : PAUSE_HREF);
+  const [address, opened] = await Promise.all([Linking.getInitialURL().catch(() => null), asksForPage()]);
+  if (opened || address === HERE) router.navigate(PAUSE_HREF);
 }
 
 /** The phone's own part stops, and forgets the plan and what it counted. */
@@ -53,7 +54,11 @@ export function PauseSync() {
   const on = usePauseSettings((s) => s.settings.on);
   useEffect(() => usePauseSettings.getState().load(userId), [userId]);
   useEffect(() => {
-    if (native && userId) void follow();
+    if (!native || !userId) return;
+    void follow();
+    // And where the phone didn't let it open from there, and they opened Muhasabah themselves
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && void asksForPage().then((yes) => yes && router.navigate(PAUSE_HREF)));
+    return () => sub.remove();
   }, [userId]);
   if (!canPause || !user || !loaded) return null;
   // Someone's prayers are only looked at for those who turned it on

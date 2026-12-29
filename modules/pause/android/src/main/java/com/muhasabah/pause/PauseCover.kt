@@ -88,8 +88,14 @@ internal object PauseCover {
     }
     PauseService.openedAt.remove(asked.app)
     if (how == Left.HOME) context.startActivity(PauseActivity.homeScreen())
-    // It lies there until the other page is in front (PauseService), so that the app doesn't show in between
-    main.postDelayed({ take() }, LEAVE_MS)
+    // It lies there until the other page is in front (PauseService), so that the app doesn't show in between.
+    // A phone that holds our page back can hold this back too, without a word: then they are told how to go there
+    main.postDelayed({
+      Thread {
+        val still = PhoneUse.inFront(context, System.currentTimeMillis()) == asked.app
+        main.post { if (here == asked.app) if (still) page?.stay(how) else take() }
+      }.start()
+    }, LEAVE_MS)
   }
 
   private fun take() {
