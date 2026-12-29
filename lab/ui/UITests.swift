@@ -59,7 +59,7 @@ final class UITests: XCTestCase {
     press("Back"); if !has("You already have an account") { shot("back-once"); say("    Back once wasn't enough"); press("Back") }
     check("Back: the page as it was", has("You already have an account")); shot("back")
     press("Forgot password?"); check("Forgot has it too", has("Reset your password") && email() == "has@lab.example"); shot("forgot"); press("Sign in"); check("from there to Sign in", has("Welcome back"))
-    form("quiet"); check("201 for an address: the code page", has("No code in the email?")); say("    code field found: \(app.textFields["Verification code"].exists)"); shot("code-keyboard"); hide(); shot("code")
+    form("quiet"); check("201 for an address: the code page", has("No code in the email?")); check("a screen reader finds the code field", app.textFields["Code from your email"].waitForExistence(timeout: 5)); shot("code-keyboard"); hide(); shot("code")
     code("111111"); check("a wrong code says what to do", has("That code isn")); hide(); shot("wrong")
     app.terminate(); app.launch(); Thread.sleep(forTimeInterval: 5); check("closed and opened again: the code page", has("quiet@lab.example")); hide(); shot("again")
     check("too old", has("This code has expired", 95)); shot("expired"); press("Send a new code", 3); check("a new one", has("New code sent")); hide(); shot("resent")
