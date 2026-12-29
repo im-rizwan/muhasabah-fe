@@ -45,6 +45,17 @@ const pinch = async (a, b, x, y, k = 18, ms = 16) => { const at = (d) => [[0, x 
 /** What the page was told, for finding out why. */
 const spy = () => run(`if (!window.__ev) { window.__ev = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'wheel', 'gesturestart']) addEventListener(t, (e) => __ev.push([t.slice(0, 12), e.pointerId, e.pointerType, Math.round(e.clientX ?? 0), Math.round(performance.now())].join(':')), true); } __ev.length = 0; 1`), seen = () => run(`(window.__ev ?? []).join(' ')`);
 const Y = 54, OPEN = 'data=rich&at=15:50&theme=light';
+await part('probe', async () => {
+  const how = async (what) => console.log('probe', what, '|', JSON.stringify(await run(`({ scale: visualViewport.scale, url: location.search.slice(0, 60), history: history.length, label: ${Q('day-slide-bar')}?.getAttribute('aria-label'), action: getComputedStyle(${Q('day-slide-bar')}).touchAction, own: ${Q('day-slide-bar')}.style.touchAction, box: ${Q('day-slide-bar')}.getBoundingClientRect().toJSON(), said: (window.__m ?? []).splice(0).join(' ') })`)));
+  const ears = () => run(`window.__m = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel', 'wheel', 'popstate', 'pageshow', 'pagehide']) addEventListener(t, (e) => __m.push(t + ':' + (e.pointerId ?? e.touches?.length ?? e.deltaY ?? '') + '@' + Math.round(performance.now())), true); addEventListener('touchmove', (e) => { __m.push('m' + e.touches.length + (e.cancelable ? '' : 'X') + (e.defaultPrevented ? 'P' : '')); }); 1`);
+  await size(390, 844); await open('data=rich&at=15:50&theme=dark'); await open(OPEN); await sleep(1500); await ears(); const b = await box(Q('day-slide-bar')), y = b.t + Y; await how('open');
+  for (let i = 0; i < 6; i += 1) { await drag([[110, y], ...line([110, y], [330, y], 5)], 14); await touch('touchEnd'); await sleep(500); await how(`fast right ${i}`); }
+  await open(OPEN); await sleep(1500); await ears(); await pinch(260, 150, 195, y, 10); await sleep(900); await how('in'); await pinch(150, 260, 195, y, 10); await sleep(900); await how('out');
+  await pinch(320, 96, 195, y, 40, 8); await sleep(900); await how('weeks'); await pinch(80, 330, 195, y + 34, 40, 8); await sleep(900); await how('out from the weeks'); await shot('zoomed');
+  await touch('touchStart', 150, y); await move([150, y], [4, y], 26, 12); await sleep(400); await touch('touchEnd'); await sleep(700); await how('yesterday');
+  await open('data=rich&at=15:50&theme=light&motion=reduce'); await sleep(1500); await ears(); await how('still page'); await pinch(260, 150, 195, y, 10); await sleep(900); await how('still in');
+  await cdp('Emulation.setTouchEmulationEnabled', { enabled: false }); await size(1280, 860, 1, false); await open(OPEN); await sleep(1500); await ears(); const w = await box(Q('day-slide-bar')); for (let i = 0; i < 9; i += 1) { await cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: w.x, y: w.y, deltaX: 0, deltaY: 6, modifiers: 2 }); await sleep(16); } await sleep(900); await how('trackpad'); await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+});
 await part('stills', async () => {
   for (const [name, w, q] of [['day', 390, OPEN], ['day-dark-360', 360, 'data=rich&at=15:50&theme=dark'], ['long', 390, 'data=long&at=15:50&theme=light']]) { await size(w, w === 360 ? 740 : 844); await open(q); await sleep(900); await shot(name); await room(name); }
 });

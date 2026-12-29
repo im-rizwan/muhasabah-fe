@@ -66,6 +66,8 @@ const TASK_STATUSES = [
 function mockApi({ summary = summaryOf('2026-12-14'), times = TIMES as unknown, tasks = [] as Task[], holds = [] as IntentionHold[] } = {}) {
   mockRoutine();
   jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
+  // The weeks behind the bar, read once Today has settled
+  jest.spyOn(rhythmApi, 'insights').mockResolvedValue({ days: [] } as never);
   jest.spyOn(intentionsApi, 'tasks').mockResolvedValue({ items: tasks, total: tasks.length, ...PAGE });
   jest.spyOn(intentionsApi, 'holds').mockResolvedValue({ items: holds, total: holds.length, ...PAGE });
   jest.spyOn(intentionsApi, 'intentions').mockResolvedValue([]);

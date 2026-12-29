@@ -5,6 +5,9 @@ import type { Spread } from './own-touches';
 type SafariGesture = UIEvent & { scale: number; clientX: number; clientY: number };
 /** A trackpad says nothing when the fingers go: they have when nothing has come for this long. */
 const GONE_MS = 180;
+/** A trackpad is one step at a time: how far a pinch on it goes differs from one to the next. */
+const ONE_STEP = 1.75;
+const oneStep = (apart: number): number => Math.max(1 / ONE_STEP, Math.min(ONE_STEP, apart));
 /** How much of the wheel is how far apart: the browsers' own feel for zooming a page. */
 const PER_WHEEL = 0.01;
 
@@ -38,7 +41,7 @@ export function ownTouches(view: View | null, ours: () => boolean, spread?: Spre
     if (!e.ctrlKey) return;
     e.preventDefault();
     if (!apart) begin(e);
-    apart *= Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * PER_WHEEL);
+    apart = oneStep(apart * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * PER_WHEEL));
     spread?.(apart, at.x, at.y, false);
     clearTimeout(gone);
     gone = setTimeout(end, GONE_MS);
@@ -50,7 +53,7 @@ export function ownTouches(view: View | null, ours: () => boolean, spread?: Spre
     const g = e as SafariGesture;
     if (e.type === 'gesturestart') begin(g);
     if (!apart) return;
-    apart = Math.max(0.05, g.scale);
+    apart = oneStep(g.scale);
     if (e.type === 'gestureend') end();
     else spread?.(apart, at.x, at.y, false);
   };
