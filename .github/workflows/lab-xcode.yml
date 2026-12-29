@@ -19,7 +19,7 @@ jobs:
         with: { node-version: '22', cache: npm }
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
       - uses: actions/checkout@v4
-        with: { repository: im-rizwan/track-your-life, ref: 39d4cd96f11e59a52df63651de877205c23d4d1d, path: backend }
+        with: { repository: im-rizwan/track-your-life, ref: 939936f9e025409666e5f4369792635cc5d9cb1a, path: backend }
       - uses: actions/setup-go@v5
         with: { go-version-file: backend/server/go.mod, cache-dependency-path: backend/server/go.sum }
       - run: mkdir programs && cd backend/server && CGO_ENABLED=0 go build -o ../../programs/ ./cmd/server ./cmd/migrate && cd ../.. && mv backend /tmp/backend
