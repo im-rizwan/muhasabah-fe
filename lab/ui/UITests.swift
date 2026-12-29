@@ -47,7 +47,7 @@ final class UITests: XCTestCase {
   func slow(_ text: String) { for c in text { app.typeText(String(c)); Thread.sleep(forTimeInterval: 0.12) } }
   func code(_ c: String) {
     // Its field can't be seen, only its boxes
-    for _ in 0..<4 where !app.keyboards.firstMatch.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.33)).tap(); _ = app.keyboards.firstMatch.waitForExistence(timeout: 4) }
+    for _ in 0..<4 where !app.keyboards.firstMatch.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.115, dy: 0.389)).tap(); _ = app.keyboards.firstMatch.waitForExistence(timeout: 4) }
     if !app.keyboards.firstMatch.exists { return check("the code can be typed", false) }
     slow(c); Thread.sleep(forTimeInterval: 3)
   }
