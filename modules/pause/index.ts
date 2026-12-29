@@ -56,6 +56,8 @@ export interface PauseNative {
   /** Forgets everything and stops. */
   clear(): Promise<void>;
   status(): Promise<PauseStatus>;
+  /** The app whose limit they just pressed to change, on the page that closed it. Said once. */
+  wanted(): Promise<string | null>;
   /** The last days, the oldest first (UseDay[], as JSON); "[]" until it is switched on. */
   use(days: number): Promise<string>;
   /** PhoneApp[], as JSON. */

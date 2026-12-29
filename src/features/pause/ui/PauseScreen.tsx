@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
@@ -107,16 +107,6 @@ function Ready({ alone, knows: { status, days, apps, settled }, refresh }: { alo
       setSaid(savedWords(name, rule));
     },
   });
-  // "Change or turn off this limit", on the page that closed the app
-  const { app: asked } = useLocalSearchParams<{ app?: string }>();
-  const wanted = apps.find((a) => a.id === asked && a.canPause);
-  useEffect(() => {
-    if (!wanted) return;
-    sheet.open(wanted, null);
-    router.setParams({ app: undefined });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each time it's asked for
-  }, [wanted?.id]);
-
   const last = days.length - 1;
   const day = days[at] ?? days[last];
   const use = usageOn(day, days, apps);
@@ -129,6 +119,17 @@ function Ready({ alone, knows: { status, days, apps, settled }, refresh }: { alo
   const found = troubleOf(status, settings, Date.now());
   const trouble = settled || found?.kind === 'over' ? found : null;
   const now = usageOn(days[last], days, apps);
+  // "Change or turn off this limit", on the page that closed the app. Asked each time the phone was asked anew
+  useEffect(() => {
+    void native?.wanted().then(
+      (id) => {
+        const use = id ? now.find((u) => u.app.id === id) : null;
+        if (use) sheet.open(use.app, use);
+      },
+      () => undefined
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [days]);
 
   function allOff() {
     change({ on: false });

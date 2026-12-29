@@ -14,7 +14,7 @@ jest.setTimeout(SMOKE_TEST_TIMEOUT_MS);
 
 /** Screen time, in the real app on an Android phone: the figures first, one question for each app, and the truth about whether it works. */
 jest.mock('../../../modules/pause', () => ({
-  native: Object.fromEntries(['setPlan', 'clear', 'status', 'use', 'apps', 'icons', 'preview', 'openUseSettings', 'openOverSettings', 'openBackgroundSettings', 'openAppPage'].map((name) => [name, jest.fn()])),
+  native: Object.fromEntries(['setPlan', 'clear', 'status', 'wanted', 'use', 'apps', 'icons', 'preview', 'openUseSettings', 'openOverSettings', 'openBackgroundSettings', 'openAppPage'].map((name) => [name, jest.fn()])),
 }));
 const { native } = jest.requireMock<{ native: Record<string, jest.Mock> }>('../../../modules/pause');
 const FINE: PauseStatus = { use: true, over: true, running: true, background: true, restricted: false, maker: 'google', missed: null, shown: 0, looked: 0, saw: null, sawAt: 0, noted: '[]', trouble: '', turnedBack: '{}', prayed: [] };
@@ -153,9 +153,9 @@ it('shows what it saw and did, for one picture that says what is wrong', async (
 });
 
 it('leads from “Change or turn off this limit” to that app', async () => {
+  native.wanted.mockResolvedValueOnce(IG);
   await setUp();
-  await openApp('/settings');
-  await act(async () => router.push({ pathname: '/settings/pause', params: { app: IG } }));
+  await openApp('/settings/pause');
   await screen.findByText('When I open Instagram');
 });
 

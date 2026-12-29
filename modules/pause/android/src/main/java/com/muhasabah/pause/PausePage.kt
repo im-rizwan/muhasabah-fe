@@ -200,8 +200,9 @@ internal class PausePage(context: Context, private val asked: Asked, private val
       end(Left.OPEN)
     }, wide(8))
     content.addView(button(say.optString("change"), Kind.SMALL) {
-      val page = Uri.parse(say.optString("page")).buildUpon().appendQueryParameter("app", app).build()
-      context.startActivity(Intent(Intent.ACTION_VIEW, page).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      // Which one isn't in the address: Android writes those down
+      PauseService.wanted = app
+      context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(say.optString("page"))).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
       end(Left.CHANGE)
     }, wide(4))
   }

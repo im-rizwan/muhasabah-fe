@@ -12,7 +12,7 @@ import { canPause } from './phone';
 import { Tell } from './Tell';
 import { usePauseSettings } from './settings';
 
-/** The standing notification opens this address, and "Change or turn off this limit" the same one with the app's name. */
+/** The standing notification opens this address, and so does "Change or turn off this limit". */
 const HERE = `muhasabah://${PAUSE_HREF}`;
 let followed = false;
 
@@ -20,8 +20,7 @@ let followed = false;
 async function follow(): Promise<void> {
   if (followed) return;
   followed = true;
-  const [page, app] = ((await Linking.getInitialURL().catch(() => null)) ?? '').split('?app=');
-  if (page === HERE) router.navigate(app ? { pathname: PAUSE_HREF, params: { app: decodeURIComponent(app) } } : PAUSE_HREF);
+  if ((await Linking.getInitialURL().catch(() => null)) === HERE) router.navigate(PAUSE_HREF);
 }
 
 /** The phone's own part stops, and forgets the plan and what it counted. */

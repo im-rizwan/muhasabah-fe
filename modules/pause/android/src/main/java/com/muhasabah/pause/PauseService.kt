@@ -326,6 +326,9 @@ class PauseService : Service() {
     /** App → when they were last in it by their own choice. In memory only: it is nobody's record. */
     val openedAt: MutableMap<String, Long> = java.util.concurrent.ConcurrentHashMap()
 
+    /** They pressed "Change or turn off this limit" for this app: the app's page asks once, and opens it. In memory only. */
+    @Volatile var wanted: String? = null
+
     /** When it last looked. */
     @Volatile var lastLook = 0L
       private set
@@ -348,6 +351,7 @@ class PauseService : Service() {
     fun forget() {
       openedAt.clear()
       saw = null to 0L
+      wanted = null
       synchronized(noted) { noted.clear() }
     }
 

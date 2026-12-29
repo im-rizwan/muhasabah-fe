@@ -51,6 +51,8 @@ class PauseModule : Module() {
       )
     }
 
+    AsyncFunction("wanted") { PauseService.wanted.also { PauseService.wanted = null } }
+
     // Empty until the person has switched it on
     AsyncFunction("use") { days: Int -> if (PhoneUse.allowed(context)) PhoneUse.days(context, days) else "[]" }
     AsyncFunction("apps") { PhoneUse.list(context) }
