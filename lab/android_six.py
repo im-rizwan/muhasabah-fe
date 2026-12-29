@@ -118,18 +118,18 @@ def hands():
     # Hold, then pull up: glasses of water are the only amount up to eight here
     for k in range(len(at)):
         if ORDER[k] == 't':
-            H.down(at[k], y); time.sleep(.55); H.up(); time.sleep(.9); t = words()
+            H.down(at[k], y); time.sleep(.8); H.up(); time.sleep(.9); t = words()
             if 'glasses' in t and 'Your size' in t: back(); break
             back(); time.sleep(.3)
             if label() != 'day': L, y, R = open_()
     else: return check('water is there to pull', False)
-    def fill(): time.sleep(.4); H.down(at[k], y); time.sleep(.55); H.move((at[k], y), (at[k], y - 75 * D), 34, 18); time.sleep(.4)
+    def fill(): time.sleep(.4); H.down(at[k], y); time.sleep(.8); H.move((at[k], y), (at[k], y - 75 * D), 34, 18); time.sleep(.4)
     frames('fill', 6, lambda: (fill(), shot('filling'), H.up(), time.sleep(1.2)), '1080x2400'); shot('filled'); check('water is filled by hand', bool(re.search(r'[1-8] of 8 glasses|Drink water, 8 glasses', words())), '; '.join(re.findall(r'[^|]*glasses[^|]*', words()))[:200])
     u = find('Undo', 2); u and press(u, 1.2)
     L, y, R = open_(); a, b = at[1], at[8]
-    frames('sweep', 6, lambda: (time.sleep(.4), H.down(a, y), time.sleep(.55), H.move((a, y), (b, y), 40, 18), time.sleep(.3), shot('sweeping'), H.up(), time.sleep(1.2)), '1080x2400'); t = words(); check('a sweep does several, and says so once', 'things are done' in t, t[-300:]); check('and no prayer', did() == d, f'{d} to {did()}'); shot('swept')
+    frames('sweep', 6, lambda: (time.sleep(.4), H.down(a, y), time.sleep(.8), H.move((a, y), (b, y), 40, 18), time.sleep(.3), shot('sweeping'), H.up(), time.sleep(1.2)), '1080x2400'); t = words(); check('a sweep does several, and says so once', 'things are done' in t, t[-300:]); check('and no prayer', did() == d, f'{d} to {did()}'); shot('swept')
     L, y, R = open_(); a = at[2]; to = at[13] + 40
-    frames('carry', 7, lambda: (time.sleep(.4), H.down(a, y), time.sleep(.55), H.move((a, y), (a, y + 60 * D), 16, 18), H.move((a, y + 60 * D), (to, y + 62 * D), 40, 18), time.sleep(.4), shot('carrying'), H.up(), time.sleep(1.2)), '1080x2400'); t = words(); check('a thing is carried to after Maghrib', 'after Maghrib today' in t, t[-300:]); shot('carried')
+    frames('carry', 7, lambda: (time.sleep(.4), H.down(a, y), time.sleep(.8), H.move((a, y), (a, y + 60 * D), 16, 18), H.move((a, y + 60 * D), (to, y + 62 * D), 40, 18), time.sleep(.4), shot('carrying'), H.up(), time.sleep(1.2)), '1080x2400'); t = words(); check('a thing is carried to after Maghrib', 'after Maghrib today' in t, t[-300:]); shot('carried')
 def days():
     still(False); L, y, R = open_(); mid = (L + R) / 2; D = 2.625
     frames('yesterday', 6, lambda: (time.sleep(.4), H.down(mid, y), H.move((mid, y), (L - 14 * D, y), 26, 16), time.sleep(.6), H.up(), time.sleep(1.2)), '1080x2400'); t = words(); check('slid on into yesterday', 'Yesterday' in t, t[:200]); shot('yesterday')
@@ -141,7 +141,11 @@ def days():
 def counted():
     still(True); L, y, R = open_(); w = R - L; D = 2.625; d = did(); rnd = random.Random(5)
     def wrong():
-        t = words(); return '' if 'Your day' in t and 'Yesterday' not in t and did() == d else t[:120]
+        t = words()
+        for _ in range(6):
+            if 'Your day' in t or 'Close' in t: break
+            shell('input swipe 540 900 540 2200 150'); time.sleep(.6); t = words()
+        return '' if 'Your day' in t and 'Yesterday' not in t and 'Close' not in t and 'Undo' not in t and did() == d else t[:120]
     def count(name, n, f):
         bad = []
         for i in range(n):
@@ -152,7 +156,7 @@ def counted():
     def slip(): H.pinch(200 * D, 200 * D * rnd.uniform(.93, 1.08), rnd.uniform(L + 300, R - 300), y, 6)
     def scroll():
         x = rnd.uniform(L + 40, R - 40); H.down(x, y); H.move((x, y), (x + rnd.uniform(-20, 20), y - rnd.uniform(150, 500)), rnd.randint(4, 14), 12); H.up(); time.sleep(.6); [shell('input swipe 540 900 540 2200 120') for _ in range(2)]; time.sleep(.4)
-    def off(): x = rnd.uniform(L + 60, R - 260); H.down(x, y); time.sleep(.55); H.move((x, y), (x + 200, y), 10, 14); H.move((x + 200, y), (x + 200, y - 150 * D), 10, 14); H.up()
+    def off(): x = rnd.uniform(L + 60, R - 260); H.down(x, y); time.sleep(.8); H.move((x, y), (x + 200, y), 10, 14); H.move((x + 200, y), (x + 200, y - 150 * D), 10, 14); H.up()
     def stop():
         shell('input swipe 540 1700 540 900 300'); time.sleep(.5); H.down(540, 900); H.move((540, 900), (540, 1300), 5, 8); H.up(); time.sleep(rnd.uniform(.03, .16)); H.down(rnd.uniform(L + 40, R - 40), y); time.sleep(.05); H.up(); time.sleep(.8); e = words(); 'Close' in e and wrongs.append(e[:80]); 'Close' in e and back(); shell('input swipe 540 900 540 2200 120'); time.sleep(.6)
     wrongs = []; [stop() for _ in range(20)]; check(f'a finger that stops the page as it runs opens nothing on the bar: 20 times, {len(wrongs)} wrong', not wrongs, ' ; '.join(wrongs[:3])); open_()

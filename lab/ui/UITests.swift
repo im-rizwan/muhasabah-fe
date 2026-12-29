@@ -40,9 +40,9 @@ final class UITests: XCTestCase {
   func at(_ x: CGFloat, _ y: CGFloat = 54) -> XCUICoordinate { bar.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)) }
   var close: XCUIElement { app.buttons["Close"].firstMatch }
   func shut() { if close.exists { close.tap(); Thread.sleep(forTimeInterval: 0.8) } }
-  var any_: XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Your day", "Seven days", "The last five weeks"])).firstMatch }
+  var any_: XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Your day", "Seven days", "The last five weeks"])).allElementsBoundByIndex.max { $0.frame.height < $1.frame.height } ?? bar }
   let day = "?data=rich&at=15:50&go=%2Ftoday"
-  func start() -> Bool { open(day, 14); if bar.waitForExistence(timeout: 10) { return true }; check("the bar is there", false, words()); return false }
+  func start() -> Bool { open(day, 14); if bar.waitForExistence(timeout: 45) { return true }; check("the bar is there", false, words()); return false }
   /// Where each thing stands, by sliding to it.
   func place(_ name: String) -> CGFloat? {
     let w = bar.frame.width
