@@ -1,0 +1,34 @@
+PASS Today
+PASS the phone with the entries asks
+PASS says the day
+PASS stopped
+PASS locked
+PASS the phone first
+PASS asked twice
+PASS nothing happened
+PASS now it waits
+PASS Today says the day
+PASS also after a restart
+PASS closes for the day
+PASS Settings says the day
+PASS back to the lock
+PASS the scan opens there too
+PASS stopped: it is still open
+PASS and at the second start
+PASS Today
+PASS the phone with the entries asks
+PASS says the day
+PASS stopped
+PASS locked
+PASS the phone first
+PASS asked twice
+PASS nothing happened
+PASS now it waits
+PASS Today says the day
+PASS also after a restart
+PASS closes for the day
+PASS Settings says the day
+PASS back to the lock
+PASS the scan opens there too
+PASS stopped: it is still open
+PASS and at the second start
