@@ -1,0 +1,6 @@
+PASS slides do nothing: 60 times, 0 wrong
+PASS scrolls are the page’s: 40 times, 0 wrong
+PASS small slips of two fingers are nothing: 40 times, 0 wrong
+FAIL pinches are one step: 40 times, 4 wrong (Your day ; Your day ; Your day ; Your day)
+PASS holding and letting go off the bar is nothing: 20 times, 0 wrong
+PASS no errors on the page
