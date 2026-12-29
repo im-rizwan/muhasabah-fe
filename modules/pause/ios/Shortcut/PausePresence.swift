@@ -44,6 +44,13 @@ final class PausePresence {
 public class PauseAppDelegateSubscriber: ExpoAppDelegateSubscriber {
   public func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
     PausePresence.shared.start()
+    let lab = ProcessInfo.processInfo.environment["LAB_PAUSE"] ?? ""
+    if let file = ProcessInfo.processInfo.environment["LAB_PLAN"], let data = FileManager.default.contents(atPath: file) {
+      do { ShortcutShelf.shared.setPlan(try JSONDecoder().decode(ShortcutPlan.self, from: data)) } catch { print("LAB plan \(error)") }
+      print("LAB comes \(PauseByShortcut.comes(before: "instagram"))")
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1) { PauseByShortcut.show(before: "instagram"); print("LAB shown") }
+    }
+    LabView.close = lab == "no"
     return true
   }
 }

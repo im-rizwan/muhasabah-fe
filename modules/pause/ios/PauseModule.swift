@@ -21,6 +21,7 @@ public class PauseModule: Module {
     Name("MuhasabahPauseApple")
 
     Constant("screenTime") { Self.screenTime }
+    Constant("lab") { ProcessInfo.processInfo.environment["LAB_PAUSE"] ?? "" }
     Constant("shortcut") { PauseByShortcut.canRun }
 
     Events("onSeen")

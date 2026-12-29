@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 /** The page before an app: what PauseActivity.kt draws on Android. It holds no words and no rules of its own. */
+enum LabView { nonisolated(unsafe) static var close = false }
 struct PauseView: View {
   let app: String
   @State var rules: ShortcutRules
@@ -54,6 +55,7 @@ struct PauseView: View {
     .foregroundStyle(color("ink"))
     .onAppear {
       card = rules.plan.cards.randomElement()
+      if LabView.close { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { leave() } }
       left = Int(rules.plan.wait / 1000)
     }
     .task {
