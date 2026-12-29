@@ -26,8 +26,12 @@ internal object PauseStore {
 
   private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
+  /**
+   * One from before the app was updated lacks words that the page needs. It counts as none, so apps open as
+   * usual until Muhasabah is opened once and writes it anew.
+   */
   @Synchronized
-  fun plan(context: Context): JSONObject? = plan ?: read(context, PLAN)?.also { plan = it }
+  fun plan(context: Context): JSONObject? = plan ?: read(context, PLAN)?.takeIf { it.optJSONObject("words")?.has("opening") == true }?.also { plan = it }
 
   @Synchronized
   fun setPlan(context: Context, next: JSONObject) {
