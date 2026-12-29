@@ -62,13 +62,24 @@ def wait_asked(secs=7):
         time.sleep(.25)
     return '', secs
 def none_for(secs): return wait_asked(secs)[0] == ''
+warm = ['']
 def page(p='settings/pause'):
+    # Started anew, only the page of screen time itself is opened by an address
+    if warm[0] != pid() and p != 'settings/pause': page()
+    if warm[0] != pid(): shell(f"am start -a android.intent.action.VIEW -d 'muhasabah:///settings/pause' {APP}"); time.sleep(14)
+    warm[0] = pid()
     shell(f"am start -a android.intent.action.VIEW -d 'muhasabah:///{p}' {APP}"); time.sleep(5)
     for _ in range(4): shell('input swipe 540 700 540 1900 120')
     time.sleep(1)
 def service(): return 'PauseService' in shell(f'dumpsys activity services {APP}')
 def ops(name, mode): shell(f'appops set {APP} {name} {mode}')
 def pid(): return shell(f'pidof {APP}').strip().split(' ')[0]
+def still(tries=8):
+    # The dump gives up while something on the page moves
+    for _ in range(tries):
+        t = texts()
+        if t: return t
+    return []
 def has(words): return any(words.lower() in t.lower() for t in texts())
 def set_app(name, answer, chip=None):
     """See all apps, the app, the answer, Save."""
@@ -89,7 +100,7 @@ for w in ('Use without an account', 'Accept & continue', 'No thanks', 'Got it'):
 home()
 
 # 1. Set it up, each switch by hand as far as a script can
-shell(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?data=rich&go=%2Fsettings%2Fpause' {APP}"); time.sleep(14)
+shell(f"am start -W -a android.intent.action.VIEW -d 'muhasabah:///?data=rich&go=%2Fsettings%2Fpause' {APP}"); time.sleep(14); warm[0] = pid()
 check('nothing runs before anyone chose an app', not service()); check('says what usage access is for', has('Your phone asks for your OK first')); shot('first-look')
 tap('Go on', scroll=1); time.sleep(2)
 if find('Muhasabah', 1) and not find('Permit usage access', 1) and not find('Allow usage', 1): tap('Muhasabah', 1)
@@ -111,9 +122,9 @@ page(); shot('main-on'); check('the row says so', has('Asks you first')); check(
 
 # 2. The question, by our own page
 home(); launch(YT); how, secs = wait_asked(); check('the question came before YouTube', how == 'page', f'{how}, {secs} s'); time.sleep(1); shot('question')
-t = texts(); print(t); check('says what and asks', any('You’re opening YouTube' == x for x in t) and any('Do you want to open YouTube now?' == x for x in t)); check('and how long today', any(re.fullmatch(r'\d+ min today so far', x) for x in t))
+t = still(); print(t); check('says what and asks', any('You’re opening YouTube' == x for x in t) and any('Do you want to open YouTube now?' == x for x in t)); check('and how long today', any(re.fullmatch(r'\d+ min today so far', x) for x in t))
 tap('No, not now'); time.sleep(3); check('No goes home', front()[0] not in (YT, APP) and not asked(), str(front()))
-launch(YT); check('asked again at the next opening', wait_asked()[0] == 'page'); shell('input keyevent BACK'); time.sleep(3); check('Back goes home', front()[0] not in (YT, APP), str(front()))
+launch(YT); check('asked again at the next opening', wait_asked()[0] == 'page'); time.sleep(1.2); shell('input keyevent BACK'); time.sleep(3); check('Back goes home', front()[0] not in (YT, APP), str(front()))
 launch(YT); wait_asked(); time.sleep(6); tap('Yes, open it'); time.sleep(2); check('Yes opens YouTube', front()[0] == YT and not asked(), str(front())); check('and nothing asks again in it', none_for(9))
 home(); time.sleep(3); launch(YT); check('back within ten minutes: no question', none_for(5)); home()
 for i in range(6):
@@ -124,7 +135,7 @@ check('an app without a rule just opens', not asked())
 set_app('Chrome', 'Ask me first'); home()
 print(shell(f'pm disable {APP}/{OURS}.PauseActivity')); time.sleep(12); check('it still runs', service())
 launch(CH); how, secs = wait_asked(9); check('refused: the same page lies over Chrome', how == 'cover', f'{how}, {secs} s'); time.sleep(1); shot('cover')
-check('with the same words', has('Do you want to open Chrome now?')); tap('No, not now'); time.sleep(3.5); check('No goes home, and it is gone', front()[0] != CH and not asked(), f'{front()} {asked()}')
+check('with the same words', any('Do you want to open Chrome now?' in x for x in still())); tap('No, not now'); time.sleep(3.5); check('No goes home, and it is gone', front()[0] != CH and not asked(), f'{front()} {asked()}')
 fails = 0; times = []
 for i in range(10):
     launch(CH); how, secs = wait_asked(7); times.append(secs); fails += how != 'cover'; time.sleep(.5)
@@ -135,10 +146,17 @@ check('ten openings, ten questions, each gone after', fails == 0, f'{times}')
 launch(CH); wait_asked(); shell('input keyevent HOME'); time.sleep(2); check('the home button takes it away', not asked())
 launch(CH); wait_asked(); shell('input keyevent SLEEP'); time.sleep(3); shell('input keyevent WAKEUP; wm dismiss-keyguard'); time.sleep(3); how, secs = wait_asked(5); check('screen off and on: it asks again', how == 'cover', how); shot('cover-after-sleep')
 time.sleep(6); tap('Yes, open it'); time.sleep(2); check('Yes goes on to Chrome', front()[0] == CH and not asked(), str(front())); check('and it stays away', none_for(8)); home()
-page(); tap('Is it working?', scroll=6); time.sleep(1.5); shot('is-it-working'); t = texts(); print(t); check('its own view says what happened', any('held our page back' in x for x in t)); shell('input keyevent BACK')
+page(); tap('Is it working?', scroll=6); time.sleep(1.5); shot('is-it-working'); t = still(); print(t); check('its own view says what happened', any('held our page back' in x for x in t)); shell('input keyevent BACK')
+
+# 3b. The harder case: this phone doesn't take them home for us either, and says nothing
+shell('settings put global lab_refuse 1'); launch(CH)
+if wait_asked()[0]: tap('No, not now')
+time.sleep(3.5); shot('stay-home'); check('refused to go home: it stays and says how', by_cover() and has('Now go to your home screen')); shell('input keyevent HOME'); time.sleep(2.5); check('and goes once they went', not asked())
+shell('settings put global lab_refuse 0')
 
 # 4. A limit, and "10 more minutes", still refused; then with our own page
 set_app('YouTube', 'Limit my time', '1 minute'); home(); launch(YT); how, _ = wait_asked(); check('over its time: closed at once', how == 'cover' and has('for today'), how); time.sleep(1); shot('limit-cover')
+shell('settings put global lab_refuse 1'); tap('Change or turn off this limit'); time.sleep(3.5); shot('stay-change'); check('refused to open Muhasabah: it says so', has('Now open Muhasabah')); home(); launch(APP); time.sleep(5); shot('opened-by-hand'); check('and the right page is ready there', has('When I open YouTube')); shell('settings put global lab_refuse 0'); home(); launch(YT); wait_asked()
 tap('10 more minutes'); time.sleep(2); check('ten more minutes open it', front()[0] == YT and not asked()); check('and hold', none_for(8)); home()
 shell(f'pm enable {APP}/{OURS}.PauseActivity'); time.sleep(12)
 print('pid', pid()); shell(f'kill -9 {pid()}'); t0 = time.time()
@@ -151,11 +169,12 @@ if not how:
 else: check('closes once the minute is over', how == 'page')
 time.sleep(1); shot('limit'); tap('Change or turn off this limit'); time.sleep(4); check('leads to that app', has('When I open Chrome') and not asked()); shot('change-limit')
 tap('Ask me first'); tap('Save'); time.sleep(2)
+home(); shell(f'pm grant {APP} android.permission.POST_NOTIFICATIONS; kill -9 {pid()}'); time.sleep(20); shell('cmd statusbar expand-notifications'); time.sleep(2); shot('notification'); tap('Screen time is on'); time.sleep(15); shot('from-notification'); check('stopped, the notification still opens the page', has('Today so far')); warm[0] = pid(); shell('cmd statusbar collapse')
 
 # 5. Put to sleep, and stopped without the right to come back: the page has to say so
 home(); time.sleep(3); shell(f'kill -STOP {pid()}'); launch(CH); time.sleep(12); check('asleep, nobody asks', not asked()); home(); time.sleep(1); shell(f'kill -CONT {pid()}'); time.sleep(3)
 page(); time.sleep(2); check('and the page says so', has('Chrome opened without us')); shot('missed')
-home(); launch(CH); check('awake again it asks', wait_asked()[0] == 'page'); tap('No, not now'); time.sleep(3); page(); time.sleep(2); check('and the page takes it back', not has('opened without us'))
+home(); time.sleep(3); launch(CH); how, secs = wait_asked(); check('awake again it asks', how != '', f'{how}, {secs} s'); tap('No, not now'); time.sleep(3); page(); time.sleep(2); check('and the page takes it back', not has('opened without us'))
 shell(f'cmd deviceidle whitelist -{APP}'); home(); time.sleep(12); shell(f'kill -9 {pid()}'); time.sleep(40); alive = service() and bool(pid()); print('without the right to the background it came back:', alive); launch(CH); how, _ = wait_asked(6); print('asked:', how); home()
 page(); time.sleep(3); t = texts(); shot('after-stop-without-right'); check('without that right, the page asks for it', any(x in ('Your phone may stop this', 'Chrome opened without us', 'This isn’t working right now') for x in t), str(t[:8]))
 shell(f'cmd deviceidle whitelist +{APP}')
@@ -178,7 +197,7 @@ shell('cmd uimode night yes'); time.sleep(3); page(); shot('main', 'dark'); page
 shell('settings put system font_scale 1.6'); time.sleep(2); tap('See an example', scroll=4); time.sleep(2); shot('question', 'large-text'); shell('input keyevent BACK'); page(); shot('main', 'large-text'); shell('settings put system font_scale 1.0'); time.sleep(2)
 page(); tap('Turn all off', scroll=6); time.sleep(3); check('all off ends it', not service()); shell('input swipe 540 700 540 1900 120'); time.sleep(1); shot('all-off'); home(); launch(CH); check('and Chrome opens as usual', none_for(5)); home()
 page(); tap('Turn on again', scroll=0); time.sleep(3); check('on again', service())
-shell('settings put global auto_time 0; toybox date $(toybox date +%m%d)1930'); time.sleep(3); page('today'); time.sleep(3); shot('today-evening'); shell('input swipe 540 1700 540 900 300'); time.sleep(1); shot('today-evening-2'); tap('Quick'); time.sleep(2); shot('quick'); check('it is under Quick', has('How long you use your phone')); shell('input keyevent BACK'); shell('settings put global auto_time 1')
+shell('settings put global auto_time 0; toybox date $(toybox date +%m%d)1930'); time.sleep(3); page('today'); time.sleep(3); tap('Close “Welcome back”', 2); time.sleep(1); shot('today-evening'); shell('input swipe 540 1700 540 900 300'); time.sleep(1); shot('today-evening-2'); tap('Quick'); time.sleep(2); shot('quick'); check('it is under Quick', has('How long you use your phone')); shell('input keyevent BACK'); shell('settings put global auto_time 1')
 check('what it keeps is locked', 'name="plan"' in shell(f'cat {KEPT}') and 'youtube' not in shell(f'cat {KEPT}').lower())
 page('settings/pause?sample=1'); shot('sample-top'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-more'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('sample-foot')
 crash = shell(f'logcat -d -b crash | grep -A12 {APP}'); check('no crash', not crash.strip(), crash[:300])

@@ -15,3 +15,9 @@ sub(P, "import { AppState } from 'react-native';", "import { AppState, Linking }
 sub(P, "native!.use(DAYS), native!.apps()", "lab.on ? sampleDays() : native!.use(DAYS), lab.on ? sampleApps() : native!.apps()")
 # One minute a day, so that a limit can be reached here
 sub('src/features/pause/rules.ts', 'export const LIMITS = [15,', 'export const LIMITS = [1, 15,')
+
+# A phone that silently holds back whatever the page over an app wants to open
+K = 'modules/pause/android/src/main/java/com/muhasabah/pause/'
+sub(K + 'PausePage.kt', 'context.startActivity(OpenActivity.at(', 'if (!labRefuses(context)) context.startActivity(OpenActivity.at(')
+sub(K + 'PausePage.kt', 'internal object Faces {', 'internal fun labRefuses(c: Context) = try { android.provider.Settings.Global.getInt(c.contentResolver, "lab_refuse", 0) == 1 } catch (_: Exception) { false }\ninternal object Faces {')
+sub(K + 'PauseCover.kt', 'if (how == Left.HOME) context.startActivity', 'if (how == Left.HOME && !labRefuses(context)) context.startActivity')
