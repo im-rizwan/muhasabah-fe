@@ -109,4 +109,4 @@ jobs:
         if: always()
         with: { name: 'shots-${{ matrix.mac }}', path: shots, retention-days: 2 }
       - uses: actions/upload-artifact@v4
-        with: { name: 'Muhasabah for iPhone ${{ matrix.mac }}', path: /tmp/Muhasabah-for-iPhone.zip, retention-days: 2, compression-level: 0 }
+        with: { name: 'Muhasabah for iPhone ${{ matrix.mac }}', path: /tmp/Muhasabah-for-iPhone.zip, retention-days: 14, compression-level: 0 }
