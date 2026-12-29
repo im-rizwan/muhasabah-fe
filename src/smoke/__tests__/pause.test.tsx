@@ -1,37 +1,42 @@
 import '../__testutils__/mocks';
 import { act, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { DEFAULTS, readSettings, usePauseSettings } from '@/features/pause/settings';
 import type { NativePlan } from '@/features/pause/plan';
+import { closeNote } from '@/features/shared/closed-notes';
 import { forgetPersonal } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
+import type { PauseStatus } from '../../../modules/pause';
 import { SMOKE_TEST_TIMEOUT_MS } from '../__testutils__/walk';
 import { openApp, press, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
 
 jest.setTimeout(SMOKE_TEST_TIMEOUT_MS);
 
-/** The pause before other apps, in the real app on an Android phone: nothing until it's asked for, and each switch explained first. */
+/** Screen time, in the real app on an Android phone: the figures first, one question for each app, and the truth about whether it works. */
 jest.mock('../../../modules/pause', () => ({
-  native: Object.fromEntries(['setPlan', 'clear', 'status', 'rest', 'use', 'apps', 'icons', 'preview', 'openUseSettings', 'openOverSettings', 'openAppPage'].map((name) => [name, jest.fn()])),
+  native: Object.fromEntries(['setPlan', 'clear', 'status', 'opened', 'wanted', 'use', 'apps', 'icons', 'preview', 'openUseSettings', 'openOverSettings', 'openBackgroundSettings', 'openAppPage'].map((name) => [name, jest.fn()])),
 }));
 const { native } = jest.requireMock<{ native: Record<string, jest.Mock> }>('../../../modules/pause');
-let phone: { use: boolean; over: boolean; running: boolean; restUntil: number; turnedBack: string; prayed: string[] };
+const FINE: PauseStatus = { use: true, over: true, running: true, background: true, restricted: false, maker: 'google', missed: null, shown: 0, looked: 0, saw: null, sawAt: 0, noted: '[]', trouble: '', turnedBack: '{}', prayed: [] };
+let phone: PauseStatus;
 const plan = (): NativePlan => JSON.parse(native.setPlan.mock.calls.at(-1)![0]);
 const settings = () => usePauseSettings.getState().settings;
+const IG = 'com.instagram.android';
 
 beforeEach(() => {
   useSmokeClock();
-  phone = { use: true, over: true, running: true, restUntil: 0, turnedBack: '{}', prayed: [] };
+  phone = { ...FINE };
   for (const f of Object.values(native)) f.mockReset().mockResolvedValue(undefined);
-  native.status.mockImplementation(async () => phone);
+  native.status.mockImplementation(async () => ({ ...phone }));
   native.icons.mockResolvedValue({});
   native.apps.mockResolvedValue(JSON.stringify([
-    { id: 'com.instagram.android', name: 'Instagram', kind: 'social', canPause: true },
+    { id: IG, name: 'Instagram', kind: 'social', canPause: true },
     { id: 'maps', name: 'Maps', kind: '', canPause: true },
     { id: 'dialer', name: 'Phone', kind: '', canPause: false },
   ]));
   native.use.mockResolvedValue(JSON.stringify([
-    { day: '2026-12-20', apps: { 'com.instagram.android': 190, maps: 20, dialer: 8 } },
-    { day: '2026-12-21', apps: { 'com.instagram.android': 40 } },
+    { day: '2026-12-13', apps: { [IG]: 190, maps: 20, dialer: 8 } },
+    { day: '2026-12-14', apps: { [IG]: 40, dialer: 2 } },
   ]));
 });
 afterEach(async () => {
@@ -40,132 +45,149 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-it('is off for everyone, and says what Android’s switch is for before it opens', async () => {
+/** "When I open Instagram": the answer, and Save. */
+async function choose(app: RegExp, answer: RegExp, time?: string) {
+  await press(await screen.findByRole('button', { name: app }));
+  await press(await screen.findByRole('radio', { name: answer }));
+  if (time) await press(await screen.findByRole('togglebutton', { name: time }));
+  await press(screen.getByRole('button', { name: 'Save' }));
+}
+
+it('says what Android’s switch is for before it opens', async () => {
   phone.use = false;
   await setUp();
   await openApp('/settings');
-  await press(await screen.findByRole('button', { name: 'Pause before apps, Off. See how long you use your phone' }));
-  await screen.findByText(/It can’t see what’s in your apps/);
+  await press(await screen.findByRole('button', { name: 'Screen time, How long you use your phone' }));
+  await screen.findByText(/never what’s in them\. It stays on this phone/);
   expect(plan()).toMatchObject({ on: false, apps: {} });
   expect(native.openUseSettings).not.toHaveBeenCalled();
-  await press(screen.getByRole('button', { name: 'Open phone settings' }));
+  await press(screen.getByRole('button', { name: 'Go on' }));
   expect(native.openUseSettings).toHaveBeenCalledTimes(1);
   // Held back by Android in an app from outside a store
   await screen.findByText(/Allow restricted settings/);
 });
 
-it('shows the phone’s use, suggests the one that takes most, and turns on in two presses', async () => {
-  phone.over = false;
+it('shows today first, with a usual day named as one, and any day of the week on a press', async () => {
   await setUp();
   await openApp('/settings/pause');
-  await screen.findByLabelText('Instagram, 3 h 10 min');
-  // Less than it is now, and never a harsh cut
-  screen.getByRole('button', { name: 'Try a 2 h limit' });
-  await press(screen.getByRole('button', { name: 'Add a pause' }));
-  expect(screen.queryByRole('button', { name: 'Add a pause' })).toBeNull();
-  expect(plan()).toMatchObject({ on: false, apps: { 'com.instagram.android': 'Instagram' } });
-  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
-  await waitFor(() => expect(plan().on).toBe(true));
+  await screen.findByText('Today so far');
+  screen.getByText('42 min');
+  screen.getByText('Your usual day: 3 h 38 min');
+  screen.getByRole('button', { name: 'Instagram, 40 min' });
+  // Not an app that a question could come before
+  expect(screen.queryByRole('button', { name: /^Phone, 2 min/ })).toBeNull();
+  await press(screen.getByRole('button', { name: /^Sunday, 3 h 38 min/ }));
+  screen.getByText('Your most used apps on Sunday');
+  screen.getByRole('button', { name: 'Instagram, 3 h 10 min' });
+});
+
+it('asks one question for each app, and each thing of the phone when it’s needed', async () => {
+  phone = { ...phone, over: false, background: false, maker: 'oneplus' };
+  await setUp();
+  await openApp('/settings/pause');
+  await choose(/^Instagram/, /^Ask me first/);
+  await waitFor(() => expect(plan()).toMatchObject({ on: true, apps: { [IG]: 'Instagram' }, limits: {} }));
+  await screen.findByText('One more OK from your phone');
+  await screen.findByText('One thing is missing');
+  screen.getByRole('button', { name: 'Instagram, 40 min, Doesn’t work yet' });
+  phone.over = true;
+  await press(screen.getByRole('button', { name: 'Go on' }));
   expect(native.openOverSettings).toHaveBeenCalledTimes(1);
-  await screen.findByText('One more switch');
+  await screen.findByText('So that your phone doesn’t stop it');
+  phone.background = true;
+  await press(screen.getByRole('button', { name: 'Go on' }));
+  expect(native.openBackgroundSettings).toHaveBeenCalledTimes(1);
+  // OnePlus has switches of its own, which nobody can read
+  await screen.findByText('Switch on “Allow auto launch”.');
+  await press(screen.getByRole('button', { name: 'I’ve done this' }));
+  screen.getByRole('button', { name: 'Instagram, 40 min, Asks you first' });
 });
 
-it('offers what they choose, and shows it', async () => {
+it('sets a time limit in its place, and takes either back at once', async () => {
   await setUp();
   await openApp('/settings/pause');
-  await press(await screen.findByRole('button', { name: 'Add a pause' }));
-  await press(await screen.findByRole('radio', { name: /^A dhikr/ }));
-  await press(screen.getByRole('radio', { name: 'Alhamdulillah' }));
-  await waitFor(() => expect(plan().cards).toEqual([expect.objectContaining({ kind: 'dhikr', title: 'Alhamdulillah', times: 3 })]));
-  await press(screen.getByRole('button', { name: 'See how it looks' }));
-  expect(native.preview).toHaveBeenCalledWith('com.instagram.android');
+  await choose(/^Instagram/, /^Limit my time/, '1 hour');
+  await waitFor(() => expect(plan()).toMatchObject({ on: true, limits: { [IG]: 3_600_000 }, limitTitles: { [IG]: 'Your 1 hour for today is over' } }));
+  await screen.findByText('Instagram now closes after 1 hour a day');
+  await press(await screen.findByRole('button', { name: 'Instagram, 40 min, Closes after 1 hour a day' }));
+  await press(await screen.findByRole('togglebutton', { name: '30 minutes' }));
+  await screen.findByText(/already used Instagram for 40 min today, so it closes now/);
+  await press(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(plan().limits).toEqual({ [IG]: 1_800_000 }));
+  await choose(/^Instagram/, /^Turn it off, open as usual/);
+  await waitFor(() => expect(plan()).toMatchObject({ on: false, apps: {}, limits: {} }));
+  await screen.findByText('Instagram opens as usual');
 });
 
-it('knows the prayers for those who turned it on, and leaves them out when asked', async () => {
+it('turns all off in one press, and back on', async () => {
   await setUp();
   await openApp('/settings/pause');
-  await press(await screen.findByRole('button', { name: 'Add a pause' }));
-  expect(plan().prayers).toBeNull();
-  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
-  await waitFor(() => expect(plan().prayers?.times.length).toBeGreaterThan(50));
-  expect(plan().words.prayer.first).toBe('Pray first');
-  await press(screen.getByRole('switch', { name: 'Say when a prayer is in' }));
-  await waitFor(() => expect(plan().prayers).toBeNull());
+  await choose(/^Instagram/, /^Ask me first/);
+  await press(await screen.findByRole('button', { name: 'Turn all off' }));
+  await waitFor(() => expect(plan().on).toBe(false));
+  screen.getByRole('button', { name: 'Instagram, 40 min' });
+  await press(screen.getByRole('button', { name: 'Turn on again' }));
+  await waitFor(() => expect(plan()).toMatchObject({ on: true, apps: { [IG]: 'Instagram' } }));
 });
 
-it('sets a daily limit at once, and gives more time only after a minute', async () => {
+it('never says that it asks when it doesn’t: it says what is wrong, and leads to what puts it right', async () => {
   await setUp();
   await openApp('/settings/pause');
-  await press(await screen.findByRole('button', { name: 'Add a pause' }));
-  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
-  await press(await screen.findByRole('button', { name: /^Instagram, Pause/ }));
-  await press(await screen.findByRole('radio', { name: '30 min a day' }));
-  await waitFor(() => expect(plan().limits).toEqual({ 'com.instagram.android': 1_800_000 }));
-  await press(await screen.findByRole('button', { name: /^Instagram, Pause · 30 min a day/ }));
-  await press(await screen.findByRole('radio', { name: '1 h a day' }));
-  await screen.findByText(/changing it takes a minute/);
-  expect(settings().limits).toEqual({ 'com.instagram.android': 30 });
-  expect(screen.getByRole('button', { name: /^Change it in/ })).toBeDisabled();
-  await act(async () => jest.advanceTimersByTime(61_000));
-  await press(await screen.findByRole('button', { name: 'Change it' }));
-  await waitFor(() => expect(settings().limits).toEqual({ 'com.instagram.android': 60 }));
+  await choose(/^Instagram/, /^Ask me first/);
+  phone = { ...phone, running: false, background: false, missed: JSON.stringify({ app: IG, at: Date.now() - 60_000, stopped: true }) };
+  await openApp('/settings/pause');
+  await screen.findByText('Instagram opened without us');
+  await press(screen.getByRole('button', { name: 'Put it right' }));
+  await screen.findByText('So that your phone doesn’t stop it');
 });
 
-it('takes on the further choices, all of them off until then', async () => {
+it('shows what it saw and did, for one picture that says what is wrong', async () => {
+  const at = Date.now() - 1000;
+  phone = { ...phone, looked: at, saw: 'maps', sawAt: at, noted: JSON.stringify([{ at, app: IG, did: 'refused' }]) };
   await setUp();
   await openApp('/settings/pause');
-  await press(await screen.findByRole('button', { name: 'Add a pause' }));
-  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
-  await waitFor(() => expect(plan()).toMatchObject({ on: true, hours: null, season: null, instead: null }));
-  expect(settings().began).toEqual({ day: '2026-12-14', average: 190 });
-  await press(screen.getByRole('radio', { name: /^What you’re opening it for/ }));
-  await waitFor(() => expect(plan().cards).toEqual([expect.objectContaining({ kind: 'ask', afters: [5, 15] })]));
-  await press(screen.getByRole('switch', { name: 'Offer something from my day' }));
-  await waitFor(() => expect(plan().instead?.page).toBe('muhasabah:///today'));
-  await press(screen.getByRole('radio', { name: 'At night' }));
-  await waitFor(() => expect(plan().hours?.spans.length).toBeGreaterThan(15));
-  await press(screen.getByRole('radio', { name: 'Ramadan' }));
-  await waitFor(() => expect(plan().season?.from.startsWith('2027-02')).toBe(true));
-  await screen.findByText(/^From 8 February( 2027)? to \d+ March( 2027)?, by the calendar in Muhasabah/);
-  await press(screen.getByRole('radio', { name: 'Year-round' }));
-  await waitFor(() => expect(plan().season).toBeNull());
+  await choose(/^Instagram/, /^Ask me first/);
+  await press(await screen.findByRole('link', { name: 'Is it working?' }));
+  await screen.findByText(/^The last app it saw open: Maps, at /);
+  screen.getByText('Your phone held our page back, so we laid it over the app');
 });
 
-it('takes the limit it suggests, and holds nobody to it until it is switched on', async () => {
+it('leads from “Change or turn off this limit” to that app', async () => {
+  native.wanted.mockResolvedValueOnce(IG);
   await setUp();
   await openApp('/settings/pause');
-  await press(await screen.findByRole('button', { name: 'Try a 2 h limit' }));
-  await screen.findByRole('button', { name: /^Instagram, Pause · 2 h a day/ });
-  expect(plan()).toMatchObject({ on: false, limits: {} });
-  await press(await screen.findByRole('switch', { name: 'Pauses and limits' }));
-  await waitFor(() => expect(plan().limits).toEqual({ 'com.instagram.android': 7_200_000 }));
+  await screen.findByText('When I open Instagram');
 });
 
-it('leaves calls out of the apps to choose from', async () => {
+it('leaves calls out of all apps', async () => {
   await setUp();
   await openApp('/settings/pause-apps');
-  await press(await screen.findByRole('switch', { name: 'Maps' }));
+  await choose(/^Maps/, /^Ask me first/);
   await waitFor(() => expect(settings().apps).toEqual({ maps: 'Maps' }));
-  expect(screen.queryByRole('switch', { name: 'Phone' })).toBeNull();
+  expect(screen.queryByText('Phone')).toBeNull();
 });
 
-it('says how often they turned back, and can bring the pause back the same day', async () => {
-  phone = { ...phone, restUntil: Date.now() + 3_600_000, turnedBack: '{"2026-12-21":4}' };
+it('shows on the question page what they choose, and the prayers unless they say no', async () => {
   await setUp();
   await openApp('/settings/pause');
-  await press(await screen.findByRole('button', { name: 'Add a pause' }));
-  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
-  await screen.findByText('Resting until tomorrow');
-  await screen.findByText(/You turned back 4 times/);
-  await press(screen.getByRole('button', { name: 'Bring the pause back' }));
-  expect(native.rest).toHaveBeenCalledWith(0);
+  await choose(/^Instagram/, /^Ask me first/);
+  await waitFor(() => expect(plan().prayers?.times.length).toBeGreaterThan(50));
+  await press(await screen.findByRole('button', { name: /^The question page/ }));
+  await press(await screen.findByRole('radio', { name: /^A dhikr/ }));
+  await press(screen.getByRole('radio', { name: 'Alhamdulillah' }));
+  await waitFor(() => expect(plan().cards).toEqual([expect.objectContaining({ kind: 'dhikr', title: 'Alhamdulillah', line: '3 times, if you’d like to' })]));
+  await press(screen.getByRole('button', { name: 'See an example' }));
+  expect(native.preview).toHaveBeenLastCalledWith(IG, false);
+  await press(screen.getByRole('link', { name: 'See the page at prayer time' }));
+  expect(native.preview).toHaveBeenLastCalledWith(IG, true);
+  await press(screen.getByRole('switch', { name: /^Tell me when it’s time to pray/ }));
+  await waitFor(() => expect(plan().prayers).toBeNull());
 });
 
 const chosen = async () => {
   await setUp();
   await openApp('/settings/pause');
-  await press(await screen.findByRole('button', { name: 'Add a pause' }));
-  await press(await screen.findByRole('switch', { name: 'Pause before these apps' }));
+  await choose(/^Instagram/, /^Ask me first/);
   await waitFor(() => expect(plan().on).toBe(true));
   native.clear.mockClear();
 };
@@ -184,6 +206,31 @@ it('and when everything they had is erased while they stay: the next change star
   await act(async () => forgetPersonal({ again: true }));
   expect(native.clear).toHaveBeenCalledTimes(1);
   await waitFor(() => expect(plan()).toMatchObject({ on: false, apps: {} }));
-  await act(async () => usePauseSettings.getState().change({ wait: 10 }));
-  expect(readSettings(useAuthStore.getState().user!.id)).toEqual({ ...DEFAULTS, wait: 10 });
+  await act(async () => usePauseSettings.getState().change({ line: false }));
+  expect(readSettings(useAuthStore.getState().user!.id)).toEqual({ ...DEFAULTS, line: false });
+});
+
+it('is under Quick on a phone that has it, and offered on Today one evening until it’s closed', async () => {
+  phone.use = false;
+  jest.setSystemTime(new Date(2026, 11, 14, 19, 0));
+  await setUp();
+  await openApp('/settings');
+  // One note a day, and the one about reminders matters more
+  await act(async () => closeNote('reminders', '2026-12-12'));
+  await act(async () => router.push('/today'));
+  await screen.findByText('How long were you on your phone today?');
+  await press(screen.getByRole('button', { name: /^Close/ }));
+  await waitFor(() => expect(screen.queryByText('How long were you on your phone today?')).toBeNull());
+  await press(screen.getByRole('button', { name: 'Quick' }));
+  await screen.findByRole('button', { name: 'Screen time, How long you use your phone' });
+});
+
+it('looks back at the day in the evening, for someone who set it up: gently, and only at a day with something logged', async () => {
+  phone.turnedBack = '{"2026-12-14":2}';
+  jest.setSystemTime(new Date(2026, 11, 14, 19, 0));
+  await setUp();
+  await openApp('/today');
+  await screen.findByText('Looking back at today');
+  screen.getByText('42 min on your phone');
+  screen.getByText('You decided 2 times not to open an app');
 });

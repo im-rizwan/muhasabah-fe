@@ -3,12 +3,12 @@ import { AppState } from 'react-native';
 import { native } from '../../../modules/pause';
 import { apple, shortcut } from '../../../modules/pause/iphone';
 import { applePlanFrom } from './iphone';
-import { planFrom, type Known } from './plan';
+import { planFrom, type PrayerKnown } from './plan';
 import { usePauseSettings } from './settings';
 import { shortcutPlanFrom } from './shortcut';
 
 /** Hands the phone's own part everything it shows and goes by, again after each change. Draws nothing. */
-export function Tell({ known }: { known: Known }) {
+export function Tell({ known }: { known: PrayerKnown | null }) {
   const settings = usePauseSettings((s) => s.settings);
   useEffect(() => {
     // Every opening of the app starts it again, should the phone have stopped it

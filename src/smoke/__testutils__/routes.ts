@@ -118,8 +118,10 @@ export const ROUTES: SmokeRoute[] = [
   { file: './(app)/settings/profile.tsx', url: '/settings/profile', access: 'signedIn', title: 'Where you live' },
   { file: './(app)/settings/reminders.tsx', url: '/settings/reminders', access: 'signedIn', title: 'Reminders' },
   // Only an Android phone can; everywhere else it says so
-  { file: './(app)/settings/pause.tsx', url: '/settings/pause', access: 'signedIn', title: 'Pause before apps' },
-  { file: './(app)/settings/pause-apps.tsx', url: '/settings/pause-apps', access: 'signedIn', title: 'Choose apps' },
+  { file: './(app)/settings/pause.tsx', url: '/settings/pause', access: 'signedIn', title: 'Screen time' },
+  { file: './(app)/settings/pause-apps.tsx', url: '/settings/pause-apps', access: 'signedIn', title: 'All apps' },
+  { file: './(app)/settings/pause-question.tsx', url: '/settings/pause-question', access: 'signedIn', title: 'The question page' },
+  { file: './(app)/settings/pause-steps.tsx', url: '/settings/pause-steps', access: 'signedIn', title: 'Set up an app' },
   { file: './(app)/settings/lists/index.tsx', url: '/settings/lists', access: 'signedIn', title: 'Choices when you log' },
   { file: './(app)/settings/lists/[list].tsx', url: '/settings/lists/dhikr-types', access: 'signedIn', title: 'Dhikr' },
   { file: './(app)/way-back.tsx', url: '/way-back', access: 'signedIn', title: 'The way back is always open' },

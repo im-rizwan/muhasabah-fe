@@ -5,7 +5,7 @@ import { dayCount, dayPieces, ownThings, routineThings, type DayThing, type Piec
 import { PRAYER_LABEL, SLOTS, type DayPrayer } from '../prayers';
 
 const five = (...statuses: PrayerStatus[]) => SLOTS.map(({ slot }, i) => ({ slot, label: PRAYER_LABEL[slot], time: '6:04 PM', status: statuses[i] ?? 'upcoming' }) as DayPrayer);
-const thing = (name: string, part: DayThing['part'] = 'ANY', over: Partial<DayThing> = {}): DayThing => ({ id: name, name, part, amount: 0, done: false, words: null, onPress: () => undefined, onOpen: () => undefined, ...over });
+const thing = (name: string, part: DayThing['part'] = 'ANY', over: Partial<DayThing> = {}): DayThing => ({ id: name, name, part, amount: 0, done: false, words: null, onPress: () => undefined, onOpen: () => undefined, hand: null, ...over });
 const day = (over: Partial<PiecesInput> = {}) => dayPieces({ prayers: five(), words: [], onPrayer: () => undefined, onOpenPrayer: () => undefined, things: [], ...over });
 const names = (over: Partial<PiecesInput>) => day(over).map((p) => p.name).join(' ');
 
@@ -76,7 +76,7 @@ describe('where a thing stands', () => {
     const row = (name: string, planned: boolean) => ({ item: { id: `local-${name}`, name, part: 'DAY' }, credit: { planned, kept: false, amount: 1, target: 4, span: { unit: 'TIMES', target: 4, word: null } } }) as unknown as DayItem;
     const toggle = jest.fn();
     const open = jest.fn();
-    const things = routineThings([row('walk', true), row('fast', false)], (id) => id.replace('local-', 's-'), toggle, open);
+    const things = routineThings([row('walk', true), row('fast', false)], (id) => id.replace('local-', 's-'), toggle, open, () => null as never);
     expect(things).toHaveLength(1);
     expect(things[0]).toMatchObject({ id: 's-walk', name: 'walk', part: 'DAY', amount: 0.25, done: false });
     things[0]!.onPress();
@@ -91,7 +91,7 @@ describe('where a thing stands', () => {
     const row = (name: string, over: object, logged = 0) => ({ list, item: { id: `local-${name}`, name, kind: 'DONE', perDay: 1, when: daily, archivedAt: null, ...over }, logged: Array(logged).fill({}) }) as unknown as DueRow;
     const toggle = jest.fn();
     const open = jest.fn();
-    const things = ownThings([row('Vitamin D', { perDay: 2 }, 1), row('Weight', { kind: 'AMOUNT' }), row('Tablet', { perDay: 2 }, 2), row('Headache', { when: null }, 1)], '2026-12-28', (id) => id.replace('local-', 's-'), toggle, open);
+    const things = ownThings([row('Vitamin D', { perDay: 2 }, 1), row('Weight', { kind: 'AMOUNT' }), row('Tablet', { perDay: 2 }, 2), row('Headache', { when: null }, 1)], '2026-12-28', (id) => id.replace('local-', 's-'), toggle, open, () => null as never);
     expect(things.map((t) => t.id)).toEqual(['s-Vitamin D', 's-Weight', 's-Tablet']);
     const [vitamin, weight, tablet] = day({ prayers: [], things });
     expect(vitamin).toMatchObject({ state: 'open', amount: 0.5, words: '1 of 2', action: 'Vitamin D is done' });

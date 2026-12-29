@@ -1,4 +1,5 @@
 import type { SlidePiece } from '@/components/ui/day-slide';
+import type { ByHand } from './by-hand';
 import type { RoutinePart } from '@/api/routine';
 import { progressWords, type DayItem } from '@/features/routine/logic';
 import { isDue, type DueRow } from '@/features/own/logic';
@@ -15,6 +16,8 @@ export interface DayPiece extends SlidePiece {
   onPress: () => void;
   /** What a tap on it opens; the same as its words in the lists. */
   onOpen: () => void;
+  /** Puts it at one of its stops, and gives back what takes that back. Null for a prayer: it is logged as its circle does it. */
+  to: ByHand['to'] | null;
 }
 
 /** Something that isn't a prayer: a thing of the routine, a task, a thing of their own lists. */
@@ -33,6 +36,8 @@ export interface DayThing {
   onPress: () => void;
   /** Opens it, as its row in its list does. */
   onOpen: () => void;
+  /** What a hand can do on its piece; null for one that asks for more than a hand can say. */
+  hand: ByHand | null;
 }
 
 export interface PiecesInput {
@@ -56,17 +61,19 @@ const NOT_YET = 'Not logged yet';
 const optionsFor = (name: string) => `Options for ${name}`;
 
 function prayerPiece(p: DayPrayer, due: boolean, id: string, onPress: () => void, onOpen: () => void): DayPiece {
-  const piece = { id, name: p.label, prayer: true, amount: 0, options: optionsFor(p.label), onPress, onOpen };
+  // A pull logs it as prayed, or takes that back. A sweep never does: each asks for an answer of its own
+  const pull = [{ part: 0, words: NOT_YET }, { part: 1, words: DONE_WORDS.prayed }];
+  const piece = { id, name: p.label, prayer: true, amount: 0, options: optionsFor(p.label), onPress, onOpen, to: null, stops: pull, at: 0, paints: false, moves: false };
   switch (p.status) {
     case 'prayed':
     case 'later':
     case 'madeUp':
-      return { ...piece, state: 'done', amount: 1, words: DONE_WORDS[p.status], action: `Take back ${p.label}` };
+      return { ...piece, state: 'done', amount: 1, at: 1, words: DONE_WORDS[p.status], action: `Take back ${p.label}` };
     // Not prayed: nothing to tick, but a way on, in its own sheet
     case 'missed':
-      return { ...piece, state: 'missed', words: 'Can still be made up', action: `Open ${p.label}` };
+      return { ...piece, state: 'missed', stops: [], words: 'Can still be made up', action: `Open ${p.label}` };
     case 'upcoming':
-      return { ...piece, state: 'later', words: p.time ? `Begins at ${p.time}` : 'Not yet', action: null, options: null };
+      return { ...piece, state: 'later', stops: [], words: p.time ? `Begins at ${p.time}` : 'Not yet', action: null, options: null };
     default:
       return { ...piece, state: due ? 'due' : 'open', words: due ? `Now · ${NOT_YET}` : NOT_YET, action: `Log ${p.label} as prayed` };
   }
@@ -84,6 +91,12 @@ const thingPiece = (t: DayThing): DayPiece => ({
   options: optionsFor(t.name),
   onPress: t.onPress,
   onOpen: t.onOpen,
+  stops: t.hand?.stops ?? [],
+  at: t.hand?.at ?? 0,
+  to: t.hand?.to ?? null,
+  paints: !!t.hand && !t.done,
+  // For today: tomorrow it stands where its part of the day is
+  moves: !t.done,
 });
 
 /** After which prayer the things of a part of the day stand. */
@@ -123,13 +136,13 @@ export function dayPieces({ prayers, words, onPrayer, onOpenPrayer, lastNight, t
 }
 
 /** What the routine asks today; what the week has enough of isn't waited for (the routine's own "3 of 5 done" counts the same). */
-export const routineThings = (rows: readonly DayItem[], resolve: (id: string) => string, toggle: (row: DayItem) => void, open: (row: DayItem) => void): DayThing[] =>
+export const routineThings = (rows: readonly DayItem[], resolve: (id: string) => string, toggle: (row: DayItem) => void, open: (row: DayItem) => void, byHand: (row: DayItem) => ByHand): DayThing[] =>
   rows
     .filter((r) => r.credit.planned)
-    .map((r) => ({ id: resolve(r.item.id), name: r.item.name, part: r.item.part, amount: r.credit.amount / r.credit.target, done: r.credit.kept, words: progressWords(r.credit), onPress: () => toggle(r), onOpen: () => open(r) }));
+    .map((r) => ({ id: resolve(r.item.id), name: r.item.name, part: r.item.part, amount: r.credit.amount / r.credit.target, done: r.credit.kept, words: progressWords(r.credit), onPress: () => toggle(r), onOpen: () => open(r), hand: byHand(r) }));
 
 /** What their own lists have for today. One that was logged without being for today isn't a piece: nothing waited for it. */
-export const ownThings = (rows: readonly DueRow[], day: Day, resolve: (id: string) => string, toggle: (row: DueRow) => void, open: (row: DueRow) => void): DayThing[] =>
+export const ownThings = (rows: readonly DueRow[], day: Day, resolve: (id: string) => string, toggle: (row: DueRow) => void, open: (row: DueRow) => void, byHand: (row: DueRow) => ByHand | null): DayThing[] =>
   rows
     .filter((r) => !r.list.archivedAt && isDue(r.item, day))
     .map((r) => {
@@ -138,7 +151,7 @@ export const ownThings = (rows: readonly DueRow[], day: Day, resolve: (id: strin
       const done = times >= perDay;
       // What a press does there (useOwnSheets, toggle): only one that is ticked is ticked here too, and several of a day are taken back in its sheet
       const opens = kind !== 'DONE' ? (done ? `Open ${name}` : `Log ${name}`) : times > 1 && done ? `Open ${name}` : undefined;
-      return { id: resolve(id), name, part: 'ANY', amount: Math.min(times, perDay) / perDay, done, words: perDay > 1 ? `${Math.min(times, perDay)} of ${perDay}` : null, ...(opens && { action: opens }), onPress: () => toggle(r), onOpen: () => open(r) };
+      return { id: resolve(id), name, part: 'ANY', amount: Math.min(times, perDay) / perDay, done, words: perDay > 1 ? `${Math.min(times, perDay)} of ${perDay}` : null, ...(opens && { action: opens }), onPress: () => toggle(r), onOpen: () => open(r), hand: byHand(r) };
     });
 
 export interface DayCount {

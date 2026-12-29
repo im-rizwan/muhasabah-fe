@@ -66,6 +66,8 @@ const TASK_STATUSES = [
 function mockApi({ summary = summaryOf('2026-12-14'), times = TIMES as unknown, tasks = [] as Task[], holds = [] as IntentionHold[] } = {}) {
   mockRoutine();
   jest.spyOn(rhythmApi, 'firstDay').mockResolvedValue({ date: null });
+  // The weeks behind the bar, read once Today has settled
+  jest.spyOn(rhythmApi, 'insights').mockResolvedValue({ days: [] } as never);
   jest.spyOn(intentionsApi, 'tasks').mockResolvedValue({ items: tasks, total: tasks.length, ...PAGE });
   jest.spyOn(intentionsApi, 'holds').mockResolvedValue({ items: holds, total: holds.length, ...PAGE });
   jest.spyOn(intentionsApi, 'intentions').mockResolvedValue([]);
@@ -604,7 +606,7 @@ describe('TD-Today', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Done' })));
     expect(lastWrite(enqueue)).toMatchObject({ id: 'srv-z', body: { prayerStatusId: 's-late' } });
     await waitFor(() => expect(outbox.pendingCount).toBe(0));
-    expect(sent).toEqual(['POST /tracking/prayers/daily', 'PUT /tracking/prayers/daily/srv-z']);
+    expect(sent.filter((r) => !r.endsWith('/insights'))).toEqual(['POST /tracking/prayers/daily', 'PUT /tracking/prayers/daily/srv-z']);
     expect(await screen.findByRole('checkbox', { name: /^Dhuhr: Prayed later/ })).toBeTruthy();
   }, 20_000);
 

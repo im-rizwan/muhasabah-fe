@@ -13,7 +13,7 @@ struct PausePlan: Codable, Equatable {
   /** The clock on the wall, "2026-12-27T19:20"; in `otherwise` only the time. */
   struct Span: Codable, Equatable { var from: String; var until: String }
   struct Hours: Codable, Equatable { var spans: [Span]; var otherwise: Span }
-  struct Prayer: Codable, Equatable { var key: String; var from: String; var until: String; var title: String; var body: String }
+  struct Prayer: Codable, Equatable { var key: String; var from: String; var until: String; var title: String }
   struct Prayers: Codable, Equatable { var times: [Prayer]; var done: [String] }
   struct Card: Codable, Equatable { var title: String; var body: String }
   struct Words: Codable, Equatable {
@@ -187,7 +187,7 @@ struct PauseRules {
     let again = plan.twice && wasAsked(app)
     let secondary = named(again ? w.again : w.open)
     if let prayer {
-      return PausePage(title: prayer.title, body: prayer.body, primary: w.prayFirst, secondary: secondary, choices: times.prefix(2) + [w.prayed])
+      return PausePage(title: prayer.title, body: "", primary: w.prayFirst, secondary: secondary, choices: times.prefix(2) + [w.prayed])
     }
     let card = plan.cards.isEmpty ? PausePlan.Card(title: named(w.open), body: "") : plan.cards[pick % plan.cards.count]
     return PausePage(title: card.title, body: card.body, primary: w.leave, secondary: secondary, choices: Array(times))

@@ -15,6 +15,7 @@ import { setServerMode } from '../__testutils__/server';
 beforeEach(useSmokeClock);
 afterEach(async () => {
   await tearDown();
+  queryClient.setQueryDefaults(routineKeys.items, {});
   jest.useRealTimers();
 });
 
@@ -22,8 +23,9 @@ const DAY = '2026-12-14';
 const sent = (kind: string) => outbox.entries.filter((e) => e.kind === kind);
 const vars = (kind: string) => sent(kind).map((e) => e.vars as Record<string, unknown>);
 const button = (name: string | RegExp) => screen.findByRole('button', { name });
-/** Changes what the account holds, as if it had always been so. */
+/** Changes what the account holds, as if it had always been so. Only in memory, so the routine isn't read again in that test: that would bring the old one back. */
 const hold = async (change: (item: RoutineItem) => RoutineItem) => {
+  queryClient.setQueryDefaults(routineKeys.items, { staleTime: Infinity });
   await act(async () => void queryClient.setQueryData<RoutineItem[]>(routineKeys.items, (list) => list?.map(change)));
   await settle();
 };

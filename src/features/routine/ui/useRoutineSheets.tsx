@@ -7,9 +7,10 @@ import { useOfflineMutation } from '@/sync';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { longDay, shiftDay, today, type Day } from '@/features/shared/dates';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
+import { amountsTo, type ByHand } from '@/features/today/by-hand';
 import { creditDay, entryOf, latestSpan, type DayCredit } from '../credit';
 import { cleanName, countsByName, draftOfItem, draftOfStarter, planOf, samePlan, type ItemDraft } from '../draft';
-import { byPart, isPaused, planWords, type DayItem } from '../logic';
+import { byPart, isPaused, isSimple, planWords, stopWords, type DayItem } from '../logic';
 import {
   archiveItem,
   orderItems,
@@ -114,6 +115,45 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
       return;
     }
     write(item, credit, credit.span.unit === 'STEPS' ? { amount: 0, steps: credit.span.steps.map((s) => s.id) } : { amount: credit.target - credit.logged, steps: [] });
+  }
+
+  /** What a hand on its piece of the day can do: the same writes as its circle and its sheet make. */
+  function byHand({ item, credit }: DayItem): ByHand {
+    const { span, amount, logged, target, steps } = credit;
+    const was = tickOf(item);
+    const put = (tick: DayTick, before: DayTick) => {
+      const list = span.unit === 'STEPS';
+      const raise = list ? tick.steps.length > before.steps.length : tick.amount > before.amount;
+      setDayM.mutate({ itemId: resolve(item.id), date: day, ...tick, unit: span.unit, raise, total: list ? new Set([...steps.filter((s) => !was.steps.includes(s)), ...tick.steps]).size : logged + tick.amount, kind: item.kind }, { toast: null });
+    };
+    const set = (tick: DayTick) => {
+      put(tick, was);
+      return () => put(was, tick);
+    };
+    if (span.unit === 'STEPS') {
+      const elsewhere = steps.filter((s) => !was.steps.includes(s));
+      const all = span.steps.map((s) => s.id);
+      // Up goes on with the next ones of the list, down takes back the last
+      const upTo = (n: number) => {
+        let mine = all.filter((s) => was.steps.includes(s));
+        const more = all.filter((s) => !steps.includes(s)).slice(0, Math.max(0, n - amount));
+        mine = [...mine, ...more].slice(0, Math.max(0, n - elsewhere.length));
+        return { amount: 0, steps: mine };
+      };
+      const counts = amountsTo(target, amount, elsewhere.length);
+      return { stops: counts.map((n) => ({ part: n / target, words: stopWords(credit, n) })), at: counts.indexOf(amount), to: (k) => set(upTo(counts[k]!)) };
+    }
+    if (isSimple(span)) {
+      const counts = logged ? [amount] : amount ? [0, amount] : [0, target];
+      return { stops: counts.map((n) => ({ part: Math.min(1, n / target), words: n ? 'Done' : 'Not done' })), at: counts.indexOf(amount), to: (k) => set({ amount: Math.max(0, counts[k]! - logged), steps: [] }) };
+    }
+    // More than it asks stays as it is: a pull goes no further than the whole, and down from there
+    const counts = amountsTo(Math.max(target, amount), amount, logged, span.unit === 'MINUTES' && target >= 15 ? 5 : 1);
+    return {
+      stops: counts.map((n) => ({ part: Math.min(1, n / target), words: stopWords(credit, n) })),
+      at: counts.indexOf(amount),
+      to: (k) => set({ amount: counts[k]! - logged, steps: [] }),
+    };
   }
 
   // ── Adding and changing ────────────────────────────────────────────────────
@@ -358,7 +398,7 @@ export function useRoutineSheets(day: Day, answer: DaySummary | undefined, { onl
     </>
   );
 
-  return { items, known: routine.data !== undefined, routine, toggle, openDay, add, edit, editIn, bringBack, sheets, calendar: calendar.data, onNow };
+  return { items, known: routine.data !== undefined, routine, toggle, byHand, openDay, add, edit, editIn, bringBack, sheets, calendar: calendar.data, onNow };
 }
 
 export type RoutineSheets = ReturnType<typeof useRoutineSheets>;

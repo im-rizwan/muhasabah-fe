@@ -58,9 +58,9 @@ check("leaving closes the app", left.press(.primary, on: "ig"), .close)
 check("and is counted, by day only", left.state.back, ["2026-12-27": 1])
 
 // The prayer
-let asr = PausePlan.Prayers(times: [.init(key: "2026-12-27/ASR", from: "2026-12-27T15:42", until: "2026-12-27T18:05", title: "Asr is in", body: "Until 6:05 PM")], done: [])
+let asr = PausePlan.Prayers(times: [.init(key: "2026-12-27/ASR", from: "2026-12-27T15:42", until: "2026-12-27T18:05", title: "Asr is in")], done: [])
 var pray = rules("2026-12-27 16:00") { $0.prayers = asr }
-check("the prayer comes first", pray.page(for: "ig", name: "Instagram"), PausePage(title: "Asr is in", body: "Until 6:05 PM", primary: "Pray first", secondary: "Open Instagram", choices: ["For 5 minutes", "For 15 minutes", "I’ve prayed"]))
+check("the prayer comes first", pray.page(for: "ig", name: "Instagram"), PausePage(title: "Asr is in", body: "", primary: "Pray first", secondary: "Open Instagram", choices: ["For 5 minutes", "For 15 minutes", "I’ve prayed"]))
 check("“I’ve prayed” opens nothing", pray.press(.choice(2), on: "ig"), .drawAgain)
 check("and it's quiet about it after", pray.page(for: "ig", name: "Instagram").title, "Is this what you want right now?")
 check("the app is still closed", pray.isClosed("ig"), true)
@@ -103,14 +103,14 @@ old.tidy()
 check("what is over is forgotten", old.state, PauseState(open: ["b": at("2026-12-27 13:00")]))
 
 // Through Shortcuts: iOS runs our action at each opening, also at the one that we cause ourselves
-let said = ShortcutPlan.Words(before: "Before {app}", leave: "Leave it for now", open: "Open {app}", openIn: "Open {app} in {n}", rest: "No more pauses today", prayer: .init(first: "Pray first", prayed: "I’ve prayed"), openYourself: "Open it again", other: "the app")
+let said = ShortcutPlan.Words(opening: "You’re opening {app}", ask: "Do you want to open {app} now?", leave: "No, not now", open: "Yes, open it", openIn: "You can open it in {n} seconds", openInOne: "You can open it in 1 second", prayer: .init(first: "Pray first", prayed: "I’ve prayed", open: "Open {app}", example: "It’s time for Isha"), openYourself: "Open it again", closed: "{app} stays closed for now", home: "Swipe up", other: "the app")
 func byShortcut(_ now: String, _ state: ShortcutState = ShortcutState(), _ change: (inout ShortcutPlan) -> Void = { _ in }) -> ShortcutRules {
-  var plan = ShortcutPlan(on: true, wait: 5000, again: 600_000, season: nil, hours: nil, prayers: nil, cards: [], words: said, colors: [:])
+  var plan = ShortcutPlan(on: true, wait: 5000, again: 600_000, prayers: nil, cards: [], words: said, colors: [:])
   change(&plan)
   return ShortcutRules(plan: plan, state: state, now: at(now), zone: zone)
 }
 var s = byShortcut(noon)
-check("a pause comes", s.comes(before: "instagram"), true)
+check("the question comes", s.comes(before: "instagram"), true)
 check("and it's known that the automation works", s.state.ran, true)
 s.go(to: "instagram")
 s = byShortcut("2026-12-27 12:00:02", s.state)
@@ -128,19 +128,11 @@ never = byShortcut("2026-12-27 12:00:50", never.state) { $0.again = 0 }
 check("never a circle, whatever was chosen", never.comes(before: "x"), false)
 var off = byShortcut(noon) { $0.on = false }
 check("nothing while it's off", off.comes(before: "instagram"), false)
-var tired = byShortcut(noon)
-tired.rest()
-tired = byShortcut("2026-12-27 23:59", tired.state)
-check("rests for the day", tired.comes(before: "instagram"), false)
-tired = byShortcut("2026-12-28 00:00", tired.state)
-check("and not longer", tired.comes(before: "instagram"), true)
-let nightly: (inout ShortcutPlan) -> Void = {
-  $0.hours = .init(spans: [.init(from: "2026-12-27T19:20", until: "2026-12-28T05:40")], otherwise: .init(from: "22:00", until: "06:00"))
-  $0.prayers = .init(times: [.init(key: "2026-12-27/ISHA", from: "2026-12-27T19:20", until: "2026-12-28T00:10", title: "Isha is in", body: "")], done: [])
+let evening: (inout ShortcutPlan) -> Void = {
+  $0.prayers = .init(times: [.init(key: "2026-12-27/ISHA", from: "2026-12-27T19:20", until: "2026-12-28T00:10", title: "It’s time for Isha")], done: [])
 }
-check("only at night", ["2026-12-27 19:19", "2026-12-27 19:20"].map { time in var n = byShortcut(time, .init(), nightly); return n.comes(before: "x") }, [false, true])
-var isha = byShortcut("2026-12-27 20:00", .init(), nightly)
-check("says which prayer is in", isha.prayer?.title, "Isha is in")
+var isha = byShortcut("2026-12-27 20:00", .init(), evening)
+check("says which prayer is in", isha.prayer?.title, "It’s time for Isha")
 isha.havePrayed()
 check("until they've prayed", isha.prayer, nil)
 isha.leave()

@@ -1,5 +1,4 @@
 import { today, type Day } from '@/features/shared/dates';
-import { stillHere } from '@/services/personal';
 import { PACE, Reading, type Run } from './reading';
 import { useWaiting, waiting } from './waiting';
 
@@ -13,8 +12,8 @@ export class Visit {
   private readonly id = `${Date.now().toString(36)}-${++visits}`;
   /** The day it is logged on: the one it began on, also when midnight passes. */
   private day: Day = today();
-  /** False once this person left the device. */
-  private readonly here = stillHere();
+  /** False once this person has gone. */
+  private readonly here = waiting.sameOne();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private stop: (() => void) | null = null;
 

@@ -33,9 +33,11 @@ export const PRIVACY_HREF = '/settings/privacy' as const;
 /** Settings › Reminders. */
 export const REMINDERS_HREF = '/settings/reminders' as const;
 
-/** Settings › Pause before apps (Android only), and the page to choose them on. */
+/** Screen time (features/pause; its name is in pause/words.ts): the page, all apps, the question page, and the steps on an iPhone. */
 export const PAUSE_HREF = '/settings/pause' as const;
 export const PAUSE_APPS_HREF = '/settings/pause-apps' as const;
+export const PAUSE_QUESTION_HREF = '/settings/pause-question' as const;
+export const PAUSE_STEPS_HREF = '/settings/pause-steps' as const;
 
 /**
  * Where the profile button in the tab screens' top bar goes (TabBar README:
