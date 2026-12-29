@@ -35,13 +35,13 @@ async function settle(top: number, window: number): Promise<void> {
 /** The first layout, in a window this tall. */
 export const layOut = (window: number) => settle(0, window);
 
-/** Scrolls until `many` pieces from this verse on are exactly what is in sight. */
-export async function see(ref: VerseRef, many = 1): Promise<void> {
+/** Scrolls until `many` pieces from this verse on are exactly what is in sight. `under`: room at the foot that something else stands in. */
+export async function see(ref: VerseRef, many = 1, under = 0): Promise<void> {
   const goal = Math.min(indexOf(ref), unitCount('verses') - 1);
   for (let tries = 0; tries < 700; tries++) {
     const now = numbers();
-    if (now[0]! <= goal && goal + many - 1 <= now.at(-1)!) return settle((goal - now[0]!) * TALL, many * TALL);
-    await settle(goal < now[0]! ? 0 : (now.length - 1) * TALL, many * TALL);
+    if (now[0]! <= goal && goal + many - 1 <= now.at(-1)!) return settle((goal - now[0]!) * TALL, many * TALL + under);
+    await settle(goal < now[0]! ? 0 : (now.length - 1) * TALL, many * TALL + under);
   }
   throw new Error('It never got there');
 }

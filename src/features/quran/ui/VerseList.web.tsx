@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { indexOf } from '@/quran/places';
+import type { Part } from '../reading';
 import { footFor } from '../span';
 import { unitCount, unitOf, units } from '../units';
 import { UnitView } from './UnitView';
@@ -17,7 +18,7 @@ const NEAR = 2;
  * The browser's own list (see VerseList.tsx for what it does). React Native's can't add above what someone reads
  * without moving it; a page can, by scrolling as far as it grew before it is drawn again.
  */
-export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: VerseListProps) {
+export function VerseList({ shown, start, onSeen, view, topInset = 0, bottomInset }: VerseListProps) {
   const { mode } = shown;
   const [[from, to], setSpan] = useState(() => {
     const at = unitOf(mode, start);
@@ -44,15 +45,19 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
     const end = top + box.clientHeight;
     let first = -1;
     let last = -1;
+    const parts: Part[] = [];
+    const edge = end - bottomInset;
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i] as HTMLElement;
       const [a, b] = [row.offsetTop, row.offsetTop + row.offsetHeight];
+      if (b > top && a < edge && b > a) parts.push({ at: list.current[i]!.at, from: Math.max(0, (top - a) / (b - a)), to: Math.min(1, (edge - a) / (b - a)) });
       // All of it in sight, or a third of the window of a longer one
       if ((a >= top && b <= end) || Math.min(b, end) - Math.max(a, top) >= box.clientHeight / 3) {
         if (first < 0) first = i;
         last = i;
       } else if (a > end) break;
     }
+    if (view) view.current = parts;
     const [f, l] = [list.current[first], list.current[last]];
     if (f && l) seen.current(indexOf({ surah: f.surah, verse: f.from }), indexOf({ surah: l.surah, verse: l.to }));
     // Room under the last verse, so that the one someone opened can stand at the top even when little follows it
@@ -66,7 +71,7 @@ export function VerseList({ shown, start, onSeen, topInset = 0, bottomInset }: V
     if (below < box.clientHeight * NEAR) setSpan((s) => (s[1] < unitCount(mode) ? [s[0], Math.min(unitCount(mode), s[1] + AHEAD)] : s));
     // Not before the window is full: it can't be scrolled on past its own end
     if (top < box.clientHeight && below >= 0) setSpan((s) => (s[0] > 0 ? [Math.max(0, s[0] - BACK), s[1]] : s));
-  }, [mode, opened, topInset, bottomInset]);
+  }, [mode, opened, view, topInset, bottomInset]);
 
   // What was at the top stays there: while verses are added above it, and when some above it turn out taller (a font that
   // comes late in Safari, a window made narrower). Where each row stood is remembered, and the page scrolls as far as it moved
