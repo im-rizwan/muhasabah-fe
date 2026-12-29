@@ -1,0 +1,15 @@
+PASS Today
+PASS the browser with the entries asks
+PASS stopped
+PASS locked
+PASS the phone first
+PASS asked twice
+PASS now it waits
+PASS Today says the day
+PASS closes for the day
+PASS Settings says the day
+PASS back to the lock (/unlock)
+PASS the scan opens there too (/with-your-phone)
+PASS stopped: still open at the first start
+PASS stopped: still open at the second start
+PASS stopped: still open at the third start
