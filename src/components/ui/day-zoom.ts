@@ -1,18 +1,18 @@
 /**
  * How DaySlide steps back from one day to its week, and to the weeks before
- * it: one camera over all of them. At 0 the day fills the bar. At 1 the seven
- * days of its week stand side by side where the bar was, each closed up into
+ * it: one camera over all of them. At 0 the day fills the bar. At 1 its
+ * seven days stand side by side where the bar was, each closed up into
  * one piece. At 2 the weeks stand under each other. Plain numbers and no
  * React, run on the UI thread (day-slide.ts).
  */
 
-/** The weeks that are shown: this one is the last. */
+/** The weeks that are shown, of seven days each: the last ends today. */
 export const WEEKS = 5;
 export const CELLS = WEEKS * 7;
 
 export type ZoomLevel = 0 | 1 | 2;
-/** ahead: hasn't come. before: they weren't here yet, so it isn't drawn. */
-export type CellKind = 'past' | 'ahead' | 'before';
+/** before: they weren't here yet, so it isn't drawn. */
+export type CellKind = 'past' | 'before';
 
 /** The line a day and a week are centred on, as the pieces are. */
 const MIDDLE = 54;
@@ -128,7 +128,7 @@ export function drawZoom(s: Zoom, plan: ZoomPlan): void {
   }
 }
 
-/** The day a finger at (x, y) is on: the nearest that has come. -1 when none has. */
+/** The day a finger at (x, y) is on: the nearest that is drawn. -1 when none is. */
 export function dayUnder(z: number, plan: ZoomPlan, at: number, x: number, y: number): number {
   'worklet';
   const row = Math.floor((at < 0 ? plan.shown : at) / 7);

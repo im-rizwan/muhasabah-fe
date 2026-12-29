@@ -220,7 +220,7 @@ describe('what comes next', () => {
 });
 
 describe('another day', () => {
-  const kinds = Array.from({ length: 35 }, (_, k): 'past' | 'ahead' => (k > 30 ? 'ahead' : 'past'));
+  const kinds = Array.from({ length: 35 }, (): 'past' => 'past');
   const on = (day: string, n: number, shown = 30) => planOf(dayOf(n), 340, false, { day, days: { width: 340, kinds, shown, calm: false } });
   const frames = (sim: SlideSim, plan: SlidePlan, each: () => void) => {
     for (let i = 0; i < 300; i += 1) {

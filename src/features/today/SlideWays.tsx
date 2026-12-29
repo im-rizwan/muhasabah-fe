@@ -36,7 +36,7 @@ const HOW: readonly [string, string][] = [
   ['Hold, then sweep', 'Marks everything you sweep over as done, except prayers.'],
   ['Hold, then pull down', 'Takes a thing out, to put it elsewhere in today.'],
   ['Slide past the end', 'Goes to the day before, or back.'],
-  [WEB ? 'Pinch, or Ctrl and the wheel' : 'Pinch', 'Steps back to your week, then to the last five weeks. Tap a day to open it.'],
+  [WEB ? 'Pinch, or Ctrl and the wheel' : 'Pinch', 'Steps back to seven days, then to the last five weeks. Tap a day to open it.'],
 ];
 
 /**
@@ -87,7 +87,7 @@ export function SlideWays({ pieces, isToday, level, before, onSeveral, onMove, o
               paints.length > 1 ? <ListRow key="several" icon="check" title="Mark several as done" subtitle="Prayers are logged one by one" chevron onPress={() => setStep('several')} /> : null,
               moves.length ? <ListRow key="move" icon="clock" title="Move something" subtitle="For today only" chevron onPress={() => setStep('which')} /> : null,
               isToday && before ? <ListRow key="yesterday" icon="chevron-left" title="Yesterday" onPress={() => go(onYesterday)} /> : null,
-              level !== 1 ? <ListRow key="week" icon="rhythm" title="The week" onPress={() => go(() => onLevel(1))} /> : null,
+              level !== 1 ? <ListRow key="week" icon="rhythm" title="Seven days" onPress={() => go(() => onLevel(1))} /> : null,
               level !== 2 ? <ListRow key="weeks" icon="rhythm" title="The last five weeks" onPress={() => go(() => onLevel(2))} /> : null,
               <ListRow key="how" icon="learn" title="How the bar works" chevron onPress={() => setStep('how')} />,
             ].filter((r) => r !== null)}

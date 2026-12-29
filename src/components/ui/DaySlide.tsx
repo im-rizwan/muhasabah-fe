@@ -9,6 +9,7 @@ import { makeStyles, useTheme, type Theme } from '@/theme';
 import { decorativeSvgProps } from '@/utils/a11y';
 import { withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
+import { pageRan } from '@/utils/page-moves';
 import { keepEdgeSwipes } from '@/utils/system-bars';
 import { DayCells, type DayCell } from './DayCells';
 import { handDown, handLost, handMove, handTick, handUp, heard, type HandDay, type HandWord } from './day-hand';
@@ -24,11 +25,11 @@ import { Text } from './Text';
 
 /** The weeks it can step back to. */
 export interface DaySlideDays {
-  /** Five weeks, from a Monday to a Sunday; this one is the last. */
+  /** Five weeks; the last day of them is today. */
   cells: readonly DayCell[];
   /** Which of them the bar shows. */
   shown: number;
-  /** 0 the day, 1 its week, 2 all of them. */
+  /** 0 the day, 1 the seven it is among, 2 all of them. */
   level: ZoomLevel;
   onLevel: (level: ZoomLevel) => void;
   /** Into a day. */
@@ -222,6 +223,7 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
         haptics.mark();
         onMove(piece, pieces.filter((p) => p !== piece)[n - 1]?.id ?? null);
       } else if (word === 'open') {
+        if (pageRan(n)) continue;
         if (piece.id !== chosen?.id) {
           haptics.pass(piece.prayer);
           move(piece.id);
@@ -289,7 +291,7 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
     <View testID="day-slide">
       <View style={styles.top}>
         <Text variant="label" weight={400} color="inkMuted" tabular style={styles.next}>
-          {cell ? (level === 2 ? `${cell.short} · ${cell.words}` : 'This day’s week') : (dayName ?? next)}
+          {cell ? (level === 2 ? `${cell.short} · ${cell.words}` : 'Seven days') : (dayName ?? next)}
         </Text>
         <View style={styles.side}>
           {cell || dayName ? (
@@ -506,7 +508,8 @@ function Bar({ day, waits, days, on, onDayAt, onInto, before, after, pieces, wid
       if (word === 'fill') keepSim(s, k, now.parts[k]![n] ?? 0);
       if (all) for (const j of all) keepSim(s, j, 1);
       if (word === 'move') putSim(s, n);
-      words.push({ word, id: now.ids[k] ?? '', n, ...(all ? { all: all.map((j) => now.ids[j]!) } : null) });
+      // When the finger that opens came down
+      words.push({ word, id: now.ids[k] ?? '', n: word === 'open' ? s.hand.t0 : n, ...(all ? { all: all.map((j) => now.ids[j]!) } : null) });
     }
     if (words.length) runOnJS(tell)(words);
   }, [sim, planV, tell]);
@@ -713,7 +716,7 @@ function Bar({ day, waits, days, on, onDayAt, onInto, before, after, pieces, wid
           ? {
               accessible: true,
               accessibilityRole: 'adjustable' as const,
-              accessibilityLabel: level === 1 ? 'The week' : 'The last five weeks',
+              accessibilityLabel: level === 1 ? 'Seven days' : 'The last five weeks',
               accessibilityValue: { text: said },
               accessibilityHint: 'Moves through the days',
               accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }, { name: 'activate', label: `Open ${cells[cellOn]!.name}` }],

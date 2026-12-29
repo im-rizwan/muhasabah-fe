@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { ThemeProvider } from '@/theme';
+import { pageMoves } from '@/utils/page-moves';
 import { DaySlide } from '../DaySlide';
 import type { PieceState, SlidePiece } from '../day-slide';
 
@@ -208,4 +209,14 @@ it('the last thing of the day: it says so, and there is nothing left to slide or
   expect(screen.getByLabelText('All done')).toBeTruthy();
   expect(screen.queryByTestId('day-slide-do')).toBeNull();
   expect(bar().props.accessibilityRole).toBeUndefined();
+});
+
+it('a finger that only stops the page as it runs on opens nothing', async () => {
+  await open();
+  pageMoves();
+  await tap(6);
+  expect(opened).not.toHaveBeenCalled();
+  await wait(200);
+  await tap(6);
+  expect(opened).toHaveBeenCalledTimes(1);
 });
