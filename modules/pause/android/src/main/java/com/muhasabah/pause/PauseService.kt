@@ -169,7 +169,7 @@ class PauseService : Service() {
     val late = now - latest!!.at > LATE_MS
     val used = if (rules.limit > 0) used(app, now) else 0
     val answer = PauseRules.answer(now, rules, opened, used, inCall())
-    note(app, if (late && answer == PauseRules.Answer.PAUSE) "late" else answer.name.lowercase())
+    note(app, if (late && answer == PauseRules.Answer.PAUSE) "late" else if (refused && answer == PauseRules.Answer.PAUSE) "refused" else answer.name.lowercase())
     when (answer) {
       PauseRules.Answer.LET -> openedAt[app] = now
       PauseRules.Answer.PAUSE -> if (late) openedAt[app] = now else ask(Asked(app))
