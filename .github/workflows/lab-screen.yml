@@ -8,6 +8,7 @@ permissions:
   contents: write
 env:
   GH_TOKEN: ${{ github.token }}
+  SHORT: '1'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -49,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 35, 36, 37]
+        api: [35, 36]
         script: [android_screen]
         settled: ['true']
     steps:

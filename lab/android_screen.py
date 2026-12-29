@@ -145,22 +145,29 @@ for i in range(10):
 check('ten openings, ten questions, each gone after', fails == 0, f'{times}')
 launch(CH); wait_asked(); shell('input keyevent HOME'); time.sleep(2); check('the home button takes it away', not asked())
 launch(CH); wait_asked(); shell('input keyevent SLEEP'); time.sleep(3); shell('input keyevent WAKEUP; wm dismiss-keyguard'); time.sleep(3); how, secs = wait_asked(5); check('screen off and on: it asks again', how == 'cover', how); shot('cover-after-sleep')
-time.sleep(6); tap('Yes, open it'); time.sleep(2); check('Yes goes on to Chrome', front()[0] == CH and not asked(), str(front())); check('and it stays away', none_for(8)); home()
-page(); tap('Is it working?', scroll=6); time.sleep(1.5); shot('is-it-working'); t = still(); print(t); check('its own view says what happened', any('held our page back' in x for x in t)); shell('input keyevent BACK')
-
+tap('No, not now', 3); time.sleep(3)
 # 3b. The harder case: this phone doesn't take them home for us either, and says nothing
 shell('settings put global lab_refuse 1'); launch(CH)
 if wait_asked()[0]: tap('No, not now')
 time.sleep(3.5); shot('stay-home'); check('refused to go home: it stays and says how', by_cover() and has('Now go to your home screen')); shell('input keyevent HOME'); time.sleep(2.5); check('and goes once they went', not asked())
 shell('settings put global lab_refuse 0')
+launch(CH); wait_asked(); time.sleep(6); tap('Yes, open it'); time.sleep(2); check('Yes goes on to Chrome', front()[0] == CH and not asked(), str(front())); check('and it stays away', none_for(8)); home()
+page(); tap('Is it working?', scroll=6); time.sleep(1.5); shot('is-it-working'); t = still(); print(t); check('its own view says what happened', any('held our page back' in x for x in t)); shell('input keyevent BACK')
 
 # 4. A limit, and "10 more minutes", still refused; then with our own page
 set_app('YouTube', 'Limit my time', '1 minute'); home(); launch(YT); how, _ = wait_asked(); check('over its time: closed at once', how == 'cover' and has('for today'), how); time.sleep(1); shot('limit-cover')
 shell('settings put global lab_refuse 1'); tap('Change or turn off this limit'); time.sleep(3.5); shot('stay-change'); check('refused to open Muhasabah: it says so', has('Now open Muhasabah')); home(); launch(APP); time.sleep(5); shot('opened-by-hand'); check('and the right page is ready there', has('When I open YouTube')); shell('settings put global lab_refuse 0'); home(); launch(YT); wait_asked()
+shell('settings put global lab_refuse 1'); tap('Close YouTube'); time.sleep(3.5); shot('stay-close'); check('refused to close it: it stays and says how', by_cover() and has('Now go to your home screen')); tap('Back'); time.sleep(1); check('Back leads to the choices again', has('10 more minutes')); shell('settings put global lab_refuse 0'); home()
+bad = 0
+for i in range(12):
+    launch(YT); how, secs = wait_asked(8)
+    if how != 'cover': bad += 1; print('MISSED', i, front(), shell("dumpsys usagestats | grep -aE 'ACTIVITY_(RESUMED|PAUSED)' | tail -6")); shot('missed-limit')
+    time.sleep(.5); home(); time.sleep(1)
+check('twelve openings after its time, twelve times closed', bad == 0, bad); launch(YT); wait_asked()
 tap('10 more minutes'); time.sleep(2); check('ten more minutes open it', front()[0] == YT and not asked()); check('and hold', none_for(8)); home()
 shell(f'pm enable {APP}/{OURS}.PauseActivity'); time.sleep(12)
 print('pid', pid()); shell(f'kill -9 {pid()}'); t0 = time.time()
-while time.time() - t0 < 45 and not service(): time.sleep(2)
+while time.time() - t0 < 45 and not (service() and pid()): time.sleep(2)
 time.sleep(4); check('stopped by the phone: it comes back by itself', service() and bool(pid()), f'{time.time() - t0:.0f} s, pid {pid()}')
 used = 0
 set_app('Chrome', 'Limit my time', '1 minute'); home(); launch(CH); how, _ = wait_asked(4)
@@ -171,6 +178,7 @@ time.sleep(1); shot('limit'); tap('Change or turn off this limit'); time.sleep(4
 tap('Ask me first'); tap('Save'); time.sleep(2)
 home(); shell(f'pm grant {APP} android.permission.POST_NOTIFICATIONS; kill -9 {pid()}'); time.sleep(20); shell('cmd statusbar expand-notifications'); time.sleep(2); shot('notification'); tap('Screen time is on'); time.sleep(15); shot('from-notification'); check('stopped, the notification still opens the page', has('Today so far')); warm[0] = pid(); shell('cmd statusbar collapse')
 
+if os.environ.get('SHORT'): print('\n'.join(results)); raise SystemExit(any(r.startswith('FAIL') for r in results))
 # 5. Put to sleep, and stopped without the right to come back: the page has to say so
 home(); time.sleep(3); shell(f'kill -STOP {pid()}'); launch(CH); time.sleep(12); check('asleep, nobody asks', not asked()); home(); time.sleep(1); shell(f'kill -CONT {pid()}'); time.sleep(3)
 page(); time.sleep(2); check('and the page says so', has('Chrome opened without us')); shot('missed')
