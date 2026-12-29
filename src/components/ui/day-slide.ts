@@ -4,6 +4,9 @@
  * frame, so a finger is followed even while the app is busy.
  */
 
+import { handLost, newHand, painted, PULL, type Hand, type HandDay } from './day-hand';
+import { cellAt, dayClosed, daySeen, newZoom, stepZoom, type Zoom, type ZoomPlan } from './day-zoom';
+
 /**
  * - open: can be done. - due: a prayer whose time it is. - later: a prayer whose
  * time hasn't come. - missed: a prayer said to be not prayed; it can be made up.
@@ -26,6 +29,14 @@ export interface SlidePiece {
   action: string | null;
   /** What a tap on the piece itself opens, said whole: "Options for Asr". Null for one that has nothing to choose yet. */
   options: string | null;
+  /** Where a pull stops, from none of it to the whole: two for one that is done or not, none for one a pull can't do. `part` is how full it is there, 0 to 1. */
+  stops: readonly { part: number; words: string }[];
+  /** Which of them it is at. */
+  at: number;
+  /** A sweep over it does it: everything that is done with one press, and never a prayer. */
+  paints: boolean;
+  /** It can be put elsewhere in the day. A prayer's time is given. */
+  moves: boolean;
 }
 
 export const BAR_HEIGHT = 132;
@@ -48,20 +59,25 @@ export const WHOLE_HEIGHT = 60;
 export const WHOLE_ROUND = 20;
 const SEAM = 1.4;
 
-/** Sideways this far and it's a slide; up or down this far first and it's the page that is scrolled. */
-export const SLIDE_FROM = 7;
-export const SCROLL_FROM = 10;
-/** Pulled up this far, the piece under the finger is done. The first of it does nothing, so a slide isn't a pull. */
-export const PULL = 72;
-const PULL_FROM = 12;
+/** Between two days. */
+const BESIDE = 28;
 
-export interface SlidePlan {
+/** Held up over the thumb by this much while it is carried, so that it is seen. */
+const OVER_THUMB = 60;
+const CARRIED = 1.55;
+/** What a hand did is shown until the day has it, and no longer than this if it never does. */
+const KEEP = 1.2;
+
+export interface SlidePlan extends HandDay {
+  /** Which day this is: another one takes its place as a whole. */
+  day: string;
+  /** The days it can step back to; null where it can't. */
+  days: ZoomPlan | null;
+  /** How full each piece is at each of its stops. */
+  parts: number[][];
   ids: string[];
-  width: number;
   prayer: boolean[];
   done: boolean[];
-  /** Can be finished by pulling it up. */
-  ready: boolean[];
   due: boolean[];
   amount: number[];
   w: number[];
@@ -73,7 +89,7 @@ export interface SlidePlan {
   calm: boolean;
 }
 
-export function planOf(pieces: readonly SlidePiece[], width: number, calm: boolean): SlidePlan {
+export function planOf(pieces: readonly SlidePiece[], width: number, calm: boolean, { before = false, after = false, day = '', days = null as ZoomPlan | null } = {}): SlidePlan {
   const n = pieces.length;
   const units = pieces.reduce((sum, p) => sum + (p.prayer ? PRAYER_UNITS : 1), 0);
   const unit = Math.min(WIDEST, width / (units + GAP_UNITS * (n - 1)));
@@ -86,16 +102,26 @@ export function planOf(pieces: readonly SlidePiece[], width: number, calm: boole
     return middle;
   });
   return {
+    day,
+    days,
     ids: pieces.map((p) => p.id),
     width,
     prayer: pieces.map((p) => p.prayer),
     done: pieces.map((p) => p.state === 'done'),
-    ready: pieces.map((p) => p.state === 'open' || p.state === 'due'),
     due: pieces.map((p) => p.state === 'due'),
     amount: pieces.map((p) => (p.state === 'done' ? 1 : p.amount)),
     w,
     h: pieces.map((p) => (p.prayer ? PRAYER_HEIGHT : THING_HEIGHT)),
     base,
+    steps: pieces.map((p) => Math.max(0, p.stops.length - 1)),
+    parts: pieces.map((p) => p.stops.map((s) => s.part)),
+    at: pieces.map((p) => p.at),
+    paints: pieces.map((p) => p.paints),
+    moves: pieces.map((p) => p.moves),
+    // Nothing of the day stands before its first prayer
+    from: 1 + pieces.findIndex((p) => p.prayer && p.id !== 'last-night'),
+    before,
+    after,
     whole: n > 0 && pieces.every((p) => p.state === 'done'),
     calm,
   };
@@ -107,22 +133,38 @@ interface Kick {
   v: number;
 }
 
+/** The day that leaves as another rolls in: as it was drawn last. */
+export type Ghost = Pick<SlideSim, 'x' | 'y' | 'ww' | 'hh' | 'left' | 'right' | 'sit' | 'fill' | 'nameX' | 'nameOn' | 'carried' | 'day'> & { way: -1 | 1; base: number[]; baseName: number[]; seen: number };
+
 /** Everything that moves. Each spring is its place and its speed. */
 export interface SlideSim {
   /** The piece that is chosen, by its place; -1 for none. */
   sel: number;
-  /** The piece a finger has come down on, before it slides or lifts; -1 for none. */
-  press: number;
-  /** A finger is sliding, at `fx` along the bar. */
-  live: boolean;
-  fx: number;
-  /** How far the finger has pulled from where it took hold, up as positive. */
-  pull: number;
-  /** A pull counts again only after the finger has come back to rest: one pull finishes one thing. */
-  armed: boolean;
-  from: number;
+  /** The finger on it, and what it is about. */
+  hand: Hand;
+  /** What a hand did to a piece, 0 to 1, until the day says the same; -1 for none. */
+  kept: number[];
+  keptTill: number;
   running: boolean;
+  /** Which run of frames is the one that draws: another that is still about to come stops. */
+  loop: number;
   gone: boolean;
+  /** The camera over the days. */
+  zoom: Zoom;
+  /** The day that is drawn, and the one that is on its way out beside it. */
+  day: string;
+  ghost: Ghost | null;
+  /** How far the day still is from its place, coming from the one beside it, and how fast it goes. */
+  shift: number;
+  shiftV: number;
+  /** How much of its own things is seen: none while another day's are still on their way. */
+  seen: number;
+  ready: number;
+  waits: boolean;
+  /** Days are shown, and a finger means them. */
+  days: boolean;
+  /** Takes the finger from the page, or leaves it to it. */
+  manager: { activate: () => void; fail: () => void } | null;
   clock: number;
   kicks: Kick[];
   fuse: number;
@@ -130,6 +172,14 @@ export interface SlideSim {
   sit: number[]; sitV: number[];
   jump: number[]; jumpV: number[];
   fill: number[]; fillV: number[];
+  /** Taken out of the row by a hand, and how much of its room it still has there. */
+  out: number[]; outV: number[];
+  seat: number[]; seatV: number[];
+  /** The room made for it at each place among the others. */
+  room: number[]; roomV: number[];
+  /** Which one is out of the row, and where it was put until the day has it there. */
+  carried: number;
+  put: number;
   /** Each name's width as it was drawn, and how much it shows. */
   nameW: number[];
   nameOn: number[];
@@ -153,40 +203,67 @@ export function drawSim(s: SlideSim, plan: SlidePlan, dt: number): void {
   'worklet';
   const n = plan.ids.length;
   const { width, prayer } = plan;
+  const c = s.carried;
+  const cw = c >= 0 ? plan.w[c]! : 0;
   let raw = 0;
+  let seats = 0;
   for (let k = 0; k < n; k += 1) {
-    s.ww[k] = plan.w[k]! * (1 + s.mag[k]!) + s.sit[k]! * (prayer[k] ? 4 : 13);
-    raw += s.ww[k]!;
+    s.ww[k] = plan.w[k]! * (1 + s.mag[k]!) + s.sit[k]! * (prayer[k] ? 4 : 13) * (1 - s.out[k]!);
+    raw += s.ww[k]! * s.seat[k]! + cw * s.room[k]!;
+    seats += s.seat[k]! + s.room[k]!;
   }
-  let gap = (width - raw) / Math.max(1, n - 1);
+  const { z } = s.zoom;
+  /** On the way to being one of its week, the day closes up as it does when it is whole, and gets as small as its place there. */
+  const closed = plan.days ? dayClosed(z) : 0;
+  const fuse = Math.max(s.fuse, closed);
+  const room = plan.days && z !== 0 ? cellAt(z, s.zoom.at < 0 ? plan.days.shown : s.zoom.at, s.zoom.at < 0 ? plan.days.shown : s.zoom.at, width) : null;
+  let gap = (width - raw) / Math.max(1, seats - 1);
   let scale = 1;
   if (gap < LEAST_GAP) {
     gap = LEAST_GAP;
-    scale = (width - LEAST_GAP * (n - 1)) / raw;
+    scale = (width - LEAST_GAP * (seats - 1)) / raw;
   }
   const one = width / Math.max(1, n);
   s.dotOn = 0;
   let x = 0;
+  let among = 0;
   for (let k = 0; k < n; k += 1) {
+    if (k !== c) {
+      x += s.room[among]! * (cw * scale + gap);
+      among += 1;
+    }
     let w = s.ww[k]! * scale;
     let at = x;
-    let h = plan.h[k]! * (1 + 0.16 * s.mag[k]!) + s.jump[k]! + s.sit[k]! * (prayer[k] ? 4 : 30);
-    x += w + gap;
-    if (s.fuse > 0.001) {
-      at += (one * k - at) * s.fuse;
-      w += (one + (k < n - 1 ? SEAM : 0) - w) * s.fuse;
-      h += (WHOLE_HEIGHT + s.jump[k]! - h) * s.fuse;
+    let h = plan.h[k]! * (1 + 0.16 * s.mag[k]!) + s.jump[k]! + s.sit[k]! * (prayer[k] ? 4 : 30) * (1 - s.out[k]!);
+    x += (w + gap) * s.seat[k]!;
+    if (fuse > 0.001) {
+      at += (one * k - at) * fuse;
+      w += (one + (k < n - 1 ? SEAM : 0) - w) * fuse;
+      h += ((room ? room.h : WHOLE_HEIGHT) + s.jump[k]! * (1 - closed) - h) * fuse;
     }
-    const round = Math.min(w / 2, ROUND) * (1 - s.fuse);
-    h = Math.max(w * (1 - s.fuse), h, 0);
+    if (room) {
+      at = room.x + (at * room.w) / width;
+      w = (w * room.w) / width;
+    }
+    const round = Math.min(w / 2, ROUND) * (1 - fuse);
+    h = Math.max(w * (1 - fuse), h, 0);
     s.ww[k] = w;
     s.hh[k] = h;
     s.x[k] = at;
-    s.y[k] = MIDDLE - h / 2 - s.jump[k]! * 0.22 * (1 - s.fuse);
-    s.left[k] = round + (k === 0 ? WHOLE_ROUND * s.fuse : 0);
-    s.right[k] = round + (k === n - 1 ? WHOLE_ROUND * s.fuse : 0);
+    s.y[k] = MIDDLE - h / 2 - s.jump[k]! * 0.22 * (1 - fuse);
+    if (s.out[k]! > 0.001) {
+      // It leaves the row for the finger, and stays whole and a little larger over the thumb
+      const o = s.out[k]!;
+      const big = w + (plan.w[k]! * CARRIED - w) * o;
+      s.x[k] = at + (s.hand.x - big / 2 - at) * o;
+      s.y[k] = s.y[k]! + (s.hand.y - OVER_THUMB - h / 2 - s.y[k]!) * o;
+      s.ww[k] = big;
+    }
+    const end = (room ? room.round : WHOLE_ROUND) * fuse;
+    s.left[k] = round + (k === 0 ? Math.min(end, h / 2) : 0);
+    s.right[k] = round + (k === n - 1 ? Math.min(end, h / 2) : 0);
     s.nameX[k] = Math.max(0, Math.min(width - s.nameW[k]!, at + w / 2 - s.nameW[k]! / 2));
-    if (k === s.sel && !prayer[k] && s.fuse < 0.5) {
+    if (k === s.sel && !prayer[k] && fuse < 0.5 && s.shift === 0 && s.out[k]! < 0.1) {
       s.dotOn = 1;
       s.dotX = at + w / 2 - DOT / 2;
       s.dotY = Math.min(DOT_LOWEST, MIDDLE + h / 2 + 5);
@@ -203,12 +280,33 @@ export function drawSim(s: SlideSim, plan: SlidePlan, dt: number): void {
   for (let k = 0; k < n; k += 1) if (plan.due[k]) show(k);
   for (let k = 0; k < n; k += 1) show(k);
   for (let k = 0; k < n; k += 1) {
-    const to = shown.indexOf(k) >= 0 ? 1 - s.fuse : 0;
+    const to = shown.indexOf(k) >= 0 ? 1 - Math.max(s.fuse, closed ? 1 : 0) : 0;
     s.nameOn[k] = plan.calm ? to : s.nameOn[k]! + (to - s.nameOn[k]!) * Math.min(1, dt * 16);
+  }
+  s.seen = (plan.days ? daySeen(z) : 1) * s.ready;
+  // Closed up again, or not here yet: the one piece it is among the others stands for it
+  if (plan.days && s.zoom.on.length) s.zoom.on[s.zoom.at < 0 ? plan.days.shown : s.zoom.at] = z === 0 && s.ready === 1 ? 0 : 1 - daySeen(z) * s.ready;
+  // One day goes as the other comes
+  if (s.shift !== 0) {
+    for (let k = 0; k < n; k += 1) {
+      s.x[k] = s.x[k]! + s.shift;
+      s.nameX[k] = s.nameX[k]! + s.shift;
+    }
+    s.seen *= Math.max(0, 1 - Math.abs(s.shift) / (width + BESIDE));
+  }
+  const g = s.ghost;
+  if (g) {
+    const by = s.shift - g.way * (width + BESIDE);
+    for (let k = 0; k < g.x.length; k += 1) {
+      g.x[k] = g.base[k]! + by;
+      g.nameX[k] = g.baseName[k]! + by;
+    }
+    g.seen = Math.max(0, 1 - Math.abs(by) / ((width + BESIDE) * 0.8));
   }
 }
 
-export function newSim(plan: SlidePlan, sel: number, old?: { sim: SlideSim; ids: readonly string[] }): SlideSim {
+/** `roll`: the day after (1) or before (-1) the one that was there. */
+export function newSim(plan: SlidePlan, sel: number, old?: { sim: SlideSim; ids: readonly string[] }, roll: -1 | 0 | 1 = 0): SlideSim {
   'worklet';
   const n = plan.ids.length;
   const zeros = () => {
@@ -216,10 +314,12 @@ export function newSim(plan: SlidePlan, sel: number, old?: { sim: SlideSim; ids:
     for (let k = 0; k < n; k += 1) a.push(0);
     return a;
   };
+  const nones = () => zeros().map(() => -1);
   const sim: SlideSim = {
-    sel, press: -1, live: false, fx: 0, pull: 0, armed: true, from: 0, running: false, gone: false, clock: 0, kicks: [],
+    sel, hand: old ? old.sim.hand : newHand(), kept: nones(), keptTill: 0, carried: -1, put: -1, running: false, loop: 0, gone: false, manager: old ? old.sim.manager : null, clock: 0, kicks: [],
+    zoom: old ? old.sim.zoom : newZoom(), day: plan.day, ghost: null, shift: 0, shiftV: 0, seen: 1, ready: 1, waits: false, days: false,
     fuse: plan.whole ? 1 : 0,
-    mag: zeros(), magV: zeros(), sit: zeros(), sitV: zeros(), jump: zeros(), jumpV: zeros(), fill: zeros(), fillV: zeros(),
+    mag: zeros(), magV: zeros(), sit: zeros(), sitV: zeros(), jump: zeros(), jumpV: zeros(), fill: zeros(), fillV: zeros(), out: zeros(), outV: zeros(), seat: zeros().map(() => 1), seatV: zeros(), room: zeros(), roomV: zeros(),
     nameW: zeros(), nameOn: zeros(), x: zeros(), y: zeros(), ww: zeros(), hh: zeros(), left: zeros(), right: zeros(), nameX: zeros(),
     dotX: 0, dotY: 0, dotOn: 0,
   };
@@ -233,6 +333,38 @@ export function newSim(plan: SlidePlan, sel: number, old?: { sim: SlideSim; ids:
     sim.sit[k] = old!.sim.sit[was]!;
     sim.nameW[k] = old!.sim.nameW[was]!;
     sim.nameOn[k] = old!.sim.nameOn[was]!;
+    sim.mag[k] = old!.sim.mag[was]!;
+    sim.out[k] = old!.sim.out[was]!;
+    sim.outV[k] = old!.sim.outV[was]!;
+    // Put down where there was room for it: the room is its own now
+    if (sim.out[k]! > 0) sim.carried = k;
+  }
+  if (old) {
+    const o = old.sim;
+    sim.days = o.days;
+    if (o.day === plan.day) {
+      // Its things have come, or changed, while it was still on its way
+      sim.waits = o.waits;
+      sim.ready = o.ready;
+      sim.shift = o.shift;
+      sim.shiftV = o.shiftV;
+      sim.ghost = o.ghost;
+    } else {
+      sim.ready = sim.zoom.z > 0.02 ? 0 : 1;
+    }
+  }
+  if (old && roll && !plan.calm && sim.zoom.z === 0) {
+    const o = old.sim;
+    sim.shift = roll * (plan.width + BESIDE);
+    sim.ghost = { x: o.x, y: o.y, ww: o.ww, hh: o.hh, left: o.left, right: o.right, sit: o.sit, fill: o.fill, nameX: o.nameX, nameOn: o.nameOn, carried: -1, day: o.day, way: roll, base: o.x.slice(), baseName: o.nameX.slice(), seen: 1 };
+  }
+  // The finger is on the same thing as before, wherever that stands now; on one that is gone it is on nothing
+  const { hand } = sim;
+  if (old && hand.mode !== 'none') {
+    // It goes on along the day it has rolled into
+    const k = roll && hand.mode === 'slide' ? (hand.past < 0 ? 0 : n - 1) : plan.ids.indexOf(old.ids[hand.k] ?? '');
+    if (k < 0 || hand.mode === 'carry' || hand.mode === 'paint') handLost(hand);
+    else hand.k = k;
   }
   drawSim(sim, plan, 1);
   return sim;
@@ -271,13 +403,38 @@ export function tapAt(s: SlideSim, plan: SlidePlan, x: number, y: number): numbe
   return near;
 }
 
-/** A piece fills with what is done of it, and with the pull on it. */
-function fillTo(s: SlideSim, plan: SlidePlan, k: number): number {
+/** A piece fills with what is done of it, and with what the hand on it is about to do. */
+function fillTo(s: SlideSim, plan: SlidePlan, k: number, swept: readonly number[]): number {
   'worklet';
-  const held = s.live && k === s.sel;
-  const pulled = held ? (Math.abs(s.pull) - PULL_FROM) / (PULL - PULL_FROM) : 0;
-  if (plan.done[k]) return s.pull < 0 && pulled > 0 ? 1 - Math.min(1, pulled) : 1;
-  return s.pull > 0 && pulled > 0 && plan.ready[k] ? Math.max(plan.amount[k]!, Math.min(1, pulled)) : plan.amount[k]!;
+  const { hand } = s;
+  if (hand.mode === 'fill' && hand.k === k) {
+    const steps = plan.steps[k]!;
+    if (steps > 1) return plan.parts[k]![hand.n] ?? 0;
+    const pulled = Math.max(0, Math.min(1, Math.abs(hand.pull) / PULL));
+    return plan.at[k] ? (hand.pull < 0 ? 1 - pulled : 1) : hand.pull > 0 ? pulled : 0;
+  }
+  if (swept.indexOf(k) >= 0) return 1;
+  return s.kept[k]! >= 0 ? s.kept[k]! : plan.amount[k]!;
+}
+
+/** What the hand has done stays shown until the day has it too: it never falls back in between. */
+export function keepSim(s: SlideSim, k: number, amount: number): void {
+  'worklet';
+  s.kept[k] = amount;
+  s.keptTill = s.clock + KEEP;
+}
+
+/** Put down at a place: its room stays open there until the day has it in it. */
+export function putSim(s: SlideSim, place: number): void {
+  'worklet';
+  s.put = place;
+  s.keptTill = s.clock + KEEP;
+}
+
+/** The day has changed: what it says now is what is shown. */
+export function agreeSim(s: SlideSim, was: SlidePlan, plan: SlidePlan): void {
+  'worklet';
+  for (let k = 0; k < plan.ids.length; k += 1) if (was.amount[k] !== plan.amount[k] || was.done[k] !== plan.done[k]) s.kept[k] = -1;
 }
 
 const STEP = 0.016;
@@ -287,21 +444,43 @@ const LONGEST = 0.1;
 export function stepSim(s: SlideSim, plan: SlidePlan, elapsed: number): boolean {
   'worklet';
   const n = plan.ids.length;
+  const { hand } = s;
+  const live = hand.mode === 'slide' || hand.mode === 'fill' || hand.mode === 'held' || hand.mode === 'paint';
+  const swept = painted(hand, plan);
+  if (s.keptTill && s.clock > s.keptTill) {
+    s.keptTill = 0;
+    s.put = -1;
+    for (let k = 0; k < n; k += 1) s.kept[k] = -1;
+  }
+  if (hand.mode === 'carry') s.carried = hand.k;
+  /** Out of the row: under the finger, or put down and waiting for the day to have it there. */
+  const away = hand.mode === 'carry' || s.put >= 0;
+  const place = hand.mode === 'carry' ? hand.n : s.put;
+  /** The piece under a finger that hasn't decided yet. */
+  const press = hand.mode === 'wait' ? hand.k : -1;
   if (plan.calm) {
     s.kicks = [];
     s.fuse = plan.whole ? 1 : 0;
     for (let k = 0; k < n; k += 1) {
       s.mag[k] = 0; s.magV[k] = 0; s.jump[k] = 0; s.jumpV[k] = 0; s.sitV[k] = 0; s.fillV[k] = 0;
-      s.sit[k] = (k === s.sel || k === s.press) && !plan.whole ? 1 : 0;
-      s.fill[k] = fillTo(s, plan, k);
+      s.sit[k] = (k === s.sel || k === press) && !plan.whole ? 1 : 0;
+      s.fill[k] = fillTo(s, plan, k, swept);
+      s.out[k] = away && k === s.carried ? 1 : 0;
+      s.seat[k] = away && k === s.carried ? 0 : 1;
+      s.room[k] = away && k === place ? 1 : 0;
     }
+    if (!away) s.carried = -1;
+    s.shift = 0;
+    s.ghost = null;
+    s.ready = s.waits ? 0 : 1;
+    const moves = plan.days ? stepZoom(s.zoom, plan.days, 0) : false;
     drawSim(s, plan, 1);
-    return false;
+    return moves;
   }
   const total = Math.min(LONGEST, Math.max(0.001, elapsed));
   const steps = Math.ceil(total / STEP);
   const dt = total / steps;
-  let busy = s.live;
+  let busy = hand.mode !== 'none' && hand.mode !== 'page' && hand.mode !== 'over';
   const spring = (a: number[], v: number[], k: number, to: number, stiff: number, damp: number) => {
     v[k] = v[k]! + ((to - a[k]!) * stiff - v[k]! * damp) * dt;
     a[k] = a[k]! + v[k]! * dt;
@@ -310,6 +489,22 @@ export function stepSim(s: SlideSim, plan: SlidePlan, elapsed: number): boolean 
   };
   for (let i = 0; i < steps; i += 1) {
     s.clock += dt;
+    if (plan.days && stepZoom(s.zoom, plan.days, dt)) busy = true;
+    const ready = s.waits ? 0 : 1;
+    if (s.ready !== ready) {
+      busy = true;
+      s.ready += (ready - s.ready) * Math.min(1, dt * 14);
+      if (Math.abs(ready - s.ready) < 0.01) s.ready = ready;
+    }
+    if (s.shift !== 0) {
+      busy = true;
+      s.shiftV += (-s.shift * 260 - s.shiftV * 31) * dt;
+      s.shift += s.shiftV * dt;
+      if (Math.abs(s.shift) < 0.4 && Math.abs(s.shiftV) < 12) {
+        s.shift = s.shiftV = 0;
+        s.ghost = null;
+      }
+    }
     if (s.kicks.length) {
       busy = true;
       const wait: Kick[] = [];
@@ -320,12 +515,17 @@ export function stepSim(s: SlideSim, plan: SlidePlan, elapsed: number): boolean 
       s.kicks = wait;
     }
     for (let k = 0; k < n; k += 1) {
-      const d = (plan.base[k]! - s.fx) / Math.max(20, plan.width / 9);
-      const held = s.live && k === s.sel;
-      spring(s.sit, s.sitV, k, (k === s.sel || k === s.press) && !plan.whole ? 1 : 0, 330, 25);
-      spring(s.mag, s.magV, k, s.live ? 1.15 * Math.exp(-d * d) : 0, s.live ? 420 : 240, s.live ? 34 : 24);
-      spring(s.jump, s.jumpV, k, held ? Math.max(-14, Math.min(26, s.pull * 0.3)) : 0, 210, 9.5);
-      spring(s.fill, s.fillV, k, fillTo(s, plan, k), 300, 26);
+      const d = (plan.base[k]! - (hand.mode === 'fill' ? plan.base[hand.k]! : Math.max(0, Math.min(plan.width, hand.x)))) / Math.max(20, plan.width / 9);
+      const held = live && k === hand.k;
+      const lift = hand.mode === 'fill' ? Math.max(-14, Math.min(30, hand.pull * 0.3)) : hand.mode === 'held' ? 14 : 0;
+      const gone = away && k === s.carried;
+      spring(s.sit, s.sitV, k, (k === s.sel || k === press) && !plan.whole ? 1 : 0, 330, 25);
+      spring(s.mag, s.magV, k, live ? 1.15 * Math.exp(-d * d) : 0, live ? 420 : 240, live ? 34 : 24);
+      spring(s.jump, s.jumpV, k, held ? lift : 0, 210, held ? 16 : 9.5);
+      spring(s.fill, s.fillV, k, fillTo(s, plan, k, swept), 300, 26);
+      spring(s.out, s.outV, k, gone ? 1 : 0, 420, 34);
+      spring(s.seat, s.seatV, k, gone ? 0 : 1, 420, 41);
+      spring(s.room, s.roomV, k, away && k === place ? 1 : 0, 420, 41);
     }
     // The wave runs out first, then the day closes up
     const to = plan.whole ? (s.kicks.length ? s.fuse : 1) : 0;
@@ -334,6 +534,7 @@ export function stepSim(s: SlideSim, plan: SlidePlan, elapsed: number): boolean 
     if (plan.whole && s.fuse < 1) busy = true;
     if (!plan.whole && s.fuse > 0) busy = true;
   }
+  if (!away && s.carried >= 0 && s.out[s.carried]! < 0.01) s.carried = -1;
   drawSim(s, plan, total);
   for (let k = 0; k < n; k += 1) if (s.nameOn[k]! > 0.01 && s.nameOn[k]! < 0.99) busy = true;
   return busy;
@@ -357,56 +558,6 @@ export function kickSim(s: SlideSim, plan: SlidePlan, k: number): void {
     // The last thing of the day: a second wave, as strong at its ends, before the day closes up
     if (plan.whole) s.kicks.push({ at: s.clock + 0.48 + d * step, k: j, v: 560 * Math.exp(-d / 40) });
   }
-}
-
-/** What a move of the finger did: chose the piece at `chose`, or finished (or took back) the one at `pressed`. */
-export interface Moved {
-  chose: number;
-  pressed: number;
-}
-
-/** A finger comes down on the bar and begins to slide. */
-export function holdSim(s: SlideSim, y: number): void {
-  'worklet';
-  s.live = true;
-  s.press = -1;
-  s.from = y;
-  s.pull = 0;
-  s.armed = true;
-}
-
-/** It moves: along the bar it chooses, up it finishes, and down it takes back. */
-export function moveSim(s: SlideSim, plan: SlidePlan, x: number, y: number): Moved {
-  'worklet';
-  const out: Moved = { chose: -1, pressed: -1 };
-  if (!s.live) return out;
-  const up = s.from - y;
-  // Once it pulls, the piece it pulls on stays the one
-  if (Math.abs(up) < PULL_FROM) {
-    s.fx = Math.max(0, Math.min(plan.width, x));
-    const k = pieceAt(plan, s.fx);
-    if (k !== s.sel) {
-      s.sel = k;
-      out.chose = k;
-      s.from = y;
-    }
-    if (Math.abs(s.from - y) < PULL_FROM / 2) s.armed = true;
-  }
-  s.pull = s.armed ? s.from - y : 0;
-  const k = s.sel;
-  if (s.armed && k >= 0 && ((plan.ready[k] && s.pull > PULL) || (plan.done[k] && s.pull < -PULL))) {
-    out.pressed = k;
-    s.armed = false;
-    s.pull = 0;
-  }
-  if (!s.armed) s.from = y;
-  return out;
-}
-
-export function letGo(s: SlideSim): void {
-  'worklet';
-  s.live = false;
-  s.pull = 0;
 }
 
 /** What to show next: the prayer whose time it is, then what can be done now, from `after` on in the day's order, then what is still to come. */
