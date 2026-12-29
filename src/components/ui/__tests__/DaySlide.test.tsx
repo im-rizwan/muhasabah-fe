@@ -11,10 +11,12 @@ const piece = (id: string, state: PieceState, prayer = false): SlidePiece => ({
   id, name: id, prayer, state, amount: 0,
   words: { done: 'Done', open: 'When you’re ready', due: 'Now · Not logged yet', later: 'Begins at 6:04 PM', missed: 'Can still be made up' }[state],
   action: state === 'later' ? null : state === 'done' ? `Take back ${id}` : `Do ${id}`,
+  options: state === 'later' ? null : `Options for ${id}`,
 });
 const DAY = [piece('Fajr', 'done', true), piece('Quran', 'open'), piece('Dhuhr', 'due', true), piece('Walk', 'open'), piece('Maghrib', 'later', true)];
 
 const pressed = jest.fn();
+const opened = jest.fn();
 /** The day as Today holds it: a press does it, or takes it back. */
 function Day({ of = DAY }: { of?: SlidePiece[] }) {
   const [pieces, setPieces] = useState(of);
@@ -23,7 +25,7 @@ function Day({ of = DAY }: { of?: SlidePiece[] }) {
     pressed(p.id);
     setPieces((all) => all.map((x) => (x.id === p.id ? piece(x.id, x.state === 'done' ? 'open' : 'done', x.prayer) : x)));
   };
-  return <DaySlide pieces={pieces} onPress={onPress} next="Maghrib at 6:04 PM" count={left ? { number: left, words: 'left' } : { number: null, words: 'All done' }} whole={{ title: 'Everything for today is done', words: 'May Allah accept it' }} />;
+  return <DaySlide pieces={pieces} onPress={onPress} onOpen={(p) => opened(p.id)} next="Maghrib at 6:04 PM" count={left ? { number: left, words: 'left' } : { number: null, words: 'All done' }} whole={{ title: 'Everything for today is done', words: 'May Allah accept it' }} />;
 }
 
 async function open(of?: SlidePiece[]) {
@@ -45,7 +47,10 @@ const slide = (...way: [number, number][]) =>
     ])
   );
 
-beforeEach(() => pressed.mockClear());
+const tap = (x: number, y = 54) =>
+  act(async () => fireGestureHandler(getByGestureTestId('day-slide-tap'), [{ state: State.BEGAN, x, y }, { state: State.ACTIVE, x, y }, { state: State.END, x, y }]));
+
+beforeEach(() => [pressed, opened].forEach((f) => f.mockClear()));
 
 it('opens on the prayer whose time it is, named, with where it stands', async () => {
   await open();
@@ -67,20 +72,25 @@ it('the round button does it; it is shown a moment, then the next thing takes it
   expect(said()).toBe('Walk, When you’re ready. 3 left');
 });
 
-it('one screen-reader slider: a swipe moves along the day, a double tap does it, and what can’t be done offers nothing', async () => {
+it('one screen-reader slider: a swipe moves along the day, a double tap opens it, the button’s act is among its actions, and what can’t be done offers nothing', async () => {
   await open();
   await act_('increment');
   expect(said()).toBe('Walk, When you’re ready. 4 left');
-  expect(bar().props.accessibilityActions).toContainEqual({ name: 'activate', label: 'Do Walk' });
+  expect(bar().props.accessibilityActions).toEqual(expect.arrayContaining([{ name: 'activate', label: 'Options for Walk' }, { name: 'do', label: 'Do Walk' }]));
   await act_('increment');
   await act_('increment');
   expect(said()).toBe('Maghrib, Begins at 6:04 PM. 4 left');
   expect(bar().props.accessibilityActions).toHaveLength(2);
   await act_('activate');
+  await act_('do');
   expect(pressed).not.toHaveBeenCalled();
+  expect(opened).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'Maghrib. Begins at 6:04 PM' })).toBeDisabled();
   await act_('decrement');
   await act_('activate');
+  expect(opened).toHaveBeenCalledWith('Walk');
+  expect(pressed).not.toHaveBeenCalled();
+  await act_('do');
   expect(pressed).toHaveBeenCalledWith('Walk');
 });
 
@@ -89,6 +99,7 @@ it('sliding names each thing it passes; letting go does nothing', async () => {
   await slide([160, 300], [100, 300], [4, 302]);
   expect(said()).toBe('Fajr, Done. 4 left');
   expect(pressed).not.toHaveBeenCalled();
+  expect(opened).not.toHaveBeenCalled();
 });
 
 it('pulling a piece up does it, once; pulling a done one down takes it back', async () => {
@@ -100,11 +111,38 @@ it('pulling a piece up does it, once; pulling a done one down takes it back', as
   expect(pressed.mock.calls).toEqual([['Quran'], ['Quran']]);
 });
 
-it('a tap on a piece chooses it, and does nothing to it', async () => {
+it('a tap on a piece chooses it and opens what there is to choose, done or not; it logs nothing by itself', async () => {
   await open();
-  await act(async () => fireGestureHandler(getByGestureTestId('day-slide-tap'), [{ state: State.BEGAN, x: 6 }, { state: State.ACTIVE, x: 6 }, { state: State.END, x: 6 }]));
+  await tap(6);
   expect(said()).toBe('Fajr, Done. 4 left');
+  expect(opened.mock.calls).toEqual([['Fajr']]);
+  // The one that is chosen already opens too
+  await tap(6);
+  expect(opened.mock.calls).toEqual([['Fajr'], ['Fajr']]);
   expect(pressed).not.toHaveBeenCalled();
+});
+
+it('a tap on a prayer that is still to come only names it, as in the list', async () => {
+  await open();
+  await tap(WIDTH - 4);
+  expect(said()).toBe('Maghrib, Begins at 6:04 PM. 4 left');
+  expect(opened).not.toHaveBeenCalled();
+});
+
+it('a finger that goes on to slide or scroll opens nothing', async () => {
+  await open();
+  await act(async () => fireGestureHandler(getByGestureTestId('day-slide-tap'), [{ state: State.BEGAN, x: 6, y: 54 }, { state: State.FAILED, x: 30, y: 54 }]));
+  expect(opened).not.toHaveBeenCalled();
+  expect(said()).toBe('Dhuhr, Now · Not logged yet. 4 left');
+});
+
+it('opened right after it was done, it stays the one that is shown', async () => {
+  await open();
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Do Dhuhr' })));
+  await tap(160);
+  expect(opened).toHaveBeenCalledWith('Dhuhr');
+  await wait(900);
+  expect(said()).toBe('Dhuhr, Done. 3 left');
 });
 
 it('the last thing of the day: it says so, and there is nothing left to slide or press', async () => {

@@ -12,10 +12,11 @@ import { DaySlide } from '@/components/ui/DaySlide';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Loader } from '@/components/ui/Loader';
 import { Notice } from '@/components/ui/Notice';
+import { NoteStrip } from '@/components/ui/NoteStrip';
 import { QuickLog } from '@/components/ui/QuickLog';
-import { ReturnBanner } from '@/components/ui/ReturnBanner';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
+import { LinkButton } from '@/components/ui/TextLink';
 import { isApiError } from '@/api/errors';
 import { timesProblem, usePrayerTimesConfig, useTodayTimes, type TimesProblem } from '@/features/prayer-times/queries';
 import { comingSoon, dayCaption, holdSpanLabel, statusOf, stillToDo } from '@/features/growth/intentions/logic';
@@ -46,20 +47,23 @@ import { EveningLine } from '@/features/pause/ui/EveningLine';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
 import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
-import { KeyNeedNotice, SaveCodeEarly, useKeyNeed } from '@/features/key/KeyNeed';
-import { ElsewhereNotice, useElsewhere } from '@/features/reminders/ui/ElsewhereNotice';
-import { ReminderNews, useReminderNews } from '@/features/reminders/ui/ReminderNews';
-import { ReminderOffer, useReminderOffer, useRemindersRead } from '@/features/reminders/ui/ReminderOffer';
+import { SaveCodeEarly, useKeyNote } from '@/features/key/KeyNeed';
+import { useRemovalNote } from '@/features/key/RemovalSheet';
+import { useElsewhereNote } from '@/features/reminders/ui/useElsewhereNote';
+import { useReminderNews } from '@/features/reminders/ui/useReminderNews';
+import { useReminderOffer, useRemindersRead } from '@/features/reminders/ui/useReminderOffer';
+import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
-import { makeStyles } from '@/theme';
+import { makeStyles, useTheme } from '@/theme';
 import { useServerIds } from '@/features/growth/shared/useServerIds';
 import { alsoTodayRows, loggedAnything } from './also-today';
 import { DayPrayers, usePendingLogs, useLogsState } from './DayPrayers';
 import { dayCount, dayPieces, isEvening, ownThings, routineThings, WHOLE_DAY, type DayThing } from './day-pieces';
 import { dayOf, firstName, greeting, isFriday, localDay, longDay, parseDay } from './date';
 import { hijriLabel } from '@/features/shared/hijri';
-import { LoadError, useHeldError } from '@/features/shared/LoadError';
+import { loadErrorNote, useHeldError } from '@/features/shared/LoadError';
 import { MoreSheet } from './MoreSheet';
+import { useNotes, type TodayNote } from './notes';
 import { usePrayerLogging } from './PrayerSheets';
 import { buildDay, comingNext, fridayPrayer, nextOpen, rowWords } from './prayers';
 import { usePrayerStatuses } from '@/features/shared/prayer-statuses';
@@ -72,24 +76,30 @@ import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES, QUICK_TILES, type LogTarget 
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useShortcut } from '@/components/web/shortcuts';
 
-// PROPOSED (Today has no drawn state for these): the Prayer times page's own words, as a Notice
+// PROPOSED (Today has no drawn state for these): the Prayer times page's own words, shorter
 const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; action: string }>> = {
   notSet: {
     title: 'Your prayer times aren’t set up yet',
-    body: 'Choose whether we calculate them for where you live, or you enter your masjid’s times. It takes a minute.',
+    body: 'It takes a minute.',
     action: 'Set up prayer times',
   },
   noLocation: {
     title: 'Add your city to calculate times',
-    body: 'Calculated times depend on where you are. Your city is used for prayer times and the Qibla, and nothing else.',
+    body: 'It’s used for prayer times and the Qibla, and nothing else.',
     action: 'Add your city',
   },
   manualIncomplete: {
     title: 'One time to go',
-    body: 'Today will show your prayer times once all five are in.',
+    body: 'Today shows them once all five are in.',
     action: 'Prayer times',
   },
 };
+
+/** A page that couldn't load says so over the day, and closed, in its last lines. */
+function failed(what: string, error: unknown, offline: boolean) {
+  const { title, action, ...note } = loadErrorNote(what, error, offline);
+  return { ...note, title, action, after: `${title}. ${action}` };
+}
 
 /**
  * Today. The whole day as one bar to slide along, then the five prayers to
@@ -103,6 +113,7 @@ const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; 
  * and Loading.
  */
 export function TodayScreen() {
+  const theme = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -155,11 +166,13 @@ export function TodayScreen() {
   );
   const logging = usePrayerLogging(today, prayers, 'Today', logs === 'known');
 
-  const offerReminders = useReminderOffer();
+  const reminderOffer = useReminderOffer();
   const reminderNews = useReminderNews();
   const remindersRead = useRemindersRead();
-  const elsewhere = useElsewhere();
-  const keyNeed = useKeyNeed('today');
+  const elsewhere = useElsewhereNote();
+  const key = useKeyNote();
+  const apart = keep.state((k) => !!k.apart);
+  const removal = useRemovalNote();
   const [moreOpen, setMoreOpen] = useState(false);
   const pending = useRef<LogTarget | null>(null);
   const tasks = useTasksOn(today);
@@ -188,14 +201,15 @@ export function TodayScreen() {
     prayers: excused ? [] : prayers,
     words,
     onPrayer: logging.onMark,
-    lastNight: night.row && nightWaits ? { prayer: night.row.prayer, onMark: night.row.onMark } : null,
+    onOpenPrayer: logging.onRowPress,
+    lastNight: night.row && nightWaits ? { prayer: night.row.prayer, onMark: night.row.onMark, onRowPress: night.row.onRowPress } : null,
     things: [
-      ...routineThings(routineOn(routine.items, today, routineDay), resolve, routine.toggle),
-      ...ownThings(rowsOn(own.lists, today, summary.data), today, resolve, own.toggle),
+      ...routineThings(routineOn(routine.items, today, routineDay), resolve, routine.toggle, (r) => routine.openDay(r.item)),
+      ...ownThings(rowsOn(own.lists, today, summary.data), today, resolve, own.toggle, (r) => own.openThing(r.list, r.item)),
       // One left from an earlier day joins once it's done: it can add to the day and never weigh on it
       ...(tasks.data ?? []).map((t): DayThing => {
         const done = statusOf(t, statusRefs) === 'done';
-        return { id: resolve(t.id), name: t.title, part: 'ANY', amount: done ? 1 : 0, done, words: null, onPress: () => plan.toggleTask(t, true) };
+        return { id: resolve(t.id), name: t.title, part: 'ANY', amount: done ? 1 : 0, done, words: null, onPress: () => plan.toggleTask(t, true), onOpen: () => plan.openTask(t) };
       }),
     ],
   });
@@ -223,41 +237,65 @@ export function TodayScreen() {
   const due = logs === 'known' && current?.status === 'open' ? current : null;
   const waiting = night.row?.prayer.status === 'open' ? night.row : null;
   useShortcut('l', () => (waiting ? waiting.onMark() : due && logging.log(due, 'prayed')), !!(waiting ?? due));
-  // Nobody comes back from days nothing was asked on
-  const back = quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
-  const above = useSteady(back ? 'welcome' : offerReminders && timesOk && !firstDay ? 'reminders' : reminderNews && timesOk ? 'news' : null, logs === 'known' && !!timesOk && remindersRead && quiet !== null && routine.known, today);
-  // Saving a code can wait for the next look at Today: the first thing logged must not bring it up over the prayers. It goes when it's dealt with
-  const asksCode = useSteady(keyNeed === 'save', logs === 'known', today);
-  const keyNeeds = keyNeed === 'save' ? asksCode : keyNeed !== null;
+  // Nobody comes back from days nothing was asked on, nor after beginning again a moment ago
+  const back = !apart && quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
+  // Until everything that could be said is known, nothing is: it would push the day down once they have begun
+  const allKnown = logs === 'known' && !times.isLoading && !config.isLoading && remindersRead && quiet !== null && routine.known;
+  const returning = useSteady(back, allKnown, today);
+  const offer = returning ? nextOpen(prayers) : null;
+  const timesNotice = problem ? TIMES_NOTICE[problem] : null;
+  const timesFailed = !timesNotice && ((!!problem && !times.isFetching) || (timesUnavailable && logs !== 'unknown'));
+  // In the order in which they matter: one stands over the day at most (notes.ts)
+  const notes = useNotes(
+    [
+      apart ? key.note : null,
+      dayFailed ? { id: `load:today:${today}`, now: true, ...failed('today', dayError, summary.fetchStatus === 'paused'), onAction: () => void summary.refetch() } : null,
+      removal,
+      returning
+        ? {
+            id: `welcome:${today}`,
+            icon: 'intention',
+            tone: 'return',
+            title: 'Welcome back',
+            words: 'There is nothing to catch up on. Begin wherever you are.',
+            ...(offer ? { action: `Log ${offer.label}`, onAction: () => logging.log(offer, 'prayed') } : null),
+          }
+        : null,
+      apart ? null : key.note,
+      timesNotice
+        ? { id: `times:${problem}`, icon: 'clock', title: timesNotice.title, words: timesNotice.body, action: timesNotice.action, onAction: () => router.push(PRAYER_TIMES_HREF), after: timesNotice.action }
+        : timesFailed
+          ? { id: `load:times:${today}`, now: !dayFailed, ...failed('prayer times', times.error, timesUnavailable), onAction: () => void times.refetch() }
+          : null,
+      elsewhere,
+      friday
+        ? {
+            id: `friday:${today}`,
+            icon: 'moon',
+            tone: 'sacred',
+            title: 'It’s Jumu’ah',
+            words: user?.sex === 'FEMALE' ? 'Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.' : 'Surah Al-Kahf, salawat on the Prophet ﷺ, and going early.',
+          }
+        : null,
+      // Nobody is offered anything on their first day, or on the day they come back
+      timesOk && !firstDay && !returning ? (reminderOffer ?? reminderNews) : null,
+    ].filter((n): n is TodayNote => n !== null),
+    allKnown,
+    today
+  );
   if (loadingFirst) return showLoader ? <TodayLoading /> : <View style={styles.blank} />;
 
-  const returning = above === 'welcome';
-  const offer = returning ? nextOpen(prayers) : null;
   const rows = alsoTodayRows(summary.data);
   const name = firstName(user?.displayName);
-  const timesNotice = problem ? TIMES_NOTICE[problem] : null;
   let i = 0;
 
   // Drawn in screen order where they're placed, so the blocks enter one after another as on the phone
-  const timesBlock = () =>
-    timesNotice ? (
-      <Enter index={i++}>
-        <Notice icon="clock" title={timesNotice.title} actionLabel={timesNotice.action} onAction={() => router.push(PRAYER_TIMES_HREF)}>
-          {timesNotice.body}
-        </Notice>
-      </Enter>
-    ) : (problem && !times.isFetching) || (timesUnavailable && logs !== 'unknown') ? (
-      <Enter index={i++}>
-        {/* PROPOSED: the 00-start-here error pattern, for times that couldn't load */}
-        <LoadError what="prayer times" error={times.error} offline={timesUnavailable} onRetry={() => void times.refetch()} />
-      </Enter>
-    ) : null;
   // Someone back after a while is welcomed, and not told how much there is
   const count = returning ? { number: null, words: '' } : dayCount(pieces, isEvening(now));
   const slideBlock = () =>
     pieces.length ? (
       <Enter index={i++} style={[columns && styles.slideWide, logs === 'loading' && styles.waits]}>
-        <DaySlide key={`${today} ${logs === 'loading'}`} pieces={pieces} onPress={(p) => p.onPress()} next={next} count={count} whole={WHOLE_DAY} />
+        <DaySlide key={`${today} ${logs === 'loading'}`} pieces={pieces} onPress={(p) => p.onPress()} onOpen={(p) => p.onOpen()} next={next} count={count} whole={WHOLE_DAY} />
       </Enter>
     ) : null;
   const dayBlock = () => (
@@ -365,55 +403,8 @@ export function TodayScreen() {
         overline={`${longDay(today)} · ${hijriLabel(today)}`}
         title={name ? `${greeting(now)}, ${name}` : greeting(now)}
       >
-        {dayFailed ? (
-          // 00-start-here: keep what's on screen, one neutral Notice with Try again
-          <LoadError what="today" error={dayError} offline={summary.fetchStatus === 'paused'} onRetry={() => void summary.refetch()} />
-        ) : null}
-
-        {returning ? (
-          <Enter index={i++}>
-            <ReturnBanner
-              tone="return"
-              title="Welcome back"
-              actionLabel={offer ? `Log ${offer.label}` : undefined}
-              onAction={offer ? () => logging.log(offer, 'prayed') : undefined}
-            >
-              There is nothing to catch up on. Begin wherever you are.
-            </ReturnBanner>
-          </Enter>
-        ) : friday ? (
-          <Enter index={i++}>
-            <ReturnBanner tone="sacred" icon="moon" title="It’s Jumu’ah">
-              {user?.sex === 'FEMALE'
-                ? 'Surah Al-Kahf and salawat on the Prophet ﷺ, if you’d like.'
-                : 'Surah Al-Kahf, salawat on the Prophet ﷺ, and an early start for the masjid, if you’d like.'}
-            </ReturnBanner>
-          </Enter>
-        ) : null}
-
-        {keyNeeds && !returning ? (
-          <Enter index={i++}>
-            <KeyNeedNotice />
-          </Enter>
-        ) : null}
-        {timesBlock()}
-        {elsewhere ? (
-          <Enter index={i++}>
-            <ElsewhereNotice />
-          </Enter>
-        ) : null}
-        {/* The day comes first: an offer stands under it, so answering one never moves it */}
+        <NoteStrip note={notes.over} onClose={notes.close} gap={theme.space[6]} />
         {slideBlock()}
-        {above === 'reminders' && offerReminders ? (
-          <Enter index={i++}>
-            <ReminderOffer />
-          </Enter>
-        ) : null}
-        {above === 'news' && reminderNews ? (
-          <Enter index={i++}>
-            <ReminderNews />
-          </Enter>
-        ) : null}
         {columns ? (
           <View style={styles.grid} testID="today-columns">
             <View style={styles.column}>
@@ -440,8 +431,15 @@ export function TodayScreen() {
           </>
         )}
         <EveningLine now={now} />
+        {notes.after.map((n) => (
+          <LinkButton key={n.id} variant="caption" align="center" onPress={n.onAction!}>
+            {n.after}
+          </LinkButton>
+        ))}
         <SaveCodeEarly />
       </TabScreen>
+
+      {key.sheet}
 
       {logging.sheets}
       {night.sheets}

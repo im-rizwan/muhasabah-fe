@@ -5,8 +5,8 @@ import { dayCount, dayPieces, ownThings, routineThings, type DayThing, type Piec
 import { PRAYER_LABEL, SLOTS, type DayPrayer } from '../prayers';
 
 const five = (...statuses: PrayerStatus[]) => SLOTS.map(({ slot }, i) => ({ slot, label: PRAYER_LABEL[slot], time: '6:04 PM', status: statuses[i] ?? 'upcoming' }) as DayPrayer);
-const thing = (name: string, part: DayThing['part'] = 'ANY', over: Partial<DayThing> = {}): DayThing => ({ id: name, name, part, amount: 0, done: false, words: null, onPress: () => undefined, ...over });
-const day = (over: Partial<PiecesInput> = {}) => dayPieces({ prayers: five(), words: [], onPrayer: () => undefined, things: [], ...over });
+const thing = (name: string, part: DayThing['part'] = 'ANY', over: Partial<DayThing> = {}): DayThing => ({ id: name, name, part, amount: 0, done: false, words: null, onPress: () => undefined, onOpen: () => undefined, ...over });
+const day = (over: Partial<PiecesInput> = {}) => dayPieces({ prayers: five(), words: [], onPrayer: () => undefined, onOpenPrayer: () => undefined, things: [], ...over });
 const names = (over: Partial<PiecesInput>) => day(over).map((p) => p.name).join(' ');
 
 describe('the order of the day', () => {
@@ -26,10 +26,13 @@ describe('the order of the day', () => {
 
   it('begins with last night’s Isha while it can be prayed', () => {
     const onMark = jest.fn();
-    const [isha, fajr] = day({ lastNight: { prayer: five('prayed', 'prayed', 'prayed', 'prayed', 'open')[4]!, onMark } });
+    const onRowPress = jest.fn();
+    const [isha, fajr] = day({ lastNight: { prayer: five('prayed', 'prayed', 'prayed', 'prayed', 'open')[4]!, onMark, onRowPress } });
     expect(isha).toMatchObject({ name: 'Isha, last night', short: 'Isha', state: 'due', words: 'Not logged yet', action: 'Log Isha as prayed' });
     isha!.onPress();
     expect(onMark).toHaveBeenCalled();
+    isha!.onOpen();
+    expect(onRowPress).toHaveBeenCalledTimes(1);
     expect(fajr!.name).toBe('Fajr');
   });
 });
@@ -47,10 +50,19 @@ describe('where a thing stands', () => {
     expect(day({ prayers: five('madeUp') })[0]).toMatchObject({ state: 'done', words: 'Made up' });
   });
 
+  it('has choices for everything but a prayer that is still to come', () => {
+    const pieces = day({ prayers: five('prayed', 'missed', 'open'), things: [thing('walk'), thing('read', 'ANY', { done: true })] });
+    expect(pieces.filter((p) => p.state !== 'later').map((p) => p.options)).toEqual(['Options for Fajr', 'Options for walk', 'Options for Dhuhr', 'Options for read', 'Options for Asr']);
+    expect(pieces.filter((p) => p.state === 'later').map((p) => p.options)).toEqual([null, null]);
+  });
+
   it('presses the prayer it stands for, wherever it stands', () => {
     const onPrayer = jest.fn();
     day({ onPrayer, things: [thing('a', 'MORNING'), thing('b', 'MORNING')] }).find((p) => p.name === 'Asr')!.onPress();
     expect(onPrayer).toHaveBeenCalledWith(2);
+    const onOpenPrayer = jest.fn();
+    day({ onOpenPrayer, things: [thing('a', 'MORNING')] }).find((p) => p.name === 'Asr')!.onOpen();
+    expect(onOpenPrayer).toHaveBeenCalledWith(2);
   });
 
   it('fills a thing by how much of it is done, and wholly only once it is', () => {
@@ -63,11 +75,14 @@ describe('where a thing stands', () => {
   it('takes from the routine what is asked today, and not what the week has enough of', () => {
     const row = (name: string, planned: boolean) => ({ item: { id: `local-${name}`, name, part: 'DAY' }, credit: { planned, kept: false, amount: 1, target: 4, span: { unit: 'TIMES', target: 4, word: null } } }) as unknown as DayItem;
     const toggle = jest.fn();
-    const things = routineThings([row('walk', true), row('fast', false)], (id) => id.replace('local-', 's-'), toggle);
+    const open = jest.fn();
+    const things = routineThings([row('walk', true), row('fast', false)], (id) => id.replace('local-', 's-'), toggle, open);
     expect(things).toHaveLength(1);
     expect(things[0]).toMatchObject({ id: 's-walk', name: 'walk', part: 'DAY', amount: 0.25, done: false });
     things[0]!.onPress();
     expect(toggle).toHaveBeenCalledWith(expect.objectContaining({ item: expect.objectContaining({ name: 'walk' }) }));
+    things[0]!.onOpen();
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ item: expect.objectContaining({ name: 'walk' }) }));
   });
 
   it('takes from their own lists what is for today, and says what a press does', () => {
@@ -75,7 +90,8 @@ describe('where a thing stands', () => {
     const daily = { days: [0, 1, 2, 3, 4, 5, 6], every: null };
     const row = (name: string, over: object, logged = 0) => ({ list, item: { id: `local-${name}`, name, kind: 'DONE', perDay: 1, when: daily, archivedAt: null, ...over }, logged: Array(logged).fill({}) }) as unknown as DueRow;
     const toggle = jest.fn();
-    const things = ownThings([row('Vitamin D', { perDay: 2 }, 1), row('Weight', { kind: 'AMOUNT' }), row('Tablet', { perDay: 2 }, 2), row('Headache', { when: null }, 1)], '2026-12-28', (id) => id.replace('local-', 's-'), toggle);
+    const open = jest.fn();
+    const things = ownThings([row('Vitamin D', { perDay: 2 }, 1), row('Weight', { kind: 'AMOUNT' }), row('Tablet', { perDay: 2 }, 2), row('Headache', { when: null }, 1)], '2026-12-28', (id) => id.replace('local-', 's-'), toggle, open);
     expect(things.map((t) => t.id)).toEqual(['s-Vitamin D', 's-Weight', 's-Tablet']);
     const [vitamin, weight, tablet] = day({ prayers: [], things });
     expect(vitamin).toMatchObject({ state: 'open', amount: 0.5, words: '1 of 2', action: 'Vitamin D is done' });
@@ -84,6 +100,8 @@ describe('where a thing stands', () => {
     expect(tablet).toMatchObject({ state: 'done', amount: 1, words: '2 of 2', action: 'Open Tablet' });
     things[1]!.onPress();
     expect(toggle).toHaveBeenCalledWith(expect.objectContaining({ item: expect.objectContaining({ name: 'Weight' }) }));
+    things[2]!.onOpen();
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ item: expect.objectContaining({ name: 'Tablet' }) }));
   });
 });
 

@@ -9,6 +9,7 @@ import { ExpoRoot } from 'expo-router/build/ExpoRoot';
 import { store } from 'expo-router/build/global-state/router-store';
 import { getMockContext } from 'expo-router/build/testing-library/mock-config';
 import { queryClient } from '@/api/query-client';
+import { __resetClosedNotesForTests } from '@/features/shared/closed-notes';
 import { __resetWakeForTests } from '@/api/wake';
 import { outbox } from '@/sync';
 import { markReachable } from '@/sync/connection';
@@ -72,4 +73,5 @@ export async function tearDownWeb(): Promise<void> {
   window.localStorage.clear();
   window.sessionStorage.clear();
   document.body.style.overflow = '';
+  __resetClosedNotesForTests();
 }
