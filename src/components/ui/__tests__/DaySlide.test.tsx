@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { ThemeProvider } from '@/theme';
-import { pageMoves } from '@/utils/page-moves';
+import { pageMoves, pageRan } from '@/utils/page-moves';
 import { DaySlide } from '../DaySlide';
 import type { PieceState, SlidePiece } from '../day-slide';
 
@@ -216,7 +216,11 @@ it('a finger that only stops the page as it runs on opens nothing', async () => 
   pageMoves();
   await tap(6);
   expect(opened).not.toHaveBeenCalled();
-  await wait(200);
+  await wait(300);
   await tap(6);
   expect(opened).toHaveBeenCalledTimes(1);
+  // A busy phone tells of the page's last move only after the finger came down
+  expect(pageRan(Date.now() - 50)).toBe(false);
+  pageMoves();
+  expect(pageRan(Date.now() - 50)).toBe(true);
 });
