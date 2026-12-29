@@ -98,6 +98,7 @@ jobs:
           xcodebuild build-for-testing -project lab/ui/Presses.xcodeproj -scheme Presses -destination "id=$id" -derivedDataPath /tmp/lab/build -quiet
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
           xcrun simctl install booted ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app
+          echo "live address in the app: $(cat ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app/main.jsbundle | grep -ac muhasabah-api.onrender || true), the lab's: $(grep -ac localhost:3611 ios/build/Build/Products/Release-iphonesimulator/Muhasabah.app/main.jsbundle || true)"
           sudo sysctl debug.lowpri_throttle_enabled=0 || true # a Mac makes a closed app wait for its disk
           for i in $(seq 90); do l=$(sysctl -n vm.loadavg | cut -d' ' -f2 | cut -d. -f1); echo "load $l"; [ "$l" -lt 12 ] && break; sleep 10; done
           (node lab/server.mjs > /tmp/lab/shots/server.txt 2>&1 &)
