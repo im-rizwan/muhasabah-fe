@@ -31,6 +31,14 @@ export function fallbackNotice(error: unknown): Pick<NoticeProps, 'tone' | 'icon
       children: 'Please try again tomorrow. Nothing you entered has been lost.',
     };
   }
+  if (isApiError(error) && error.code === 'EMAIL_SERVICE_ERROR') {
+    return {
+      tone: 'neutral',
+      icon: 'clock',
+      title: 'The email didn’t go out',
+      children: 'That’s on our side. Please try again in a few minutes. Nothing you entered has been lost.',
+    };
+  }
   if (isApiError(error) && error.code === 'TERMS_NOT_AGREED') {
     return {
       tone: 'neutral',
