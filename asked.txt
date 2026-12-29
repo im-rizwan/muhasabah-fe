@@ -1,0 +1,8 @@
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/register {"email":"has@lab.example","password":"set","sayIfTaken":true} -> 409
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/register {"email":"quiet@lab.example","password":"set","sayIfTaken":true} -> 200
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/register {"email":"has@lab.example","password":"set","sayIfTaken":true} -> 409
+GET /api/v1/health {} -> 200
+POST /api/v1/auth/register {"email":"quiet@lab.example","password":"set","sayIfTaken":true} -> 200

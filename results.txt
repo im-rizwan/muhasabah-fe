@@ -1,0 +1,7 @@
+PASS it says so on the page
+PASS what was typed is there
+PASS Sign in has the address
+FAIL Back: the page as it was (Welcome back | Sign in to return to your day. | These open without signing in | Email | Password | New to Muhasabah? Create an account | Welcome back | Sign in to return to your day. | These open without signing in | Email | Password | New to Muhasabah? Create an account)
+PASS Forgot has it too
+PASS from there to Sign in
+PASS 201 for an address: the code page
