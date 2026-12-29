@@ -38,9 +38,9 @@ const NOTCH_MOST = 40;
 export const OFF = 110;
 /** What changed in the last moment before it lifts was the lifting. */
 const LIFT_MS = 70;
-/** Past the end of the bar by this much, for this long, and the day beside it comes. */
-export const PAST = 12;
-export const PAST_MS = 130;
+/** Past the end of the bar by this much, for this long, and the day beside it comes. The bar ends 16 from the edge of the glass, and a thumb, in a case above all, hardly gets nearer to it than 6. */
+export const PAST = 7;
+export const PAST_MS = 180;
 
 // A worklet takes what it calls with it as it is written, so each stands under the ones it uses
 
