@@ -1,5 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { authApi } from '@/api/auth';
 import { hasCode, isApiError } from '@/api/errors';
 import { AuthScreen } from '@/components/layout/AuthScreen';
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { OTPInput, type OTPInputHandle } from '@/components/ui/OTPInput';
 import { Strong, Text } from '@/components/ui/Text';
+import { InlineLink } from '@/components/ui/TextLink';
 import { carriedEmail } from '@/features/auth/carried-email';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
 import { ResendRow } from '@/features/auth/ResendRow';
@@ -81,18 +83,25 @@ export default function ResetCode() {
       title="Enter your code"
       body={
         <>
-          We sent a 6‑digit code to <Strong>{email}</Strong>.
+          If <Strong>{email}</Strong> has an account, we’ve sent it a 6‑digit code.
         </>
       }
       footer={
         <Text variant="caption" color="inkMuted" align="center">
-          Can’t find it? Check spam or promotions. The email comes from Muhasabah. Nothing after a few minutes? Send a new code.
+          Can’t find it? Check spam or promotions. The email comes from Muhasabah. Nothing after a few minutes? Then there may be no account with this address. Look at it for a typing mistake
+          {Platform.OS === 'web' ? (
+            '.'
+          ) : (
+            <>
+              , or <InlineLink onPress={() => router.push('/register')}>create your account</InlineLink>.
+            </>
+          )}
         </Text>
       }
     >
       {banner === 'sent' ? (
         <Notice tone="success" icon="check" title="Check your email">
-          If there’s an account for this email, a code is on its way. It works for 10 minutes.
+          The newest code works for 10 minutes.
         </Notice>
       ) : banner === 'resent' ? (
         <Notice tone="success" icon="check" title="New code sent">

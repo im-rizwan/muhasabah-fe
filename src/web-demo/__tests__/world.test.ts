@@ -1,5 +1,6 @@
 import { create } from 'axios';
 import { checkResponse } from '@/api/validation';
+import { loggedAnything } from '@/features/today/also-today';
 import { SMOKE_DAY, SMOKE_USER } from '@/smoke/__testutils__/server';
 import { World, WORLDS } from '../world';
 
@@ -43,4 +44,11 @@ it('keeps what is written: a prayer logged, changed and cleared', async () => {
   const gone = await http.delete(`/tracking/prayers/daily/${id}`);
   checkResponse('DELETE', `/tracking/prayers/daily/${id}`, gone.status, gone.data);
   expect(await day()).toHaveLength(0);
+});
+
+it('the returning account has had two quiet days, so Today welcomes it back', async () => {
+  const http = create({ adapter: new World('returning', SMOKE_DAY, SMOKE_USER).adapter });
+  const { days } = (await http.get('/tracking/summary/days', { params: { startDate: '2026-12-12', endDate: '2026-12-13' } })).data.data;
+  expect(days.filter((d: { total: number }) => d.total > 0)).toEqual([]);
+  expect(loggedAnything((await http.get('/tracking/summary', { params: { date: SMOKE_DAY } })).data.data)).toBe(false);
 });

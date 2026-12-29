@@ -24,6 +24,7 @@ public enum PauseByShortcut {
 
   /** An app was opened. True: a pause comes, and `show` or `givenUp` has to follow. */
   public static func comes(before app: String) -> Bool {
+    PausePresence.shared.otherOpened()
     guard var rules = rules() else { return false }
     let comes = rules.comes(before: app)
     ShortcutShelf.shared.change { $0 = rules.state }

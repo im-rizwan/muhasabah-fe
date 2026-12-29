@@ -22,7 +22,9 @@ export const messages = {
   cityEmpty: 'Enter your city or town.', // PROPOSED
   countryEmpty: 'Choose your country.', // PROPOSED
   codeIncomplete: 'Enter all 6 digits of the code.', // PROPOSED
-  codeWrong: 'That code isn’t valid or has expired.', // 12, 36, 62, 70
+  codeWrong: 'That code isn’t right, or it has expired. Use the newest email, or send a new code.', // 12, 36, 62, 70
+  emailTaken: 'That email already has an account. Try a different one.', // PROPOSED
+  emailSame: 'That’s already your email.', // PROPOSED
   emailUnusable: 'That email can’t be used for this account. Try a different one.', // 66
 } as const;
 

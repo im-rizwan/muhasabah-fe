@@ -24,12 +24,15 @@ export interface SlidePiece {
   words: string;
   /** What its button does, said whole: "Log Asr as prayed". Null while there is nothing to do. */
   action: string | null;
+  /** What a tap on the piece itself opens, said whole: "Options for Asr". Null for one that has nothing to choose yet. */
+  options: string | null;
 }
 
 export const BAR_HEIGHT = 132;
 /** The line the pieces are centred on. */
 export const MIDDLE = 54;
 export const NAMES_TOP = 110;
+const NAME_HEIGHT = 18;
 export const DOT = 6;
 const DOT_LOWEST = 104;
 const PRAYER_HEIGHT = 92;
@@ -108,6 +111,8 @@ interface Kick {
 export interface SlideSim {
   /** The piece that is chosen, by its place; -1 for none. */
   sel: number;
+  /** The piece a finger has come down on, before it slides or lifts; -1 for none. */
+  press: number;
   /** A finger is sliding, at `fx` along the bar. */
   live: boolean;
   fx: number;
@@ -212,7 +217,7 @@ export function newSim(plan: SlidePlan, sel: number, old?: { sim: SlideSim; ids:
     return a;
   };
   const sim: SlideSim = {
-    sel, live: false, fx: 0, pull: 0, armed: true, from: 0, running: false, gone: false, clock: 0, kicks: [],
+    sel, press: -1, live: false, fx: 0, pull: 0, armed: true, from: 0, running: false, gone: false, clock: 0, kicks: [],
     fuse: plan.whole ? 1 : 0,
     mag: zeros(), magV: zeros(), sit: zeros(), sitV: zeros(), jump: zeros(), jumpV: zeros(), fill: zeros(), fillV: zeros(),
     nameW: zeros(), nameOn: zeros(), x: zeros(), y: zeros(), ww: zeros(), hh: zeros(), left: zeros(), right: zeros(), nameX: zeros(),
@@ -241,6 +246,31 @@ export function pieceAt(plan: SlidePlan, x: number): number {
   return n - 1;
 }
 
+/**
+ * Which piece a tap is on: the nearest as they are drawn, so what looks
+ * pressed is pressed. A prayer's name under the bar is a part of it, and over
+ * or under a small piece the tall one beside it can be the nearer.
+ */
+export function tapAt(s: SlideSim, plan: SlidePlan, x: number, y: number): number {
+  'worklet';
+  const off = (left: number, top: number, w: number, h: number) => {
+    const dx = Math.max(left - x, 0, x - left - w);
+    const dy = Math.max(top - y, 0, y - top - h);
+    return dx * dx + dy * dy;
+  };
+  let near = -1;
+  let least = Infinity;
+  for (let k = 0; k < plan.ids.length; k += 1) {
+    let d = off(s.x[k]!, s.y[k]!, s.ww[k]!, s.hh[k]!);
+    if (plan.prayer[k] && s.nameOn[k]! > 0.5) d = Math.min(d, off(s.nameX[k]!, NAMES_TOP, s.nameW[k]!, NAME_HEIGHT));
+    if (d < least) {
+      least = d;
+      near = k;
+    }
+  }
+  return near;
+}
+
 /** A piece fills with what is done of it, and with the pull on it. */
 function fillTo(s: SlideSim, plan: SlidePlan, k: number): number {
   'worklet';
@@ -262,7 +292,7 @@ export function stepSim(s: SlideSim, plan: SlidePlan, elapsed: number): boolean 
     s.fuse = plan.whole ? 1 : 0;
     for (let k = 0; k < n; k += 1) {
       s.mag[k] = 0; s.magV[k] = 0; s.jump[k] = 0; s.jumpV[k] = 0; s.sitV[k] = 0; s.fillV[k] = 0;
-      s.sit[k] = k === s.sel && !plan.whole ? 1 : 0;
+      s.sit[k] = (k === s.sel || k === s.press) && !plan.whole ? 1 : 0;
       s.fill[k] = fillTo(s, plan, k);
     }
     drawSim(s, plan, 1);
@@ -292,7 +322,7 @@ export function stepSim(s: SlideSim, plan: SlidePlan, elapsed: number): boolean 
     for (let k = 0; k < n; k += 1) {
       const d = (plan.base[k]! - s.fx) / Math.max(20, plan.width / 9);
       const held = s.live && k === s.sel;
-      spring(s.sit, s.sitV, k, k === s.sel && !plan.whole ? 1 : 0, 330, 25);
+      spring(s.sit, s.sitV, k, (k === s.sel || k === s.press) && !plan.whole ? 1 : 0, 330, 25);
       spring(s.mag, s.magV, k, s.live ? 1.15 * Math.exp(-d * d) : 0, s.live ? 420 : 240, s.live ? 34 : 24);
       spring(s.jump, s.jumpV, k, held ? Math.max(-14, Math.min(26, s.pull * 0.3)) : 0, 210, 9.5);
       spring(s.fill, s.fillV, k, fillTo(s, plan, k), 300, 26);
@@ -339,6 +369,7 @@ export interface Moved {
 export function holdSim(s: SlideSim, y: number): void {
   'worklet';
   s.live = true;
+  s.press = -1;
   s.from = y;
   s.pull = 0;
   s.armed = true;

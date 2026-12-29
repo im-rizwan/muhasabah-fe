@@ -6,6 +6,7 @@ import { ApiError, isApiError } from '@/api/errors';
 import type { AccountAnswer, AuthResponse, User } from '@/api/types';
 import { queryClient } from '@/api/query-client';
 import { onServerAwake } from '@/api/wake';
+import { forgetBegun } from '@/features/auth/begun';
 import { carryEmail } from '@/features/auth/carried-email';
 import { forgetReturnTo } from '@/features/web/return-to';
 import { keep, onRecords } from '@/ledger/here';
@@ -75,6 +76,8 @@ interface AuthState {
  * queued writes) fails at once instead of opening "Please sign in again".
  */
 let signingOut = false;
+/** Settles when that sign-out is over, however it went. */
+let signOutOver: Promise<void> = Promise.resolve();
 /** Whose account was deleted, until everything of it is gone: "Try again" comes when nobody is signed in any more. */
 let deleted: string | null = null;
 
@@ -277,6 +280,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   sessionUnchecked: false,
 
   boot: async () => {
+    // Opened by a link or a widget while they sign out: their session is still there, and starting on it would open their entries again
+    if (signingOut) {
+      await signOutOver;
+      if (get().status === 'signedOut') return;
+    }
     const run = ++epoch;
     set({ bootError: null });
     await finishLeaving();
@@ -342,6 +350,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     epoch += 1;
     stopCheckingSession();
     carryEmail('');
+    forgetBegun();
     unfinished.signedIn(response.user.id);
     await tokenStore.set(response.tokens);
     await Promise.all([lastEmailStore.set(response.user.email), lastActiveStore.set()]);
@@ -361,11 +370,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       lastEmailStore.set(next.email).catch(() => undefined);
     }
     keepUser(next);
-    if (answersHere()) void keep.open(accountOf(next));
+    // Not again while they sign out
+    if (answersHere() && !signingOut) void keep.open(accountOf(next));
   },
 
   signOut: async ({ reason = null, local = false, keepEntries = false, losing = false } = {}) => {
     signingOut = true;
+    let over!: () => void;
+    signOutOver = new Promise((resolve) => (over = resolve));
     epoch += 1;
     stopCheckingSession();
     forgetReturnTo();
@@ -412,6 +424,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       throw error;
     } finally {
       signingOut = false;
+      over();
     }
   },
 
