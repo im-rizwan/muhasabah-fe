@@ -25,7 +25,10 @@ final class UITests: XCTestCase {
     let e = all.allElementsBoundByIndex.last { $0.isHittable } ?? all.firstMatch
     e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); Thread.sleep(forTimeInterval: wait)
   }
-  func hide() { if app.keyboards.firstMatch.exists { app.swipeDown(velocity: .fast); Thread.sleep(forTimeInterval: 0.8) }; if app.keyboards.firstMatch.exists { app.staticTexts.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8) } }
+  /// In the middle of what is drawn: some texts have a twin without any size, which can't be tapped
+  func seen(_ q: XCUIElementQuery) -> XCUIElement? { q.allElementsBoundByIndex.filter { $0.frame.width > 8 && $0.frame.height > 8 }.min { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height } }
+  func middle(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+  func hide() { if app.keyboards.firstMatch.exists { app.swipeDown(velocity: .fast); Thread.sleep(forTimeInterval: 0.8) }; if app.keyboards.firstMatch.exists { if let t = app.staticTexts.allElementsBoundByIndex.first(where: { $0.frame.width > 8 && $0.frame.minY > 50 }) { middle(t) }; Thread.sleep(forTimeInterval: 0.8) } }
   func notNow() { let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]; if b.waitForExistence(timeout: 1.5) { b.tap() }; let c = app.buttons["Not Now"]; if c.exists { c.tap() } }
   func email() -> String { app.textFields.firstMatch.value as? String ?? "" }
   func form(_ who: String) {
@@ -35,8 +38,8 @@ final class UITests: XCTestCase {
     if has("How old are you?") { press("18 or over"); press("Continue") }
     let e = app.textFields.firstMatch; e.tap(); if let old = e.value as? String, old.contains("@"), !old.contains("you@") { e.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
     slow("\(who)@lab.example"); let p = app.secureTextFields.firstMatch; p.tap(); Thread.sleep(forTimeInterval: 1); slow("Quiet-dawn24"); hide()
-    let box = app.switches.firstMatch.exists ? app.switches.firstMatch : app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "18", "agree")).firstMatch
-    if box.exists { box.tap() }
+    let boxes = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "18", "agree"))
+    if var box = seen(boxes) { if box.frame.maxY > 800 { app.swipeUp(velocity: .slow); Thread.sleep(forTimeInterval: 1); box = seen(boxes) ?? box }; middle(box); Thread.sleep(forTimeInterval: 0.5) }
     if who == "has" { shot("typed") }
     press("Create account", 3); notNow()
   }
