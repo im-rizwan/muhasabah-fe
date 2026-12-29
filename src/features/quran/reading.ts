@@ -119,9 +119,9 @@ export class Reading {
   here = -1;
   /** Read and still to be logged. */
   readonly read = new Set<number>();
-  /** Logged already in this visit: seeing them again counts nothing twice. */
   /** How many verses were read in this visit, logged or not. */
   total = 0;
+  /** Logged already in this visit: seeing them again counts nothing twice. */
   private readonly past = new Set<number>();
   private readonly could = new Set<number>();
   private readonly own = new Eye();

@@ -352,6 +352,19 @@ describe('leaving', () => {
     expect(offerOf(useWaiting.getState())).toMatchObject({ day: today(), runs: [{ from: indexOf({ surah: 67, verse: 1 }), to: indexOf({ surah: 67, verse: 3 }) }] });
   });
 
+  it('Android’s Back on the question goes on leaving, however late it comes, and is no “no” either', async () => {
+    await start();
+    await reads(30, 67, 1, 3);
+    await fireEvent.press(screen.getByLabelText('Back'));
+    await act(async () => jest.advanceTimersByTimeAsync(5000));
+    const sheet = screen.container.queryAll((n) => typeof n.props.onRequestClose === 'function')[0]!;
+    await fireEvent(sheet, 'requestClose');
+    await act(async () => jest.advanceTimersByTimeAsync(600));
+    expect(mockBack).toHaveBeenCalledTimes(1);
+    await away();
+    expect(offerOf(useWaiting.getState())).toMatchObject({ runs: [{ from: indexOf({ surah: 67, verse: 1 }), to: indexOf({ surah: 67, verse: 3 }) }] });
+  });
+
   it('nothing counts while a sheet lies over the page', async () => {
     await start();
     await fireEvent.press(screen.getByLabelText('How it looks'));

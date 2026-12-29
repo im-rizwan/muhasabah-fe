@@ -34,11 +34,13 @@ export interface ReadSheetProps {
   onNo: () => void;
   /** Closed without an answer. */
   onClose: () => void;
+  /** Android's Back on it. Closes it when left out. */
+  onBack?: () => void;
   onClosed?: () => void;
 }
 
 /** "You read Al-Mulk 1 to 15" (picture 07): exactly that, to change and to log, or not. */
-export function ReadSheet({ visible, read, day = today(), quran, onLog, onNo, onClose, onClosed }: ReadSheetProps) {
+export function ReadSheet({ visible, read, day = today(), quran, onLog, onNo, onClose, onBack, onClosed }: ReadSheetProps) {
   const styles = useStyles();
   const [runs, setRuns] = useState(read);
   const [how, setHow] = useState(READING);
@@ -50,6 +52,7 @@ export function ReadSheet({ visible, read, day = today(), quran, onLog, onNo, on
       visible={visible}
       title={`You read ${runsWords(runs)}${dayWords(day)}`}
       onClose={onClose}
+      onBack={onBack}
       onClosed={onClosed}
       actions={
         <>
