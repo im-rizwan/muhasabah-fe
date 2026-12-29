@@ -1,4 +1,4 @@
-# The full build installed over 1.2.0 on an emulator, and what signing out leaves. Runs only on this branch, which is never merged.
+# The full build installed over 1.3.0 on an emulator, and what signing out leaves. Runs only on this branch, which is never merged.
 name: Over the old one
 on:
   push:
@@ -10,7 +10,7 @@ env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   build:
-    strategy: { matrix: { commit: ['336cacb7499ec0c1f036cdfda9d72d1b9e5f2771', '7abf5f5671afff8d1ac141b8d9b4f2bfd751eb46'] } }
+    strategy: { matrix: { commit: ['7abf5f5671afff8d1ac141b8d9b4f2bfd751eb46', 'adc0592936c4f7501b9e708adcdf93e0c13d0f05'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -41,7 +41,7 @@ jobs:
         with: { path: app.apk, key: "${{ steps.built.outputs.cache-primary-key }}" }
   over:
     needs: build
-    strategy: { fail-fast: false, matrix: { include: [{ part: all, api: 34 }, { part: all, api: 36 }, { part: full, api: 34 }, { part: look, api: 36 }, { part: dark, api: 36 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ part: all, api: 34 }, { part: all, api: 36 }, { part: full, api: 34 }, { part: look, api: 36 }, { part: dark, api: 36 }, { part: pause, api: 34 }, { part: pause, api: 36 }] } }
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -49,10 +49,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
       - uses: actions/cache/restore@v4
-        with: { path: app.apk, key: "over-336cacb7499ec0c1f036cdfda9d72d1b9e5f2771-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
+        with: { path: app.apk, key: "over-7abf5f5671afff8d1ac141b8d9b4f2bfd751eb46-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk old.apk
       - uses: actions/cache/restore@v4
-        with: { path: app.apk, key: "over-7abf5f5671afff8d1ac141b8d9b4f2bfd751eb46-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
+        with: { path: app.apk, key: "over-adc0592936c4f7501b9e708adcdf93e0c13d0f05-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk new.apk && npm ci
       - name: Emulator's parts
         run: |
@@ -79,3 +79,21 @@ jobs:
       - name: Sheets
         if: always()
         run: lab/publish.sh over-${{ matrix.part }}-${{ matrix.api }}
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/checkout@v4
+        with: { ref: 'adc0592936c4f7501b9e708adcdf93e0c13d0f05', path: app }
+      - name: Pictures of the test copy on the web
+        run: |
+          (cd app && npm ci && node scripts/build-web-demo.mjs); mv app/dist-demo . && (node lab/serve.mjs & ) ; sleep 2; mkdir -p shots; i=10
+          for size in 500,900 1280,860; do for theme in light dark; do for page in settings/pause settings today; do
+            i=$((i+1)); timeout 90 google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=$size --virtual-time-budget=20000 --screenshot=shots/$theme-$i-w${size%,*}-${page//\//-}.png "http://localhost:8123/$page?reset=1&data=rich&at=21:12&theme=$theme" 2>/dev/null || echo "no picture $i"
+          done; done; done; ls -l shots
+      - name: Sheets
+        if: always()
+        run: lab/publish.sh over-web

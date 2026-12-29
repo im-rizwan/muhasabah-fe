@@ -141,4 +141,46 @@ def starts(apk):
         if not any('DONE in' in x for x in said[-6:]):
             bad += 1; shot(f'bad-{i}'); say('server:', server('about')); say(sh('logcat -d | grep -v "jni_lib_merge\\|PropertyUpdater" | grep -iE "ReactNative|muhasabah|AndroidRuntime|OkHttp|ANR|SecureStore|expo" | tail -60'))
     say('BAD', bad)
-{**{f'deletes-new{i}': deletes for i in (1, 2, 3)}, **{f'deletes-old{i}': lambda: deletes(OLD) for i in (1, 2)}, 'starts-old': lambda: starts(OLD), 'starts-new': lambda: starts(NEW), 'starts-old2': lambda: starts(OLD), 'starts-new2': lambda: starts(NEW), 'all': everything, 'full': no_room, 'deletes': deletes, 'look': look, 'dark': look}[PART]()
+def front():
+    m = re.search(r'(?:topResumedActivity|mResumedActivity|ResumedActivity)[:=].*?u0 ([\w.]+)/([\w.$]+)', sh('dumpsys activity activities')); return '/'.join(m.groups()) if m else ''
+def asked():
+    if front().endswith('PauseActivity'): return 'page'
+    return 'cover' if re.search(r'Window #\d+ Window\{[0-9a-f]+ u0 pause\}', sh('dumpsys window windows')) else ''
+def starts_with(words, scroll=6):
+    for _ in range(scroll + 1):
+        f = [(x, y) for t, x, y, c in nodes() if t.startswith(words) and y < 2200]
+        if f: sh(f'input tap {f[0][0]} {f[0][1]}'); time.sleep(2); return True
+        swipe()
+    say('NOT FOUND', words, '|', [t for t, *_ in nodes()][:40]); shot('not-found'); return False
+CH, YT = 'com.android.chrome', 'com.google.android.youtube'
+def opens(app, name, secs=8):
+    """Opens an app from the home screen and says what comes."""
+    sh('input keyevent HOME'); time.sleep(2); sh(f'monkey -p {app} -c android.intent.category.LAUNCHER 1'); end = time.time() + secs
+    while time.time() < end and not asked(): time.sleep(.3)
+    time.sleep(1); got = asked(); say(f'  opening {name}: asked by', got or 'nobody', '| in front', front(), '|', [t for t, *_ in nodes()][:14]); shot(f'open-{name}'); sh('input keyevent HOME'); time.sleep(1); return got
+def service(): return 'PauseService' in sh(f'dumpsys activity services {APP}')
+def pause():
+    """Someone with 1.3.0 whose Chrome has a pause and 15 minutes a day, on a half past eight in the evening, moves up."""
+    half_past_eight = int(time.time()) // 86400 * 86400 + 15 * 3600
+    sh('settings put global auto_time 0; settings put global auto_time_zone 0; cmd alarm set-timezone Asia/Kolkata; setprop persist.sys.timezone Asia/Kolkata'); sh(f'date -u @{half_past_eight}'); say('the phone says', sh('date').strip())
+    say('there:', {a: bool(sh(f'pm path {a}').strip()) for a in (CH, YT)})
+    say('install old:', adb('install', OLD).decode().strip()); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS')
+    for a in (CH, YT): sh(f'pm grant {a} android.permission.POST_NOTIFICATIONS')
+    sh(f'appops set {APP} GET_USAGE_STATS allow; appops set {APP} SYSTEM_ALERT_WINDOW allow')
+    sh(f'monkey -p {CH} -c android.intent.category.LAUNCHER 1'); time.sleep(8)
+    for w in ('Use without an account', 'Accept & continue', 'No thanks', 'Got it', 'No, thanks'): tap(w, tries=1) if any(t == w for t, *_ in nodes()) else None
+    time.sleep(70); sh('input keyevent HOME')
+    lab('in', 90); lab('more'); lab('pause', fresh=False); go('settings/pause', 'old-page', 7); say('old: runs', service()); old = [opens(CH, 'old-chrome'), opens(YT, 'old-youtube')]
+    say('== the new one over it'); say(adb('install', '-r', NEW).decode().strip()); time.sleep(6); say('new: runs before anyone opened it', service())
+    first = [opens(CH, 'new-chrome-first'), opens(YT, 'new-youtube-first')]
+    lab('has'); lab('paused', fresh=False); go('settings/pause', 'new-page', 8); say([t for t, *_ in nodes()]); swipe(); shot('new-page-below'); say([t for t, *_ in nodes()])
+    say('new: runs', service()); then = [opens(CH, 'new-chrome'), opens(YT, 'new-youtube')]
+    go('settings/pause-apps', 'new-apps', 6); go('settings/pause-question', 'new-question', 6); go('settings/pause', 'new-page-again', 6); say('the sheet of Chrome', starts_with('Chrome')); shot('sheet-chrome'); say([t for t, *_ in nodes()]); say('ask me first', starts_with('Ask me first', 0)); say('save', starts_with('Save', 1)); time.sleep(2); shot('chrome-asks'); say([t for t, *_ in nodes()][:20])
+    last = opens(CH, 'chrome-that-asks')
+    # The evening on Today, with the day's bar over it
+    go('today', 'evening', 8); say([t for t, *_ in nodes()])
+    for i in range(5): swipe(); shot(f'evening-{i + 2}'); say([t for t, *_ in nodes()][:40])
+    go('today', 'evening-again', 5); sh('input swipe 540 600 540 1900 200'); time.sleep(1); sh('input swipe 540 600 540 1900 200'); time.sleep(1.5); shot('evening-top'); sh('input swipe 200 780 850 780 900'); time.sleep(1); shot('evening-slide')
+    sh('cmd uimode night yes'); go('today', 'dark-evening', 6); swipe(); swipe(); swipe(); shot('dark-evening-below'); go('settings/pause', 'dark-page', 6)
+    say('old', old, 'new, before it was opened', first, 'new', then, 'after asking for it', last, '| closed by itself:', sh('logcat -d | grep -c "FATAL EXCEPTION"').strip())
+{**{f'deletes-new{i}': deletes for i in (1, 2, 3)}, **{f'deletes-old{i}': lambda: deletes(OLD) for i in (1, 2)}, 'starts-old': lambda: starts(OLD), 'starts-new': lambda: starts(NEW), 'starts-old2': lambda: starts(OLD), 'starts-new2': lambda: starts(NEW), 'all': everything, 'full': no_room, 'deletes': deletes, 'pause': pause, 'look': look, 'dark': look}[PART]()

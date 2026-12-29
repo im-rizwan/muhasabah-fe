@@ -3,6 +3,7 @@ import { Linking } from 'react-native';
 import { authApi } from '@/api/auth';
 import { request } from '@/api/client';
 import { useReminderSettings } from '@/features/reminders/settings';
+import { usePauseSettings } from '@/features/pause/settings';
 import { keep } from '@/ledger/here';
 import { useAuthStore } from '@/store/auth';
 const ask = request as unknown as (route: string, options?: object) => Promise<any>;
@@ -44,6 +45,19 @@ const WHAT: Record<string, () => Promise<void>> = {
     await ask('POST /routine/items', { body: { kind: 'MOVEMENT', name: 'Walk', startDate: day(0), unit: 'TIMES', target: 1, days: [0, 1, 2, 3, 4, 5, 6], perWeek: 3 } });
     useReminderSettings.getState().change({ own: { [tablet.id]: { at: ['08:00', '20:00'], named: true } } } as never);
     await keep.send();
+  },
+  /** As someone had it in 1.2 and 1.3: a pause and a limit on one app, only a pause on another, only a limit on a third. */
+  async pause() {
+    await until(() => keep.state.getState().standing === 'open');
+    usePauseSettings.getState().load(useAuthStore.getState().user!.id);
+    usePauseSettings.getState().change({ on: true, apps: { 'com.android.chrome': 'Chrome', 'com.google.android.youtube': 'YouTube', 'com.google.android.apps.maps': 'Maps' }, limits: { 'com.android.chrome': 15, 'com.google.android.apps.maps': 30 }, noPause: ['com.google.android.apps.maps'], offer: 'words', words: 'qzwords', evening: true } as never);
+    await new Promise((r) => setTimeout(r, 1500));
+    say('PAUSE', usePauseSettings.getState().settings);
+  },
+  async paused() {
+    await until(() => keep.state.getState().standing === 'open');
+    usePauseSettings.getState().load(useAuthStore.getState().user!.id);
+    say('PAUSE', usePauseSettings.getState().settings);
   },
   async has() {
     await until(() => useAuthStore.getState().status !== 'booting');
