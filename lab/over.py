@@ -171,11 +171,11 @@ def pause():
     for w in ('Use without an account', 'Accept & continue', 'No thanks', 'Got it', 'No, thanks'): tap(w, tries=1) if any(t == w for t, *_ in nodes()) else None
     time.sleep(70); sh('input keyevent HOME')
     lab('in', 90); lab('more'); lab('pause', fresh=False); go('settings/pause', 'old-page', 7); say('old: runs', service()); old = [opens(CH, 'old-chrome'), opens(YT, 'old-youtube')]
-    say('== the new one over it'); say(adb('install', '-r', NEW).decode().strip()); time.sleep(6); say('new: runs before anyone opened it', service())
+    say('== the new one over it'); say(adb('install', '-r', NEW).decode().strip()); time.sleep(6); say('new: runs before anyone opened it', service(), 'notes', re.findall(r'android.title=String \(([^)]*)\)', sh('dumpsys notification --noredact')))
     first = [opens(CH, 'new-chrome-first'), opens(YT, 'new-youtube-first')]
-    lab('has'); lab('paused', fresh=False); go('settings/pause', 'new-page', 8); say([t for t, *_ in nodes()]); swipe(); shot('new-page-below'); say([t for t, *_ in nodes()])
+    lab('has'); lab('paused', fresh=False); time.sleep(3); go('settings/pause', 'new-page', 8); say([t for t, *_ in nodes()]); swipe(); shot('new-page-below'); say([t for t, *_ in nodes()])
     say('new: runs', service()); then = [opens(CH, 'new-chrome'), opens(YT, 'new-youtube')]
-    go('settings/pause-apps', 'new-apps', 6); go('settings/pause-question', 'new-question', 6); go('settings/pause', 'new-page-again', 6); say('the sheet of Chrome', starts_with('Chrome')); shot('sheet-chrome'); say([t for t, *_ in nodes()]); say('ask me first', starts_with('Ask me first', 0)); say('save', starts_with('Save', 1)); time.sleep(2); shot('chrome-asks'); say([t for t, *_ in nodes()][:20])
+    go('settings/pause-apps', 'new-apps', 6); go('settings/pause-question', 'new-question', 6); go('settings/pause', 'new-page-again', 6); say('the sheet of Chrome', starts_with('Chrome')); shot('sheet-chrome'); say([t for t, *_ in nodes()]); say('ask me first', starts_with('Ask me first', 0)); say('save', tap('Save', last=True)); time.sleep(2); shot('chrome-asks'); say([t for t, *_ in nodes()][:20]); say('the notification:', re.findall(r'android.title=String \(([^)]*)\)', sh(f'dumpsys notification --noredact | grep -A60 "pkg={APP}" | grep android.title')))
     last = opens(CH, 'chrome-that-asks')
     # The evening on Today, with the day's bar over it
     go('today', 'evening', 8); say([t for t, *_ in nodes()])
