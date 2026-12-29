@@ -1,6 +1,7 @@
 import { Redirect, Stack } from 'expo-router';
 import { WebShell } from '@/components/web/WebShell';
 import { rememberReturnTo } from '@/features/web/return-to';
+import { ReadingOffer } from '@/features/quran/ui/ReadingOffer';
 import { useGate } from '@/features/key/home';
 import { useAuthStore } from '@/store/auth';
 import { useSyncEngine } from '@/sync';
@@ -30,8 +31,12 @@ export default function SignedInLayout() {
   // Their entries aren't open on this device (any more)
   if (gate) return <Redirect href={gate} />;
   return (
-    <WebShell>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.canvas }, animation: 'none' }} />
-    </WebShell>
+    <>
+      <WebShell>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.canvas }, animation: 'none' }} />
+      </WebShell>
+      {/* What was read and not answered about yet: the browser's own Back, or the page was closed */}
+      <ReadingOffer />
+    </>
   );
 }
