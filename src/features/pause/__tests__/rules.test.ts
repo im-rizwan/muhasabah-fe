@@ -1,6 +1,13 @@
 import { longTime, ruleOf, ruleWords, withRule } from '../rules';
 import { DEFAULTS, fromOlder } from '../settings';
 
+/** On Android; an iPhone has none of its own. */
+const mockPhone: { native: object | null } = { native: {} };
+jest.mock('../../../../modules/pause', () => ({
+  get native() {
+    return mockPhone.native;
+  },
+}));
 jest.mock('@/services/kv-storage', () => ({ createKeyValueStorage: () => jest.requireActual('@/services/kv-storage').memoryStorage() }));
 
 const TWO = { on: true, apps: { ig: 'Instagram', yt: 'YouTube' }, limits: { yt: 30 } };
@@ -37,5 +44,11 @@ describe('what someone chose in 1.2', () => {
     expect(Object.keys(fromOlder(old)).sort()).toEqual(Object.keys(DEFAULTS).sort());
     expect(fromOlder({ offer: 'ask' }).offer).toBe('breath');
     expect(fromOlder({ on: true, apps: { x: 'X' }, noPause: ['x'] })).toEqual(DEFAULTS);
+  });
+  it('is on without an app on an iPhone, where Shortcuts knows them, and never on Android', () => {
+    expect(fromOlder({ on: true }).on).toBe(false);
+    mockPhone.native = null;
+    expect(fromOlder({ on: true }).on).toBe(true);
+    expect(fromOlder({ on: false }).on).toBe(false);
   });
 });
