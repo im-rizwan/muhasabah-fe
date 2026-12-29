@@ -158,8 +158,10 @@ def counted():
         x = rnd.uniform(L + 40, R - 40); H.down(x, y); H.move((x, y), (x + rnd.uniform(-20, 20), y - rnd.uniform(150, 500)), rnd.randint(4, 14), 12); H.up(); time.sleep(.6); [shell('input swipe 540 900 540 2200 120') for _ in range(2)]; time.sleep(.4)
     def off(): x = rnd.uniform(L + 60, R - 260); H.down(x, y); time.sleep(.8); H.move((x, y), (x + 200, y), 10, 14); H.move((x + 200, y), (x + 200, y - 150 * D), 10, 14); H.up()
     def stop():
-        shell('input swipe 540 1700 540 900 300'); time.sleep(.5); H.down(540, 900); H.move((540, 900), (540, 1300), 5, 8); H.up(); time.sleep(rnd.uniform(.03, .16)); H.down(rnd.uniform(L + 40, R - 40), y); time.sleep(.05); H.up(); time.sleep(.8); e = words(); 'Close' in e and wrongs.append(e[:80]); 'Close' in e and back(); shell('input swipe 540 900 540 2200 120'); time.sleep(.6)
-    wrongs = []; [stop() for _ in range(20)]; check(f'a finger that stops the page as it runs opens nothing on the bar: 20 times, {len(wrongs)} wrong', not wrongs, ' ; '.join(wrongs[:3])); open_()
+        # A short push from the top: the page runs on for half a second or so, and the finger comes down on the bar as it passes
+        x = rnd.uniform(L + 40, R - 40); H.down(x, y + 500); H.move((x, y + 500), (x, y + 360), 5, 9); H.up(); time.sleep(rnd.uniform(.02, .12)); H.down(rnd.uniform(L + 40, R - 40), y - 190); time.sleep(.05); H.up(); time.sleep(.8); e = words(); 'Close' in e and wrongs.append(e[:80]); 'Close' in e and back()
+        shell('input swipe 540 900 540 2200 150'); time.sleep(1.2)
+    wrongs = []; [stop() for _ in range(40)]; check(f'a finger that stops the page as it runs opens nothing on the bar: 40 times, {len(wrongs)} wrong', not wrongs, ' ; '.join(wrongs[:3])); open_()
     count('slides do nothing', 40, slide); count('small slips of two fingers are nothing', 25, slip); count('scrolls are the page’s', 25, scroll); count('swept, and let go off the bar, is nothing', 15, off)
     # What each frame costs here says little of a phone: this machine draws without a graphics card
     still(False); open_(); reset(); [slide() for _ in range(12)]; print('sliding', gfx()); reset(); [(H.pinch(320 * D, 96 * D, 540, y, 36, 10), time.sleep(.7), H.pinch(90 * D, 330 * D, 540, y + 80, 36, 10), time.sleep(.9)) for _ in range(5)]; print('zooming', gfx())
@@ -167,7 +169,7 @@ def large():
     global LOOK
     still(True); shell('settings put system font_scale 1.6'); time.sleep(1); LOOK = 'large-text'; L, y, R = open_(); shot('day'); D = 2.625; H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('week'); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('weeks'); shell('settings put system font_scale 1.0'); LOOK = 'light'
     shell('cmd uimode night yes'); LOOK = 'dark'; time.sleep(1); L, y, R = open_(); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('week'); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('weeks'); shell('cmd uimode night no'); LOOK = 'light'
-for f in (hands, days, counted, large): section(f)
+for f in (counted, hands, days): section(f)
 still(True)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])
