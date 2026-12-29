@@ -93,7 +93,7 @@ def go():
     time.sleep(3); check('the plan of the pause is gone', 'plan' not in pause_files() and 'state' not in pause_files(), pause_files()); found = files(WORDS + '|' + ADDRESS); check('no words left in the files', found == [''], found)
     say('  files left:', run('sh', '-c', f'cd "{home()}" && find . -type f -size +0 | grep -v "/Caches/" | head -40'))
     nobody_here('signed out with the pause on'); shot('after-signed-out')
-    before = len(asked()); start(); time.sleep(10); say('  a usual start, signed out, asks:', asked()[before:]); check('it stays signed out', wait('Sign in', 5)); shot('start-signed-out')
+    before = len(asked()); start(); time.sleep(10); say('  a usual start, signed out, asks:', asked()[before:]); check('it stays signed out', wait('I already have an account', 5)); shot('start-signed-out')
     page('/settings/pause', 'pause-page-signed-out'); check('and the plan stays gone', 'plan' not in pause_files() or 'on' not in ask('switched Pause before apps'), pause_files())
     say('crashes', crashes := run('sh', '-c', 'ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -c Muhasabah')); check('no crash', crashes == '0')
 try:

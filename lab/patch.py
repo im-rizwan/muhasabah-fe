@@ -10,3 +10,6 @@ p.write_text(s.replace(a, """    if ProcessInfo.processInfo.environment["LAB_LAT
       DispatchQueue.main.asyncAfter(deadline: .now() + 15) { PausePresence.shared.start(); NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil) }
     } else { PausePresence.shared.start() }
     return true"""))
+# The live server's address isn't in the lab's app at all, not even as what it falls back to
+p = Path('src/constants/config.ts'); s = p.read_text(); a = "'https://muhasabah-api.onrender.com/api/v1'"; assert s.count(a) == 1
+p.write_text(s.replace(a, "'http://localhost:3611/api/v1'"))
