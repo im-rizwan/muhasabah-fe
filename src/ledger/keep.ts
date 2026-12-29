@@ -41,8 +41,8 @@ export interface KeepState {
   codeMark: 'unseen' | 'shown' | null;
   /** Nobody has a code, and this device came in with another's: there it can be made without a new key. */
   joined: boolean;
-  /** When they last put it off, in ms. */
-  codeLater: number | null;
+  /** What only this device remembers for them, as it was written down: which notes they closed (`remember`). */
+  mine: string | null;
   /** They made something already: an entry, a note, a list, a habit. What signing up asks for doesn't count. */
   toLose: boolean;
   /** The last try to reach the server failed. */
@@ -78,12 +78,12 @@ export interface KeepState {
   restored: boolean;
   /**
    * They started again without a code. The earlier entries are erased on
-   * `due` (null: a device with the key stopped it). Until then this device
-   * works by itself, and sends nothing.
+   * `due` (null: a device with the key stopped it; left out: the server
+   * hasn't said yet). Until then this device works by itself, and sends nothing.
    */
-  apart: { due: string | null } | null;
+  apart: { due?: string | null } | null;
 }
-const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, codeLater: null, toLose: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
+const NOTHING: KeepState = { standing: 'closed', code: null, codeMark: null, joined: false, mine: null, toLose: false, failed: false, sending: false, waiting: 0, sentAt: null, codeKept: false, codeShown: null, hasKey: false, changingKey: false, leaving: 0, unused: false, newKeyAt: null, behind: null, wantsPassword: false, missing: 0, damaged: 0, newer: 0, full: false, restored: false, apart: null };
 
 export interface KeepParts {
   /** `forNow`: nothing may stay in the browser after the tab is closed. */
@@ -105,14 +105,16 @@ export interface KeepParts {
 
 /** Kept beside the records: this device has had all of them once, so it can open without the server. */
 const HERE = '~here';
-/** Kept beside them too: they started again on this device, and wait for the earlier vault to be erased. */
+/** Kept beside them too: they started again on this device, and wait for the earlier vault to be erased. With the day, as JSON ('1' from versions before 1.3). */
 const APART = '~apart';
+/** In place of the day once nothing is erased any more. Never `null`: such a row is as good as none at the next start (Ledger.read). */
+const STOPPED = '0';
 /** This device asked for everything to be erased. If the answer is lost, it knows who did it. */
 const ERASING = '~erasing';
 /** When this browser made a new key, in ms. */
 const NEW_KEY = '~newkey';
-/** When they put off saving a recovery code, in ms. */
-const LATER = '~codelater';
+/** What only this device remembers for them. */
+const MINE = '~mine';
 /** A few taps go together, and not every phone sends in the same second after a prayer time. */
 const SOON = { least: 1_000, most: 3_000 };
 /** After a failure: again by itself after this long, and at once when the connection comes back. */
@@ -193,7 +195,8 @@ export class Keep {
       const ledger = await this.openLedger();
       if (visit !== this.visit) return;
       if (ledger.aside.has(APART)) {
-        this.set({ standing: 'open', apart: { due: null } });
+        this.told();
+        this.set({ standing: 'open', apart: dueFrom(ledger.aside.get(APART)) });
         this.parts.changed();
         void this.come();
         return;
@@ -232,7 +235,15 @@ export class Keep {
 
   private async through(way: Doorway): Promise<void> {
     if (way.is === 'open') return this.enter(way.held);
-    if (way.is === 'locked' && this.state.getState().apart) this.set({ apart: { due: way.removalDue ?? null } });
+    if (way.is === 'locked' && this.state.getState().apart) {
+      const due = way.removalDue ?? null;
+      const { ledger } = this;
+      const json = due === null ? STOPPED : JSON.stringify(due);
+      this.told();
+      this.set({ apart: { due } });
+      // So that the day is known without the internet too. A device with no room for it still says it now, and asks again at the next start
+      if (ledger && ledger.aside.get(APART) !== json) await ledger.turn(() => ledger.save([{ name: APART, json }])).catch(() => undefined);
+    }
     else if (way.is === 'erased' && this.ledger?.aside.get(ERASING) === '1') await this.over();
     else {
       this.told();
@@ -439,9 +450,10 @@ export class Keep {
     this.hideCode();
     this.set({
       waiting: ledger ? waiting(ledger).length : 0,
-      codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? (joined ? Date.parse(this.account!.createdAt) : null), codeMark: held?.code ?? null, joined, codeLater: Number(ledger?.aside.get(LATER)) || null,
+      codeKept: !!held?.codeKept, codeShown: held?.codeShown ?? (joined ? Date.parse(this.account!.createdAt) : null), codeMark: held?.code ?? null, joined,
       toLose: !!ledger && madeSomething(ledger), hasKey: !!held?.account, changingKey: !!held?.next && !held.next.unused,
       newKeyAt: Number(ledger?.aside.get(NEW_KEY)) || null,
+      ...(ledger ? { mine: ledger.aside.get(MINE) ?? null } : null),
       // Gone from memory once they have it, or it doesn't count any more
       ...(held?.code === 'shown' ? null : { code: null }),
     });
@@ -644,13 +656,13 @@ export class Keep {
     if (this.store && !this.store.keepsAccountKey) this.store.forNow = forNow;
     return this.tried((door) => (typed.replace(/[^a-z0-9]/gi, '').length > LONGEST_TRANSFER ? door.withRecoveryCode(typed) : door.withTransferCode(typed)));
   };
-  /** `asking` or `locked`: with what a phone left after scanning this device. False when it isn't for this account as it is now. */
+  /** `asking` or `locked`, or after starting again here: with what a phone left after scanning this device. False when it isn't for this account as it is now. */
   async unlockScanned(left: Left, { forNow = false } = {}): Promise<boolean> {
     const { visit, door } = this;
     if (!door) return false;
     // It has the key already, from an earlier time
-    const { standing } = this.state.getState();
-    if (standing === 'open' || standing === 'arriving') return this.held?.vaultId === left.vaultId;
+    const { standing, apart } = this.state.getState();
+    if (!apart && (standing === 'open' || standing === 'arriving')) return this.held?.vaultId === left.vaultId;
     if (this.store && !this.store.keepsAccountKey) this.store.forNow = forNow;
     const held = await door.withScan(left);
     if (!held || visit !== this.visit) return false;
@@ -757,11 +769,19 @@ export class Keep {
       this.holds(await this.door!.saved(this.held!));
     });
   }
-  /** "Later." */
-  async codeCanWait(): Promise<void> {
+  /**
+   * Something about the app itself that only this device remembers, like a note
+   * they closed: locked beside their records, never sent, and gone with them.
+   * In a browser there is no other place that outlives the page.
+   */
+  remember(name: string, value: unknown): void {
     const { ledger } = this;
-    await ledger?.turn(() => ledger.save([{ name: LATER, json: String(this.now()) }]));
-    this.told();
+    const mine = JSON.stringify({ ...JSON.parse(this.state.getState().mine ?? '{}'), [name]: value });
+    this.set({ mine });
+    if (!ledger) return;
+    // At once here too: whatever is told of the records before this is saved must not bring the old one back
+    ledger.aside.set(MINE, mine);
+    void ledger.turn(() => ledger.save([{ name: MINE, json: mine }])).catch(() => undefined);
   }
   async codeKept(typed: string): Promise<Tried> {
     return this.oneTab(async () => {
@@ -888,7 +908,7 @@ export class Keep {
       throw error;
     }
     if (waits) {
-      await ledger!.turn(() => ledger!.save([{ name: APART, json: '1' }]));
+      await ledger!.turn(() => ledger!.save([{ name: APART, json: JSON.stringify(waits.removalDue) }]));
       this.set({ standing: 'open', apart: { due: waits.removalDue } });
       this.parts.changed();
       return waits.removalDue;
@@ -934,6 +954,11 @@ const madeSomething = ({ days, owns, habits, goals, intentions, skills, lists, c
   lists.values().some((list) => present(list.items ?? []).length) ||
   calendar.values().some((c) => present(c.excused ?? []).length) ||
   days.values().some((day) => ROW_KEYS.some((key) => day[key]?.length) || Object.keys(day.ticks ?? {}).length);
+/** The day as this device last heard it. */
+function dueFrom(json: string | undefined): { due?: string | null } {
+  const due: unknown = json === STOPPED ? null : json?.startsWith('"') ? JSON.parse(json) : undefined;
+  return due === null || typeof due === 'string' ? { due } : {};
+}
 /** The server answered, whatever it said. */
 const isAnswer = (error: unknown) => !['NETWORK_ERROR', 'TIMEOUT', 'CANCELLED', 'UNKNOWN', undefined].includes(codeOf(error)) && ((error as { status?: number }).status ?? 400) < 500;
 const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;

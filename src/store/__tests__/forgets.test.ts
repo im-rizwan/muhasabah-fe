@@ -130,6 +130,20 @@ describe('nothing is left', () => {
     expect(savedInsights(START, END)).toBeUndefined();
   });
 
+  it.each([
+    ['the app is started once more', () => auth().boot()],
+    ['their profile is answered', async () => {
+      await new Promise<void>((closed) => keep.state.subscribe(({ standing }) => standing === 'closed' && closed()));
+      auth().setUser({ ...auth().user!, city: 'Delhi' });
+    }],
+  ])('when, in the middle of signing out, %s', async (_, meanwhile) => {
+    await Promise.all([auth().signOut(), meanwhile()]);
+    await wait(50);
+    expect([auth().status, keep.has(me), keep.state.getState().standing, mockKey]).toEqual(['signedOut', false, 'closed', null]);
+    await auth().startSession(await authApi.login(EMAIL, PASSWORD));
+    expect(keep.state.getState().standing).toBe('locked');
+  });
+
   // Security review, 104
   it('after signing out on a phone with no room left, and the old words go at the next start', async () => {
     expect(words()).not.toEqual([]);

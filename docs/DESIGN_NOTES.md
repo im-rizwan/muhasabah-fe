@@ -126,6 +126,16 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **App:** the whole day over everything else on Today, as pieces to slide along and to do from there (`DaySlide`, `day-slide.ts` for how it moves, `day-pieces.ts` for what is in it). The prayers' card starts with Fajr.
 - **Why:** the owner asked to see what is left of the day, and to feel each thing being done. They turned down pictures and patterns and chose this bar on 27 December.
 - **Sliding ticks in the hand on Android too** (`haptics.pass`, the system's lightest tick), because the finger covers the piece it is on; the last thing of the day gives one soft double tap (`haptics.whole`).
+- **A tap on a piece opens its row's sheet** (28 December, asked for by the owner after a day with it), so a prayer can be logged late, not prayed or made up from the bar. It opens the sheet of a Quran habit too, where the row's words go on reading: a tap on the bar never leaves Today.
+- **The round button is 44 to look at** and 48 to touch (28 December; it was 64, which the owner found too big beside the name).
+
+### What Today has to say is one low line, and closes
+
+- **Design:** a ReturnBanner or a Notice over the day, each with a paragraph and buttons, and a card of three buttons about reminders.
+- **App:** one `NoteStrip` at a time over the day (`features/today/notes.ts`), with a cross. The page it leads to has the paragraph.
+- **Why:** the owner asked for it on 28 December: whatever comes up must close at once and leave the bar and the list in sight.
+- **Closed is for good, for the same thing.** What still matters is a quiet line at the end of Today, and has its place in Settings: the recovery code, prayer times that aren't set, another place while travelling, and what couldn't load. What is about the recovery code or the key also comes back a week later (asking a browser to save one: the next day) for as long as it's so, as after "Later" before: whoever loses their only device without a code loses every entry.
+- **A history about to be erased** still comes up as a sheet at every start until its day, because it is a question ("Keep my entries" or "Erase them"). It can be closed, which answers nothing, and then leads from the end of Today and from Settings, Recovery code. On the device that began again, the day the earlier entries go stands before every other note: closed for the day, back the next, with "Get your earlier entries back" at the end of Today meanwhile.
 
 ### A habit's week is drawn, not written
 

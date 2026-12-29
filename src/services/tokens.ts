@@ -7,6 +7,7 @@ const LAST_EMAIL_KEY = 'muhasabah.lastEmail';
 const LAST_ACTIVE_KEY = 'muhasabah.lastActiveAt';
 const LAST_KEPT_KEY = 'muhasabah.lastKept';
 const SESSION_USER_KEY = 'muhasabah.sessionUser';
+const SIGN_UP_KEY = 'muhasabah.signUp';
 
 /**
  * The session's tokens: held in memory for requests, persisted in the
@@ -111,6 +112,26 @@ export const lastEmailStore = {
   get: () => secureStorage.get(LAST_EMAIL_KEY),
   set: (email: string) => secureStorage.set(LAST_EMAIL_KEY, email),
   clear: () => secureStorage.remove(LAST_EMAIL_KEY),
+};
+
+/** A sign-up that waits for its code (features/auth/begun.ts): the address, its number and when the code went out. */
+export interface BegunSignUp {
+  email: string;
+  signUp: string;
+  sentAt: number;
+}
+export const signUpStore = {
+  async get(): Promise<BegunSignUp | null> {
+    await writes;
+    try {
+      const it = JSON.parse((await secureStorage.get(SIGN_UP_KEY)) ?? 'null') as Partial<BegunSignUp> | null;
+      return it && typeof it.email === 'string' && typeof it.signUp === 'string' && typeof it.sentAt === 'number' ? (it as BegunSignUp) : null;
+    } catch {
+      return null;
+    }
+  },
+  set: (it: BegunSignUp) => persist(() => secureStorage.set(SIGN_UP_KEY, JSON.stringify(it))),
+  clear: () => persist(() => secureStorage.remove(SIGN_UP_KEY)),
 };
 
 /** Whose entries this device still holds, locked, also after the server signed it out. Only an id. */

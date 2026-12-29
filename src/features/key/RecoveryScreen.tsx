@@ -15,10 +15,11 @@ import { Lacking } from '@/ledger/keep';
 import { Unused } from '@/vault/door';
 import { CodeCard, handOver } from './CodeCard';
 import { CodeField } from './CodeField';
-import { ADD_DEVICE_HREF, UNLOCK_HREF } from './home';
-import { KeyNeedNotice, useAskUnseen } from './KeyNeed';
+import { ADD_DEVICE_HREF } from './home';
+import { ApartNotice, KeyNeedNotice, useAskUnseen } from './KeyNeed';
+import { RemovalNotice } from './RemovalSheet';
 import { useConfirmed } from './useConfirmed';
-import { dayOf, records, WHY } from './words';
+import { records, WHY } from './words';
 
 type Shown = { code: string; key: boolean } | null;
 /** What they're about to do, explained first. */
@@ -63,9 +64,8 @@ export function RecoveryScreen() {
   if (apart) {
     return (
       <SettingsScreen backLabel="Settings" onBack={() => goBackOr(SETTINGS_HREF)} title="Recovery code" body="You started again on this device. What you log stays here for now.">
-        <Notice icon="clock" title={apart.due ? `Your earlier entries are erased on ${dayOf(apart.due)}` : 'Your earlier entries are still there'} actionLabel="I found my code" onAction={() => router.push(UNLOCK_HREF)}>
-          Until then your code still opens them. If you also asked to delete your account, everything you logged since goes with it that day.
-        </Notice>
+        <ApartNotice due={apart.due} />
+        {apart.due === null ? null : <Text color="inkMuted">If you also asked to delete your account, everything you’ve logged since goes with it that day.</Text>}
       </SettingsScreen>
     );
   }
@@ -92,7 +92,8 @@ export function RecoveryScreen() {
             : 'It opens your entries on a new device when you don’t have this one. We don’t have it, and neither does this device.'
         }
       >
-        <KeyNeedNotice at="recovery" onNewKey={changingKey ? undefined : () => setAsking('key')} />
+        <RemovalNotice />
+        <KeyNeedNotice onNewKey={changingKey ? undefined : () => setAsking('key')} />
         {confirmed.failed ? <Notice {...fallbackNotice(confirmed.failed)} /> : null}
 
         {codeMark === 'shown' ? (

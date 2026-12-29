@@ -62,6 +62,21 @@ it('says when it works, offers what an iPhone can, and rests for a day', async (
   expect(shortcut.rest).toHaveBeenCalledWith(0);
 });
 
+it('asks them to delete the automation too, once it’s off', async () => {
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  await setUp();
+  await openApp('/settings/pause');
+  const toggle = await screen.findByRole('switch', { name: 'Pause before apps' });
+  const notice = 'Remove the automation in Shortcuts too';
+  expect(screen.queryByText(notice)).toBeNull();
+  await press(toggle);
+  expect(screen.queryByText(notice)).toBeNull();
+  await press(screen.getByRole('switch', { name: 'Pause before apps' }));
+  await screen.findByText(notice);
+  await press(screen.getByRole('button', { name: 'Open Shortcuts' }));
+  expect(open).toHaveBeenLastCalledWith('shortcuts://');
+});
+
 it('forgets it when they sign out', async () => {
   await setUp();
   await openApp('/settings/pause');

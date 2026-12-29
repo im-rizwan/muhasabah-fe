@@ -8,6 +8,8 @@ A gentle, dismissible message at the top of Today: welcoming someone back after 
 
 **Sacred copy** uses `dawn` and `dawn-soft` for Jumu'ah, the last ten nights, Arafah. It invites; it never warns.
 
+On Today it is drawn as a [NoteStrip](../NoteStrip/README.md), which says the same in a line or two.
+
 **Don't**
 - Don't stack banners. Show at most one, and let it be dismissed for the day.
 - Don't use for errors (use Toast with `danger`).
