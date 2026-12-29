@@ -43,7 +43,7 @@ jobs:
         run: |
           node scripts/preview-hook.mjs on 
           npx expo prebuild --platform android --clean
-          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --console=plain -q
+          cd android && GRADLE_OPTS='-Xmx1g' timeout 1500 ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 -Dorg.gradle.jvmargs='-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError' --console=plain -q
       - uses: actions/cache/save@v4
         if: steps.built.outputs.cache-matched-key == ''
         with: { path: android/app/build/outputs/apk/release/app-release.apk, key: "${{ steps.built.outputs.cache-primary-key }}" }
