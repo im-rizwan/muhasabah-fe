@@ -35,6 +35,10 @@ const STEP_LOG = 0.85;
 const GIVE = 0.14;
 /** A pinch that has gone this far of a step goes the rest of the way by itself. */
 const MEANT = 0.24;
+/** From here on the weeks take the room of the words over the bar. */
+const HIGH = 1.3;
+/** A week that is still over or under its room shows only as it comes into it. */
+const EDGE = 16;
 
 export interface ZoomPlan {
   width: number;
@@ -56,6 +60,8 @@ export interface Zoom {
   /** Two fingers have it: where it was when they came down. */
   held: boolean;
   from: number;
+  /** The weeks have the room of the words now. */
+  high: boolean;
   /** What is drawn of each day. */
   x: number[];
   y: number[];
@@ -67,7 +73,7 @@ export interface Zoom {
 
 export function newZoom(): Zoom {
   'worklet';
-  return { z: 0, v: 0, to: 0, at: -1, sel: -1, held: false, from: 0, x: [], y: [], w: [], h: [], round: [], on: [] };
+  return { z: 0, v: 0, to: 0, at: -1, sel: -1, held: false, from: 0, high: false, x: [], y: [], w: [], h: [], round: [], on: [] };
 }
 
 const mix = (a: number, b: number, t: number): number => {
@@ -116,7 +122,7 @@ export function drawZoom(s: Zoom, plan: ZoomPlan): void {
   const at = s.at < 0 ? plan.shown : s.at;
   const row = Math.floor(at / 7);
   const others = soft((s.z - 0.12) / 0.6);
-  const weeks = soft((s.z - 1.05) / 0.6);
+  const weeks = soft((s.z - HIGH) / 0.45);
   for (let k = 0; k < plan.kinds.length; k += 1) {
     const c = cellAt(s.z, k, at, plan.width);
     s.x[k] = c.x;
@@ -124,7 +130,7 @@ export function drawZoom(s: Zoom, plan: ZoomPlan): void {
     s.w[k] = c.w;
     s.h[k] = c.h;
     s.round[k] = c.round;
-    s.on[k] = plan.kinds[k] === 'before' ? 0 : k === at ? 1 - daySeen(s.z) : Math.floor(k / 7) === row ? others : weeks;
+    s.on[k] = plan.kinds[k] === 'before' ? 0 : k === at ? 1 - daySeen(s.z) : Math.floor(k / 7) === row ? others : weeks * unit(1 + Math.min(c.y - MONTH_TOP, MONTH_BOTTOM - c.y - c.h) / EDGE);
   }
 }
 
@@ -169,16 +175,30 @@ export function pinchMove(s: Zoom, apart: number): void {
   s.z = z < 0 ? Math.max(-GIVE, z * 0.25) : z > 2 ? Math.min(2 + GIVE, 2 + (z - 2) * 0.25) : z;
 }
 
+/** The step it goes to if the fingers go now. Not by more than it was pinched, and a small slip of two fingers is nothing. */
+export function pinchLands(s: Zoom): ZoomLevel {
+  'worklet';
+  const from = Math.round(s.from);
+  const by = s.z - from;
+  const to = Math.abs(by) < MEANT ? from : by > 0 ? Math.ceil(s.z - MEANT) : Math.floor(s.z + MEANT);
+  return Math.max(0, Math.min(2, to)) as ZoomLevel;
+}
+
 /** They have gone: on to the step it was meant for. */
 export function pinchEnd(s: Zoom): ZoomLevel {
   'worklet';
   s.held = false;
-  const from = Math.round(s.from);
-  const by = s.z - from;
-  // Not by more than it was pinched, and a small slip of two fingers is nothing
-  const to = Math.abs(by) < MEANT ? from : by > 0 ? Math.ceil(s.z - MEANT) : Math.floor(s.z + MEANT);
-  s.to = Math.max(0, Math.min(2, to)) as ZoomLevel;
+  s.to = pinchLands(s);
   return s.to;
+}
+
+/** Whether the weeks have come up to the words, or have left them, since it was last asked. */
+export function zoomTurned(s: Zoom): boolean {
+  'worklet';
+  const high = s.z > HIGH;
+  if (high === s.high) return false;
+  s.high = high;
+  return true;
 }
 
 /** Goes to a step by itself; into the day at `k`, or back from it. */

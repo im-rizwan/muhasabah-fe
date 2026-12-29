@@ -17,7 +17,7 @@ import {
   agreeSim, BAR_HEIGHT, DOT, keepSim, kickSim, MIDDLE, NAMES_TOP, newSim, pieceAt, planOf, putSim, stepSim, tapAt, upNext, WHOLE_HEIGHT, WHOLE_ROUND,
   type PieceState, type SlidePiece, type SlidePlan, type SlideSim,
 } from './day-slide';
-import { dayUnder, pinchEnd, pinchMove, pinchStart, zoomTo, type ZoomLevel, type ZoomPlan } from './day-zoom';
+import { dayUnder, pinchEnd, pinchLands, pinchMove, pinchStart, zoomTo, zoomTurned, type ZoomLevel, type ZoomPlan } from './day-zoom';
 import { Icon } from './Icon';
 import { iconPaths } from './icons.generated';
 import { openPiece } from './pieces';
@@ -123,6 +123,8 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
   const locked = useRef(0);
   /** What a finger is doing with the bar right now, before it lifts. */
   const [doing, setDoing] = useState<Doing | null>(null);
+  /** The weeks are where the words are. */
+  const [high, setHigh] = useState(false);
   /** Done together by one sweep: they are one thing that happened. */
   const swept = useRef<readonly string[]>([]);
 
@@ -167,6 +169,10 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
       if (word === 'day') {
         haptics.pass();
         setOn(n);
+        continue;
+      }
+      if (word === 'high') {
+        setHigh(n > 0);
         continue;
       }
       if (word === 'near') {
@@ -306,7 +312,7 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
           {more}
         </View>
       </View>
-      <Dim on={amount !== null} gone={level === 2} style={[styles.lens, { minHeight: LENS * Math.max(1, fontScale) }]}>
+      <Dim on={amount !== null} gone={level === 2 || high} style={[styles.lens, { minHeight: LENS * Math.max(1, fontScale) }]}>
         <Turn on={title} from={from} style={styles.words}>
           <Text variant={title.length > LONG_NAME ? 'title2' : 'title1'} numberOfLines={2} accessibilityLiveRegion={chosen ? 'none' : 'polite'}>
             {title}
@@ -360,7 +366,7 @@ interface Doing {
 /** What the hand's reader says, with the piece by its id: its place can change while a word is on its way. */
 interface Heard {
   /** Of the hand's own words, and of the days: one is named, the camera is nearer another step or goes to it, or into a day. */
-  word: HandWord | 'day' | 'near' | 'level' | 'into';
+  word: HandWord | 'day' | 'near' | 'high' | 'level' | 'into';
   id: string;
   n: number;
   all?: string[];
@@ -479,9 +485,10 @@ function Bar({ day, waits, days, on, onDayAt, onInto, before, after, pieces, wid
       }
       const { zoom } = s;
       if (word === 'pinch') {
-        const was = Math.round(zoom.z);
+        const was = pinchLands(zoom);
         if (now.days) pinchMove(zoom, n);
-        if (now.days && Math.round(zoom.z) !== was) words.push({ word: 'near', id: '', n: Math.round(zoom.z) });
+        // Felt at the moment from which letting go goes on to the next step
+        if (now.days && pinchLands(zoom) !== was) words.push({ word: 'near', id: '', n: pinchLands(zoom) });
         continue;
       }
       if (word === 'pinched') {
@@ -528,13 +535,14 @@ function Bar({ day, waits, days, on, onDayAt, onInto, before, after, pieces, wid
       const waits_ = handTick(s.hand, s.days ? grid : handV.value, Date.now());
       listen();
       const busy = stepSim(s, planV.value, last ? (t - last) / 1000 : 0.016);
+      if (zoomTurned(s.zoom)) runOnJS(tell)([{ word: 'high', id: '', n: s.zoom.high ? 1 : 0 }]);
       last = t;
       s.running = busy || waits_;
       frame.value += 1;
       if (s.running) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-  }, [sim, planV, handV, frame, listen, grid]);
+  }, [sim, planV, handV, frame, listen, grid, tell]);
 
   const kicked = useRef(kick);
   useEffect(() => {

@@ -98,3 +98,17 @@ it('with reduced motion it is there at once', () => {
   expect(s.on[0]).toBe(0);
   expect(s.on[10]).toBe(1);
 });
+
+it('no week is drawn over the words while they are still there, nor out of its room', () => {
+  const s = newZoom();
+  s.at = TODAY;
+  for (let z = 1; z <= 2; z += 0.02) {
+    s.z = z;
+    drawZoom(s, plan());
+    for (let k = 0; k < 28; k += 1) {
+      if (z <= 1.3) expect(s.on[k]).toBe(0);
+      if (s.y[k]! < MONTH_TOP - 16) expect(s.on[k]).toBe(0);
+    }
+  }
+  expect(s.on[10]).toBeCloseTo(1, 1);
+});
