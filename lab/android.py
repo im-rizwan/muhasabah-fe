@@ -40,6 +40,7 @@ def hide():
 def start(fresh=True):
     sh(f'am force-stop {APP}')
     if fresh: sh(f'pm clear {APP}')
+    time.sleep(3) # Android clears the old window for a second, and takes a new process down with it
     sh(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(6)
     # How long the app takes to say something, when it isn't at once: the emulator's own log then says whose fault it was
     for i in range(30):
