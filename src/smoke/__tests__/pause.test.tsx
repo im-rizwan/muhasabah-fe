@@ -4,8 +4,10 @@ import { router } from 'expo-router';
 import { DEFAULTS, readSettings, usePauseSettings } from '@/features/pause/settings';
 import type { NativePlan } from '@/features/pause/plan';
 import { closeNote } from '@/features/shared/closed-notes';
+import { openQuick } from '@/features/quick/QuickSheet';
 import { forgetPersonal } from '@/services/personal';
 import { useAuthStore } from '@/store/auth';
+import { usesSystemGlass } from '@/theme/system-glass';
 import type { PauseStatus } from '../../../modules/pause';
 import { SMOKE_TEST_TIMEOUT_MS } from '../__testutils__/walk';
 import { openApp, press, setUp, tearDown, useSmokeClock } from '../__testutils__/app';
@@ -221,7 +223,9 @@ it('is under Quick on a phone that has it, and offered on Today one evening unti
   await screen.findByText('How long were you on your phone today?');
   await press(screen.getByRole('button', { name: /^Close/ }));
   await waitFor(() => expect(screen.queryByText('How long were you on your phone today?')).toBeNull());
-  await press(screen.getByRole('button', { name: 'Quick' }));
+  // Apple's own bar has no button here to press (quick.test.tsx)
+  if (usesSystemGlass()) await act(async () => openQuick());
+  else await press(screen.getByRole('button', { name: 'Quick' }));
   await screen.findByRole('button', { name: 'Screen time, How long you use your phone' });
 });
 
