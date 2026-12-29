@@ -8,6 +8,7 @@ import { ChoiceSheet } from '../../shared/ChoiceSheet';
 import { useFirstLogDay } from '@/features/rhythm/queries';
 import { DayPickerSheet } from '@/features/shared/DayPickerSheet';
 import { shiftDay, today, type Day } from '@/features/shared/dates';
+import type { ByHand } from '@/features/today/by-hand';
 import { resolveId, useServerIds } from '../../shared/useServerIds';
 import { useSheetFlow } from '@/features/shared/useSheetFlow';
 import {
@@ -217,6 +218,23 @@ export function usePlan() {
         onAction: () => updateTaskM.mutate({ ...write(before), prevDate: after.date }, { toast: null }),
       },
     });
+  }
+
+  /** What a hand on its piece of the day can do: done, or back on the list, as its circle does it. Null until the three statuses are here. */
+  function byHand(t: Task): ByHand | null {
+    if (!statuses.data) return null;
+    const before = taskDraftOf(t);
+    const id = resolve(t.id);
+    const set = (from: TaskDraft, to: TaskDraft) => updateTaskM.mutate({ ...taskVars(to), id, prevDate: from.date, onlyStatus: true }, { toast: null });
+    return {
+      stops: [{ part: 0, words: 'Not done' }, { part: 1, words: 'Done' }],
+      at: before.status === 'done' ? 1 : 0,
+      to: (stop) => {
+        const after = { ...before, status: stop ? ('done' as const) : ('todo' as const), ...(stop ? { date: today() } : null) };
+        set(before, after);
+        return () => set(after, before);
+      },
+    };
   }
 
   /** A task from an earlier day, still to do: today, tomorrow, another day, or not at all. */
@@ -561,7 +579,7 @@ export function usePlan() {
   );
 
   // uses' task counts are usageCount less the holds: only right once every hold is read
-  return { addTask, openTask, openCarried, toggleTask, startHold, openHold, newIntention: () => newIntention(null), openIntention, sheets, uses, usesKnown: !!holds.data };
+  return { addTask, openTask, openCarried, toggleTask, byHand, startHold, openHold, newIntention: () => newIntention(null), openIntention, sheets, uses, usesKnown: !!holds.data };
 }
 
 type HoldRange = { startDate: Day; endDate: Day | null };

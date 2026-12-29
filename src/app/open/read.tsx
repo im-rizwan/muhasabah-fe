@@ -7,7 +7,7 @@ import { QuranWaysContext, WITHOUT_ACCOUNT } from '@/features/quran/ways';
 /** Reading without an account (/open/read#67:13). It begins at the verse in its address, or at the first; no place is kept. */
 export default function OpenRead() {
   const { '#': hash } = useLocalSearchParams<{ '#'?: string }>();
-  const visit = useVisit();
+  const visit = useVisit(false);
   return (
     <QuranWaysContext.Provider value={WITHOUT_ACCOUNT}>
       <ReaderScreen key={hash ?? ''} at={verseOf(hash) ?? { surah: 1, verse: 1 }} visit={visit} />
