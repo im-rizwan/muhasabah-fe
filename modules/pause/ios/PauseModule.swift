@@ -36,10 +36,9 @@ public class PauseModule: Module {
     }
     AsyncFunction("shortcutStatus") { () -> [String: Any] in
       let state = ShortcutShelf.shared.state
-      return ["ran": state.ran, "turnedBack": json(state.back), "prayed": state.prayed, "restUntil": (state.restUntil?.timeIntervalSince1970 ?? 0) * 1000]
+      return ["ran": state.ran, "turnedBack": json(state.back), "prayed": state.prayed]
     }
-    AsyncFunction("rest") { (until: Double) in ShortcutShelf.shared.change { $0.restUntil = until > 0 ? Date(timeIntervalSince1970: until / 1000) : nil } }
-    AsyncFunction("preview") { (app: String) in MainActor.assumeIsolated { PauseByShortcut.preview(app) } }.runOnQueue(.main)
+    AsyncFunction("preview") { (app: String, atPrayer: Bool) in MainActor.assumeIsolated { PauseByShortcut.preview(app, atPrayer: atPrayer) } }.runOnQueue(.main)
 
     AsyncFunction("clear") {
       ShortcutShelf.shared.clear()

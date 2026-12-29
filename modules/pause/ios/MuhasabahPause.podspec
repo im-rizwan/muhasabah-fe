@@ -8,7 +8,7 @@ screen_time = properties['pause.screenTime'] == 'true'
 Pod::Spec.new do |s|
   s.name           = 'MuhasabahPause'
   s.version        = '1.0.0'
-  s.summary        = 'A short pause before apps someone chose'
+  s.summary        = 'Screen time: a question before apps that someone chose'
   s.description    = 'Puts a page before the apps someone chose: through an automation in Shortcuts, or with Screen Time.'
   s.license        = 'UNLICENSED'
   s.author         = 'Muhasabah'

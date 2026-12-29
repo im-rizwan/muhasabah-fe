@@ -10,9 +10,9 @@ import java.util.Locale
 
 /**
  * What the pause knows, locked, on this phone only: the plan the app wrote
- * (which apps, what is offered, every word), and what happened since: until
- * when it rests, and how often someone turned back. How often they went on to
- * the app is not written down anywhere.
+ * (which apps, what is offered, every word), and what happened since: how often
+ * someone turned back, and whether the phone let us do our part. How often they
+ * went on to the app is not written down anywhere.
  */
 internal object PauseStore {
   private const val FILE = "muhasabah.pause.locked"
@@ -38,14 +38,6 @@ internal object PauseStore {
   @Synchronized
   private fun state(context: Context): JSONObject = state ?: (read(context, STATE) ?: JSONObject()).also { state = it }
 
-  @Synchronized
-  fun restUntil(context: Context): Long = state(context).optLong("restUntil")
-
-  @Synchronized
-  fun rest(context: Context, until: Long) {
-    write(context, STATE, state(context).put("restUntil", until))
-  }
-
   /** Day → how many times they left it for now. */
   @Synchronized
   fun turnedBack(context: Context): JSONObject = JSONObject((state(context).optJSONObject("back") ?: JSONObject()).toString())
@@ -70,7 +62,7 @@ internal object PauseStore {
     write(context, STATE, state(context).put("prayed", JSONArray(kept)))
   }
 
-  /** Until when an app is open though its limit is reached. */
+  /** Until when an app is open though its limit is reached: they took some more minutes. */
   @Synchronized
   fun openUntil(context: Context, app: String): Long = state(context).optJSONObject("open")?.optLong(app) ?: 0
 
@@ -78,17 +70,6 @@ internal object PauseStore {
   fun openLonger(context: Context, app: String, until: Long) {
     val open = state(context).optJSONObject("open") ?: JSONObject()
     write(context, STATE, state(context).put("open", open.put(app, until)))
-  }
-
-  /** The two minutes to finish something come once a day. */
-  @Synchronized
-  fun mayFinish(context: Context, app: String): Boolean = state(context).optJSONObject("finished")?.optString(app) != day(System.currentTimeMillis())
-
-  @Synchronized
-  fun finish(context: Context, app: String, until: Long) {
-    val finished = state(context).optJSONObject("finished") ?: JSONObject()
-    state(context).put("finished", finished.put(app, day(System.currentTimeMillis())))
-    openLonger(context, app, until)
   }
 
   /** How long the apps with a limit were open today, as far as was seen; for after a restart. */
@@ -104,17 +85,29 @@ internal object PauseStore {
     write(context, STATE, state(context).put("seen", seen))
   }
 
-  /** Null when it's on all year round. */
-  fun season(context: Context): Season? = plan(context)?.optJSONObject("season")?.let { Season(it.optString("from"), it.optString("until")) }
+  /** When we were last awake and looking; 0 when nothing has to be noticed. After a stop it says from when on openings were missed. */
+  @Synchronized
+  fun alive(context: Context): Long = state(context).optLong("alive")
 
-  /** Whether pauses come at this hour. */
-  fun isTime(context: Context, now: Long): Boolean {
-    val hours = plan(context)?.optJSONObject("hours") ?: return true
-    val spans = hours.optJSONArray("spans") ?: JSONArray()
-    val known = (0 until spans.length()).map { spans.getJSONObject(it) }.map { it.getString("from") to it.getString("until") }
-    val otherwise = hours.getJSONObject("otherwise")
-    return PauseRules.within(wall(now), known, otherwise.getString("from") to otherwise.getString("until"))
+  @Synchronized
+  fun setAlive(context: Context, at: Long) {
+    if (alive(context) != at) write(context, STATE, state(context).put("alive", at))
   }
+
+  /** The last opening that nobody answered: { app, at, stopped }. */
+  @Synchronized
+  fun missed(context: Context): JSONObject? = state(context).optJSONObject("missed")
+
+  @Synchronized
+  fun setMissed(context: Context, app: String, at: Long, stopped: Boolean) =
+    write(context, STATE, state(context).put("missed", JSONObject().put("app", app).put("at", at).put("stopped", stopped)))
+
+  /** When our page last stood in front of an app: then it works. */
+  @Synchronized
+  fun shown(context: Context): Long = state(context).optLong("shown")
+
+  @Synchronized
+  fun setShown(context: Context, at: Long) = write(context, STATE, state(context).put("shown", at))
 
   @Synchronized
   fun clear(context: Context) {
@@ -136,13 +129,6 @@ internal object PauseStore {
   }
 
   fun day(millis: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(millis))
-
-  /** The first moment of a day, "2027-02-08". */
-  fun startOf(day: String): Long? = try {
-    SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(day)?.time
-  } catch (_: Exception) {
-    null
-  }
 
   /** The clock on the wall, "2026-12-27T15:42". */
   fun wall(millis: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).format(Date(millis))
