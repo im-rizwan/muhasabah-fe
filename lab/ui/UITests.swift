@@ -17,7 +17,7 @@ final class UITests: XCTestCase {
   func words() -> String { app.staticTexts.allElementsBoundByIndex.prefix(14).map { $0.label }.joined(separator: " | ") }
   func check(_ what: String, _ ok: Bool) { say((ok ? "PASS " : "FAIL ") + what + (ok ? "" : " (\(words()))")); if !ok { shot("failed") } }
   func any(_ part: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch }
-  func has(_ part: String, _ wait: TimeInterval = 7) -> Bool { any(part).waitForExistence(timeout: wait) }
+  func has(_ part: String, _ wait: TimeInterval = 20) -> Bool { any(part).waitForExistence(timeout: wait) }
   /// The last one on the page with these words: "Sign in" is a title, a link and a button
   func press(_ label: String, _ wait: TimeInterval = 1.6) {
     let all = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label))
@@ -32,8 +32,15 @@ final class UITests: XCTestCase {
   func notNow() { let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]; if b.waitForExistence(timeout: 1.5) { b.tap() }; let c = app.buttons["Not Now"]; if c.exists { c.tap() } }
   func server(_ what: String) -> String { (try? String(contentsOf: URL(string: "http://localhost:3611/\(what)")!, encoding: .utf8)) ?? "" }
   func waits() -> Bool { !server("about").contains("\"removalDue\":null") }
-  func lab(_ what: String, _ wait: TimeInterval) { app.open(URL(string: "muhasabah:///?lab=\(what)")!); Thread.sleep(forTimeInterval: wait) }
-  func restart() { app.terminate(); app.launch(); Thread.sleep(forTimeInterval: 7) }
+  /// The app says itself when it's done: how long that takes is the Mac's matter
+  func lab(_ what: String, _ wait: TimeInterval) {
+    _ = server("did-nothing"); app.open(URL(string: "muhasabah:///?lab=\(what)")!)
+    let board = XCUIApplication(bundleIdentifier: "com.apple.springboard"); if board.buttons["Open"].waitForExistence(timeout: 2) { board.buttons["Open"].tap() }
+    var did = ""; let end = Date().addingTimeInterval(150)
+    while Date() < end { did = server("did"); if did.contains("done-\(what)") || did.contains("failed-\(what)") { break }; Thread.sleep(forTimeInterval: 1) }
+    if !did.contains("done-\(what)") { check("lab \(what):\(did)", false) }; Thread.sleep(forTimeInterval: 3)
+  }
+  func restart() { app.terminate(); app.launch(); _ = app.staticTexts.firstMatch.waitForExistence(timeout: 60); Thread.sleep(forTimeInterval: 5) }
   func start(_ label: String, _ wait: TimeInterval = 2) {
     let q = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", label)); guard q.firstMatch.waitForExistence(timeout: 6) else { return check("press \(label)", false) }
     for _ in 0..<4 { if let e = seen(q), e.isHittable { middle(e); break }; app.swipeUp(velocity: .slow); Thread.sleep(forTimeInterval: 1) }

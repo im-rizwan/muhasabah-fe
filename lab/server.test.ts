@@ -4,6 +4,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { FakeBackend } from '../src/vault/__testutils__/backend';
 const DIST = path.resolve('dist'), T: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml' };
+let did = '';
 let backend = new FakeBackend('lab@example.org', 'Correct-horse-9');
 it('serves', async () => {
   const server = http.createServer((req, res) => {
@@ -12,6 +13,8 @@ it('serves', async () => {
     req.on('end', async () => {
       const say = (status: number, body: unknown) => (res.writeHead(status, { 'content-type': 'application/json' }), res.end(JSON.stringify(body)));
       const at = req.url!.split('?')[0]!;
+      if (at === '/did') return req.url!.includes('?') ? (did += ` ${req.url!.split('?')[1]}`) : null, say(200, { did });
+      if (at === '/did-nothing') return (did = ''), say(200, {});
       if (at === '/reset') return (backend = new FakeBackend('lab@example.org', 'Correct-horse-9')), say(200, {});
       // Somebody without the key asks
       if (at === '/wait') return say(200, await backend.account.api.remove());

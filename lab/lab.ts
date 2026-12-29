@@ -34,7 +34,9 @@ const WHAT: Record<string, () => Promise<void>> = {
 const take = (url: string | null) => {
   const what = /[?&]lab=(\w+)/.exec(url ?? '')?.[1];
   if (!what) return;
-  WHAT[what]!().then(() => say('DONE', what), (e: unknown) => say('FAILED', what, String(e), (e as Error)?.stack?.slice(0, 600) ?? ''));
+  const did = (how: string) => void fetch(`http://localhost:3611/did?${how}-${what}`).catch(() => undefined);
+  did('began');
+  WHAT[what]!().then(() => (say('DONE', what), did('done')), (e: unknown) => say('FAILED', what, String(e), (e as Error)?.stack?.slice(0, 600) ?? '', did('failed') ?? ''));
 };
 void Linking.getInitialURL().then(take);
 Linking.addEventListener('url', ({ url }) => take(url));
