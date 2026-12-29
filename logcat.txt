@@ -1,0 +1,600 @@
+12-29 02:52:53.799   549  2638 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-29 02:52:53.982   549  2345 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{1c65d58 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+12-29 02:52:55.806   153   153 I lowmemorykiller: lmkd data connection established
+12-29 02:52:55.846   153   153 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-29 02:52:55.846   153   153 I lowmemorykiller: Properties reinitilized
+12-29 02:52:55.848  5412  5412 I lowmemorykiller: lmkd updated properties successfully
+12-29 02:52:55.848   153   153 I lowmemorykiller: lmkd data connection dropped
+12-29 02:52:55.848   153   153 I lowmemorykiller: closing lmkd data connection
+12-29 02:52:57.035   549   641 D ActivityManager: freezing 4899 com.google.android.webview
+12-29 02:52:57.341   549   896 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:52:58.747   549  1992 I ActivityManager: Process com.google.android.gms.persistent (pid 1503) has died: fg  BTOP
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 1000ms for start-requested
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 11000ms for start-requested
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 21000ms for start-requested
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 31000ms for start-requested
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 41000ms for start-requested
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 51000ms for start-requested
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 61000ms for connection
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.lockbox.service.LockboxBrokerService in 71000ms for connection
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 81000ms for start-requested
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 91000ms for connection
+12-29 02:52:58.750   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 101000ms for connection
+12-29 02:52:58.751   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 111000ms for start-requested
+12-29 02:52:58.751   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 121000ms for connection
+12-29 02:52:58.751   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 131000ms for start-requested
+12-29 02:52:58.751   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 141000ms for connection
+12-29 02:52:58.751   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 151000ms for connection
+12-29 02:52:58.751   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 161000ms for connection
+12-29 02:52:58.751   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.wearable.service.WearableService in 171000ms for connection
+12-29 02:52:58.752   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 180999ms for start-requested
+12-29 02:52:58.753   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 190998ms for start-requested
+12-29 02:52:58.753   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 200998ms for start-requested
+12-29 02:52:58.753   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 210998ms for connection
+12-29 02:52:58.753   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 220998ms for connection
+12-29 02:52:58.753   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 230998ms for start-requested
+12-29 02:52:58.753   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 240998ms for start-requested
+12-29 02:52:58.753   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 250998ms for start-requested
+12-29 02:52:58.753   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.reporting.service.ReportingAndroidService in 260997ms for connection
+12-29 02:52:58.753   549  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 270997ms for start-requested
+12-29 02:52:58.771   549   584 I ActivityManager: Start proc 5588:com.google.android.gms.persistent/u0a128 for service {com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}
+12-29 02:52:58.784   549  2584 I ActivityManager: Process com.google.android.gms (pid 1565) has died: fg  BFGS
+12-29 02:52:58.785   549  2584 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 280965ms for connection
+12-29 02:52:58.785   549  2584 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 290965ms for start-requested
+12-29 02:52:58.785   549  2584 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 300965ms for connection
+12-29 02:52:58.785   549  2584 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 310965ms for start-requested
+12-29 02:52:58.807   549   583 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 978ms for other
+12-29 02:52:58.807   549   583 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 10978ms for other
+12-29 02:52:58.807   549   583 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 20978ms for other
+12-29 02:52:58.807   549   583 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 30978ms for other
+12-29 02:52:58.879   549  2585 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 5588
+12-29 02:52:59.053   549   584 I ActivityManager: Start proc 5667:com.google.android.gms/u0a128 for service {com.google.android.gms/com.google.android.gms.checkin.CheckinApiService}
+12-29 02:52:59.139   549  2638 I ActivityManager: Process com.google.android.gms.ui (pid 4518) has died: fg  SVC 
+12-29 02:52:59.139   549  2638 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 1000ms for start-requested
+12-29 02:52:59.207   549   567 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 5667
+12-29 02:52:59.417   549  1007 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-29 02:52:59.417   549  1007 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@7196828
+12-29 02:52:59.530   549  2820 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:52:59.934   549   641 D ActivityManager: freezing 3204 com.android.externalstorage
+12-29 02:53:00.152   549   584 I ActivityManager: Start proc 5855:com.google.android.gms.ui/u0a128 for service {com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}
+12-29 02:53:00.269   549   567 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 5855
+12-29 02:53:01.314   549   641 D ActivityManager: freezing 1249 com.android.bluetooth
+12-29 02:53:01.482   549   641 D ActivityManager: freezing 3244 com.google.android.webview:webview_service
+12-29 02:53:01.583   549  2637 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:02.222   549   641 D ActivityManager: freezing 4555 com.google.android.marvin.talkback
+12-29 02:53:02.265   549   641 D ActivityManager: freezing 3643 com.android.traceur
+12-29 02:53:02.538   549   641 D ActivityManager: freezing 3701 com.google.android.onetimeinitializer
+12-29 02:53:02.893   549   641 D ActivityManager: freezing 3314 com.google.android.documentsui
+12-29 02:53:02.983   549   641 D ActivityManager: freezing 3137 com.android.imsserviceentitlement
+12-29 02:53:03.092   549   641 D ActivityManager: freezing 2492 com.android.providers.calendar
+12-29 02:53:03.253   549   641 D ActivityManager: freezing 1375 com.google.android.cellbroadcastreceiver
+12-29 02:53:03.295   549   641 D ActivityManager: freezing 3807 com.android.camera2
+12-29 02:53:03.617   549   641 D ActivityManager: freezing 3871 com.android.dynsystem:dynsystem
+12-29 02:53:03.618   549   641 D ActivityManager: freezing 3846 com.android.dynsystem
+12-29 02:53:03.618   549   641 D ActivityManager: freezing 2640 com.android.localtransport
+12-29 02:53:03.618   549   641 D ActivityManager: freezing 2090 com.android.keychain
+12-29 02:53:05.211   549  1998 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:05.429   549   641 D ActivityManager: freezing 2359 com.google.android.partnersetup
+12-29 02:53:05.702   549   641 D ActivityManager: freezing 1881 com.google.android.apps.youtube.music
+12-29 02:53:06.264   549   641 D ActivityManager: freezing 3019 com.android.chrome
+12-29 02:53:06.362   549   641 D ActivityManager: freezing 2704 com.google.android.tts
+12-29 02:53:07.114   549   641 D ActivityManager: freezing 5034 com.google.android.googlequicksearchbox
+12-29 02:53:07.367   549   641 D ActivityManager: freezing 1894 com.google.android.youtube
+12-29 02:53:07.433   549   641 D ActivityManager: freezing 1141 com.android.settings
+12-29 02:53:07.500   549   641 D ActivityManager: freezing 4133 com.google.android.projection.gearhead:shared
+12-29 02:53:08.850   549  1444 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:09.354   549   583 D ActivityManager: sync unfroze 2704 com.google.android.tts for 3
+12-29 02:53:09.357   549   583 D ActivityManager: sync unfroze 1881 com.google.android.apps.youtube.music for 3
+12-29 02:53:09.467   549   583 D ActivityManager: sync unfroze 5034 com.google.android.googlequicksearchbox for 3
+12-29 02:53:09.680   549   583 D ActivityManager: sync unfroze 4133 com.google.android.projection.gearhead:shared for 3
+12-29 02:53:09.976   549   583 D ActivityManager: sync unfroze 1894 com.google.android.youtube for 3
+12-29 02:53:09.984   549  1003 D ActivityManager: sync unfroze 3019 com.android.chrome for 6
+12-29 02:53:11.588   549   564 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.am.ActivityManagerService$14
+12-29 02:53:11.593   549   564 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.am.ActivityManagerService$14
+12-29 02:53:12.424   549  1445 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:12.682   549   641 D ActivityManager: freezing 3266 com.google.android.apps.wallpaper
+12-29 02:53:14.425   549   583 D ActivityManager: sync unfroze 4555 com.google.android.marvin.talkback for 3
+12-29 02:53:16.017   549  1007 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:19.415   549  1003 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10147; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:UID_VISIBLE; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-29 02:53:20.059   549   641 D ActivityManager: freezing 3019 com.android.chrome
+12-29 02:53:20.138   549   641 D ActivityManager: freezing 3722 com.google.android.rkpdapp
+12-29 02:53:22.452   549  1999 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:24.221   549   641 D ActivityManager: freezing 2704 com.google.android.tts
+12-29 02:53:24.242   549   641 D ActivityManager: freezing 1881 com.google.android.apps.youtube.music
+12-29 02:53:24.303   549   641 D ActivityManager: freezing 5192 com.google.android.settings.intelligence
+12-29 02:53:24.429   549   641 D ActivityManager: freezing 5034 com.google.android.googlequicksearchbox
+12-29 02:53:24.506   549   641 D ActivityManager: freezing 4555 com.google.android.marvin.talkback
+12-29 02:53:24.644   549   641 D ActivityManager: freezing 1894 com.google.android.youtube
+12-29 02:53:24.647   549   641 D ActivityManager: freezing 4133 com.google.android.projection.gearhead:shared
+12-29 02:53:25.600   549   641 D ActivityManager: freezing 2961 com.google.android.gms.unstable
+12-29 02:53:27.418   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:27.628   549   633 D ActivityManager: sync unfroze 1894 com.google.android.youtube for 6
+12-29 02:53:27.636   549   633 D ActivityManager: sync unfroze 1881 com.google.android.apps.youtube.music for 6
+12-29 02:53:29.586   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:30.426   549   641 D ActivityManager: freezing 5855 com.google.android.gms.ui
+12-29 02:53:34.558   549   891 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:34.595   549   583 D ActivityManager: sync unfroze 3266 com.google.android.apps.wallpaper for 3
+12-29 02:53:35.099   549  1995 W ActivityManager: stopServiceToken startId 1102 is last, but have 1 remaining args
+12-29 02:53:36.796   549  2345 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:37.683   549   641 D ActivityManager: freezing 1894 com.google.android.youtube
+12-29 02:53:37.758   549   641 D ActivityManager: freezing 1881 com.google.android.apps.youtube.music
+12-29 02:53:38.983   549  1996 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:42.459   549  1990 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:44.397   549  1995 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:44.575   549   641 D ActivityManager: freezing 4179 com.google.android.gm
+12-29 02:53:44.608   549   641 D ActivityManager: freezing 3266 com.google.android.apps.wallpaper
+12-29 02:53:45.628   549   641 D ActivityManager: freezing 1695 com.google.android.apps.wellbeing
+12-29 02:53:48.235   549  1006 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:49.936   549   641 D ActivityManager: freezing 4497 com.google.android.apps.messaging
+12-29 02:53:50.182   549  2637 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:53.650   549  2637 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:55.584   549  2637 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:57.234   549   641 D ActivityManager: freezing 2196 com.google.android.contacts
+12-29 02:53:57.853   549  1989 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:53:59.454   549   641 D ActivityManager: freezing 2015 com.google.android.as.oss
+12-29 02:54:00.174   549  1989 D ActivityManager: sync unfroze 2961 com.google.android.gms.unstable for 6
+12-29 02:54:00.431   549   624 D ActivityManager: sync unfroze 3722 com.google.android.rkpdapp for 6
+12-29 02:54:01.416   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:54:01.554   549   633 D ActivityManager: sync unfroze 2196 com.google.android.contacts for 6
+12-29 02:54:04.912   549  1996 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:54:06.880   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:54:10.500   549   641 D ActivityManager: freezing 3722 com.google.android.rkpdapp
+12-29 02:54:11.156   549   641 D ActivityManager: freezing 2961 com.google.android.gms.unstable
+12-29 02:54:14.469   549  1995 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:54:16.427   549  2584 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:54:23.600   549  2633 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:54:30.118   549   641 D ActivityManager: freezing 2196 com.google.android.contacts
+12-29 02:54:31.635   549  2633 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:54:32.731   549  1995 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 7278
+12-29 02:54:32.738   549   572 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+12-29 02:54:32.740   549  1995 I ActivityManager: Killing 5108:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 7278
+12-29 02:54:32.741   549  1995 W ActivityTaskManager: Force removing ActivityRecord{d5ce258 u0 com.muhasabah.app/.MainActivity t8 f}}: app died, no saved state
+12-29 02:54:32.816   549  1999 V ActivityManager: Got obituary of 5108:com.muhasabah.app
+12-29 02:54:33.164   549   574 W ActivityManager: setHasOverlayUi called on unknown pid: 5108
+12-29 02:54:33.616   549   641 D ActivityManager: freezing 913 com.google.android.permissioncontroller
+12-29 02:54:35.563   549   645 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-29 02:54:35.960   549  1999 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 02:54:35.972   549  1999 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 02:54:36.001   549   584 I ActivityManager: Start proc 7317:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-29 02:54:36.249   549  2788 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 7317
+12-29 02:54:36.511  7317  7342 I ReactNativeJS: Running "main"
+12-29 02:54:36.861   549   571 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +890ms
+12-29 02:54:42.776   549   641 D ActivityManager: freezing 2238 android.process.media
+12-29 02:54:42.777   549   641 D ActivityManager: freezing 4019 com.google.android.configupdater
+12-29 02:54:43.201   549  2788 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:54:45.135   549  1007 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:54:49.117   549   641 D ActivityManager: freezing 2117 com.google.process.gapps
+12-29 02:54:53.568   549  1993 D ActivityManager: sync unfroze 2961 com.google.android.gms.unstable for 6
+12-29 02:55:00.982   549  2788 D ActivityManager: sync unfroze 3722 com.google.android.rkpdapp for 6
+12-29 02:55:11.039   549   641 D ActivityManager: freezing 3722 com.google.android.rkpdapp
+12-29 02:55:11.850   549   641 D ActivityManager: freezing 2961 com.google.android.gms.unstable
+12-29 02:55:21.560   549   583 D ActivityManager: sync unfroze 5855 com.google.android.gms.ui for 3
+12-29 02:55:31.603   549   641 D ActivityManager: freezing 5855 com.google.android.gms.ui
+12-29 02:55:47.405   549  1999 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:55:49.940   549  2788 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:55:52.138   549  2633 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:55:52.699   549   641 D ActivityManager: freezing 1779 com.google.process.gservices
+12-29 02:55:59.235   549  2637 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:01.538   549  2637 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:05.003   549  2633 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:08.074   549  2463 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:11.561   549  2463 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:12.412   549  2788 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 7731
+12-29 02:56:12.412   549  2788 I ActivityManager: Killing 7317:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 7731
+12-29 02:56:12.413   549  2788 W ActivityTaskManager: Force removing ActivityRecord{ef87a5 u0 com.muhasabah.app/.MainActivity t9 f}}: app died, no saved state
+12-29 02:56:12.454   549  1996 V ActivityManager: Got obituary of 7317:com.muhasabah.app
+12-29 02:56:12.617   549   574 W ActivityManager: setHasOverlayUi called on unknown pid: 7317
+12-29 02:56:15.459   549  2584 D ActivityManager: sync unfroze 1779 com.google.process.gservices for 7
+12-29 02:56:15.620   549   624 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 02:56:15.632   549   624 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 02:56:15.647   549   584 I ActivityManager: Start proc 7761:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-29 02:56:15.915   549   624 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 7761
+12-29 02:56:16.159  7761  7786 I ReactNativeJS: Running "main"
+12-29 02:56:16.442   549   571 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +814ms
+12-29 02:56:22.455   549   641 D ActivityManager: freezing 1617 android.process.acore
+12-29 02:56:22.844   549   624 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:24.802   549  2638 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:25.832   549  2584 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 7875
+12-29 02:56:25.835   549  2584 I ActivityManager: Killing 7761:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 7875
+12-29 02:56:25.838   549  2584 W ActivityTaskManager: Force removing ActivityRecord{f261862 u0 com.muhasabah.app/.MainActivity t10 f}}: app died, no saved state
+12-29 02:56:25.952   549   891 V ActivityManager: Got obituary of 7761:com.muhasabah.app
+12-29 02:56:25.960   549  1445 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: clear data
+12-29 02:56:25.962   549   583 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=-1: clearApplicationUserData
+12-29 02:56:26.061   549   574 W ActivityManager: setHasOverlayUi called on unknown pid: 7761
+12-29 02:56:26.198   549   583 D ActivityManager: sync unfroze 3314 com.google.android.documentsui for 3
+12-29 02:56:26.231   549   583 D ActivityManager: sync unfroze 3019 com.android.chrome for 3
+12-29 02:56:26.234   549   583 D ActivityManager: sync unfroze 913 com.google.android.permissioncontroller for 3
+12-29 02:56:26.963   549   574 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{c726df3 #10 type=standard A=10192:com.muhasabah.app}
+12-29 02:56:29.315   549  2584 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 02:56:29.324   549  2584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 02:56:29.341   549   584 I ActivityManager: Start proc 7945:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-29 02:56:29.581   549  2584 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 7945
+12-29 02:56:29.870  7945  7969 I ReactNativeJS: Running "main"
+12-29 02:56:30.078   549  2633 D ActivityManager: sync unfroze 3244 com.google.android.webview:webview_service for 6
+12-29 02:56:30.174   549   571 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +847ms
+12-29 02:56:33.350   549   583 D ActivityManager: sync unfroze 5034 com.google.android.googlequicksearchbox for 3
+12-29 02:56:36.258   549   641 D ActivityManager: freezing 3019 com.android.chrome
+12-29 02:56:36.258   549   641 D ActivityManager: freezing 3314 com.google.android.documentsui
+12-29 02:56:36.306   549   641 D ActivityManager: freezing 913 com.google.android.permissioncontroller
+12-29 02:56:36.511   549  1007 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:38.435   549  2633 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:40.317   549   641 D ActivityManager: freezing 3244 com.google.android.webview:webview_service
+12-29 02:56:40.421   549   992 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:43.352   549   641 D ActivityManager: freezing 5034 com.google.android.googlequicksearchbox
+12-29 02:56:43.887   549  2638 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:47.357   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:50.813   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:54.276   549  2638 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:56:54.830   549  2345 D ActivityManager: sync unfroze 2961 com.google.android.gms.unstable for 6
+12-29 02:56:59.826   549  1996 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:04.764   549  2345 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:06.731   549  1996 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:09.870   549   641 D ActivityManager: freezing 2961 com.google.android.gms.unstable
+12-29 02:57:16.491   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:17.563   549  2633 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 8400
+12-29 02:57:17.565   549  2633 I ActivityManager: Killing 7945:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 8400
+12-29 02:57:17.567   549  2633 W ActivityTaskManager: Force removing ActivityRecord{15750d0 u0 com.muhasabah.app/.MainActivity t11 f}}: app died, no saved state
+12-29 02:57:17.644   549  2463 V ActivityManager: Got obituary of 7945:com.muhasabah.app
+12-29 02:57:17.698   549   891 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: clear data
+12-29 02:57:17.700   549   583 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=-1: clearApplicationUserData
+12-29 02:57:17.707   549   574 W ActivityManager: setHasOverlayUi called on unknown pid: 7945
+12-29 02:57:17.866   549   583 D ActivityManager: sync unfroze 3314 com.google.android.documentsui for 3
+12-29 02:57:17.869   549   583 D ActivityManager: sync unfroze 3019 com.android.chrome for 3
+12-29 02:57:17.874   549   583 D ActivityManager: sync unfroze 913 com.google.android.permissioncontroller for 3
+12-29 02:57:18.700   549   574 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{dacf8c9 #11 type=standard A=10192:com.muhasabah.app}
+12-29 02:57:20.993   549  2322 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 02:57:21.013   549  2322 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 02:57:21.062   549   584 I ActivityManager: Start proc 8454:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-29 02:57:21.065   549   584 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-29 02:57:21.289   549  2322 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8454
+12-29 02:57:21.589  8454  8479 I ReactNativeJS: Running "main"
+12-29 02:57:21.778   549  1990 D ActivityManager: sync unfroze 3244 com.google.android.webview:webview_service for 6
+12-29 02:57:21.850   549   571 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +849ms
+12-29 02:57:27.879   549   641 D ActivityManager: freezing 3019 com.android.chrome
+12-29 02:57:27.881   549   641 D ActivityManager: freezing 3314 com.google.android.documentsui
+12-29 02:57:27.948   549   641 D ActivityManager: freezing 913 com.google.android.permissioncontroller
+12-29 02:57:28.259   549   896 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:28.838   153   153 I lowmemorykiller: lmkd data connection established
+12-29 02:57:28.882   153   153 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-29 02:57:28.882   153   153 I lowmemorykiller: Properties reinitilized
+12-29 02:57:28.883  8556  8556 I lowmemorykiller: lmkd updated properties successfully
+12-29 02:57:28.883   153   153 I lowmemorykiller: lmkd data connection dropped
+12-29 02:57:28.883   153   153 I lowmemorykiller: closing lmkd data connection
+12-29 02:57:29.011   549  1993 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{1c65d58 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+12-29 02:57:30.228   549  1990 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:32.051   549   641 D ActivityManager: freezing 3244 com.google.android.webview:webview_service
+12-29 02:57:32.183   549  2637 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:35.668   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:39.145   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:42.609   549   896 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:46.059   549  2637 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:51.532   549  2638 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:56.430   549  1445 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:57:58.401   549  1445 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:08.077   549   567 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:12.834   549   641 D ActivityManager: freezing 2722 com.google.android.dialer
+12-29 02:58:16.304   549  1992 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:21.186   549  1445 D ActivityManager: sync unfroze 1617 android.process.acore for 7
+12-29 02:58:21.280   549  2637 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:21.983   549   583 D ActivityManager: sync unfroze 1695 com.google.android.apps.wellbeing for 3
+12-29 02:58:21.985   549   583 D ActivityManager: sync unfroze 2704 com.google.android.tts for 3
+12-29 02:58:21.987   549   583 D ActivityManager: sync unfroze 1881 com.google.android.apps.youtube.music for 3
+12-29 02:58:22.027   549   583 D ActivityManager: sync unfroze 4497 com.google.android.apps.messaging for 3
+12-29 02:58:22.100   549   583 D ActivityManager: sync unfroze 5192 com.google.android.settings.intelligence for 3
+12-29 02:58:22.161   549   583 D ActivityManager: sync unfroze 5034 com.google.android.googlequicksearchbox for 3
+12-29 02:58:22.223   549   583 D ActivityManager: sync unfroze 2196 com.google.android.contacts for 3
+12-29 02:58:22.229   549   583 D ActivityManager: sync unfroze 2722 com.google.android.dialer for 3
+12-29 02:58:22.246   549   583 D ActivityManager: sync unfroze 4179 com.google.android.gm for 3
+12-29 02:58:22.367   549   583 D ActivityManager: sync unfroze 4555 com.google.android.marvin.talkback for 3
+12-29 02:58:22.383   549   583 D ActivityManager: sync unfroze 4133 com.google.android.projection.gearhead:shared for 3
+12-29 02:58:22.434   549   583 D ActivityManager: sync unfroze 1894 com.google.android.youtube for 3
+12-29 02:58:22.485   549  2638 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 9027
+12-29 02:58:22.498   549  2638 I ActivityManager: Killing 8454:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 9027
+12-29 02:58:22.502   549  2638 W ActivityTaskManager: Force removing ActivityRecord{eeb096a u0 com.muhasabah.app/.MainActivity t12 f}}: app died, no saved state
+12-29 02:58:22.514   549  2638 D ActivityManager: sync unfroze 3019 com.android.chrome for 12
+12-29 02:58:22.596   549   567 V ActivityManager: Got obituary of 8454:com.muhasabah.app
+12-29 02:58:22.689   549  1995 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: clear data
+12-29 02:58:22.754   549   583 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=-1: clearApplicationUserData
+12-29 02:58:22.835   549   574 W ActivityManager: setHasOverlayUi called on unknown pid: 8454
+12-29 02:58:23.066   549   583 D ActivityManager: sync unfroze 3314 com.google.android.documentsui for 3
+12-29 02:58:23.073   549   583 D ActivityManager: sync unfroze 913 com.google.android.permissioncontroller for 3
+12-29 02:58:23.717   549   574 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{8ed7e5b #12 type=standard A=10192:com.muhasabah.app}
+12-29 02:58:26.203   549   567 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 02:58:26.212   549   567 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 02:58:26.229   549   584 I ActivityManager: Start proc 9112:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-29 02:58:26.528   549  1006 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9112
+12-29 02:58:26.834  9112  9139 I ReactNativeJS: Running "main"
+12-29 02:58:27.042   549  2788 D ActivityManager: sync unfroze 3244 com.google.android.webview:webview_service for 6
+12-29 02:58:27.157   549   571 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +949ms
+12-29 02:58:32.018   549   641 D ActivityManager: freezing 2704 com.google.android.tts
+12-29 02:58:32.065   549   641 D ActivityManager: freezing 1881 com.google.android.apps.youtube.music
+12-29 02:58:32.152   549   641 D ActivityManager: freezing 5192 com.google.android.settings.intelligence
+12-29 02:58:32.218   549   641 D ActivityManager: freezing 5034 com.google.android.googlequicksearchbox
+12-29 02:58:32.423   549   641 D ActivityManager: freezing 4555 com.google.android.marvin.talkback
+12-29 02:58:32.424   549   641 D ActivityManager: freezing 4133 com.google.android.projection.gearhead:shared
+12-29 02:58:32.435   549   641 D ActivityManager: freezing 4179 com.google.android.gm
+12-29 02:58:32.848   549   641 D ActivityManager: freezing 2722 com.google.android.dialer
+12-29 02:58:33.022   549   641 D ActivityManager: freezing 1894 com.google.android.youtube
+12-29 02:58:33.091   549   641 D ActivityManager: freezing 3314 com.google.android.documentsui
+12-29 02:58:33.094   549   641 D ActivityManager: freezing 3019 com.android.chrome
+12-29 02:58:33.443   549  1992 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:35.401   549  2788 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:37.360   549  1992 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:37.362   549   641 D ActivityManager: freezing 3244 com.google.android.webview:webview_service
+12-29 02:58:38.150   549   641 D ActivityManager: freezing 1779 com.google.process.gservices
+12-29 02:58:40.834   549  1006 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:44.307   549  1992 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:47.771   549  2322 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:51.225   549  2638 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:58:52.400   549   641 D ActivityManager: freezing 2196 com.google.android.contacts
+12-29 02:58:55.916   549   641 D ActivityManager: freezing 913 com.google.android.permissioncontroller
+12-29 02:58:56.638   549  1992 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:01.483   549  2788 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:03.450   549  2788 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:13.682   549   633 D ActivityManager: sync unfroze 4133 com.google.android.projection.gearhead:shared for 6
+12-29 02:59:15.343   549  1992 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:20.266   549   976 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:22.432   549   976 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:23.744   549   641 D ActivityManager: freezing 4133 com.google.android.projection.gearhead:shared
+12-29 02:59:25.901   549  2638 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:27.852   549   567 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:28.682   549   567 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 9660
+12-29 02:59:28.683   549   567 I ActivityManager: Killing 9112:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 9660
+12-29 02:59:28.683   549   567 W ActivityTaskManager: Force removing ActivityRecord{8d85ef0 u0 com.muhasabah.app/.MainActivity t13 f}}: app died, no saved state
+12-29 02:59:28.798   549  1006 V ActivityManager: Got obituary of 9112:com.muhasabah.app
+12-29 02:59:28.828   549  1993 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: clear data
+12-29 02:59:28.850   549   583 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=-1: clearApplicationUserData
+12-29 02:59:28.862   549   574 W ActivityManager: setHasOverlayUi called on unknown pid: 9112
+12-29 02:59:29.083   549   583 D ActivityManager: sync unfroze 3314 com.google.android.documentsui for 3
+12-29 02:59:29.097   549   583 D ActivityManager: sync unfroze 3019 com.android.chrome for 3
+12-29 02:59:29.098   549   583 D ActivityManager: sync unfroze 913 com.google.android.permissioncontroller for 3
+12-29 02:59:29.850   549   574 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{eadbc69 #13 type=standard A=10192:com.muhasabah.app}
+12-29 02:59:32.200   549  1444 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 02:59:32.208   549  1444 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 02:59:32.217   549   584 I ActivityManager: Start proc 9721:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-29 02:59:32.450   549  1993 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 9721
+12-29 02:59:32.749  9721  9747 I ReactNativeJS: Running "main"
+12-29 02:59:32.926   549  1444 D ActivityManager: sync unfroze 3244 com.google.android.webview:webview_service for 6
+12-29 02:59:33.044   549   571 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +839ms
+12-29 02:59:38.717   549   641 D ActivityManager: freezing 1617 android.process.acore
+12-29 02:59:38.717   549   641 D ActivityManager: freezing 4497 com.google.android.apps.messaging
+12-29 02:59:38.718   549   641 D ActivityManager: freezing 1695 com.google.android.apps.wellbeing
+12-29 02:59:39.104   549   641 D ActivityManager: freezing 3019 com.android.chrome
+12-29 02:59:39.104   549   641 D ActivityManager: freezing 3314 com.google.android.documentsui
+12-29 02:59:39.133   549   641 D ActivityManager: freezing 913 com.google.android.permissioncontroller
+12-29 02:59:39.453   549  1003 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:41.381   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:43.121   549   641 D ActivityManager: freezing 3244 com.google.android.webview:webview_service
+12-29 02:59:43.344   549  2345 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:46.827   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:50.281   549  1003 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:53.746   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 02:59:57.225   549  2345 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:00.001   549   583 D ActivityManager: sync unfroze 1141 com.android.settings for 3
+12-29 03:00:00.002   549   583 D ActivityManager: sync unfroze 3871 com.android.dynsystem:dynsystem for 10
+12-29 03:00:00.002   549   583 D ActivityManager: sync unfroze 3846 com.android.dynsystem for 10
+12-29 03:00:00.002   549   583 D ActivityManager: sync unfroze 2640 com.android.localtransport for 10
+12-29 03:00:00.002   549   583 D ActivityManager: sync unfroze 2090 com.android.keychain for 10
+12-29 03:00:02.781   549  1444 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:07.849   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:09.822   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:20.018   549   641 D ActivityManager: freezing 1141 com.android.settings
+12-29 03:00:20.018   549   641 D ActivityManager: freezing 3871 com.android.dynsystem:dynsystem
+12-29 03:00:20.018   549   641 D ActivityManager: freezing 3846 com.android.dynsystem
+12-29 03:00:20.018   549   641 D ActivityManager: freezing 2640 com.android.localtransport
+12-29 03:00:20.018   549   641 D ActivityManager: freezing 2090 com.android.keychain
+12-29 03:00:21.685   549  2463 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:23.250   549   583 D ActivityManager: sync unfroze 2961 com.google.android.gms.unstable for 3
+12-29 03:00:23.252   549   583 D ActivityManager: sync unfroze 5855 com.google.android.gms.ui for 3
+12-29 03:00:26.647   549  2463 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:28.837   549   896 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:33.301   549   641 D ActivityManager: freezing 2961 com.google.android.gms.unstable
+12-29 03:00:33.302   549   641 D ActivityManager: freezing 5855 com.google.android.gms.ui
+12-29 03:00:39.034   549   896 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:39.858   549   992 I ActivityTaskManager: Config changes=200 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.192 fontWeightAdjustment=0}
+12-29 03:00:39.860   549   992 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.192 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:00:39.874   549   992 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.260 fontWeightAdjustment=0}
+12-29 03:00:39.931   549   633 D ActivityManager: sync unfroze 2722 com.google.android.dialer for 6
+12-29 03:00:39.955   549   992 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.263 fontWeightAdjustment=0}
+12-29 03:00:39.960   549   992 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.263 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:00:39.960   549   992 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.331 fontWeightAdjustment=0}
+12-29 03:00:39.962   549   896 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 10263
+12-29 03:00:40.054   549  1994 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.334 fontWeightAdjustment=0}
+12-29 03:00:40.055   549  1994 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.334 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:00:40.057   549  1994 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.402 fontWeightAdjustment=0}
+12-29 03:00:40.069   549   896 I ActivityManager: Killing 9721:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 10263
+12-29 03:00:40.070   549   896 W ActivityTaskManager: Force removing ActivityRecord{5b6072f u0 com.muhasabah.app/.MainActivity t14 f}}: app died, no saved state
+12-29 03:00:40.131   549  2820 V ActivityManager: Got obituary of 9721:com.muhasabah.app
+12-29 03:00:40.136   549   574 W ActivityManager: setHasOverlayUi called on unknown pid: 9721
+12-29 03:00:40.165   549   896 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: clear data
+12-29 03:00:40.208   549   583 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=-1: clearApplicationUserData
+12-29 03:00:40.316   549   583 D ActivityManager: sync unfroze 3019 com.android.chrome for 3
+12-29 03:00:40.329   549   583 D ActivityManager: sync unfroze 3314 com.google.android.documentsui for 3
+12-29 03:00:40.329   549   583 D ActivityManager: sync unfroze 913 com.google.android.permissioncontroller for 3
+12-29 03:00:41.203   549   574 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{20b913c #14 type=standard A=10192:com.muhasabah.app}
+12-29 03:00:43.405   549  1444 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 03:00:43.412   549  1444 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 03:00:43.452   549   584 I ActivityManager: Start proc 10332:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-29 03:00:43.495   549   572 W DisplayManagerService: 	at android.app.ActivityManager$MyUidObserver.onUidStateChanged(ActivityManager.java:207)
+12-29 03:00:43.614   549   891 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 10332
+12-29 03:00:43.922 10332 10356 I ReactNativeJS: Running "main"
+12-29 03:00:44.110   549  1444 D ActivityManager: sync unfroze 3244 com.google.android.webview:webview_service for 6
+12-29 03:00:44.241   549   571 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +827ms
+12-29 03:00:49.894   549   633 D ActivityManager: sync unfroze 1695 com.google.android.apps.wellbeing for 6
+12-29 03:00:50.229   549   641 D ActivityManager: freezing 2722 com.google.android.dialer
+12-29 03:00:50.339   549   641 D ActivityManager: freezing 3314 com.google.android.documentsui
+12-29 03:00:50.343   549   641 D ActivityManager: freezing 3019 com.android.chrome
+12-29 03:00:50.452   549   641 D ActivityManager: freezing 913 com.google.android.permissioncontroller
+12-29 03:00:50.612   549   976 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:52.533   549   976 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:54.284   549   641 D ActivityManager: freezing 3244 com.google.android.webview:webview_service
+12-29 03:00:54.484   549  1996 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:00:54.935   549   896 I ActivityManager: Process com.google.android.apps.wellbeing (pid 1695) has died: cch+5 CEM 
+12-29 03:00:57.955   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:01.416   549  1998 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:04.862   549  1989 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:05.884   549  1006 D ActivityManager: sync unfroze 2961 com.google.android.gms.unstable for 6
+12-29 03:01:08.328   549  1989 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:13.453   549  2788 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:18.325   549  1006 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:20.500   549  1993 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:20.990   549   641 D ActivityManager: freezing 2961 com.google.android.gms.unstable
+12-29 03:01:24.573   549   568 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 10748
+12-29 03:01:24.578   549   568 I ActivityManager: Killing 10332:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 10748
+12-29 03:01:24.587   549   568 W ActivityTaskManager: Force removing ActivityRecord{ba8acd3 u0 com.muhasabah.app/.MainActivity t15 f}}: app died, no saved state
+12-29 03:01:24.650   549  1995 V ActivityManager: Got obituary of 10332:com.muhasabah.app
+12-29 03:01:24.703   549  1993 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: clear data
+12-29 03:01:24.710   549   583 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=-1: clearApplicationUserData
+12-29 03:01:24.765   549   574 W ActivityManager: setHasOverlayUi called on unknown pid: 10332
+12-29 03:01:24.773   549   583 D ActivityManager: sync unfroze 3314 com.google.android.documentsui for 3
+12-29 03:01:24.777   549   583 D ActivityManager: sync unfroze 3019 com.android.chrome for 3
+12-29 03:01:24.783   549   583 D ActivityManager: sync unfroze 913 com.google.android.permissioncontroller for 3
+12-29 03:01:25.708   549   574 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{9ac1010 #15 type=standard A=10192:com.muhasabah.app}
+12-29 03:01:27.886   549  2322 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 03:01:27.893   549  2322 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 03:01:27.908   549   584 I ActivityManager: Start proc 10805:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-29 03:01:28.097   549  1007 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 10805
+12-29 03:01:28.418 10805 10830 I ReactNativeJS: Running "main"
+12-29 03:01:28.618   549  1007 D ActivityManager: sync unfroze 3244 com.google.android.webview:webview_service for 6
+12-29 03:01:28.728   549   571 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +838ms
+12-29 03:01:34.832   549   641 D ActivityManager: freezing 3314 com.google.android.documentsui
+12-29 03:01:34.832   549   641 D ActivityManager: freezing 3019 com.android.chrome
+12-29 03:01:34.876   549   641 D ActivityManager: freezing 913 com.google.android.permissioncontroller
+12-29 03:01:35.082   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:37.032   549  2322 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:38.901   549   641 D ActivityManager: freezing 3244 com.google.android.webview:webview_service
+12-29 03:01:38.983   549   896 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:42.449   549  1003 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:45.923   549  1989 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:49.362   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:52.820   549  1444 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:01:58.561   549   992 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:03.463   549  1989 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:05.448   549   976 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:10.370   549  2584 I ActivityTaskManager: Config changes=200 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.405 fontWeightAdjustment=0}
+12-29 03:02:10.379   549  2584 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.405 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:02:10.397   549  2584 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.472 fontWeightAdjustment=0}
+12-29 03:02:10.476   549  1445 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.475 fontWeightAdjustment=0}
+12-29 03:02:10.477   549  1445 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.475 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:02:10.477   549  1445 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.542 fontWeightAdjustment=0}
+12-29 03:02:10.496   549   574 I ActivityTaskManager: Config changes=40000000 {1.6 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.545 fontWeightAdjustment=0}
+12-29 03:02:10.497   549   574 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.545 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:02:10.497   549   574 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.6 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.612 fontWeightAdjustment=0}
+12-29 03:02:10.529   549  1445 I ActivityTaskManager: Config changes=1c00 {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h757dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.615 fontWeightAdjustment=0}
+12-29 03:02:10.537   549  1445 W ActivityTaskManager: Current config: {1.6 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.615 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:02:10.538   549  1445 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h757dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.682 fontWeightAdjustment=0}
+12-29 03:02:10.589   549   896 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 11221
+12-29 03:02:10.590   549   896 I ActivityManager: Killing 10805:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 11221
+12-29 03:02:10.591   549   896 W ActivityTaskManager: Force removing ActivityRecord{3a6388e u0 com.muhasabah.app/.MainActivity t16 f}}: app died, no saved state
+12-29 03:02:10.610   549  1989 I ActivityTaskManager: Config changes=20000400 {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h736dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.685 fontWeightAdjustment=0}
+12-29 03:02:10.612   549  1989 W ActivityTaskManager: Current config: {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h757dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.685 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:02:10.618   549  1989 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h736dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.752 fontWeightAdjustment=0}
+12-29 03:02:10.679   549  2010 V ActivityManager: Got obituary of 10805:com.muhasabah.app
+12-29 03:02:10.680   549   574 W ActivityManager: setHasOverlayUi called on unknown pid: 10805
+12-29 03:02:10.682   549   568 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: clear data
+12-29 03:02:10.684   549   583 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=-1: clearApplicationUserData
+12-29 03:02:10.738   549   583 D ActivityManager: sync unfroze 3019 com.android.chrome for 3
+12-29 03:02:10.746   549   583 D ActivityManager: sync unfroze 3314 com.google.android.documentsui for 3
+12-29 03:02:10.749   549   583 D ActivityManager: sync unfroze 913 com.google.android.permissioncontroller for 3
+12-29 03:02:10.838   549  1003 I ActivityTaskManager: Config changes=20000400 {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h733dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2328) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.754 fontWeightAdjustment=0}
+12-29 03:02:10.843   549  1003 W ActivityTaskManager: Current config: {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h736dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.754 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:02:10.844   549  1003 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h733dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2328) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.821 fontWeightAdjustment=0}
+12-29 03:02:11.122   549  2322 I ActivityTaskManager: Config changes=20000400 {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h757dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.823 fontWeightAdjustment=0}
+12-29 03:02:11.124   549  2322 W ActivityTaskManager: Current config: {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h733dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2328) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.823 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:02:11.128   549  2322 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h757dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.890 fontWeightAdjustment=0}
+12-29 03:02:11.214   549  1445 I ActivityTaskManager: Config changes=20000400 {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h733dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2328) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.892 fontWeightAdjustment=0}
+12-29 03:02:11.215   549  1445 W ActivityTaskManager: Current config: {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h757dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.892 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 03:02:11.216   549  1445 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.6 310mcc260mnc [en_US] ldltr sw360dp w360dp h733dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2328) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.959 fontWeightAdjustment=0}
+12-29 03:02:11.396   549  2322 D ActivityManager: sync unfroze 1617 android.process.acore for 7
+12-29 03:02:11.587   549  1003 D ActivityManager: sync unfroze 3266 com.google.android.apps.wallpaper for 7
+12-29 03:02:13.855   549  2010 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 03:02:13.863   549  2010 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 03:02:13.877   549   584 I ActivityManager: Start proc 11311:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-29 03:02:13.961   549   572 W DisplayManagerService: 	at android.app.ActivityManager$MyUidObserver.onUidStateChanged(ActivityManager.java:207)
+12-29 03:02:14.127   549  1003 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 11311
+12-29 03:02:14.536 11311 11336 I ReactNativeJS: Running "main"
+12-29 03:02:14.746   549   896 D ActivityManager: sync unfroze 3244 com.google.android.webview:webview_service for 6
+12-29 03:02:14.832   549   571 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +972ms
+12-29 03:02:20.782   549   641 D ActivityManager: freezing 3314 com.google.android.documentsui
+12-29 03:02:20.783   549   641 D ActivityManager: freezing 3019 com.android.chrome
+12-29 03:02:20.783   549   641 D ActivityManager: freezing 913 com.google.android.permissioncontroller
+12-29 03:02:21.066   549  1007 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:22.997   549  2010 I ActivityManager: Killing 5192:com.google.android.settings.intelligence/u0a119 (adj 945): empty #17
+12-29 03:02:22.997   549  2010 I ActivityManager: Killing 1881:com.google.android.apps.youtube.music/u0a154 (adj 955): empty #18
+12-29 03:02:22.998   549  2010 I ActivityManager: Killing 2704:com.google.android.tts/u0a145 (adj 955): empty #19
+12-29 03:02:22.998   549  2010 I ActivityManager: Killing 3722:com.google.android.rkpdapp/u0a180 (adj 995): empty #20
+12-29 03:02:22.998   549  2010 I ActivityManager: Killing 2117:com.google.process.gapps/u0a128 (adj 999): empty #21
+12-29 03:02:22.998   549  2010 I ActivityManager: Killing 2015:com.google.android.as.oss/u0a121 (adj 999): empty #22
+12-29 03:02:22.998   549  2010 I ActivityManager: Killing 2238:android.process.media/u0a87 (adj 999): empty #23
+12-29 03:02:22.999   549  2010 I ActivityManager: Killing 4019:com.google.android.configupdater/u0a129 (adj 999): empty #24
+12-29 03:02:22.999   549  2010 I ActivityManager: Killing 2359:com.google.android.partnersetup/u0a125 (adj 965): empty #25
+12-29 03:02:22.999   549  2010 I ActivityManager: Killing 4899:com.google.android.webview/u0a133 (adj 999): empty #26
+12-29 03:02:22.999   549  2010 I ActivityManager: Killing 4089:com.google.android.packageinstaller/u0a94 (adj 999): empty #27
+12-29 03:02:22.999   549  2010 I ActivityManager: Killing 4519:com.google.android.healthconnect.controller/u0a170 (adj 999): empty #28
+12-29 03:02:22.999   549  2010 I ActivityManager: Killing 4491:com.android.emergency/u0a166 (adj 999): empty #29
+12-29 03:02:22.999   549  2010 I ActivityManager: Killing 2492:com.android.providers.calendar/u0a89 (adj 999): empty #30
+12-29 03:02:22.999   549  2010 I ActivityManager: Killing 1862:com.google.android.devicelockcontroller/u0a183 (adj 999): empty #31
+12-29 03:02:22.999   549  2010 I ActivityManager: Killing 3991:com.android.shell/2000 (adj 999): empty #32
+12-29 03:02:22.999   549  2010 I ActivityManager: Killing 3871:com.android.dynsystem:dynsystem/1000 (adj 999): empty #33
+12-29 03:02:23.000   549  2010 I ActivityManager: Killing 3846:com.android.dynsystem/1000 (adj 999): empty #34
+12-29 03:02:23.000   549  2010 I ActivityManager: Killing 3807:com.android.camera2/u0a144 (adj 999): empty #35
+12-29 03:02:23.001   549  2010 I ActivityManager: Killing 1375:com.google.android.cellbroadcastreceiver/u0a191 (adj 999): empty #36
+12-29 03:02:23.001   549  2010 I ActivityManager: Killing 3137:com.android.imsserviceentitlement/u0a117 (adj 999): empty #37
+12-29 03:02:23.001   549  2010 I ActivityManager: Killing 2116:com.android.managedprovisioning/u0a99 (adj 999): empty #38
+12-29 03:02:23.001   549  2010 I ActivityManager: Killing 3701:com.google.android.onetimeinitializer/u0a126 (adj 999): empty #39
+12-29 03:02:23.001   549  2010 I ActivityManager: Killing 3643:com.android.traceur/u0a115 (adj 999): empty #40
+12-29 03:02:23.001   549  2010 I ActivityManager: Killing 2042:com.android.carrierdefaultapp/u0a107 (adj 999): empty #41
+12-29 03:02:23.002   549  2010 I ActivityManager: Killing 3204:com.android.externalstorage/u0a85 (adj 999): empty #42
+12-29 03:02:23.002   549  2010 I ActivityManager: Killing 1876:com.google.android.googlesdksetup/u0a158 (adj 999): empty #43
+12-29 03:02:23.002   549  2010 I ActivityManager: Killing 1249:com.android.bluetooth/1002 (adj 999): empty #44
+12-29 03:02:23.002   549  2010 I ActivityManager: Killing 1446:com.android.cellbroadcastreceiver/u0a91 (adj 999): empty #45
+12-29 03:02:23.002   549  2010 I ActivityManager: Killing 2640:com.android.localtransport/1000 (adj 999): empty #46
+12-29 03:02:23.002   549  2010 I ActivityManager: Killing 1855:com.android.printspooler/u0a104 (adj 999): empty #47
+12-29 03:02:23.002   549  2010 I ActivityManager: Killing 1545:com.android.carrierconfig/u0a164 (adj 999): empty #48
+12-29 03:02:23.002   549  2010 I ActivityManager: Killing 2090:com.android.keychain/1000 (adj 999): empty #49
+12-29 03:02:23.020   549  1007 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:24.948   549  1003 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:25.011   549   641 D ActivityManager: freezing 3244 com.google.android.webview:webview_service
+12-29 03:02:28.415   549   891 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:31.849   549  2463 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:35.302   549  2820 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:38.823   549  2010 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:43.931   549   891 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:49.516   549  2637 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:51.681   549  1990 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:02:57.216   549  2463 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: from pid 11714
+12-29 03:02:57.217   549  2463 I ActivityManager: Killing 11311:com.muhasabah.app/u0a192 (adj 0): stop com.muhasabah.app due to from pid 11714
+12-29 03:02:57.219   549  2463 W ActivityTaskManager: Force removing ActivityRecord{1cea0a0 u0 com.muhasabah.app/.MainActivity t17 f}}: app died, no saved state
+12-29 03:02:57.225   549  2463 I ActivityManager: Killing 4179:com.google.android.gm/u0a139 (adj 985): empty #17
+12-29 03:02:57.226   549  2463 I ActivityManager: Killing 5034:com.google.android.googlequicksearchbox/u0a132 (adj 985): empty #18
+12-29 03:02:57.261   549  1999 V ActivityManager: Got obituary of 11311:com.muhasabah.app
+12-29 03:02:57.353   549  2463 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=0: clear data
+12-29 03:02:57.379   549   583 I ActivityManager: Force stopping com.muhasabah.app appid=10192 user=-1: clearApplicationUserData
+12-29 03:02:57.405   549   574 W ActivityManager: setHasOverlayUi called on unknown pid: 11311
+12-29 03:02:57.624   549   583 D ActivityManager: sync unfroze 3019 com.android.chrome for 3
+12-29 03:02:57.633   549   583 D ActivityManager: sync unfroze 3314 com.google.android.documentsui for 3
+12-29 03:02:57.643   549   583 D ActivityManager: sync unfroze 913 com.google.android.permissioncontroller for 3
+12-29 03:02:58.380   549   574 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{5ab5459 #17 type=standard A=10192:com.muhasabah.app}
+12-29 03:03:00.744   549   568 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 03:03:00.752   549   568 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.muhasabah.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-29 03:03:00.768   549   584 I ActivityManager: Start proc 11773:com.muhasabah.app/u0a192 for next-top-activity {com.muhasabah.app/com.muhasabah.app.MainActivity}
+12-29 03:03:01.016   549   568 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 11773
+12-29 03:03:01.292 11773 11797 I ReactNativeJS: Running "main"
+12-29 03:03:01.482   549   624 D ActivityManager: sync unfroze 3244 com.google.android.webview:webview_service for 6
+12-29 03:03:01.600   549   571 I ActivityTaskManager: Displayed com.muhasabah.app/.MainActivity for user 0: +851ms
+12-29 03:03:07.254   549   641 D ActivityManager: freezing 3266 com.google.android.apps.wallpaper
+12-29 03:03:07.254   549   641 D ActivityManager: freezing 1617 android.process.acore
+12-29 03:03:07.648   549   641 D ActivityManager: freezing 3314 com.google.android.documentsui
+12-29 03:03:07.648   549   641 D ActivityManager: freezing 3019 com.android.chrome
+12-29 03:03:07.677   549   641 D ActivityManager: freezing 913 com.google.android.permissioncontroller
+12-29 03:03:07.945   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:03:09.880   549  2463 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:03:11.756   549   641 D ActivityManager: freezing 3244 com.google.android.webview:webview_service
+12-29 03:03:11.816   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:03:15.279   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:03:18.727   549  2585 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:03:22.178   549   624 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:03:25.643   549  1444 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:03:31.398   549  1007 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:03:37.003   549  1994 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 03:03:38.932   549  1444 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
