@@ -1,11 +1,11 @@
 import { cellAt, CELLS, dayUnder, drawZoom, MONTH_BOTTOM, MONTH_TOP, newZoom, pinchEnd, pinchMove, pinchStart, stepZoom, zoomTo, type CellKind, type ZoomPlan } from '../day-zoom';
 
 const WIDTH = 340;
-/** Wednesday of the last week; they came in the middle of the first. */
-const TODAY = 30;
+/** The last of them; they came in the middle of the first week. */
+const TODAY = 34;
 const plan = (more: Partial<ZoomPlan> = {}): ZoomPlan => ({
   width: WIDTH,
-  kinds: Array.from({ length: CELLS }, (_, k): CellKind => (k < 3 ? 'before' : k > TODAY ? 'ahead' : 'past')),
+  kinds: Array.from({ length: CELLS }, (_, k): CellKind => (k < 3 ? 'before' : 'past')),
   shown: TODAY,
   calm: false,
   ...more,
@@ -77,7 +77,7 @@ it('opening two fingers over a day goes into that day', () => {
   expect(s.on[28]).toBe(0);
 });
 
-it('a finger is on the nearest day that has come, and never on one ahead or before they were here', () => {
+it('a finger is on the nearest day, and never on one before they were here', () => {
   const p = plan();
   for (let k = 0; k < CELLS; k += 1) {
     const c = cellAt(2, k, TODAY, WIDTH);

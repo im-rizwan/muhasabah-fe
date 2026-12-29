@@ -1,5 +1,6 @@
 import '../__testutils__/mocks';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 import { getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { openApp, press, settle, tearDown, useSmokeClock } from '../__testutils__/app';
 import { phone } from '../__testutils__/phone';
@@ -60,17 +61,17 @@ const past = () =>
     await rest(700);
   });
 /** Two fingers, from `a` apart to `b`. */
-const pinch = (a: number, b: number, x = 170) =>
+const pinch = (a: number, b: number, x = 170, y = 54) =>
   act(async () => {
-    hand().onTouchesDown(touch([1, x - a / 2, 54]), manager);
-    hand().onTouchesDown(touch([2, x + a / 2, 54]), manager);
+    hand().onTouchesDown(touch([1, x - a / 2, y]), manager);
+    hand().onTouchesDown(touch([2, x + a / 2, y]), manager);
     for (let k = 1; k <= 12; k += 1) {
       const d = a + ((b - a) * k) / 12;
-      hand().onTouchesMove(touch([1, x - d / 2, 54], [2, x + d / 2, 54]), manager);
+      hand().onTouchesMove(touch([1, x - d / 2, y], [2, x + d / 2, y]), manager);
       await rest(14);
     }
-    hand().onTouchesUp(touch([1, x - b / 2, 54]), manager);
-    hand().onTouchesUp(touch([2, x + b / 2, 54]), manager);
+    hand().onTouchesUp(touch([1, x - b / 2, y]), manager);
+    hand().onTouchesUp(touch([2, x + b / 2, y]), manager);
     await rest(700);
   });
 const ways = async (row: string | RegExp) => {
@@ -102,8 +103,8 @@ it('slides on into yesterday: what is done there is logged there, and Today lead
 it('a pinch steps back to the week and on to the weeks; a tap on a day goes into it', async () => {
   await today();
   await pinch(200, 118);
-  expect(bar().accessibilityLabel).toBe('The week');
-  expect(said()).toBe('Today, Monday 14 December, Today');
+  expect(bar().accessibilityLabel).toBe('Seven days');
+  expect(said()).toBe('Monday 14 December, Nothing logged yet');
   await pinch(200, 118);
   expect(bar().accessibilityLabel).toBe('The last five weeks');
   // Six days back, a row over this one: a light day, for the walk
@@ -123,8 +124,8 @@ it('every way is a button too: yesterday, the week, several at once and moving',
   expect(screen.getByText('Yesterday')).toBeTruthy();
   await press(screen.getByRole('button', { name: 'Back to today' }));
   await settle(400);
-  await ways('The week');
-  expect(bar().accessibilityLabel).toBe('The week');
+  await ways('Seven days');
+  expect(bar().accessibilityLabel).toBe('Seven days');
   await press(screen.getByRole('button', { name: 'Back to today' }));
   await settle(500);
   await ways(/^Move something/);
@@ -147,4 +148,22 @@ it('the bar never goes to a day before they were here', async () => {
   await settle(400);
   await press(screen.getByRole('button', { name: 'More ways to use the bar' }));
   expect(screen.queryByRole('button', { name: 'Yesterday' })).toBeNull();
+});
+
+it('after stepping back and in again a slide past the end still goes to yesterday', async () => {
+  await today();
+  await pinch(320, 96);
+  expect(bar().accessibilityLabel).toBe('The last five weeks');
+  await pinch(80, 330, 316, 166);
+  expect(bar().accessibilityLabel).toBe('Your day');
+  await past();
+  expect(screen.getByText('Yesterday')).toBeTruthy();
+});
+
+it('with reduced motion a pinch steps back too, at once', async () => {
+  const still = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  await today();
+  await pinch(260, 150);
+  expect(bar().accessibilityLabel).toBe('Seven days');
+  still.mockRestore();
 });

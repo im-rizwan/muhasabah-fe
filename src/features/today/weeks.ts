@@ -5,11 +5,11 @@ import { useFirstDay, useRangeInsights } from '@/features/rhythm/queries';
 import { dayMap, everythingLevel, SHADE_WORDS, type InsightDay } from '@/features/rhythm/shades';
 import type { RoutineCalendar } from '@/api/schemas';
 import { excusedOn } from '@/features/routine/versions';
-import { fromDay, longDay, shiftDay, weekStart, type Day } from '@/features/shared/dates';
+import { fromDay, longDay, shiftDay, type Day } from '@/features/shared/dates';
 import { format } from 'date-fns';
 
-/** The first day of the weeks that Slide can step back to: this week is the last of them. */
-export const weeksFrom = (today: Day): Day => shiftDay(weekStart(today), -7 * (WEEKS - 1));
+/** The first day that Slide can step back to: its weeks are seven days each, and the last of them ends today. So no day in them is still to come, whichever weekday it is. */
+export const weeksFrom = (today: Day): Day => shiftDay(today, 1 - 7 * WEEKS);
 
 /**
  * The days of the last five weeks, shaded as Rhythm shades them. Nothing here
@@ -22,9 +22,9 @@ export function dayCells(today: Day, days: readonly InsightDay[], firstDay: Day 
   return Array.from({ length: CELLS }, (_, k): DayCell => {
     const day = shiftDay(from, k);
     const level = everythingLevel(logged.get(day)?.areas.length ?? 0);
-    const kind = day > today ? 'ahead' : firstDay && day < firstDay ? 'before' : 'past';
-    const words = kind === 'ahead' ? 'Still to come' : level ? SHADE_WORDS[level] : excusedOn(calendar, day) ? 'An excused day' : day === today ? 'Today' : SHADE_WORDS[0];
-    return { day, kind, level: kind === 'past' ? level : 0, name: day === today ? `Today, ${longDay(day)}` : longDay(day), short: format(fromDay(day), 'EEE d MMM'), words };
+    const kind = firstDay && day < firstDay ? 'before' : 'past';
+    const words = level ? SHADE_WORDS[level] : excusedOn(calendar, day) ? 'An excused day' : day === today ? 'Nothing logged yet' : SHADE_WORDS[0];
+    return { day, kind, level: kind === 'past' ? level : 0, name: longDay(day), short: day === today ? 'Today' : format(fromDay(day), 'EEE d MMM'), words };
   });
 }
 

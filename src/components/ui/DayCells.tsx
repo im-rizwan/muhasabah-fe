@@ -13,7 +13,7 @@ export interface DayCell {
   level: 0 | 1 | 2 | 3 | 4;
   /** "Tuesday 22 December". */
   name: string;
-  /** "Tue 22 Dec". */
+  /** "Tue 22 Dec", or "Today". */
   short: string;
   /** "A steady day". */
   words: string;
@@ -29,19 +29,18 @@ const SHADES: readonly ColorName[] = ['presence0', 'presence1', 'presence2', 'pr
 /** The days of the weeks, over the bar's own pieces: each is there once the camera has stepped back far enough. */
 export function DayCells({ cells, sim, frame }: { cells: readonly DayCell[] } & Moving) {
   const theme = useTheme();
-  const today = cells.reduce((last, c, k) => (c.kind === 'past' ? k : last), -1);
   return (
     <>
-      {cells.slice(0, CELLS).map((c, k) => (c.kind === 'before' ? null : <Cell key={k} k={k} color={c.kind === 'ahead' ? null : theme.colors[SHADES[c.level]!]} sim={sim} frame={frame} />))}
+      {cells.slice(0, CELLS).map((c, k) => (c.kind === 'before' ? null : <Cell key={k} k={k} color={theme.colors[SHADES[c.level]!]} sim={sim} frame={frame} />))}
       <Ring sim={sim} frame={frame} />
       {cells.slice(-7).map((c, col) => (
-        <Letter key={col} col={col} word={c.name.slice(0, 1)} today={cells.length - 7 + col === today} sim={sim} frame={frame} />
+        <Letter key={col} col={col} word={c.name.slice(0, 1)} today={col === 6} sim={sim} frame={frame} />
       ))}
     </>
   );
 }
 
-const Cell = memo(function Cell({ k, color, sim, frame }: { k: number; color: string | null } & Moving) {
+const Cell = memo(function Cell({ k, color, sim, frame }: { k: number; color: string } & Moving) {
   const styles = useStyles();
   const place = useAnimatedStyle(() => {
     void frame.value;
@@ -50,7 +49,7 @@ const Cell = memo(function Cell({ k, color, sim, frame }: { k: number; color: st
     if (on <= 0) return { opacity: 0 };
     return { opacity: on, width: zoom.w[k]!, height: zoom.h[k]!, borderRadius: zoom.round[k]!, transform: [{ translateX: zoom.x[k]! }, { translateY: zoom.y[k]! }] };
   });
-  return <Animated.View style={[styles.cell, color ? { backgroundColor: color } : styles.ahead, place]} testID={color ? 'day-cell' : 'day-cell-ahead'} />;
+  return <Animated.View style={[styles.cell, { backgroundColor: color }, place]} testID="day-cell" />;
 });
 
 const RING = 3;
@@ -73,7 +72,7 @@ function Ring({ sim, frame }: Moving) {
   return <Animated.View style={[styles.ring, round]} />;
 }
 
-/** M T W T F S S, under the week and under the weeks. */
+/** The first letter of each weekday, under the week and under the weeks: today's column is the last. */
 const Letter = memo(function Letter({ col, word, today, sim, frame }: { col: number; word: string; today: boolean } & Moving) {
   const styles = useStyles();
   const place = useAnimatedStyle(() => {
@@ -95,7 +94,6 @@ const useStyles = makeStyles((t) => {
   const corner = { position: 'absolute', top: 0, left: 0 } as const;
   return {
     cell: corner,
-    ahead: { borderWidth: 1.5, borderColor: t.colors.line },
     ring: { ...corner, borderWidth: 2, borderColor: t.colors.accent },
     letter: { ...corner, top: MONTH_BOTTOM + 6 },
   };
