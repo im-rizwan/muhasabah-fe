@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  REVIEWED: 336cacb7499ec0c1f036cdfda9d72d1b9e5f2771
+  REVIEWED: 7abf5f5671afff8d1ac141b8d9b4f2bfd751eb46
   EXPO_NO_TELEMETRY: 1
 jobs:
   apk:
@@ -26,7 +26,7 @@ jobs:
         run: git status --porcelain | tee /dev/stderr | (! grep -v '^??')
       - run: cd android && df -h / | tail -1; ./gradlew --stacktrace assembleRelease --console=plain -q -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "muhasabah-1.2.0-${REVIEWED:0:7}-release.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "muhasabah-1.3.0-${REVIEWED:0:7}-release.apk"
           sha256sum muhasabah-*.apk; ls -l muhasabah-*.apk
           $(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1) verify --print-certs muhasabah-*.apk
       - name: What is in the file
