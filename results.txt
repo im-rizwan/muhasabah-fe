@@ -1,0 +1,17 @@
+PASS back-button: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS back-button: one press logs it (PM / Your routine / 1 of 8 done / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / Al-Mulk 1 to 4 logged / Undo / Undo)
+PASS back-gesture: asked exactly what the page showed (page: Read 1 to 3; asked: You read Al-Mulk 1 to 3)
+PASS back-gesture: one press logs it (PM / Your routine / 1 of 8 done / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / Al-Mulk 1 to 3 logged / Undo / Undo)
+PASS the-bars-back: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS after "Not now" nothing asks
+PASS back-twice-fast: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS back-twice-fast: it is the line at the foot, with one press to log ( / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / Press to change it / Log it / Log it / Don’t log it)
+PASS back-twice-fast: one press logs it (PM / Your routine / 1 of 8 done / Main / Today / Today / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / Al-Mulk 1 to 4 logged / Undo / Undo)
+PASS back-twice-slowly: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS back-twice-slowly: it is the line at the foot, with one press to log ( / Plan / Plan / Worship / Worship / Rhythm / Rhythm / Quick / Quick / You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / You read Al-Mulk 1 to 4 / Press to change it / Log it / Log it / Don’t log it)
+PASS screen-off-then-back: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS dark-and-light-then-back: asked exactly what the page showed (page: Read 1 to 4; asked: You read Al-Mulk 1 to 4)
+PASS a press on the page’s own line asks
+PASS one verse later (Read 1 to 4 You read Al-Mulk 1 to 5)
+PASS the reader stays, and counts from nothing (None)
+PASS reading on counts only what is new (Read 1 to 4 then Read 6 to 7)
