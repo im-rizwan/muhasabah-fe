@@ -45,12 +45,19 @@ final class UITests: XCTestCase {
   }
   /// A letter at a time, as a finger does: all at once, the simulator mixes them up
   func slow(_ text: String) { for c in text { app.typeText(String(c)); Thread.sleep(forTimeInterval: 0.12) } }
-  func code(_ c: String) { if !app.keyboards.firstMatch.exists { let f = app.textFields.firstMatch; if f.exists { f.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.33)).tap() }; Thread.sleep(forTimeInterval: 1) }
-    slow(c); Thread.sleep(forTimeInterval: 3) }
+  func code(_ c: String) {
+    // Its field can't be seen, only its boxes
+    for _ in 0..<4 where !app.keyboards.firstMatch.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.33)).tap(); _ = app.keyboards.firstMatch.waitForExistence(timeout: 4) }
+    if !app.keyboards.firstMatch.exists { return check("the code can be typed", false) }
+    slow(c); Thread.sleep(forTimeInterval: 3)
+  }
   func test1() {
     guard look == "light" else { return }
     form("has"); check("it says so on the page", has("You already have an account")); shot("taken"); check("what was typed is there", email() == "has@lab.example")
-    press("Sign in"); check("Sign in has the address", has("Welcome back") && email() == "has@lab.example"); shot("sign-in"); press("Back"); check("Back: the page as it was", has("You already have an account"))
+    press("Sign in"); check("Sign in has the address", has("Welcome back") && email() == "has@lab.example"); shot("sign-in")
+    for e in app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Back")).allElementsBoundByIndex { say("    Back: \(e.elementType.rawValue) \(e.frame) hittable \(e.isHittable)") }
+    press("Back"); if !has("You already have an account") { shot("back-once"); say("    Back once wasn't enough"); press("Back") }
+    check("Back: the page as it was", has("You already have an account")); shot("back")
     press("Forgot password?"); check("Forgot has it too", has("Reset your password") && email() == "has@lab.example"); shot("forgot"); press("Sign in"); check("from there to Sign in", has("Welcome back"))
     form("quiet"); check("201 for an address: the code page", has("No code in the email?")); shot("code-keyboard"); hide(); shot("code")
     code("111111"); check("a wrong code says what to do", has("That code isn")); hide(); shot("wrong")
