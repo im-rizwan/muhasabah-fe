@@ -393,6 +393,18 @@ class PauseService : Service() {
       if (since > 0) noteMissed(context, since, System.currentTimeMillis(), stopped = true)
     }
 
+    /** A new plan. An app that they only now told to ask is asked about at its next opening, however lately they were in it. */
+    fun takeUp(context: Context, plan: JSONObject) {
+      PauseRules.asksAnew(minutesOf(PauseStore.plan(context)), minutesOf(plan)).forEach { openedAt.remove(it) }
+      PauseStore.setPlan(context, plan)
+    }
+
+    /** App → its limit, 0 for one that asks first. Empty while all is off. */
+    private fun minutesOf(plan: JSONObject?): Map<String, Long> {
+      val apps = plan?.takeIf { it.optBoolean("on") }?.optJSONObject("apps") ?: return emptyMap()
+      return apps.keys().asSequence().associateWith { plan.optJSONObject("limits")?.optLong(it) ?: 0 }
+    }
+
     /** Starts it, tells it of a new plan, or lets it end. */
     fun renew(context: Context) {
       val intent = Intent(context, PauseService::class.java)

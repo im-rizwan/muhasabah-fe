@@ -22,7 +22,7 @@ class PauseModule : Module() {
 
     AsyncFunction("setPlan") { plan: String ->
       PauseService.catchUp(context)
-      PauseStore.setPlan(context, JSONObject(plan))
+      PauseService.takeUp(context, JSONObject(plan))
       PauseService.renew(context)
     }
     AsyncFunction("clear") {

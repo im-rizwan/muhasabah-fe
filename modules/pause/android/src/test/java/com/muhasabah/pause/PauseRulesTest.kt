@@ -98,6 +98,14 @@ class PauseRulesTest {
     assertEquals(null, PauseRules.inFront(emptyList()))
   }
 
+  @Test fun aNewQuestionBeginsAnew() {
+    // From a limit, or from nothing, to the question. One that asked before keeps its ten minutes
+    assertEquals(setOf("a", "b"), PauseRules.asksAnew(mapOf("a" to 15 * MIN, "c" to 0L), mapOf("a" to 0L, "b" to 0L, "c" to 0L)))
+    assertEquals(emptySet<String>(), PauseRules.asksAnew(mapOf("a" to 0L), mapOf("a" to 15 * MIN)))
+    // All was off, and is on again
+    assertEquals(setOf("a"), PauseRules.asksAnew(emptyMap(), mapOf("a" to 0L, "b" to 15 * MIN)))
+  }
+
   @Test fun knowsWhosePrayersTimeItIs() {
     val times = listOf(PrayerTime("d/ZUHR", "2026-12-27T12:30", "2026-12-27T15:42", "Dhuhr"), PrayerTime("d/ASR", "2026-12-27T15:42", "2026-12-27T18:05", "Asr"))
     assertEquals(null, PauseRules.prayerNow("2026-12-27T12:29", times, emptySet()))
