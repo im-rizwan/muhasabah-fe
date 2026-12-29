@@ -78,9 +78,12 @@ function Offer() {
                 </Text>
               </View>
             </Pressable>
-            <Button variant="primary" size="sm" onPress={() => log(runs, READING)}>
-              Log it
-            </Button>
+            {/* A button stands at the top of its row by itself */}
+            <View>
+              <Button variant="primary" size="sm" onPress={() => log(runs, READING)}>
+                Log it
+              </Button>
+            </View>
             <IconButton icon="close" label="Don’t log it" onPress={no} />
           </View>
         </View>
