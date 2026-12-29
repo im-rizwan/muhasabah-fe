@@ -1,0 +1,43 @@
+PASS day: 18 pieces, none over another and none past the edge (0, narrowest 10.3, top 102)
+PASS day: nothing wider than the page
+PASS day-dark-360: 18 pieces, none over another and none past the edge (0, narrowest 9.4, top 138)
+PASS day-dark-360: nothing wider than the page
+PASS long: 31 pieces, none over another and none past the edge (0, narrowest 6.4, top 138)
+PASS long: nothing wider than the page
+PASS what is logged is what it showed (4 of 8 glasses)
+PASS Undo empties it
+PASS several are done at once (4 to 10)
+PASS one Undo takes them all back (4)
+PASS it stands after Maghrib now ({"Fajr":38,"Morning adhkar":54,"Quran":70,"Istighfar":90,"Dhuhr":110,"Learn":134,"Fast":150,"Drink water":166,"Asr":186,"Vitamin D":210,"The white tablet":226,"Water the plants":242,"Maghrib":266,"No phone before Fajr":290,"Before I sleep":306,"Read with the children":322,"Call my mother":338,"Isha":358})
+PASS Undo puts it back
+PASS it is yesterday (Yesterday)
+PASS yesterday: 14 pieces, none over another and none past the edge (0, narrowest 12.7, top 102)
+PASS yesterday: nothing wider than the page
+PASS and back past the other end (Maghrib at 6:04 PM)
+PASS a pinch is the week (Seven days)
+PASS another is the weeks (The last five weeks)
+PASS nothing wider than the page
+PASS a tap goes into the day that was named (Friday 27 November, A full day / Friday 27 November)
+PASS that day: 16 pieces, none over another and none past the edge (0, narrowest 11.4, top 102)
+PASS that day: nothing wider than the page
+PASS and back (Asr, Now · Not logged yet. 14 left)
+PASS out and in again in two moves (Your day)
+PASS the button goes to the weeks
+PASS with reduced motion the week is there at once
+PASS two fingers on a trackpad: the week (Seven days)
+PASS and the page itself is not zoomed
+PASS the other mouse button does nothing (null)
+PASS slides do nothing: 60 times, all heard but 0, 0 wrong
+PASS scrolls are the page’s: 40 times, all heard but 0, 0 wrong
+PASS small slips of two fingers are nothing: 40 times, all heard but 0, 0 wrong
+PASS pinches are one step: 40 times, all heard but 0, 0 wrong
+PASS holding and letting go off the bar is nothing: 20 times, all heard but 0, 0 wrong
+PASS 14 things: slide keeps up on a slow machine (0 / 17 / 17)
+PASS 14 things: zoom keeps up on a slow machine (17 / 17 / 200)
+PASS 14 things: yesterday keeps up on a slow machine (0 / 17 / 133)
+PASS 14 things: sweep keeps up on a slow machine (0 / 17 / 17)
+PASS 22 things: slide keeps up on a slow machine (17 / 33 / 33)
+PASS 22 things: zoom keeps up on a slow machine (17 / 17 / 283)
+PASS 22 things: yesterday keeps up on a slow machine (17 / 17 / 200)
+PASS 22 things: sweep keeps up on a slow machine (17 / 17 / 33)
+PASS no errors on the page
