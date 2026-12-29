@@ -107,6 +107,8 @@ export interface KeepParts {
 const HERE = '~here';
 /** Kept beside them too: they started again on this device, and wait for the earlier vault to be erased. With the day, as JSON ('1' from versions before 1.3). */
 const APART = '~apart';
+/** In place of the day once nothing is erased any more. Never `null`: such a row is as good as none at the next start (Ledger.read). */
+const STOPPED = '0';
 /** This device asked for everything to be erased. If the answer is lost, it knows who did it. */
 const ERASING = '~erasing';
 /** When this browser made a new key, in ms. */
@@ -236,12 +238,11 @@ export class Keep {
     if (way.is === 'locked' && this.state.getState().apart) {
       const due = way.removalDue ?? null;
       const { ledger } = this;
-      const json = JSON.stringify(due);
-      // So that the day is known without the internet too
-      // Another day, or stopped: that is news, also to someone who closed the notice today
-      if (ledger && ledger.aside.get(APART) !== json) await ledger.turn(() => ledger.save([{ name: APART, json }]));
+      const json = due === null ? STOPPED : JSON.stringify(due);
       this.told();
-      if (this.ledger === ledger && this.state.getState().apart) this.set({ apart: { due } });
+      this.set({ apart: { due } });
+      // So that the day is known without the internet too. A device with no room for it still says it now, and asks again at the next start
+      if (ledger && ledger.aside.get(APART) !== json) await ledger.turn(() => ledger.save([{ name: APART, json }])).catch(() => undefined);
     }
     else if (way.is === 'erased' && this.ledger?.aside.get(ERASING) === '1') await this.over();
     else {
@@ -417,6 +418,21 @@ export class Keep {
       if (asked.path !== PLACE) this.soon();
     }
     return answered;
+  }
+
+  /**
+   * Something small beside their records, on this device alone: it is locked as they are, goes when they go, and is
+   * never sent, nor a reason to send. `change` gets what is there now, also from another tab. Null when nobody is here.
+   */
+  async beside(name: `~${string}`, change: (was: string | null) => string | null): Promise<string | null> {
+    const { ledger } = this;
+    if (!ledger) return null;
+    return ledger.turn(async () => {
+      const was = ledger.aside.get(name) ?? null;
+      const now = change(was);
+      if (now !== was) await ledger.save([{ name, json: now }]);
+      return now;
+    });
   }
 
   /** The account, with what the person said about themselves. */
@@ -940,7 +956,7 @@ const madeSomething = ({ days, owns, habits, goals, intentions, skills, lists, c
   days.values().some((day) => ROW_KEYS.some((key) => day[key]?.length) || Object.keys(day.ticks ?? {}).length);
 /** The day as this device last heard it. */
 function dueFrom(json: string | undefined): { due?: string | null } {
-  const due: unknown = json === 'null' ? null : json?.startsWith('"') ? JSON.parse(json) : undefined;
+  const due: unknown = json === STOPPED ? null : json?.startsWith('"') ? JSON.parse(json) : undefined;
   return due === null || typeof due === 'string' ? { due } : {};
 }
 /** The server answered, whatever it said. */

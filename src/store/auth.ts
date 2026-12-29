@@ -72,10 +72,22 @@ interface AuthState {
 }
 
 /**
- * True while signing out. A refresh refused meanwhile (the last try to send
+ * True while signing out, or while everything of a deleted account goes. A refresh refused meanwhile (the last try to send
  * queued writes) fails at once instead of opening "Please sign in again".
  */
 let signingOut = false;
+/** Settles when that is over, however it went. */
+let signOutOver: Promise<void> = Promise.resolve();
+/** Someone is leaving, until what this gives is called: meanwhile nothing opens their entries again. */
+function startLeaving(): () => void {
+  let over!: () => void;
+  signingOut = true;
+  signOutOver = new Promise((resolve) => (over = resolve));
+  return () => {
+    signingOut = false;
+    over();
+  };
+}
 /** Whose account was deleted, until everything of it is gone: "Try again" comes when nobody is signed in any more. */
 let deleted: string | null = null;
 
@@ -278,6 +290,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   sessionUnchecked: false,
 
   boot: async () => {
+    // Opened by a link or a widget while they leave: their session is still there, and starting on it would open their entries again
+    if (signingOut) {
+      await signOutOver;
+      if (get().status === 'signedOut') return;
+    }
     const run = ++epoch;
     set({ bootError: null });
     await finishLeaving();
@@ -363,11 +380,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       lastEmailStore.set(next.email).catch(() => undefined);
     }
     keepUser(next);
-    if (answersHere()) void keep.open(accountOf(next));
+    // Not again while they leave
+    if (answersHere() && !signingOut) void keep.open(accountOf(next));
   },
 
   signOut: async ({ reason = null, local = false, keepEntries = false, losing = false } = {}) => {
-    signingOut = true;
+    const gone = startLeaving();
     epoch += 1;
     stopCheckingSession();
     forgetReturnTo();
@@ -413,41 +431,46 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (leaving && !keep.has(leaving)) unfinished.note(leaving, { records: keep.leaves(leaving), stays: keepEntries || keep.stays(leaving), session: true, deleted: false });
       throw error;
     } finally {
-      signingOut = false;
+      gone();
     }
   },
 
   forgetAccount: async () => {
-    epoch += 1;
-    stopCheckingSession();
-    rejectPendingReauth(get().reauth);
-    const { user } = get();
-    if (user) {
-      forgetChoices(user.id);
-      deleted = user.id;
+    const gone = startLeaving();
+    try {
+      epoch += 1;
+      stopCheckingSession();
+      rejectPendingReauth(get().reauth);
+      const { user } = get();
+      if (user) {
+        forgetChoices(user.id);
+        deleted = user.id;
+      }
+      // The account is gone on the server. So everything goes here that can, and nobody stays signed in
+      const refused = await everyOne(
+        () => discardQueueOnSignOut({ tryFirst: false }),
+        () => keep.leave({ tryFirst: false, losing: true, who: user?.id }),
+        lastKeptStore.clear,
+        tokenStore.clear,
+        lastEmailStore.clear,
+        lastActiveStore.clear
+      ).then(
+        () => null,
+        (error: unknown) => ({ error })
+      );
+      queryClient.clear();
+      const pending = get().reauth;
+      set({ status: 'signedOut', user: null, signedOutReason: null, lastEmail: null, reauth: null, sessionUnchecked: false });
+      rejectPendingReauth(pending);
+      if (refused) {
+        if (deleted) unfinished.note(deleted, { records: true, stays: false, session: true, deleted: true });
+        throw refused.error;
+      }
+      if (deleted) unfinished.done(deleted);
+      deleted = null;
+    } finally {
+      gone();
     }
-    // The account is gone on the server. So everything goes here that can, and nobody stays signed in
-    const refused = await everyOne(
-      () => discardQueueOnSignOut({ tryFirst: false }),
-      () => keep.leave({ tryFirst: false, losing: true, who: user?.id }),
-      lastKeptStore.clear,
-      tokenStore.clear,
-      lastEmailStore.clear,
-      lastActiveStore.clear
-    ).then(
-      () => null,
-      (error: unknown) => ({ error })
-    );
-    queryClient.clear();
-    const pending = get().reauth;
-    set({ status: 'signedOut', user: null, signedOutReason: null, lastEmail: null, reauth: null, sessionUnchecked: false });
-    rejectPendingReauth(pending);
-    if (refused) {
-      if (deleted) unfinished.note(deleted, { records: true, stays: false, session: true, deleted: true });
-      throw refused.error;
-    }
-    if (deleted) unfinished.done(deleted);
-    deleted = null;
   },
 
   completeReauth: async (response) => {

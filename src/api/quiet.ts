@@ -1,11 +1,12 @@
 import { shortcut } from '../../modules/pause/iphone';
 
 /**
- * With the pause on, an iPhone starts this app in the background each time the
- * other app opens, and brings it to the front to ask (modules/pause/ios/Shortcut).
- * Anything sent then would show the server when someone opens Instagram. So a
- * request waits until they are really in Muhasabah, which looks like any other
- * visit. Everywhere else, and with the pause off, nothing waits.
+ * An automation in Shortcuts makes an iPhone start this app in the background
+ * each time the other app opens (modules/pause/ios/Shortcut). Anything sent then
+ * would show the server when someone opens Instagram. So on an iPhone a request
+ * waits until they are really in Muhasabah, which looks like any other visit.
+ * Also with the pause off or signed out: the automation stays until they delete
+ * it. Everywhere else nothing waits.
  */
 let waiting: (() => void)[] = [];
 /** An answer on a reminder is sent from the background, because they gave it (features/reminders/background.ts). */

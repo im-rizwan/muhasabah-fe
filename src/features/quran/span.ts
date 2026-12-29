@@ -1,3 +1,5 @@
+import type { Part } from './reading';
+
 /** Which pieces of the Quran are laid out, [from, to), and which of them someone sees. Only numbers: VerseList.tsx draws. */
 export type Span = readonly [from: number, to: number];
 
@@ -34,6 +36,18 @@ export function inSight({ span: [from], heights, top, window }: Look): readonly 
     y = end;
   }
   return first < 0 ? null : [from + first, from + last];
+}
+
+/** Every piece that shows, and how much of it. `edge`: how far down the window can be read. */
+export function partsIn({ span: [from], heights, top }: Pick<Look, 'span' | 'heights' | 'top'>, edge: number): Part[] {
+  const parts: Part[] = [];
+  let y = -top;
+  for (let i = 0; i < heights.length && y < edge; i++) {
+    const height = heights[i]!;
+    if (height > 0 && y + height > 0) parts.push({ at: from + i, from: Math.max(0, -y / height), to: Math.min(1, (edge - y) / height) });
+    y += height;
+  }
+  return parts;
 }
 
 /** Room to leave under the last piece, so that the one someone opened can stand at the top even when little follows it. */

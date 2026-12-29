@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { http, __setAdapterForTests } from '../client';
 import { mayBeSent, untilSeen } from '../quiet';
 
@@ -28,7 +30,15 @@ it('sends nothing while an iPhone runs the app only for a pause, and all of it o
   expect(sent.sort()).toEqual(['/health', '/health/db']);
 });
 
-it('waits for nothing when the pause is off', () => {
+it('never asks whether the pause is on: the automation stays when it is switched off, and when they sign out', () => {
+  const ios = join(__dirname, '../../../modules/pause/ios');
+  const presence = readFileSync(join(ios, 'Shortcut/PausePresence.swift'), 'utf8');
+  expect(presence).toContain('var isQuiet: Bool { lock.withLock { presence.isQuiet(Date()) } }');
+  expect(presence).not.toMatch(/ShortcutShelf|ShortcutRules|plan\b/);
+  expect(readFileSync(join(ios, 'PauseModule.swift'), 'utf8')).toContain('Function("isQuiet") { () -> Bool in PausePresence.shared.isQuiet }');
+});
+
+it('waits for nothing once they are here', () => {
   mockQuiet = false;
   expect(untilSeen()).toBeUndefined();
 });
