@@ -58,7 +58,7 @@ final class UITests: XCTestCase {
     let left = said().components(separatedBy: ". ").last ?? ""
     if let a = place("No phone before Fajr"), let b = place("Learn") {
       at(a).press(forDuration: 0.7, thenDragTo: at(b), withVelocity: .slow, thenHoldForDuration: 0.4); Thread.sleep(forTimeInterval: 1); shot("swept"); check("held and swept, several are done", has("4 things are done", 1) || any("things are done").exists || words().contains("things are done"), said()); press("Undo", 1.4); check("one Undo takes them back", said().hasSuffix(left), "\(left) / \(said())")
-      if let a2 = place("No phone before Fajr") { at(a2).press(forDuration: 0.7, thenDragTo: at(bar.frame.width - 60, 122), withVelocity: .slow, thenHoldForDuration: 0.4); Thread.sleep(forTimeInterval: 1); shot("carried"); check("held and taken down, it is moved for today", app.buttons["Undo"].exists, said()) }
+      if let a2 = place("No phone before Fajr") { at(a2).press(forDuration: 0.7, thenDragTo: at(a2 + 75, 160), withVelocity: .slow, thenHoldForDuration: 0.4); Thread.sleep(forTimeInterval: 1); shot("carried"); check("held and taken down, it is moved for today, and nothing is done", app.buttons["Undo"].exists && said().hasSuffix(left) && any("No phone before Fajr is after").exists, said()); press("Undo", 1.2) }
     } else { check("the others are there", false, said()) }
   }
   func test2Days() {
