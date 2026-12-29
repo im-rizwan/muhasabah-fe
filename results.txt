@@ -1,0 +1,18 @@
+PASS it is yesterday (Yesterday)
+FAIL yesterday: 14 pieces, none over another and none past the edge (0, narrowest 16.1, top 102)
+PASS yesterday: nothing wider than the page
+FAIL and back past the other end (Yesterday)
+PASS a pinch is the week (Seven days)
+PASS another is the weeks (The last five weeks)
+PASS nothing wider than the page
+PASS a tap goes into the day that was named (Thursday 26 November, A deeply present day / Thursday 26 November)
+FAIL that day: 17 pieces, none over another and none past the edge (0, narrowest 13.7, top 102)
+PASS that day: nothing wider than the page
+PASS and back (Asr, Now · Not logged yet. 14 left)
+PASS out and in again in two moves (Your day)
+PASS slides do nothing: 60 times, all heard but 0, 0 wrong
+PASS scrolls are the page’s: 40 times, all heard but 0, 0 wrong
+PASS small slips of two fingers are nothing: 40 times, all heard but 0, 0 wrong
+PASS pinches are one step: 40 times, all heard but 0, 0 wrong
+PASS holding and letting go off the bar is nothing: 20 times, all heard but 0, 0 wrong
+PASS no errors on the page
