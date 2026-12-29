@@ -96,10 +96,10 @@ adb('root'); time.sleep(4); adb('wait-for-device'); sh('mkdir -p /mnt/lab; mount
 sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0')
 def everything():
     say('install old:', adb('install', OLD).decode().strip()); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
-    lab('in', 90); use(); lab('has'); say('server:', server('about')); files('the old one after some use')
+    lab('in', 90); lab('more'); use(); quran(); lab('has'); say('server:', server('about')); files('the old one after some use')
     say('install new over it:', adb('install', '-r', NEW).decode().strip()); say(sh(f'dumpsys package {APP} | grep -E "versionName|versionCode"').split())
     adb('reverse', '--remove-all'); say('-- without the internet, so from the phone alone'); lab('has'); go('today', 'over-today', 8); go('rhythm', 'over-rhythm', 7)
-    adb('reverse', 'tcp:3611', 'tcp:3611'); say('-- with the server'); lab('has'); lab('more'); lab('has'); use(); quran(); files('the new one over it, after some use')
+    adb('reverse', 'tcp:3611', 'tcp:3611'); say('-- with the server'); lab('has'); use(); quran(); files('the new one over it, after some use')
     keep_pieces(); look_for_pieces()
     go('account', 'account'); tap('Sign out of this phone'); shot('asks'); tap('Sign out', last=True); time.sleep(6); shot('signed-out')
     files('signed out'); look_for_pieces(); sh(f'am force-stop {APP}'); look_for_pieces(); lab('has'); lab('login'); lab('has', fresh=False); files('signed in again with the password only'); shot('locked')
