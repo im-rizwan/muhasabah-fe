@@ -1,0 +1,46 @@
+PASS nothing runs before anyone chose an app
+PASS says what usage access is for
+PASS today first
+PASS YouTube with its minutes today
+PASS asks for the second switch then, not before
+PASS then for the background
+PASS Android allows it in the background
+PASS the row says so
+PASS it runs
+PASS the question came before YouTube (page, 0.9 s)
+FAIL says what and asks
+FAIL and how long today
+PASS No goes home (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS asked again at the next opening
+PASS Back goes home (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS Yes opens YouTube (('com.google.android.youtube', 'com.google.android.apps.youtube.app.watchwhile.InternalMainActivity'))
+PASS and nothing asks again in it
+PASS back within ten minutes: no question
+PASS an app without a rule just opens
+PASS it still runs
+PASS refused: the same page lies over Chrome (cover, 1.5 s)
+FAIL with the same words
+PASS No goes home, and it is gone (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity') )
+PASS ten openings, ten questions, each gone after ([0.8, 0.5, 0.9, 1.0, 0.6, 1.0, 1.0, 0.8, 0.8, 0.8])
+PASS the home button takes it away
+PASS screen off and on: it asks again (cover)
+PASS Yes goes on to Chrome (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+PASS and it stays away
+FAIL its own view says what happened
+FAIL over its time: closed at once (cover)
+FAIL ten more minutes open it
+FAIL and hold
+FAIL stopped by the phone: it comes back by itself (4 s, pid )
+PASS closes once the minute is over
+FAIL leads to that app
+PASS asleep, nobody asks
+PASS and the page says so
+PASS awake again it asks
+PASS and the page takes it back
+FAIL without that right, the page asks for it (['Tuesday 29 December · 20 Rajab', 'Good morning, Aisha', 'Your profile and settings', 'A', 'Welcome back. There is nothing to catch up on. Begin wherever you are. Log Fajr', 'Welcome back', 'There is nothing to catch up on. Begin wherever you are. Log Fajr', 'Close “Welcome back”'])
+PASS no crash before the restart
+PASS it runs again after a restart
+PASS and asks (page)
+PASS all off ends it
+PASS and Chrome opens as usual
+PASS on again
