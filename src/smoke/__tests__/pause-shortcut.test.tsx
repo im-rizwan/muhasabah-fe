@@ -52,6 +52,20 @@ it('promises no figures and no limits, and leads through the steps in Apple’s 
   expect(plan()).toMatchObject({ on: true, wait: 5000, again: 600_000, cards: [{ kind: 'breath' }], words: { leave: 'No, not now', closed: '{app} stays closed for now', prayer: { first: 'Pray first' } } });
 });
 
+it('is still on when the app starts anew, though the apps are known only to Shortcuts', async () => {
+  jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  await setUp();
+  await openApp('/settings/pause');
+  await setItUp();
+  await waitFor(() => expect(plan()).toMatchObject({ on: true }));
+  // Read from the phone again, as a new start does
+  const { userId, load } = usePauseSettings.getState();
+  await act(async () => usePauseSettings.setState({ userId: null, settings: DEFAULTS }));
+  await act(async () => load(userId));
+  expect(usePauseSettings.getState().settings.on).toBe(true);
+  await waitFor(() => expect(plan()).toMatchObject({ on: true }));
+});
+
 it('says to try it until iOS has run it, helps when it didn’t come, and then that it works', async () => {
   jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
   await setUp();

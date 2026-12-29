@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { KeyValueStorage } from '@/services/kv-storage';
 import { personalStorage, whenForgotten } from '@/services/personal';
+import { native } from '../../../modules/pause';
 
 /** What stands on the question page. None of it has to be done to go on. */
 export const OFFERS = ['breath', 'dhikr', 'verse', 'words'] as const;
@@ -52,7 +53,9 @@ export function fromOlder({ noPause = [], ...kept }: Older): PauseSettings {
   const limits = Object.fromEntries(Object.entries(kept.limits ?? {}).filter(([id, minutes]) => minutes > 0 && id in (kept.apps ?? {})));
   const apps = Object.fromEntries(Object.entries(kept.apps ?? {}).filter(([id]) => id in limits || !noPause.includes(id)));
   const offer = OFFERS.find((o) => o === kept.offer) ?? DEFAULTS.offer;
-  const all = { ...DEFAULTS, ...kept, on: !!kept.on && Object.keys(apps).length > 0, apps, limits, offer };
+  // On an iPhone the apps are chosen in Shortcuts, so none are known here
+  const on = !!kept.on && (!native || Object.keys(apps).length > 0);
+  const all = { ...DEFAULTS, ...kept, on, apps, limits, offer };
   return Object.fromEntries(Object.keys(DEFAULTS).map((key) => [key, all[key as keyof PauseSettings]])) as unknown as PauseSettings;
 }
 
