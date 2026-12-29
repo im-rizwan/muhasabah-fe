@@ -45,6 +45,7 @@ def lab(what, secs=90):
 def page(address, name): start('-go', address); time.sleep(13); shot(name)
 def home(): return sim('get_app_container', DEV, ID, 'data')
 def files(pattern): return run('sh', '-c', f'grep -rlaE "{pattern}" "{home()}" | sed "s|{home()}/||" | head').split('\n')
+def is_on(): return wait('Set up another app', 8) and wait('Turn it off', 5)
 def pause_files(): return run('sh', '-c', f'ls "{home()}/Library/Application Support/pause" 2>/dev/null').split()
 def nobody_here(what):
     """A start as iOS makes one for the automation: for 15 seconds nobody comes."""
@@ -74,16 +75,16 @@ def go():
     # And uses it
     lab('fill'); lab('more'); had = lab('has'); check('it has everything', len(had) == 2 and '"standing":"open"' in had[0] and 'qzverse' in had[1])
     for address, name in (('/today', 'today'), ('/worship', 'worship'), ('/rhythm', 'rhythm'), ('/rhythm/ahead', 'ahead'), ('/quran/read#18:10', 'quran'), ('/qibla', 'qibla'), ('/settings', 'settings'), ('/settings/reminders', 'reminders'), ('/settings/recovery', 'recovery'), ('/account/add-device', 'add-device')): page(address, name)
-    # The pause
-    page('/settings/pause', 'pause-off'); say('  files of the pause before:', pause_files()); check('the switch can be pressed', tap('Pause before apps', 'switch')); time.sleep(3); shot('pause-on')
-    ask('up'); time.sleep(1); shot('pause-page-below'); check('the look at it', tap('See how it looks')); time.sleep(3); shot('pause-preview'); time.sleep(8); shot('pause-preview-later'); tap('Leave it for now'); time.sleep(2); shot('pause-left')
-    check('the plan is kept', 'plan' in pause_files(), pause_files()); found = files('Breathe in|Breathe out|Is this what you want'); check('and nobody can read it in the files', found == [''], found)
-    page('/settings/pause', 'pause-still-on'); on = ask('switched Pause before apps'); check('still on after a start', on.startswith('1'), on)
+    # Screen time
+    page('/settings/pause', 'time-off'); say('  files of it before:', pause_files()); check('an example can be seen', tap('See an example')); time.sleep(3); shot('time-example'); time.sleep(6); shot('time-example-later'); check('and left', tap('No, not now')); time.sleep(2); shot('time-left')
+    page('/settings/pause-question', 'time-question'); page('/settings/pause-steps', 'time-steps'); ask('up'); time.sleep(1); shot('time-steps-below'); check('Open Shortcuts can be pressed', tap('Open Shortcuts')); time.sleep(5); shot('shortcuts')
+    check('the plan is kept', 'plan' in pause_files(), pause_files()); found = files('Breathe in|Breathe out|Do you want to open'); check('and nobody can read it in the files', found == [''], found)
+    page('/settings/pause', 'time-still-on'); check('still on after a start', is_on())
     check('with the pause on, all goes once they are here', len(nobody_here('pause on')) > 0)
     leave_at_once(5); leave_at_once(45)
     # Over itself
     had = lab('has'); sim('terminate', DEV, ID); say('install again over it', sim('install', DEV, APP)); again = lab('has'); check('nothing is lost', again == had, '' if again == had else [had, again])
-    page('/settings/pause', 'pause-after-install'); on = ask('switched Pause before apps'); check('the pause is still on', on.startswith('1'), on)
+    page('/settings/pause', 'time-after-install'); check('it is still on', is_on())
     found = files(WORDS); check('no words of an entry in the files', found == [''], found)
     dump = subprocess.run(['pg_dump', '-a', os.environ['LAB_PG'] + '/lab_test'], capture_output=True).stdout; got = re.findall(WORDS.encode(), dump); check('and none on the server', len(dump) > 5000 and not got, f'{len(dump)} bytes, {set(got)}')
     sim('ui', DEV, 'appearance', 'dark'); page('/today', 'today-dark'); page('/settings/pause', 'pause-dark'); sim('ui', DEV, 'appearance', 'light')
@@ -94,7 +95,7 @@ def go():
     say('  files left:', run('sh', '-c', f'cd "{home()}" && find . -type f -size +0 | grep -v "/Caches/" | head -40'))
     nobody_here('signed out with the pause on'); shot('after-signed-out')
     before = len(asked()); start(); time.sleep(10); say('  a usual start, signed out, asks:', asked()[before:]); check('it stays signed out', wait('I already have an account', 5)); shot('start-signed-out')
-    page('/settings/pause', 'pause-page-signed-out'); check('and the plan stays gone', 'plan' not in pause_files() or 'on' not in ask('switched Pause before apps'), pause_files())
+    page('/settings/pause', 'pause-page-signed-out'); check('and the plan stays gone', 'plan' not in pause_files(), pause_files())
     say('crashes', crashes := run('sh', '-c', 'ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -c Muhasabah')); check('no crash', crashes == '0')
 try:
     for _ in range(240):
