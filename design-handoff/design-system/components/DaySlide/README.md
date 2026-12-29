@@ -17,7 +17,7 @@ The whole day as one bar to slide along. Each thing of the day is a piece of it:
 - Held, then up: an amount fills, step by step, and the bubble shows the number it will log. Only where there is an amount. Letting go where it began does nothing.
 - Held, then along: what is swept over is marked, and done together on letting go. Prayers are passed over: they are only ever logged one at a time. One Undo takes back the whole sweep.
 - Held, then down: the piece comes out and goes where it is let go, for today only. Prayers don't move, and nothing moves in the lists. Undo puts it back.
-- Slid on past the end by 12px for 130ms: the day beside comes in. Another day can be filled in like today, and "Back to today" is over the bar.
+- Slid on past the end by 7px for 180ms: the day beside comes in. Another day can be filled in like today, and "Back to today" is over the bar.
 - Two fingers together: seven days, then the last five weeks, both ending today, shaded as Rhythm shades them. A tap goes into a day; two fingers apart come back.
 - The phone gives a light tick for each piece passed, by its own touch setting. The website has none, and says so under "How the bar works".
 - On the website: the left mouse button does what a finger does, and two fingers on a trackpad, or Ctrl and the wheel, step back and in without zooming the page.
