@@ -80,12 +80,9 @@ import { useLastNight } from './useLastNight';
 import { useNow } from './useNow';
 import { useSteady } from './useSteady';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES, QUICK_TILES, type LogTarget } from './routes';
-import { pageMoves } from '@/utils/page-moves';
+import { PAGE_MOVES } from '@/utils/page-moves';
 import { useDelayed } from '@/features/shared/useDelayed';
 import { useShortcut } from '@/components/web/shortcuts';
-
-/** A tap that only stops the page opens nothing on the bar (DaySlide). */
-const PAGE = { onScroll: pageMoves, scrollEventThrottle: 16 };
 
 // PROPOSED (Today has no drawn state for these): the Prayer times page's own words, shorter
 const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; action: string }>> = {
@@ -485,7 +482,8 @@ export function TodayScreen() {
       <TabScreen
         webWidth="content"
         gap={6}
-        scrollProps={PAGE}
+        // A tap that only stops the page opens nothing on the bar
+        scrollProps={PAGE_MOVES}
         overline={`${longDay(today)} · ${hijriLabel(today)}`}
         title={name ? `${greeting(now)}, ${name}` : greeting(now)}
       >
