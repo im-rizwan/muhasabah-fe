@@ -111,7 +111,8 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Visit }) {
     visit.settle();
     flow.close();
   };
-  // Back pressed twice in a row closes it before anyone has read it. That is no answer: the next screen offers it
+  // Android's Back means "leave", also on the sheet, however soon it comes: that is no answer, and the next screen offers it.
+  // So does whatever closes it before anyone has read it, like a double press on the page's own Back
   const closed = () => (Date.now() - asked.current < TOO_SOON_MS || !leaving.current ? flow.close() : letGo());
   const onClosed = () => {
     flow.onClosed();
@@ -195,6 +196,7 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Visit }) {
               }}
               onNo={letGo}
               onClose={closed}
+              onBack={flow.close}
               onClosed={onClosed}
             />
           </>

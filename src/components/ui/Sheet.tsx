@@ -27,6 +27,8 @@ export interface SheetProps {
    * Leave it out for sheets that must be answered, like signing in again.
    */
   onClose?: () => void;
+  /** Android's Back, where that means something else than closing it. */
+  onBack?: () => void;
   /** `large` for choosers with long lists: up to nine tenths of the screen. Either way it's as tall as its content, and scrolls past that. */
   size?: 'content' | 'large';
   /** Called after the closing animation, when the sheet is gone. */
@@ -64,7 +66,7 @@ export function Sheet(props: SheetProps) {
 }
 
 /** The app's own sheet (iPad, iOS before 26, Android). */
-function CustomSheet({ visible, title, children, actions, onClose, size = 'content', onClosed }: SheetProps) {
+function CustomSheet({ visible, title, children, actions, onClose, onBack = onClose, size = 'content', onClosed }: SheetProps) {
   const theme = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -155,7 +157,7 @@ function CustomSheet({ visible, title, children, actions, onClose, size = 'conte
       animationType="none"
       statusBarTranslucent
       navigationBarTranslucent
-      onRequestClose={() => onClose?.()}
+      onRequestClose={() => onBack?.()}
     >
       <GestureHandlerRootView style={StyleSheet.absoluteFill}>
         <KeyboardAvoidingView behavior="padding" style={styles.wrap}>
