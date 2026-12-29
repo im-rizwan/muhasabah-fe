@@ -1,0 +1,36 @@
+PASS Today
+PASS the phone with the entries asks
+PASS says the day
+PASS stopped
+PASS locked
+PASS the phone first
+PASS asked twice
+PASS nothing happened
+PASS now it waits
+PASS Today says the day
+PASS also after a restart
+PASS closes for the day
+PASS Settings says the day
+PASS back to the lock
+PASS the scan opens there too
+PASS stopped: it is still open
+PASS and at the second start
+FAIL Today (Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code.)
+FAIL the phone with the entries asks (Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code.)
+FAIL press Erase them (Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code.)
+FAIL says the day (Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code.)
+FAIL press Keep my entries (Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code.)
+FAIL stopped (Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code.)
+PASS locked
+PASS the phone first
+FAIL asked twice (Erase your earlier entries? | Erase your earlier entries? | They’ll be erased on 12 January, and you begin with nothing logged. Until then you can stop it on a phone or browser that has them. | After that day nobody can bring them back, and we can’t either. | They’ll be erased on 12 January, and you begin with nothing logged. Until then you can stop it on a phone or browser that has them. | After that day nobody can bring them back, and we can’t either. | Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open your entries | They’re locked, and this device doesn’t have the key yet. | Code)
+FAIL nothing happened (Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code. | Open your entries | They’re locked, and this device doesn’t have the key yet. | Code | The recovery code you kept, or one from a device where you’re signed in. | On a phone: Settings, Recovery code, Add a device. In the browser where you signed up: Settings, Recovery code, Show my code.)
+PASS now it waits
+PASS Today says the day
+PASS also after a restart
+PASS closes for the day
+PASS Settings says the day
+PASS back to the lock
+PASS the scan opens there too
+PASS stopped: it is still open
+PASS and at the second start
