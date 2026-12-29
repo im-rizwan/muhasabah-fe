@@ -61,6 +61,9 @@ object PauseRules {
     else -> Answer.PAUSE
   }
 
+  /** The apps that ask first by the new choices and didn't by the old ones. Both: app → its limit, 0 for one that asks. */
+  fun asksAnew(was: Map<String, Long>, next: Map<String, Long>): Set<String> = next.filter { (app, limit) -> limit == 0L && was[app] != 0L }.keys
+
   /**
    * Openings between two looks that nobody answered, because the phone had put us to sleep or stopped us: the last
    * one, or null. `asks`: whether the app would have been asked about, or was closed for today, at that moment.
