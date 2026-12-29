@@ -25,13 +25,20 @@ final class UITests: XCTestCase {
     let e = all.allElementsBoundByIndex.last { $0.isHittable } ?? all.firstMatch
     e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); Thread.sleep(forTimeInterval: wait)
   }
-  func hide() { if app.keyboards.firstMatch.exists { app.swipeDown(velocity: .fast); Thread.sleep(forTimeInterval: 0.8) }; if app.keyboards.firstMatch.exists { app.staticTexts.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8) } }
+  /// In the middle of what is drawn: some texts have a twin without any size, which can't be tapped
+  func seen(_ q: XCUIElementQuery) -> XCUIElement? { q.allElementsBoundByIndex.filter { $0.frame.width > 8 && $0.frame.height > 8 }.min { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height } }
+  func middle(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+  func hide() { if app.keyboards.firstMatch.exists { app.swipeDown(velocity: .fast); Thread.sleep(forTimeInterval: 0.8) }; if app.keyboards.firstMatch.exists { if let t = app.staticTexts.allElementsBoundByIndex.first(where: { $0.frame.width > 8 && $0.frame.minY > 50 }) { middle(t) }; Thread.sleep(forTimeInterval: 0.8) } }
   func notNow() { let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]; if b.waitForExistence(timeout: 1.5) { b.tap() }; let c = app.buttons["Not Now"]; if c.exists { c.tap() } }
   func server(_ what: String) -> String { (try? String(contentsOf: URL(string: "http://localhost:3611/\(what)")!, encoding: .utf8)) ?? "" }
   func waits() -> Bool { !server("about").contains("\"removalDue\":null") }
   func lab(_ what: String, _ wait: TimeInterval) { app.open(URL(string: "muhasabah:///?lab=\(what)")!); Thread.sleep(forTimeInterval: wait) }
   func restart() { app.terminate(); app.launch(); Thread.sleep(forTimeInterval: 7) }
-  func start(_ label: String, _ wait: TimeInterval = 2) { let e = any(label); guard e.waitForExistence(timeout: 6) else { return check("press \(label)", false) }; e.tap(); Thread.sleep(forTimeInterval: wait) }
+  func start(_ label: String, _ wait: TimeInterval = 2) {
+    let q = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", label)); guard q.firstMatch.waitForExistence(timeout: 6) else { return check("press \(label)", false) }
+    for _ in 0..<4 { if let e = seen(q), e.isHittable { middle(e); break }; app.swipeUp(velocity: .slow); Thread.sleep(forTimeInterval: 1) }
+    Thread.sleep(forTimeInterval: wait)
+  }
   func test1() {
     _ = server("reset"); app.launch(); Thread.sleep(forTimeInterval: 6); if look != "light" { lab("out", 6) }
     lab("in", 14); check("Today", has("Fajr")); shot("today")
