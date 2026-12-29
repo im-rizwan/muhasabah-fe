@@ -9,6 +9,8 @@
 export interface QuranTexts {
   /** The verses of a surah, word for word, each ending with its number. */
   arabic: (surah: number) => readonly string[];
+  /** How many Arabic words each of its verses has. */
+  counts: (surah: number) => readonly number[];
   /** In everyday spelling without marks: to search in, never to show. */
   plain: (surah: number) => readonly string[];
 }
@@ -59,7 +61,15 @@ function once<T>(load: () => Promise<T>): () => Promise<T> {
 
 export const loadQuran = once<QuranTexts>(async () => {
   const [{ ARABIC }, { PLAIN }] = await Promise.all([import('./data/arabic.generated'), import('./data/plain.generated')]);
-  return { arabic: bySurah(ARABIC), plain: bySurah(PLAIN) };
+  const arabic = bySurah(ARABIC);
+  const counted = new Map<number, readonly number[]>();
+  const counts = (surah: number) => {
+    let all = counted.get(surah);
+    // Each ends with its number, which isn't a word
+    if (!all) counted.set(surah, (all = arabic(surah).map((verse) => Math.max(1, verse.trim().split(/\s+/).length - 1))));
+    return all;
+  };
+  return { arabic, counts, plain: bySurah(PLAIN) };
 });
 
 export const loadEnglish = once<Translation>(async () => {
