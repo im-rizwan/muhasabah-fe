@@ -48,6 +48,9 @@ internal object PhoneUse {
     return moves
   }
 
+  /** The app that is in front right now. */
+  fun inFront(context: Context, now: Long): String? = PauseRules.inFront(moves(context, now - 10 * PauseRules.MINUTE, now + 1_000))?.app
+
   fun today(context: Context, app: String): Long {
     val from = PauseStore.startOfDay()
     val now = System.currentTimeMillis()

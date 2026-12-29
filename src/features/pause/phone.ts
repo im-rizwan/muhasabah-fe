@@ -8,29 +8,43 @@ import { native, type PauseStatus, type PhoneApp, type UseDay } from '../../../m
 export const canPause = native !== null || apple !== null || shortcut !== null;
 
 /** As far back as Android keeps openings one by one. */
-const DAYS = 7;
+export const DAYS = 7;
+/** Our part on the phone starts beside the app: asked again once it had time to. */
+const SETTLES_MS = 1500;
 
 export interface PhoneKnows {
   status: PauseStatus;
+  /** The oldest first; the last one is today. */
   days: UseDay[];
   apps: PhoneApp[];
+  /** Asked for the second time since they came: what is wrong now is really wrong. */
+  settled: boolean;
 }
 
-/** Asked again on every return to the page: the person may just have been in the phone's settings. */
+const ask = (settled: boolean): Promise<PhoneKnows> =>
+  Promise.all([native!.status(), native!.use(DAYS), native!.apps()]).then(([status, days, apps]) => ({ status, days: JSON.parse(days) as UseDay[], apps: JSON.parse(apps) as PhoneApp[], settled }));
+
+/** Asked again on every return to the page: the person may just have been in the phone's settings, or in one of their apps. */
 export function usePhone(): { knows: PhoneKnows | null; refresh: () => void } {
   const [knows, setKnows] = useState<PhoneKnows | null>(null);
-  const refresh = useCallback(() => {
-    if (!native) return;
-    void Promise.all([native.status(), native.use(DAYS), native.apps()]).then(
-      ([status, days, apps]) => setKnows({ status, days: JSON.parse(days) as UseDay[], apps: JSON.parse(apps) as PhoneApp[] }),
-      () => undefined
-    );
-  }, []);
+  const [asked, setAsked] = useState(0);
+  const refresh = useCallback(() => setAsked((n) => n + 1), []);
   useFocusEffect(refresh);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => state === 'active' && refresh());
     return () => sub.remove();
   }, [refresh]);
+  useEffect(() => {
+    if (!native || !asked) return;
+    let here = true;
+    const tell = (next: PhoneKnows) => here && setKnows((had) => ({ ...next, settled: next.settled || !!had?.settled }));
+    void ask(false).then(tell, () => undefined);
+    const again = setTimeout(() => void ask(true).then(tell, () => undefined), SETTLES_MS);
+    return () => {
+      here = false;
+      clearTimeout(again);
+    };
+  }, [asked]);
   return { knows, refresh };
 }
 

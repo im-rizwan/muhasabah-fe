@@ -1,4 +1,4 @@
 import { PauseAppsScreen } from '@/features/pause/ui/PauseAppsScreen';
 
-/** Settings › Pause before apps › Choose apps (/settings/pause-apps). */
+/** Screen time › All apps (/settings/pause-apps). */
 export default PauseAppsScreen;

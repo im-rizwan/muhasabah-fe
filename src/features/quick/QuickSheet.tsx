@@ -9,7 +9,11 @@ import { QuickLog, type QuickLogItem } from '@/components/ui/QuickLog';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
+import { PAUSE_HREF } from '@/features/navigation';
+import { canPause } from '@/features/pause/phone';
+import { FEATURE, FEATURE_LINE, FEATURE_LINE_IPHONE } from '@/features/pause/words';
 import { makeStyles } from '@/theme';
+import { native } from '../../../modules/pause';
 import { FIND_HREF } from './go';
 import { LOG_FIRST, type Place } from './places';
 import { usePlaces } from './useWho';
@@ -24,8 +28,8 @@ const tile = ({ id, icon, title }: Place): QuickLogItem => ({ id, icon, label: t
 
 /**
  * Quick: what someone may need this moment, two presses from any tab. The
- * tools first, then a log of each kind, then Growth, which has no tab, and
- * the way into Find for everything else. Always the same things in the same
+ * tools first, then a log of each kind, then Growth and screen time, which have no
+ * tab, and the way into Find for everything else. Always the same things in the same
  * places, so it can be learned.
  */
 export function QuickSheet() {
@@ -67,6 +71,7 @@ export function QuickSheet() {
       </View>
       <ListGroup>
         <ListRow icon="intention" title={growth!.title} subtitle={growth!.places.map((p) => p.title).join(', ')} chevron onPress={() => go('/growth')} />
+        {canPause ? <ListRow icon="phone" title={FEATURE} subtitle={native ? FEATURE_LINE : FEATURE_LINE_IPHONE} chevron onPress={() => go(PAUSE_HREF)} /> : null}
       </ListGroup>
       <FindButton onPress={() => go(FIND_HREF)} />
     </Sheet>
