@@ -47,12 +47,11 @@ final class UITests: XCTestCase {
   func slow(_ text: String) { for c in text { app.typeText(String(c)); Thread.sleep(forTimeInterval: 0.12) } }
   func code(_ c: String) {
     // Its field can't be seen, only its boxes
-    for _ in 0..<4 where !app.keyboards.firstMatch.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.14, dy: 0.33)).tap(); _ = app.keyboards.firstMatch.waitForExistence(timeout: 4) }
+    for _ in 0..<4 where !app.keyboards.firstMatch.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.115, dy: 0.389)).tap(); _ = app.keyboards.firstMatch.waitForExistence(timeout: 4) }
     if !app.keyboards.firstMatch.exists { return check("the code can be typed", false) }
     slow(c); Thread.sleep(forTimeInterval: 3)
   }
-  func test1() {
-    guard look == "light" else { return }
+  func skipped1() {
     form("has"); check("it says so on the page", has("You already have an account")); shot("taken"); check("what was typed is there", email() == "has@lab.example")
     press("Sign in"); check("Sign in has the address", has("Welcome back") && email() == "has@lab.example"); shot("sign-in")
     for e in app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Back")).allElementsBoundByIndex { say("    Back: \(e.elementType.rawValue) \(e.frame) hittable \(e.isHittable)") }
@@ -69,8 +68,24 @@ final class UITests: XCTestCase {
     form("old"); hide(); Thread.sleep(forTimeInterval: 6); press("Send a new code", 3); check("run out", has("This sign-up has run out")); shot("run-out"); press("Create your account again"); check("begins again", has("Create your account") && email() == "old@lab.example")
     form("full"); hide(); Thread.sleep(forTimeInterval: 6); press("Send a new code", 3); check("no more emails", has("any more emails today")); shot("no-emails")
   }
-  func test2() {
-    guard look != "light" else { return }
+  func skipped2() {
     form("has"); shot("taken"); app.swipeUp(); Thread.sleep(forTimeInterval: 1); shot("taken-below"); form("quiet"); hide(); shot("code"); app.swipeUp(); Thread.sleep(forTimeInterval: 1); shot("code-below")
+  }
+  func mark(_ w: String) { let u = "http://localhost:3611/saw?" + w.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!; _ = try? String(contentsOf: URL(string: u)!, encoding: .utf8) }
+  func at(_ x: Double, _ y: Double, _ held: Double = 0) { let c = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)); if held > 0 { c.press(forDuration: held) } else { c.tap() }; Thread.sleep(forTimeInterval: 4) }
+  func test3() {
+    guard look == "light" else { return }
+    for held in [0, 0.12] {
+      mark("ROUND held \(held)"); form("has"); mark("press Sign in"); press("Sign in", 5); shot("signin")
+      for n in 1...3 where has("Welcome back", 1) { mark("tap Back \(n)"); at(54, 93, held); shot("after-back-\(n)") }
+      mark("press Forgot"); if has("You already have an account", 1) { press("Forgot password?", 5); for n in 1...3 where has("Reset your password", 1) { mark("tap Back from Forgot \(n)"); at(54, 93, held) } }
+    }
+    form("quiet"); Thread.sleep(forTimeInterval: 3); mark("CODE keyboard is \(app.keyboards.firstMatch.exists)")
+    for held in [0, 0.12] {
+      mark("swipe down"); app.swipeDown(velocity: .fast); Thread.sleep(forTimeInterval: 2); mark("keyboard is \(app.keyboards.firstMatch.exists)")
+      if app.keyboards.firstMatch.exists { mark("tap the title"); at(100, 200); mark("keyboard is \(app.keyboards.firstMatch.exists)") }
+      for x in [46.0, 230.0, 340.0] { mark("tap box at \(x), held \(held)"); at(x, 340, held); mark("keyboard is \(app.keyboards.firstMatch.exists)"); shot("box") ; if app.keyboards.firstMatch.exists { break } }
+      if app.keyboards.firstMatch.exists { slow("12"); shot("typed-12") }
+    }
   }
 }

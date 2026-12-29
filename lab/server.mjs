@@ -3,6 +3,7 @@ import fs from 'node:fs'; import http from 'node:http'; import path_ from 'node:
 const DIST = path_.resolve('dist'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const tries = {}; const asked = [];
 http.createServer((q, r) => {
+  if (q.url.startsWith('/saw')) { asked.push(`${new Date().toISOString().slice(14, 22)} ${decodeURIComponent(q.url.slice(5))}`); return void r.end('ok'); }
   let t = ''; q.on('data', (d) => (t += d)).on('end', () => {
     if (q.method === 'GET' && !q.url.startsWith('/api') && q.url !== '/asked' && fs.existsSync(DIST)) {
       let f = path_.join(DIST, decodeURIComponent(new URL(q.url, 'http://x').pathname));
