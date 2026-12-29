@@ -1,0 +1,8 @@
+FAIL the bar is there (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Monday 14 December · 5 Rajab | Good afternoon, Aisha | Maghrib at 6:04 PM | Salah today | Your routine | 1 of 8 done | Medicines | Tasks | Coming up | Goals)
+PASS slid on into yesterday (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Monday 14 December · 5 Rajab | Good afternoon, Aisha | Yesterday | Salah today | Your routine | 1 of 8 done | Medicines | Tasks | Coming up | Goals)
+PASS and back (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Monday 14 December · 5 Rajab | Good afternoon, Aisha | Maghrib at 6:04 PM | Salah today | Your routine | 1 of 8 done | Medicines | Tasks | Coming up | Goals)
+PASS a pinch steps back (Seven days)
+FAIL and on to the weeks (Seven days)
+FAIL a tap goes into a day (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Monday 14 December · 5 Rajab | Good afternoon, Aisha | Seven days | Salah today | Your routine | 1 of 8 done | Medicines | Tasks | Coming up | Goals)
+PASS 30 slides do nothing, 0 wrong
+PASS 15 scrolls from the bar open nothing, 0 wrong
