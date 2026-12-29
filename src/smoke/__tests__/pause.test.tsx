@@ -14,7 +14,7 @@ jest.setTimeout(SMOKE_TEST_TIMEOUT_MS);
 
 /** Screen time, in the real app on an Android phone: the figures first, one question for each app, and the truth about whether it works. */
 jest.mock('../../../modules/pause', () => ({
-  native: Object.fromEntries(['setPlan', 'clear', 'status', 'wanted', 'use', 'apps', 'icons', 'preview', 'openUseSettings', 'openOverSettings', 'openBackgroundSettings', 'openAppPage'].map((name) => [name, jest.fn()])),
+  native: Object.fromEntries(['setPlan', 'clear', 'status', 'opened', 'wanted', 'use', 'apps', 'icons', 'preview', 'openUseSettings', 'openOverSettings', 'openBackgroundSettings', 'openAppPage'].map((name) => [name, jest.fn()])),
 }));
 const { native } = jest.requireMock<{ native: Record<string, jest.Mock> }>('../../../modules/pause');
 const FINE: PauseStatus = { use: true, over: true, running: true, background: true, restricted: false, maker: 'google', missed: null, shown: 0, looked: 0, saw: null, sawAt: 0, noted: '[]', trouble: '', turnedBack: '{}', prayed: [] };

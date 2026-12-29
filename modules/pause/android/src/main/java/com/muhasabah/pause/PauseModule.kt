@@ -51,7 +51,12 @@ class PauseModule : Module() {
       )
     }
 
-    AsyncFunction("wanted") { PauseService.wanted.also { PauseService.wanted = null } }
+    // Whether the page for this was asked for from outside, and with which app's choice open
+    AsyncFunction("opened") { PauseService.opened }
+    AsyncFunction("wanted") {
+      PauseService.opened = false
+      PauseService.wanted.also { PauseService.wanted = null }
+    }
 
     // Empty until the person has switched it on
     AsyncFunction("use") { days: Int -> if (PhoneUse.allowed(context)) PhoneUse.days(context, days) else "[]" }
@@ -68,12 +73,14 @@ class PauseModule : Module() {
     AsyncFunction("openAppPage") { open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS) }
   }
 
+  /** On top of our own page where there is one, so that Back always comes back to it and not to a page of the settings from earlier. */
   private fun open(page: String) {
-    val here = Intent(page, Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val from = appContext.currentActivity
+    val flags = if (from == null) Intent.FLAG_ACTIVITY_NEW_TASK else 0
     try {
-      context.startActivity(here)
+      (from ?: context).startActivity(Intent(page, Uri.fromParts("package", context.packageName, null)).addFlags(flags))
     } catch (_: Exception) {
-      context.startActivity(Intent(page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      (from ?: context).startActivity(Intent(page).addFlags(flags))
     }
   }
 }
