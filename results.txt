@@ -1,0 +1,21 @@
+PASS it says so on the page 
+PASS what was typed is there 
+PASS Sign in has the address 
+PASS Back: the page as it was 
+PASS Forgot has it too 
+PASS from there to Sign in 
+PASS again the page 
+PASS Create account is back 
+PASS 201 for an address: the code page 
+PASS a wrong code says what to do 
+PASS closed and opened again: the code page 
+PASS too old 
+PASS a new one 
+PASS Sign in from the code page 
+PASS Change email 
+PASS and then it opens on Sign in 
+PASS confirmed already 
+FAIL press Skip Back | Back | Welcome back | Sign in to return to your day. | Your email is already confirmed | Sign in to continue. | These open without signing in | Qibla | Qibla | Quran | Quran | Email | Email | done@lab.example | Password | Password | Show password | Forgot password? | Forgot password? | Sign in | Sign in | Sign in with your other phone | Sign in with your other phone | New to Muhasabah? Crea
+FAIL press Create account Back | Back | Welcome back | Sign in to return to your day. | Your email is already confirmed | Sign in to continue. | These open without signing in | Qibla | Qibla | Quran | Quran | Email | Email | done@lab.example | Password | Password | Show password | Forgot password? | Forgot password? | Sign in | Sign in | Sign in with your other phone | Sign in with your other phone | New to Muhasabah? Crea
+FAIL press 18 or over Back | Back | Welcome back | Sign in to return to your day. | Your email is already confirmed | Sign in to continue. | These open without signing in | Qibla | Qibla | Quran | Quran | Email | Email | done@lab.example | Password | Password | Show password | Forgot password? | Forgot password? | Sign in | Sign in | Sign in with your other phone | Sign in with your other phone | New to Muhasabah? Crea
+FAIL press Continue Back | Back | Welcome back | Sign in to return to your day. | Your email is already confirmed | Sign in to continue. | These open without signing in | Qibla | Qibla | Quran | Quran | Email | Email | done@lab.example | Password | Password | Show password | Forgot password? | Forgot password? | Sign in | Sign in | Sign in with your other phone | Sign in with your other phone | New to Muhasabah? Crea
