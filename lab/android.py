@@ -46,7 +46,7 @@ def lab(what, wait=60):
         if any(l.startswith(('DONE', 'FAILED')) for l in log): break
         time.sleep(1)
     check(f'lab {what}', any(l.startswith('DONE') for l in log)); say('   ', *log); time.sleep(3)
-def restart(): sh(f'am force-stop {APP}'); sh(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(8)
+def restart(): sh(f'am force-stop {APP}'); time.sleep(3); sh(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(8)
 adb('root'); time.sleep(4); adb('wait-for-device'); adb('reverse', 'tcp:3611', 'tcp:3611')
 sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 1')
 sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS')

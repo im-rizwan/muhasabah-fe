@@ -47,7 +47,7 @@ final class UITests: XCTestCase {
     Thread.sleep(forTimeInterval: wait)
   }
   func test1() {
-    _ = server("reset"); app.launch(); Thread.sleep(forTimeInterval: 6); if look != "light" { lab("out", 6) }
+    app.launch(); Thread.sleep(forTimeInterval: 6); if look != "light" { lab("out", 6) }; _ = server("reset")
     lab("in", 14); check("Today", has("Fajr")); shot("today")
     _ = server("wait"); restart(); check("the phone with the entries asks", has("Your entries will be erased on")); shot("waits"); press("Erase them"); check("says the day", has("That happens on")); shot("let-go")
     restart(); press("Keep my entries"); check("stopped", !waits()); shot("kept")
