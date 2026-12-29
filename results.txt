@@ -1,0 +1,14 @@
+PASS slow scrolling and Back at once: the question is what the page showed (12 of 12)
+PASS and "Carry on" is a verse that was on the screen (12 of 12)
+SEEN three-seconds: page (not looked at: that takes seconds); asked None
+PASS three-seconds isn’t asked (None)
+SEEN skimmed: page Read verse 1; asked You read Al-Mulk 1
+SEEN fast-reader: page Read 1 to 8; asked You read Al-Mulk 1 to 8
+PASS fast-reader is asked (You read Al-Mulk 1 to 8)
+SEEN slow-reader: page Read 1 to 4; asked You read Al-Mulk 1 to 4
+PASS slow-reader is asked (You read Al-Mulk 1 to 4)
+SEEN flung-then-read: page Read 9 verses; asked You read 9 verses
+PASS flung-then-read is asked (You read 9 verses)
+PASS the longest verse isn’t read before its end was there (None)
+SEEN longest: None
+PASS arabic-alone: asked exactly what the page showed (page: Read 1 to 8; asked: You read Al-Mulk 1 to 8)
