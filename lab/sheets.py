@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 src, out = Path(sys.argv[1]), Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
 W, GAP, TOP, PER = 400, 12, 22, 6
 passes = {}
-for f in sorted(src.glob('*.png'), key=lambda f: f.stat().st_mtime):
+for f in sorted(src.glob('*.png'), key=lambda f: f.name):
     key = next(p for p in ('small-large-text-', 'large-text-', 'light-', 'dark-', 'narrow-') if f.name.startswith(p))
     passes.setdefault(key, []).append(f)
 for key, files in passes.items():
