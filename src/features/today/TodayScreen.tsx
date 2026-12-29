@@ -43,7 +43,10 @@ import { StartSmallCard } from '@/features/routine/ui/StartSmallCard';
 import { OwnDay } from '@/features/own/ui/OwnLists';
 import { useOwnSheets } from '@/features/own/ui/useOwnSheets';
 import { rowsOn } from '@/features/own/logic';
-import { EveningLine } from '@/features/pause/ui/EveningLine';
+import { PAUSE_HREF } from '@/features/navigation';
+import { canPause } from '@/features/pause/phone';
+import { isEvening as looksBack, LookBack, screenTimeNote, usePhoneDay } from '@/features/pause/ui/LookBack';
+import { closeNote } from '@/features/shared/closed-notes';
 import { useGoalSheets } from '@/features/routine/ui/useGoalSheets';
 import { useRoutineSheets } from '@/features/routine/ui/useRoutineSheets';
 import { useDayForRoutine } from '@/features/routine/useDayForRoutine';
@@ -77,6 +80,8 @@ import { useDelayed } from '@/features/shared/useDelayed';
 import { useShortcut } from '@/components/web/shortcuts';
 
 // PROPOSED (Today has no drawn state for these): the Prayer times page's own words, shorter
+/** The note about screen time, by which it is remembered once closed. */
+const SCREEN_TIME = 'screen-time';
 const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; action: string }>> = {
   notSet: {
     title: 'Your prayer times aren’t set up yet',
@@ -240,7 +245,10 @@ export function TodayScreen() {
   // Nobody comes back from days nothing was asked on, nor after beginning again a moment ago
   const back = !apart && quiet && logs === 'known' && !loggedAnything(summary.data) && !excusedOn(routine.calendar, today);
   // Until everything that could be said is known, nothing is: it would push the day down once they have begun
-  const allKnown = logs === 'known' && !times.isLoading && !config.isLoading && remindersRead && quiet !== null && routine.known;
+  // Undefined while it's being read. Null for someone who hasn't set screen time up, or whose phone can't
+  const phone = usePhoneDay(canPause && looksBack(now));
+  const phoneRead = !canPause || !looksBack(now) || phone !== undefined;
+  const allKnown = phoneRead && logs === 'known' && !times.isLoading && !config.isLoading && remindersRead && quiet !== null && routine.known;
   const returning = useSteady(back, allKnown, today);
   const offer = returning ? nextOpen(prayers) : null;
   const timesNotice = problem ? TIMES_NOTICE[problem] : null;
@@ -279,6 +287,18 @@ export function TodayScreen() {
         : null,
       // Nobody is offered anything on their first day, or on the day they come back
       timesOk && !firstDay && !returning ? (reminderOffer ?? reminderNews) : null,
+      phone === null && !firstDay && !returning
+        ? {
+            id: SCREEN_TIME,
+            icon: 'phone',
+            ...screenTimeNote,
+            // Looked at once, it has said what it is there for
+            onAction: () => {
+              closeNote(SCREEN_TIME, null);
+              router.push(PAUSE_HREF);
+            },
+          }
+        : null,
     ].filter((n): n is TodayNote => n !== null),
     allKnown,
     today
@@ -304,6 +324,8 @@ export function TodayScreen() {
       <DayPrayers state={logs} prayers={prayers} words={words} logging={logging} before={night.row} />
     </Enter>
   );
+  // Drawn by itself, and only for someone who set screen time up
+  const backBlock = () => (phone ? <LookBack phone={phone} prayers={prayers} quran={summary.data?.quran ?? []} /> : null);
   const tasksBlock = () => (
     <Enter index={i++}>
       <View style={styles.blocks}>
@@ -409,6 +431,7 @@ export function TodayScreen() {
           <View style={styles.grid} testID="today-columns">
             <View style={styles.column}>
               {dayBlock()}
+              {backBlock()}
               {goalsBlock()}
               {intentionsBlock()}
             </View>
@@ -422,6 +445,7 @@ export function TodayScreen() {
         ) : (
           <>
             {dayBlock()}
+            {backBlock()}
             {routineBlock()}
             {ownBlock()}
             {tasksBlock()}
@@ -430,7 +454,6 @@ export function TodayScreen() {
             {alsoBlock()}
           </>
         )}
-        <EveningLine now={now} />
         {notes.after.map((n) => (
           <LinkButton key={n.id} variant="caption" align="center" onPress={n.onAction!}>
             {n.after}

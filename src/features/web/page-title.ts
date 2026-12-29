@@ -1,3 +1,5 @@
+import { FEATURE } from '@/features/pause/words';
+
 /**
  * The browser tab's title for each page (page-title.web.ts and WebPageTitle).
  * Kept here, free of web code, so it can be tested anywhere.
@@ -42,8 +44,10 @@ const EXACT: Record<string, string> = {
   '/settings/privacy': 'Your privacy',
   '/settings/recovery': 'Recovery code',
   '/settings/reminders': 'Reminders',
-  '/settings/pause': 'Pause before apps',
-  '/settings/pause-apps': 'Choose apps',
+  '/settings/pause': FEATURE,
+  '/settings/pause-apps': 'All apps',
+  '/settings/pause-question': 'The question page',
+  '/settings/pause-steps': 'Set up an app',
   '/settings/connection': 'Connection',
   '/settings/lists': 'Choices when you log',
   '/account': 'Account',

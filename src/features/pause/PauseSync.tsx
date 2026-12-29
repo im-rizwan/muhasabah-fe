@@ -8,20 +8,20 @@ import { useAuthStore } from '@/store/auth';
 import { native } from '../../../modules/pause';
 import { apple, shortcut } from '../../../modules/pause/iphone';
 import { useKnown } from './known';
-import { NOTHING_KNOWN } from './plan';
 import { canPause } from './phone';
 import { Tell } from './Tell';
 import { usePauseSettings } from './settings';
 
-/** The standing notification opens this address. */
-const FROM_NOTIFICATION = `muhasabah://${PAUSE_HREF}`;
+/** The standing notification opens this address, and "Change or turn off this limit" the same one with the app's name. */
+const HERE = `muhasabah://${PAUSE_HREF}`;
 let followed = false;
 
-/** With the app closed, the check of who is signed in ends on Today: from there it goes on to where the notification meant. */
+/** With the app closed, the check of who is signed in ends on Today: from there it goes on to where the press meant. */
 async function follow(): Promise<void> {
   if (followed) return;
   followed = true;
-  if ((await Linking.getInitialURL().catch(() => null)) === FROM_NOTIFICATION) router.navigate(PAUSE_HREF);
+  const [page, app] = ((await Linking.getInitialURL().catch(() => null)) ?? '').split('?app=');
+  if (page === HERE) router.navigate(app ? { pathname: PAUSE_HREF, params: { app: decodeURIComponent(app) } } : PAUSE_HREF);
 }
 
 /** The phone's own part stops, and forgets the plan and what it counted. */
@@ -31,7 +31,7 @@ function clearPhone(): void {
 }
 whenForgotten(clearPhone);
 
-/** Nobody is signed in, whichever way that came: no pause comes. Asked in the root layout, which is always there. */
+/** Nobody is signed in, whichever way that came: nothing asks. Asked in the root layout, which is always there. */
 export function useNoPauseSignedOut(): void {
   const out = useAuthStore((s) => s.status === 'signedOut');
   useEffect(() => {
@@ -56,8 +56,8 @@ export function PauseSync() {
     if (native && userId) void follow();
   }, [userId]);
   if (!canPause || !user || !loaded) return null;
-  // Someone's prayers and routine are only looked at for those who turned it on
-  return on ? <Knowing user={user} /> : <Tell known={NOTHING_KNOWN} />;
+  // Someone's prayers are only looked at for those who turned it on
+  return on ? <Knowing user={user} /> : <Tell known={null} />;
 }
 
 function Knowing({ user }: { user: Parameters<typeof useKnown>[0] }) {

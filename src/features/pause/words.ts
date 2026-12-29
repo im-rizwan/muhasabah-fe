@@ -1,5 +1,5 @@
 /**
- * Every word of the pause itself, in one place, so it can be read as a whole.
+ * Every word of screen time that isn't on a page of its own, in one place, so it can be read as a whole.
  *
  * It asks and never tells off: no "again?", no "you've wasted", no count of how
  * often someone went on, and nothing about what Allah thinks of it. Worship is
@@ -9,85 +9,82 @@
 /** What the phone's own settings list the app as. */
 export const APP_NAME = 'Muhasabah';
 
+/** What this is called, everywhere: in Settings, under Quick, on the website and in the notification. */
+export const FEATURE = 'Screen time';
+/** Its line where it stands in a list. */
+export const FEATURE_LINE = 'How long you use your phone';
+export const FEATURE_LINE_IPHONE = 'Asks you before an app opens';
+
+/** On Today, one evening, for someone who hasn't set it up: closed or looked at, it never comes back. */
+export const NOTE = {
+  android: { title: 'How long were you on your phone today?', words: 'See it here, and get help with the apps that take too much.', action: 'Take a look' },
+  iphone: { title: 'Do you open some apps without thinking?', words: 'Muhasabah can ask you first. Then you choose.', action: 'Take a look' },
+} as const;
+
+/** The page before an app. */
 export const PAUSE = {
-  before: 'Before {app}',
-  today: '{time} today',
+  opening: 'You’re opening {app}',
+  today: '{time} today so far',
   minutes: '{m} min',
   hours: '{h} h {m} min',
   onlyHours: '{h} h',
-  leave: 'Leave it for now',
-  open: 'Open {app}',
-  openIn: 'Open {app} in {n}',
-  rest: 'No more pauses today',
-  /** Instead of the offer while a prayer is in and not logged. "Open" waits no longer for it, and no less. */
-  prayer: { first: 'Pray first', prayed: 'I’ve prayed' },
-  /** Once a limit is reached that they set themselves. */
+  ask: 'Do you want to open {app} now?',
+  leave: 'No, not now',
+  open: 'Yes, open it',
+  openIn: 'You can open it in {n} seconds',
+  openInOne: 'You can open it in 1 second',
+  /** In an example, before anyone chose an app. */
+  other: 'the app',
+  /** Comes first while a prayer is in and not logged. Going on waits no longer for it, and no less. */
+  prayer: { first: 'Pray first', prayed: 'I’ve prayed', open: 'Open {app}', example: 'It’s time for Isha' },
+  /** Once the time is over that they chose themselves. */
   limit: {
-    title: 'That’s the {time} of {app} you chose for today',
-    body: 'It opens again tomorrow.',
-    leave: 'Leave it until tomorrow',
-    finish: 'Two minutes to finish something',
-    lift: 'I need it today',
-    liftIn: 'You can open it in {n}',
-    lifted: 'Open {app} for today',
-    soon: '{m} minutes left of {app} today',
-    soonOne: 'One minute left of {app} today',
+    body: '{app} opens again tomorrow.',
+    close: 'Close {app}',
+    more: '10 more minutes',
+    change: 'Change or turn off this limit',
+    page: 'muhasabah:///settings/pause',
+    soon: '{m} minutes of {app} left today',
+    soonOne: '1 minute of {app} left today',
   },
 } as const;
 
-export const PRAYER = { in: '{prayer} is in', until: 'Until {time}', friday: 'It’s Friday' } as const;
+/** "Your 30 minutes for today are over", "Your 1 hour for today is over". */
+export const LIMIT_TITLE = { many: 'Your {time} for today are over', one: 'Your {time} for today is over' } as const;
 
-export const BREATH = { in: 'Breathe in', out: 'Breathe out', body: 'Is this what you want right now?' } as const;
+export const PRAYER = { in: 'It’s time for {prayer}' } as const;
 
-/** Under a dhikr or a verse. It has to stay true: going on never waits for either. */
-export const INVITE = 'Only if you’d like to. You can go on either way.';
+/** Under a dhikr. It has to stay true: going on never waits for it. */
+export const DHIKR = { once: 'Once, if you’d like to', times: '{n} times, if you’d like to' } as const;
 
-export const DHIKR = { of: '{n} of {times}', once: 'Tap when you’ve said it', done: 'Said', press: 'Count one' } as const;
-
-/** What are you opening it for? Neither question has to be answered, and the answer isn't kept. */
-export const ASK = {
-  body: 'What are you opening it for?',
-  reasons: [
-    { label: 'To answer someone', line: ' to answer someone' },
-    { label: 'To post something', line: ' to post something' },
-    { label: 'Just to look', line: ' just to look' },
-  ],
-  tell: 'Tell me after',
-  afters: [5, 15],
-  line: '{m} minutes since you opened {app}{reason}',
-} as const;
-
-/** One thing of their own day, as a button on the pause. */
-export const INSTEAD = { words: 'Or: {thing}', page: 'muhasabah:///today' } as const;
-
-export const SEASON_BEGINS = 'Your pause before apps begins today, for {season}';
-
-/** The iPhone's page. Its second button is pressed twice, because Apple's page can't count seconds. */
+/** Apple's page before an app (only in a build with Apple's Screen Time). Its second button is pressed twice, because it can't count seconds. */
 export const APPLE = {
+  question: 'Do you want to open this now?',
   leave: PAUSE.leave,
-  open: PAUSE.open,
+  open: PAUSE.prayer.open,
   openFor: 'For {m} minutes',
   again: 'Press again to open {app}',
   prayFirst: PAUSE.prayer.first,
   prayed: PAUSE.prayer.prayed,
-  limitTitle: 'That’s the time you chose for {app} today',
-  limitBody: PAUSE.limit.body,
-  limitLeave: PAUSE.limit.leave,
-  limitLift: PAUSE.limit.lift,
+  limitTitle: 'Your time for {app} today is over',
+  limitBody: 'It opens again tomorrow.',
+  limitLeave: 'Close it',
+  limitLift: 'I need it today',
   limitWait: 'Press it once more in a minute, and it opens for today.',
-  soon: 'Five minutes left of an app you set a limit for',
+  soon: '5 minutes left of an app you gave a limit',
 } as const;
 
 /** More of the iPhone's page before an app, when it comes through Shortcuts. */
 export const SHORTCUT = {
   openYourself: 'Go back to {app}, or open it again. It opens at once now.',
-  other: 'the app',
+  closed: '{app} stays closed for now',
+  home: 'Swipe up to go to your home screen.',
 } as const;
 
 export const NOTIFICATION = {
-  channel: 'Pause before apps',
-  about: 'Android asks for this while the pause is on. You can switch it off here, and the pause goes on working.',
-  title: 'Pause before apps is on',
-  body: 'Tap to change it or switch it off',
+  channel: FEATURE,
+  about: 'Android asks for this while Muhasabah looks after your apps. You can switch it off here, and it goes on working.',
+  title: `${FEATURE} is on`,
+  body: 'Tap to change it or turn it off',
   page: 'muhasabah:///settings/pause',
 } as const;

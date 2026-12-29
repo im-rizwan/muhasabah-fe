@@ -4,15 +4,32 @@ import { requireOptionalNativeModule } from 'expo';
 export interface PauseStatus {
   /** "Usage access" is on in the phone's settings: Android says which app was open, and for how long. */
   use: boolean;
-  /** "Display over other apps" is on: the pause can open in front. */
+  /** "Display over other apps" is on: our page can open in front. */
   over: boolean;
   /** It is noticing openings right now. */
   running: boolean;
-  /** No pauses until then (milliseconds), or 0. */
-  restUntil: number;
+  /** The person let it work in the background: Android's own battery saving leaves it alone. */
+  background: boolean;
+  /** They took that away altogether, in the phone's settings. */
+  restricted: boolean;
+  /** Who made the phone, in small letters: "oneplus". */
+  maker: string;
+  /** The last opening that nobody answered: { app, at, stopped } as JSON, or null. `stopped`: the phone had ended us; otherwise it had put us to sleep. */
+  missed: string | null;
+  /** When our page last stood in front of an app (milliseconds), or 0. */
+  shown: number;
+  /** When it last looked which app is open, or 0. */
+  looked: number;
+  /** The last app that it saw come to the front, and when. In memory only. */
+  saw: string | null;
+  sawAt: number;
+  /** The last few openings of apps they chose: [{ at, app, did }] as JSON. In memory only, to find out what is wrong. */
+  noted: string;
+  /** The last thing that went wrong inside, or "". */
+  trouble: string;
   /** Day → how often they left an app for now (JSON). How often they went on isn't kept. */
   turnedBack: string;
-  /** Prayers they said on the pause they have prayed ("2026-12-27/ASR"). Nothing was logged by it. */
+  /** Prayers they said on that page they have prayed ("2026-12-27/ASR"). Nothing was logged by it. */
   prayed: string[];
 }
 
@@ -39,16 +56,17 @@ export interface PauseNative {
   /** Forgets everything and stops. */
   clear(): Promise<void>;
   status(): Promise<PauseStatus>;
-  rest(until: number): Promise<void>;
   /** The last days, the oldest first (UseDay[], as JSON); "[]" until it is switched on. */
   use(days: number): Promise<string>;
   /** PhoneApp[], as JSON. */
   apps(): Promise<string>;
   icons(ids: string[]): Promise<Record<string, string>>;
-  /** Shows the pause as it will look. Nothing is opened or counted. */
-  preview(app: string): Promise<void>;
+  /** Shows the question as it will look, at a prayer's time or not. Nothing is opened or counted. */
+  preview(app: string, atPrayer: boolean): Promise<void>;
   openUseSettings(): Promise<void>;
   openOverSettings(): Promise<void>;
+  /** Android's own question, whether it may always run in the background. */
+  openBackgroundSettings(): Promise<void>;
   openAppPage(): Promise<void>;
 }
 
