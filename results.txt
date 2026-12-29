@@ -1,0 +1,55 @@
+PASS nothing runs before anyone chose an app
+PASS says what usage access is for
+PASS today first
+PASS YouTube with its minutes today
+PASS asks for the second switch then, not before
+PASS then for the background
+PASS Android allows it in the background
+PASS the row says so
+PASS it runs
+PASS the question came before YouTube (page, 0.2 s)
+PASS says what and asks
+PASS and how long today
+PASS No goes home (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS asked again at the next opening
+PASS Back goes home (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity'))
+PASS Yes opens YouTube (('com.google.android.youtube', 'com.google.android.apps.youtube.app.watchwhile.InternalMainActivity'))
+PASS and nothing asks again in it
+PASS back within ten minutes: no question
+PASS an app without a rule just opens
+PASS it still runs
+PASS refused: the same page lies over Chrome (cover, 1.5 s)
+PASS with the same words
+PASS No goes home, and it is gone (('com.google.android.apps.nexuslauncher', '.NexusLauncherActivity') )
+PASS ten openings, ten questions, each gone after ([1.1, 0.2, 1.2, 0.6, 1.4, 0.8, 0.5, 0.8, 0.8, 0.9])
+PASS the home button takes it away
+PASS screen off and on: it asks again (cover)
+PASS Yes goes on to Chrome (('com.android.chrome', 'com.google.android.apps.chrome.Main'))
+PASS and it stays away
+FAIL its own view says what happened
+FAIL refused to go home: it stays and says how
+PASS and goes once they went
+PASS over its time: closed at once (cover)
+PASS refused to open Muhasabah: it says so
+PASS and the right page is ready there
+FAIL ten more minutes open it
+PASS and hold
+FAIL stopped by the phone: it comes back by itself (4 s, pid 9845)
+PASS closes once the minute is over
+PASS leads to that app
+PASS stopped, the notification still opens the page
+PASS asleep, nobody asks
+PASS and the page says so
+PASS awake again it asks (page, 0.6 s)
+PASS and the page takes it back
+PASS without that right, the page asks for it (['Back', 'Back', 'Screen time', 'Your phone may stop this', 'To save battery, it can put Muhasabah to sleep. Then your apps open without a question.', 'Prevent it', 'Prevent it', 'Today so far'])
+PASS no crash before the restart
+PASS it runs again after a restart
+PASS and asks (page)
+PASS all off ends it
+PASS and Chrome opens as usual
+PASS on again
+PASS it is under Quick
+PASS what it keeps is locked
+PASS no crash
+PASS never frozen
