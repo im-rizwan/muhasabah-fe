@@ -18,3 +18,6 @@ export const labStore = {
 ''')
 p = Path('src/features/quran/ui/ReadingOffer.tsx'); s = p.read_text(); a = "keep.state((s) => s.standing === 'open')"
 assert a in s; p.write_text(s.replace(a, "keep.state((s) => s.standing !== 'locked')"))
+# No test build may ever reach the live server
+p = Path('src/constants/config.ts'); s = p.read_text(); a = 'https://muhasabah-api.onrender.com'
+assert a in s; p.write_text(s.replace(a, 'https://nowhere.invalid'))

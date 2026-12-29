@@ -48,10 +48,11 @@ def a():
     gestures(); reader(); quiet(NORMAL); leave('back-gesture', swipe_back); logged('back-gesture'); gestures(False)
     fresh(); reader(); quiet(NORMAL); leave('the-bars-back', lambda: tap('Back', 3, .3)); tap('Not now', 2, 1.5); check('after "Not now" nothing asks', offer() is None)
     fresh(); reader(); quiet(NORMAL); leave('back-twice-fast', lambda: shell('input keyevent BACK; sleep 0.3; input keyevent BACK'), (2,)); bar('back-twice-fast'); logged('back-twice-fast')
+    fresh(); reader(); quiet(NORMAL); leave('back-twice-slowly', lambda: shell('input keyevent BACK; sleep 3; input keyevent BACK'), (2,)); bar('back-twice-slowly')
     fresh(); reader(); quiet(NORMAL); shell('input keyevent POWER'); time.sleep(4); shell('input keyevent WAKEUP; wm dismiss-keyguard'); time.sleep(1.5); leave('screen-off-then-back', went); tap('Not now', 2)
     fresh(); reader(); quiet(NORMAL); shell('cmd uimode night yes'); time.sleep(3); shot('dark'); shell('cmd uimode night no'); time.sleep(2); leave('dark-and-light-then-back', went); tap('Not now', 2)
     fresh(); reader(); quiet(NORMAL); time.sleep(12); p = pill(); tap('Read 1', 2, 1.5); shot('pressed-the-pill'); check('a press on the page’s own line asks', offer() is not None); f = find('To verse, one later'); f and shell(f'input tap {f[0]} {f[1]}'); time.sleep(.8); shot('changed'); check('one verse later', said_range(offer())[-1] == said_range(p)[-1] + 1, f'{p} {offer()}'); tap('Log it', 2, 1.5); shot('logged-on-the-page'); check('the reader stays, and counts from nothing', pill() is None and bool(refs()), str(pill()))
-    quiet([(12, 700, 700), (9, 0, 0)]); q = pill(); check('reading on counts only what is new', q is not None and said_range(q)[0] > said_range(p)[-1], f'{p} then {q}')
+    quiet([(12, 900, 700), (9, 900, 700), (12, 0, 0)]); q = pill(); check('reading on counts only what is new', q is not None and said_range(q)[0] > said_range(p)[-1], f'{p} then {q}')
 def b():
     fresh(); reader(); quiet(NORMAL); home(); time.sleep(4); shell(f'am start -n {APP}/.MainActivity'); time.sleep(2); check('home and return: nothing is asked in the reader', offer() is None); leave('home-return-back', went); tap('Not now', 2)
     for name, close in (('killed-by-the-phone', lambda: (home(), time.sleep(3), shell(f'am kill {APP}'))), ('closed-at-once', lambda: shell(f'am force-stop {APP}'))):
@@ -78,7 +79,7 @@ def c():
         print(f'   slow {n} {start_at}: page {p}; asked {o}; on screen {names}; carry on {at}', flush=True)
     check('slow scrolling and Back at once: the question is what the page showed', right[0] == right[2], f'{right[0]} of {right[2]}'); check('and "Carry on" is a verse that was on the screen', right[1] == right[2], f'{right[1]} of {right[2]}')
     for name, steps, want in (('three-seconds', [(1, 0, 0)], False), ('skimmed', [(.3, 1100, 250)] * 10, None), ('fast-reader', [(4, 900, 500)] * 6, True), ('slow-reader', [(18, 600, 700)] * 4, True), ('flung-then-read', [(.3, 1200, 100)] * 5 + NORMAL, True)):
-        fresh(); surah(); quiet(steps); time.sleep(.2); p = pill(); went(); time.sleep(1.2); shot(name); o = offer(); results.append(f'SEEN {name}: page {p}; asked {o}'); print(results[-1], flush=True)
+        fresh(); surah(); quiet(steps); time.sleep(.2); p = pill() if want is not False else '(not looked at: that takes seconds)'; went(); time.sleep(1.2); shot(name); o = offer(); results.append(f'SEEN {name}: page {p}; asked {o}'); print(results[-1], flush=True)
         if want is not None: check(name + (' is asked' if want else ' isn’t asked'), bool(o) == want, str(o))
     fresh(); reader('2:282'); time.sleep(20); check('the longest verse isn’t read before its end was there', pill() is None, str(pill())); quiet([(1, 900, 700)] * 3 + [(4, 0, 0)]); shot('longest'); results.append(f'SEEN longest: {pill()}')
     fresh(); reader(); tap('How it looks', 3, 1.5); tap('Show the translation', 2, 1); back(); time.sleep(1.5); quiet([(14, 700, 700), (14, 0, 0)]); shot('arabic-alone'); leave('arabic-alone', went)

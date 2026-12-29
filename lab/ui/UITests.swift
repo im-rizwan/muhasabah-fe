@@ -35,11 +35,11 @@ final class UITests: XCTestCase {
 
   func test1Reading() {
     open("%2Fworship%3Fsection%3Dquran", 14); shot("worship-quran")
-    press("Start reading", 3); shot("fatihah"); check("Al-Fatihah opens at its first verse", refs().first?.hasPrefix("Al-Fatihah, verse 1@") ?? false, refs().joined(separator: " "))
-    for _ in 0..<3 { drag(0.8, 0.3) }; shot("scrolled"); check("scrolling goes on", !(refs().first?.hasPrefix("Al-Fatihah, verse 1@") ?? true), refs().joined(separator: " "))
+    press("Start reading", 3); shot("fatihah"); check("Al-Fatihah opens at its first verse", refs().first?.replacingOccurrences(of: ", read@", with: "@").hasPrefix("Al-Fatihah, verse 1@") ?? false, refs().joined(separator: " "))
+    for _ in 0..<3 { drag(0.8, 0.3) }; shot("scrolled"); check("scrolling goes on", !(refs().first?.replacingOccurrences(of: ", read@", with: "@").hasPrefix("Al-Fatihah, verse 1@") ?? true), refs().joined(separator: " "))
     for _ in 0..<8 { drag(0.85, 0.1) }; shot("after-flings"); check("flings end on verses", !refs().isEmpty, refs().joined(separator: " "))
 
-    open("%2Fquran%2Fread%2367%3A13.1"); shot("mulk-13"); check("opens at 67:13 exactly", refs().first?.hasPrefix("Al-Mulk, verse 13@") ?? false, refs().joined(separator: " "))
+    open("%2Fquran%2Fread%2367%3A13.1"); shot("mulk-13"); check("opens at 67:13 exactly", refs().first?.replacingOccurrences(of: ", read@", with: "@").hasPrefix("Al-Mulk, verse 13@") ?? false, refs().joined(separator: " "))
     drag(0.3, 0.7, slow: true); shot("pulled-down"); say("after one slow pull: " + refs().joined(separator: " "))
     for _ in 0..<8 { drag(0.3, 0.8) }; Thread.sleep(forTimeInterval: 1.5); shot("far-above"); let a = refs(); Thread.sleep(forTimeInterval: 2); let b = refs()
     check("nothing moves by itself afterwards", a == b && !a.isEmpty, a.joined(separator: " ")); check("no jump to another surah", ["Al-Mulk", "At-Tahrim", "At-Talaq"].contains { a.first?.hasPrefix($0) ?? false }, a.first ?? "none")
@@ -81,7 +81,7 @@ final class UITests: XCTestCase {
     open("%2Fquran%2Fchoose"); shot("choose"); press("Juz"); shot("choose-juz")
     let f = app.textFields.firstMatch; f.tap(); f.typeText("mulk"); Thread.sleep(forTimeInterval: 1); shot("typed-mulk")
     for (typed, name) in [("2:255", "Al-Baqarah, verse 255"), ("36:1", "Ya-Sin, verse 1"), ("114:1", "An-Nas, verse 1"), ("114:6", "An-Nas, verse 6"), ("2:255", "Al-Baqarah, verse 255")] {
-      open("%2Fquran%2Fchoose", 7); let g = app.textFields.firstMatch; g.tap(); g.typeText(typed + "\n"); Thread.sleep(forTimeInterval: 3.5); shot("opened-" + typed.replacingOccurrences(of: ":", with: "-")); check("\(typed) opens at the top", refs().first?.hasPrefix(name + "@") ?? false, refs().prefix(2).joined(separator: " "))
+      open("%2Fquran%2Fchoose", 7); let g = app.textFields.firstMatch; g.tap(); g.typeText(typed + "\n"); Thread.sleep(forTimeInterval: 3.5); shot("opened-" + typed.replacingOccurrences(of: ":", with: "-")); check("\(typed) opens at the top", refs().first?.replacingOccurrences(of: ", read@", with: "@").hasPrefix(name + "@") ?? false, refs().prefix(2).joined(separator: " "))
     }
     open("%2Fquran%2Fsearch"); let s = app.textFields.firstMatch; s.tap(); s.typeText("mercy"); Thread.sleep(forTimeInterval: 2); shot("search-words"); check("verses are found", any("Al-").exists)
   }
