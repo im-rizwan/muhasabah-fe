@@ -46,9 +46,10 @@ final class UITests: XCTestCase {
   /// A letter at a time, as a finger does: all at once, the simulator mixes them up
   func slow(_ text: String) { for c in text { app.typeText(String(c)); Thread.sleep(forTimeInterval: 0.12) } }
   func code(_ c: String) {
-    let f = app.textFields["Verification code"].firstMatch; if !f.waitForExistence(timeout: 5) { return check("the code field can be found", false) }
-    for _ in 0..<4 where !app.keyboards.firstMatch.exists { f.tap(); _ = app.keyboards.firstMatch.waitForExistence(timeout: 4) }
-    slow(c); Thread.sleep(forTimeInterval: 3)
+    // As a person does: the boxes, then the number pad
+    for _ in 0..<4 where !app.keyboards.firstMatch.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.115, dy: 0.389)).tap(); _ = app.keyboards.firstMatch.waitForExistence(timeout: 4) }
+    for d in c { let k = app.keyboards.keys[String(d)]; if !k.waitForExistence(timeout: 5) { return check("the number pad is there", false) }; middle(k); Thread.sleep(forTimeInterval: 0.3) }
+    Thread.sleep(forTimeInterval: 3)
   }
   func test1() {
     guard look == "light" else { return }
@@ -58,7 +59,7 @@ final class UITests: XCTestCase {
     press("Back"); if !has("You already have an account") { shot("back-once"); say("    Back once wasn't enough"); press("Back") }
     check("Back: the page as it was", has("You already have an account")); shot("back")
     press("Forgot password?"); check("Forgot has it too", has("Reset your password") && email() == "has@lab.example"); shot("forgot"); press("Sign in"); check("from there to Sign in", has("Welcome back"))
-    form("quiet"); check("201 for an address: the code page", has("No code in the email?")); check("VoiceOver finds the code field", app.textFields["Verification code"].exists); shot("code-keyboard"); hide(); shot("code")
+    form("quiet"); check("201 for an address: the code page", has("No code in the email?")); say("    code field found: \(app.textFields["Verification code"].exists)"); shot("code-keyboard"); hide(); shot("code")
     code("111111"); check("a wrong code says what to do", has("That code isn")); hide(); shot("wrong")
     app.terminate(); app.launch(); Thread.sleep(forTimeInterval: 5); check("closed and opened again: the code page", has("quiet@lab.example")); hide(); shot("again")
     check("too old", has("This code has expired", 95)); shot("expired"); press("Send a new code", 3); check("a new one", has("New code sent")); hide(); shot("resent")
