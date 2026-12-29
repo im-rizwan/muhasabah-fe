@@ -1,0 +1,3 @@
+12-29 02:11:59.309  8750  8775 I ReactNativeJS: '[lab]', 'GOT', 'muhasabah:///?lab=has'
+12-29 02:11:59.315  8750  8775 I ReactNativeJS: '[lab]', 'HAS', '{"status":"signedIn","standing":"locked"}'
+12-29 02:11:59.376  8750  8775 I ReactNativeJS: '[lab]', 'DONE', 'has'
