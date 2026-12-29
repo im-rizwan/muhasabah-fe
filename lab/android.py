@@ -11,7 +11,7 @@ def shot(name):
     global n; n += 1; (out / f'{look}-{n:02}-{name}.png').write_bytes(adb('exec-out', 'screencap', '-p'))
 def nodes():
     for _ in range(4):
-        sh('uiautomator dump /sdcard/u.xml')
+        sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml')
         try: root = ET.fromstring(adb('exec-out', 'cat', '/sdcard/u.xml').decode('utf8', 'ignore')); break
         except ET.ParseError: time.sleep(.5)
     else: return []
@@ -41,6 +41,11 @@ def start(fresh=True):
     sh(f'am force-stop {APP}')
     if fresh: sh(f'pm clear {APP}')
     sh(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(6)
+    # How long the app takes to say something, when it isn't at once: the emulator's own log then says whose fault it was
+    for i in range(30):
+        if len({t for t, *_ in nodes()}) > 1: break
+        time.sleep(4)
+    if i > 1: say('    slow start:', 6 + i * 6, 's'); shot('slow')
 def field(i): e = [(x, y) for t, x, y, c, b in edits()][i]; sh(f'input tap {e[0]} {e[1]}'); time.sleep(.8)
 def edits():
     sh('uiautomator dump /sdcard/u.xml'); root = ET.fromstring(adb('exec-out', 'cat', '/sdcard/u.xml').decode('utf8', 'ignore')); r = []
