@@ -41,11 +41,19 @@ function parsed(json: string | null): Kept {
 
 /** `open`: visits still going on in this app. Nobody is asked about those. */
 export const useWaiting = create<Kept & { open: readonly string[] }>(() => ({ ...NOTHING, open: [] }));
-whenForgotten(() => useWaiting.setState({ ...NOTHING, open: [] }));
+/** Goes up when somebody's records leave, or close and stay: what comes in after that is about them. */
+let turn = 0;
+function empty(): void {
+  turn += 1;
+  useWaiting.setState({ ...NOTHING, open: [] });
+}
+whenForgotten(empty);
+keep.state.subscribe((now, was) => now.standing === 'closed' && was.standing !== 'closed' && empty());
 
 let going = 0;
 /** At once for the screens, and then on the device. */
 async function change(how: (was: Kept) => Kept): Promise<void> {
+  const mine = turn;
   useWaiting.setState(how);
   going += 1;
   try {
@@ -54,7 +62,7 @@ async function change(how: (was: Kept) => Kept): Promise<void> {
       return now.waiting.length || now.pace ? JSON.stringify({ waiting: now.waiting, pace: now.pace } satisfies Kept) : null;
     });
     // Another tab may have logged some of it. What this one did meanwhile comes with its own answer
-    if (going === 1 && json) useWaiting.setState(parsed(json));
+    if (going === 1 && json && mine === turn) useWaiting.setState(parsed(json));
   } catch (error) {
     // No room left, or the records just closed. The app itself still knows, and the next change tries again
     if (__DEV__) console.warn('[quran] what was read could not be kept', error);
@@ -66,8 +74,14 @@ async function change(how: (was: Kept) => Kept): Promise<void> {
 export const waiting = {
   /** What waits for whoever is here now, and nothing of anybody before them. */
   async load(): Promise<void> {
+    const mine = turn;
     const json = await keep.beside(ROW, (was) => was).catch(() => null);
-    if (!going) useWaiting.setState(parsed(json));
+    if (!going && mine === turn) useWaiting.setState(parsed(json));
+  },
+  /** False once whoever is here now has gone, also when their records stay on the device. */
+  sameOne(): () => boolean {
+    const mine = turn;
+    return () => mine === turn;
   },
   /** A visit begins. What still waits from today goes on in it. */
   open(id: string, day: Day): Run[] {
