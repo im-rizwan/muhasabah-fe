@@ -39,7 +39,7 @@ export interface Who {
   code: boolean;
   /** This device has their key, so it can let another one in: a phone. */
   key: boolean;
-  /** This phone has screen time, or this is the website, whose page says that Android has it. An iPhone before iOS 26 has nothing. */
+  /** This phone has screen time, or this is the website, whose page says what the phones have. An iPhone before iOS 26 has nothing. */
   pause: boolean;
 }
 
