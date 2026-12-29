@@ -1,0 +1,23 @@
+PASS it says so on the page 
+PASS what was typed is there 
+PASS Sign in has the address 
+PASS Back: the page as it was 
+PASS Forgot has it too 
+PASS from there to Sign in 
+PASS again the page 
+PASS Create account is back 
+PASS 201 for an address: the code page 
+PASS a wrong code says what to do 
+PASS closed and opened again: the code page 
+PASS too old 
+PASS a new one 
+PASS Sign in from the code page 
+PASS Change email 
+PASS and then it opens on Sign in 
+PASS confirmed already 
+PASS no answer 
+PASS it may have worked 
+    slow start: 180 s
+FAIL press Skip 
+FAIL press Create account 
+FAIL press 18 or over 
