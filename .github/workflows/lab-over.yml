@@ -10,7 +10,7 @@ env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   build:
-    strategy: { matrix: { commit: ['7abf5f5671afff8d1ac141b8d9b4f2bfd751eb46', '4a7a2120eeeb149bf79073022f017dd23b3096b9'] } }
+    strategy: { matrix: { commit: ['7abf5f5671afff8d1ac141b8d9b4f2bfd751eb46', '3807c987e9330d2f37d8805006169b357fbbb20f'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -52,7 +52,7 @@ jobs:
         with: { path: app.apk, key: "over-7abf5f5671afff8d1ac141b8d9b4f2bfd751eb46-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk old.apk
       - uses: actions/cache/restore@v4
-        with: { path: app.apk, key: "over-4a7a2120eeeb149bf79073022f017dd23b3096b9-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
+        with: { path: app.apk, key: "over-3807c987e9330d2f37d8805006169b357fbbb20f-${{ hashFiles('lab/lab.ts', 'lab/patch.py') }}", fail-on-cache-miss: true }
       - run: mv app.apk new.apk && npm ci
       - name: Emulator's parts
         run: |
@@ -87,7 +87,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/checkout@v4
-        with: { ref: '4a7a2120eeeb149bf79073022f017dd23b3096b9', path: app }
+        with: { ref: '3807c987e9330d2f37d8805006169b357fbbb20f', path: app }
       - name: Pictures of the test copy on the web
         run: |
           (cd app && npm ci && node scripts/build-web-demo.mjs); mv app/dist-demo . && (node lab/serve.mjs & ) ; sleep 2; mkdir -p shots; i=10
