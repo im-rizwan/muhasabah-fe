@@ -1,5 +1,6 @@
 import { handDown, handLost, handMove, heard } from '../day-hand';
 import { keepSim, kickSim, newSim, pieceAt, planOf, stepSim, tapAt, upNext, type PieceState, type SlidePiece, type SlidePlan, type SlideSim } from '../day-slide';
+import { zoomTo } from '../day-zoom';
 
 const piece = (id: string, state: PieceState = 'open', prayer = false, amount = 0): SlidePiece => ({ id, name: id, prayer, state, amount, words: '', action: state === 'later' ? null : id, options: state === 'later' ? null : id, stops: state === 'later' ? [] : [{ part: 0, words: '' }, { part: 1, words: '' }], at: state === 'done' ? 1 : 0, paints: !prayer && state === 'open', moves: !prayer });
 /** A finger sliding along the bar. */
@@ -215,5 +216,71 @@ describe('what comes next', () => {
     expect(next('done', 'missed', 'later')('0')).toBe('2');
     expect(next('done', 'missed')('0')).toBe('1');
     expect(next('done')()).toBeUndefined();
+  });
+});
+
+describe('another day', () => {
+  const kinds = Array.from({ length: 35 }, (_, k): 'past' | 'ahead' => (k > 30 ? 'ahead' : 'past'));
+  const on = (day: string, n: number, shown = 30) => planOf(dayOf(n), 340, false, { day, days: { width: 340, kinds, shown, calm: false } });
+  const frames = (sim: SlideSim, plan: SlidePlan, each: () => void) => {
+    for (let i = 0; i < 300; i += 1) {
+      const busy = stepSim(sim, plan, 0.016);
+      each();
+      if (!busy) return i;
+    }
+    throw new Error('it never comes to rest');
+  };
+
+  it('rolls in as the one before it leaves: nothing jumps, and both end where they should', () => {
+    const today = on('2026-12-14', 14);
+    const sim = newSim(today, 3);
+    frames(sim, today, () => undefined);
+    const before = { x: [...sim.x], h: [...sim.hh] };
+    const yesterday = on('2026-12-13', 11, 29);
+    const next = newSim(yesterday, 2, { sim, ids: [] }, -1);
+    // The first that is drawn of the day that goes is what was there last
+    expect(next.ghost!.x.map((x) => Math.round(x))).toEqual(before.x.map((x) => Math.round(x)));
+    expect(next.x[0]!).toBeLessThan(-300);
+    let was = { ghost: next.ghost!.x[0]!, x: next.x[0]! };
+    frames(next, yesterday, () => {
+      const ghost = next.ghost?.x[0] ?? was.ghost;
+      expect(Math.abs(ghost - was.ghost)).toBeLessThan(60);
+      expect(Math.abs(next.x[0]! - was.x)).toBeLessThan(60);
+      was = { ghost, x: next.x[0]! };
+    });
+    expect(next.ghost).toBeNull();
+    expect(next.x[0]!).toBeCloseTo(0, 0);
+  });
+
+  it('its things come late: it goes on rolling with them', () => {
+    const today = on('2026-12-14', 14);
+    const sim = newSim(today, 3);
+    const empty = on('2026-12-13', 0, 29);
+    const rolling = newSim(empty, -1, { sim, ids: [] }, -1);
+    for (let i = 0; i < 6; i += 1) stepSim(rolling, empty, 0.016);
+    const there = on('2026-12-13', 11, 29);
+    const come = newSim(there, 0, { sim: rolling, ids: [] });
+    expect(come.shift).toBe(rolling.shift);
+    expect(come.ghost).toBe(rolling.ghost);
+    frames(come, there, () => undefined);
+    expect(come.x[0]!).toBeCloseTo(0, 0);
+  });
+
+  it('steps back into its place in the week, a little with every frame, and comes out of it again', () => {
+    const plan = on('2026-12-14', 14);
+    const sim = newSim(plan, 3);
+    frames(sim, plan, () => undefined);
+    for (const to of [1, 2, 0] as const) {
+      zoomTo(sim.zoom, to, 30);
+      let was = sim.x.map((x, k) => [x, sim.ww[k]!, sim.y[k]!, sim.hh[k]!]);
+      frames(sim, plan, () => {
+        const now = sim.x.map((x, k) => [x, sim.ww[k]!, sim.y[k]!, sim.hh[k]!]);
+        if (sim.seen > 0.05) for (const [k, v] of now.entries()) for (const [i, a] of v.entries()) expect(Math.abs(a! - was[k]![i]!)).toBeLessThan(48);
+        was = now;
+      });
+      expect(sim.seen).toBe(to === 0 ? 1 : 0);
+      expect(sim.zoom.on[30]).toBeCloseTo(to === 0 ? 0 : 1);
+    }
+    expect(sim.x.every((x, k) => x >= -0.5 && x + sim.ww[k]! <= 340.5)).toBe(true);
   });
 });
