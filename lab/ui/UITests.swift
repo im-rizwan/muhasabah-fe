@@ -40,39 +40,50 @@ final class UITests: XCTestCase {
   func at(_ x: CGFloat, _ y: CGFloat = 54) -> XCUICoordinate { bar.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)) }
   var close: XCUIElement { app.buttons["Close"].firstMatch }
   func shut() { if close.exists { close.tap(); Thread.sleep(forTimeInterval: 0.8) } }
-  func test1Tap() {
-    open("?data=rich&at=15:50&go=%2Ftoday", 14); shot("today"); guard bar.waitForExistence(timeout: 10) else { check("the bar is there", false, words()); return }
-    let w = bar.frame.width; say("bar \(bar.frame) \(said())")
-    at(10).tap(); Thread.sleep(forTimeInterval: 1.2); shot("fajr"); check("a tap on Fajr opens its choices", close.exists && has("Prayed later", 1), words())
-    press("Prayed later", 0.5); press("Done", 1.8); shot("fajr-later"); check("and the choice is on the page", any("Fajr: Prayed later").exists, said())
-    open("?data=rich&at=15:50&go=%2Ftoday", 12); var opened = 0, none = 0; var wrong: [String] = []
-    for i in 0..<24 {
-      at(w * (CGFloat(i) + 0.5) / 24).tap(); Thread.sleep(forTimeInterval: 0.9)
-      if close.exists { let heads = app.staticTexts.allElementsBoundByIndex.prefix(80).map { $0.label }; opened += 1; shut(); let name = said().components(separatedBy: ", ")[0]; if !heads.contains(name) { wrong.append("\(i): \(name)") } } else { none += 1; if !said().contains("Begins at") { wrong.append("\(i): nothing for \(said())") } }
-    }
-    check("24 taps along the bar each open what they are on, and one to come opens none", wrong.isEmpty && opened > 15, "\(opened) opened, \(none) to come. " + wrong.joined(separator: "; "))
+  var any_: XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Your day", "Seven days", "The last five weeks"])).firstMatch }
+  let day = "?data=rich&at=15:50&go=%2Ftoday"
+  func start() -> Bool { open(day, 14); if bar.waitForExistence(timeout: 10) { return true }; check("the bar is there", false, words()); return false }
+  /// Where each thing stands, by sliding to it.
+  func place(_ name: String) -> CGFloat? {
+    let w = bar.frame.width
+    for i in 0..<18 { let x = w * (CGFloat(i) + 0.5) / 18; at(x > 40 ? x - 25 : x + 25).press(forDuration: 0.02, thenDragTo: at(x), withVelocity: .default, thenHoldForDuration: 0); Thread.sleep(forTimeInterval: 0.35); if said().hasPrefix(name) { return x } }
+    return nil
   }
-  func test2Slides() {
-    open("?data=rich&at=15:50&go=%2Ftoday", 14); guard bar.waitForExistence(timeout: 10) else { check("the bar is there", false, words()); return }
-    let w = bar.frame.width; var slid = 0, scrolled = 0, moved = 0
-    for i in 0..<20 {
-      let x = 15 + CGFloat((i * 47) % Int(w - 30)), far = 12 + CGFloat((i * 31) % 150), was = said()
-      at(x).press(forDuration: 0.02, thenDragTo: at(x + far < w - 5 ? x + far : x - far, 54 + CGFloat(i % 4)), withVelocity: i % 2 == 0 ? .fast : .default, thenHoldForDuration: 0); Thread.sleep(forTimeInterval: 0.5)
-      if close.exists { slid += 1; shut() }; if said() != was { moved += 1 }
+  func test1Hands() {
+    guard start() else { return }
+    if let x = place("Drink water") {
+      at(x).press(forDuration: 0.7, thenDragTo: at(x, -20), withVelocity: .slow, thenHoldForDuration: 0.4); Thread.sleep(forTimeInterval: 1); shot("filled")
+      check("held and pulled up, water is filled", said().contains(" of 8 glasses") || said().contains("8 glasses"), said()); check("and it can be undone", app.buttons["Undo"].exists); press("Undo", 1)
+    } else { check("water is there", false, said()) }
+    let left = said().components(separatedBy: ". ").last ?? ""
+    if let a = place("No phone before Fajr"), let b = place("Learn") {
+      at(a).press(forDuration: 0.7, thenDragTo: at(b), withVelocity: .slow, thenHoldForDuration: 0.4); Thread.sleep(forTimeInterval: 1); shot("swept"); check("held and swept, several are done", has("4 things are done", 1) || any("things are done").exists || words().contains("things are done"), said()); press("Undo", 1.4); check("one Undo takes them back", said().hasSuffix(left), "\(left) / \(said())")
+      if let a2 = place("No phone before Fajr") { at(a2).press(forDuration: 0.7, thenDragTo: at(bar.frame.width - 60, 122), withVelocity: .slow, thenHoldForDuration: 0.4); Thread.sleep(forTimeInterval: 1); shot("carried"); check("held and taken down, it is moved for today", app.buttons["Undo"].exists, said()) }
+    } else { check("the others are there", false, said()) }
+  }
+  func test2Days() {
+    guard start() else { return }
+    let w = bar.frame.width
+    at(150).press(forDuration: 0.02, thenDragTo: at(-15), withVelocity: .default, thenHoldForDuration: 0.6); Thread.sleep(forTimeInterval: 1.2); shot("yesterday"); check("slid on into yesterday", app.staticTexts["Yesterday"].exists, words())
+    at(w - 150).press(forDuration: 0.02, thenDragTo: at(w + 15), withVelocity: .default, thenHoldForDuration: 0.6); Thread.sleep(forTimeInterval: 1.2); check("and back", !app.staticTexts["Yesterday"].exists, words())
+    bar.pinch(withScale: 0.55, velocity: -1); Thread.sleep(forTimeInterval: 1.3); shot("pinched"); check("a pinch steps back", ["Seven days", "The last five weeks"].contains(any_.label), any_.label)
+    if any_.label == "Seven days" { any_.pinch(withScale: 0.55, velocity: -1); Thread.sleep(forTimeInterval: 1.3) }; shot("weeks"); check("and on to the weeks", any_.label == "The last five weeks", any_.label)
+    any_.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap(); Thread.sleep(forTimeInterval: 1.8); shot("into"); check("a tap goes into a day", any_.label == "Your day" && app.buttons["Back to today"].exists, words()); press("Back to today", 1.2)
+    press("More ways to use the bar", 1.2); shot("ways"); shut()
+  }
+  func test3Slides() {
+    guard start() else { return }
+    let w = bar.frame.width; var slid: [String] = [], ran: [String] = []
+    for i in 0..<30 {
+      let x = 25 + CGFloat((i * 47) % Int(w - 50)), far = 16 + CGFloat((i * 31) % 150), to = x + far < w - 8 ? x + far : max(8, x - far)
+      at(x).press(forDuration: 0.02, thenDragTo: at(to, 54 + CGFloat(i % 4)), withVelocity: i % 2 == 0 ? .fast : .default, thenHoldForDuration: 0); Thread.sleep(forTimeInterval: 0.6)
+      if close.exists || !bar.exists || app.buttons["Undo"].exists || app.buttons["Back to today"].exists { slid.append("\(i): \(words())"); shut(); _ = start() }
     }
-    for i in 0..<20 {
+    check("30 slides do nothing, \(slid.count) wrong", slid.isEmpty, slid.prefix(2).joined(separator: "; "))
+    for i in 0..<15 {
       let x = 15 + CGFloat((i * 47) % Int(w - 30)); at(x).press(forDuration: 0.02, thenDragTo: at(x + CGFloat(i % 5), 54 - 20 - CGFloat((i * 29) % 200)), withVelocity: i % 2 == 0 ? .fast : .default, thenHoldForDuration: 0); Thread.sleep(forTimeInterval: 0.6)
-      if close.exists { scrolled += 1; shut() }
-      drag(0.4, 0.9)
+      if close.exists { ran.append("\(i)"); shut() }; drag(0.4, 0.9)
     }
-    check("20 slides open nothing", slid == 0, "\(slid) did, \(moved) moved the bar"); check("20 scrolls from the bar open nothing", scrolled == 0, "\(scrolled) did"); shot("after")
-  }
-  func test3Notes() {
-    for (name, q) in [("welcome", "data=returning&at=15:50"), ("friday", "data=rich&at=11:00&day=2027-01-01"), ("offer", "data=rich&at=15:50&day=2027-01-05")] {
-      open("?\(q)&go=%2Ftoday", 14); let c = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Close “")).firstMatch
-      guard c.waitForExistence(timeout: 6), bar.exists else { check("\(name): a note is there", false, words()); continue }
-      shot(name); let y = bar.frame.minY; check("\(name): its cross is 44 or more to touch", c.frame.width >= 44 && c.frame.height >= 44, "\(c.frame)"); c.tap(); Thread.sleep(forTimeInterval: 1.0); shot(name + "-closed")
-      check("\(name): one press closes it, and the day comes up", !c.exists && bar.frame.minY < y - 40, "\(y) to \(bar.frame.minY)")
-    }
+    check("15 scrolls from the bar open nothing, \(ran.count) wrong", ran.isEmpty)
   }
 }

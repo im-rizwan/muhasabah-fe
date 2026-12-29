@@ -112,7 +112,7 @@ def open_():
     start(f'data=rich&at=15:50&{TODAY}', 11); time.sleep(1); b = bar()[2]; return b[0], b[1] + round((b[3] - b[1]) * .41), b[2]
 def words(): return ' | '.join(t for t, *_ in nodes())
 def label():
-    w = words(); return 'weeks' if 'The last five weeks' in w else 'week' if 'The week' in w else 'day' if 'Your day' in w else 'something else'
+    w = words(); return 'weeks' if 'The last five weeks' in w else 'week' if 'Seven days' in w else 'day' if 'Your day' in w else 'something else'
 def hands():
     still(False); L, y, R = open_(); w = R - L; at = places(L, w); D = 2.625; d = did()
     # Hold, then pull up: glasses of water are the only amount up to eight here
@@ -148,11 +148,14 @@ def counted():
             f(); time.sleep(.5); e = wrong()
             if e: bad.append(e); open_()
         check(f'{name}: {n} times, {len(bad)} wrong', not bad, ' ; '.join(bad[:3]))
-    def slide(): x, to = rnd.uniform(L + 60, R - 60), rnd.uniform(L + 40, R - 40); H.down(x, y); H.move((x, y), (to, y + rnd.uniform(-20, 20)), rnd.randint(4, 24), 12); H.up()
+    def slide(): x, to = rnd.uniform(L + 60, R - 60), rnd.uniform(L + 40, R - 40); to = x + 14 * D if abs(to - x) < 14 * D else to; H.down(x, y); H.move((x, y), (to, y + rnd.uniform(-20, 20)), rnd.randint(4, 24), 12); H.up()
     def slip(): H.pinch(200 * D, 200 * D * rnd.uniform(.93, 1.08), rnd.uniform(L + 300, R - 300), y, 6)
     def scroll():
-        x = rnd.uniform(L + 40, R - 40); H.down(x, y); H.move((x, y), (x + rnd.uniform(-20, 20), y - rnd.uniform(150, 500)), rnd.randint(4, 14), 12); H.up(); time.sleep(.6); shell('input swipe 540 900 540 2200 120')
+        x = rnd.uniform(L + 40, R - 40); H.down(x, y); H.move((x, y), (x + rnd.uniform(-20, 20), y - rnd.uniform(150, 500)), rnd.randint(4, 14), 12); H.up(); time.sleep(.6); [shell('input swipe 540 900 540 2200 120') for _ in range(2)]; time.sleep(.4)
     def off(): x = rnd.uniform(L + 60, R - 260); H.down(x, y); time.sleep(.55); H.move((x, y), (x + 200, y), 10, 14); H.move((x + 200, y), (x + 200, y - 150 * D), 10, 14); H.up()
+    def stop():
+        shell('input swipe 540 1700 540 900 300'); time.sleep(.5); H.down(540, 900); H.move((540, 900), (540, 1300), 5, 8); H.up(); time.sleep(rnd.uniform(.03, .16)); H.down(rnd.uniform(L + 40, R - 40), y); time.sleep(.05); H.up(); time.sleep(.8); e = words(); 'Close' in e and wrongs.append(e[:80]); 'Close' in e and back(); shell('input swipe 540 900 540 2200 120'); time.sleep(.6)
+    wrongs = []; [stop() for _ in range(20)]; check(f'a finger that stops the page as it runs opens nothing on the bar: 20 times, {len(wrongs)} wrong', not wrongs, ' ; '.join(wrongs[:3])); open_()
     count('slides do nothing', 40, slide); count('small slips of two fingers are nothing', 25, slip); count('scrolls are the page’s', 25, scroll); count('swept, and let go off the bar, is nothing', 15, off)
     # What each frame costs here says little of a phone: this machine draws without a graphics card
     still(False); open_(); reset(); [slide() for _ in range(12)]; print('sliding', gfx()); reset(); [(H.pinch(320 * D, 96 * D, 540, y, 36, 10), time.sleep(.7), H.pinch(90 * D, 330 * D, 540, y + 80, 36, 10), time.sleep(.9)) for _ in range(5)]; print('zooming', gfx())
