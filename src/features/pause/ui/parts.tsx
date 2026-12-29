@@ -13,7 +13,7 @@ import { APP_NAME, FEATURE } from '../words';
 
 const ICON = 36;
 
-/** A website can't come before another app. It promises Android only, until the iPhone's way was tried on a real one (docs/PAUSE.md). */
+/** A website can't come before another app, so it says what each phone's app does. */
 export function NotHere() {
   if (Platform.OS !== 'web') {
     return (
@@ -24,7 +24,7 @@ export function NotHere() {
   }
   return (
     <PhoneOnly icon="phone" title="This is in the phone app">
-      {`A website can’t see how long you use your phone, or ask you before another app opens. On your Android phone, open ${APP_NAME}, tap Quick and choose ${FEATURE}.`}
+      {`On Android, ${APP_NAME} shows how long you use your phone, can ask you before an app opens, and can close it after the time you choose. On an iPhone with iOS 26 or later, it can ask you before an app opens. In the app, tap Quick and choose ${FEATURE}.`}
     </PhoneOnly>
   );
 }
