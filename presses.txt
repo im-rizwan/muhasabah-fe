@@ -1,0 +1,7 @@
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:06AAB959-2B6C-4DF0-98E2-359877513300, OS:26.2, name:iPhone 16 }
+{ platform:iOS Simulator, arch:x86_64, id:06AAB959-2B6C-4DF0-98E2-359877513300, OS:26.2, name:iPhone 16 }
+2026-12-29 12:37:36.150 xcodebuild[74780:193294] [MT] IDETestOperationsObserverDebug: 1572.158 elapsed -- Testing started completed.
+2026-12-29 12:37:36.152 xcodebuild[74780:193294] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 12:37:36.152 xcodebuild[74780:193294] [MT] IDETestOperationsObserverDebug: 1572.158 sec, +1572.158 sec -- end
+Testing started
