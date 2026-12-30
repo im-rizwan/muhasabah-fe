@@ -1,0 +1,17 @@
+PASS let go on Plan, Plan opens (Plan)
+PASS Plan goes to Goals
+PASS Rhythm goes to Year (Year)
+FAIL the days are there (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | Day | Sun 13 December | Sun | 13 | Mon 14 December, today | Mon | 14 | Earlier days | Earlier days | Monday 14 December | Qibla | Qibla | Fajr: Prayed · Home | Fajr, 5:38 AM, Prayed · Home | Fajr | الفجر | Prayed · Home | 5:38 AM | Dhuhr: Log when ready | Dhuhr, 12:)
+FAIL the bar: 60 random touches, 1 wrong (19 glide: Today for Plan, was Rhythm)
+PASS let go on Quick: 20 times, 0 wrong
+PASS a tap on Quick still opens it
+PASS taps on the bar: 12 times, 0 wrong
+PASS swipes from the very edge, over the bar: 12 times, 0 opened another page
+FAIL Plan’s sections: 14 touches, then it was gone (14 glide: None for Routine, was Intentions)
+FAIL Rhythm’s period: 7 touches, then it was gone (7 glide: None for Week, was Week)
+FAIL the days are there (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | Day | Sun 13 December | Sun | 13 | Mon 14 December, today | Mon | 14 | Earlier days | Earlier days | Monday 14 December | Qibla | Qibla | Fajr: Prayed · Home | Fajr, 5:38 AM, Prayed · Home | Fajr | الفجر | Prayed · Home | 5:38 AM | Dhuhr: Log when ready | Dhuhr, 12:)
+PASS a rating in a sheet is let go on 4 (4)
+PASS held by the chosen one, a wide row glides (Quran)
+PASS the bar glides in large text (Plan)
+PASS nothing crashed
+PASS no errors from the app’s code

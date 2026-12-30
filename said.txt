@@ -1,0 +1,56 @@
+touch /dev/input/event2
+shot bar-under-a-finger
+film bar
+== PASS let go on Plan, Plan opens (Plan)
+shot bar-let-go
+film sections
+== PASS Plan goes to Goals
+film period
+== PASS Rhythm goes to Year (Year)
+shot period
+== FAIL the days are there (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | Day | Sun 13 December | Sun | 13 | Mon 14 December, today | Mon | 14 | Earlier days | Earlier days | Monday 14 December | Qibla | Qibla | Fajr: Prayed · Home | Fajr, 5:38 AM, Prayed · Home | Fajr | الفجر | Prayed · Home | 5:38 AM | Dhuhr: Log when ready | Dhuhr, 12:)
+shot wrong-1
+19 glide: Today for Plan, was Rhythm Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 14 left | 14 | left | Asr | Now · Not logged yet | Log Asr as prayed | More ways to use the 
+== FAIL the bar: 60 random touches, 1 wrong (19 glide: Today for Plan, was Rhythm)
+== PASS let go on Quick: 20 times, 0 wrong
+== PASS a tap on Quick still opens it
+== PASS taps on the bar: 12 times, 0 wrong
+edge 0 Today
+edge 1 Today
+edge 2 Today
+edge 3 Today
+edge 4 Today
+edge 5 Today
+edge 6 Today
+edge 7 Today
+edge 8 Today
+edge 9 Today
+edge 10 Today
+edge 11 Today
+== PASS swipes from the very edge, over the bar: 12 times, 0 opened another page
+shot wrong-1
+14 glide: None for Routine, was Intentions Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 14 left | 14 | left | Asr | Now · Not logged yet | Log Asr as prayed | More ways to use the 
+== FAIL Plan’s sections: 14 touches, then it was gone (14 glide: None for Routine, was Intentions)
+shot wrong-1
+1 glide: Month for Week, was Month Period | Week | Week | Month | Month | Year | Year | Dates | Dates | If you lived 63 years, Your life as boxes: lived, today and ahead | If you lived 63 years | Your life as boxes: lived, today and ah
+shot wrong-2
+2 glide: Month for Year, was Month Period | Week | Week | Month | Month | Year | Year | Dates | Dates | If you lived 63 years, Your life as boxes: lived, today and ahead | If you lived 63 years | Your life as boxes: lived, today and ah
+shot wrong-3
+7 glide: None for Week, was Week Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM | 14 left | 14 | left | Asr | Now · Not logged yet | Log Asr as prayed | More ways to use the 
+== FAIL Rhythm’s period: 7 touches, then it was gone (7 glide: None for Week, was Week)
+== FAIL the days are there (Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | Day | Sun 13 December | Sun | 13 | Mon 14 December, today | Mon | 14 | Earlier days | Earlier days | Monday 14 December | Qibla | Qibla | Fajr: Prayed · Home | Fajr, 5:38 AM, Prayed · Home | Fajr | الفجر | Prayed · Home | 5:38 AM | Dhuhr: Log when ready | Dhuhr, 12:)
+gliding Total frames rendered: 57 Janky frames: 57 (100.00%) 50th percentile: 150ms 90th percentile: 150ms 95th percentile: 200ms 99th percentile: 200ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+tapping Total frames rendered: 29 Janky frames: 29 (100.00%) 50th percentile: 200ms 90th percentile: 550ms 95th percentile: 600ms 99th percentile: 750ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+shot prayer-sheet
+shot prayer-sheet-low
+shot rating
+== PASS a rating in a sheet is let go on 4 (4)
+shot worship
+sections in large text {'Salah': ([53, 307, 218, 433], True), 'Quran': ([271, 307, 457, 433], False)}
+== PASS held by the chosen one, a wide row glides (Quran)
+shot scrolled
+after a scroll Worship | Your profile and settings | A | Worship | Salah | Salah | Quran | Quran | Dhikr | Dhikr | Fasts | Fasts | Giving | Giving | The whole Quran, to read here | Al-Fatihah | الفاتحة | Page 1 · Juz 1 | Start reading | Start reading | Surahs | Surahs | Bookmarks | Bookmarks | Search | Search | 26
+== PASS the bar glides in large text (Plan)
+shot bar
+== PASS nothing crashed
+== PASS no errors from the app’s code
