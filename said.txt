@@ -1,0 +1,31 @@
+PASS the tab bar: 60 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS Plan’s sections: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS Worship’s sections: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS Growth’s sections: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS the days in Salah: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS Rhythm’s period: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS what Rhythm shows: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS choosing in the Quran: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS the kept verses: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS the earlier days in Salah: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS let go on Quick: 40 times, 0 wrong
+PASS a tap on Quick still opens it
+PASS taps on the bar: 24 times, 0 wrong
+film bar: 94 frames in 4.0 s
+PASS the page is where it was let go (/plan)
+film sections: 64 frames in 2.1 s
+film days: 54 frames in 2.1 s
+film period: 51 frames in 2.1 s
+PASS with reduced motion the pill stands on a tab, not between two (189.5 for 189.5)
+PASS and the page opens (/worship)
+PASS a rating is let go on 4 (4)
+PASS and its sheet is still there
+PASS a mouse can drag along a control too (Year)
+PASS and click (Week)
+PASS and the arrow keys choose (Month)
+gliding along the bar, 1 times slower: middle / 95th / longest ms 17 / 17 / 17
+PASS 1 times slower it keeps up (17 / 17 / 17)
+gliding along the bar, 6 times slower: middle / 95th / longest ms 17 / 17 / 17
+PASS 6 times slower it keeps up (17 / 17 / 17)
+pages that heard no touch, and were opened anew: 0
+PASS no errors on the page
