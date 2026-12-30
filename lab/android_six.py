@@ -114,7 +114,7 @@ def words(): return ' | '.join(t for t, *_ in nodes())
 def label():
     w = words(); return 'weeks' if 'The last five weeks' in w else 'week' if 'Seven days' in w else 'day' if 'Your day' in w else 'something else'
 def hands():
-    still(False); L, y, R = open_(); w = R - L; at = places(L, w); D = 2.625; d = did()
+    still(False); L, y, R = open_(); w = R - L; D = 2.625; at = places(L + 16 * D, w - 16 * D); d = did()
     # Hold, then pull up: glasses of water are the only amount up to eight here
     for k in range(len(at)):
         if ORDER[k] == 't':
@@ -197,7 +197,7 @@ def large():
     global LOOK
     still(True); shell('settings put system font_scale 1.6'); time.sleep(1); LOOK = 'large-text'; L, y, R = open_(); shot('day'); D = 2.625; H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('week'); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('weeks'); shell('settings put system font_scale 1.0'); LOOK = 'light'
     shell('cmd uimode night yes'); LOOK = 'dark'; time.sleep(1); L, y, R = open_(); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('week'); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('weeks'); shell('cmd uimode night no'); LOOK = 'light'
-for f in (edges, hands, days, counted): section(f)
+for f in (hands, edges, days, counted): section(f)
 still(True)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])
