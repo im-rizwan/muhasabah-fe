@@ -143,8 +143,10 @@ test('start again: gone at once with the key, and another device hears of it ins
   expect(second.keep.person().isOnboarded).toBe(false);
 });
 
-test('without the key, starting again waits, and this phone works by itself until then', async () => {
+/** With a server that has it, they get a vault beside the one that waits: start-again.test.ts. */
+test('without the key, starting again waits, and with an earlier server this phone works by itself until then', async () => {
   const { server, phone } = await first();
+  server.mostBeside = null;
   const second = new Device(server);
   await second.keep.open(ACCOUNT);
   expect(await second.keep.startAgain()).toBe('2027-01-06T10:00:00.000Z');
@@ -400,6 +402,7 @@ test('after a stop, a phone that started again stays open at every start, also w
 
 test('with no room to write the day down, the phone says it all the same, and once more at the next start', async () => {
   const { server, phone } = await first();
+  server.mostBeside = null;
   const second = await new Device(server).open();
   await second.keep.startAgain();
   const shelf = second.shelves.get(ACCOUNT.id)!;

@@ -48,7 +48,8 @@ export class FakeBackend {
   };
 
   private async handle(what: string, body: any, header: (name: string) => string | undefined): Promise<unknown> {
-    const { api } = this.account;
+    const one = header('Vault-Id');
+    const api = one ? this.account.api.at(one) : this.account.api;
     const token = header('Vault-Write-Token');
     const signedIn = { user: { ...this.user, email: this.email }, tokens: { accessToken: 'access', refreshToken: 'refresh' } };
     switch (what) {
@@ -107,6 +108,8 @@ export class FakeBackend {
       }
       case 'PUT /v2/vault':
         return api.write(body);
+      case 'POST /v2/vault/joined':
+        return api.joined(body, token!);
       case 'POST /v2/next':
         return api.begin(body, token!);
       case 'POST /v2/next/records':
