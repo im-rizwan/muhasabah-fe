@@ -126,14 +126,19 @@ def hands():
     def fill(): time.sleep(.4); H.down(at[k], y); time.sleep(.8); H.move((at[k], y), (at[k], y - 75 * D), 34, 18); time.sleep(.4)
     frames('fill', 6, lambda: (fill(), shot('filling'), H.up(), time.sleep(1.2)), '1080x2400'); shot('filled'); check('water is filled by hand', bool(re.search(r'[1-8] of 8 glasses|Drink water, 8 glasses', words())), '; '.join(re.findall(r'[^|]*glasses[^|]*', words()))[:200])
     u = find('Undo', 2); u and press(u, 1.2)
-    L, y, R = open_(); a, b = at[1], at[8]
-    frames('sweep', 6, lambda: (time.sleep(.4), H.down(a, y), time.sleep(.8), H.move((a, y), (b, y), 40, 18), time.sleep(.3), shot('sweeping'), H.up(), time.sleep(1.2)), '1080x2400'); t = words(); check('a sweep does several, and says so once', 'things are done' in t, t[-300:]); check('and no prayer', did() == d, f'{d} to {did()}'); shot('swept')
+    L, y, R = open_(); a, b = at[1], at[9]
+    def sweep(film=''): time.sleep(.4); H.down(a, y); time.sleep(.8); H.move((a, y), (b, y), 40, 18); time.sleep(.3); film and shot('sweeping'); H.up(); time.sleep(1.4)
+    frames('sweep', 7, lambda: sweep('film'), '1080x2400'); shot('asked'); t = words(); check('a sweep asks how the prayers were prayed', 'How did you pray' in t, t[-300:]); check('and none is logged before the answer', did() == d, f'{d} to {did()}')
+    frames('answer', 5, lambda: (time.sleep(.3), tap('Prayed later', wait=1.6)), '1080x2400'); t = words(); check('one notice says all of it', 'things are done, and' in t, t[-300:]); shot('answered'); tap('Undo', wait=1.6); check('one Undo takes the prayers back', did() == d, f'{d} to {did()}')
+    L, y, R = open_(); sweep(); back(); time.sleep(.6); t = words(); check('Android’s back closes the question: the things stay, no prayer is logged', 'logged' in t and 'things are done' in t and did() == d, t[-300:]); shot('not-answered')
     L, y, R = open_(); a = at[2]; to = at[13] + 40
     frames('carry', 7, lambda: (time.sleep(.4), H.down(a, y), time.sleep(.8), H.move((a, y), (a, y + 60 * D), 16, 18), H.move((a, y + 60 * D), (to, y + 62 * D), 40, 18), time.sleep(.4), shot('carrying'), H.up(), time.sleep(1.2)), '1080x2400'); t = words(); check('a thing is carried to after Maghrib', 'after Maghrib today' in t, t[-300:]); shot('carried')
 def days():
     still(False); L, y, R = open_(); mid = (L + R) / 2; D = 2.625
-    frames('yesterday', 6, lambda: (time.sleep(.4), H.down(mid, y), H.move((mid, y), (L - 14 * D, y), 26, 16), time.sleep(.6), H.up(), time.sleep(1.2)), '1080x2400'); t = words(); check('slid on into yesterday', 'Yesterday' in t, t[:200]); shot('yesterday')
-    frames('back', 6, lambda: (time.sleep(.4), H.down(mid, y), H.move((mid, y), (R + 14 * D, y), 26, 16), time.sleep(.6), H.up(), time.sleep(1.2)), '1080x2400'); check('and back', 'Yesterday' not in words())
+    G = 24 * D  # from the glass, as a thumb gets there
+    frames('yesterday', 5, lambda: (time.sleep(.4), H.down(mid, y), H.move((mid, y), (G, y), 24, 16), time.sleep(.3), shot('coming'), H.up(), time.sleep(1.2)), '1080x2400'); t = words(); check('slid to the arrow, yesterday', 'Yesterday' in t, t[:200]); shot('yesterday')
+    frames('back', 5, lambda: (time.sleep(.4), H.down(mid, y), H.move((mid, y), (1080 - G, y), 24, 16), time.sleep(.2), H.up(), time.sleep(1.2)), '1080x2400'); check('and back', 'Yesterday' not in words())
+    H.down(mid, y); H.move((mid, y), (G, y), 20, 14); H.move((G, y), (mid - 100, y), 12, 14); H.up(); time.sleep(1); check('turned back, today stays', 'Yesterday' not in words())
     L, y, R = open_(); frames('week', 6, lambda: (time.sleep(.4), H.pinch(260 * D, 150 * D, mid, y, 26), time.sleep(1.4)), '1080x2400'); check('a pinch is the week', label() == 'week', label()); shot('week')
     frames('weeks', 6, lambda: (time.sleep(.4), H.pinch(260 * D, 150 * D, mid, y, 26), time.sleep(1.4)), '1080x2400'); check('another is the weeks', label() == 'weeks', label()); shot('weeks')
     frames('into', 6, lambda: (time.sleep(.6), press((round(mid), round(y - 40 * D)), 1.6)), '1080x2400'); check('a tap goes into a day', label() == 'day' and 'Back to today' in words(), words()[:200]); shot('into')
@@ -152,7 +157,7 @@ def counted():
             f(); time.sleep(.5); e = wrong()
             if e: bad.append(e); open_()
         check(f'{name}: {n} times, {len(bad)} wrong', not bad, ' ; '.join(bad[:3]))
-    def slide(): x, to = rnd.uniform(L + 60, R - 60), rnd.uniform(L + 40, R - 40); to = x + 14 * D if abs(to - x) < 14 * D else to; H.down(x, y); H.move((x, y), (to, y + rnd.uniform(-20, 20)), rnd.randint(4, 24), 12); H.up()
+    def slide(): x, to = rnd.uniform(L + 60, R - 60), rnd.uniform(L + 45, R - 45); to = x + 14 * D if abs(to - x) < 14 * D else to; H.down(x, y); H.move((x, y), (to, y + rnd.uniform(-20, 20)), rnd.randint(4, 24), 12); H.up()
     def slip(): H.pinch(200 * D, 200 * D * rnd.uniform(.93, 1.08), rnd.uniform(L + 300, R - 300), y, 6)
     def scroll():
         x = rnd.uniform(L + 40, R - 40); H.down(x, y); H.move((x, y), (x + rnd.uniform(-20, 20), y - rnd.uniform(150, 500)), rnd.randint(4, 14), 12); H.up(); time.sleep(.6); [shell('input swipe 540 900 540 2200 120') for _ in range(2)]; time.sleep(.4)
@@ -165,11 +170,29 @@ def counted():
     count('slides do nothing', 40, slide); count('small slips of two fingers are nothing', 25, slip); count('scrolls are the page’s', 25, scroll); count('swept, and let go off the bar, is nothing', 15, off)
     # What each frame costs here says little of a phone: this machine draws without a graphics card
     still(False); open_(); reset(); [slide() for _ in range(12)]; print('sliding', gfx()); reset(); [(H.pinch(320 * D, 96 * D, 540, y, 36, 10), time.sleep(.7), H.pinch(90 * D, 330 * D, 540, y + 80, 36, 10), time.sleep(.9)) for _ in range(5)]; print('zooming', gfx())
+def edges():
+    """With Android's own back swipe on, as on a phone of today."""
+    shell('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural'); time.sleep(4); still(True); D = 2.625; L, y, R = open_(); shot('gesture-nav')
+    def here(): return APP in shell("dumpsys window | grep mCurrentFocus")
+    def day(): w = words(); return 'yesterday' if 'Yesterday' in w else 'today' if 'Your day' in w else 'another' if here() else 'gone'
+    for rest in (0, .15):
+        got = {}
+        for e in (2, 5, 8, 11, 14, 18, 22, 25, 32, 45):
+            H.down(540, y); H.move((540, y), (e * D, y), 16, 14); time.sleep(rest); H.up(); time.sleep(1.1); got[e] = day()
+            if got[e] != 'today': open_()
+        check(f'let go up to 22 from the glass is yesterday, 45 is today, after {rest}s', all(got[e] == 'yesterday' for e in got if e <= 22) and got[45] == 'today', str(got))
+    for name, right in (('left', False), ('right', True)):
+        got = {}
+        for s in (1, 4, 8, 12, 16, 21, 28):
+            x = 1080 - s * D if right else s * D; H.down(x, y); H.move((x, y), (x - 200 * D if right else x + 200 * D, y), 14, 12); H.up(); time.sleep(1.3); got[s] = day()
+            if got[s] != 'today': open_()
+        check(f'begun at the {name} edge of the bar, the app stays, on today', all(v == 'today' for v in got.values()), str(got))
+    shell('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton'); time.sleep(3)
 def large():
     global LOOK
     still(True); shell('settings put system font_scale 1.6'); time.sleep(1); LOOK = 'large-text'; L, y, R = open_(); shot('day'); D = 2.625; H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('week'); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('weeks'); shell('settings put system font_scale 1.0'); LOOK = 'light'
     shell('cmd uimode night yes'); LOOK = 'dark'; time.sleep(1); L, y, R = open_(); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('week'); H.pinch(260 * D, 150 * D, 540, y, 20); time.sleep(1); shot('weeks'); shell('cmd uimode night no'); LOOK = 'light'
-for f in (counted, hands, days): section(f)
+for f in (edges, hands, days, counted): section(f)
 still(True)
 crash = [l for l in shell('logcat -d -b crash').splitlines() if APP in l]; check('nothing crashed', not crash, ' '.join(crash)[:300])
 js = [l for l in shell('logcat -d -s ReactNativeJS:E').splitlines() if 'ReactNativeJS' in l]; check('no errors from the app’s code', not js, ' '.join(js)[:600])
