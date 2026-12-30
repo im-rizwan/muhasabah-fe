@@ -1,0 +1,13 @@
+PASS it asks how the prayers were prayed
+PASS and none is logged before the answer (Fajr: Prayed · Home / Fajr: Prayed · Home)
+PASS several are done at once, with the prayers (4 to 12, Fajr: Prayed · Home, Dhuhr: Prayed later, Asr: Prayed later)
+PASS one Undo takes them all back (4 Fajr: Prayed · Home)
+PASS closed without an answer no prayer is logged (10 Fajr: Prayed · Home)
+PASS slides do nothing: 60 times, all heard but 0, 0 wrong
+FAIL slid to the end and let go at once goes to yesterday: 40 times, all heard but 0, 23 wrong (Maghrib at 6:04 PM from 277 to 16 in 15 ; Maghrib at 6:04 PM from 316 to 13 in 12 ; Maghrib at 6:04 PM from 284 to 14 in 12 ; Maghrib at 6:04 PM from 266 to 14 in 9)
+PASS slid to the first piece stays: 40 times, all heard but 0, 0 wrong
+PASS scrolls are the page’s: 40 times, all heard but 0, 0 wrong
+PASS small slips of two fingers are nothing: 40 times, all heard but 0, 0 wrong
+FAIL pinches are one step: 40 times, all heard but 0, 40 wrong (Seven days ; Seven days ; Seven days ; Seven days)
+PASS holding and letting go off the bar is nothing: 20 times, all heard but 0, 0 wrong
+PASS no errors on the page
