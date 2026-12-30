@@ -128,7 +128,7 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **Why:** the owner asked to see what is left of the day, and to feel each thing being done. They turned down pictures and patterns and chose this bar on 27 December.
 - **Sliding ticks in the hand on Android too** (`haptics.pass`, the system's lightest tick), because the finger covers the piece it is on; the last thing of the day gives one soft double tap (`haptics.whole`).
 - **A tap on a piece opens its row's sheet** (28 December, asked for by the owner after a day with it), so a prayer can be logged late, not prayed or made up from the bar. It opens the sheet of a Quran habit too, where the row's words go on reading: a tap on the bar never leaves Today.
-- **The round button is 44 to look at** and 48 to touch (28 December; it was 64, which the owner found too big beside the name).
+- **No round button beside the name** (30 December; the owner found it of no use). A pull, a tap on the piece or its name, and the lists below all log, and what the bar logs is said with an Undo.
 
 ### What Today has to say is one low line, and closes
 

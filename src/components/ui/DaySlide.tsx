@@ -2,11 +2,9 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import { Platform, Pressable, useWindowDimensions, View, type AccessibilityActionEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { Gesture, GestureDetector, PointerType, type GestureStateManager, type GestureTouchEvent } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolateColor, runOnJS, runOnUI, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
 import { ariaSlider } from '@/components/web/aria';
 import { ownTouches } from '@/components/web/own-touches';
 import { makeStyles, useTheme, type Theme } from '@/theme';
-import { decorativeSvgProps } from '@/utils/a11y';
 import { withAlpha } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { pageRan } from '@/utils/page-moves';
@@ -20,7 +18,6 @@ import {
 } from './day-slide';
 import { dayUnder, pinchEnd, pinchLands, pinchMove, pinchStart, zoomTo, zoomTurned, type ZoomLevel, type ZoomPlan } from './day-zoom';
 import { Icon } from './Icon';
-import { iconPaths } from './icons.generated';
 import { openPiece } from './pieces';
 import { Text } from './Text';
 
@@ -86,7 +83,6 @@ export interface DaySlideProps<P extends SlidePiece> {
 const BUTTON = 48;
 const BUTTON_SEEN = 44;
 const BUTTON_ICON = 20;
-const UNDO_PATH = 'M8 5L4 9l4 4 M4 9h9.5a5.5 5.5 0 0 1 0 11H9';
 /** After one thing is done, how long it stays before the next takes its place. */
 const MOVE_ON_MS = 850;
 /** A second press this soon is the same press. */
@@ -98,7 +94,7 @@ const WHOLE_LOCK_MS = 1500;
 const WHOLE_BUZZ_MS = 480;
 const SETTLE = Easing.bezier(0.3, 1.7, 0.45, 1);
 /** A name longer than this takes the smaller title, in two lines. */
-const LONG_NAME = 16;
+const LONG_NAME = 20;
 /** The names under the bar grow this far with the system's text; the title over it says the chosen one at any size. */
 const NAMES_GROW = 1.35;
 /** Taller than any piece can get: what fills a piece is drawn whole and moved up in it. */
@@ -107,16 +103,16 @@ const FILL_HEIGHT = 220;
 /**
  * The day as one bar you slide along. Each thing of the day is a piece of it,
  * the five prayers tall. The pieces grow under a finger, and the words over the
- * bar name the one it's on; the round button does it, and so does pulling the
- * piece up. A tap on a piece opens what its row in the list opens, to log it
- * another way or to change it. A done one fills, leaps, and a wave runs out
+ * bar name the one it's on; pulling the piece up does it. A tap on a piece, or
+ * on its name, opens what its row in the list opens, to log it in any way or to
+ * change it. A done one fills, leaps, and a wave runs out
  * through the rest; when the last one is done they all close up into one.
  *
  * Everything in it can be done in the lists too, where each thing has its name
  * and a circle of its own: this shows the day, and is another way in. To a
  * screen reader the bar is one slider: a swipe moves along the day and says
- * where each thing stands, a double tap opens it, and what the round button does
- * is among its actions.
+ * where each thing stands, a double tap opens it, and doing it is among its
+ * actions.
  */
 export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = null, onToday, waits = false, days = null, onRoll, before = null, after = null, more, onPress, onOpen, onFill, onSeveral, onMove, next, count, whole }: DaySlideProps<P>) {
   const styles = useStyles();
@@ -336,15 +332,17 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
         </View>
       </View>
       <Dim on={amount !== null} gone={level === 2 || high} style={[styles.lens, { minHeight: LENS * Math.max(1, fontScale) }]}>
-        <Turn on={title} from={from} style={styles.words}>
-          <Text variant={title.length > LONG_NAME ? 'title2' : 'title1'} numberOfLines={2} accessibilityLiveRegion={chosen ? 'none' : 'polite'}>
-            {title}
-          </Text>
-          <Text variant="label" weight={400} color="inkMuted" tabular numberOfLines={2}>
-            {said.words}
-          </Text>
-        </Turn>
-        {cell ? <Into name={cell.name} onPress={() => into(on ?? days!.shown)} /> : chosen ? <Do piece={chosen} onPress={() => press(chosen.id)} /> : null}
+        <Called options={cell || doing ? null : (chosen?.options ?? null)} onPress={() => open(chosen?.id)}>
+          <Turn on={title} from={from}>
+            <Text variant={title.length > LONG_NAME ? 'title2' : 'title1'} numberOfLines={2} accessibilityLiveRegion={chosen ? 'none' : 'polite'}>
+              {title}
+            </Text>
+            <Text variant="label" weight={400} color="inkMuted" tabular numberOfLines={2}>
+              {said.words}
+            </Text>
+          </Turn>
+        </Called>
+        {cell ? <Into name={cell.name} onPress={() => into(on ?? days!.shown)} /> : null}
       </Dim>
       <View style={styles.bar} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (pieces.length > 0 || days) ? (
@@ -1066,7 +1064,7 @@ function Dim({ on, gone = false, style, children }: { on: boolean; gone?: boolea
 }
 const DIMMED = 0.15;
 
-/** While days are shown the round button goes into the one that is named. */
+/** While days are shown: goes into the one that is named. */
 function Into({ name, onPress }: { name: string; onPress: () => void }) {
   const theme = useTheme();
   const styles = useStyles();
@@ -1081,51 +1079,20 @@ function Into({ name, onPress }: { name: string; onPress: () => void }) {
   );
 }
 
-/** The round button: does the chosen thing, takes back a done one, and is a clock while its time hasn't come. */
-function Do({ piece, onPress }: { piece: SlidePiece; onPress: () => void }) {
-  const theme = useTheme();
+/** The name of the chosen thing is a wide place to press where its piece is a narrow one: both open the same. */
+function Called({ options, onPress, children }: { options: string | null; onPress: () => void; children: React.ReactNode }) {
   const styles = useStyles();
-  const c = theme.colors;
-  const { state, action } = piece;
-  const pop = useSharedValue(1);
-  const was = useRef({ id: piece.id, state });
-  useEffect(() => {
-    const same = was.current.id === piece.id && was.current.state !== state;
-    was.current = { id: piece.id, state };
-    if (!same || theme.reduceMotion) return;
-    pop.value = 0.82;
-    pop.value = withTiming(1, { duration: 360, easing: SETTLE });
-  }, [piece.id, state, pop, theme.reduceMotion]);
-  const popped = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
-  const waits = !action;
-  const ready = state === 'open' || state === 'due';
-  const path = waits ? iconPaths.clock : state === 'done' ? UNDO_PATH : state === 'missed' ? iconPaths.edit : iconPaths.check;
+  const theme = useTheme();
+  // One view whether it can be pressed or not, so that the words in it go on moving
   return (
-    <Animated.View style={popped}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={action ?? `${piece.name}. ${piece.words}`}
-        accessibilityState={{ disabled: waits }}
-        aria-disabled={waits}
-        disabled={waits}
-        onPress={onPress}
-        testID="day-slide-do"
-        style={styles.do}
-      >
-        {({ pressed }) => (
-          <View style={[styles.disc, ready ? styles.doReady : waits ? styles.doWaits : styles.doOther, pressed && ready && styles.doPressed, pressed && !theme.reduceMotion && styles.doGives]}>
-            <Svg width={BUTTON_ICON} height={BUTTON_ICON} viewBox="0 0 24 24" fill="none" {...decorativeSvgProps}>
-              <Path d={path} stroke={ready ? c.onAccent : waits ? c.inkMuted : c.accentInk} strokeWidth={ready || state === 'done' ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round" />
-            </Svg>
-          </View>
-        )}
-      </Pressable>
-    </Animated.View>
+    <Pressable {...(options ? { accessibilityRole: 'button', accessibilityLabel: options } : { accessible: false, disabled: true })} onPress={onPress} testID="day-slide-name" style={({ pressed }) => [styles.words, pressed && !theme.reduceMotion && styles.pressed]}>
+      {children}
+    </Pressable>
   );
 }
 
 /** Its words come in from the side they stand on when `on` changes. */
-function Turn({ on, from, style, children }: { on: string; from: number; style: object; children: React.ReactNode }) {
+function Turn({ on, from, children }: { on: string; from: number; children: React.ReactNode }) {
   const theme = useTheme();
   const t = useSharedValue(1);
   const was = useRef(on);
@@ -1137,7 +1104,7 @@ function Turn({ on, from, style, children }: { on: string; from: number; style: 
     t.value = withTiming(1, { duration: theme.duration.fast, easing: theme.easing.standard });
   }, [on, t, theme]);
   const move = useAnimatedStyle(() => ({ opacity: 0.35 + 0.65 * t.value, transform: [{ translateX: (1 - t.value) * 10 * from }] }));
-  return <Animated.View style={[style, move]}>{children}</Animated.View>;
+  return <Animated.View style={move}>{children}</Animated.View>;
 }
 
 /** "7 left": the number rolls down as things are done, and up when one is taken back. */
@@ -1185,6 +1152,7 @@ const useStyles = makeStyles((t) => {
     count: { flexDirection: 'row', gap: t.space[1], overflow: 'hidden' },
     lens: { flexDirection: 'row', alignItems: 'center', gap: t.space[3] },
     words: { flex: 1, minWidth: 0 },
+    pressed: { opacity: 0.6 },
     // The day runs from left to right in every layout
     bar: { height: BAR_HEIGHT, marginTop: t.space[2], direction: 'ltr' },
     pieces: { height: BAR_HEIGHT, cursor: 'pointer' },
@@ -1211,10 +1179,7 @@ const useStyles = makeStyles((t) => {
     // Its disc ends where the bar does
     do: { width: BUTTON, height: BUTTON, marginRight: (BUTTON_SEEN - BUTTON) / 2, borderRadius: BUTTON / 2, alignItems: 'center', justifyContent: 'center' },
     disc: { width: BUTTON_SEEN, height: BUTTON_SEEN, borderRadius: BUTTON_SEEN / 2, alignItems: 'center', justifyContent: 'center' },
-    doReady: { backgroundColor: t.colors.accent },
-    doPressed: { backgroundColor: t.colors.accentPressed },
     doOther: { backgroundColor: t.colors.accentSoft },
-    doWaits: { borderWidth: 1.5, borderColor: t.colors.line },
     doGives: { transform: [{ scale: 0.92 }] },
   };
 });
