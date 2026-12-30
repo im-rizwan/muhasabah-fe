@@ -101,7 +101,7 @@ export function Rating(props: RatingProps) {
                     setCurrent(n);
                   })
                 }
-                style={({ pressed }) => [styles.option, !places && styles.ring, pressed && !on && !glide.gliding && styles.pressed, on && !places && styles.optionOn]}
+                style={({ pressed }) => [styles.option, places ? styles.clear : styles.ring, pressed && !on && !glide.gliding && styles.pressed, on && !places && styles.optionOn]}
               >
                 <Text weight={lit ? 600 : 500} color={lit ? 'accentInk' : 'ink'} tabular align="center">
                   {n}
@@ -135,8 +135,11 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.full,
+    borderWidth: RING,
     overflow: 'hidden',
   },
+  // Its border stays and only goes out of sight: on Android a view that cuts off what is outside it shows nothing at all once it loses its border
+  clear: { borderColor: 'transparent' },
   ring: { borderWidth: RING, borderColor: t.colors.lineStrong, backgroundColor: t.colors.surfaceRaised },
   grounds: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, flexDirection: 'row', gap: t.space[2] },
   ground: { flex: 1, borderRadius: t.radius.full },
