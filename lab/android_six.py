@@ -187,6 +187,11 @@ def edges():
             x = 1080 - s * D if right else s * D; H.down(x, y); H.move((x, y), (x - 200 * D if right else x + 200 * D, y), 14, 12); H.up(); time.sleep(1.3); got[s] = day()
             if got[s] != 'today': open_()
         check(f'begun at the {name} edge of the bar, the app stays, on today', all(v == 'today' for v in got.values()), str(got))
+    L, y, R = open_(); got = {}
+    for s in (10, 16, 23, 28):
+        H.down(s * D, y); time.sleep(.06); H.up(); time.sleep(1.2); got[s] = day(); open_()
+    check('a tap on the arrow, or beside it, is yesterday', all(v == 'yesterday' for v in got.values()), str(got))
+    b = find('Options for Asr', 4); check('the name opens the same choices as the piece', bool(b)); b and press(b, 1.4); t = words(); check('and there it is one press', 'Prayed later' in t, t[:200]); shot('from-the-name'); back()
     shell('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton'); time.sleep(3)
 def large():
     global LOOK
