@@ -1,0 +1,11 @@
+touch /dev/input/event2
+nav 2 [ ] com.android.internal.systemui.navbar.gestural_wide_back [ ] com.android.internal.systemui.navbar.threebutton [ ] com.android.internal.systemui.navbar.twobutton [ ] com.android.internal.systemui.navbar.gestural_extra_wide_back [ ] com.android.internal.systemui.navbar.transparent [x] com.android.internal.systemui.navbar.gestural [ ] com.android.internal.systemui.navbar.gestural_narrow_back 
+bar 53 813 1028 of 1080
+excluded mSystemGestureExclusion=SkRegion((53,671,1028,1017)) system_gesture_exclusion_log_debounce_millis=0 system_gesture_exclusion_limit_dp=200
+left, over the list, begun so many dp from the edge -> 1:CLOSED 6:CLOSED 12:CLOSED 18:CLOSED 21:CLOSED 25:CLOSED 32:stays
+left, on the bar, begun so many dp from the edge -> 1:CLOSED 6:CLOSED 12:CLOSED 18:CLOSED 21:stays 25:stays 32:stays
+right, on the bar, begun so many dp from the edge -> 1:CLOSED 6:CLOSED 12:CLOSED 18:CLOSED 21:stays 25:stays 32:stays
+rest 0s, let go at so many dp from the edge -> 2:today 5:today 8:today 11:today 14:today 18:today 24:today 30:today
+rest 0.15s, let go at so many dp from the edge -> 2:yesterday 5:today 8:today 11:today 14:today 18:today 24:today 30:today
+rest 0.35s, let go at so many dp from the edge -> 2:yesterday 5:yesterday 8:yesterday 11:yesterday 14:yesterday 18:today 24:today 30:today
+excluded mSystemGestureExclusion=SkRegion((53,671,1028,1018)) system_gesture_exclusion_log_debounce_millis=1500 system_gesture_exclusion_limit_dp=200
