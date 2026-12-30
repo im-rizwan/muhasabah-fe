@@ -64,6 +64,18 @@ describe('the tab bar', () => {
     expect(felt.land).not.toHaveBeenCalled();
   });
 
+  it('a quick finger opens the one it lifts from, also where it was not heard on the way', async () => {
+    await bar();
+    await act(async () => {
+      const { onTouchesDown, onTouchesMove, onTouchesUp } = (getByGestureTestId('tab-bar-glide') as unknown as { handlers: Record<string, Touch> }).handlers;
+      const e = (x: number) => ({ changedTouches: [{ id: 1, x, y: 34, absoluteX: x + 40, absoluteY: 34 }] });
+      onTouchesDown!(e(38), manager);
+      onTouchesMove!(e(60), manager);
+      onTouchesUp!(e(240), manager);
+    });
+    expect(onChange.mock.calls).toEqual([['rhythm']]);
+  });
+
   it('a press opens its page and is felt, on Android too', async () => {
     await bar();
     await fireEvent.press(screen.getByRole('tab', { name: 'Worship' }));

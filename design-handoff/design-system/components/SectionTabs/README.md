@@ -15,3 +15,5 @@ Moves between the sections inside one tab, such as Salah, Quran, dhikr, fasting 
 - Don't use it for filters or periods. Those are SegmentedControl.
 
 **Platforms:** iOS and Android draw the same row; Android keeps 48dp targets. Web: a `tablist` of buttons; Tab moves between them.
+
+**Gliding:** A finger can glide along them with the line; where the row is wider than the screen only one that begins on the current tab does, and any other scrolls.

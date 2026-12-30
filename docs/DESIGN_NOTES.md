@@ -130,6 +130,19 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **A tap on a piece opens its row's sheet** (28 December, asked for by the owner after a day with it), so a prayer can be logged late, not prayed or made up from the bar. It opens the sheet of a Quran habit too, where the row's words go on reading: a tap on the bar never leaves Today.
 - **The round button is 44 to look at** and 48 to touch (28 December; it was 64, which the owner found too big beside the name).
 
+### A finger glides along every row of choices
+
+- **Design:** tabs, segments, days, ratings and chips are pressed.
+- **App:** they can also be slid along (`src/components/glide`): the thumb goes with the finger, each choice passed gives the lightest tick, and the one it is let go on is chosen with a clear one. Off the row nothing is chosen. A tap is felt too, and all of it on Android as on an iPhone (`haptics.pass`, `haptics.land`), as the phone's own setting for touch feedback has it.
+- **Where:** the tab bar, SegmentedControl, SectionTabs, DayStrip, Rating, and the rows of chips of which one is chosen (`GlideRow`), a list's icons among them.
+- **Where not:** choices under each other (RadioGroup: that way the page scrolls), choices of which several can be made (a finger that passes over them wouldn't know which to change), and steppers and switches.
+- **Nothing opens by accident:** a finger let go on Quick, or on a chip that opens something ("Another day", "Add a place"), leaves everything as it was. The pages of the bar and the periods of Rhythm are choices, so letting go on "Dates" opens its dates, as a press does.
+- **Section tabs wider than the screen** (large text) go on scrolling; a finger that begins on the current one glides.
+- **On an iPhone with iOS 26** the bar is Apple's own and slides by itself. The app adds the tick for each tab (`modules/tab-feel`) and the clear one as another opens.
+- **The web** has no vibration that every browser gives, so it only slides; Settings says that the phone app also lets you feel it.
+- **Under reduced motion** the thumb steps from one choice to the next.
+- **Why:** the owner asked for it on 30 December, for the bar to feel as the day's bar does, and everything like it.
+
 ### What Today has to say is one low line, and closes
 
 - **Design:** a ReturnBanner or a Notice over the day, each with a paragraph and buttons, and a card of three buttons about reminders.

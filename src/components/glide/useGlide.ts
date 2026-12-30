@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { I18nManager, Platform, useWindowDimensions, type View } from 'react-native';
 import { Gesture, type GestureStateManager, type GestureTouchEvent, type ManualGesture } from 'react-native-gesture-handler';
 import { runOnJS, runOnUI, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { ownTouches } from '@/components/web/own-touches';
+import { spentClick, type SpentClick } from '@/components/web/spent-click';
 import { useTheme } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { EDGE, glideDown, glideLost, glideMove, glideSaid, glideUp, newGlide, thumbAt, trackOf, type Glide, type GlidePlace, type GlideRules, type GlideWord } from './glide';
@@ -17,7 +18,7 @@ const STRETCH = 0.16;
 const STRETCH_FURTHER = 0.05;
 /** Whoever holds the choice has answered by now; if it is another one the thumb goes back. */
 const ANSWER_MS = 160;
-/** A browser still sends its click after the finger that glided. */
+/** A press this soon after a glide is what it left behind (web/spent-click takes a browser's own late one). */
 const CLICK_MS = 80;
 /** From the first of Apple's accessibility sizes, a finger that rests on a choice shows it large. */
 const LARGE_TEXT = 1.6;
@@ -131,9 +132,9 @@ export function useGlide({ places, at, onLand, rules, onResize = 'still', testID
     [goal, gap, wide, gapWide, slow, standard]
   );
 
-  // Where it stands, from outside: measured, or another choice made
+  // Where it stands, from outside: measured, or another choice made. Before the next picture, so that no row is seen without its thumb
   const last = useRef<{ at: number; places: typeof places }>({ at, places: null });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const was = last.current;
     last.current = { at, places };
     row.value = { places: places ?? [], track, rules: rulesNow, calm };
@@ -171,6 +172,7 @@ export function useGlide({ places, at, onLand, rules, onResize = 'still', testID
     else seen.value = withTiming(0, { duration: CATCH_MS });
   }, [row, home, hand, put, seen]);
 
+  const clicks = useRef<SpentClick | null>(null);
   const hear = (words: { word: GlideWord; n: number }[]) => {
     const it = now.current;
     for (const { word, n } of words) {
@@ -186,6 +188,7 @@ export function useGlide({ places, at, onLand, rules, onResize = 'still', testID
       } else if (word === 'land' || word === 'lost') {
         it.on = false;
         it.ended = Date.now();
+        clicks.current?.spent();
         setGliding(false);
         if (word === 'lost' || n === it.at) {
           name(null);
@@ -277,8 +280,14 @@ export function useGlide({ places, at, onLand, rules, onResize = 'still', testID
       'worklet';
       const g = hand.value;
       const ours = g.mode === 'glide';
-      for (const t of e.changedTouches) glideUp(g, t.id);
-      listen(null);
+      const { places: all, rules: r } = row.value;
+      const was = g.at;
+      for (const t of e.changedTouches) {
+        // A quick finger can be further on as it lifts than when it was last heard of
+        if (ours) glideMove(g, all, r, home.value, t.id, t.x, t.y, Date.now());
+        glideUp(g, t.id);
+      }
+      listen(null, was);
       if (g.mode !== 'none') return;
       if (ours) manager.end();
       else manager.fail();
@@ -295,6 +304,11 @@ export function useGlide({ places, at, onLand, rules, onResize = 'still', testID
   // In a browser a finger that glides would scroll the page after all
   const [node, setNode] = useState<View | null>(null);
   useEffect(() => ownTouches(node, () => hand.value.mode === 'glide'), [node, hand]);
+  useEffect(() => {
+    const own = spentClick(node);
+    clicks.current = own;
+    return own.stop;
+  }, [node]);
 
   const press = useCallback((what: () => void) => {
     if (now.current.on || Date.now() - now.current.ended < CLICK_MS) return;
