@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, useWindowDimensions, View, type AccessibilityActionEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, useWindowDimensions, View, type AccessibilityActionEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { Gesture, GestureDetector, PointerType, type GestureStateManager, type GestureTouchEvent } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolateColor, runOnJS, runOnUI, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -317,7 +317,7 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
   /** Pulled through its amounts, the number stands over the thumb, and the words make room for it. */
   const amount = doing?.what === 'fill' ? (pieces.find((p) => p.id === doing.id && p.stops.length > 2)?.stops[doing.n]?.words ?? null) : null;
   return (
-    <View testID="day-slide">
+    <View style={styles.all} testID="day-slide">
       <View style={styles.top}>
         <Text variant="label" weight={400} color="inkMuted" tabular style={styles.next}>
           {cell ? (level === 2 ? `${cell.short} · ${cell.words}` : 'Seven days') : (dayName ?? next)}
@@ -1179,6 +1179,8 @@ const LENS = 84;
 const useStyles = makeStyles((t) => {
   const corner = { position: 'absolute', top: 0, left: 0 } as const;
   return {
+    // A mouse that pulls a piece up passes these words, and isn’t marking them
+    all: Platform.OS === 'web' ? ({ userSelect: 'none' } as ViewStyle) : {},
     top: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: t.space[3], minHeight: t.space[5] },
     next: { flexShrink: 1 },
     count: { flexDirection: 'row', gap: t.space[1], overflow: 'hidden' },
