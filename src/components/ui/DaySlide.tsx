@@ -59,7 +59,7 @@ export interface DaySlideProps<P extends SlidePiece> {
   onOpen: (piece: P) => void;
   /** Pulled up or down to one of its stops: "3 of 5 pages". Not for one that is only done or not: that is `onPress`. */
   onFill: (piece: P, stop: number) => void;
-  /** Swept over with a held finger: all of them are done, and one Undo takes them all back. */
+  /** Swept over with a held finger: all of them are done, and one Undo takes them all back. The prayers among them are only picked up: how each was prayed is still to be asked, and nothing here logs one. */
   onSeveral: (pieces: P[]) => void;
   /** Taken out of the row and put down behind another one, or before them all. For this day only. */
   onMove: (piece: P, after: string | null) => void;
@@ -201,7 +201,7 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
         if (word === 'rest') setDoing(null);
       } else if (word === 'paint' && n) {
         haptics.pass();
-        setDoing({ what: 'paint', id, n });
+        setDoing({ what: 'paint', id, n, all });
       } else if (word === 'paint') {
         setDoing({ what: 'paint', id, n });
       } else if (word === 'several') {
@@ -266,7 +266,8 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
     const changed = pieces.filter((p) => (was.get(p.id) ?? false) !== (p.state === 'done'));
     // Several at once were done elsewhere, or have only just been read
     const together = changed.length > 1 && changed.every((p) => swept.current.includes(p.id));
-    if (together) swept.current = [];
+    // Prayers of a sweep change after the rest of it, once they're answered
+    if (together) swept.current = swept.current.filter((id) => !changed.some((p) => p.id === id));
     if ((changed.length !== 1 && !together) || pieces.filter((p) => !was.has(p.id)).length > 1) return;
     // Of several the wave runs out from their middle
     const piece = changed[Math.floor(changed.length / 2)]!;
@@ -361,6 +362,8 @@ interface Doing {
   what: 'held' | 'fill' | 'paint' | 'carry';
   id: string;
   n: number;
+  /** paint: which ones. */
+  all?: readonly string[];
 }
 
 /** What the hand's reader says, with the piece by its id: its place can change while a word is on its way. */
@@ -386,14 +389,19 @@ function placeWords(p: SlidePiece, n: number, pieces: readonly SlidePiece[]): st
 }
 
 /** The words over the bar while a finger does something: what lifting it now would do. */
-function sayDoing({ what, id, n }: Doing, pieces: readonly SlidePiece[]): { title: string; words: string } | null {
-  if (what === 'paint') return n ? { title: `${n} at once`, words: 'Let go, and they’re done' } : { title: 'None', words: 'Sweep over what you’ve done' };
+function sayDoing({ what, id, n, all }: Doing, pieces: readonly SlidePiece[]): { title: string; words: string } | null {
+  if (what === 'paint' && n) {
+    const prayers = pieces.filter((x) => x.prayer && all?.includes(x.id));
+    const about = prayers.length === 1 ? prayers[0]!.name : prayers.length === n ? 'them' : 'the prayers';
+    return { title: `${n} at once`, words: prayers.length ? `Let go, then say how you prayed ${about}` : 'Let go, and they’re done' };
+  }
+  if (what === 'paint') return { title: 'None', words: 'Sweep over what you’ve done' };
   const p = pieces.find((x) => x.id === id);
   if (!p) return null;
   if (what === 'carry') return { title: p.name, words: placeWords(p, n, pieces) };
   const last = p.stops.length - 1;
   if (last < 1) return { title: p.name, words: what === 'held' && p.moves ? 'Down to move it' : p.words };
-  if (what === 'held') return { title: p.name, words: p.at === last ? 'Down to take it back' : p.prayer ? 'Up to log it as prayed' : UP_OR_ALONG(p) };
+  if (what === 'held') return { title: p.name, words: p.at === last ? 'Down to take it back' : p.prayer ? `Up to log it as prayed${p.paints ? ', along for several' : ''}` : UP_OR_ALONG(p) };
   if (last > 1) return { title: p.name, words: p.stops[n]?.words ?? p.words };
   return { title: p.name, words: n === p.at ? p.words : n ? (p.prayer ? 'Let go, and it’s logged as prayed' : 'Let go, and it’s done') : 'Let go, and it’s taken back' };
 }
@@ -513,7 +521,8 @@ function Bar({ day, waits, days, on, onDayAt, onInto, before, after, pieces, wid
       if (word !== 'claim' && word !== 'rest' && word !== 'roll' && now.whole) continue;
       if (word === 'choose' || word === 'held' || word === 'open') s.sel = k;
       if (word === 'fill') keepSim(s, k, now.parts[k]![n] ?? 0);
-      if (all) for (const j of all) keepSim(s, j, 1);
+      // What a sweep did stays full. A prayer in it was only picked up: it isn't logged, so it doesn't look so
+      if (all && word === 'several') for (const j of all) if (!now.prayer[j]) keepSim(s, j, 1);
       if (word === 'move') putSim(s, n);
       // When the finger that opens came down
       words.push({ word, id: now.ids[k] ?? '', n: word === 'open' ? s.hand.t0 : n, ...(all ? { all: all.map((j) => now.ids[j]!) } : null) });

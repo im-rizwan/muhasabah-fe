@@ -3,8 +3,8 @@ import type { ByHand } from './by-hand';
 import type { RoutinePart } from '@/api/routine';
 import { progressWords, type DayItem } from '@/features/routine/logic';
 import { isDue, type DueRow } from '@/features/own/logic';
-import type { Day } from '@/features/shared/dates';
-import type { DayPrayer, RowWords, Slot } from './prayers';
+import { shiftDay, type Day } from '@/features/shared/dates';
+import type { DayPrayer, LoggedStatus, RowWords, Slot } from './prayers';
 
 /**
  * The day as DaySlide draws it: the five prayers, what the routine asks today,
@@ -18,6 +18,10 @@ export interface DayPiece extends SlidePiece {
   onOpen: () => void;
   /** Puts it at one of its stops, and gives back what takes that back. Null for a prayer: it is logged as its circle does it. */
   to: ByHand['to'] | null;
+  /** Of a prayer whose time has come and that isn't logged: logs it with the answer that was given, and gives back what takes that back. Called by the question a sweep asks (useSwept), and by nothing else. */
+  answer: ((status: LoggedStatus) => (() => void) | null) | null;
+  /** The day a prayer belongs to is part of what it is: last night's Isha isn't tonight's. */
+  on: Day | null;
 }
 
 /** Something that isn't a prayer: a thing of the routine, a task, a thing of their own lists. */
@@ -41,6 +45,8 @@ export interface DayThing {
 }
 
 export interface PiecesInput {
+  /** Which day it is. */
+  day: Day;
   /** The day's five; none on an excused day. */
   prayers: readonly DayPrayer[];
   /** rowWords of the five: which one's time it is. */
@@ -48,8 +54,10 @@ export interface PiecesInput {
   onPrayer: (index: number) => void;
   /** Opens one: when and where it was prayed, or that it wasn't. */
   onOpenPrayer: (index: number) => void;
+  /** Logs one that is still open, as it was answered. */
+  onAnswer: (index: number, status: LoggedStatus) => (() => void) | null;
   /** Last night's Isha, while it can still be prayed. */
-  lastNight?: { prayer: DayPrayer; onMark: () => void; onRowPress: () => void } | null;
+  lastNight?: { prayer: DayPrayer; onMark: () => void; onRowPress: () => void; answer: (status: LoggedStatus) => (() => void) | null } | null;
   /** In the order their lists have them. */
   things: readonly DayThing[];
 }
@@ -60,10 +68,10 @@ const NOT_YET = 'Not logged yet';
 
 const optionsFor = (name: string) => `Options for ${name}`;
 
-function prayerPiece(p: DayPrayer, due: boolean, id: string, onPress: () => void, onOpen: () => void): DayPiece {
-  // A pull logs it as prayed, or takes that back. A sweep never does: each asks for an answer of its own
+function prayerPiece(p: DayPrayer, due: boolean, id: string, on: Day, onPress: () => void, onOpen: () => void, answer: DayPiece['answer']): DayPiece {
+  // A pull logs it as prayed, or takes that back. A sweep never does: it only picks up one that is open, to ask how it was prayed
   const pull = [{ part: 0, words: NOT_YET }, { part: 1, words: DONE_WORDS.prayed }];
-  const piece = { id, name: p.label, prayer: true, amount: 0, options: optionsFor(p.label), onPress, onOpen, to: null, stops: pull, at: 0, paints: false, moves: false };
+  const piece = { id, name: p.label, prayer: true, amount: 0, options: optionsFor(p.label), onPress, onOpen, to: null, answer: null, on, stops: pull, at: 0, paints: false, moves: false };
   switch (p.status) {
     case 'prayed':
     case 'later':
@@ -75,7 +83,7 @@ function prayerPiece(p: DayPrayer, due: boolean, id: string, onPress: () => void
     case 'upcoming':
       return { ...piece, state: 'later', stops: [], words: p.time ? `Begins at ${p.time}` : 'Not yet', action: null, options: null };
     default:
-      return { ...piece, state: due ? 'due' : 'open', words: due ? `Now · ${NOT_YET}` : NOT_YET, action: `Log ${p.label} as prayed` };
+      return { ...piece, answer, paints: true, state: due ? 'due' : 'open', words: due ? `Now · ${NOT_YET}` : NOT_YET, action: `Log ${p.label} as prayed` };
   }
 }
 
@@ -94,6 +102,8 @@ const thingPiece = (t: DayThing): DayPiece => ({
   stops: t.hand?.stops ?? [],
   at: t.hand?.at ?? 0,
   to: t.hand?.to ?? null,
+  answer: null,
+  on: null,
   paints: !!t.hand && !t.done,
   // For today: tomorrow it stands where its part of the day is
   moves: !t.done,
@@ -110,8 +120,8 @@ const BETWEEN: readonly Slot[] = ['FAJR', 'ZUHR', 'ASR', 'MAGHRIB'];
  * any time is shared out between them in its own order, to where there is room,
  * so the five never crowd together at one end.
  */
-export function dayPieces({ prayers, words, onPrayer, onOpenPrayer, lastNight, things }: PiecesInput): DayPiece[] {
-  const night = lastNight ? [{ ...prayerPiece(lastNight.prayer, true, 'last-night', lastNight.onMark, lastNight.onRowPress), name: 'Isha, last night', short: 'Isha' }] : [];
+export function dayPieces({ day, onAnswer, prayers, words, onPrayer, onOpenPrayer, lastNight, things }: PiecesInput): DayPiece[] {
+  const night = lastNight ? [{ ...prayerPiece(lastNight.prayer, true, 'last-night', shiftDay(day, -1), lastNight.onMark, lastNight.onRowPress, lastNight.answer), name: 'Isha, last night', short: 'Isha' }] : [];
   for (const n of night) if (n.state === 'due') n.words = NOT_YET;
   const inPart = (part: RoutinePart) => things.filter((t) => t.part === part);
   const loose = inPart('ANY');
@@ -132,7 +142,7 @@ export function dayPieces({ prayers, words, onPrayer, onOpenPrayer, lastNight, t
     after[slot].push(...loose.slice(from, from + room.get(slot)!));
     from += room.get(slot)!;
   }
-  return [...night, ...prayers.flatMap((p, i) => [prayerPiece(p, !!words[i]?.due, p.slot, () => onPrayer(i), () => onOpenPrayer(i)), ...after[p.slot].map(thingPiece)])];
+  return [...night, ...prayers.flatMap((p, i) => [prayerPiece(p, !!words[i]?.due, p.slot, day, () => onPrayer(i), () => onOpenPrayer(i), (status) => onAnswer(i, status)), ...after[p.slot].map(thingPiece)])];
 }
 
 /** What the routine asks today; what the week has enough of isn't waited for (the routine's own "3 of 5 done" counts the same). */

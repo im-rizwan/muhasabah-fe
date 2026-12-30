@@ -33,7 +33,7 @@ export interface SlidePiece {
   stops: readonly { part: number; words: string }[];
   /** Which of them it is at. */
   at: number;
-  /** A sweep over it does it: everything that is done with one press, and never a prayer. */
+  /** A sweep over it picks it up: everything that is done with one press, and a prayer whose time has come. The sweep never does a prayer: it is asked about after. */
   paints: boolean;
   /** It can be put elsewhere in the day. A prayer's time is given. */
   moves: boolean;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { CheckRow } from '@/components/ui/CheckRow';
@@ -33,7 +33,7 @@ const HOW: readonly [string, string][] = [
   ['Slide', 'Names each thing as you pass it. It never logs anything.'],
   ['Tap', 'Opens what you tapped, with its options.'],
   ['Slide, then pull up', 'Does it, or fills it as far as you pull. Down takes it back.'],
-  ['Hold, then sweep', 'Marks everything you sweep over as done, except prayers.'],
+  ['Hold, then sweep', 'Marks everything you sweep over as done. For prayers whose time has come, it asks how you prayed them.'],
   ['Hold, then pull down', 'Takes a thing out, to put it elsewhere in today.'],
   ['Slide past the end', 'Goes to the day before, or back.'],
   [WEB ? 'Pinch, or Ctrl and the wheel' : 'Pinch', 'Steps back to seven days, then to the last five weeks. Tap a day to open it.'],
@@ -50,6 +50,7 @@ export function SlideWays({ pieces, isToday, level, before, onSeveral, onMove, o
   const [step, setStep] = useState<Step>('ways');
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const [moving, setMoving] = useState<string | null>(null);
+  const after = useRef<(() => void) | null>(null);
   const paints = pieces.filter((p) => p.paints);
   const moves = isToday ? pieces.filter((p) => p.moves) : [];
   const thing = pieces.find((p) => p.id === moving);
@@ -73,10 +74,19 @@ export function SlideWays({ pieces, isToday, level, before, onSeveral, onMove, o
         visible={open}
         title={title}
         onClose={() => setOpen(false)}
+        onClosed={() => {
+          const then = after.current;
+          after.current = null;
+          then?.();
+        }}
         actions={
           step === 'several' ? (
-            <Button variant="primary" size="lg" block disabled={!chosen.length} onPress={() => go(() => onSeveral(paints.filter((p) => chosen.includes(p.id))))}>
-              {chosen.length > 1 ? `Mark ${chosen.length} as done` : 'Mark as done'}
+            <Button variant="primary" size="lg" block disabled={!chosen.length} onPress={() => {
+                // It may ask something, in a sheet of its own: this one goes first
+                after.current = () => onSeveral(paints.filter((p) => chosen.includes(p.id)));
+                setOpen(false);
+              }}>
+              {paints.some((p) => p.prayer && chosen.includes(p.id)) ? 'Go on' : chosen.length > 1 ? `Mark ${chosen.length} as done` : 'Mark as done'}
             </Button>
           ) : undefined
         }
@@ -84,7 +94,7 @@ export function SlideWays({ pieces, isToday, level, before, onSeveral, onMove, o
         {step === 'ways' ? (
           <ListGroup>
             {[
-              paints.length > 1 ? <ListRow key="several" icon="check" title="Mark several as done" subtitle="Prayers are logged one by one" chevron onPress={() => setStep('several')} /> : null,
+              paints.length > 1 ? <ListRow key="several" icon="check" title="Mark several as done" subtitle="For prayers, you say how you prayed them" chevron onPress={() => setStep('several')} /> : null,
               moves.length ? <ListRow key="move" icon="clock" title="Move something" subtitle="For today only" chevron onPress={() => setStep('which')} /> : null,
               isToday && before ? <ListRow key="yesterday" icon="chevron-left" title="Yesterday" onPress={() => go(onYesterday)} /> : null,
               level !== 1 ? <ListRow key="week" icon="rhythm" title="Seven days" onPress={() => go(() => onLevel(1))} /> : null,

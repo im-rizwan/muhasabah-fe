@@ -54,7 +54,7 @@ export interface HandDay {
   steps: number[];
   /** Which step it stands at. */
   at: number[];
-  /** A sweep does it. */
+  /** A sweep picks it up. */
   paints: boolean[];
   /** It can be taken out of the row. */
   moves: boolean[];
@@ -89,7 +89,7 @@ export interface HandSays {
   word: HandWord;
   k: number;
   n: number;
-  /** several: which ones. */
+  /** several, and paint while it sweeps: which ones. */
   all?: number[];
 }
 
@@ -307,7 +307,7 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
       h.mode = 'paint';
       h.n = h.was = h.k;
       h.changed = t;
-      if (day.paints[h.k]) say(h, 'paint', h.k, 1);
+      if (day.paints[h.k]) say(h, 'paint', h.k, 1, [h.k]);
     } else if (dy < 0 || !day.moves[h.k]) {
       if ((day.steps[h.k] ?? 0) < 1) return;
       startFill(h, day, h.x0, h.y0, t);
@@ -337,8 +337,8 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
     const count = painted(h, day).length;
     if (!off) set(h, at, t);
     h.off = off;
-    const now = painted(h, day).length;
-    if (now !== count) say(h, 'paint', h.n, now);
+    const now = painted(h, day);
+    if (now.length !== count) say(h, 'paint', h.n, now.length, now);
     return;
   }
   if (h.mode === 'carry') {
@@ -401,7 +401,7 @@ export function handUp(h: Hand, day: HandDay, id: number, t: number): void {
   // The skin rolls as it leaves the glass: a step that only came then wasn't meant
   if ((mode === 'fill' || mode === 'paint') && t - h.changed < LIFT_MS && Math.abs(h.n - h.was) === 1 && (mode === 'paint' || (day.steps[h.k] ?? 0) > 1)) {
     h.n = h.was;
-    say(h, mode === 'fill' ? 'step' : 'paint', mode === 'fill' ? h.k : h.n, mode === 'fill' ? h.n : painted(h, day).length);
+    say(h, mode === 'fill' ? 'step' : 'paint', mode === 'fill' ? h.k : h.n, mode === 'fill' ? h.n : painted(h, day).length, mode === 'fill' ? undefined : painted(h, day));
   }
   if (mode === 'wait' || mode === 'held') say(h, 'open');
   else if (mode === 'fill' && h.n !== (day.at[h.k] ?? 0)) say(h, 'fill', h.k, h.n);

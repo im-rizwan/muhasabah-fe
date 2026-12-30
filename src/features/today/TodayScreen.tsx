@@ -82,6 +82,7 @@ import { useTodayColumns } from './dashboard';
 import { useLastNight } from './useLastNight';
 import { useNow } from './useNow';
 import { useSteady } from './useSteady';
+import { useSwept } from './useSwept';
 import { LOG_ROUTES, PRAYER_TIMES_HREF, SEE_ROUTES, QUICK_TILES, type LogTarget } from './routes';
 import { PAGE_MOVES } from '@/utils/page-moves';
 import { useDelayed } from '@/features/shared/useDelayed';
@@ -107,6 +108,8 @@ const TIMES_NOTICE: Partial<Record<TimesProblem, { title: string; body: string; 
     action: 'Prayer times',
   },
 };
+
+const NONE: DayPiece[] = [];
 
 /** A page that couldn't load says so over the day, and closed, in its last lines. */
 function failed(what: string, error: unknown, offline: boolean) {
@@ -212,11 +215,13 @@ export function TodayScreen() {
   const nightWaits = useSteady(night.row?.prayer.status === 'open', !!night.row, today);
   const moves = useMoves(today);
   const pieces = placed(dayPieces({
+    day: today,
+    onAnswer: logging.answer,
     prayers: excused ? [] : prayers,
     words,
     onPrayer: logging.onMark,
     onOpenPrayer: logging.onRowPress,
-    lastNight: night.row && nightWaits ? { prayer: night.row.prayer, onMark: night.row.onMark, onRowPress: night.row.onRowPress } : null,
+    lastNight: night.row && nightWaits ? { prayer: night.row.prayer, onMark: night.row.onMark, onRowPress: night.row.onRowPress, answer: night.row.answer } : null,
     things: [
       ...routineThings(routineOn(routine.items, today, routineDay), resolve, routine.toggle, (r) => routine.openDay(r.item), routine.byHand),
       ...ownThings(rowsOn(own.lists, today, summary.data), today, resolve, own.toggle, (r) => own.openThing(r.list, r.item), own.byHand),
@@ -245,6 +250,8 @@ export function TodayScreen() {
   const [past, setPast] = useState<PastPieces | null>(null);
   const pastDay = shown === today ? yesterday : shown;
   const pastPieces = past && past.day === pastDay ? past.pieces : null;
+  // Swept over together: said once, and taken back together. The prayers in it are asked about first
+  const swept = useSwept(shown === today ? pieces : (pastPieces ?? NONE));
   const cells = useWeeks(today, routine.calendar, settled, level > 0);
   // What was logged a moment ago is on its day in the weeks too
   useEffect(() => {
@@ -347,11 +354,6 @@ export function TodayScreen() {
     const back = p.to?.(stop);
     if (back) undo(`${p.name}: ${p.stops[stop]!.words}`, back);
   };
-  /** Swept over together: said once, and taken back together. */
-  const several = (all: DayPiece[]) => {
-    const backs = all.flatMap((p) => p.to?.(p.stops.length - 1) ?? []);
-    if (backs.length) undo(backs.length === 1 ? `${all[0]!.name} is done` : `${backs.length} things are done`, () => backs.forEach((b) => b()));
-  };
   const moveTo = (p: DayPiece, after: string | null) => {
     const back = putAfter(today, p.id, after);
     const all = placed(pieces, [{ id: p.id, after }]);
@@ -382,7 +384,7 @@ export function TodayScreen() {
               isToday={shown === today}
               level={level}
               before={canBack}
-              onSeveral={several}
+              onSeveral={swept.several}
               onMove={moveTo}
               onYesterday={() => lookAt({ day: yesterday, level: 0 })}
               onLevel={(to) => lookAt({ level: to })}
@@ -392,7 +394,7 @@ export function TodayScreen() {
           onPress={(p) => p.onPress()}
           onOpen={(p) => p.onOpen()}
           onFill={fill}
-          onSeveral={several}
+          onSeveral={swept.several}
           onMove={moveTo}
           next={next}
           count={shown === today ? count : { number: null, words: '' }}
@@ -549,6 +551,7 @@ export function TodayScreen() {
       {key.sheet}
 
       {logging.sheets}
+      {swept.sheet}
       {night.sheets}
       {plan.sheets}
       {routine.sheets}
