@@ -90,7 +90,7 @@ it('held and pulled up, a piece fills to the amount that is shown, and Undo take
 const sweepAll = async () => {
   await hold([20, 54], ...line([20, 54], [WIDTH - 2, 54], 40));
   expect(screen.getByText('5 at once')).toBeTruthy();
-  expect(screen.getByText('Let go, then say how you prayed the prayers')).toBeTruthy();
+  expect(screen.getByText('Let go, then say how you prayed')).toBeTruthy();
   await up(WIDTH - 2);
   await settle(300);
 };

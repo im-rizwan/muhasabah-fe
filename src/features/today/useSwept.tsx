@@ -128,7 +128,7 @@ export function useSwept(now: readonly DayPiece[]): { several: (all: readonly Da
       ) : null}
       <ListGroup>
         {STATUS_OPTIONS.map(({ value, label, description }) => (
-          <ListRow key={value} title={label} subtitle={description} onPress={chosen.length ? () => answer(value) : undefined} />
+          <ListRow key={value} title={label} subtitle={description} chevron={false} onPress={chosen.length ? () => answer(value) : undefined} />
         ))}
       </ListGroup>
     </Sheet>
