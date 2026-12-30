@@ -1,262 +1,305 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Image, Platform, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { SettingsScreen } from '@/components/layout/SettingsScreen';
-import { BarList } from '@/components/ui/BarList';
+import { isHovered } from '@/components/web/hover';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Notice } from '@/components/ui/Notice';
-import { PhoneOnly } from '@/components/ui/PhoneOnly';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
-import { goBackOr, PAUSE_APPS_HREF, SETTINGS_HREF } from '@/features/navigation';
-import { shiftDay, today } from '@/features/shared/dates';
+import { LinkButton } from '@/components/ui/TextLink';
+import { goBackOr, PAUSE_APPS_HREF, PAUSE_QUESTION_HREF, SETTINGS_HREF } from '@/features/navigation';
+import { parseDay } from '@/features/today/date';
 import { makeStyles } from '@/theme';
-import { native } from '../../../../modules/pause';
+import { native, type UseDay } from '../../../../modules/pause';
 import { shortcut, UsualDay } from '../../../../modules/pause/iphone';
 import { canPause, useIcons, usePhone, type PhoneKnows } from '../phone';
-import { averageOfChosen, calm, calmWords } from '../evening';
-import { limitsOf, limitToTry } from '../limits';
-import { isOver } from '../season';
-import { usePauseSettings, type PauseSettings } from '../settings';
-import { averageOf, minutesWords, suggest, totalOf, turnedBack, usageOf } from '../usage';
-import { AppSheet } from './AppSheet';
-import { AGAINS, WAITS } from './choices';
+import { troubleOf, type Trouble } from '../health';
+import { longTime, ruleOf, type Rule } from '../rules';
+import { usePauseSettings } from '../settings';
+import { minutesWords, totalOf, usageOn, usualDay } from '../usage';
+import { APP_NAME, FEATURE } from '../words';
+import { useAppSheet } from './AppSheet';
 import { IphoneBody } from './IphoneBody';
+import { AppRow, NotHere, SwitchRow } from './parts';
 import { ShortcutBody } from './ShortcutBody';
-import { Choice, OFFERS, Offers, Prayers, SeasonOver, SwitchRow, TurnedBack, When } from './parts';
-import { APP_NAME } from '../words';
-import { useSlowly } from './useSlowly';
+import { WorkingSheet } from './WorkingSheet';
 
-/** Bars for this many apps; the rest are on the page to choose from. */
+/** The rest are on the page of all apps. */
 const SHOWN = 5;
-const AFTERS = [0, 15, 30, 60].map((n) => ({ value: String(n), label: n === 0 ? 'Always' : n === 60 ? '1 h' : `${n} min` }));
 
-/** Settings › Pause before apps: how long the phone was used, before which apps a pause comes, and what it offers. */
+/** Screen time: how long the phone was used, and what happens when an app is opened. */
 export function PauseScreen() {
+  const { knows } = usePhone();
+  const first = !!native && !!knows && !knows.status.use;
   return (
     <SettingsScreen
-      backLabel="Settings"
+      backLabel="Back"
       onBack={() => goBackOr(SETTINGS_HREF)}
-      title="Pause before apps"
-      body={canPause ? 'For apps that take more of your day than you’d like. A short pause comes first, and then you choose.' : undefined}
+      title={FEATURE}
+      body={
+        first ? 'See how much time you spend on your phone, and get help with the apps that take too much of it.' : shortcut ? `Do you open some apps without thinking? ${APP_NAME} can ask you first, each time you open one.` : undefined
+      }
     >
-      {!canPause ? (
-        <NotHere />
-      ) : (
-        <PauseBody />
-      )}
+      {canPause ? <PauseBody /> : <NotHere />}
     </SettingsScreen>
   );
 }
 
-/** A website can't come before another app. It promises Android only, until the iPhone's way was tried on a real one (docs/PAUSE.md). */
-export function NotHere() {
-  if (Platform.OS !== 'web') {
-    return (
-      <Notice icon="moon" title="Not on this phone">
-        On an iPhone it needs iOS 26 or later.
-      </Notice>
-    );
-  }
-  return (
-    <PhoneOnly icon="moon" title="The pause comes with the phone app">
-      A website can’t open before another app. On an Android phone, turn it on in Muhasabah, under Settings. It also shows you there how long you use your phone.
-    </PhoneOnly>
-  );
-}
-
-/** Everything of it but the page around it. `alone`: in an app that has no Today and no routine beside it. */
+/** Everything of it but the page around it. `alone`: in an app that has no Today beside it. */
 export function PauseBody({ alone = false }: { alone?: boolean }) {
   const { knows, refresh } = usePhone();
-  const { settings, change } = usePauseSettings();
   if (UsualDay) return <IphoneBody />;
   if (shortcut) return <ShortcutBody />;
   if (!knows) return null;
-  return knows.status.use ? <Ready alone={alone} knows={knows} settings={settings} change={change} refresh={refresh} /> : <AskForUse />;
+  return knows.status.use ? <Ready alone={alone} knows={knows} refresh={refresh} /> : <AskForUse />;
 }
 
-/** What it is for and what it can't do, said before Android's own page is opened. */
+/** What it is for, said before Android's own page is opened. */
 function AskForUse() {
-  const styles = useStyles();
   const [tried, setTried] = useState(false);
   return (
     <>
-      <Card>
-        <Text variant="title2" accessibilityRole="header">
-          See where your time goes
-        </Text>
-        <Text>Your phone already notes which apps you open and for how long. If you allow it, {APP_NAME} shows it to you here.</Text>
-        <View style={styles.points}>
-          <Text color="inkMuted">It can’t see what’s in your apps: no messages, pictures or searches.</Text>
-          <Text color="inkMuted">It stays on this phone. We never receive it.</Text>
-          <Text color="inkMuted">You can take it back in your phone’s settings at any time.</Text>
-        </View>
+      <Card title="Your phone asks for your OK first">
+        <Text>{`Your phone already counts how long each app is open. On the next page, switch on ${APP_NAME}, and we show it to you here. Android calls that page “Usage access”.`}</Text>
+        <Text color="inkMuted">{`${APP_NAME} then sees which apps were open and for how long, never what’s in them. It stays on this phone.`}</Text>
         <Button
           block
+          variant="primary"
+          size="lg"
           onPress={() => {
             setTried(true);
             void native?.openUseSettings();
           }}
         >
-          Open phone settings
+          Go on
         </Button>
-        <Text variant="caption" color="inkMuted">
-          Android calls it “Usage access”. Find {APP_NAME} there and switch it on.
-        </Text>
       </Card>
-      {tried ? <GreySwitch /> : null}
+      {tried ? (
+        <Notice icon="lock" title="Your phone doesn’t let you switch it on?" actionLabel="Open that page" onAction={() => void native?.openAppPage()}>
+          {`That’s normal for an app that isn’t from a store. On ${APP_NAME}’s page in your phone’s settings, tap the three dots at the top right and choose “Allow restricted settings”. Then try again.`}
+        </Notice>
+      ) : null}
     </>
   );
 }
 
-/** Android holds both switches back in an app that didn't come from a store. */
-function GreySwitch() {
+interface Said {
+  title: string;
+  words?: string;
+}
+
+function Ready({ alone, knows: { status, days, apps, settled }, refresh }: { alone: boolean; knows: PhoneKnows; refresh: () => void }) {
+  const styles = useStyles();
+  const { settings, change } = usePauseSettings();
+  // Always opens on today
+  const [at, setAt] = useState(days.length - 1);
+  const [said, setSaid] = useState<Said | null>(null);
+  const [off, setOff] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const sheet = useAppSheet({
+    status,
+    refresh,
+    onSaved: (name, rule) => {
+      setOff(false);
+      setSaid(savedWords(name, rule));
+    },
+  });
+  const last = days.length - 1;
+  const day = days[at] ?? days[last];
+  const use = usageOn(day, days, apps);
+  const rules = (id: string) => ruleOf(settings, id);
+  const top = use.filter((u) => u.minutes > 0).slice(0, SHOWN);
+  const shown = [...top, ...use.filter((u) => rules(u.app.id) !== null && !top.includes(u))];
+  const icons = useIcons(shown.map((u) => u.app.id));
+  const usual = usualDay(days);
+  // Our part starts beside the app: until it had time to, nothing is said of it
+  const found = troubleOf(status, settings, Date.now());
+  const trouble = settled || found?.kind === 'over' ? found : null;
+  const now = usageOn(days[last], days, apps);
+  // "Change or turn off this limit", on the page that closed the app. Asked each time the phone was asked anew
+  useEffect(() => {
+    void native?.wanted().then(
+      (id) => {
+        const use = id ? now.find((u) => u.app.id === id) : null;
+        if (use) sheet.open(use.app, use);
+      },
+      () => undefined
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [days]);
+
+  function allOff() {
+    change({ on: false });
+    setSaid(null);
+    setOff(true);
+  }
+
   return (
-    <Notice icon="lock" title="Can’t switch it on?" actionLabel="Open app info" onAction={() => void native?.openAppPage()}>
-      Android holds this back for apps that didn’t come from a store. In the app info, open the menu at the top right, press “Allow restricted settings”, and try again.
+    <>
+      {trouble ? (
+        <Broken trouble={trouble} onFix={() => (trouble.kind === 'over' ? sheet.allow() : sheet.background())} />
+      ) : said ? (
+        <Notice tone="success" title={said.title}>
+          {said.words}
+        </Notice>
+      ) : null}
+      {off ? (
+        <Notice
+          tone="success"
+          title="All off"
+          actionLabel="Turn on again"
+          onAction={() => {
+            change({ on: true });
+            setOff(false);
+          }}
+        >
+          Every app opens as usual. We remember what you chose.
+        </Notice>
+      ) : null}
+
+      <Card>
+        <View>
+          <Text color="inkMuted">{at === last ? 'Today so far' : dayName(day!.day, 'long')}</Text>
+          <Text variant="figure">{minutesWords(totalOf(day))}</Text>
+          {usual !== null ? <Text color="inkMuted">{`Your usual day: ${minutesWords(usual)}`}</Text> : null}
+        </View>
+        <Week days={days} at={at} onChoose={setAt} />
+      </Card>
+
+      <View style={styles.section}>
+        <View>
+          <SectionTitle>{at === last ? 'Your most used apps today' : `Your most used apps on ${dayName(day!.day, 'long')}`}</SectionTitle>
+          <Text variant="caption" color="inkMuted" style={styles.words}>
+            Tap an app to choose what happens when you open it.
+          </Text>
+        </View>
+        <ListGroup>
+          {[
+            ...shown.map((u) => (
+              <AppRow key={u.app.id} use={u} icon={icons[u.app.id]} most={top[0]?.minutes} rule={rules(u.app.id)} waits={!status.over} onPress={() => sheet.open(u.app, now.find((n) => n.app.id === u.app.id) ?? u)} />
+            )),
+            <ListRow key="all" title="See all apps" chevron onPress={() => router.push(PAUSE_APPS_HREF)} />,
+          ]}
+        </ListGroup>
+      </View>
+
+      <ListGroup>
+        {[
+          <ListRow key="question" title="The question page" subtitle="What you see when an app asks you first" chevron onPress={() => router.push(PAUSE_QUESTION_HREF)} />,
+          alone ? null : <SwitchRow key="line" label="Show my phone time on Today" description="One line in the evening" checked={settings.line} onChange={(line) => change({ line })} />,
+        ]}
+      </ListGroup>
+
+      {settings.on ? (
+        <Button block onPress={allOff}>
+          Turn all off
+        </Button>
+      ) : null}
+
+      <View>
+        <Text variant="caption" color="inkMuted" style={styles.words}>
+          Your times stay on this phone.
+        </Text>
+        {settings.on ? (
+          <View style={styles.words}>
+            <LinkButton onPress={() => setChecking(true)}>Is it working?</LinkButton>
+          </View>
+        ) : null}
+      </View>
+      {sheet.sheets}
+      <WorkingSheet visible={checking} status={status} chosen={settings.apps} apps={apps} onClose={() => setChecking(false)} />
+    </>
+  );
+}
+
+const savedWords = (name: string, rule: Rule | null): Said =>
+  rule === null
+    ? { title: `${name} opens as usual` }
+    : rule === 'ask'
+      ? { title: `${name} now asks you first`, words: `Try it: go to your home screen and open ${name}.` }
+      : { title: `${name} now closes after ${longTime(rule)} a day` };
+
+/** What keeps it from working, in the words of what they saw, and the way to what puts it right. */
+function Broken({ trouble, onFix }: { trouble: Trouble; onFix: () => void }) {
+  if (trouble.kind === 'over') {
+    return (
+      <Notice icon="lock" title="One thing is missing" actionLabel="Allow it" onAction={onFix}>
+        Your phone hasn’t allowed it yet, so your apps still open as usual.
+      </Notice>
+    );
+  }
+  if (trouble.kind === 'missed') {
+    const when = new Date(trouble.at);
+    const time = when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return (
+      <Notice icon="alert" title={`${trouble.app} opened without us`} actionLabel="Put it right" onAction={onFix}>
+        {`${when.toDateString() === new Date().toDateString() ? `At ${time}` : `On ${when.toLocaleDateString([], { weekday: 'long' })} at ${time}`} your phone had stopped ${APP_NAME} in the background, so nobody asked you.`}
+      </Notice>
+    );
+  }
+  if (trouble.kind === 'stopped') {
+    return (
+      <Notice icon="alert" title="This isn’t working right now" actionLabel="Put it right" onAction={onFix}>
+        {`Your phone has stopped ${APP_NAME} in the background, so your apps open as usual.`}
+      </Notice>
+    );
+  }
+  return (
+    <Notice icon="phone" title="Your phone may stop this" actionLabel="Prevent it" onAction={onFix}>
+      {`To save battery, it can put ${APP_NAME} to sleep. Then your apps open without a question.`}
     </Notice>
   );
 }
 
-interface ReadyProps {
-  alone: boolean;
-  knows: PhoneKnows;
-  settings: PauseSettings;
-  change: (next: Partial<PauseSettings>) => void;
-  refresh: () => void;
-}
+const dayName = (day: string, weekday: 'short' | 'long') => parseDay(day).toLocaleDateString('en-US', { weekday });
 
-function Ready({ alone, knows: { status, days, apps }, settings, change, refresh }: ReadyProps) {
+/** Seven bars, each a day to look at. */
+function Week({ days, at, onChoose }: { days: readonly UseDay[]; at: number; onChoose: (at: number) => void }) {
   const styles = useStyles();
-  const [triedOver, setTriedOver] = useState(false);
-  const [openApp, setOpenApp] = useState<string | null>(null);
-  const { ask, sheet } = useSlowly();
-  const use = usageOf(days, apps);
-  const top = use.filter((u) => u.average > 0).slice(0, SHOWN);
-  const more = suggest(use, settings.apps);
-  const tryLimit = more ? limitToTry(more.average) : null;
-  const chosen = Object.keys(settings.apps);
-  const icons = useIcons(chosen);
-  const day = today();
-  const back = turnedBack(status.turnedBack, shiftDay(day, -6));
-  const resting = settings.on && status.restUntil > Date.now();
-  const over = isOver(settings, day);
-  const quiet = over ? null : calm(settings, averageOfChosen(days, apps, settings.apps), day);
-
-  const openOver = () => {
-    setTriedOver(true);
-    void native?.openOverSettings();
-  };
-  const turn = (on: boolean) => {
-    ask(on ? { on, began: { day, average: averageOfChosen(days, apps, settings.apps) }, kept: null, ...(isOver(settings, day) ? { season: null } : null) } : { on });
-    if (on && !status.over) openOver();
-  };
-
-  const limited = Object.keys(limitsOf({ ...settings, on: true }, null)).length > 0;
-  /** "Pause · 30 min a day" */
-  const ruleOf = (id: string) => [settings.noPause.includes(id) ? null : 'Pause', settings.limits[id] ? `${minutesWords(settings.limits[id])} a day` : null].filter(Boolean).join(' · ') || 'Nothing yet';
-
+  const most = Math.max(1, ...days.map(totalOf));
   return (
-    <>
-      <View style={styles.section}>
-        <SectionTitle note={`Today ${minutesWords(totalOf(days[days.length - 1]))}`}>Your phone, on a usual day</SectionTitle>
-        <Card>
-          <Text variant="figure">{minutesWords(averageOf(days))}</Text>
-          {top.length ? <BarList label="Most used apps, on a usual day" items={top.map(({ app, average }) => ({ label: app.name, value: average, display: minutesWords(average) }))} /> : null}
-          <Text variant="caption" color="inkMuted">
-            From your phone’s own record of the last days. It isn’t kept in {APP_NAME}.
-          </Text>
-        </Card>
+    <View style={styles.section}>
+      <View style={styles.week} accessibilityLabel="The last seven days">
+        {days.map((d, i) => {
+          const on = i === at;
+          const today = i === days.length - 1;
+          return (
+            <Pressable
+              key={d.day}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`${today ? 'Today' : dayName(d.day, 'long')}, ${minutesWords(totalOf(d))}`}
+              onPress={() => onChoose(i)}
+              style={(state) => [styles.day, (state.pressed || isHovered(state)) && styles.pressed]}
+            >
+              <View style={styles.column}>
+                <View style={[styles.fill, on && styles.fillOn, { height: `${Math.max(totalOf(d) ? 4 : 0, (totalOf(d) / most) * 100)}%` }]} />
+              </View>
+              <Text variant="caption" color={on ? 'ink' : 'inkMuted'} weight={on ? 600 : undefined} numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.dayName}>
+                {today ? 'Today' : dayName(d.day, 'short')}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
-
-      {more ? (
-        <Notice
-          icon="clock"
-          title={`${more.app.name}, ${minutesWords(more.average)} a day`}
-          actionLabel="Add a pause"
-          onAction={() => change({ apps: { ...settings.apps, [more.app.id]: more.app.name } })}
-          secondaryLabel={tryLimit ? `Try a ${minutesWords(tryLimit)} limit` : undefined}
-          onSecondary={() => change({ apps: { ...settings.apps, [more.app.id]: more.app.name }, limits: { ...settings.limits, [more.app.id]: tryLimit! } })}
-        >
-          If that’s more than you’d like, a short pause before it can help{tryLimit ? ', or a daily limit with it' : ''}.
-        </Notice>
-      ) : null}
-
-      <ListGroup title="Apps to pause before" footer={chosen.length ? 'Press an app to give it a daily limit.' : 'Calls, messages and your phone’s settings always open at once.'}>
-        {[
-          ...chosen.map((id) => <ListRow key={id} title={settings.apps[id]} value={ruleOf(id)} chevron onPress={() => setOpenApp(id)} accessibilityHint="Pause and daily limit" lead={icons[id] ? <Image source={{ uri: icons[id] }} style={styles.icon} /> : <View style={styles.icon} />} />),
-          <ListRow key="choose" title={chosen.length ? 'Change apps' : 'Choose apps'} icon="plus" chevron onPress={() => router.push(PAUSE_APPS_HREF)} />,
-        ]}
-      </ListGroup>
-
-      {!chosen.length ? null : (
-        <>
-          <ListGroup>
-            <SwitchRow label={limited ? 'Pauses and limits' : 'Pause before these apps'} checked={settings.on} onChange={turn} />
-          </ListGroup>
-
-          {settings.on && !status.over ? (
-            <>
-              <Notice icon="phone" title="One more switch" actionLabel="Open phone settings" onAction={openOver}>
-                For the pause to come first, let {APP_NAME} open in front of other apps. Android calls it “Display over other apps”. It doesn’t let us see them.
-              </Notice>
-              {triedOver ? <GreySwitch /> : null}
-            </>
-          ) : null}
-
-          <SeasonOver settings={settings} day={day} onKeep={() => change({ season: null })} />
-
-          {quiet ? (
-            <Notice icon="check" title="Do you still need this?" actionLabel="Keep it" onAction={() => change({ kept: day })} secondaryLabel="Switch it off" onSecondary={() => turn(false)}>
-              {calmWords(quiet)}
-            </Notice>
-          ) : null}
-
-          {resting && !over ? (
-            <Notice icon="moon" title="Resting until tomorrow" actionLabel="Bring the pause back" onAction={() => void native?.rest(0).then(refresh)}>
-              No pauses for the rest of today.{limited ? ' Your limits still hold.' : ''}
-            </Notice>
-          ) : null}
-
-          <TurnedBack times={back} />
-          <Offers settings={settings} change={change} options={OFFERS}>
-            <Button block variant="secondary" onPress={() => void native?.preview(chosen[0])}>
-              See how it looks
-            </Button>
-          </Offers>
-          <Prayers settings={settings} change={change} />
-
-          {alone ? null : (
-            <ListGroup title="Something else instead" footer="One thing from your routine that’s still open today, as a button on the pause. The screen shows its name.">
-              <SwitchRow label="Offer something from my day" checked={settings.instead} onChange={(instead) => change({ instead })} />
-            </ListGroup>
-          )}
-
-          <When settings={settings} change={change} ask={ask} day={day} limited={limited} />
-          <Choice title="A moment before you can open it" value={settings.wait} options={WAITS} onChange={(wait) => change({ wait })} />
-          <Choice title="Start after this much in a day" value={settings.after} options={AFTERS} onChange={(after) => change({ after })} />
-          <Choice title="Back within this time, no pause" value={settings.again} options={AGAINS} onChange={(again) => change({ again })} />
-
-          {alone ? null : (
-            <ListGroup title="In the evening" footer="How long these apps were open, and how that compares with your usual day. Only on this phone.">
-              <SwitchRow label="A line on Today" checked={settings.evening} onChange={(evening) => change({ evening })} />
-            </ListGroup>
-          )}
-        </>
-      )}
-      <AppSheet id={openApp} settings={settings} onChange={ask} onClose={() => setOpenApp(null)} />
-      {sheet}
-    </>
+      <Text variant="caption" color="inkMuted">
+        Tap a day to see it.
+      </Text>
+    </View>
   );
 }
 
-export const ICON = 32;
-
 const useStyles = makeStyles((t) => ({
   section: { gap: t.space[3] },
-  points: { gap: t.space[2] },
   words: { paddingHorizontal: t.space[1] },
-  icon: { width: ICON, height: ICON },
+  week: { flexDirection: 'row', marginHorizontal: -t.space[2] },
+  day: { flex: 1, alignItems: 'center', gap: t.space[2], paddingVertical: t.space[1], borderRadius: t.radius.sm },
+  pressed: { backgroundColor: t.colors.surfaceSunken },
+  column: { height: 72, width: 20, justifyContent: 'flex-end' },
+  fill: { width: '100%', borderRadius: t.radius.sm / 2, backgroundColor: t.colors.presence2 },
+  fillOn: { backgroundColor: t.colors.presence4 },
+  dayName: { fontSize: 12 },
 }));

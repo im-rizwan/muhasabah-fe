@@ -43,7 +43,7 @@ export default function SignedInLayout() {
       />
       {/* Plans the phone's reminders and takes the answers given on them */}
       <ReminderSync />
-      {/* Tells the phone before which apps to pause; off until someone turns it on */}
+      {/* Tells the phone which apps ask first; none until someone chooses one */}
       <PauseSync />
       {/* What was read and not answered about yet: the reader was left another way, or the app was closed */}
       <ReadingOffer />

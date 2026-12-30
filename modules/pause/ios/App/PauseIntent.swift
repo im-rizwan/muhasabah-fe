@@ -1,7 +1,7 @@
 import AppIntents
 internal import MuhasabahPause
 
-// Our action in Apple's Shortcuts app: "Pause before an app". It is copied into the app itself by
+// Our action in Apple's Shortcuts app: "Ask before an app". It is copied into the app itself by
 // plugins/with-pause-iphone.js, because iOS finds actions only there. It needs no permission from Apple:
 // the person makes the automation, "when Instagram is opened", and can take it away again.
 
@@ -27,16 +27,16 @@ enum PausedApp: String, AppEnum {
 
 @available(iOS 26.0, *)
 struct PauseBeforeAppIntent: AppIntent {
-  static let title: LocalizedStringResource = "Pause before an app"
-  static let description = IntentDescription("A short pause in Muhasabah before the app you just opened. Then you choose whether to go on. Use it in an automation for when that app is opened.")
-  /** Looks first, and comes to the front only when there is a pause. */
+  static let title: LocalizedStringResource = "Ask before an app"
+  static let description = IntentDescription("Muhasabah asks if you want to open the app now. You say yes or no. Use it in an automation for when that app is opened.")
+  /** Looks first, and comes to the front only when it asks. */
   static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
   @Parameter(title: "App", description: "The app that this automation is for")
   var app: PausedApp
 
-  static var parameterSummary: some ParameterSummary { Summary("Pause before \(\.$app)") }
+  static var parameterSummary: some ParameterSummary { Summary("Ask before \(\.$app)") }
 
   @MainActor
   func perform() async throws -> some IntentResult {

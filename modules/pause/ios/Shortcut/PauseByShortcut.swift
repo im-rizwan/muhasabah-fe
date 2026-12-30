@@ -35,8 +35,8 @@ public enum PauseByShortcut {
   /** iOS didn't let us come to the front. Then the other app just stays open. */
   public static func givenUp() { PausePresence.shared.pauseEnds(stays: false) }
 
-  @MainActor public static func show(before app: String) { PauseWindow.show(app, isPreview: false) }
-  @MainActor static func preview(_ app: String) { PauseWindow.show(app, isPreview: true) }
+  @MainActor public static func show(before app: String) { PauseWindow.show(app, example: nil) }
+  @MainActor static func preview(_ app: String, atPrayer: Bool) { PauseWindow.show(app, example: atPrayer ? .prayer : .question) }
 }
 
 /** The pause stands in a window of its own over the app, and is there before the app's pages are. */
@@ -45,7 +45,8 @@ private enum PauseWindow {
   static var window: UIWindow?
   static var leaving: NSObjectProtocol?
 
-  static func show(_ app: String, isPreview: Bool) {
+  static func show(_ app: String, example: PauseView.Example?) {
+    let isPreview = example != nil
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
     guard let rules = PauseByShortcut.rules(), let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else {
       if !isPreview { PauseByShortcut.givenUp() }
@@ -53,7 +54,7 @@ private enum PauseWindow {
     }
     let new = UIWindow(windowScene: scene)
     new.windowLevel = .alert + 1
-    new.rootViewController = UIHostingController(rootView: PauseView(app: app, rules: rules, isPreview: isPreview) { end(stays: true, isPreview: isPreview) })
+    new.rootViewController = UIHostingController(rootView: PauseView(app: app, rules: rules, example: example) { end(stays: true, isPreview: isPreview) })
     new.makeKeyAndVisible()
     window = new
     // The other app, the home screen or a locked screen is in front: the next opening gets a page of its own

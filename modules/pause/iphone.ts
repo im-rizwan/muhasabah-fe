@@ -30,8 +30,6 @@ export interface ShortcutStatus {
   ran: boolean;
   turnedBack: string;
   prayed: string[];
-  /** No pauses until then (milliseconds), or 0. */
-  restUntil: number;
 }
 
 /** Through an automation in Shortcuts, which needs no permission. */
@@ -40,9 +38,8 @@ export interface PauseShortcut {
   setShortcut(plan: string): Promise<void>;
   clear(): Promise<void>;
   shortcutStatus(): Promise<ShortcutStatus>;
-  rest(until: number): Promise<void>;
-  /** Shows the pause as it will look. Nothing is opened or counted. */
-  preview(app: string): Promise<void>;
+  /** Shows the question as it will look, at a prayer's time or not. Nothing is opened or counted. */
+  preview(app: string, atPrayer: boolean): Promise<void>;
   /** The app runs, but nobody has come to it: nothing may be sent (src/api/quiet.ts). */
   isQuiet(): boolean;
 }

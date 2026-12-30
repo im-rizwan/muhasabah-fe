@@ -1,22 +1,15 @@
 import type { PhoneApp, UseDay } from '../../../modules/pause';
 
-/** How long an app was open: today, and on an average day of those the phone still knows. */
+/** How long an app was open on the day that is looked at, and on a usual day. Minutes. */
 export interface AppUse {
   app: PhoneApp;
-  today: number;
-  average: number;
+  minutes: number;
+  usual: number;
 }
-
-/** From here on an app is worth a word: half an hour on an average day. */
-export const MUCH = 30;
-/** Kinds that people ask for help with. A map or a bank app is never suggested, however long it is open. */
-const SUGGESTED: ReadonlySet<PhoneApp['kind']> = new Set(['social', 'video', 'game', 'news']);
-/** Android leaves the kind to the app's maker, and these are often left without one. */
-const KNOWN = ['com.instagram.android', 'com.facebook.katana', 'com.twitter.android', 'com.zhiliaoapp.musically', 'com.google.android.youtube', 'com.snapchat.android', 'com.reddit.frontpage', 'com.instagram.barcelona', 'com.netflix.mediaclient'];
 
 const sum = (numbers: readonly number[]) => numbers.reduce((a, b) => a + b, 0);
 
-/** Days before anything was noted don't pull the average down. Today isn't over, so it only counts when it's all there is. */
+/** Days before anything was noted don't pull a usual day down. Today isn't over, so it only counts when it's all there is. */
 function whole(days: readonly UseDay[]): readonly UseDay[] {
   const known = days.filter((d) => sum(Object.values(d.apps)) > 0);
   const before = known.slice(0, -1);
@@ -24,23 +17,20 @@ function whole(days: readonly UseDay[]): readonly UseDay[] {
   return isToday && before.length ? before : known;
 }
 
-export function usageOf(days: readonly UseDay[], apps: readonly PhoneApp[]): AppUse[] {
+const usualOf = (past: readonly UseDay[], id: string) => (past.length ? Math.round(sum(past.map((d) => d.apps[id] ?? 0)) / past.length) : 0);
+
+/** Every app, the longest open on that day first. */
+export function usageOn(day: UseDay | undefined, days: readonly UseDay[], apps: readonly PhoneApp[]): AppUse[] {
   const past = whole(days);
-  const today = days[days.length - 1]?.apps ?? {};
-  return apps
-    .map((app) => ({ app, today: today[app.id] ?? 0, average: past.length ? Math.round(sum(past.map((d) => d.apps[app.id] ?? 0)) / past.length) : 0 }))
-    .sort((a, b) => b.average - a.average || b.today - a.today || a.app.name.localeCompare(b.app.name));
+  return apps.map((app) => ({ app, minutes: day?.apps[app.id] ?? 0, usual: usualOf(past, app.id) })).sort((a, b) => b.minutes - a.minutes || b.usual - a.usual || a.app.name.localeCompare(b.app.name));
 }
 
 export const totalOf = (day: UseDay | undefined): number => sum(Object.values(day?.apps ?? {}));
-export function averageOf(days: readonly UseDay[]): number {
-  const past = whole(days);
-  return past.length ? Math.round(sum(past.map(totalOf)) / past.length) : 0;
-}
 
-/** The one app to say something about: opened a lot, of a kind people want help with, and not chosen yet. */
-export function suggest(use: readonly AppUse[], chosen: Record<string, string>): AppUse | null {
-  return use.find(({ app, average }) => average >= MUCH && app.canPause && !(app.id in chosen) && (SUGGESTED.has(app.kind) || KNOWN.includes(app.id))) ?? null;
+/** Null until the phone knows a whole day: today alone isn't usual. */
+export function usualDay(days: readonly UseDay[]): number | null {
+  const past = whole(days);
+  return past.length && past[0] !== days[days.length - 1] ? Math.round(sum(past.map(totalOf)) / past.length) : null;
 }
 
 /** "45 min", "3 h", "3 h 10 min". */
@@ -51,10 +41,10 @@ export function minutesWords(minutes: number): string {
   return m ? `${h} h ${m} min` : `${h} h`;
 }
 
-/** How often they left an app for now, in the seven days up to `day`. */
-export function turnedBack(json: string, from: string): number {
+/** How often they decided not to open an app, on a day. */
+export function decidedNot(json: string, day: string): number {
   try {
-    return sum(Object.entries(JSON.parse(json) as Record<string, number>).filter(([day]) => day >= from).map(([, n]) => n));
+    return (JSON.parse(json) as Record<string, number>)[day] ?? 0;
   } catch {
     return 0;
   }

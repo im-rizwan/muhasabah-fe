@@ -12,6 +12,10 @@
  *   the row to put it elsewhere, and lifting opens it as a tap does
  * - a second finger comes: the day is pinched
  *
+ * Slid to an end that leads to another day, that day comes in as far as the
+ * finger goes, and letting go decides: far enough and it goes there, less or
+ * turned back and it stays. A tap on the sign at that end goes there too.
+ *
  * Nothing is done until the finger lifts: what it shows then is what is done,
  * and going back undoes it. Plain numbers and no React, run on the UI thread.
  */
@@ -38,9 +42,18 @@ const NOTCH_MOST = 40;
 export const OFF = 110;
 /** What changed in the last moment before it lifts was the lifting. */
 const LIFT_MS = 70;
-/** Past the end of the bar by this much, for this long, and the day beside it comes. The bar ends 16 from the edge of the glass, and a thumb, in a case above all, hardly gets nearer to it than 6. */
-export const PAST = 7;
-export const PAST_MS = 180;
+/** The room at an end of the bar that leads to another day, for its sign. The pieces keep out of it, so a finger that is there means the other day. */
+export const SIGN = 16;
+/** The other day begins to come so far inside that room's edge, and letting go goes there from so far inside the bar's end. That is 25 from the edge of the glass: a thumb gets there, also in a case. */
+const LEAN_FROM = 2;
+export const GO_AT = 5;
+/** It has to come back by this much of the way before letting go means staying again. */
+const GO_BACK = 0.7;
+const LEAN_MOST = 2.4;
+/** From so far away the other day is made ready. */
+const TOWARD = 64;
+/** Waiting there with the finger down goes there too. */
+export const STAY_MS = 650;
 
 // A worklet takes what it calls with it as it is written, so each stands under the ones it uses
 
@@ -54,15 +67,17 @@ export interface HandDay {
   steps: number[];
   /** Which step it stands at. */
   at: number[];
-  /** A sweep does it. */
+  /** A sweep picks it up. */
   paints: boolean[];
   /** It can be taken out of the row. */
   moves: boolean[];
   /** The first place in the row something can be put: after the first prayer. */
   from: number;
-  /** There is a day before, and one after. */
+  /** There is a day before, and one after; and how much room their signs have. */
   before: boolean;
   after: boolean;
+  lead: number;
+  trail: number;
   /** Days are shown, and not one day's things: a finger can go along them and into one, and there is nothing to hold. */
   quiet?: boolean;
 }
@@ -78,8 +93,10 @@ export type HandWord =
   | 'step' | 'paint' | 'place'
   /** What came of it, once the finger lifts. `n` is the step it was filled to, or its new place among the others. */
   | 'open' | 'fill' | 'several' | 'move'
-  /** The day before (-1) or after (1). */
-  | 'roll'
+  /** Go to the day before (-1) or after (1); and the same from a tap on its sign. */
+  | 'roll' | 'sign'
+  /** How near the day beside is, before (-) or after (+): 1 made ready, 2 it shows, 3 letting go goes there. 0 when it isn't meant any more. */
+  | 'beside'
   /** Two fingers: how far apart they are now, beside how far they were; and that they have gone. */
   | 'pinch' | 'pinched'
   /** The finger has gone, or was taken: whatever was shown for it is over. */
@@ -89,7 +106,7 @@ export interface HandSays {
   word: HandWord;
   k: number;
   n: number;
-  /** several: which ones. */
+  /** several, and paint while it sweeps: which ones. */
   all?: number[];
 }
 
@@ -127,17 +144,23 @@ export interface Hand {
   pull: number;
   /** Too far off: lifting now does nothing. */
   off: boolean;
-  /** How far past an end of the bar it is, and since when. */
-  past: number;
+  /** How far the day beside has come: at 1 (after) or -1 (before) letting go goes there. */
+  lean: number;
+  /** What `beside` said last, and since when it has been 3. */
+  near: number;
   since: number;
+  /** It came down at this end, which means nothing until it goes on outwards; or it has gone there with the finger still down, and that means nothing until the finger has left the end. */
+  shut: boolean;
   rolled: boolean;
+  /** It came down on a sign. */
+  sign: -1 | 0 | 1;
   /** Everything it said since it was last asked. */
   says: HandSays[];
 }
 
 export function newHand(): Hand {
   'worklet';
-  return { mode: 'none', id: -1, id2: -1, x0: 0, y0: 0, t0: 0, x: 0, y: 0, rx: 0, ry: 0, rt: 0, frames: 0, x2: 0, y2: 0, apart: 0, ax: 0, ay: 0, k: -1, n: 0, was: 0, changed: 0, pull: 0, off: false, past: 0, since: 0, rolled: false, says: [] };
+  return { mode: 'none', id: -1, id2: -1, x0: 0, y0: 0, t0: 0, x: 0, y: 0, rx: 0, ry: 0, rt: 0, frames: 0, x2: 0, y2: 0, apart: 0, ax: 0, ay: 0, k: -1, n: 0, was: 0, changed: 0, pull: 0, off: false, lean: 0, near: 0, since: 0, shut: true, rolled: false, sign: 0, says: [] };
 }
 
 function say(h: Hand, word: HandWord, k = h.k, n = 0, all?: number[]): void {
@@ -161,7 +184,7 @@ function set(h: Hand, n: number, t: number): boolean {
 }
 
 /** A finger comes down on the piece at `k`. */
-export function handDown(h: Hand, id: number, k: number, x: number, y: number, t: number): void {
+export function handDown(h: Hand, id: number, k: number, x: number, y: number, t: number, sign: -1 | 0 | 1 = 0): void {
   'worklet';
   if (h.mode === 'none') {
     h.mode = 'wait';
@@ -171,18 +194,20 @@ export function handDown(h: Hand, id: number, k: number, x: number, y: number, t
     h.y0 = h.y = h.ry = h.ay = y;
     h.t0 = h.rt = t;
     h.frames = 0;
-    h.k = k;
+    h.k = sign ? -1 : k;
     h.pull = 0;
     h.off = false;
-    h.past = 0;
+    h.lean = h.near = 0;
+    h.shut = true;
     h.rolled = false;
+    h.sign = sign;
     return;
   }
   // A second finger pinches as long as the first has done nothing that lifting would do; a palm on the bar is nothing
   if (h.id2 >= 0 || id === h.id || (h.mode !== 'wait' && h.mode !== 'slide' && h.mode !== 'held')) return;
   if (h.mode === 'wait') say(h, 'claim');
   h.mode = 'pinch';
-  h.past = 0;
+  h.lean = h.near = 0;
   h.id2 = id;
   h.x2 = x;
   h.y2 = y;
@@ -278,7 +303,7 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
       h.ay = y;
     }
     const up = h.ay - y;
-    if (Math.abs(up) >= PULL_FROM && !h.past && h.k >= 0) {
+    if (Math.abs(up) >= PULL_FROM && !h.lean && h.k >= 0) {
       const ready = up > 0 ? (day.at[h.k] ?? 0) < (day.steps[h.k] ?? 0) : (day.at[h.k] ?? 0) > 0;
       if (ready) {
         startFill(h, day, h.ax, h.ay, t);
@@ -294,10 +319,21 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
       h.ay = y;
       say(h, 'choose');
     }
-    const past = x < 0 && day.before ? x : x > day.width && day.after ? x - day.width : 0;
-    if (Math.abs(past) >= PAST && Math.abs(h.past) < PAST) h.since = t;
-    h.past = past;
-    if (!past) h.rolled = false;
+    // Which end it is at, and how far into it. One that came down there means it once it goes on outwards
+    const way = day.before && x < day.lead + LEAN_FROM ? -1 : day.after && x > day.width - day.trail - LEAN_FROM ? 1 : 0;
+    const room = (way < 0 ? day.lead : day.trail) + LEAN_FROM;
+    if (!way) h.shut = h.rolled = false;
+    else if (!h.rolled && (h.x0 - x) * -way >= SLIDE_FROM) h.shut = false;
+    h.lean = way && !h.shut ? way * Math.min(LEAN_MOST, (room - (way < 0 ? x : day.width - x)) / (room - GO_AT)) : 0;
+    const far = Math.abs(h.lean);
+    const go = far >= 1 || (Math.abs(h.near) === 3 && far >= GO_BACK);
+    const toward = day.before && x < day.lead + TOWARD ? -1 : day.after && x > day.width - day.trail - TOWARD ? 1 : 0;
+    const near = h.lean ? way * (go ? 3 : far >= 0.3 ? 2 : 1) : toward;
+    if (near !== h.near) {
+      if (go) h.since = t;
+      h.near = near;
+      say(h, 'beside', -1, near);
+    }
     return;
   }
 
@@ -307,7 +343,7 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
       h.mode = 'paint';
       h.n = h.was = h.k;
       h.changed = t;
-      if (day.paints[h.k]) say(h, 'paint', h.k, 1);
+      if (day.paints[h.k]) say(h, 'paint', h.k, 1, [h.k]);
     } else if (dy < 0 || !day.moves[h.k]) {
       if ((day.steps[h.k] ?? 0) < 1) return;
       startFill(h, day, h.x0, h.y0, t);
@@ -337,8 +373,8 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
     const count = painted(h, day).length;
     if (!off) set(h, at, t);
     h.off = off;
-    const now = painted(h, day).length;
-    if (now !== count) say(h, 'paint', h.n, now);
+    const now = painted(h, day);
+    if (now.length !== count) say(h, 'paint', h.n, now.length, now);
     return;
   }
   if (h.mode === 'carry') {
@@ -349,11 +385,17 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
   }
 }
 
+/** Whether a finger at `x` is on the sign of a day beside. */
+export function signAt(day: HandDay, x: number): -1 | 0 | 1 {
+  'worklet';
+  return day.before && x < day.lead - 3 ? -1 : day.after && x > day.width - day.trail + 3 ? 1 : 0;
+}
+
 /** Time passes with the finger down. True while there is something to wait for. */
 export function handTick(h: Hand, day: HandDay, t: number): boolean {
   'worklet';
   if (h.mode === 'wait') {
-    if (day.quiet) return false;
+    if (day.quiet || h.sign) return false;
     h.frames += 1;
     if (t - h.rt < HOLD_MS || h.frames < HOLD_FRAMES) return true;
     h.mode = 'held';
@@ -364,10 +406,11 @@ export function handTick(h: Hand, day: HandDay, t: number): boolean {
     say(h, 'held');
     return false;
   }
-  if (h.mode === 'slide' && h.past && !h.rolled) {
-    if (Math.abs(h.past) < PAST || t - h.since < PAST_MS) return true;
-    h.rolled = true;
-    say(h, 'roll', h.k, h.past < 0 ? -1 : 1);
+  if (h.mode === 'slide' && Math.abs(h.near) === 3) {
+    if (t - h.since < STAY_MS) return true;
+    say(h, 'roll', h.k, h.near > 0 ? 1 : -1);
+    h.lean = h.near = 0;
+    h.shut = h.rolled = true;
     return false;
   }
   return false;
@@ -379,7 +422,8 @@ function rest(h: Hand): void {
   h.mode = 'none';
   h.id = h.id2 = -1;
   h.pull = 0;
-  h.past = 0;
+  h.lean = h.near = 0;
+  h.sign = 0;
   h.off = false;
 }
 
@@ -401,9 +445,11 @@ export function handUp(h: Hand, day: HandDay, id: number, t: number): void {
   // The skin rolls as it leaves the glass: a step that only came then wasn't meant
   if ((mode === 'fill' || mode === 'paint') && t - h.changed < LIFT_MS && Math.abs(h.n - h.was) === 1 && (mode === 'paint' || (day.steps[h.k] ?? 0) > 1)) {
     h.n = h.was;
-    say(h, mode === 'fill' ? 'step' : 'paint', mode === 'fill' ? h.k : h.n, mode === 'fill' ? h.n : painted(h, day).length);
+    say(h, mode === 'fill' ? 'step' : 'paint', mode === 'fill' ? h.k : h.n, mode === 'fill' ? h.n : painted(h, day).length, mode === 'fill' ? undefined : painted(h, day));
   }
-  if (mode === 'wait' || mode === 'held') say(h, 'open');
+  if (mode === 'wait' && h.sign) say(h, 'sign', -1, h.sign);
+  else if (mode === 'wait' || mode === 'held') say(h, 'open');
+  else if (mode === 'slide' && Math.abs(h.near) === 3) say(h, 'roll', h.k, h.near > 0 ? 1 : -1);
   else if (mode === 'fill' && h.n !== (day.at[h.k] ?? 0)) say(h, 'fill', h.k, h.n);
   else if (mode === 'paint' && painted(h, day).length) say(h, 'several', h.k, painted(h, day).length, painted(h, day));
   else if (mode === 'carry' && !h.off && h.n !== h.k) say(h, 'move', h.k, h.n);

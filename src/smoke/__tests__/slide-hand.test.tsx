@@ -32,7 +32,7 @@ async function today() {
     const { routine } = await p.send<{ routine: { itemId: string; amount: number }[] }>('GET', '/tracking/summary', undefined, { date: DAY });
     return Object.fromEntries(Object.entries(ids).flatMap(([name, id]) => routine.filter((r) => r.itemId === id && r.amount > 0).map((r) => [name, r.amount])));
   };
-  const prayers = async () => (await p.send<{ items: unknown[] }>('GET', '/tracking/prayers/daily', undefined, { date: DAY })).items.length;
+  const prayers = async () => (await p.send<{ items: { prayerName: string; prayerStatus?: { name: string } }[] }>('GET', '/tracking/prayers/daily', undefined, { date: DAY })).items.map((i) => `${i.prayerName} ${({ PRAYED_ON_TIME: 'prayed', PRAYED_LATE: 'later', MISSED: 'missed' } as Record<string, string>)[i.prayerStatus?.name ?? ''] ?? i.prayerStatus?.name}`).sort();
   return { logged, prayers };
 }
 const manager = { activate: jest.fn(), fail: jest.fn(), end: jest.fn() };
@@ -86,20 +86,68 @@ it('held and pulled up, a piece fills to the amount that is shown, and Undo take
   expect(await p.logged()).toEqual({});
 });
 
-it('held and swept, several are done, no prayer is ever logged, and one Undo takes them all back', async () => {
-  const p = await today();
-  const where = await places();
-  const from = Math.min(where.Walk!, where.Read!, where.Rest!);
-  await hold([from, 54], ...line([from, 54], [WIDTH - 2, 54], 40));
-  expect(screen.getByText('3 at once')).toBeTruthy();
+/** Swept from the first piece to the last: at two in the afternoon Fajr and Dhuhr are open, and what follows is still to come. */
+const sweepAll = async () => {
+  await hold([4, 54], ...line([4, 54], [WIDTH - 2, 54], 40));
+  expect(screen.getByText('5 at once')).toBeTruthy();
+  expect(screen.getByText('Let go, then say how you prayed the prayers')).toBeTruthy();
   await up(WIDTH - 2);
   await settle(300);
-  expect(await p.logged()).toEqual({ Walk: 1, Read: 5, Rest: 1 });
-  expect(await p.prayers()).toBe(0);
-  expect(screen.getByText('3 things are done')).toBeTruthy();
-  await press(screen.getByRole('button', { name: 'Undo' }));
-  await settle(300);
+};
+const THINGS = { Walk: 1, Read: 5, Rest: 1 };
+const choose = async (name: RegExp | string) => {
+  await press(await screen.findByRole('button', { name }));
+  await settle(500);
+};
+
+it('swept over prayers too, it asks once how they were prayed, logs none before the answer, and one Undo takes all of it back', async () => {
+  const p = await today();
+  await sweepAll();
+  expect(await p.logged()).toEqual(THINGS);
+  expect(screen.getByText('How did you pray these?')).toBeTruthy();
+  expect(await p.prayers()).toEqual([]);
+  await choose(/^Prayed later/);
+  expect(await p.prayers()).toEqual(['FAJR later', 'ZUHR later']);
+  await choose('Undo');
   expect(await p.logged()).toEqual({});
+  expect(await p.prayers()).toEqual([]);
+});
+
+it('closed without an answer, the things stay done, no prayer is logged, and it says so', async () => {
+  const p = await today();
+  await sweepAll();
+  await choose('Not now');
+  expect(await p.prayers()).toEqual([]);
+  expect(await p.logged()).toEqual(THINGS);
+  expect(screen.getByText('3 things are done. Fajr and Dhuhr aren’t logged')).toBeTruthy();
+  await choose('Undo');
+  expect(await p.logged()).toEqual({});
+});
+
+it('one that was different is answered by itself', async () => {
+  const p = await today();
+  await sweepAll();
+  await press(screen.getByRole('togglebutton', { name: 'Fajr' }));
+  await choose(/^Prayed$/);
+  expect(await p.prayers()).toEqual(['ZUHR prayed']);
+  expect(screen.getByText('How did you pray Fajr?')).toBeTruthy();
+  await choose(/^Not prayed/);
+  expect(await p.prayers()).toEqual(['FAJR missed', 'ZUHR prayed']);
+  await choose('Undo');
+  expect(await p.prayers()).toEqual([]);
+  expect(await p.logged()).toEqual({});
+});
+
+it('the same from the “…”, without a gesture', async () => {
+  const p = await today();
+  await press(screen.getByRole('button', { name: 'More ways to use the bar' }));
+  await choose(/^Mark several as done/);
+  await press(screen.getByRole('checkbox', { name: 'Dhuhr: not chosen' }));
+  await choose('Go on');
+  expect(await p.prayers()).toEqual([]);
+  expect(screen.getByText('How did you pray Dhuhr?')).toBeTruthy();
+  await choose(/^Prayed$/);
+  expect(await p.prayers()).toEqual(['ZUHR prayed']);
 });
 
 it('held and taken down, a thing is put after another prayer for today, logs nothing, and Undo puts it back', async () => {

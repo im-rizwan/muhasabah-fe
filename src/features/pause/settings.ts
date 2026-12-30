@@ -1,79 +1,63 @@
 import { create } from 'zustand';
-import type { Day } from '@/features/shared/dates';
 import type { KeyValueStorage } from '@/services/kv-storage';
 import { personalStorage, whenForgotten } from '@/services/personal';
+import { native } from '../../../modules/pause';
 
-/** What the pause offers. None of them has to be done to go on. */
-export type Offer = 'breath' | 'dhikr' | 'verse' | 'words' | 'ask';
+/** What stands on the question page. None of it has to be done to go on. */
+export const OFFERS = ['breath', 'dhikr', 'verse', 'words'] as const;
+export type Offer = (typeof OFFERS)[number];
 
 /**
- * Which apps someone wants a pause before, and what it offers. Kept locked on
+ * What someone chose for their apps, and what the question page shows. Kept locked on
  * this phone, by account, until they sign out. It isn't an entry: it is never
  * sent anywhere, not even locked, and another phone knows nothing of it.
  */
 export interface PauseSettings {
+  /** False: every app opens as usual, and what they chose is remembered. */
   on: boolean;
-  /** Package → its name, as the phone calls it. */
+  /** Package → its name, as the phone calls it. These ask first, unless they have a limit. */
   apps: Record<string, string>;
+  /** Package → minutes of it a day. Then it stays closed until tomorrow. */
+  limits: Record<string, number>;
   offer: Offer;
   dhikr: { name: string; times: number };
   /** Their own words to themselves. */
   words: string;
-  /** Seconds before "Open" can be pressed: the same whatever is offered. */
-  wait: number;
-  /** Minutes of an app in a day that go by without a pause. */
-  after: number;
-  /** Minutes after leaving an app in which it opens again without one. */
-  again: number;
-  /** While a prayer is in and not logged, the pause says so first. */
+  /** While a prayer is in and not logged, the page says so first. */
   prayers: boolean;
-  /** Package → minutes of it a day. Then it stays closed until tomorrow. */
-  limits: Record<string, number>;
-  /** Apps with only a limit: they open without a pause until then. */
-  noPause: string[];
-  /** One thing of their own routine, as a button on the pause. */
-  instead: boolean;
-  /** Pauses only between Isha and Fajr. Limits hold all day. */
-  night: boolean;
-  /** Only for these days, and over by itself; null all year round. */
-  season: Season | null;
-  /** In the evening, a line on Today: how long these apps were open. */
-  evening: boolean;
-  /** When it was turned on, and how long the chosen apps were open on a usual day then. */
-  began: { day: Day; average: number } | null;
-  /** When they last said they still want it. */
-  kept: Day | null;
-  /** On an iPhone: minutes an app stays open once they open it. */
+  /** In the evening, how long the phone was used, on Today. */
+  line: boolean;
+  /** With Apple's Screen Time: minutes an app stays open once they open it. */
   openFor: number;
-}
-
-export interface Season {
-  kind: 'RAMADAN' | 'LAST_TEN';
-  /** The first and the last day. */
-  from: Day;
-  until: Day;
 }
 
 export const DEFAULTS: PauseSettings = {
   on: false,
   apps: {},
+  limits: {},
   offer: 'breath',
   dhikr: { name: 'Subhanallah', times: 3 },
   words: '',
-  wait: 5,
-  after: 0,
-  again: 10,
   prayers: true,
-  limits: {},
-  noPause: [],
-  instead: false,
-  night: false,
-  season: null,
-  evening: false,
-  began: null,
-  kept: null,
+  line: true,
   openFor: 5,
 };
+
+/** As they were kept until 1.2: a pause and a limit could stand together, or neither, and there was a fifth thing to show. */
+interface Older extends Omit<Partial<PauseSettings>, 'offer'> {
+  offer?: string;
+  noPause?: string[];
+}
+
+export function fromOlder({ noPause = [], ...kept }: Older): PauseSettings {
+  const limits = Object.fromEntries(Object.entries(kept.limits ?? {}).filter(([id, minutes]) => minutes > 0 && id in (kept.apps ?? {})));
+  const apps = Object.fromEntries(Object.entries(kept.apps ?? {}).filter(([id]) => id in limits || !noPause.includes(id)));
+  const offer = OFFERS.find((o) => o === kept.offer) ?? DEFAULTS.offer;
+  // On an iPhone the apps are chosen in Shortcuts, so none are known here
+  const on = !!kept.on && (!native || Object.keys(apps).length > 0);
+  const all = { ...DEFAULTS, ...kept, on, apps, limits, offer };
+  return Object.fromEntries(Object.keys(DEFAULTS).map((key) => [key, all[key as keyof PauseSettings]])) as unknown as PauseSettings;
+}
 
 let storage: KeyValueStorage | null = null;
 const store = () => (storage ??= personalStorage('pause'));
@@ -82,7 +66,7 @@ const keyOf = (userId: string) => `settings.${userId}`;
 export function readSettings(userId: string): PauseSettings {
   try {
     const raw = store().getString(keyOf(userId));
-    return raw ? { ...DEFAULTS, ...(JSON.parse(raw) as Partial<PauseSettings>) } : DEFAULTS;
+    return raw ? fromOlder(JSON.parse(raw) as Older) : DEFAULTS;
   } catch {
     return DEFAULTS;
   }
