@@ -1,0 +1,11 @@
+PASS four tabs (4)
+FAIL the bar opens where it is let go (http://localhost:8123/today?reset=1&data=rich&at=15%3A50&theme=light)
+FAIL let go on Quick: 12 times, 12 wrong
+PASS a tap opens its page (http://localhost:8123/plan)
+PASS up and down is the page’s
+PASS the period changes where it is let go
+FAIL days (TimeoutError: locator.boundingBox: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[role=radiogroup][aria-label=Day] [role=radio]').nth(6)
+)
+PASS no errors on the page
