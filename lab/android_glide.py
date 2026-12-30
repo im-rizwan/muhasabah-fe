@@ -136,20 +136,21 @@ def periods():
         if r: return r
     check('the periods are there', False, words()[:400])
 def days():
+    tap('Earlier days', 3)
     root = tree(); names = [x.get('content-desc') for x in root.iter('node') if re.match(r'^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,? \d+', x.get('content-desc') or '')] if root is not None else []
-    r = row(names) if len(names) > 3 else None
+    names = [n for n in names if 'today' not in n and n != names[0]] if len(names) > 7 else names; r = row(names) if len(names) > 3 else None
     if not r: check('the days are there', False, words()[:400])
     return r
 def count_on(name, r, n, extra=None):
     """Random glides, scrolls and slips; each has to end on what it was let go on, or change nothing."""
     ks = list(r); L = min(b[0] for b, _ in r.values()); R = max(b[2] for b, _ in r.values()); T = min(b[1] for b, _ in r.values()); B = max(b[3] for b, _ in r.values()); bad = []; now = on(ks)
     for i in range(n):
-        kind = 'glide' if i % 3 else ('off' if i % 6 else 'scroll'); a, z = r[rnd.choice(ks)][0], r[rnd.choice(ks)][0]; x, y = rnd.uniform(a[0] + 14, a[2] - 14), rnd.uniform(a[1] + 14, a[3] - 14)
+        kind = 'glide' if i % 3 else ('off' if i % 6 else 'scroll'); a, z = r[rnd.choice(ks)][0], r[rnd.choice(ks)][0]; x, y = rnd.uniform(a[0] + 5, a[2] - 14), rnd.uniform(a[1] + 14, a[3] - 14)
         if kind == 'glide':
             tx = rnd.uniform(z[0] + 18, z[2] - 18); tx = x + (30 if x < (L + R) / 2 else -30) if abs(tx - x) < 30 else tx; glide((x, y), (tx, y + rnd.uniform(-12, 12))); want = min(ks, key=lambda k: max(r[k][0][0] - tx, tx - r[k][0][2], 0)); sure = all(k == want or max(r[k][0][0] - tx, tx - r[k][0][2], 0) > 14 for k in ks)
         elif kind == 'off':
             H.down(x, y); H.move((x, y), (x + (60 if x < (L + R) / 2 else -60), y), 6, 11); H.move((x + 60, y), (x + 60, T - 100 * D if T > 1200 else B + 100 * D), 10, 11); H.up(); want, sure = now, True
-        else: glide((x, y), (x + rnd.uniform(-20, 20), y - rnd.uniform(160, 420))); time.sleep(.3); shell('input swipe 540 900 540 1900 120'); want, sure = now, True
+        else: glide((x, y), (x + rnd.uniform(-20, 20), y - rnd.uniform(160, 420))); time.sleep(.6); [(shell('input swipe 540 900 540 1900 120'), time.sleep(.5)) for _ in range(2)]; time.sleep(.8); want, sure = now, True
         time.sleep(.55); got = on(ks)
         if got is None or (sure and got != want): bad.append(f'{i} {kind}: {got} for {want}, was {now}'); shot(f'wrong-{len(bad)}'); print(bad[-1], words()[:200], flush=True)
         if got is None: return check(f'{name}: {i} touches, then it was gone', False, bad[-1])
@@ -175,7 +176,7 @@ def smooth():
 def sheet():
     still(True); open_('/today'); at = find('Dhuhr') or find('Asr')
     if at: press(at[:2], 1.5); shot('prayer-sheet'); up(400); shot('prayer-sheet-low'); r = row(['1, Distracted', '2', '3', '4', '5, Fully present']); 
-    if at and r: glide(mid(r['1, Distracted'][0]), mid(r['4'][0]), 20); time.sleep(.6); shot('rating'); check('a rating in a sheet is let go on 4', on(list(r)) == '4', on(list(r)))
+    if at and r: glide(mid(r['1, Distracted'][0]), mid(r['4'][0]), 20); time.sleep(.6); shot('rating'); H.down(*mid(r['4'][0])); H.move(mid(r['4'][0]), mid(r['2'][0]), 20, 14); shot('rating-under-a-finger'); H.up(); time.sleep(.5); check('and on 2', on(list(r)) == '2', on(list(r))); glide(mid(r['2'][0]), mid(r['4'][0]), 20); time.sleep(.6); check('a rating in a sheet is let go on 4', on(list(r)) == '4', on(list(r)))
     else: print('no rating', words()[:400])
 def large():
     global LOOK
