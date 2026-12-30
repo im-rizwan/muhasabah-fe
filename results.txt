@@ -1,0 +1,8 @@
+PASS slides do nothing: 60 times, all heard but 0, 0 wrong
+PASS slid to the end and let go at once goes to yesterday: 40 times, all heard but 0, 0 wrong
+PASS slid to the first piece stays: 40 times, all heard but 0, 0 wrong
+PASS scrolls are the page’s: 40 times, all heard but 0, 0 wrong
+PASS small slips of two fingers are nothing: 40 times, all heard but 0, 0 wrong
+PASS pinches are one step: 40 times, all heard but 0, 0 wrong
+PASS holding and letting go off the bar is nothing: 20 times, all heard but 0, 0 wrong
+PASS no errors on the page

@@ -1,0 +1,15 @@
+film clip-there: 115 frames in 3.1 s
+film clip-back: 95 frames in 2.2 s
+film clip-turn: 188 frames in 3.9 s
+film clip-quick: 129 frames in 3.2 s
+film clip-tap: 91 frames in 2.8 s
+film clip-sweep: 348 frames in 7.0 s
+PASS slides do nothing: 60 times, all heard but 0, 0 wrong
+PASS slid to the end and let go at once goes to yesterday: 40 times, all heard but 0, 0 wrong
+PASS slid to the first piece stays: 40 times, all heard but 0, 0 wrong
+PASS scrolls are the page’s: 40 times, all heard but 0, 0 wrong
+PASS small slips of two fingers are nothing: 40 times, all heard but 0, 0 wrong
+PASS pinches are one step: 40 times, all heard but 0, 0 wrong
+PASS holding and letting go off the bar is nothing: 20 times, all heard but 0, 0 wrong
+pages that heard no touch, and were opened anew: 0
+PASS no errors on the page
