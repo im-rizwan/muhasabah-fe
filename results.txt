@@ -1,0 +1,13 @@
+PASS light: there, on, and back to today (Maghrib at 6:04 PM)
+PASS light: a tap on the sign goes there (Yesterday)
+PASS light yesterday: 14 pieces, none over another and none past the edge (0, narrowest 11.5, top 102)
+PASS light yesterday: nothing wider than the page
+PASS light: and back (Maghrib at 6:04 PM)
+PASS light: today has no sign on the right
+PASS dark: there, on, and back to today (Maghrib at 6:04 PM)
+PASS dark: a tap on the sign goes there (Yesterday)
+PASS dark yesterday: 14 pieces, none over another and none past the edge (0, narrowest 11.5, top 102)
+PASS dark yesterday: nothing wider than the page
+PASS dark: and back (Maghrib at 6:04 PM)
+PASS dark: today has no sign on the right
+PASS no errors on the page

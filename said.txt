@@ -1,0 +1,22 @@
+film light-days: 703 frames in 13.9 s
+PASS light: there, on, and back to today (Maghrib at 6:04 PM)
+PASS light: a tap on the sign goes there (Yesterday)
+PASS light yesterday: 14 pieces, none over another and none past the edge (0, narrowest 11.5, top 102)
+PASS light yesterday: nothing wider than the page
+PASS light: and back (Maghrib at 6:04 PM)
+PASS light: today has no sign on the right
+film dark-days: 695 frames in 14.0 s
+PASS dark: there, on, and back to today (Maghrib at 6:04 PM)
+PASS dark: a tap on the sign goes there (Yesterday)
+PASS dark yesterday: 14 pieces, none over another and none past the edge (0, narrowest 11.5, top 102)
+PASS dark yesterday: nothing wider than the page
+PASS dark: and back (Maghrib at 6:04 PM)
+PASS dark: today has no sign on the right
+film clip-there: 116 frames in 3.0 s
+film clip-back: 104 frames in 2.2 s
+film clip-turn: 189 frames in 3.8 s
+film clip-quick: 127 frames in 3.2 s
+film clip-tap: 88 frames in 2.7 s
+film clip-sweep: 348 frames in 7.1 s
+pages that heard no touch, and were opened anew: 0
+PASS no errors on the page
