@@ -88,7 +88,7 @@ it('held and pulled up, a piece fills to the amount that is shown, and Undo take
 
 /** Swept from the first piece to the last: at two in the afternoon Fajr and Dhuhr are open, and what follows is still to come. */
 const sweepAll = async () => {
-  await hold([4, 54], ...line([4, 54], [WIDTH - 2, 54], 40));
+  await hold([20, 54], ...line([20, 54], [WIDTH - 2, 54], 40));
   expect(screen.getByText('5 at once')).toBeTruthy();
   expect(screen.getByText('Let go, then say how you prayed the prayers')).toBeTruthy();
   await up(WIDTH - 2);
