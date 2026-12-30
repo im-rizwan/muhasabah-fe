@@ -247,9 +247,14 @@ export function TodayScreen() {
   }, [logs]);
   const yesterday = addDays(today, -1);
   const oldest = accountStart ?? today;
-  const [past, setPast] = useState<PastPieces | null>(null);
-  const pastDay = shown === today ? yesterday : shown;
-  const pastPieces = past && past.day === pastDay ? past.pieces : null;
+  /** The days gone by whose things are known, by their day. */
+  const [past, setPast] = useState<Readonly<Record<string, DayPiece[]>>>({});
+  const known = useCallback(({ day, pieces: its }: PastPieces) => setPast((all) => ({ ...all, [day]: its })), []);
+  const hasBefore = !firstDay && shown > oldest;
+  // Made ready before a finger asks for them: the day before the one in the bar, that one itself, and the one after it
+  const pastDays = [addDays(shown, 1), shown, addDays(shown, -1)].filter((d) => d < today && d >= oldest && !firstDay && (settled || shown !== today));
+  const pastPieces = shown === today ? null : (past[shown] ?? null);
+  const nameOf = (d: string) => (d === today ? 'Today' : d === yesterday ? 'Yesterday' : longDay(d));
   // Swept over together: said once, and taken back together. The prayers in it are asked about first
   const swept = useSwept(shown === today ? pieces : (pastPieces ?? NONE));
   const cells = useWeeks(today, routine.calendar, settled, level > 0);
@@ -364,29 +369,33 @@ export function TodayScreen() {
   const count = returning ? { number: null, words: '' } : dayCount(pieces, isEvening(now));
   const inBar = shown === today ? pieces : (pastPieces ?? []);
   const cellOf = cells?.findIndex((c) => c.day === shown) ?? -1;
-  const canBack = settled && !firstDay && shown > oldest && (shown === today ? pastPieces !== null : true);
+  const beside = (way: -1 | 1) => {
+    const d = addDays(shown, way);
+    return { day: d, name: nameOf(d), pieces: d === today ? pieces : pastDays.includes(d) ? (past[d] ?? null) : null };
+  };
   const slideBlock = () =>
     pieces.length ? (
       <Enter index={i++} style={[styles.over, columns && styles.slideWide, logs === 'loading' && styles.waits]}>
         <DaySlide
           key={`${today} ${logs === 'loading'}`}
           day={shown}
-          dayName={shown === today ? null : shown === yesterday ? 'Yesterday' : longDay(shown)}
+          dayName={shown === today ? null : nameOf(shown)}
           onToday={() => lookAt({ day: today, level: 0 })}
           waits={shown !== today && !pastPieces}
           days={cells && cellOf >= 0 ? { cells, shown: cellOf, level, onLevel: (to) => lookAt({ level: to }), onDay: (day) => lookAt({ day }) } : null}
           onRoll={(way) => lookAt({ day: addDays(shown, way) })}
-          before={canBack}
-          after={shown < today}
+          before={hasBefore ? beside(-1) : null}
+          after={shown < today ? beside(1) : null}
           more={
             <SlideWays
               pieces={inBar}
               isToday={shown === today}
               level={level}
-              before={canBack}
+              before={hasBefore}
+              after={shown < today}
               onSeveral={swept.several}
               onMove={moveTo}
-              onYesterday={() => lookAt({ day: yesterday, level: 0 })}
+              onBeside={(way) => lookAt({ day: addDays(shown, way), level: 0 })}
               onLevel={(to) => lookAt({ level: to })}
             />
           }
@@ -557,7 +566,9 @@ export function TodayScreen() {
       {routine.sheets}
       {own.sheets}
       {goals.sheets}
-      {settled && !firstDay && pastDay >= oldest ? <PastDay key={pastDay} day={pastDay} onPieces={setPast} /> : null}
+      {pastDays.map((d) => (
+        <PastDay key={d} day={d} onPieces={known} />
+      ))}
       <MoreSheet
         visible={moreOpen}
         onClose={() => setMoreOpen(false)}
