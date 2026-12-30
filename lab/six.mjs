@@ -56,18 +56,34 @@ await part('fill', async () => {
   await record('fill', async () => { await sleep(300); await hold(x, b.t + Y); await move([x, b.t + Y], [x, b.t + Y - 70], 34, 18); await sleep(250); }); await shot('filling'); const shown = await run(`${Q('day-slide')}.innerText.match(/\\d+ of 8 glasses/)?.[0]`); await touch('touchEnd'); await sleep(900); await shot('filled');
   check('what is logged is what it showed', !!shown && (await run(`document.body.innerText.includes(${JSON.stringify(shown ?? 'x')})`)), shown); await undo(); check('Undo empties it', !(await run(`document.body.innerText.includes(${JSON.stringify(shown ?? 'x')})`)));
 });
+const prayed = () => run(`[...document.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).filter((t) => /^(Fajr|Dhuhr|Asr|Maghrib|Isha): (Prayed|Made up|Not prayed|Prayed later)/.test(t)).join(', ')`);
+const has = (t) => run(`document.body.innerText.includes(${JSON.stringify(t)})`);
 await part('sweep', async () => {
-  await open(OPEN); await sleep(900); const at = await where(), b = await box(Q('day-slide-bar')), d = await done(), x = at['No phone before Fajr'];
-  await record('sweep', async () => { await sleep(300); await hold(x, b.t + Y); await move([x, b.t + Y], [at.Asr, b.t + Y], 40, 18); await sleep(200); }); await shot('sweeping'); await touch('touchEnd'); await sleep(1000); await shot('swept'); const now = await done(); check('several are done at once', now > d + 2, `${d} to ${now}`); await sleep(300); await undo(); await sleep(600); check('one Undo takes them all back', (await done()) === d, `${await done()}`);
+  await size(390, 844); await open(OPEN); await sleep(900); const at = await where(), b = await box(Q('day-slide-bar')), d = await done(), x = at['No phone before Fajr'], p0 = await prayed();
+  const sweep = async () => { await hold(x, b.t + Y); await move([x, b.t + Y], [at.Asr, b.t + Y], 40, 18); await sleep(200); };
+  await record('sweep', async () => { await sleep(300); await sweep(); await shot('sweeping'); await touch('touchEnd'); await sleep(900); }); await shot('asked'); check('it asks how the prayers were prayed', await has('How did you pray these?')); check('and none is logged before the answer', (await prayed()) === p0, `${p0} / ${await prayed()}`);
+  await record('answer', async () => { await sleep(200); await press('Prayed later'); await sleep(1500); }); await shot('answered'); const now = await done(); check('several are done at once, with the prayers', now >= d + 6, `${d} to ${now}, ${await prayed()}`); await undo(); await sleep(700); check('one Undo takes them all back', (await done()) === d && (await prayed()) === p0, `${await done()} ${await prayed()}`);
+  await sweep(); await touch('touchEnd'); await sleep(700); await press('Not now'); await sleep(900); await shot('not-now'); check('closed without an answer no prayer is logged', (await prayed()) === p0 && (await done()) > d, `${await done()} ${await prayed()}`); await undo(); await sleep(600);
 });
 await part('carry', async () => {
   await open(OPEN); await sleep(900); const at = await where(), b = await box(Q('day-slide-bar')), x = at['No phone before Fajr'];
   await record('carry', async () => { await sleep(300); await hold(x, b.t + Y); await move([x, b.t + Y], [x, b.t + Y + 60], 14, 18); await move([x, b.t + Y + 60], [at.Maghrib + 14, b.t + Y + 64], 40, 18); await sleep(250); }); await shot('carrying'); await touch('touchEnd'); await sleep(1000); await shot('carried'); const then = await where(); check('it stands after Maghrib now', then['No phone before Fajr'] > then.Maghrib, JSON.stringify(then)); await undo(); await sleep(500); const back = await where(); check('Undo puts it back', back['No phone before Fajr'] < back.Dhuhr);
 });
 await part('yesterday', async () => {
-  await open(OPEN); await sleep(1500); const b = await box(Q('day-slide-bar'));
-  await record('yesterday', async () => { await sleep(300); await touch('touchStart', 150, b.t + Y); await move([150, b.t + Y], [4, b.t + Y], 26, 16); await sleep(500); await touch('touchEnd'); await sleep(900); }); await shot('yesterday'); check('it is yesterday', (await top()) === 'Yesterday', await top()); await room('yesterday');
-  await record('back-to-today', async () => { await sleep(300); await touch('touchStart', 250, b.t + Y); await move([250, b.t + Y], [388, b.t + Y], 26, 16); await sleep(500); await touch('touchEnd'); await sleep(900); }); check('and back past the other end', (await top()) !== 'Yesterday', await top());
+  await size(390, 844);
+  for (const theme of ['light', 'dark']) {
+    await open(`data=rich&at=15:50&theme=${theme}`); await sleep(1500); const b = await box(Q('day-slide-bar')), y = b.t + Y; await shot(`${theme}-today`);
+    const go = async (from, to, k = 20) => { await touch('touchStart', from, y); await move([from, y], [to, y], k, 16); };
+    await record(`${theme}-days`, async () => {
+      await sleep(500); await go(170, 24, 26); await sleep(350); await shot(`${theme}-coming`); await move([24, y], [120, y], 16, 16); await sleep(250); await touch('touchEnd'); await sleep(500);
+      await go(170, 24, 20); await sleep(120); await touch('touchEnd'); await sleep(1000); await shot(`${theme}-yesterday`);
+      await go(200, 24, 18); await sleep(120); await touch('touchEnd'); await sleep(1000);
+      await go(200, 366, 18); await sleep(250); await shot(`${theme}-back`); await touch('touchEnd'); await sleep(900); await go(200, 366, 14); await touch('touchEnd'); await sleep(1100);
+    });
+    check(`${theme}: there, on, and back to today`, /^Maghrib at/.test(await top()), await top());
+    await tap(24, y); await sleep(900); check(`${theme}: a tap on the sign goes there`, (await top()) === 'Yesterday', await top()); await room(`${theme} yesterday`); await tap(367, y); await sleep(900); check(`${theme}: and back`, /^Maghrib at/.test(await top()), await top());
+    check(`${theme}: today has no sign on the right`, !(await run(`!!${Q('day-slide-after')}`)));
+  }
 });
 await part('zoom', async () => {
   await open(OPEN); await sleep(1500); const b = await box(Q('day-slide-bar')), y = b.t + Y;
@@ -92,6 +108,9 @@ await part('counted', async () => {
   const count = async (name, n, f) => { let bad = 0, unheard = 0; const how = []; for (let i = 0; i < n; i += 1) { await spy(); const h0 = await run('window.__heard ?? 0'); let w = await f(i); if ((await run('window.__heard ?? 0')) <= h0) { unheard += 1; w ||= 'the page never heard it'; } if (w) { bad += 1; console.log(`wrong ${name} ${i}: ${w} | ${await seen()} | ${await run('JSON.stringify([location.search, history.length, visualViewport.scale, performance.now()])')} | ${JSON.stringify((await cdp('Page.getNavigationHistory')))}`.slice(0, 2500)); await shot(`wrong-${bad}`); if (how.length < 4) how.push(w); await open(OPEN); await sleep(1300); } } check(`${name}: ${n} times, all heard but ${unheard}, ${bad} wrong`, !bad, how.join(' ; ')); };
   const still = async () => ((await sheet()) ? `a sheet: ${(await sheet()).head}` : (await done()) !== d ? `${await done()} done` : (await label()) !== 'Your day' ? await label() : /Yesterday/.test(await top()) ? 'yesterday' : '');
   await count('slides do nothing', 60, async () => { const x = r(60, 330); let to = r(30, 360); if (Math.abs(to - x) < 14) to = x + 14; await drag([[x, y], ...line([x, y], [to, y + r(-9, 9)], Math.round(r(4, 24)))], 14); await touch('touchEnd'); await sleep(220); return still(); });
+  const land = async (x, to, k) => { await drag([[x, y], ...line([x, y], [to, y + r(-6, 6)], k)], 12); await touch('touchEnd'); await sleep(650); const t = await top(); if (/^Yesterday/.test(t)) { await press('Back to today'); await sleep(500); } return t; };
+  await count('slid to the end and let go at once goes to yesterday', 40, async () => (/^Yesterday/.test(await land(r(80, 330), r(12, 24), Math.round(r(4, 20)))) ? '' : 'stayed'));
+  await count('slid to the first piece stays', 40, async () => (/^Yesterday/.test(await land(r(90, 330), r(37, 60), Math.round(r(4, 20)))) ? 'went' : still()));
   await count('scrolls are the page’s', 40, async () => { const x = r(40, 350); await drag([[x, y], ...line([x, y], [x + r(-12, 12), y - r(60, 260)], Math.round(r(4, 14)))], 14); await touch('touchEnd'); await sleep(260); const s = await still(); await run('document.querySelectorAll("*").forEach((e) => { if (e.scrollTop) e.scrollTop = 0; }); scrollTo(0, 0); 1'); await sleep(120); return s; });
   await count('small slips of two fingers are nothing', 40, async () => { await pinch(200, 200 * r(0.93, 1.09), r(150, 240), y, 6); await sleep(420); return still(); });
   await count('pinches are one step', 40, async () => { await pinch(260, 260 * r(0.5, 0.72), r(160, 230), y, Math.round(r(6, 24))); await sleep(650); const w = (await label()) === 'Seven days' && !(await sheet()) && (await done()) === d ? '' : await label(); if (!w) { await press('Back to today'); } return w; });
@@ -99,7 +118,7 @@ await part('counted', async () => {
 });
 await part('speed', async () => {
   for (const [name, q] of [['14', 'data=rich'], ['22', 'data=long']]) { await size(390, 844); await open(`${q}&at=15:50&theme=light`); await sleep(1500); const b = await box(Q('day-slide-bar')), y = b.t + Y;
-    const all = { slide: async () => { for (let i = 0; i < 2; i += 1) { await drag([...line([b.l + 30, y], [b.l + b.w - 20, y], 50), ...line([b.l + b.w - 20, y], [b.l + 30, y], 50)], 8); await touch('touchEnd'); } }, zoom: async () => { for (let i = 0; i < 2; i += 1) { await pinch(320, 96, 195, y, 40, 8); await sleep(500); await pinch(80, 330, 195, y + 34, 40, 8); await sleep(500); } }, yesterday: async () => { await spy(); await touch('touchStart', 150, y); await move([150, y], [4, y], 26, 12); await sleep(400); await touch('touchEnd'); await sleep(500); await press('Back to today'); }, sweep: async () => { await hold(b.l + 60, y); await move([b.l + 60, y], [b.l + b.w - 60, y], 40, 12); await move([b.l + b.w - 60, y], [b.l + 60, y], 40, 12); await move([b.l + 60, y], [b.l + 60, y - 160], 10, 12); await touch('touchEnd'); await sleep(400); } };
+    const all = { slide: async () => { for (let i = 0; i < 2; i += 1) { await drag([...line([b.l + 30, y], [b.l + b.w - 20, y], 50), ...line([b.l + b.w - 20, y], [b.l + 30, y], 50)], 8); await touch('touchEnd'); } }, zoom: async () => { for (let i = 0; i < 2; i += 1) { await pinch(320, 96, 195, y, 40, 8); await sleep(500); await pinch(80, 330, 195, y + 34, 40, 8); await sleep(500); } }, yesterday: async () => { await spy(); await touch('touchStart', 150, y); await move([150, y], [22, y], 26, 12); await sleep(300); await touch('touchEnd'); await sleep(500); await press('Back to today'); }, sweep: async () => { await hold(b.l + 60, y); await move([b.l + 60, y], [b.l + b.w - 60, y], 40, 12); await move([b.l + b.w - 60, y], [b.l + 60, y], 40, 12); await move([b.l + 60, y], [b.l + 60, y - 160], 10, 12); await touch('touchEnd'); await sleep(400); } };
     for (const rate of [1, 6]) { await cdp('Emulation.setCPUThrottlingRate', { rate }); for (const [what, f] of Object.entries(all)) { const ms = await speed(f); console.log(`${name} things, ${rate} times slower, ${what}: middle / 95th / longest ms ${ms}`); if (rate === 6) check(`${name} things: ${what} keeps up on a slow machine`, Number(ms.split(' / ')[0]) <= 34, ms); } } await cdp('Emulation.setCPUThrottlingRate', { rate: 1 }); }
 });
 console.log('pages that heard no touch, and were opened anew:', deaf); check('no errors on the page', !errors.length, errors.slice(0, 4).join(' ; '));
