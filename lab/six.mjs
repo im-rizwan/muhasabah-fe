@@ -95,11 +95,11 @@ await part('clip', async () => {
   const go = async (from, to, ms) => { await touch('touchStart', from, y); await sleep(90); await glide(from, to, ms); };
   await record('clip-there', async () => { await sleep(900); await go(210, 24, 750); await sleep(450); await touch('touchEnd'); await sleep(1500); });
   await record('clip-back', async () => { await sleep(300); await go(190, 366, 600); await sleep(300); await touch('touchEnd'); await sleep(1500); });
-  await record('clip-turn', async () => { await sleep(300); await go(210, 24, 750); await sleep(500); await glide(24, 150, 650); await sleep(250); await touch('touchEnd'); await sleep(900); });
+  await record('clip-turn', async () => { await sleep(300); await go(210, 24, 750); await sleep(900); await glide(24, 150, 650); await sleep(250); await touch('touchEnd'); await sleep(900); });
   await record('clip-quick', async () => { await sleep(300); await go(200, 22, 240); await touch('touchEnd'); await sleep(1200); await go(180, 368, 240); await touch('touchEnd'); await sleep(1300); });
   await record('clip-tap', async () => { await sleep(300); await touch('touchStart', 24, y); await sleep(90); await touch('touchEnd'); await sleep(1400); await touch('touchStart', 367, y); await sleep(90); await touch('touchEnd'); await sleep(1300); });
   const at = await where(), x = at['No phone before Fajr'];
-  await record('clip-sweep', async () => { await sleep(500); await touch('touchStart', x, y); await sleep(560); await glide(x, at.Asr, 1300); await sleep(500); await touch('touchEnd'); await sleep(1700); await run(`document.activeElement?.blur?.()`); await press('Prayed'); await sleep(2200); });
+  await record('clip-sweep', async () => { await sleep(500); await touch('touchStart', x, y); await sleep(560); await glide(x, at.Asr, 1300); await sleep(500); await touch('touchEnd'); await sleep(1700); await press('Prayed later'); await sleep(2200); });
   await shot('clip-end');
 });
 await part('zoom', async () => {
