@@ -417,8 +417,7 @@ function sayDoing({ what, id, n, all }: Doing, pieces: readonly SlidePiece[], be
   if (what === 'beside') return beside[id] ? { title: beside[id].name, words: n === 3 ? 'Let go to go there' : 'A little further' } : null;
   if (what === 'paint' && n) {
     const prayers = pieces.filter((x) => x.prayer && all?.includes(x.id));
-    const about = prayers.length === 1 ? prayers[0]!.name : prayers.length === n ? 'them' : 'the prayers';
-    return { title: `${n} at once`, words: prayers.length ? `Let go, then say how you prayed ${about}` : 'Let go, and they’re done' };
+    return { title: `${n} at once`, words: prayers.length ? `Let go, then say how you prayed${prayers.length === 1 ? ` ${prayers[0]!.name}` : ''}` : 'Let go, and they’re done' };
   }
   if (what === 'paint') return { title: 'None', words: 'Sweep over what you’ve done' };
   const p = pieces.find((x) => x.id === id);
