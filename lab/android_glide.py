@@ -131,8 +131,8 @@ def bar():
     open_('/worship'); d = days()
     if d: ks = list(d); frames('days', 5, lambda: (time.sleep(.4), H.down(*mid(d[ks[-1]][0])), H.move(mid(d[ks[-1]][0]), mid(d[ks[2]][0]), 44, 15), time.sleep(.2), H.up(), time.sleep(1)), '1080x2400'); check('Salah goes to the day it is let go on', on(ks) == ks[2], f'{on(ks)} for {ks[2]}'); shot('days')
 def periods():
-    for names in (['Week', 'Month', 'Year', 'Custom'], ['Week', 'Month', 'Quarter', 'Year', 'Custom'], ['Week', 'Month', 'Quarter', 'Custom'], ['Week', 'Month', 'Quarter', 'Year']):
-        r = row(names) if all(there(n, 1) for n in names) else None
+    for names in (['Week', 'Month', 'Year', 'Dates'],):
+        r = row(names)
         if r: return r
     check('the periods are there', False, words()[:400])
 def days():
@@ -168,7 +168,7 @@ def counted():
     for i in range(12): y = rnd.randint(r['Today'][0][1] + 10, r['Today'][0][3] - 10); shell(f'input swipe 1 {y} {rnd.randint(300, 900)} {y} {rnd.randint(80, 250)}'); time.sleep(.7); w = on(TABS); bad += w not in ('Worship', None, 'Today'); w != 'Worship' and (print('edge', i, w), open_('/worship'))
     check(f'swipes from the very edge, over the bar: 12 times, {bad} opened another page', not bad)
     open_('/plan'); count_on('Plan’s sections', row(['Routine', 'Tasks', 'Goals', 'Intentions']), 24)
-    open_('/rhythm'); r = periods(); r and count_on('Rhythm’s period', {k: v for k, v in r.items() if k != 'Custom'}, 24)
+    open_('/rhythm'); r = periods(); r and count_on('Rhythm’s period', {k: v for k, v in r.items() if k != 'Dates'}, 24)
     open_('/worship'); r = days(); r and count_on('the days in Salah', r, 24)
 def smooth():
     still(False); open_('/today'); r = row(TABS); a, z = mid(r['Today'][0]), mid(r['Rhythm'][0]); reset(); H.down(*a); [(H.move(a, z, 50, 10), H.move(z, a, 50, 10)) for _ in range(4)]; H.up(); print('gliding', gfx()); time.sleep(.5); reset(); [(press(tuple(map(round, mid(r[n][0]))), .8)) for n in ('Plan', 'Worship', 'Rhythm', 'Today')]; print('tapping', gfx())

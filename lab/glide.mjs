@@ -45,7 +45,7 @@ const ROWS = [
   ['the days in Salah', '/worship', '[role=radiogroup][aria-label=Day]'], ['Rhythm’s period', '/rhythm', '[role=radiogroup][aria-label=Period]'], ['what Rhythm shows', '/rhythm', '[role=group][aria-label="What to show"]'],
   ['choosing in the Quran', '/quran/choose', '[role=radiogroup][aria-label="Choose by"]'], ['the kept verses', '/quran/bookmarks', '[role=radiogroup][aria-label=Show]'], ['how large the boxes of time are', '/rhythm/ahead', '[role=radiogroup][aria-label="Size of the boxes"]'],
 ];
-const opens = (c) => /Choose what|Custom|Another|Add |Change what/.test(c.name);
+const opens = (c) => /^Dates|Choose what|Another|Add |Change what/.test(c.name);
 await size(390, 844);
 await part('counted', async () => {
   for (const [name, at, sel] of ROWS) {

@@ -75,8 +75,8 @@ final class UITests: XCTestCase {
     check("\(what): 18 glides and 6 scrolls, \(wrong.count) wrong", wrong.isEmpty, wrong.prefix(4).joined(separator: "; "))
   }
   func test2Plan() { pick("/plan", ["Routine", "Tasks", "Goals", "Intentions"], "Plan’s sections") }
-  func test3Rhythm() { pick("/rhythm", ["Week", "Month"], "Rhythm’s period") }
-  func test4Quran() { pick("/quran/choose", ["Surah", "Juz"], "choosing in the Quran") }
+  func test3Rhythm() { pick("/rhythm", ["Week", "Month", "Year"], "Rhythm’s period") }
+  func test4Quran() { pick("/quran/choose", ["Surahs", "Juz", "Pages"], "choosing in the Quran") }
   func test5Clip() {
     guard start("/today") else { return }
     try? "go".write(toFile: "/tmp/lab/film", atomically: true, encoding: .utf8); Thread.sleep(forTimeInterval: 2)
