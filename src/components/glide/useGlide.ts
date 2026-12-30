@@ -6,6 +6,7 @@ import { ownTouches } from '@/components/web/own-touches';
 import { spentClick, type SpentClick } from '@/components/web/spent-click';
 import { useTheme } from '@/theme';
 import { haptics } from '@/utils/haptics';
+import { keepEdgeSwipes } from '@/utils/system-bars';
 import { EDGE, glideDown, glideLost, glideMove, glideSaid, glideUp, newGlide, thumbAt, trackOf, type Glide, type GlidePlace, type GlideRules, type GlideWord } from './glide';
 
 /** A row as high as a thumb: a little beside it is still on its end, and well over or under it is off. */
@@ -38,6 +39,11 @@ export interface GlideOptions {
   rules?: Partial<GlideRules>;
   /** When the places change while it stands: put there at once, or moved there. */
   onResize?: 'still' | 'slide';
+  /**
+   * On Android a finger that comes down on the first choice's outer end would be the phone's way back. The row keeps
+   * its own; beside it the way back is as it was. Not for chips, which can fill much of a sheet.
+   */
+  keepsEdges?: boolean;
   testID: string;
 }
 
@@ -78,7 +84,7 @@ export interface GlideControl extends GlideThumbValues {
  * It is another way to press them and never the only one: a tap, the keyboard
  * and a screen reader press the choices themselves.
  */
-export function useGlide({ places, at, onLand, rules, onResize = 'still', testID }: GlideOptions): GlideControl {
+export function useGlide({ places, at, onLand, rules, onResize = 'still', keepsEdges = true, testID }: GlideOptions): GlideControl {
   const theme = useTheme();
   const calm = theme.reduceMotion;
   const { fontScale } = useWindowDimensions();
@@ -304,6 +310,9 @@ export function useGlide({ places, at, onLand, rules, onResize = 'still', testID
   // In a browser a finger that glides would scroll the page after all
   const [node, setNode] = useState<View | null>(null);
   useEffect(() => ownTouches(node, () => hand.value.mode === 'glide'), [node, hand]);
+  useEffect(() => {
+    if (keepsEdges) keepEdgeSwipes(node);
+  }, [keepsEdges, node]);
   useEffect(() => {
     const own = spentClick(node);
     clicks.current = own;

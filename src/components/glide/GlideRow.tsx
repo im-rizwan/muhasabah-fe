@@ -80,6 +80,7 @@ export function GlideRow({ label, role = 'radiogroup', style, children }: GlideR
       const id = ids[n];
       if (id) spots.get(id)?.choose();
     },
+    keepsEdges: false,
     testID: 'glide-row',
   });
   const { shown, gliding, press } = glide;
