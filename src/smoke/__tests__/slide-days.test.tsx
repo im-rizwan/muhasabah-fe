@@ -106,7 +106,7 @@ it('slides on into yesterday: what is done there is logged there, and Today lead
     await act_('increment');
     if (was === names()) throw new Error('no Asr yesterday');
   }
-  await press(screen.getByTestId('day-slide-do'));
+  await act_('do');
   await settle(400);
   expect([await p.on(YESTERDAY), await p.on(DAY)]).toEqual([{ prayers: 1, walk: 0 }, { prayers: 0, walk: 0 }]);
   await press(screen.getByRole('button', { name: 'Back to today' }));

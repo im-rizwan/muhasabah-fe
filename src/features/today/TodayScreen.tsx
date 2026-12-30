@@ -359,6 +359,12 @@ export function TodayScreen() {
     const back = p.to?.(stop);
     if (back) undo(`${p.name}: ${p.stops[stop]!.words}`, back);
   };
+  /** Done by hand, or by a screen reader's action, or taken back. What is only done or not is far from its row here, so its Undo comes with the words, as a prayer's does. */
+  const did = (p: DayPiece) => {
+    if (!p.to || p.stops.length !== 2) return p.onPress();
+    const taken = p.state === 'done';
+    undo(taken ? `${p.name} is taken back` : `${p.name} is done`, p.to(taken ? 0 : 1));
+  };
   const moveTo = (p: DayPiece, after: string | null) => {
     const back = putAfter(today, p.id, after);
     const all = placed(pieces, [{ id: p.id, after }]);
@@ -400,7 +406,7 @@ export function TodayScreen() {
             />
           }
           pieces={inBar}
-          onPress={(p) => p.onPress()}
+          onPress={did}
           onOpen={(p) => p.onOpen()}
           onFill={fill}
           onSeveral={swept.several}

@@ -33,7 +33,7 @@ const WEB = Platform.OS === 'web';
 /** What a hand can do on the bar, in the order in which it is met. */
 const HOW: readonly [string, string][] = [
   ['Slide', 'Names each thing as you pass it. It never logs anything.'],
-  ['Tap', 'Opens what you tapped, with its options.'],
+  ['Tap', 'Opens a thing with its options. So does a tap on its name over the bar.'],
   ['Slide, then pull up', 'Does it, or fills it as far as you pull. Down takes it back.'],
   ['Hold, then sweep', 'Marks everything you sweep over as done. For prayers whose time has come, it asks how you prayed them.'],
   ['Hold, then pull down', 'Takes a thing out, to put it elsewhere in today.'],

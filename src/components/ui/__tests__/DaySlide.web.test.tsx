@@ -10,7 +10,7 @@ afterEach(async () => {
 
 const PIECES: SlidePiece[] = ['Fajr', 'Quran', 'Walk'].map((name) => ({ id: name, name, prayer: name === 'Fajr', state: 'open', amount: 0, words: 'Not yet', action: `Do ${name}`, options: `Options for ${name}`, stops: [{ part: 0, words: '' }, { part: 1, words: '' }], at: 0, paints: true, moves: false }));
 
-/** On the web it is a slider with keys: the arrows go along the day, Enter opens what it's on, as a tap on it does; the round button is the next stop. */
+/** On the web it is a slider with keys: the arrows go along the day, Enter opens what it's on, as a tap on it does; so does its name over the bar, the next stop. */
 it('goes by the keyboard', async () => {
   // jsdom lays nothing out: every element is as wide as the bar
   window.ResizeObserver = class { constructor(private seen: (e: { target: Element }[]) => void) {} observe(target: Element) { this.seen([{ target }]); } unobserve() {} disconnect() {} } as never;
@@ -40,6 +40,7 @@ it('goes by the keyboard', async () => {
   key(' ');
   expect(onOpen).toHaveBeenCalledTimes(2);
   expect(onPress).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Options for Quran' }).getAttribute('tabindex')).toBe('0');
   key('Home');
   expect(slider.getAttribute('aria-valuenow')).toBe('1');
 });
