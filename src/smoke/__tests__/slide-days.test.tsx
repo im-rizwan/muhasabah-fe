@@ -60,6 +60,21 @@ const past = () =>
     hand().onTouchesUp(touch([1, -16, 54]), manager);
     await rest(700);
   });
+/** Slides from the middle to a place, and stops there with the finger down. */
+const slideTo = (to: number) =>
+  act(async () => {
+    hand().onTouchesDown(touch([1, 170, 54]), manager);
+    for (let k = 1; k <= 12; k += 1) {
+      hand().onTouchesMove(touch([1, 170 + ((to - 170) * k) / 12, 54]), manager);
+      await rest(12);
+    }
+    await rest(120);
+  });
+const lift = (x: number) =>
+  act(async () => {
+    hand().onTouchesUp(touch([1, x, 54]), manager);
+    await rest(700);
+  });
 /** Two fingers, from `a` apart to `b`. */
 const pinch = (a: number, b: number, x = 170, y = 54) =>
   act(async () => {
@@ -100,6 +115,39 @@ it('slides on into yesterday: what is done there is logged there, and Today lead
   expect(names()).toBe('Dhuhr');
 });
 
+it('at the end the other day is named and comes in; turned back it stays, let go it goes there, and on to the one before', async () => {
+  await today();
+  await slideTo(4);
+  expect(screen.getByText('Yesterday')).toBeTruthy();
+  expect(screen.getByText('Let go to go there')).toBeTruthy();
+  await act(async () => {
+    hand().onTouchesMove(touch([1, 60, 54]), manager);
+    await rest(200);
+  });
+  expect(screen.queryByText('Yesterday')).toBeNull();
+  await lift(60);
+  expect(screen.queryByText('Yesterday')).toBeNull();
+  await slideTo(4);
+  await lift(4);
+  expect(screen.getByText('Yesterday')).toBeTruthy();
+  await slideTo(4);
+  expect(screen.getByText('Saturday 12 December')).toBeTruthy();
+  await lift(4);
+  expect(screen.getByText('Saturday 12 December')).toBeTruthy();
+  // And back at the other end
+  await slideTo(WIDTH - 4);
+  expect(screen.getByText('Let go to go there')).toBeTruthy();
+  await lift(WIDTH - 4);
+  await slideTo(WIDTH - 4);
+  await lift(WIDTH - 4);
+  expect(screen.queryByText('Yesterday')).toBeNull();
+  // Today's right end leads nowhere
+  expect(screen.queryByTestId('day-slide-after')).toBeNull();
+  await slideTo(WIDTH - 2);
+  expect(screen.queryByText('Let go to go there')).toBeNull();
+  await lift(WIDTH - 2);
+});
+
 it('a pinch steps back to the week and on to the weeks; a tap on a day goes into it', async () => {
   await today();
   await pinch(200, 118);
@@ -121,6 +169,10 @@ it('a pinch steps back to the week and on to the weeks; a tap on a day goes into
 it('every way is a button too: yesterday, the week, several at once and moving', async () => {
   const p = await today();
   await ways('Yesterday');
+  expect(screen.getByText('Yesterday')).toBeTruthy();
+  await ways('The day before');
+  expect(screen.getByText('Saturday 12 December')).toBeTruthy();
+  await ways('The day after');
   expect(screen.getByText('Yesterday')).toBeTruthy();
   await press(screen.getByRole('button', { name: 'Back to today' }));
   await settle(400);

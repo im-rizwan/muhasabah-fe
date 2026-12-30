@@ -1,4 +1,4 @@
-import { FILL_TRAVEL, handDown, handLost, handMove, handTick, handUp, heard, HOLD_MS, newHand, notchOf, OFF, PULL, type Hand, type HandSays } from '../day-hand';
+import { FILL_TRAVEL, GO_AT, handDown, handLost, handMove, handTick, handUp, heard, HOLD_MS, newHand, notchOf, OFF, PULL, SIGN, signAt, STAY_MS, type Hand, type HandSays } from '../day-hand';
 import { newSim, pieceAt, planOf, tapAt, type PieceState, type SlidePiece, type SlidePlan } from '../day-slide';
 
 const stops = (n: number) => Array.from({ length: n ? n + 1 : 0 }, (_, k) => ({ part: k / n, words: `${k} of ${n}` }));
@@ -133,12 +133,58 @@ describe('what a finger means', () => {
     expect(did(said)).toEqual([expect.objectContaining({ word: 'fill', k: k('read') })]);
   });
 
-  it('past the end of the bar, the day beside it comes, once, and only when there is one', () => {
-    const way: Point[] = [[60, 54, 0], [40, 54, 16], [4, 54, 60], [-16, 54, 90], [-18, 54, 700]];
-    expect(finger(planOf(DAY, WIDTH, false, { before: true }), way).filter((s) => s.word === 'roll')).toEqual([{ word: 'roll', k: 0, n: -1 }]);
-    expect(words(finger(plan, way))).not.toContain('roll');
-    // Fajr is right at the edge: sliding to it is not past it
-    expect(words(finger(planOf(DAY, WIDTH, false, { before: true }), [[60, 54, 0], [40, 54, 16], [1, 54, 60], [1, 54, 900]]))).not.toContain('roll');
+  describe('at an end that leads to another day', () => {
+    const both = planOf(DAY, WIDTH, false, { before: true, after: true });
+    const roll = (points: Point[], p = both) => finger(p, points).filter((s) => s.word === 'roll' || s.word === 'sign').map((s) => [s.word, s.n]);
+    /** From the middle to `to`, in 160 ms, and lifted there at once. */
+    const slide = (to: number, ...then: Point[]): Point[] => [[170, 54, 0], ...Array.from({ length: 10 }, (_, i): Point => [170 + ((to - 170) * (i + 1)) / 10, 54, 16 * (i + 1)]), ...then];
+
+    it('lifting there goes to it, at once and without going past the bar', () => {
+      expect(roll(slide(GO_AT))).toEqual([['roll', -1]]);
+      expect(roll(slide(WIDTH - GO_AT))).toEqual([['roll', 1]]);
+      expect(roll(slide(-14))).toEqual([['roll', -1]]);
+    });
+
+    it('lifting on the first piece, or after turning back, stays', () => {
+      expect(roll(slide(SIGN + 1))).toEqual([]);
+      expect(roll(slide(SIGN - 4))).toEqual([]);
+      expect(roll(slide(2, [2, 54, 300], [10, 54, 330], [40, 54, 360]))).toEqual([]);
+    });
+
+    it('waiting there goes to it too, once', () => {
+      expect(roll(slide(2, [2, 54, 160 + STAY_MS + 60], [2, 54, 2400]))).toEqual([['roll', -1]]);
+    });
+
+    it('says how near it is, for the words and the ticks', () => {
+      expect(finger(both, slide(2, [2, 54, 200], [40, 54, 260])).filter((s) => s.word === 'beside').map((s) => s.n)).toEqual([-1, -3, -1]);
+    });
+
+    it('a slide that begins at the end goes along the day, and outwards it goes to the other', () => {
+      expect(roll([[14, 54, 0], [30, 54, 40], [120, 54, 120]])).toEqual([]);
+      expect(roll([[14, 54, 0], [6, 54, 30], [2, 54, 60]])).toEqual([['roll', -1]]);
+      expect(roll([[4, 54, 0], [13, 54, 40], [15, 54, 80]])).toEqual([]);
+    });
+
+    it('a tap on the sign goes there, and one on the first piece opens it', () => {
+      const tap = (x0: number) => {
+        const h = newHand();
+        handDown(h, 7, 0, x0, 54, 0, signAt(both, x0));
+        handTick(h, both, 500);
+        handUp(h, both, 7, 520);
+        return heard(h).map((s) => s.word).filter((w) => w !== 'rest');
+      };
+      expect(tap(5)).toEqual(['sign']);
+      expect(tap(WIDTH - 5)).toEqual(['sign']);
+      expect(tap(both.base[0]!)).not.toContain('sign');
+    });
+
+    it('where no day is beside it the end means nothing, and the bar keeps its whole room', () => {
+      expect(roll(slide(-14), plan)).toEqual([]);
+      expect(signAt(plan, 2)).toBe(0);
+      expect(plan.base[0]! - plan.w[0]! / 2).toBeCloseTo(0);
+      expect(both.base[0]! - both.w[0]! / 2).toBeCloseTo(SIGN);
+      expect(both.base.at(-1)! + both.w.at(-1)! / 2).toBeCloseTo(WIDTH - SIGN);
+    });
   });
 
   it('two fingers pinch, and nothing is done as they leave', () => {
