@@ -40,7 +40,7 @@ import { reachedIn } from '../show';
 import { RangeNav } from './parts';
 
 /** What can be added to a day gone by. Dhikr is counted live, and "More" is Today's. */
-const TILES = QUICK_TILES.filter((t) => t.id !== 'dhikr' && t.id !== 'more');
+const TILES = QUICK_TILES.filter((t) => t.id !== 'dhikr');
 
 export const dayPath = (day: Day) => `/rhythm/day/${day}` as const;
 

@@ -189,6 +189,7 @@ export class World {
     const note = 'Slept through the first alarm but made it before sunrise. The house was quiet and I stayed on the mat for a while afterwards, which I would like to do more often. Asked for patience with the children, and for my father’s health.';
     this.put('prayers', t, { name: 'FAJR', status: 'PRAYED_ON_TIME', place: long ? this.item('prayer-locations', 'own/0') : this.item('prayer-locations', 'Home'), felt: 4, notes: long ? note : undefined });
     this.put('quran', t, { surah: 18, how: 'RECITATION', verses: 10, juz: 15 });
+    this.put('place', t, { surah: 18, verse: 10 });
     this.put('dhikr', t, { type: this.item('dhikr-types', 'Istighfar'), count: 100 });
     this.sleep(t, 22.5, 5.25, 4);
     this.task(t, long ? 'Ring the clinic about Abbu’s appointment, ask whether the results can be posted, and find out if the earlier slot on Thursday is still free' : 'Call my mother', 'NOT_STARTED', 'HIGH', made('in', 0));

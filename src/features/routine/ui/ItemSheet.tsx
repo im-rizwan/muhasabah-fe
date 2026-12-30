@@ -9,12 +9,14 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
+import { Switch } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { makeStyles } from '@/theme';
 import type { RoutineKind, RoutineUnit } from '@/api/routine';
 import { CountRow, SheetCaption } from '@/features/shared/FormParts';
 import { draftProblem, NAME_MAX, STEPS_MAX, whenProblem, WORD_MAX, type ItemDraft } from '../draft';
+import { canMove, isIbadahByItself } from '../ibadah';
 import { amountWords, COUNT, FIVE, isSimple, MAX_SIZE, PART_WORDS, PARTS, PRAYER_NAMES, sizeLabel, sizesOf, stepOf, unitNoun, UNITS_OF, whenOf, whenWords } from '../logic';
 import { anyWords, ANY_OF, countsLogs, PERIODS, STARTERS } from '../starters';
 import type { ItemAs } from '../versions';
@@ -105,6 +107,7 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
   const sized = !version || version.as === 'OWN';
   const set = (part: Partial<ItemDraft>) => onDraft({ ...draft, ...part });
 
+  const ibadah = draft.ibadah ?? isIbadahByItself(draft);
   const units = UNITS_OF[draft.kind];
   const sizes = sizesOf(draft.kind, draft.unit);
   const night = draft.kind === 'SLEEP' && draft.unit === 'MINUTES';
@@ -298,6 +301,15 @@ export function ItemSheet({ visible, draft, onDraft, savedName, refName, note, o
             ))}
           </View>
         </Group>
+      )}
+
+      {!words || !canMove(draft.kind) ? null : (
+        <Switch
+          label="Show it with your ibadah"
+          description={`On Today, ${ibadah ? 'it stands under the five prayers' : 'it stands under Routine'}.`}
+          checked={ibadah}
+          onChange={(on) => set({ ibadah: on })}
+        />
       )}
 
       {editing && place && onMove ? (

@@ -72,9 +72,10 @@ export interface OnDevice {
   'PUT /quran/notes/{verse}': { text: string; date: string };
 
   'GET /routine/items': undefined;
-  'POST /routine/items': PlanBody & { kind: RoutineKind; name: string; refId?: string; part?: RoutinePart; startDate: string; onlyIn?: string };
+  'POST /routine/items': PlanBody & { kind: RoutineKind; name: string; refId?: string; part?: RoutinePart; startDate: string; onlyIn?: string; ibadah?: boolean };
   'PUT /routine/order': { ids: string[] };
-  'PUT /routine/items/{id}': { name?: string; refId?: string | null; part?: RoutinePart };
+  /** `ibadah`: whether it stands with their ibadah on Today; null leaves that to the app again. */
+  'PUT /routine/items/{id}': { name?: string; refId?: string | null; part?: RoutinePart; ibadah?: boolean | null };
   'PUT /routine/items/{id}/plan': PlanBody & { from: string };
   'POST /routine/items/{id}/pause': { from: string };
   'POST /routine/items/{id}/resume': { from: string };

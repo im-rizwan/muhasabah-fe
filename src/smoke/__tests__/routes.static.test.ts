@@ -149,7 +149,7 @@ const KNOWN: Record<string, () => string[]> = {
   // The preview build only: opens whatever screen it was started with
   'go as Href': () => [],
   'LOG_ROUTES[target]': () => Object.values(LOG_ROUTES).map(String),
-  'withDay(LOG_ROUTES[id as LogTarget], day)': () => QUICK_TILES.flatMap((t) => (t.id === 'more' ? [] : [String(withDay(LOG_ROUTES[t.id], '2026-12-12'))])),
+  'withDay(LOG_ROUTES[id as LogTarget], day)': () => QUICK_TILES.map((t) => String(withDay(LOG_ROUTES[t.id], '2026-12-12'))),
   "`/plan?section=${section}${log ? `&log=${encodeURIComponent(log)}` : ''}` as Href": () => ['/plan?section=tasks&log=task'],
   'SEE_ROUTES[r.id]': () => Object.values(SEE_ROUTES).map(String),
   'tasksHref()': () => [tasksHref()],

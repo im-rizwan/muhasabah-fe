@@ -22,6 +22,11 @@ export function ariaSelected(_on: boolean): object {
   return {};
 }
 
+/** Whether what a button opens in place is open (see ariaChecked). */
+export function ariaExpanded(_on: boolean): object {
+  return {};
+}
+
 /** An item of an accessibilityRole="list" container. */
 export const LIST_ITEM: object = {};
 

@@ -13,6 +13,10 @@ export function ariaSelected(on: boolean): object {
   return { 'aria-selected': on };
 }
 
+export function ariaExpanded(on: boolean): object {
+  return { 'aria-expanded': on };
+}
+
 export const LIST_ITEM: object = { role: 'listitem' };
 
 // HTML's token for a city; React Native's types only list the phones' names

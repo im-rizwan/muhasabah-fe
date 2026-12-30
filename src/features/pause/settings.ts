@@ -25,7 +25,7 @@ export interface PauseSettings {
   words: string;
   /** While a prayer is in and not logged, the page says so first. */
   prayers: boolean;
-  /** In the evening, how long the phone was used, on Today. */
+  /** Screen time has its place on Today. */
   line: boolean;
   /** With Apple's Screen Time: minutes an app stays open once they open it. */
   openFor: number;
