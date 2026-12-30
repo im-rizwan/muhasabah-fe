@@ -4,7 +4,7 @@ const results = []; let n = 0; fs.mkdirSync('shots', { recursive: true }); const
 const b = await webkit.launch(), c = await b.newContext({ ...devices['iPhone 15'] }), errors = [];
 const shot = (p, k) => { n += 1; return p.screenshot({ path: `shots/${String(n).padStart(2, '0')}-${k}.png` }); };
 const open = async (q) => { const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`http://localhost:8123/today?reset=1&${q}`); await p.waitForSelector('[data-testid=day-slide-bar]', { timeout: 30000 }); await p.waitForTimeout(1500); return p; };
-const done = (p) => p.locator('[data-testid=day-piece-done]').count(), said = (p) => p.locator('[data-testid=day-slide-bar]').getAttribute('aria-valuetext');
+const done = async (p) => -Number((await p.locator('[data-testid=day-slide-bar]').getAttribute('aria-valuetext')).match(/(\d+) left$/)?.[1] ?? 0), said = (p) => p.locator('[data-testid=day-slide-bar]').getAttribute('aria-valuetext');
 const drag = async (p, pts, steps = 14) => { await p.mouse.move(...pts[0]); await p.mouse.down(); for (const q of pts.slice(1)) await p.mouse.move(...q, { steps }); };
 const part = async (name, f) => { try { await f(); } catch (e) { check(name, false, String(e).slice(0, 300)); } };
 await part('sliding', async () => {
