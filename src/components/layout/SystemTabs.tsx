@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { openQuick } from '@/features/quick/QuickSheet';
 import { useTheme } from '@/theme';
 import { withAlpha } from '@/utils/color';
+import { haptics } from '@/utils/haptics';
+import { native as feel } from '../../../modules/tab-feel';
 import { QUICK, TABS, TAB_TEMPLATE_ICONS } from './tabs';
 
 /**
@@ -29,6 +31,25 @@ function useLaidOutAgain(): boolean {
 }
 
 /**
+ * Gliding along Apple's bar is its own: the glass goes with the finger, and the tab it is let go on opens. What the app
+ * adds is the feel of the capsule: a tick for each tab passed (modules/tab-feel) and a clear one as another tab opens.
+ */
+const FOUND_IN_MS = [0, 300, 1500];
+function useFeel(): void {
+  useEffect(() => {
+    const timers = FOUND_IN_MS.map((ms) => setTimeout(() => void feel?.start().catch(() => undefined), ms));
+    return () => timers.forEach(clearTimeout);
+  }, []);
+}
+
+/** Only a tap opens Quick: a finger that glided along the bar and was let go on it stays on the page it is on, as beside the capsule. */
+function pressQuick(): void {
+  if (feel?.glided()) return;
+  haptics.land();
+  openQuick();
+}
+
+/**
  * Apple's own tab bar, used on iPhone with iOS 26 or later (usesSystemGlass),
  * so the bar carries the system Liquid Glass material by itself. Same tabs,
  * order, labels and line icons as the capsule; the selected tab is tinted
@@ -41,16 +62,26 @@ function useLaidOutAgain(): boolean {
 export function SystemTabs() {
   const theme = useTheme();
   const laidOut = useLaidOutAgain();
+  useFeel();
   return (
     <NativeTabs tintColor={laidOut ? theme.colors.accent : withAlpha(theme.colors.accent, ALMOST_OPAQUE)} minimizeBehavior="never">
       {TABS.map((tab) => (
-        <NativeTabs.Trigger key={tab.id} name={tab.id} disableAutomaticContentInsets>
+        <NativeTabs.Trigger
+          key={tab.id}
+          name={tab.id}
+          disableAutomaticContentInsets
+          listeners={({ navigation }) => ({
+            tabPress: () => {
+              if (!navigation.isFocused()) haptics.land();
+            },
+          })}
+        >
           {/* Without the mode named, only the open tab's icon would take a colour, and the bar would draw them all in the files' own */}
           <NativeTabs.Trigger.Icon src={TAB_TEMPLATE_ICONS[tab.icon]} renderingMode="template" />
           <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       ))}
-      <NativeTabs.Trigger name={QUICK.id} disabled listeners={{ tabPress: openQuick }} disableAutomaticContentInsets>
+      <NativeTabs.Trigger name={QUICK.id} disabled listeners={{ tabPress: pressQuick }} disableAutomaticContentInsets>
         <NativeTabs.Trigger.Icon src={TAB_TEMPLATE_ICONS[QUICK.icon]} renderingMode="template" />
         <NativeTabs.Trigger.Label>{QUICK.label}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>

@@ -23,7 +23,7 @@ export function QuickButton({ onPress }: { onPress: () => void }) {
       accessibilityShowsLargeContentViewer
       accessibilityLargeContentTitle={QUICK.label}
       onPress={() => {
-        haptics.selection();
+        haptics.land();
         onPress();
       }}
       style={(state) => [styles.button, fade, (state.pressed || isHovered(state)) && styles.pressed]}

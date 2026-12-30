@@ -49,7 +49,7 @@ jest.mock('@/components/ui/Loader', () => {
   const { Text } = jest.requireActual('react-native');
   return { Loader: ({ label }: { label?: string }) => <Text accessibilityRole="progressbar">{label}</Text> };
 });
-jest.mock('@/utils/haptics', () => ({ haptics: { light: jest.fn(), mark: jest.fn(), selection: jest.fn(), success: jest.fn() } }));
+jest.mock('@/utils/haptics', () => ({ haptics: { light: jest.fn(), land: jest.fn(), pass: jest.fn(), mark: jest.fn(), selection: jest.fn(), success: jest.fn() } }));
 
 /** Monday 14 December, 14:00 in the afternoon (TD-Today). Only Date is faked. */
 function at(date: Date) {

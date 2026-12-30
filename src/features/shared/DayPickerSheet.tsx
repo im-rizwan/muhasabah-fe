@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { addDays, endOfMonth, format, getISODay, parseISO } from 'date-fns';
 import { Button } from '@/components/ui/Button';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { IconButton } from '@/components/ui/IconButton';
 import { Sheet } from '@/components/ui/Sheet';
@@ -93,13 +94,13 @@ export function DayPickerSheet({ visible, value, onChoose, onClose, onClosed, ti
       }
     >
       {chips.length ? (
-        <View style={styles.chips}>
+        <GlideRow style={styles.chips}>
           {chips.map((c) => (
             <Chip key={c.label} selected={day === c.day} onChange={() => pick(c.day)}>
               {c.label}
             </Chip>
           ))}
-        </View>
+        </GlideRow>
       ) : null}
       <View style={styles.calendar}>
         <View style={styles.monthRow}>

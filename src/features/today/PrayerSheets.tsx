@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { DailyPrayerLog, DailyPrayerName, PrayerStatusName } from '@/api/tracking-prayers';
 import { Button } from '@/components/ui/Button';
+import { GlideRow } from '@/components/glide/GlideRow';
 import { Chip } from '@/components/ui/Chip';
 import { Notice } from '@/components/ui/Notice';
 import { RadioGroup, type RadioOption } from '@/components/ui/RadioGroup';
@@ -411,7 +412,7 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
         <>
           <View style={styles.block}>
             <SectionTitle>Where</SectionTitle>
-            <View style={styles.chips}>
+            <GlideRow style={styles.chips}>
               {places.map((place) => (
                 <Chip
                   key={place.id}
@@ -421,10 +422,10 @@ export function PrayerDetailsSheet({ visible, prayer, when, draft, onDraft, onDo
                   {place.name}
                 </Chip>
               ))}
-              <Chip icon="plus" selected={false} onChange={onAddPlace}>
+              <Chip icon="plus" opens selected={false} onChange={onAddPlace}>
                 Add a place
               </Chip>
-            </View>
+            </GlideRow>
           </View>
           <View style={styles.block}>
             <SectionTitle>How present you felt</SectionTitle>

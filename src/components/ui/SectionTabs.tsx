@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import type { GlidePlace } from '@/components/glide/glide';
+import { FROM_LEFT, useGlide } from '@/components/glide/useGlide';
 import { makeStyles, useTheme } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
@@ -35,6 +38,9 @@ const LINE = 100;
  * Moves between the sections inside one tab. A row of text tabs with an
  * `accent` underline on the current one; labels keep their full width and the
  * row scrolls sideways when they don't fit, keeping the current tab in view.
+ * A finger can glide along them with the line (components/glide); where the row
+ * is wider than the screen, one that begins on the current tab does, and any
+ * other scrolls it.
  */
 export function SectionTabs({ items, value, defaultValue, onChange, label, style }: SectionTabsProps) {
   const theme = useTheme();
@@ -61,17 +67,15 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
   }, [current, theme]);
 
   // The underline slides to the current tab once the row has been measured; until then the tab draws its own
-  const [places, setPlaces] = useState<Record<string, { x: number; width: number }>>({});
-  const place = places[current];
-  const x = useSharedValue(0);
-  const width = useSharedValue(0);
-  useEffect(() => {
-    if (!place) return;
-    const go = (to: number) => (theme.reduceMotion || width.value === 0 ? to : withTiming(to, { duration: theme.duration.base, easing: theme.easing.standard }));
-    x.value = go(place.x + place.width / 2);
-    width.value = go(place.width);
-  }, [place, theme, x, width]);
-  const line = useAnimatedStyle(() => ({ transform: [{ translateX: x.value - LINE / 2 }, { scaleX: width.value / LINE }] }));
+  const [measured, setMeasured] = useState<Record<string, GlidePlace>>({});
+  const places = useMemo(() => (items.every((i) => measured[i.id]) ? items.map((i) => measured[i.id]!) : null), [items, measured]);
+  const place = places && measured[current];
+  const [room, setRoom] = useState({ row: 0, screen: 0 });
+  const wider = room.row > room.screen + 1;
+  const rules = useMemo(() => ({ grip: wider }), [wider]);
+  const glide = useGlide({ places, at: items.findIndex((i) => i.id === current), onLand: (n) => setCurrent(items[n]!.id), rules, onResize: 'slide', testID: 'section-tabs-glide' });
+  const { goal, gap, wide, gapWide } = glide;
+  const line = useAnimatedStyle(() => ({ transform: [{ translateX: goal.value + gap.value - LINE / 2 }, { scaleX: (wide.value + gapWide.value) / LINE }] }));
 
   return (
     <View style={[styles.wrap, style]}>
@@ -83,43 +87,55 @@ export function SectionTabs({ items, value, defaultValue, onChange, label, style
         accessibilityRole="tablist"
         {...arrowKeys('tab')}
         accessibilityLabel={label}
-        contentContainerStyle={styles.row}
+        // Nothing to scroll, nothing to take the finger
+        scrollEnabled={wider || !room.row}
+        onLayout={(e) => {
+          const screen = e.nativeEvent.layout.width;
+          setRoom((r) => (r.screen === screen ? r : { ...r, screen }));
+        }}
+        onContentSizeChange={(row) => setRoom((r) => (r.row === row ? r : { ...r, row }))}
       >
-        {items.map((it) => {
-          const on = it.id === current;
-          return (
-            <Pressable
-              key={it.id}
-              accessibilityRole="tab"
-              accessibilityLabel={it.label}
-              accessibilityState={{ selected: on }}
-              {...ariaSelected(on)}
-              onLayout={(e) => {
-                const { x, width: w } = e.nativeEvent.layout;
-                offsets.current[it.id] = x;
-                setPlaces((p) => (p[it.id]?.x === x && p[it.id]?.width === w ? p : { ...p, [it.id]: { x, width: w } }));
-                // First layout of a current tab that is off screen: jump to it without animation.
-                if (pending.current === it.id) {
-                  pending.current = null;
-                  scrollTo(x, false);
-                }
-              }}
-              onPress={() => {
-                if (on) return;
-                haptics.selection();
-                setCurrent(it.id);
-              }}
-              // The label alone can be narrower than 44pt / 48dp: half the gap on each side widens the target.
-              hitSlop={tabSlop}
-              style={[styles.tab, on && !place && styles.tabOn]}
-            >
-              <Text variant="label" weight={on ? 600 : undefined} color={on ? 'ink' : 'inkMuted'} numberOfLines={1}>
-                {it.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-        {place ? <Animated.View pointerEvents="none" style={[styles.line, line]} testID="section-tabs-line" /> : null}
+        <GestureDetector gesture={glide.gesture} touchAction={wider ? 'manipulation' : 'pan-y'} userSelect="none">
+          <View ref={glide.view} collapsable={false} style={styles.row}>
+            {items.map((it, i) => {
+              const on = it.id === current;
+              return (
+                <Pressable
+                  key={it.id}
+                  accessibilityRole="tab"
+                  accessibilityLabel={it.label}
+                  accessibilityState={{ selected: on }}
+                  {...ariaSelected(on)}
+                  onLayout={(e) => {
+                    const { x, y, width: w, height: h } = e.nativeEvent.layout;
+                    offsets.current[it.id] = x;
+                    setMeasured((p) => (p[it.id]?.x === x && p[it.id]?.w === w && p[it.id]?.h === h ? p : { ...p, [it.id]: { x, y, w, h } }));
+                    // First layout of a current tab that is off screen: jump to it without animation.
+                    if (pending.current === it.id) {
+                      pending.current = null;
+                      scrollTo(x, false);
+                    }
+                  }}
+                  onPress={() =>
+                    glide.press(() => {
+                      if (on) return;
+                      haptics.land();
+                      setCurrent(it.id);
+                    })
+                  }
+                  // The label alone can be narrower than 44pt / 48dp: half the gap on each side widens the target.
+                  hitSlop={tabSlop}
+                  style={[styles.tab, on && !place && styles.tabOn]}
+                >
+                  <Text variant="label" weight={on ? 600 : undefined} color={i === glide.shown ? 'ink' : 'inkMuted'} numberOfLines={1}>
+                    {it.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+            {place ? <Animated.View pointerEvents="none" style={[styles.line, FROM_LEFT, line]} testID="section-tabs-line" /> : null}
+          </View>
+        </GestureDetector>
       </ScrollView>
     </View>
   );
@@ -137,6 +153,6 @@ const useStyles = makeStyles((t) => ({
     borderBottomWidth: UNDERLINE,
     borderBottomColor: 'transparent',
   },
-  line: { position: 'absolute', left: 0, bottom: 0, width: LINE, height: UNDERLINE, backgroundColor: t.colors.accent },
+  line: { position: 'absolute', bottom: 0, width: LINE, height: UNDERLINE, backgroundColor: t.colors.accent },
   tabOn: { borderBottomColor: t.colors.accent },
 }));

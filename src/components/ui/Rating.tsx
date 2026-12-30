@@ -1,5 +1,10 @@
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
-import { makeStyles } from '@/theme';
+import { useMemo, useState } from 'react';
+import { I18nManager, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
+import { slots, type GlidePlace } from '@/components/glide/glide';
+import { GlideThumb } from '@/components/glide/GlideThumb';
+import { useGlide } from '@/components/glide/useGlide';
+import { makeStyles, space } from '@/theme';
 import { haptics } from '@/utils/haptics';
 import { Text } from './Text';
 import { useControllable } from './useControllable';
@@ -30,7 +35,8 @@ const RING_ON = 2;
 /**
  * A 1 to 5 score for something felt rather than counted: a row of round
  * numbered choices (a radio group) with the end words beneath. No stars, faces
- * or red-to-green; a low score is information, not a failure.
+ * or red-to-green; a low score is information, not a failure. A finger can glide
+ * along them (components/glide).
  */
 export function Rating(props: RatingProps) {
   const { label, value, defaultValue, onChange, max = 5, lowLabel, highLabel, style } = props;
@@ -46,33 +52,65 @@ export function Rating(props: RatingProps) {
   );
   const choices = Array.from({ length: Math.max(1, Math.floor(max)) }, (_, i) => i + 1);
 
+  const count = choices.length;
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const places = useMemo<GlidePlace[] | null>(() => (size.width ? slots(count, size.width, size.height, 0, space[2], I18nManager.isRTL) : null), [count, size]);
+  const glide = useGlide({ places, at: current === undefined ? -1 : choices.indexOf(current), onLand: (i) => setCurrent(choices[i]!), testID: 'rating-glide' });
+
   return (
     <View style={[styles.wrap, style]}>
-      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.row} {...arrowKeys('radio')}>
-        {choices.map((n) => {
-          const on = n === current;
-          const end = n === 1 && lowLabel ? `, ${lowLabel}` : n === choices.length && highLabel ? `, ${highLabel}` : '';
-          return (
-            <Pressable
-              key={n}
-              accessibilityRole="radio"
-              accessibilityLabel={`${n}${end}`}
-              accessibilityState={{ checked: on }}
-              {...ariaChecked(on)}
-              onPress={() => {
-                if (on) return;
-                haptics.selection();
-                setCurrent(n);
-              }}
-              style={({ pressed }) => [styles.option, pressed && !on && styles.pressed, on && styles.optionOn]}
-            >
-              <Text weight={on ? 600 : 500} color={on ? 'accentInk' : 'ink'} tabular align="center">
-                {n}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <GestureDetector gesture={glide.gesture} touchAction="pan-y" userSelect="none">
+        <View
+          ref={glide.view}
+          collapsable={false}
+          accessibilityRole="radiogroup"
+          accessibilityLabel={label}
+          style={styles.row}
+          onLayout={(e) => {
+            const { width, height } = e.nativeEvent.layout;
+            setSize((was) => (was.width === width && was.height === height ? was : { width, height }));
+          }}
+          {...arrowKeys('radio')}
+        >
+          {/* Once measured, the rings lie under the chosen one's, which moves; the numbers are over both */}
+          {places?.[0] ? (
+            <>
+              <View pointerEvents="none" style={styles.grounds}>
+                {choices.map((n) => (
+                  <View key={n} style={[styles.ground, styles.ring]} />
+                ))}
+              </View>
+              <GlideThumb glide={glide} place={places[0]} style={[styles.thumb, styles.optionOn]} testID="rating-thumb" />
+            </>
+          ) : null}
+          {choices.map((n, i) => {
+            const on = n === current;
+            const lit = i === glide.shown;
+            const end = n === 1 && lowLabel ? `, ${lowLabel}` : n === choices.length && highLabel ? `, ${highLabel}` : '';
+            return (
+              <Pressable
+                key={n}
+                accessibilityRole="radio"
+                accessibilityLabel={`${n}${end}`}
+                accessibilityState={{ checked: on }}
+                {...ariaChecked(on)}
+                onPress={() =>
+                  glide.press(() => {
+                    if (on) return;
+                    haptics.land();
+                    setCurrent(n);
+                  })
+                }
+                style={({ pressed }) => [styles.option, !places && styles.ring, pressed && !on && !glide.gliding && styles.pressed, on && !places && styles.optionOn]}
+              >
+                <Text weight={lit ? 600 : 500} color={lit ? 'accentInk' : 'ink'} tabular align="center">
+                  {n}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </GestureDetector>
       {lowLabel || highLabel ? (
         <View style={styles.ends} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           <Text variant="caption" color="inkMuted" style={styles.end}>
@@ -97,11 +135,12 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: t.radius.full,
-    borderWidth: RING,
-    borderColor: t.colors.lineStrong,
-    backgroundColor: t.colors.surfaceRaised,
     overflow: 'hidden',
   },
+  ring: { borderWidth: RING, borderColor: t.colors.lineStrong, backgroundColor: t.colors.surfaceRaised },
+  grounds: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, flexDirection: 'row', gap: t.space[2] },
+  ground: { flex: 1, borderRadius: t.radius.full },
+  thumb: { borderRadius: t.radius.full },
   pressed: { backgroundColor: t.colors.surfaceSunken },
   optionOn: { borderWidth: RING_ON, borderColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
   ends: { flexDirection: 'row', justifyContent: 'space-between', gap: t.space[3] },
