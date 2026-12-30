@@ -85,6 +85,23 @@ await part('yesterday', async () => {
     check(`${theme}: today has no sign on the right`, !(await run(`!!${Q('day-slide-after')}`)));
   }
 });
+/** For people to watch: at a hand's own pace, with the finger drawn. */
+await part('clip', async () => {
+  await size(390, 844); await open(OPEN); await sleep(1500);
+  await run(`(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:22px;background:rgba(40,40,40,.28);border:1.5px solid rgba(255,255,255,.75);box-sizing:border-box;pointer-events:none;z-index:99999;opacity:0;transition:opacity .15s'; document.body.append(d); const at = (e) => { const t = e.touches[0]; if (t) { d.style.transform = 'translate(' + t.clientX + 'px,' + t.clientY + 'px)'; d.style.opacity = 1; } else d.style.opacity = 0; }; for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(n, at, { capture: true, passive: true }); return 1; })()`);
+  const b = await box(Q('day-slide-bar')), y = b.t + 66;
+  /** Slower at both ends, as a hand goes. */
+  const glide = async (from, to, ms) => { const t0 = Date.now(); for (;;) { const u = Math.min(1, (Date.now() - t0) / ms), e = u * u * (3 - 2 * u); await touch('touchMove', from + (to - from) * e, y + Math.sin(u * 3) * 2); if (u === 1) return; await sleep(12); } };
+  const go = async (from, to, ms) => { await touch('touchStart', from, y); await sleep(90); await glide(from, to, ms); };
+  await record('clip-there', async () => { await sleep(900); await go(210, 24, 750); await sleep(450); await touch('touchEnd'); await sleep(1500); });
+  await record('clip-back', async () => { await sleep(300); await go(190, 366, 600); await sleep(300); await touch('touchEnd'); await sleep(1500); });
+  await record('clip-turn', async () => { await sleep(300); await go(210, 24, 750); await sleep(500); await glide(24, 150, 650); await sleep(250); await touch('touchEnd'); await sleep(900); });
+  await record('clip-quick', async () => { await sleep(300); await go(200, 22, 240); await touch('touchEnd'); await sleep(1200); await go(180, 368, 240); await touch('touchEnd'); await sleep(1300); });
+  await record('clip-tap', async () => { await sleep(300); await touch('touchStart', 24, y); await sleep(90); await touch('touchEnd'); await sleep(1400); await touch('touchStart', 367, y); await sleep(90); await touch('touchEnd'); await sleep(1300); });
+  const at = await where(), x = at['No phone before Fajr'];
+  await record('clip-sweep', async () => { await sleep(500); await touch('touchStart', x, y); await sleep(560); await glide(x, at.Asr, 1300); await sleep(500); await touch('touchEnd'); await sleep(1700); await run(`document.activeElement?.blur?.()`); await press('Prayed'); await sleep(2200); });
+  await shot('clip-end');
+});
 await part('zoom', async () => {
   await open(OPEN); await sleep(1500); const b = await box(Q('day-slide-bar')), y = b.t + Y;
   await record('week', async () => { await sleep(300); await pinch(260, 150, 195, y, 26); await sleep(900); }); await shot('week'); check('a pinch is the week', (await label()) === 'Seven days', await label());
