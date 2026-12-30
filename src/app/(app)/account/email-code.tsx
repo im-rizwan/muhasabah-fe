@@ -142,7 +142,7 @@ export default function EmailCode() {
         label="Code from your new email"
       />
       {conflict ? (
-        <Notice tone="danger" title={messages.emailUnusable} actionLabel="Change" onAction={change} />
+        <Notice tone="danger" title={messages.emailTaken} actionLabel="Change" onAction={change} />
       ) : error ? (
         <Notice {...fallbackNotice(error)} />
       ) : null}

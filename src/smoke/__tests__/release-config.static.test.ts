@@ -37,7 +37,7 @@ it('blocks every permission the app does not use (no storage)', () => {
       'android.permission.RECORD_AUDIO',
     ]),
   );
-  // The pause before other apps opens in front of them (docs/PAUSE.md): each person switches it on in the phone's settings, or never
+  // The question before an app comes in front of it (docs/PAUSE.md): each person switches it on in the phone's settings, or never
   expect(android.blockedPermissions).not.toContain('android.permission.SYSTEM_ALERT_WINDOW');
   // Reminders (docs/REMINDERS.md) show notifications, and set them again after a restart
   expect(android.blockedPermissions).not.toContain('android.permission.POST_NOTIFICATIONS');

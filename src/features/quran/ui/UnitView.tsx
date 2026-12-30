@@ -6,12 +6,13 @@ import { Text } from '@/components/ui/Text';
 import { versesText } from '@/features/worship/quran';
 import { surah as surahOf } from '@/ledger/catalogue';
 import { Ayah, AyahRun, Bismillah, opensWithBismillah } from '@/quran/Ayah';
-import { refText, type VerseRef } from '@/quran/places';
+import { indexOf, refText, type VerseRef } from '@/quran/places';
 import type { Credit } from '@/quran/text';
 import type { Quran } from '@/quran/useQuran';
 import { makeStyles, size as sizes } from '@/theme';
 import { arabicSize, wordSize, type Looks } from '../looks';
 import type { Mode, Unit } from '../units';
+import { useIsRead } from '../useReading';
 import { VerseWords } from './VerseWords';
 
 /** Everything a block needs besides itself. One object that changes only when what is shown does, so scrolling redraws nothing. */
@@ -75,9 +76,7 @@ export const UnitView = memo(function UnitView({ unit, shown }: { unit: Unit; sh
       {opens ? <Opening surah={surah} shown={shown} /> : null}
       <View style={[styles.verse, isChosen && styles.chosen]}>
         <View style={styles.head}>
-          <Text variant="caption" weight={500} color="inkMuted" accessibilityLabel={`${surahOf(surah)!.name}, verse ${from}${isMarked ? ', bookmarked' : ''}`} style={styles.ref}>
-            {refText(ref)}
-          </Text>
+          <VerseNumber verse={ref} marked={isMarked} />
           {isMarked ? <Icon name="bookmark" size={sizes.iconSm} color="accent" /> : null}
           <IconButton icon="more" label={`More for verse ${from}`} onPress={() => shown.onVerse(ref)} />
         </View>
@@ -88,12 +87,27 @@ export const UnitView = memo(function UnitView({ unit, shown }: { unit: Unit; sh
   );
 });
 
+/** Its number, and a small check once it counts as read. It alone is drawn again then, and nothing on the page moves. */
+function VerseNumber({ verse, marked }: { verse: VerseRef; marked: boolean }) {
+  const styles = useStyles();
+  const read = useIsRead(indexOf(verse));
+  return (
+    <View style={styles.ref}>
+      <Text variant="caption" weight={500} color={read ? 'accentInk' : 'inkMuted'} accessibilityLabel={`${surahOf(verse.surah)!.name}, verse ${verse.verse}${marked ? ', bookmarked' : ''}${read ? ', read' : ''}`}>
+        {refText(verse)}
+      </Text>
+      {read ? <Icon name="check" size={CHECK} color="accent" /> : null}
+    </View>
+  );
+}
+const CHECK = 14;
+
 const useStyles = makeStyles((t) => ({
   opening: { gap: t.space[2], paddingHorizontal: t.space[5], paddingTop: t.space[5], paddingBottom: t.space[4] },
   name: { alignItems: 'center' },
   verse: { gap: t.space[1], paddingHorizontal: t.space[5], paddingBottom: t.space[4], borderTopWidth: 1, borderTopColor: t.colors.line },
   chosen: { backgroundColor: t.colors.accentSoft },
   head: { flexDirection: 'row', alignItems: 'center', marginRight: -t.space[3] },
-  ref: { flex: 1 },
+  ref: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: t.space[1] },
   page: { paddingHorizontal: t.space[5], paddingBottom: t.space[2] },
 }));

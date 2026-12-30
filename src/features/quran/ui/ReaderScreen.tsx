@@ -18,15 +18,17 @@ import { useQuran } from '@/quran/useQuran';
 import { useOfflineMutation } from '@/sync';
 import { makeStyles } from '@/theme';
 import { useLooks } from '../looks';
-import type { Reading } from '../reading';
+import type { Part, Run } from '../reading';
 import { logReading } from '../readings';
 import { verseName } from '../share';
 import { placeWords, type Mode } from '../units';
-import { useWatch } from '../useReading';
+import { ReadingContext, useWatch } from '../useReading';
+import type { Visit } from '../visit';
 import { useQuranWays } from '../ways';
 import { LooksSheet } from './LooksSheet';
 import { QuranBar } from './QuranBar';
 import { ReadSheet } from './ReadSheet';
+import { ReadSoFar, SO_FAR_ROOM } from './ReadSoFar';
 import type { Shown } from './UnitView';
 import { VerseList } from './VerseList';
 import { FootnoteSheet, NoteSheet, VerseSheet } from './VerseSheets';
@@ -35,9 +37,10 @@ type Sheets = 'verse' | 'write' | 'footnote' | 'looks' | 'read';
 
 /**
  * The reader (pictures 04, 11 to 13): the whole Quran from the verse asked for, with its translation or the Arabic alone.
- * The bar says where someone is as they read. When they go, it offers to log what they read (picture 07).
+ * The bar says where someone is as they read, and a check stands by each verse that counts as read. When they go, it
+ * offers to log those (picture 07).
  */
-export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
+export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Visit }) {
   const styles = useStyles();
   const router = useRouter();
   const insets = useScreenInsets();
@@ -57,15 +60,13 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
   const { show, is } = flow;
   const [chosen, setChosen] = useState<VerseRef>(verseAt(opened));
   const [note, setNote] = useState<{ verse: VerseRef; number: number; count: number } | null>(null);
-  const [read, setRead] = useState({ from: opened, to: opened });
+  const [read, setRead] = useState<readonly Run[]>([]);
+  const { reading } = visit;
   const mode: Mode = looks.translated ? 'verses' : 'pages';
 
-  const seen = useRef<{ first: number; last: number } | null>(null);
-  const onSeen = useCallback((first: number, last: number) => {
-    seen.current = { first, last };
-    setTop(first);
-  }, []);
-  const { moveOn } = useWatch(visit, opened, seen, flow.open !== null || flow.swapping, ways.kept);
+  const view = useRef<readonly Part[]>([]);
+  const onSeen = useCallback((first: number) => setTop(first), []);
+  const { moveOn } = useWatch({ visit, opened, view, mode, quran, resting: flow.open !== null || flow.swapping });
 
   const onVerse = useCallback(
     (ref: VerseRef) => {
@@ -93,17 +94,26 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
 
   // ── Leaving ──
   const leaving = useRef(false);
-  const leave = useCallback(() => {
-    const was = visit.read();
-    if (!was) return goBackOr(ways.home);
-    setRead(was);
-    leaving.current = true;
+  const asked = useRef(0);
+  const ask = useCallback(() => {
+    const runs = reading.runs();
+    if (!runs.length) return false;
+    setRead(runs);
+    asked.current = Date.now();
     show('read');
-  }, [visit, show, ways.home]);
-  const answered = () => {
-    visit.clear();
+    return true;
+  }, [reading, show]);
+  const leave = useCallback(() => {
+    leaving.current = ask();
+    if (!leaving.current) goBackOr(ways.home);
+  }, [ask, ways.home]);
+  const letGo = () => {
+    visit.settle();
     flow.close();
   };
+  // Android's Back means "leave", also on the sheet, however soon it comes: that is no answer, and the next screen offers it.
+  // So does whatever closes it before anyone has read it, like a double press on the page's own Back
+  const closed = () => (Date.now() - asked.current < TOO_SOON_MS || !leaving.current ? flow.close() : letGo());
   const onClosed = () => {
     flow.onClosed();
     if (!leaving.current) return;
@@ -124,72 +134,82 @@ export function ReaderScreen({ at, visit }: { at: VerseRef; visit: Reading }) {
   const place = verseAt(top);
   const written = kept?.notes.find((n) => refText(n) === refText(chosen))?.text ?? '';
   return (
-    <View style={styles.screen}>
-      <QuranBar
-        title={surahOf(place.surah)!.name}
-        caption={placeWords(top)}
-        onBack={leave}
-        onTitle={() => router.push(ways.choose)}
-        titleHint="Choose another place"
-        end={<IconButton icon="settings" label="How it looks" disabled={!quran} onPress={() => show('looks')} />}
-        line
-      />
-      {failed ? (
-        <View style={styles.pad}>
-          <Notice title="The Quran couldn’t load" icon="alert" actionLabel="Try again" onAction={retry}>
-            Check your connection. Once it has loaded on this page, it works without one.
-          </Notice>
-        </View>
-      ) : shown && quran ? (
-        <>
-          <View style={[styles.list, column.wide && styles.wide]}>
-            <VerseList key={`${start.key} ${mode}`} shown={shown} start={start.verse} onSeen={onSeen} bottomInset={insets.bottom} />
+    <ReadingContext.Provider value={ways.kept ? reading : null}>
+      <View style={styles.screen}>
+        <QuranBar
+          title={surahOf(place.surah)!.name}
+          caption={placeWords(top)}
+          onBack={leave}
+          onTitle={() => router.push(ways.choose)}
+          titleHint="Choose another place"
+          end={<IconButton icon="settings" label="How it looks" disabled={!quran} onPress={() => show('looks')} />}
+          line
+        />
+        {failed ? (
+          <View style={styles.pad}>
+            <Notice title="The Quran couldn’t load" icon="alert" actionLabel="Try again" onAction={retry}>
+              Check your connection. Once it has loaded on this page, it works without one.
+            </Notice>
           </View>
-          <VerseSheet
-            visible={is('verse')}
-            verse={chosen}
-            quran={quran}
-            marked={marked.has(refText(chosen))}
-            noted={!!written}
-            onMark={ways.kept ? (on) => mark.mutate({ ...chosen, on, date: today() }, { toast: { message: on ? `${verseName(chosen)} bookmarked` : 'Bookmark taken off', action: 'Undo', onAction: () => mark.mutate({ ...chosen, on: !on, date: today() }) } }) : undefined}
-            onWrite={ways.kept ? () => flow.swap('write') : undefined}
-            onClose={flow.close}
-            onClosed={flow.onClosed}
-          />
-          <NoteSheet
-            visible={is('write')}
-            verse={chosen}
-            quran={quran}
-            written={written}
-            onSave={(text) => {
-              flow.close();
-              if (text === written) return;
-              const undo = { action: 'Undo', onAction: () => write.mutate({ ...chosen, text: written, date: today() }) };
-              write.mutate({ ...chosen, text, date: today() }, { toast: { message: text ? 'Note saved' : 'Note deleted', ...(text ? null : undo) } });
-            }}
-            onClose={flow.close}
-            onClosed={flow.onClosed}
-          />
-          <FootnoteSheet visible={is('footnote')} note={note} quran={quran} onClose={flow.close} />
-          <LooksSheet visible={is('looks')} onClose={closeLooks} quran={quran} verse={place} />
-          <ReadSheet
-            visible={is('read')}
-            read={read}
-            onLog={(from, to, how) => {
-              logReading(from, to, how);
-              moveOn(to);
-              answered();
-            }}
-            onClose={answered}
-            onClosed={onClosed}
-          />
-        </>
-      ) : (
-        <View style={styles.waiting}>{waiting ? <Loader label="Opening the Quran" /> : null}</View>
-      )}
-    </View>
+        ) : shown && quran ? (
+          <>
+            <View style={[styles.list, column.wide && styles.wide]}>
+              <VerseList key={`${start.key} ${mode}`} shown={shown} start={start.verse} onSeen={onSeen} view={view} bottomInset={insets.bottom + (ways.kept ? SO_FAR_ROOM : 0)} />
+            </View>
+            {ways.kept ? <ReadSoFar reading={reading} bottom={insets.bottom + 8} onPress={ask} /> : null}
+            <VerseSheet
+              visible={is('verse')}
+              verse={chosen}
+              quran={quran}
+              marked={marked.has(refText(chosen))}
+              noted={!!written}
+              onMark={ways.kept ? (on) => mark.mutate({ ...chosen, on, date: today() }, { toast: { message: on ? `${verseName(chosen)} bookmarked` : 'Bookmark taken off', action: 'Undo', onAction: () => mark.mutate({ ...chosen, on: !on, date: today() }) } }) : undefined}
+              onWrite={ways.kept ? () => flow.swap('write') : undefined}
+              onReadTo={ways.kept ? () => reading.upTo(indexOf(chosen)) : undefined}
+              onClose={flow.close}
+              onClosed={flow.onClosed}
+            />
+            <NoteSheet
+              visible={is('write')}
+              verse={chosen}
+              quran={quran}
+              written={written}
+              onSave={(text) => {
+                flow.close();
+                if (text === written) return;
+                const undo = { action: 'Undo', onAction: () => write.mutate({ ...chosen, text: written, date: today() }) };
+                write.mutate({ ...chosen, text, date: today() }, { toast: { message: text ? 'Note saved' : 'Note deleted', ...(text ? null : undo) } });
+              }}
+              onClose={flow.close}
+              onClosed={flow.onClosed}
+            />
+            <FootnoteSheet visible={is('footnote')} note={note} quran={quran} onClose={flow.close} />
+            <LooksSheet visible={is('looks')} onClose={closeLooks} quran={quran} verse={place} />
+            <ReadSheet
+              visible={is('read')}
+              read={read}
+              quran={quran}
+              onLog={(runs, how) => {
+                logReading(runs, how, visit.settle(runs));
+                moveOn(runs.at(-1)!.to);
+                flow.close();
+              }}
+              onNo={letGo}
+              onClose={closed}
+              onBack={flow.close}
+              onClosed={onClosed}
+            />
+          </>
+        ) : (
+          <View style={styles.waiting}>{waiting ? <Loader label="Opening the Quran" /> : null}</View>
+        )}
+      </View>
+    </ReadingContext.Provider>
   );
 }
+
+/** Nobody has read a question and said no to it in this time. */
+const TOO_SOON_MS = 900;
 
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.canvas },

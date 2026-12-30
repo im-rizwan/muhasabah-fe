@@ -1,34 +1,34 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { ListGroup } from '@/components/ui/ListGroup';
+import { ListGroup, ListRow } from '@/components/ui/ListGroup';
 import { Notice } from '@/components/ui/Notice';
-import { SectionTitle } from '@/components/ui/SectionTitle';
 import { Text } from '@/components/ui/Text';
-import { shiftDay, today } from '@/features/shared/dates';
+import { LinkButton } from '@/components/ui/TextLink';
+import { PAUSE_QUESTION_HREF, PAUSE_STEPS_HREF } from '@/features/navigation';
 import { makeStyles } from '@/theme';
 import { shortcut, type ShortcutStatus } from '../../../../modules/pause/iphone';
 import { usePauseSettings } from '../settings';
-import { turnedBack } from '../usage';
 import { APP_NAME } from '../words';
-import { AGAINS, WAITS } from './choices';
-import { Choice, OFFERS, Offers, Prayers, SeasonOver, SwitchRow, TurnedBack, When } from './parts';
+import { preview } from './QuestionScreen';
 
 const SHORTCUTS = 'shortcuts://';
-/** The question what it's opened for comes with a word later on, which only Android can say. */
-const HERE = OFFERS.filter((o) => o.value !== 'ask');
 
-/** Apple's own words for its buttons, as of iOS 26. */
-const STEPS = [
-  'In Shortcuts, open Automation, press + and choose “App”.',
-  'Choose Instagram, for example, and “Is Opened”. Then “Run Immediately”, and leave “Notify When Run” off.',
-  `Press Next, then “Create New Shortcut”. Search for ${APP_NAME} and add “Pause before an app”.`,
-  'In that action, press “App” and choose the same app again. Then you’re done.',
-];
+/** Apple's Shortcuts app, and a word where it isn't on the iPhone. */
+export function useShortcuts() {
+  const [missing, setMissing] = useState(false);
+  return {
+    open: () => void Linking.openURL(SHORTCUTS).catch(() => setMissing(true)),
+    missing: missing ? (
+      <Notice icon="phone" title="Shortcuts isn’t on this iPhone">
+        You can get it from the App Store: it’s Apple’s own app, and free.
+      </Notice>
+    ) : null,
+  };
+}
 
-function useStatus(): { status: ShortcutStatus | null; refresh: () => void } {
+function useStatus(): ShortcutStatus | null {
   const [status, setStatus] = useState<ShortcutStatus | null>(null);
   const refresh = useCallback(() => void shortcut?.shortcutStatus().then(setStatus, () => undefined), []);
   useFocusEffect(refresh);
@@ -36,78 +36,80 @@ function useStatus(): { status: ShortcutStatus | null; refresh: () => void } {
     const sub = AppState.addEventListener('change', (state) => state === 'active' && refresh());
     return () => sub.remove();
   }, [refresh]);
-  return { status, refresh };
+  return status;
 }
 
-/** The pause's page on an iPhone, through Shortcuts (docs/PAUSE.md, "The iPhone"). */
+/** Screen time on an iPhone, through Shortcuts (docs/PAUSE.md, "The iPhone"). */
 export function ShortcutBody() {
   const styles = useStyles();
-  const { status, refresh } = useStatus();
+  const status = useStatus();
   const { settings, change } = usePauseSettings();
-  const [noShortcuts, setNoShortcuts] = useState(false);
+  const shortcuts = useShortcuts();
+  const [help, setHelp] = useState(false);
+  const [turnedOff, setTurnedOff] = useState(false);
   if (!status) return null;
-  const day = today();
 
   return (
     <>
-      <ListGroup footer="Nothing happens until you also set it up in Apple’s Shortcuts app, below.">
-        <SwitchRow label="Pause before apps" checked={settings.on} onChange={(on) => change({ on })} />
+      {!settings.on ? (
+        // Only they can delete it, and until then iOS starts us each time that app opens (api/quiet.ts)
+        turnedOff || status.ran ? (
+          <Notice icon="check" title="It’s off" actionLabel="Open Shortcuts" onAction={shortcuts.open}>
+            {`Nothing asks you any more. To tidy up, open Shortcuts, tap Automation, and delete each one that says ${APP_NAME}. Only you can delete them.`}
+          </Notice>
+        ) : null
+      ) : status.ran ? (
+        <Notice tone="success" title="It works">
+          {`${APP_NAME} asks you before the apps you set up. Now and then iOS may let one open without a question.`}
+        </Notice>
+      ) : (
+        <Notice icon="clock" title="Now try it" actionLabel="It didn’t come?" onAction={() => setHelp(!help)}>
+          Go to your home screen and open the app you chose. The question should come.
+          {help ? `\n\nIn Shortcuts, tap Automation and then the one you made. Check that “Is Opened” is ticked and “Run Immediately” is chosen, and that it says ${APP_NAME} underneath.` : ''}
+        </Notice>
+      )}
+      {shortcuts.missing}
+
+      <View style={styles.buttons}>
+        <Button block size="lg" variant={settings.on ? 'secondary' : 'primary'} onPress={() => router.push(PAUSE_STEPS_HREF)}>
+          {settings.on ? 'Set up another app' : 'Set up an app'}
+        </Button>
+        {settings.on ? null : (
+          <Button block size="lg" onPress={() => preview(undefined)}>
+            See an example
+          </Button>
+        )}
+      </View>
+
+      <ListGroup>
+        <ListRow title="The question page" subtitle="What you see when an app asks you first" chevron onPress={() => router.push(PAUSE_QUESTION_HREF)} />
       </ListGroup>
 
-      {!settings.on ? null : (
-        <>
-          <SeasonOver settings={settings} day={day} onKeep={() => change({ season: null })} />
+      {settings.on ? (
+        <Button
+          block
+          onPress={() => {
+            change({ on: false });
+            setTurnedOff(true);
+          }}
+        >
+          Turn it off
+        </Button>
+      ) : null}
+      {!settings.on && (turnedOff || status.ran) ? (
+        <View style={styles.words}>
+          <LinkButton onPress={() => change({ on: true })}>Turn it on again</LinkButton>
+        </View>
+      ) : null}
 
-          {status.restUntil > Date.now() ? (
-            <Notice icon="moon" title="Resting until tomorrow" actionLabel="Bring the pause back" onAction={() => void shortcut?.rest(0).then(refresh)}>
-              No pauses for the rest of today.
-            </Notice>
-          ) : null}
-
-          <View style={styles.section}>
-            <SectionTitle note={status.ran ? 'It works' : undefined}>{status.ran ? 'For another app' : 'Set it up, once for each app'}</SectionTitle>
-            <Card>
-              {STEPS.map((step, i) => (
-                <View key={step} style={styles.step} accessible>
-                  <Text color="inkMuted" tabular>{`${i + 1}.`}</Text>
-                  <Text style={styles.words}>{step}</Text>
-                </View>
-              ))}
-              <Button block onPress={() => void Linking.openURL(SHORTCUTS).catch(() => setNoShortcuts(true))}>
-                Open Shortcuts
-              </Button>
-              <Text variant="caption" color="inkMuted">
-                {noShortcuts ? 'Shortcuts isn’t on this iPhone. You can get it from the App Store: it’s Apple’s own app, and free.' : 'Buttons can have other names on newer versions of iOS. To stop it for an app, delete its automation there.'}
-              </Text>
-            </Card>
-          </View>
-
-          <View style={styles.section}>
-            <SectionTitle>What it can’t do here</SectionTitle>
-            <Text color="inkMuted" style={styles.note}>
-              The app shows for a moment before the pause comes. An iPhone doesn’t tell {APP_NAME} how long you use an app, so there are no daily limits. And iOS runs the automation, so now and then a pause may not come.
-            </Text>
-          </View>
-
-          <TurnedBack times={turnedBack(status.turnedBack, shiftDay(day, -6))} />
-          <Offers settings={settings} change={change} options={HERE}>
-            <Button block variant="secondary" onPress={() => void shortcut?.preview('instagram')}>
-              See how it looks
-            </Button>
-          </Offers>
-          <Prayers settings={settings} change={change} />
-          <When settings={settings} change={change} ask={change} day={day} limited={false} />
-          <Choice title="A moment before you can open it" value={settings.wait} options={WAITS} onChange={(wait) => change({ wait })} />
-          <Choice title="Opened again within this time, no pause" value={settings.again} options={AGAINS} onChange={(again) => change({ again })} />
-        </>
-      )}
+      <Text variant="caption" color="inkMuted" style={styles.words}>
+        How long you use your iPhone is in Apple’s own Settings, under Screen Time. Apple doesn’t let us show it here.
+      </Text>
     </>
   );
 }
 
 const useStyles = makeStyles((t) => ({
-  section: { gap: t.space[3] },
-  step: { flexDirection: 'row', gap: t.space[2] },
-  words: { flex: 1 },
-  note: { paddingHorizontal: t.space[1] },
+  buttons: { gap: t.space[3] },
+  words: { paddingHorizontal: t.space[1] },
 }));

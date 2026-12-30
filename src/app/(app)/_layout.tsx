@@ -1,6 +1,7 @@
 import { Redirect, Stack } from 'expo-router';
 import { useGate } from '@/features/key/home';
 import { PauseSync } from '@/features/pause/PauseSync';
+import { ReadingOffer } from '@/features/quran/ui/ReadingOffer';
 import { ReminderSync } from '@/features/reminders/ReminderSync';
 import { useAuthStore } from '@/store/auth';
 import { useSyncEngine } from '@/sync';
@@ -42,8 +43,10 @@ export default function SignedInLayout() {
       />
       {/* Plans the phone's reminders and takes the answers given on them */}
       <ReminderSync />
-      {/* Tells the phone before which apps to pause; off until someone turns it on */}
+      {/* Tells the phone which apps ask first; none until someone chooses one */}
       <PauseSync />
+      {/* What was read and not answered about yet: the reader was left another way, or the app was closed */}
+      <ReadingOffer />
     </>
   );
 }

@@ -5,20 +5,32 @@ import UIKit
 struct PauseView: View {
   let app: String
   @State var rules: ShortcutRules
-  let isPreview: Bool
+  /** "See an example": nothing is opened or counted. */
+  enum Example { case question, prayer }
+  let example: Example?
   /** They stay in Muhasabah. Going on to the app ends the page by itself. */
   let stay: () -> Void
 
   @State private var card: ShortcutPlan.Card?
   @State private var left = 0
-  @State private var count = 0
+  /** They said no. Nobody but they can leave this app for the home screen. */
+  @State private var closed = false
   /** They have to open it themselves: we have no address for it, or it didn't answer. */
   @State private var yourself = false
   @Environment(\.colorScheme) private var scheme
 
   private var words: ShortcutPlan.Words { rules.plan.words }
   private var name: String { PauseByShortcut.addresses[app]?.name ?? words.other }
-  private var prayer: PausePlan.Prayer? { isPreview ? nil : rules.prayer }
+  private var isPreview: Bool { example != nil }
+  private var prayer: String? {
+    switch example {
+    case .question: nil
+    case .prayer: asksAnyway ? nil : words.prayer.example
+    case nil: rules.prayer?.title
+    }
+  }
+  /** In an example, "I've prayed" goes on to the question, too. */
+  @State private var asksAnyway = false
   private func named(_ s: String) -> String { s.replacingOccurrences(of: "{app}", with: name) }
   private func color(_ name: String) -> Color { Color(hex: rules.plan.colors[scheme == .dark ? "dark" : "light"]?[name]) ?? (name == "canvas" || name == "onAccent" ? Color(.systemBackground) : .primary) }
 
@@ -26,7 +38,7 @@ struct PauseView: View {
     GeometryReader { room in
       ScrollView {
         VStack(spacing: 0) {
-          Text(named(words.before)).font(.subheadline).foregroundStyle(color("inkMuted"))
+          if !closed { Text(named(words.opening)).font(.subheadline.weight(.semibold)).foregroundStyle(color("inkMuted")) }
           Spacer(minLength: 32)
           middle
           Spacer(minLength: 32)
@@ -53,71 +65,50 @@ struct PauseView: View {
   }
 
   @ViewBuilder private var middle: some View {
-    if yourself {
+    if closed {
+      title(named(words.closed))
+      Text(words.home).foregroundStyle(color("inkMuted")).padding(.top, 12)
+    } else if yourself {
       title(named(words.openYourself))
     } else if let prayer {
-      title(prayer.title)
-      if !prayer.body.isEmpty { Text(prayer.body).foregroundStyle(color("inkMuted")).padding(.top, 12) }
+      title(prayer)
     } else if let card {
       switch card.kind {
-      case "breath":
-        Breath(words: (card.in ?? "", card.out ?? ""), fill: color("accentSoft"), ink: color("accent"))
-        title(card.body ?? "").padding(.top, 32)
+      case "breath": Breath(ring: color("accentSoft"), core: color("accent"))
       case "dhikr":
-        dhikr(card)
+        Text(card.arabic ?? "").font(.system(size: 44)).environment(\.layoutDirection, .rightToLeft).environment(\.locale, Locale(identifier: "ar"))
+        Text(card.title ?? "").font(.headline).padding(.top, 4)
+        Text(card.line ?? "").foregroundStyle(color("inkMuted")).padding(.top, 4)
       case "verse":
         title(card.body ?? "")
-        Text(card.source ?? "").foregroundStyle(color("inkMuted")).padding(.top, 12)
-        invite(card)
-      default:
-        title(card.body ?? "")
+        Text(card.source ?? "").font(.footnote).foregroundStyle(color("inkMuted")).padding(.top, 16)
+      default: title(card.body ?? "")
       }
+      Text(named(words.ask)).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader).padding(.top, 36)
     }
   }
 
   private func title(_ s: String) -> some View {
     Text(s).font(.system(.title, design: .serif)).accessibilityAddTraits(.isHeader)
   }
-  @ViewBuilder private func invite(_ card: ShortcutPlan.Card) -> some View {
-    if let line = card.invite { Text(line).font(.subheadline).foregroundStyle(color("inkMuted")).padding(.top, 20) }
-  }
-
-  @ViewBuilder private func dhikr(_ card: ShortcutPlan.Card) -> some View {
-    let times = card.times ?? 1
-    let said = count >= times
-    Button {
-      if !said { count += 1 }
-    } label: {
-      VStack(spacing: 12) {
-        Text(card.arabic ?? "").font(.system(size: 40)).environment(\.layoutDirection, .rightToLeft).environment(\.locale, Locale(identifier: "ar"))
-        Text(card.title ?? "").font(.system(.title2, design: .serif))
-        Text(said ? card.done ?? "" : (card.of ?? "").replacingOccurrences(of: "{n}", with: "\(count)")).foregroundStyle(color("inkMuted"))
-      }
-      .padding(28)
-      .frame(maxWidth: .infinity)
-      .background(color("accentSoft"), in: RoundedRectangle(cornerRadius: 24))
-    }
-    .buttonStyle(.plain)
-    .accessibilityHint(said ? "" : card.press ?? "")
-    invite(card)
-  }
 
   @ViewBuilder private var buttons: some View {
     VStack(spacing: 12) {
-      if !yourself {
+      if !yourself && !closed {
         Button { leave() } label: { wide(prayer == nil ? words.leave : words.prayer.first, fill: "accent", ink: "onAccent") }
-        if prayer != nil { Button { keep { $0.havePrayed() } } label: { wide(words.prayer.prayed, fill: "accentSoft", ink: "accent") } }
-        Button { go() } label: { wide(left > 0 ? named(words.openIn).replacingOccurrences(of: "{n}", with: "\(left)") : named(words.open), fill: nil, ink: "accent") }
+        if prayer != nil {
+          Button {
+            asksAnyway = true
+            keep { $0.havePrayed() }
+          } label: { wide(words.prayer.prayed, fill: "accentSoft", ink: "accent") }
+        }
+        Button { go() } label: { wide(left > 0 ? waiting : prayer == nil ? words.open : named(words.prayer.open), fill: nil, ink: left > 0 ? "inkMuted" : "accent") }
           .disabled(left > 0)
-          .opacity(left > 0 ? 0.6 : 1)
-        Button {
-          keep { $0.rest() }
-          go()
-        } label: { Text(words.rest).font(.subheadline).foregroundStyle(color("inkMuted")).padding(8) }
       }
     }
     .buttonStyle(.plain)
   }
+  private var waiting: String { left == 1 ? words.openInOne : words.openIn.replacingOccurrences(of: "{n}", with: "\(left)") }
 
   private func wide(_ s: String, fill: String?, ink: String) -> some View {
     Text(s).font(.headline).foregroundStyle(color(ink)).frame(maxWidth: .infinity, minHeight: 52).padding(.horizontal, 12)
@@ -133,8 +124,9 @@ struct PauseView: View {
   }
 
   private func leave() {
+    if isPreview { return stay() }
     keep { $0.leave() }
-    stay()
+    closed = true
   }
 
   private func go() {
@@ -151,26 +143,20 @@ struct PauseView: View {
   }
 }
 
-/** In for four seconds, out for four. Still for someone who asked their iPhone for less motion. */
+/** A circle that grows and rests again, slowly. Still for someone who asked their iPhone for less motion. */
 private struct Breath: View {
-  let words: (String, String)
-  let fill: Color
-  let ink: Color
+  let ring: Color
+  let core: Color
   @State private var isIn = false
   @Environment(\.accessibilityReduceMotion) private var still
 
   var body: some View {
     ZStack {
-      Circle().fill(fill).frame(width: 200, height: 200).scaleEffect(still ? 0.85 : isIn ? 1 : 0.6)
-      Text(isIn ? words.0 : words.1).font(.headline).foregroundStyle(ink)
+      Circle().fill(ring).frame(width: 180, height: 180).scaleEffect(still ? 0.85 : isIn ? 1 : 0.6).animation(still ? nil : .easeInOut(duration: 4).repeatForever(), value: isIn)
+      Circle().fill(core).frame(width: 64, height: 64)
     }
-    .accessibilityElement(children: .combine)
-    .task {
-      while !Task.isCancelled {
-        withAnimation(.easeInOut(duration: 4)) { isIn.toggle() }
-        try? await Task.sleep(nanoseconds: 4_000_000_000)
-      }
-    }
+    .accessibilityHidden(true)
+    .onAppear { isIn = true }
   }
 }
 

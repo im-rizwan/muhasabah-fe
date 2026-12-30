@@ -52,10 +52,15 @@ export const haptics = {
     if (!handEnabled()) return;
     Haptics.impactAsync(round ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
   },
-  /** Sliding from one piece of the day to the next: the lightest tick there is. iOS and Android. */
-  pass(): void {
-    if (Platform.OS === 'android') Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Clock_Tick).catch(() => undefined);
-    else if (enabled()) Haptics.selectionAsync().catch(() => undefined);
+  /** Sliding from one piece of the day to the next, or up one step of an amount: the lightest tick there is, and a deeper one for a prayer. iOS and Android. */
+  pass(deep = false): void {
+    if (Platform.OS === 'android') Haptics.performAndroidHapticsAsync(deep ? Haptics.AndroidHaptics.Context_Click : Haptics.AndroidHaptics.Clock_Tick).catch(() => undefined);
+    else if (enabled()) (deep ? Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium) : Haptics.selectionAsync()).catch(() => undefined);
+  },
+  /** A piece of the day lifts under a finger that rests on it. iOS and Android. */
+  held(): void {
+    if (Platform.OS === 'android') Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Long_Press).catch(() => undefined);
+    else if (enabled()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid).catch(() => undefined);
   },
   /** Everything for today is done: once, as the day closes up. iOS and Android. */
   whole(): void {

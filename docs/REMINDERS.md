@@ -18,7 +18,7 @@ With three things in the routine; the lower number is a day when everything is a
 
 Nothing asks about what's already logged. "Not yet" brings one reminder, where it doesn't ask again by itself.
 
-**Someone whose reminders were on before there were levels** is told once, on Today: what comes now that didn't, with "Choose how many", "Keep them like this" and "Go back to how it was" (`ReminderNews.tsx`). Any change they make themselves counts as being told.
+**Someone whose reminders were on before there were levels** is told once, on Today: what comes now that didn't, with "Choose how many" and "Go back to how it was" (`useReminderNews.ts`); closing it keeps them like this. Any change they make themselves counts as being told.
 
 **Someone who stops answering hears less, one level at a time.** All of it comes for three days, then the most goes, three days later the routine, then the questions, and a kind word in the evening is left for a week. On the third day it asks once "Is this still the right number of reminders?", with "Fewer" on the reminder itself, and so at each step. The prayers go on being called unless they are switched off: a call asks nothing, and someone may count on it. Where any is on, there is no goodbye. An answer or opening the app brings all of it back.
 

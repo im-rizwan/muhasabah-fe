@@ -106,6 +106,9 @@ export function progressWords({ span, amount, target }: Pick<DayCredit, 'span' |
   return amountWords(span, amount);
 }
 
+/** The same for an amount it could have, none of it too: "0 of 5 pages". */
+export const stopWords = ({ span, target }: Pick<DayCredit, 'span' | 'target'>, amount: number): string => (amount ? progressWords({ span, amount, target })! : `0 of ${amountWords(span, target)}`);
+
 /** "1 of 3 this week", "3 times this week" once it's reached. Nothing on a week too short to ask any. */
 export function weekWords({ week }: Pick<DayCredit, 'week'>, thisWeek = true): string | null {
   if (!week || (!week.of && !week.done)) return null;

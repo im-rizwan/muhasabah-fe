@@ -1,34 +1,40 @@
 import { differenceInCalendarDays } from 'date-fns';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Notice } from '@/components/ui/Notice';
 import { LinkButton } from '@/components/ui/TextLink';
 import { fallbackNotice } from '@/features/auth/fallback-errors';
+import { localDay } from '@/features/today/date';
+import type { TodayNote } from '@/features/today/notes';
 import { keep } from '@/ledger/here';
 import { Lacking, type KeepState } from '@/ledger/keep';
-import { RECOVERY_HREF } from './home';
+import { RECOVERY_HREF, UNLOCK_HREF } from './home';
 import { useConfirmed } from './useConfirmed';
-import { records } from './words';
+import { earlier, records } from './words';
 
 const DAY = 86_400_000;
 /** After this long without having typed it back, one reminder on Today. */
 const REMIND_AFTER = 7 * DAY;
 /**
- * Signing up shows no recovery code. Today asks to save one on this day after
- * it, and again this many days after "Later". Sooner in a browser: it can lose
- * its storage any week, and then nobody can open what was logged.
+ * Signing up shows no recovery code. Today asks to save one from this day on.
+ * Sooner in a browser: it can lose its storage any week, and then nobody can
+ * open what was logged. Closed, it asks again after that many days, and until it's done it is the
+ * last line on Today: whoever loses their only device without a code loses
+ * every entry.
  */
 const ASK = { phone: { day: 3, again: 7 }, browser: { day: 2, again: 1 } } as const;
 const daysBetween = (from: number, to: number) => differenceInCalendarDays(to, from);
 /** A copy follows within hours, or with the nightly one where there was one already that day. */
 const COPIED_AFTER = 1.2 * DAY;
 
-export type KeyNeed = 'theirs' | 'leaving' | 'password' | 'elsewhere' | 'full' | 'unused' | 'changing' | 'copy' | 'restored' | 'damaged' | 'missing' | 'save' | 'check';
+export type KeyNeed = 'apart' | 'theirs' | 'leaving' | 'password' | 'elsewhere' | 'full' | 'unused' | 'changing' | 'copy' | 'restored' | 'damaged' | 'missing' | 'save' | 'check';
 type At = 'today' | 'recovery';
 
 /** What about the key or the records needs the person, or a word: the most pressing one. Today shows only what they can do something about. */
 export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
-  if (state.standing !== 'open' || state.apart) return null;
+  if (state.standing !== 'open') return null;
+  // Settings has a page of its own for it (RecoveryScreen)
+  if (state.apart) return at === 'today' ? 'apart' : null;
   if (state.leaving) return state.behind ? 'theirs' : 'leaving';
   if (state.wantsPassword) return 'password';
   if (state.behind === 'elsewhere') return 'elsewhere';
@@ -40,12 +46,11 @@ export function keyNeed(state: KeepState, at: At, now: number): KeyNeed | null {
   if (state.restored) return 'restored';
   return state.damaged ? 'damaged' : state.missing ? 'missing' : null;
 }
-function aboutCode({ codeKept, codeShown, codeMark, codeLater, code, hasKey, toLose }: KeepState, now: number): 'save' | 'check' | null {
+function aboutCode({ codeKept, codeShown, codeMark, code, hasKey, toLose }: KeepState, now: number): 'save' | 'check' | null {
   if (codeMark === 'unseen') {
-    const ask = hasKey ? ASK.phone : ASK.browser;
-    const time = codeLater === null || daysBetween(codeLater, now) >= ask.again;
+    const { day } = hasKey ? ASK.phone : ASK.browser;
     // Nothing made, nothing to lose yet
-    return toLose && codeShown !== null && daysBetween(codeShown, now) >= ask.day - 1 && time ? 'save' : null;
+    return toLose && codeShown !== null && daysBetween(codeShown, now) >= day - 1 ? 'save' : null;
   }
   // They were shown one and left without saying that they have it: the same one, or whether they do
   if (codeMark === 'shown') return code ? 'save' : 'check';
@@ -62,6 +67,7 @@ export function useAskUnseen(on: boolean): void {
   }, [on]);
 }
 
+const SAVE_NOW = 'Save your recovery code now';
 /** Straight to the code: their password first, if they haven't just given it. */
 function useSaveCode() {
   const confirmed = useConfirmed();
@@ -90,7 +96,7 @@ export function SaveCodeEarly() {
   return (
     <>
       <LinkButton variant="caption" align="center" onPress={() => (confirmed.busy ? undefined : save())}>
-        {confirmed.busy ? 'One moment' : 'Save your recovery code now'}
+        {confirmed.busy ? 'One moment' : SAVE_NOW}
       </LinkButton>
       {confirmed.failed ? <Notice {...fallbackNotice(confirmed.failed)} /> : null}
       {confirmed.sheet}
@@ -98,47 +104,92 @@ export function SaveCodeEarly() {
   );
 }
 
-/** `onNewKey`: asks for a new key, the only thing that lets go of what never got here. */
-export function KeyNeedNotice({ at = 'today', onNewKey }: { at?: At; onNewKey?: () => void }) {
-  const need = useKeyNeed(at);
-  const { leaving, damaged, missing, hasKey, codeMark, joined } = keep.state();
-  const { save: saveCode, confirmed } = useSaveCode();
+/** They started again on this device: until when that can be undone, and how. Settings, Recovery code, has it in full until it is settled. */
+export function ApartNotice({ due }: { due: string | null | undefined }) {
+  return (
+    <Notice icon="clock" title={earlier(due)} actionLabel="Get them back" onAction={getBack}>
+      {due === null
+        ? 'Another device of yours kept them. Open them here, and they join what you’ve logged since.'
+        : due
+          ? 'Until then you can stop it on a phone or browser that has them, or open them here.'
+          : 'Your earlier entries are erased 14 days after that. Until then you can stop it on a phone or browser that has them, or open them here.'}
+    </Notice>
+  );
+}
+const getBack = () => router.push(UNLOCK_HREF);
+/**
+ * On Today it is one line before all others. Closing it answers nothing: it is
+ * back the next day, and at once when something about it changed.
+ */
+const apartNote = (due: string | null | undefined, today: string): TodayNote => ({
+  id: `apart:${due}:${today}`, now: true, icon: 'clock', title: earlier(due), words: '', action: 'Get them back', onAction: getBack, after: 'Get your earlier entries back',
+});
+
+/** What a note on Today says about it, and what its press does. The page it leads to has the whole of it. */
+export function useKeyNote(): { note: TodayNote | null; sheet: ReactNode } {
+  const need = useKeyNeed('today');
+  const { leaving, hasKey, joined, apart } = keep.state();
+  const { save, confirmed } = useSaveCode();
   useAskUnseen(need === 'save');
-  const open = at === 'today' ? { actionLabel: 'Open', onAction: () => router.push(RECOVERY_HREF) } : null;
+  if (!need) return { note: null, sheet: confirmed.sheet };
+  if (need === 'apart') return { note: apartNote(apart?.due, localDay(new Date())), sheet: null };
+  const open = () => router.push(RECOVERY_HREF);
+  const saves = need === 'save' && (hasKey || !joined);
+  const note: TodayNote = { id: `key:${need}`, icon: 'lock', again: need === 'save' && !hasKey ? ASK.browser.again : ASK.phone.again, onAction: open, ...about(need, { hasKey, joined, records: records(leaving).toLowerCase() }) };
+  if (saves) note.onAction = save;
+  if (need === 'password') note.onAction = () => void confirmed.run(() => keep.goOn());
+  if (confirmed.busy) return { note: { ...note, action: 'One moment', onAction: () => undefined }, sheet: confirmed.sheet };
+  if (confirmed.failed) {
+    const { title, children } = fallbackNotice(confirmed.failed);
+    return { note: { ...note, icon: 'alert', title: title!, words: String(children), action: 'Try again' }, sheet: confirmed.sheet };
+  }
+  return { note, sheet: confirmed.sheet };
+}
+
+type Says = Pick<TodayNote, 'title' | 'words' | 'action' | 'after'> & Partial<Pick<TodayNote, 'icon'>>;
+const LOOK = 'Look at your recovery code';
+function about(need: KeyNeed, { hasKey, joined, records: some }: { hasKey: boolean; joined: boolean; records: string }): Says {
+  switch (need) {
+    case 'save':
+      // A browser can make a code only with a new key, and the phone that let it in would have to ask for it
+      if (joined && !hasKey) return { title: 'You don’t have a recovery code yet', words: 'If you lose your phone, nobody can open your entries.', action: 'How to save one', after: 'How to save a recovery code' };
+      return hasKey
+        ? { title: 'If you ever lose this phone', words: 'One code opens your entries on a new one.', action: 'Save it now', after: SAVE_NOW }
+        : { title: 'If this browser ever forgets you', words: 'One code opens your entries again.', action: 'Save it now', after: SAVE_NOW };
+    case 'theirs':
+      return { title: 'Your newest code has to go back in place', words: 'Your other devices went on with the one before.', action: 'Open', after: LOOK };
+    case 'leaving':
+      return { title: 'Your new code is waiting for you', words: `This device can’t open ${some} yet.`, action: 'Choose', after: LOOK };
+    case 'password':
+      return { title: 'One step is left for your key', words: 'It needs your password once.', action: 'Continue', after: 'Finish the step for your key' };
+    case 'elsewhere':
+      return { icon: 'alert', title: 'Open Muhasabah on your other device', words: 'What you log here is kept, and goes up after that.', action: 'Why', after: 'Your entries wait for your other device' };
+    case 'full':
+      return { icon: 'alert', title: 'Your account has no room left', words: 'New entries stay on this device for now.', action: 'What to do', after: 'Your account has no room left' };
+    case 'unused':
+      return { icon: 'alert', title: 'Don’t keep the code you just wrote down', words: 'It isn’t used.', action: 'Check which code you have', after: 'Check which recovery code you have' };
+    default:
+      return { title: 'Do you still have your recovery code?', words: 'Type it once, so you know that it works.', action: 'Check it', after: 'Check your recovery code' };
+  }
+}
+
+/** `onNewKey`: asks for a new key, the only thing that lets go of what never got here. */
+export function KeyNeedNotice({ onNewKey }: { onNewKey?: () => void }) {
+  const need = useKeyNeed('recovery');
+  const { leaving, damaged, missing } = keep.state();
+  const confirmed = useConfirmed();
   const goOn = (label: string) => ({ actionLabel: confirmed.busy ? 'One moment' : label, onAction: () => void (confirmed.busy ? undefined : confirmed.run(() => keep.goOn())) });
   const notice = () => {
     switch (need) {
-      case 'save':
-        // A browser can make a code only with a new key, and the phone that let it in would have to ask for it
-        if (joined && !hasKey) {
-          return (
-            <Notice icon="lock" title="You don’t have a recovery code yet" {...open!} actionLabel="How to save one" secondaryLabel="Later" onSecondary={() => void keep.codeCanWait()}>
-              If you lose your phone, nobody can open what you’ve logged. On your phone, open Settings, Recovery code, and save one.
-            </Notice>
-          );
-        }
-        return (
-          <Notice
-            icon="lock"
-            title={hasKey ? 'If you ever lose this phone' : 'If this browser ever forgets you'}
-            actionLabel={confirmed.busy ? 'One moment' : 'Save it now'}
-            onAction={confirmed.busy ? undefined : saveCode}
-            {...(codeMark === 'unseen' && !confirmed.busy ? { secondaryLabel: 'Later', onSecondary: () => void keep.codeCanWait() } : null)}
-          >
-            {hasKey
-              ? 'What you’ve logged is locked, and only you have the key. Save one code, once, and a new phone can open it too.'
-              : 'What you’ve logged is locked, and only you have the key. A browser can clear it by itself. Save one code, once, and any device can open what you’ve logged.'}
-          </Notice>
-        );
       case 'theirs':
         return (
-          <Notice icon="lock" title="Your newest code has to go back in place" {...(open ?? goOn('Put it back'))}>
+          <Notice icon="lock" title="Your newest code has to go back in place" {...goOn('Put it back')}>
             {`Our server lost it, and your other devices went on with the code before. They have ${records(leaving).toLowerCase()} more than this one. They keep all of it, and add it here once you type your newest code there.`}
           </Notice>
         );
       case 'leaving':
         return (
-          <Notice icon="lock" title="Your new code is waiting for you" {...(open ?? { ...goOn(leaving === 1 ? 'Go on without it' : 'Go on without them'), secondaryLabel: 'Keep my old code', onSecondary: () => void keep.stay() })}>
+          <Notice icon="lock" title="Your new code is waiting for you" {...goOn(leaving === 1 ? 'Go on without it' : 'Go on without them')} secondaryLabel="Keep my old code" onSecondary={() => void keep.stay()}>
             {`${records(leaving)} can’t come along, because this device can’t open ${leaving === 1 ? 'it' : 'them'}. Another device of yours may. Until you decide, your old code counts.`}
           </Notice>
         );
@@ -162,7 +213,7 @@ export function KeyNeedNotice({ at = 'today', onNewKey }: { at?: At; onNewKey?: 
         );
       case 'unused':
         return (
-          <Notice icon="alert" title="Don’t keep the code you just wrote down" {...open}>
+          <Notice icon="alert" title="Don’t keep the code you just wrote down">
             It isn’t used: another device made one meanwhile, or it took too long. Cross it out, and check which code you have.
           </Notice>
         );
@@ -194,12 +245,6 @@ export function KeyNeedNotice({ at = 'today', onNewKey }: { at?: At; onNewKey?: 
         return (
           <Notice icon="alert" title={`${records(missing)} never got here`} {...(onNewKey ? { actionLabel: 'Make a new key', onAction: onNewKey } : null)}>
             {`Another device of yours may have ${missing === 1 ? 'it' : 'them'}: open Muhasabah there while it’s connected. If you have no other device, a new key lets you go on without ${missing === 1 ? 'it' : 'them'}.`}
-          </Notice>
-        );
-      case 'check':
-        return (
-          <Notice icon="lock" title="Do you still have your recovery code?" {...open!} actionLabel="Check it">
-            Type it once, so you know that it works. Without it, nobody can open your entries on a new device.
           </Notice>
         );
       default:

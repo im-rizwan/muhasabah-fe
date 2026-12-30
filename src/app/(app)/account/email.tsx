@@ -45,7 +45,7 @@ export default function ChangeEmail() {
   const onSubmit = handleSubmit(async ({ newEmail, password }) => {
     setError(null);
     if (normaliseEmail(newEmail) === normaliseEmail(current)) {
-      setFieldError('newEmail', { message: messages.emailUnusable }, { shouldFocus: true });
+      setFieldError('newEmail', { message: messages.emailSame }, { shouldFocus: true });
       return;
     }
     try {
@@ -53,7 +53,8 @@ export default function ChangeEmail() {
       useEmailChangeStore.getState().set({ newEmail, password });
       router.push('/account/email-code');
     } catch (e) {
-      if (isApiError(e) && e.isConflict) setFieldError('newEmail', { message: messages.emailUnusable }, { shouldFocus: true });
+      if (hasCode(e, 'EMAIL_TAKEN')) setFieldError('newEmail', { message: messages.emailTaken }, { shouldFocus: true });
+      else if (isApiError(e) && e.isConflict) setFieldError('newEmail', { message: messages.emailUnusable }, { shouldFocus: true });
       else if (hasCode(e, 'INVALID_PASSWORD')) setFieldError('password', { message: messages.passwordWrongDelete }, { shouldFocus: true });
       else if (isApiError(e) && e.isRateLimited) setLimitedUntil(Date.now() + (e.retryAfterSeconds ?? 15 * 60) * 1000);
       else setError(e);

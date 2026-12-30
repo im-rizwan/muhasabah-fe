@@ -2,7 +2,7 @@
   "expo": {
     "name": "Muhasabah",
     "slug": "muhasabah-mobile",
-    "version": "1.2.0",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -37,7 +37,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.muhasabah.app",
-      "versionCode": 3,
+      "versionCode": 5,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
