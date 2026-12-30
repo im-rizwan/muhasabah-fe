@@ -115,6 +115,19 @@ it('slides on into yesterday: what is done there is logged there, and Today lead
   expect(names()).toBe('Dhuhr');
 });
 
+it('a quick slide goes by where the finger lifts, also when no move was told from there', async () => {
+  await today();
+  await act(async () => {
+    hand().onTouchesDown(touch([1, 170, 54]), manager);
+    hand().onTouchesMove(touch([1, 120, 54]), manager);
+    hand().onTouchesMove(touch([1, 45, 54]), manager);
+    hand().onTouchesUp(touch([1, -6, 54]), manager);
+    await rest(300);
+  });
+  await settle(300);
+  expect(screen.getByRole('button', { name: 'Back to today' })).toBeTruthy();
+});
+
 it('at the end the other day is named and comes in; turned back it stays, let go it goes there, and on to the one before', async () => {
   await today();
   await slideTo(4);

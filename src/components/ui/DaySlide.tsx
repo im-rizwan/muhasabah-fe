@@ -372,6 +372,8 @@ export function DaySlide<P extends SlidePiece>({ pieces, day = '', dayName = nul
             onHear={hear}
           />
         ) : null}
+        {/* A browser hears nothing of a finger beside the bar itself, where half of the sign is */}
+        {Platform.OS === 'web' && !level && onRoll ? ([-1, 1] as const).map((way) => ((way < 0 ? before : after) ? <Pressable key={way} accessible={false} aria-hidden focusable={false} onPress={() => onRoll(way)} style={[styles.outside, way < 0 ? styles.outBefore : styles.outAfter]} testID={way < 0 ? 'day-slide-out-before' : 'day-slide-out-after'} /> : null)) : null}
       </View>
     </View>
   );
@@ -681,15 +683,17 @@ function Bar({ day, waits, days, on, onDayAt, onInto, before: dayBefore, after: 
       listen();
       run();
     };
-    const move = (e: GestureTouchEvent) => {
+    const moved = (t: { id: number; x: number; y: number }) => {
       'worklet';
       const s = sim.value;
       const now = planV.value;
-      const up = tall.value;
-      for (const t of e.changedTouches) {
-        if (s.days && now.days) handMove(s.hand, grid, t.id, t.x, t.y - up, Date.now(), dayUnder(s.zoom.z, now.days, s.zoom.at, t.x, t.y - up), now.base);
-        else handMove(s.hand, handV.value, t.id, t.x, t.y - up, Date.now(), pieceAt(now, t.x), now.base);
-      }
+      const y = t.y - tall.value;
+      if (s.days && now.days) handMove(s.hand, grid, t.id, t.x, y, Date.now(), dayUnder(s.zoom.z, now.days, s.zoom.at, t.x, y), now.base);
+      else handMove(s.hand, handV.value, t.id, t.x, y, Date.now(), pieceAt(now, t.x), now.base);
+    };
+    const move = (e: GestureTouchEvent) => {
+      'worklet';
+      for (const t of e.changedTouches) moved(t);
       listen();
       run();
     };
@@ -697,7 +701,11 @@ function Bar({ day, waits, days, on, onDayAt, onInto, before: dayBefore, after: 
       'worklet';
       const s = sim.value;
       const ours = s.hand.mode !== 'wait';
-      for (const t of e.changedTouches) handUp(s.hand, s.days ? grid : handV.value, t.id, Date.now());
+      for (const t of e.changedTouches) {
+        // A quick slide can lift further on than the last move that was told: a browser keeps the one to itself that leaves the bar
+        if (s.hand.mode === 'slide' && Math.abs(t.x - s.hand.x) >= 3) moved(t);
+        handUp(s.hand, s.days ? grid : handV.value, t.id, Date.now());
+      }
       listen();
       if (s.hand.mode === 'none') {
         if (ours) manager.end();
@@ -1158,6 +1166,9 @@ const useStyles = makeStyles((t) => {
     pieces: { height: BAR_HEIGHT, cursor: 'pointer' },
     weeks: { height: BAR_HEIGHT + OVER, marginTop: -OVER, cursor: 'pointer' },
     fillAll: { ...corner, right: 0, bottom: 0 },
+    outside: { position: 'absolute', top: 0, bottom: 0, width: MARGIN },
+    outBefore: { left: -MARGIN },
+    outAfter: { right: -MARGIN },
     under: { top: OVER },
     // What comes in from the side is seen up to the edge of the glass, and not over what stands beside the bar on a wide page
     window: { position: 'absolute', top: -OVER, bottom: -MARGIN, left: -MARGIN, right: -MARGIN, overflow: 'hidden' },
