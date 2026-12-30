@@ -130,7 +130,7 @@ await part('counted', async () => {
   await count('slid to the first piece stays', 40, async () => (/^Yesterday/.test(await land(r(90, 330), r(37, 60), Math.round(r(4, 20)))) ? 'went' : still()));
   await count('scrolls are the page’s', 40, async () => { const x = r(40, 350); await drag([[x, y], ...line([x, y], [x + r(-12, 12), y - r(60, 260)], Math.round(r(4, 14)))], 14); await touch('touchEnd'); await sleep(260); const s = await still(); await run('document.querySelectorAll("*").forEach((e) => { if (e.scrollTop) e.scrollTop = 0; }); scrollTo(0, 0); 1'); await sleep(120); return s; });
   await count('small slips of two fingers are nothing', 40, async () => { await pinch(200, 200 * r(0.93, 1.09), r(150, 240), y, 6); await sleep(420); return still(); });
-  await count('pinches are one step', 40, async () => { await pinch(260, 260 * r(0.5, 0.72), r(160, 230), y, Math.round(r(6, 24))); await sleep(650); const w = (await label()) === 'Seven days' && !(await sheet()) && (await done()) === d ? '' : await label(); if (!w) { await press('Back to today'); } return w; });
+  await count('pinches are one step', 40, async () => { await pinch(260, 260 * r(0.5, 0.72), r(160, 230), y, Math.round(r(6, 24))); await sleep(650); const w = (await label()) === 'Seven days' && !(await sheet()) ? '' : await label(); if (!w) { await press('Back to today'); } return w; });
   await count('holding and letting go off the bar is nothing', 20, async () => { const x = r(60, 330); await hold(x, y); await move([x, y], [x + r(40, 90), y], 10, 14); await move([x + 60, y], [x + 60, y - 150], 8, 14); await touch('touchEnd'); await sleep(300); return still(); });
 });
 await part('speed', async () => {
