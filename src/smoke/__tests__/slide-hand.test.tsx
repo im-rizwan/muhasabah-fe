@@ -165,3 +165,18 @@ it('held and taken down, a thing is put after another prayer for today, logs not
   await settle(300);
   expect((await places()).Walk!).toBeLessThan(after.Isha!);
 });
+
+it('pulled up, what is only done or not is said to be done with an Undo beside it; from its name it is two presses', async () => {
+  const p = await today();
+  const x = (await places()).Walk!;
+  await hold([x, 54], ...line([x, 54], [x, -60]));
+  await up(x, -60);
+  await settle(300);
+  expect(await p.logged()).toEqual({ Walk: 1 });
+  expect(screen.getByText('Walk is done')).toBeTruthy();
+  await choose('Undo');
+  expect(await p.logged()).toEqual({});
+  await choose('Options for Walk');
+  await choose('Mark it done');
+  expect(await p.logged()).toEqual({ Walk: 1 });
+});

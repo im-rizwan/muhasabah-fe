@@ -52,8 +52,6 @@ const GO_BACK = 0.7;
 const LEAN_MOST = 2.4;
 /** From so far away the other day is made ready. */
 const TOWARD = 64;
-/** Waiting there with the finger down goes there too. */
-export const STAY_MS = 650;
 
 // A worklet takes what it calls with it as it is written, so each stands under the ones it uses
 
@@ -146,12 +144,10 @@ export interface Hand {
   off: boolean;
   /** How far the day beside has come: at 1 (after) or -1 (before) letting go goes there. */
   lean: number;
-  /** What `beside` said last, and since when it has been 3. */
+  /** What `beside` said last. */
   near: number;
-  since: number;
-  /** It came down at this end, which means nothing until it goes on outwards; or it has gone there with the finger still down, and that means nothing until the finger has left the end. */
+  /** It came down at this end, which means nothing until it goes on outwards. */
   shut: boolean;
-  rolled: boolean;
   /** It came down on a sign. */
   sign: -1 | 0 | 1;
   /** Everything it said since it was last asked. */
@@ -160,7 +156,7 @@ export interface Hand {
 
 export function newHand(): Hand {
   'worklet';
-  return { mode: 'none', id: -1, id2: -1, x0: 0, y0: 0, t0: 0, x: 0, y: 0, rx: 0, ry: 0, rt: 0, frames: 0, x2: 0, y2: 0, apart: 0, ax: 0, ay: 0, k: -1, n: 0, was: 0, changed: 0, pull: 0, off: false, lean: 0, near: 0, since: 0, shut: true, rolled: false, sign: 0, says: [] };
+  return { mode: 'none', id: -1, id2: -1, x0: 0, y0: 0, t0: 0, x: 0, y: 0, rx: 0, ry: 0, rt: 0, frames: 0, x2: 0, y2: 0, apart: 0, ax: 0, ay: 0, k: -1, n: 0, was: 0, changed: 0, pull: 0, off: false, lean: 0, near: 0, shut: true, sign: 0, says: [] };
 }
 
 function say(h: Hand, word: HandWord, k = h.k, n = 0, all?: number[]): void {
@@ -199,7 +195,6 @@ export function handDown(h: Hand, id: number, k: number, x: number, y: number, t
     h.off = false;
     h.lean = h.near = 0;
     h.shut = true;
-    h.rolled = false;
     h.sign = sign;
     return;
   }
@@ -322,15 +317,14 @@ export function handMove(h: Hand, day: HandDay, id: number, x: number, y: number
     // Which end it is at, and how far into it. One that came down there means it once it goes on outwards
     const way = day.before && x < day.lead + LEAN_FROM ? -1 : day.after && x > day.width - day.trail - LEAN_FROM ? 1 : 0;
     const room = (way < 0 ? day.lead : day.trail) + LEAN_FROM;
-    if (!way) h.shut = h.rolled = false;
-    else if (!h.rolled && (h.x0 - x) * -way >= SLIDE_FROM) h.shut = false;
+    if (!way) h.shut = false;
+    else if ((h.x0 - x) * -way >= SLIDE_FROM) h.shut = false;
     h.lean = way && !h.shut ? way * Math.min(LEAN_MOST, (room - (way < 0 ? x : day.width - x)) / (room - GO_AT)) : 0;
     const far = Math.abs(h.lean);
     const go = far >= 1 || (Math.abs(h.near) === 3 && far >= GO_BACK);
     const toward = day.before && x < day.lead + TOWARD ? -1 : day.after && x > day.width - day.trail - TOWARD ? 1 : 0;
     const near = h.lean ? way * (go ? 3 : far >= 0.3 ? 2 : 1) : toward;
     if (near !== h.near) {
-      if (go) h.since = t;
       h.near = near;
       say(h, 'beside', -1, near);
     }
@@ -404,13 +398,6 @@ export function handTick(h: Hand, day: HandDay, t: number): boolean {
     h.y0 = h.y;
     say(h, 'claim');
     say(h, 'held');
-    return false;
-  }
-  if (h.mode === 'slide' && Math.abs(h.near) === 3) {
-    if (t - h.since < STAY_MS) return true;
-    say(h, 'roll', h.k, h.near > 0 ? 1 : -1);
-    h.lean = h.near = 0;
-    h.shut = h.rolled = true;
     return false;
   }
   return false;

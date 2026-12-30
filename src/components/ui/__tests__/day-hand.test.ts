@@ -1,4 +1,4 @@
-import { FILL_TRAVEL, GO_AT, handDown, handLost, handMove, handTick, handUp, heard, HOLD_MS, newHand, notchOf, OFF, PULL, SIGN, signAt, STAY_MS, type Hand, type HandSays } from '../day-hand';
+import { FILL_TRAVEL, GO_AT, handDown, handLost, handMove, handTick, handUp, heard, HOLD_MS, newHand, notchOf, OFF, PULL, SIGN, signAt, type Hand, type HandSays } from '../day-hand';
 import { newSim, pieceAt, planOf, tapAt, type PieceState, type SlidePiece, type SlidePlan } from '../day-slide';
 
 const stops = (n: number) => Array.from({ length: n ? n + 1 : 0 }, (_, k) => ({ part: k / n, words: `${k} of ${n}` }));
@@ -151,8 +151,9 @@ describe('what a finger means', () => {
       expect(roll(slide(2, [2, 54, 300], [10, 54, 330], [40, 54, 360]))).toEqual([]);
     });
 
-    it('waiting there goes to it too, once', () => {
-      expect(roll(slide(2, [2, 54, 160 + STAY_MS + 60], [2, 54, 2400]))).toEqual([['roll', -1]]);
+    it('nothing goes by itself: however long it waited there, turning back stays, and lifting goes once', () => {
+      expect(roll(slide(2, [2, 54, 900], [2, 54, 2400], [40, 54, 2460], [90, 54, 2500]))).toEqual([]);
+      expect(roll(slide(2, [2, 54, 900], [2, 54, 2400]))).toEqual([['roll', -1]]);
     });
 
     it('says how near it is, for the words and the ticks', () => {
