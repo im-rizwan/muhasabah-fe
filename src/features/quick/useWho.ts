@@ -13,6 +13,6 @@ export function usePlaces(): PlaceGroup[] {
   const maybe = useAuthStore((s) => s.user?.sex !== 'MALE');
   const someExcused = !!useCalendar().data?.excused.length;
   const { standing, hasKey, apart } = keep.state();
-  const key = hasKey && !apart;
+  const key = hasKey && (!apart || !!apart.own);
   return useMemo(() => groupsFor({ excused: maybe || someExcused, code: standing !== 'closed', key, pause: PAUSE }), [maybe, someExcused, standing, key]);
 }

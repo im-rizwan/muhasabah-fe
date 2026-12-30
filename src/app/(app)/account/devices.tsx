@@ -36,7 +36,7 @@ export default function Devices() {
   const [confirmAll, setConfirmAll] = useState(false);
   const device = thisDeviceName();
   const noCode = useNoCode();
-  const canAdd = keep.state((s) => s.hasKey && !s.apart);
+  const canAdd = keep.state((s) => s.hasKey && (!s.apart || !!s.apart.own));
 
   const remove = async (s: Session) => {
     setRemoving(s.id);

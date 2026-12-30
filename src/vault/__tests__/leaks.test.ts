@@ -65,7 +65,9 @@ const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
   'GET /v1/health': {},
   'GET /v1/health/db': {},
   'GET /v2/vault': {},
-  'PUT /v2/vault': { body: ['vaultId', 'keyNumber', 'recoveryWrap', 'previousWrap', 'writeTokenHash'] },
+  'PUT /v2/vault': { body: ['vaultId', 'keyNumber', 'recoveryWrap', 'previousWrap', 'writeTokenHash', 'beside'] },
+  // The write token of a vault that goes, beside that of the one that has everything of it now
+  'POST /v2/vault/joined': { body: ['vaultId', 'writeToken'], headers: ['vault-write-token'] },
   'POST /v2/next': { body: ['id', 'keyNumber', 'recoveryWrap', 'previousWrap', 'writeTokenHash', 'signOutOthers'], headers: ['vault-write-token'] },
   'POST /v2/next/records': { body: ['next', 'changes'], headers: ['vault-write-token'] },
   'POST /v2/next/take': { body: ['next', 'records', 'check', 'now', 'after', 'nowTag', 'leaving'], headers: ['vault-write-token'] },
@@ -87,6 +89,8 @@ const ALLOWED: Record<string, { body?: string[]; headers?: string[] }> = {
   'POST /v2/arrivals/turn-away': { body: ['id'] },
 };
 const ALWAYS = ['accept', 'content-type', 'authorization', 'user-agent'];
+/** Which vault it is about, for one that stands beside the account's own. A random number that the server gave out itself. */
+const NAMES_VAULT = /^\/v2\/(vault|next|records|now|transfers)(\/|$)/;
 const BOXES = [4096, 16384, 65536];
 
 function check({ method, url, headers, body }: Sent): void {
@@ -96,7 +100,7 @@ function check({ method, url, headers, body }: Sent): void {
   if (!allowed) throw new Error(`${method} ${pathname} isn't on the list of what the app may call`);
   // Addresses end up in the hosting company's logs
   expect(search).toBe('');
-  expect(Object.keys(headers).map((h) => h.toLowerCase()).filter((h) => !ALWAYS.includes(h) && !allowed.headers?.includes(h))).toEqual([]);
+  expect(Object.keys(headers).map((h) => h.toLowerCase()).filter((h) => !ALWAYS.includes(h) && !allowed.headers?.includes(h) && !(h === 'vault-id' && NAMES_VAULT.test(pathname)))).toEqual([]);
   expect(Object.keys((body as object | undefined) ?? {}).filter((k) => !allowed.body?.includes(k))).toEqual([]);
   if (pathname === '/v2/records' && method === 'POST') {
     for (const change of (body as { changes: Record<string, unknown>[] }).changes) {
@@ -274,6 +278,43 @@ it('a browser that comes in by a scan sends its id and its claim, and never what
   for (const [where, text] of [['a request', JSON.stringify(backend.sent)], ['the console', console_.join('\n')], ['the database', files.dump()], ['the browser’s notes', JSON.stringify([...mockNotes])]] as const) {
     for (const one of hidden) if (text.includes(one)) throw new Error(`what must stay here is in ${where}`);
   }
+});
+
+it('starting again without a code, and going back: the same, whatever the vault', async () => {
+  const backend = new FakeBackend(EMAIL, PASSWORD);
+  http.defaults.adapter = backend.adapter;
+  await useAuthStore.getState().signOut({ local: true, losing: true });
+  console_.length = 0;
+  mockCodes.length = 0;
+  // Someone's history, and a browser that can't open it
+  const phone = await new Device(backend.account).open();
+  await phone.add('my qzskill');
+  await phone.keep.send();
+  const earlier = phone.firstCode;
+  await useAuthStore.getState().startSession(await authApi.login(EMAIL, PASSWORD));
+  expect(keep.state.getState().standing).toBe('locked');
+  await keep.startAgain();
+  const { code } = keep.state.getState();
+  expect(code).toBe(mockCodes.at(-1));
+  expect(keep.state.getState()).toMatchObject({ standing: 'open', apart: { own: true } });
+  await request('POST /customization/intentions' as never, { body: { name: 'qzintention' } } as never);
+  await keep.send();
+  await keep.confirm(PASSWORD);
+  expect(await keep.agree(await keep.another('code'))).toMatchObject({ ok: true });
+  expect(keep.state.getState()).toMatchObject({ waiting: 0, failed: false, changingKey: false });
+  expect(await keep.unlock(earlier)).toMatchObject({ ok: true });
+  await keep.send();
+  expect(keep.state.getState()).toMatchObject({ waiting: 0, failed: false, apart: null });
+  expect(backend.account.beside).toEqual([]);
+
+  const asked = backend.sent.map(({ method, url }) => `${method} ${new URL(url).pathname.replace(/^\/api/, '')}`);
+  expect(asked).toEqual(expect.arrayContaining(['PUT /v2/vault', 'POST /v2/vault/joined', 'POST /v2/next/take']));
+  backend.sent.forEach(check);
+  const secrets = [earlier, ...mockCodes].flatMap((c) => [c, c.replace(/-/g, '')]);
+  const sent = JSON.stringify(backend.sent, (_, value: unknown) => (typeof value === 'string' && value.length > 5000 ? 'box' : value));
+  absent(sent, [...MINE, ...KINDS, ...secrets], 'a request');
+  absent(console_.join('\n'), [...MINE, ...secrets, PASSWORD, EMAIL], 'the console');
+  absent(files.dump(), [...MINE, ...secrets, PASSWORD, EMAIL], 'the database');
 });
 
 it('the search itself finds a word however it is hidden', () => {

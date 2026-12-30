@@ -103,9 +103,9 @@ export function SettingsHubScreen() {
         {excused && (user?.sex === 'FEMALE' || excused.length) ? <ListRow icon="sleep" title="Excused days" subtitle={excusedWords(calendar.data!, today())} chevron onPress={() => router.push(`${EXCUSED_HREF}?from=settings` as Href)} /> : null}
         <ListRow icon="tasks" title="Choices when you log" subtitle="Places you pray, dhikr, fasts, food and more" chevron onPress={() => router.push(YOUR_LISTS_HREF)} />
         <ListRow icon="mail" title="Account" subtitle="Email, password and devices" chevron onPress={() => router.push('/account')} />
-        {hasKey && !apart ? <ListRow icon="laptop" title="Add a device" subtitle="Scan a browser or your other phone" chevron onPress={() => router.push(ADD_DEVICE_HREF)} /> : null}
+        {hasKey && (!apart || apart.own) ? <ListRow icon="laptop" title="Add a device" subtitle="Scan a browser or your other phone" chevron onPress={() => router.push(ADD_DEVICE_HREF)} /> : null}
         <ListRow icon="eye-off" title="Your privacy" subtitle={PRIVACY.row} chevron onPress={() => router.push(PRIVACY_HREF)} />
-        {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart ? earlier(apart.due) : codeMark === 'unseen' ? 'Save one, so a new device can open your entries' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
+        {standing === 'closed' ? null : <ListRow icon="lock" title="Recovery code" subtitle={apart && !apart.own ? earlier(apart.due) : codeMark === 'unseen' ? 'Save one, so a new device can open your entries' : codeKept ? 'Opens your entries on a new device' : 'Check that you still have it'} chevron onPress={() => router.push(RECOVERY_HREF)} />}
         <ListRow icon="globe" title="Connection" subtitle={connectionSummary(sync)} chevron onPress={() => router.push(CONNECTION_HREF)} />
       </ListGroup>
       {Platform.OS === 'web' ? <PhoneOnly>The phone app also reminds you, turns with you to the Qibla, and opens without internet. It can ask you before you open an app, and on Android it also shows how long you use your phone.</PhoneOnly> : null}
