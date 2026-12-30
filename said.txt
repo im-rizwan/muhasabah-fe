@@ -1,0 +1,57 @@
+touch /dev/input/event2
+shot filling
+film fill
+shot filled
+== PASS water is filled by hand ( 4 of 8 glasses ;  Your day, Drink water, 4 of 8 glasses. 14 left )
+shot sweeping
+film sweep
+shot asked
+== PASS a sweep asks how the prayers were prayed (answer it by itself after. | Dhuhr | Dhuhr | Asr | Asr | Prayed | Prayed | Prayed later | Prayed later | Not prayed, Make it up when you can | Not prayed | Make it up when you can | Made up, A missed prayer, prayed after its time | Made up | A missed prayer, prayed after its time | Not now | Not now)
+== FAIL and none is logged before the answer (1 to 0)
+film answer
+== PASS one notice says all of it ( Morning adhkar, Morning | Morning adhkar | Morning | No phone before Fajr: Done | No phone before Fajr, Morning | No phone before Fajr | Morning | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick | 6 things are done, and Dhuhr and Asr are logged | Undo | Undo)
+shot answered
+== FAIL press "Undo" (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Maghrib at 6:04 PM, in 2 h 13 min | 6 left | 6 | left | Options for The white tablet | The white tablet | 1 of 2 | More ways to use the bar | Your day, The white tablet, 1 of 2. 6 left | Maghrib | Dhuhr | Isha | F)
+== FAIL one Undo takes the prayers back (1 to 3)
+== PASS Android’s back closes the question: the things stay, no prayer is logged (| Morning adhkar, Morning | Morning adhkar | Morning | No phone before Fajr: Done | No phone before Fajr, Morning | No phone before Fajr | Morning | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick | 6 things are done. Dhuhr and Asr aren’t logged | Undo | Undo)
+shot not-answered
+shot carrying
+film carry
+== PASS a thing is carried to after Maghrib (| Morning adhkar, Morning | Morning adhkar | Morning | No phone before Fajr: Not yet | No phone before Fajr, Morning | No phone before Fajr | Morning | Main | Today | Today | Plan | Plan | Worship | Worship | Rhythm | Rhythm | Quick | Quick | No phone before Fajr is after Maghrib today | Undo | Undo)
+shot carried
+shot gesture-nav
+== PASS let go up to 22 from the glass is yesterday, 45 is today, after 0s ({2: 'yesterday', 5: 'yesterday', 8: 'yesterday', 11: 'yesterday', 14: 'yesterday', 18: 'yesterday', 22: 'yesterday', 25: 'yesterday', 32: 'today', 45: 'today'})
+== PASS let go up to 22 from the glass is yesterday, 45 is today, after 0.15s ({2: 'yesterday', 5: 'yesterday', 8: 'yesterday', 11: 'yesterday', 14: 'yesterday', 18: 'yesterday', 22: 'yesterday', 25: 'yesterday', 32: 'today', 45: 'today'})
+== PASS begun at the left edge of the bar, the app stays, on today ({1: 'today', 4: 'today', 8: 'today', 12: 'today', 16: 'today', 21: 'today', 28: 'today'})
+== PASS begun at the right edge of the bar, the app stays, on today ({1: 'today', 4: 'today', 8: 'today', 12: 'today', 16: 'today', 21: 'today', 28: 'today'})
+== PASS a tap on the arrow, or beside it, is yesterday ({10: 'yesterday', 16: 'yesterday', 23: 'yesterday', 28: 'yesterday'})
+== PASS the name opens the same choices as the piece
+== PASS and there it is one press (Asr | Asr | Close | Today at 3:42 PM · everything here is optional | How it went | Prayed | Prayed | Prayed later | Prayed later | Not prayed, Make it up when you can | Not prayed | Make it up when yo)
+shot from-the-name
+shot coming
+film yesterday
+== PASS slid to the arrow, yesterday (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Yesterday | Back to today | Today | Options for Fajr | Fajr | Prayed | More ways to use the bar | Your day, Fajr,)
+shot yesterday
+film back
+== PASS and back
+== PASS turned back, today stays
+film week
+== PASS a pinch is the week (week)
+shot week
+film weeks
+== PASS another is the weeks (weeks)
+shot weeks
+film into
+== PASS a tap goes into a day (Monday 14 December · 5 Rajab | Good afternoon, Aisha | Your profile and settings | A | Friday 27 November | Back to today | Today | Options for Istighfar | Istighfar | 220 of 300 times | More ways to )
+shot into
+shot ways
+shot how
+== PASS a finger that stops the page as it runs opens nothing on the bar: 40 times, 0 wrong
+== PASS slides do nothing: 40 times, 0 wrong
+== PASS small slips of two fingers are nothing: 25 times, 0 wrong
+== PASS scrolls are the page’s: 25 times, 0 wrong
+== PASS swept, and let go off the bar, is nothing: 15 times, 0 wrong
+sliding Total frames rendered: 32 Janky frames: 32 (100.00%) 50th percentile: 150ms 90th percentile: 200ms 95th percentile: 200ms 99th percentile: 200ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+zooming Total frames rendered: 166 Janky frames: 163 (98.19%) 50th percentile: 129ms 90th percentile: 150ms 95th percentile: 200ms 99th percentile: 400ms 50th gpu percentile: 4950ms 90th gpu percentile: 4950ms 95th gpu percentile: 4950ms 99th gpu percentile: 4950ms
+== PASS nothing crashed
+== PASS no errors from the app’s code
