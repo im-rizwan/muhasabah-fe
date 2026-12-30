@@ -1,0 +1,68 @@
+PASS the tab bar: 60 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS Plan’s sections: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS Worship’s sections: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS Growth’s sections: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS the days in Salah: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS Rhythm’s period: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS what Rhythm shows: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS choosing in the Quran: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+PASS the kept verses: 24 glides, 12 scrolls and 12 let go off it, 0 wrong
+FAIL wait for the page (Skip to content
+Rhythm
+If you lived 63 years
+63 is the age at which the Prophet ﷺ passed away. See a life of that length as boxes: what you’ve lived, today, and what may be ahead. It’s an illustration)
+FAIL how large the boxes of time are is there (Skip to content
+Rhythm
+If you lived 63 years
+63 is the age at which the Prophet ﷺ passed away. See a life of that length as boxes: what you’ve lived, today, and what may be ahead. It’s an illustration)
+FAIL let go on Quick: 40 times, 3 wrong (undefined /rhythm ; undefined /rhythm ; undefined /rhythm)
+PASS a tap on Quick still opens it
+PASS taps on the bar: 24 times, 0 wrong
+PASS the page is where it was let go (/plan)
+PASS with reduced motion the pill stands on a tab, not between two (189.5 for 189.5)
+PASS and the page opens (/worship)
+FAIL Today’s details is there to press (Skip to content
+Monday 14 December · 5 Rajab
+Good afternoon, Aisha
+A
+Maghrib at 6:04 PM
+14
+left
+Asr
+Now · Not logged yet
+Fajr
+Dhuhr
+Asr
+Maghrib
+Isha
+T
+W
+T
+F
+S
+S
+M
+Salah today
+Qibla
+Fajr
+الفجر
+Prayed · Home
+5:38 AM
+Dhuhr
+الظهر
+Log when ready
+12:33 PM
+Asr
+العصر
+Now, until 6:04 PM
+3:42 PM
+Maghrib
+المغر)
+PASS a rating is let go on 4 (4)
+PASS and its sheet is still there
+PASS a mouse can drag along a control too (Year)
+PASS and click (Week)
+PASS and the arrow keys choose (Month)
+PASS 1 times slower it keeps up (17 / 17 / 17)
+PASS 6 times slower it keeps up (17 / 17 / 17)
+PASS no errors on the page
