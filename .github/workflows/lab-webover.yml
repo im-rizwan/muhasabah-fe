@@ -24,7 +24,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund & 
           for v in old new; do (cd $v && cp -r ../lab lab && npm ci --no-audit --no-fund && python3 lab/patch.py && npx expo export --platform web --output-dir dist --clear) > /tmp/$v.log 2>&1 & done; wait
-          tail -3 /tmp/old.log /tmp/new.log; mv old/dist dist-old; mv new/dist dist-new; if grep -rlq muhasabah-api.onrender.com dist-old dist-new; then echo 'the live address is in it'; exit 1; fi
+          tail -n 3 /tmp/old.log; tail -n 3 /tmp/new.log; mv old/dist dist-old; mv new/dist dist-new; if grep -rlq muhasabah-api.onrender.com dist-old dist-new; then echo 'the live address is in it'; exit 1; fi
       - name: Chrome
         run: |
           mkdir -p shots; echo dist-old > /tmp/now; (node lab/serve.mjs > /tmp/serve.log 2>&1 &)
