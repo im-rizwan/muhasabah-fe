@@ -24,7 +24,7 @@ export const TABS: TabBarItem[] = [
 export const QUICK: TabBarItem = { id: 'quick', label: 'Quick', icon: 'quick' };
 
 /**
- * The same line icons as template images for Apple's tab bar on iOS 26+
+ * The four tabs' line icons as template images for Apple's tab bar on iOS 26+
  * (SystemTabs), which tints them itself. Made by scripts/generate-tab-icons.mjs.
  */
 export const TAB_TEMPLATE_ICONS: Record<string, ImageSourcePropType> = {
@@ -32,7 +32,6 @@ export const TAB_TEMPLATE_ICONS: Record<string, ImageSourcePropType> = {
   tasks: require('../../../assets/tab-icons/tasks.png'),
   salah: require('../../../assets/tab-icons/salah.png'),
   rhythm: require('../../../assets/tab-icons/rhythm.png'),
-  quick: require('../../../assets/tab-icons/quick.png'),
 };
 
 /** Quick beside Apple's tab bar, filled as QuickButton is. Its colours are in the picture: the bar gives an item none of its own. */

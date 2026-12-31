@@ -138,7 +138,7 @@ Growth's "This month" (the Hijri month, IN-Hold) now uses the spelling Today use
 - **Where not:** choices under each other (RadioGroup: that way the page scrolls), choices of which several can be made (a finger that passes over them wouldn't know which to change), and steppers and switches.
 - **Nothing opens by accident:** a finger let go on Quick, or on a chip that opens something ("Another day", "Add a place"), leaves everything as it was. The pages of the bar and the periods of Rhythm are choices, so letting go on "Dates" opens its dates, as a press does.
 - **Section tabs wider than the screen** (large text) go on scrolling; a finger that begins on the current one glides.
-- **On an iPhone with iOS 26** the bar is Apple's own and slides by itself. The app adds the tick for each tab (`modules/tab-feel`) and the clear one as another opens.
+- **On an iPhone with iOS 26** the bar is Apple's own and slides by itself. The app adds the tick for each tab (`modules/tab-feel`) and the clear one as another opens. Apple's bar has no way to take a slide back: let go above it or past its end, the tab the glass was last on opens. Quick never does.
 - **The web** has no vibration that every browser gives, so it only slides; Settings says that the phone app also lets you feel it.
 - **Under reduced motion** the thumb steps from one choice to the next.
 - **Why:** the owner asked for it on 30 December, for the bar to feel as the day's bar does, and everything like it.
