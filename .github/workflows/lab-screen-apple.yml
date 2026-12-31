@@ -1,0 +1,77 @@
+name: iPhone screen time lab (Apple's way)
+on:
+  push:
+    branches: [lab-screen-apple]
+permissions:
+  contents: write
+jobs:
+  rules:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd modules/pause/ios && swiftc Shared/PauseRules.swift Shortcut/ShortcutRules.swift Tests/main.swift -o /tmp/t && /tmp/t
+  app:
+    strategy: { fail-fast: false, matrix: { screen: ['true', 'false'] } }
+    runs-on: macos-26
+    timeout-minutes: 80
+    env: { GH_TOKEN: '${{ github.token }}', S: '${{ matrix.screen }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: |
+          sed -i '' "s/\"screenTime\": false/\"screenTime\": $S/" app.json; grep -n screenTime app.json; npx expo prebuild --platform ios --clean
+        env: { EXPO_NO_TELEMETRY: '1' }
+      - uses: actions/cache@v4
+        with: { path: ~/Library/Caches/CocoaPods, key: "pods-${{ hashFiles('package-lock.json') }}" }
+      - run: cat ios/Muhasabah/*.entitlements ios/Podfile.properties.json; cd ios && pod install
+      - name: Build
+        env: { EXPO_PUBLIC_API_URL: 'http://127.0.0.1:8099/v1' }
+        run: |
+          ls -d /Applications/Xcode*.app; X=$(ls -d /Applications/Xcode_2[6-9]*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version
+          set -o pipefail; cd ios
+          xcodebuild -workspace Muhasabah.xcworkspace -scheme Muhasabah -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=$(uname -m) -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES > /tmp/build.log 2>&1 || { grep -E "error:" /tmp/build.log | sort -u | head -60; tail -30 /tmp/build.log; exit 1; }
+          set +o pipefail
+          grep -E "[Pp]ause.*warning:" /tmp/build.log | sort -u | head -30
+          A=/tmp/dd/Build/Products/Release-iphonesimulator/Muhasabah.app; ls $A/PlugIns $A/Extensions || true
+          for x in $A $A/PlugIns/*.appex $A/Extensions/*.appex; do [ -d $x ] || continue; echo "== $(basename $x) $(plutil -extract CFBundleIdentifier raw $x/Info.plist) from $(plutil -extract MinimumOSVersion raw $x/Info.plist)"; codesign -d --entitlements - $x 2>/dev/null | grep -aE "Key|String|Bool" ; done
+          echo "== linked"; otool -L $A/Muhasabah | grep -iE "FamilyControls|ManagedSettings|DeviceActivity|AppIntents" || echo none
+          echo "== names left"; strings -a $A/Muhasabah | grep -iE "FamilyControls|ManagedSettings|DeviceActivity" | head -5
+          echo "== the action"; grep -aoE '"[A-Za-z]*Intent"' $A/Metadata.appintents/*.actionsdata | sort -u
+      - name: On a simulated iPhone
+        run: |
+          set +e; mkdir -p /tmp/shots; cat > /tmp/serve.py <<'P'
+          import http.server,datetime
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_GET(s):
+                  open('/tmp/shots/server.txt','a').write(f'{datetime.datetime.now():%H:%M:%S} {s.command} {s.path}\n')
+                  s.send_response(200); s.send_header('content-type','application/json'); s.end_headers(); s.wfile.write(b'{"status":"ok"}')
+              do_POST=do_GET
+              def log_message(s,*a): pass
+          http.server.HTTPServer(('127.0.0.1',8099),H).serve_forever()
+          P
+          (python3 /tmp/serve.py &)
+          xcrun simctl list runtimes | grep iOS
+          D=$(xcrun simctl list devices available | grep -E "iPhone 1[67] Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
+          xcrun simctl install $D /tmp/dd/Build/Products/Release-iphonesimulator/Muhasabah.app
+          go() { xcrun simctl terminate $D com.muhasabah.app 2>/dev/null; (SIMCTL_CHILD_LAB_PAUSE=$2 xcrun simctl launch --console $D com.muhasabah.app > /tmp/shots/$1.txt 2>&1 &); }
+          shot() { xcrun simctl io $D screenshot /tmp/shots/$1.png 2>/dev/null; }
+          go warm ""; sleep 25
+          go first page:new; sleep 16; shot 1-first
+          go older page:older; sleep 16; shot 2-older
+          go question page:question; sleep 16; shot 3-question
+          if [ $S = true ]; then
+            go none page:none; sleep 16; shot 4-none-chosen
+            go ready page:ready; sleep 16; shot 5-ready
+            go sheet page:sheet; sleep 18; shot 6-sheet
+            go list page:list; sleep 18; shot 7-apples-list
+            go verse page:verse; sleep 16; shot 8-verse
+            xcrun simctl ui $D appearance dark; go dark page:ready; sleep 16; shot 9-ready-dark; xcrun simctl ui $D appearance light
+            go ask page:ask; sleep 18; shot 10-apple-asks
+          fi
+          grep -h LAB /tmp/shots/*.txt; ls ~/Library/Logs/DiagnosticReports | grep -i muhas || echo "no crash"
+          cp ~/Library/Logs/DiagnosticReports/*uhas* /tmp/shots/ 2>/dev/null
+          cd /tmp/shots; for f in *.png; do sips -Z 1300 $f >/dev/null; done; git init -q -b shots/ios-apple-$S-$GITHUB_RUN_NUMBER; git add .; git -c user.name=screens -c user.email=screens@users.noreply.github.com commit -qm "Screen time on a simulated iPhone, with Apple's parts: $S"
+          ls; git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD
