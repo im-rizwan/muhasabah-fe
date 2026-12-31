@@ -205,7 +205,8 @@ const orNull = <T>(error: unknown): T | null => {
   throw error;
 };
 export const arrivalApi: ArrivalApi = {
-  begin: async (id, claim) => void (await request('POST', '/arrivals?beside=1', { data: { id, claim }, signedOut: true })),
+  // `any`: this app can name a vault, so it finds one that stands beside the account's own
+  begin: async (id, claim) => void (await request('POST', '/arrivals', { data: { id, claim }, headers: { 'Vault-Id': 'any' }, signedOut: true })),
   collect: (id, claim) => request<ArrivalState>('POST', '/arrivals/collect', { data: { id, claim }, signedOut: true }).catch(orNull<ArrivalState>),
   enter: (id, claim) => request<AuthResponse>('POST', '/arrivals/enter', { data: { id, claim }, signedOut: true }).catch(orNull<AuthResponse>),
   over: async (id, claim) => void (await request('POST', '/arrivals/over', { data: { id, claim }, signedOut: true })),
